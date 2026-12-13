@@ -2,28 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0036
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -33,120 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_CheckSystemAccess (L : FLaws)
-    : g_respF% AArch64_CheckSystemAccess :=
-  ok.ArmFull.Functions.AArch64_CheckSystemAccess L ( CheckTransactionalSystemAccess L) ( HaveTME L)
-    ( FailTransaction L)
-
-theorem AArch64_TakeExceptionInDebugState (L : FLaws)
-    : g_respF% AArch64_TakeExceptionInDebugState :=
-  ok.ArmFull.Functions.AArch64_TakeExceptionInDebugState L ( HaveSME L) ( EDSCR_read L) ( HaveBTIExt
-    L) ( HaveDoubleFaultExt L) ( HaveEL L) ( ELUsingAArch32 L) ( SCTLR_read L) ( ResetSVEState L) (
-    HavePANExt L) ( UsingAArch32 L) ( HaveTME L) ( MaybeZeroSVEUppers L) ( HaveGCS L) (
-    ConstrainUnpredictableBool L) ( HaveIESB L) ( FailTransaction L) ( undefined_TMFailure L) (
-    HaveSSBSExt L) ( UpdateEDSCRFields L) ( HaveUAOExt L) ( __UNKNOWN_bit L) ( __UNKNOWN_bits L) (
-    AArch64_ReportException L) ( HaveMTEExt L) ( SCTLR_read__1 L) ( AArch64_MaybeZeroRegisterUppers
-    L) ( EndOfInstruction L) ( ELIsInHost L) ( EDSCR_write L) ( SPSR_set L) ( ELR_set__1 L)
-
-theorem GPTWalk (L : FLaws)
-    : g_respF% GPTWalk :=
-  ok.ArmFull.Functions.GPTWalk L ( DecodeGPTGranules L) ( DecodeGPTBlock L) ( undefined_GPTTable L)
-    ( CreateAccDescGPTW L) ( GPTL0Size L) ( undefined_GPCF L) ( WalkMemAttrs L) ( undefined_GPTEntry
-    L) ( DecodePGS L) ( NoFault__1 L) ( undefined_PhysMemRetStatus L) ( undefined_GPTTLBLine L) (
-    DecodeGPTTable L) ( PhysMemRead L) ( __UNKNOWN_GPTEntry L) ( GPCNoFault L) ( GPTLevel1Index L) (
-    GPTTLBLookup L) ( undefined_AddressDescriptor L) ( GPTLevel0Index L) ( GPIIndex L) (
-    DecodeGPTContiguous L) ( DecodePPS L) ( GPCFault L)
-
-theorem decode_aarch32_instrs_BLX_r_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BLX_r_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BLX_r_T1enc_A_txt L (
-    execute_aarch32_instrs_BLX_r_Op_A_txt L) ( InITBlock L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_BL_i_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BL_i_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_T1enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_BL_i_T2enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BL_i_T2enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_T2enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_BXJ_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BXJ_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BXJ_T1enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_BXJ_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_BX_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BX_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BX_T1enc_A_txt L ( execute_aarch32_instrs_BX_Op_A_txt
-    L) ( InITBlock L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_B_T2enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_B_T2enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_B_T2enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_B_T4enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_B_T4enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_B_T4enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
-
-theorem decode_aarch32_instrs_B_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_B_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_B_T1enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_B_T3enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_B_T3enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_B_T3enc_A_txt L ( InITBlock L) (
-    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_BLX_r_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BLX_r_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BLX_r_A1enc_A_txt L (
-    execute_aarch32_instrs_BLX_r_Op_A_txt L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_BL_i_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BL_i_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_A1enc_A_txt L (
-    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_BL_i_A2enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BL_i_A2enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_A2enc_A_txt L (
-    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_BXJ_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BXJ_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BXJ_A1enc_A_txt L ( execute_aarch32_instrs_BXJ_Op_A_txt
-    L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_BX_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_BX_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_BX_A1enc_A_txt L ( execute_aarch32_instrs_BX_Op_A_txt
-    L) ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_B_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_B_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_B_A1enc_A_txt L ( execute_aarch32_instrs_B_Op_A_txt L)
-    ( ConditionPassed L)
-
-theorem decode_aarch32_instrs_CBNZ_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_CBNZ_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_CBNZ_T1enc_A_txt L (
-    execute_aarch32_instrs_CBNZ_Op_A_txt L) ( InITBlock L)
-
-theorem execute_aarch32_instrs_ADR_Op_A_txt (L : FLaws)
-    : g_respF% execute_aarch32_instrs_ADR_Op_A_txt :=
-  ok.ArmFull.Functions.execute_aarch32_instrs_ADR_Op_A_txt L ( ALUWritePC L) ( PC_read__1 L) ( R_set
-    L)
-
-theorem execute_aarch64_instrs_system_barriers_dsb (L : FLaws)
-    : g_respF% execute_aarch64_instrs_system_barriers_dsb :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_system_barriers_dsb L ( IsHCRXEL2Enabled L) ( HaveTME
-    L) ( HaveFeatXS L) ( FailTransaction L) ( DataSynchronizationBarrier L) (
-    SpeculativeStoreBypassBarrierToVA L)
+theorem CurrentSecurityState (L : FLaws)
+    : g_respF% CurrentSecurityState :=
+  ok.ArmFull.Functions.CurrentSecurityState L ( SecurityStateAtEL L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

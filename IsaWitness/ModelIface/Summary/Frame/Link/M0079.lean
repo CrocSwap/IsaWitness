@@ -3,9 +3,18 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0075
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0052
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0066
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0076
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -15,10 +24,12 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AddGCSRecord (L : FLaws)
-    : g_respF% AddGCSRecord :=
-  ok.ArmFull.Functions.AddGCSRecord L ( Mem_set L) ( GetCurrentGCSPointer L) ( CreateAccDescGCS L) (
-    SetCurrentGCSPointer L)
+theorem AArch32_EnterMonitorMode (L : FLaws)
+    : g_respF% AArch32_EnterMonitorMode :=
+  ok.ArmFull.Functions.AArch32_EnterMonitorMode L ( BranchTo L) ( CurrentSecurityState L) (
+    AArch32_WriteMode L) ( SCTLR_read__2 L) ( GetPSRFromPSTATE L) ( HaveEL L) ( ELUsingAArch32 L) (
+    HavePANExt L) ( HaveSSBSExt L) ( R_set L) ( Halted L) ( EndOfInstruction L) (
+    CheckExceptionCatch L) ( SPSR_set L) ( AArch32_EnterMonitorModeInDebugState L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

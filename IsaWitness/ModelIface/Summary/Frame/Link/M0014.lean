@@ -2,25 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -30,124 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_BlocknTFaults (L : FLaws)
-    : g_respF% AArch64_BlocknTFaults :=
-  ok.ArmFull.Functions.AArch64_BlocknTFaults L ( HaveBlockBBM L) ( AArch64_BlockBBMSupportLevel L) (
-    __IMPDEF_boolean L)
-
-theorem AArch64_PhysicalAddressSize (L : FLaws)
-    : g_respF% AArch64_PhysicalAddressSize :=
-  ok.ArmFull.Functions.AArch64_PhysicalAddressSize L ( AArch64_PAMax L) ( Have52BitPAExt L) (
-    Have56BitPAExt L) ( Have52BitIPAAndPASpaceExt L)
-
-theorem AArch64_BlockDescSupported (L : FLaws)
-    : g_respF% AArch64_BlockDescSupported :=
-  ok.ArmFull.Functions.AArch64_BlockDescSupported L ( AArch64_PAMax L)
-
-theorem AArch64_S2DecodeTG0 (L : FLaws)
-    : g_respF% AArch64_S2DecodeTG0 :=
-  ok.ArmFull.Functions.AArch64_S2DecodeTG0 L ( __IMPDEF_bits L) ( AArch64_HaveS2TG L) (
-    undefined_TGx L)
-
-theorem AArch64_S2CheckPermissions (L : FLaws)
-    : g_respF% AArch64_S2CheckPermissions :=
-  ok.ArmFull.Functions.AArch64_S2CheckPermissions L ( AArch64_S2ComputePermissions L) (
-    ELUsingAArch32 L) ( HaveGCS L) ( ConstrainUnpredictable L) ( __IMPDEF_boolean L)
-
-theorem AArch64_S1TTWParamsEL3 (L : FLaws)
-    : g_respF% AArch64_S1TTWParamsEL3 :=
-  ok.ArmFull.Functions.AArch64_S1TTWParamsEL3 L ( AArch64_HaveHPDExt L) ( HavePACExt L) (
-    HaveAccessFlagUpdateExt L) ( HaveS1PIExt L) ( Have128BitDescriptorExt L) ( HaveSecureEL2Ext L) (
-    HaveFeatMEC L) ( HaveTHExt L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L) (
-    HaveRME L) ( undefined_S1TTWParams L) ( AArch64_S1DecodeTG0 L) ( HaveMTE4Ext L) (
-    HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
-
-theorem AArch64_S2InvalidSL (L : FLaws)
-    : g_respF% AArch64_S2InvalidSL :=
-  ok.ArmFull.Functions.AArch64_S2InvalidSL L ( AArch64_PAMax L) ( HaveSmallTranslationTableExt L)
-
-theorem AArch64_S2MinTxSZ (L : FLaws)
-    : g_respF% AArch64_S2MinTxSZ :=
-  ok.ArmFull.Functions.AArch64_S2MinTxSZ L ( AArch64_PAMax L) ( Have52BitPAExt L)
-
-theorem BFMulH (L : FLaws)
-    : g_respF% BFMulH :=
-  ok.ArmFull.Functions.BFMulH L ( BFUnpack L) ( BFRound L) ( FPDefaultNaN__1 L) ( undefined_FPType
-    L) ( FPCR_read L) ( FPZero L) ( FPInfinity L)
-
-theorem C27bReservedControl (L : FLaws)
-    : g_respF% C27bReservedControl :=
-  ok.ArmFull.Functions.C27bReservedControl L ( HaveAArch32EL L) ( HaveSecureEL2Ext L) ( HaveEL L) (
-    HaveRME L) ( HaveAArch64 L) ( HaveSecureState L)
-
-theorem BRB_IALL (L : FLaws)
-    : g_respF% BRB_IALL :=
-  ok.ArmFull.Functions.BRB_IALL L ( GetBRBENumRecords L)
-
-theorem ClearPendingVirtualSError (L : FLaws)
-    : g_respF% ClearPendingVirtualSError :=
-  ok.ArmFull.Functions.ClearPendingVirtualSError L ( HCR_read L) ( ELUsingAArch32 L) ( HCR_write L)
-
-theorem ContextMatchingBreakpointRange (L : FLaws)
-    : g_respF% ContextMatchingBreakpointRange :=
-  ok.ArmFull.Functions.ContextMatchingBreakpointRange L ( NumContextAwareBreakpointsImplemented L) (
-    NumBreakpointsImplemented L)
-
-theorem DebugTargetFrom (L : FLaws)
-    : g_respF% DebugTargetFrom :=
-  ok.ArmFull.Functions.DebugTargetFrom L ( HaveSecureEL2Ext L) ( HCR_read L) ( HaveEL L) (
-    ELUsingAArch32 L) ( HDCR_read L) ( HaveAArch64 L)
-
-theorem DoubleLockStatus (L : FLaws)
-    : g_respF% DoubleLockStatus :=
-  ok.ArmFull.Functions.DoubleLockStatus L ( ELUsingAArch32 L) ( HaveDoubleLock L) ( DBGPRCR_read L)
-    ( DBGOSDLR_read L) ( Halted L)
-
-theorem ExternalRootInvasiveDebugEnabled (L : FLaws)
-    : g_respF% ExternalRootInvasiveDebugEnabled :=
-  ok.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L ( ExternalRealmInvasiveDebugEnabled L) (
-    HaveSecureEL2Ext L) ( ExternalSecureInvasiveDebugEnabled L) ( HaveRME L) (
-    ExternalInvasiveDebugEnabled L)
-
-theorem FPAdd_BF16 (L : FLaws)
-    : g_respF% FPAdd_BF16 :=
-  ok.ArmFull.Functions.FPAdd_BF16 L ( BFUnpack L) ( BFRound L) ( FPDefaultNaN__1 L) (
-    undefined_FPType L) ( FPCR_read L) ( FPZero L) ( FPInfinity L)
-
-theorem ExternalSecureNoninvasiveDebugEnabled (L : FLaws)
-    : g_respF% ExternalSecureNoninvasiveDebugEnabled :=
-  ok.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled L ( ExternalNoninvasiveDebugEnabled L)
-    ( SecureOnlyImplementation L) ( HaveNoninvasiveDebugAuth L) ( HaveEL L) (
-    ExternalSecureInvasiveDebugEnabled L)
-
-theorem GPCRegistersConsistent (L : FLaws)
-    : g_respF% GPCRegistersConsistent :=
-  ok.ArmFull.Functions.GPCRegistersConsistent L ( AArch64_PAMax L) ( DecodePPS L)
-
-theorem EffectiveSCR_EL3_NS (L : FLaws)
-    : g_respF% EffectiveSCR_EL3_NS :=
-  ok.ArmFull.Functions.EffectiveSCR_EL3_NS L ( HaveEL L) ( HaveSecureState L)
-
-theorem FPDefaultNaN (L : FLaws)
-    : g_respF% FPDefaultNaN :=
-  ok.ArmFull.Functions.FPDefaultNaN L ( FPDefaultNaN__1 L) ( FPCR_read L)
-
-theorem IsVirtualSErrorPending (L : FLaws)
-    : g_respF% IsVirtualSErrorPending :=
-  ok.ArmFull.Functions.IsVirtualSErrorPending L ( HCR_read L) ( ELUsingAArch32 L)
-
-theorem PMUCounterIsHyp (L : FLaws)
-    : g_respF% PMUCounterIsHyp :=
-  ok.ArmFull.Functions.PMUCounterIsHyp L ( HaveEL L) ( HaveFeatHPMN0 L) ( ConstrainUnpredictableBool
-    L) ( HDCR_read L) ( GetNumEventCounters L) ( HaveAArch64 L)
-
-theorem RegimeUsingAArch32 (L : FLaws)
-    : g_respF% RegimeUsingAArch32 :=
-  ok.ArmFull.Functions.RegimeUsingAArch32 L ( ELUsingAArch32 L)
-
-theorem UpdateBranchRecordBuffer (L : FLaws)
-    : g_respF% UpdateBranchRecordBuffer :=
-  ok.ArmFull.Functions.UpdateBranchRecordBuffer L ( GetBRBENumRecords L)
+theorem getNumWatchpoints (L : FLaws)
+    : g_respF% getNumWatchpoints :=
+  ok.ArmFull.Functions.getNumWatchpoints L ( C27cEnsureDebugConfig L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

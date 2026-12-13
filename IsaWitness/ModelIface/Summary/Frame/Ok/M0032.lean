@@ -12,2713 +12,2986 @@ open IsaWitness.ModelIface
 
 namespace ok.ArmFull.Functions
 
-theorem decode_SQRDMULH_Z_ZZi_D (L : FLaws)
-    (h0 : g_respF% execute_SQRDMULH_Z_ZZi_D)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRDMULH_Z_ZZi_D := by
-  intros; g_unfoldF decode_SQRDMULH_Z_ZZi_D
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQRDMULH_Z_ZZi_H (L : FLaws)
-    (h0 : g_respF% execute_SQRDMULH_Z_ZZi_H)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRDMULH_Z_ZZi_H := by
-  intros; g_unfoldF decode_SQRDMULH_Z_ZZi_H
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQRDMULH_Z_ZZi_S (L : FLaws)
-    (h0 : g_respF% execute_SQRDMULH_Z_ZZi_S)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRDMULH_Z_ZZi_S := by
-  intros; g_unfoldF decode_SQRDMULH_Z_ZZi_S
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQRSHLR_Z_P_ZZ__ (L : FLaws)
+theorem decode_PMUL_Z_ZZ__ (L : FLaws)
     (h0 : g_respF% HaveSME)
     (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQRSHLR_Z_P_ZZ__)
+    (h3 : g_respF% execute_PMUL_Z_ZZ__)
     (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHLR_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQRSHLR_Z_P_ZZ__
+    : g_respF% decode_PMUL_Z_ZZ__ := by
+  intros; g_unfoldF decode_PMUL_Z_ZZ__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
     6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
     47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SQRSHL_Z_P_ZZ__ (L : FLaws)
+theorem decode_PNEXT_P_P_P__ (L : FLaws)
     (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQRSHL_Z_P_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHL_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQRSHL_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQRSHRNB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQRSHRNB_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRNB_Z_ZI__ := by
-  intros; g_unfoldF decode_SQRSHRNB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHRNT_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SQRSHRNT_Z_ZI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRNT_Z_ZI__ := by
-  intros; g_unfoldF decode_SQRSHRNT_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHRN_Z_MZ2__ (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_SQRSHRN_Z_MZ2__)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRN_Z_MZ2__ := by
-  intros; g_unfoldF decode_SQRSHRN_Z_MZ2__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQRSHRN_Z_MZ4__ (L : FLaws)
-    (h0 : g_respF% execute_SQRSHRN_Z_MZ4__)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRN_Z_MZ4__ := by
-  intros; g_unfoldF decode_SQRSHRN_Z_MZ4__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 48, 70, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 1, 0, 1,
-    2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQRSHRUNB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SQRSHRUNB_Z_ZI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRUNB_Z_ZI__ := by
-  intros; g_unfoldF decode_SQRSHRUNB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHRUNT_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQRSHRUNT_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRUNT_Z_ZI__ := by
-  intros; g_unfoldF decode_SQRSHRUNT_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHRUN_Z_MZ2__ (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SQRSHRUN_Z_MZ2__)
-    : g_respF% decode_SQRSHRUN_Z_MZ2__ := by
-  intros; g_unfoldF decode_SQRSHRUN_Z_MZ2__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQRSHRUN_Z_MZ4__ (L : FLaws)
-    (h0 : g_respF% execute_SQRSHRUN_Z_MZ4__)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRUN_Z_MZ4__ := by
-  intros; g_unfoldF decode_SQRSHRUN_Z_MZ4__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 48, 70, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 1, 0, 1,
-    2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQRSHRU_Z_MZ2__ (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_SQRSHRU_Z_MZ2__)
-    : g_respF% decode_SQRSHRU_Z_MZ2__ := by
-  intros; g_unfoldF decode_SQRSHRU_Z_MZ2__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHRU_Z_MZ4__ (L : FLaws)
-    (h0 : g_respF% execute_SQRSHRU_Z_MZ4__)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHRU_Z_MZ4__ := by
-  intros; g_unfoldF decode_SQRSHRU_Z_MZ4__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 48, 70, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 1, 0, 1,
-    2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQRSHR_Z_MZ2__ (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_SQRSHR_Z_MZ2__)
-    : g_respF% decode_SQRSHR_Z_MZ2__ := by
-  intros; g_unfoldF decode_SQRSHR_Z_MZ2__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQRSHR_Z_MZ4__ (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SQRSHR_Z_MZ4__)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQRSHR_Z_MZ4__ := by
-  intros; g_unfoldF decode_SQRSHR_Z_MZ4__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 48, 70, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 1, 0, 1,
-    2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
-
-theorem decode_SQSHLR_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SQSHLR_Z_P_ZZ__)
-    : g_respF% decode_SQSHLR_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQSHLR_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQSHLU_Z_P_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSHLU_Z_P_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHLU_Z_P_ZI__ := by
-  intros; g_unfoldF decode_SQSHLU_Z_P_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SQSHL_Z_P_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSHL_Z_P_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHL_Z_P_ZI__ := by
-  intros; g_unfoldF decode_SQSHL_Z_P_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SQSHL_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SQSHL_Z_P_ZZ__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHL_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQSHL_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQSHRNB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSHRNB_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHRNB_Z_ZI__ := by
-  intros; g_unfoldF decode_SQSHRNB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQSHRNT_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSHRNT_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHRNT_Z_ZI__ := by
-  intros; g_unfoldF decode_SQSHRNT_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQSHRUNB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SQSHRUNB_Z_ZI__)
-    : g_respF% decode_SQSHRUNB_Z_ZI__ := by
-  intros; g_unfoldF decode_SQSHRUNB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQSHRUNT_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSHRUNT_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSHRUNT_Z_ZI__ := by
-  intros; g_unfoldF decode_SQSHRUNT_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SQSUBR_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQSUBR_Z_P_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSUBR_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQSUBR_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQSUB_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SQSUB_Z_P_ZZ__)
-    : g_respF% decode_SQSUB_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SQSUB_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQSUB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_SQSUB_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSUB_Z_ZI__ := by
-  intros; g_unfoldF decode_SQSUB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQSUB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_SQSUB_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQSUB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SQSUB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SQXTNB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SQXTNB_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQXTNB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SQXTNB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_SQXTNT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SQXTNT_Z_ZZ__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQXTNT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SQXTNT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_SQXTUNB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SQXTUNB_Z_ZZ__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQXTUNB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SQXTUNB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_SQXTUNT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% execute_SQXTUNT_Z_ZZ__)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SQXTUNT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SQXTUNT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_SRHADD_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SRHADD_Z_P_ZZ__)
-    : g_respF% decode_SRHADD_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SRHADD_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRI_Z_ZZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SRI_Z_ZZI__)
-    : g_respF% decode_SRI_Z_ZZI__ := by
-  intros; g_unfoldF decode_SRI_Z_ZZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SRSHLR_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SRSHLR_Z_P_ZZ__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHLR_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SRSHLR_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHL_MZ_ZZV_2x1 (L : FLaws)
-    (h0 : g_respF% execute_SRSHL_MZ_ZZV_2x1)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHL_MZ_ZZV_2x1 := by
-  intros; g_unfoldF decode_SRSHL_MZ_ZZV_2x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHL_MZ_ZZV_4x1 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_SRSHL_MZ_ZZV_4x1)
-    : g_respF% decode_SRSHL_MZ_ZZV_4x1 := by
-  intros; g_unfoldF decode_SRSHL_MZ_ZZV_4x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHL_MZ_ZZW_2x2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SRSHL_MZ_ZZW_2x2)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHL_MZ_ZZW_2x2 := by
-  intros; g_unfoldF decode_SRSHL_MZ_ZZW_2x2
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHL_MZ_ZZW_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SRSHL_MZ_ZZW_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHL_MZ_ZZW_4x4 := by
-  intros; g_unfoldF decode_SRSHL_MZ_ZZW_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHL_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SRSHL_Z_P_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHL_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SRSHL_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SRSHR_Z_P_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SRSHR_Z_P_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SRSHR_Z_P_ZI__ := by
-  intros; g_unfoldF decode_SRSHR_Z_P_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SRSRA_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SRSRA_Z_ZI__)
-    : g_respF% decode_SRSRA_Z_ZI__ := by
-  intros; g_unfoldF decode_SRSRA_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SSHLLB_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SSHLLB_Z_ZI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSHLLB_Z_ZI__ := by
-  intros; g_unfoldF decode_SSHLLB_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SSHLLT_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SSHLLT_Z_ZI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSHLLT_Z_ZI__ := by
-  intros; g_unfoldF decode_SSHLLT_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
-    48, 57]
-
-theorem decode_SSRA_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_SSRA_Z_ZI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSRA_Z_ZI__ := by
-  intros; g_unfoldF decode_SSRA_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
-    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
-    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
-
-theorem decode_SSUBLBT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SSUBLBT_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSUBLBT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBLBT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SSUBLB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SSUBLB_Z_ZZ__)
-    : g_respF% decode_SSUBLB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBLB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SSUBLTB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SSUBLTB_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSUBLTB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBLTB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SSUBLT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SSUBLT_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSUBLT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBLT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SSUBWB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SSUBWB_Z_ZZ__)
-    : g_respF% decode_SSUBWB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBWB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SSUBWT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% execute_SSUBWT_Z_ZZ__)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SSUBWT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SSUBWT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1B_MZ_P_BI_2)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_ST1B_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1B_MZ_P_BI_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_ST1B_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% execute_ST1B_MZ_P_BR_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_ST1B_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1B_MZ_P_BR_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_ST1B_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1B_MZx_P_BI_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_ST1B_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% execute_ST1B_MZx_P_BI_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_ST1B_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1B_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_ST1B_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% execute_ST1B_MZx_P_BR_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_ST1B_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_ZA_P_RRR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST1B_ZA_P_RRR__)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_ZA_P_RRR__ := by
-  intros; g_unfoldF decode_ST1B_ZA_P_RRR__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    0, 1, 57]
-
-theorem decode_ST1B_Z_P_AI_D (L : FLaws)
-    (h0 : g_respF% execute_ST1B_Z_P_AI_D)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_AI_D := by
-  intros; g_unfoldF decode_ST1B_Z_P_AI_D
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_Z_P_AI_S (L : FLaws)
-    (h0 : g_respF% execute_ST1B_Z_P_AI_S)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_AI_S := by
-  intros; g_unfoldF decode_ST1B_Z_P_AI_S
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1B_Z_P_BI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST1B_Z_P_BI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_BI__ := by
-  intros; g_unfoldF decode_ST1B_Z_P_BI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_Z_P_BR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST1B_Z_P_BR__)
+    (h1 : g_respF% execute_PNEXT_P_P_P__)
     (h2 : g_respF% CurrentVL_read)
     (h3 : g_respF% HaveSVE)
     (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_BR__ := by
-  intros; g_unfoldF decode_ST1B_Z_P_BR__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1B_Z_P_BZ_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1B_Z_P_BZ_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_BZ_D_64_unscaled := by
-  intros; g_unfoldF decode_ST1B_Z_P_BZ_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1B_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1B_Z_P_BZ_D_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_BZ_D_x32_unscaled := by
-  intros; g_unfoldF decode_ST1B_Z_P_BZ_D_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1B_Z_P_BZ_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1B_Z_P_BZ_S_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1B_Z_P_BZ_S_x32_unscaled := by
-  intros; g_unfoldF decode_ST1B_Z_P_BZ_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1D_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% execute_ST1D_MZ_P_BI_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_ST1D_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1D_MZ_P_BI_4)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_ST1D_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% execute_ST1D_MZ_P_BR_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_ST1D_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1D_MZ_P_BR_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_ST1D_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1D_MZx_P_BI_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_ST1D_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1D_MZx_P_BI_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_ST1D_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1D_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_ST1D_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% execute_ST1D_MZx_P_BR_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_ST1D_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_ZA_P_RRR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST1D_ZA_P_RRR__)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_ZA_P_RRR__ := by
-  intros; g_unfoldF decode_ST1D_ZA_P_RRR__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    0, 1, 57]
-
-theorem decode_ST1D_Z_P_AI_D (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1D_Z_P_AI_D)
-    : g_respF% decode_ST1D_Z_P_AI_D := by
-  intros; g_unfoldF decode_ST1D_Z_P_AI_D
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_Z_P_BI_U128 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1D_Z_P_BI_U128)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BI_U128 := by
-  intros; g_unfoldF decode_ST1D_Z_P_BI_U128
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1D_Z_P_BI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST1D_Z_P_BI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BI__ := by
-  intros; g_unfoldF decode_ST1D_Z_P_BI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BR_U128 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1D_Z_P_BR_U128)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BR_U128 := by
-  intros; g_unfoldF decode_ST1D_Z_P_BR_U128
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST1D_Z_P_BR__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BR__ := by
-  intros; g_unfoldF decode_ST1D_Z_P_BR__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BZ_D_64_scaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1D_Z_P_BZ_D_64_scaled)
-    : g_respF% decode_ST1D_Z_P_BZ_D_64_scaled := by
-  intros; g_unfoldF decode_ST1D_Z_P_BZ_D_64_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BZ_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1D_Z_P_BZ_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BZ_D_64_unscaled := by
-  intros; g_unfoldF decode_ST1D_Z_P_BZ_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BZ_D_x32_scaled (L : FLaws)
-    (h0 : g_respF% execute_ST1D_Z_P_BZ_D_x32_scaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BZ_D_x32_scaled := by
-  intros; g_unfoldF decode_ST1D_Z_P_BZ_D_x32_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1D_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1D_Z_P_BZ_D_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1D_Z_P_BZ_D_x32_unscaled := by
-  intros; g_unfoldF decode_ST1D_Z_P_BZ_D_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% execute_ST1H_MZ_P_BI_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_ST1H_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% execute_ST1H_MZ_P_BI_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_ST1H_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% execute_ST1H_MZ_P_BR_2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_ST1H_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% execute_ST1H_MZ_P_BR_4)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_ST1H_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1H_MZx_P_BI_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_ST1H_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1H_MZx_P_BI_4x4)
-    : g_respF% decode_ST1H_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_ST1H_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1H_MZx_P_BR_2x8)
-    : g_respF% decode_ST1H_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_ST1H_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% execute_ST1H_MZx_P_BR_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_ST1H_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_ZA_P_RRR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST1H_ZA_P_RRR__)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_ZA_P_RRR__ := by
-  intros; g_unfoldF decode_ST1H_ZA_P_RRR__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    0, 1, 57]
-
-theorem decode_ST1H_Z_P_AI_D (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_AI_D)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_AI_D := by
-  intros; g_unfoldF decode_ST1H_Z_P_AI_D
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_Z_P_AI_S (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_AI_S)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_AI_S := by
-  intros; g_unfoldF decode_ST1H_Z_P_AI_S
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1H_Z_P_BI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST1H_Z_P_BI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BI__ := by
-  intros; g_unfoldF decode_ST1H_Z_P_BI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST1H_Z_P_BR__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BR__ := by
-  intros; g_unfoldF decode_ST1H_Z_P_BR__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2,
-    2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_D_64_scaled (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_BZ_D_64_scaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_D_64_scaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_D_64_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1H_Z_P_BZ_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_D_64_unscaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_D_x32_scaled (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_BZ_D_x32_scaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_D_x32_scaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_D_x32_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1H_Z_P_BZ_D_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_D_x32_unscaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_D_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_S_x32_scaled (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_BZ_S_x32_scaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_S_x32_scaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_S_x32_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1H_Z_P_BZ_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% execute_ST1H_Z_P_BZ_S_x32_unscaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1H_Z_P_BZ_S_x32_unscaled := by
-  intros; g_unfoldF decode_ST1H_Z_P_BZ_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1Q_ZA_P_RRR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1Q_ZA_P_RRR__)
-    : g_respF% decode_ST1Q_ZA_P_RRR__ := by
-  intros; g_unfoldF decode_ST1Q_ZA_P_RRR__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    0, 1, 57]
-
-theorem decode_ST1Q_Z_P_AR_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% execute_ST1Q_Z_P_AR_D_64_unscaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1Q_Z_P_AR_D_64_unscaled := by
-  intros; g_unfoldF decode_ST1Q_Z_P_AR_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% execute_ST1W_MZ_P_BI_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_ST1W_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST1W_MZ_P_BI_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_ST1W_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_ST1W_MZ_P_BR_2)
-    : g_respF% decode_ST1W_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_ST1W_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% execute_ST1W_MZ_P_BR_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_ST1W_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% execute_ST1W_MZx_P_BI_2x8)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_ST1W_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1W_MZx_P_BI_4x4)
-    : g_respF% decode_ST1W_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_ST1W_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% execute_ST1W_MZx_P_BR_2x8)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_ST1W_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1W_MZx_P_BR_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_ST1W_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_ZA_P_RRR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST1W_ZA_P_RRR__)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_ZA_P_RRR__ := by
-  intros; g_unfoldF decode_ST1W_ZA_P_RRR__
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    0, 1, 57]
-
-theorem decode_ST1W_Z_P_AI_D (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1W_Z_P_AI_D)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_AI_D := by
-  intros; g_unfoldF decode_ST1W_Z_P_AI_D
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_Z_P_AI_S (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1W_Z_P_AI_S)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_AI_S := by
-  intros; g_unfoldF decode_ST1W_Z_P_AI_S
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_Z_P_BI_U128 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST1W_Z_P_BI_U128)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BI_U128 := by
-  intros; g_unfoldF decode_ST1W_Z_P_BI_U128
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_ST1W_Z_P_BI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST1W_Z_P_BI__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BI__ := by
-  intros; g_unfoldF decode_ST1W_Z_P_BI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BR_U128 (L : FLaws)
-    (h0 : g_respF% execute_ST1W_Z_P_BR_U128)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BR_U128 := by
-  intros; g_unfoldF decode_ST1W_Z_P_BR_U128
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BR__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST1W_Z_P_BR__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BR__ := by
-  intros; g_unfoldF decode_ST1W_Z_P_BR__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_D_64_scaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1W_Z_P_BZ_D_64_scaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BZ_D_64_scaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_D_64_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1W_Z_P_BZ_D_64_unscaled)
-    : g_respF% decode_ST1W_Z_P_BZ_D_64_unscaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_D_x32_scaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1W_Z_P_BZ_D_x32_scaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BZ_D_x32_scaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_D_x32_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST1W_Z_P_BZ_D_x32_unscaled)
-    : g_respF% decode_ST1W_Z_P_BZ_D_x32_unscaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_D_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_S_x32_scaled (L : FLaws)
-    (h0 : g_respF% execute_ST1W_Z_P_BZ_S_x32_scaled)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BZ_S_x32_scaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_S_x32_scaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST1W_Z_P_BZ_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE)
-    (h2 : g_respF% execute_ST1W_Z_P_BZ_S_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST1W_Z_P_BZ_S_x32_unscaled := by
-  intros; g_unfoldF decode_ST1W_Z_P_BZ_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 0, 1, 57]
-
-theorem decode_ST2B_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST2B_Z_P_BI_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2B_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST2B_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2B_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST2B_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2B_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST2B_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2D_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST2D_Z_P_BI_Contiguous)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2D_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST2D_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2D_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST2D_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2D_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST2D_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2H_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST2H_Z_P_BI_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2H_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST2H_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2H_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST2H_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST2H_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST2H_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2Q_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST2Q_Z_P_BI_Contiguous)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST2Q_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST2Q_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2Q_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_ST2Q_Z_P_BR_Contiguous)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST2Q_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST2Q_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2W_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_ST2W_Z_P_BI_Contiguous)
-    : g_respF% decode_ST2W_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST2W_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST2W_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_ST2W_Z_P_BR_Contiguous)
-    : g_respF% decode_ST2W_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST2W_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3B_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% execute_ST3B_Z_P_BI_Contiguous)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3B_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST3B_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3B_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST3B_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3B_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST3B_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3D_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST3D_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3D_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST3D_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3D_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST3D_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3D_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST3D_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3H_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST3H_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3H_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST3H_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3H_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_ST3H_Z_P_BR_Contiguous)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3H_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST3H_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3Q_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST3Q_Z_P_BI_Contiguous)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST3Q_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST3Q_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3Q_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_ST3Q_Z_P_BR_Contiguous)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST3Q_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST3Q_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3W_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST3W_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3W_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST3W_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST3W_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST3W_Z_P_BR_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST3W_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST3W_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4B_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST4B_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4B_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST4B_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4B_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST4B_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4B_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST4B_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4D_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_ST4D_Z_P_BI_Contiguous)
-    : g_respF% decode_ST4D_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST4D_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4D_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_ST4D_Z_P_BR_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4D_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST4D_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4H_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST4H_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4H_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST4H_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4H_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST4H_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4H_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST4H_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4Q_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_ST4Q_Z_P_BI_Contiguous)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST4Q_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST4Q_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4Q_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% execute_ST4Q_Z_P_BR_Contiguous)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% HaveSME2p1)
-    : g_respF% decode_ST4Q_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST4Q_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4W_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_ST4W_Z_P_BI_Contiguous)
-    : g_respF% decode_ST4W_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_ST4W_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_ST4W_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_ST4W_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ST4W_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_ST4W_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
-    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1B_MZ_P_BI_2)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_STNT1B_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_STNT1B_MZ_P_BI_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_STNT1B_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_STNT1B_MZ_P_BR_2)
-    : g_respF% decode_STNT1B_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_STNT1B_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_STNT1B_MZ_P_BR_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_STNT1B_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_STNT1B_MZx_P_BI_2x8)
-    : g_respF% decode_STNT1B_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_STNT1B_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_STNT1B_MZx_P_BI_4x4)
-    : g_respF% decode_STNT1B_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_STNT1B_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1B_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_STNT1B_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1B_MZx_P_BR_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_STNT1B_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_Z_P_AR_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_STNT1B_Z_P_AR_D_64_unscaled)
-    : g_respF% decode_STNT1B_Z_P_AR_D_64_unscaled := by
-  intros; g_unfoldF decode_STNT1B_Z_P_AR_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_Z_P_AR_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_STNT1B_Z_P_AR_S_x32_unscaled)
-    : g_respF% decode_STNT1B_Z_P_AR_S_x32_unscaled := by
-  intros; g_unfoldF decode_STNT1B_Z_P_AR_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1B_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_STNT1B_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_STNT1B_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1B_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_STNT1B_Z_P_BR_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1B_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_STNT1B_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_STNT1D_MZ_P_BI_2)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_STNT1D_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1D_MZ_P_BI_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_STNT1D_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% execute_STNT1D_MZ_P_BR_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_STNT1D_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1D_MZ_P_BR_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_STNT1D_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1D_MZx_P_BI_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_STNT1D_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1D_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1D_MZx_P_BI_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_STNT1D_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1D_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1D_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_STNT1D_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1D_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1D_MZx_P_BR_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_STNT1D_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1D_Z_P_AR_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% execute_STNT1D_Z_P_AR_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_Z_P_AR_D_64_unscaled := by
-  intros; g_unfoldF decode_STNT1D_Z_P_AR_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1D_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_STNT1D_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_STNT1D_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1D_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% execute_STNT1D_Z_P_BR_Contiguous)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1D_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_STNT1D_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_STNT1H_MZ_P_BI_2)
-    : g_respF% decode_STNT1H_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_STNT1H_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_STNT1H_MZ_P_BI_4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_STNT1H_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% execute_STNT1H_MZ_P_BR_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_STNT1H_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1H_MZ_P_BR_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_STNT1H_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% execute_STNT1H_MZx_P_BI_2x8)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_STNT1H_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1H_MZx_P_BI_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_STNT1H_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1H_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_STNT1H_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1H_MZx_P_BR_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_STNT1H_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_Z_P_AR_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% execute_STNT1H_Z_P_AR_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_Z_P_AR_D_64_unscaled := by
-  intros; g_unfoldF decode_STNT1H_Z_P_AR_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_Z_P_AR_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% execute_STNT1H_Z_P_AR_S_x32_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_Z_P_AR_S_x32_unscaled := by
-  intros; g_unfoldF decode_STNT1H_Z_P_AR_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1H_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_STNT1H_Z_P_BI_Contiguous)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_STNT1H_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1H_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_STNT1H_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1H_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_STNT1H_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_MZ_P_BI_2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% execute_STNT1W_MZ_P_BI_2)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZ_P_BI_2 := by
-  intros; g_unfoldF decode_STNT1W_MZ_P_BI_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_MZ_P_BI_4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2p1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% execute_STNT1W_MZ_P_BI_4)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZ_P_BI_4 := by
-  intros; g_unfoldF decode_STNT1W_MZ_P_BI_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_MZ_P_BR_2 (L : FLaws)
-    (h0 : g_respF% execute_STNT1W_MZ_P_BR_2)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZ_P_BR_2 := by
-  intros; g_unfoldF decode_STNT1W_MZ_P_BR_2
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_MZ_P_BR_4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1W_MZ_P_BR_4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2p1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZ_P_BR_4 := by
-  intros; g_unfoldF decode_STNT1W_MZ_P_BR_4
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_MZx_P_BI_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1W_MZx_P_BI_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZx_P_BI_2x8 := by
-  intros; g_unfoldF decode_STNT1W_MZx_P_BI_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_MZx_P_BI_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1W_MZx_P_BI_4x4)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZx_P_BI_4x4 := by
-  intros; g_unfoldF decode_STNT1W_MZx_P_BI_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_MZx_P_BR_2x8 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_STNT1W_MZx_P_BR_2x8)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZx_P_BR_2x8 := by
-  intros; g_unfoldF decode_STNT1W_MZx_P_BR_2x8
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_MZx_P_BR_4x4 (L : FLaws)
-    (h0 : g_respF% execute_STNT1W_MZx_P_BR_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_MZx_P_BR_4x4 := by
-  intros; g_unfoldF decode_STNT1W_MZx_P_BR_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_Z_P_AR_D_64_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% execute_STNT1W_Z_P_AR_D_64_unscaled)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_Z_P_AR_D_64_unscaled := by
-  intros; g_unfoldF decode_STNT1W_Z_P_AR_D_64_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_Z_P_AR_S_x32_unscaled (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSVE2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_STNT1W_Z_P_AR_S_x32_unscaled)
-    : g_respF% decode_STNT1W_Z_P_AR_S_x32_unscaled := by
-  intros; g_unfoldF decode_STNT1W_Z_P_AR_S_x32_unscaled
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
-
-theorem decode_STNT1W_Z_P_BI_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_STNT1W_Z_P_BI_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_Z_P_BI_Contiguous := by
-  intros; g_unfoldF decode_STNT1W_Z_P_BI_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STNT1W_Z_P_BR_Contiguous (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_STNT1W_Z_P_BR_Contiguous)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STNT1W_Z_P_BR_Contiguous := by
-  intros; g_unfoldF decode_STNT1W_Z_P_BR_Contiguous
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_STR_P_BI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_STR_P_BI__)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STR_P_BI__ := by
-  intros; g_unfoldF decode_STR_P_BI__
+    : g_respF% decode_PNEXT_P_P_P__ := by
+  intros; g_unfoldF decode_PNEXT_P_P_P__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
     4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
     47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_STR_ZA_RI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_STR_ZA_RI__)
-    (h2 : g_respF% CurrentSVL_read)
+theorem decode_PRFB_I_P_AI_D (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFB_I_P_AI_D)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STR_ZA_RI__ := by
-  intros; g_unfoldF decode_STR_ZA_RI__
-  g_replay #[6, 4, 7, 6, 4, 18, 6, 4, 6, 4, 2, 2, 2, 48, 70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4,
-    11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 1, 57]
+    : g_respF% decode_PRFB_I_P_AI_D := by
+  intros; g_unfoldF decode_PRFB_I_P_AI_D
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
 
-theorem decode_STR_ZT_BR__ (L : FLaws)
-    (h0 : g_respF% execute_STR_ZT_BR__)
-    (h1 : g_respF% HaveSME2)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STR_ZT_BR__ := by
-  intros; g_unfoldF decode_STR_ZT_BR__
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 6, 4, 4]
+theorem decode_PRFB_I_P_AI_S (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFB_I_P_AI_S)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFB_I_P_AI_S := by
+  intros; g_unfoldF decode_PRFB_I_P_AI_S
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
 
-theorem decode_STR_Z_BI__ (L : FLaws)
+theorem decode_PRFB_I_P_BI_S (L : FLaws)
     (h0 : g_respF% HaveSME)
-    (h1 : g_respF% execute_STR_Z_BI__)
+    (h1 : g_respF% execute_PRFB_I_P_BI_S)
     (h2 : g_respF% CurrentVL_read)
     (h3 : g_respF% HaveSVE)
     (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_STR_Z_BI__ := by
-  intros; g_unfoldF decode_STR_Z_BI__
+    : g_respF% decode_PRFB_I_P_BI_S := by
+  intros; g_unfoldF decode_PRFB_I_P_BI_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFB_I_P_BR_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PRFB_I_P_BR_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFB_I_P_BR_S := by
+  intros; g_unfoldF decode_PRFB_I_P_BR_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2,
+    48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFB_I_P_BZ_D_64_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_PRFB_I_P_BZ_D_64_scaled)
+    : g_respF% decode_PRFB_I_P_BZ_D_64_scaled := by
+  intros; g_unfoldF decode_PRFB_I_P_BZ_D_64_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFB_I_P_BZ_D_x32_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_PRFB_I_P_BZ_D_x32_scaled)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFB_I_P_BZ_D_x32_scaled := by
+  intros; g_unfoldF decode_PRFB_I_P_BZ_D_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFB_I_P_BZ_S_x32_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFB_I_P_BZ_S_x32_scaled)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFB_I_P_BZ_S_x32_scaled := by
+  intros; g_unfoldF decode_PRFB_I_P_BZ_S_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFD_I_P_AI_D (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_PRFD_I_P_AI_D)
+    : g_respF% decode_PRFD_I_P_AI_D := by
+  intros; g_unfoldF decode_PRFD_I_P_AI_D
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFD_I_P_AI_S (L : FLaws)
+    (h0 : g_respF% execute_PRFD_I_P_AI_S)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFD_I_P_AI_S := by
+  intros; g_unfoldF decode_PRFD_I_P_AI_S
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFD_I_P_BI_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PRFD_I_P_BI_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFD_I_P_BI_S := by
+  intros; g_unfoldF decode_PRFD_I_P_BI_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFD_I_P_BR_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PRFD_I_P_BR_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFD_I_P_BR_S := by
+  intros; g_unfoldF decode_PRFD_I_P_BR_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2,
+    48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFD_I_P_BZ_D_64_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_PRFD_I_P_BZ_D_64_scaled)
+    : g_respF% decode_PRFD_I_P_BZ_D_64_scaled := by
+  intros; g_unfoldF decode_PRFD_I_P_BZ_D_64_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFD_I_P_BZ_D_x32_scaled (L : FLaws)
+    (h0 : g_respF% execute_PRFD_I_P_BZ_D_x32_scaled)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFD_I_P_BZ_D_x32_scaled := by
+  intros; g_unfoldF decode_PRFD_I_P_BZ_D_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFD_I_P_BZ_S_x32_scaled (L : FLaws)
+    (h0 : g_respF% execute_PRFD_I_P_BZ_S_x32_scaled)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFD_I_P_BZ_S_x32_scaled := by
+  intros; g_unfoldF decode_PRFD_I_P_BZ_S_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFH_I_P_AI_D (L : FLaws)
+    (h0 : g_respF% execute_PRFH_I_P_AI_D)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_AI_D := by
+  intros; g_unfoldF decode_PRFH_I_P_AI_D
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFH_I_P_AI_S (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFH_I_P_AI_S)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_AI_S := by
+  intros; g_unfoldF decode_PRFH_I_P_AI_S
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFH_I_P_BI_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_PRFH_I_P_BI_S)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_BI_S := by
+  intros; g_unfoldF decode_PRFH_I_P_BI_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFH_I_P_BR_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PRFH_I_P_BR_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_BR_S := by
+  intros; g_unfoldF decode_PRFH_I_P_BR_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2,
+    48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFH_I_P_BZ_D_64_scaled (L : FLaws)
+    (h0 : g_respF% execute_PRFH_I_P_BZ_D_64_scaled)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_BZ_D_64_scaled := by
+  intros; g_unfoldF decode_PRFH_I_P_BZ_D_64_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFH_I_P_BZ_D_x32_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFH_I_P_BZ_D_x32_scaled)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_BZ_D_x32_scaled := by
+  intros; g_unfoldF decode_PRFH_I_P_BZ_D_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFH_I_P_BZ_S_x32_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFH_I_P_BZ_S_x32_scaled)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFH_I_P_BZ_S_x32_scaled := by
+  intros; g_unfoldF decode_PRFH_I_P_BZ_S_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFW_I_P_AI_D (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFW_I_P_AI_D)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_AI_D := by
+  intros; g_unfoldF decode_PRFW_I_P_AI_D
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFW_I_P_AI_S (L : FLaws)
+    (h0 : g_respF% execute_PRFW_I_P_AI_S)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_AI_S := by
+  intros; g_unfoldF decode_PRFW_I_P_AI_S
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_PRFW_I_P_BI_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PRFW_I_P_BI_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_BI_S := by
+  intros; g_unfoldF decode_PRFW_I_P_BI_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFW_I_P_BR_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_PRFW_I_P_BR_S)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_BR_S := by
+  intros; g_unfoldF decode_PRFW_I_P_BR_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2,
+    48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFW_I_P_BZ_D_64_scaled (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_PRFW_I_P_BZ_D_64_scaled)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_BZ_D_64_scaled := by
+  intros; g_unfoldF decode_PRFW_I_P_BZ_D_64_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFW_I_P_BZ_D_x32_scaled (L : FLaws)
+    (h0 : g_respF% execute_PRFW_I_P_BZ_D_x32_scaled)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_BZ_D_x32_scaled := by
+  intros; g_unfoldF decode_PRFW_I_P_BZ_D_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PRFW_I_P_BZ_S_x32_scaled (L : FLaws)
+    (h0 : g_respF% execute_PRFW_I_P_BZ_S_x32_scaled)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PRFW_I_P_BZ_S_x32_scaled := by
+  intros; g_unfoldF decode_PRFW_I_P_BZ_S_x32_scaled
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PSEL_P_PPi__ (L : FLaws)
+    (h0 : g_respF% execute_PSEL_P_PPi__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2p1)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PSEL_P_PPi__ := by
+  intros; g_unfoldF decode_PSEL_P_PPi__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 6, 54, 12, 63, 6, 48, 48,
+    70, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 1, 0, 1, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PTEST__P_P__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_PTEST__P_P__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PTEST__P_P__ := by
+  intros; g_unfoldF decode_PTEST__P_P__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
     4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
     47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUBHNB_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% execute_SUBHNB_Z_ZZ__)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% CurrentVL_read)
-    (h3 : g_respF% HaveSVE2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUBHNB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SUBHNB_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUBHNT_Z_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE2)
-    (h3 : g_respF% execute_SUBHNT_Z_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUBHNT_Z_ZZ__ := by
-  intros; g_unfoldF decode_SUBHNT_Z_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUBR_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_SUBR_Z_P_ZZ__)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUBR_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SUBR_Z_P_ZZ__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
-    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
-    47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUBR_Z_ZI__ (L : FLaws)
-    (h0 : g_respF% HaveSME)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SUBR_Z_ZI__)
-    : g_respF% decode_SUBR_Z_ZI__ := by
-  intros; g_unfoldF decode_SUBR_Z_ZI__
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
-    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZW_2x2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSMEI16I64)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SUB_ZA_ZW_2x2)
-    : g_respF% decode_SUB_ZA_ZW_2x2 := by
-  intros; g_unfoldF decode_SUB_ZA_ZW_2x2
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZW_4x4 (L : FLaws)
-    (h0 : g_respF% execute_SUB_ZA_ZW_4x4)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSMEI16I64)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_ZA_ZW_4x4 := by
-  intros; g_unfoldF decode_SUB_ZA_ZW_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
-    71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZZV_2x1 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSMEI16I64)
-    (h2 : g_respF% execute_SUB_ZA_ZZV_2x1)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_ZA_ZZV_2x1 := by
-  intros; g_unfoldF decode_SUB_ZA_ZZV_2x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZZV_4x1 (L : FLaws)
-    (h0 : g_respF% execute_SUB_ZA_ZZV_4x1)
-    (h1 : g_respF% CurrentVL_read)
-    (h2 : g_respF% HaveSMEI16I64)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_ZA_ZZV_4x1 := by
-  intros; g_unfoldF decode_SUB_ZA_ZZV_4x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZZW_2x2 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSMEI16I64)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SUB_ZA_ZZW_2x2)
-    : g_respF% decode_SUB_ZA_ZZW_2x2 := by
-  intros; g_unfoldF decode_SUB_ZA_ZZW_2x2
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_ZA_ZZW_4x4 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% HaveSMEI16I64)
-    (h2 : g_respF% execute_SUB_ZA_ZZW_4x4)
-    (h3 : g_respF% HaveSME2)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_ZA_ZZW_4x4 := by
-  intros; g_unfoldF decode_SUB_ZA_ZZW_4x4
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
-
-theorem decode_SUB_Z_P_ZZ__ (L : FLaws)
-    (h0 : g_respF% execute_SUB_Z_P_ZZ__)
+theorem decode_PTRUES_P_S__ (L : FLaws)
+    (h0 : g_respF% execute_PTRUES_P_S__)
     (h1 : g_respF% HaveSME)
     (h2 : g_respF% CurrentVL_read)
     (h3 : g_respF% HaveSVE)
     (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_Z_P_ZZ__ := by
-  intros; g_unfoldF decode_SUB_Z_P_ZZ__
+    : g_respF% decode_PTRUES_P_S__ := by
+  intros; g_unfoldF decode_PTRUES_P_S__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
     6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
     47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUB_Z_ZI__ (L : FLaws)
+theorem decode_PTRUE_PN_I__ (L : FLaws)
+    (h0 : g_respF% execute_PTRUE_PN_I__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2p1)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PTRUE_PN_I__ := by
+  intros; g_unfoldF decode_PTRUE_PN_I__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_PTRUE_P_S__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PTRUE_P_S__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PTRUE_P_S__ := by
+  intros; g_unfoldF decode_PTRUE_P_S__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PUNPKHI_P_P__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_PUNPKHI_P_P__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_PUNPKHI_P_P__ := by
+  intros; g_unfoldF decode_PUNPKHI_P_P__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_PUNPKLO_P_P__ (L : FLaws)
     (h0 : g_respF% HaveSME)
     (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSVE)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% execute_SUB_Z_ZI__)
-    : g_respF% decode_SUB_Z_ZI__ := by
-  intros; g_unfoldF decode_SUB_Z_ZI__
+    (h4 : g_respF% execute_PUNPKLO_P_P__)
+    : g_respF% decode_PUNPKLO_P_P__ := by
+  intros; g_unfoldF decode_PUNPKLO_P_P__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RADDHNB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_RADDHNB_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RADDHNB_Z_ZZ__ := by
+  intros; g_unfoldF decode_RADDHNB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RADDHNT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% execute_RADDHNT_Z_ZZ__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RADDHNT_Z_ZZ__ := by
+  intros; g_unfoldF decode_RADDHNT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RAX1_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% execute_RAX1_Z_ZZ__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2SHA3)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RAX1_Z_ZZ__ := by
+  intros; g_unfoldF decode_RAX1_Z_ZZ__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RBIT_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_RBIT_Z_P_Z__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RBIT_Z_P_Z__ := by
+  intros; g_unfoldF decode_RBIT_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RDFFRS_P_P_F__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_RDFFRS_P_P_F__)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RDFFRS_P_P_F__ := by
+  intros; g_unfoldF decode_RDFFRS_P_P_F__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RDFFR_P_F__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_RDFFR_P_F__)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RDFFR_P_F__ := by
+  intros; g_unfoldF decode_RDFFR_P_F__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RDFFR_P_P_F__ (L : FLaws)
+    (h0 : g_respF% execute_RDFFR_P_P_F__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RDFFR_P_P_F__ := by
+  intros; g_unfoldF decode_RDFFR_P_P_F__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RDSVL_R_I__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentSVL_read)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_RDSVL_R_I__)
+    : g_respF% decode_RDSVL_R_I__ := by
+  intros; g_unfoldF decode_RDSVL_R_I__
+  g_replay #[6, 4, 7, 6, 4, 18, 6, 4, 6, 4, 2, 2, 48, 70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 1, 57]
+
+theorem decode_RDVL_R_I__ (L : FLaws)
+    (h0 : g_respF% execute_RDVL_R_I__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RDVL_R_I__ := by
+  intros; g_unfoldF decode_RDVL_R_I__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_REVB_Z_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_REVB_Z_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_REVB_Z_Z__ := by
+  intros; g_unfoldF decode_REVB_Z_Z__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
     11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
     4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUB_Z_ZZ__ (L : FLaws)
+theorem decode_REVD_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2p1)
+    (h3 : g_respF% execute_REVD_Z_P_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_REVD_Z_P_Z__ := by
+  intros; g_unfoldF decode_REVD_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_REVH_Z_Z__ (L : FLaws)
     (h0 : g_respF% HaveSME)
     (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSVE)
-    (h3 : g_respF% execute_SUB_Z_ZZ__)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_REVH_Z_Z__)
+    : g_respF% decode_REVH_Z_Z__ := by
+  intros; g_unfoldF decode_REVH_Z_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_REVW_Z_Z__ (L : FLaws)
+    (h0 : g_respF% execute_REVW_Z_Z__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
     (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUB_Z_ZZ__ := by
-  intros; g_unfoldF decode_SUB_Z_ZZ__
+    : g_respF% decode_REVW_Z_Z__ := by
+  intros; g_unfoldF decode_REVW_Z_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_REV_P_P__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_REV_P_P__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_REV_P_P__ := by
+  intros; g_unfoldF decode_REV_P_P__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_REV_Z_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_REV_Z_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_REV_Z_Z__ := by
+  intros; g_unfoldF decode_REV_Z_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RSHRNB_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_RSHRNB_Z_ZI__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RSHRNB_Z_ZI__ := by
+  intros; g_unfoldF decode_RSHRNB_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
+    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    48, 57]
+
+theorem decode_RSHRNT_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_RSHRNT_Z_ZI__)
+    : g_respF% decode_RSHRNT_Z_ZI__ := by
+  intros; g_unfoldF decode_RSHRNT_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
+    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    48, 57]
+
+theorem decode_RSUBHNB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_RSUBHNB_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RSUBHNB_Z_ZZ__ := by
+  intros; g_unfoldF decode_RSUBHNB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_RSUBHNT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_RSUBHNT_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_RSUBHNT_Z_ZZ__ := by
+  intros; g_unfoldF decode_RSUBHNT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABALB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% execute_SABALB_Z_ZZZ__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SABALB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SABALB_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABALT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SABALT_Z_ZZZ__)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SABALT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SABALT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABA_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SABA_Z_ZZZ__)
+    : g_respF% decode_SABA_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SABA_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABDLB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SABDLB_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SABDLB_Z_ZZ__ := by
+  intros; g_unfoldF decode_SABDLB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABDLT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SABDLT_Z_ZZ__)
+    : g_respF% decode_SABDLT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SABDLT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SABD_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% execute_SABD_Z_P_ZZ__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SABD_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SABD_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADALP_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SADALP_Z_P_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADALP_Z_P_Z__ := by
+  intros; g_unfoldF decode_SADALP_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDLBT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SADDLBT_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADDLBT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SADDLBT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDLB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SADDLB_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADDLB_Z_ZZ__ := by
+  intros; g_unfoldF decode_SADDLB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDLT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SADDLT_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADDLT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SADDLT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDV_R_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SADDV_R_P_Z__)
+    : g_respF% decode_SADDV_R_P_Z__ := by
+  intros; g_unfoldF decode_SADDV_R_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDWB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SADDWB_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADDWB_Z_ZZ__ := by
+  intros; g_unfoldF decode_SADDWB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SADDWT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SADDWT_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SADDWT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SADDWT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SBCLB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SBCLB_Z_ZZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SBCLB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SBCLB_Z_ZZZ__
   g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
     6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
     47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUDOT_ZA_ZZV_S2x1 (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SUDOT_ZA_ZZV_S2x1)
-    (h2 : g_respF% HaveSME2)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUDOT_ZA_ZZV_S2x1 := by
-  intros; g_unfoldF decode_SUDOT_ZA_ZZV_S2x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
+theorem decode_SBCLT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SBCLT_Z_ZZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SBCLT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SBCLT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUDOT_ZA_ZZV_S4x1 (L : FLaws)
+theorem decode_SCLAMP_MZ_ZZ_2 (L : FLaws)
     (h0 : g_respF% CurrentVL_read)
     (h1 : g_respF% HaveSME2)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_SUDOT_ZA_ZZV_S4x1)
-    : g_respF% decode_SUDOT_ZA_ZZV_S4x1 := by
-  intros; g_unfoldF decode_SUDOT_ZA_ZZV_S4x1
+    (h3 : g_respF% execute_SCLAMP_MZ_ZZ_2)
+    : g_respF% decode_SCLAMP_MZ_ZZ_2 := by
+  intros; g_unfoldF decode_SCLAMP_MZ_ZZ_2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SCLAMP_MZ_ZZ_4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SCLAMP_MZ_ZZ_4)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCLAMP_MZ_ZZ_4 := by
+  intros; g_unfoldF decode_SCLAMP_MZ_ZZ_4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SCLAMP_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2p1)
+    (h3 : g_respF% execute_SCLAMP_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCLAMP_Z_ZZ__ := by
+  intros; g_unfoldF decode_SCLAMP_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_MZ_Z_2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% FPRoundingMode)
+    (h2 : g_respF% execute_SCVTF_MZ_Z_2)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_MZ_Z_2 := by
+  intros; g_unfoldF decode_SCVTF_MZ_Z_2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 6, 4, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_SCVTF_MZ_Z_4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% FPRoundingMode)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% execute_SCVTF_MZ_Z_4)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_MZ_Z_4 := by
+  intros; g_unfoldF decode_SCVTF_MZ_Z_4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 6, 4, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_H2FP16 (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% execute_SCVTF_Z_P_Z_H2FP16)
+    (h5 : g_respF% FPCR_read)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_Z_P_Z_H2FP16 := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_H2FP16
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_W2D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% execute_SCVTF_Z_P_Z_W2D)
+    (h5 : g_respF% FPCR_read)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_Z_P_Z_W2D := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_W2D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_W2FP16 (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% execute_SCVTF_Z_P_Z_W2FP16)
+    : g_respF% decode_SCVTF_Z_P_Z_W2FP16 := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_W2FP16
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_W2S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% execute_SCVTF_Z_P_Z_W2S)
+    (h5 : g_respF% FPCR_read)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_Z_P_Z_W2S := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_W2S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_X2D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% execute_SCVTF_Z_P_Z_X2D)
+    : g_respF% decode_SCVTF_Z_P_Z_X2D := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_X2D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_X2FP16 (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SCVTF_Z_P_Z_X2FP16)
+    (h4 : g_respF% FPRoundingMode)
+    (h5 : g_respF% FPCR_read)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_Z_P_Z_X2FP16 := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_X2FP16
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SCVTF_Z_P_Z_X2S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% execute_SCVTF_Z_P_Z_X2S)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SCVTF_Z_P_Z_X2S := by
+  intros; g_unfoldF decode_SCVTF_Z_P_Z_X2S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 6, 4, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDIVR_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SDIVR_Z_P_ZZ__)
+    : g_respF% decode_SDIVR_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SDIVR_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDIV_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SDIV_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDIV_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SDIV_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_Z32_ZZZ__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE2p1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SDOT_Z32_ZZZ__)
+    : g_respF% decode_SDOT_Z32_ZZZ__ := by
+  intros; g_unfoldF decode_SDOT_Z32_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_Z32_ZZZi__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE2p1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SDOT_Z32_ZZZi__)
+    : g_respF% decode_SDOT_Z32_ZZZi__ := by
+  intros; g_unfoldF decode_SDOT_Z32_ZZZi__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA32_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA32_ZZV_2x1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA32_ZZV_2x1 := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZV_2x1
   g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
     47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
     1, 57]
 
-theorem decode_SUDOT_ZA_ZZi_S2xi (L : FLaws)
-    (h0 : g_respF% execute_SUDOT_ZA_ZZi_S2xi)
+theorem decode_SDOT_ZA32_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% execute_SDOT_ZA32_ZZV_4x1)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA32_ZZV_4x1 := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA32_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA32_ZZW_2x2)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA32_ZZW_2x2 := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA32_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SDOT_ZA32_ZZW_4x4)
+    : g_respF% decode_SDOT_ZA32_ZZW_4x4 := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA32_ZZi_2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA32_ZZi_2xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA32_ZZi_2xi := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZi_2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA32_ZZi_4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% execute_SDOT_ZA32_ZZi_4xi)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA32_ZZi_4xi := by
+  intros; g_unfoldF decode_SDOT_ZA32_ZZi_4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% execute_SDOT_ZA_ZZV_2x1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZV_2x1 := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% execute_SDOT_ZA_ZZV_4x1)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZV_4x1 := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA_ZZW_2x2)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZW_2x2 := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA_ZZW_4x4)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZW_4x4 := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZi_D2xi (L : FLaws)
+    (h0 : g_respF% execute_SDOT_ZA_ZZi_D2xi)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZi_D2xi := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZi_D2xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZi_D4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% execute_SDOT_ZA_ZZi_D4xi)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZi_D4xi := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZi_D4xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_ZA_ZZi_S2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA_ZZi_S2xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZi_S2xi := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZi_S2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_ZA_ZZi_S4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SDOT_ZA_ZZi_S4xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_ZA_ZZi_S4xi := by
+  intros; g_unfoldF decode_SDOT_ZA_ZZi_S4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SDOT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SDOT_Z_ZZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SDOT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SDOT_Z_ZZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SDOT_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SDOT_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SDOT_Z_ZZZi_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SDOT_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SDOT_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SEL_MZ_P_ZZ_2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SEL_MZ_P_ZZ_2)
+    : g_respF% decode_SEL_MZ_P_ZZ_2 := by
+  intros; g_unfoldF decode_SEL_MZ_P_ZZ_2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SEL_MZ_P_ZZ_4 (L : FLaws)
+    (h0 : g_respF% execute_SEL_MZ_P_ZZ_4)
     (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSME2)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUDOT_ZA_ZZi_S2xi := by
-  intros; g_unfoldF decode_SUDOT_ZA_ZZi_S2xi
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    : g_respF% decode_SEL_MZ_P_ZZ_4 := by
+  intros; g_unfoldF decode_SEL_MZ_P_ZZ_4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
     47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
     1, 57]
 
-theorem decode_SUDOT_ZA_ZZi_S4xi (L : FLaws)
+theorem decode_SEL_P_P_PP__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SEL_P_P_PP__)
+    : g_respF% decode_SEL_P_P_PP__ := by
+  intros; g_unfoldF decode_SEL_P_P_PP__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SEL_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SEL_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SEL_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SEL_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SETFFR_F__ (L : FLaws)
     (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SUDOT_ZA_ZZi_S4xi)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SETFFR_F__)
+    : g_respF% decode_SETFFR_F__ := by
+  intros; g_unfoldF decode_SETFFR_F__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SHADD_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SHADD_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SHADD_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SHADD_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SHRNB_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SHRNB_Z_ZI__)
+    : g_respF% decode_SHRNB_Z_ZI__ := by
+  intros; g_unfoldF decode_SHRNB_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
+    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    48, 57]
+
+theorem decode_SHRNT_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SHRNT_Z_ZI__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SHRNT_Z_ZI__ := by
+  intros; g_unfoldF decode_SHRNT_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
+    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    48, 57]
+
+theorem decode_SHSUBR_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SHSUBR_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SHSUBR_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SHSUBR_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SHSUB_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SHSUB_Z_P_ZZ__)
+    : g_respF% decode_SHSUB_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SHSUB_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SLI_Z_ZZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SLI_Z_ZZI__)
+    : g_respF% decode_SLI_Z_ZZI__ := by
+  intros; g_unfoldF decode_SLI_Z_ZZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 6, 48, 70, 11, 71, 47, 47, 6,
+    4, 18, 11, 71, 47, 47, 1, 0, 2, 1, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11,
+    71, 47, 47, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57, 11, 71, 47, 47, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57, 0, 6, 60, 16, 48, 60]
+
+theorem decode_SM4EKEY_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSVE2SM4)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SM4EKEY_Z_ZZ__)
+    : g_respF% decode_SM4EKEY_Z_ZZ__ := by
+  intros; g_unfoldF decode_SM4EKEY_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SM4E_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSVE2SM4)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SM4E_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SM4E_Z_ZZ__ := by
+  intros; g_unfoldF decode_SM4E_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 7, 6, 4, 18, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 57]
+
+theorem decode_SMAXP_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMAXP_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMAXP_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SMAXP_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMAXQV_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% execute_SMAXQV_Z_P_Z__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2p1)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% HaveSME2p1)
+    : g_respF% decode_SMAXQV_Z_P_Z__ := by
+  intros; g_unfoldF decode_SMAXQV_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMAXV_R_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SMAXV_R_P_Z__)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMAXV_R_P_Z__ := by
+  intros; g_unfoldF decode_SMAXV_R_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMAX_MZ_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% execute_SMAX_MZ_ZZV_2x1)
+    (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSME2)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUDOT_ZA_ZZi_S4xi := by
-  intros; g_unfoldF decode_SUDOT_ZA_ZZi_S4xi
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
+    : g_respF% decode_SMAX_MZ_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMAX_MZ_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
 
-theorem decode_SUDOT_Z_ZZZi_S (L : FLaws)
-    (h0 : g_respF% execute_SUDOT_Z_ZZZi_S)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% HaveInt8MatMulExt)
+theorem decode_SMAX_MZ_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMAX_MZ_ZZV_4x1)
+    : g_respF% decode_SMAX_MZ_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMAX_MZ_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SMAX_MZ_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% execute_SMAX_MZ_ZZW_2x2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMAX_MZ_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMAX_MZ_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SMAX_MZ_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMAX_MZ_ZZW_4x4)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMAX_MZ_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMAX_MZ_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SMAX_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SMAX_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMAX_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SMAX_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMAX_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMAX_Z_ZI__)
+    (h2 : g_respF% asl_Int)
     (h3 : g_respF% CurrentVL_read)
     (h4 : g_respF% HaveSVE)
     (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUDOT_Z_ZZZi_S := by
-  intros; g_unfoldF decode_SUDOT_Z_ZZZi_S
-  g_replay #[6, 4, 6, 6, 4, 6, 1, 2, 0, 7, 1, 6, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 4, 18, 2,
-    2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+    : g_respF% decode_SMAX_Z_ZI__ := by
+  intros; g_unfoldF decode_SMAX_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 6, 4, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
 
-theorem decode_SUMLALL_ZA_ZZV_S2x1 (L : FLaws)
+theorem decode_SMINP_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMINP_Z_P_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMINP_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SMINP_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMINQV_Z_P_Z__ (L : FLaws)
     (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SUMLALL_ZA_ZZV_S2x1)
+    (h1 : g_respF% HaveSVE2p1)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMINQV_Z_P_Z__)
+    (h4 : g_respF% HaveSME2p1)
+    : g_respF% decode_SMINQV_Z_P_Z__ := by
+  intros; g_unfoldF decode_SMINQV_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMINV_R_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SMINV_R_P_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMINV_R_P_Z__ := by
+  intros; g_unfoldF decode_SMINV_R_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMIN_MZ_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMIN_MZ_ZZV_2x1)
     (h2 : g_respF% HaveSME2)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUMLALL_ZA_ZZV_S2x1 := by
-  intros; g_unfoldF decode_SUMLALL_ZA_ZZV_S2x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
+    : g_respF% decode_SMIN_MZ_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMIN_MZ_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
 
-theorem decode_SUMLALL_ZA_ZZV_S4x1 (L : FLaws)
+theorem decode_SMIN_MZ_ZZV_4x1 (L : FLaws)
     (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SUMLALL_ZA_ZZV_S4x1)
+    (h1 : g_respF% execute_SMIN_MZ_ZZV_4x1)
     (h2 : g_respF% HaveSME2)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUMLALL_ZA_ZZV_S4x1 := by
-  intros; g_unfoldF decode_SUMLALL_ZA_ZZV_S4x1
-  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
-    1, 57]
+    : g_respF% decode_SMIN_MZ_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMIN_MZ_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
 
-theorem decode_SUMLALL_ZA_ZZi_S (L : FLaws)
+theorem decode_SMIN_MZ_ZZW_2x2 (L : FLaws)
     (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% execute_SUMLALL_ZA_ZZi_S)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMIN_MZ_ZZW_2x2)
+    : g_respF% decode_SMIN_MZ_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMIN_MZ_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SMIN_MZ_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% execute_SMIN_MZ_ZZW_4x4)
+    (h1 : g_respF% CurrentVL_read)
     (h2 : g_respF% HaveSME2)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_SUMLALL_ZA_ZZi_S := by
-  intros; g_unfoldF decode_SUMLALL_ZA_ZZi_S
+    : g_respF% decode_SMIN_MZ_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMIN_MZ_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1,
+    57]
+
+theorem decode_SMIN_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SMIN_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMIN_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SMIN_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMIN_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% execute_SMIN_Z_ZI__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% asl_Int)
+    (h3 : g_respF% CurrentVL_read)
+    (h4 : g_respF% HaveSVE)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMIN_Z_ZI__ := by
+  intros; g_unfoldF decode_SMIN_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 6, 4, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLALB_Z_ZZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SMLALB_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALB_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLALB_Z_ZZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALB_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SMLALB_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALB_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLALB_Z_ZZZi_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALB_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SMLALB_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZV_1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% execute_SMLALL_ZA_ZZV_1)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZV_1 := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZV_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLALL_ZA_ZZV_2x1)
+    : g_respF% decode_SMLALL_ZA_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% execute_SMLALL_ZA_ZZV_4x1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLALL_ZA_ZZW_2x2)
+    : g_respF% decode_SMLALL_ZA_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% execute_SMLALL_ZA_ZZW_4x4)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_D (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% execute_SMLALL_ZA_ZZi_D)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZi_D := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_D2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% execute_SMLALL_ZA_ZZi_D2xi)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZi_D2xi := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_D2xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_D4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLALL_ZA_ZZi_D4xi)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZi_D4xi := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_D4xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_S (L : FLaws)
+    (h0 : g_respF% execute_SMLALL_ZA_ZZi_S)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZi_S := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_S
   g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
     47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
     1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_S2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLALL_ZA_ZZi_S2xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALL_ZA_ZZi_S2xi := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_S2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLALL_ZA_ZZi_S4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMLALL_ZA_ZZi_S4xi)
+    : g_respF% decode_SMLALL_ZA_ZZi_S4xi := by
+  intros; g_unfoldF decode_SMLALL_ZA_ZZi_S4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLALT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLALT_Z_ZZZ__)
+    : g_respF% decode_SMLALT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SMLALT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALT_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMLALT_Z_ZZZi_D)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALT_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SMLALT_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLALT_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLALT_Z_ZZZi_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLALT_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SMLALT_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLAL_ZA_ZZV_1 (L : FLaws)
+    (h0 : g_respF% execute_SMLAL_ZA_ZZV_1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZV_1 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZV_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLAL_ZA_ZZV_2x1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLAL_ZA_ZZV_4x1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLAL_ZA_ZZW_2x2)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% execute_SMLAL_ZA_ZZW_4x4)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZi_1 (L : FLaws)
+    (h0 : g_respF% execute_SMLAL_ZA_ZZi_1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZi_1 := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZi_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZi_2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMLAL_ZA_ZZi_2xi)
+    : g_respF% decode_SMLAL_ZA_ZZi_2xi := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZi_2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLAL_ZA_ZZi_4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLAL_ZA_ZZi_4xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLAL_ZA_ZZi_4xi := by
+  intros; g_unfoldF decode_SMLAL_ZA_ZZi_4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSLB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLB_Z_ZZZ__)
+    : g_respF% decode_SMLSLB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SMLSLB_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLB_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLSLB_Z_ZZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLB_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SMLSLB_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLB_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% execute_SMLSLB_Z_ZZZi_S)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLB_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SMLSLB_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZV_1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLL_ZA_ZZV_1)
+    : g_respF% decode_SMLSLL_ZA_ZZV_1 := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZV_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZV_2x1)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLL_ZA_ZZV_4x1)
+    : g_respF% decode_SMLSLL_ZA_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZW_2x2)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLL_ZA_ZZW_4x4)
+    : g_respF% decode_SMLSLL_ZA_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_D (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZi_D)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_D := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_D2xi (L : FLaws)
+    (h0 : g_respF% execute_SMLSLL_ZA_ZZi_D2xi)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_D2xi := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_D2xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_D4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZi_D4xi)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_D4xi := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_D4xi
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_S (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZi_S)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_S := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_S
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_S2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSLL_ZA_ZZi_S2xi)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_S2xi := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_S2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSLL_ZA_ZZi_S4xi (L : FLaws)
+    (h0 : g_respF% execute_SMLSLL_ZA_ZZi_S4xi)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLL_ZA_ZZi_S4xi := by
+  intros; g_unfoldF decode_SMLSLL_ZA_ZZi_S4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSLT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLT_Z_ZZZ__)
+    : g_respF% decode_SMLSLT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SMLSLT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLT_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMLSLT_Z_ZZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSLT_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SMLSLT_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSLT_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMLSLT_Z_ZZZi_S)
+    : g_respF% decode_SMLSLT_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SMLSLT_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMLSL_ZA_ZZV_1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSL_ZA_ZZV_1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZV_1 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZV_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% execute_SMLSL_ZA_ZZV_2x1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZV_2x1 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% execute_SMLSL_ZA_ZZV_4x1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZV_4x1 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% execute_SMLSL_ZA_ZZW_2x2)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZW_2x2 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSL_ZA_ZZW_4x4)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZW_4x4 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZi_1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMLSL_ZA_ZZi_1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMLSL_ZA_ZZi_1 := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZi_1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZi_2xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMLSL_ZA_ZZi_2xi)
+    : g_respF% decode_SMLSL_ZA_ZZi_2xi := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZi_2xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMLSL_ZA_ZZi_4xi (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SMLSL_ZA_ZZi_4xi)
+    : g_respF% decode_SMLSL_ZA_ZZi_4xi := by
+  intros; g_unfoldF decode_SMLSL_ZA_ZZi_4xi
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0,
+    1, 57]
+
+theorem decode_SMMLA_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% execute_SMMLA_Z_ZZZ__)
+    (h1 : g_respF% HaveInt8MatMulExt)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMMLA_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SMMLA_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMOPA_ZA32_PP_ZZ_16 (L : FLaws)
+    (h0 : g_respF% execute_SMOPA_ZA32_PP_ZZ_16)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPA_ZA32_PP_ZZ_16 := by
+  intros; g_unfoldF decode_SMOPA_ZA32_PP_ZZ_16
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 0, 1, 48, 57]
+
+theorem decode_SMOPA_ZA_PP_ZZ_32 (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMOPA_ZA_PP_ZZ_32)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPA_ZA_PP_ZZ_32 := by
+  intros; g_unfoldF decode_SMOPA_ZA_PP_ZZ_32
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SMOPA_ZA_PP_ZZ_64 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SMOPA_ZA_PP_ZZ_64)
+    (h2 : g_respF% HaveSMEI16I64)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPA_ZA_PP_ZZ_64 := by
+  intros; g_unfoldF decode_SMOPA_ZA_PP_ZZ_64
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SMOPS_ZA32_PP_ZZ_16 (L : FLaws)
+    (h0 : g_respF% execute_SMOPS_ZA32_PP_ZZ_16)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPS_ZA32_PP_ZZ_16 := by
+  intros; g_unfoldF decode_SMOPS_ZA32_PP_ZZ_16
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 0, 1, 48, 57]
+
+theorem decode_SMOPS_ZA_PP_ZZ_32 (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMOPS_ZA_PP_ZZ_32)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPS_ZA_PP_ZZ_32 := by
+  intros; g_unfoldF decode_SMOPS_ZA_PP_ZZ_32
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SMOPS_ZA_PP_ZZ_64 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSMEI16I64)
+    (h2 : g_respF% execute_SMOPS_ZA_PP_ZZ_64)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMOPS_ZA_PP_ZZ_64 := by
+  intros; g_unfoldF decode_SMOPS_ZA_PP_ZZ_64
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 6, 4,
+    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SMULH_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SMULH_Z_P_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULH_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SMULH_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULH_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMULH_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULH_Z_ZZ__ := by
+  intros; g_unfoldF decode_SMULH_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMULLB_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULLB_Z_ZZ__ := by
+  intros; g_unfoldF decode_SMULLB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLB_Z_ZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SMULLB_Z_ZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULLB_Z_ZZi_D := by
+  intros; g_unfoldF decode_SMULLB_Z_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLB_Z_ZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SMULLB_Z_ZZi_S)
+    : g_respF% decode_SMULLB_Z_ZZi_S := by
+  intros; g_unfoldF decode_SMULLB_Z_ZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMULLT_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULLT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SMULLT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLT_Z_ZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SMULLT_Z_ZZi_D)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULLT_Z_ZZi_D := by
+  intros; g_unfoldF decode_SMULLT_Z_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SMULLT_Z_ZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SMULLT_Z_ZZi_S)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SMULLT_Z_ZZi_S := by
+  intros; g_unfoldF decode_SMULLT_Z_ZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SPLICE_Z_P_ZZ_Con (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SPLICE_Z_P_ZZ_Con)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SPLICE_Z_P_ZZ_Con := by
+  intros; g_unfoldF decode_SPLICE_Z_P_ZZ_Con
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SPLICE_Z_P_ZZ_Des (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SPLICE_Z_P_ZZ_Des)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SPLICE_Z_P_ZZ_Des := by
+  intros; g_unfoldF decode_SPLICE_Z_P_ZZ_Des
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQABS_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQABS_Z_P_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQABS_Z_P_Z__ := by
+  intros; g_unfoldF decode_SQABS_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQADD_Z_P_ZZ__ (L : FLaws)
+    (h0 : g_respF% execute_SQADD_Z_P_ZZ__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQADD_Z_P_ZZ__ := by
+  intros; g_unfoldF decode_SQADD_Z_P_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQADD_Z_ZI__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQADD_Z_ZI__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQADD_Z_ZI__ := by
+  intros; g_unfoldF decode_SQADD_Z_ZI__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQADD_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQADD_Z_ZZ__)
+    : g_respF% decode_SQADD_Z_ZZ__ := by
+  intros; g_unfoldF decode_SQADD_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCADD_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQCADD_Z_ZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCADD_Z_ZZ__ := by
+  intros; g_unfoldF decode_SQCADD_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTN_Z_MZ2__ (L : FLaws)
+    (h0 : g_respF% execute_SQCVTN_Z_MZ2__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2p1)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVTN_Z_MZ2__ := by
+  intros; g_unfoldF decode_SQCVTN_Z_MZ2__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTN_Z_MZ4__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h3 : g_respF% execute_SQCVTN_Z_MZ4__)
+    : g_respF% decode_SQCVTN_Z_MZ4__ := by
+  intros; g_unfoldF decode_SQCVTN_Z_MZ4__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTUN_Z_MZ2__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSVE2p1)
+    (h2 : g_respF% execute_SQCVTUN_Z_MZ2__)
+    (h3 : g_respF% HaveSME2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVTUN_Z_MZ2__ := by
+  intros; g_unfoldF decode_SQCVTUN_Z_MZ2__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTUN_Z_MZ4__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SQCVTUN_Z_MZ4__)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVTUN_Z_MZ4__ := by
+  intros; g_unfoldF decode_SQCVTUN_Z_MZ4__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTU_Z_MZ2__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SQCVTU_Z_MZ2__)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVTU_Z_MZ2__ := by
+  intros; g_unfoldF decode_SQCVTU_Z_MZ2__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVTU_Z_MZ4__ (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SQCVTU_Z_MZ4__)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVTU_Z_MZ4__ := by
+  intros; g_unfoldF decode_SQCVTU_Z_MZ4__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVT_Z_MZ2__ (L : FLaws)
+    (h0 : g_respF% execute_SQCVT_Z_MZ2__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVT_Z_MZ2__ := by
+  intros; g_unfoldF decode_SQCVT_Z_MZ2__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6,
+    4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQCVT_Z_MZ4__ (L : FLaws)
+    (h0 : g_respF% execute_SQCVT_Z_MZ4__)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQCVT_Z_MZ4__ := by
+  intros; g_unfoldF decode_SQCVT_Z_MZ4__
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47, 47, 6, 61, 6, 4, 4, 11, 71, 47,
+    47, 6, 61, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDECB_R_RS_SX (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_SQDECB_R_RS_SX)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECB_R_RS_SX := by
+  intros; g_unfoldF decode_SQDECB_R_RS_SX
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECB_R_RS_X (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_SQDECB_R_RS_X)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECB_R_RS_X := by
+  intros; g_unfoldF decode_SQDECB_R_RS_X
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECD_R_RS_SX (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDECD_R_RS_SX)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECD_R_RS_SX := by
+  intros; g_unfoldF decode_SQDECD_R_RS_SX
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECD_R_RS_X (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDECD_R_RS_X)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECD_R_RS_X := by
+  intros; g_unfoldF decode_SQDECD_R_RS_X
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECD_Z_ZS__ (L : FLaws)
+    (h0 : g_respF% execute_SQDECD_Z_ZS__)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECD_Z_ZS__ := by
+  intros; g_unfoldF decode_SQDECD_Z_ZS__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SQDECH_R_RS_SX (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_SQDECH_R_RS_SX)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECH_R_RS_SX := by
+  intros; g_unfoldF decode_SQDECH_R_RS_SX
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECH_R_RS_X (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDECH_R_RS_X)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECH_R_RS_X := by
+  intros; g_unfoldF decode_SQDECH_R_RS_X
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECH_Z_ZS__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDECH_Z_ZS__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECH_Z_ZS__ := by
+  intros; g_unfoldF decode_SQDECH_Z_ZS__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SQDECP_R_P_R_SX (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQDECP_R_P_R_SX)
+    : g_respF% decode_SQDECP_R_P_R_SX := by
+  intros; g_unfoldF decode_SQDECP_R_P_R_SX
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDECP_R_P_R_X (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQDECP_R_P_R_X)
+    : g_respF% decode_SQDECP_R_P_R_X := by
+  intros; g_unfoldF decode_SQDECP_R_P_R_X
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDECP_Z_P_Z__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% execute_SQDECP_Z_P_Z__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECP_Z_P_Z__ := by
+  intros; g_unfoldF decode_SQDECP_Z_P_Z__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDECW_R_RS_SX (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_SQDECW_R_RS_SX)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECW_R_RS_SX := by
+  intros; g_unfoldF decode_SQDECW_R_RS_SX
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECW_R_RS_X (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% HaveSVE)
+    (h2 : g_respF% execute_SQDECW_R_RS_X)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDECW_R_RS_X := by
+  intros; g_unfoldF decode_SQDECW_R_RS_X
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_SQDECW_Z_ZS__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQDECW_Z_ZS__)
+    : g_respF% decode_SQDECW_Z_ZS__ := by
+  intros; g_unfoldF decode_SQDECW_Z_ZS__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 48, 70, 11, 71,
+    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11,
+    71, 47, 47, 6, 4, 4, 0, 1, 48, 57]
+
+theorem decode_SQDMLALBT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQDMLALBT_Z_ZZZ__)
+    : g_respF% decode_SQDMLALBT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLALBT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMLALB_Z_ZZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLALB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLALB_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALB_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SQDMLALB_Z_ZZZi_D)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLALB_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SQDMLALB_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALB_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    (h4 : g_respF% execute_SQDMLALB_Z_ZZZi_S)
+    : g_respF% decode_SQDMLALB_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SQDMLALB_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMLALT_Z_ZZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLALT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLALT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALT_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMLALT_Z_ZZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLALT_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SQDMLALT_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLALT_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMLALT_Z_ZZZi_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLALT_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SQDMLALT_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLBT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SQDMLSLBT_Z_ZZZ__)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLBT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLSLBT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLB_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMLSLB_Z_ZZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLB_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLSLB_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLB_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% execute_SQDMLSLB_Z_ZZZi_D)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLB_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SQDMLSLB_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLB_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMLSLB_Z_ZZZi_S)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLB_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SQDMLSLB_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLT_Z_ZZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMLSLT_Z_ZZZ__)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLT_Z_ZZZ__ := by
+  intros; g_unfoldF decode_SQDMLSLT_Z_ZZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLT_Z_ZZZi_D (L : FLaws)
+    (h0 : g_respF% execute_SQDMLSLT_Z_ZZZi_D)
+    (h1 : g_respF% HaveSME)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLT_Z_ZZZi_D := by
+  intros; g_unfoldF decode_SQDMLSLT_Z_ZZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMLSLT_Z_ZZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMLSLT_Z_ZZZi_S)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMLSLT_Z_ZZZi_S := by
+  intros; g_unfoldF decode_SQDMLSLT_Z_ZZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_MZ_ZZV_2x1 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% execute_SQDMULH_MZ_ZZV_2x1)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_MZ_ZZV_2x1 := by
+  intros; g_unfoldF decode_SQDMULH_MZ_ZZV_2x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_MZ_ZZV_4x1 (L : FLaws)
+    (h0 : g_respF% execute_SQDMULH_MZ_ZZV_4x1)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSME2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_MZ_ZZV_4x1 := by
+  intros; g_unfoldF decode_SQDMULH_MZ_ZZV_4x1
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_MZ_ZZW_2x2 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% execute_SQDMULH_MZ_ZZW_2x2)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_MZ_ZZW_2x2 := by
+  intros; g_unfoldF decode_SQDMULH_MZ_ZZW_2x2
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_MZ_ZZW_4x4 (L : FLaws)
+    (h0 : g_respF% CurrentVL_read)
+    (h1 : g_respF% HaveSME2)
+    (h2 : g_respF% execute_SQDMULH_MZ_ZZW_4x4)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_MZ_ZZW_4x4 := by
+  intros; g_unfoldF decode_SQDMULH_MZ_ZZW_4x4
+  g_replay #[6, 4, 6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULH_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_Z_ZZ__ := by
+  intros; g_unfoldF decode_SQDMULH_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11, 71, 47, 47,
+    6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47,
+    47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_Z_ZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULH_Z_ZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_Z_ZZi_D := by
+  intros; g_unfoldF decode_SQDMULH_Z_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_Z_ZZi_H (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULH_Z_ZZi_H)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_Z_ZZi_H := by
+  intros; g_unfoldF decode_SQDMULH_Z_ZZi_H
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULH_Z_ZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMULH_Z_ZZi_S)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULH_Z_ZZi_S := by
+  intros; g_unfoldF decode_SQDMULH_Z_ZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULLB_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULLB_Z_ZZ__)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULLB_Z_ZZ__ := by
+  intros; g_unfoldF decode_SQDMULLB_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULLB_Z_ZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% execute_SQDMULLB_Z_ZZi_D)
+    (h2 : g_respF% CurrentVL_read)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULLB_Z_ZZi_D := by
+  intros; g_unfoldF decode_SQDMULLB_Z_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULLB_Z_ZZi_S (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULLB_Z_ZZi_S)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULLB_Z_ZZi_S := by
+  intros; g_unfoldF decode_SQDMULLB_Z_ZZi_S
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULLT_Z_ZZ__ (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% execute_SQDMULLT_Z_ZZ__)
+    (h3 : g_respF% HaveSVE2)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULLT_Z_ZZ__ := by
+  intros; g_unfoldF decode_SQDMULLT_Z_ZZ__
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4,
+    11, 71, 47, 47, 6, 4, 4, 0, 1, 57]
+
+theorem decode_SQDMULLT_Z_ZZi_D (L : FLaws)
+    (h0 : g_respF% HaveSME)
+    (h1 : g_respF% CurrentVL_read)
+    (h2 : g_respF% HaveSVE2)
+    (h3 : g_respF% execute_SQDMULLT_Z_ZZi_D)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_SQDMULLT_Z_ZZi_D := by
+  intros; g_unfoldF decode_SQDMULLT_Z_ZZi_D
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71, 47,
+    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71,
+    47, 47, 6, 4, 4, 0, 1, 57]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

@@ -2,8 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0058
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0056
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -13,9 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem HandleExternalReadAbort (L : FLaws)
-    : g_respF% HandleExternalReadAbort :=
-  ok.ArmFull.Functions.HandleExternalReadAbort L ( HandleExternalAbort L)
+theorem PMUEvent (L : FLaws)
+    : g_respF% PMUEvent :=
+  ok.ArmFull.Functions.PMUEvent L ( PMUEvent__1 L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

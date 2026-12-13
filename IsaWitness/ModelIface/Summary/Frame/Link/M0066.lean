@@ -4,17 +4,10 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0053
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0059
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0064
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0052
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0063
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -24,14 +17,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_MemSingle_set__1 (L : FLaws)
-    : g_respF% AArch64_MemSingle_set__1 :=
-  ok.ArmFull.Functions.AArch64_MemSingle_set__1 L ( AArch64_TagCheckFault L) ( HaveLSE2Ext L) (
-    PhysMemWrite L) ( AlignmentFault L) ( AArch64_Abort L) ( AllInAlignedQuantity L) ( HaveTME L) (
-    undefined_PhysMemRetStatus L) ( ConstrainUnpredictableBool L) ( FailTransaction L) (
-    SPESampleLoadStore L) ( AArch64_AccessIsTagChecked L) ( AArch64_CheckTag L) (
-    MemHasTransactionalAccess L) ( HaveMTE2Ext L) ( AArch64_TranslateAddress L) (
-    HandleExternalWriteAbort L) ( __IMPDEF_boolean L)
+theorem BranchTo (L : FLaws)
+    : g_respF% BranchTo :=
+  ok.ArmFull.Functions.BranchTo L ( HaveBRBExt L) ( BRBEBranch L) ( Hint_Branch L) ( UsingAArch32 L)
+    ( AArch64_BranchAddr L) ( HaveStatisticalProfiling L) ( SPEBranch L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

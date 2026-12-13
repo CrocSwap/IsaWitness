@@ -3,11 +3,11 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0041
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -17,10 +17,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem CheckExceptionCatch (L : FLaws)
-    : g_respF% CheckExceptionCatch :=
-  ok.ArmFull.Functions.CheckExceptionCatch L ( Havev8p8Debug L) ( Halt L) ( EDECCR_read L) (
-    HaltingAllowed L) ( SecurityStateAtEL L) ( HaveExtendedECDebugEvents L)
+theorem CurrentNSVL_read (L : FLaws)
+    : g_respF% CurrentNSVL_read :=
+  ok.ArmFull.Functions.CurrentNSVL_read L ( __ArmCertRequireVectorLength L) ( HaveEL L) ( IsInHost
+    L) ( EL2Enabled L) ( ImplementedSVEVectorLength L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

@@ -2,24 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -29,54 +15,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_GenerateDebugExceptionsFrom (L : FLaws)
-    : g_respF% AArch64_GenerateDebugExceptionsFrom :=
-  ok.ArmFull.Functions.AArch64_GenerateDebugExceptionsFrom L ( HaveEL L) ( ELUsingAArch32 L) (
-    DoubleLockStatus L) ( IsSecureEL2Enabled L) ( Halted L) ( SDER32_EL3_read L)
-
-theorem AArch64_DecodeDescriptorType (L : FLaws)
-    : g_respF% AArch64_DecodeDescriptorType :=
-  ok.ArmFull.Functions.AArch64_DecodeDescriptorType L ( AArch64_BlockDescSupported L) (
-    undefined_DescriptorType L)
-
-theorem AArch64_IncrementEventCounter (L : FLaws)
-    : g_respF% AArch64_IncrementEventCounter :=
-  ok.ArmFull.Functions.AArch64_IncrementEventCounter L ( HavePMUv3p5 L) ( PMUEvent__2 L) (
-    PMUCountValue L) ( PMUCounterIsHyp L) ( GetNumEventCounters L)
-
-theorem AArch64_OAOutOfRange (L : FLaws)
-    : g_respF% AArch64_OAOutOfRange :=
-  ok.ArmFull.Functions.AArch64_OAOutOfRange L ( AArch64_PhysicalAddressSize L)
-
-theorem AArch64_S2TxSZFaults (L : FLaws)
-    : g_respF% AArch64_S2TxSZFaults :=
-  ok.ArmFull.Functions.AArch64_S2TxSZFaults L ( Have52BitPAExt L) ( AArch64_S2MinTxSZ L) (
-    AArch64_MaxTxSZ L) ( __IMPDEF_boolean L)
-
-theorem C27bConstrainControl (L : FLaws)
-    : g_respF% C27bConstrainControl :=
-  ok.ArmFull.Functions.C27bConstrainControl L ( C27bReservedControl L) ( C27bSelect L)
-
-theorem ELFromM32 (L : FLaws)
-    : g_respF% ELFromM32 :=
-  ok.ArmFull.Functions.ELFromM32 L ( EffectiveSCR_EL3_NS L) ( BadMode L) ( HaveEL L) (
-    EffectiveSCR_EL3_NSE L) ( SCR_GEN_read L) ( __UNKNOWN_bits L) ( HaveRME L) ( HaveAArch64 L)
-
-theorem IsContextMatchingBreakpoint (L : FLaws)
-    : g_respF% IsContextMatchingBreakpoint :=
-  ok.ArmFull.Functions.IsContextMatchingBreakpoint L ( ContextMatchingBreakpointRange L)
-
-theorem ProfilingBufferOwner (L : FLaws)
-    : g_respF% ProfilingBufferOwner :=
-  ok.ArmFull.Functions.ProfilingBufferOwner L ( SecureOnlyImplementation L) ( HaveSecureEL2Ext L) (
-    ConstrainUnpredictableBits L) ( HaveEL L) ( undefined_SecurityState L) ( IsSecureEL2Enabled L) (
-    HaveRME L)
-
-theorem PMUOverflowCondition (L : FLaws)
-    : g_respF% PMUOverflowCondition :=
-  ok.ArmFull.Functions.PMUOverflowCondition L ( HavePMUv3ICNTR L) ( PMOVSR_read L) ( PMUCounterIsHyp
-    L) ( HDCR_read L) ( PMCR_read L) ( PMCNTENCLR_read L) ( GetNumEventCounters L) ( HaveAArch64 L)
-    ( PMINTENCLR_read L)
+theorem ImpDefInt (L : FLaws)
+    : g_respF% ImpDefInt :=
+  ok.ArmFull.Functions.ImpDefInt L ( getNumWatchpoints L) ( getNumCtxBreakpoints L) (
+    getNumBreakpoints L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

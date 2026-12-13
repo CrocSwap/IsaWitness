@@ -3,13 +3,12 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0045
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0041
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -19,12 +18,11 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_InstructionAbort (L : FLaws)
-    : g_respF% AArch64_InstructionAbort :=
-  ok.ArmFull.Functions.AArch64_InstructionAbort L ( AArch64_SyncExternalAbortTarget L) (
-    IsExternalAbort__1 L) ( HaveDoubleFaultExt L) ( EL2Enabled L) ( AArch64_RouteToSErrorOffset L) (
-    ThisInstrAddr L) ( AArch64_AbortSyndrome L) ( IsSecondStage L) ( HaveRME L) ( take_exception L)
-    ( AArch64_TakeException L)
+theorem AArch32_IsFPEnabled (L : FLaws)
+    : g_respF% AArch32_IsFPEnabled :=
+  ok.ArmFull.Functions.AArch32_IsFPEnabled L ( CurrentSecurityState L) ( CPACR_read__1 L) ( HaveEL
+    L) ( ELUsingAArch32 L) ( HCPTR_read L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) (
+    AArch64_IsFPEnabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

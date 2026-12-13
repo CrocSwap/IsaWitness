@@ -2,13 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0045
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0042
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -18,10 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_WatchpointException (L : FLaws)
-    : g_respF% AArch64_WatchpointException :=
-  ok.ArmFull.Functions.AArch64_WatchpointException L ( HaveNV2Ext L) ( EL2Enabled L) ( ThisInstrAddr
-    L) ( AArch64_AbortSyndrome L) ( undefined_ExceptionRecord L) ( AArch64_TakeException L)
+theorem IncrementInstructionCounter (L : FLaws)
+    : g_respF% IncrementInstructionCounter :=
+  ok.ArmFull.Functions.IncrementInstructionCounter L ( CountPMUEvents L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

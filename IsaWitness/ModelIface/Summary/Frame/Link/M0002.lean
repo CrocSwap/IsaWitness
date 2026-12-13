@@ -5,27 +5,28 @@ public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -47,6 +48,10 @@ theorem AArch32_IsExclusiveVA (L : FLaws)
     : g_respF% AArch32_IsExclusiveVA :=
   ok.ArmFull.Functions.AArch32_IsExclusiveVA L ( __UNKNOWN_boolean L)
 
+theorem AArch32_HaveHPDExt (L : FLaws)
+    : g_respF% AArch32_HaveHPDExt :=
+  ok.ArmFull.Functions.AArch32_HaveHPDExt L ( IsFeatureImplemented L)
+
 theorem AArch32_PAROuterAttrs (L : FLaws)
     : g_respF% AArch32_PAROuterAttrs :=
   ok.ArmFull.Functions.AArch32_PAROuterAttrs L ( __UNKNOWN_bits L)
@@ -58,10 +63,6 @@ theorem AArch32_ReportedInnerAttrs (L : FLaws)
 theorem AArch32_ReportedOuterAttrs (L : FLaws)
     : g_respF% AArch32_ReportedOuterAttrs :=
   ok.ArmFull.Functions.AArch32_ReportedOuterAttrs L ( __UNKNOWN_bits L)
-
-theorem AArch32_HaveHPDExt (L : FLaws)
-    : g_respF% AArch32_HaveHPDExt :=
-  ok.ArmFull.Functions.AArch32_HaveHPDExt L ( IsFeatureImplemented L)
 
 theorem AArch64_EncodeAsyncErrorSyndrome (L : FLaws)
     : g_respF% AArch64_EncodeAsyncErrorSyndrome :=
@@ -83,10 +84,6 @@ theorem AArch64_S1POR (L : FLaws)
     : g_respF% AArch64_S1POR :=
   ok.ArmFull.Functions.AArch64_S1POR L ( undefined_S1PORType L)
 
-theorem AArch64_HaveHPDExt (L : FLaws)
-    : g_respF% AArch64_HaveHPDExt :=
-  ok.ArmFull.Functions.AArch64_HaveHPDExt L ( IsFeatureImplemented L)
-
 theorem AArch64_S2DirectBasePermissions (L : FLaws)
     : g_respF% AArch64_S2DirectBasePermissions :=
   ok.ArmFull.Functions.AArch64_S2DirectBasePermissions L ( undefined_S2AccessControls L)
@@ -98,6 +95,10 @@ theorem AArch64_S2InconsistentSL (L : FLaws)
 theorem AArch64_S2IndirectBasePermissions (L : FLaws)
     : g_respF% AArch64_S2IndirectBasePermissions :=
   ok.ArmFull.Functions.AArch64_S2IndirectBasePermissions L ( undefined_S2AccessControls L)
+
+theorem AArch64_HaveHPDExt (L : FLaws)
+    : g_respF% AArch64_HaveHPDExt :=
+  ok.ArmFull.Functions.AArch64_HaveHPDExt L ( IsFeatureImplemented L)
 
 theorem AArch64_S2OverlayPermissions (L : FLaws)
     : g_respF% AArch64_S2OverlayPermissions :=
@@ -503,10 +504,6 @@ theorem HaveAArch32 (L : FLaws)
 theorem HaveAArch32BF16Ext (L : FLaws)
     : g_respF% HaveAArch32BF16Ext :=
   ok.ArmFull.Functions.HaveAArch32BF16Ext L ( IsFeatureImplemented L)
-
-theorem HaveAArch32EL (L : FLaws)
-    : g_respF% HaveAArch32EL :=
-  ok.ArmFull.Functions.HaveAArch32EL L ( IsFeatureImplemented L)
 
 theorem HaveAArch32Int8MatMulExt (L : FLaws)
     : g_respF% HaveAArch32Int8MatMulExt :=
@@ -1092,10 +1089,6 @@ theorem HaveStatisticalProfilingv1p1 (L : FLaws)
     : g_respF% HaveStatisticalProfilingv1p1 :=
   ok.ArmFull.Functions.HaveStatisticalProfilingv1p1 L ( IsFeatureImplemented L)
 
-theorem HaveStatisticalProfilingv1p2 (L : FLaws)
-    : g_respF% HaveStatisticalProfilingv1p2 :=
-  ok.ArmFull.Functions.HaveStatisticalProfilingv1p2 L ( IsFeatureImplemented L)
-
 theorem HaveStatisticalProfilingv1p4 (L : FLaws)
     : g_respF% HaveStatisticalProfilingv1p4 :=
   ok.ArmFull.Functions.HaveStatisticalProfilingv1p4 L ( IsFeatureImplemented L)
@@ -1143,10 +1136,6 @@ theorem Havev8p4Debug (L : FLaws)
 theorem Havev8p8Debug (L : FLaws)
     : g_respF% Havev8p8Debug :=
   ok.ArmFull.Functions.Havev8p8Debug L ( IsFeatureImplemented L)
-
-theorem Havev8p9Debug (L : FLaws)
-    : g_respF% Havev8p9Debug :=
-  ok.ArmFull.Functions.Havev8p9Debug L ( IsFeatureImplemented L)
 
 theorem IRQPending (L : FLaws)
     : g_respF% IRQPending :=

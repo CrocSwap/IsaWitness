@@ -2,15 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0041
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0048
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0049
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0050
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0051
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0052
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -20,11 +15,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_Abort (L : FLaws)
-    : g_respF% AArch64_Abort :=
-  ok.ArmFull.Functions.AArch64_Abort L ( IsDebugException L) ( ReportAsGPCException L) (
-    TakeGPCException L) ( UsingAArch32 L) ( AArch64_DataAbort L) ( AArch64_VectorCatchException L) (
-    AArch64_WatchpointException L) ( AArch64_BreakpointException L) ( AArch64_InstructionAbort L)
+theorem IsFPEnabled (L : FLaws)
+    : g_respF% IsFPEnabled :=
+  ok.ArmFull.Functions.IsFPEnabled L ( AArch32_IsFPEnabled L) ( ELUsingAArch32 L) (
+    AArch64_IsFPEnabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

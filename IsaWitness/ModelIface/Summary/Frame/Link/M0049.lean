@@ -3,11 +3,10 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0045
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0043
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0044
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -17,10 +16,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_BreakpointException (L : FLaws)
-    : g_respF% AArch64_BreakpointException :=
-  ok.ArmFull.Functions.AArch64_BreakpointException L ( EL2Enabled L) ( ThisInstrAddr L) (
-    __UNKNOWN_bits L) ( AArch64_AbortSyndrome L) ( AArch64_TakeException L)
+theorem CurrentVL_read (L : FLaws)
+    : g_respF% CurrentVL_read :=
+  ok.ArmFull.Functions.CurrentVL_read L ( CurrentNSVL_read L) ( HaveSME L) (
+    __ArmCertRequireVectorLength L) ( CurrentSVL_read L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

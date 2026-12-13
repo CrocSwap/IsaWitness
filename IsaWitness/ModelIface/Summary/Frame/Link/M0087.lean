@@ -2,13 +2,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0046
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0083
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -18,11 +19,12 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem GCSPUSHX_SysOpsWrite_c023a281d843c45a (L : FLaws)
-    : g_respF% GCSPUSHX_SysOpsWrite_c023a281d843c45a :=
-  ok.ArmFull.Functions.GCSPUSHX_SysOpsWrite_c023a281d843c45a L ( GCSPUSHX L) ( EXLOCKException L) (
-    HaveEL L) ( GetCurrentEXLOCKEN L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
-    IsFeatureImplemented L) ( Halted L)
+theorem AArch64_InstructionAbort (L : FLaws)
+    : g_respF% AArch64_InstructionAbort :=
+  ok.ArmFull.Functions.AArch64_InstructionAbort L ( AArch64_SyncExternalAbortTarget L) (
+    IsExternalAbort__1 L) ( HaveDoubleFaultExt L) ( EL2Enabled L) ( AArch64_RouteToSErrorOffset L) (
+    ThisInstrAddr L) ( AArch64_AbortSyndrome L) ( IsSecondStage L) ( HaveRME L) ( take_exception L)
+    ( AArch64_TakeException L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

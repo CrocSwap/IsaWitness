@@ -2,14 +2,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -19,11 +16,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem SecurityStateAtEL (L : FLaws)
-    : g_respF% SecurityStateAtEL :=
-  ok.ArmFull.Functions.SecurityStateAtEL L ( EffectiveSCR_EL3_NS L) ( SecureOnlyImplementation L) (
-    HaveSecureEL2Ext L) ( Unreachable L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L) ( HaveRME
-    L)
+theorem IsSecureBelowEL3 (L : FLaws)
+    : g_respF% IsSecureBelowEL3 :=
+  ok.ArmFull.Functions.IsSecureBelowEL3 L ( HaveSecureEL2Ext L) ( HaveEL L) ( SCR_GEN_read L) (
+    HaveAArch64 L) ( __IMPDEF_boolean L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

@@ -2,25 +2,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0043
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -30,18 +17,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_TakeException (L : FLaws)
-    : g_respF% AArch64_TakeException :=
-  ok.ArmFull.Functions.AArch64_TakeException L ( BranchTo L) ( HaveNV2Ext L) (
-    TakeUnmaskedPhysicalSErrorInterrupts L) ( HaveSME L) ( HaveBRBExt L) ( VBAR_read__1 L) (
-    HaveBTIExt L) ( HaveDoubleFaultExt L) ( InsertIESBBeforeException L) ( GetPSRFromPSTATE L) (
-    VBAR_read L) ( HaveEL L) ( AArch64_TakeExceptionInDebugState L) ( ELUsingAArch32 L) ( SCTLR_read
-    L) ( ResetSVEState L) ( HavePANExt L) ( UsingAArch32 L) ( GetCurrentEXLOCKEN L) ( IsInHost L) (
-    HaveTME L) ( MaybeZeroSVEUppers L) ( EL2Enabled L) ( BRBEException L) ( HaveGCS L) (
-    ConstrainUnpredictableBool L) ( HaveIESB L) ( FailTransaction L) ( undefined_TMFailure L) (
-    HaveSSBSExt L) ( HaveUAOExt L) ( AArch64_ReportException L) ( HaveMTEExt L) ( SCTLR_read__1 L) (
-    HaveFeatNMI L) ( AArch64_MaybeZeroRegisterUppers L) ( Halted L) ( EndOfInstruction L) (
-    ELIsInHost L) ( CheckExceptionCatch L) ( HaveNVExt L) ( SPSR_set L) ( ELR_set__1 L)
+theorem IsOriginalSVEEnabled (L : FLaws)
+    : g_respF% IsOriginalSVEEnabled :=
+  ok.ArmFull.Functions.IsOriginalSVEEnabled L ( HaveEL L) ( ELUsingAArch32 L) ( IsInHost L) (
+    EL2Enabled L) ( HaveVirtHostExt L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

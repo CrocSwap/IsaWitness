@@ -2,14 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -19,11 +15,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem BRBEBranch (L : FLaws)
-    : g_respF% BRBEBranch :=
-  ok.ArmFull.Functions.BRBEBranch L ( BranchRecordAllowed L) ( PMUEvent L) ( BRBEMispredictAllowed
-    L) ( FilterBranchRecord L) ( UpdateBranchRecordBuffer L) ( BranchEncCycleCount L) ( Unreachable
-    L) ( HaveTME L) ( PC_read L)
+theorem EL2Enabled (L : FLaws)
+    : g_respF% EL2Enabled :=
+  ok.ArmFull.Functions.EL2Enabled L ( HaveEL L) ( SCR_GEN_read L) ( IsSecureEL2Enabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

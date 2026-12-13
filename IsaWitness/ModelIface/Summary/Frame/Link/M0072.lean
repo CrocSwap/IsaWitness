@@ -4,12 +4,16 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0066
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0069
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0070
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -19,12 +23,14 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem Mem_set__2 (L : FLaws)
-    : g_respF% Mem_set__2 :=
-  ok.ArmFull.Functions.Mem_set__2 L ( AArch64_UnalignedAccessFaults L) ( HaveLSE2Ext L) (
-    HaveLRCPC3Ext L) ( BigEndian L) ( AlignmentFault L) ( AArch64_Abort L) ( AArch64_MemSingle_set
-    L) ( AllInAlignedQuantity L) ( ConstrainUnpredictable L) ( AArch64_MemSingle_set__1 L) (
-    undefined_Constraint L)
+theorem Halt__1 (L : FLaws)
+    : g_respF% Halt__1 :=
+  ok.ArmFull.Functions.Halt__1 L ( CurrentSecurityState L) ( DSPSR2_write L) ( DLR_write L) (
+    DSPSR_write L) ( EDSCR_read L) ( HaveBTIExt L) ( ExternalRootInvasiveDebugEnabled L) (
+    GetPSRFromPSTATE L) ( HaveEL L) ( UsingAArch32 L) ( HaveTME L) ( ConstrainUnpredictableBool L) (
+    FailTransaction L) ( UpdateEDSCRFields L) ( ThisInstrAddr L) (
+    ExternalSecureInvasiveDebugEnabled L) ( __UNKNOWN_bits L) ( Havev8p9Debug L) ( HaveRME L) (
+    EndOfInstruction L) ( EDSCR_write L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

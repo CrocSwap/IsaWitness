@@ -2,16 +2,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0021
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -21,14 +14,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem CountPMUEvents (L : FLaws)
-    : g_respF% CountPMUEvents :=
-  ok.ArmFull.Functions.CountPMUEvents L ( CurrentSecurityState L) ( PMCNTENSET_read L) (
-    HavePMUv3ICNTR L) ( HiLoPMUOverflow L) ( HaveSecureEL2Ext L) ( PMCCFILTR_read L) ( HavePMUv3p5
-    L) ( HaveEL L) ( ELUsingAArch32 L) ( PMEVTYPER_read L) ( HavePMUv3p7 L) ( PMUCounterIsHyp L) (
-    HDCR_read L) ( HaveNoSecurePMUDisableOverride L) ( PMCR_read L) ( HaveHPMDExt L) ( HaveRME L) (
-    GetNumEventCounters L) ( HaveAArch64 L) ( SDER_read L) ( Halted L) ( SDER32_EL3_read L) (
-    ExternalSecureNoninvasiveDebugEnabled L)
+theorem ELUsingAArch32 (L : FLaws)
+    : g_respF% ELUsingAArch32 :=
+  ok.ArmFull.Functions.ELUsingAArch32 L ( ELStateUsingAArch32 L) ( IsSecureBelowEL3 L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

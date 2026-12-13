@@ -2,13 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0032
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -18,10 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem FailTransaction__1 (L : FLaws)
-    : g_respF% FailTransaction__1 :=
-  ok.ArmFull.Functions.FailTransaction__1 L ( BranchTo L) ( BranchRecordAllowed L) ( HaveBRBExt L) (
-    X_set L) ( RestoreTransactionCheckpoint L) ( EndOfInstruction L)
+theorem HiLoPMUOverflow (L : FLaws)
+    : g_respF% HiLoPMUOverflow :=
+  ok.ArmFull.Functions.HiLoPMUOverflow L ( PMUOverflowCondition L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

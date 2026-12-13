@@ -2,7 +2,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 @[expose] public section
 set_option Elab.async false
@@ -13,9 +15,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem IncrementInstructionCounter (L : FLaws)
-    : g_respF% IncrementInstructionCounter :=
-  ok.ArmFull.Functions.IncrementInstructionCounter L ( CountPMUEvents L)
+theorem HaveSecureState (L : FLaws)
+    : g_respF% HaveSecureState :=
+  ok.ArmFull.Functions.HaveSecureState L ( SecureOnlyImplementation L) ( HaveSecureEL2Ext L) (
+    HaveEL L) ( HaveRME L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

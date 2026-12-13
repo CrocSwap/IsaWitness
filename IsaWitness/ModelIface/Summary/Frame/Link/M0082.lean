@@ -4,11 +4,46 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0042
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0060
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0062
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0075
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0077
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0079
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0080
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -18,10 +53,264 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem GCSPOPCX (L : FLaws)
-    : g_respF% GCSPOPCX :=
-  ok.ArmFull.Functions.GCSPOPCX L ( SPSR_read L) ( GCSEnabled L) ( CheckGCSExRecord L) (
-    GetCurrentEXLOCKEN L) ( ELR_read__1 L) ( X_read L) ( EndOfInstruction L)
+theorem AArch32_CheckForSVCTrap (L : FLaws)
+    : g_respF% AArch32_CheckForSVCTrap :=
+  ok.ArmFull.Functions.AArch32_CheckForSVCTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL L)
+    ( ELUsingAArch32 L) ( EL2Enabled L) ( ThisInstrAddr L) ( undefined_ExceptionRecord L) (
+    AArch64_TakeException L)
+
+theorem AArch32_TakeHVCException (L : FLaws)
+    : g_respF% AArch32_TakeHVCException :=
+  ok.ArmFull.Functions.AArch32_TakeHVCException L ( SSAdvance L) ( AArch32_EnterHypMode L) (
+    ExceptionSyndrome L) ( NextInstrAddr L) ( HaveEL L) ( ELUsingAArch32 L) ( AArch32_ITAdvance L)
+
+theorem AArch32_TakeSMCException (L : FLaws)
+    : g_respF% AArch32_TakeSMCException :=
+  ok.ArmFull.Functions.AArch32_TakeSMCException L ( SSAdvance L) ( NextInstrAddr L) ( HaveEL L) (
+    ELUsingAArch32 L) ( AArch32_EnterMonitorMode L) ( AArch32_ITAdvance L)
+
+theorem AArch32_TakeSVCException (L : FLaws)
+    : g_respF% AArch32_TakeSVCException :=
+  ok.ArmFull.Functions.AArch32_TakeSVCException L ( SSAdvance L) ( AArch32_EnterMode L) (
+    AArch32_EnterHypMode L) ( ExceptionSyndrome L) ( NextInstrAddr L) ( HCR_read L) ( EL2Enabled L)
+    ( AArch32_ITAdvance L) ( undefined_ExceptionRecord L)
+
+theorem AArch32_PMUCycle (L : FLaws)
+    : g_respF% AArch32_PMUCycle :=
+  ok.ArmFull.Functions.AArch32_PMUCycle L ( PMUEvent L) ( BRBEFreeze L) ( HavePMUv3 L) (
+    CountPMUEvents L) ( ShouldBRBEFreeze L) ( AArch32_IncrementEventCounter L) ( HDCR_read L) (
+    CheckForPMUOverflow L) ( PMCR_read L) ( GetNumEventCounters L) ( HaveAArch64 L) (
+    AArch64_PMUCycle L) ( AArch32_IncrementCycleCounter L)
+
+theorem AArch64_AArch32SystemAccessTrap (L : FLaws)
+    : g_respF% AArch64_AArch32SystemAccessTrap :=
+  ok.ArmFull.Functions.AArch64_AArch32SystemAccessTrap L ( ThisInstr L) ( HaveEL L) (
+    AArch64_AArch32SystemAccessTrapSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch32_TakeUndefInstrException__1 (L : FLaws)
+    : g_respF% AArch32_TakeUndefInstrException__1 :=
+  ok.ArmFull.Functions.AArch32_TakeUndefInstrException__1 L ( AArch32_EnterMode L) (
+    AArch32_EnterHypMode L) ( HCR_read L) ( EL2Enabled L) ( ThisInstrAddr L) ( CurrentInstrSet L)
+
+theorem AArch32_TakeHypTrapException__1 (L : FLaws)
+    : g_respF% AArch32_TakeHypTrapException__1 :=
+  ok.ArmFull.Functions.AArch32_TakeHypTrapException__1 L ( CurrentSecurityState L) (
+    AArch32_EnterHypMode L) ( HaveEL L) ( ELUsingAArch32 L) ( ThisInstrAddr L)
+
+theorem AArch32_TakeMonitorTrapException (L : FLaws)
+    : g_respF% AArch32_TakeMonitorTrapException :=
+  ok.ArmFull.Functions.AArch32_TakeMonitorTrapException L ( HaveEL L) ( ELUsingAArch32 L) (
+    AArch32_EnterMonitorMode L) ( ThisInstrAddr L) ( CurrentInstrSet L)
+
+theorem AArch64_AdvSIMDFPAccessTrap (L : FLaws)
+    : g_respF% AArch64_AdvSIMDFPAccessTrap :=
+  ok.ArmFull.Functions.AArch64_AdvSIMDFPAccessTrap L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( undefined_ExceptionRecord L) ( ConditionSyndrome L) ( AArch64_TakeException
+    L)
+
+theorem AArch64_CallSecureMonitor (L : FLaws)
+    : g_respF% AArch64_CallSecureMonitor :=
+  ok.ArmFull.Functions.AArch64_CallSecureMonitor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( HaveEL L) ( ELUsingAArch32 L) ( UsingAArch32 L) ( AArch32_ITAdvance L) (
+    AArch64_TakeException L)
+
+theorem AArch64_CallHypervisor (L : FLaws)
+    : g_respF% AArch64_CallHypervisor :=
+  ok.ArmFull.Functions.AArch64_CallHypervisor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( HaveEL L) ( UsingAArch32 L) ( AArch32_ITAdvance L) ( AArch64_TakeException L)
+
+theorem AArch64_CallSupervisor (L : FLaws)
+    : g_respF% AArch64_CallSupervisor :=
+  ok.ArmFull.Functions.AArch64_CallSupervisor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( UsingAArch32 L) ( EL2Enabled L) ( AArch32_ITAdvance L) (
+    AArch64_TakeException L)
+
+theorem AArch64_BranchTargetException (L : FLaws)
+    : g_respF% AArch64_BranchTargetException :=
+  ok.ArmFull.Functions.AArch64_BranchTargetException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_FPTrappedException (L : FLaws)
+    : g_respF% AArch64_FPTrappedException :=
+  ok.ArmFull.Functions.AArch64_FPTrappedException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( __UNKNOWN_bits L) ( AArch64_TakeException L) ( __IMPDEF_boolean L)
+
+theorem AArch64_CheckForSVCTrap (L : FLaws)
+    : g_respF% AArch64_CheckForSVCTrap :=
+  ok.ArmFull.Functions.AArch64_CheckForSVCTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL L)
+    ( ELUsingAArch32 L) ( UsingAArch32 L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    undefined_ExceptionRecord L) ( AArch64_TakeException L)
+
+theorem AArch64_CheckForSMCUndefOrTrap (L : FLaws)
+    : g_respF% AArch64_CheckForSMCUndefOrTrap :=
+  ok.ArmFull.Functions.AArch64_CheckForSMCUndefOrTrap L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( undefined_ExceptionRecord L) ( HaveNVExt L) (
+    AArch64_TakeException L)
+
+theorem AArch64_CheckForERetTrap (L : FLaws)
+    : g_respF% AArch64_CheckForERetTrap :=
+  ok.ArmFull.Functions.AArch64_CheckForERetTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL L)
+    ( EL2Enabled L) ( ThisInstrAddr L) ( HaveNVExt L) ( AArch64_TakeException L)
+
+theorem AArch64_CheckIllegalState (L : FLaws)
+    : g_respF% AArch64_CheckIllegalState :=
+  ok.ArmFull.Functions.AArch64_CheckIllegalState L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( undefined_ExceptionRecord L) ( AArch64_TakeException L)
+
+theorem AArch64_MonitorModeTrap (L : FLaws)
+    : g_respF% AArch64_MonitorModeTrap :=
+  ok.ArmFull.Functions.AArch64_MonitorModeTrap L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    IsSecureEL2Enabled L) ( AArch64_TakeException L)
+
+theorem AArch64_RaiseTagCheckFault (L : FLaws)
+    : g_respF% AArch64_RaiseTagCheckFault :=
+  ok.ArmFull.Functions.AArch64_RaiseTagCheckFault L ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_AbortSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch64_PACFailException (L : FLaws)
+    : g_respF% AArch64_PACFailException :=
+  ok.ArmFull.Functions.AArch64_PACFailException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_PCAlignmentFault (L : FLaws)
+    : g_respF% AArch64_PCAlignmentFault :=
+  ok.ArmFull.Functions.AArch64_PCAlignmentFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_S2Translate (L : FLaws)
+    : g_respF% AArch64_S2Translate :=
+  ok.ArmFull.Functions.AArch64_S2Translate L ( StageOA L) ( S2CombineS1MemAttrs L) (
+    AArch64_S2HasAlignmentFault L) ( AArch64_S2TxSZFaults L) ( AArch64_GetS2TTWParams L) (
+    __UNKNOWN_AddressDescriptor L) ( undefined_MemoryAttributes L) ( CreateAddressDescriptor L) (
+    AArch64_S2InvalidSL L) ( AArch64_S2MinTxSZ L) ( AArch64_SettingAccessFlagPermitted L) (
+    AArch64_S2InconsistentSL L) ( AArch64_MemSwapTableDesc L) ( AArch64_S2Walk L) (
+    AArch64_SettingDirtyStatePermitted L) ( S2TLBLookup L) ( VMID_read L) ( ContiguousSize L) (
+    undefined_AddressDescriptor L) ( AArch64_MaxTxSZ L) ( CreateAccDescTTEUpdate L) (
+    AArch64_S2OutputMECID L) ( NormalNCMemAttr L) ( undefined_TTWState L) ( undefined_TLBRecord L) (
+    AArch64_S2CheckPermissions L)
+
+theorem ALUExceptionReturn (L : FLaws)
+    : g_respF% ALUExceptionReturn :=
+  ok.ArmFull.Functions.ALUExceptionReturn L ( SPSR_read L) ( AArch32_ExceptionReturn L) (
+    ConstrainUnpredictable L) ( EndOfInstruction L)
+
+theorem AArch64_SystemAccessTrap (L : FLaws)
+    : g_respF% AArch64_SystemAccessTrap :=
+  ok.ArmFull.Functions.AArch64_SystemAccessTrap L ( ThisInstr L) ( HaveEL L) (
+    AArch64_SystemAccessTrapSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_WFxTrap (L : FLaws)
+    : g_respF% AArch64_WFxTrap :=
+  ok.ArmFull.Functions.AArch64_WFxTrap L ( ExceptionSyndrome L) ( ThisInstr L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( ConditionSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualSErrorException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualSErrorException :=
+  ok.ArmFull.Functions.AArch64_TakeVirtualSErrorException L ( ClearPendingVirtualSError L) (
+    ExceptionSyndrome L) ( __IMPDEF_bits L) ( EL2Enabled L) ( ThisInstrAddr L) ( HaveRASExt L) (
+    AArch64_TakeException L)
+
+theorem AArch64_SoftwareStepException (L : FLaws)
+    : g_respF% AArch64_SoftwareStepException :=
+  ok.ArmFull.Functions.AArch64_SoftwareStepException L ( SoftwareStep_SteppedEX L) (
+    SoftwareStep_DidNotStep L) ( ExceptionSyndrome L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalSErrorException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalSErrorException :=
+  ok.ArmFull.Functions.AArch64_TakePhysicalSErrorException L ( IsSErrorEdgeTriggered L) (
+    ExceptionSyndrome L) ( HaveEL L) ( IsInHost L) ( EL2Enabled L) ( AArch64_PhysicalSErrorSyndrome
+    L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalFIQException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalFIQException :=
+  ok.ArmFull.Functions.AArch64_TakePhysicalFIQException L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalIRQException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalIRQException :=
+  ok.ArmFull.Functions.AArch64_TakePhysicalIRQException L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_SPAlignmentFault (L : FLaws)
+    : g_respF% AArch64_SPAlignmentFault :=
+  ok.ArmFull.Functions.AArch64_SPAlignmentFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_SoftwareBreakpoint (L : FLaws)
+    : g_respF% AArch64_SoftwareBreakpoint :=
+  ok.ArmFull.Functions.AArch64_SoftwareBreakpoint L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualFIQException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualFIQException :=
+  ok.ArmFull.Functions.AArch64_TakeVirtualFIQException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualIRQException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualIRQException :=
+  ok.ArmFull.Functions.AArch64_TakeVirtualIRQException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_UndefinedFault (L : FLaws)
+    : g_respF% AArch64_UndefinedFault :=
+  ok.ArmFull.Functions.AArch64_UndefinedFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem GCSDataCheckException (L : FLaws)
+    : g_respF% GCSDataCheckException :=
+  ok.ArmFull.Functions.GCSDataCheckException L ( ExceptionSyndrome L) ( ThisInstr L) ( ThisInstrAddr
+    L) ( __UNKNOWN_bits L) ( AArch64_TakeException L)
+
+theorem GCSSTRTrapException (L : FLaws)
+    : g_respF% GCSSTRTrapException :=
+  ok.ArmFull.Functions.GCSSTRTrapException L ( ExceptionSyndrome L) ( ThisInstr L) ( ThisInstrAddr
+    L) ( AArch64_TakeException L)
+
+theorem EXLOCKException (L : FLaws)
+    : g_respF% EXLOCKException :=
+  ok.ArmFull.Functions.EXLOCKException L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem LDST64BTrap (L : FLaws)
+    : g_respF% LDST64BTrap :=
+  ok.ArmFull.Functions.LDST64BTrap L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem MismatchedMemCpyException (L : FLaws)
+    : g_respF% MismatchedMemCpyException :=
+  ok.ArmFull.Functions.MismatchedMemCpyException L ( MismatchedCpySetTargetEL L) ( ExceptionSyndrome
+    L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem MismatchedMemSetException (L : FLaws)
+    : g_respF% MismatchedMemSetException :=
+  ok.ArmFull.Functions.MismatchedMemSetException L ( MismatchedCpySetTargetEL L) ( ExceptionSyndrome
+    L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem SMEAccessTrap (L : FLaws)
+    : g_respF% SMEAccessTrap :=
+  ok.ArmFull.Functions.SMEAccessTrap L ( ExceptionSyndrome L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem SVEAccessTrap (L : FLaws)
+    : g_respF% SVEAccessTrap :=
+  ok.ArmFull.Functions.SVEAccessTrap L ( ExceptionSyndrome L) ( HaveEL L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem TrapPACUse (L : FLaws)
+    : g_respF% TrapPACUse :=
+  ok.ArmFull.Functions.TrapPACUse L ( ExceptionSyndrome L) ( HaveEL L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem TransactionStartTrap (L : FLaws)
+    : g_respF% TransactionStartTrap :=
+  ok.ArmFull.Functions.TransactionStartTrap L ( ExceptionSyndrome L) ( EL2Enabled L) ( ThisInstrAddr
+    L) ( AArch64_TakeException L)
+
+theorem execute_aarch32_instrs_ERET_Op_AS_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ERET_Op_AS_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ERET_Op_AS_txt L ( SPSR_read L) (
+    AArch32_ExceptionReturn L) ( ELR_hyp_read L) ( R_read L) ( DebugRestorePSR L) ( Halted L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

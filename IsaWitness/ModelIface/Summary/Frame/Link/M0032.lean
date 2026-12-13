@@ -4,28 +4,9 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -35,73 +16,11 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch32_BreakpointValueMatch (L : FLaws)
-    : g_respF% AArch32_BreakpointValueMatch :=
-  ok.ArmFull.Functions.AArch32_BreakpointValueMatch L ( DBGBVR_read L) ( ELUsingAArch32 L) (
-    EL2Enabled L) ( ConstrainUnpredictableBool L) ( NumBreakpointsImplemented L) (
-    AArch32_ReservedBreakpointType L) ( ConstrainUnpredictableInteger L) ( Have16bitVMID L) (
-    CONTEXTIDR_read L) ( VTTBR_EL2_read L) ( DBGBXVR_read L) ( undefined_Constraint L) ( DBGBCR_read
-    L)
-
-theorem AArch64_BreakpointValueMatch (L : FLaws)
-    : g_respF% AArch64_BreakpointValueMatch :=
-  ok.ArmFull.Functions.AArch64_BreakpointValueMatch L ( HaveFeatABLE L) ( IsBreakpointEnabled L) (
-    UsingAArch32 L) ( IsInHost L) ( DebugAddrTop L) ( EL2Enabled L) ( ConstrainUnpredictableBool L)
-    ( AArch64_ReservedBreakpointType L) ( NumBreakpointsImplemented L) (
-    ConstrainUnpredictableInteger L) ( Have16bitVMID L) ( VTTBR_EL2_read L) ( HaveAArch32 L) (
-    undefined_Constraint L)
-
-theorem BRBEISB (L : FLaws)
-    : g_respF% BRBEISB :=
-  ok.ArmFull.Functions.BRBEISB L ( BRBEBranch L) ( PC_read L)
-
-theorem AddPAC (L : FLaws)
-    : g_respF% AddPAC :=
-  ok.ArmFull.Functions.AddPAC L ( HaveEnhancedPAC L) ( HaveEnhancedPAC2 L) ( CalculateBottomPACBit
-    L) ( S1TranslationRegime__1 L) ( PtrHasUpperAndLowerAddRanges L) ( EffectiveMTX L) (
-    ConstPACField L) ( ComputePAC L) ( EffectiveTBI L)
-
-theorem DRPSInstruction (L : FLaws)
-    : g_respF% DRPSInstruction :=
-  ok.ArmFull.Functions.DRPSInstruction L ( HaveDoubleFaultExt L) ( UsingAArch32 L) (
-    ConstrainUnpredictableBool L) ( HaveIESB L) ( DebugRestorePSR L) ( SCTLR_read__1 L) (
-    EffectiveEA L)
-
-theorem SPEToCollectSample (L : FLaws)
-    : g_respF% SPEToCollectSample :=
-  ok.ArmFull.Functions.SPEToCollectSample L ( SPEGetRandomInterval L) ( SPEResetSampleCounter L)
-
-theorem SPESampleMemCopy (L : FLaws)
-    : g_respF% SPESampleMemCopy :=
-  ok.ArmFull.Functions.SPESampleMemCopy L ( SPEGetRandomBoolean L)
-
-theorem Strip (L : FLaws)
-    : g_respF% Strip :=
-  ok.ArmFull.Functions.Strip L ( CalculateBottomPACBit L) ( EffectiveMTX L) ( EffectiveTBI L)
-
-theorem decode_aarch32_instrs_DCPS2_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_DCPS2_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS2_T1enc_A_txt L (
-    execute_aarch32_instrs_DCPS2_Op_A_txt L) ( HaveEL L)
-
-theorem decode_aarch32_instrs_DCPS3_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_DCPS3_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS3_T1enc_A_txt L ( HaveEL L) (
-    execute_aarch32_instrs_DCPS3_Op_A_txt L)
-
-theorem decode_aarch32_instrs_DCPS1_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_DCPS1_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS1_T1enc_A_txt L (
-    execute_aarch32_instrs_DCPS1_Op_A_txt L)
-
-theorem execute_aarch64_instrs_system_exceptions_debug_exception (L : FLaws)
-    : g_respF% execute_aarch64_instrs_system_exceptions_debug_exception :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_debug_exception L ( DCPSInstruction
-    L)
-
-theorem gic_read_ram (L : FLaws)
-    : g_respF% gic_read_ram :=
-  ok.ArmFull.Functions.gic_read_ram L ( CreateAccDescGPR L)
+theorem PMUOverflowCondition (L : FLaws)
+    : g_respF% PMUOverflowCondition :=
+  ok.ArmFull.Functions.PMUOverflowCondition L ( HavePMUv3ICNTR L) ( PMOVSR_read L) ( PMUCounterIsHyp
+    L) ( HDCR_read L) ( PMCR_read L) ( PMCNTENCLR_read L) ( GetNumEventCounters L) ( HaveAArch64 L)
+    ( PMINTENCLR_read L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

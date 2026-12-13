@@ -4,22 +4,15 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0016
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0036
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0041
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -29,60 +22,14 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch32_CheckWatchpoint (L : FLaws)
-    : g_respF% AArch32_CheckWatchpoint :=
-  ok.ArmFull.Functions.AArch32_CheckWatchpoint L ( Halt L) ( S1TranslationRegime__1 L) (
-    ELUsingAArch32 L) ( NumWatchpointsImplemented L) ( HaltOnBreakpointOrWatchpoint L) (
-    AArch32_WatchpointMatch L) ( __IMPDEF_boolean L)
-
-theorem AArch32_CheckBreakpoint (L : FLaws)
-    : g_respF% AArch32_CheckBreakpoint :=
-  ok.ArmFull.Functions.AArch32_CheckBreakpoint L ( AArch32_BreakpointMatch L) ( Halt L) (
-    S1TranslationRegime__1 L) ( ELUsingAArch32 L) ( HaltOnBreakpointOrWatchpoint L) (
-    NumBreakpointsImplemented L)
-
-theorem AArch64_MemSwapTableDesc (L : FLaws)
-    : g_respF% AArch64_MemSwapTableDesc :=
-  ok.ArmFull.Functions.AArch64_MemSwapTableDesc L ( PhysMemWrite L) ( HandleExternalTTWAbort L) (
-    undefined_PhysMemRetStatus L) ( PhysMemRead L) ( __UNKNOWN_bits L) ( HaveRME L) (
-    GranuleProtectionCheck L)
-
-theorem AArch64_CheckBreakpoint (L : FLaws)
-    : g_respF% AArch64_CheckBreakpoint :=
-  ok.ArmFull.Functions.AArch64_CheckBreakpoint L ( Halt L) ( S1TranslationRegime__1 L) (
-    AArch64_BreakpointMatch L) ( ELUsingAArch32 L) ( UsingAArch32 L) ( HaltOnBreakpointOrWatchpoint
-    L) ( NumBreakpointsImplemented L)
-
-theorem AArch64_CheckWatchpoint (L : FLaws)
-    : g_respF% AArch64_CheckWatchpoint :=
-  ok.ArmFull.Functions.AArch64_CheckWatchpoint L ( Halt L) ( S1TranslationRegime__1 L) (
-    ELUsingAArch32 L) ( AArch64_WatchpointMatch L) ( NumWatchpointsImplemented L) (
-    HaltOnBreakpointOrWatchpoint L)
-
-theorem CheckForPMUOverflow (L : FLaws)
-    : g_respF% CheckForPMUOverflow :=
-  ok.ArmFull.Functions.CheckForPMUOverflow L ( SetInterruptRequestLevel L) ( BRBEFreeze L) ( Halt L)
-    ( ShouldBRBEFreeze L) ( HavePMUv3p9 L) ( HaltingAllowed L) ( Havev8p9Debug L) (
-    PMUOverflowCondition L)
-
-theorem CheckResetCatch (L : FLaws)
-    : g_respF% CheckResetCatch :=
-  ok.ArmFull.Functions.CheckResetCatch L ( HaveDoPD L) ( Halt L) ( HaltingAllowed L)
-
-theorem FetchDescriptor (L : FLaws)
-    : g_respF% FetchDescriptor :=
-  ok.ArmFull.Functions.FetchDescriptor L ( HandleExternalTTWAbort L) ( undefined_PhysMemRetStatus L)
-    ( PhysMemRead L) ( __UNKNOWN_bits L) ( HaveRME L) ( GranuleProtectionCheck L)
-
-theorem decode_aarch32_instrs_HLT_A1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_HLT_A1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_HLT_A1enc_A_txt L ( EDSCR_read L) ( HaltingAllowed L) (
-    execute_aarch32_instrs_HLT_Op_A_txt L)
-
-theorem decode_aarch32_instrs_HLT_T1enc_A_txt (L : FLaws)
-    : g_respF% decode_aarch32_instrs_HLT_T1enc_A_txt :=
-  ok.ArmFull.Functions.decode_aarch32_instrs_HLT_T1enc_A_txt L ( EDSCR_read L) ( HaltingAllowed L) (
-    execute_aarch32_instrs_HLT_Op_A_txt L)
+theorem CountPMUEvents (L : FLaws)
+    : g_respF% CountPMUEvents :=
+  ok.ArmFull.Functions.CountPMUEvents L ( CurrentSecurityState L) ( PMCNTENSET_read L) (
+    HavePMUv3ICNTR L) ( HiLoPMUOverflow L) ( HaveSecureEL2Ext L) ( PMCCFILTR_read L) ( HavePMUv3p5
+    L) ( HaveEL L) ( ELUsingAArch32 L) ( PMEVTYPER_read L) ( HavePMUv3p7 L) ( PMUCounterIsHyp L) (
+    HDCR_read L) ( HaveNoSecurePMUDisableOverride L) ( PMCR_read L) ( HaveHPMDExt L) ( HaveRME L) (
+    GetNumEventCounters L) ( HaveAArch64 L) ( SDER_read L) ( Halted L) ( SDER32_EL3_read L) (
+    ExternalSecureNoninvasiveDebugEnabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

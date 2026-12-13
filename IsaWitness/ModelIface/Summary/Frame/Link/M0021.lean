@@ -2,8 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0016
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -13,9 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem CurrentSecurityState (L : FLaws)
-    : g_respF% CurrentSecurityState :=
-  ok.ArmFull.Functions.CurrentSecurityState L ( SecurityStateAtEL L)
+theorem __IMPDEF_integer (L : FLaws)
+    : g_respF% __IMPDEF_integer :=
+  ok.ArmFull.Functions.__IMPDEF_integer L ( ImpDefInt L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

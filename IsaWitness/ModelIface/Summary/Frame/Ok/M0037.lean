@@ -12,2686 +12,3337 @@ open IsaWitness.ModelIface
 
 namespace ok.ArmFull.Functions
 
-theorem decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VMUL_s_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VMUL_s_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMUL_s_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMUL_s_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 2, 2,
+    2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMUL_s_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VMUL_s_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMUL_s_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMUL_s_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 4, 1, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2,
+    2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VMUL_s_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VMUL_s_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMUL_s_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMUL_s_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 2, 2,
+    2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_i_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VMVN_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VMVN_i_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_i_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_r_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VMVN_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VMVN_r_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_r_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VMVN_r_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VMVN_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VMVN_r_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VMVN_r_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VNEG_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VNEG_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VNEG_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNEG_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 1, 2, 0, 2, 0, 2, 2, 2, 2, 2,
+    2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNEG_A2enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF%
-        decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18,
-    48, 48, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VNEG_Op_A_txt)
+    (h2 : g_respF% FPSCR_read__1)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VNEG_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNEG_A2enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 7, 1, 7, 6, 4, 1, 1, 2,
+    0, 2, 0, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63,
+    48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNEG_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF%
-        decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18,
-    48, 48, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VNEG_Op_A_txt)
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VNEG_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNEG_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2,
+    0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 48,
-    48, 2, 2, 6, 4, 4]
-
-theorem decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 48, 48, 2, 2, 6,
-    4, 4]
-
-theorem decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNEG_T2enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VNEG_Op_A_txt)
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% FPSCR_read__1)
+    (h4 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VNEG_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNEG_T2enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7,
+    4, 1, 2, 0, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12,
+    63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNMLA_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% FPSCR_read__1)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VNMLA_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VNMLA_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNMLA_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2,
+    0, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 2, 4, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNMLA_A2enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF%
-        decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18,
-    48, 48, 2, 2, 6, 4, 4]
+    (h1 : g_respF% FPSCR_read__1)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VNMLA_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VNMLA_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNMLA_A2enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 2, 0, 2,
+    2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNMLA_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF%
-        decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18,
-    48, 48, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% FPSCR_read__1)
+    (h3 : g_respF% ConditionPassed)
+    (h4 : g_respF% execute_aarch32_instrs_VNMLA_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VNMLA_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNMLA_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1,
+    2, 0, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 2, 4, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_simd
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 48,
-    48, 2, 2, 6, 4, 4]
-
-theorem decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 48, 48, 2, 2, 6,
-    4, 4]
-
-theorem decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VNMLA_T2enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% FPSCR_read__1)
+    (h3 : g_respF% ConditionPassed)
+    (h4 : g_respF% execute_aarch32_instrs_VNMLA_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VNMLA_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VNMLA_T2enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0,
+    2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 2, 4, 7, 6, 18, 3,
+    3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VORN_r_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VORN_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORN_r_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORN_r_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORN_r_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VORN_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORN_r_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORN_r_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_i_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORR_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_i_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_i_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORR_i_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_i_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_i_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORR_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_i_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_i_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VORR_i_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_i_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 6, 4, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_r_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_r_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VORR_r_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_r_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VORR_r_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VORR_r_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VORR_r_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VORR_r_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADAL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VPADAL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADAL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADAL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADAL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VPADAL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADAL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADAL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADDL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPADDL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPADDL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADDL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADDL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPADDL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPADDL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADDL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADD_f_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VPADD_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADD_f_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADD_f_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex
-    (L : FLaws)
-    (h0 : g_respF% HaveFCADDExt)
+theorem decode_aarch32_instrs_VPADD_f_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VPADD_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADD_f_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADD_f_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADD_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VPADD_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADD_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADD_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPADD_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VPADD_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VPADD_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPADD_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VPMAX_f_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPMAX_f_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex :=
-        by
-  intros; g_unfoldF
-      decode_fcmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 55, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 4, 6, 1, 1,
-    7, 6, 4, 18, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 6, 61, 6, 4, 4]
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPMAX_f_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPMAX_f_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 6, 4, 1, 1, 2, 0, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex
-    (L : FLaws)
-    (h0 : g_respF% HaveFCADDExt)
+theorem decode_aarch32_instrs_VPMAX_f_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPMAX_f_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex :=
-        by
-  intros; g_unfoldF
-      decode_fcmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 6, 6, 4, 6, 1, 1, 7, 6, 4,
-    18, 2, 2, 6, 4, 4]
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPMAX_f_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPMAX_f_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2, 4,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd := by
-  intros; g_unfoldF decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+theorem decode_aarch32_instrs_VPMAX_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPMAX_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPMAX_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPMAX_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd := by
-  intros; g_unfoldF decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+theorem decode_aarch32_instrs_VPMAX_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VPMAX_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VPMAX_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VPMAX_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd (L : FLaws)
+theorem decode_aarch32_instrs_VQABS_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQABS_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQABS_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQABS_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQABS_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQABS_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQABS_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQABS_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQADD_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQADD_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQADD_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQADD_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQADD_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQADD_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQADD_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQADD_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLAL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLAL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLAL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLAL_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLAL_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLAL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLAL_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLAL_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48,
+    2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLAL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLAL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLAL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLAL_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLAL_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLAL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLAL_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLAL_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48,
+    2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLSL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLSL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLSL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLSL_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLSL_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLSL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLSL_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLSL_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48,
+    2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLSL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLSL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLSL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLSL_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMLSL_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMLSL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMLSL_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMLSL_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48,
+    2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULH_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULH_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULH_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULH_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULH_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULH_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55,
+    48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULH_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULH_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULH_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULH_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULH_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULH_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55,
+    48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULL_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULL_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULL_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULL_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 2,
+    2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULL_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 1]
+
+theorem decode_aarch32_instrs_VQDMULL_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQDMULL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQDMULL_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQDMULL_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 2,
+    2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQMOVN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQMOVN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQMOVN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQMOVN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQMOVN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQMOVN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQMOVN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQMOVN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQNEG_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQNEG_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQNEG_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQNEG_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQNEG_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQNEG_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQNEG_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQNEG_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRDMLAH_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLAH_Op_A_txt)
+    (h1 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLAH_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLAH_A1enc_A_txt
+  g_replay #[6, 6, 54, 55, 6, 4, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMLAH_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLAH_Op_A_txt)
+    (h1 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLAH_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLAH_A2enc_A_txt
+  g_replay #[6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54,
+    55, 48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3]
+
+theorem decode_aarch32_instrs_VQRDMLAH_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLAH_Op_A_txt)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLAH_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLAH_T1enc_A_txt
+  g_replay #[6, 6, 54, 55, 6, 4, 2, 0, 6, 4, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMLAH_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLAH_Op_A_txt)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLAH_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLAH_T2enc_A_txt
+  g_replay #[6, 4, 2, 0, 6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54,
+    55, 6, 6, 54, 55, 48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMLSH_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLSH_Op_A_txt)
+    (h1 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLSH_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLSH_A1enc_A_txt
+  g_replay #[6, 6, 54, 55, 6, 4, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMLSH_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMLSH_Op_A_txt)
+    (h1 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLSH_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLSH_A2enc_A_txt
+  g_replay #[6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54,
+    55, 48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3]
+
+theorem decode_aarch32_instrs_VQRDMLSH_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% InITBlock)
+    (h1 : g_respF% execute_aarch32_instrs_VQRDMLSH_Op_A_txt)
+    (h2 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLSH_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLSH_T1enc_A_txt
+  g_replay #[6, 6, 54, 55, 6, 4, 2, 0, 6, 4, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMLSH_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% InITBlock)
+    (h1 : g_respF% execute_aarch32_instrs_VQRDMLSH_Op_A_txt)
+    (h2 : g_respF% HaveQRDMLAHExt)
+    : g_respF% decode_aarch32_instrs_VQRDMLSH_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMLSH_T2enc_A_txt
+  g_replay #[6, 4, 2, 0, 6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54,
+    55, 6, 6, 54, 55, 48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VQRDMULH_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRDMULH_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMULH_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRDMULH_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRDMULH_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMULH_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55,
+    48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRDMULH_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRDMULH_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMULH_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRDMULH_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRDMULH_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRDMULH_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRDMULH_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55,
+    48, 48, 2, 2, 2, 2, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRSHL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRSHL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRSHL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRSHL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRSHL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRSHL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRSHL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRSHL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRSHRN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRSHRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRSHRN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRSHRN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQRSHRN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQRSHRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQRSHRN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQRSHRN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHL_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VQSHL_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VQSHL_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHL_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16,
+    60, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHL_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VQSHL_i_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VQSHL_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHL_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 2, 48,
+    70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16,
+    60, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHL_r_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQSHL_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQSHL_r_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHL_r_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHL_r_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQSHL_r_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQSHL_r_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHL_r_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHRN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VQSHRN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VQSHRN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHRN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSHRN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VQSHRN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VQSHRN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSHRN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSUB_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQSUB_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQSUB_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSUB_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VQSUB_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VQSUB_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VQSUB_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VQSUB_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRADDHN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRADDHN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRADDHN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRADDHN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRADDHN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRADDHN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRADDHN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRADDHN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRECPE_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd := by
-  intros; g_unfoldF decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VRECPE_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRECPE_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRECPE_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 48, 48, 2,
+    2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd (L : FLaws)
+theorem decode_aarch32_instrs_VRECPE_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% undefined_CompareOp)
-    : g_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd := by
-  intros; g_unfoldF decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% execute_aarch32_instrs_VRECPE_Op_A_txt)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRECPE_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRECPE_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 2, 0, 6, 7, 4, 1, 2, 0, 2,
+    2, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_simd
-        := by
-  intros; g_unfoldF
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VRECPS_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VRECPS_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRECPS_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRECPS_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3,
+    3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VRECPS_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VRECPS_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRECPS_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRECPS_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcmp_float_aarch64_instrs_float_compare_uncond (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_compare_uncond)
+theorem decode_aarch32_instrs_VREV16_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VREV16_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VREV16_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VREV16_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VREV16_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VREV16_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VREV16_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VREV16_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRHADD_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRHADD_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRHADD_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRHADD_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRHADD_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRHADD_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRHADD_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRHADD_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRINTA_asimd_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPDecodeRM)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmp_float_aarch64_instrs_float_compare_uncond := by
-  intros; g_unfoldF decode_fcmp_float_aarch64_instrs_float_compare_uncond
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    (h2 : g_respF% execute_aarch32_instrs_VRINTA_asimd_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRINTA_asimd_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTA_asimd_A1enc_A_txt
+  g_replay #[2, 0, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 6, 4, 2, 2, 2, 48, 48, 2, 2,
+    2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcmpe_float_aarch64_instrs_float_compare_uncond (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_compare_uncond)
+theorem decode_aarch32_instrs_VRINTA_asimd_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPDecodeRM)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcmpe_float_aarch64_instrs_float_compare_uncond := by
-  intros; g_unfoldF decode_fcmpe_float_aarch64_instrs_float_compare_uncond
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    (h2 : g_respF% execute_aarch32_instrs_VRINTA_asimd_Op_A_txt)
+    (h3 : g_respF% InITBlock)
+    : g_respF% decode_aarch32_instrs_VRINTA_asimd_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTA_asimd_T1enc_A_txt
+  g_replay #[2, 0, 6, 4, 2, 0, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 6, 4, 2, 2, 2,
+    48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcsel_float_aarch64_instrs_float_move_fp_select (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_float_move_fp_select)
-    : g_respF% decode_fcsel_float_aarch64_instrs_float_move_fp_select := by
-  intros; g_unfoldF decode_fcsel_float_aarch64_instrs_float_move_fp_select
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 4, 4]
-
-theorem decode_fcvt_float_aarch64_instrs_float_convert_fp (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_convert_fp)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvt_float_aarch64_instrs_float_convert_fp := by
-  intros; g_unfoldF decode_fcvt_float_aarch64_instrs_float_convert_fp
-  g_replay #[2, 2, 2, 2, 7, 6, 4, 18, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47,
-    47, 6, 4, 18, 0, 1, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4,
-    18, 0, 1, 2, 6, 4, 4]
-
-theorem decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtas_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTA_vfp_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPDecodeRM)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtas_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtas_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+    (h2 : g_respF% execute_aarch32_instrs_VRINTA_vfp_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRINTA_vfp_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTA_vfp_A1enc_A_txt
+  g_replay #[6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 4, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48,
+    2, 2, 2, 4, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtau_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTA_vfp_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPDecodeRM)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtau_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtau_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% execute_aarch32_instrs_VRINTA_vfp_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRINTA_vfp_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTA_vfp_T1enc_A_txt
+  g_replay #[6, 4, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 4, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12,
+    63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtl_advsimd_aarch64_instrs_vector_arithmetic_unary_float_widen (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_widen)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtl_advsimd_aarch64_instrs_vector_arithmetic_unary_float_widen := by
-  intros; g_unfoldF decode_fcvtl_advsimd_aarch64_instrs_vector_arithmetic_unary_float_widen
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VRINTX_asimd_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VRINTX_asimd_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRINTX_asimd_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTX_asimd_A1enc_A_txt
+  g_replay #[2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
+theorem decode_aarch32_instrs_VRINTX_asimd_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% execute_aarch32_instrs_VRINTX_asimd_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRINTX_asimd_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTX_asimd_T1enc_A_txt
+  g_replay #[2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    6, 4, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtms_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTX_vfp_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% execute_aarch32_instrs_VRINTX_vfp_Op_A_txt)
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRINTX_vfp_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTX_vfp_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54,
+    12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRINTX_vfp_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% execute_aarch32_instrs_VRINTX_vfp_Op_A_txt)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRINTX_vfp_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTX_vfp_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 6, 6, 54, 12, 63, 6, 6,
+    54, 12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRINTZ_asimd_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRINTZ_asimd_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtms_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtms_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+    : g_respF% decode_aarch32_instrs_VRINTZ_asimd_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTZ_asimd_A1enc_A_txt
+  g_replay #[2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtmu_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTZ_asimd_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRINTZ_asimd_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtmu_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtmu_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+    (h2 : g_respF% InITBlock)
+    : g_respF% decode_aarch32_instrs_VRINTZ_asimd_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTZ_asimd_T1enc_A_txt
+  g_replay #[2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    6, 4, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fcvtn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_narrow (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_narrow)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_narrow := by
-  intros; g_unfoldF decode_fcvtn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_narrow
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtns_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtns_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtns_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtnu_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtnu_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtnu_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtps_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtps_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtps_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd := by
-  intros; g_unfoldF
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd := by
-  intros; g_unfoldF
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtpu_float_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtpu_float_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtpu_float_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd := by
-  intros; g_unfoldF decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd := by
-  intros; g_unfoldF decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_shift_conv_float_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd := by
-  intros; g_unfoldF decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd
-  g_replay #[2, 2, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4,
-    4, 7, 6, 18, 3, 3]
-
-theorem decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_shift_conv_float_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd := by
-  intros; g_unfoldF decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd
-  g_replay #[2, 2, 6, 7, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzs_float_fix_aarch64_instrs_float_convert_fix (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_convert_fix)
-    (h1 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTZ_vfp_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPSCR_read)
+    (h1 : g_respF% execute_aarch32_instrs_VRINTZ_vfp_Op_A_txt)
     (h2 : g_respF% HaveFP16Ext)
     (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% undefined_FPConvOp)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzs_float_fix_aarch64_instrs_float_convert_fix := by
-  intros; g_unfoldF decode_fcvtzs_float_fix_aarch64_instrs_float_convert_fix
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 7, 6, 4, 18, 2, 6, 48, 70,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 0, 6, 4, 18, 48, 48, 6, 4, 4]
+    (h4 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRINTZ_vfp_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTZ_vfp_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 6, 7, 1, 6, 4, 4, 2, 2, 6, 6, 54,
+    12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcvtzs_float_int_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzs_float_int_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtzs_float_int_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_shift_conv_float_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd := by
-  intros; g_unfoldF decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd
-  g_replay #[2, 2, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4,
-    4, 7, 6, 18, 3, 3]
-
-theorem decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_shift_conv_float_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd := by
-  intros; g_unfoldF decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd
-  g_replay #[2, 2, 6, 7, 1, 7, 6, 4, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% FPDecodeRounding)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% FPDecodeRounding)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
-    : g_respF%
-        decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-        := by
-  intros; g_unfoldF
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 2, 6, 4, 4]
-
-theorem decode_fcvtzu_float_fix_aarch64_instrs_float_convert_fix (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_convert_fix)
-    (h1 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRINTZ_vfp_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% FPSCR_read)
+    (h1 : g_respF% execute_aarch32_instrs_VRINTZ_vfp_Op_A_txt)
     (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% undefined_FPConvOp)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzu_float_fix_aarch64_instrs_float_convert_fix := by
-  intros; g_unfoldF decode_fcvtzu_float_fix_aarch64_instrs_float_convert_fix
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 7, 6, 4, 18, 2, 6, 48, 70,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 0, 6, 4, 18, 48, 48, 6, 4, 4]
+    (h3 : g_respF% InITBlock)
+    (h4 : g_respF% FPRoundingMode)
+    (h5 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRINTZ_vfp_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRINTZ_vfp_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 6, 7, 1, 6, 4, 4, 2, 2, 6, 6,
+    54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fcvtzu_float_int_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fcvtzu_float_int_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fcvtzu_float_int_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+theorem decode_aarch32_instrs_VRSHL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSHL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSHL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div := by
-  intros; g_unfoldF decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+theorem decode_aarch32_instrs_VRSHL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSHL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSHL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16 (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16 := by
-  intros; g_unfoldF decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+theorem decode_aarch32_instrs_VRSHRN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VRSHRN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSHRN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHRN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
 
-theorem decode_fdiv_float_aarch64_instrs_float_arithmetic_div (L : FLaws)
+theorem decode_aarch32_instrs_VRSHRN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VRSHRN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSHRN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHRN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSHR_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VRSHR_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSHR_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHR_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSHR_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VRSHR_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSHR_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSHR_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSQRTE_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_div)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fdiv_float_aarch64_instrs_float_arithmetic_div := by
-  intros; g_unfoldF decode_fdiv_float_aarch64_instrs_float_arithmetic_div
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 4, 4]
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VRSQRTE_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSQRTE_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSQRTE_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 2, 0, 2, 2, 2, 48, 48, 2,
+    2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fjcvtzs_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
+theorem decode_aarch32_instrs_VRSQRTE_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VRSQRTE_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VRSQRTE_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSQRTE_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 2, 0, 6, 7, 4, 1, 2, 0, 2,
+    2, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSQRTS_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSQRTS_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fjcvtzs_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fjcvtzs_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
+    (h2 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSQRTS_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSQRTS_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3,
+    3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_add_sub)
+theorem decode_aarch32_instrs_VRSQRTS_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSQRTS_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub := by
-  intros; g_unfoldF decode_fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub
-  g_replay #[2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4,
-    18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSQRTS_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSQRTS_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 48, 48, 2, 2, 2, 2, 2,
+    2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-    (L : FLaws)
+theorem decode_aarch32_instrs_VRSRA_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSRA_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSRA_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSRA_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSRA_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSRA_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSRA_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSRA_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSUBHN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSUBHN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSUBHN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSUBHN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VRSUBHN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VRSUBHN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VRSUBHN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VRSUBHN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSEL_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-        := by
-  intros; g_unfoldF
-      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% execute_aarch32_instrs_VSEL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSEL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSEL_A1enc_A_txt
+  g_replay #[6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63,
+    48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3]
 
-theorem decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-        := by
-  intros; g_unfoldF
-      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+theorem decode_aarch32_instrs_VSEL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% execute_aarch32_instrs_VSEL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSEL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSEL_T1enc_A_txt
+  g_replay #[6, 4, 2, 0, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6,
+    54, 12, 63, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
 
-theorem decode_fmax_float_aarch64_instrs_float_arithmetic_max_min (L : FLaws)
-    (h0 : g_respF% undefined_FPMaxMinOp)
+theorem decode_aarch32_instrs_VSHLL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHLL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHLL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHLL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 0, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHLL_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHLL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHLL_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHLL_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHLL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHLL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHLL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHLL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 0, 2, 2, 2, 2, 4, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHLL_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHLL_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHLL_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHLL_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHL_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHL_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHL_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHL_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHL_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHL_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHL_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHL_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHL_r_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSHL_r_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSHL_r_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHL_r_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHL_r_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSHL_r_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSHL_r_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHL_r_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHRN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHRN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHRN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHRN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHRN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHRN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHR_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHR_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHR_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHR_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSHR_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSHR_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSHR_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSHR_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSLI_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSLI_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSLI_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSLI_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSLI_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSLI_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSLI_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSLI_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSQRT_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% FPSCR_read__1)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VSQRT_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSQRT_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSQRT_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2,
+    0, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSQRT_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% FPSCR_read__1)
+    (h3 : g_respF% ConditionPassed)
+    (h4 : g_respF% execute_aarch32_instrs_VSQRT_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSQRT_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSQRT_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1,
+    2, 0, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 48, 48, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSRA_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSRA_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSRA_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSRA_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSRA_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSRA_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSRA_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSRA_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 2, 48, 70, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSRI_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSRI_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSRI_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSRI_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSRI_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSRI_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSRI_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSRI_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 6, 6, 54, 55, 2, 48, 48, 2, 2, 2, 2, 2, 2, 48, 70, 11, 71,
+    47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0, 6, 60, 16, 60, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_1_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST1_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST1_1_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_1_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_A4enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_A4enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_A4enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3,
+    3, 1]
+
+theorem decode_aarch32_instrs_VST1_m_T4enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST1_m_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST1_m_T4enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST1_m_T4enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_1_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    1]
+
+theorem decode_aarch32_instrs_VST2_1_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    1]
+
+theorem decode_aarch32_instrs_VST2_1_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_1_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    1]
+
+theorem decode_aarch32_instrs_VST2_1_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    1]
+
+theorem decode_aarch32_instrs_VST2_1_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_1_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_1_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_m_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_m_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_m_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_m_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_m_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_m_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_m_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_m_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_m_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST2_m_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST2_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST2_m_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST2_m_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6,
+    18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_1_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VST3_1_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VST3_1_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_1_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_m_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST3_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST3_m_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_m_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST3_m_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST3_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST3_m_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST3_m_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_A2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_A3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_A3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_A3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 7,
+    6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_1_T3enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_1_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_1_T3enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_1_T3enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6,
+    18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_m_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_m_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_m_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VST4_m_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VST4_m_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VST4_m_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VST4_m_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 6, 61, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSTM_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTM_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTM_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTM_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 6, 7, 7, 1, 6, 4, 1, 1, 2, 0,
+    2, 0, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3,
+    7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSTM_A2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTM_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTM_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTM_A2enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 6, 7, 7, 1, 6, 4, 1, 1, 2, 0,
+    2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSTM_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTM_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTM_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTM_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 6, 7, 7, 1, 6, 4, 1, 1, 2, 0, 2, 0, 2,
+    0, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3, 1]
+
+theorem decode_aarch32_instrs_VSTM_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTM_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTM_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTM_T2enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 6, 7, 7, 1, 6, 4, 1, 1, 2, 0, 2, 0, 4,
+    7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSTR_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTR_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_max_min)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmax_float_aarch64_instrs_float_arithmetic_max_min := by
-  intros; g_unfoldF decode_fmax_float_aarch64_instrs_float_arithmetic_max_min
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTR_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTR_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 2, 2, 2, 6, 6, 54, 12, 63, 2, 2,
+    2, 6, 7, 6, 4, 1, 1, 2, 0, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008 :=
-        by
-  intros; g_unfoldF
-      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-        := by
-  intros; g_unfoldF
-      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxnm_float_aarch64_instrs_float_arithmetic_max_min (L : FLaws)
-    (h0 : g_respF% undefined_FPMaxMinOp)
+theorem decode_aarch32_instrs_VSTR_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSTR_Op_A_txt)
     (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_max_min)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnm_float_aarch64_instrs_float_arithmetic_max_min := by
-  intros; g_unfoldF decode_fmaxnm_float_aarch64_instrs_float_arithmetic_max_min
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+    (h2 : g_respF% InITBlock)
+    (h3 : g_respF% ConditionPassed)
+    (h4 : g_respF% CurrentInstrSet)
+    : g_respF% decode_aarch32_instrs_VSTR_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSTR_T1enc_A_txt
+  g_replay #[6, 4, 7, 6, 7, 1, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 2, 6, 6, 54, 12, 63, 2,
+    2, 2, 6, 7, 6, 4, 1, 1, 2, 0, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
+theorem decode_aarch32_instrs_VSUBHN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSUBHN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUBHN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUBHN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUBHN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSUBHN_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUBHN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUBHN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUBL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSUBL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUBL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUBL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUBL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VSUBL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUBL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUBL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUB_f_A1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd := by
-  intros; g_unfoldF decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% ConditionPassed)
+    (h2 : g_respF% execute_aarch32_instrs_VSUB_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUB_f_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_f_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 2, 2, 2, 48, 48, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18,
+    3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd := by
-  intros; g_unfoldF decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-    (L : FLaws)
+theorem decode_aarch32_instrs_VSUB_f_A2enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-        := by
-  intros; g_unfoldF
-      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% FPSCR_read__1)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VSUB_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUB_f_A2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_f_A2enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7,
+    1, 7, 6, 4, 1, 1, 2, 0, 2, 0, 2, 2, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63,
+    48, 48, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-        := by
-  intros; g_unfoldF
-      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
+theorem decode_aarch32_instrs_VSUB_f_T1enc_A_txt (L : FLaws)
     (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd := by
-  intros; g_unfoldF decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% ConditionPassed)
+    (h3 : g_respF% execute_aarch32_instrs_VSUB_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUB_f_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_f_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 6, 7, 6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 2, 48, 48, 2, 2, 2, 2,
+    2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
 
-theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd)
+theorem decode_aarch32_instrs_VSUB_f_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveFP16Ext)
+    (h1 : g_respF% InITBlock)
+    (h2 : g_respF% FPSCR_read__1)
+    (h3 : g_respF% ConditionPassed)
+    (h4 : g_respF% execute_aarch32_instrs_VSUB_f_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VSUB_f_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_f_T2enc_A_txt
+  g_replay #[6, 4, 7, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 2, 0, 6, 7, 1, 7,
+    6, 4, 1, 1, 2, 0, 6, 7, 4, 1, 2, 0, 2, 2, 2, 2, 6, 6, 54, 12, 63, 6, 6, 54, 12, 63, 6, 6, 54,
+    12, 63, 48, 48, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUB_i_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSUB_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSUB_i_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_i_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSUB_i_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSUB_i_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSUB_i_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSUB_i_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSWP_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSWP_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSWP_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSWP_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VSWP_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VSWP_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VSWP_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VSWP_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTBL_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VTBL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VTBL_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTBL_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTBL_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VTBL_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VTBL_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTBL_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 2, 2, 2, 2, 2, 0, 4, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTRN_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VTRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VTRN_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTRN_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTRN_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VTRN_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VTRN_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTRN_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTST_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VTST_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VTST_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTST_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VTST_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VTST_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VTST_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VTST_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VUSDOT_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% HaveAArch32Int8MatMulExt)
+    (h1 : g_respF% execute_aarch32_instrs_VUSDOT_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VUSDOT_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VUSDOT_A1enc_A_txt
+  g_replay #[6, 4, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3]
+
+theorem decode_aarch32_instrs_VUSDOT_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% InITBlock)
+    (h1 : g_respF% HaveAArch32Int8MatMulExt)
+    (h2 : g_respF% execute_aarch32_instrs_VUSDOT_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VUSDOT_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VUSDOT_T1enc_A_txt
+  g_replay #[6, 4, 2, 0, 6, 4, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 7, 6, 18,
+    3, 3]
+
+theorem decode_aarch32_instrs_VUZP_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VUZP_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VUZP_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VUZP_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VUZP_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_VUZP_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_VUZP_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VUZP_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VZIP_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VZIP_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VZIP_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VZIP_A1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_VZIP_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_VZIP_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_VZIP_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_VZIP_T1enc_A_txt
+  g_replay #[6, 4, 7, 2, 0, 2, 0, 2, 2, 2, 2, 4, 7, 6, 18, 3, 3, 7, 6, 18, 3, 3, 1]
+
+theorem decode_aarch32_instrs_WFE_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_WFE_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_WFE_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFE_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 4, 1]
+
+theorem decode_aarch32_instrs_WFE_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_WFE_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_WFE_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFE_T1enc_A_txt
+  g_replay #[6, 4, 7, 4, 1]
+
+theorem decode_aarch32_instrs_WFE_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    (h1 : g_respF% execute_aarch32_instrs_WFE_Op_A_txt)
+    : g_respF% decode_aarch32_instrs_WFE_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFE_T2enc_A_txt
+  g_replay #[6, 4, 7, 4, 1]
+
+theorem decode_aarch32_instrs_WFI_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_WFI_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_WFI_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFI_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 4, 1]
+
+theorem decode_aarch32_instrs_WFI_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_WFI_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_WFI_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFI_T1enc_A_txt
+  g_replay #[6, 4, 7, 4, 1]
+
+theorem decode_aarch32_instrs_WFI_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% execute_aarch32_instrs_WFI_Op_A_txt)
+    (h1 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_WFI_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_WFI_T2enc_A_txt
+  g_replay #[6, 4, 7, 4, 1]
+
+theorem decode_aarch32_instrs_YIELD_A1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_YIELD_A1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_YIELD_A1enc_A_txt
+  g_replay #[6, 4, 7, 6, 61, 1, 1]
+
+theorem decode_aarch32_instrs_YIELD_T1enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_YIELD_T1enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_YIELD_T1enc_A_txt
+  g_replay #[6, 4, 2, 1]
+
+theorem decode_aarch32_instrs_YIELD_T2enc_A_txt (L : FLaws)
+    (h0 : g_respF% ConditionPassed)
+    : g_respF% decode_aarch32_instrs_YIELD_T2enc_A_txt := by
+  intros; g_unfoldF decode_aarch32_instrs_YIELD_T2enc_A_txt
+  g_replay #[6, 4, 2, 1]
+
+theorem decode_abs_aarch64_instrs_integer_arithmetic_unary_abs (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_unary_abs)
+    (h1 : g_respF% HaveCSSC)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_abs_aarch64_instrs_integer_arithmetic_unary_abs := by
+  intros; g_unfoldF decode_abs_aarch64_instrs_integer_arithmetic_unary_abs
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+
+theorem decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd := by
-  intros; g_unfoldF decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd
+    : g_respF% decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd := by
+  intros; g_unfoldF decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd
   g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
+theorem decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_sisd)
-    : g_respF% decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd := by
-  intros; g_unfoldF decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd := by
+  intros; g_unfoldF decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd (L : FLaws)
+theorem decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_carry)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry := by
+  intros; g_unfoldF decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_carry)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry := by
+  intros; g_unfoldF decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg)
+    (h1 : g_respF% DecodeRegExtend)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg := by
+  intros; g_unfoldF decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 2, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_immediate)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate := by
+  intros; g_unfoldF decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate
+  g_replay #[2, 2, 2, 2, 2, 6, 6, 54, 12, 55, 2, 2, 6, 4, 4]
+
+theorem decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg)
+    (h1 : g_respF% DecodeShift)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg := by
+  intros; g_unfoldF decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg
+  g_replay #[2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 6, 4, 2, 6, 4, 4]
+
+theorem decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
+    (L : FLaws)
     (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_sisd)
-    : g_respF% decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd := by
-  intros; g_unfoldF decode_fmaxp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h2 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
     : g_respF%
-        decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
+        decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
         := by
   intros; g_unfoldF
-      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985 :=
-        by
-  intros; g_unfoldF
-      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_simd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd := by
-  intros; g_unfoldF decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_simd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd := by
-  intros; g_unfoldF decode_fmaxv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-        := by
-  intros; g_unfoldF
-      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-        := by
-  intros; g_unfoldF
-      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmin_float_aarch64_instrs_float_arithmetic_max_min (L : FLaws)
-    (h0 : g_respF% undefined_FPMaxMinOp)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_max_min)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmin_float_aarch64_instrs_float_arithmetic_max_min := by
-  intros; g_unfoldF decode_fmin_float_aarch64_instrs_float_arithmetic_max_min
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008 :=
-        by
-  intros; g_unfoldF
-      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-        := by
-  intros; g_unfoldF
-      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnm_float_aarch64_instrs_float_arithmetic_max_min (L : FLaws)
-    (h0 : g_respF% undefined_FPMaxMinOp)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_max_min)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnm_float_aarch64_instrs_float_arithmetic_max_min := by
-  intros; g_unfoldF decode_fminnm_float_aarch64_instrs_float_arithmetic_max_min
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd := by
-  intros; g_unfoldF decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd := by
-  intros; g_unfoldF decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-        := by
-  intros; g_unfoldF
-      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-        := by
-  intros; g_unfoldF
-      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd := by
-  intros; g_unfoldF decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd := by
-  intros; g_unfoldF decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_sisd)
-    : g_respF% decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd := by
-  intros; g_unfoldF decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_max_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_sisd)
-    : g_respF% decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd := by
-  intros; g_unfoldF decode_fminp_advsimd_pair_aarch64_instrs_vector_reduce_fp_max_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-        := by
-  intros; g_unfoldF
-      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985 :=
-        by
-  intros; g_unfoldF
-      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_simd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd := by
-  intros; g_unfoldF decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp16_max_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_fp16_max_simd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd := by
-  intros; g_unfoldF decode_fminv_advsimd_aarch64_instrs_vector_reduce_fp_max_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd :=
-        by
-  intros; g_unfoldF
-      decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd :=
-        by
-  intros; g_unfoldF
-      decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused)
-    : g_respF%
-        decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused := by
-  intros; g_unfoldF
-      decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
-    (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused)
-    : g_respF% decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
-        := by
-  intros; g_unfoldF
-      decode_fmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
+      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
   g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem
-    decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-    (L : FLaws)
-    (h0 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
-    (h1 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-        := by
-  intros; g_unfoldF
-      decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-    (L : FLaws)
-    (h0 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
-    (h1 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-        := by
-  intros; g_unfoldF
-      decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
-    : g_respF%
-        decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-        := by
-  intros; g_unfoldF
-      decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
-    : g_respF%
-        decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-        := by
-  intros; g_unfoldF
-      decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd :=
-        by
-  intros; g_unfoldF
-      decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd :=
-        by
-  intros; g_unfoldF
-      decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_simd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd :=
-        by
-  intros; g_unfoldF
-      decode_fmls_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_fp_sisd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused)
-    : g_respF%
-        decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused := by
-  intros; g_unfoldF
-      decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
+theorem decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
     (L : FLaws)
     (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_fused)
-    : g_respF% decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+    : g_respF%
+        decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
         := by
   intros; g_unfoldF
-      decode_fmls_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_fused
+      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
   g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem
-    decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-    (L : FLaws)
-    (h0 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
-    (h1 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-        := by
-  intros; g_unfoldF
-      decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-    (L : FLaws)
-    (h0 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
-    (h1 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-        := by
-  intros; g_unfoldF
-      decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
+theorem decode_addg_aarch64_instrs_integer_tags_mcaddtag (L : FLaws)
+    (h0 : g_respF% HaveMTEExt)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
-    : g_respF%
-        decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-        := by
-  intros; g_unfoldF
-      decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16MulNoRoundingToFP32Ext)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF%
-        execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
-    : g_respF%
-        decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-        := by
-  intros; g_unfoldF
-      decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmov_advsimd_aarch64_instrs_vector_fp16_movi (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_fp16_movi)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmov_advsimd_aarch64_instrs_vector_fp16_movi := by
-  intros; g_unfoldF decode_fmov_advsimd_aarch64_instrs_vector_fp16_movi
+    (h2 : g_respF% execute_aarch64_instrs_integer_tags_mcaddtag)
+    : g_respF% decode_addg_aarch64_instrs_integer_tags_mcaddtag := by
+  intros; g_unfoldF decode_addg_aarch64_instrs_integer_tags_mcaddtag
   g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fmov_advsimd_aarch64_instrs_vector_logical (L : FLaws)
-    (h0 : g_respF% AdvSIMDExpandImm)
-    (h1 : g_respF% undefined_ImmediateOp)
-    (h2 : g_respF% execute_aarch64_instrs_vector_fp16_movi)
+theorem decode_addhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_addhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+        := by
+  intros; g_unfoldF
+      decode_addhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_add_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd := by
+  intros; g_unfoldF decode_addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair)
+    : g_respF%
+        decode_addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair :=
+        by
+  intros; g_unfoldF
+      decode_addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+
+theorem decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg)
+    (h1 : g_respF% DecodeRegExtend)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg := by
+  intros; g_unfoldF decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 2, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_immediate)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate := by
+  intros; g_unfoldF decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate
+  g_replay #[2, 2, 2, 2, 2, 6, 6, 54, 12, 55, 2, 2, 6, 4, 4]
+
+theorem decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg)
+    (h1 : g_respF% DecodeShift)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg := by
+  intros; g_unfoldF decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg
+  g_replay #[2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 6, 4, 2, 6, 4, 4]
+
+theorem decode_addv_advsimd_aarch64_instrs_vector_reduce_add_simd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_reduce_add_simd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_addv_advsimd_aarch64_instrs_vector_reduce_add_simd := by
+  intros; g_unfoldF decode_addv_advsimd_aarch64_instrs_vector_reduce_add_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_adr_aarch64_instrs_integer_arithmetic_address_pc_rel (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_address_pc_rel)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adr_aarch64_instrs_integer_arithmetic_address_pc_rel := by
+  intros; g_unfoldF decode_adr_aarch64_instrs_integer_arithmetic_address_pc_rel
+  g_replay #[2, 2, 6, 6, 54, 55, 2, 6, 4, 4]
+
+theorem decode_adrp_aarch64_instrs_integer_arithmetic_address_pc_rel (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_address_pc_rel)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_adrp_aarch64_instrs_integer_arithmetic_address_pc_rel := by
+  intros; g_unfoldF decode_adrp_aarch64_instrs_integer_arithmetic_address_pc_rel
+  g_replay #[2, 2, 6, 6, 54, 55, 2, 6, 4, 4]
+
+theorem decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_crypto_aes_round)
+    (h1 : g_respF% HaveAESExt)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round := by
+  intros; g_unfoldF decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round
+  g_replay #[2, 2, 6, 4, 7, 6, 4, 18, 2, 6, 4, 4]
+
+theorem decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_crypto_aes_round)
+    (h1 : g_respF% HaveAESExt)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round := by
+  intros; g_unfoldF decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round
+  g_replay #[2, 2, 6, 4, 7, 6, 4, 18, 2, 6, 4, 4]
+
+theorem decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix (L : FLaws)
+    (h0 : g_respF% HaveAESExt)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% execute_aarch64_instrs_vector_crypto_aes_mix)
+    : g_respF% decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix := by
+  intros; g_unfoldF decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix
+  g_replay #[2, 2, 6, 4, 7, 6, 4, 18, 2, 6, 4, 4]
+
+theorem decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix (L : FLaws)
+    (h0 : g_respF% HaveAESExt)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% execute_aarch64_instrs_vector_crypto_aes_mix)
+    : g_respF% decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix := by
+  intros; g_unfoldF decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix
+  g_replay #[2, 2, 6, 4, 7, 6, 4, 18, 2, 6, 4, 4]
+
+theorem decode_and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr :=
+        by
+  intros; g_unfoldF
+      decode_and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_and_log_imm_aarch64_instrs_integer_logical_immediate (L : FLaws)
+    (h0 : g_respF% DecodeBitMasks)
+    (h1 : g_respF% undefined_LogicalOp)
+    (h2 : g_respF% execute_aarch64_instrs_integer_logical_immediate)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmov_advsimd_aarch64_instrs_vector_logical := by
-  intros; g_unfoldF decode_fmov_advsimd_aarch64_instrs_vector_logical
+    : g_respF% decode_and_log_imm_aarch64_instrs_integer_logical_immediate := by
+  intros; g_unfoldF decode_and_log_imm_aarch64_instrs_integer_logical_immediate
+  g_replay #[2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 6, 6, 54, 12, 55, 7, 6, 4, 18, 6,
+    12, 4, 2, 6, 4, 4]
+
+theorem decode_and_log_shift_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_and_log_shift_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_and_log_shift_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
+
+theorem decode_ands_log_imm_aarch64_instrs_integer_logical_immediate (L : FLaws)
+    (h0 : g_respF% DecodeBitMasks)
+    (h1 : g_respF% undefined_LogicalOp)
+    (h2 : g_respF% execute_aarch64_instrs_integer_logical_immediate)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ands_log_imm_aarch64_instrs_integer_logical_immediate := by
+  intros; g_unfoldF decode_ands_log_imm_aarch64_instrs_integer_logical_immediate
+  g_replay #[2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 6, 6, 54, 12, 55, 7, 6, 4, 18, 6,
+    12, 4, 2, 6, 4, 4]
+
+theorem decode_ands_log_shift_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ands_log_shift_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_ands_log_shift_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
+
+theorem decode_asrv_aarch64_instrs_integer_shift_variable (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% execute_aarch64_instrs_integer_shift_variable)
+    : g_respF% decode_asrv_aarch64_instrs_integer_shift_variable := by
+  intros; g_unfoldF decode_asrv_aarch64_instrs_integer_shift_variable
+  g_replay #[2, 2, 2, 2, 6, 4, 6, 4, 4]
+
+theorem decode_autda_aarch64_instrs_integer_pac_autda_dp_1src (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_integer_pac_autda_dp_1src)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autda_aarch64_instrs_integer_pac_autda_dp_1src := by
+  intros; g_unfoldF decode_autda_aarch64_instrs_integer_pac_autda_dp_1src
+  g_replay #[2, 2, 2, 6, 4, 7, 6, 4, 18, 6, 7, 2, 1, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 6, 4, 4]
+
+theorem decode_autdb_aarch64_instrs_integer_pac_autdb_dp_1src (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_pac_autdb_dp_1src)
+    (h1 : g_respF% HavePACExt)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autdb_aarch64_instrs_integer_pac_autdb_dp_1src := by
+  intros; g_unfoldF decode_autdb_aarch64_instrs_integer_pac_autdb_dp_1src
+  g_replay #[2, 2, 2, 6, 4, 7, 6, 4, 18, 6, 7, 2, 1, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 6, 4, 4]
+
+theorem decode_autia_aarch64_instrs_integer_pac_autia_dp_1src (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_integer_pac_autia_dp_1src)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autia_aarch64_instrs_integer_pac_autia_dp_1src := by
+  intros; g_unfoldF decode_autia_aarch64_instrs_integer_pac_autia_dp_1src
+  g_replay #[2, 2, 2, 6, 4, 7, 6, 4, 18, 6, 7, 2, 1, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 6, 4, 4]
+
+theorem decode_autia_aarch64_instrs_integer_pac_autia_hint (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_pac_autia_dp_1src)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autia_aarch64_instrs_integer_pac_autia_hint := by
+  intros; g_unfoldF decode_autia_aarch64_instrs_integer_pac_autia_hint
+  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71,
+    47, 47, 18, 11, 71, 47, 47, 18, 11, 71, 47, 47, 18, 0, 2, 0, 1, 7, 6, 18, 3, 6, 7, 18, 7, 18,
+    70, 11, 71, 47, 47, 18, 0, 18, 3, 48, 48, 2, 2, 6, 61, 6, 4, 4]
+
+theorem decode_autib_aarch64_instrs_integer_pac_autib_dp_1src (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_integer_pac_autib_dp_1src)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autib_aarch64_instrs_integer_pac_autib_dp_1src := by
+  intros; g_unfoldF decode_autib_aarch64_instrs_integer_pac_autib_dp_1src
+  g_replay #[2, 2, 2, 6, 4, 7, 6, 4, 18, 6, 7, 2, 1, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 6, 4, 4]
+
+theorem decode_autib_aarch64_instrs_integer_pac_autib_hint (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_pac_autib_dp_1src)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_autib_aarch64_instrs_integer_pac_autib_hint := by
+  intros; g_unfoldF decode_autib_aarch64_instrs_integer_pac_autib_hint
+  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71,
+    47, 47, 18, 11, 71, 47, 47, 18, 11, 71, 47, 47, 18, 0, 2, 0, 1, 7, 6, 18, 3, 6, 7, 18, 7, 18,
+    70, 11, 71, 47, 47, 18, 0, 18, 3, 48, 48, 2, 2, 6, 61, 6, 4, 4]
+
+theorem decode_axflag_aarch64_instrs_integer_flags_axflag (L : FLaws)
+    (h0 : g_respF% HaveFlagFormatExt)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% execute_aarch64_instrs_integer_flags_axflag)
+    : g_respF% decode_axflag_aarch64_instrs_integer_flags_axflag := by
+  intros; g_unfoldF decode_axflag_aarch64_instrs_integer_flags_axflag
+  g_replay #[6, 4, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_b_cond_aarch64_instrs_branch_conditional_cond (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_branch_conditional_cond)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_b_cond_aarch64_instrs_branch_conditional_cond := by
+  intros; g_unfoldF decode_b_cond_aarch64_instrs_branch_conditional_cond
+  g_replay #[2, 2, 6, 4, 4]
+
+theorem decode_b_uncond_aarch64_instrs_branch_unconditional_immediate (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_immediate)
+    : g_respF% decode_b_uncond_aarch64_instrs_branch_unconditional_immediate := by
+  intros; g_unfoldF decode_b_uncond_aarch64_instrs_branch_unconditional_immediate
+  g_replay #[2, 2, 6, 4, 4]
+
+theorem decode_bc_cond_aarch64_instrs_branch_conditional_hinted (L : FLaws)
+    (h0 : g_respF% HaveFeatHBC)
+    (h1 : g_respF% execute_aarch64_instrs_branch_conditional_hinted)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bc_cond_aarch64_instrs_branch_conditional_hinted := by
+  intros; g_unfoldF decode_bc_cond_aarch64_instrs_branch_conditional_hinted
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 6, 4, 4]
+
+theorem decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax (L : FLaws)
+    (h0 : g_respF% HaveSHA3Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_crypto_sha3_bcax)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax := by
+  intros; g_unfoldF decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfcvt_float_aarch64_instrs_vector_cvt_bf16_scalar (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_cvt_bf16_scalar)
+    (h1 : g_respF% HaveBF16Ext)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bfcvt_float_aarch64_instrs_vector_cvt_bf16_scalar := by
+  intros; g_unfoldF decode_bfcvt_float_aarch64_instrs_vector_cvt_bf16_scalar
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 6, 4, 4]
+
+theorem decode_bfcvtn_advsimd_aarch64_instrs_vector_cvt_bf16_vector (L : FLaws)
+    (h0 : g_respF% HaveBF16Ext)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% execute_aarch64_instrs_vector_cvt_bf16_vector)
+    : g_respF% decode_bfcvtn_advsimd_aarch64_instrs_vector_cvt_bf16_vector := by
+  intros; g_unfoldF decode_bfcvtn_advsimd_aarch64_instrs_vector_cvt_bf16_vector
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_bfdot (L : FLaws)
+    (h0 : g_respF% HaveBF16Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_bfdot)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bfdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_bfdot := by
+  intros; g_unfoldF decode_bfdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_bfdot
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot
+    (L : FLaws)
+    (h0 : g_respF% HaveBF16Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF%
+        decode_bfdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot := by
+  intros; g_unfoldF
+      decode_bfdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfm_aarch64_instrs_integer_bitfield (L : FLaws)
+    (h0 : g_respF% DecodeBitMasks)
+    (h1 : g_respF% execute_aarch64_instrs_integer_bitfield)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bfm_aarch64_instrs_integer_bitfield := by
+  intros; g_unfoldF decode_bfm_aarch64_instrs_integer_bitfield
+  g_replay #[2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 12, 55, 6, 6, 54, 12, 55, 6, 48, 70,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4,
+    18, 7, 6, 4, 18, 2, 2, 6, 12, 4, 2, 2, 6, 4, 4]
+
+theorem decode_bfmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long
+    (L : FLaws)
+    (h0 : g_respF% HaveBF16Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF%
+        decode_bfmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long
+        := by
+  intros; g_unfoldF
+      decode_bfmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long)
+    (h1 : g_respF% HaveBF16Ext)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF%
+        decode_bfmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long
+        := by
+  intros; g_unfoldF
+      decode_bfmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla (L : FLaws)
+    (h0 : g_respF% HaveBF16Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_bfmmla)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla := by
+  intros; g_unfoldF decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bic_advsimd_imm_aarch64_instrs_vector_logical (L : FLaws)
+    (h0 : g_respF% AdvSIMDExpandImm)
+    (h1 : g_respF% execute_aarch64_instrs_vector_logical)
+    (h2 : g_respF% undefined_ImmediateOp)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bic_advsimd_imm_aarch64_instrs_vector_logical := by
+  intros; g_unfoldF decode_bic_advsimd_imm_aarch64_instrs_vector_logical
   g_replay #[2, 2, 6, 6, 54, 4, 2, 6, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1,
     7, 1, 48, 70, 11, 71, 47, 47, 1, 0, 7, 6, 4, 18, 1, 2, 6, 4, 2, 6, 4, 4]
 
-theorem decode_fmov_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_unary)
-    (h2 : g_respF% undefined_FPUnaryOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmov_float_aarch64_instrs_float_arithmetic_unary := by
-  intros; g_unfoldF decode_fmov_float_aarch64_instrs_float_arithmetic_unary
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fmov_float_gen_aarch64_instrs_float_convert_int (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% execute_aarch64_instrs_float_convert_int)
-    (h5 : g_respF% undefined_FPConvOp)
-    (h6 : g_respF% FPCR_read)
-    (h7 : g_respF% HaveFJCVTZSExt)
-    (h8 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmov_float_gen_aarch64_instrs_float_convert_int := by
-  intros; g_unfoldF decode_fmov_float_gen_aarch64_instrs_float_convert_int
-  g_replay #[2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 48, 70, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 7, 6, 4, 18, 1, 0, 6, 4, 7, 1, 6, 4, 18, 2, 6, 7, 6, 4, 2,
-    2, 2, 1, 48, 48, 70, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 2, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 11, 71, 47, 47, 6,
-    4, 6, 7, 6, 4, 18, 2, 2, 2, 1, 1, 0, 6, 4, 18, 48, 48, 2, 2, 2, 48, 70, 11, 71, 47, 47, 6, 4,
-    4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60]
-
-theorem decode_fmov_float_imm_aarch64_instrs_float_move_fp_imm (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% VFPExpandImm)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% execute_aarch64_instrs_float_move_fp_imm)
-    : g_respF% decode_fmov_float_imm_aarch64_instrs_float_move_fp_imm := by
-  intros; g_unfoldF decode_fmov_float_imm_aarch64_instrs_float_move_fp_imm
-  g_replay #[2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0, 6,
-    4, 7, 1, 6, 4, 18, 2, 6, 12, 4, 6, 4, 4]
-
-theorem decode_fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_add_sub)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub := by
-  intros; g_unfoldF decode_fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub
-  g_replay #[2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4,
-    18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd
+theorem decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
     (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd
-        := by
-  intros; g_unfoldF
-      decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd
-        := by
-  intros; g_unfoldF
-      decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-        := by
-  intros; g_unfoldF
-      decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-        := by
-  intros; g_unfoldF
-      decode_fmul_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_product
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_product)
-    (h2 : g_respF% __ArmCertEndOfDecode)
     : g_respF%
-        decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_product :=
+        decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr := by
+  intros; g_unfoldF
+      decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_bic_log_shift_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bic_log_shift_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_bic_log_shift_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
+
+theorem decode_bics_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bics_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_bics_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
+
+theorem decode_bif_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+    (h1 : g_respF% undefined_VBitOp)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bif_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor :=
         by
   intros; g_unfoldF
-      decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_product
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+      decode_bif_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
 
-theorem decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_product
+theorem decode_bit_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
     (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_product)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_product := by
-  intros; g_unfoldF
-      decode_fmul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_product
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fmul_float_aarch64_instrs_float_arithmetic_mul_product (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_product)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+    (h1 : g_respF% undefined_VBitOp)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmul_float_aarch64_instrs_float_arithmetic_mul_product := by
-  intros; g_unfoldF decode_fmul_float_aarch64_instrs_float_arithmetic_mul_product
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 4, 4]
+    : g_respF% decode_bit_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor :=
+        by
+  intros; g_unfoldF
+      decode_bit_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
 
-theorem decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
+theorem decode_bl_aarch64_instrs_branch_unconditional_immediate (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_immediate)
+    : g_respF% decode_bl_aarch64_instrs_branch_unconditional_immediate := by
+  intros; g_unfoldF decode_bl_aarch64_instrs_branch_unconditional_immediate
+  g_replay #[2, 2, 6, 4, 4]
+
+theorem decode_blr_aarch64_instrs_branch_unconditional_register (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_register)
+    (h2 : g_respF% undefined_BranchType)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_blr_aarch64_instrs_branch_unconditional_register := by
+  intros; g_unfoldF decode_blr_aarch64_instrs_branch_unconditional_register
+  g_replay #[2, 6, 6, 54, 4, 2, 2, 2, 2, 2, 0, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 0, 6, 4, 18, 2, 6, 7, 7, 6, 4, 18, 7, 7, 6, 4, 18, 2, 2, 1, 1, 1, 48, 48, 2, 6,
+    4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 1, 3]
+
+theorem decode_blra_aarch64_instrs_branch_unconditional_register (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_register)
+    (h2 : g_respF% undefined_BranchType)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_blra_aarch64_instrs_branch_unconditional_register := by
+  intros; g_unfoldF decode_blra_aarch64_instrs_branch_unconditional_register
+  g_replay #[2, 6, 6, 54, 4, 2, 2, 2, 2, 2, 0, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 0, 6, 4, 18, 2, 6, 7, 7, 6, 4, 18, 7, 7, 6, 4, 18, 2, 2, 1, 1, 1, 48, 48, 2, 6,
+    4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 1, 3]
+
+theorem decode_br_aarch64_instrs_branch_unconditional_register (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_register)
+    (h2 : g_respF% undefined_BranchType)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_br_aarch64_instrs_branch_unconditional_register := by
+  intros; g_unfoldF decode_br_aarch64_instrs_branch_unconditional_register
+  g_replay #[2, 6, 6, 54, 4, 2, 2, 2, 2, 2, 0, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 0, 6, 4, 18, 2, 6, 7, 7, 6, 4, 18, 7, 7, 6, 4, 18, 2, 2, 1, 1, 1, 48, 48, 2, 6,
+    4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 1, 3]
+
+theorem decode_bra_aarch64_instrs_branch_unconditional_register (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_register)
+    (h2 : g_respF% undefined_BranchType)
+    (h3 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_bra_aarch64_instrs_branch_unconditional_register := by
+  intros; g_unfoldF decode_bra_aarch64_instrs_branch_unconditional_register
+  g_replay #[2, 6, 6, 54, 4, 2, 2, 2, 2, 2, 0, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 0, 6, 4, 18, 2, 6, 7, 7, 6, 4, 18, 7, 7, 6, 4, 18, 2, 2, 1, 1, 1, 48, 48, 2, 6,
+    4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6, 4, 1, 1, 7, 6, 4, 18, 1, 3]
+
+theorem decode_brk_aarch64_instrs_system_exceptions_debug_breakpoint (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_system_exceptions_debug_breakpoint)
+    (h1 : g_respF% HaveBTIExt)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    (h3 : g_respF% SetBTypeCompatible)
+    : g_respF% decode_brk_aarch64_instrs_system_exceptions_debug_breakpoint := by
+  intros; g_unfoldF decode_brk_aarch64_instrs_system_exceptions_debug_breakpoint
+  g_replay #[2, 6, 4, 2, 0, 6, 4, 4, 7, 6, 4, 3, 3]
 
-theorem decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd
+theorem decode_bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
     (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+    (h1 : g_respF% undefined_VBitOp)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd := by
+    : g_respF% decode_bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor :=
+        by
   intros; g_unfoldF
-      decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+      decode_bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
 
-theorem decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_simd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+theorem decode_bti_aarch64_instrs_system_hints (L : FLaws)
+    (h0 : g_respF% undefined_SystemHintOp)
+    (h1 : g_respF% HaveFeatCLRBHB)
+    (h2 : g_respF% HaveSelfHostedTrace)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% HaveRASExt)
+    (h5 : g_respF% execute_aarch64_instrs_system_hints)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    (h7 : g_respF% BTypeCompatible_BTI)
+    (h8 : g_respF% SetBTypeCompatible)
+    (h9 : g_respF% EndOfInstruction)
+    (h10 : g_respF% HaveDGHExt)
+    (h11 : g_respF% HaveStatisticalProfiling)
+    : g_respF% decode_bti_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_bti_aarch64_instrs_system_hints
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
+    4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
+    6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0, 6, 6, 4, 4, 3, 70, 11, 71, 47,
+    47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11,
+    71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4,
+    3, 3, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 7, 2, 0, 1, 48,
+    70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47,
+    47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0,
+    6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
+    6, 4, 1, 6, 4, 4]
 
-theorem decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
-  g_replay #[2, 6, 6, 54, 12, 63, 2, 2, 6, 7, 2, 1, 48, 70, 11, 71, 47, 47, 1, 0, 6, 4, 18, 2, 2,
-    2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem
-    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd)
-    (h1 : g_respF% HaveFP16Ext)
+theorem decode_cas_aarch64_instrs_memory_atomicops_cas_single (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_memory_atomicops_cas_single)
+    (h1 : g_respF% HaveAtomicExt)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_simd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_cas_aarch64_instrs_memory_atomicops_cas_single := by
+  intros; g_unfoldF decode_cas_aarch64_instrs_memory_atomicops_cas_single
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
 
-theorem
-    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd)
-    (h1 : g_respF% HaveFP16Ext)
+theorem decode_casb_aarch64_instrs_memory_atomicops_cas_single (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_memory_atomicops_cas_single)
+    (h1 : g_respF% HaveAtomicExt)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_casb_aarch64_instrs_memory_atomicops_cas_single := by
+  intros; g_unfoldF decode_casb_aarch64_instrs_memory_atomicops_cas_single
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
 
-theorem
-    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_simd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_simd
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+theorem decode_cash_aarch64_instrs_memory_atomicops_cas_single (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_memory_atomicops_cas_single)
+    (h1 : g_respF% HaveAtomicExt)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cash_aarch64_instrs_memory_atomicops_cas_single := by
+  intros; g_unfoldF decode_cash_aarch64_instrs_memory_atomicops_cas_single
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
 
-theorem
-    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_sisd
-        := by
-  intros; g_unfoldF
-      decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_sisd
+theorem decode_casp_aarch64_instrs_memory_atomicops_cas_pair (L : FLaws)
+    (h0 : g_respF% HaveAtomicExt)
+    (h1 : g_respF% execute_aarch64_instrs_memory_atomicops_cas_pair)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_casp_aarch64_instrs_memory_atomicops_cas_pair := by
+  intros; g_unfoldF decode_casp_aarch64_instrs_memory_atomicops_cas_pair
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cbnz_aarch64_instrs_branch_conditional_compare (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_branch_conditional_compare)
+    : g_respF% decode_cbnz_aarch64_instrs_branch_conditional_compare := by
+  intros; g_unfoldF decode_cbnz_aarch64_instrs_branch_conditional_compare
+  g_replay #[2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cbz_aarch64_instrs_branch_conditional_compare (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_branch_conditional_compare)
+    : g_respF% decode_cbz_aarch64_instrs_branch_conditional_compare := by
+  intros; g_unfoldF decode_cbz_aarch64_instrs_branch_conditional_compare
+  g_replay #[2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_ccmn_imm_aarch64_instrs_integer_conditional_compare_immediate (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_integer_conditional_compare_immediate)
+    : g_respF% decode_ccmn_imm_aarch64_instrs_integer_conditional_compare_immediate := by
+  intros; g_unfoldF decode_ccmn_imm_aarch64_instrs_integer_conditional_compare_immediate
   g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_float (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16)
+theorem decode_ccmn_reg_aarch64_instrs_integer_conditional_compare_register (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_compare_register)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_float := by
-  intros; g_unfoldF decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_float
+    : g_respF% decode_ccmn_reg_aarch64_instrs_integer_conditional_compare_register := by
+  intros; g_unfoldF decode_ccmn_reg_aarch64_instrs_integer_conditional_compare_register
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_ccmp_imm_aarch64_instrs_integer_conditional_compare_immediate (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_integer_conditional_compare_immediate)
+    : g_respF% decode_ccmp_imm_aarch64_instrs_integer_conditional_compare_immediate := by
+  intros; g_unfoldF decode_ccmp_imm_aarch64_instrs_integer_conditional_compare_immediate
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_ccmp_reg_aarch64_instrs_integer_conditional_compare_register (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_compare_register)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ccmp_reg_aarch64_instrs_integer_conditional_compare_register := by
+  intros; g_unfoldF decode_ccmp_reg_aarch64_instrs_integer_conditional_compare_register
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cfinv_aarch64_instrs_integer_flags_cfinv (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_flags_cfinv)
+    (h1 : g_respF% HaveFlagManipulateExt)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cfinv_aarch64_instrs_integer_flags_cfinv := by
+  intros; g_unfoldF decode_cfinv_aarch64_instrs_integer_flags_cfinv
+  g_replay #[6, 4, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_chkfeat_aarch64_instrs_system_hints (L : FLaws)
+    (h0 : g_respF% undefined_SystemHintOp)
+    (h1 : g_respF% HaveFeatCLRBHB)
+    (h2 : g_respF% HaveSelfHostedTrace)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% HaveRASExt)
+    (h5 : g_respF% execute_aarch64_instrs_system_hints)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    (h7 : g_respF% BTypeCompatible_BTI)
+    (h8 : g_respF% SetBTypeCompatible)
+    (h9 : g_respF% EndOfInstruction)
+    (h10 : g_respF% HaveDGHExt)
+    (h11 : g_respF% HaveStatisticalProfiling)
+    : g_respF% decode_chkfeat_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_chkfeat_aarch64_instrs_system_hints
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
+    4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
+    6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0, 6, 6, 4, 4, 3, 70, 11, 71, 47,
+    47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11,
+    71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4,
+    3, 3, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 7, 2, 0, 1, 48,
+    70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47,
+    47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0,
+    6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
+    6, 4, 1, 6, 4, 4]
+
+theorem decode_clrbhb_aarch64_instrs_system_hints (L : FLaws)
+    (h0 : g_respF% undefined_SystemHintOp)
+    (h1 : g_respF% HaveFeatCLRBHB)
+    (h2 : g_respF% HaveSelfHostedTrace)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% HaveRASExt)
+    (h5 : g_respF% execute_aarch64_instrs_system_hints)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    (h7 : g_respF% BTypeCompatible_BTI)
+    (h8 : g_respF% SetBTypeCompatible)
+    (h9 : g_respF% EndOfInstruction)
+    (h10 : g_respF% HaveDGHExt)
+    (h11 : g_respF% HaveStatisticalProfiling)
+    : g_respF% decode_clrbhb_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_clrbhb_aarch64_instrs_system_hints
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
+    4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
+    6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0, 6, 6, 4, 4, 3, 70, 11, 71, 47,
+    47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11,
+    71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4,
+    3, 3, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 7, 2, 0, 1, 48,
+    70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47,
+    47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0,
+    6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
+    6, 4, 1, 6, 4, 4]
+
+theorem decode_clrex_aarch64_instrs_system_monitors (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_clrex_aarch64_instrs_system_monitors := by
+  intros; g_unfoldF decode_clrex_aarch64_instrs_system_monitors
+  g_replay #[6, 4, 1]
+
+theorem decode_cls_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_clsz)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cls_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz := by
+  intros; g_unfoldF decode_cls_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz
   g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16 (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16 := by
-  intros; g_unfoldF decode_fneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fneg_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_unary)
-    (h2 : g_respF% undefined_FPUnaryOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fneg_float_aarch64_instrs_float_arithmetic_unary := by
-  intros; g_unfoldF decode_fneg_float_aarch64_instrs_float_arithmetic_unary
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_add_sub)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub := by
-  intros; g_unfoldF decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub
-  g_replay #[2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4,
-    18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_add_sub)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub := by
-  intros; g_unfoldF decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub
-  g_replay #[2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4,
-    18, 0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_mul_product)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product := by
-  intros; g_unfoldF decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 4, 4]
-
-theorem decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd)
+theorem decode_cls_int_aarch64_instrs_integer_arithmetic_cnt (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_cnt)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_simd
-        := by
-  intros; g_unfoldF
-      decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_cls_int_aarch64_instrs_integer_arithmetic_cnt := by
+  intros; g_unfoldF decode_cls_int_aarch64_instrs_integer_arithmetic_cnt
+  g_replay #[2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd)
+theorem decode_clz_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_clsz)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_sisd
-        := by
-  intros; g_unfoldF
-      decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_float_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_clz_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz := by
+  intros; g_unfoldF decode_clz_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_simd
-        := by
-  intros; g_unfoldF
-      decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd
-        := by
-  intros; g_unfoldF
-      decode_frecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-        := by
-  intros; g_unfoldF
-      decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-        := by
-  intros; g_unfoldF
-      decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd)
+theorem decode_clz_int_aarch64_instrs_integer_arithmetic_cnt (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_cnt)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_simd :=
-        by
-  intros; g_unfoldF decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_simd
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_clz_int_aarch64_instrs_integer_arithmetic_cnt := by
+  intros; g_unfoldF decode_clz_int_aarch64_instrs_integer_arithmetic_cnt
+  g_replay #[2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_sisd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_sisd :=
-        by
-  intros; g_unfoldF decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx := by
-  intros; g_unfoldF decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx
-  g_replay #[2, 2, 2, 6, 4, 4]
-
-theorem decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 :=
-        by
-  intros; g_unfoldF decode_frecpx_advsimd_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frint32x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
+theorem decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd
     (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64)
-    (h1 : g_respF% HaveFrintExt)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd)
     : g_respF%
-        decode_frint32x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 := by
-  intros; g_unfoldF
-      decode_frint32x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint32x_float_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
-    (h0 : g_respF% HaveFrintExt)
-    (h1 : g_respF% FPRoundingMode)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frint32x_float_aarch64_instrs_float_arithmetic_round_frint_32_64 := by
-  intros; g_unfoldF decode_frint32x_float_aarch64_instrs_float_arithmetic_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4,
-    18, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint32z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64)
-    (h1 : g_respF% HaveFrintExt)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frint32z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 := by
-  intros; g_unfoldF
-      decode_frint32z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint32z_float_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
-    (h0 : g_respF% HaveFrintExt)
-    (h1 : g_respF% FPRoundingMode)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frint32z_float_aarch64_instrs_float_arithmetic_round_frint_32_64 := by
-  intros; g_unfoldF decode_frint32z_float_aarch64_instrs_float_arithmetic_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4,
-    18, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint64x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64)
-    (h1 : g_respF% HaveFrintExt)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frint64x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 := by
-  intros; g_unfoldF
-      decode_frint64x_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint64x_float_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
-    (h0 : g_respF% HaveFrintExt)
-    (h1 : g_respF% FPRoundingMode)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frint64x_float_aarch64_instrs_float_arithmetic_round_frint_32_64 := by
-  intros; g_unfoldF decode_frint64x_float_aarch64_instrs_float_arithmetic_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4,
-    18, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint64z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64)
-    (h1 : g_respF% HaveFrintExt)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frint64z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 := by
-  intros; g_unfoldF
-      decode_frint64z_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frint64z_float_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
-    (h0 : g_respF% HaveFrintExt)
-    (h1 : g_respF% FPRoundingMode)
-    (h2 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64)
-    (h3 : g_respF% FPCR_read)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frint64z_float_aarch64_instrs_float_arithmetic_round_frint_32_64 := by
-  intros; g_unfoldF decode_frint64z_float_aarch64_instrs_float_arithmetic_round_frint_32_64
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4,
-    18, 2, 2, 6, 7, 1, 6, 4, 4, 6, 4, 4]
-
-theorem decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frinta_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frinta_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinta_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frinta_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frinti_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frinti_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frinti_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frinti_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frintm_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frintm_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintm_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frintm_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frintn_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frintn_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintn_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frintn_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frintp_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frintp_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintp_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frintp_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frintx_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frintx_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintx_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frintx_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% FPRoundingMode)
-    (h3 : g_respF% FPDecodeRounding)
-    (h4 : g_respF% FPCR_read)
-    (h5 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round := by
-  intros; g_unfoldF decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_float_round
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48,
-    48, 2, 6, 4, 4]
-
-theorem decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round := by
-  intros; g_unfoldF decode_frintz_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_round
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71,
-    47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1,
-    48, 48, 2, 6, 4, 4]
-
-theorem decode_frintz_float_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    (h0 : g_respF% undefined_FPRounding)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint)
-    (h2 : g_respF% HaveFP16Ext)
-    (h3 : g_respF% FPRoundingMode)
-    (h4 : g_respF% FPDecodeRounding)
-    (h5 : g_respF% FPCR_read)
-    (h6 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frintz_float_aarch64_instrs_float_arithmetic_round_frint := by
-  intros; g_unfoldF decode_frintz_float_aarch64_instrs_float_arithmetic_round_frint
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 6, 54, 4, 2, 6, 7, 6, 4, 2, 1, 48, 70, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 6, 4, 18, 11, 71, 47, 47, 6, 4, 6, 4, 2, 2, 1, 0, 6, 4, 6, 4, 2, 1, 48, 48, 2, 6,
-    4, 4]
-
-theorem decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_simd :=
+        decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd :=
         by
   intros; g_unfoldF
-      decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_simd
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_sisd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_float_sisd
-  g_replay #[2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_simd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_simd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_simd
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_sisd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_sisd :=
-        by
-  intros; g_unfoldF
-      decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_sisd
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt := by
-  intros; g_unfoldF decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt
-  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 := by
-  intros; g_unfoldF decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
-    (h0 : g_respF% HaveFP16Ext)
-    (h1 : g_respF% execute_aarch64_instrs_float_arithmetic_unary)
-    (h2 : g_respF% undefined_FPUnaryOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary := by
-  intros; g_unfoldF decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18, 0,
-    6, 4, 7, 1, 6, 4, 18, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
-
-theorem decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd :=
-        by
-  intros; g_unfoldF
-      decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd := by
-  intros; g_unfoldF decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd
+      decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd
   g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_float_arithmetic_add_sub)
-    (h1 : g_respF% HaveFP16Ext)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub := by
-  intros; g_unfoldF decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub
-  g_replay #[2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 18,
-    0, 6, 4, 7, 1, 6, 4, 18, 2, 2, 6, 4, 4]
+theorem decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd)
+    : g_respF%
+        decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd :=
+        by
+  intros; g_unfoldF
+      decode_cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_gcsb_aarch64_instrs_system_hints (L : FLaws)
+theorem decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd :=
+        by
+  intros; g_unfoldF
+      decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd :=
+        by
+  intros; g_unfoldF
+      decode_cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+        := by
+  intros; g_unfoldF
+      decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+        := by
+  intros; g_unfoldF
+      decode_cmge_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd :=
+        by
+  intros; g_unfoldF
+      decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd :=
+        by
+  intros; g_unfoldF
+      decode_cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+        := by
+  intros; g_unfoldF
+      decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+    (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+        := by
+  intros; g_unfoldF
+      decode_cmgt_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd :=
+        by
+  intros; g_unfoldF
+      decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd :=
+        by
+  intros; g_unfoldF
+      decode_cmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd :=
+        by
+  intros; g_unfoldF decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd :=
+        by
+  intros; g_unfoldF decode_cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd :=
+        by
+  intros; g_unfoldF decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd :=
+        by
+  intros; g_unfoldF decode_cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd := by
+  intros; g_unfoldF decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% undefined_CompareOp)
+    (h2 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd)
+    : g_respF% decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd := by
+  intros; g_unfoldF decode_cmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
+
+theorem decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_simd (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd)
+    : g_respF% decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_simd :=
+        by
+  intros; g_unfoldF decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_simd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd)
+    : g_respF% decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd :=
+        by
+  intros; g_unfoldF decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd)
+    : g_respF% decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd
+        := by
+  intros; g_unfoldF
+      decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd
+    (L : FLaws)
+    (h0 : g_respF% __ArmCertEndOfDecode)
+    (h1 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd)
+    : g_respF% decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd
+        := by
+  intros; g_unfoldF
+      decode_cmtst_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cnt_aarch64_instrs_integer_arithmetic_unary_cnt (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_arithmetic_unary_cnt)
+    (h1 : g_respF% HaveCSSC)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cnt_aarch64_instrs_integer_arithmetic_unary_cnt := by
+  intros; g_unfoldF decode_cnt_aarch64_instrs_integer_arithmetic_unary_cnt
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cnt_advsimd_aarch64_instrs_vector_arithmetic_unary_cnt (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_cnt)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_cnt_advsimd_aarch64_instrs_vector_arithmetic_unary_cnt := by
+  intros; g_unfoldF decode_cnt_advsimd_aarch64_instrs_vector_arithmetic_unary_cnt
+  g_replay #[2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+
+theorem decode_cpyfp_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfp_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfp_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfprn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfprn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfprn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfprt_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfprt_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfprt_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfprtn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfprtn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfprtn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfprtrn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfprtrn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfprtrn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfprtwn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfprtwn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfprtwn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpt_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpt_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpt_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfptn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfptn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfptn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfptrn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfptrn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfptrn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfptwn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfptwn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfptwn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpwn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpwn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpwn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpwt_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpwt_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpwt_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpwtn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpwtn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpwtn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpwtrn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpwtrn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpwtrn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyfpwtwn_aarch64_instrs_memory_mcpymset_cpyf (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% CheckMOPSEnabled)
+    (h2 : g_respF% HaveFeatMOPS)
+    (h3 : g_respF% ConstrainUnpredictable)
+    (h4 : g_respF% __ArmCertEndOfDecode)
+    (h5 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpyf)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyfpwtwn_aarch64_instrs_memory_mcpymset_cpyf := by
+  intros; g_unfoldF decode_cpyfpwtwn_aarch64_instrs_memory_mcpymset_cpyf
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyp_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyp_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyp_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyprn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyprn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyprn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyprt_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyprt_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyprt_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyprtn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyprtn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyprtn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyprtrn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyprtrn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyprtrn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyprtwn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyprtwn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyprtwn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypt_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypt_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypt_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyptn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyptn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyptn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyptrn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyptrn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyptrn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpyptwn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpyptwn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpyptwn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypwn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypwn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypwn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypwt_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypwt_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypwt_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypwtn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypwtn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypwtn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypwtrn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypwtrn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypwtrn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_cpypwtwn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
+    (h0 : g_respF% undefined_MOPSStage)
+    (h1 : g_respF% execute_aarch64_instrs_memory_mcpymset_cpy)
+    (h2 : g_respF% CheckMOPSEnabled)
+    (h3 : g_respF% HaveFeatMOPS)
+    (h4 : g_respF% ConstrainUnpredictable)
+    (h5 : g_respF% __ArmCertEndOfDecode)
+    (h6 : g_respF% EndOfInstruction)
+    : g_respF% decode_cpypwtwn_aarch64_instrs_memory_mcpymset_cpy := by
+  intros; g_unfoldF decode_cpypwtwn_aarch64_instrs_memory_mcpymset_cpy
+  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 18, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 61, 48, 48,
+    1, 48, 1, 48, 18, 48, 1, 48, 4, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
+    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
+    1, 48, 1, 3, 3]
+
+theorem decode_crc32_aarch64_instrs_integer_crc (L : FLaws)
+    (h0 : g_respF% HaveCRCExt)
+    (h1 : g_respF% execute_aarch64_instrs_integer_crc)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_crc32_aarch64_instrs_integer_crc := by
+  intros; g_unfoldF decode_crc32_aarch64_instrs_integer_crc
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 6, 4, 4]
+
+theorem decode_crc32c_aarch64_instrs_integer_crc (L : FLaws)
+    (h0 : g_respF% HaveCRCExt)
+    (h1 : g_respF% execute_aarch64_instrs_integer_crc)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_crc32c_aarch64_instrs_integer_crc := by
+  intros; g_unfoldF decode_crc32c_aarch64_instrs_integer_crc
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 6, 4, 4]
+
+theorem decode_csdb_aarch64_instrs_system_hints (L : FLaws)
     (h0 : g_respF% undefined_SystemHintOp)
     (h1 : g_respF% HaveFeatCLRBHB)
     (h2 : g_respF% HaveSelfHostedTrace)
@@ -2704,8 +3355,8 @@ theorem decode_gcsb_aarch64_instrs_system_hints (L : FLaws)
     (h9 : g_respF% EndOfInstruction)
     (h10 : g_respF% HaveDGHExt)
     (h11 : g_respF% HaveStatisticalProfiling)
-    : g_respF% decode_gcsb_aarch64_instrs_system_hints := by
-  intros; g_unfoldF decode_gcsb_aarch64_instrs_system_hints
+    : g_respF% decode_csdb_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_csdb_aarch64_instrs_system_hints
   g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
     71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
     4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
@@ -2718,31 +3369,67 @@ theorem decode_gcsb_aarch64_instrs_system_hints (L : FLaws)
     6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
     6, 4, 1, 6, 4, 4]
 
-theorem decode_gcsstr_aarch64_instrs_memory_gcs_general_register (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_gcs_general_register)
-    (h1 : g_respF% HaveGCS)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_gcsstr_aarch64_instrs_memory_gcs_general_register := by
-  intros; g_unfoldF decode_gcsstr_aarch64_instrs_memory_gcs_general_register
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_gcssttr_aarch64_instrs_memory_gcs_general_register (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_gcs_general_register)
-    (h1 : g_respF% HaveGCS)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_gcssttr_aarch64_instrs_memory_gcs_general_register := by
-  intros; g_unfoldF decode_gcssttr_aarch64_instrs_memory_gcs_general_register
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_gmi_aarch64_instrs_integer_tags_mcinserttagmask (L : FLaws)
-    (h0 : g_respF% HaveMTEExt)
+theorem decode_csel_aarch64_instrs_integer_conditional_select (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_select)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_integer_tags_mcinserttagmask)
-    : g_respF% decode_gmi_aarch64_instrs_integer_tags_mcinserttagmask := by
-  intros; g_unfoldF decode_gmi_aarch64_instrs_integer_tags_mcinserttagmask
+    : g_respF% decode_csel_aarch64_instrs_integer_conditional_select := by
+  intros; g_unfoldF decode_csel_aarch64_instrs_integer_conditional_select
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_csinc_aarch64_instrs_integer_conditional_select (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_select)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_csinc_aarch64_instrs_integer_conditional_select := by
+  intros; g_unfoldF decode_csinc_aarch64_instrs_integer_conditional_select
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_csinv_aarch64_instrs_integer_conditional_select (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_select)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_csinv_aarch64_instrs_integer_conditional_select := by
+  intros; g_unfoldF decode_csinv_aarch64_instrs_integer_conditional_select
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_csneg_aarch64_instrs_integer_conditional_select (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_conditional_select)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_csneg_aarch64_instrs_integer_conditional_select := by
+  intros; g_unfoldF decode_csneg_aarch64_instrs_integer_conditional_select
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+
+theorem decode_ctz_aarch64_instrs_integer_arithmetic_unary_ctz (L : FLaws)
+    (h0 : g_respF% HaveCSSC)
+    (h1 : g_respF% execute_aarch64_instrs_integer_arithmetic_unary_ctz)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ctz_aarch64_instrs_integer_arithmetic_unary_ctz := by
+  intros; g_unfoldF decode_ctz_aarch64_instrs_integer_arithmetic_unary_ctz
   g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
 
-theorem decode_hint_aarch64_instrs_system_hints (L : FLaws)
+theorem decode_dcps1_aarch64_instrs_system_exceptions_debug_exception (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_system_exceptions_debug_exception)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% Halted)
+    : g_respF% decode_dcps1_aarch64_instrs_system_exceptions_debug_exception := by
+  intros; g_unfoldF decode_dcps1_aarch64_instrs_system_exceptions_debug_exception
+  g_replay #[2, 7, 6, 4, 18, 6, 4, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_dcps2_aarch64_instrs_system_exceptions_debug_exception (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_system_exceptions_debug_exception)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% Halted)
+    : g_respF% decode_dcps2_aarch64_instrs_system_exceptions_debug_exception := by
+  intros; g_unfoldF decode_dcps2_aarch64_instrs_system_exceptions_debug_exception
+  g_replay #[2, 7, 6, 4, 18, 6, 4, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_dcps3_aarch64_instrs_system_exceptions_debug_exception (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_system_exceptions_debug_exception)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    (h2 : g_respF% Halted)
+    : g_respF% decode_dcps3_aarch64_instrs_system_exceptions_debug_exception := by
+  intros; g_unfoldF decode_dcps3_aarch64_instrs_system_exceptions_debug_exception
+  g_replay #[2, 7, 6, 4, 18, 6, 4, 7, 6, 4, 18, 6, 4, 4]
+
+theorem decode_dgh_aarch64_instrs_system_hints (L : FLaws)
     (h0 : g_respF% undefined_SystemHintOp)
     (h1 : g_respF% HaveFeatCLRBHB)
     (h2 : g_respF% HaveSelfHostedTrace)
@@ -2755,8 +3442,8 @@ theorem decode_hint_aarch64_instrs_system_hints (L : FLaws)
     (h9 : g_respF% EndOfInstruction)
     (h10 : g_respF% HaveDGHExt)
     (h11 : g_respF% HaveStatisticalProfiling)
-    : g_respF% decode_hint_aarch64_instrs_system_hints := by
-  intros; g_unfoldF decode_hint_aarch64_instrs_system_hints
+    : g_respF% decode_dgh_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_dgh_aarch64_instrs_system_hints
   g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
     71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
     4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
@@ -2769,1111 +3456,168 @@ theorem decode_hint_aarch64_instrs_system_hints (L : FLaws)
     6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
     6, 4, 1, 6, 4, 4]
 
-theorem decode_hlt_aarch64_instrs_system_exceptions_debug_halt (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% HaveBTIExt)
-    (h2 : g_respF% execute_aarch64_instrs_system_exceptions_debug_halt)
-    (h3 : g_respF% HaltingAllowed)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    (h5 : g_respF% SetBTypeCompatible)
-    : g_respF% decode_hlt_aarch64_instrs_system_exceptions_debug_halt := by
-  intros; g_unfoldF decode_hlt_aarch64_instrs_system_exceptions_debug_halt
-  g_replay #[6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 7, 6, 4, 18, 6, 4, 2, 0, 6, 4, 4, 7, 6, 4, 3, 3]
-
-theorem decode_hvc_aarch64_instrs_system_exceptions_runtime_hvc (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_system_exceptions_runtime_hvc)
-    : g_respF% decode_hvc_aarch64_instrs_system_exceptions_runtime_hvc := by
-  intros; g_unfoldF decode_hvc_aarch64_instrs_system_exceptions_runtime_hvc
-  g_replay #[2, 6, 4, 4]
-
-theorem decode_ins_advsimd_elt_aarch64_instrs_vector_transfer_vector_insert (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_vector_insert)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ins_advsimd_elt_aarch64_instrs_vector_transfer_vector_insert := by
-  intros; g_unfoldF decode_ins_advsimd_elt_aarch64_instrs_vector_transfer_vector_insert
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 61, 2, 6, 61, 2, 2, 2, 48, 48, 70, 11, 71, 47, 47, 48, 70,
-    11, 71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60, 11, 71, 47, 47, 48, 70, 11,
-    71, 47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60, 11, 71, 47, 47, 48, 70, 11, 71,
-    47, 47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60, 11, 71, 47, 47, 48, 70, 11, 71, 47,
-    47, 6, 4, 4, 11, 71, 47, 47, 6, 4, 4, 0, 6, 60, 16, 60, 0, 6, 60, 16, 48, 60]
-
-theorem decode_ins_advsimd_gen_aarch64_instrs_vector_transfer_integer_insert (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_integer_insert)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ins_advsimd_gen_aarch64_instrs_vector_transfer_integer_insert := by
-  intros; g_unfoldF decode_ins_advsimd_gen_aarch64_instrs_vector_transfer_integer_insert
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 61, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_irg_aarch64_instrs_integer_tags_mcinsertrandomtag (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_integer_tags_mcinsertrandomtag)
-    (h1 : g_respF% HaveMTEExt)
+theorem decode_dmb_aarch64_instrs_system_barriers_dmb (L : FLaws)
+    (h0 : g_respF% undefined_MBReqDomain)
+    (h1 : g_respF% execute_aarch64_instrs_system_barriers_dmb)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_irg_aarch64_instrs_integer_tags_mcinsertrandomtag := by
-  intros; g_unfoldF decode_irg_aarch64_instrs_integer_tags_mcinsertrandomtag
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
+    (h3 : g_respF% undefined_MBReqTypes)
+    : g_respF% decode_dmb_aarch64_instrs_system_barriers_dmb := by
+  intros; g_unfoldF decode_dmb_aarch64_instrs_system_barriers_dmb
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 4, 2, 48, 48, 2, 6, 4, 4]
 
-theorem decode_isb_aarch64_instrs_system_barriers_isb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_system_barriers_isb)
+theorem decode_drps_aarch64_instrs_branch_unconditional_dret (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_branch_unconditional_dret)
     (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_isb_aarch64_instrs_system_barriers_isb := by
-  intros; g_unfoldF decode_isb_aarch64_instrs_system_barriers_isb
-  g_replay #[6, 4, 4]
+    (h2 : g_respF% Halted)
+    : g_respF% decode_drps_aarch64_instrs_branch_unconditional_dret := by
+  intros; g_unfoldF decode_drps_aarch64_instrs_branch_unconditional_dret
+  g_replay #[6, 6, 4, 6, 1, 7, 1, 6, 52, 1, 7, 6, 4, 18, 6, 4, 4]
 
-theorem decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    (h0 : g_respF% __UNKNOWN_integer)
-    (h1 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb := by
-  intros; g_unfoldF decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc := by
-  intros; g_unfoldF decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    (h0 : g_respF% __UNKNOWN_integer)
-    (h1 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb := by
-  intros; g_unfoldF decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc := by
-  intros; g_unfoldF decode_ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    (h0 : g_respF% __UNKNOWN_integer)
-    (h1 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb := by
-  intros; g_unfoldF decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc := by
-  intros; g_unfoldF decode_ld3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    (h0 : g_respF% __UNKNOWN_integer)
-    (h1 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb := by
-  intros; g_unfoldF decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
-    1, 0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_multiple_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc := by
-  intros; g_unfoldF decode_ld4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    0, 6, 4, 18, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 4]
-
-theorem decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __UNKNOWN_integer)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb := by
-  intros; g_unfoldF decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc := by
-  intros; g_unfoldF decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6, 4,
-    18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47, 6,
-    7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61, 6,
-    4, 4]
-
-theorem decode_ld64b_aarch64_instrs_memory_atomicops_ld_acc (L : FLaws)
-    (h0 : g_respF% HaveFeatLS64)
-    (h1 : g_respF% execute_aarch64_instrs_memory_atomicops_ld_acc)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ld64b_aarch64_instrs_memory_atomicops_ld_acc := by
-  intros; g_unfoldF decode_ld64b_aarch64_instrs_memory_atomicops_ld_acc
-  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldadd_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
+theorem decode_dsb_aarch64_instrs_system_barriers_dsb (L : FLaws)
+    (h0 : g_respF% undefined_MBReqDomain)
+    (h1 : g_respF% execute_aarch64_instrs_system_barriers_dsb)
+    (h2 : g_respF% undefined_DSBAlias)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldadd_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldadd_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
+    (h4 : g_respF% undefined_MBReqTypes)
+    : g_respF% decode_dsb_aarch64_instrs_system_barriers_dsb := by
+  intros; g_unfoldF decode_dsb_aarch64_instrs_system_barriers_dsb
+  g_replay #[2, 6, 6, 54, 4, 2, 2, 6, 6, 54, 4, 2, 6, 6, 54, 4, 48, 48, 6, 4, 4]
 
-theorem decode_ldaddb_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
+theorem decode_dsb_aarch64_instrs_system_barriers_dsb_nxs (L : FLaws)
+    (h0 : g_respF% undefined_MBReqDomain)
+    (h1 : g_respF% execute_aarch64_instrs_system_barriers_dsb)
+    (h2 : g_respF% HaveFeatXS)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldaddb_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldaddb_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_dsb_aarch64_instrs_system_barriers_dsb_nxs := by
+  intros; g_unfoldF decode_dsb_aarch64_instrs_system_barriers_dsb_nxs
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
 
-theorem decode_ldaddh_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
+theorem decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_simd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_simd := by
+  intros; g_unfoldF decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_simd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 61, 2, 2, 7, 6, 4, 18, 2, 2, 2, 6, 61, 6, 4, 4]
+
+theorem decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd := by
+  intros; g_unfoldF decode_dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 61, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
+
+theorem decode_dup_advsimd_gen_aarch64_instrs_vector_transfer_integer_dup (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_integer_dup)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_dup_advsimd_gen_aarch64_instrs_vector_transfer_integer_dup := by
+  intros; g_unfoldF decode_dup_advsimd_gen_aarch64_instrs_vector_transfer_integer_dup
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 6, 61, 6, 4, 4]
+
+theorem decode_eon_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldaddh_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldaddh_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_eon_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_eon_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
 
-theorem decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered (L : FLaws)
-    (h0 : g_respF% __UNKNOWN_integer)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% execute_aarch64_instrs_memory_vector_single_no_wb_ordered)
-    : g_respF% decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered := by
-  intros; g_unfoldF decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
-  g_replay #[2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 7, 6,
-    4, 18, 2, 2, 1, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 7, 6, 4, 18, 2, 1, 1, 11, 71, 47, 47,
-    6, 7, 6, 4, 18, 7, 2, 1, 7, 6, 4, 18, 2, 2, 1, 1, 0, 1, 48, 57, 48, 48, 2, 2, 2, 2, 2, 6, 61,
-    6, 4, 4]
-
-theorem decode_ldapr_aarch64_instrs_memory_ordered_rcpc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered_rcpc)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldapr_aarch64_instrs_memory_ordered_rcpc := by
-  intros; g_unfoldF decode_ldapr_aarch64_instrs_memory_ordered_rcpc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered_rcpc)
-    (h1 : g_respF% ConstrainUnpredictable)
+theorem decode_eor3_advsimd_aarch64_instrs_vector_crypto_sha3_eor3 (L : FLaws)
+    (h0 : g_respF% HaveSHA3Ext)
+    (h1 : g_respF% execute_aarch64_instrs_vector_crypto_sha3_eor3)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback := by
-  intros; g_unfoldF decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1,
-    48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    1, 48, 48, 6, 4, 4]
+    : g_respF% decode_eor3_advsimd_aarch64_instrs_vector_crypto_sha3_eor3 := by
+  intros; g_unfoldF decode_eor3_advsimd_aarch64_instrs_vector_crypto_sha3_eor3
+  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 6, 4, 4]
 
-theorem decode_ldaprb_aarch64_instrs_memory_ordered_rcpc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered_rcpc)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldaprb_aarch64_instrs_memory_ordered_rcpc := by
-  intros; g_unfoldF decode_ldaprb_aarch64_instrs_memory_ordered_rcpc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldaprh_aarch64_instrs_memory_ordered_rcpc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered_rcpc)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldaprh_aarch64_instrs_memory_ordered_rcpc := by
-  intros; g_unfoldF decode_ldaprh_aarch64_instrs_memory_ordered_rcpc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldapur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
+theorem decode_eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
     (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF%
-        decode_ldapur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered :=
+    (h0 : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+    (h1 : g_respF% undefined_VBitOp)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor :=
         by
   intros; g_unfoldF
-      decode_ldapur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
+      decode_eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 6, 4, 4]
 
-theorem decode_ldapur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+theorem decode_eor_log_imm_aarch64_instrs_integer_logical_immediate (L : FLaws)
+    (h0 : g_respF% DecodeBitMasks)
+    (h1 : g_respF% undefined_LogicalOp)
+    (h2 : g_respF% execute_aarch64_instrs_integer_logical_immediate)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF%
-        decode_ldapur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl := by
-  intros; g_unfoldF
-      decode_ldapur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+    : g_respF% decode_eor_log_imm_aarch64_instrs_integer_logical_immediate := by
+  intros; g_unfoldF decode_eor_log_imm_aarch64_instrs_integer_logical_immediate
+  g_replay #[2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 6, 6, 54, 12, 55, 7, 6, 4, 18, 6,
+    12, 4, 2, 6, 4, 4]
 
-theorem decode_ldapurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+theorem decode_eor_log_shift_aarch64_instrs_integer_logical_shiftedreg (L : FLaws)
+    (h0 : g_respF% DecodeShift)
+    (h1 : g_respF% execute_aarch64_instrs_integer_logical_shiftedreg)
+    (h2 : g_respF% undefined_LogicalOp)
     (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldapurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-        := by
-  intros; g_unfoldF
-      decode_ldapurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+    : g_respF% decode_eor_log_shift_aarch64_instrs_integer_logical_shiftedreg := by
+  intros; g_unfoldF decode_eor_log_shift_aarch64_instrs_integer_logical_shiftedreg
+  g_replay #[2, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 4, 48, 48, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 6, 4, 4]
 
-theorem decode_ldapurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldapurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-        := by
-  intros; g_unfoldF
-      decode_ldapurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldapursb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldapursb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-        := by
-  intros; g_unfoldF
-      decode_ldapursb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldapursh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldapursh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-        := by
-  intros; g_unfoldF
-      decode_ldapursh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldapursw_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-    (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% undefined_MemOp)
-    (h2 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldapursw_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-        := by
-  intros; g_unfoldF
-      decode_ldapursw_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
-  g_replay #[2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2, 6,
-    7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldar_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldar_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldar_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldarb_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldarb_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldarb_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldarh_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldarh_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldarh_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldaxp_aarch64_instrs_memory_exclusive_pair (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_exclusive_pair)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldaxp_aarch64_instrs_memory_exclusive_pair := by
-  intros; g_unfoldF decode_ldaxp_aarch64_instrs_memory_exclusive_pair
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 7, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 7, 6, 4, 6, 61,
-    48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 1, 48, 48, 6, 4, 4]
-
-theorem decode_ldaxr_aarch64_instrs_memory_exclusive_single (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_exclusive_single)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldaxr_aarch64_instrs_memory_exclusive_single := by
-  intros; g_unfoldF decode_ldaxr_aarch64_instrs_memory_exclusive_single
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 7, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 7, 6, 4, 6, 61,
-    48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 1, 48, 48, 6, 4, 4]
-
-theorem decode_ldaxrb_aarch64_instrs_memory_exclusive_single (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_exclusive_single)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldaxrb_aarch64_instrs_memory_exclusive_single := by
-  intros; g_unfoldF decode_ldaxrb_aarch64_instrs_memory_exclusive_single
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 7, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 7, 6, 4, 6, 61,
-    48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 1, 48, 48, 6, 4, 4]
-
-theorem decode_ldaxrh_aarch64_instrs_memory_exclusive_single (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_exclusive_single)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldaxrh_aarch64_instrs_memory_exclusive_single := by
-  intros; g_unfoldF decode_ldaxrh_aarch64_instrs_memory_exclusive_single
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4,
-    18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 7, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 7, 6, 4, 6, 61,
-    48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 1, 48, 48, 6, 4, 4]
-
-theorem decode_ldclr_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldclr_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldclr_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldclrb_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldclrb_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldclrb_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldclrh_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldclrh_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldclrh_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldclrp_aarch64_instrs_memory_atomicops_ld_128_ldclrp (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% execute_aarch64_instrs_memory_atomicops_ld_128_ldclrp)
-    (h2 : g_respF% HaveLSE128)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldclrp_aarch64_instrs_memory_atomicops_ld_128_ldclrp := by
-  intros; g_unfoldF decode_ldclrp_aarch64_instrs_memory_atomicops_ld_128_ldclrp
-  g_replay #[6, 4, 7, 6, 4, 18, 7, 6, 4, 18, 7, 6, 4, 18, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldeor_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldeor_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldeor_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldeorb_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldeorb_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldeorb_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldeorh_aarch64_instrs_memory_atomicops_ld (L : FLaws)
-    (h0 : g_respF% undefined_MemAtomicOp)
-    (h1 : g_respF% HaveAtomicExt)
-    (h2 : g_respF% execute_aarch64_instrs_memory_atomicops_ld)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldeorh_aarch64_instrs_memory_atomicops_ld := by
-  intros; g_unfoldF decode_ldeorh_aarch64_instrs_memory_atomicops_ld
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldg_aarch64_instrs_integer_tags_mcgettag (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_integer_tags_mcgettag)
-    (h1 : g_respF% HaveMTEExt)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldg_aarch64_instrs_integer_tags_mcgettag := by
-  intros; g_unfoldF decode_ldg_aarch64_instrs_integer_tags_mcgettag
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_integer_tags_mcgettagarray)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% HaveMTE2Ext)
-    : g_respF% decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray := by
-  intros; g_unfoldF decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray
-  g_replay #[6, 4, 7, 6, 4, 18, 2, 2, 6, 4, 4]
-
-theorem decode_ldiapp_aarch64_instrs_memory_ordered_pair_ldiapp (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered_pair_ldiapp)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldiapp_aarch64_instrs_memory_ordered_pair_ldiapp := by
-  intros; g_unfoldF decode_ldiapp_aarch64_instrs_memory_ordered_pair_ldiapp
-  g_replay #[2, 2, 6, 6, 54, 55, 2, 2, 2, 2, 2, 6, 6, 54, 4, 48, 48, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61,
-    48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldlar_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldlar_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldlar_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldlarb_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldlarb_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldlarb_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldlarh_aarch64_instrs_memory_ordered (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_ordered)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldlarh_aarch64_instrs_memory_ordered := by
-  intros; g_unfoldF decode_ldlarh_aarch64_instrs_memory_ordered
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldnp_fpsimd_aarch64_instrs_memory_pair_simdfp_no_alloc (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_simdfp_no_alloc)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldnp_fpsimd_aarch64_instrs_memory_pair_simdfp_no_alloc := by
-  intros; g_unfoldF decode_ldnp_fpsimd_aarch64_instrs_memory_pair_simdfp_no_alloc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1,
-    48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldnp_gen_aarch64_instrs_memory_pair_general_no_alloc (L : FLaws)
-    (h0 : g_respF% ConstrainUnpredictable)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    (h2 : g_respF% EndOfInstruction)
-    (h3 : g_respF% execute_aarch64_instrs_memory_pair_general_no_alloc)
-    : g_respF% decode_ldnp_gen_aarch64_instrs_memory_pair_general_no_alloc := by
-  intros; g_unfoldF decode_ldnp_gen_aarch64_instrs_memory_pair_general_no_alloc
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1,
-    48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_simdfp_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset := by
-  intros; g_unfoldF decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1,
-    48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_post_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_simdfp_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_post_idx := by
-  intros; g_unfoldF decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1,
-    48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_pre_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_simdfp_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_pre_idx := by
-  intros; g_unfoldF decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_pre_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1,
-    48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_gen_aarch64_instrs_memory_pair_general_offset (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_gen_aarch64_instrs_memory_pair_general_offset := by
-  intros; g_unfoldF decode_ldp_gen_aarch64_instrs_memory_pair_general_offset
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_gen_aarch64_instrs_memory_pair_general_post_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_gen_aarch64_instrs_memory_pair_general_post_idx := by
-  intros; g_unfoldF decode_ldp_gen_aarch64_instrs_memory_pair_general_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldp_gen_aarch64_instrs_memory_pair_general_pre_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldp_gen_aarch64_instrs_memory_pair_general_pre_idx := by
-  intros; g_unfoldF decode_ldp_gen_aarch64_instrs_memory_pair_general_pre_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldpsw_aarch64_instrs_memory_pair_general_offset (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_offset := by
-  intros; g_unfoldF decode_ldpsw_aarch64_instrs_memory_pair_general_offset
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldpsw_aarch64_instrs_memory_pair_general_post_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_post_idx := by
-  intros; g_unfoldF decode_ldpsw_aarch64_instrs_memory_pair_general_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldpsw_aarch64_instrs_memory_pair_general_pre_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_pair_general_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    (h3 : g_respF% EndOfInstruction)
-    : g_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_pre_idx := by
-  intros; g_unfoldF decode_ldpsw_aarch64_instrs_memory_pair_general_pre_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 7, 6, 4, 6, 61, 48, 48, 1,
-    48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 48, 48, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18,
-    48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 61, 6, 4, 4]
-
-theorem decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-    (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx)
-    : g_respF% decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-        := by
-  intros; g_unfoldF
-      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
-    (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx)
-    : g_respF% decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx :=
-        by
-  intros; g_unfoldF
-      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx)
-    : g_respF% decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned := by
-  intros; g_unfoldF decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx
-    (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx :=
-        by
-  intros; g_unfoldF
-      decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx :=
-        by
-  intros; g_unfoldF decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_unsigned (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_unsigned := by
-  intros; g_unfoldF decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_unsigned
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldr_lit_fpsimd_aarch64_instrs_memory_literal_simdfp (L : FLaws)
-    (h0 : g_respF% __ArmCertEndOfDecode)
-    (h1 : g_respF% execute_aarch64_instrs_memory_literal_simdfp)
-    : g_respF% decode_ldr_lit_fpsimd_aarch64_instrs_memory_literal_simdfp := by
-  intros; g_unfoldF decode_ldr_lit_fpsimd_aarch64_instrs_memory_literal_simdfp
-  g_replay #[2, 2, 2, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4,
-    18, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldr_lit_gen_aarch64_instrs_memory_literal_general (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_literal_general)
-    (h1 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldr_lit_gen_aarch64_instrs_memory_literal_general := by
-  intros; g_unfoldF decode_ldr_lit_gen_aarch64_instrs_memory_literal_general
-  g_replay #[2, 2, 2, 2, 2, 48, 48, 2, 2, 2, 6, 4, 4]
-
-theorem decode_ldr_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register (L : FLaws)
-    (h0 : g_respF% DecodeRegExtend)
-    (h1 : g_respF% execute_aarch64_instrs_memory_single_simdfp_register)
-    (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldr_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register := by
-  intros; g_unfoldF decode_ldr_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 4, 4]
-
-theorem decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_register)
-    (h1 : g_respF% DecodeRegExtend)
-    (h2 : g_respF% ConstrainUnpredictable)
-    (h3 : g_respF% undefined_MemOp)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    (h5 : g_respF% EndOfInstruction)
-    (h6 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register := by
-  intros; g_unfoldF decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2,
-    2, 1, 7, 2, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 2, 6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2,
-    2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6,
-    4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6,
-    7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac (L : FLaws)
+theorem decode_eret_aarch64_instrs_branch_unconditional_eret (L : FLaws)
     (h0 : g_respF% HavePACExt)
-    (h1 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_pac)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_eret)
     (h2 : g_respF% __ArmCertEndOfDecode)
-    : g_respF% decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac := by
-  intros; g_unfoldF decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac
-  g_replay #[6, 6, 4, 6, 1, 1, 7, 6, 4, 18, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 4]
+    : g_respF% decode_eret_aarch64_instrs_branch_unconditional_eret := by
+  intros; g_unfoldF decode_eret_aarch64_instrs_branch_unconditional_eret
+  g_replay #[6, 52, 7, 6, 4, 18, 2, 2, 2, 0, 7, 6, 4, 18, 6, 4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6,
+    4, 6, 1, 1, 1, 7, 6, 4, 18, 1, 3]
 
-theorem decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx := by
-  intros; g_unfoldF decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+theorem decode_ereta_aarch64_instrs_branch_unconditional_eret (L : FLaws)
+    (h0 : g_respF% HavePACExt)
+    (h1 : g_respF% execute_aarch64_instrs_branch_unconditional_eret)
+    (h2 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ereta_aarch64_instrs_branch_unconditional_eret := by
+  intros; g_unfoldF decode_ereta_aarch64_instrs_branch_unconditional_eret
+  g_replay #[6, 52, 7, 6, 4, 18, 2, 2, 2, 0, 7, 6, 4, 18, 6, 4, 4, 7, 6, 6, 4, 18, 3, 6, 6, 7, 6,
+    4, 6, 1, 1, 1, 7, 6, 4, 18, 1, 3]
 
-theorem decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx := by
-  intros; g_unfoldF decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+theorem decode_esb_aarch64_instrs_system_hints (L : FLaws)
+    (h0 : g_respF% undefined_SystemHintOp)
+    (h1 : g_respF% HaveFeatCLRBHB)
+    (h2 : g_respF% HaveSelfHostedTrace)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% HaveRASExt)
+    (h5 : g_respF% execute_aarch64_instrs_system_hints)
+    (h6 : g_respF% __ArmCertEndOfDecode)
+    (h7 : g_respF% BTypeCompatible_BTI)
+    (h8 : g_respF% SetBTypeCompatible)
+    (h9 : g_respF% EndOfInstruction)
+    (h10 : g_respF% HaveDGHExt)
+    (h11 : g_respF% HaveStatisticalProfiling)
+    : g_respF% decode_esb_aarch64_instrs_system_hints := by
+  intros; g_unfoldF decode_esb_aarch64_instrs_system_hints
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
+    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4,
+    4, 3, 3, 11, 71, 47, 47, 18, 0, 7, 2, 0, 1, 48, 70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47,
+    6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0, 6, 6, 4, 4, 3, 70, 11, 71, 47,
+    47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11,
+    71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4,
+    3, 3, 11, 71, 47, 47, 1, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 7, 2, 0, 1, 48,
+    70, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47,
+    47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 11, 71, 47, 47, 6, 18, 3, 0,
+    6, 18, 3, 7, 2, 6, 4, 6, 4, 1, 70, 11, 71, 47, 47, 6, 4, 2, 0, 1, 7, 6, 6, 4, 4, 3, 3, 0, 6, 4,
+    6, 4, 1, 6, 4, 4]
 
-theorem decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_unsigned (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_unsigned := by
-  intros; g_unfoldF decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_unsigned
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+theorem decode_ext_advsimd_aarch64_instrs_vector_transfer_vector_extract (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_vector_transfer_vector_extract)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_ext_advsimd_aarch64_instrs_vector_transfer_vector_extract := by
+  intros; g_unfoldF decode_ext_advsimd_aarch64_instrs_vector_transfer_vector_extract
+  g_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 6, 4, 4]
 
-theorem decode_ldrb_reg_aarch64_instrs_memory_single_general_register (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_register)
-    (h1 : g_respF% DecodeRegExtend)
-    (h2 : g_respF% ConstrainUnpredictable)
-    (h3 : g_respF% undefined_MemOp)
-    (h4 : g_respF% __ArmCertEndOfDecode)
-    (h5 : g_respF% EndOfInstruction)
-    (h6 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldrb_reg_aarch64_instrs_memory_single_general_register := by
-  intros; g_unfoldF decode_ldrb_reg_aarch64_instrs_memory_single_general_register
-  g_replay #[2, 2, 2, 7, 6, 4, 18, 6, 4, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2,
-    2, 1, 7, 2, 2, 0, 1, 7, 6, 6, 4, 18, 3, 3, 2, 6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2,
-    2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61, 6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6,
-    4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6,
-    7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 6, 4, 4]
-
-theorem decode_ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx (L : FLaws)
-    (h0 : g_respF% execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
-    (h1 : g_respF% ConstrainUnpredictable)
-    (h2 : g_respF% undefined_MemOp)
-    (h3 : g_respF% __ArmCertEndOfDecode)
-    (h4 : g_respF% EndOfInstruction)
-    (h5 : g_respF% undefined_Constraint)
-    : g_respF% decode_ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx := by
-  intros; g_unfoldF decode_ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx
-  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 6, 54, 55, 2, 6, 7, 2, 2, 2, 1, 7, 6, 4, 18, 2,
-    6, 7, 6, 4, 18, 2, 2, 1, 48, 48, 1, 48, 48, 2, 2, 2, 2, 2, 6, 6, 54, 4, 6, 7, 6, 4, 2, 6, 61,
-    6, 48, 48, 1, 48, 2, 1, 48, 6, 4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 2, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 1, 1, 6, 7, 6, 4, 6, 61, 48, 48, 1, 48, 1, 48, 6,
-    4, 18, 48, 1, 48, 6, 4, 6, 4, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1,
-    48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48, 1, 48,
-    1, 48, 1, 1, 6, 4, 4]
+theorem decode_extr_aarch64_instrs_integer_ins_ext_extract_immediate (L : FLaws)
+    (h0 : g_respF% execute_aarch64_instrs_integer_ins_ext_extract_immediate)
+    (h1 : g_respF% __ArmCertEndOfDecode)
+    : g_respF% decode_extr_aarch64_instrs_integer_ins_ext_extract_immediate := by
+  intros; g_unfoldF decode_extr_aarch64_instrs_integer_ins_ext_extract_immediate
+  g_replay #[2, 2, 2, 2, 7, 6, 4, 18, 7, 6, 4, 18, 2, 6, 4, 4]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

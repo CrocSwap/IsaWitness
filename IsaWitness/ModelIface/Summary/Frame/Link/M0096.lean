@@ -2,10 +2,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0055
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0092
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0094
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -15,10 +17,11 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem decode_sysl_aarch64_instrs_system_sysops (L : FLaws)
-    : g_respF% decode_sysl_aarch64_instrs_system_sysops :=
-  ok.ArmFull.Functions.decode_sysl_aarch64_instrs_system_sysops L (
-    execute_aarch64_instrs_system_sysops L) ( __ArmCertEndOfDecode L) ( AArch64_CheckSystemAccess L)
+theorem HandleExternalAbort (L : FLaws)
+    : g_respF% HandleExternalAbort :=
+  ok.ArmFull.Functions.HandleExternalAbort L ( IsExternalSyncAbort__1 L) ( AArch32_Abort L) (
+    AArch64_Abort L) ( IsExternalAbortTakenSynchronously L) ( UsingAArch32 L) ( NoFault__1 L) (
+    HaveRASExt L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

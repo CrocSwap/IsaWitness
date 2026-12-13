@@ -2,17 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0021
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -22,14 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem Halt__1 (L : FLaws)
-    : g_respF% Halt__1 :=
-  ok.ArmFull.Functions.Halt__1 L ( CurrentSecurityState L) ( DSPSR2_write L) ( DLR_write L) (
-    DSPSR_write L) ( EDSCR_read L) ( HaveBTIExt L) ( ExternalRootInvasiveDebugEnabled L) (
-    GetPSRFromPSTATE L) ( HaveEL L) ( UsingAArch32 L) ( HaveTME L) ( ConstrainUnpredictableBool L) (
-    FailTransaction L) ( UpdateEDSCRFields L) ( ThisInstrAddr L) (
-    ExternalSecureInvasiveDebugEnabled L) ( __UNKNOWN_bits L) ( Havev8p9Debug L) ( HaveRME L) (
-    EndOfInstruction L) ( EDSCR_write L)
+theorem IsInHost (L : FLaws)
+    : g_respF% IsInHost :=
+  ok.ArmFull.Functions.IsInHost L ( ELIsInHost L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

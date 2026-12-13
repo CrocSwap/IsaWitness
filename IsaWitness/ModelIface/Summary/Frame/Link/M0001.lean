@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0050
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000

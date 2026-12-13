@@ -2,12 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0056
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0049
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0050
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -17,11 +15,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem HandleExternalAbort (L : FLaws)
-    : g_respF% HandleExternalAbort :=
-  ok.ArmFull.Functions.HandleExternalAbort L ( IsExternalSyncAbort__1 L) ( AArch32_Abort L) (
-    AArch64_Abort L) ( IsExternalAbortTakenSynchronously L) ( UsingAArch32 L) ( NoFault__1 L) (
-    HaveRASExt L)
+theorem V_set (L : FLaws)
+    : g_respF% V_set :=
+  ok.ArmFull.Functions.V_set L ( CurrentVL_read L) ( ConstrainUnpredictableBool L) ( IsSVEEnabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

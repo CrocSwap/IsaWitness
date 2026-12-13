@@ -3,11 +3,17 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0047
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0079
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0080
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -17,10 +23,13 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem GCSPUSHX (L : FLaws)
-    : g_respF% GCSPUSHX :=
-  ok.ArmFull.Functions.GCSPUSHX L ( AddGCSExRecord L) ( SPSR_read L) ( GCSEnabled L) ( ELR_read__1
-    L) ( X_read L) ( EndOfInstruction L)
+theorem AArch32_TakeDataAbortException (L : FLaws)
+    : g_respF% AArch32_TakeDataAbortException :=
+  ok.ArmFull.Functions.AArch32_TakeDataAbortException L ( HCR2_read L) ( AArch32_AbortSyndrome L) (
+    AArch32_EnterMode L) ( AArch32_EnterHypMode L) ( IsDebugException L) ( IsExternalAbort__1 L) (
+    HCR_read L) ( HaveEL L) ( AArch32_EnterMonitorMode L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    HDCR_read L) ( HaveRASExt L) ( undefined_ExceptionRecord L) ( IsSecondStage L) ( EffectiveEA L)
+    ( AArch32_ReportDataAbort L) ( DBGDSCRext_write L) ( DBGDSCRext_read L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

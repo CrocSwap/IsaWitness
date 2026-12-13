@@ -2,9 +2,8 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -14,9 +13,9 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem ELUsingAArch32 (L : FLaws)
-    : g_respF% ELUsingAArch32 :=
-  ok.ArmFull.Functions.ELUsingAArch32 L ( ELStateUsingAArch32 L) ( IsSecureBelowEL3 L)
+theorem getNumCtxBreakpoints (L : FLaws)
+    : g_respF% getNumCtxBreakpoints :=
+  ok.ArmFull.Functions.getNumCtxBreakpoints L ( C27cEnsureDebugConfig L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

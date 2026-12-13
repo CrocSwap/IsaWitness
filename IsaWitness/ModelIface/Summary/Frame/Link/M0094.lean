@@ -2,9 +2,16 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0089
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0083
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0084
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0092
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -14,10 +21,12 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem execute_aarch64_instrs_system_sysops (L : FLaws)
-    : g_respF% execute_aarch64_instrs_system_sysops :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_system_sysops L ( AArch64_SysInstrWithResult L) (
-    AArch64_SysInstr L)
+theorem AArch32_Abort (L : FLaws)
+    : g_respF% AArch32_Abort :=
+  ok.ArmFull.Functions.AArch32_Abort L ( AArch32_TakeDataAbortException L) ( IsDebugException L) (
+    AArch64_Abort L) ( IsExternalAbort__1 L) ( HaveEL L) ( ELUsingAArch32 L) (
+    AArch32_TakePrefetchAbortException L) ( EL2Enabled L) ( HaveRASExt L) ( IsSecondStage L) (
+    EffectiveEA L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary
