@@ -110,7 +110,7 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
     (target : BitVec 2) (targetLevels : target = EL1 ∨ target = EL2)
     (targetEnabled : target = EL2 → (el2Enabled s).1 = true),
     Iesb.EntryCtx target before
-  actualFetchAbortCut : ∀ (s : IsaWitness.Std.State) (scope : FetchScope s) (c : Cfg)
+  actualFetchAbortCut : ∀ (s : IsaWitness.Std.State) (scope : FetchScopeNS s) (c : Cfg)
     (config : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
       ∃ kind level, alt.outcome = .fault kind level)
@@ -151,8 +151,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   userCtx_cutRegs : ∀ {s t : State} (context : Debug.UserCtx s) (regs : t.regs = cutRegs s),
     Debug.UserCtx t
   fetchAbortRoute_agrees : fetchAbortRoute AArch64_TakeException = AArch64_Abort
-  fetchProducer : FetchProducer
-  fetch_word_and_guarded : ∀ (equiv : TranslateEquiv) {s : State} (scope : FetchScope s)
+  fetchProducer : FetchProducerNS
+  fetch_word_and_guarded : ∀ (equiv : TranslateEquiv) {s : State} (scope : FetchScopeNS s)
     {word : BitVec 32} (view : fetchWord? s s.regs._PC = some word),
     ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
       el0FetchGuarded? s s.regs._PC = some (Register.InGuardedPage.get t.regs)
