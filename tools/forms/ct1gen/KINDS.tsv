@@ -1,0 +1,775 @@
+form	raiseKinds
+Forms.AddSubCarry.Adcs	
+Forms.AddSubCarry.Adc	
+Forms.AddSubCarry.Sbcs	
+Forms.AddSubCarry.Sbc	
+Forms.AddSubExtend.Sub	undefined
+Forms.AddSubExtend.Subs	undefined
+Forms.AddSubExtend.Adds	undefined
+Forms.AddSubExtend.Add	undefined
+Forms.AddSubImm.Sub	
+Forms.AddSubImm.Add	
+Forms.AddSubImm.Adds	
+Forms.AddSubImm.Subs	
+Forms.AddSubShift.Add	undefined
+Forms.AddSubShift.Adds	undefined
+Forms.AddSubShift.Sub	undefined
+Forms.AddSubShift.Subs	undefined
+Forms.AddressRelative.Adrp	
+Forms.AddressRelative.Adr	
+Forms.Bitfield.Bfm	undefined
+Forms.Bitfield.Sbfm	undefined
+Forms.Bitfield.Ubfm	undefined
+Forms.Branch.B	
+Forms.Branch.ERETA	undefined
+Forms.Branch.RETA	undefined
+Forms.Branch.BL	
+Forms.Branch.BLRA	undefined
+Forms.Branch.TBNZ	
+Forms.Branch.CBNZ	
+Forms.Branch.ERET	undefined
+Forms.Branch.BR	
+Forms.Branch.CBZ	
+Forms.Branch.BCond	
+Forms.Branch.RET	
+Forms.Branch.TBZ	
+Forms.Branch.GCSB	exceptionTaken
+Forms.Branch.BRA	undefined
+Forms.Branch.BTI	
+Forms.Branch.BCCond	undefined
+Forms.Branch.DRPS	undefined
+Forms.Branch.BLR	
+Forms.Conditional.CcmpReg	
+Forms.Conditional.CcmnImm	
+Forms.Conditional.Csinv	
+Forms.Conditional.Csneg	
+Forms.Conditional.Csinc	
+Forms.Conditional.Csel	
+Forms.Conditional.CcmpImm	
+Forms.Conditional.CcmnReg	
+Forms.Crc.Crc32c	undefined
+Forms.Crc.Crc32	undefined
+Forms.Crypto.SM3PARTW2	undefined
+Forms.Crypto.SM4EKEY	undefined
+Forms.Crypto.AESMC	undefined
+Forms.Crypto.SHA256SU1	undefined
+Forms.Crypto.SHA256H	undefined
+Forms.Crypto.SHA1H	undefined
+Forms.Crypto.SHA512H2	undefined
+Forms.Crypto.XAR	undefined
+Forms.Crypto.AESD	undefined
+Forms.Crypto.SM3TT1B	undefined
+Forms.Crypto.SM3TT2B	undefined
+Forms.Crypto.SHA256SU0	undefined
+Forms.Crypto.SHA512SU0	undefined
+Forms.Crypto.SM3SS1	undefined
+Forms.Crypto.AESE	undefined
+Forms.Crypto.AESIMC	undefined
+Forms.Crypto.SHA256H2	undefined
+Forms.Crypto.SHA1P	undefined
+Forms.Crypto.SHA512SU1	undefined
+Forms.Crypto.EOR3	undefined
+Forms.Crypto.SM3TT1A	undefined
+Forms.Crypto.SHA1SU0	undefined
+Forms.Crypto.BCAX	undefined
+Forms.Crypto.RAX1	undefined
+Forms.Crypto.SHA1M	undefined
+Forms.Crypto.PMULL	undefined
+Forms.Crypto.SM3TT2A	undefined
+Forms.Crypto.SM4E	undefined
+Forms.Crypto.SHA512H	undefined
+Forms.Crypto.SM3PARTW1	undefined
+Forms.Crypto.SHA1C	undefined
+Forms.Crypto.SHA1SU1	undefined
+Forms.Cssc.Umin	undefined
+Forms.Cssc.Smax	undefined
+Forms.Cssc.Smin	undefined
+Forms.Cssc.Abs	undefined
+Forms.Cssc.Cnt	undefined
+Forms.Cssc.Ctz	undefined
+Forms.Cssc.Umax	undefined
+Forms.Divide.Udiv	
+Forms.Divide.Sdiv	
+Forms.Extract.Extr	undefined
+Forms.FlagManipulate.Cfinv	undefined
+Forms.FlagManipulate.Setf	undefined
+Forms.FlagManipulate.Xaflag	undefined
+Forms.FlagManipulate.Axflag	undefined
+Forms.FlagManipulate.Rmif	undefined
+Forms.IntegerPac.Pacga	undefined
+Forms.IntegerPac.Pacib	undefined
+Forms.IntegerPac.Xpac	undefined
+Forms.IntegerPac.Autia	undefined
+Forms.IntegerPac.Pacda	undefined
+Forms.IntegerPac.Autda	undefined
+Forms.IntegerPac.Autdb	undefined
+Forms.IntegerPac.Pacia	undefined
+Forms.IntegerPac.Pacdb	undefined
+Forms.IntegerPac.Autib	undefined
+Forms.LeadingCount.Clz	
+Forms.LeadingCount.Cls	
+Forms.LoadStore.Ldtrsb	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDUMAXH	undefined
+Forms.LoadStore.PrfmImm	
+Forms.LoadStore.Ldurb	exceptionTaken,undefined
+Forms.LoadStore.St64bv	undefined
+Forms.LoadStore.StrbImmPost	exceptionTaken,undefined
+Forms.LoadStore.Stnp	exceptionTaken,undefined
+Forms.LoadStore.Ldursb	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAR	
+Forms.LoadStore.Exclusive.LDXP	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAPRH	
+Forms.LoadStore.Exclusive.STXRH	exceptionTaken,undefined
+Forms.LoadStore.StrImmU	
+Forms.LoadStore.Atomic.LDUMINH	undefined
+Forms.LoadStore.LdrsbImmPost	exceptionTaken,undefined
+Forms.LoadStore.LdrbImmU	
+Forms.LoadStore.LdpOffset	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.LDXRB	
+Forms.LoadStore.LdrswLit	
+Forms.LoadStore.LdrsbReg	undefined
+Forms.LoadStore.Sttr	exceptionTaken,undefined
+Forms.LoadStore.Atomic.CASH	undefined
+Forms.LoadStore.StpPre	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDARH	
+Forms.LoadStore.Ordered.LDAPR	
+Forms.LoadStore.Atomic.CAS	undefined
+Forms.LoadStore.Ordered.LDARB	
+Forms.LoadStore.Ldurh	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDADDB	undefined
+Forms.LoadStore.Atomic.LDSET	undefined
+Forms.LoadStore.Ordered.LDLAR	
+Forms.LoadStore.StrhImmU	
+Forms.LoadStore.StpPost	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAPURSW	
+Forms.LoadStore.LdrsbImmU	
+Forms.LoadStore.LdrshImmU	
+Forms.LoadStore.Ordered.STLURH	
+Forms.LoadStore.LdrReg	undefined
+Forms.LoadStore.LdrhImmPost	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.LDAXRH	
+Forms.LoadStore.Ordered.STLRB	
+Forms.LoadStore.StrbImmU	
+Forms.LoadStore.Ldnp	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDCLRH	undefined
+Forms.LoadStore.Atomic.LDSMINH	undefined
+Forms.LoadStore.LdrImmPre	exceptionTaken,undefined
+Forms.LoadStore.LdrImmPost	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.STLXRH	exceptionTaken,undefined
+Forms.LoadStore.Ldursw	exceptionTaken,undefined
+Forms.LoadStore.StpOffset	exceptionTaken,undefined
+Forms.LoadStore.Prfum	
+Forms.LoadStore.Atomic.LDUMAX	undefined
+Forms.LoadStore.PrfmLit	
+Forms.LoadStore.Ordered.LDAPUR	
+Forms.LoadStore.Atomic.SWP	undefined
+Forms.LoadStore.Exclusive.LDAXP	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.LDXRH	
+Forms.LoadStore.Atomic.LDUMAXB	undefined
+Forms.LoadStore.Atomic.SWPP	undefined
+Forms.LoadStore.Exclusive.LDXR	
+Forms.LoadStore.Atomic.LDADDH	undefined
+Forms.LoadStore.LdrshImmPre	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.STLXRB	exceptionTaken,undefined
+Forms.LoadStore.Ldtrb	exceptionTaken,undefined
+Forms.LoadStore.StrbImmPre	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDSETH	undefined
+Forms.LoadStore.Exclusive.LDAXR	
+Forms.LoadStore.Ordered.STLR_WB	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDSMAX	undefined
+Forms.LoadStore.LdrshReg	undefined
+Forms.LoadStore.Atomic.LDSMIN	undefined
+Forms.LoadStore.LdrLit	
+Forms.LoadStore.Atomic.LDEORH	undefined
+Forms.LoadStore.Sturh	exceptionTaken,undefined
+Forms.LoadStore.LdrswReg	undefined
+Forms.LoadStore.Ldtrh	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDLARH	
+Forms.LoadStore.Exclusive.STXRB	exceptionTaken,undefined
+Forms.LoadStore.Sturb	exceptionTaken,undefined
+Forms.LoadStore.LdrbReg	undefined
+Forms.LoadStore.Exclusive.STXP	exceptionTaken,undefined
+Forms.LoadStore.LdpswOffset	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAPR_WB	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.STLXR	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAPURSH	
+Forms.LoadStore.Exclusive.STXR	exceptionTaken,undefined
+Forms.LoadStore.Atomic.SWPH	undefined
+Forms.LoadStore.Atomic.LDEOR	undefined
+Forms.LoadStore.Ldtrsh	exceptionTaken,undefined
+Forms.LoadStore.StrImmPost	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDUMIN	undefined
+Forms.LoadStore.Ldra	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDSMINB	undefined
+Forms.LoadStore.Ordered.STLLRH	
+Forms.LoadStore.Ordered.LDAPURSB	
+Forms.LoadStore.Atomic.LDSMAXB	undefined
+Forms.LoadStore.LdrsbImmPre	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDCLRB	undefined
+Forms.LoadStore.Sttrh	exceptionTaken,undefined
+Forms.LoadStore.StrhReg	undefined
+Forms.LoadStore.LdrbImmPost	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.LDAXRB	
+Forms.LoadStore.StrbReg	undefined
+Forms.LoadStore.Atomic.LDCLR	undefined
+Forms.LoadStore.Ordered.STLLR	
+Forms.LoadStore.Rprfm	
+Forms.LoadStore.Atomic.LDEORB	undefined
+Forms.LoadStore.StrhImmPost	exceptionTaken,undefined
+Forms.LoadStore.LdrshImmPost	exceptionTaken,undefined
+Forms.LoadStore.LdpPre	exceptionTaken,undefined
+Forms.LoadStore.Exclusive.STLXP	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDSMAXH	undefined
+Forms.LoadStore.Atomic.LDUMINB	undefined
+Forms.LoadStore.Ordered.LDLARB	
+Forms.LoadStore.Atomic.SWPB	undefined
+Forms.LoadStore.Ordered.STLURB	
+Forms.LoadStore.LdrhImmU	
+Forms.LoadStore.Stur	exceptionTaken,undefined
+Forms.LoadStore.Ldur	exceptionTaken,undefined
+Forms.LoadStore.Atomic.LDSETB	undefined
+Forms.LoadStore.Ldtr	exceptionTaken,undefined
+Forms.LoadStore.Ordered.LDAPURB	
+Forms.LoadStore.LdpPost	exceptionTaken,undefined
+Forms.LoadStore.LdrbImmPre	exceptionTaken,undefined
+Forms.LoadStore.Ordered.STLR	
+Forms.LoadStore.LdrswImmU	
+Forms.LoadStore.Ordered.LDAPRB	
+Forms.LoadStore.LdrswImmPre	exceptionTaken,undefined
+Forms.LoadStore.StrReg	undefined
+Forms.LoadStore.Atomic.LDSETP	undefined
+Forms.LoadStore.Ld64b	undefined
+Forms.LoadStore.LdrhImmPre	exceptionTaken,undefined
+Forms.LoadStore.LdrImmU	
+Forms.LoadStore.Ordered.LDAPURH	
+Forms.LoadStore.Atomic.CASB	undefined
+Forms.LoadStore.StrhImmPre	exceptionTaken,undefined
+Forms.LoadStore.St64bv0	undefined
+Forms.LoadStore.Atomic.LDCLRP	undefined
+Forms.LoadStore.LdpswPost	exceptionTaken,undefined
+Forms.LoadStore.Ordered.STLUR	
+Forms.LoadStore.Ordered.STLLRB	
+Forms.LoadStore.Ldursh	exceptionTaken,undefined
+Forms.LoadStore.Sttrb	exceptionTaken,undefined
+Forms.LoadStore.PrfmReg	
+Forms.LoadStore.StrImmPre	exceptionTaken,undefined
+Forms.LoadStore.LdpswPre	exceptionTaken,undefined
+Forms.LoadStore.LdrswImmPost	exceptionTaken,undefined
+Forms.LoadStore.Ldtrsw	exceptionTaken,undefined
+Forms.LoadStore.St64b	undefined
+Forms.LoadStore.Atomic.LDADD	undefined
+Forms.LoadStore.Ordered.STLRH	
+Forms.LoadStore.LdrhReg	undefined
+Forms.LogicalImm.Eor	undefined
+Forms.LogicalImm.And	undefined
+Forms.LogicalImm.Orr	undefined
+Forms.LogicalImm.Ands	undefined
+Forms.LogicalShift.Orn	undefined
+Forms.LogicalShift.Eon	undefined
+Forms.LogicalShift.Ands	undefined
+Forms.LogicalShift.Bics	undefined
+Forms.LogicalShift.Bic	undefined
+Forms.LogicalShift.And	undefined
+Forms.LogicalShift.Eor	undefined
+Forms.LogicalShift.Orr	undefined
+Forms.MoveWide.Movz	undefined
+Forms.MoveWide.Movk	undefined
+Forms.MoveWide.Movn	undefined
+Forms.MultiplySubLong.Umsubl	
+Forms.MultiplySubLong.Smsubl	
+Forms.Multiply.Madd	
+Forms.Multiply.Umaddl	
+Forms.Multiply.Smaddl	
+Forms.Multiply.Umulh	
+Forms.Multiply.Smulh	
+Forms.Multiply.Msub	
+Forms.Reversal.Rev32	
+Forms.Reversal.Rev16	undefined
+Forms.Reversal.Rbit	
+Forms.Reversal.Rev	undefined
+Forms.ScalarFP.SimdRoundIntegralN.Frint64x	undefined
+Forms.ScalarFP.FcvtpuFullScalar	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintAVector	undefined
+Forms.ScalarFP.SimdScaledFromFixed.UcvtfVector	see,undefined
+Forms.ScalarFP.FromIntScaled.Ucvtf	undefined
+Forms.ScalarFP.MinMax.Fmin	undefined
+Forms.ScalarFP.Fcvtnu	undefined
+Forms.ScalarFP.SimdScaledToFixed.FcvtzuVector	see,undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorHalf	undefined
+Forms.ScalarFP.FmovGen	undefined
+Forms.ScalarFP.FcvtzuHalfScalar	undefined
+Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar	see,undefined
+Forms.ScalarFP.Fabs	undefined
+Forms.ScalarFP.ScalarRoundIntegralN.Frint32z	undefined
+Forms.ScalarFP.FcvtmsHalfVector	undefined
+Forms.ScalarFP.FcvtpsFullVector	undefined
+Forms.ScalarFP.Fdiv	undefined
+Forms.ScalarFP.FcvtpuFullVector	undefined
+Forms.ScalarFP.FcvtauFullScalar	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarHalf	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintZHalf	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintPVector	undefined
+Forms.ScalarFP.ScalarRoundIntegralN.Frint32x	undefined
+Forms.ScalarFP.FcvtnsFullScalar	undefined
+Forms.ScalarFP.NegatedArithmetic.Fnmsub	undefined
+Forms.ScalarFP.FcvtnuFullScalar	undefined
+Forms.ScalarFP.FcvtzuHalfVector	undefined
+Forms.ScalarFP.FcvtnsFullVector	undefined
+Forms.ScalarFP.FcvtzsFullScalar	undefined
+Forms.ScalarFP.FcvtzsHalfScalar	undefined
+Forms.ScalarFP.ToIntScaled.Fcvtzs	undefined
+Forms.ScalarFP.SimdScaledFromFixed.ScvtfVector	see,undefined
+Forms.ScalarFP.Fcvtzu	undefined
+Forms.ScalarFP.Fcvtzs	undefined
+Forms.ScalarFP.Fjcvtzs	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintMVector	undefined
+Forms.ScalarFP.MinMax.Fminnm	undefined
+Forms.ScalarFP.FcvtpuHalfVector	undefined
+Forms.ScalarFP.FcvtmsHalfScalar	undefined
+Forms.ScalarFP.Fcvtn	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarFloat	undefined
+Forms.ScalarFP.NegatedArithmetic.Fmsub	undefined
+Forms.ScalarFP.FcvtpsHalfVector	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintI	undefined
+Forms.ScalarFP.Fcsel	undefined
+Forms.ScalarFP.FcvtmsFullScalar	undefined
+Forms.ScalarFP.Fneg	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintP	undefined
+Forms.ScalarFP.FcvtzsHalfVector	undefined
+Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar	see,undefined
+Forms.ScalarFP.FcvtmuHalfVector	undefined
+Forms.ScalarFP.FcvtasHalfVector	undefined
+Forms.ScalarFP.NegatedArithmetic.Fnmadd	undefined
+Forms.ScalarFP.FcvtauFullVector	undefined
+Forms.ScalarFP.Fcmp	undefined
+Forms.ScalarFP.FcvtmuFullVector	undefined
+Forms.ScalarFP.Fcvtau	undefined
+Forms.ScalarFP.FcvtnsHalfScalar	undefined
+Forms.ScalarFP.SimdRoundIntegralN.Frint32z	undefined
+Forms.ScalarFP.ToIntScaled.Fcvtzu	undefined
+Forms.ScalarFP.Fcvtms	undefined
+Forms.ScalarFP.Fcvtas	undefined
+Forms.ScalarFP.Fccmp	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintNHalf	undefined
+Forms.ScalarFP.Fcvtmu	undefined
+Forms.ScalarFP.FcvtmuHalfScalar	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintXVector	undefined
+Forms.ScalarFP.MinMax.Fmaxnm	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorHalf	undefined
+Forms.ScalarFP.Fmul	undefined
+Forms.ScalarFP.SimdRoundIntegralN.Frint32x	undefined
+Forms.ScalarFP.Scvtf	undefined
+Forms.ScalarFP.FcvtpuHalfScalar	undefined
+Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar	see,undefined
+Forms.ScalarFP.FcvtasFullVector	undefined
+Forms.ScalarFP.FcvtpsHalfScalar	undefined
+Forms.ScalarFP.Fcvtl	undefined
+Forms.ScalarFP.FcvtasHalfScalar	undefined
+Forms.ScalarFP.FcvtxnScalar	undefined
+Forms.ScalarFP.Fcvtps	undefined
+Forms.ScalarFP.FcvtnsHalfVector	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintM	undefined
+Forms.ScalarFP.FcvtxnVector	undefined
+Forms.ScalarFP.Fcvtns	undefined
+Forms.ScalarFP.FromIntScaled.Scvtf	undefined
+Forms.ScalarFP.Fcvtpu	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintNVector	undefined
+Forms.ScalarFP.ScalarRoundIntegralN.Frint64x	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintMHalf	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintXHalf	undefined
+Forms.ScalarFP.Fcvt	undefined
+Forms.ScalarFP.FcvtauHalfScalar	undefined
+Forms.ScalarFP.FcvtzuFullVector	undefined
+Forms.ScalarFP.Fmadd	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintPHalf	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintN	undefined
+Forms.ScalarFP.ScalarRoundIntegralN.Frint64z	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintIHalf	undefined
+Forms.ScalarFP.Fccmpe	undefined
+Forms.ScalarFP.SimdScaledToFixed.FcvtzsVector	see,undefined
+Forms.ScalarFP.Ucvtf	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintX	undefined
+Forms.ScalarFP.MinMax.Fmax	undefined
+Forms.ScalarFP.FcvtauHalfVector	undefined
+Forms.ScalarFP.Fsub	undefined
+Forms.ScalarFP.FcvtzsFullVector	undefined
+Forms.ScalarFP.Fcmpe	undefined
+Forms.ScalarFP.FcvtmsFullVector	undefined
+Forms.ScalarFP.FmovImm	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorFloat	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorFloat	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintIVector	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarHalf	undefined
+Forms.ScalarFP.FcvtnuHalfVector	undefined
+Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarFloat	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintZ	undefined
+Forms.ScalarFP.FcvtzuFullScalar	undefined
+Forms.ScalarFP.FcvtasFullScalar	undefined
+Forms.ScalarFP.FcvtnuFullVector	undefined
+Forms.ScalarFP.FcvtpsFullScalar	undefined
+Forms.ScalarFP.FcvtnuHalfScalar	undefined
+Forms.ScalarFP.ScalarRoundIntegral.FrintA	undefined
+Forms.ScalarFP.Fadd	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintAHalf	undefined
+Forms.ScalarFP.FcvtmuFullScalar	undefined
+Forms.ScalarFP.SimdRoundIntegral.FrintZVector	undefined
+Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar	see,undefined
+Forms.ScalarFP.NegatedArithmetic.Fnmul	undefined
+Forms.ScalarFP.Fmov	undefined
+Forms.ScalarFP.SimdRoundIntegralN.Frint64z	undefined
+Forms.SimdFpImmediate.Ldur	undefined
+Forms.SimdFpImmediate.StrPre	undefined
+Forms.SimdFpImmediate.LdrPre	undefined
+Forms.SimdFpImmediate.LdrPost	undefined
+Forms.SimdFpImmediate.StrPost	undefined
+Forms.SimdFpImmediate.Stur	undefined
+Forms.SimdFpLiteral	undefined
+Forms.SimdFpOrdered.Stlur	undefined
+Forms.SimdFpOrdered.Ldapur	undefined
+Forms.SimdFpPair.StpPost	undefined
+Forms.SimdFpPair.LdpPost	exceptionTaken,undefined
+Forms.SimdFpPair.LdpOffset	exceptionTaken,undefined
+Forms.SimdFpPair.StpPre	undefined
+Forms.SimdFpPair.LdpPre	exceptionTaken,undefined
+Forms.SimdFpPair.Stnp	undefined
+Forms.SimdFpPair.StpOffset	undefined
+Forms.SimdFpPair.Ldnp	exceptionTaken,undefined
+Forms.SimdFpRegister.Ldr	undefined
+Forms.SimdFpRegister.Str	undefined
+Forms.SimdFpUnsigned.Ldr	undefined
+Forms.SimdFpUnsigned.Str	undefined
+Forms.SimdStructure.St4LanePost	undefined
+Forms.SimdStructure.St1Lane	undefined
+Forms.SimdStructure.St2MultiplePost	undefined
+Forms.SimdStructure.St1MultiplePost	undefined
+Forms.SimdStructure.St3	undefined
+Forms.SimdStructure.Ld4ReplicatePost	undefined
+Forms.SimdStructure.Ld2ReplicatePost	undefined
+Forms.SimdStructure.Ld2LanePost	undefined
+Forms.SimdStructure.Ld3Lane	undefined
+Forms.SimdStructure.Ld3MultiplePost	undefined
+Forms.SimdStructure.Ld2	undefined
+Forms.SimdStructure.St3Lane	undefined
+Forms.SimdStructure.St2LanePost	undefined
+Forms.SimdStructure.Ld1ReplicatePost	undefined
+Forms.SimdStructure.Ld1Replicate	undefined
+Forms.SimdStructure.Ld1Lane	undefined
+Forms.SimdStructure.Ld2Replicate	undefined
+Forms.SimdStructure.Ld4LanePost	undefined
+Forms.SimdStructure.Ld3ReplicatePost	undefined
+Forms.SimdStructure.Ld4Replicate	undefined
+Forms.SimdStructure.St4Lane	undefined
+Forms.SimdStructure.St3MultiplePost	undefined
+Forms.SimdStructure.St1LanePost	undefined
+Forms.SimdStructure.St4MultiplePost	undefined
+Forms.SimdStructure.Ld2Lane	undefined
+Forms.SimdStructure.Ld4	undefined
+Forms.SimdStructure.St1	undefined
+Forms.SimdStructure.Ld4Lane	undefined
+Forms.SimdStructure.St2	undefined
+Forms.SimdStructure.St2Lane	undefined
+Forms.SimdStructure.St3LanePost	undefined
+Forms.SimdStructure.St4	undefined
+Forms.SimdStructure.Ld1	undefined
+Forms.SimdStructure.Ld2MultiplePost	undefined
+Forms.SimdStructure.Ld4MultiplePost	undefined
+Forms.SimdStructure.Ld3Replicate	undefined
+Forms.SimdStructure.Ld1LanePost	undefined
+Forms.SimdStructure.Ld3	undefined
+Forms.SimdStructure.Ld1MultiplePost	undefined
+Forms.SimdStructure.Ld3LanePost	undefined
+Forms.SubtractPointer.Subps	undefined
+Forms.SubtractPointer.Subp	undefined
+Forms.Sve.Cntd	undefined
+Forms.System.PacibHint	see
+Forms.System.Autib	see
+Forms.System.Wfe	
+Forms.System.Sev	
+Forms.System.Udf	undefined
+Forms.System.Psb	exceptionTaken
+Forms.System.Brk	
+Forms.System.Isb	
+Forms.System.PaciaHint	see
+Forms.System.Hvc	undefined
+Forms.System.Esb	exceptionTaken
+Forms.System.Dgh	exceptionTaken
+Forms.System.Sevl	
+Forms.System.Tsb	exceptionTaken
+Forms.System.Smc	undefined
+Forms.System.Hlt	undefined
+Forms.System.Yield	
+Forms.System.Autia	see
+Forms.System.Svc	
+Forms.System.Sb	undefined
+Forms.System.Wfi	
+Forms.System.Chkfeat	exceptionTaken
+Forms.System.Hint	exceptionTaken,see
+Forms.System.Nop	
+Forms.System.Csdb	
+Forms.System.Clrbhb	exceptionTaken
+Forms.System.Dsb	
+Forms.System.Dmb	
+Forms.System.DsbNxs	undefined
+Forms.System.XpacHint	
+Forms.VariableShift.Asrv	
+Forms.VariableShift.Lsrv	
+Forms.VariableShift.Lslv	
+Forms.VariableShift.Rorv	
+Forms.VectorArithmetic.UsdotElement	undefined
+Forms.VectorArithmetic.SqshrnVector	undefined
+Forms.VectorArithmetic.Ushl	undefined
+Forms.VectorArithmetic.SqrdmlahElementVector	undefined
+Forms.VectorArithmetic.UqshlScalar	undefined
+Forms.VectorArithmetic.SshrVector	undefined
+Forms.VectorArithmetic.UabdVector	undefined
+Forms.VectorArithmetic.SqrdmulhElementVector	undefined
+Forms.VectorArithmetic.SqshluImmediateScalar	undefined
+Forms.VectorArithmetic.SqrshrnVector	see,undefined
+Forms.VectorArithmetic.Saddl	undefined
+Forms.VectorArithmetic.Ssubw	undefined
+Forms.VectorArithmetic.UmlslElement	undefined
+Forms.VectorArithmetic.Uadalp	undefined
+Forms.VectorArithmetic.MlsElement	undefined
+Forms.VectorArithmetic.SubScalar	undefined
+Forms.VectorArithmetic.SminVector	undefined
+Forms.VectorArithmetic.UshrScalar	undefined
+Forms.VectorArithmetic.Umaxv	undefined
+Forms.VectorArithmetic.UqxtnScalar	undefined
+Forms.VectorArithmetic.Ummla	undefined
+Forms.VectorArithmetic.Clz	undefined
+Forms.VectorArithmetic.Sadalp	undefined
+Forms.VectorArithmetic.SdotElement	undefined
+Forms.VectorArithmetic.SliVector	undefined
+Forms.VectorArithmetic.Subhn	undefined
+Forms.VectorArithmetic.SabdVector	undefined
+Forms.VectorArithmetic.UminVector	undefined
+Forms.VectorArithmetic.Shrn	undefined
+Forms.VectorArithmetic.SmaxVector	undefined
+Forms.VectorArithmetic.SqrdmlahVector	undefined
+Forms.VectorArithmetic.SqabsVector	undefined
+Forms.VectorArithmetic.SmlalElement	undefined
+Forms.VectorArithmetic.SqrdmulhScalar	undefined
+Forms.VectorArithmetic.UabdlVector	undefined
+Forms.VectorArithmetic.SqdmulhVector	undefined
+Forms.VectorArithmetic.AddpVector	undefined
+Forms.VectorArithmetic.UabaVector	undefined
+Forms.VectorArithmetic.UsqaddVector	undefined
+Forms.VectorArithmetic.SqxtnVector	undefined
+Forms.VectorArithmetic.SmlslVector	undefined
+Forms.VectorArithmetic.SrshlScalar	undefined
+Forms.VectorArithmetic.Rsubhn	undefined
+Forms.VectorArithmetic.Rbit	undefined
+Forms.VectorArithmetic.UqsubScalar	undefined
+Forms.VectorArithmetic.UqrshrnScalar	undefined
+Forms.VectorArithmetic.Addhn	undefined
+Forms.VectorArithmetic.MlaElement	undefined
+Forms.VectorArithmetic.CmhsScalar	undefined
+Forms.VectorArithmetic.UqshlImmediateScalar	undefined
+Forms.VectorArithmetic.SqrdmlahScalar	undefined
+Forms.VectorArithmetic.AbsVector	undefined
+Forms.VectorArithmetic.UqshrnScalar	undefined
+Forms.VectorArithmetic.Cnt	undefined
+Forms.VectorArithmetic.SqdmulhScalar	undefined
+Forms.VectorArithmetic.SshrScalar	undefined
+Forms.VectorArithmetic.SmlslElement	undefined
+Forms.VectorArithmetic.Sshll	undefined
+Forms.VectorArithmetic.UmlalElement	undefined
+Forms.VectorArithmetic.CmgtZeroScalar	undefined
+Forms.VectorArithmetic.SabalVector	undefined
+Forms.VectorArithmetic.SqdmullIndexedScalar	undefined
+Forms.VectorArithmetic.Rshrn	see,undefined
+Forms.VectorArithmetic.CmgeZero	undefined
+Forms.VectorArithmetic.Rev64	undefined
+Forms.VectorArithmetic.Ushll	undefined
+Forms.VectorArithmetic.Rev16	undefined
+Forms.VectorArithmetic.UsraVector	undefined
+Forms.VectorArithmetic.SqrdmlahElementScalar	undefined
+Forms.VectorArithmetic.UqxtnVector	undefined
+Forms.VectorArithmetic.SrshrVector	undefined
+Forms.VectorArithmetic.SriScalar	undefined
+Forms.VectorArithmetic.SqaddVector	undefined
+Forms.VectorArithmetic.SrsraVector	undefined
+Forms.VectorArithmetic.SqdmullScalar	undefined
+Forms.VectorArithmetic.UqshlVector	undefined
+Forms.VectorArithmetic.UqaddScalar	undefined
+Forms.VectorArithmetic.SqnegVector	undefined
+Forms.VectorArithmetic.SqdmlalVector	undefined
+Forms.VectorArithmetic.Cls	undefined
+Forms.VectorArithmetic.Uaddl	undefined
+Forms.VectorArithmetic.UrshrScalar	undefined
+Forms.VectorArithmetic.SrhaddVector	undefined
+Forms.VectorArithmetic.Smaxv	undefined
+Forms.VectorArithmetic.CmeqReg	undefined
+Forms.VectorArithmetic.SqdmlslIndexedScalar	undefined
+Forms.VectorArithmetic.CmtstScalar	undefined
+Forms.VectorArithmetic.ShlVector	undefined
+Forms.VectorArithmetic.SqdmulhElementScalar	undefined
+Forms.VectorArithmetic.AddScalar	undefined
+Forms.VectorArithmetic.Saddw	undefined
+Forms.VectorArithmetic.UsqaddScalar	undefined
+Forms.VectorArithmetic.SqrshlVector	undefined
+Forms.VectorArithmetic.SmlalVector	undefined
+Forms.VectorArithmetic.SqaddScalar	undefined
+Forms.VectorArithmetic.SmullVector	undefined
+Forms.VectorArithmetic.SqabsScalar	undefined
+Forms.VectorArithmetic.SqshrnScalar	undefined
+Forms.VectorArithmetic.SqshrunScalar	undefined
+Forms.VectorArithmetic.UqrshlVector	undefined
+Forms.VectorArithmetic.AddpScalar	undefined
+Forms.VectorArithmetic.Usubw	undefined
+Forms.VectorArithmetic.UhsubVector	undefined
+Forms.VectorArithmetic.SudotElement	undefined
+Forms.VectorArithmetic.SqrdmlshElementScalar	undefined
+Forms.VectorArithmetic.SqshlImmediateVector	undefined
+Forms.VectorArithmetic.Ursqrte	undefined
+Forms.VectorArithmetic.ShsubVector	undefined
+Forms.VectorArithmetic.CmgeRegScalar	undefined
+Forms.VectorArithmetic.SuqaddVector	undefined
+Forms.VectorArithmetic.Xtn	undefined
+Forms.VectorArithmetic.SqdmlslVector	undefined
+Forms.VectorArithmetic.Uaddw	undefined
+Forms.VectorArithmetic.Usmmla	undefined
+Forms.VectorArithmetic.UhaddVector	undefined
+Forms.VectorArithmetic.UshrVector	undefined
+Forms.VectorArithmetic.NegScalar	undefined
+Forms.VectorArithmetic.SuqaddScalar	undefined
+Forms.VectorArithmetic.MlsVector	undefined
+Forms.VectorArithmetic.SqxtnScalar	undefined
+Forms.VectorArithmetic.Sminv	undefined
+Forms.VectorArithmetic.UdotElement	undefined
+Forms.VectorArithmetic.SshlVector	undefined
+Forms.VectorArithmetic.SqrshrunVector	see,undefined
+Forms.VectorArithmetic.CmeqZeroScalar	undefined
+Forms.VectorArithmetic.Saddlv	undefined
+Forms.VectorArithmetic.SqrdmulhVector	undefined
+Forms.VectorArithmetic.Rev32	undefined
+Forms.VectorArithmetic.UrshrVector	undefined
+Forms.VectorArithmetic.SmullElement	undefined
+Forms.VectorArithmetic.SqdmlslScalar	undefined
+Forms.VectorArithmetic.UrhaddVector	undefined
+Forms.VectorArithmetic.CmgtRegScalar	undefined
+Forms.VectorArithmetic.MulVector	undefined
+Forms.VectorArithmetic.ShaddVector	undefined
+Forms.VectorArithmetic.ShlScalar	undefined
+Forms.VectorArithmetic.SabaVector	undefined
+Forms.VectorArithmetic.MulElement	undefined
+Forms.VectorArithmetic.UmaxVector	undefined
+Forms.VectorArithmetic.CmleZero	undefined
+Forms.VectorArithmetic.UrsraVector	undefined
+Forms.VectorArithmetic.SqrdmlshElementVector	undefined
+Forms.VectorArithmetic.SqrshrunScalar	undefined
+Forms.VectorArithmetic.Smaxp	undefined
+Forms.VectorArithmetic.Shll	undefined
+Forms.VectorArithmetic.UrshlVector	undefined
+Forms.VectorArithmetic.UqaddVector	undefined
+Forms.VectorArithmetic.UshlScalar	undefined
+Forms.VectorArithmetic.Uaddlp	undefined
+Forms.VectorArithmetic.Addv	undefined
+Forms.VectorArithmetic.Usubl	undefined
+Forms.VectorArithmetic.Cmhs	undefined
+Forms.VectorArithmetic.UabalVector	undefined
+Forms.VectorArithmetic.UdotVector	undefined
+Forms.VectorArithmetic.SqdmlalIndexedScalar	undefined
+Forms.VectorArithmetic.PmulVector	undefined
+Forms.VectorArithmetic.SqrdmlshVector	undefined
+Forms.VectorArithmetic.CmgeZeroScalar	undefined
+Forms.VectorArithmetic.SqshlVector	undefined
+Forms.VectorArithmetic.Cmhi	undefined
+Forms.VectorArithmetic.SqxtunVector	undefined
+Forms.VectorArithmetic.AddVector	undefined
+Forms.VectorArithmetic.SabdlVector	undefined
+Forms.VectorArithmetic.UmlslVector	undefined
+Forms.VectorArithmetic.SqrdmulhElementScalar	undefined
+Forms.VectorArithmetic.Uminv	undefined
+Forms.VectorArithmetic.Cmtst	undefined
+Forms.VectorArithmetic.SqshlImmediateScalar	undefined
+Forms.VectorArithmetic.SubVector	undefined
+Forms.VectorArithmetic.AbsScalar	undefined
+Forms.VectorArithmetic.UrshlScalar	undefined
+Forms.VectorArithmetic.Uminp	undefined
+Forms.VectorArithmetic.SrshlVector	undefined
+Forms.VectorArithmetic.UqshlImmediateVector	undefined
+Forms.VectorArithmetic.UsraScalar	undefined
+Forms.VectorArithmetic.CmhiScalar	undefined
+Forms.VectorArithmetic.CmgtReg	undefined
+Forms.VectorArithmetic.MlaVector	undefined
+Forms.VectorArithmetic.Raddhn	undefined
+Forms.VectorArithmetic.UqrshlScalar	undefined
+Forms.VectorArithmetic.SliScalar	undefined
+Forms.VectorArithmetic.Ssubl	undefined
+Forms.VectorArithmetic.Smmla	undefined
+Forms.VectorArithmetic.Saddlp	undefined
+Forms.VectorArithmetic.CmltZero	undefined
+Forms.VectorArithmetic.SqdmulhElementVector	undefined
+Forms.VectorArithmetic.SqsubVector	undefined
+Forms.VectorArithmetic.SqxtunScalar	undefined
+Forms.VectorArithmetic.UrsraScalar	undefined
+Forms.VectorArithmetic.CmeqRegScalar	undefined
+Forms.VectorArithmetic.SqdmullIndexedVector	undefined
+Forms.VectorArithmetic.CmgeReg	undefined
+Forms.VectorArithmetic.SsraScalar	undefined
+Forms.VectorArithmetic.SqdmlslIndexedVector	undefined
+Forms.VectorArithmetic.Sminp	undefined
+Forms.VectorArithmetic.NegVector	undefined
+Forms.VectorArithmetic.SqdmlalScalar	undefined
+Forms.VectorArithmetic.SqrshrnScalar	undefined
+Forms.VectorArithmetic.Urecpe	undefined
+Forms.VectorArithmetic.UqshrnVector	undefined
+Forms.VectorArithmetic.SqshlScalar	undefined
+Forms.VectorArithmetic.SqshluImmediateVector	undefined
+Forms.VectorArithmetic.SdotVector	undefined
+Forms.VectorArithmetic.CmeqZero	undefined
+Forms.VectorArithmetic.SqnegScalar	undefined
+Forms.VectorArithmetic.UqsubVector	undefined
+Forms.VectorArithmetic.SqrshlScalar	undefined
+Forms.VectorArithmetic.SsraVector	undefined
+Forms.VectorArithmetic.CmgtZero	undefined
+Forms.VectorArithmetic.UmullElement	undefined
+Forms.VectorArithmetic.SqdmullVector	undefined
+Forms.VectorArithmetic.SqrdmlshScalar	undefined
+Forms.VectorArithmetic.SqsubScalar	undefined
+Forms.VectorArithmetic.SqshrunVector	undefined
+Forms.VectorArithmetic.SqdmlalIndexedVector	undefined
+Forms.VectorArithmetic.CmleZeroScalar	undefined
+Forms.VectorArithmetic.SriVector	undefined
+Forms.VectorArithmetic.UmullVector	undefined
+Forms.VectorArithmetic.SshlScalar	undefined
+Forms.VectorArithmetic.SrsraScalar	undefined
+Forms.VectorArithmetic.UqrshrnVector	see,undefined
+Forms.VectorArithmetic.Uaddlv	undefined
+Forms.VectorArithmetic.SrshrScalar	undefined
+Forms.VectorArithmetic.UsdotVector	undefined
+Forms.VectorArithmetic.Umaxp	undefined
+Forms.VectorArithmetic.UmlalVector	undefined
+Forms.VectorArithmetic.CmltZeroScalar	undefined
+Forms.VectorLogical.BicImm	undefined
+Forms.VectorLogical.Movi	undefined
+Forms.VectorLogical.Bsl	undefined
+Forms.VectorLogical.Not	undefined
+Forms.VectorLogical.Eor	undefined
+Forms.VectorLogical.Mvni	undefined
+Forms.VectorLogical.BicReg	undefined
+Forms.VectorLogical.Orn	undefined
+Forms.VectorLogical.Bif	undefined
+Forms.VectorLogical.Bit	undefined
+Forms.VectorLogical.OrrReg	undefined
+Forms.VectorLogical.And	undefined
+Forms.VectorLogical.FmovImmediate	undefined
+Forms.VectorLogical.FmovHalfImmediate	undefined
+Forms.VectorLogical.OrrImm	undefined
+Forms.VectorPermute.Zip1	undefined
+Forms.VectorPermute.Trn2	undefined
+Forms.VectorPermute.Trn1	undefined
+Forms.VectorPermute.Uzp1	undefined
+Forms.VectorPermute.Zip2	undefined
+Forms.VectorPermute.Ext	undefined
+Forms.VectorPermute.Uzp2	undefined
+Forms.VectorTransfer.InsGeneral	undefined
+Forms.VectorTransfer.Umov	undefined
+Forms.VectorTransfer.Tbl	undefined
+Forms.VectorTransfer.Smov	undefined
+Forms.VectorTransfer.InsVector	undefined
+Forms.VectorTransfer.DupGeneral	undefined
+Forms.VectorTransfer.DupScalar	undefined
+Forms.VectorTransfer.Tbx	undefined
+Forms.VectorTransfer.DupVector	undefined
