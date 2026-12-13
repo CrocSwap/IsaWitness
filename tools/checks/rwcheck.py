@@ -28,6 +28,16 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         import its own namespace's private modules; <Release prefix>.Signed is imported by nothing
   C9 model-rule         (D592) outside the model-interface namespace, no `unfold`/`delta`/simp-/rw-family call names an
                         ArmFull constant, and no `open`/`export` names ArmFull (textual)
+  C2t tooling           (D651) modules of NAMESPACES kind `tooling` [T] hold meta code (syntax/macro/elab/tactics)
+                        and supporting lemmas. C1 and C6 apply; C7 does not; C3 counts them as private (in the
+                        denominator, never foundational); importing one never makes it foundational. A [T] module
+                        imports only external roots, foundational modules, other [T] modules and (only to step the
+                        model) the vendored model; never private code of any namespace, nor export modules. Any
+                        module may import a [T] module, except model tooling: a [T] module that imports the
+                        vendored model, a model-interface module or model tooling is imported only by
+                        model-interface and [T] modules.
+                        C9's textual rules do not apply to model tooling, and do apply to every other [T] module.
+                        Signed text may be stated in a [T] module (C10)
   C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
                         checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
@@ -59,6 +69,7 @@ from pathlib import Path
 
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
+TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
 THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 600.0, 20, 100
 # D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
 # measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
@@ -147,8 +158,9 @@ def strip_comments(text):
 
 
 class Namespaces:
-    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external | instance),
-    source root. An `instance` row is a chip instance package under instances/<chip>/ (D601), checked by C12."""
+    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external | instance |
+    tooling), source root. An `instance` row is a chip instance package under instances/<chip>/ (D601), checked by C12;
+    a `tooling` row holds meta code and its lemmas (D651, C2t)."""
 
     def __init__(self, text):
         self.rows, self.errors = [], []
@@ -156,7 +168,7 @@ class Namespaces:
             if not line.strip() or line.startswith("#"):
                 continue
             f = line.split("\t")
-            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external", "instance"}:
+            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external", "instance", TOOLING}:
                 self.errors.append(f"bad {NAMESPACES} row: {line!r}")
                 continue
             self.rows.append(tuple(f))
@@ -491,7 +503,9 @@ def static_checks(repo, ref, base, ns_text=None):
         if path.rsplit("/", 1)[-1] in {"lakefile.toml", "lakefile.lean"} and path not in tree.links \
                 and "allowImportAll" in git(repo, "cat-file", "-p", oid):
             v["C1 no-import-all"].append(f"{path}: allowImportAll")
-    code = {m for m in tree.modules if tree.kind(m) in {"code", "model-interface"}}
+    code = {m for m in tree.modules if tree.kind(m) in {"code", "model-interface", TOOLING}}
+    tooling = {m for m in code if tree.kind(m) == TOOLING}
+    model_tools = model_tooling(tree, tooling)
     measure, nonrfl, suffixes = {}, None, None
     for m in code:
         text = tree.source(m)
@@ -513,13 +527,19 @@ def static_checks(repo, ref, base, ns_text=None):
             elif drow[2] == "external":
                 continue
             elif drow[2] == "vendored-model":
-                if row[2] != "model-interface":
+                if row[2] not in {"model-interface", TOOLING}:
                     v["C2 namespace"].append(f"{m}: imports the vendored model ({d}) outside the model-interface namespace")
             elif d not in tree.modules:
                 v["C2 namespace"].append(f"{m}: imports {d}, which does not exist")
             elif ns.export(d):
                 if row[1] != RELEASE:
                     v["C8 export"].append(f"{m}: imports export module {d}; only the Release namespace may")
+            elif d in tooling:
+                if d in model_tools and row[2] not in {"model-interface", TOOLING}:
+                    v["C2t tooling"].append(f"{m}: imports model tooling {d}; only model-interface and [T] modules may")
+            elif row[2] == TOOLING and d not in found:
+                v["C2t tooling"].append(f"{m}: [T] imports private module {d}; [T] imports only external, foundational, "
+                                        f"[T] and vendored-model modules")
             elif mine_found and d not in found:
                 v["C2 namespace"].append(f"{m}: foundational, imports non-foundational {d}")
             if ns.signed(d):
@@ -530,7 +550,7 @@ def static_checks(repo, ref, base, ns_text=None):
                 nonrfl = {x: nonrfl_theorems(tree.body[x].decode("utf-8", "replace")) for x in code}
             reach = set().union(*[nonrfl[d] for d in import_closure(tree, m) | {m} if d in nonrfl])
             v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body, reach)]
-        if row[2] != "model-interface":
+        if row[2] != "model-interface" and m not in model_tools:
             if suffixes is None:
                 suffixes = model_suffixes(tree.body[x].decode("utf-8", "replace") for x in tree.modules
                                           if tree.kind(x) == "vendored-model")
@@ -547,7 +567,8 @@ def static_checks(repo, ref, base, ns_text=None):
     facts = {"modules": len(code), "vendored model modules": sum(1 for m in tree.modules if tree.kind(m) == "vendored-model"),
              "namespaces": len({r[1] for r in ns.rows if r[2] != "external"}), "foundational modules":
              f"{len(found)} ({100 * len(found) / max(len(code), 1):.2f}%), of which {sum(1 for m in found if ns.named_interface(m))} named Interface",
-             "export modules": sum(1 for m in code if ns.export(m))}
+             "export modules": sum(1 for m in code if ns.export(m)),
+             "tooling modules [T]": f"{len(tooling)}, of which {len(model_tools)} model tooling"}
     for i, name in enumerate(("lines", "non-whitespace characters", "declarations")):
         total, part = sum(measure[m][i] for m in code), sum(measure[m][i] for m in found)
         share = part / total if total else 0.0
@@ -629,7 +650,7 @@ def signed_check(repo, ref, tree, found, v, facts):
         return norm(out)
 
     stating = [m for m in tree.modules if tree.ns.row(m) and (tree.ns.row(m)[1] == RELEASE or m in found
-                                                             or tree.ns.export(m))]
+                                                             or tree.ns.export(m) or tree.kind(m) == TOOLING)]
     haystack = "\0".join(norm(strip_comments(tree.source(m))) for m in sorted(stating))
     rows = [l.split("\t") for l in text.splitlines() if l.strip() and not l.startswith("#")]
     checked = 0
@@ -649,7 +670,7 @@ def signed_check(repo, ref, tree, found, v, facts):
         if not module:
             continue                                  # not stated yet: only the text and its checksum are pinned
         if module not in stating:
-            v["C10 signed"].append(f"{path}: {module} is not a foundational, export or Release module")
+            v["C10 signed"].append(f"{path}: {module} is not a foundational, export, [T] or Release module")
             continue
         for item in signed_items(blob.decode("utf-8", "replace")):
             checked += 1
@@ -719,6 +740,18 @@ def instance_proof_violation(item):
             return f"argument `{rest[:40]}` is not a name, literal or (by decide)/(by rfl)"
         rest = rest[m.end():].strip()
     return None
+
+
+def model_tooling(tree, tooling):
+    """C2t (D651): the [T] modules that step the model: those importing the vendored model or a model-interface
+    module directly, and, to a fixed point, those importing model tooling."""
+    out = {m for m in tooling if any(tree.kind(d) in {"vendored-model", "model-interface"}
+                                     for d, _ in tree.imports.get(m, ()))}
+    while True:
+        more = {m for m in tooling - out if any(d in out for d, _ in tree.imports.get(m, ()))}
+        if not more:
+            return out
+        out |= more
 
 
 def instance_check(tree, ns, found, v, facts):
@@ -803,7 +836,7 @@ def generated_static(repo, ref, base, tree, v, facts):
                                       f"{r['status']!r}; generated modules must be `active` (regenerated at land)")
     model_text = b"".join(tree.text[o] for m, (_, o) in tree.modules.items() if tree.kind(m) == "vendored-model")
     for m in sorted(tree.modules):
-        if tree.kind(m) in {"code", "model-interface"}:
+        if tree.kind(m) in {"code", "model-interface", TOOLING}:
             for lit in set(SAIL_LIT.findall(tree.source(m))):
                 if lit.encode() not in model_text:
                     v["C11 generated"].append(f"{m}: cites {lit}, which the model no longer contains (stale)")
