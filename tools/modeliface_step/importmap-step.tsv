@@ -5,3 +5,7 @@ IsaWitness.Std.Base.Regime.Defs	IsaWitness.Base.Interface.Regime
 IsaWitness.Std.Base.Features.Defs	IsaWitness.Base.Interface.Features,IsaWitness.ModelIface.Core.Interface.Vocab
 IsaWitness.Std.Base.Schema.Defs	IsaWitness.Base.Interface.FormSchema
 IsaWitness.Std.Arch.Exception.Defs.Drive	IsaWitness.Arch.Interface.Exception.Drive
+IsaWitness.Std.Base.Run.Defs	IsaWitness.Base.Interface.Run
+IsaWitness.Std.Base.Memory.Call	IsaWitness.Base.Interface.MemCall
+IsaWitness.Std.Base.Inventory.Defs	IsaWitness.Base.Interface.Form
+IsaWitness.Std.Model.UserView.LocAlg.Defs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocAlg.Defs

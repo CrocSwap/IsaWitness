@@ -53,7 +53,7 @@ def segments(lines):
             i += 1
     return segs
 
-def cut(src, targets):
+def cut(src, targets, closure=True):
     lines = src.split("\n")
     hdr_end, depth = 0, 0
     for k, l in enumerate(lines):                       # header: module + imports + leading comments
@@ -76,7 +76,7 @@ def cut(src, targets):
         return out
     want, todo = set(), list(targets)
     for sg in segs:                       # declarations a kept macro/syntax command names (invisible to the graph)
-        if sg[0] == "struct" and SYNTAX.match(body[sg[2]]):
+        if closure and sg[0] == "struct" and SYNTAX.match(body[sg[2]]):
             todo += list(refs(sg))
     missing = [t for t in targets if t not in full and t not in decls]
     if missing: raise SystemExit(f"cut: targets not found: {missing}")
@@ -84,7 +84,8 @@ def cut(src, targets):
         t = todo.pop()
         s = full.get(t) or decls.get(t)
         if s is None or s[1] in want: continue
-        want.add(s[1]); todo += list(refs(s) - {s[1]})
+        want.add(s[1])
+        if closure: todo += list(refs(s) - {s[1]})   # interface rows: exactly the targets (closure from Lean)
     out = lines[:hdr_end]
     def no_cycle_open(x):
         if not x.startswith("open "): return x
@@ -189,11 +190,11 @@ def main():
     rows += [(r, True) for r in (G.tsv(ip) if os.path.exists(ip) else [])]
     for r, iface in rows:
         v10m, stepm, targets = r[0], r[1], [x.strip() for x in r[2].split(",") if x.strip()]
-        txt, kept = cut(open(G.mod_path(a.v10, v10m)).read(), targets)
+        txt, kept = cut(open(G.mod_path(a.v10, v10m)).read(), targets, closure=not iface)
         if iface:
             extra = sorted(set(kept) - set(targets))
             if extra:
-                raise SystemExit(f"{v10m}: interface decls need same-module helpers not listed: {extra}")
+                print(f"{v10m}: interface also takes same-module helpers {extra}", file=sys.stderr)
             iface_chunks.setdefault(stepm, []).append((v10m, txt))
             continue
         if a.kept:
@@ -229,6 +230,14 @@ def main():
         need = sorted({l.split("\t")[0] for l in open(a.iface_needs) if l.strip() and not l.startswith("MISSING")} - srcs)
         imports, unm = [], []
         for n in need:
+            root = n.split(".")[0]
+            if root in ("Init", "Lean"): continue                      # prelude / not needed by defs
+            if root in ("ArmFull", "Sail"):                            # the vendored model umbrella
+                if "ArmFull" not in imports: imports.append("ArmFull")
+                continue
+            if root == "Std":
+                if n not in imports: imports.append(n)
+                continue
             if n in imap: imports += [x for x in imap[n] if x not in imports and ".Core.Tools." not in x]   # defs need no [T]
             else: unm.append(n)
         if unm:

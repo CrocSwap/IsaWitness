@@ -26,3 +26,4 @@ def main : IO Unit := do
       for d in used do
         if let some dm := modOf d then
           if scope.contains dm then IO.println s!"U\t{u}\t{(privateToUserName? d).getD d}\t{dm}"
+          else IO.println s!"O\t{dm}\t{d}"
