@@ -1,6 +1,6 @@
 module
 public import IsaWitness.Forms.Api
-public import IsaWitness.Forms.Export.Raises
+public import IsaWitness.Forms.Table.Raises
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)

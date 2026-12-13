@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ct-1 (D852): generate the Forms instance.
-  IsaWitness/Forms/Export/Data.lean   `Export.data : (f : Form) → Option (FormData f)` (all Form ctors)
-  IsaWitness/Forms/Export/Raises.lean dispatch of the proved per-form facts (raiseKinds_ok, raises_ok)
+  IsaWitness/Forms/Table/Data.lean    `Export.data : (f : Form) → Option (FormData f)` (all Form ctors)
+  IsaWitness/Forms/Table/Raises.lean  dispatch of the proved per-form facts (raiseKinds_ok, raises_ok)
   IsaWitness/Forms/Export.lean        `class Open Q V` (the FormValid fields not yet proved per form)
                                       and `Export.instance [Open Q V] : Forms.Api.Instance Q V`
 Usage: gen_export.py ROOT"""
@@ -57,7 +57,7 @@ if missing:
     raise SystemExit(f"no raiseKinds_ok for {missing[:3]}")
 tables = sorted({os.path.relpath(p, root)[:-5].replace("/", ".") for p in tbl.values()})
 rmods = sorted({os.path.relpath(p, root)[:-5].replace("/", ".")
-                for p in glob.glob(f"{F}/*/Raises*.lean") if "/Export/" not in p})
+                for p in glob.glob(f"{F}/*/Raises*.lean") if "/Table/" not in p})
 
 
 def q(c):
@@ -85,10 +85,10 @@ L = ["module", "public import IsaWitness.Base.Interface.FormValid"] + [f"public 
 for c in ctors:
     L += wrap(f"  | {q(c)}", f"some {data_of[c]}.data" if c in data_of else "none")
 L += ["", "end IsaWitness.Forms", "end", ""]
-os.makedirs(f"{F}/Export", exist_ok=True)
-open(f"{F}/Export/Data.lean", "w").write("\n".join(L))
+os.makedirs(f"{F}/Table", exist_ok=True)
+open(f"{F}/Table/Data.lean", "w").write("\n".join(L))
 # Raises dispatch
-L = ["module", "public import IsaWitness.Forms.Export.Data"] + [f"public import {m}" for m in rmods] + [
+L = ["module", "public import IsaWitness.Forms.Table.Data"] + [f"public import {m}" for m in rmods] + [
     "", "/-! Dispatch of the proved per-form raise facts over `Export.data` (gen_export.py, D852). -/",
     "", "public section"] + hdr
 L += ["open Form in", "theorem Export.raiseKinds_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →",
@@ -105,8 +105,8 @@ for c in ctors:
     else:
         L += wrap(f"  | {q(c)}, _, h", "by cases h; intro hr; exact absurd hr (by decide)")
 L += ["", "end IsaWitness.Forms", "end", ""]
-open(f"{F}/Export/Raises.lean", "w").write("\n".join(L))
-long = [l for l in open(f"{F}/Export/Raises.lean").read().split("\n") + open(f"{F}/Export/Data.lean").read().split("\n")
+open(f"{F}/Table/Raises.lean", "w").write("\n".join(L))
+long = [l for l in open(f"{F}/Table/Raises.lean").read().split("\n") + open(f"{F}/Table/Data.lean").read().split("\n")
         if len(l) > 100]
 if long:
     raise SystemExit(f"C6: {long[0]}")

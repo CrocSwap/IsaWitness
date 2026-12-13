@@ -1,5 +1,5 @@
 module
-public import IsaWitness.Forms.Export.Data
+public import IsaWitness.Forms.Table.Data
 public import IsaWitness.Forms.AddSubCarry.Raises0
 public import IsaWitness.Forms.AddSubExtend.Raises0
 public import IsaWitness.Forms.AddSubImm.Raises0
