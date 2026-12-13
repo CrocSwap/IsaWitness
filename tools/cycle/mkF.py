@@ -51,7 +51,7 @@ def topo(parts):
             h += "\nopen IsaWitness.Std.Cycle.Proof.SysGen"
         return h
     return [f"{head(i)}\n\n{chunks[i][2].strip()}\n\nend {chunks[i][1]}\n" for i in order]
-# D614/l4-fidelity: the classifier moved to Base [F] (IsaWitness.Base.Classify), same names and namespace.
+# D614/l4-fidelity: the classifier moved to Base [F] (IsaWitness.Base.Interface.Classify (module path; launch-1 06:58Z)), same names and namespace.
 DROPDEF = {"S3ClassifiedScopedV2", "LandScopeQ357", "allForms", "matchesForm", "classifyForm", "classifyFormAbove"}  # LandScopeQ357: configured variant, unsigned (l4-fidelity 02:52Z)
 def dropdefs(body):
     out = []; skip = False
@@ -140,12 +140,12 @@ ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Calls", "S3.Hyp", "S3.Scope", "
 # D611(b): NonInventory is ModelIface.Decode [F]. In tree mode S7 imports Decode's module and no copy is emitted;
 # in check mode (PREFIX != IsaWitness.Cycle) a copy is emitted as DecodeShim.NonInventory for compile checks only.
 DECODE_NONINV = "IsaWitness.ModelIface.Decode.Interface.NonInventory"
-BASE_CLASSIFY = "IsaWitness.Base.Classify"
+BASE_CLASSIFY = "IsaWitness.Base.Interface.Classify"
 # NEW (D582 helpers): the [F] homes of the non-Cycle defs S3.Calls names (runtime-arch, arch/mi-p 05a6e4296c9;
 # lane-c, base/lanec). v10 names and namespaces unchanged. In check mode they come from CycleDeps (v10cold).
 MD = "IsaWitness.ModelIface.Core.Interface.ModelDefs."
-CALLS_EXT = ["IsaWitness.Base.Features", "IsaWitness.Base.MemCall", "IsaWitness.Base.EndOfDecode",
-             "IsaWitness.Base.Regime", "IsaWitness.Arch.Interface.Exception.Entry",
+CALLS_EXT = ["IsaWitness.Base.Interface.Features", "IsaWitness.Base.Interface.MemCall", "IsaWitness.Base.Interface.EndOfDecode",
+             "IsaWitness.Base.Interface.Regime", "IsaWitness.Arch.Interface.Exception.Entry",
              MD + "Model.SimdAccess.Defs", MD + "Kit.VectorEnable.Defs", MD + "Kit.LoadStore.BigEndian.Defs",
              MD + "Kit.LoadStore.LS64V0.Defs", MD + "Kit.Memory.Defs.Security", MD + "Kit.Memory.Defs.AccDescEL0",
              MD + "Kit.Branch.GcsPlan.Defs", MD + "Arch.Exception.Defs.EntryLiveness",
@@ -231,6 +231,6 @@ print(len(oldimports), "old non-Cycle imports")
 # check mode: Base's Classify against the old tree (Base.Form -> CycleDeps), for compile checks only
 if PREFIX != "IsaWitness.Cycle":
     src = open(os.path.expanduser("~/fleet/sprint/rewrite/formrows-draft/base/Classify.lean")).read()
-    src = src.replace("public import IsaWitness.Base.Form", "public import CycleDeps")
+    src = re.sub(r"public import IsaWitness\.Base\.(Interface\.)?Form\b", "public import CycleDeps", src)
     os.makedirs(os.path.join(OUT, "BaseShim"), exist_ok=True)
     open(os.path.join(OUT, "BaseShim", "Classify.lean"), "w").write(src)

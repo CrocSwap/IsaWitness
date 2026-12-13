@@ -3,10 +3,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Outcome
-public import IsaWitness.Base.Features
-public import IsaWitness.Base.MemCall
-public import IsaWitness.Base.EndOfDecode
-public import IsaWitness.Base.Regime
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs

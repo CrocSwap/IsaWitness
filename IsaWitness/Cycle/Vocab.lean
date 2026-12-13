@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.Base.Classify
+public import IsaWitness.Base.Interface.Classify
 public import CycleDeps
 
 @[expose] public section
