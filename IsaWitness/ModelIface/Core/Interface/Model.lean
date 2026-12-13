@@ -2006,11 +2006,11 @@ export ArmFull.Bank_BitVec_32 (_EDSCR)
 end IsaWitness.ModelIface.Model.Bank_BitVec_32
 
 namespace IsaWitness.ModelIface.Model.Bank_BitVec_64
-export ArmFull.Bank_BitVec_64 (ACCDATA_EL1 CPACR_EL1 CPTR_EL2 CPTR_EL3 DBGPRCR_EL1 ELR_EL1 ELR_EL2
-  ELR_EL3 GCSCRE0_EL1 GCSPR_EL0 HCRX_EL2 HCR_EL2 MDCCSR_EL0 MPAM0_EL1 MPAM2_EL2 MPAMHCR_EL2
-  MPAMIDR_EL1 MPAMSM_EL1 MPAMVPM0_EL2 MPAMVPM1_EL2 MPAMVPM2_EL2 MPAMVPM3_EL2 MPAMVPM4_EL2
-  MPAMVPM5_EL2 MPAMVPM6_EL2 MPAMVPM7_EL2 MPAMVPMV_EL2 OSDLR_EL1 SCR_EL3 SCTLR_EL1 SCTLR_EL2
-  SMCR_EL1 SMCR_EL2 SMCR_EL3 SPESampleEvents SPSR_EL1 SPSR_EL2 SPSR_EL3 TCR_EL1 TCR_EL2
+export ArmFull.Bank_BitVec_64 (ACCDATA_EL1 BRBIDR0_EL1 CPACR_EL1 CPTR_EL2 CPTR_EL3 DBGPRCR_EL1
+  DCZID_EL0 ELR_EL1 ELR_EL2 ELR_EL3 GCSCRE0_EL1 GCSPR_EL0 HCRX_EL2 HCR_EL2 MDCCSR_EL0 MPAM0_EL1
+  MPAM2_EL2 MPAMHCR_EL2 MPAMIDR_EL1 MPAMSM_EL1 MPAMVPM0_EL2 MPAMVPM1_EL2 MPAMVPM2_EL2 MPAMVPM3_EL2
+  MPAMVPM4_EL2 MPAMVPM5_EL2 MPAMVPM6_EL2 MPAMVPM7_EL2 MPAMVPMV_EL2 OSDLR_EL1 SCR_EL3 SCTLR_EL1
+  SCTLR_EL2 SMCR_EL1 SMCR_EL2 SMCR_EL3 SPESampleEvents SPSR_EL1 SPSR_EL2 SPSR_EL3 TCR_EL1 TCR_EL2
   TPIDRRO_EL0 TPIDR_EL0 ZCR_EL1 ZCR_EL2 ZCR_EL3 _MPAM1_EL1 _MPAM3_EL3)
 end IsaWitness.ModelIface.Model.Bank_BitVec_64
 
@@ -2023,7 +2023,9 @@ export ArmFull.Bank_Bool (InGuardedPage SPESampleInFlight SPESampleSubclassValid
 end IsaWitness.ModelIface.Model.Bank_Bool
 
 namespace IsaWitness.ModelIface.Model.Bank_Int
-export ArmFull.Bank_Int (SEE __max_implemented_smeveclen __max_implemented_sveveclen)
+export ArmFull.Bank_Int (NUM_BREAKPOINTS NUM_PMU_COUNTERS NUM_WATCHPOINTS SEE
+  __max_implemented_smeveclen __max_implemented_sveveclen __num_ctx_breakpoints
+  __supported_pa_size)
 end IsaWitness.ModelIface.Model.Bank_Int
 
 namespace IsaWitness.ModelIface.Model.Bank_Signal
@@ -2185,7 +2187,7 @@ export ArmFull.ProcState (A ALLINT BTYPE C D DIT E EL EXLOCK F GE I IL IT J M N 
 end IsaWitness.ModelIface.Model.ProcState
 
 namespace IsaWitness.ModelIface.Model.RegMap
-export Sail.ConcurrencyInterfaceV1.RegMap (set)
+export Sail.ConcurrencyInterfaceV1.RegMap (set set_set_same)
 end IsaWitness.ModelIface.Model.RegMap
 
 namespace IsaWitness.ModelIface.Model.Register
@@ -2279,13 +2281,13 @@ export ArmFull.Register (ACCDATA_EL1 BRBCR_EL1 BRBCR_EL2 BRBFCR_EL1 BRBIDR0_EL1 
   R26 R27 R28 R29 R3 R30 R4 R5 R6 R7 R8 R9 RC REVIDR_EL1 RLPIDEN Records_INF Records_SRC
   Records_TGT SCR SCR_EL3 SCTLR2_EL1 SCTLR2_EL2 SCTLR_EL1 SCTLR_EL2 SCTLR_EL3 SCXTNUM_EL0 SEE
   SMCR_EL1 SMCR_EL2 SMCR_EL3 SPERecordData SPESampleAddress SPESampleAddressValid SPESampleClass
-  SPESampleCounter SPESampleEvents SPESampleInFlight SPESampleOpType
+  SPESampleCounter SPESampleEvents SPESampleInFlight SPESampleOpType SPESampleOpType_set
   SPESamplePreviousBranchAddress SPESamplePreviousBranchAddressValid SPESampleSubclass
   SPESampleSubclassValid SPIDEN SPSR_EL1 SPSR_EL2 SPSR_EL3 SP_EL0 SP_EL1 SP_EL2 SP_EL3
   ShouldAdvanceIT ShouldAdvanceSS TCR2_EL1 TCR2_EL2 TCR_EL1 TCR_EL2 TCR_EL3 TPIDR2_EL0 TPIDRRO_EL0
-  TPIDR_EL0 TSTATE TTBR0_EL3 TTBR0_NS TTBR0_S TTBR1_EL2 TTBR1_NS TTBR1_S VBAR_EL1 VBAR_EL2
-  VBAR_EL3 VariantImplemented ZCR_EL1 ZCR_EL2 ZCR_EL3 _DormantCtlReg _EDECCR _EDSCR _FFR _HCR
-  _MPAM1_EL1 _MPAM3_EL3 _P _PC _TTBR0_EL1 _TTBR0_EL2 _TTBR1_EL1 _Z _ZA _ZT0 __BranchTaken
+  TPIDR_EL0 TSTATE TSTATE_get TTBR0_EL3 TTBR0_NS TTBR0_S TTBR1_EL2 TTBR1_NS TTBR1_S VBAR_EL1
+  VBAR_EL2 VBAR_EL3 VariantImplemented ZCR_EL1 ZCR_EL2 ZCR_EL3 _DormantCtlReg _EDECCR _EDSCR _FFR
+  _HCR _MPAM1_EL1 _MPAM3_EL3 _P _PC _TTBR0_EL1 _TTBR0_EL2 _TTBR1_EL1 _Z _ZA _ZT0 __BranchTaken
   __ExclusiveMonitorSet __InstructionStep __SPE_LFSR __ThisInstr __ThisInstrEnc
   __block_bbm_implemented __clock_divider __emulator_termination_opcode __impdef_TG0 __impdef_TG1
   __isb_is_branch __last_branch_valid __last_cycle_count __max_implemented_smeveclen
@@ -2310,7 +2312,7 @@ export ArmFull.Regs (BTypeCompatible BTypeNext Branchtypetaken FPCR FPSR Feature
   bank_Int bank_Option_InterruptID bank_Signal bank_Vector_BitVec_32_16 bank_Vector_BitVec_32_31
   bank_Vector_BitVec_32_4 bank_Vector_BitVec_64_16 bank_Vector_BitVec_64_32
   bank_Vector_BitVec_64_4 bank_Vector_BitVec_64_64 bank_Vector_BitVec_64_7 bank_Vector_Bool_32 gpr
-  mk)
+  mk ref_BitVec_2 ref_BitVec_64 ref_BitVec_8 ref_Bool ref_Int)
 end IsaWitness.ModelIface.Model.Regs
 
 namespace IsaWitness.ModelIface.Model.SailME

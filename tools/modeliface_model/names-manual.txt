@@ -47,3 +47,19 @@ ArmFull.Feature.FEAT_AA32EL0
 ArmFull.Feature.FEAT_AA32EL1
 ArmFull.Feature.FEAT_AA32EL2
 ArmFull.Feature.FEAT_AA32EL3
+# ct-1 05:59Z: names used by the copied frame/reads proofs in Forms Data
+ArmFull.Bank_BitVec_64.BRBIDR0_EL1
+ArmFull.Bank_BitVec_64.DCZID_EL0
+ArmFull.Bank_Int.NUM_BREAKPOINTS
+ArmFull.Bank_Int.__num_ctx_breakpoints
+ArmFull.Bank_Int.NUM_PMU_COUNTERS
+ArmFull.Bank_Int.NUM_WATCHPOINTS
+ArmFull.Bank_Int.__supported_pa_size
+ArmFull.Register.SPESampleOpType_set
+ArmFull.Register.TSTATE_get
+Sail.ConcurrencyInterfaceV1.RegMap.set_set_same
+ArmFull.Regs.ref_BitVec_2
+ArmFull.Regs.ref_BitVec_64
+ArmFull.Regs.ref_BitVec_8
+ArmFull.Regs.ref_Bool
+ArmFull.Regs.ref_Int
