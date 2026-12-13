@@ -6,10 +6,14 @@ public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Lea
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPEStartCounter
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.end_translation
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.start_translation
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_GetTranslationStartInfo
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.GranuleProtectionCheck
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_CheckDebug
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_FullTranslate
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_GetTranslationStartInfo
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.GranuleProtectionCheck
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_CheckDebug
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_FullTranslate
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared

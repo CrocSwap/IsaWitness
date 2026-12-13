@@ -7,7 +7,8 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.CallSupervisor
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.SoftwareBreakpoint
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.SoftwareBreakpoint
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.SpAlignmentFault
 public import
     IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.BranchTargetException

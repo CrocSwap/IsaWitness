@@ -3,14 +3,20 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.PhysMemWrite
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalWriteAbort
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.MemHasTransactionalAccess
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_AccessIsTagChecked
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPESampleLoadStore
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_TagCheckFault
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalWriteAbort
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.MemHasTransactionalAccess
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_AccessIsTagChecked
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPESampleLoadStore
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_TagCheckFault
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_CheckTag
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.AlignmentFault
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.FailTx
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.FailTx
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared

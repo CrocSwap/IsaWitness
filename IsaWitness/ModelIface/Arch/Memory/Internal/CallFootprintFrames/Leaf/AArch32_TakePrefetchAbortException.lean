@@ -2,11 +2,14 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_ReportPrefetchAbort
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_ReportPrefetchAbort
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.DBGDSCRext_write
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterMode
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterHypMode
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterMonitorMode
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterHypMode
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterMonitorMode
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots

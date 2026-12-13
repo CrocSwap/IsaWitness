@@ -2,12 +2,14 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.CheckCatch
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.CheckCatch
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.BranchTo
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.R_set
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPSR_set
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_WriteMode
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterModeInDebugState
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch32_EnterModeInDebugState
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared

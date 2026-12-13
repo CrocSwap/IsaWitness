@@ -2,15 +2,20 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalWriteAbort
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalReadAbort
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPESampleLoadStore
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_TagCheckFault
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalWriteAbort
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.HandleExternalReadAbort
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.SPESampleLoadStore
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_TagCheckFault
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.Leaf.AArch64_CheckTag
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemSingleSet
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemSingleRead
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.AlignmentFault
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.FailTx
+public import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.FailTx
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared
