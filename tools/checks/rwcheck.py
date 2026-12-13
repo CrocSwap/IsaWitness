@@ -918,11 +918,16 @@ def land_build(worktree, sha, v):
     LAND_LOGS.mkdir(parents=True, exist_ok=True)
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     times_now, keys = stored_times(worktree)
-    cold = bool(keys) and any(m not in times_now for m in keys)
-    if cold:
-        for build in [Path(worktree) / ".lake/build"] + [p / ".lake/build" for p in Path(worktree).iterdir() if p.is_dir()]:
-            if build.is_dir():
-                shutil.rmtree(build)
+    # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
+    # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
+    # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
+    untimed = [m for m in keys if m not in times_now]
+    cold = len(untimed)
+    for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
+        for m in untimed:
+            trace = lake / "build/lib/lean" / (m.replace(".", "/") + ".trace")
+            if trace.is_file():
+                trace.unlink()
     t0, placed = time.monotonic(), {}
     with log.open("w") as w:
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
@@ -945,7 +950,7 @@ def land_build(worktree, sha, v):
                 w.write(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
     return {"build": f"{time.monotonic() - t0:.1f} s wall on 20 cores, {len(times)} module(s) built "
                      f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST})"
-                     f"{' (cold: untagged times found)' if cold else ''}, log {log.name}"}
+                     f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}"}
 
 
 def a725_seconds(t, on_a725):
