@@ -57,8 +57,8 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
     (s5 : s5_endOfInstruction_stmt)
