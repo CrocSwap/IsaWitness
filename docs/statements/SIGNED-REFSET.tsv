@@ -32,3 +32,5 @@ docs/statements/schema-D623e/vocabulary.diff	99fe0dd83556bca2b83637f62e8edc4fe7e
 docs/statements/s1-D665/s1-summary.diff	e7f96082cab3153bd823c7dbb078b228c867c3cd87f527a8f00f354e8b2d501f	
 # Cycle [F] dedup (Doug D778, 2026-12-13 17:39Z): docs/statements/cycle-dedup-D778/ (one diff: Vocab, CycleStmt, EntryCtx, S3.Calls; duplicate declarations removed, originals imported).
 docs/statements/cycle-dedup-D778/cycle-dedup.diff	d39319c96504a3a01897b8f0e52bb611c6a6087b63f39336436aa54da4f0d0c1	
+# S7c amendment B (Doug D806, 2026-12-13 18:31Z): docs/statements/s7c-amendB-D806/ (one diff: Cycle/Interface/S7.lean, s7_decoder_coverage_stmt gains the pending-branch-target-fault disjunct).
+docs/statements/s7c-amendB-D806/s7c-amendB.diff	6e89a0bf638021df7fe8e6231d18c5159f2408bc9157bfcafb6f0deb8945b002	
