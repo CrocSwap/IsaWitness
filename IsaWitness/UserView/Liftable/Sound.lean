@@ -71,7 +71,7 @@ theorem liftable_lists {P : LiftProfile} {form : Form} {d : FormData form}
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem liftable_sound : LiftableSound := by
-  intro Q P form d hv hl
+  intro Q V P form d hv hl
   obtain ⟨hr, hw, hc⟩ := liftable_lists hl
   exact
     { reads := fun c hcase real _ x => (hv.reads_ok c hcase real x).mono hr

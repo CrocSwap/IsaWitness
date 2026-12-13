@@ -196,15 +196,15 @@ def profileOf {form : Form} (d : FormData form) : LiftProfile :=
 
 /-- Every form of the instance is liftable under its profile. Proved by Forms (D585), assembled by
 Release. -/
-def Liftable {Q : ∀ {α : Type}, State → Call α → Prop} (I : IsaWitness.Forms.Api.Instance Q) :
-    Prop :=
+def Liftable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+    (I : IsaWitness.Forms.Api.Instance Q V) : Prop :=
   ∀ f d, I.data f = some d → liftable (profileOf d) d = true
 
 /-- Soundness of the checker: for valid data, `liftable P d = true` delivers the program facts (the
 data's own lists are sound by `FormValid.reads_ok` / `writes_ok` / `calls_ok`; `liftable` puts them
 inside the profile's classes). Proved in UserView (private), exported through `UserView.Export`. -/
 def LiftableSound : Prop :=
-  ∀ (Q : ∀ {α : Type}, State → Call α → Prop) (P : LiftProfile) {form : Form} (d : FormData form),
-    FormValid d Q → liftable P d = true → Lifts P d
+  ∀ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) (P : LiftProfile) {form : Form}
+    (d : FormData form), FormValid d Q V → liftable P d = true → Lifts P d
 
 end IsaWitness.Std.UserView
