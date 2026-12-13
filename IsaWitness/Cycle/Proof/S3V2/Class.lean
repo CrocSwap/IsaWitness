@@ -86,6 +86,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -444,9 +445,6 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 is a
 v10 theorem statement, verbatim (its `S3V2F` def). -/
 class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
-  restore_self : _root_.IsaWitness.Std.Exception.S3V2F.restore_self
-  restore_append : _root_.IsaWitness.Std.Exception.S3V2F.restore_append
-  restore_perm : _root_.IsaWitness.Std.Exception.S3V2F.restore_perm
   prog_runOK_execInv : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInv
   raiseOK2_untaken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.raiseOK2_untaken
   classifyAbove_sound : _root_.IsaWitness.Std.Cycle.S3V2F.classifyAbove_sound

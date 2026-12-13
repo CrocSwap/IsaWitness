@@ -86,6 +86,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -439,31 +440,23 @@ public import IsaWitness.Cycle.Proof.S7DecodeAgrees
 set_option autoImplicit false
 
 variable [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
 
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreAlg:26
 namespace IsaWitness.Std.Exception
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-private theorem restore_self : ∀ (fp : List Loc) (a : ArmFull.Regs), Footprint.restore fp a a = a :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.restore_self
-end IsaWitness.Std.Exception
-
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreCompose:16
-namespace IsaWitness.Std.Exception
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-private theorem restore_append : ∀ (A B : List Loc) (a r : ArmFull.Regs), Footprint.restore (A ++ B)
-    a r = Footprint.restore B a (Footprint.restore A a r) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.restore_append
-end IsaWitness.Std.Exception
-
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreCompose:20
-namespace IsaWitness.Std.Exception
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-private theorem restore_perm : ∀ {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise Disj) (a r :
-    ArmFull.Regs), Footprint.restore A a r = Footprint.restore B a r :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.restore_perm
+private theorem restore_self (fp : List Loc) (a : ArmFull.Regs) :
+    Footprint.restore fp a a = a :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts.restore_self fp a
+private theorem restore_append (A B : List Loc) (a r : ArmFull.Regs) :
+    Footprint.restore (A ++ B) a r = Footprint.restore B a (Footprint.restore A a r) :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts.restore_append
+    A B a r
+private theorem restore_perm {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise Disj)
+    (a r : ArmFull.Regs) : Footprint.restore A a r = Footprint.restore B a r :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts.restore_perm
+    hp hA a r
 end IsaWitness.Std.Exception
 
 -- v10 IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2:676

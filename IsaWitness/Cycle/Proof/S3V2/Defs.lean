@@ -85,6 +85,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -477,37 +478,6 @@ set_option maxRecDepth 30000
 set_option linter.unusedSimpArgs false
 def finishes {α : Type} (x : SailM α) (s : State) : Prop :=
   ∃ v t, x s = .ok v t ∧ controlKey t = controlKey s
-end IsaWitness.Std.Exception
-
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreAlg:26
-namespace IsaWitness.Std.Exception
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-/-- OPEN field statement (v10 `restore_self`, IsaWitness.Std.Arch.Exception.Internal.RestoreAlg). -/
-@[reducible] def S3V2F.restore_self : Prop :=
-  ∀ (fp : List Loc) (a : ArmFull.Regs), Footprint.restore fp a a = a
-end IsaWitness.Std.Exception
-
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreCompose:16
-namespace IsaWitness.Std.Exception
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-/-- OPEN field statement (v10 `restore_append`,
-  IsaWitness.Std.Arch.Exception.Internal.RestoreCompose). -/
-@[reducible] def S3V2F.restore_append : Prop :=
-  ∀ (A B : List Loc) (a r : ArmFull.Regs), Footprint.restore (A ++ B) a r = Footprint.restore B a
-      (Footprint.restore A a r)
-end IsaWitness.Std.Exception
-
--- v10 IsaWitness.Std.Arch.Exception.Internal.RestoreCompose:20
-namespace IsaWitness.Std.Exception
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
-set_option autoImplicit false
-/-- OPEN field statement (v10 `restore_perm`,
-  IsaWitness.Std.Arch.Exception.Internal.RestoreCompose). -/
-@[reducible] def S3V2F.restore_perm : Prop :=
-  ∀ {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise Disj) (a r : ArmFull.Regs), Footprint.restore
-      A a r = Footprint.restore B a r
 end IsaWitness.Std.Exception
 
 -- v10 IsaWitness.Std.Cycle.Kit.RunOutcome.Internal.ProgRun:186
