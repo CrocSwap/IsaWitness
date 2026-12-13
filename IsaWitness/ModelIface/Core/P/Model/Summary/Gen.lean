@@ -818,7 +818,10 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
   -- per-function budget: `$SUM_GEN_HB` (≤ 4000000), default 400000; a heartbeat timeout is retried
   -- once at
   -- 4000000 (the failed attempt's environment and messages are discarded first)
-  let hb := min 4000000 ((← IO.getEnv "SUM_GEN_HB").bind String.toNat? |>.getD 400000)
+  -- D720: functions known to need the larger budget skip the failed first attempt
+  let hbOpt := if n == `ArmFull.Functions.CheckTransactionalSystemAccess then 4000000 else 0
+  let hbEnv := (← IO.getEnv "SUM_GEN_HB").bind String.toNat? |>.getD 400000
+  let hb := min 4000000 (if hbOpt > 0 then hbOpt else hbEnv)
   let attempt (hb : Nat) : CommandElabM Unit := do
     let hbLit := Syntax.mkNumLit (toString hb)
     let stx ← `(command|
