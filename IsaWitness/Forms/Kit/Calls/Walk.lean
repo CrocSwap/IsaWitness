@@ -1,0 +1,200 @@
+module
+public import IsaWitness.Forms.Kit.Calls.Heads
+public import IsaWitness.Forms.Kit.Raises.Rules
+public meta import Lean
+
+/-!
+# `ck_walk`: the call-kind walk (cycle-design S3 V2, per-form `calls_ok`)
+
+The `rk_walk` / `ds_walk` design at the goal `Prog.Calls cs p`: the head of the program decides
+each step (a `ck_rule` / `ck_unfold` row, a `Prog` constructor, a split, or a continuation
+hypothesis). The one side goal kind is `CallKind` membership `k ∈ cs`, closed by `decide` (or
+`contradiction` under an impossible `false = true` BTI guard). Anything else is an error naming it.
+-/
+
+open Lean Meta Elab Tactic Command
+
+namespace IsaWitness.Forms.Kit.Calls.Walk
+public section
+
+/-- A table entry: the head constant and its rule lemma (`none` = unfold one step). -/
+meta initialize ckExt :
+    SimplePersistentEnvExtension (Name × Option Name) (NameMap (Option Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (h, r) => m.insert h r
+    addImportedFn := fun ess =>
+        ess.foldl (fun m es => es.foldl (fun m (h, r) => m.insert h r) m) {} }
+
+/-- `ck_rule head lemma`: at a `Calls` goal whose program head is `head`, apply `lemma`. -/
+syntax (name := ckRule) "ck_rule " ident ident : command
+/-- `ck_unfold head`: at a `Calls` goal whose program head is `head`, unfold it one step. -/
+syntax (name := ckUnfold) "ck_unfold " ident : command
+
+meta def addEntry (h : Name) (r : Option Name) (stx : Syntax) : CommandElabM Unit := do
+  let env ← getEnv
+  unless env.contains h do throwErrorAt stx "ck_rule: unknown head {h}"
+  if let some l := r then
+    unless env.contains l do throwErrorAt stx "ck_rule: unknown lemma {l}"
+  if (ckExt.getState env).contains h then throwErrorAt stx "ck_rule: {h} registered twice"
+  modifyEnv (ckExt.addEntry · (h, r))
+
+@[command_elab ckRule] meta def elabCkRule : CommandElab := fun stx => do
+  let h ← liftCoreM (realizeGlobalConstNoOverload stx[1])
+  let l ← liftCoreM (realizeGlobalConstNoOverload stx[2])
+  addEntry h (some l) stx
+@[command_elab ckUnfold] meta def elabCkUnfold : CommandElab := fun stx => do
+  let h ← liftCoreM (realizeGlobalConstNoOverload stx[1])
+  addEntry h none stx
+
+meta def callsName : Name := `IsaWitness.Std.Prog.Calls
+meta def progName : Name := `IsaWitness.Std.Prog
+/-- Forms' own definitions (form bodies, family helpers): owned by the Forms generator, unfolded
+freely. Kit heads (outside this namespace) need a row. -/
+meta def formsNs : Name := `IsaWitness.Forms.Impl.Forms
+
+/-- The `Prog.Calls` rule for a `Prog` constructor. -/
+meta def ctorRule (c : Name) : Option Name :=
+  match c with
+  | `IsaWitness.Std.Prog.done => some `IsaWitness.Forms.Kit.Calls.Rules.done
+  | `IsaWitness.Std.Prog.setRegs => some `IsaWitness.Forms.Kit.Calls.Rules.setRegs
+  | `IsaWitness.Std.Prog.bump => some `IsaWitness.Forms.Kit.Calls.Rules.bump
+  | `IsaWitness.Std.Prog.skip => some `IsaWitness.Forms.Kit.Calls.Rules.skip
+  | `IsaWitness.Std.Prog.peek => some `IsaWitness.Forms.Kit.Calls.Rules.peek
+  | `IsaWitness.Std.Prog.choose => some `IsaWitness.Forms.Kit.Calls.Rules.choose
+  | `IsaWitness.Std.Prog.test => some `IsaWitness.Forms.Kit.Calls.Rules.test
+  | `IsaWitness.Std.Prog.call => some `IsaWitness.Forms.Kit.Calls.Rules.call
+  | `IsaWitness.Std.Prog.raise => some `IsaWitness.Forms.Kit.Calls.Rules.raise
+  | _ => none
+
+meta def applyConst (g : MVarId) (n : Name) : MetaM (List MVarId) := do
+  g.apply (← mkConstWithFreshMVarLevels n) { synthAssignedInstances := false }
+
+/-- Where exposure stops: a registered head, a `Prog` constructor, or a split point. -/
+meta def isStop (h : Name) : MetaM Bool := do
+  if (ctorRule h).isSome || (ckExt.getState (← getEnv)).contains h then return true
+  return h == ``ite || h == ``dite || h == ``cond || (← isMatcher h)
+
+/-- Unfolds plumbing (definitions, projections of definitions) at the head of `e` until a stop
+head or a local appears; deterministic, bounded. -/
+meta partial def expose (e : Expr) (fuel : Nat := 200) : MetaM Expr := do
+  if fuel = 0 then throwError "ck_walk: exposing the head ran out of fuel{indentExpr e}"
+  let e ← whnfCore e
+  if let .proj n i v := e.getAppFn then
+    let v' ← expose v (fuel - 1)
+    if v' == v then return e
+    return ← expose (mkAppN (.proj n i v') e.getAppArgs) (fuel - 1)
+  let some h := e.getAppFn.constName? | return e
+  if ← isStop h then return e
+  if (← getEnv).isConstructor h then return e
+  if (← whnfR (← inferType e)).isConstOf progName && (← getProjectionFnInfo? h).isNone &&
+      !(formsNs.isPrefixOf h) then
+    return e
+  match ← withTransparency .all (unfoldDefinition? e) with
+  | some e' => expose e' (fuel - 1)
+  | none => return e
+
+/-- Unfolds a case list to its `::` / `[]` literal (case wrappers need no row). -/
+meta partial def exposeList (e : Expr) (fuel : Nat := 200) : MetaM Expr := do
+  if fuel = 0 then throwError "ck_walk: exposing the case list ran out of fuel{indentExpr e}"
+  let e ← whnfCore e
+  if e.isAppOf ``List.cons || e.isAppOf ``List.nil then return e
+  if let .proj n i v := e.getAppFn then
+    let v' ← exposeList v (fuel - 1)
+    if v' == v then return e
+    return ← exposeList (mkAppN (.proj n i v') e.getAppArgs) (fuel - 1)
+  match ← withTransparency .all (unfoldDefinition? e) with
+  | some e' => exposeList e' (fuel - 1)
+  | none => return e
+
+/-- The case goal `∀ c ∈ L, ∀ real [_] (x), P (c.prog real x)`: `L` exposed to its
+`::` / `[]` literal, then the generic case lemma. -/
+meta def caseStep? (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
+  let .forallE cn cty b bi := t | return none
+  let .forallE hn hc rest hbi := b | return none
+  unless hc.isAppOfArity ``Membership.mem 5 && hc.hasLooseBVar 0 do return none
+  let args := hc.getAppArgs
+  let l := args[3]!
+  if l.hasLooseBVars then return none
+  let l' ← exposeList l
+  let some h :=
+      l'.getAppFn.constName? | throwError "ck_walk: case list has no literal head{indentExpr l'}"
+  let laws := match rest with
+    | .forallE _ _ (.forallE _ _ (.forallE _ _ _ .instImplicit) .instImplicit) _ => true
+    | _ => false
+  let lem ← match h with
+    | ``List.cons => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesConsLaws else
+                       ``IsaWitness.Forms.Kit.Raises.Rules.casesCons)
+    | ``List.nil => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesNilLaws else
+                      ``IsaWitness.Forms.Kit.Raises.Rules.casesNil)
+    | _ => throwError "ck_walk: case list head {h} is not a list literal"
+  let hc' := mkAppN hc.getAppFn (args.set! 3 l')
+  let g ← g.replaceTargetDefEq (.forallE cn cty (.forallE hn hc' rest hbi) bi)
+  return some (← g.apply (← mkConstWithFreshMVarLevels lem) { synthAssignedInstances := false })
+
+/-- One step at `g`, chosen by the goal's shape. Throws (naming the head) when no rule applies. -/
+meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
+  let t ← whnfR (← instantiateMVars (← g.getType))
+  if let some gs ← caseStep? g t then return gs
+  if t.isForall then
+    let (_, g') ← g.intro1
+    return [g']
+  if t.isConstOf ``True then
+    g.assign (mkConst ``True.intro)
+    return []
+  if t.isAppOfArity ``Eq 3 then
+    unless ← isDefEq t.appFn!.appArg! t.appArg! do
+        throwError "ck_walk: equation is not rfl{indentExpr t}"
+    g.assign (← mkEqRefl t.appArg!)
+    return []
+  if t.isAppOf ``Membership.mem then
+    if let some [] ← observing? (evalTacticAt (← `(tactic| contradiction)) g) then return []
+    let args := t.getAppArgs
+    let g ← if args.size == 5 && args[4]!.hasFVar then
+        let el ← whnfD args[4]!
+        if el.hasFVar then
+          let g' ← g.replaceTargetDefEq (mkAppN t.getAppFn (args.set! 4 el))
+          if let some gs ← splitTarget? g' then return gs
+          throwError "ck_walk: call kind still mentions a variable{indentExpr el}"
+        g.replaceTargetDefEq (mkAppN t.getAppFn (args.set! 4 el))
+      else pure g
+    let [] ← evalTacticAt (← `(tactic| decide)) g
+      | throwError "ck_walk: decide left goals"
+    return []
+  unless t.isAppOf callsName do
+    throwError "ck_walk: no rule for the goal{indentExpr t}"
+  let args := t.getAppArgs
+  let p ← expose args.back!.consumeMData.headBeta
+  let g ← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p))
+  let fn := p.getAppFn
+  if fn.isFVar then
+    for d in ← getLCtx do
+      if d.isImplementationDetail then continue
+      unless (← whnfR d.type).isForall do continue
+      if let some gs ← observing? (g.apply (mkFVar d.fvarId)) then
+        if gs.isEmpty then return []
+    throwError "ck_walk: no continuation hypothesis for{indentExpr p}"
+  let some h := fn.constName? | throwError "ck_walk: program head is not a constant{indentExpr p}"
+  if let some r := ctorRule h then return ← applyConst g r
+  match (ckExt.getState (← getEnv)).find? h with
+  | some (some l) => return ← applyConst g l
+  | some none =>
+    let some p' ← withTransparency .all (unfoldDefinition?
+        p) | throwError "ck_walk: cannot unfold {h}"
+    return [← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p'.headBeta))]
+  | none =>
+    if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
+      let some gs ← splitTarget? g | throwError "ck_walk: split failed at {h}"
+      return gs
+    throwError "ck_walk: no ck_rule/ck_unfold row for head {h}{indentExpr p}"
+
+meta partial def walk (g : MVarId) : TacticM Unit := do
+  if ← g.isAssigned then return
+  for g' in ← step g do walk g'
+
+/-- `ck_walk`: proves every open goal by the walk, or fails naming the first head without a rule. -/
+elab "ck_walk" : tactic => do
+  for g in ← getUnsolvedGoals do walk g
+  setGoals []
+
+end
+end IsaWitness.Forms.Kit.Calls.Walk
