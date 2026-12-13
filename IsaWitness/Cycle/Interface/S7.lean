@@ -77,8 +77,12 @@ def s7_decoder_coverage_stmt : Prop :=
     -- S7c amended by Doug 2026-12-09 (option A): the word is outside every enabled non-inventory
     -- decode root.
     (hscope : OutsideInventoryEnabled s.regs w = false),
-    ∃ (e : ArmFull.exception) (t : State),
+    (∃ (e : ArmFull.exception) (t : State),
       (__DecodeA64 (real := real) pc w : SailM Unit) s = .error (.User e) t ∧
-      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true
+      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true) ∨
+    -- Amended by Doug 2026-12-13 (D804, option B): with a pending branch-target fault, end of
+    -- decode raises the branch-target exception; `u` differs from `s` only in choice counters.
+    (btiFault s = true ∧ ∃ u : State, u = { s with choiceOcc := u.choiceOcc } ∧
+      (__DecodeA64 (real := real) pc w : SailM Unit) s = bteAt u)
 
 end IsaWitness.Std.Cycle
