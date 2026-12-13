@@ -7,7 +7,8 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprin
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.MemPlanStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.LoadSingle
 
-/-! Arch definitions Step and surge cite (D777), added beside the frozen [F] Defs (C2f: additions go in a new module). -/
+/-! Arch definitions Step and surge cite (D777), added beside the frozen [F] Defs
+    (C2f: additions go in a new module). -/
 
 @[expose] public noncomputable section
 
