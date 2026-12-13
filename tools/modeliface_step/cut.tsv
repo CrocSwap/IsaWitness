@@ -2,3 +2,4 @@ v10_module	step_module	targets
 IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Fetch	IsaWitness.ModelIface.Step.Leak.Internal.ModelSteps.FetchND.Fetch	pcAlignmentFault_noOk,fetch_fault_noData,physMemReadN,ifetch_kind_nonExplicit,fetchMemory_ev,fetchInstr_ev
 IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.MappedV3	IsaWitness.ModelIface.Step.Leak.Internal.ModelSteps.FetchND.MappedV3	translateAddress_noData,memReadN,physMemReadN,ifetch_kind_nonExplicit,fetchMemory_ev,fetchInstr_ev
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreLoop	IsaWitness.ModelIface.Step.Leak.Internal.ModelSteps.Fault.StoreLoop	memSet2_byteCross_indexed
+IsaWitness.Std.Cycle.Proof.PilotAddImm	IsaWitness.ModelIface.Step.Leak.Internal.ModelSteps.Pilot.PilotAddImm	cfgAt_AdvanceIT,cfgAt_AdvanceSS,pipe_edscr_bits
