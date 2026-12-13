@@ -1050,6 +1050,9 @@ def land_build(worktree, sha, v):
             if proc.returncode != 0:
                 v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
                 break
+    retimed = []
+    if not v["C4 module-time"]:
+        retimed = retime_converted(worktree, log, parts, placed)
     keys, times = trace_keys(worktree), log_times([log])
     on_a725 = 0
     with TIMES.open("a") as w:
@@ -1061,7 +1064,34 @@ def land_build(worktree, sha, v):
                 w.write(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
     return {"build": f"{time.monotonic() - t0:.1f} s wall on 20 cores, {len(times)} module(s) built "
                      f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST})"
-                     f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}"}
+                     f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}",
+            "re-timed on A725 (D740)": ", ".join(retimed) if retimed else "none needed"}
+
+
+def retime_converted(worktree, log, parts, placed):
+    """D740: a module built on an X925 core whose converted time exceeds the C4 cap is rebuilt alone on a free A725
+    core inside the land, and that measurement is its C4 value. The rebuild appends to the same land log (a later
+    Built line for a module is its later build), so the stored row cites the A725 run."""
+    a725 = {c: p for c, p in parts.items() if p == A725_PART}
+    out = []
+    for module, t in sorted(log_times([log]).items()):
+        if parts.get(placed.get(module, -1)) == A725_PART or a725_seconds(t, False) <= MODULE_MAX_S:
+            continue
+        for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
+            trace = lake / "build/lib/lean" / (module.replace(".", "/") + ".trace")
+            if trace.is_file():
+                trace.unlink()
+        t0 = time.monotonic()
+        with log.open("a") as w:
+            w.write(f"$ lake build {module}   # D740 re-time on A725 (was {t:.1f} s on core {placed.get(module)})\n")
+            w.flush()
+            env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
+            proc = subprocess.Popen(["lake", "build", module], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
+            pin_and_watch(proc, a725, placed, os.path.realpath(worktree))
+        new = log_times([log]).get(module)
+        out.append(f"{module} {a725_seconds(t, False):.1f} -> "
+                   f"{new if new is None else f'{new:.1f}'} A725-s ({time.monotonic() - t0:.1f} s)")
+    return out
 
 
 def a725_seconds(t, on_a725):
