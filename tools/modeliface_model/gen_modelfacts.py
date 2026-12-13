@@ -282,7 +282,7 @@ def fit100(lines):
             cut = line.rfind(" ", ind + 8, 100)
             if cut < 0:
                 break
-            out.append(line[:cut]); line = " " * (6 if ind == 2 else ind if ind == 0 else ind + 4) + line[cut + 1:]
+            out.append(line[:cut]); line = " " * (6 if ind == 2 else 2 if ind == 0 and line.startswith("attribute ") else ind if ind == 0 else ind + 4) + line[cut + 1:]
         out.append(line)
     return out
 
@@ -323,12 +323,35 @@ for d in _ns_dirs:
                 F_NS.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
 rows = [l.split("\t") for l in (repo / LIST).read_text().splitlines()[1:]
         if l.strip()]
+# D826 (C2f additive): frozen snapshots <STEM>-frozen-<k>.tsv pin prior batches so adding rows to
+# <STEM>.tsv emits NEW classes (.Add<k>.Facts / For<who>.Add<k>) appended after the frozen text
+# instead of inserting fields inside frozen [F] declarations.
+_frozen_files = sorted(
+    (repo / TOOLIN).glob(f"{STEM}-frozen-*.tsv"),
+    key=lambda p: int(m.group(1)) if (m := re.search(r"-frozen-(\d+)\.tsv$", p.name)) else 0,
+)
+LIVE_BATCH = len(_frozen_files)
+frozen_batch, frozen_citer_batch = {}, {}
+for _bi, _fp in enumerate(_frozen_files):
+    for _ln in _fp.read_text().splitlines()[1:]:
+        if not _ln.strip():
+            continue
+        _r = _ln.split("\t")
+        if to_rel(_r[1]) is not None:
+            frozen_batch.setdefault((_r[0], _r[1]), _bi)
+            _cs = {c.strip() for c in re.split(r"[,+ ]", _r[2]) if c.strip()} if len(_r) > 2 else set()
+            for _c in _cs:
+                frozen_citer_batch.setdefault((_r[0], _r[1], _c), _bi)
+
 want, citers, UNIV = {}, {}, {}
 for r in rows:
     if to_rel(r[1]) is not None:
-        want.setdefault(r[1], []).append(r[0])
-        citers[r[0]] = {c.strip() for c in re.split(r"[,+ ]", r[2]) if c.strip()} if len(r) > 2 else set()
+        if r[0] not in want.setdefault(r[1], []):
+            want[r[1]].append(r[0])
+        _cs = {c.strip() for c in re.split(r"[,+ ]", r[2]) if c.strip()} if len(r) > 2 else set()
+        citers.setdefault(r[0], set()).update(_cs)
 fields_tsv, classes, missing = ["v10_name\tclass\tfield"], [], []
+class_batch, class_mod = {}, {}
 # DEV-ONLY (D623): Core.P modules whose defs are held out of ModelDefs; a class whose import closure reaches
 # one cannot be [F] yet, so it is listed in modelfacts-pending.tsv instead of generated.
 PENDING = {l.strip() for l in os.environ.get("MF_PENDING", "").split(",") if l.strip()}
@@ -372,7 +395,7 @@ for mod in sorted(want):
         for _k, _v in parse_module(_pp).items():
             thms.setdefault(_k, _v)
     cls = CLS_PFX + rel + ".Facts"   # not the bare short name: it would shadow
-    body, by_ns = [], {}
+    body, by_batch = [], {}
     for full in sorted(want[mod]):
         hit = [(s, t) for s, t in thms.items() if (t[0] + "." + s if t[0] else s) == full]
         if not hit and full in TOOLS_NAMES:
@@ -380,57 +403,66 @@ for mod in sorted(want):
         if not hit:
             missing.append((full, "not a theorem in " + str(src.relative_to(repo)))); continue
         s, (nsx, hdr, inc, opens, univs, auto_false) = hit[0]
-        by_ns.setdefault((nsx, tuple(opens), tuple(univs), auto_false), []).append((s.replace(".", "_"), (hdr, inc), full))
-    if not by_ns:
+        b = frozen_batch.get((full, mod), LIVE_BATCH)
+        by_batch.setdefault(b, {}).setdefault(
+            (nsx, tuple(opens), tuple(univs), auto_false), []
+        ).append((s.replace(".", "_"), (hdr, inc), full))
+    if not by_batch:
         continue
-    ctxs = sorted(by_ns)
-    for idx, (nsx, opens, univs, auto_false) in enumerate(ctxs):
-        key = (nsx, opens, univs, auto_false)
-        toks = set()
-        for _, (hdr, inc), _ in by_ns[key]:
-            toks |= set(TOK.findall(hdr[0])) | {t for v in inc for t in TOK.findall(v[3])}
-        cname = cls if len(ctxs) == 1 else f"{cls}.Part{idx}"
-        classes.append((cname, rel, [(f, full) for f, _, full in by_ns[key]]))
-        if nsx:
-            body.append(f"namespace {nsx}")
-        for o in opens:
-            m2 = re.match(r"^(\S+)\s*\(([^)]*)\)\s*$", o)
-            if m2:                                  # selective open: keep only names the fields use
-                keep = [x for x in m2.group(2).split() if x in toks]
-                if keep:
-                    body.append(f"open {m2.group(1)} ({' '.join(keep)})")
-                continue
-            if "(" in o or "hiding" in o or "renaming" in o:
-                body.append(f"open {o}"); continue
-            pre = nsx.split(".") if nsx else []
-            nss = [x for x in o.split() if x.split(".")[0] in ("Sail", "ArmFull") or x in F_NS
-                   or any(".".join(pre[:i] + [x]) in F_NS for i in range(1, len(pre) + 1))]
-            for i in range(0, len(nss), 3):
-                body.append("open " + " ".join(nss[i:i + 3]))
-        for u in univs:
-            body.append(f"universe {u}")
-        body.append(f"set_option autoImplicit {'false' if auto_false else 'true'} in")
-        body.append(f"/-- Facts restated from `{SRC_MOD.split('ModelIface.', 1)[-1]}{rel}` (verbatim statements). -/")
-        body.append(f"class _root_.{cname} {CLASS_PARAM} : Prop where" if CLASS_PARAM else
-                    f"class _root_.{cname} : Prop where")
-        fl, nu = [], [0]
-        def fresh(m):                               # a Prop class field cannot have `Sort _`: name it
-            nu[0] += 1
-            return f"{m.group(1)} u_mf{nu[0]}"
-        for f, (hdr, inc), full in by_ns[key]:
-            if PARAM_NAME:                          # the class parameter, not a field binder
-                pos = [i for i, v in enumerate(inc) if v[0] == PARAM_NAME]
-                PARAM_POS.setdefault(cname, {})[f] = (pos[0] if pos else None, [v for v in inc[:pos[0]]] if pos else [])
-                inc = [v for v in inc if v[0] != PARAM_NAME]
-            fl += [re.sub(r"\b(Sort|Type) _", fresh, x) for x in field_lines(f, hdr, inc)]
-            fields_tsv.append(f"{full}\t{cname}\t{f}")
-        UNIV[cname] = nu[0]
-        if nu[0]:
-            body.insert(len(body) - 2, "universe " + " ".join(f"u_mf{i}" for i in range(1, nu[0] + 1)))
-        body += fl
-        if nsx:
-            body.append(f"end {nsx}")
-        body.append("")
+    has_b0 = 0 in by_batch
+    for b in sorted(by_batch):
+        by_ns = by_batch[b]
+        cls_b = cls if (b == 0 or not has_b0) else f"{CLS_PFX}{rel}.Add{b}.Facts"
+        ctxs = sorted(by_ns)
+        for idx, (nsx, opens, univs, auto_false) in enumerate(ctxs):
+            key = (nsx, opens, univs, auto_false)
+            toks = set()
+            for _, (hdr, inc), _ in by_ns[key]:
+                toks |= set(TOK.findall(hdr[0])) | {t for v in inc for t in TOK.findall(v[3])}
+            cname = cls_b if len(ctxs) == 1 else f"{cls_b}.Part{idx}"
+            classes.append((cname, rel, [(f, full) for f, _, full in by_ns[key]]))
+            class_batch[cname] = b
+            class_mod[cname] = mod
+            if nsx:
+                body.append(f"namespace {nsx}")
+            for o in opens:
+                m2 = re.match(r"^(\S+)\s*\(([^)]*)\)\s*$", o)
+                if m2:                                  # selective open: keep only names the fields use
+                    keep = [x for x in m2.group(2).split() if x in toks]
+                    if keep:
+                        body.append(f"open {m2.group(1)} ({' '.join(keep)})")
+                    continue
+                if "(" in o or "hiding" in o or "renaming" in o:
+                    body.append(f"open {o}"); continue
+                pre = nsx.split(".") if nsx else []
+                nss = [x for x in o.split() if x.split(".")[0] in ("Sail", "ArmFull") or x in F_NS
+                       or any(".".join(pre[:i] + [x]) in F_NS for i in range(1, len(pre) + 1))]
+                for i in range(0, len(nss), 3):
+                    body.append("open " + " ".join(nss[i:i + 3]))
+            for u in univs:
+                body.append(f"universe {u}")
+            body.append(f"set_option autoImplicit {'false' if auto_false else 'true'} in")
+            body.append(f"/-- Facts restated from `{SRC_MOD.split('ModelIface.', 1)[-1]}{rel}` (verbatim statements). -/")
+            body.append(f"class _root_.{cname} {CLASS_PARAM} : Prop where" if CLASS_PARAM else
+                        f"class _root_.{cname} : Prop where")
+            fl, nu = [], [0]
+            def fresh(m):                               # a Prop class field cannot have `Sort _`: name it
+                nu[0] += 1
+                return f"{m.group(1)} u_mf{nu[0]}"
+            for f, (hdr, inc), full in by_ns[key]:
+                if PARAM_NAME:                          # the class parameter, not a field binder
+                    pos = [i for i, v in enumerate(inc) if v[0] == PARAM_NAME]
+                    PARAM_POS.setdefault(cname, {})[f] = (pos[0] if pos else None, [v for v in inc[:pos[0]]] if pos else [])
+                    inc = [v for v in inc if v[0] != PARAM_NAME]
+                fl += [re.sub(r"\b(Sort|Type) _", fresh, x) for x in field_lines(f, hdr, inc)]
+                fields_tsv.append(f"{full}\t{cname}\t{f}")
+            UNIV[cname] = nu[0]
+            if nu[0]:
+                body.insert(len(body) - 2, "universe " + " ".join(f"u_mf{i}" for i in range(1, nu[0] + 1)))
+            body += fl
+            if nsx:
+                body.append(f"end {nsx}")
+            body.append("")
     def defs_of(r):
         return (repo / f"{DEFS_REL}/{r.replace('.', '/')}.lean").is_file()
     imports, seen, todo = ["IsaWitness.ModelIface.Core.Interface.S1"], set(), [rel]
@@ -492,20 +524,32 @@ for cname, rel, fs in classes:
     exp.append("")
 # Consumer umbrellas (runtime-arch): one class per citing sibling, one instance-implicit field per fact class;
 # its projections are instances, so `variable [ModelFacts.ForArch]` makes every cited fact class available.
+# D826: partition umbrella classes by batch so frozen For<who> stays byte-identical and additive batches
+# append `class For<who>.Add<b>`.
 umbrellas = {}
+umbrellas_b = {}
 for cname, rel, fs in classes:
+    mod_c = class_mod[cname]
+    cb0 = class_batch[cname]
     for who in sorted({c for _, full in fs for c in citers.get(full, set())}):
         umbrellas.setdefault(who, []).append((cname, rel))
+        c_min = min(frozen_citer_batch.get((full, mod_c, who), LIVE_BATCH)
+                    for _, full in fs if who in citers.get(full, set()))
+        ub = max(cb0, c_min)
+        umbrellas_b.setdefault(who, {}).setdefault(ub, []).append((cname, rel))
 # Extra generated classes for an umbrella, beyond its citers (runtime-arch 11:05Z: classes whose fields
 # Arch-used Core.Tools.Helpers tactics quote). Env MF_UMB_ADD="Arch:Model.Closure.CS,Model.Closure.RL".
 for _spec in [x for x in os.environ.get("MF_UMB_ADD", "").split(";") if x.strip()]:
     _who, _rels = _spec.split(":", 1)
     for _rel in [r.strip() for r in _rels.split(",") if r.strip()]:
-        _hit = [(c, r) for c, r, _ in classes if r == _rel]
+        _hit = [(c, r) for c, r, _ in classes if r == _rel and class_batch[c] == 0]
+        if not _hit:
+            _hit = [(c, r) for c, r, _ in classes if r == _rel]
         if not _hit:
             sys.exit(f"MF_UMB_ADD: no generated class for {_rel}")
         if _hit[0] not in umbrellas.setdefault(_who, []):
             umbrellas[_who].append(_hit[0])
+            umbrellas_b.setdefault(_who, {}).setdefault(0, []).append(_hit[0])
 def ufields(cname):
     """Umbrella fields for one fact class: (field name, class term). A universe-polymorphic class (a
     `Sort _` fact such as `jpG`) cannot sit in a Prop field unapplied, so it is bundled at levels 0 and 1."""
@@ -526,23 +570,37 @@ if _ue.is_file():
         if _ln.strip() and not _ln.startswith("#"):
             _w, _f, _c, _m, _p = _ln.split("\t")
             EXTRA.setdefault(_w, []).append((_f, _c, _m, _p))
-for who, cls in sorted(umbrellas.items()):
+for who, ubatches in sorted(umbrellas_b.items()):
     uname = f"{CLS_PFX}For{who}"
-    fs = [x for cname, _ in cls for x in ufields(cname)] + [(f, c) for f, c, _, _ in EXTRA.get(who, [])]
-    lines = ["module"] + sorted({f"public import {IFACE_MOD}.{rel}"
-                                  for _, rel in cls} | {f"public import {m}" for _, _, m, _ in EXTRA.get(who, [])}) + [
+    has_u0 = 0 in ubatches
+    imps_ordered = []
+    for ub in sorted(ubatches):
+        u_imps = {f"public import {IFACE_MOD}.{rel}" for _, rel in ubatches[ub]}
+        if ub == 0:
+            u_imps |= {f"public import {m}" for _, _, m, _ in EXTRA.get(who, [])}
+        for imp in sorted(u_imps):
+            if imp not in imps_ordered:
+                imps_ordered.append(imp)
+    lines = ["module"] + imps_ordered + [
         "@[expose] public section", "/-!", f"# {uname} ([F], D617; GENERATED by {GEN})", "",
         f"Every ModelFacts class that {who} cites, bundled: `variable [{uname}]` brings them all into scope.",
-        "-/", "", f"class {uname} {CLASS_PARAM} : Prop where" if CLASS_PARAM else f"class {uname} : Prop where"]
-    lines += [f"  {f} : {t}" for f, t in fs] + [""]
-    lines += [f"attribute [instance] {uname}.{f}" for f, _ in fs]
+        "-/"]
+    exp[1:1] = [f"public import {IFACE_MOD}.For{who}"] + sorted(
+        {f"import {pm}" for _, _, _, pm in EXTRA.get(who, [])})
+    for ub in sorted(ubatches):
+        cls_u = ubatches[ub]
+        uname_b = uname if (ub == 0 or not has_u0) else f"{uname}.Add{ub}"
+        fs = [x for cname, _ in cls_u for x in ufields(cname)]
+        if ub == 0:
+            fs += [(f, c) for f, c, _, _ in EXTRA.get(who, [])]
+        lines += ["", f"class {uname_b} {CLASS_PARAM} : Prop where" if CLASS_PARAM else f"class {uname_b} : Prop where"]
+        lines += [f"  {f} : {t}" for f, t in fs] + [""]
+        lines += [f"attribute [instance] {uname_b}.{f}" for f, _ in fs]
+        exp.append(f"instance {CLASS_PARAM} : {uname_b} where" if CLASS_PARAM else f"instance : {uname_b} where")
+        exp += [f"  {f} := inferInstance" for f, _ in fs] + [""]
     o2 = OUT / IFACE / f"For{who}.lean"
     o2.parent.mkdir(parents=True, exist_ok=True)
     o2.write_text("\n".join(fit100(lines)) + "\n")
-    exp[1:1] = [f"public import {IFACE_MOD}.For{who}"] + sorted(
-        {f"import {pm}" for _, _, _, pm in EXTRA.get(who, [])})
-    exp.append(f"instance {CLASS_PARAM} : {uname} where" if CLASS_PARAM else f"instance : {uname} where")
-    exp += [f"  {f} := inferInstance" for f, _ in fs] + [""]
 print("umbrellas", {w: len(c) for w, c in umbrellas.items()})
 (OUT / EXPORT).parent.mkdir(parents=True, exist_ok=True)
 (OUT / EXPORT).write_text("\n".join(fit100(exp)))
