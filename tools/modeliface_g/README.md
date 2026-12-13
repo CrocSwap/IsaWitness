@@ -56,7 +56,7 @@ summary only, no `ok`/`okL`) and is listed in `<work>/fails.txt`.
 
 The Data modules import `Interface.Summary`, which pulls in only `ArmFull.Defs` and `SpecializationV1`, plus each other for shared lists. They never import the full model, so they build in parallel with it.
 
-Packing is done by `tools/buildtools/pack.py` with the `G.sig` cost family. That family is calibrated on 372 A725 module builds on cores 2-4: leave-one-out error 5%, q_upper 1.33.
+Packing is done by `tools/buildtools/pack.py` with the `G.sig` cost family. That family is calibrated on 80 A725 module builds on cores 2-4: leave-one-out error 6%, q_upper 2.12.
 
 Lists are joined with `List.append`, not `++`. The `binop%` elaborator took 37 s on a 400-element chunked literal, against 0.3 s for one plain literal.
 
@@ -71,4 +71,4 @@ Gate before committing new inputs: every emitted `sig.F` must equal its `g_sig%`
 1. Generate a copy under another namespace (`G_DATA_NS`, `G_DATA_PREFIX`, `G_DATA_UMBRELLA`).
 2. Against the chain oleans, check `example : <chain>.sig.F = <copy>.sig.F := rfl` for every function.
 
-Last run, 2026-12-13: 8783 of 8783 pass, 404 X925 core-s.
+Last run, 2026-12-13: 11751 of 11751 pass, 549 X925 core-s.
