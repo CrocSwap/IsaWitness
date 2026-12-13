@@ -16,6 +16,8 @@ import gen_step_port as G
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?((?:(?:private|protected|noncomputable|public|meta|partial|unsafe)\s+)*)"
                   r"(theorem|lemma|def|abbrev|instance|structure|inductive|class|opaque|axiom)\s+([^\s:({\[]+)")
 STRUCT = re.compile(r"^(namespace|section|end|open|variable|set_option|universe|attribute|noncomputable section|public section|@\[expose\] public section|export)\b")
+# syntax-level commands are kept whole (a tactic macro is not a constant, so no usage graph sees it)
+SYNTAX = re.compile(r"^(?:(?:local|scoped|private|public)\s+)*(syntax|macro|macro_rules|elab|elab_rules|notation|infix|infixl|infixr|prefix|postfix|declare_syntax_cat)\b")
 TOK = re.compile(r"[^\W\d][\w'.!?]*")
 
 def segments(lines):
@@ -33,9 +35,16 @@ def segments(lines):
             if i == n: break
             m = DECL.match(lines[i])
             j = i + 1
-            while j < n and not DECL.match(lines[j]) and not STRUCT.match(lines[j]) and not is_attach(lines[j]):
+            while j < n and not DECL.match(lines[j]) and not STRUCT.match(lines[j]) and not SYNTAX.match(lines[j]) \
+                    and not is_attach(lines[j]):
                 j += 1
             segs.append(("decl", m.group(3), start, j, m.group(1)))
+            i = j
+        elif SYNTAX.match(l):
+            j = i + 1
+            while j < n and (lines[j].startswith((" ", "\t")) or not lines[j].strip()) and not DECL.match(lines[j]):
+                j += 1
+            segs.append(("struct", None, i, j, ""))
             i = j
         elif STRUCT.match(l):
             segs.append(("struct", None, i, i + 1, ""))
@@ -66,6 +75,9 @@ def cut(src, targets):
                 if cand in full or cand in decls: out.add(cand)
         return out
     want, todo = set(), list(targets)
+    for sg in segs:                       # declarations a kept macro/syntax command names (invisible to the graph)
+        if sg[0] == "struct" and SYNTAX.match(body[sg[2]]):
+            todo += list(refs(sg))
     missing = [t for t in targets if t not in full and t not in decls]
     if missing: raise SystemExit(f"cut: targets not found: {missing}")
     while todo:
@@ -74,9 +86,13 @@ def cut(src, targets):
         if s is None or s[1] in want: continue
         want.add(s[1]); todo += list(refs(s) - {s[1]})
     out = lines[:hdr_end]
+    def no_cycle_open(x):
+        if not x.startswith("open "): return x
+        toks = [t for t in x[5:].split() if not t.startswith("IsaWitness.Std.Cycle")]
+        return ("open " + " ".join(toks)) if toks else ""
     for s in segs:
         if s[0] == "struct":
-            out += body[s[2]:s[3]]
+            out += [no_cycle_open(x) for x in body[s[2]:s[3]]]
         elif s[1] in want:
             seg = body[s[2]:s[3]]
             if s[1] in targets or s[1].split(".")[-1] in targets:
@@ -84,18 +100,21 @@ def cut(src, targets):
             out += seg
     return "\n".join(out), sorted(want)
 
-def v10_imports(v10, m, memo={}):
-    if m not in memo:
+def v10_imports(v10, m, public_only=False, memo={}):
+    if (m, public_only) not in memo:
         p = G.mod_path(v10, m)
-        memo[m] = re.findall(r"^(?:public )?(?:meta )?import (?:all )?([\w.«»]+)", open(p).read(), re.M) if os.path.exists(p) else []
-    return memo[m]
+        pat = r"^public (?:meta )?import (?:all )?([\w.«»]+)" if public_only else r"^(?:public )?(?:meta )?import (?:all )?([\w.«»]+)"
+        memo[(m, public_only)] = re.findall(pat, open(p).read(), re.M) if os.path.exists(p) else []
+    return memo[(m, public_only)]
 
 def closure(v10, roots):
+    """What importing `roots` makes visible: the roots and, transitively, their PUBLIC imports (module system:
+    a private import does not re-export)."""
     seen, todo = set(), list(roots)
     while todo:
         x = todo.pop()
         if x in seen: continue
-        seen.add(x); todo += v10_imports(v10, x)
+        seen.add(x); todo += v10_imports(v10, x, public_only=True)
     return seen
 
 def retarget_imports(txt, v10, drop, needs):
@@ -109,6 +128,8 @@ def retarget_imports(txt, v10, drop, needs):
             continue
         if m: kept_imports.append(m.group(4))
         out.append(l)
+    if needs is None:
+        return "\n".join(out), []
     reach = closure(v10, kept_imports)
     add = [n for n in needs if n.startswith("IsaWitness.") and n not in reach]
     sub = {n: closure(v10, v10_imports(v10, n)) for n in add}        # minimal: drop what another addition reaches
@@ -122,6 +143,7 @@ def main():
     ap.add_argument("--v10", required=True)
     ap.add_argument("--kept", help="append (v10_module, kept decl) rows here")
     ap.add_argument("--needs", help="tsv (v10_module, module a kept decl uses), from the v10 oleans (rf/CutMods.lean)")
+    ap.add_argument("--v10check", help="write the cuts in v10 form under this dir instead (no import rewriting)")
     ap.add_argument("--drop", help="file of v10 modules whose imports are dropped (the D695 22)")
     a = ap.parse_args()
     cfg = os.path.join(a.repo, "tools/modeliface_step")
@@ -140,10 +162,18 @@ def main():
             with open(a.kept, "a") as kf:
                 kf.write("".join(f"{v10m}\t{k}\n" for k in kept))
         if a.needs:
-            needs = {l.split("\t")[1].strip() for l in open(a.needs) if l.startswith(v10m + "\t") and "#" not in l}
+            rows = [l for l in open(a.needs) if l.startswith(v10m + "\t")]
+            needs = {l.split("\t")[1].strip() for l in rows if "#" not in l} if rows else None
+            if needs is None:
+                print(f"  {stepm}: no olean data (unbuilt in v10); imports kept, Cycle/22 ones dropped", file=sys.stderr)
             drop = set(open(a.drop).read().split()) if a.drop else set()
             txt, added = retarget_imports(txt, a.v10, drop, needs)
             print(f"  {stepm}: +{len(added)} direct imports", file=sys.stderr)
+        if a.v10check:                     # the cut in v10 form (v10 imports minus Cycle/22), to check against v10 oleans
+            q = os.path.join(a.v10check, *stepm.split(".")) + ".lean"
+            os.makedirs(os.path.dirname(q), exist_ok=True)
+            open(q, "w").write(txt + "\n")
+            continue
         unmapped = {}
         txt = G.port_module(txt, step_of, imap, unmapped, v10m)
         cyc = [t for t in unmapped if t.startswith("IsaWitness.Std.Cycle.")]
