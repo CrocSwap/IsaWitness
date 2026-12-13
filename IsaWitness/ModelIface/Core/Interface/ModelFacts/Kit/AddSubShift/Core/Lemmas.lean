@@ -22,7 +22,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
 namespace IsaWitness.Std.Forms.AddSubShift
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open ArmFull.Functions
-open IsaWitness.Std.Regs
 set_option autoImplicit false in
 /-- Facts restated from `Core.P.Kit.AddSubShift.Core.Lemmas` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.AddSubShift.Core.Lemmas.Facts : Prop where
