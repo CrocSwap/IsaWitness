@@ -8,7 +8,7 @@ public import IsaWitness.Cycle.Interface.RefConfigR1
 `Cycle.Interface.RefConfigR1` (C7, D747; the signed statement text is unchanged). Its user is the
 SatValid decide at `RefConfig.R1`. -/
 
-@[expose] public section
+@[expose] public noncomputable section
 open IsaWitness.Chip
 namespace IsaWitness.Cycle.L2
 

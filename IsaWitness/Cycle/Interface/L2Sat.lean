@@ -17,7 +17,7 @@ against the signed text, each marked NEW or CHANGED below:
 - `S3Conclusion` → `S3ConclusionV2` at scope `S` (with `S3RunScope`). Draft, not signed. -/
 
 namespace IsaWitness.Cycle.L2
-@[expose] public section
+@[expose] public noncomputable section
 
 /-- NEW (D601): the S3 V2 hypotheses other than `ready` (the chip-determined `UserReadyCycle`): the
 fields of `S3HypFullG`, verbatim, without `ready`. Replaces the signed L2 `S3RunHyps` (which

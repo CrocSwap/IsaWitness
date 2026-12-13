@@ -15,7 +15,7 @@ S3RunHyps/S3Conclusion → the S3 V2 thin hypotheses/conclusion. The instance pa
 GB10 theorem as `<generic> gb10 (by decide) ...`. Draft, not signed. -/
 
 namespace IsaWitness.Cycle.L2
-@[expose] public section
+@[expose] public noncomputable section
 
 /-- RENAMED (signed `GB10ChipPart`; fields verbatim): every `UserReadyCycle` condition a chip
 profile closes. -/

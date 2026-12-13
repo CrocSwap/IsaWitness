@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Model.Add3
 public import IsaWitness.Arch.Interface.Exception.Entry
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.EntryCtx: foundational (statements only). The ordinary exception-entry context that S6
 names (`Exception.Iesb.EntryCtx`), verbatim from v10 `Arch.Exception.Internal.EntryIesb`;

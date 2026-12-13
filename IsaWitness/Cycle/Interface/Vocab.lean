@@ -18,7 +18,7 @@ public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.ModelIface.Core.Interface.Model
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.Vocab: foundational (statements only; text verbatim from the signed-statement reference
 set, theorems restated as `Prop`s). -/

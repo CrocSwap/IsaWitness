@@ -5,7 +5,7 @@ module
 public import IsaWitness.Cycle.Interface.Outcome
 public import IsaWitness.Cycle.Interface.EntryCtx
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.S6: foundational (statements only; text verbatim from the signed-statement reference
 set, theorems restated as `Prop`s). -/

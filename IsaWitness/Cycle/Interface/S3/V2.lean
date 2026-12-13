@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Interface.S3.Scope
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.S3.V2: foundational (statements only; text verbatim from the signed-statement reference
 set, theorems restated as `Prop`s). -/

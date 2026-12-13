@@ -5,7 +5,7 @@ module
 public import IsaWitness.Cycle.Interface.S3.Hyp
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Branch.GcsPlan.Defs
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.S3.Scope: foundational (statements only; text verbatim from the signed-statement
 reference set, theorems restated as `Prop`s). -/

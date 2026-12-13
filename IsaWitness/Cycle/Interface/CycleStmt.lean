@@ -7,7 +7,7 @@ public import IsaWitness.Arch.Interface.Fetch
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.CycleStmt: foundational (statements only). The UserView cycle vocabulary from the signed
 vocabulary, verbatim (v10 `UserView.Cycle.Internal.{CycleAssembly, CycleStmt}`,
