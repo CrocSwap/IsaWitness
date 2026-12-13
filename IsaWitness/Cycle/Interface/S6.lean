@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.Outcome
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.Cycle.Interface.EntryCtx
 
 @[expose] public noncomputable section
 
