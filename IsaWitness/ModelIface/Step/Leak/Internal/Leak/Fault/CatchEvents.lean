@@ -92,7 +92,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
 
-source_no_user catchPre_noUser : catchPre
 source_projection_frame catchPre_rmte : catchPre using rmte
 
 /-- With no exception catch configured, the halting tail of the catch check does nothing but draw.
