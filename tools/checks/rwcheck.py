@@ -15,8 +15,11 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         leaves the namespace must name a foundational module, an allowed external root, an export
                         module (from Release only), or (only from the model-interface namespace) the vendored
                         model. Foundational imports only foundational or external.
-  C2f frozen            a module that is foundational at base is byte-identical in the candidate; rows of
-                        NAMESPACES.tsv present at base are unchanged
+  C2f frozen            a module that is foundational at base is byte-identical in the candidate, unless (D659, Doug)
+                        this land adds a docs/statements/**/*.diff, listed with its sha256 in its directory's
+                        SHA256SUMS and in SIGNED-REFSET.tsv (empty module column), whose hunks for the module,
+                        applied to the frozen text, give the candidate byte for byte; removal or move is always
+                        rejected. Rows of NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
   C6 line-length        no line of any module is longer than 100 characters, except a line that is only
@@ -490,7 +493,7 @@ def too_long(line):
 
 def static_checks(repo, ref, base, ns_text=None):
     """C1, C2, C2f, C3, C6-C10 and the git-only part of C11. Returns (violations, facts, tree)."""
-    v = collections.defaultdict(list)
+    v, early = collections.defaultdict(list), {}
     ns = Namespaces(ns_text if ns_text is not None else show(repo, ref, NAMESPACES))
     if not ns.rows:
         v["C2 namespace"].append(f"{NAMESPACES} is missing or empty")
@@ -562,13 +565,22 @@ def static_checks(repo, ref, base, ns_text=None):
         old_found = old.foundational_set()
         for m, (path, oid) in sorted(old.modules.items()):
             if m in old_found and tree.modules.get(m, (None, None))[1] != oid:
-                v["C2f frozen"].append(f"{m}: committed foundational module {'changed' if m in tree.modules else 'removed'}")
+                if m in tree.modules and tree.modules[m][0] == path:
+                    why = signed_change(repo, ref, old, tree, m, path, oid)
+                    if why is None:
+                        early.setdefault("signed [F] changes", []).append(m)
+                        continue
+                    v["C2f frozen"].append(f"{m}: committed foundational module changed ({why})")
+                else:
+                    v["C2f frozen"].append(f"{m}: committed foundational module removed or moved")
     found &= code
     facts = {"modules": len(code), "vendored model modules": sum(1 for m in tree.modules if tree.kind(m) == "vendored-model"),
              "namespaces": len({r[1] for r in ns.rows if r[2] != "external"}), "foundational modules":
              f"{len(found)} ({100 * len(found) / max(len(code), 1):.2f}%), of which {sum(1 for m in found if ns.named_interface(m))} named Interface",
              "export modules": sum(1 for m in code if ns.export(m)),
              "tooling modules [T]": f"{len(tooling)}, of which {len(model_tools)} model tooling"}
+    if early:
+        facts["signed [F] changes (C2f)"] = ", ".join(early["signed [F] changes"])
     for i, name in enumerate(("lines", "non-whitespace characters", "declarations")):
         total, part = sum(measure[m][i] for m in code), sum(measure[m][i] for m in found)
         share = part / total if total else 0.0
@@ -740,6 +752,45 @@ def instance_proof_violation(item):
             return f"argument `{rest[:40]}` is not a name, literal or (by decide)/(by rfl)"
         rest = rest[m.end():].strip()
     return None
+
+
+def signed_change(repo, ref, old, tree, m, path, old_oid):
+    """C2f (D657, Doug): a change to a committed foundational module is admitted iff this land adds a signed diff:
+    a docs/statements/**/*.diff file absent at base, listed with its sha256 in its directory's SHA256SUMS and in
+    SIGNED-REFSET.tsv (module column empty), whose hunks for `path`, applied to the frozen module, give the
+    candidate module byte for byte. Returns None when admitted, else the reason."""
+    refset = {}
+    for l in (show(repo, ref, REFSET) or "").splitlines():
+        f = l.split("\t")
+        if l.strip() and not l.startswith("#") and len(f) == 3:
+            refset[f[0]] = (f[1], f[2])
+    want, tried = tree.text[tree.modules[m][1]], 0
+    for diff in sorted(p for p in tree.files if p.startswith("docs/statements/") and p.endswith(".diff")):
+        if diff in old.files:
+            continue                                   # an old signature does not cover a new change
+        blob = tree.blobs([tree.files[diff]])[tree.files[diff]]
+        if f"a/{path}".encode() not in blob:
+            continue
+        tried += 1
+        digest = hashlib.sha256(blob).hexdigest()
+        d, name = diff.rsplit("/", 1)
+        sums = show(repo, ref, f"{d}/SHA256SUMS") or ""
+        if not any(l.split() == [digest, name] or l.split() == [digest, "*" + name] for l in sums.splitlines()):
+            continue
+        if refset.get(diff) != (digest, ""):
+            continue
+        with tempfile.TemporaryDirectory(prefix="rwc2f-") as tmp:
+            target = Path(tmp) / path
+            target.parent.mkdir(parents=True)
+            target.write_bytes(old.text[old_oid])
+            (Path(tmp) / "s.diff").write_bytes(blob)
+            run = subprocess.run(["git", "apply", "--unsafe-paths", f"--include={path}", "s.diff"], cwd=tmp,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if run.returncode == 0 and target.read_bytes() == want:
+                return None
+    return ("no signed diff added by this land covers it" if not tried else
+            "the signed diff, applied to the frozen module, does not give the candidate byte for byte "
+            "(or it is not in its SHA256SUMS and SIGNED-REFSET.tsv)")
 
 
 def model_tooling(tree, tooling):
