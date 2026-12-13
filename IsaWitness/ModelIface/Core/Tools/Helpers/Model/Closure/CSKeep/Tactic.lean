@@ -27,10 +27,43 @@ elab "ev_known_cs_inst " pfx:ident : tactic => withMainContext do
   g.assign pf
   replaceMainGoal []
 
+open Lean Elab Tactic Meta in
+/-- Generalize value-level `let`s and beta-redexes without substituting records (D880/D889). -/
+elab "ev_abs_cs_let_beta" : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let (p0, p, isRun) ← IsaWitness.Std.Kit.Closure.goalProgram t
+  let goalOf (e : Expr) : Expr :=
+    let p0_ := if isRun then mkAppN p0.getAppFn (p0.getAppArgs.pop.push e) else e
+    mkAppN t.getAppFn (t.getAppArgs.pop.push p0_)
+  match p with
+  | .letE nm ty v b _ =>
+    let isProg ← forallTelescope ty fun _ r => do
+      let pt ← inferType p
+      isDefEq r pt
+    if isProg then throwError "is program let"
+    let g1ty ← withLocalDeclD nm ty fun x => mkForallFVars #[x] (goalOf (b.instantiate1 x))
+    let g1 ← mkFreshExprSyntheticOpaqueMVar g1ty
+    g.assign (mkApp g1 v)
+    let (_, g1_) ← g1.mvarId!.intro1
+    replaceMainGoal [g1_]
+  | .app (.lam nm ty b _) v =>
+    let isProg ← forallTelescope ty fun _ r => do
+      let pt ← inferType p
+      isDefEq r pt
+    if isProg then throwError "is program beta"
+    let g1ty ← withLocalDeclD nm ty fun x => mkForallFVars #[x] (goalOf (b.instantiate1 x))
+    let g1 ← mkFreshExprSyntheticOpaqueMVar g1ty
+    g.assign (mkApp g1 v)
+    let (_, g1_) ← g1.mvarId!.intro1
+    replaceMainGoal [g1_]
+  | _ => throwError "not value let or beta"
+
 set_option hygiene false in
 /-- Close a `CsKeep` goal over the ArmFull constructs, primitives (no `choose`) and generated callee
 lemmas. -/
 macro "cs_free" : tactic => `(tactic| repeat' (first
+  | ev_abs_cs_let_beta
   | cs_heads IsaWitness.Std.Kit.Closure.CS.csClosed
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact
        IsaWitness.Std.Kit.Closure.CS.writeRegK _ _)
