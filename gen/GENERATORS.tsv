@@ -2990,3 +2990,6 @@ IsaWitness/ModelIface/Summary/Frame/Ok/M0047.lean	tools/modeliface_g/gen_frame.p
 IsaWitness/ModelIface/Summary/Frame/Ok/M0048.lean	tools/modeliface_g/gen_frame.py	this repository	python3 tools/modeliface_g/gen_frame.py	active	
 IsaWitness/ModelIface/Summary/Frame/Ok/M0049.lean	tools/modeliface_g/gen_frame.py	this repository	python3 tools/modeliface_g/gen_frame.py	active	
 IsaWitness/ModelIface/Summary/Frame/Ok/M0050.lean	tools/modeliface_g/gen_frame.py	this repository	python3 tools/modeliface_g/gen_frame.py	active	
+IsaWitness/Base/Interface/Form.lean	tools/base/generate.sh	this repository (rewrite)	sh tools/base/generate.sh .	active	
+IsaWitness/Base/Interface/Classify.lean	tools/base/generate.sh	this repository (rewrite)	sh tools/base/generate.sh .	active	
+IsaWitness/Base/AllFormsCheck.lean	tools/base/generate.sh	this repository (rewrite)	sh tools/base/generate.sh .	active	
