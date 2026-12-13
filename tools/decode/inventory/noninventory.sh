@@ -2,7 +2,8 @@
 # Regenerate IsaWitness/ModelIface/Decode/Interface/NonInventory.lean (D611b): the model's A64 decode roots outside
 # the form inventory. Runs the vendored inventory generators (tools/decode/inventory, from the IsaWitness pin
 # c7ccafc, changed only to accept the model's `noncomputable def`) in a scratch root over model/, then retargets
-# the output (module path, imports) and wraps it to C6. Exits 1 unless the raw output is the pinned table.
+# the output (module path, imports) and wraps it to C6. Exits 1 unless the raw output is the pinned table and
+# Base.Interface.Form's rowOf matches the inventory.
 set -e
 here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../../.." && pwd)
 OUT=${RW_GEN_OUT:-$repo}   # output root; inputs (model/, pinned text) are read from the repo
@@ -20,6 +21,9 @@ pinned="$repo/docs/statements/pinned/IsaWitness/Std/Cycle/NonInventory.lean.txt"
 if ! cmp -s "$tmp/IsaWitness/Std/Cycle/NonInventory.lean" "$pinned"; then
   echo "noninventory.sh: generated table differs from the pinned $pinned" >&2; exit 1
 fi
+# One inventory: Base's row table (Form.rowOf) must equal the inventory generator's fields, else stop.
+python3 -B "$here/check_rows.py" "$repo/IsaWitness/Base/Interface/Form.lean" \
+  "$tmp/IsaWitness/Std/Base/Inventory/Defs.lean" > /dev/null
 python3 -B "$here/retarget.py" "$tmp/IsaWitness/Std/Cycle/NonInventory.lean" \
   "$OUT/IsaWitness/ModelIface/Decode/Interface/NonInventory.lean"
 python3 -B "$here/../c6wrap.py" "$OUT/IsaWitness/ModelIface/Decode/Interface/NonInventory.lean"
