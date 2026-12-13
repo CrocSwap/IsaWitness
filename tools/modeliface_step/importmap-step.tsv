@@ -1,0 +1,2 @@
+v10_module	replacements
+IsaWitness.Std.Model.ModelGenRun	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0,IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
