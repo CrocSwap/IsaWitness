@@ -2,6 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Open
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.ForStep
 public import IsaWitness.ModelIface.Arch.Census.C27bSelect
+import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S05P00
 public import IsaWitness.ModelIface.Arch.Debug.Internal.Config
 public import IsaWitness.ModelIface.Arch.Debug.Internal.OffStmt
 public import IsaWitness.ModelIface.Arch.Exception.Ec
