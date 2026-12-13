@@ -3,6 +3,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Rules
 public import IsaWitness.ModelIface.Summary.Frame.Sig
 public import IsaWitness.ModelIface.Summary.Frame.Kit
 public meta import Lean
+public meta import IsaWitness.ModelIface.Core.Tools.Replay
 public section
 /-!
 # ModelIface G: the frame engine (private)
@@ -26,6 +27,7 @@ namespace IsaWitness.ModelIface.Summary
 set_option autoImplicit false
 open IsaWitness.Std IsaWitness.ModelIface
 open Lean Meta Elab Term Command Tactic
+open IsaWitness.Replay (FastRule OnStuck walkRecord)
 
 /-- The laws hypothesis `L : FLaws` of the current goal. -/
 elab "g_L%" : term => do
@@ -290,88 +292,10 @@ meta def alts : TacticM (Array Syntax) := do
     ← `(tactic| ((ev_unfold_head))),
     ← `(tactic| ((subst_vars; dsimp -zeta only [Eq.ndrec_symm])))]
 
-/-- A replay fast path for one alternative of a rule table: the alternative at `idx`, when it is
-`ev_head [run] head; refine rule _ .. ?_ (fun _ => ?_) ..`, builds the same application directly. -/
-structure FastRule where
-  /-- The alternative's index in the table. -/
-  idx : Nat
-  /-- The `ev_head` test: under `ExceptT.run` or not, and the program's head constant. -/
-  isRun : Bool
-  head : Name
-  /-- The rule lemma applied to its fixed leading arguments (`g_L%` and the like). -/
-  rule : MetaM Expr
-  /-- The `?_` goals as (binder position counted from the end, binders each one introduces). -/
-  goals : List (Nat × Nat)
-
-/-- Runs `r` on `g`: the rule's remaining binders as fresh metavariables, solved by unifying its
-conclusion with the goal (as `refine` does, without elaborating syntax). Returns the goals in the
-order `refine` creates them, or `none` when the goal's shape differs (the caller then runs the
-tactic). -/
-meta def FastRule.run (r : FastRule) (g : MVarId) : MetaM (Option (List MVarId)) := g.withContext do
-  let t ← instantiateMVars (← g.getType)
-  let some p0 := t.getAppArgs.back? | return none
-  let isRun := p0.getAppFn.constName? == some ``ExceptT.run
-  unless isRun == r.isRun do return none
-  let p := if isRun then p0.getAppArgs.back!.consumeMData else p0
-  unless p.getAppFn.constName? == some r.head do return none
-  let h ← r.rule
-  let (xs, _, concl) ← forallMetaTelescope (← inferType h)
-  unless ← isDefEq concl t do return none
-  let mut out := []
-  for (i, n) in r.goals do
-    let x := xs[xs.size - 1 - i]!
-    let ty ← instantiateMVars (← inferType x)
-    let ty ← if n == 0 then pure ty else
-      forallBoundedTelescope ty (some n) fun ys b => do mkForallFVars ys b.headBeta
-    let gx ← mkFreshExprSyntheticOpaqueMVar ty
-    x.mvarId!.assign gx
-    let (_, g') ← gx.mvarId!.introN n
-    out := out ++ [g']
-  g.assign (← instantiateMVars (mkAppN h xs))
-  return some out
-
-/-- The two-goal bind shape `refine rule .. ?_ (fun _ => ?_)`. -/
-meta def FastRule.bind (idx : Nat) (isRun : Bool) (rule : MetaM Expr) : FastRule :=
-  { idx, isRun, head := ``Bind.bind, rule, goals := [(1, 0), (0, 1)] }
-
 /-- The frame table's fast paths: `bindG` and `bindE`. -/
 meta def frameFast : Array FastRule :=
   #[.bind 6 false (return mkApp (mkConst ``bindG) (← lawsHyp)),
     .bind 28 true (return mkApp (mkConst ``bindE) (← lawsHyp))]
-
-/-- Depth-first walk, the shape of `repeat'`. Record (`replay := none`): the first succeeding
-alternative per
-goal is appended to `rec`. Replay: the next recorded index is applied, never a search. -/
-meta partial def walk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Array Nat))
-    (replay : Option (IO.Ref (List Nat))) (fast : Array FastRule := #[]) :
-    TacticM (List MVarId) := do
-  if ← g.isAssigned then return []
-  match replay with
-  | some r =>
-    let k :: rest := (← r.get) | throwError "g_replay: script exhausted"
-    r.set rest
-    let fastGs ← match fast.find? (·.idx == k) with
-      | some fr => fr.run g
-      | none => pure none
-    let gs ← match fastGs with
-      | some gs => pure gs
-      | none => do setGoals [g]; withoutRecover (evalTactic as[k]!); getUnsolvedGoals
-    let mut out := []
-    for g' in gs do out := out ++ (← walk as g' rec replay fast)
-    return out
-  | none =>
-    for i in [0:as.size] do
-      let s ← saveState
-      setGoals [g]
-      try
-        withoutRecover (evalTactic as[i]!)
-        let gs ← getUnsolvedGoals
-        rec.modify (·.push i)
-        let mut out := []
-        for g' in gs do out := out ++ (← walk as g' rec replay)
-        return out
-      catch _ => s.restore
-    throwError "g_rec: no rule applies"
 
 /-- `g_sig% f`: the summary literal of `f`, computed from its body and its callees' generated
 summaries. -/
@@ -401,11 +325,7 @@ elab "g_unfoldF " f:ident : tactic => do
 
 /-- Replay a literal rule-index script over the table, depth-first; never a search. -/
 elab "g_replay " "#[" ks:num,* "]" : tactic => do
-  let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
-  let rec ← IO.mkRef (#[] : Array Nat)
-  let gs ← walk (← alts) (← getMainGoal) rec (some r) frameFast
-  unless (← r.get).isEmpty do throwError "g_replay: script longer than the proof"
-  setGoals gs
+  setGoals (← IsaWitness.Replay.replay (← alts) (ks.getElems.toList.map (·.getNat)) frameFast)
 
 /-- The monadic model functions `n` calls, through non-monadic `ArmFull.Functions` helpers. -/
 meta def monadicCallees (n : Name) : MetaM (Array Name) := do
@@ -493,11 +413,7 @@ script. -/
 elab "#g_ok " f:ident " [" cs:ident,* "] " "#[" ks:num,* "]" : command => withGenOptions do
   let script := ks.getElems.toList.map (·.getNat)
   liftTermElabM <| proveOk f.getId (cs.getElems.map (·.getId)) do
-    let r ← IO.mkRef script
-    let rec ← IO.mkRef (#[] : Array Nat)
-    let gs ← walk (← alts) (← getMainGoal) rec (some r)
-    unless (← r.get).isEmpty do throwError "script longer than the proof"
-    setGoals gs
+    setGoals (← IsaWitness.Replay.replay (← alts) script frameFast)
 
 /-- `#g_link f [c, ...]`: `okL.f : ∀ L, ∀ xs, Respects sig.f (f xs)` from `ok.f` and the callees'
 `okL`. -/
@@ -530,7 +446,7 @@ elab "#g_rec" : command => withGenOptions do
     let t0 ← IO.monoMsNow
     let ok ← try
         liftTermElabM <| proveOk n cs do
-          let gs ← walk (← alts) (← getMainGoal) rec none
+          let gs ← walkRecord (← alts) .fail (← getMainGoal) rec
           setGoals gs
         pure true
       catch e =>

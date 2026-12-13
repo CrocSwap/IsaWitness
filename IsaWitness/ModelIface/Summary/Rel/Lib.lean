@@ -22,6 +22,7 @@ namespace IsaWitness.ModelIface.Summary.Rel
 set_option autoImplicit false
 open IsaWitness.ModelIface IsaWitness.ModelIface.Summary
 open Lean Meta Elab Term Command Tactic
+open IsaWitness.Replay (FastRule walkRecord)
 
 meta def relName (f : Name) : Name := `IsaWitness.ModelIface.Summary.rel ++ f
 meta def relLinkName (f : Name) : Name := `IsaWitness.ModelIface.Summary.relL ++ f
@@ -271,12 +272,9 @@ meta def relFast : Array FastRule :=
 
 /-- Replay a literal rule-index script over the relational table, depth-first; never a search. -/
 elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
-  let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
-  let rec ← IO.mkRef (#[] : Array Nat)
   -- as the recorder runs: without error recovery, so a failing `first` branch is a failure
-  let gs ← withoutRecover <| walk (← relAlts) (← getMainGoal) rec (some r) relFast
-  unless (← r.get).isEmpty do throwError "g_rreplay: script longer than the proof"
-  setGoals gs
+  setGoals (← withoutRecover <|
+    IsaWitness.Replay.replay (← relAlts) (ks.getElems.toList.map (·.getNat)) relFast)
 
 /-- The statement of `rel.f`:
 `∀ L, (∀ ys, RespectsRel sig.c (c ys)) → … → ∀ xs, RespectsRel sig.f (f xs)`. -/
@@ -297,31 +295,6 @@ meta def proveRel (f : Name) (cs : Array Name) (body : TacticM Unit) : TermElabM
   if pf.hasSorry then throwError "rel.{f}: proof has sorry"
   addDecl <| Declaration.thmDecl { name := relName f, levelParams := [], type := ty, value := pf }
 
-/-- The recorder's walk (`walk` in record mode) that also keeps the first goal no rule closes: the
-deepest failure, which backtracking would otherwise hide. -/
-meta partial def relRecWalk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Array Nat))
-    (fail : IO.Ref (Option MessageData)) : TacticM (List MVarId) := do
-  if ← g.isAssigned then return []
-  for i in [0:as.size] do
-    let s ← saveState
-    -- the script is an `IO.Ref`, which `restore` does not roll back: cut it back by hand, or a
-    -- rule that applied but whose subgoals then failed would stay in the recorded script
-    let n0 := (← rec.get).size
-    setGoals [g]
-    try
-      withoutRecover (evalTactic as[i]!)
-      let gs ← getUnsolvedGoals
-      rec.modify (·.push i)
-      let mut out := []
-      for g' in gs do out := out ++ (← relRecWalk as g' rec fail)
-      return out
-    catch _ =>
-      s.restore
-      rec.modify (·.shrink n0)
-  if (← fail.get).isNone then
-    fail.set (some m!"{indentExpr (← instantiateMVars (← g.getType))}")
-  throwError "g_rrec: no rule applies"
-
 /-- Recorder (generator record step only): for each listed function, record its relational script
 and append `fn ok|FAIL|BUDGET callees script ms` to `$G_REC_OUT`. -/
 elab "#g_rrec " "[" fs:ident,* "]" : command => withGenOptions do
@@ -338,7 +311,9 @@ elab "#g_rrec " "[" fs:ident,* "]" : command => withGenOptions do
         liftTermElabM <| withCurrHeartbeats <| withTheReader Core.Context
           (fun c => if hb == 0 then c else { c with maxHeartbeats := hb * 1000 }) <|
           proveRel n cs do
-            let gs ← relRecWalk (← relAlts) (← getMainGoal) rec fail
+            let gs ← walkRecord (← relAlts) .fail (← getMainGoal) rec fun g => do
+              if (← fail.get).isNone then
+                fail.set (some m!"{indentExpr (← instantiateMVars (← g.getType))}")
             setGoals gs
         pure "ok"
       catch e =>

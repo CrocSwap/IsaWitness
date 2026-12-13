@@ -16,6 +16,7 @@ Init	ext	external	-
 Std	ext	external	-
 Lean	ext	external	-
 IsaWitness.ModelIface.Core	modeliface-core	model-interface	.
+IsaWitness.ModelIface.Core.Tools	modeliface-tools	tooling	.
 IsaWitness.ModelIface.Summary	modeliface-summary	model-interface	.
 IsaWitness.ModelIface.Step	modeliface-step	model-interface	.
 IsaWitness.ModelIface.Arch	modeliface-arch	model-interface	.
