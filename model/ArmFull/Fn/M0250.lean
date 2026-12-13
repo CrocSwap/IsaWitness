@@ -139,7 +139,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_TakeUndefInstrException__1 (except : ExceptionRecord) : SailM Unit := do
+noncomputable def AArch32_TakeUndefInstrException__1 (except : ExceptionRecord) : SailM Unit := do
   let route_to_hyp ← (( do
     if ((← do
          if ((← do
@@ -178,7 +178,7 @@ def AArch32_TakeUndefInstrException__1 (except : ExceptionRecord) : SailM Unit :
 
 
 /-- Type quantifiers: k_is_ase : Bool -/
-def AArch64_FPTrappedException (is_ase : Bool) (accumulated_exceptions : (BitVec 8)) : SailM Unit := do
+noncomputable def AArch64_FPTrappedException (is_ase : Bool) (accumulated_exceptions : (BitVec 8)) : SailM Unit := do
   let except ← (( do (ExceptionSyndrome Exception_FPTrappedException) ) : SailM ExceptionRecord )
   let except ← (( do
     if (is_ase : Bool)
@@ -247,7 +247,7 @@ def AArch64_FPTrappedException (is_ase : Bool) (accumulated_exceptions : (BitVec
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def AArch64_PACFailException (syndrome : (BitVec 2)) : SailM Unit := do
+noncomputable def AArch64_PACFailException (syndrome : (BitVec 2)) : SailM Unit := do
   let route_to_el2 ← (( do
     if ((← do
          if ((← do
@@ -286,7 +286,7 @@ def AArch64_PACFailException (syndrome : (BitVec 2)) : SailM Unit := do
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def TrapPACUse (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def TrapPACUse (target_el : (BitVec 2)) : SailM Unit := do
   let w__3 ← (( do
     if ((← do
          (pure ((← do
@@ -303,7 +303,7 @@ def TrapPACUse (target_el : (BitVec 2)) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_SPAlignmentFault (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_SPAlignmentFault (_ : Unit) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_SPAlignment) ) : SailM ExceptionRecord )
@@ -334,7 +334,7 @@ def AArch64_SPAlignmentFault (_ : Unit) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_RaiseTagCheckFault (va : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_RaiseTagCheckFault (va : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let target_el : (BitVec 2) := EL1
@@ -373,7 +373,7 @@ def AArch64_RaiseTagCheckFault (va : (BitVec 64)) (fault : FaultRecord) : SailM 
 
 
 /-- Type quantifiers: k_aligned : Bool, k_s1aarch64 : Bool -/
-def AArch64_S2Translate (fault_in : FaultRecord) (ipa : AddressDescriptor) (s1aarch64 : Bool) (s1level : (Option Int)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := SailME.run do
+noncomputable def AArch64_S2Translate (fault_in : FaultRecord) (ipa : AddressDescriptor) (s1aarch64 : Bool) (s1level : (Option Int)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := SailME.run do
   let walkparams ← (( do (AArch64_GetS2TTWParams accdesc.ss ipa.paddress.paspace s1aarch64) ) :
     SailME (FaultRecord × AddressDescriptor) S2TTWParams )
   let fault : FaultRecord := fault_in

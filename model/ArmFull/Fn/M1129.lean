@@ -133,7 +133,7 @@ open ATAccess
   0 ≤ n ∧
   n ≤ 31 ∧
   List.elem intsize [32, 64] ∧ List.elem fltsize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_convert_int (d : Nat) (fltsize : Nat) (intsize : Nat) (n : Nat) (op : FPConvOp) (part : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_convert_int (d : Nat) (fltsize : Nat) (intsize : Nat) (n : Nat) (op : FPConvOp) (part : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
   if ((BEq.beq op FPConvOp_CVT_FtoI_JS) : Bool)
   then
     (do
@@ -231,7 +231,7 @@ def execute_aarch64_instrs_float_convert_int (d : Nat) (fltsize : Nat) (intsize 
   : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -279,7 +279,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd (d 
   0 ≤ n ∧
   n ≤ 31 ∧
   esize = 32 ∧ List.elem elements [1, 2] ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd (d : Nat) (datasize : Nat) (elements : Nat) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd (d : Nat) (datasize : Nat) (elements : Nat) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do
     ((Sail.BitVec.castWidth ) <$> (V_read n (Sail.Int.toNatChecked ((2 *i datasize))))) ) : SailM
@@ -329,7 +329,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd (d : Nat) (dat
   n ≤ 31 ∧
   List.elem intsize [32, 64] ∧
   1 ≤ fracbits ∧ fracbits ≤ 64 ∧ List.elem fltsize [16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_convert_fix (d : Nat) (fltsize : Nat) (fracbits : Nat) (intsize : Nat) (n : Nat) (op : FPConvOp) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_convert_fix (d : Nat) (fltsize : Nat) (fracbits : Nat) (intsize : Nat) (n : Nat) (op : FPConvOp) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
   (CheckFPEnabled64 ())
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
   let merge ← (( do (IsMerging fpcr) ) : SailM Bool )
@@ -380,7 +380,7 @@ def execute_aarch64_instrs_float_convert_fix (d : Nat) (fltsize : Nat) (fracbits
   : Bool, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_shift_conv_float_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (fracbits : Int) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_shift_conv_float_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (fracbits : Int) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -426,7 +426,7 @@ def execute_aarch64_instrs_vector_shift_conv_float_sisd (d : Nat) (datasize : Na
 /-- Type quantifiers: d : Nat, datasize : Nat, elements : Int, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) : SailM Unit := do
   if ((elements == 1) : Bool)
   then
     (do
@@ -476,7 +476,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_special_recip_fp16_sisd (d : 
 
 /-- Type quantifiers: d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem esize [16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
   (CheckFPEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n esize)) ) : SailM (BitVec esize) )
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
@@ -500,7 +500,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 (d : Nat)
   n ≤ 31 ∧
   List.elem intsize [32, 64] ∧
   List.elem esize [32, 64] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (intsize : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (intsize : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -533,7 +533,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_float_round_frint_32_64 (d : 
 
 /-- Type quantifiers: d : Nat, esize : Nat, intsize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem intsize [32, 64] ∧ List.elem esize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_arithmetic_round_frint_32_64 (d : Nat) (esize : Nat) (intsize : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_arithmetic_round_frint_32_64 (d : Nat) (esize : Nat) (intsize : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckFPEnabled64 ())
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
   let merge ← (( do (IsMerging fpcr) ) : SailM Bool )
@@ -556,7 +556,7 @@ def execute_aarch64_instrs_float_arithmetic_round_frint_32_64 (d : Nat) (esize :
   ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_fp16_round (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (exact : Bool) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_fp16_round (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (exact : Bool) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -589,7 +589,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_fp16_round (d : Nat) (datasiz
 
 /-- Type quantifiers: d : Nat, esize : Nat, k_exact : Bool, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem esize [16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_arithmetic_round_frint (d : Nat) (esize : Nat) (exact : Bool) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_arithmetic_round_frint (d : Nat) (esize : Nat) (exact : Bool) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckFPEnabled64 ())
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
   let merge ← (( do (IsMerging fpcr) ) : SailM Bool )
@@ -611,7 +611,7 @@ def execute_aarch64_instrs_float_arithmetic_round_frint (d : Nat) (esize : Nat) 
 /-- Type quantifiers: d : Nat, datasize : Nat, elements : Int, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) : SailM Unit := do
   if ((elements == 1) : Bool)
   then
     (do
@@ -660,7 +660,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sisd (d
 
 /-- Type quantifiers: n : Nat, t : Nat, k_tagchecked : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_atomicops_ld_acc (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_ld_acc (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   (CheckLDST64BEnabled ())
   let address ← (( do (undefined_bitvector_at (← occLabel 4365) 64) ) : SailM (BitVec 64) )
   let value_name ← (( do (undefined_bitvector_at (← occLabel 4366) 64) ) : SailM (BitVec 64) )
@@ -710,7 +710,7 @@ def execute_aarch64_instrs_memory_atomicops_ld_acc (lst : (BitVec 2)) (memop : M
   0 ≤ s ∧
   s ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_atomicops_ld (acquire : Bool) (datasize : Nat) (is_load : Bool) (n : Nat) (op : MemAtomicOp) (regsize : Nat) (release : Bool) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_ld (acquire : Bool) (datasize : Nat) (is_load : Bool) (n : Nat) (op : MemAtomicOp) (regsize : Nat) (release : Bool) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4367) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp op acquire release tagchecked) ) : SailM
     AccessDescriptor )

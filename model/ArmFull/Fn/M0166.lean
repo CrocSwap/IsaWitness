@@ -112,11 +112,11 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def __UNKNOWN_FaultRecord (_ : Unit) : SailM FaultRecord := do
+noncomputable def __UNKNOWN_FaultRecord (_ : Unit) : SailM FaultRecord := do
   (undefined_FaultRecord (← occLabel 166) ())
 
 
-def undefined_AddressDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AddressDescriptor := do
+noncomputable def undefined_AddressDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AddressDescriptor := do
   let w__0 ← (( do (undefined_FaultRecord (ℓ.child 0) ()) ) : SailM FaultRecord )
   let w__1 ← (( do (undefined_MemoryAttributes (ℓ.child 1) ()) ) : SailM MemoryAttributes )
   let w__2 ← (( do (undefined_FullAddress (ℓ.child 2) ()) ) : SailM FullAddress )
@@ -135,7 +135,7 @@ def undefined_AddressDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AddressDe
            vaddress := w__7 }))
 
 
-def undefined_TLBLine (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBLine := do
+noncomputable def undefined_TLBLine (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBLine := do
   let w__0 ← (( do (undefined_TLBRecord (ℓ.child 0) ()) ) : SailM TLBRecord )
   let w__1 ← (( do (undefined_bool_at (ℓ.child 1) ()) ) : SailM Bool )
   (pure ({ tlbrecord := w__0
@@ -143,7 +143,7 @@ def undefined_TLBLine (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBLine := do
 
 
 /-- Type quantifiers: k_secure : Bool -/
-def ELStateUsingAArch32 (el : (BitVec 2)) (secure : Bool) : SailM Bool := do
+noncomputable def ELStateUsingAArch32 (el : (BitVec 2)) (secure : Bool) : SailM Bool := do
   let aarch32 ← (( do (undefined_bool_at (← occLabel 487) ()) ) : SailM Bool )
   let known ← (( do (undefined_bool_at (← occLabel 488) ()) ) : SailM Bool )
   let w__0 ← (( do (ELStateUsingAArch32K el secure) ) : SailM (Bool × Bool) )
@@ -154,7 +154,7 @@ def ELStateUsingAArch32 (el : (BitVec 2)) (secure : Bool) : SailM Bool := do
   (pure (aarch32))
 
 
-def ImpDefBool (x : String) : SailM Bool := do
+noncomputable def ImpDefBool (x : String) : SailM Bool := do
   if ((x == "Accessibility of registers encoded with op0=0b11 and CRn=0b1x11 is allowed") : Bool)
   then
     (do

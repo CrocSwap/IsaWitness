@@ -122,7 +122,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -359,7 +359,7 @@ def RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe (el : (BitVec 2)) (op0 : (BitVec 
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -611,7 +611,7 @@ def RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 (el : (BitVec 2)) (op0 : (BitVec
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def S3_op1_Cn_Cm_op2_SysRegRead128_6403c05d5d1898d5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def S3_op1_Cn_Cm_op2_SysRegRead128_6403c05d5d1898d5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )

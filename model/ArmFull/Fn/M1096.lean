@@ -118,7 +118,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_N = 16 -/
-def BFSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let inf1 ← (( do (undefined_bool_at (← occLabel 1843) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 1844) ()) ) : SailM Bool )
   let result_sign ← (( do (undefined_bitvector_at (← occLabel 1845) 1) ) : SailM (BitVec 1) )
@@ -229,7 +229,7 @@ def BFSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpe
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_N = 16 -/
-def BFMulAdd__1 (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFMulAdd__1 (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let infA ← (( do (undefined_bool_at (← occLabel 1857) ()) ) : SailM Bool )
   let infP ← (( do (undefined_bool_at (← occLabel 1858) ()) ) : SailM Bool )
   let invalidop ← (( do (undefined_bool_at (← occLabel 1859) ()) ) : SailM Bool )
@@ -389,7 +389,7 @@ def BFMulAdd__1 (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_N = 16 -/
-def BFMul__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFMul__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let inf1 ← (( do (undefined_bool_at (← occLabel 1876) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 1877) ()) ) : SailM Bool )
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 1878) 1) ) : SailM (BitVec 1) )
@@ -480,7 +480,7 @@ def BFMul__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpe
 
 
 /-- Type quantifiers: k_N : Nat, k_altfp : Bool, k_N = 16 -/
-def BFMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 1888) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 1889) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 1890) ()) ) : SailM FPType )
@@ -603,7 +603,7 @@ def BFMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (
 
 
 /-- Type quantifiers: k_N : Nat, k_altfp : Bool, k_N = 16 -/
-def BFMax__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFMax__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 1901) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 1902) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 1903) ()) ) : SailM FPType )

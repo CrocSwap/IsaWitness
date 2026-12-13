@@ -122,7 +122,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_RouteToSErrorOffset (target_el : (BitVec 2)) : SailM Bool := do
+noncomputable def AArch64_RouteToSErrorOffset (target_el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (HaveDoubleFaultExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -179,7 +179,7 @@ def AArch64_RouteToSErrorOffset (target_el : (BitVec 2)) : SailM Bool := do
       (pure ((ease_bit == 1#1))))
 
 
-def AArch64_SyncExternalAbortTarget (fault : FaultRecord) : SailM (BitVec 2) := do
+noncomputable def AArch64_SyncExternalAbortTarget (fault : FaultRecord) : SailM (BitVec 2) := do
   let route_to_el3 ← (( do (undefined_bool_at (← occLabel 866) ()) ) : SailM Bool )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let route_to_el3 ← (( do
@@ -370,7 +370,7 @@ def AArch64_SyncExternalAbortTarget (fault : FaultRecord) : SailM (BitVec 2) := 
               throw Error.Exit)))
 
 
-def IsFullA64Enabled (_ : Unit) : SailM Bool := SailME.run do
+noncomputable def IsFullA64Enabled (_ : Unit) : SailM Bool := SailME.run do
   let w__0 ← (( do (HaveSMEFullA64 ()) ) : SailME Bool Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -445,7 +445,7 @@ def IsFullA64Enabled (_ : Unit) : SailM Bool := SailME.run do
       (pure (true)))
 
 
-def CNTP_CTL_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def CNTP_CTL_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_CNTP_CTL_Type (← occLabel 1159) ()) ) : SailM CNTP_CTL_Type )
   let w__2 ← (( do
     if ((← do
@@ -464,7 +464,7 @@ def CNTP_CTL_read (_ : Unit) : SailM (BitVec 32) := do
       (CNTP_CTL_NS_read ()))
 
 
-def CNTP_CTL_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def CNTP_CTL_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : CNTP_CTL_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -483,7 +483,7 @@ def CNTP_CTL_write (value_name : (BitVec 32)) : SailM Unit := do
       (CNTP_CTL_NS_write r))
 
 
-def CNTP_CVAL_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def CNTP_CVAL_read (_ : Unit) : SailM (BitVec 64) := do
   let r ← (( do (undefined_CNTP_CVAL_Type (← occLabel 1162) ()) ) : SailM CNTP_CVAL_Type )
   let w__2 ← (( do
     if ((← do
@@ -502,7 +502,7 @@ def CNTP_CVAL_read (_ : Unit) : SailM (BitVec 64) := do
       (CNTP_CVAL_NS_read ()))
 
 
-def AArch64_CheckTimerConditions (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckTimerConditions (_ : Unit) : SailM Unit := do
   let status ← (( do (undefined_bool_at (.site 1174) ()) ) : SailM Bool )
   let offset ← (( do (undefined_bitvector_at (.site 1175) 64) ) : SailM (BitVec 64) )
   let imask ← (( do (undefined_bitvector_at (.site 1176) 1) ) : SailM (BitVec 1) )

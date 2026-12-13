@@ -123,7 +123,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IFAR_S_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def IFAR_S_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : IFAR_Type := value_name
   let w__0 ← (( do (HaveEL EL2) ) : SailM Bool )
   if (w__0 : Bool)
@@ -138,7 +138,7 @@ def IFAR_S_write (value_name : (BitVec 32)) : SailM Unit := do
   writeReg _IFAR_S r
 
 
-def ReportAsGPCException (fault : FaultRecord) : SailM Bool := do
+noncomputable def ReportAsGPCException (fault : FaultRecord) : SailM Bool := do
   let w__0 ← (( do (HaveRME ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:15091.20-15091.21"
   ArmFull.assert ((BEq.beq fault.statuscode Fault_GPCFOnWalk) || (BEq.beq fault.statuscode
@@ -163,7 +163,7 @@ def ReportAsGPCException (fault : FaultRecord) : SailM Bool := do
       (undefined_bool_at (← occLabel 879) ()))
 
 
-def EncodePARAttrs (memattrs : MemoryAttributes) : SailM (BitVec 8) := SailME.run do
+noncomputable def EncodePARAttrs (memattrs : MemoryAttributes) : SailM (BitVec 8) := SailME.run do
   let result ← (( do (undefined_bitvector_at (← occLabel 1188) 8) ) : SailME (BitVec 8)
     (BitVec 8) )
   let w__1 ← (( do
@@ -253,7 +253,7 @@ def EncodePARAttrs (memattrs : MemoryAttributes) : SailM (BitVec 8) := SailME.ru
           (pure (result))))
 
 
-def WalkMemAttrs (sh : (BitVec 2)) (irgn : (BitVec 2)) (orgn : (BitVec 2)) : SailM MemoryAttributes := do
+noncomputable def WalkMemAttrs (sh : (BitVec 2)) (irgn : (BitVec 2)) (orgn : (BitVec 2)) : SailM MemoryAttributes := do
   let walkmemattrs ← (( do (undefined_MemoryAttributes (← occLabel 1216) ()) ) : SailM
     MemoryAttributes )
   let walkmemattrs : MemoryAttributes := { walkmemattrs with memtype := MemType_Normal }
@@ -273,7 +273,7 @@ def WalkMemAttrs (sh : (BitVec 2)) (irgn : (BitVec 2)) (orgn : (BitVec 2)) : Sai
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def S1ConstrainUnpredictableRESMAIR (attr : (BitVec 8)) (s1aarch64 : Bool) : SailM Bool := do
+noncomputable def S1ConstrainUnpredictableRESMAIR (attr : (BitVec 8)) (s1aarch64 : Bool) : SailM Bool := do
   let b__0 := attr
   if ((((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb b__0 7 4)) == (0x0#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
            b__0 1 0)) == (0b01#2 : (BitVec 2)))) : Bool)
@@ -326,7 +326,7 @@ def S1ConstrainUnpredictableRESMAIR (attr : (BitVec 8)) (s1aarch64 : Bool) : Sai
               else false))))
 
 
-def S2MemTagType (s2_memattrs : MemoryAttributes) (s1_tagtype : MemTagType) : SailM MemTagType := do
+noncomputable def S2MemTagType (s2_memattrs : MemoryAttributes) (s1_tagtype : MemTagType) : SailM MemTagType := do
   let w__0 ← (( do (HaveMTE2Ext ()) ) : SailM Bool )
   let w__1 : MemTagType :=
     if ((! w__0) : Bool)
@@ -343,7 +343,7 @@ def S2MemTagType (s2_memattrs : MemoryAttributes) (s1_tagtype : MemTagType) : Sa
 
 
 /-- Type quantifiers: k_s2aarch64 : Bool -/
-def S2DecodeMemAttrs (attr : (BitVec 4)) (sh : (BitVec 2)) (s2aarch64 : Bool) : SailM MemoryAttributes := do
+noncomputable def S2DecodeMemAttrs (attr : (BitVec 4)) (sh : (BitVec 2)) (s2aarch64 : Bool) : SailM MemoryAttributes := do
   let memattrs ← (( do (undefined_MemoryAttributes (← occLabel 1220) ()) ) : SailM
     MemoryAttributes )
   let b__0 := attr
@@ -410,14 +410,14 @@ def S2DecodeMemAttrs (attr : (BitVec 4)) (sh : (BitVec 2)) (s2aarch64 : Bool) : 
   (pure (memattrs))
 
 
-def AbovePPS (address : (BitVec 56)) : SailM Bool := do
+noncomputable def AbovePPS (address : (BitVec 56)) : SailM Bool := do
   let pps ← (( do (DecodePPS ()) ) : SailM Int )
   (pure (if ((pps ≥b 56) : Bool)
     then false
     else (! (is_zero_subrange address 55 pps))))
 
 
-def GPICheck (paspace : PASpace) (gpi : (BitVec 4)) : SailM Bool := do
+noncomputable def GPICheck (paspace : PASpace) (gpi : (BitVec 4)) : SailM Bool := do
   let questionMark := gpi
   if ((questionMark == GPT_NoAccess) : Bool)
   then (pure (false))
@@ -451,7 +451,7 @@ def GPICheck (paspace : PASpace) (gpi : (BitVec 4)) : SailM Bool := do
                           (undefined_bool_at (← occLabel 1225) ())))))))
 
 
-def GPIValid (gpi : (BitVec 4)) : SailM Bool := do
+noncomputable def GPIValid (gpi : (BitVec 4)) : SailM Bool := do
   if ((gpi == GPT_Secure) : Bool)
   then
     (do
@@ -460,11 +460,11 @@ def GPIValid (gpi : (BitVec 4)) : SailM Bool := do
     (pure (((gpi == GPT_NoAccess) || ((gpi == GPT_NonSecure) || ((gpi == GPT_Root) || ((gpi == GPT_Realm) || (gpi == GPT_Any)))))))
 
 
-def GPTTLBLookup (pa : (BitVec 56)) (pgs : PGSe) : SailM GPTTLBLine := do
+noncomputable def GPTTLBLookup (pa : (BitVec 56)) (pgs : PGSe) : SailM GPTTLBLine := do
   (__UNKNOWN_GPTTLBLine ())
 
 
-def AArch64_MaxTxSZ (tgx : TGx) : SailM Int := do
+noncomputable def AArch64_MaxTxSZ (tgx : TGx) : SailM Int := do
   let w__0 ← (( do (HaveSmallTranslationTableExt ()) ) : SailM Bool )
   let w__1 : Int :=
     if (w__0 : Bool)
@@ -477,7 +477,7 @@ def AArch64_MaxTxSZ (tgx : TGx) : SailM Int := do
   (pure (w__1))
 
 
-def AArch64_S1MinTxSZ (regime : Regime) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) : SailM Int := do
+noncomputable def AArch64_S1MinTxSZ (regime : Regime) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) : SailM Int := do
   let w__1 ← (( do
     (pure ((← do
           (Have56BitVAExt ())) && ((d128 == 1#1) : Bool))) ) : SailM Bool )
@@ -501,7 +501,7 @@ def AArch64_S1MinTxSZ (regime : Regime) (d128 : (BitVec 1)) (ds : (BitVec 1)) (t
 
 
 /-- Type quantifiers: k_isqarma3 : Bool -/
-def ComputePACQARMA (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) (isqarma3 : Bool) : SailM (BitVec 64) := do
+noncomputable def ComputePACQARMA (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) (isqarma3 : Bool) : SailM (BitVec 64) := do
   let roundkey ← (( do (undefined_bitvector_at (← occLabel 1290) 64) ) : SailM (BitVec 64) )
   let Alpha : (BitVec 64) := 0xC0AC29B7C97C50DD#64
   let iterations : Int := 2
@@ -638,7 +638,7 @@ def ComputePACQARMA (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVe
 
 
 /-- Type quantifiers: k_isgeneric : Bool -/
-def UsePACIMP (isgeneric : Bool) : SailM Bool := do
+noncomputable def UsePACIMP (isgeneric : Bool) : SailM Bool := do
   if (isgeneric : Bool)
   then
     (do
@@ -649,7 +649,7 @@ def UsePACIMP (isgeneric : Bool) : SailM Bool := do
 
 
 /-- Type quantifiers: k_isgeneric : Bool -/
-def UsePACQARMA3 (isgeneric : Bool) : SailM Bool := do
+noncomputable def UsePACQARMA3 (isgeneric : Bool) : SailM Bool := do
   if (isgeneric : Bool)
   then
     (do
@@ -660,7 +660,7 @@ def UsePACQARMA3 (isgeneric : Bool) : SailM Bool := do
 
 
 /-- Type quantifiers: k_isgeneric : Bool -/
-def UsePACQARMA5 (isgeneric : Bool) : SailM Bool := do
+noncomputable def UsePACQARMA5 (isgeneric : Bool) : SailM Bool := do
   if (isgeneric : Bool)
   then
     (do
@@ -670,7 +670,7 @@ def UsePACQARMA5 (isgeneric : Bool) : SailM Bool := do
       (HavePACQARMA5Auth ()))
 
 
-def AArch64_ResetGeneralRegisters (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_ResetGeneralRegisters (_ : Unit) : SailM Unit := do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := 30
   (do
@@ -683,7 +683,7 @@ def AArch64_ResetGeneralRegisters (_ : Unit) : SailM Unit := do
     (pure loop_vars))
 
 
-def AArch64_ResetSpecialRegisters (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_ResetSpecialRegisters (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (__UNKNOWN_bits 64) ) : SailM (BitVec 64) )
   writeReg SP_EL0 w__0
   let w__1 ← (( do (__UNKNOWN_bits 64) ) : SailM (BitVec 64) )
@@ -738,7 +738,7 @@ def AArch64_ResetSpecialRegisters (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: alignment : Int, size : Int -/
-def AllInAlignedQuantity (address : (BitVec 64)) (size : Int) (alignment : Int) : SailM Bool := do
+noncomputable def AllInAlignedQuantity (address : (BitVec 64)) (size : Int) (alignment : Int) : SailM Bool := do
   ArmFull.assert (size ≤b alignment) "sail-inputs/03-v8_base.sail:22745.28-22745.29"
   (pure (((Align_bits (BitVec.subInt (BitVec.addInt address size) 1) alignment) == (Align_bits
         address alignment))))

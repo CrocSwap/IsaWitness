@@ -3,7 +3,7 @@ public import Sail.Attr
 public import Sail.Common
 
 public import Std.Data.ExtDHashMap
-public import Std.Data.ExtHashMap public meta import ArmCert.BuildTools.ExposedRepr public meta import ArmCert.BuildTools.ExposedHashable set_option backward.proofsInPublic true @[expose] public section
+public import Std.Data.ExtHashMap set_option backward.proofsInPublic true @[expose] public section
 
 namespace Sail.ConcurrencyInterfaceV1
 
@@ -21,7 +21,7 @@ inductive ChoiceLabel where
   | occ (n k : Nat)
   | child (parent : ChoiceLabel) (i : Nat)
   | anon (k : Nat)
-  deriving DecidableEq, Hashable, Repr, Inhabited
+  deriving DecidableEq, Hashable, Inhabited
 
 structure ChoiceSource where
   (α : Type)
@@ -83,7 +83,7 @@ inductive Access_variety where
   | AV_plain
   | AV_exclusive
   | AV_atomic_rmw
-  deriving Inhabited, DecidableEq, Repr
+  deriving Inhabited, DecidableEq
 
 export Access_variety (AV_plain AV_exclusive AV_atomic_rmw)
 
@@ -91,21 +91,20 @@ inductive Access_strength where
   | AS_normal
   | AS_rel_or_acq
   | AS_acq_rcpc
-  deriving Inhabited, DecidableEq, Repr
+  deriving Inhabited, DecidableEq
 
 export Access_strength(AS_normal AS_rel_or_acq AS_acq_rcpc)
 
 structure Explicit_access_kind where
   variety : Access_variety
   strength : Access_strength
-deriving Repr
 
 inductive Access_kind (arch : Type) where
   | AK_explicit (_ : Explicit_access_kind)
   | AK_ifetch (_ : Unit)
   | AK_ttw (_ : Unit)
   | AK_arch (_ : arch)
-  deriving Inhabited, Repr
+  deriving Inhabited
 
 export Access_kind(AK_explicit AK_ifetch AK_ttw AK_arch)
 
@@ -118,7 +117,7 @@ structure Mem_read_request
   translation : ts
   size : Int
   tag : Bool
-  deriving Inhabited, Repr
+  deriving Inhabited
 
 structure Mem_write_request
   (n : Nat) (vasize : Nat) (pa : Type) (ts : Type) (arch_ak : Type) where
@@ -129,7 +128,7 @@ structure Mem_write_request
   size : Int
   value : (Option (BitVec (8 * n)))
   tag : (Option Bool)
-  deriving Inhabited, Repr
+  deriving Inhabited
 
 /-- The trivial architecture (every parameter `Unit`), for models without `instantiation`s. -/
 def Arch.trivial : Arch where
@@ -267,7 +266,6 @@ namespace PreSail
 
 variable [Arch]
 
-@[simp_sail]
 def sailTryCatch (e : PreSailM Regs c ue α) (h : ue → PreSailM Regs c ue α) :
     PreSailM Regs c ue α :=
   EStateM.tryCatch e fun e =>
@@ -275,7 +273,6 @@ def sailTryCatch (e : PreSailM Regs c ue α) (h : ue → PreSailM Regs c ue α) 
     | .User u => h u
     | _ => EStateM.throw e
 
-@[simp_sail]
 def sailThrow (e : ue) : PreSailM Regs c ue α := EStateM.throw (.User e)
 
 def choose (p : Sail.Primitive) : PreSailM Regs c ue p.reflect :=
@@ -355,25 +352,20 @@ def internal_pick {α : Type} : List α → PreSailM Regs c ue α
     let idx ← choose <| .fin (as.length)
     pure <| (a :: as).get idx
 
-@[simp_sail]
 def writeReg (r : RegisterRef Regs α) (v : α) : PreSailM Regs c ue PUnit :=
   modify fun s => { s with regs := r.set v s.regs }
 
 /-- Total: every register always has a value (the structured register file has no missing keys). -/
-@[simp_sail]
 def readReg (r : RegisterRef Regs α) : PreSailM Regs c ue α := do
   pure (r.get (← get).regs)
 
-@[simp_sail]
 def readRegRef (reg_ref : RegisterRef Regs α) : PreSailM Regs c ue α :=
   readReg reg_ref
 
-@[simp_sail]
 def writeRegRef (reg_ref : RegisterRef Regs α) (a : α) :
   PreSailM Regs c ue Unit :=
   writeReg reg_ref a
 
-@[simp_sail]
 def reg_deref (reg_ref : RegisterRef Regs α) : PreSailM Regs c ue α :=
   readRegRef reg_ref
 
@@ -383,39 +375,32 @@ theorem readReg_apply (r : RegisterRef Regs α) (s : SequentialState Regs c) :
 theorem writeReg_apply (r : RegisterRef Regs α) (v : α) (s : SequentialState Regs c) :
     (writeReg r v : PreSailM Regs c ue PUnit) s = .ok ⟨⟩ { s with regs := r.set v s.regs } := rfl
 
-@[simp_sail]
 def assert (p : Bool) (s : String) : PreSailM Regs c ue Unit :=
   if p then pure () else throw (.Assertion s)
 
-@[simp_sail]
 def writeByte (addr : Nat) (value : BitVec 8) : PreSailM Regs c ue PUnit := do
   modify fun s => { s with mem := s.mem.insert addr value }
 
-@[simp_sail]
 def writeBytes (addr : Nat) (value : BitVec (8 * n)) : PreSailM Regs c ue Bool := do
   let list := List.ofFn (λ i : Fin n => (addr + i.val, value.extractLsb' (8 * i.val) 8))
   List.forM list (λ (a, v) => writeByte a v)
   pure true
 
-@[simp_sail]
 def writeByteVec (addr : Nat) (value : Vector (BitVec 8) n) : PreSailM Regs c ue Bool := do
   let list := List.ofFn (λ i : Fin n => (addr + i.val, value[i]))
   List.forM list (λ (a, v) => writeByte a v)
   pure true
 
-@[simp_sail]
 def write_ram (addr_size data_size : Nat) (_hex_ram addr : BitVec addr_size) (value : BitVec (8 * data_size)) :
     PreSailM Regs c ue Unit := do
   let _ ← writeBytes addr.toNat value
   pure ()
 
-@[simp_sail]
 def readByte (addr : Nat) : PreSailM Regs c ue (BitVec 8) := do
   let .some s := (← get).mem.get? addr
     | throw (.OutOfMemoryRange addr)
   pure s
 
-@[simp_sail]
 def readBytes (size : Nat) (addr : Nat) : PreSailM Regs c ue ((BitVec (8 * size)) × Option Bool) :=
   match size with
   | 0 => pure (default, none)
@@ -458,7 +443,6 @@ theorem readBytes_state (n addr : Nat) (s : SequentialState Regs c) :
         · exact .inl ⟨_, rfl⟩
         · exact .inr ⟨_, rfl⟩
       · exact .inr ⟨_, rfl⟩
-@[simp_sail]
 def readBytesVec (size : Nat) (addr : Nat) :
     PreSailM Regs c ue ((Vector (BitVec 8) size) × Vector Bool nt) :=
   match size with
@@ -472,11 +456,9 @@ def readBytesVec (size : Nat) (addr : Nat) :
     return (bytes.push b, bool)
 
 /-- Fork (H3): append an event to the log; nothing else changes. -/
-@[simp_sail]
 def logEvent (e : Event) : PreSailM Regs c ue Unit :=
   modify fun s => { s with events := s.events.push e }
 
-@[simp_sail]
 def sail_mem_write (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak) : PreSailM Regs c ue (Result (Option Bool) Arch.abort) := do
   let addr := req.pa.toNat
   logEvent (.memWrite addr n (req.va.map (·.toNat)) req.access_kind req.value req.tag)
@@ -485,28 +467,19 @@ def sail_mem_write (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.ar
     | none => pure true
   pure (.Ok (some b))
 
-@[simp_sail]
 def sail_mem_read (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak) : PreSailM Regs c ue (Result ((BitVec (8 * n)) × (Option Bool)) Arch.abort) := do
   let addr := req.pa.toNat
   logEvent (.memRead addr n (req.va.map (·.toNat)) req.access_kind req.tag)
   let value ← readBytes n addr
   pure (.Ok value)
 
-@[simp_sail]
 def sail_barrier (b : Arch.barrier) : PreSailM Regs c ue Unit := logEvent (.barrier b)
-@[simp_sail]
 def sail_barrier_ext {β : Type} [Repr β] (b : β) : PreSailM Regs c ue Unit := logEvent (.barrierExt (reprStr b))
-@[simp_sail]
 def sail_cache_op (op : Arch.cache_op) : PreSailM Regs c ue Unit := logEvent (.cacheOp op)
-@[simp_sail]
 def sail_tlbi (op : Arch.tlb_op) : PreSailM Regs c ue Unit := logEvent (.tlbi op)
-@[simp_sail]
 def sail_translation_start (ts : Arch.trans_start) : PreSailM Regs c ue Unit := logEvent (.translationStart ts)
-@[simp_sail]
 def sail_translation_end (te : Arch.trans_end) : PreSailM Regs c ue Unit := logEvent (.translationEnd te)
-@[simp_sail]
 def sail_take_exception (f : Arch.fault) : PreSailM Regs c ue Unit := logEvent (.takeException f)
-@[simp_sail]
 def sail_return_exception (pa : Arch.pa) : PreSailM Regs c ue Unit := logEvent (.returnException pa)
 
 /-! Fork (H3): state-passing equations. Each hook only appends its event, so `eraseEvents` of the
@@ -546,16 +519,13 @@ theorem sail_mem_write_eq (req : Mem_write_request n vasize (BitVec pa_size) ts 
             | none => pure true
           pure (.Ok (some b))) := rfl
 
-@[simp_sail]
 def read_ram (addr_size data_size : Nat) (_hex_ram addr : BitVec addr_size) : PreSailM Regs c ue (BitVec (8 * data_size)) := do
   let ⟨bytes, _⟩ ← readBytes data_size addr.toNat
   pure bytes
 
-@[simp_sail]
 def cycle_count (_ : Unit) : PreSailM Regs c ue Unit :=
   modify fun s => { s with cycleCount := s.cycleCount + 1 }
 
-@[simp_sail]
 def get_cycle_count (_ : Unit) : PreSailM Regs c ue Nat := do
   pure (← get).cycleCount
 
@@ -571,7 +541,6 @@ def print_bits_effect {w : Nat} (str : String) (x : BitVec w) : PreSailM Regs c 
 def print_endline_effect (str : String) : PreSailM Regs c ue Unit :=
   print_effect s!"{str}\n"
 
-@[simp_sail]
 def sailTryCatchE (e : ExceptT β (PreSailM Regs c ue) α) (h : ue → ExceptT β (PreSailM Regs c ue) α) : ExceptT β (PreSailM Regs c ue) α :=
   EStateM.tryCatch e fun e =>
     match e with

@@ -119,7 +119,7 @@ open ATAccess
   m ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ da ∧ da ≤ 31 ∧ (is_VL VL) -/
-def execute_MLA_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_MLA_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -190,7 +190,7 @@ def execute_MLA_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat
   m ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ da ∧ da ≤ 31 ∧ (is_VL VL) -/
-def execute_MLS_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_MLS_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -256,7 +256,7 @@ def execute_MLS_Z_P_ZZZ__ (VL : Nat) (da : Nat) (esize : Nat) (g : Nat) (m : Nat
 
 /-- Type quantifiers: VL : Nat, d : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_MOVPRFX_Z_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_MOVPRFX_Z_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -269,7 +269,7 @@ def execute_MOVPRFX_Z_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_MOVPRFX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (merging : Bool) (n : Nat) : SailM Unit := do
+noncomputable def execute_MOVPRFX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (merging : Bool) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -320,7 +320,7 @@ def execute_MOVPRFX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (mergin
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, g : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ g ∧ g ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_CNTP_R_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_CNTP_R_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -356,7 +356,7 @@ def execute_CNTP_R_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_REV_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_REV_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -371,7 +371,7 @@ def execute_REV_P_P__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit 
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_TRN1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_TRN1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -411,7 +411,7 @@ def execute_TRN1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_TRN2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_TRN2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -451,7 +451,7 @@ def execute_TRN2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_UZP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_UZP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -498,7 +498,7 @@ def execute_UZP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_UZP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_UZP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -545,7 +545,7 @@ def execute_UZP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_ZIP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_ZIP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -586,7 +586,7 @@ def execute_ZIP1_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
   0 ≤ n ∧
   n ≤ 15 ∧
   0 ≤ m ∧ m ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_ZIP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_ZIP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -625,7 +625,7 @@ def execute_ZIP2_P_PP__ (VL : Nat) (d : Nat) (esize : Nat) (m : Nat) (n : Nat) (
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_REV_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_REV_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -638,7 +638,7 @@ def execute_REV_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit 
   n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_TBL_Z_ZZ_1 (VL : Nat) (d : Nat) (double_table : Bool) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_TBL_Z_ZZ_1 (VL : Nat) (d : Nat) (double_table : Bool) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -697,7 +697,7 @@ def execute_TBL_Z_ZZ_1 (VL : Nat) (d : Nat) (double_table : Bool) (esize : Nat) 
   n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_TBL_Z_ZZ_2 (VL : Nat) (d : Nat) (double_table : Bool) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_TBL_Z_ZZ_2 (VL : Nat) (d : Nat) (double_table : Bool) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

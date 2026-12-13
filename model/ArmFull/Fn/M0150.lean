@@ -112,7 +112,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_aarch32_instrs_YIELD_T2enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_YIELD_T2enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -121,7 +121,7 @@ def decode_aarch32_instrs_YIELD_T2enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_SEVL_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEVL_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -131,7 +131,7 @@ def decode_aarch32_instrs_SEVL_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := d
   else (pure (()))
 
 
-def decode_aarch32_instrs_SEVL_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEVL_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -140,7 +140,7 @@ def decode_aarch32_instrs_SEVL_T1enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_SEVL_T2enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEVL_T2enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -149,7 +149,7 @@ def decode_aarch32_instrs_SEVL_T2enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_CSDB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_CSDB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -162,7 +162,7 @@ def decode_aarch32_instrs_CSDB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := d
   else (pure (()))
 
 
-def decode_aarch32_instrs_SSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -171,7 +171,7 @@ def decode_aarch32_instrs_SSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_PSSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PSSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -180,7 +180,7 @@ def decode_aarch32_instrs_PSSBB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def sail_model_init (x_0 : Unit) : SailM Unit := do
+noncomputable def sail_model_init (x_0 : Unit) : SailM Unit := do
   writeReg FEAT_AA32EL0_IMPLEMENTED true
   writeReg FEAT_AA32EL1_IMPLEMENTED false
   writeReg FEAT_AA32EL2_IMPLEMENTED false
@@ -567,47 +567,47 @@ def sail_model_init (x_0 : Unit) : SailM Unit := do
 
 /-- Type quantifiers: k_n : Nat, hi : Int, lo : Int, l' : Int, k_n ≥ 0 ∧
   (Sail.Int.toNatChecked ((((hi : Int) -i (lo : Int)) +i (1 : Int)) +i (l' : Int))) ≥ 0 -/
-def subrange_zeros_concat (xs : (BitVec k_n)) (hi : Int) (lo : Int) (l' : Int) : (BitVec (Sail.Int.toNatChecked ((((hi : Int) -i (lo : Int)) +i (1 : Int)) +i (l' : Int)))) :=
+noncomputable def subrange_zeros_concat (xs : (BitVec k_n)) (hi : Int) (lo : Int) (l' : Int) : (BitVec (Sail.Int.toNatChecked ((((hi : Int) -i (lo : Int)) +i (1 : Int)) +i (l' : Int)))) :=
   (Sail.BitVec.castWidth (slice_zeros_concat xs lo ((hi -i lo) +i 1) l'))
 
 
 /-- Type quantifiers: lo : Int, hi : Int, n : Nat, n ≥ 0 -/
-def set_subrange_zeros {n : _} (xs : (BitVec n)) (hi : Int) (lo : Int) : (BitVec n) :=
+noncomputable def set_subrange_zeros {n : _} (xs : (BitVec n)) (hi : Int) (lo : Int) : (BitVec n) :=
   (Sail.BitVec.castWidth (set_slice_zeros (n := n) (Sail.BitVec.castWidth xs) lo ((hi -i lo) +i 1)))
 
 
 /-- Type quantifiers: j : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def zext_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) : (BitVec m) :=
+noncomputable def zext_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) : (BitVec m) :=
   (Sail.BitVec.castWidth (zext_slice (m := m) xs j ((i -i j) +i 1)))
 
 
 /-- Type quantifiers: j : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def sext_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) : (BitVec m) :=
+noncomputable def sext_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) : (BitVec m) :=
   (Sail.BitVec.castWidth (sext_slice (m := m) xs j ((i -i j) +i 1)))
 
 
 /-- Type quantifiers: shift : Int, l : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def place_slice_signed {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (shift : Int) : (BitVec m) :=
+noncomputable def place_slice_signed {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (shift : Int) : (BitVec m) :=
   (Sail.BitVec.castWidth ((sext_slice (m := m) xs i l) <<< shift))
 
 
 /-- Type quantifiers: i : Int, n1 : Nat, s1 : Nat, e1 : Nat, s2 : Nat, e2 : Nat, 0 ≤ e1 ∧
   e1 ≤ s1 ∧ s1 < n1 ∧ 0 ≤ e2 ∧ e2 ≤ s2 ∧ (s1 - e1) = (s2 - e2) -/
-def vector_update_subrange_from_integer_subrange {n1 : _} (v1 : (BitVec n1)) (s1 : Nat) (e1 : Nat) (i : Int) (s2 : Nat) (e2 : Nat) : (BitVec n1) :=
+noncomputable def vector_update_subrange_from_integer_subrange {n1 : _} (v1 : (BitVec n1)) (s1 : Nat) (e1 : Nat) (i : Int) (s2 : Nat) (e2 : Nat) : (BitVec n1) :=
   let v2 : (BitVec n1) := (Sail.BitVec.castWidth (get_slice_int n1 i e2))
   (Sail.BitVec.castWidth (vector_update_subrange_from_subrange (n := n1) (Sail.BitVec.castWidth v1)
     s1 e1 v2 (Sail.Int.toNatChecked ((s2 -i e2))) 0))
 
 
 /-- Type quantifiers: k_N : Nat, 1 ≤ (k_N - 1) -/
-def CountLeadingSignBits (x : (BitVec k_N)) : Int :=
+noncomputable def CountLeadingSignBits (x : (BitVec k_N)) : Int :=
   (CountLeadingZeroBits
     ((Sail.BitVec.castWidth (m := (k_N - 1)) (Sail.BitVec.extractLsb x
         (Sail.Int.toNatChecked (((Sail.BitVec.length x) -i 1))) 1)) ^^^ (Sail.BitVec.castWidth (Sail.BitVec.extractLsb
         x (Sail.Int.toNatChecked (((Sail.BitVec.length x) -i 2))) 0))))
 
 
-def C27cEnsureDebugConfig (_ : Unit) : SailM Unit := do
+noncomputable def C27cEnsureDebugConfig (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (Havev8p9Debug ())) : Bool)
@@ -681,11 +681,11 @@ def C27cEnsureDebugConfig (_ : Unit) : SailM Unit := do
   ArmFull.assert w__17 "sail-inputs/29-armcert-c27c.sail:70.76-70.77"
 
 
-def __UNKNOWN_AccessDescriptor (_ : Unit) : SailM AccessDescriptor := do
+noncomputable def __UNKNOWN_AccessDescriptor (_ : Unit) : SailM AccessDescriptor := do
   (undefined_AccessDescriptor (← occLabel 118) ())
 
 
-def undefined_FaultRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM FaultRecord := do
+noncomputable def undefined_FaultRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM FaultRecord := do
   let w__0 ← (( do (undefined_Fault (ℓ.child 0) ()) ) : SailM Fault )
   let w__1 ← (( do (undefined_AccessDescriptor (ℓ.child 1) ()) ) : SailM AccessDescriptor )
   let w__2 ← (( do (undefined_FullAddress (ℓ.child 2) ()) ) : SailM FullAddress )
@@ -728,7 +728,7 @@ def undefined_FaultRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM FaultRecord := 
            debugmoe := w__19 }))
 
 
-def __UNKNOWN_TTWState (_ : Unit) : SailM TTWState := do
+noncomputable def __UNKNOWN_TTWState (_ : Unit) : SailM TTWState := do
   (undefined_TTWState (← occLabel 287) ())
 
 

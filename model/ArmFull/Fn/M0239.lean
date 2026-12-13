@@ -140,7 +140,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := 15
   (do
@@ -153,7 +153,7 @@ def AArch32_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
     (pure loop_vars))
 
 
-def decode_aarch32_instrs_PLD_l_A1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLD_l_A1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -164,7 +164,7 @@ def decode_aarch32_instrs_PLD_l_A1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12
   else (pure (()))
 
 
-def decode_aarch32_instrs_PLD_l_T1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLD_l_T1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -175,7 +175,7 @@ def decode_aarch32_instrs_PLD_l_T1enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12
   else (pure (()))
 
 
-def decode_aarch32_instrs_PLI_i_A1enc_A_txt (U : (BitVec 1)) (Rn : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLI_i_A1enc_A_txt (U : (BitVec 1)) (Rn : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -187,7 +187,7 @@ def decode_aarch32_instrs_PLI_i_A1enc_A_txt (U : (BitVec 1)) (Rn : (BitVec 4)) (
   else (pure (()))
 
 
-def decode_aarch32_instrs_PLI_i_T1enc_A_txt (Rn : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLI_i_T1enc_A_txt (Rn : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -202,7 +202,7 @@ def decode_aarch32_instrs_PLI_i_T1enc_A_txt (Rn : (BitVec 4)) (imm12 : (BitVec 1
   else (pure (()))
 
 
-def decode_aarch32_instrs_PLI_i_T2enc_A_txt (Rn : (BitVec 4)) (imm8 : (BitVec 8)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLI_i_T2enc_A_txt (Rn : (BitVec 4)) (imm8 : (BitVec 8)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -217,7 +217,7 @@ def decode_aarch32_instrs_PLI_i_T2enc_A_txt (Rn : (BitVec 4)) (imm8 : (BitVec 8)
   else (pure (()))
 
 
-def decode_aarch32_instrs_PLI_i_T3enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PLI_i_T3enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -229,12 +229,12 @@ def decode_aarch32_instrs_PLI_i_T3enc_A_txt (U : (BitVec 1)) (imm12 : (BitVec 12
   else (pure (()))
 
 
-def decode_aarch32_instrs_SETEND_A1enc_A_txt (E : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SETEND_A1enc_A_txt (E : (BitVec 1)) : SailM Unit := do
   let set_bigend : Bool := (E == 1#1)
   (execute_aarch32_instrs_SETEND_Op_A_txt set_bigend)
 
 
-def decode_aarch32_instrs_SETEND_T1enc_A_txt (E : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SETEND_T1enc_A_txt (E : (BitVec 1)) : SailM Unit := do
   let set_bigend : Bool := (E == 1#1)
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -243,7 +243,7 @@ def decode_aarch32_instrs_SETEND_T1enc_A_txt (E : (BitVec 1)) : SailM Unit := do
   (execute_aarch32_instrs_SETEND_Op_A_txt set_bigend)
 
 
-def execute_aarch32_instrs_DCPS1_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_DCPS1_Op_A_txt (_ : Unit) : SailM Unit := do
   let LR_svc ← (( do (undefined_bitvector_at (← occLabel 3793) 32) ) : SailM (BitVec 32) )
   let tge ← (( do (undefined_bitvector_at (← occLabel 3794) 1) ) : SailM (BitVec 1) )
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
@@ -399,7 +399,7 @@ def execute_aarch32_instrs_DCPS1_Op_A_txt (_ : Unit) : SailM Unit := do
   (UpdateEDSCRFields ())
 
 
-def execute_aarch32_instrs_DCPS2_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_DCPS2_Op_A_txt (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (Halted ()) ) : SailM Bool )
@@ -506,7 +506,7 @@ def execute_aarch32_instrs_DCPS2_Op_A_txt (_ : Unit) : SailM Unit := do
   (UpdateEDSCRFields ())
 
 
-def execute_aarch32_instrs_DCPS3_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_DCPS3_Op_A_txt (_ : Unit) : SailM Unit := do
   let from_secure ← (( do (undefined_bool_at (← occLabel 3795) ()) ) : SailM Bool )
   let sync_errors ← (( do (undefined_bool_at (← occLabel 3796) ()) ) : SailM Bool )
   let w__2 ← (( do
@@ -633,7 +633,7 @@ def execute_aarch32_instrs_DCPS3_Op_A_txt (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_Media (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA32_Media (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if (((((Sail.BitVec.castWidth (m := 7) (Sail.BitVec.extractLsb __opcode 27 21)) == (0b0111110#7 : (BitVec 7))) && ((Sail.BitVec.castWidth (m := 7) (Sail.BitVec.extractLsb
              __opcode 6 0)) == (0b0011111#7 : (BitVec 7)))) : Bool) : Bool)

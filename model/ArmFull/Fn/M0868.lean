@@ -127,13 +127,13 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: crm : Int, crn : Int, op0 : Int, op1 : Int, op2 : Int, t : Int, t2 : Int -/
-def AArch64_SysInstr128 (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch64_SysInstr128 (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (AArch64_AutoGen_SysOpsWrite128 w__0.EL (integer_subrange op0 1 0) (integer_subrange op1 2 0)
     (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t t2)
 
 
-def decode_aarch32_instrs_SVC_A1enc_A_txt (cond : (BitVec 4)) (imm24 : (BitVec 24)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SVC_A1enc_A_txt (cond : (BitVec 4)) (imm24 : (BitVec 24)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -144,7 +144,7 @@ def decode_aarch32_instrs_SVC_A1enc_A_txt (cond : (BitVec 4)) (imm24 : (BitVec 2
   else (pure (()))
 
 
-def decode_aarch32_instrs_SVC_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SVC_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -154,7 +154,7 @@ def decode_aarch32_instrs_SVC_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
   else (pure (()))
 
 
-def execute_aarch32_instrs_WFE_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_WFE_Op_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (IsEventRegisterSet ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -210,7 +210,7 @@ def execute_aarch32_instrs_WFE_Op_A_txt (_ : Unit) : SailM Unit := do
       (WaitForEvent localtimeout))
 
 
-def execute_aarch32_instrs_WFI_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_WFI_Op_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (InterruptPending ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -264,7 +264,7 @@ def execute_aarch32_instrs_WFI_Op_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_HVC_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_HVC_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
   ArmFull.assert (cond != 0b1111#4) "sail-inputs/14-instrs32.sail:40919.25-40919.26"
   if ((cond != 0b1110#4) : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -273,7 +273,7 @@ def decode_aarch32_instrs_HVC_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 1
   (execute_aarch32_instrs_HVC_Op_AS_txt imm16)
 
 
-def decode_aarch32_instrs_HVC_T1enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_HVC_T1enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
   let imm16 : (BitVec 16) := (imm4 +++ imm12)
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -282,7 +282,7 @@ def decode_aarch32_instrs_HVC_T1enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 1
   (execute_aarch32_instrs_HVC_Op_AS_txt imm16)
 
 
-def decode_aarch32_instrs_SMC_A1enc_AS_txt (cond : (BitVec 4)) (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SMC_A1enc_AS_txt (cond : (BitVec 4)) (imm4 : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -292,7 +292,7 @@ def decode_aarch32_instrs_SMC_A1enc_AS_txt (cond : (BitVec 4)) (imm4 : (BitVec 4
   else (pure (()))
 
 
-def decode_aarch32_instrs_SMC_T1enc_AS_txt (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SMC_T1enc_AS_txt (imm4 : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -312,7 +312,7 @@ def decode_aarch32_instrs_SMC_T1enc_AS_txt (imm4 : (BitVec 4)) : SailM Unit := d
   else (pure (()))
 
 
-def decode_abs_aarch64_instrs_integer_arithmetic_unary_abs (Rd : (BitVec 5)) (Rn : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_abs_aarch64_instrs_integer_arithmetic_unary_abs (Rd : (BitVec 5)) (Rn : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveCSSC ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -329,7 +329,7 @@ def decode_abs_aarch64_instrs_integer_arithmetic_unary_abs (Rd : (BitVec 5)) (Rn
         (Sail.Int.toNatChecked (datasize)) (Sail.Int.toNatChecked (n))))
 
 
-def decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -345,7 +345,7 @@ def decode_adc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5))
     setflags sub_op)
 
 
-def decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -361,7 +361,7 @@ def decode_adcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)
     setflags sub_op)
 
 
-def decode_sbc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sbc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -377,7 +377,7 @@ def decode_sbc_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5))
     setflags sub_op)
 
 
-def decode_sbcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sbcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -393,7 +393,7 @@ def decode_sbcs_aarch64_instrs_integer_arithmetic_add_sub_carry (Rd : (BitVec 5)
     setflags sub_op)
 
 
-def decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -426,7 +426,7 @@ def decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg
             sub_op)))
 
 
-def decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -459,7 +459,7 @@ def decode_adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedre
             sub_op)))
 
 
-def decode_sub_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sub_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -492,7 +492,7 @@ def decode_sub_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg
             sub_op)))
 
 
-def decode_subs_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_subs_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rm : (BitVec 5)) (shift : (BitVec 2)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -525,7 +525,7 @@ def decode_subs_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedre
             sub_op)))
 
 
-def decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let datasize : Int :=
@@ -551,7 +551,7 @@ def decode_add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (R
     setflags sub_op)
 
 
-def decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let datasize : Int :=
@@ -577,7 +577,7 @@ def decode_adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (
     setflags sub_op)
 
 
-def decode_sub_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sub_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let datasize : Int :=
@@ -603,7 +603,7 @@ def decode_sub_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (R
     setflags sub_op)
 
 
-def decode_subs_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_subs_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (sh : (BitVec 1)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let datasize : Int :=
@@ -629,7 +629,7 @@ def decode_subs_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate (
     setflags sub_op)
 
 
-def decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -654,7 +654,7 @@ def decode_add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg 
         (Sail.Int.toNatChecked (n)) setflags (Sail.Int.toNatChecked (shift)) sub_op))
 
 
-def decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -679,7 +679,7 @@ def decode_adds_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg
         (Sail.Int.toNatChecked (n)) setflags (Sail.Int.toNatChecked (shift)) sub_op))
 
 
-def decode_sub_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sub_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -704,7 +704,7 @@ def decode_sub_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg 
         (Sail.Int.toNatChecked (n)) setflags (Sail.Int.toNatChecked (shift)) sub_op))
 
 
-def decode_subs_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_subs_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm3 : (BitVec 3)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (S : (BitVec 1)) (op : (BitVec 1)) (sf : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -729,7 +729,7 @@ def decode_subs_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg
         (Sail.Int.toNatChecked (n)) setflags (Sail.Int.toNatChecked (shift)) sub_op))
 
 
-def decode_addg_aarch64_instrs_integer_tags_mcaddtag (Xd : (BitVec 5)) (Xn : (BitVec 5)) (uimm4 : (BitVec 4)) (op3 : (BitVec 2)) (uimm6 : (BitVec 6)) : SailM Unit := do
+noncomputable def decode_addg_aarch64_instrs_integer_tags_mcaddtag (Xd : (BitVec 5)) (Xn : (BitVec 5)) (uimm4 : (BitVec 4)) (op3 : (BitVec 2)) (uimm6 : (BitVec 6)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -748,7 +748,7 @@ def decode_addg_aarch64_instrs_integer_tags_mcaddtag (Xd : (BitVec 5)) (Xn : (Bi
         (Sail.Int.toNatChecked (n)) offset tag_offset))
 
 
-def decode_adr_aarch64_instrs_integer_arithmetic_address_pc_rel (Rd : (BitVec 5)) (immhi : (BitVec 19)) (immlo : (BitVec 2)) (op : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_adr_aarch64_instrs_integer_arithmetic_address_pc_rel (Rd : (BitVec 5)) (immhi : (BitVec 19)) (immlo : (BitVec 2)) (op : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let page : Bool := (op == 1#1)
   let imm ← (( do (undefined_bitvector_at (← occLabel 3940) 64) ) : SailM (BitVec 64) )

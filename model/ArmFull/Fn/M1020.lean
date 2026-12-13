@@ -117,7 +117,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_URSRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 3)) (R : (BitVec 1)) (U : (BitVec 1)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_URSRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 3)) (R : (BitVec 1)) (U : (BitVec 1)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -280,7 +280,7 @@ def decode_URSRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 
           throw Error.Exit))
 
 
-def decode_USRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 3)) (R : (BitVec 1)) (U : (BitVec 1)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_USRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 3)) (R : (BitVec 1)) (U : (BitVec 1)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -445,7 +445,7 @@ def decode_USRA_Z_ZI__ (tszh : (BitVec 2)) (tszl : (BitVec 2)) (imm3 : (BitVec 3
 
 /-- Type quantifiers: VL : Nat, dn : Nat, m : Nat, 0 ≤ m ∧
   m ≤ 31 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_AESD_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_AESD_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))
@@ -469,7 +469,7 @@ def execute_AESD_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
 
 /-- Type quantifiers: VL : Nat, dn : Nat, m : Nat, 0 ≤ m ∧
   m ≤ 31 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_AESE_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_AESE_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))
@@ -492,7 +492,7 @@ def execute_AESE_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_AESIMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
+noncomputable def execute_AESIMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))
@@ -516,7 +516,7 @@ def execute_AESIMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_AESMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
+noncomputable def execute_AESMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))
@@ -541,7 +541,7 @@ def execute_AESMC_Z_Z__ (VL : Nat) (dn : Nat) : SailM Unit := do
 
 /-- Type quantifiers: VL : Nat, d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_RAX1_Z_ZZ__ (VL : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_RAX1_Z_ZZ__ (VL : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSME2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -575,7 +575,7 @@ def execute_RAX1_Z_ZZ__ (VL : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit :=
 
 /-- Type quantifiers: VL : Nat, dn : Nat, m : Nat, 0 ≤ m ∧
   m ≤ 31 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SM4E_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_SM4E_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))
@@ -654,7 +654,7 @@ def execute_SM4E_Z_ZZ__ (VL : Nat) (dn : Nat) (m : Nat) : SailM Unit := do
 
 /-- Type quantifiers: VL : Nat, d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_SM4EKEY_Z_ZZ__ (VL : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_SM4EKEY_Z_ZZ__ (VL : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckNonStreamingSVEEnabled ())
   let VL : Nat := VL
   let segments : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 128)))

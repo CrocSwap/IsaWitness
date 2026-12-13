@@ -155,7 +155,7 @@ open ATAccess
 
 /-- Type quantifiers: d : Nat, n : Nat, k_source_is_sp : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_pacda_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_pacda_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
   if (source_is_sp : Bool)
   then
     (do
@@ -173,7 +173,7 @@ def execute_aarch64_instrs_integer_pac_pacda_dp_1src (d : Nat) (n : Nat) (source
 
 /-- Type quantifiers: d : Nat, n : Nat, k_source_is_sp : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_pacdb_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_pacdb_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
   if (source_is_sp : Bool)
   then
     (do
@@ -191,7 +191,7 @@ def execute_aarch64_instrs_integer_pac_pacdb_dp_1src (d : Nat) (n : Nat) (source
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_source_is_sp : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_pacga_dp_2src (d : Nat) (m : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_pacga_dp_2src (d : Nat) (m : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
   if (source_is_sp : Bool)
   then
     (do
@@ -209,7 +209,7 @@ def execute_aarch64_instrs_integer_pac_pacga_dp_2src (d : Nat) (m : Nat) (n : Na
 
 /-- Type quantifiers: d : Nat, n : Nat, k_source_is_sp : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_pacia_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_pacia_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
   let w__0 ← (( do (HavePACExt ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -232,7 +232,7 @@ def execute_aarch64_instrs_integer_pac_pacia_dp_1src (d : Nat) (n : Nat) (source
 
 /-- Type quantifiers: d : Nat, n : Nat, k_source_is_sp : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_pacib_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_pacib_dp_1src (d : Nat) (n : Nat) (source_is_sp : Bool) : SailM Unit := do
   let w__0 ← (( do (HavePACExt ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -253,7 +253,7 @@ def execute_aarch64_instrs_integer_pac_pacib_dp_1src (d : Nat) (n : Nat) (source
   else (pure (()))
 
 
-def execute_ZERO_ZT_I__ (_ : Unit) : SailM Unit := do
+noncomputable def execute_ZERO_ZT_I__ (_ : Unit) : SailM Unit := do
   (CheckSMEEnabled ())
   (CheckSMEZT0Enabled ())
   let w__2 ← (( do
@@ -274,7 +274,7 @@ def execute_ZERO_ZT_I__ (_ : Unit) : SailM Unit := do
 
 /-- Type quantifiers: offset : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 31 ∧ List.elem offset [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_MOVT_R_ZT__ (offset : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_MOVT_R_ZT__ (offset : Nat) (t : Nat) : SailM Unit := do
   (CheckSMEEnabled ())
   (CheckSMEZT0Enabled ())
   let operand ← (( do (ZT0_read 512) ) : SailM (BitVec 512) )
@@ -284,7 +284,7 @@ def execute_MOVT_R_ZT__ (offset : Nat) (t : Nat) : SailM Unit := do
 
 /-- Type quantifiers: offset : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 31 ∧ List.elem offset [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_MOVT_ZT_R__ (offset : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_MOVT_ZT_R__ (offset : Nat) (t : Nat) : SailM Unit := do
   (CheckSMEEnabled ())
   (CheckSMEZT0Enabled ())
   let result ← (( do (ZT0_read 512) ) : SailM (BitVec 512) )
@@ -295,7 +295,7 @@ def execute_MOVT_ZT_R__ (offset : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: SVL : Nat, d : Nat, imm : Int, 0 ≤ d ∧ d ≤ 31 ∧ (is_VL SVL) -/
-def execute_RDSVL_R_I__ (SVL : Nat) (d : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_RDSVL_R_I__ (SVL : Nat) (d : Nat) (imm : Int) : SailM Unit := do
   (CheckSMEEnabled ())
   let SVL : Nat := SVL
   let len : Int := (imm *i (Int.ediv SVL 8))
@@ -304,7 +304,7 @@ def execute_RDSVL_R_I__ (SVL : Nat) (d : Nat) (imm : Int) : SailM Unit := do
 
 /-- Type quantifiers: SVL : Nat, d : Nat, imm : Int, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL SVL) -/
-def execute_ADDSPL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
+noncomputable def execute_ADDSPL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
   (CheckSMEEnabled ())
   let SVL : Nat := SVL
   let len : Int := (imm *i (Int.ediv SVL 64))
@@ -328,7 +328,7 @@ def execute_ADDSPL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Un
 
 /-- Type quantifiers: SVL : Nat, d : Nat, imm : Int, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL SVL) -/
-def execute_ADDSVL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
+noncomputable def execute_ADDSVL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
   (CheckSMEEnabled ())
   let SVL : Nat := SVL
   let len : Int := (imm *i (Int.ediv SVL 8))
@@ -351,7 +351,7 @@ def execute_ADDSVL_R_RI__ (SVL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Un
 
 
 /-- Type quantifiers: k_iswrite : Bool, size : Int -/
-def HandleExternalAbort (memretstatus : PhysMemRetStatus) (iswrite : Bool) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
+noncomputable def HandleExternalAbort (memretstatus : PhysMemRetStatus) (iswrite : Bool) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
   let w__2 ← (( do
     if ((((BEq.beq memretstatus.statuscode Fault_SyncExternal) || (BEq.beq memretstatus.statuscode
            Fault_AsyncExternal)) : Bool) : Bool)
@@ -404,7 +404,7 @@ def HandleExternalAbort (memretstatus : PhysMemRetStatus) (iswrite : Bool) (mema
   else (pure ((PendSErrorInterrupt fault)))
 
 
-def FPProcessException (except : FPExc) (fpcr : (BitVec 64)) : SailM Unit := do
+noncomputable def FPProcessException (except : FPExc) (fpcr : (BitVec 64)) : SailM Unit := do
   let is_ase ← (( do (undefined_bool_at (← occLabel 890) ()) ) : SailM Bool )
   let cumul : Int := 0
   let cumul : Int :=
@@ -474,7 +474,7 @@ def FPProcessException (except : FPExc) (fpcr : (BitVec 64)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch64_FullTranslate (va : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM AddressDescriptor := do
+noncomputable def AArch64_FullTranslate (va : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM AddressDescriptor := do
   let s1aarch64 ← (( do (undefined_bool_at (← occLabel 1623) ()) ) : SailM Bool )
   let regime ← (( do (TranslationRegime accdesc.el) ) : SailM Regime )
   let fault ← (( do (NoFault__1 accdesc) ) : SailM FaultRecord )
@@ -518,7 +518,7 @@ def AArch64_FullTranslate (va : (BitVec 64)) (accdesc : AccessDescriptor) (align
       else (pure (ipa)))
 
 
-def CheckSVEEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckSVEEnabled (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveSME ())) : Bool)
@@ -550,7 +550,7 @@ def CheckSVEEnabled (_ : Unit) : SailM Unit := do
           (CheckOriginalSVEEnabled ())))
 
 
-def CheckStreamingSVEAndZAEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckStreamingSVEAndZAEnabled (_ : Unit) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.ZA == 0#1) : Bool)
@@ -561,7 +561,7 @@ def CheckStreamingSVEAndZAEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_CheckFPAdvSIMDEnabled (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckFPAdvSIMDEnabled (_ : Unit) : SailM Unit := do
   (AArch64_CheckFPEnabled ())
   let w__4 ← (( do
     if ((← do
@@ -585,12 +585,12 @@ def AArch64_CheckFPAdvSIMDEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckFPEnabled64 (_ : Unit) : SailM Unit := do
+noncomputable def CheckFPEnabled64 (_ : Unit) : SailM Unit := do
   (AArch64_CheckFPEnabled ())
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch32_S1TranslateLD (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
+noncomputable def AArch32_S1TranslateLD (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
   let fault : FaultRecord := fault_in
   let w__0 ← (( do (AArch32_S1Enabled regime accdesc.ss) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -731,7 +731,7 @@ def AArch32_S1TranslateLD (fault_in : FaultRecord) (regime : Regime) (va : (BitV
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch32_S1TranslateSD (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor × SDFType) := do
+noncomputable def AArch32_S1TranslateSD (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor × SDFType) := do
   let ipa ← (( do (undefined_AddressDescriptor (← occLabel 2632) ()) ) : SailM AddressDescriptor
     )
   let fault : FaultRecord := fault_in

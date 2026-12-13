@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : SecurityState) (mask : (BitVec 1)) : SailM Bool := do
+noncomputable def AArch64_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : SecurityState) (mask : (BitVec 1)) : SailM Bool := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -219,7 +219,7 @@ def AArch64_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : Sec
 
 
 /-- Type quantifiers: k_ex10380542_ : Bool -/
-def C27bConstrainControl (isbreakpnt : Bool) : SailM (Constraint × (BitVec 6)) := do
+noncomputable def C27bConstrainControl (isbreakpnt : Bool) : SailM (Constraint × (BitVec 6)) := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1378) ()) ) : SailM Bool )
   if (disabled : Bool)
   then
@@ -254,7 +254,7 @@ def C27bConstrainControl (isbreakpnt : Bool) : SailM (Constraint × (BitVec 6)) 
 
 
 /-- Type quantifiers: n : Int -/
-def IsContextMatchingBreakpoint (n : Int) : SailM Bool := do
+noncomputable def IsContextMatchingBreakpoint (n : Int) : SailM Bool := do
   let lower ← (( do (undefined_int_at (← occLabel 1381) ()) ) : SailM Int )
   let upper ← (( do (undefined_int_at (← occLabel 1382) ()) ) : SailM Int )
   let w__0 ← (( do (ContextMatchingBreakpointRange ()) ) : SailM (Int × Int) )
@@ -267,7 +267,7 @@ def IsContextMatchingBreakpoint (n : Int) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, level : Int, 0 < k_N -/
-def AArch64_DecodeDescriptorType (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM DescriptorType := do
+noncomputable def AArch64_DecodeDescriptorType (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM DescriptorType := do
   if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access descriptor 0)])) == 0#1) : Bool)
   then (pure (DescriptorType_Invalid))
   else
@@ -311,7 +311,7 @@ def AArch64_DecodeDescriptorType (descriptor : (BitVec k_N)) (d128 : (BitVec 1))
                   (undefined_DescriptorType (← occLabel 1471) ())))))
 
 
-def AArch64_OAOutOfRange (address : (BitVec 56)) (d128 : (BitVec 1)) (ps : (BitVec 3)) (tgx : TGx) : SailM Bool := do
+noncomputable def AArch64_OAOutOfRange (address : (BitVec 56)) (d128 : (BitVec 1)) (ps : (BitVec 3)) (tgx : TGx) : SailM Bool := do
   let oasize ← (( do (AArch64_PhysicalAddressSize d128 ps tgx) ) : SailM Int )
   (pure (if ((oasize <b 56) : Bool)
     then (! (is_zero_subrange address 55 oasize))
@@ -319,7 +319,7 @@ def AArch64_OAOutOfRange (address : (BitVec 56)) (d128 : (BitVec 1)) (ps : (BitV
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def AArch64_S2TxSZFaults (walkparams : S2TTWParams) (s1aarch64 : Bool) : SailM Bool := do
+noncomputable def AArch64_S2TxSZFaults (walkparams : S2TTWParams) (s1aarch64 : Bool) : SailM Bool := do
   let mintxsz ← (( do (AArch64_S2MinTxSZ walkparams.d128 walkparams.ds walkparams.tgx s1aarch64) )
     : SailM Int )
   let maxtxsz ← (( do (AArch64_MaxTxSZ walkparams.tgx) ) : SailM Int )
@@ -342,7 +342,7 @@ def AArch64_S2TxSZFaults (walkparams : S2TTWParams) (s1aarch64 : Bool) : SailM B
 
 
 /-- Type quantifiers: idx : Nat, increment_name : Int, 0 ≤ idx ∧ idx < 31 -/
-def AArch64_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Unit := do
+noncomputable def AArch64_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Unit := do
   let ovflw : Int := 32
   let w__0 ← (( do readReg PMEVCNTR_EL0 ) : SailM (Vector (BitVec 64) 32) )
   let old_value : Int := (BitVec.toNat (GetElem?.getElem! w__0 idx))
@@ -412,7 +412,7 @@ def AArch64_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Uni
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV94 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV94 (enabled : Bool) : SailM Unit := do
   writeReg v9Ap4_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -422,7 +422,7 @@ def __ConfigureV94 (enabled : Bool) : SailM Unit := do
   else (pure (()))
 
 
-def AArch32_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
+noncomputable def AArch32_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
   let n ← (( do (undefined_int_at (← occLabel 500) ()) ) : SailM Int )
   let total_counters ← (( do (GetNumEventCounters ()) ) : SailM Int )
   let w__4 ← (( do
@@ -476,7 +476,7 @@ def AArch32_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
   (pure (n))
 
 
-def AArch64_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
+noncomputable def AArch64_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
   let n ← (( do (undefined_int_at (← occLabel 501) ()) ) : SailM Int )
   let total_counters ← (( do (GetNumEventCounters ()) ) : SailM Int )
   let w__4 ← (( do
@@ -520,7 +520,7 @@ def AArch64_GetNumEventCountersAccessible (_ : Unit) : SailM Int := do
   (pure (n))
 
 
-def SecurityStateAtEL (EL : (BitVec 2)) : SailM SecurityState := SailME.run do
+noncomputable def SecurityStateAtEL (EL : (BitVec 2)) : SailM SecurityState := SailME.run do
   let effective_nse_ns ← (( do (undefined_bitvector_at (← occLabel 503) 2) ) : SailME
     SecurityState (BitVec 2) )
   let w__0 ← (( do (HaveRME ()) ) : SailME SecurityState Bool )
@@ -601,7 +601,7 @@ def SecurityStateAtEL (EL : (BitVec 2)) : SailM SecurityState := SailME.run do
 
 
 /-- Type quantifiers: k_resvd_for_el2 : Bool -/
-def HiLoPMUOverflow (resvd_for_el2 : Bool) : SailM Bool := do
+noncomputable def HiLoPMUOverflow (resvd_for_el2 : Bool) : SailM Bool := do
   let check_cnten : Bool := false
   let check_e : Bool := false
   let check_inten : Bool := false
@@ -613,7 +613,7 @@ def HiLoPMUOverflow (resvd_for_el2 : Bool) : SailM Bool := do
     exclude_sync)
 
 
-def ELIsInHost (el : (BitVec 2)) : SailM Bool := do
+noncomputable def ELIsInHost (el : (BitVec 2)) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (HaveVirtHostExt ()) ) : SailM Bool )
@@ -664,7 +664,7 @@ def ELIsInHost (el : (BitVec 2)) : SailM Bool := do
                       (undefined_bool_at (← occLabel 563) ()))))))
 
 
-def ProfilingBufferEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ProfilingBufferEnabled (_ : Unit) : SailM Bool := do
   let owning_el ← (( do (undefined_bitvector_at (← occLabel 586) 2) ) : SailM (BitVec 2) )
   let owning_ss ← (( do (undefined_SecurityState (← occLabel 587) ()) ) : SailM SecurityState )
   let w__0 ← (( do (HaveStatisticalProfiling ()) ) : SailM Bool )
@@ -716,7 +716,7 @@ def ProfilingBufferEnabled (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, 4 < k_N -/
-def ELFromSPSR (spsr : (BitVec k_N)) : SailM (Bool × (BitVec 2)) := do
+noncomputable def ELFromSPSR (spsr : (BitVec k_N)) : SailM (Bool × (BitVec 2)) := do
   let el ← (( do (undefined_bitvector_at (← occLabel 631) 2) ) : SailM (BitVec 2) )
   let valid_name ← (( do (undefined_bool_at (← occLabel 632) ()) ) : SailM Bool )
   let effective_nse_ns ← (( do (undefined_bitvector_at (← occLabel 633) 2) ) : SailM (BitVec 2)

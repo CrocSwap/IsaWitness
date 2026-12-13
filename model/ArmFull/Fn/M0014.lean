@@ -104,803 +104,803 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def _update_S1PIRType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_PIRE0_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_PIRE0_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_PIR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_PIR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_PIR_EL3_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_POR_EL0_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_POR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_POR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_POR_EL3_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_S1PORType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_S2PIRType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_S2PIR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_S2POR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm3 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _get_PIRE0_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_PIRE0_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_PIR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_PIR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_PIR_EL3_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_POR_EL0_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_POR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_POR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_POR_EL3_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_S1PORType_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_S2PIRType_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_S2PIR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_S2POR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm3 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_S1PIRType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _update_S1PIRType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_PIRE0_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_PIRE0_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_PIR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_PIR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_PIR_EL3_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_POR_EL0_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_POR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_POR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_POR_EL3_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_S1PORType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_S2PIRType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_S2PIR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _update_S2POR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm4 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _get_PIRE0_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_PIRE0_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_PIR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_PIR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_PIR_EL3_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_POR_EL0_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_POR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_POR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_POR_EL3_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_S1PORType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_S2PIRType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_S2PIR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_S2POR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm4 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_S1PIRType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _update_S1PIRType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_PIRE0_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_PIRE0_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_PIR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_PIR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_PIR_EL3_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_POR_EL0_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_POR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_POR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_POR_EL3_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_S1PORType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_S2PIRType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_S2PIR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_S2POR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm5 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _get_PIRE0_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_PIRE0_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_PIR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_PIR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_PIR_EL3_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_POR_EL0_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_POR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_POR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_POR_EL3_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_S1PORType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_S2PIRType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_S2PIR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_S2POR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm5 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_S1PIRType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _update_S1PIRType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_PIRE0_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_PIRE0_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_PIR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_PIR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_PIR_EL3_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_POR_EL0_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_POR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_POR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_POR_EL3_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_S1PORType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_S2PIRType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_S2PIR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _update_S2POR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm6 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _get_PIRE0_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_PIRE0_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_PIR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_PIR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_PIR_EL3_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_POR_EL0_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_POR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_POR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_POR_EL3_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_S1PORType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_S2PIRType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_S2PIR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_S2POR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm6 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_S1PIRType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _update_S1PIRType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_PIRE0_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_PIRE0_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_PIR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_PIR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_PIR_EL3_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_POR_EL0_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_POR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_POR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_POR_EL3_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_S1PORType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_S2PIRType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_S2PIR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _update_S2POR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm7 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _get_PIRE0_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_PIRE0_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_PIR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_PIR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_PIR_EL3_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_POR_EL0_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_POR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_POR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_POR_EL3_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_S1PORType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_S2PIRType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_S2PIR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_S2POR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm7 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _get_S1PIRType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _update_S1PIRType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_PIRE0_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_PIRE0_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_PIR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_PIR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_PIR_EL3_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_POR_EL0_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_POR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_POR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_POR_EL3_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_S1PORType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_S2PIRType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_S2PIR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_S2POR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm8 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _get_PIRE0_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_PIRE0_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_PIR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_PIR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_PIR_EL3_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_POR_EL0_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_POR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_POR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_POR_EL3_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_S1PORType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_S2PIRType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_S2PIR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_S2POR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm8 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_S1PIRType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PIRType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _update_S1PIRType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PIRType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_PIRE0_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_PIRE0_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIRE0_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_PIR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_PIR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_PIR_EL3_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_PIR_EL3_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_POR_EL0_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL0_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_POR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_POR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_POR_EL3_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_POR_EL3_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_S1PORType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S1PORType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_S2PIRType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIRType_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_S2PIR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2PIR_EL2_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_S2POR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_S2POR_EL1_Type_Perm9 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _get_PIRE0_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_PIRE0_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIRE0_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_PIR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_PIR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_PIR_EL3_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_PIR_EL3_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_POR_EL0_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL0_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_POR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_POR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_POR_EL3_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_POR_EL3_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_S1PORType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S1PORType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_S2PIRType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIRType_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_S2PIR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2PIR_EL2_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_S2POR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_S2POR_EL1_Type_Perm9 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def undefined_S1PORType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_S1PORType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_S1PORType (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_S1PORType (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_S2PIRType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_S2PIRType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_S2PIRType (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_S2PIRType (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_ESRType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_ESRType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 

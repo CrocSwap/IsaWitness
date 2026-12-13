@@ -119,7 +119,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_st64bv_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_st64bv_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatLS64_V ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -148,7 +148,7 @@ def decode_st64bv_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rt : (BitVec 5)
             tagchecked)))
 
 
-def decode_st64bv0_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_st64bv0_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatLS64_ACCDATA ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -177,7 +177,7 @@ def decode_st64bv0_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rt : (BitVec 
             tagchecked)))
 
 
-def decode_swp_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_swp_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -203,7 +203,7 @@ def decode_swp_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitV
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_swpb_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_swpb_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -229,7 +229,7 @@ def decode_swpb_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (Bit
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_swph_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_swph_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rs : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -255,7 +255,7 @@ def decode_swph_aarch64_instrs_memory_atomicops_swp (Rt : (BitVec 5)) (Rn : (Bit
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_swpp_aarch64_instrs_memory_atomicops_swp_128 (Rt : (BitVec 5)) (Rn : (BitVec 5)) (opc : (BitVec 3)) (o3 : (BitVec 1)) (Rt2 : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (S : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_swpp_aarch64_instrs_memory_atomicops_swp_128 (Rt : (BitVec 5)) (Rn : (BitVec 5)) (opc : (BitVec 3)) (o3 : (BitVec 1)) (Rt2 : (BitVec 5)) (R : (BitVec 1)) (A : (BitVec 1)) (S : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveLSE128 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -291,7 +291,7 @@ def decode_swpp_aarch64_instrs_memory_atomicops_swp_128 (Rt : (BitVec 5)) (Rn : 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FADD_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FADD_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -329,7 +329,7 @@ def execute_FADD_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FSUB_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FSUB_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -367,7 +367,7 @@ def execute_FSUB_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FMUL_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FMUL_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -405,7 +405,7 @@ def execute_FMUL_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FSUBR_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FSUBR_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -443,7 +443,7 @@ def execute_FSUBR_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FMAXNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FMAXNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -481,7 +481,7 @@ def execute_FMAXNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm :
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FMINNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FMINNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -519,7 +519,7 @@ def execute_FMINNM_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm :
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FMAX_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FMAX_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -557,7 +557,7 @@ def execute_FMAX_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, g : Nat, List.elem g [0, 1, 2, 3, 4, 5, 6, 7]
   ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_FMIN_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FMIN_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -593,7 +593,7 @@ def execute_FMIN_Z_P_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (g : Nat) (imm : (
   (Z_set dn VL (Sail.BitVec.castWidth result))
 
 
-def decode_FCMGE_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_FCMGE_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -657,7 +657,7 @@ def decode_FCMGE_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)
           | _ => (pure (()))))
 
 
-def decode_FCMGT_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_FCMGT_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -721,7 +721,7 @@ def decode_FCMGT_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)
           | _ => (pure (()))))
 
 
-def decode_FCMLT_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_FCMLT_P_P_Z0__ (size : (BitVec 2)) (eq : (BitVec 1)) (lt : (BitVec 1)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (ne : (BitVec 1)) (Pd : (BitVec 4)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do

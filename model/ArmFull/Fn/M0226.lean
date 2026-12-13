@@ -140,12 +140,12 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_N : Nat, 31 < k_N -/
-def SetPSTATEFromPSR (spsr : (BitVec k_N)) : SailM Unit := do
+noncomputable def SetPSTATEFromPSR (spsr : (BitVec k_N)) : SailM Unit := do
   let illegal_psr_state ← (( do (IllegalExceptionReturn spsr) ) : SailM Bool )
   (SetPSTATEFromPSR__1 spsr illegal_psr_state)
 
 
-def MaybeZeroSVEUppers (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def MaybeZeroSVEUppers (target_el : (BitVec 2)) : SailM Unit := do
   let lower_enabled ← (( do (undefined_bool_at (← occLabel 682) ()) ) : SailM Bool )
   let w__2 ← (( do
     if ((← do
@@ -319,7 +319,7 @@ def MaybeZeroSVEUppers (target_el : (BitVec 2)) : SailM Unit := do
       else (pure (())))
 
 
-def AArch32_PendingUnmaskedPhysicalInterrupts (_ : Unit) : SailM (Bool × Bool × Bool) := do
+noncomputable def AArch32_PendingUnmaskedPhysicalInterrupts (_ : Unit) : SailM (Bool × Bool × Bool) := do
   let fiq ← (( do (undefined_bool_at (← occLabel 713) ()) ) : SailM Bool )
   let irq ← (( do (undefined_bool_at (← occLabel 714) ()) ) : SailM Bool )
   let mask_override ← (( do (undefined_bitvector_at (← occLabel 715) 3) ) : SailM (BitVec 3) )
@@ -469,7 +469,7 @@ def AArch32_PendingUnmaskedPhysicalInterrupts (_ : Unit) : SailM (Bool × Bool �
               unmasked_pending 0)])) == 1#1)))))
 
 
-def NewAccDesc (acctype : AccessType) : SailM AccessDescriptor := do
+noncomputable def NewAccDesc (acctype : AccessType) : SailM AccessDescriptor := do
   let accdesc ← (( do (undefined_AccessDescriptor (← occLabel 769) ()) ) : SailM
     AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acctype := acctype }
@@ -506,7 +506,7 @@ def NewAccDesc (acctype : AccessType) : SailM AccessDescriptor := do
   (pure (accdesc))
 
 
-def AArch64_GetS1TTWParams (regime : Regime) (ss : SecurityState) (va : (BitVec 64)) : SailM S1TTWParams := do
+noncomputable def AArch64_GetS1TTWParams (regime : Regime) (ss : SecurityState) (va : (BitVec 64)) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 1274) ()) ) : SailM S1TTWParams )
   let varange : VARange := (AArch64_GetVARange va)
   match regime with
@@ -526,7 +526,7 @@ def AArch64_GetS1TTWParams (regime : Regime) (ss : SecurityState) (va : (BitVec 
 
 
 /-- Type quantifiers: n : Int, part : Int, width : Nat, width ≥ 0 -/
-def Vpart_set (n : Int) (part : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def Vpart_set (n : Int) (part : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:22374.27-22374.28"
   ArmFull.assert ((part == 0) || (part == 1)) "sail-inputs/03-v8_base.sail:22375.32-22375.33"
   if ((part == 0) : Bool)
@@ -542,7 +542,7 @@ def Vpart_set (n : Int) (part : Int) (width : Nat) (value_name : (BitVec width))
       (V_set n 128 ((Sail.BitVec.extractLsb value_name 63 0) +++ vreg)))
 
 
-def AArch64_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := 31
   (do
@@ -556,7 +556,7 @@ def AArch64_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_ex10380540_ : Bool, k_ex10380539_ : Bool -/
-def C27bConstrainBP (aarch64 : Bool) (context_aware : Bool) : SailM (Constraint × (BitVec 5)) := do
+noncomputable def C27bConstrainBP (aarch64 : Bool) (context_aware : Bool) : SailM (Constraint × (BitVec 5)) := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1363) ()) ) : SailM Bool )
   if (disabled : Bool)
   then
@@ -603,7 +603,7 @@ def C27bConstrainBP (aarch64 : Bool) (context_aware : Bool) : SailM (Constraint 
       (pure ((Constraint_UNKNOWN, (integer_subrange selected 4 0)))))
 
 
-def AArch64_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1476) ()) ) : SailM TLBContext )
   let tlbcontext ← (( do
     match regime with
@@ -626,7 +626,7 @@ def AArch64_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec
   (pure (tlbcontext))
 
 
-def AArch64_S1InitialTTWState (walkparams : S1TTWParams) (va : (BitVec 64)) (regime : Regime) (ss : SecurityState) : SailM TTWState := do
+noncomputable def AArch64_S1InitialTTWState (walkparams : S1TTWParams) (va : (BitVec 64)) (regime : Regime) (ss : SecurityState) : SailM TTWState := do
   let walkstate ← (( do (undefined_TTWState (← occLabel 1481) ()) ) : SailM TTWState )
   let tablebase ← (( do (undefined_FullAddress (← occLabel 1482) ()) ) : SailM FullAddress )
   let permissions ← (( do (undefined_Permissions (← occLabel 1483) ()) ) : SailM Permissions )
@@ -673,7 +673,7 @@ def AArch64_S1InitialTTWState (walkparams : S1TTWParams) (va : (BitVec 64)) (reg
   (not
   ((Sail.Int.toNatChecked (slice_name : Int)) ≥ 0 ∧
   (Sail.Int.toNatChecked (((slice_name : Int) +i (1 : Int)) *i (esize : Int))) ≤ width)) -/
-def ZAvslice_read (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def ZAvslice_read (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   let slices : Int := (fdiv_int SVL esize)
   let result ← (( do
@@ -697,7 +697,7 @@ def ZAvslice_read (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) : 
 
 /-- Type quantifiers: esize : Nat, slice_name : Int, tile : Int, width : Nat, width ≥ 0 ∧
   esize ≥ 0 -/
-def ZAvslice_set (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def ZAvslice_set (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   let slices : Int := (fdiv_int SVL esize)
   let loop_s_lower : Nat := 0
@@ -720,7 +720,7 @@ def ZAvslice_set (tile : Int) (esize : Nat) (slice_name : Int) (width : Nat) (va
 
 
 /-- Type quantifiers: SVL : Int, esize : Int, tile : Int, width : Nat, width ≥ 0 -/
-def ZAtile_read (SVL : Int) (tile : Int) (esize : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def ZAtile_read (SVL : Int) (tile : Int) (esize : Int) (width : Nat) : SailM (BitVec width) := do
   let slices : Int := (fdiv_int SVL esize)
   ArmFull.assert (width == (SVL *i slices)) "sail-inputs/03-v8_base.sail:31259.32-31259.33"
   let result ← (( do
@@ -742,7 +742,7 @@ def ZAtile_read (SVL : Int) (tile : Int) (esize : Int) (width : Nat) : SailM (Bi
 
 
 /-- Type quantifiers: SVL : Int, esize : Int, tile : Int, width : Nat, width ≥ 0 -/
-def ZAtile_set (SVL : Int) (tile : Int) (esize : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def ZAtile_set (SVL : Int) (tile : Int) (esize : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let slices : Int := (fdiv_int SVL esize)
   ArmFull.assert (width == (SVL *i slices)) "sail-inputs/03-v8_base.sail:31274.32-31274.33"
   let loop_slice_name_lower : Nat := 0

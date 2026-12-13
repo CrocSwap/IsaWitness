@@ -113,7 +113,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_LoadStoreImmLit (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA32_LoadStoreImmLit (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if (((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb __opcode 27 25)) == (0b010#3 : (BitVec 3))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                __opcode 22 22)) == (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
@@ -381,7 +381,7 @@ def __DecodeA32_LoadStoreImmLit (pc : Int) (__opcode : (BitVec 32)) : SailM Unit
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_LoadStoreReg (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA32_LoadStoreReg (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if (((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb __opcode 27 25)) == (0b011#3 : (BitVec 3))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                __opcode 22 22)) == (1#1 : (BitVec 1))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
@@ -617,7 +617,7 @@ def __DecodeA32_LoadStoreReg (pc : Int) (__opcode : (BitVec 32)) : SailM Unit :=
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_BranchBlock (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA32_BranchBlock (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if ((((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb __opcode 27 24)) == (0xA#4 : (BitVec 4))) : Bool) : Bool)
     then

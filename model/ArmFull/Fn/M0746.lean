@@ -130,7 +130,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AMEVCNTR1_SysRegRead64_d4ffe491a2456c2b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AMEVCNTR1_SysRegRead64_d4ffe491a2456c2b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg CPTR_EL3 ) : SailM (BitVec 64) )
   let __CPTR_EL3_TAM : (BitVec 1) := (_get_CPTR_EL3_Type_TAM w__0)
   let w__1 ← (( do readReg AMUSERENR_EL0 ) : SailM (BitVec 64) )

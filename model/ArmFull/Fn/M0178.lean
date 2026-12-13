@@ -129,7 +129,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_aarch32_instrs_SSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -142,7 +142,7 @@ def decode_aarch32_instrs_SSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_PSSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_PSSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -155,29 +155,29 @@ def decode_aarch32_instrs_PSSBB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def ELUsingAArch32 (el : (BitVec 2)) : SailM Bool := do
+noncomputable def ELUsingAArch32 (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (IsSecureBelowEL3 ()) ) : SailM Bool )
   (ELStateUsingAArch32 el w__0)
 
 
-def FPCR_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def FPCR_read (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do readReg FPCR ) : SailM (BitVec 64) )
   let r ← (( do (__get_FPCR w__0) ) : SailM (BitVec 64) )
   (pure ((Mk_FPCRType r)))
 
 
-def FPSCR_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def FPSCR_read (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do (FPSCR_read__1 ()) ) : SailM (BitVec 32) )
   let w__1 ← (( do (__get_FPSCR w__0) ) : SailM (BitVec 32) )
   let r : (BitVec 64) := ((Zeros (n := 32)) +++ w__1)
   (pure ((Mk_FPCRType r)))
 
 
-def GetNumEventCounters (_ : Unit) : SailM Int := do
+noncomputable def GetNumEventCounters (_ : Unit) : SailM Int := do
   (__IMPDEF_integer "Number of event counters")
 
 
-def HaveSecureState (_ : Unit) : SailM Bool := do
+noncomputable def HaveSecureState (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -200,7 +200,7 @@ def HaveSecureState (_ : Unit) : SailM Bool := do
       (pure (w__5)))
 
 
-def ExternalSecureInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ExternalSecureInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
@@ -223,7 +223,7 @@ def ExternalSecureInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
       else (pure false))
 
 
-def GetBRBENumRecords (_ : Unit) : SailM Int := do
+noncomputable def GetBRBENumRecords (_ : Unit) : SailM Int := do
   let w__6 ← (( do
     if ((← do
          let w__0 ← (( do readReg BRBIDR0_EL1 ) : SailM (BitVec 64) )
@@ -250,12 +250,12 @@ def GetBRBENumRecords (_ : Unit) : SailM Int := do
   (__IMPDEF_integer "Number of BRB records")
 
 
-def ELUsingAArch32K (el : (BitVec 2)) : SailM (Bool × Bool) := do
+noncomputable def ELUsingAArch32K (el : (BitVec 2)) : SailM (Bool × Bool) := do
   let w__0 ← (( do (IsSecureBelowEL3 ()) ) : SailM Bool )
   (ELStateUsingAArch32K el w__0)
 
 
-def AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
@@ -278,7 +278,7 @@ def AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled (_ : Unit) : SailM Bo
       else (pure false))
 
 
-def AArch32_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddress : (BitVec 32)) (target_el : (BitVec 2)) : SailM ExceptionRecord := do
+noncomputable def AArch32_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddress : (BitVec 32)) (target_el : (BitVec 2)) : SailM ExceptionRecord := do
   let except ← (( do (ExceptionSyndrome exceptype) ) : SailM ExceptionRecord )
   let d_side : Bool := (BEq.beq exceptype Exception_DataAbort)
   let w__0 ← (( do (AArch32_FaultSyndrome d_side fault) ) : SailM (BitVec 25) )
@@ -298,13 +298,13 @@ def AArch32_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddres
   (pure (except))
 
 
-def AArch64_PAMax (_ : Unit) : SailM Int := do
+noncomputable def AArch64_PAMax (_ : Unit) : SailM Int := do
   let pamax ← (( do (__IMPDEF_integer "Maximum Physical Address Size") ) : SailM Int )
   ArmFull.assert ((pamax == 32) || ((pamax == 36) || ((pamax == 40) || ((pamax == 42) || ((pamax == 44) || ((pamax == 48) || ((pamax == 52) || (pamax == 56)))))))) "sail-inputs/03-v8_base.sail:19481.120-19481.121"
   (pure (pamax))
 
 
-def AArch64_PACEffectiveTxSZ (regime : Regime) (walkparams : S1TTWParams) : SailM (BitVec 6) := SailME.run do
+noncomputable def AArch64_PACEffectiveTxSZ (regime : Regime) (walkparams : S1TTWParams) : SailM (BitVec 6) := SailME.run do
   let s1maxtxsz ← (( do (AArch64_MaxTxSZ walkparams.tgx) ) : SailME (BitVec 6) Int )
   let s1mintxsz ← (( do (AArch64_S1MinTxSZ regime walkparams.d128 walkparams.ds walkparams.tgx) )
     : SailME (BitVec 6) Int )
@@ -345,7 +345,7 @@ def AArch64_PACEffectiveTxSZ (regime : Regime) (walkparams : S1TTWParams) : Sail
   (pure (walkparams.txsz))
 
 
-def AArch64_S1DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
+noncomputable def AArch64_S1DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
   let tg0 : (BitVec 2) := tg0_in
   let tgx ← (( do (undefined_TGx (← occLabel 1253) ()) ) : SailM TGx )
   let tg0 ← (( do
@@ -375,7 +375,7 @@ def AArch64_S1DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
   else (pure (tgx))
 
 
-def AArch64_S1DecodeTG1 (tg1_in : (BitVec 2)) : SailM TGx := do
+noncomputable def AArch64_S1DecodeTG1 (tg1_in : (BitVec 2)) : SailM TGx := do
   let tg1 : (BitVec 2) := tg1_in
   let tgx ← (( do (undefined_TGx (← occLabel 1254) ()) ) : SailM TGx )
   let tg1 ← (( do
@@ -405,15 +405,15 @@ def AArch64_S1DecodeTG1 (tg1_in : (BitVec 2)) : SailM TGx := do
   else (pure (tgx))
 
 
-def NumBreakpointsImplemented (_ : Unit) : SailM Int := do
+noncomputable def NumBreakpointsImplemented (_ : Unit) : SailM Int := do
   (__IMPDEF_integer "Number of breakpoints")
 
 
-def NumWatchpointsImplemented (_ : Unit) : SailM Int := do
+noncomputable def NumWatchpointsImplemented (_ : Unit) : SailM Int := do
   (__IMPDEF_integer "Number of watchpoints")
 
 
-def AArch64_BlockBBMSupportLevel (_ : Unit) : SailM Int := do
+noncomputable def AArch64_BlockBBMSupportLevel (_ : Unit) : SailM Int := do
   let w__0 ← (( do (HaveBlockBBM ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -424,7 +424,7 @@ def AArch64_BlockBBMSupportLevel (_ : Unit) : SailM Int := do
       (__IMPDEF_integer "Block BBM support level"))
 
 
-def AArch64_HaveS2TG (tgx : TGx) : SailM Bool := do
+noncomputable def AArch64_HaveS2TG (tgx : TGx) : SailM Bool := do
   let w__0 ← (( do (HaveEL EL2) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:25713.22-25713.23"
   let w__1 ← (( do (HaveGTGExt ()) ) : SailM Bool )
@@ -446,7 +446,7 @@ def AArch64_HaveS2TG (tgx : TGx) : SailM Bool := do
       (AArch64_HaveS1TG tgx))
 
 
-def MaxBlockSizeCopiedBytes (_ : Unit) : SailM Nat := do
+noncomputable def MaxBlockSizeCopiedBytes (_ : Unit) : SailM Nat := do
   let nbytes ← (( do (__IMPDEF_integer "Maximum bytes used in a single block of a copy") ) : SailM
     Int )
   ArmFull.assert (nbytes ≥b 0) "sail-inputs/03-v8_base.sail:31978.22-31978.23"
@@ -454,7 +454,7 @@ def MaxBlockSizeCopiedBytes (_ : Unit) : SailM Nat := do
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch64_SystemAccessTrapSyndrome (instr_in : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
+noncomputable def AArch64_SystemAccessTrapSyndrome (instr_in : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2414) ()) ) : SailM ExceptionRecord
     )
   let instr : (BitVec 32) := instr_in
@@ -540,7 +540,7 @@ def AArch64_SystemAccessTrapSyndrome (instr_in : (BitVec 32)) (ec : Int) : SailM
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch64_AArch32SystemAccessTrapSyndrome (instr : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
+noncomputable def AArch64_AArch32SystemAccessTrapSyndrome (instr : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2415) ()) ) : SailM ExceptionRecord
     )
   let except ← (( do
@@ -699,17 +699,17 @@ def AArch64_AArch32SystemAccessTrapSyndrome (instr : (BitVec 32)) (ec : Int) : S
       (pure (except)))
 
 
-def SPEGetDataSourcePayloadSize (_ : Unit) : SailM Int := do
+noncomputable def SPEGetDataSourcePayloadSize (_ : Unit) : SailM Int := do
   (__IMPDEF_integer "SPE Data Source packet payload size")
 
 
-def SPEGetEventsPayloadSize (_ : Unit) : SailM Int := do
+noncomputable def SPEGetEventsPayloadSize (_ : Unit) : SailM Int := do
   let size ← (( do (__IMPDEF_integer "SPE Events packet payload size") ) : SailM Int )
   (pure (size))
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV88 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV88 (enabled : Bool) : SailM Unit := do
   writeReg v8Ap8_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -719,7 +719,7 @@ def __ConfigureV88 (enabled : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV92 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV92 (enabled : Bool) : SailM Unit := do
   writeReg v9Ap2_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -730,7 +730,7 @@ def __ConfigureV92 (enabled : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch32_SystemAccessTrapSyndrome (instr : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
+noncomputable def AArch32_SystemAccessTrapSyndrome (instr : (BitVec 32)) (ec : Int) : SailM ExceptionRecord := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2708) ()) ) : SailM ExceptionRecord
     )
   let except ← (( do

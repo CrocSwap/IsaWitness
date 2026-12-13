@@ -123,7 +123,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_ITLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch32_ITLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -155,7 +155,7 @@ def AArch32_ITLBI_ALL (security : SecurityState) (regime : Regime) (shareability
   (pure (()))
 
 
-def AArch32_ITLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_ITLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -189,7 +189,7 @@ def AArch32_ITLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (Bit
   (pure (()))
 
 
-def AArch32_ITLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_ITLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -226,7 +226,7 @@ def AArch32_ITLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVe
   (pure (()))
 
 
-def AArch32_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch32_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -252,7 +252,7 @@ def AArch32_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability 
   (pure (()))
 
 
-def AArch32_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch32_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -285,7 +285,7 @@ def AArch32_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (Bit
   (pure (()))
 
 
-def AArch32_TLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_TLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -319,7 +319,7 @@ def AArch32_TLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitV
   (pure (()))
 
 
-def AArch32_TLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_TLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -356,7 +356,7 @@ def AArch32_TLBI_VA (security : SecurityState) (regime : Regime) (vmid : (BitVec
   (pure (()))
 
 
-def AArch32_TLBI_VAA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_TLBI_VAA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -392,7 +392,7 @@ def AArch32_TLBI_VAA (security : SecurityState) (regime : Regime) (vmid : (BitVe
   (pure (()))
 
 
-def AArch32_TLBI_IPAS2 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_TLBI_IPAS2 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Rt : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -424,7 +424,7 @@ def AArch32_TLBI_IPAS2 (security : SecurityState) (regime : Regime) (vmid : (Bit
   (pure (()))
 
 
-def __set_PMCR_EL0 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_PMCR_EL0 (value_name : (BitVec 64)) : SailM Unit := do
   let r : PMCR_EL0_Type := value_name
   let w__0 ← (( do readReg PMCR_EL0 ) : SailM (BitVec 64) )
   writeReg PMCR_EL0 (BitVec.update w__0 0 (Bit (BitVec.slice r 0 1)))
@@ -452,7 +452,7 @@ def __set_PMCR_EL0 (value_name : (BitVec 64)) : SailM Unit := do
   writeReg PMCR_EL0 (Sail.BitVec.updateSubrange w__8 1 1 (_get_PMCR_EL0_Type_P r))
 
 
-def __set_MPAM3_EL3 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_MPAM3_EL3 (value_name : (BitVec 64)) : SailM Unit := do
   let r : MPAM3_EL3_Type := value_name
   let w__0 ← (( do (MPAM3_EL3_read ()) ) : SailM (BitVec 64) )
   (MPAM3_EL3_write (Mk_MPAM3_EL3_Type (set_slice 63 w__0 0 (BitVec.slice r 0 63))))
@@ -460,7 +460,7 @@ def __set_MPAM3_EL3 (value_name : (BitVec 64)) : SailM Unit := do
   (MPAM3_EL3_write (_update_MPAM3_EL3_Type_MPAMEN w__1 (_get_MPAM3_EL3_Type_MPAMEN r)))
 
 
-def __set_PMCR (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_PMCR (value_name : (BitVec 32)) : SailM Unit := do
   let r : PMCR_Type := value_name
   let w__0 ← (( do (PMCR_read ()) ) : SailM (BitVec 32) )
   (PMCR_write (Mk_PMCR_Type (set_slice 1 w__0 0 (BitVec.slice r 0 1))))
@@ -486,7 +486,7 @@ def __set_PMCR (value_name : (BitVec 32)) : SailM Unit := do
   (PMCR_write (_update_PMCR_Type_P w__7 (_get_PMCR_Type_P r)))
 
 
-def __get_OSDLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_OSDLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : OSDLR_EL1_Type := value_name
   let w__0 ← (( do (IsFeatureImplemented FEAT_DoubleLock) ) : SailM Bool )
   let tmp : (BitVec 64) :=
@@ -501,7 +501,7 @@ def __get_OSDLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_DBGOSDLR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
+noncomputable def __get_DBGOSDLR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
   let tmp : DBGOSDLR_Type := value_name
   let w__0 ← (( do (IsFeatureImplemented FEAT_DoubleLock) ) : SailM Bool )
   let tmp : (BitVec 32) :=
@@ -515,18 +515,18 @@ def __get_DBGOSDLR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
   (pure (tmp))
 
 
-def ChooseRandomNonExcludedTag (exclude_in : (BitVec 16)) : SailM (BitVec 4) := do
+noncomputable def ChooseRandomNonExcludedTag (exclude_in : (BitVec 16)) : SailM (BitVec 4) := do
   (__UNKNOWN_bits 4)
 
 
-def undefined_TLBIInfo (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBIInfo := do
+noncomputable def undefined_TLBIInfo (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBIInfo := do
   let w__0 ← (( do (undefined_TLBIRecord (ℓ.child 0) ()) ) : SailM TLBIRecord )
   let w__1 ← (( do (undefined_Shareability (ℓ.child 1) ()) ) : SailM Shareability )
   (pure ({ rec' := w__0
            shareability := w__1 }))
 
 
-def __GIC_ClearPendingInterrupt (intid : (BitVec 32)) : SailM Unit := do
+noncomputable def __GIC_ClearPendingInterrupt (intid : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg __GIC_Pending ) : SailM (Option InterruptID) )
   match w__0 with
   | .some pending_intid =>
@@ -539,12 +539,12 @@ def __GIC_ClearPendingInterrupt (intid : (BitVec 32)) : SailM Unit := do
   | _ => (pure (()))
 
 
-def HaveFP16Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveFP16Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_FP16)
 
 
 /-- Type quantifiers: k_data_cache : Bool, level : Int -/
-def getCacheID (level : Int) (data_cache : Bool) : SailM (BitVec 64) := do
+noncomputable def getCacheID (level : Int) (data_cache : Bool) : SailM (BitVec 64) := do
   let range_min : Int := (level *i 3)
   let w__0 ← (( do readReg CLIDR_EL1 ) : SailM (BitVec 64) )
   let cache_type : (BitVec 3) := (BitVec.slice w__0 (Sail.Int.toNatChecked (range_min)) 3)
@@ -597,7 +597,7 @@ def getCacheID (level : Int) (data_cache : Bool) : SailM (BitVec 64) := do
   | _ => (pure (ccsidr_val))
 
 
-def decode_aarch32_instrs_CLREX_A1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_CLREX_A1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -606,7 +606,7 @@ def decode_aarch32_instrs_CLREX_A1enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_CLREX_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_CLREX_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -615,7 +615,7 @@ def decode_aarch32_instrs_CLREX_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_DBG_A1enc_A_txt (cond : (BitVec 4)) (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DBG_A1enc_A_txt (cond : (BitVec 4)) (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -625,7 +625,7 @@ def decode_aarch32_instrs_DBG_A1enc_A_txt (cond : (BitVec 4)) (option_name : (Bi
   else (pure (()))
 
 
-def decode_aarch32_instrs_DBG_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DBG_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -634,7 +634,7 @@ def decode_aarch32_instrs_DBG_T1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   (pure (()))
 
 
-def decode_aarch32_instrs_ISB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_ISB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -643,7 +643,7 @@ def decode_aarch32_instrs_ISB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   else (pure (()))
 
 
-def decode_aarch32_instrs_ISB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_ISB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -652,7 +652,7 @@ def decode_aarch32_instrs_ISB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   else (pure (()))
 
 
-def decode_aarch32_instrs_NOP_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_NOP_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -662,7 +662,7 @@ def decode_aarch32_instrs_NOP_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_NOP_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_NOP_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -671,7 +671,7 @@ def decode_aarch32_instrs_NOP_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_NOP_T2enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_NOP_T2enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -680,7 +680,7 @@ def decode_aarch32_instrs_NOP_T2enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_SB_A1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -689,7 +689,7 @@ def decode_aarch32_instrs_SB_A1enc_A_txt (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_SEV_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEV_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -699,7 +699,7 @@ def decode_aarch32_instrs_SEV_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_SEV_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEV_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -708,7 +708,7 @@ def decode_aarch32_instrs_SEV_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_SEV_T2enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_SEV_T2enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)
@@ -717,7 +717,7 @@ def decode_aarch32_instrs_SEV_T2enc_A_txt (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def decode_aarch32_instrs_UDF_A1enc_A_txt (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_UDF_A1enc_A_txt (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -727,7 +727,7 @@ def decode_aarch32_instrs_UDF_A1enc_A_txt (imm12 : (BitVec 12)) (imm4 : (BitVec 
   else (pure (()))
 
 
-def decode_aarch32_instrs_UDF_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_UDF_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -737,7 +737,7 @@ def decode_aarch32_instrs_UDF_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_UDF_T2enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_UDF_T2enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 12)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -747,7 +747,7 @@ def decode_aarch32_instrs_UDF_T2enc_A_txt (imm4 : (BitVec 4)) (imm12 : (BitVec 1
   else (pure (()))
 
 
-def decode_aarch32_instrs_YIELD_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_YIELD_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -757,7 +757,7 @@ def decode_aarch32_instrs_YIELD_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := 
   else (pure (()))
 
 
-def decode_aarch32_instrs_YIELD_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_YIELD_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   let _ : Unit :=
     if (w__0 : Bool)

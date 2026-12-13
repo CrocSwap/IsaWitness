@@ -129,7 +129,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AMEVCNTR1_SysRegWrite64_ec5133758c2bd694 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AMEVCNTR1_SysRegWrite64_ec5133758c2bd694 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
   let __HSTR_EL2_T5 : (BitVec 1) := (_get_HSTR_EL2_Type_T5 w__0)
   let w__1 ← (( do (HSTR_read ()) ) : SailM (BitVec 32) )
@@ -196,7 +196,7 @@ def AMEVCNTR1_SysRegWrite64_ec5133758c2bd694 (el : (BitVec 2)) (coproc : (BitVec
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def CNTHPS_CVAL_SysRegWrite64_34fa93164860ce59 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def CNTHPS_CVAL_SysRegWrite64_34fa93164860ce59 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg CNTKCTL_EL1 ) : SailM (BitVec 64) )
@@ -568,7 +568,7 @@ def CNTHPS_CVAL_SysRegWrite64_34fa93164860ce59 (el : (BitVec 2)) (coproc : (BitV
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def CNTHV_CVAL_SysRegWrite64_e72c3c45ec57bc51 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def CNTHV_CVAL_SysRegWrite64_e72c3c45ec57bc51 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg CNTKCTL_EL1 ) : SailM (BitVec 64) )

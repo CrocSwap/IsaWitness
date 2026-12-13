@@ -120,7 +120,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IsSErrorEdgeTriggered (_ : Unit) : SailM Bool := do
+noncomputable def IsSErrorEdgeTriggered (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveDoubleFaultExt ()) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (true))
@@ -129,7 +129,7 @@ def IsSErrorEdgeTriggered (_ : Unit) : SailM Bool := do
       (__IMPDEF_boolean "Edge-triggered SError"))
 
 
-def AArch64_S1TxSZFaults (regime : Regime) (walkparams : S1TTWParams) : SailM Bool := do
+noncomputable def AArch64_S1TxSZFaults (regime : Regime) (walkparams : S1TTWParams) : SailM Bool := do
   let mintxsz ← (( do (AArch64_S1MinTxSZ regime walkparams.d128 walkparams.ds walkparams.tgx) ) :
     SailM Int )
   let maxtxsz ← (( do (AArch64_MaxTxSZ walkparams.tgx) ) : SailM Int )
@@ -151,7 +151,7 @@ def AArch64_S1TxSZFaults (regime : Regime) (walkparams : S1TTWParams) : SailM Bo
       else (pure (false)))
 
 
-def AArch64_HaveS1TG (tgx : TGx) : SailM Bool := do
+noncomputable def AArch64_HaveS1TG (tgx : TGx) : SailM Bool := do
   match tgx with
   | .TGx_4KB =>
     (do
@@ -164,7 +164,7 @@ def AArch64_HaveS1TG (tgx : TGx) : SailM Bool := do
       (__IMPDEF_boolean "Has 64K Translation Granule"))
 
 
-def CheckTransactionalSystemAccess (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : (BitVec 4)) (crm : (BitVec 4)) (op2 : (BitVec 3)) (read : (BitVec 1)) : SailM Bool := do
+noncomputable def CheckTransactionalSystemAccess (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : (BitVec 4)) (crm : (BitVec 4)) (op2 : (BitVec 3)) (read : (BitVec 1)) : SailM Bool := do
   let b__0 := (((((read +++ op0) +++ op1) +++ crn) +++ crm) +++ op2)
   if ((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb b__0 16 7)) == (0b0000110100#10 : (BitVec 10))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
            b__0 2 1)) == (0b11#2 : (BitVec 2)))) : Bool)
@@ -291,7 +291,7 @@ def CheckTransactionalSystemAccess (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : 
                                                           else (pure (false))))))))))))))))
 
 
-def AArch64_S1DirectBasePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
+noncomputable def AArch64_S1DirectBasePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
   let r ← (( do (undefined_bitvector_at (← occLabel 1410) 1) ) : SailM (BitVec 1) )
   let w ← (( do (undefined_bitvector_at (← occLabel 1411) 1) ) : SailM (BitVec 1) )
   let x ← (( do (undefined_bitvector_at (← occLabel 1412) 1) ) : SailM (BitVec 1) )
@@ -478,7 +478,7 @@ def AArch64_S1DirectBasePermissions (regime : Regime) (walkstate : TTWState) (wa
 
 
 /-- Type quantifiers: level : Int -/
-def AArch64_ContiguousBitFaults (d128 : (BitVec 1)) (txsz : (BitVec 6)) (tgx : TGx) (level : Int) : SailM Bool := do
+noncomputable def AArch64_ContiguousBitFaults (d128 : (BitVec 1)) (txsz : (BitVec 6)) (tgx : TGx) (level : Int) : SailM Bool := do
   let iasize : Int := (AArch64_IASize txsz)
   let w__0 ← (( do (ContiguousSize d128 tgx level) ) : SailM Int )
   let tsize : Int := ((TranslationSize d128 tgx level) +i w__0)
@@ -489,15 +489,15 @@ def AArch64_ContiguousBitFaults (d128 : (BitVec 1)) (txsz : (BitVec 6)) (tgx : T
   else (pure false)
 
 
-def S2TLBLookup (tlbcontext : TLBContext) : SailM TLBLine := do
+noncomputable def S2TLBLookup (tlbcontext : TLBContext) : SailM TLBLine := do
   (__UNKNOWN_TLBLine ())
 
 
-def S1TLBLookup (tlbcontext : TLBContext) : SailM TLBLine := do
+noncomputable def S1TLBLookup (tlbcontext : TLBContext) : SailM TLBLine := do
   (__UNKNOWN_TLBLine ())
 
 
-def MemHasTransactionalAccess (memattrs : MemoryAttributes) : SailM Bool := do
+noncomputable def MemHasTransactionalAccess (memattrs : MemoryAttributes) : SailM Bool := do
   if ((((((((((BEq.beq memattrs.shareability Shareability_ISH) || (BEq.beq memattrs.shareability
                        Shareability_OSH)) && (BEq.beq memattrs.memtype MemType_Normal)) && (memattrs.inner.attrs == MemAttr_WB)) && (memattrs.inner.hints == MemHint_RWA)) && (memattrs.inner.transient == false)) && (memattrs.outer.hints == MemHint_RWA)) && (memattrs.outer.attrs == MemAttr_WB)) && (memattrs.outer.transient == false)) : Bool)
   then (pure (true))
@@ -506,7 +506,7 @@ def MemHasTransactionalAccess (memattrs : MemoryAttributes) : SailM Bool := do
       (__IMPDEF_boolean "Memory Region does not support Transactional access"))
 
 
-def SPESetDataPhysicalAddress (addrdesc : AddressDescriptor) (accdesc : AccessDescriptor) : SailM Unit := do
+noncomputable def SPESetDataPhysicalAddress (addrdesc : AddressDescriptor) (accdesc : AccessDescriptor) : SailM Unit := do
   let ns ← (( do (undefined_bitvector_at (← occLabel 1628) 1) ) : SailM (BitVec 1) )
   let nse ← (( do (undefined_bitvector_at (← occLabel 1629) 1) ) : SailM (BitVec 1) )
   let (ns, nse) ← (( do
@@ -574,24 +574,24 @@ def SPESetDataPhysicalAddress (addrdesc : AddressDescriptor) (accdesc : AccessDe
   writeReg SPESampleAddressValid (vectorUpdate w__11 SPEAddrPosDataPhysical true)
 
 
-def CPYOptionA (_ : Unit) : SailM Bool := do
+noncomputable def CPYOptionA (_ : Unit) : SailM Bool := do
   (__IMPDEF_boolean "CPY* instructions use Option A")
 
 
-def CPYFOptionA (_ : Unit) : SailM Bool := do
+noncomputable def CPYFOptionA (_ : Unit) : SailM Bool := do
   (__IMPDEF_boolean "CPYF* instructions use Option A")
 
 
-def SETOptionA (_ : Unit) : SailM Bool := do
+noncomputable def SETOptionA (_ : Unit) : SailM Bool := do
   (__IMPDEF_boolean "SET* instructions use Option A")
 
 
-def SETGOptionA (_ : Unit) : SailM Bool := do
+noncomputable def SETGOptionA (_ : Unit) : SailM Bool := do
   (__IMPDEF_boolean "SETG* instructions use Option A")
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch32_AutoGen_ArchitectureReset__seg3 (cold : Bool) : SailM Unit := do
+noncomputable def AArch32_AutoGen_ArchitectureReset__seg3 (cold : Bool) : SailM Unit := do
   let w__1052 ← (( do readReg GICV_AEOIR ) : SailM (BitVec 32) )
   writeReg GICV_AEOIR (Sail.BitVec.updateSubrange w__1052 31 25 0b0000000#7)
   let w__1053 ← (( do readReg GICC_PMR ) : SailM (BitVec 32) )

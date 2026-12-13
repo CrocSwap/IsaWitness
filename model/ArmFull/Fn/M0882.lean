@@ -153,7 +153,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Int -/
-def FPProcessDenorms (type1 : FPType) (type2 : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
+noncomputable def FPProcessDenorms (type1 : FPType) (type2 : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
   let altfp ← (( do
     (pure ((← do
           if ((← do
@@ -171,7 +171,7 @@ def FPProcessDenorms (type1 : FPType) (type2 : FPType) (N : Int) (fpcr : (BitVec
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, List.elem k_N [16, 32, 64] -/
-def FPProcessNaN__1 (fptype : FPType) (op : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPProcessNaN__1 (fptype : FPType) (op : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   ArmFull.assert (((Sail.BitVec.length op) == 16) || (((Sail.BitVec.length op) == 32) || ((Sail.BitVec.length
           op) == 64))) "sail-inputs/03-v8_base.sail:16175.41-16175.42"
   ArmFull.assert ((BEq.beq fptype FPType_QNaN) || (BEq.beq fptype FPType_SNaN)) "sail-inputs/03-v8_base.sail:16176.56-16176.57"
@@ -206,7 +206,7 @@ def FPProcessNaN__1 (fptype : FPType) (op : (BitVec k_N)) (fpcr : (BitVec 64)) (
 
 
 /-- Type quantifiers: N : Int -/
-def FPProcessDenorm (fptype : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
+noncomputable def FPProcessDenorm (fptype : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
   let altfp ← (( do
     (pure ((← do
           if ((← do
@@ -224,7 +224,7 @@ def FPProcessDenorm (fptype : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Uni
 
 
 /-- Type quantifiers: N : Int -/
-def FPProcessDenorms3 (type1 : FPType) (type2 : FPType) (type3 : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
+noncomputable def FPProcessDenorms3 (type1 : FPType) (type2 : FPType) (type3 : FPType) (N : Int) (fpcr : (BitVec 64)) : SailM Unit := do
   let altfp ← (( do
     (pure ((← do
           if ((← do
@@ -243,7 +243,7 @@ def FPProcessDenorms3 (type1 : FPType) (type2 : FPType) (type3 : FPType) (N : In
 
 
 /-- Type quantifiers: k_aligned : Bool, size : Int -/
-def AArch64_TranslateAddress (va : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) (size : Int) : SailM AddressDescriptor := do
+noncomputable def AArch64_TranslateAddress (va : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) (size : Int) : SailM AddressDescriptor := do
   let w__1 ← (( do
     (pure ((← do
           readReg SPESampleInFlight) && ((! ((BEq.beq accdesc.acctype AccessType_IFETCH) || (BEq.beq
@@ -316,7 +316,7 @@ def AArch64_TranslateAddress (va : (BitVec 64)) (accdesc : AccessDescriptor) (al
   (pure (result))
 
 
-def CheckNonStreamingSVEEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckNonStreamingSVEEnabled (_ : Unit) : SailM Unit := do
   (CheckSVEEnabled ())
   let w__4 ← (( do
     if ((← do
@@ -340,11 +340,11 @@ def CheckNonStreamingSVEEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckFPAdvSIMDEnabled64 (_ : Unit) : SailM Unit := do
+noncomputable def CheckFPAdvSIMDEnabled64 (_ : Unit) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
 
 
-def AArch64_AT (address : (BitVec 64)) (stage_in : TranslationStage) (el_in : (BitVec 2)) (ataccess : ATAccess) : SailM Unit := do
+noncomputable def AArch64_AT (address : (BitVec 64)) (stage_in : TranslationStage) (el_in : (BitVec 2)) (ataccess : ATAccess) : SailM Unit := do
   let stage : TranslationStage := stage_in
   let el : (BitVec 2) := el_in
   let w__0 ← (( do (EffectiveSCR_EL3_NSE ()) ) : SailM (BitVec 1) )
@@ -561,7 +561,7 @@ def AArch64_AT (address : (BitVec 64)) (stage_in : TranslationStage) (el_in : (B
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch32_FullTranslate (va : (BitVec 32)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM AddressDescriptor := do
+noncomputable def AArch32_FullTranslate (va : (BitVec 32)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM AddressDescriptor := do
   let fault ← (( do (NoFault__1 accdesc) ) : SailM FaultRecord )
   let regime ← (( do (TranslationRegime accdesc.el) ) : SailM Regime )
   let ipa ← (( do (undefined_AddressDescriptor (← occLabel 2678) ()) ) : SailM AddressDescriptor
@@ -621,7 +621,7 @@ def AArch32_FullTranslate (va : (BitVec 32)) (accdesc : AccessDescriptor) (align
       else (pure (ipa)))
 
 
-def AArch32_AT (vaddress : (BitVec 32)) (stage_in : TranslationStage) (el : (BitVec 2)) (ataccess : ATAccess) : SailM Unit := do
+noncomputable def AArch32_AT (vaddress : (BitVec 32)) (stage_in : TranslationStage) (el : (BitVec 2)) (ataccess : ATAccess) : SailM Unit := do
   let stage : TranslationStage := stage_in
   let ss ← (( do (undefined_SecurityState (← occLabel 2689) ()) ) : SailM SecurityState )
   let regime ← (( do (undefined_Regime (← occLabel 2690) ()) ) : SailM Regime )

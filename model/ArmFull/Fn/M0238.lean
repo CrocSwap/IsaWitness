@@ -147,12 +147,12 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SPEGetRandomBoolean (_ : Unit) : SailM Bool := do
+noncomputable def SPEGetRandomBoolean (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (SPEGetRandomInterval ()) ) : SailM (BitVec 8) )
   (pure (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access w__0 0)])) == 1#1)))
 
 
-def BRBEExceptionReturn (target_address_in : (BitVec 64)) (source_el : (BitVec 2)) : SailM Unit := SailME.run do
+noncomputable def BRBEExceptionReturn (target_address_in : (BitVec 64)) (source_el : (BitVec 2)) : SailM Unit := SailME.run do
   let target_address : (BitVec 64) := target_address_in
   let questionMark := source_el
   if ((questionMark == EL3) : Bool)
@@ -278,7 +278,7 @@ def BRBEExceptionReturn (target_address_in : (BitVec 64)) (source_el : (BitVec 2
   writeReg __last_branch_valid branch_valid
 
 
-def BRB_INJ (_ : Unit) : SailM Unit := do
+noncomputable def BRB_INJ (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg BRBINFINJ_EL1 ) : SailM (BitVec 64) )
   let w__1 ← (( do readReg BRBINFINJ_EL1 ) : SailM (BitVec 64) )
   let w__2 ← (( do readReg BRBINFINJ_EL1 ) : SailM (BitVec 64) )
@@ -308,7 +308,7 @@ def BRB_INJ (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch32_GetS1TTWParams (regime : Regime) (va : (BitVec 32)) : SailM S1TTWParams := do
+noncomputable def AArch32_GetS1TTWParams (regime : Regime) (va : (BitVec 32)) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 2507) ()) ) : SailM S1TTWParams )
   match regime with
   | .Regime_EL2 =>
@@ -323,7 +323,7 @@ def AArch32_GetS1TTWParams (regime : Regime) (va : (BitVec 32)) : SailM S1TTWPar
   | _ => (pure (walkparams))
 
 
-def DCPSInstruction (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def DCPSInstruction (target_el : (BitVec 2)) : SailM Unit := do
   let from_32 ← (( do (undefined_bool_at (← occLabel 2643) ()) ) : SailM Bool )
   let _ : Unit := (SynchronizeContext ())
   let handle_el ← (( do (undefined_bitvector_at (← occLabel 2644) 2) ) : SailM (BitVec 2) )
@@ -663,7 +663,7 @@ def DCPSInstruction (target_el : (BitVec 2)) : SailM Unit := do
   (pure (()))
 
 
-def DebugRestorePSR (_ : Unit) : SailM Unit := do
+noncomputable def DebugRestorePSR (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -730,7 +730,7 @@ def DebugRestorePSR (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Int -/
-def AArch32_ReservedBreakpointType (n : Int) (bt_in : (BitVec 4)) : SailM (Constraint × (BitVec 4)) := SailME.run do
+noncomputable def AArch32_ReservedBreakpointType (n : Int) (bt_in : (BitVec 4)) : SailM (Constraint × (BitVec 4)) := SailME.run do
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false
   let b ← (( do (NumBreakpointsImplemented ()) ) : SailME (Constraint × (BitVec 4)) Int )

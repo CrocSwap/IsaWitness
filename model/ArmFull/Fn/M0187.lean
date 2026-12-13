@@ -129,7 +129,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def PMUCounterMask (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def PMUCounterMask (_ : Unit) : SailM (BitVec 64) := do
   let n ← (( do (undefined_int_at (← occLabel 502) ()) ) : SailM Int )
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   let n ← (( do
@@ -159,12 +159,12 @@ def PMUCounterMask (_ : Unit) : SailM (BitVec 64) := do
   (pure (mask))
 
 
-def CurrentSecurityState (_ : Unit) : SailM SecurityState := do
+noncomputable def CurrentSecurityState (_ : Unit) : SailM SecurityState := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (SecurityStateAtEL w__0.EL)
 
 
-def S1TranslationRegime (el : (BitVec 2)) : SailM (BitVec 2) := do
+noncomputable def S1TranslationRegime (el : (BitVec 2)) : SailM (BitVec 2) := do
   if ((el != EL0) : Bool)
   then (pure (el))
   else
@@ -200,12 +200,12 @@ def S1TranslationRegime (el : (BitVec 2)) : SailM (BitVec 2) := do
           (pure (w__8))))
 
 
-def IsInHost (_ : Unit) : SailM Bool := do
+noncomputable def IsInHost (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (ELIsInHost w__0.EL)
 
 
-def StatisticalProfilingEnabled__1 (el : (BitVec 2)) : SailM Bool := do
+noncomputable def StatisticalProfilingEnabled__1 (el : (BitVec 2)) : SailM Bool := do
   let owning_el ← (( do (undefined_bitvector_at (← occLabel 590) 2) ) : SailM (BitVec 2) )
   let owning_ss ← (( do (undefined_SecurityState (← occLabel 591) ()) ) : SailM SecurityState )
   let w__4 ← (( do
@@ -292,7 +292,7 @@ def StatisticalProfilingEnabled__1 (el : (BitVec 2)) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, 4 < k_N -/
-def IllegalExceptionReturn (spsr : (BitVec k_N)) : SailM Bool := SailME.run do
+noncomputable def IllegalExceptionReturn (spsr : (BitVec k_N)) : SailM Bool := SailME.run do
   let known ← (( do (undefined_bool_at (← occLabel 639) ()) ) : SailME Bool Bool )
   let target ← (( do (undefined_bitvector_at (← occLabel 640) 2) ) : SailME Bool (BitVec 2) )
   let target_el_is_aarch32 ← (( do (undefined_bool_at (← occLabel 641) ()) ) : SailME Bool Bool
@@ -399,7 +399,7 @@ def IllegalExceptionReturn (spsr : (BitVec k_N)) : SailM Bool := SailME.run do
                   (pure (w__24))))))
 
 
-def GCSEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def GCSEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (false))
@@ -455,7 +455,7 @@ def GCSEnabled (el : (BitVec 2)) : SailM Bool := do
               (GCSPCRSelected el))))
 
 
-def AltPIdRealm (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
+noncomputable def AltPIdRealm (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
   let PIdSpace : PARTIDspaceType := primaryPIdSpace
   let questionMark := el
   if ((questionMark == EL0) : Bool)
@@ -507,7 +507,7 @@ def AltPIdRealm (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM PA
               (pure (PIdSpace)))))
 
 
-def AltPIdSecure (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
+noncomputable def AltPIdSecure (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
   let PIdSpace : PARTIDspaceType := primaryPIdSpace
   let el2en ← (( do (EL2Enabled ()) ) : SailM Bool )
   let questionMark := el
@@ -599,7 +599,7 @@ def AltPIdSecure (el : (BitVec 2)) (primaryPIdSpace : PARTIDspaceType) : SailM P
 
 
 /-- Type quantifiers: k_InD : Bool, k_InSM : Bool -/
-def genPARTID (el : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM ((BitVec 16) × Bool) := do
+noncomputable def genPARTID (el : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM ((BitVec 16) × Bool) := do
   let partidel ← (( do (getMPAM_PARTID el InD InSM) ) : SailM PARTIDtype )
   let w__0 ← (( do readReg MPAMIDR_EL1 ) : SailM (BitVec 64) )
   let partid_max : PARTIDtype := (_get_MPAMIDR_EL1_Type_PARTID_MAX w__0)
@@ -616,7 +616,7 @@ def genPARTID (el : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM ((BitVec 16) 
 
 
 /-- Type quantifiers: k_InD : Bool, k_InSM : Bool, k_partid_err : Bool -/
-def genPMG (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (partid_err : Bool) : SailM (BitVec 8) := do
+noncomputable def genPMG (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (partid_err : Bool) : SailM (BitVec 8) := do
   let w__0 ← (( do readReg MPAMIDR_EL1 ) : SailM (BitVec 64) )
   let pmg_max : Int := (BitVec.toNat (_get_MPAMIDR_EL1_Type_PMG_MAX w__0))
   if (partid_err : Bool)
@@ -629,7 +629,7 @@ def genPMG (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (partid_err : Bool) : Sa
         else DefaultPMG)))
 
 
-def TargetSecurityState (NS : (BitVec 1)) (NSE : (BitVec 1)) : SailM SecurityState := do
+noncomputable def TargetSecurityState (NS : (BitVec 1)) (NSE : (BitVec 1)) : SailM SecurityState := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let curr_ss ← (( do (SecurityStateAtEL w__0.EL) ) : SailM SecurityState )
   if ((BEq.beq curr_ss SS_NonSecure) : Bool)
@@ -674,7 +674,7 @@ def TargetSecurityState (NS : (BitVec 1)) (NSE : (BitVec 1)) : SailM SecuritySta
               (undefined_SecurityState (← occLabel 793) ()))))
 
 
-def AArch64_PEErrorState (fault : FaultRecord) : SailM ErrorState := SailME.run do
+noncomputable def AArch64_PEErrorState (fault : FaultRecord) : SailM ErrorState := SailME.run do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (IsExternalSyncAbort__1 fault) ) : SailME ErrorState Bool )

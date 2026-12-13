@@ -146,7 +146,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_is_combined : Bool -/
-def AuthDA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
+noncomputable def AuthDA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1333) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1334) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1335) 1) ) : SailM (BitVec 1) )
@@ -296,7 +296,7 @@ def AuthDA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (Bit
 
 
 /-- Type quantifiers: k_is_combined : Bool -/
-def AuthDB (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
+noncomputable def AuthDB (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1338) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1339) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1340) 1) ) : SailM (BitVec 1) )
@@ -446,7 +446,7 @@ def AuthDB (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (Bit
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch64_S1Translate (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 64)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := SailME.run do
+noncomputable def AArch64_S1Translate (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 64)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := SailME.run do
   let descaccess ← (( do (undefined_AccessDescriptor (← occLabel 1608) ()) ) : SailME
     (FaultRecord × AddressDescriptor) AccessDescriptor )
   let s1aarch64 ← (( do (undefined_bool_at (← occLabel 1609) ()) ) : SailME

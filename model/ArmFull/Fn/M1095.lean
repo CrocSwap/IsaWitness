@@ -139,7 +139,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def MemStore64BWithRet (address : (BitVec 64)) (value_name : (BitVec 512)) (accdesc_in : AccessDescriptor) : SailM (BitVec 64) := SailME.run do
+noncomputable def MemStore64BWithRet (address : (BitVec 64)) (value_name : (BitVec 512)) (accdesc_in : AccessDescriptor) : SailM (BitVec 64) := SailME.run do
   let size : Nat := 64
   let accdesc : AccessDescriptor := accdesc_in
   let aligned : Bool := (IsAligned__1 address size)
@@ -207,7 +207,7 @@ def MemStore64BWithRet (address : (BitVec 64)) (value_name : (BitVec 512)) (accd
       (pure (memstatus.store64bstatus)))
 
 
-def MemLoad64B (address : (BitVec 64)) (accdesc_in : AccessDescriptor) : SailM (BitVec 512) := do
+noncomputable def MemLoad64B (address : (BitVec 64)) (accdesc_in : AccessDescriptor) : SailM (BitVec 512) := do
   let c ← (( do (undefined_Constraint (← occLabel 1672) ()) ) : SailM Constraint )
   let data ← (( do (undefined_bitvector_at (← occLabel 1673) 512) ) : SailM (BitVec 512) )
   let size : Nat := 64
@@ -324,7 +324,7 @@ def MemLoad64B (address : (BitVec 64)) (accdesc_in : AccessDescriptor) : SailM (
 
 
 /-- Type quantifiers: size : Int -/
-def AArch64_DataMemZero (regval : (BitVec 64)) (vaddress : (BitVec 64)) (accdesc_in : AccessDescriptor) (size : Int) : SailM Unit := do
+noncomputable def AArch64_DataMemZero (regval : (BitVec 64)) (vaddress : (BitVec 64)) (accdesc_in : AccessDescriptor) (size : Int) : SailM Unit := do
   let memstatus ← (( do (undefined_PhysMemRetStatus (← occLabel 1677) ()) ) : SailM
     PhysMemRetStatus )
   let accdesc : AccessDescriptor := accdesc_in
@@ -430,7 +430,7 @@ def AArch64_DataMemZero (regval : (BitVec 64)) (vaddress : (BitVec 64)) (accdesc
 
 
 /-- Type quantifiers: k_aligned : Bool, size : Nat, size > 0 -/
-def MemSingleNF_read (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) : SailM ((BitVec (8 * size)) × Bool) := SailME.run do
+noncomputable def MemSingleNF_read (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) : SailM ((BitVec (8 * size)) × Bool) := SailME.run do
   ArmFull.assert (BEq.beq accdesc_in.acctype AccessType_SVE) "sail-inputs/03-v8_base.sail:29684.47-29684.48"
   ArmFull.assert (accdesc_in.nonfault || (accdesc_in.firstfault && (! accdesc_in.first))) "sail-inputs/03-v8_base.sail:29685.83-29685.84"
   let value_name ← (( do
@@ -537,7 +537,7 @@ def MemSingleNF_read (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDe
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPCompareUN (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def FPCompareUN (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 1718) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 1719) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 1720) ()) ) : SailM FPType )
@@ -573,7 +573,7 @@ def FPCompareUN (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPCompareNE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def FPCompareNE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 1724) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 1725) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 1726) ()) ) : SailM FPType )
@@ -613,7 +613,7 @@ def FPCompareNE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPLogB (op : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPLogB (op : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   let fptype ← (( do (undefined_FPType (← occLabel 1747) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 1748) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 1749) ()) ) : SailM real )
@@ -666,7 +666,7 @@ def FPLogB (op : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N = 32 -/
-def FPConvertBF (op : (BitVec k_N)) (fpcr_in : (BitVec 64)) (rounding_in : FPRounding) : SailM (BitVec (k_N / 2)) := do
+noncomputable def FPConvertBF (op : (BitVec k_N)) (fpcr_in : (BitVec 64)) (rounding_in : FPRounding) : SailM (BitVec (k_N / 2)) := do
   let fptype ← (( do (undefined_FPType (← occLabel 1795) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 1796) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 1797) ()) ) : SailM real )
@@ -747,7 +747,7 @@ def FPConvertBF (op : (BitVec k_N)) (fpcr_in : (BitVec 64)) (rounding_in : FPRou
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_N = 16 -/
-def BFAdd__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def BFAdd__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let inf1 ← (( do (undefined_bool_at (← occLabel 1829) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 1830) ()) ) : SailM Bool )
   let result_sign ← (( do (undefined_bitvector_at (← occLabel 1831) 1) ) : SailM (BitVec 1) )

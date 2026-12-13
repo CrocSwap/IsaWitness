@@ -127,7 +127,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def ATS1CUR_SysRegWrite32_592c369d819e223e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ATS1CUR_SysRegWrite32_592c369d819e223e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -190,7 +190,7 @@ def ATS1CUR_SysRegWrite32_592c369d819e223e (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def ATS1CUW_SysRegWrite32_eb4fd0807cfcfcfb (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ATS1CUW_SysRegWrite32_eb4fd0807cfcfcfb (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -253,7 +253,7 @@ def ATS1CUW_SysRegWrite32_eb4fd0807cfcfcfb (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def ATS1HR_SysRegWrite32_dc67c53b4eef830a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ATS1HR_SysRegWrite32_dc67c53b4eef830a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -313,7 +313,7 @@ def ATS1HR_SysRegWrite32_dc67c53b4eef830a (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def ATS1HW_SysRegWrite32_6bb51bbf34dda57b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ATS1HW_SysRegWrite32_6bb51bbf34dda57b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -372,7 +372,7 @@ def ATS1HW_SysRegWrite32_6bb51bbf34dda57b (el : (BitVec 2)) (coproc : (BitVec 4)
               else (pure (())))))
 
 
-def decode_aarch32_instrs_BKPT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_BKPT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
   ArmFull.assert (cond != 0b1111#4) "sail-inputs/14-instrs32.sail:1917.25-1917.26"
   let imm16 : (BitVec 16) := (imm12 +++ imm4)
   if ((cond != 0b1110#4) : Bool)
@@ -381,26 +381,26 @@ def decode_aarch32_instrs_BKPT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 
   (execute_aarch32_instrs_BKPT_Op_A_txt imm16)
 
 
-def decode_aarch32_instrs_BKPT_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_BKPT_T1enc_A_txt (imm8 : (BitVec 8)) : SailM Unit := do
   let imm16 : (BitVec 16) := (Sail.BitVec.zeroExtend imm8 16)
   (execute_aarch32_instrs_BKPT_Op_A_txt imm16)
 
 
 /-- Type quantifiers: cp : Nat, t : Nat, t2 : Nat, 0 ≤ t2 ∧
   t2 ≤ 15 ∧ 0 ≤ t ∧ t ≤ 15 ∧ List.elem cp [14, 15] -/
-def execute_aarch32_instrs_MCRR_Op_A_txt (cp : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_MCRR_Op_A_txt (cp : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
   let w__0 ← (( do (ThisInstr ()) ) : SailM (BitVec 32) )
   (AArch32_SysRegWrite64 cp w__0 t t2)
 
 
 /-- Type quantifiers: cp : Nat, t : Nat, t2 : Nat, 0 ≤ t2 ∧
   t2 ≤ 15 ∧ 0 ≤ t ∧ t ≤ 15 ∧ List.elem cp [14, 15] -/
-def execute_aarch32_instrs_MRRC_Op_A_txt (cp : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_MRRC_Op_A_txt (cp : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
   let w__0 ← (( do (ThisInstr ()) ) : SailM (BitVec 32) )
   (AArch32_SysRegRead64 cp w__0 t t2)
 
 
-def decode_aarch32_instrs_ESB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_ESB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -419,7 +419,7 @@ def decode_aarch32_instrs_ESB_A1enc_A_txt (cond : (BitVec 4)) : SailM Unit := do
   else (pure (()))
 
 
-def decode_aarch32_instrs_ESB_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_ESB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -443,7 +443,7 @@ def decode_aarch32_instrs_ESB_T1enc_A_txt (_ : Unit) : SailM Unit := do
   n ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem datasize [8, 16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (neg : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (neg : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -483,7 +483,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd (d : Nat) (
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem datasize [8, 16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (sub_op : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -532,7 +532,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_
   n ≤ 31 ∧
   0 ≤ m ∧
   m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ datasize = 64 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) (round : Bool) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (part : Nat) (round : Bool) (sub_op : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do
     ((Sail.BitVec.castWidth ) <$> (V_read n (Sail.Int.toNatChecked ((2 *i datasize))))) ) : SailM
@@ -583,7 +583,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow (d 
   0 ≤ m ∧
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -621,7 +621,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair (d
   (V_set d datasize (Sail.BitVec.castWidth result))
 
 
-def decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let w__0 ← (( do (HaveAESExt ()) ) : SailM Bool )
@@ -638,7 +638,7 @@ def decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5))
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let w__0 ← (( do (HaveAESExt ()) ) : SailM Bool )
@@ -655,7 +655,7 @@ def decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round (Rd : (BitVec 5))
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let w__0 ← (( do (HaveAESExt ()) ) : SailM Bool )
@@ -672,7 +672,7 @@ def decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5))
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let w__0 ← (( do (HaveAESExt ()) ) : SailM Bool )
@@ -691,7 +691,7 @@ def decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix (Rd : (BitVec 5)) 
 
 /-- Type quantifiers: d : Nat, datasize : Nat, k_invert : Bool, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr (d : Nat) (datasize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : LogicalOp) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr (d : Nat) (datasize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : LogicalOp) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -712,7 +712,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr (d :
   (V_set d datasize (Sail.BitVec.castWidth result))
 
 
-def decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Ra : (BitVec 5)) (Rm : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Ra : (BitVec 5)) (Rm : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveSHA3Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -732,7 +732,7 @@ def decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax (Rd : (BitVec 5))
 
 /-- Type quantifiers: datasize : Nat, rd : Nat, 0 ≤ rd ∧
   rd ≤ 31 ∧ List.elem datasize [64, 128] -/
-def execute_aarch64_instrs_vector_logical (datasize : Nat) (imm : (BitVec datasize)) (operation : ImmediateOp) (rd : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_logical (datasize : Nat) (imm : (BitVec datasize)) (operation : ImmediateOp) (rd : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3991)

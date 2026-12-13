@@ -142,7 +142,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_RemappedTEXDecode (regime : Regime) (TEX : (BitVec 3)) (C : (BitVec 1)) (B : (BitVec 1)) (s : (BitVec 1)) : SailM MemoryAttributes := do
+noncomputable def AArch32_RemappedTEXDecode (regime : Regime) (TEX : (BitVec 3)) (C : (BitVec 1)) (B : (BitVec 1)) (s : (BitVec 1)) : SailM MemoryAttributes := do
   let NOSm ← (( do (undefined_bitvector_at (← occLabel 2592) 1) ) : SailM (BitVec 1) )
   let NSn ← (( do (undefined_bitvector_at (← occLabel 2593) 1) ) : SailM (BitVec 1) )
   let memattrs ← (( do (undefined_MemoryAttributes (← occLabel 2594) ()) ) : SailM
@@ -262,7 +262,7 @@ def AArch32_RemappedTEXDecode (regime : Regime) (TEX : (BitVec 3)) (C : (BitVec 
       (pure (memattrs)))
 
 
-def AArch32_EncodePARLD (addrdesc : AddressDescriptor) (ss : SecurityState) : SailM Unit := do
+noncomputable def AArch32_EncodePARLD (addrdesc : AddressDescriptor) (ss : SecurityState) : SailM Unit := do
   if ((! (IsFault addrdesc)) : Bool)
   then
     (do
@@ -327,7 +327,7 @@ def AArch32_EncodePARLD (addrdesc : AddressDescriptor) (ss : SecurityState) : Sa
       (PAR_write (Mk_PAR_Type (Sail.BitVec.updateSubrange w__18 63 48 w__19))))
 
 
-def AArch32_EncodePARSD (addrdesc_in : AddressDescriptor) (supersection : (BitVec 1)) (ss : SecurityState) : SailM Unit := do
+noncomputable def AArch32_EncodePARSD (addrdesc_in : AddressDescriptor) (supersection : (BitVec 1)) (ss : SecurityState) : SailM Unit := do
   let addrdesc : AddressDescriptor := addrdesc_in
   if ((! (IsFault addrdesc)) : Bool)
   then
@@ -402,7 +402,7 @@ def AArch32_EncodePARSD (addrdesc_in : AddressDescriptor) (supersection : (BitVe
       (PAR_write (Mk_PAR_Type (Sail.BitVec.updateSubrange w__21 31 16 w__22))))
 
 
-def AArch32_IncrementCycleCounter (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_IncrementCycleCounter (_ : Unit) : SailM Unit := do
   let w__6 ← (( do
     if ((← do
          (CountPMUEvents CYCLE_COUNTER_ID)) : Bool)
@@ -446,7 +446,7 @@ def AArch32_IncrementCycleCounter (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def __set_HCPTR (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_HCPTR (value_name : (BitVec 32)) : SailM Unit := do
   let r : HCPTR_Type := value_name
   let w__0 ← (( do (HCPTR_read ()) ) : SailM (BitVec 32) )
   (HCPTR_write (Mk_HCPTR_Type (set_slice 10 w__0 0 (BitVec.slice r 0 10))))
@@ -504,7 +504,7 @@ def __set_HCPTR (value_name : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def MAIR0_NS_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def MAIR0_NS_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : MAIR0_Type := value_name
   let w__0 ← (( do (ELUsingAArch32 EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -535,7 +535,7 @@ def MAIR0_NS_write (value_name : (BitVec 32)) : SailM Unit := do
   writeReg _MAIR0_NS r
 
 
-def __set_CPACR (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_CPACR (value_name : (BitVec 32)) : SailM Unit := do
   let r : CPACR_Type := value_name
   let w__0 ← (( do (CPACR_read__1 ()) ) : SailM (BitVec 32) )
   (CPACR_write (Mk_CPACR_Type (set_slice 20 w__0 0 (BitVec.slice r 0 20))))
@@ -593,7 +593,7 @@ def __set_CPACR (value_name : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def MAIR1_NS_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def MAIR1_NS_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : MAIR1_Type := value_name
   let w__0 ← (( do (ELUsingAArch32 EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -624,7 +624,7 @@ def MAIR1_NS_write (value_name : (BitVec 32)) : SailM Unit := do
   writeReg _MAIR1_NS r
 
 
-def __get_HCPTR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
+noncomputable def __get_HCPTR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
   let tmp : HCPTR_Type := value_name
   let tmp : HCPTR_Type :=
     (Mk_HCPTR_Type
@@ -660,7 +660,7 @@ def __get_HCPTR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
   (pure (tmp))
 
 
-def __get_CPACR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
+noncomputable def __get_CPACR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
   let tmp : CPACR_Type := value_name
   let tmp : CPACR_Type := (Mk_CPACR_Type (tmp &&& (Complement.complement 0x4C0CFFFF#32)))
   let w__6 ← (( do
@@ -693,7 +693,7 @@ def __get_CPACR (value_name : (BitVec 32)) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: t : Int -/
-def ICC_AP0R_EL1_SysRegRead_4af9bde7d3ab9efe (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICC_AP0R_EL1_SysRegRead_4af9bde7d3ab9efe (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -714,7 +714,7 @@ def ICC_AP0R_EL1_SysRegRead_4af9bde7d3ab9efe (el : (BitVec 2)) (op0 : (BitVec 2)
 
 
 /-- Type quantifiers: t : Int -/
-def ICC_AP0R_EL1_SysRegRead_51434e4b9d244793 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICC_AP0R_EL1_SysRegRead_51434e4b9d244793 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -735,7 +735,7 @@ def ICC_AP0R_EL1_SysRegRead_51434e4b9d244793 (el : (BitVec 2)) (op0 : (BitVec 2)
 
 
 /-- Type quantifiers: t : Int -/
-def ICC_AP0R_EL1_SysRegRead_c718785136d493b9 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICC_AP0R_EL1_SysRegRead_c718785136d493b9 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )

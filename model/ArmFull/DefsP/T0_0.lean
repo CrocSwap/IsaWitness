@@ -1,0 +1,551 @@
+module public import Sail set_option backward.proofsInPublic true @[expose] public section
+open PreSail
+
+set_option maxHeartbeats 1_000_000_000
+set_option maxRecDepth 1_000_000
+set_option linter.unusedVariables false
+set_option match.ignoreUnusedAlts true
+
+open Sail
+open Sail.ConcurrencyInterfaceV1
+
+namespace ArmFull
+
+variable {real : Type} [Sail.SailReal real]
+abbrev FAR_EL1_Type := (BitVec 64)
+
+abbrev ELR_EL2_Type := (BitVec 64)
+
+abbrev VBAR_EL3_Type := (BitVec 64)
+
+abbrev ELR_hyp_Type := (BitVec 32)
+
+abbrev APIAKeyHi_EL1_Type := (BitVec 64)
+
+abbrev APDAKeyHi_EL1_Type := (BitVec 64)
+
+abbrev APGAKeyHi_EL1_Type := (BitVec 64)
+
+abbrev CTIDEVID2_Type := (BitVec 32)
+
+abbrev EDDEVID2_Type := (BitVec 32)
+
+abbrev JOSCR_Type := (BitVec 32)
+
+abbrev DBGDTRRX_EL0_Type := (BitVec 64)
+
+abbrev ID_AA64AFR1_EL1_Type := (BitVec 64)
+
+abbrev PMEVCNTR_Type := (BitVec 32)
+
+abbrev TPIDR_EL2_Type := (BitVec 64)
+
+abbrev AFSR1_EL1_Type := (BitVec 64)
+
+abbrev AFSR1_EL2_Type := (BitVec 64)
+
+abbrev ACTLR_EL3_Type := (BitVec 64)
+
+abbrev TPIDRRO_EL0_Type := (BitVec 64)
+
+abbrev SCXTNUM_EL3_Type := (BitVec 64)
+
+abbrev AFSR1_EL3_Type := (BitVec 64)
+
+abbrev AMEVCNTVOFF0_EL2_Type := (BitVec 64)
+
+abbrev ERXPFGCDN_EL1_Type := (BitVec 64)
+
+abbrev ERXSTATUS_EL1_Type := (BitVec 64)
+
+abbrev ERXPFGCTL_EL1_Type := (BitVec 64)
+
+abbrev TCMTR_Type := (BitVec 32)
+
+abbrev ADFSR_Type := (BitVec 32)
+
+abbrev ICC_AP1R_Type := (BitVec 32)
+
+abbrev HADFSR_Type := (BitVec 32)
+
+abbrev HAIFSR_Type := (BitVec 32)
+
+abbrev AMAIR1_Type := (BitVec 32)
+
+abbrev ERXADDR_Type := (BitVec 32)
+
+abbrev ERXMISC1_Type := (BitVec 32)
+
+abbrev ERXADDR2_Type := (BitVec 32)
+
+abbrev HACTLR2_Type := (BitVec 32)
+
+/-- Register bank of type `(BitVec 64)` (465 registers). -/
+inductive Bank_BitVec_64 : Type where
+  | ERXPFGCTL_EL1
+  | ERXMISC2_EL1
+  | ERXMISC3_EL1
+  | ERXGSR_EL1
+  | ERXFR_EL1
+  | ERXSTATUS_EL1
+  | ERXCTLR_EL1
+  | ERXMISC1_EL1
+  | ERXPFGF_EL1
+  | ERXPFGCDN_EL1
+  | ERXMISC0_EL1
+  | ERXADDR_EL1
+  | _CNTV_CVAL
+  | _CNTVOFF
+  | SPMACCESSR_EL3
+  | AMAIR2_EL1
+  | AFSR0_EL2
+  | AFSR1_EL3
+  | AMAIR2_EL3
+  | HACR_EL2
+  | RNDR
+  | SMPRIMAP_EL2
+  | RNDRRS
+  | TPIDR_EL0
+  | SCXTNUM_EL3
+  | TPIDR2_EL0
+  | SCXTNUM_EL0
+  | AMAIR_EL1
+  | TPIDRRO_EL0
+  | SCXTNUM_EL1
+  | AMAIR_EL3
+  | AMAIR_EL2
+  | ACTLR_EL3
+  | TPIDR_EL3
+  | PMIAR_EL1
+  | SCXTNUM_EL2
+  | PMICNTSVR_EL1
+  | SPMACCESSR_EL2
+  | AFSR0_EL1
+  | AFSR1_EL2
+  | AFSR0_EL3
+  | AMAIR2_EL2
+  | PMCCNTSVR_EL1
+  | AFSR1_EL1
+  | ACTLR_EL1
+  | TPIDR_EL1
+  | SPMACCESSR_EL1
+  | ACTLR_EL2
+  | TPIDR_EL2
+  | REVIDR_EL1
+  | AIDR_EL1
+  | _PMCCNTR
+  | STACK_LIMIT
+  | STACK_BASE
+  | HEAP_LIMIT
+  | HEAP_BASE
+  | _DBGDTR_EL0
+  | BRBTGTINJ_EL1
+  | BRBSRCINJ_EL1
+  | PMSDSFR_EL1
+  | PMBPTR_EL1
+  | PMCCNTR_EL0
+  | ID_AA64PFR0_EL1
+  | ID_AA64MMFR1_EL1
+  | ID_AA64ISAR1_EL1
+  | ID_AA64DFR1_EL1
+  | ID_AA64DFR0_EL1
+  | SPMSELR_EL0
+  | SMPRI_EL1
+  | SMIDR_EL1
+  | PMZR_EL0
+  | PMXEVCNTR_EL0
+  | PMUACR_EL1
+  | PMSSCR_EL1
+  | PMSNEVFR_EL1
+  | PMSLATFR_EL1
+  | PMSIRR_EL1
+  | PMSICR_EL1
+  | PMSFCR_EL1
+  | PMSEVFR_EL1
+  | PMMIR_EL1
+  | PMECR_EL1
+  | PMBIDR_EL1
+  | OSLAR_EL1
+  | OSDTRTX_EL1
+  | OSDTRRX_EL1
+  | MECIDR_EL2
+  | MDSELR_EL1
+  | LORSA_EL1
+  | LORN_EL1
+  | LORID_EL1
+  | LOREA_EL1
+  | LORC_EL1
+  | ID_AA64ZFR0_EL1
+  | ID_AA64SMFR0_EL1
+  | ID_AA64PFR2_EL1
+  | ID_AA64PFR1_EL1
+  | ID_AA64MMFR4_EL1
+  | ID_AA64MMFR3_EL1
+  | ID_AA64MMFR2_EL1
+  | ID_AA64MMFR0_EL1
+  | ID_AA64ISAR2_EL1
+  | ID_AA64ISAR0_EL1
+  | ID_AA64AFR1_EL1
+  | ID_AA64AFR0_EL1
+  | ICV_NMIAR1_EL1
+  | ICC_SRE_EL3
+  | ICC_NMIAR1_EL1
+  | ICC_IGRPEN1_EL3
+  | ICC_CTLR_EL3
+  | HFGWTR_EL2
+  | HFGWTR2_EL2
+  | HFGRTR_EL2
+  | HFGRTR2_EL2
+  | HFGITR2_EL2
+  | HDFGWTR_EL2
+  | HDFGWTR2_EL2
+  | HDFGRTR_EL2
+  | HDFGRTR2_EL2
+  | HAFGRTR_EL2
+  | GMID_EL1
+  | DCZID_EL0
+  | DBGDTRTX_EL0
+  | DBGDTRRX_EL0
+  | DACR32_EL2
+  | CNTV_TVAL_EL0
+  | CNTP_TVAL_EL0
+  | CNTPS_TVAL_EL1
+  | CNTHV_TVAL_EL2
+  | CNTHVS_TVAL_EL2
+  | CNTHP_TVAL_EL2
+  | CNTHPS_TVAL_EL2
+  | CNTFRQ_EL0
+  | BRBINFINJ_EL1
+  | AMCG1IDR_EL0
+  | ACCDATA_EL1
+  | PMCEID1_EL0
+  | PMCEID0_EL0
+  | MVFR1_EL1
+  | MVFR0_EL1
+  | MIDR_EL1
+  | ID_PFR1_EL1
+  | ID_PFR0_EL1
+  | ID_MMFR4_EL1
+  | ID_MMFR3_EL1
+  | ID_MMFR2_EL1
+  | ID_MMFR1_EL1
+  | ID_MMFR0_EL1
+  | ID_ISAR6_EL1
+  | ID_ISAR4_EL1
+  | ID_ISAR3_EL1
+  | ID_ISAR2_EL1
+  | ID_ISAR1_EL1
+  | ID_DFR0_EL1
+  | VPIDR_EL2
+  | VMPIDR_EL2
+  | TRFCR_EL1
+  | RMR_EL3
+  | RMR_EL1
+  | PMUSERENR_EL0
+  | PMSWINC_EL0
+  | PMSELR_EL0
+  | _PMOVS
+  | _PMINTEN
+  | PMINTENSET_EL1
+  | _PMCNTEN
+  | PAR_S
+  | PAR_NS
+  | MVFR2_EL1
+  | MPIDR_EL1
+  | ISR_EL1
+  | ID_PFR2_EL1
+  | ID_MMFR5_EL1
+  | ID_ISAR5_EL1
+  | ID_ISAR0_EL1
+  | ID_DFR1_EL1
+  | ID_AFR0_EL1
+  | ICV_RPR_EL1
+  | ICV_PMR_EL1
+  | ICV_IGRPEN1_EL1
+  | ICV_IGRPEN0_EL1
+  | ICV_IAR1_EL1
+  | ICV_IAR0_EL1
+  | ICV_HPPIR1_EL1
+  | ICV_HPPIR0_EL1
+  | ICV_EOIR1_EL1
+  | ICV_EOIR0_EL1
+  | ICV_DIR_EL1
+  | ICV_CTLR_EL1
+  | ICV_BPR1_EL1
+  | ICV_BPR0_EL1
+  | ICH_VTR_EL2
+  | ICH_VMCR_EL2
+  | ICH_MISR_EL2
+  | ICH_HCR_EL2
+  | ICH_ELRSR_EL2
+  | ICH_EISR_EL2
+  | ICC_SRE_EL1_S
+  | ICC_SRE_EL1_NS
+  | _ICC_SGI1R
+  | ICC_SGI1R_EL1
+  | _ICC_SGI0R
+  | ICC_SGI0R_EL1
+  | ICC_RPR_EL1
+  | ICC_IGRPEN1_EL1_S
+  | ICC_IGRPEN1_EL1_NS
+  | ICC_IGRPEN0_EL1
+  | ICC_IAR1_EL1
+  | ICC_IAR0_EL1
+  | ICC_SRE_EL2
+  | ICC_HPPIR1_EL1
+  | ICC_HPPIR0_EL1
+  | ICC_EOIR1_EL1
+  | ICC_EOIR0_EL1
+  | ICC_DIR_EL1
+  | ICC_CTLR_EL1_S
+  | ICC_CTLR_EL1_NS
+  | ICC_BPR1_EL1_S
+  | ICC_BPR1_EL1_NS
+  | ICC_BPR0_EL1
+  | _ICC_ASGI1R
+  | ICC_ASGI1R_EL1
+  | TRFCR_EL2
+  | HSTR_EL2
+  | RMR_EL2
+  | ERRSELR_EL1
+  | ERRIDR_EL1
+  | DBGVCR32_EL2
+  | _DBGDRAR
+  | MDRAR_EL1
+  | MDCCINT_EL1
+  | DBGCLAIMSET_EL1
+  | DBGCLAIMCLR_EL1
+  | DBGAUTHSTATUS_EL1
+  | CSSELR_EL1
+  | CCSIDR_EL1
+  | CCSIDR2_EL1
+  | AMUSERENR_EL0
+  | AMCR_EL0
+  | AMCNTENSET1_EL0
+  | AMCNTENSET0_EL0
+  | AMCNTENCLR1_EL0
+  | AMCNTENCLR0_EL0
+  | AMCGCR_EL0
+  | AMCFGR_EL0
+  | PMVCIDSR
+  | PMPCSR
+  | PMPCSCTL
+  | PMIIDR
+  | PMCFGR
+  | GITS_TYPER
+  | GITS_SGIR
+  | GITS_CWRITER
+  | GITS_CREADR
+  | GITS_CBASER
+  | GICR_VPROPBASER
+  | GICR_VPENDBASER
+  | GICR_SETLPIR
+  | GICR_PROPBASER
+  | GICR_PENDBASER
+  | GICR_INVLPIR
+  | GICR_INVALLR
+  | GICR_CLRLPIR
+  | EDPFR
+  | EDPCSR
+  | EDHSR
+  | EDDFR1
+  | EDDFR
+  | EDAA32PFR
+  | DBGDSAR
+  | RVBAR_EL3
+  | RVBAR_EL2
+  | RVBAR_EL1
+  | VDISR_EL2
+  | VSESR_EL2
+  | DISR_EL1
+  | HFGITR_EL2
+  | VNCR_EL2
+  | VMECID_A_EL2
+  | S2POR_EL1
+  | VSTTBR_EL2
+  | VSTCR_EL2
+  | S2PIR_EL2
+  | MECID_RL_A_EL3
+  | MECID_P1_EL2
+  | MECID_A1_EL2
+  | MECID_A0_EL2
+  | VMECID_P_EL2
+  | MECID_P0_EL2
+  | POR_EL0
+  | POR_EL3
+  | POR_EL2
+  | POR_EL1
+  | EDWAR
+  | VTTBR
+  | VTCR_EL2
+  | CONTEXTIDR_EL2
+  | TFSR_EL3
+  | TFSR_EL2
+  | TFSR_EL1
+  | TFSRE0_EL1
+  | RGSR_EL1
+  | GCR_EL1
+  | APGAKeyLo_EL1
+  | APGAKeyHi_EL1
+  | APDBKeyLo_EL1
+  | APDBKeyHi_EL1
+  | APDAKeyLo_EL1
+  | APDAKeyHi_EL1
+  | APIBKeyLo_EL1
+  | APIBKeyHi_EL1
+  | APIAKeyLo_EL1
+  | APIAKeyHi_EL1
+  | TTBR0_EL3
+  | SCTLR2_EL3
+  | PIR_EL3
+  | MAIR_EL3
+  | MAIR2_EL3
+  | PIRE0_EL2
+  | TCR2_EL2
+  | PIR_EL2
+  | MAIR_EL2
+  | MAIR2_EL2
+  | TCR2_EL1
+  | PIR_EL1
+  | PIRE0_EL1
+  | MAIR_EL1
+  | MAIR2_EL1
+  | GPTBR_EL3
+  | GPCCR_EL3
+  | CNTKCTL_EL1
+  | CNTPS_CVAL_EL1
+  | CNTPS_CTL_EL1
+  | CNTHV_CVAL_EL2
+  | CNTHV_CTL_EL2
+  | CNTHVS_CVAL_EL2
+  | CNTHVS_CTL_EL2
+  | CNTHPS_CVAL_EL2
+  | CNTHPS_CTL_EL2
+  | CNTV_CVAL_EL0
+  | CNTV_CTL_EL0
+  | CNTP_CVAL_S
+  | _CNTP_CVAL_NS
+  | CNTP_CVAL_EL0
+  | CNTP_CTL_EL0
+  | _CNTHP_CVAL
+  | CNTHP_CVAL_EL2
+  | CNTHP_CTL_EL2
+  | FPEXC32_EL2
+  | SCTLR2_EL2
+  | SCTLR2_EL1
+  | IFSR32_EL2
+  | TTBR1_S
+  | TTBR1_NS
+  | HTTBR
+  | TTBR0_S
+  | TTBR0_NS
+  | CONTEXTIDR_EL1
+  | CLIDR_EL1
+  | MPAMSM_EL1
+  | MPAM0_EL1
+  | MPAMVPM7_EL2
+  | MPAMVPM6_EL2
+  | MPAMVPM5_EL2
+  | MPAMVPM4_EL2
+  | MPAMVPM3_EL2
+  | MPAMVPM2_EL2
+  | MPAMVPM1_EL2
+  | MPAMVPMV_EL2
+  | MPAMVPM0_EL2
+  | MPAMHCR_EL2
+  | MPAMIDR_EL1
+  | _MPAM1_EL1
+  | _MPAM3_EL3
+  | MPAM2_EL2
+  | HCRX_EL2
+  | GCSCRE0_EL1
+  | VBAR_EL3
+  | VBAR_EL2
+  | VBAR_EL1
+  | OSECCR_EL1
+  | SPSR_und
+  | SPSR_irq
+  | SPSR_fiq
+  | SPSR_abt
+  | SPSR_EL3
+  | SPSR_EL2
+  | SPSR_EL1
+  | ELR_EL3
+  | ELR_EL2
+  | ELR_EL1
+  | PFAR_EL2
+  | PFAR_EL1
+  | MFAR_EL3
+  | HPFAR_EL2
+  | FAR_EL3
+  | FAR_EL2
+  | FAR_EL1
+  | ESR_EL3
+  | ESR_EL2
+  | ESR_EL1
+  | SCTLR_EL3
+  | SCTLR_EL1
+  | SCTLR_EL2
+  | OSLSR_EL1
+  | MDSCR_EL1
+  | GCSCR_EL3
+  | GCSCR_EL2
+  | GCSCR_EL1
+  | DBGPRCR_EL1
+  | OSDLR_EL1
+  | CPTR_EL3
+  | CPTR_EL2
+  | CPACR_EL1
+  | GCSPR_EL3
+  | GCSPR_EL2
+  | GCSPR_EL1
+  | GCSPR_EL0
+  | SMCR_EL3
+  | SMCR_EL2
+  | SMCR_EL1
+  | ZCR_EL3
+  | ZCR_EL2
+  | ZCR_EL1
+  | PMBSR_EL1
+  | PMBLIMITR_EL1
+  | PMSCR_EL2
+  | PMSCR_EL1
+  | PMSIDR_EL1
+  | BRBIDR0_EL1
+  | TCR_EL3
+  | TCR_EL2
+  | TCR_EL1
+  | DSPSR_EL0
+  | DLR_EL0
+  | CFG_RVBAR
+  | CNTHCTL_EL2
+  | CNTVOFF_EL2
+  | CNTPOFF_EL2
+  | BRBTS_EL1
+  | BRBFCR_EL1
+  | BRBCR_EL2
+  | BRBCR_EL1
+  | PMOVSSET_EL0
+  | PMICNTR_EL0
+  | _SDER32_EL3
+  | SDER32_EL2
+  | PMICFILTR_EL0
+  | PMCNTENSET_EL0
+  | PMCCFILTR_EL0
+  | MDCR_EL3
+  | PMOVSCLR_EL0
+  | PMINTENCLR_EL1
+  | PMCR_EL0
+  | PMCNTENCLR_EL0
+  | MDCCSR_EL0
+  | MDCR_EL2
+  | CTR_EL0
+  | SCR_EL3
+  | HCR_EL2
+  | sp_rel_access_pc
+  | SPESampleEvents
+  | SPESampleTimestamp
+  | SPESamplePreviousBranchAddress
+  | ICC_PMR_EL1
+  deriving DecidableEq
+

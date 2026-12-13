@@ -144,7 +144,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CreateAccDescS2TTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescS2TTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_TTW) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := accdesc_in.el }
   let accdesc : AccessDescriptor := { accdesc with ss := accdesc_in.ss }
@@ -154,7 +154,7 @@ def CreateAccDescS2TTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor 
 
 
 /-- Type quantifiers: k_contiguous : Bool, k_tagchecked : Bool -/
-def CreateAccDescSVENF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSVENF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_SVE) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with read := true }
   let accdesc : AccessDescriptor := { accdesc with pan := true }
@@ -185,7 +185,7 @@ def CreateAccDescSVENF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDes
 
 
 /-- Type quantifiers: k_contiguous : Bool, k_tagchecked : Bool -/
-def CreateAccDescSVEFF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSVEFF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_SVE) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with read := true }
   let accdesc : AccessDescriptor := { accdesc with pan := true }
@@ -217,7 +217,7 @@ def CreateAccDescSVEFF (contiguous : Bool) (tagchecked : Bool) : SailM AccessDes
 
 
 /-- Type quantifiers: k_contiguous : Bool, k_nontemporal : Bool, k_tagchecked : Bool -/
-def CreateAccDescSVE (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSVE (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_SVE) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with nontemporal := nontemporal }
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
@@ -249,7 +249,7 @@ def CreateAccDescSVE (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (t
 
 
 /-- Type quantifiers: k_contiguous : Bool, k_nontemporal : Bool, k_tagchecked : Bool -/
-def CreateAccDescSME (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSME (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_SME) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with nontemporal := nontemporal }
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
@@ -275,7 +275,7 @@ def CreateAccDescSME (memop : MemOp) (nontemporal : Bool) (contiguous : Bool) (t
   (pure (accdesc))
 
 
-def CreateAccDescNV2 (memop : MemOp) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescNV2 (memop : MemOp) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_NV2) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := EL2 }
   let w__0 ← (( do (SecurityStateAtEL EL2) ) : SailM SecurityState )
@@ -294,7 +294,7 @@ def CreateAccDescNV2 (memop : MemOp) : SailM AccessDescriptor := do
   (pure (accdesc))
 
 
-def CreateAccDescSPE (owning_ss : SecurityState) (owning_el : (BitVec 2)) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSPE (owning_ss : SecurityState) (owning_el : (BitVec 2)) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_SPE) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := owning_el }
   let accdesc : AccessDescriptor := { accdesc with ss := owning_ss }
@@ -304,7 +304,7 @@ def CreateAccDescSPE (owning_ss : SecurityState) (owning_el : (BitVec 2)) : Sail
   (pure (accdesc))
 
 
-def CreateAccDescGPTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescGPTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPTW) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := accdesc_in.el }
   let accdesc : AccessDescriptor := { accdesc with ss := accdesc_in.ss }
@@ -313,7 +313,7 @@ def CreateAccDescGPTW (accdesc_in : AccessDescriptor) : SailM AccessDescriptor :
   (pure (accdesc))
 
 
-def CreateAccDescGCS (el : (BitVec 2)) (memop : MemOp) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescGCS (el : (BitVec 2)) (memop : MemOp) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GCS) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := el }
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
@@ -321,7 +321,7 @@ def CreateAccDescGCS (el : (BitVec 2)) (memop : MemOp) : SailM AccessDescriptor 
   (pure (accdesc))
 
 
-def CreateAccDescGCSSS1 (el : (BitVec 2)) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescGCSSS1 (el : (BitVec 2)) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GCS) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := el }
   let accdesc : AccessDescriptor := { accdesc with atomicop := true }
@@ -331,7 +331,7 @@ def CreateAccDescGCSSS1 (el : (BitVec 2)) : SailM AccessDescriptor := do
   (pure (accdesc))
 
 
-def CalculateBottomPACBit (top_bit : (BitVec 1)) : SailM Int := do
+noncomputable def CalculateBottomPACBit (top_bit : (BitVec 1)) : SailM Int := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let regime ← (( do (TranslationRegime w__0.EL) ) : SailM Regime )
   let ss ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
@@ -343,7 +343,7 @@ def CalculateBottomPACBit (top_bit : (BitVec 1)) : SailM Int := do
 
 
 /-- Type quantifiers: n : Int -/
-def AArch64_ReservedBreakpointType (n : Int) (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) : SailM (Constraint × (BitVec 1) × (BitVec 4)) := SailME.run do
+noncomputable def AArch64_ReservedBreakpointType (n : Int) (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) : SailM (Constraint × (BitVec 1) × (BitVec 4)) := SailME.run do
   let bt2 : (BitVec 1) := bt2_in
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false
@@ -466,7 +466,7 @@ def AArch64_ReservedBreakpointType (n : Int) (bt2_in : (BitVec 1)) (bt_in : (Bit
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch64_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va_in : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM (FaultRecord × AddressDescriptor) := do
+noncomputable def AArch64_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va_in : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) : SailM (FaultRecord × AddressDescriptor) := do
   let ipa ← (( do (undefined_AddressDescriptor (← occLabel 1460) ()) ) : SailM AddressDescriptor
     )
   let va : (BitVec 64) := va_in
@@ -612,7 +612,7 @@ def AArch64_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va_in :
 
 
 /-- Type quantifiers: size : Int -/
-def AArch64_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accdesc : AccessDescriptor) (va : (BitVec 64)) (size : Int) : SailM TranslationStartInfo := do
+noncomputable def AArch64_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accdesc : AccessDescriptor) (va : (BitVec 64)) (size : Int) : SailM TranslationStartInfo := do
   let w__0 ← (( do (undefined_TGx (← occLabel 1477) ()) ) : SailM TGx )
   let tlbcontext ← (( do (AArch64_GetS1TLBContext regime ss va w__0) ) : SailM TLBContext )
   let tsi : TranslationStartInfo :=
@@ -629,7 +629,7 @@ def AArch64_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accd
 
 /-- Type quantifiers: esize : Int, slice_name : Int, tile : Int, k_vertical : Bool, width : Nat, width
   ≥ 0 -/
-def ZAslice_read (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def ZAslice_read (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1752)
       (Sail.Int.toNatChecked (width)))) ) : SailM (BitVec width) )
@@ -648,7 +648,7 @@ def ZAslice_read (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int)
 
 /-- Type quantifiers: esize : Int, slice_name : Int, tile : Int, k_vertical : Bool, width : Nat, width
   ≥ 0 -/
-def ZAslice_set (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def ZAslice_set (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   if (vertical : Bool)
   then
     (do
@@ -662,7 +662,7 @@ def ZAslice_set (tile : Int) (esize : Int) (vertical : Bool) (slice_name : Int) 
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def ResetControlRegisters (cold : Bool) : SailM Unit := do
+noncomputable def ResetControlRegisters (cold : Bool) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -676,7 +676,7 @@ def ResetControlRegisters (cold : Bool) : SailM Unit := do
   (__Reset cold)
 
 
-def SPEResetSampleCounter (_ : Unit) : SailM Unit := do
+noncomputable def SPEResetSampleCounter (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PMSICR_EL1 ) : SailM (BitVec 64) )
   let w__1 ← (( do readReg PMSICR_EL1 ) : SailM (BitVec 64) )
   let w__2 ← (( do readReg PMSIRR_EL1 ) : SailM (BitVec 64) )
@@ -708,7 +708,7 @@ def SPEResetSampleCounter (_ : Unit) : SailM Unit := do
         (Sail.BitVec.updateSubrange (Sail.BitVec.extractLsb w__10 31 0) 7 0 (Zeros (n := 8)))))
 
 
-def SPEBufferFilled (_ : Unit) : SailM Unit := do
+noncomputable def SPEBufferFilled (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PMBSR_EL1 ) : SailM (BitVec 64) )
   if ((IsZero (_get_PMBSR_EL1_Type_S w__0)) : Bool)
   then
@@ -725,7 +725,7 @@ def SPEBufferFilled (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: total_latency : Int -/
-def SPECollectRecord (events : (BitVec 64)) (total_latency : Int) (optype : OpType) : SailM Bool := do
+noncomputable def SPECollectRecord (events : (BitVec 64)) (total_latency : Int) (optype : OpType) : SailM Bool := do
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:34993.40-34993.41"
   let mask : (BitVec 64) := (Sail.BitVec.zeroExtend 0xAA#8 64)

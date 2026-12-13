@@ -133,7 +133,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def getISR (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def getISR (_ : Unit) : SailM (BitVec 32) := do
   let fiq_nmi ← (( do (undefined_bool_at (← occLabel 2890) ()) ) : SailM Bool )
   let fiq_pending ← (( do (undefined_bool_at (← occLabel 2891) ()) ) : SailM Bool )
   let irq_nmi ← (( do (undefined_bool_at (← occLabel 2892) ()) ) : SailM Bool )
@@ -278,7 +278,7 @@ def getISR (_ : Unit) : SailM (BitVec 32) := do
   else (pure (value_name))
 
 
-def decode_aarch32_instrs_DMB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DMB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -287,7 +287,7 @@ def decode_aarch32_instrs_DMB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   else (pure (()))
 
 
-def decode_aarch32_instrs_DMB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DMB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -296,7 +296,7 @@ def decode_aarch32_instrs_DMB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   else (pure (()))
 
 
-def execute_aarch32_instrs_DSB_Op_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_DSB_Op_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let nXS ← (( do (undefined_bool_at (← occLabel 3011) ()) ) : SailM Bool )
   let w__0 ← (( do (HaveFeatXS ()) ) : SailM Bool )
   let nXS ← (( do
@@ -434,7 +434,7 @@ def execute_aarch32_instrs_DSB_Op_A_txt (option_name : (BitVec 4)) : SailM Unit 
   (DataSynchronizationBarrier domain types nXS)
 
 
-def execute_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (IsTMEEnabled ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -456,7 +456,7 @@ def execute_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: t : Nat, 0 ≤ t ∧ t ≤ 31 -/
-def execute_aarch64_instrs_system_tme_ttest (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_tme_ttest (t : Nat) : SailM Unit := do
   let w__0 ← (( do (IsTMEEnabled ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -466,7 +466,7 @@ def execute_aarch64_instrs_system_tme_ttest (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: idx : Nat, 0 ≤ idx ∧ idx ≤ 32 -/
-def CountPMUEvents (idx : Nat) : SailM Bool := do
+noncomputable def CountPMUEvents (idx : Nat) : SailM Bool := do
   let dp ← (( do (undefined_bitvector_at (← occLabel 530) 1) ) : SailM (BitVec 1) )
   let hccd ← (( do (undefined_bitvector_at (← occLabel 531) 1) ) : SailM (BitVec 1) )
   let hpmd ← (( do (undefined_bitvector_at (← occLabel 532) 1) ) : SailM (BitVec 1) )

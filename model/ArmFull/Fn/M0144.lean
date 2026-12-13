@@ -121,7 +121,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_extended : Bool -/
-def C27bDebugCount (extended : Bool) : SailM Int := do
+noncomputable def C27bDebugCount (extended : Bool) : SailM Int := do
   let limit : Nat :=
     if (extended : Bool)
     then 64
@@ -130,41 +130,41 @@ def C27bDebugCount (extended : Bool) : SailM Int := do
 
 
 /-- Type quantifiers: b : Int -/
-def C27bContextCount (b : Int) : SailM Int := do
+noncomputable def C27bContextCount (b : Int) : SailM Int := do
   ArmFull.assert (b ≥b 1) "sail-inputs/27-armcert_c27b.sail:59.17-59.18"
   (undefined_range_at (.site 8673) 1 b)
 
 
 /-- Type quantifiers: j : Int, i : Int, k_n : Nat, k_n ≥ 0 -/
-def is_zero_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
+noncomputable def is_zero_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
   ((Sail.BitVec.castWidth (m := k_n) (xs &&& (Sail.BitVec.castWidth (slice_mask
         (n := (Sail.BitVec.length xs)) j ((i -i j) +i 1))))) == (Sail.BitVec.castWidth (extzv
       (m := (Sail.BitVec.length xs)) (0#1 : (BitVec 1)))))
 
 
 /-- Type quantifiers: l : Int, i : Int, k_n : Nat, k_n ≥ 0 -/
-def is_zeros_slice (xs : (BitVec k_n)) (i : Int) (l : Int) : Bool :=
+noncomputable def is_zeros_slice (xs : (BitVec k_n)) (i : Int) (l : Int) : Bool :=
   ((Sail.BitVec.castWidth (m := k_n) (xs &&& (Sail.BitVec.castWidth (slice_mask
         (n := (Sail.BitVec.length xs)) i l)))) == (Sail.BitVec.castWidth (extzv
       (m := (Sail.BitVec.length xs)) (0#1 : (BitVec 1)))))
 
 
 /-- Type quantifiers: j : Int, i : Int, k_n : Nat, k_n ≥ 0 -/
-def is_ones_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
+noncomputable def is_ones_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
   let m : (BitVec k_n) :=
     (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) j ((i -i j) +i 1)))
   ((xs &&& m) == m)
 
 
 /-- Type quantifiers: j : Int, i : Int, k_n : Nat, k_n ≥ 0 -/
-def is_ones_slice (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
+noncomputable def is_ones_slice (xs : (BitVec k_n)) (i : Int) (j : Int) : Bool :=
   let m : (BitVec k_n) := (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i j))
   ((xs &&& m) == m)
 
 
 /-- Type quantifiers: l' : Int, i' : Int, l : Int, i : Int, k_n : Nat, k_m : Nat, r : Nat, k_n ≥ 0
   ∧ k_m ≥ 0 ∧ r ≥ 0 -/
-def slice_slice_concat {r : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (ys : (BitVec k_m)) (i' : Int) (l' : Int) : (BitVec r) :=
+noncomputable def slice_slice_concat {r : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (ys : (BitVec k_m)) (i' : Int) (l' : Int) : (BitVec r) :=
   let xs := ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) >>> i)
   let ys :=
     ((ys &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length ys)) i' l'))) >>> i')
@@ -174,13 +174,13 @@ def slice_slice_concat {r : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (ys : (Bi
 
 /-- Type quantifiers: i : Int, k_n : Nat, l : Int, l' : Int, k_n ≥ 0 ∧
   (Sail.Int.toNatChecked ((l : Int) +i (l' : Int))) ≥ 0 -/
-def slice_zeros_concat (xs : (BitVec k_n)) (i : Int) (l : Int) (l' : Int) : (BitVec (Sail.Int.toNatChecked ((l : Int) +i (l' : Int)))) :=
+noncomputable def slice_zeros_concat (xs : (BitVec k_n)) (i : Int) (l : Int) (l' : Int) : (BitVec (Sail.Int.toNatChecked ((l : Int) +i (l' : Int)))) :=
   let xs := ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) >>> i)
   (Sail.BitVec.castWidth ((extzv (m := (Sail.Int.toNatChecked ((l +i l')))) xs) <<< l'))
 
 
 /-- Type quantifiers: j' : Int, i' : Int, j : Int, i : Int, k_n : Nat, k_n ≥ 0 -/
-def subrange_subrange_eq (xs : (BitVec k_n)) (i : Int) (j : Int) (ys : (BitVec k_n)) (i' : Int) (j' : Int) : Bool :=
+noncomputable def subrange_subrange_eq (xs : (BitVec k_n)) (i : Int) (j : Int) (ys : (BitVec k_n)) (i' : Int) (j' : Int) : Bool :=
   let xs :=
     ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length ys)) j ((i -i j) +i 1)))) >>> j)
   let ys :=
@@ -190,7 +190,7 @@ def subrange_subrange_eq (xs : (BitVec k_n)) (i : Int) (j : Int) (ys : (BitVec k
 
 /-- Type quantifiers: k_n : Nat, i : Int, j : Int, k_m : Nat, i' : Int, j' : Int, s : Nat, s ≥ 0
   ∧ k_n ≥ 0 ∧ k_m ≥ 0 -/
-def subrange_subrange_concat {s : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (ys : (BitVec k_m)) (i' : Int) (j' : Int) : (BitVec s) :=
+noncomputable def subrange_subrange_concat {s : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (ys : (BitVec k_m)) (i' : Int) (j' : Int) : (BitVec s) :=
   let xs :=
     ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) j ((i -i j) +i 1)))) >>> j)
   let ys :=
@@ -200,32 +200,32 @@ def subrange_subrange_concat {s : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (ys
 
 
 /-- Type quantifiers: shift : Int, j : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def place_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (shift : Int) : (BitVec m) :=
+noncomputable def place_subrange {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (shift : Int) : (BitVec m) :=
   let xs :=
     ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) j ((i -i j) +i 1)))) >>> j)
   (Sail.BitVec.castWidth ((extzv (m := m) xs) <<< shift))
 
 
 /-- Type quantifiers: shift : Int, l : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def place_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (shift : Int) : (BitVec m) :=
+noncomputable def place_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) (shift : Int) : (BitVec m) :=
   let xs := ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) >>> i)
   (Sail.BitVec.castWidth ((extzv (m := m) xs) <<< shift))
 
 
 /-- Type quantifiers: l : Int, i : Int, n : Nat, n ≥ 0 -/
-def set_slice_zeros {n : _} (xs : (BitVec n)) (i : Int) (l : Int) : (BitVec n) :=
+noncomputable def set_slice_zeros {n : _} (xs : (BitVec n)) (i : Int) (l : Int) : (BitVec n) :=
   let ys : (BitVec n) := (Sail.BitVec.castWidth (slice_mask (n := n) i l))
   (Sail.BitVec.castWidth (xs &&& (Complement.complement ys)))
 
 
 /-- Type quantifiers: l : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def zext_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) : (BitVec m) :=
+noncomputable def zext_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) : (BitVec m) :=
   let xs := ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) >>> i)
   (Sail.BitVec.castWidth (extzv (m := m) xs))
 
 
 /-- Type quantifiers: l : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def sext_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) : (BitVec m) :=
+noncomputable def sext_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) : (BitVec m) :=
   let xs :=
     (BitVec.sshiftRight
       ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) <<< (((Sail.BitVec.length
@@ -234,14 +234,14 @@ def sext_slice {m : _} (xs : (BitVec k_n)) (i : Int) (l : Int) : (BitVec m) :=
 
 
 /-- Type quantifiers: i : Int, k_n : Nat, l : Nat, k_n ≥ 0 ∧ l ≥ 0 -/
-def unsigned_slice (xs : (BitVec k_n)) (i : Int) (l : Nat) : Int :=
+noncomputable def unsigned_slice (xs : (BitVec k_n)) (i : Int) (l : Nat) : Int :=
   let xs := ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) i l))) >>> i)
   (Nat.mod (BitVec.toNat xs) (Sail.Int.toNatChecked ((pow2 l))))
 
 
 /-- Type quantifiers: k_n : Nat, i : Int, j : Int, k_n ≥ 0 ∧
   (Sail.Int.toNatChecked ((i : Int) -i (j : Int))) ≥ 0 -/
-def unsigned_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Int :=
+noncomputable def unsigned_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Int :=
   let xs :=
     ((xs &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length xs)) j ((i -i j) +i 1)))) >>> j)
   (Nat.mod (BitVec.toNat xs)
@@ -250,7 +250,7 @@ def unsigned_subrange (xs : (BitVec k_n)) (i : Int) (j : Int) : Int :=
 
 /-- Type quantifiers: n : Nat, s1 : Nat, e1 : Nat, k_n2 : Nat, s2 : Nat, e2 : Nat, 0 ≤ e1 ∧
   e1 ≤ s1 ∧ s1 < n ∧ 0 ≤ e2 ∧ e2 ≤ s2 ∧ s2 < k_n2 ∧ (s1 - e1) = (s2 - e2) -/
-def vector_update_subrange_from_subrange {n : _} (v1 : (BitVec n)) (s1 : Nat) (e1 : Nat) (v2 : (BitVec k_n2)) (s2 : Nat) (e2 : Nat) : (BitVec n) :=
+noncomputable def vector_update_subrange_from_subrange {n : _} (v1 : (BitVec n)) (s1 : Nat) (e1 : Nat) (v2 : (BitVec k_n2)) (s2 : Nat) (e2 : Nat) : (BitVec n) :=
   let xs :=
     ((v2 &&& (Sail.BitVec.castWidth (slice_mask (n := (Sail.BitVec.length v2)) e2 ((s2 -i e2) +i 1)))) >>> e2)
   let xs := ((extzv (m := n) xs) <<< e1)
@@ -261,16 +261,16 @@ def vector_update_subrange_from_subrange {n : _} (v1 : (BitVec n)) (s1 : Nat) (e
 
 
 /-- Type quantifiers: y : Int, k_n : Nat, k_n ≥ 0 -/
-def Align_bits (x : (BitVec k_n)) (y : Int) : (BitVec k_n) :=
+noncomputable def Align_bits (x : (BitVec k_n)) (y : Int) : (BitVec k_n) :=
   (Sail.BitVec.castWidth (Slice_int (Align_int (BitVec.toNatInt x) y) 0 (Sail.BitVec.length x)))
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def CountLeadingZeroBits (x : (BitVec k_N)) : Int :=
+noncomputable def CountLeadingZeroBits (x : (BitVec k_N)) : Int :=
   ((Sail.BitVec.length x) -i ((HighestSetBit x) +i 1))
 
 
-def HaveAArch32EL (el : (BitVec 2)) : SailM Bool := do
+noncomputable def HaveAArch32EL (el : (BitVec 2)) : SailM Bool := do
   if ((el == EL0) : Bool)
   then
     (do
@@ -292,11 +292,11 @@ def HaveAArch32EL (el : (BitVec 2)) : SailM Bool := do
               (IsFeatureImplemented FEAT_AA32EL3))))
 
 
-def Havev8p9Debug (_ : Unit) : SailM Bool := do
+noncomputable def Havev8p9Debug (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_Debugv8p9)
 
 
-def undefined_AccessDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AccessDescriptor := do
+noncomputable def undefined_AccessDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AccessDescriptor := do
   let w__0 ← (( do (undefined_AccessType (ℓ.child 0) ()) ) : SailM AccessType )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 2) ) : SailM (BitVec 2) )
   let w__2 ← (( do (undefined_SecurityState (ℓ.child 2) ()) ) : SailM SecurityState )
@@ -365,19 +365,19 @@ def undefined_AccessDescriptor (ℓ : ChoiceLabel) (_ : Unit) : SailM AccessDesc
            mpam := w__32 }))
 
 
-def __UNKNOWN_MemoryAttributes (_ : Unit) : SailM MemoryAttributes := do
+noncomputable def __UNKNOWN_MemoryAttributes (_ : Unit) : SailM MemoryAttributes := do
   (undefined_MemoryAttributes (← occLabel 135) ())
 
 
-def __UNKNOWN_FullAddress (_ : Unit) : SailM FullAddress := do
+noncomputable def __UNKNOWN_FullAddress (_ : Unit) : SailM FullAddress := do
   (undefined_FullAddress (← occLabel 140) ())
 
 
-def __UNKNOWN_PhysMemRetStatus (_ : Unit) : SailM PhysMemRetStatus := do
+noncomputable def __UNKNOWN_PhysMemRetStatus (_ : Unit) : SailM PhysMemRetStatus := do
   (undefined_PhysMemRetStatus (← occLabel 171) ())
 
 
-def undefined_CacheRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheRecord := do
+noncomputable def undefined_CacheRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheRecord := do
   let w__0 ← (( do (undefined_AccessType (ℓ.child 0) ()) ) : SailM AccessType )
   let w__1 ← (( do (undefined_CacheOp (ℓ.child 1) ()) ) : SailM CacheOp )
   let w__2 ← (( do (undefined_CacheOpScope (ℓ.child 2) ()) ) : SailM CacheOpScope )
@@ -417,13 +417,13 @@ def undefined_CacheRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheRecord := 
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n ≤ 31 -/
-def ignore_data_dependency (n : Nat) : Unit :=
+noncomputable def ignore_data_dependency (n : Nat) : Unit :=
   if ((n ≤b 30) : Bool)
   then (sail_ignore_write_to (register_ref n))
   else ()
 
 
-def undefined_ExceptionRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM ExceptionRecord := do
+noncomputable def undefined_ExceptionRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM ExceptionRecord := do
   let w__0 ← (( do (undefined_Exception (ℓ.child 0) ()) ) : SailM Exception )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 25) ) : SailM (BitVec 25) )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 24) ) : SailM (BitVec 24) )
@@ -446,7 +446,7 @@ def undefined_ExceptionRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM ExceptionRe
            trappedsyscallinst := w__9 }))
 
 
-def undefined_TTWState (ℓ : ChoiceLabel) (_ : Unit) : SailM TTWState := do
+noncomputable def undefined_TTWState (ℓ : ChoiceLabel) (_ : Unit) : SailM TTWState := do
   let w__0 ← (( do (undefined_bool_at (ℓ.child 0) ()) ) : SailM Bool )
   let w__1 ← (( do (undefined_int_at (ℓ.child 1) ()) ) : SailM Int )
   let w__2 ← (( do (undefined_FullAddress (ℓ.child 2) ()) ) : SailM FullAddress )
@@ -475,11 +475,11 @@ def undefined_TTWState (ℓ : ChoiceLabel) (_ : Unit) : SailM TTWState := do
            permissions := w__12 }))
 
 
-def __UNKNOWN_GPTTLBLine (_ : Unit) : SailM GPTTLBLine := do
+noncomputable def __UNKNOWN_GPTTLBLine (_ : Unit) : SailM GPTTLBLine := do
   (undefined_GPTTLBLine (← occLabel 471) ())
 
 
-def HaveAArch64 (_ : Unit) : SailM Bool := do
+noncomputable def HaveAArch64 (_ : Unit) : SailM Bool := do
   if ((← do
        if ((← do
             if ((← do
@@ -498,15 +498,15 @@ def HaveAArch64 (_ : Unit) : SailM Bool := do
       (IsFeatureImplemented FEAT_AA64EL3))
 
 
-def HaveSecureEL2Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveSecureEL2Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SEL2)
 
 
-def HaveVirtHostExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveVirtHostExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_VHE)
 
 
-def HaveEL (el : (BitVec 2)) : SailM Bool := do
+noncomputable def HaveEL (el : (BitVec 2)) : SailM Bool := do
   if (((el == EL0) || (el == EL1)) : Bool)
   then (pure (true))
   else
@@ -530,94 +530,94 @@ def HaveEL (el : (BitVec 2)) : SailM Bool := do
               (IsFeatureImplemented FEAT_AA32EL3))))
 
 
-def HaveStatisticalProfilingv1p2 (_ : Unit) : SailM Bool := do
+noncomputable def HaveStatisticalProfilingv1p2 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SPEv1p2)
 
 
-def HaveFeatHPMN0 (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatHPMN0 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_HPMN0)
 
 
-def HavePMUv3ICNTR (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3ICNTR (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3_ICNTR)
 
 
-def HaveAArch32 (_ : Unit) : SailM Bool := do
+noncomputable def HaveAArch32 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_AA32EL0)
 
 
-def HavePMUv3 (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3)
 
 
-def HaveRME (_ : Unit) : SailM Bool := do
+noncomputable def HaveRME (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_RME)
 
 
-def HaveNoninvasiveDebugAuth (_ : Unit) : SailM Bool := do
+noncomputable def HaveNoninvasiveDebugAuth (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (IsFeatureImplemented FEAT_Debugv8p4) ) : SailM Bool )
   (pure ((! w__0)))
 
 
-def HaveHPMDExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveHPMDExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3p1)
 
 
-def HaveNoSecurePMUDisableOverride (_ : Unit) : SailM Bool := do
+noncomputable def HaveNoSecurePMUDisableOverride (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_Debugv8p2)
 
 
-def HavePMUv3p5 (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3p5 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3p5)
 
 
-def HavePMUv3p7 (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3p7 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3p7)
 
 
-def HaveStatisticalProfilingv1p1 (_ : Unit) : SailM Bool := do
+noncomputable def HaveStatisticalProfilingv1p1 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SPEv1p1)
 
 
-def HaveStatisticalProfilingv1p4 (_ : Unit) : SailM Bool := do
+noncomputable def HaveStatisticalProfilingv1p4 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SPEv1p4)
 
 
-def HavePMUv3EDGE (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3EDGE (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3_EDGE)
 
 
-def HavePMUv3TH (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3TH (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3_TH)
 
 
-def HaveECVExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveECVExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_ECV)
 
 
-def HaveMTEAsymFaultExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveMTEAsymFaultExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MTE4)
 
 
 /-- Type quantifiers: N : Nat, N ≥ 0 -/
-def __IMPDEF_bits (N : Nat) (x : String) : SailM (BitVec N) := do
+noncomputable def __IMPDEF_bits (N : Nat) (x : String) : SailM (BitVec N) := do
   ((Sail.BitVec.castWidth ) <$> (ImpDefBits x N))
 
 
-def HaveBRBEv1p1 (_ : Unit) : SailM Bool := do
+noncomputable def HaveBRBEv1p1 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_BRBEv1p1)
 
 
-def HavePACExt (_ : Unit) : SailM Bool := do
+noncomputable def HavePACExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PAuth)
 
 
-def HaveTME (_ : Unit) : SailM Bool := do
+noncomputable def HaveTME (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_TME)
 
 
 /-- Type quantifiers: n : Nat, n ≥ 0 ∧ n ≤ 15 -/
-def LookUpRIndex (n : Nat) (mode : (BitVec 5)) : SailM Int := do
+noncomputable def LookUpRIndex (n : Nat) (mode : (BitVec 5)) : SailM Int := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 14)) "sail-inputs/03-v8_base.sail:6344.27-6344.28"
   match n with
   | 8 =>
@@ -644,16 +644,16 @@ def LookUpRIndex (n : Nat) (mode : (BitVec 5)) : SailM Int := do
   | _ => (pure (n))
 
 
-def HaveBRBExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveBRBExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_BRBE)
 
 
-def HaveStatisticalProfiling (_ : Unit) : SailM Bool := do
+noncomputable def HaveStatisticalProfiling (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SPE)
 
 
 /-- Type quantifiers: x : Int -/
-def IsPow2 (x : Int) : SailM Bool := do
+noncomputable def IsPow2 (x : Int) : SailM Bool := do
   if ((x ≤b 0) : Bool)
   then (pure (false))
   else
@@ -663,7 +663,7 @@ def IsPow2 (x : Int) : SailM Bool := do
       (pure ((w__0 == w__1))))
 
 
-def MaxImplementedVL (_ : Unit) : SailM Int := do
+noncomputable def MaxImplementedVL (_ : Unit) : SailM Int := do
   let max_vl ← (( do readReg __max_implemented_sveveclen ) : SailM Int )
   let w__0 ← (( do (IsFeatureImplemented FEAT_SME_FA64) ) : SailM Bool )
   if (w__0 : Bool)
@@ -674,20 +674,20 @@ def MaxImplementedVL (_ : Unit) : SailM Int := do
   else (pure (max_vl))
 
 
-def HaveSME (_ : Unit) : SailM Bool := do
+noncomputable def HaveSME (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME)
 
 
-def HaveGCS (_ : Unit) : SailM Bool := do
+noncomputable def HaveGCS (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_GCS)
 
 
-def HaveSVE (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE)
 
 
 /-- Type quantifiers: n : Int, width : Nat, List.elem width [32, 64] -/
-def X_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def X_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:7442.27-7442.28"
   ArmFull.assert ((width == 32) || (width == 64)) "sail-inputs/03-v8_base.sail:7443.36-7443.37"
   if ((n != 31) : Bool)
@@ -697,91 +697,91 @@ def X_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := 
   else (pure (()))
 
 
-def HaveBTIExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveBTIExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_BTI)
 
 
-def HaveDITExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveDITExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_DIT)
 
 
-def HaveFeatNMI (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatNMI (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_NMI)
 
 
-def HaveMTEExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveMTEExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MTE)
 
 
-def HavePANExt (_ : Unit) : SailM Bool := do
+noncomputable def HavePANExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PAN)
 
 
-def HaveSSBSExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveSSBSExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SSBS)
 
 
-def HaveUAOExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveUAOExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_UAO)
 
 
-def HaveDoubleLock (_ : Unit) : SailM Bool := do
+noncomputable def HaveDoubleLock (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_DoubleLock)
 
 
-def HavePMUv3p9 (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3p9 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3p9)
 
 
-def HavePFAR (_ : Unit) : SailM Bool := do
+noncomputable def HavePFAR (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PFAR)
 
 
-def ELR_set__1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def ELR_set__1 (value_name : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL0) "sail-inputs/03-v8_base.sail:9425.27-9425.28"
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   (ELR_set w__1.EL value_name)
 
 
-def HaveDoubleFaultExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveDoubleFaultExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_DoubleFault)
 
 
-def HaveIESB (_ : Unit) : SailM Bool := do
+noncomputable def HaveIESB (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_IESB)
 
 
-def HaveExtendedECDebugEvents (_ : Unit) : SailM Bool := do
+noncomputable def HaveExtendedECDebugEvents (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_Debugv8p2)
 
 
-def Havev8p8Debug (_ : Unit) : SailM Bool := do
+noncomputable def Havev8p8Debug (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_Debugv8p8)
 
 
-def HaveNV2Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveNV2Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_NV2)
 
 
-def HaveNVExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveNVExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_NV)
 
 
-def IRQPending (_ : Unit) : SailM (Bool × Bool) := do
+noncomputable def IRQPending (_ : Unit) : SailM (Bool × Bool) := do
   let w__0 ← (( do (__GIC_InterruptPending ()) ) : SailM Bool )
   (pure ((w__0, false)))
 
 
-def HaveFeatWFxT (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatWFxT (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_WFxT)
 
 
-def HaveTWEDExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveTWEDExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_TWED)
 
 
-def EL3SDDUndef (_ : Unit) : SailM Bool := do
+noncomputable def EL3SDDUndef (_ : Unit) : SailM Bool := do
   if ((← do
        (Halted ())) : Bool)
   then
@@ -791,15 +791,15 @@ def EL3SDDUndef (_ : Unit) : SailM Bool := do
   else (pure false)
 
 
-def HaveFeatHCX (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatHCX (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_HCX)
 
 
-def HaveMTE4Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveMTE4Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MTE4)
 
 
-def DefaultMPAMinfo (partidspace : PARTIDspaceType) : SailM MPAMinfo := do
+noncomputable def DefaultMPAMinfo (partidspace : PARTIDspaceType) : SailM MPAMinfo := do
   let DefaultInfo ← (( do (undefined_MPAMinfo (← occLabel 746) ()) ) : SailM MPAMinfo )
   let DefaultInfo : MPAMinfo := { DefaultInfo with mpam_sp := partidspace }
   let DefaultInfo : MPAMinfo := { DefaultInfo with partid := DefaultPARTID }
@@ -807,7 +807,7 @@ def DefaultMPAMinfo (partidspace : PARTIDspaceType) : SailM MPAMinfo := do
   (pure (DefaultInfo))
 
 
-def HaveMPAMv0p1Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveMPAMv0p1Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MPAMv0p1)
 
 

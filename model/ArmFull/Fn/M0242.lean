@@ -150,7 +150,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_cold_reset : Bool -/
-def AArch64_TakeReset (cold_reset : Bool) : SailM Unit := do
+noncomputable def AArch64_TakeReset (cold_reset : Bool) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:33509.24-33509.25"
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -228,7 +228,7 @@ def AArch64_TakeReset (cold_reset : Bool) : SailM Unit := do
   (BranchTo rv BranchType_RESET branch_conditional)
 
 
-def SPEPreExecution (_ : Unit) : SailM Unit := do
+noncomputable def SPEPreExecution (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -259,7 +259,7 @@ def SPEPreExecution (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_isbreakpnt : Bool, k_linked_in : Bool, linked_n_in : Int -/
-def AArch32_StateMatch (ssc_in : (BitVec 2)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (linked_in : Bool) (linked_n_in : Int) (isbreakpnt : Bool) (accdesc : AccessDescriptor) : SailM Bool := SailME.run do
+noncomputable def AArch32_StateMatch (ssc_in : (BitVec 2)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (linked_in : Bool) (linked_n_in : Int) (isbreakpnt : Bool) (accdesc : AccessDescriptor) : SailM Bool := SailME.run do
   let first_ctx_cmp ← (( do (undefined_int_at (← occLabel 2652) ()) ) : SailME Bool Int )
   let last_ctx_cmp ← (( do (undefined_int_at (← occLabel 2653) ()) ) : SailME Bool Int )
   let linked_to ← (( do (undefined_bool_at (← occLabel 2654) ()) ) : SailME Bool Bool )
@@ -378,7 +378,7 @@ def AArch32_StateMatch (ssc_in : (BitVec 2)) (hmc_in : (BitVec 1)) (pxc_in : (Bi
       (pure (((priv_match && ss_match) && ((! linked) || linked_match)))))
 
 
-def BXWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM Unit := do
+noncomputable def BXWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM Unit := do
   let address : (BitVec 32) := address_in
   let address ← (( do
     if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access address 0)])) == 1#1) : Bool)
@@ -409,7 +409,7 @@ def BXWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM Unit
   (BranchTo address branch_type branch_conditional)
 
 
-def BranchWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM Unit := do
+noncomputable def BranchWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM Unit := do
   let address : (BitVec 32) := address_in
   let w__0 ← (( do (CurrentInstrSet ()) ) : SailM InstrSet )
   let address : (BitVec 32) :=
@@ -424,7 +424,7 @@ def BranchWritePC (address_in : (BitVec 32)) (branch_type : BranchType) : SailM 
   (BranchTo address branch_type branch_conditional)
 
 
-def CBWritePC (address_in : (BitVec 32)) : SailM Unit := do
+noncomputable def CBWritePC (address_in : (BitVec 32)) : SailM Unit := do
   let address : (BitVec 32) := address_in
   let w__0 ← (( do (CurrentInstrSet ()) ) : SailM InstrSet )
   ArmFull.assert (BEq.beq w__0 InstrSet_T32) "sail-inputs/03-v8_base.sail:42428.44-42428.45"
@@ -434,7 +434,7 @@ def CBWritePC (address_in : (BitVec 32)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold_reset : Bool -/
-def AArch32_TakeReset (cold_reset : Bool) : SailM Unit := do
+noncomputable def AArch32_TakeReset (cold_reset : Bool) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   ArmFull.assert (! w__0) "sail-inputs/03-v8_base.sail:42845.34-42845.35"
   let w__1 ← (( do (HaveEL EL3) ) : SailM Bool )
@@ -531,7 +531,7 @@ def AArch32_TakeReset (cold_reset : Bool) : SailM Unit := do
   (BranchTo rv BranchType_RESET branch_conditional)
 
 
-def execute_aarch64_instrs_branch_conditional_cond (condition : (BitVec 4)) (offset : (BitVec 64)) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_branch_conditional_cond (condition : (BitVec 4)) (offset : (BitVec 64)) : SailM Unit := do
   let branch_conditional : Bool := true
   let w__0 ← (( do (ConditionHolds condition) ) : SailM Bool )
   if (w__0 : Bool)
@@ -544,7 +544,7 @@ def execute_aarch64_instrs_branch_conditional_cond (condition : (BitVec 4)) (off
       (BranchNotTaken BranchType_DIR branch_conditional))
 
 
-def execute_aarch64_instrs_branch_conditional_hinted (condition : (BitVec 4)) (offset : (BitVec 64)) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_branch_conditional_hinted (condition : (BitVec 4)) (offset : (BitVec 64)) : SailM Unit := do
   let branch_conditional : Bool := true
   let w__0 ← (( do (ConditionHolds condition) ) : SailM Bool )
   if (w__0 : Bool)
@@ -559,7 +559,7 @@ def execute_aarch64_instrs_branch_conditional_hinted (condition : (BitVec 4)) (o
 
 /-- Type quantifiers: datasize : Nat, k_iszero : Bool, t : Nat, 0 ≤ t ∧
   t ≤ 31 ∧ List.elem datasize [32, 64] -/
-def execute_aarch64_instrs_branch_conditional_compare (datasize : Nat) (iszero : Bool) (offset : (BitVec 64)) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_branch_conditional_compare (datasize : Nat) (iszero : Bool) (offset : (BitVec 64)) (t : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read t datasize)) ) : SailM
     (BitVec datasize) )
   let branch_conditional : Bool := true
@@ -573,11 +573,11 @@ def execute_aarch64_instrs_branch_conditional_compare (datasize : Nat) (iszero :
       (BranchNotTaken BranchType_DIR branch_conditional))
 
 
-def execute_aarch64_instrs_branch_unconditional_dret (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_branch_unconditional_dret (_ : Unit) : SailM Unit := do
   (DRPSInstruction ())
 
 
-def execute_aarch64_instrs_system_barriers_isb (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_barriers_isb (_ : Unit) : SailM Unit := do
   (InstructionSynchronizationBarrier ())
   let w__2 ← (( do
     if ((← do
@@ -601,7 +601,7 @@ def execute_aarch64_instrs_system_barriers_isb (_ : Unit) : SailM Unit := do
 
 /-- Type quantifiers: bit_pos : Nat, datasize : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ bit_pos ∧ bit_pos ≤ 63 -/
-def execute_aarch64_instrs_branch_conditional_test (bit_pos : Nat) (bit_val : (BitVec 1)) (datasize : Nat) (offset : (BitVec 64)) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_branch_conditional_test (bit_pos : Nat) (bit_val : (BitVec 1)) (datasize : Nat) (offset : (BitVec 64)) (t : Nat) : SailM Unit := do
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (X_read t datasize)) ) : SailM
     (BitVec datasize) )
   let branch_conditional : Bool := true
@@ -617,7 +617,7 @@ def execute_aarch64_instrs_branch_conditional_test (bit_pos : Nat) (bit_val : (B
 
 
 /-- Type quantifiers: d : Nat, k_data : Bool, 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_pac_strip_dp_1src (d : Nat) (data : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_pac_strip_dp_1src (d : Nat) (data : Bool) : SailM Unit := do
   let w__0 ← (( do (HavePACExt ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -629,12 +629,12 @@ def execute_aarch64_instrs_integer_pac_strip_dp_1src (d : Nat) (data : Bool) : S
 
 
 /-- Type quantifiers: k_retry : Bool -/
-def FailTransaction (cause : TMFailure) (retry : Bool) : SailM Unit := do
+noncomputable def FailTransaction (cause : TMFailure) (retry : Bool) : SailM Unit := do
   (FailTransaction__1 cause retry false (Zeros (n := 15)))
 
 
 /-- Type quantifiers: size : Nat, size > 0 -/
-def PhysMemRead (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor) (translation_info : (Option TranslationInfo)) : SailM (PhysMemRetStatus × (BitVec (8 * size))) := do
+noncomputable def PhysMemRead (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor) (translation_info : (Option TranslationInfo)) : SailM (PhysMemRetStatus × (BitVec (8 * size))) := do
   let paddress := desc.paddress.address
   if (((size ≥b 4) && ((Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb paddress
            (Sail.Int.toNatChecked (((Sail.BitVec.length paddress) -i 1))) 16)) == (Sail.BitVec.castWidth (m := 40) (ZeroExtend1
@@ -668,7 +668,7 @@ def PhysMemRead (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescrip
 
 
 /-- Type quantifiers: n : Nat, size : Int, 0 ≤ n ∧ n < 64 -/
-def AArch64_BreakpointMatch (n : Nat) (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (size : Int) : SailM (Bool × Bool) := do
+noncomputable def AArch64_BreakpointMatch (n : Nat) (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (size : Int) : SailM (Bool × Bool) := do
   let match_i ← (( do (undefined_bool_at (← occLabel 1389) ()) ) : SailM Bool )
   let valid_mismatch_name ← (( do (undefined_bool_at (← occLabel 1390) ()) ) : SailM Bool )
   let value_match_name ← (( do (undefined_bool_at (← occLabel 1391) ()) ) : SailM Bool )

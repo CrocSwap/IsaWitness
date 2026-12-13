@@ -134,7 +134,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_aligned : Bool, k_ispair : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch64_MemSingle_set__1 (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def AArch64_MemSingle_set__1 (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
   ArmFull.assert ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) "sail-inputs/03-v8_base.sail:28082.69-28082.70"
   let accdesc : AccessDescriptor := accdesc_in
   let w__0 ← (( do (HaveLSE2Ext ()) ) : SailM Bool )
@@ -325,7 +325,7 @@ def AArch64_MemSingle_set__1 (address : (BitVec 64)) (size : Nat) (accdesc_in : 
 
 
 /-- Type quantifiers: k_size : Nat, k_size ≥ 0 -/
-def MemAtomic (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand : (BitVec k_size)) (accdesc_in : AccessDescriptor) : SailM (BitVec k_size) := do
+noncomputable def MemAtomic (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand : (BitVec k_size)) (accdesc_in : AccessDescriptor) : SailM (BitVec k_size) := do
   ArmFull.assert accdesc_in.atomicop "sail-inputs/03-v8_base.sail:28345.30-28345.31"
   let bytes : Nat := (Sail.Int.toNatChecked ((Int.ediv (Sail.BitVec.length operand) 8)))
   ArmFull.assert ((bytes == 1) || ((bytes == 2) || ((bytes == 4) || ((bytes == 8) || (bytes == 16))))) "sail-inputs/03-v8_base.sail:28347.74-28347.75"
@@ -535,7 +535,7 @@ def MemAtomic (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand : 
 
 
 /-- Type quantifiers: k_size : Nat, k_size ≥ 0 -/
-def MemAtomicRCW (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand : (BitVec k_size)) (accdesc_in : AccessDescriptor) : SailM ((BitVec 4) × (BitVec k_size)) := do
+noncomputable def MemAtomicRCW (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand : (BitVec k_size)) (accdesc_in : AccessDescriptor) : SailM ((BitVec 4) × (BitVec k_size)) := do
   ArmFull.assert accdesc_in.atomicop "sail-inputs/03-v8_base.sail:28592.30-28592.31"
   ArmFull.assert accdesc_in.rcw "sail-inputs/03-v8_base.sail:28593.25-28593.26"
   let bytes : Nat := (Sail.Int.toNatChecked ((Int.ediv (Sail.BitVec.length operand) 8)))
@@ -712,7 +712,7 @@ def MemAtomicRCW (address : (BitVec 64)) (cmpoperand : (BitVec k_size)) (operand
   (pure ((nzcv, oldvalue)))
 
 
-def MemStore64B (address : (BitVec 64)) (value_name : (BitVec 512)) (accdesc_in : AccessDescriptor) : SailM Unit := do
+noncomputable def MemStore64B (address : (BitVec 64)) (value_name : (BitVec 512)) (accdesc_in : AccessDescriptor) : SailM Unit := do
   let c ← (( do (undefined_Constraint (← occLabel 1670) ()) ) : SailM Constraint )
   let size : Nat := 64
   let accdesc : AccessDescriptor := accdesc_in

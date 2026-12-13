@@ -116,143 +116,143 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def HaveAArch32Int8MatMulExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveAArch32Int8MatMulExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_AA32I8MM)
 
 
-def HavePMUv3p4 (_ : Unit) : SailM Bool := do
+noncomputable def HavePMUv3p4 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PMUv3p4)
 
 
-def HaveDoPD (_ : Unit) : SailM Bool := do
+noncomputable def HaveDoPD (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_DoPD)
 
 
-def Have56BitVAExt (_ : Unit) : SailM Bool := do
+noncomputable def Have56BitVAExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_LVA3)
 
 
-def Have128BitDescriptorExt (_ : Unit) : SailM Bool := do
+noncomputable def Have128BitDescriptorExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_D128)
 
 
-def HaveAIEExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveAIEExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_AIE)
 
 
-def HaveFeatTCR2 (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatTCR2 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_TCR2)
 
 
-def HavePAN3Ext (_ : Unit) : SailM Bool := do
+noncomputable def HavePAN3Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PAN3)
 
 
-def HaveFeatLS64_V (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatLS64_V (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_LS64_V)
 
 
-def HaveFeatLS64_ACCDATA (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatLS64_ACCDATA (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_LS64_ACCDATA)
 
 
-def HaveFeatXS (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatXS (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_XS)
 
 
-def HaveFeatEBEP (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatEBEP (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_EBEP)
 
 
-def HaveStatisticalProfilingFDS (_ : Unit) : SailM Bool := do
+noncomputable def HaveStatisticalProfilingFDS (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SPE_FDS)
 
 
-def HaveFeatHBC (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatHBC (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_HBC)
 
 
-def HaveFeatMOPS (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatMOPS (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MOPS)
 
 
-def HaveFeatTIDCP1 (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatTIDCP1 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_TIDCP1)
 
 
-def HaveFeatCMOW (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatCMOW (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_CMOW)
 
 
-def HaveMTECanonicalTagCheckingExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveMTECanonicalTagCheckingExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MTE_CANONICAL_TAGS)
 
 
-def HaveLRCPC3Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveLRCPC3Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_LRCPC3)
 
 
-def HaveMTEStoreOnlyExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveMTEStoreOnlyExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MTE_STORE_ONLY)
 
 
-def HaveCSSC (_ : Unit) : SailM Bool := do
+noncomputable def HaveCSSC (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_CSSC)
 
 
-def HaveS1PIExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveS1PIExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_S1PIE)
 
 
-def HaveS1POExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveS1POExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_S1POE)
 
 
-def HaveS2PIExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveS2PIExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_S2PIE)
 
 
-def HaveS2POExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveS2POExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_S2POE)
 
 
-def HaveFeatCLRBHB (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatCLRBHB (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_CLRBHB)
 
 
-def HaveTHExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveTHExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_THE)
 
 
-def HaveLSE128 (_ : Unit) : SailM Bool := do
+noncomputable def HaveLSE128 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_LSE128)
 
 
-def HaveSysReg128 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSysReg128 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SYSREG128)
 
 
-def HaveSysInstr128 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSysInstr128 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SYSINSTR128)
 
 
-def HaveRASv2Ext (_ : Unit) : SailM Bool := do
+noncomputable def HaveRASv2Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_RASv2)
 
 
-def HaveFeatMEC (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatMEC (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MEC)
 
 
-def HaveAccessFlagUpdateForTableExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveAccessFlagUpdateForTableExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_HAFT)
 
 
-def HaveFeatABLE (_ : Unit) : SailM Bool := do
+noncomputable def HaveFeatABLE (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_ABLE)
 
 
-def DecodeShareability (sh : (BitVec 2)) : SailM Shareability := do
+noncomputable def DecodeShareability (sh : (BitVec 2)) : SailM Shareability := do
   match sh with
   | 0b10 => (pure (Shareability_OSH))
   | 0b11 => (pure (Shareability_ISH))
@@ -269,7 +269,7 @@ def DecodeShareability (sh : (BitVec 2)) : SailM Shareability := do
           (undefined_Shareability (← occLabel 1210) ())))
 
 
-def S2DecodeCacheability (attr : (BitVec 2)) : SailM MemAttrHints := do
+noncomputable def S2DecodeCacheability (attr : (BitVec 2)) : SailM MemAttrHints := do
   let s2attr ← (( do (undefined_MemAttrHints (← occLabel 1214) ()) ) : SailM MemAttrHints )
   let s2attr ← (( do
     match attr with
@@ -300,7 +300,7 @@ def S2DecodeCacheability (attr : (BitVec 2)) : SailM MemAttrHints := do
   (pure (s2attr))
 
 
-def NormalNCMemAttr (_ : Unit) : SailM MemoryAttributes := do
+noncomputable def NormalNCMemAttr (_ : Unit) : SailM MemoryAttributes := do
   let non_cacheable ← (( do (undefined_MemAttrHints (← occLabel 1217) ()) ) : SailM MemAttrHints
     )
   let non_cacheable : MemAttrHints := { non_cacheable with attrs := MemAttr_NC }
@@ -316,14 +316,14 @@ def NormalNCMemAttr (_ : Unit) : SailM MemoryAttributes := do
 
 
 /-- Type quantifiers: level : Int -/
-def GPCFault (gpf : GPCF) (level : Int) : SailM GPCFRecord := do
+noncomputable def GPCFault (gpf : GPCF) (level : Int) : SailM GPCFRecord := do
   let fault ← (( do (undefined_GPCFRecord (← occLabel 1224) ()) ) : SailM GPCFRecord )
   let fault : GPCFRecord := { fault with gpf := gpf }
   let fault : GPCFRecord := { fault with level := level }
   (pure (fault))
 
 
-def GPIIndex (pa : (BitVec 56)) : SailM Int := do
+noncomputable def GPIIndex (pa : (BitVec 56)) : SailM Int := do
   let w__0 ← (( do readReg GPCCR_EL3 ) : SailM (BitVec 64) )
   let w__1 ← (( do (DecodePGS (_get_GPCCR_EL3_Type_PGS w__0)) ) : SailM PGSe )
   let w__2 : Int :=
@@ -334,7 +334,7 @@ def GPIIndex (pa : (BitVec 56)) : SailM Int := do
   (pure (w__2))
 
 
-def GPTLevel0Index (pa : (BitVec 56)) : SailM Int := do
+noncomputable def GPTLevel0Index (pa : (BitVec 56)) : SailM Int := do
   let pps ← (( do (DecodePPS ()) ) : SailM Int )
   let l0sz ← (( do (GPTL0Size ()) ) : SailM Int )
   if ((pps ≤b l0sz) : Bool)
@@ -347,7 +347,7 @@ def GPTLevel0Index (pa : (BitVec 56)) : SailM Int := do
             (Sail.Int.toNatChecked (l0sz)))))))
 
 
-def GPTLevel1Index (pa : (BitVec 56)) : SailM Int := do
+noncomputable def GPTLevel1Index (pa : (BitVec 56)) : SailM Int := do
   let l0sz ← (( do (GPTL0Size ()) ) : SailM Int )
   let w__0 ← (( do readReg GPCCR_EL3 ) : SailM (BitVec 64) )
   let w__1 ← (( do (DecodePGS (_get_GPCCR_EL3_Type_PGS w__0)) ) : SailM PGSe )
@@ -366,7 +366,7 @@ def GPTLevel1Index (pa : (BitVec 56)) : SailM Int := do
       (pure ((BitVec.toNat (Sail.BitVec.extractLsb pa (Sail.Int.toNatChecked ((l0sz -i 1))) 20)))))
 
 
-def __GIC_AcknowledgeInterrupt (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def __GIC_AcknowledgeInterrupt (_ : Unit) : SailM (BitVec 32) := do
   let w__0 ← (( do readReg __GIC_Pending ) : SailM (Option InterruptID) )
   match w__0 with
   | .some intid =>
@@ -377,7 +377,7 @@ def __GIC_AcknowledgeInterrupt (_ : Unit) : SailM (BitVec 32) := do
   | none => (pure (GIC_PENDING_NONE))
 
 
-def StageOA (ia : (BitVec 64)) (d128 : (BitVec 1)) (tgx : TGx) (walkstate : TTWState) : SailM FullAddress := do
+noncomputable def StageOA (ia : (BitVec 64)) (d128 : (BitVec 1)) (tgx : TGx) (walkstate : TTWState) : SailM FullAddress := do
   let oa ← (( do (undefined_FullAddress (← occLabel 1246) ()) ) : SailM FullAddress )
   let csize ← (( do (undefined_int_at (← occLabel 1247) ()) ) : SailM Int )
   let tsize : Int := (TranslationSize d128 tgx walkstate.level)
@@ -399,51 +399,51 @@ def StageOA (ia : (BitVec 64)) (d128 : (BitVec 1)) (tgx : TGx) (walkstate : TTWS
   (pure (oa))
 
 
-def HaveEnhancedPAC (_ : Unit) : SailM Bool := do
+noncomputable def HaveEnhancedPAC (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_EPAC)
 
 
-def HaveEnhancedPAC2 (_ : Unit) : SailM Bool := do
+noncomputable def HaveEnhancedPAC2 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PAuth2)
 
 
-def HaveFPAC (_ : Unit) : SailM Bool := do
+noncomputable def HaveFPAC (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_FPAC)
 
 
-def HaveFPACCombined (_ : Unit) : SailM Bool := do
+noncomputable def HaveFPACCombined (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_FPACCOMBINE)
 
 
-def ConstPACField (_ : Unit) : SailM Bool := do
+noncomputable def ConstPACField (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_CONSTPACFIELD)
 
 
-def HavePACQARMA3Generic (_ : Unit) : SailM Bool := do
+noncomputable def HavePACQARMA3Generic (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACQARMA3)
 
 
-def HavePACQARMA3Auth (_ : Unit) : SailM Bool := do
+noncomputable def HavePACQARMA3Auth (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACQARMA3)
 
 
-def HavePACQARMA5Generic (_ : Unit) : SailM Bool := do
+noncomputable def HavePACQARMA5Generic (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACQARMA5)
 
 
-def HavePACQARMA5Auth (_ : Unit) : SailM Bool := do
+noncomputable def HavePACQARMA5Auth (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACQARMA5)
 
 
-def HavePACIMPGeneric (_ : Unit) : SailM Bool := do
+noncomputable def HavePACIMPGeneric (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACIMP)
 
 
-def HavePACIMPAuth (_ : Unit) : SailM Bool := do
+noncomputable def HavePACIMPAuth (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_PACIMP)
 
 
-def TweakInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def TweakInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   let outdata ← (( do (undefined_bitvector_at (← occLabel 1287) 64) ) : SailM (BitVec 64) )
   let w__0 ← (( do (TweakCellInvRot (Sail.BitVec.extractLsb indata 51 48)) ) : SailM (BitVec 4) )
   let outdata := ((Sail.BitVec.updateSubrange outdata 3 0 w__0) : (BitVec 64))
@@ -480,7 +480,7 @@ def TweakInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (outdata))
 
 
-def TweakShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def TweakShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   let outdata ← (( do (undefined_bitvector_at (← occLabel 1289) 64) ) : SailM (BitVec 64) )
   let outdata : (BitVec 64) :=
     (Sail.BitVec.updateSubrange outdata 3 0 (Sail.BitVec.extractLsb indata 19 16))
@@ -517,12 +517,12 @@ def TweakShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (outdata))
 
 
-def ComputePACIMPDEF (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def ComputePACIMPDEF (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) : SailM (BitVec 64) := do
   (__UNKNOWN_bits 64)
 
 
 /-- Type quantifiers: n : Int, width : Nat, List.elem width [8, 16, 32, 64] -/
-def X_read (n : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def X_read (n : Int) (width : Nat) : SailM (BitVec width) := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:22332.27-22332.28"
   ArmFull.assert ((width == 8) || ((width == 16) || ((width == 32) || (width == 64)))) "sail-inputs/03-v8_base.sail:22333.63-22333.64"
   if ((n != 31) : Bool)
@@ -534,14 +534,14 @@ def X_read (n : Int) (width : Nat) : SailM (BitVec width) := do
   else (pure ((Sail.BitVec.castWidth (Zeros (n := width)))))
 
 
-def ELR_read__1 (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def ELR_read__1 (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL0) "sail-inputs/03-v8_base.sail:22457.27-22457.28"
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   (ELR_read w__1.EL)
 
 
-def AArch64_RandomTag (_ : Unit) : SailM (BitVec 4) := do
+noncomputable def AArch64_RandomTag (_ : Unit) : SailM (BitVec 4) := do
   let tag ← (( do (undefined_bitvector_at (← occLabel 1350) 4) ) : SailM (BitVec 4) )
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := 3
@@ -556,7 +556,7 @@ def AArch64_RandomTag (_ : Unit) : SailM (BitVec 4) := do
     (pure loop_vars))
 
 
-def AArch64_ChooseNonExcludedTag (tag_in : (BitVec 4)) (offset_in : (BitVec 4)) (exclude : (BitVec 16)) : SailM (BitVec 4) := do
+noncomputable def AArch64_ChooseNonExcludedTag (tag_in : (BitVec 4)) (offset_in : (BitVec 4)) (exclude : (BitVec 16)) : SailM (BitVec 4) := do
   let tag : (BitVec 4) := tag_in
   let offset : (BitVec 4) := offset_in
   let w__0 ← (( do
@@ -589,14 +589,14 @@ def AArch64_ChooseNonExcludedTag (tag_in : (BitVec 4)) (offset_in : (BitVec 4)) 
   (pure (w__0))
 
 
-def PhysMemTagRead (desc : AddressDescriptor) (accdesc : AccessDescriptor) : SailM (PhysMemRetStatus × (BitVec 4)) := do
+noncomputable def PhysMemTagRead (desc : AddressDescriptor) (accdesc : AccessDescriptor) : SailM (PhysMemRetStatus × (BitVec 4)) := do
   let w__0 ← (( do (undefined_PhysMemRetStatus (← occLabel 1354) ()) ) : SailM PhysMemRetStatus
     )
   let w__1 ← (( do (undefined_bitvector_at (← occLabel 1355) 4) ) : SailM (BitVec 4) )
   (pure ((w__0, w__1)))
 
 
-def __GIC_ClearActiveInterrupt (intid : (BitVec 32)) : SailM Unit := do
+noncomputable def __GIC_ClearActiveInterrupt (intid : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg __GIC_Active ) : SailM (Option InterruptID) )
   match w__0 with
   | .some active_intid =>
@@ -609,7 +609,7 @@ def __GIC_ClearActiveInterrupt (intid : (BitVec 32)) : SailM Unit := do
   | _ => (pure (()))
 
 
-def AArch64_S1OverlayPermissions (regime : Regime) (walkstate : TTWState) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
+noncomputable def AArch64_S1OverlayPermissions (regime : Regime) (walkstate : TTWState) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
   let r ← (( do (undefined_bitvector_at (← occLabel 1443) 1) ) : SailM (BitVec 1) )
   let w ← (( do (undefined_bitvector_at (← occLabel 1444) 1) ) : SailM (BitVec 1) )
   let x ← (( do (undefined_bitvector_at (← occLabel 1445) 1) ) : SailM (BitVec 1) )
@@ -771,7 +771,7 @@ def AArch64_S1OverlayPermissions (regime : Regime) (walkstate : TTWState) (accde
   (pure (s1overlay_perms))
 
 
-def AArch64_S1DisabledOutputMECID (walkparams : S1TTWParams) (regime : Regime) (paspace : PASpace) : SailM (BitVec 16) := do
+noncomputable def AArch64_S1DisabledOutputMECID (walkparams : S1TTWParams) (regime : Regime) (paspace : PASpace) : SailM (BitVec 16) := do
   if ((walkparams.emec == 0#1) : Bool)
   then (pure (DEFAULT_MECID))
   else

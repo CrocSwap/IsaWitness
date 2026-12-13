@@ -134,7 +134,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IsSecureEL2Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsSecureEL2Enabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL2)) : Bool)
@@ -169,7 +169,7 @@ def IsSecureEL2Enabled (_ : Unit) : SailM Bool := do
   else (pure (false))
 
 
-def EffectiveSCR_EL3_NS (_ : Unit) : SailM (BitVec 1) := do
+noncomputable def EffectiveSCR_EL3_NS (_ : Unit) : SailM (BitVec 1) := do
   let w__0 ← (( do (HaveSecureState ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (1#1))
@@ -184,7 +184,7 @@ def EffectiveSCR_EL3_NS (_ : Unit) : SailM (BitVec 1) := do
           (pure ((_get_SCR_EL3_Type_NS w__2)))))
 
 
-def ExternalSecureNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ExternalSecureNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
@@ -221,7 +221,7 @@ def ExternalSecureNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: n : Int -/
-def PMUCounterIsHyp (n : Int) : SailM Bool := do
+noncomputable def PMUCounterIsHyp (n : Int) : SailM Bool := do
   if ((n == INSTRUCTION_COUNTER_ID) : Bool)
   then (pure (false))
   else
@@ -266,7 +266,7 @@ def PMUCounterIsHyp (n : Int) : SailM Bool := do
           else (pure (false))))
 
 
-def ExternalRootInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ExternalRootInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveRME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -297,7 +297,7 @@ def ExternalRootInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
       else (pure false))
 
 
-def UpdateBranchRecordBuffer (ccu : (BitVec 1)) (cc : (BitVec 14)) (lastfailed : (BitVec 1)) (transactional : (BitVec 1)) (branch_type : (BitVec 6)) (el : (BitVec 2)) (mispredict : (BitVec 1)) (valid_name : (BitVec 2)) (source_address : (BitVec 64)) (target_address : (BitVec 64)) : SailM Unit := do
+noncomputable def UpdateBranchRecordBuffer (ccu : (BitVec 1)) (cc : (BitVec 14)) (lastfailed : (BitVec 1)) (transactional : (BitVec 1)) (branch_type : (BitVec 6)) (el : (BitVec 2)) (mispredict : (BitVec 1)) (valid_name : (BitVec 2)) (source_address : (BitVec 64)) (target_address : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do (GetBRBENumRecords ()) ) : SailM Int )
   let loop_i_lower : Nat := 1
   let loop_i_upper : Int := (w__0 -i 1)
@@ -358,7 +358,7 @@ def UpdateBranchRecordBuffer (ccu : (BitVec 1)) (cc : (BitVec 14)) (lastfailed :
   writeReg Records_TGT (vectorUpdate w__24 0 (Mk_BRBTGTType target_address))
 
 
-def DoubleLockStatus (_ : Unit) : SailM Bool := do
+noncomputable def DoubleLockStatus (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveDoubleLock ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -400,7 +400,7 @@ def DoubleLockStatus (_ : Unit) : SailM Bool := do
           else (pure false)))
 
 
-def DebugTargetFrom (from_state : SecurityState) : SailM (BitVec 2) := do
+noncomputable def DebugTargetFrom (from_state : SecurityState) : SailM (BitVec 2) := do
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 650) ()) ) : SailM Bool )
   let w__7 ← (( do
     if ((← do
@@ -473,7 +473,7 @@ def DebugTargetFrom (from_state : SecurityState) : SailM (BitVec 2) := do
       (pure (target)))
 
 
-def IsVirtualSErrorPending (_ : Unit) : SailM Bool := do
+noncomputable def IsVirtualSErrorPending (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (ELUsingAArch32 EL2) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -486,7 +486,7 @@ def IsVirtualSErrorPending (_ : Unit) : SailM Bool := do
       (pure (((_get_HCR_EL2_Type_VSE w__2) == 1#1))))
 
 
-def ClearPendingVirtualSError (_ : Unit) : SailM Unit := do
+noncomputable def ClearPendingVirtualSError (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ELUsingAArch32 EL2) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -500,12 +500,12 @@ def ClearPendingVirtualSError (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPDefaultNaN (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPDefaultNaN (N : Nat) : SailM (BitVec N) := do
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
   ((Sail.BitVec.castWidth ) <$> (FPDefaultNaN__1 fpcr N))
 
 
-def GPCRegistersConsistent (_ : Unit) : SailM Bool := do
+noncomputable def GPCRegistersConsistent (_ : Unit) : SailM Bool := do
   let w__3 ← (( do
     if ((← do
          let w__0 ← (( do readReg GPCCR_EL3 ) : SailM (BitVec 64) )
@@ -547,7 +547,7 @@ def GPCRegistersConsistent (_ : Unit) : SailM Bool := do
               (pure (w__10)))))
 
 
-def RegimeUsingAArch32 (regime : Regime) : SailM Bool := do
+noncomputable def RegimeUsingAArch32 (regime : Regime) : SailM Bool := do
   match regime with
   | .Regime_EL10 =>
     (do
@@ -560,7 +560,7 @@ def RegimeUsingAArch32 (regime : Regime) : SailM Bool := do
   | .Regime_EL3 => (pure (false))
 
 
-def AArch64_S1TTWParamsEL3 (_ : Unit) : SailM S1TTWParams := do
+noncomputable def AArch64_S1TTWParamsEL3 (_ : Unit) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 1273) ()) ) : SailM S1TTWParams )
   let w__0 ← (( do readReg TCR_EL3 ) : SailM (BitVec 64) )
   let w__1 ← (( do (AArch64_S1DecodeTG0 (_get_TCR_EL3_Type_TG0 w__0)) ) : SailM TGx )

@@ -121,7 +121,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_trappedsyscallinst : Bool -/
-def BRBEException (erec : ExceptionRecord) (preferred_exception_return : (BitVec 64)) (target_address_in : (BitVec 64)) (target_el : (BitVec 2)) (trappedsyscallinst : Bool) : SailM Unit := SailME.run do
+noncomputable def BRBEException (erec : ExceptionRecord) (preferred_exception_return : (BitVec 64)) (target_address_in : (BitVec 64)) (target_el : (BitVec 2)) (trappedsyscallinst : Bool) : SailM Unit := SailME.run do
   let target_address : (BitVec 64) := target_address_in
   let except : Exception := erec.exceptype
   let iss : (BitVec 25) := erec.syndrome
@@ -310,7 +310,7 @@ def BRBEException (erec : ExceptionRecord) (preferred_exception_return : (BitVec
 
 
 /-- Type quantifiers: k_iesb_req : Bool -/
-def TakeUnmaskedPhysicalSErrorInterrupts (iesb_req : Bool) : SailM Unit := do
+noncomputable def TakeUnmaskedPhysicalSErrorInterrupts (iesb_req : Bool) : SailM Unit := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -337,12 +337,12 @@ def TakeUnmaskedPhysicalSErrorInterrupts (iesb_req : Bool) : SailM Unit := do
       else (pure (())))
 
 
-def CreateAccDescIFetch (_ : Unit) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescIFetch (_ : Unit) : SailM AccessDescriptor := do
   (NewAccDesc AccessType_IFETCH)
 
 
 /-- Type quantifiers: k_nontemporal : Bool, k_privileged : Bool, k_tagchecked : Bool -/
-def CreateAccDescGPR (memop : MemOp) (nontemporal : Bool) (privileged : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescGPR (memop : MemOp) (nontemporal : Bool) (privileged : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let w__1 ← (( do
     if ((! privileged) : Bool)
@@ -370,7 +370,7 @@ def CreateAccDescGPR (memop : MemOp) (nontemporal : Bool) (privileged : Bool) (t
 
 
 /-- Type quantifiers: k_acqrel : Bool, k_tagchecked : Bool -/
-def CreateAccDescExLDST (memop : MemOp) (acqrel : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescExLDST (memop : MemOp) (acqrel : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqsc := (acqrel && (BEq.beq memop MemOp_LOAD)) }
   let accdesc : AccessDescriptor :=
@@ -392,7 +392,7 @@ def CreateAccDescExLDST (memop : MemOp) (acqrel : Bool) (tagchecked : Bool) : Sa
   (pure (accdesc))
 
 
-def CreateAccDescLDGSTG (memop : MemOp) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescLDGSTG (memop : MemOp) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with write := (BEq.beq memop MemOp_STORE) }
@@ -411,7 +411,7 @@ def CreateAccDescLDGSTG (memop : MemOp) : SailM AccessDescriptor := do
 
 
 /-- Type quantifiers: k_nontemporal : Bool, k_privileged : Bool -/
-def CreateAccDescMOPS (memop : MemOp) (privileged : Bool) (nontemporal : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescMOPS (memop : MemOp) (privileged : Bool) (nontemporal : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let w__1 ← (( do
     if ((! privileged) : Bool)
@@ -440,7 +440,7 @@ def CreateAccDescMOPS (memop : MemOp) (privileged : Bool) (nontemporal : Bool) :
 
 
 /-- Type quantifiers: k_nontemporal : Bool, k_privileged : Bool -/
-def CreateAccDescSTGMOPS (privileged : Bool) (nontemporal : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescSTGMOPS (privileged : Bool) (nontemporal : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let w__1 ← (( do
     if ((! privileged) : Bool)
@@ -468,7 +468,7 @@ def CreateAccDescSTGMOPS (privileged : Bool) (nontemporal : Bool) : SailM Access
 
 
 /-- Type quantifiers: k_acquire : Bool, k_release : Bool, k_tagchecked : Bool -/
-def CreateAccDescAtomicOp (modop : MemAtomicOp) (acquire : Bool) (release : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescAtomicOp (modop : MemAtomicOp) (acquire : Bool) (release : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqsc := acquire }
   let accdesc : AccessDescriptor := { accdesc with relsc := release }
@@ -491,7 +491,7 @@ def CreateAccDescAtomicOp (modop : MemAtomicOp) (acquire : Bool) (release : Bool
 
 
 /-- Type quantifiers: k_acquire : Bool, k_release : Bool, k_soft : Bool, k_tagchecked : Bool -/
-def CreateAccDescRCW (modop : MemAtomicOp) (soft : Bool) (acquire : Bool) (release : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescRCW (modop : MemAtomicOp) (soft : Bool) (acquire : Bool) (release : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqsc := acquire }
   let accdesc : AccessDescriptor := { accdesc with relsc := release }
@@ -516,7 +516,7 @@ def CreateAccDescRCW (modop : MemAtomicOp) (soft : Bool) (acquire : Bool) (relea
 
 
 /-- Type quantifiers: k_tagchecked : Bool -/
-def CreateAccDescAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqsc := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with relsc := (BEq.beq memop MemOp_STORE) }
@@ -537,7 +537,7 @@ def CreateAccDescAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessDescri
 
 
 /-- Type quantifiers: k_tagchecked : Bool -/
-def CreateAccDescLOR (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescLOR (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqsc := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with relsc := (BEq.beq memop MemOp_STORE) }
@@ -559,7 +559,7 @@ def CreateAccDescLOR (memop : MemOp) (tagchecked : Bool) : SailM AccessDescripto
 
 
 /-- Type quantifiers: k_tagchecked : Bool -/
-def CreateAccDescLDAcqPC (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescLDAcqPC (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqpc := true }
   let accdesc : AccessDescriptor := { accdesc with read := true }
@@ -577,7 +577,7 @@ def CreateAccDescLDAcqPC (tagchecked : Bool) : SailM AccessDescriptor := do
   (pure (accdesc))
 
 
-def CreateAccDescA32LSMD (memop : MemOp) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescA32LSMD (memop : MemOp) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with write := (BEq.beq memop MemOp_STORE) }
@@ -596,7 +596,7 @@ def CreateAccDescA32LSMD (memop : MemOp) : SailM AccessDescriptor := do
 
 
 /-- Type quantifiers: k_tagchecked : Bool -/
-def CreateAccDescLS64 (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescLS64 (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_GPR) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with write := (BEq.beq memop MemOp_STORE) }
@@ -616,7 +616,7 @@ def CreateAccDescLS64 (memop : MemOp) (tagchecked : Bool) : SailM AccessDescript
 
 
 /-- Type quantifiers: k_nontemporal : Bool, k_tagchecked : Bool -/
-def CreateAccDescASIMD (memop : MemOp) (nontemporal : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescASIMD (memop : MemOp) (nontemporal : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_ASIMD) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with nontemporal := nontemporal }
   let accdesc : AccessDescriptor := { accdesc with read := (BEq.beq memop MemOp_LOAD) }
@@ -647,7 +647,7 @@ def CreateAccDescASIMD (memop : MemOp) (nontemporal : Bool) (tagchecked : Bool) 
 
 
 /-- Type quantifiers: k_tagchecked : Bool -/
-def CreateAccDescASIMDAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescASIMDAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_ASIMD) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with acqpc := (BEq.beq memop MemOp_LOAD) }
   let accdesc : AccessDescriptor := { accdesc with relsc := (BEq.beq memop MemOp_STORE) }
@@ -678,7 +678,7 @@ def CreateAccDescASIMDAcqRel (memop : MemOp) (tagchecked : Bool) : SailM AccessD
   (pure (accdesc))
 
 
-def CreateAccDescIC (cache : CacheRecord) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescIC (cache : CacheRecord) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_IC) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with cacheop := cache.cacheop }
   let accdesc : AccessDescriptor := { accdesc with cachetype := cache.cachetype }
@@ -686,7 +686,7 @@ def CreateAccDescIC (cache : CacheRecord) : SailM AccessDescriptor := do
   (pure (accdesc))
 
 
-def CreateAccDescDC (cache : CacheRecord) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescDC (cache : CacheRecord) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_DC) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with cacheop := cache.cacheop }
   let accdesc : AccessDescriptor := { accdesc with cachetype := cache.cachetype }
@@ -695,7 +695,7 @@ def CreateAccDescDC (cache : CacheRecord) : SailM AccessDescriptor := do
 
 
 /-- Type quantifiers: k_tagaccess : Bool, k_tagchecked : Bool -/
-def CreateAccDescDCZero (tagaccess : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescDCZero (tagaccess : Bool) (tagchecked : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_DCZero) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with write := true }
   let accdesc : AccessDescriptor := { accdesc with pan := true }
@@ -714,7 +714,7 @@ def CreateAccDescDCZero (tagaccess : Bool) (tagchecked : Bool) : SailM AccessDes
 
 
 /-- Type quantifiers: k_pan : Bool, k_write : Bool -/
-def CreateAccDescAT (ss : SecurityState) (el : (BitVec 2)) (write : Bool) (pan : Bool) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescAT (ss : SecurityState) (el : (BitVec 2)) (write : Bool) (pan : Bool) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_AT) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := el }
   let accdesc : AccessDescriptor := { accdesc with ss := ss }
@@ -724,7 +724,7 @@ def CreateAccDescAT (ss : SecurityState) (el : (BitVec 2)) (write : Bool) (pan :
   (pure (accdesc))
 
 
-def CreateAccDescTTEUpdate (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescTTEUpdate (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_TTW) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := accdesc_in.el }
   let accdesc : AccessDescriptor := { accdesc with ss := accdesc_in.ss }
@@ -737,7 +737,7 @@ def CreateAccDescTTEUpdate (accdesc_in : AccessDescriptor) : SailM AccessDescrip
 
 
 /-- Type quantifiers: k_toplevel : Bool -/
-def CreateAccDescS1TTW (toplevel : Bool) (varange : VARange) (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
+noncomputable def CreateAccDescS1TTW (toplevel : Bool) (varange : VARange) (accdesc_in : AccessDescriptor) : SailM AccessDescriptor := do
   let accdesc ← (( do (NewAccDesc AccessType_TTW) ) : SailM AccessDescriptor )
   let accdesc : AccessDescriptor := { accdesc with el := accdesc_in.el }
   let accdesc : AccessDescriptor := { accdesc with ss := accdesc_in.ss }

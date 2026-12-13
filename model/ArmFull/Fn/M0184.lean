@@ -126,7 +126,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_GeneralExceptionsToAArch64 (_ : Unit) : SailM Bool := do
+noncomputable def AArch32_GeneralExceptionsToAArch64 (_ : Unit) : SailM Bool := do
   if ((← do
        if ((← do
             let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -154,7 +154,7 @@ def AArch32_GeneralExceptionsToAArch64 (_ : Unit) : SailM Bool := do
       else (pure false))
 
 
-def TestEventCNTP (prev_physical_count : (BitVec 64)) (current_physical_count : (BitVec 64)) : SailM Unit := do
+noncomputable def TestEventCNTP (prev_physical_count : (BitVec 64)) (current_physical_count : (BitVec 64)) : SailM Unit := do
   let n ← (( do (undefined_int_at (.site 1179) ()) ) : SailM Int )
   let offset ← (( do (undefined_bitvector_at (.site 1180) 64) ) : SailM (BitVec 64) )
   let previousbit ← (( do (undefined_bitvector_at (.site 1181) 1) ) : SailM (BitVec 1) )
@@ -234,7 +234,7 @@ def TestEventCNTP (prev_physical_count : (BitVec 64)) (current_physical_count : 
   (pure (()))
 
 
-def TestEventCNTV (prev_physical_count : (BitVec 64)) (current_physical_count : (BitVec 64)) : SailM Unit := do
+noncomputable def TestEventCNTV (prev_physical_count : (BitVec 64)) (current_physical_count : (BitVec 64)) : SailM Unit := do
   let n ← (( do (undefined_int_at (.site 1184) ()) ) : SailM Int )
   let offset ← (( do (undefined_bitvector_at (.site 1185) 64) ) : SailM (BitVec 64) )
   let previousbit ← (( do (undefined_bitvector_at (.site 1186) 1) ) : SailM (BitVec 1) )
@@ -327,7 +327,7 @@ def TestEventCNTV (prev_physical_count : (BitVec 64)) (current_physical_count : 
   (pure (()))
 
 
-def IsTCR2EL2Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsTCR2EL2Enabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveFeatTCR2 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -348,7 +348,7 @@ def IsTCR2EL2Enabled (_ : Unit) : SailM Bool := do
           (EL2Enabled ())))
 
 
-def SelfHostedExtendedBPWPEnabled (_ : Unit) : SailM Bool := do
+noncomputable def SelfHostedExtendedBPWPEnabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (NumBreakpointsImplemented ()) ) : SailM Int )
@@ -390,7 +390,7 @@ def SelfHostedExtendedBPWPEnabled (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: k_isbreakpnt : Bool -/
-def CheckValidStateMatch (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (isbreakpnt : Bool) : SailM (Constraint × (BitVec 2) × (BitVec 1) × (BitVec 1) × (BitVec 2)) := SailME.run do
+noncomputable def CheckValidStateMatch (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (isbreakpnt : Bool) : SailM (Constraint × (BitVec 2) × (BitVec 1) × (BitVec 1) × (BitVec 2)) := SailME.run do
   let w__0 ← (( do (HaveRME ()) ) : SailME
     (Constraint × (BitVec 2) × (BitVec 1) × (BitVec 1) × (BitVec 2)) Bool )
   if ((! w__0) : Bool)
@@ -557,7 +557,7 @@ def CheckValidStateMatch (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : 
   (pure ((Constraint_NONE, ssc, ssce, hmc, pxc)))
 
 
-def AArch64_S1Enabled (regime : Regime) (acctype : AccessType) : SailM Bool := do
+noncomputable def AArch64_S1Enabled (regime : Regime) (acctype : AccessType) : SailM Bool := do
   match regime with
   | .Regime_EL3 =>
     (do
@@ -593,7 +593,7 @@ def AArch64_S1Enabled (regime : Regime) (acctype : AccessType) : SailM Bool := d
       (undefined_bool_at (← occLabel 1465) ()))
 
 
-def VMID_read (_ : Unit) : SailM (BitVec 16) := do
+noncomputable def VMID_read (_ : Unit) : SailM (BitVec 16) := do
   let w__0 ← (( do (EL2Enabled ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -641,7 +641,7 @@ def VMID_read (_ : Unit) : SailM (BitVec 16) := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S1ApplyTablePerms (permissions_in : Permissions) (descriptor : (BitVec k_N)) (regime : Regime) (walkparams : S1TTWParams) : SailM Permissions := do
+noncomputable def AArch64_S1ApplyTablePerms (permissions_in : Permissions) (descriptor : (BitVec k_N)) (regime : Regime) (walkparams : S1TTWParams) : SailM Permissions := do
   let permissions : Permissions := permissions_in
   let ap_table ← (( do (undefined_bitvector_at (← occLabel 1493) 2) ) : SailM (BitVec 2) )
   let pxn_table ← (( do (undefined_bitvector_at (← occLabel 1494) 1) ) : SailM (BitVec 1) )

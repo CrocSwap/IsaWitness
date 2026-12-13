@@ -129,12 +129,12 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckCryptoEnabled32 (_ : Unit) : SailM Unit := do
+noncomputable def CheckCryptoEnabled32 (_ : Unit) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
 
 
 /-- Type quantifiers: k_aligned : Bool, k_ispair : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch32_MemSingle_read__1 (address : (BitVec 32)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) : SailM (BitVec (size * 8)) := do
+noncomputable def AArch32_MemSingle_read__1 (address : (BitVec 32)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) : SailM (BitVec (size * 8)) := do
   ArmFull.assert ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) "sail-inputs/03-v8_base.sail:41920.69-41920.70"
   let value_name ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 2761)
@@ -172,7 +172,7 @@ def AArch32_MemSingle_read__1 (address : (BitVec 32)) (size : Nat) (accdesc_in :
 
 
 /-- Type quantifiers: k_aligned : Bool, k_ispair : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch32_MemSingle_set__1 (address : (BitVec 32)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def AArch32_MemSingle_set__1 (address : (BitVec 32)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
   ArmFull.assert ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) "sail-inputs/03-v8_base.sail:41955.69-41955.70"
   let accdesc : AccessDescriptor := accdesc_in
   ArmFull.assert (IsAligned__1 address size) "sail-inputs/03-v8_base.sail:41957.38-41957.39"
@@ -205,7 +205,7 @@ def AArch32_MemSingle_set__1 (address : (BitVec 32)) (size : Nat) (accdesc_in : 
 
 
 /-- Type quantifiers: size : Int -/
-def AArch32_SetExclusiveMonitors (address : (BitVec 32)) (size : Int) : SailM Unit := do
+noncomputable def AArch32_SetExclusiveMonitors (address : (BitVec 32)) (size : Int) : SailM Unit := do
   writeReg __ExclusiveMonitorSet true
   let acqrel : Bool := false
   let tagchecked : Bool := false
@@ -232,7 +232,7 @@ def AArch32_SetExclusiveMonitors (address : (BitVec 32)) (size : Int) : SailM Un
 
 
 /-- Type quantifiers: size : Int -/
-def AArch32_ExclusiveMonitorsPass (address : (BitVec 32)) (size : Int) : SailM Bool := do
+noncomputable def AArch32_ExclusiveMonitorsPass (address : (BitVec 32)) (size : Int) : SailM Bool := do
   let acqrel : Bool := false
   let tagchecked : Bool := false
   let accdesc ← (( do (CreateAccDescExLDST MemOp_STORE acqrel tagchecked) ) : SailM
@@ -267,7 +267,7 @@ def AArch32_ExclusiveMonitorsPass (address : (BitVec 32)) (size : Int) : SailM B
 
 
 /-- Type quantifiers: t : Int -/
-def DC_CGDSW_SysOpsWrite_928589dc16baf135 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DC_CGDSW_SysOpsWrite_928589dc16baf135 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -333,7 +333,7 @@ def DC_CGDSW_SysOpsWrite_928589dc16baf135 (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )
@@ -497,7 +497,7 @@ def DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 (el : (BitVec 2)) (op0 : (BitVec 2)) 
 
 
 /-- Type quantifiers: t : Int -/
-def DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )
@@ -663,7 +663,7 @@ def DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 (el : (BitVec 2)) (op0 : (BitVec 2))
 
 
 /-- Type quantifiers: t : Int -/
-def DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )

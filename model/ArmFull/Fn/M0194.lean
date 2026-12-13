@@ -120,7 +120,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def BranchRecordAllowed (el : (BitVec 2)) : SailM Bool := do
+noncomputable def BranchRecordAllowed (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (ELUsingAArch32 el) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (false))
@@ -213,13 +213,13 @@ def BranchRecordAllowed (el : (BitVec 2)) : SailM Bool := do
                                   (undefined_bool_at (← occLabel 562) ())))))))))
 
 
-def S1TranslationRegime__1 (_ : Unit) : SailM (BitVec 2) := do
+noncomputable def S1TranslationRegime__1 (_ : Unit) : SailM (BitVec 2) := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (S1TranslationRegime w__0.EL)
 
 
 /-- Type quantifiers: k_IsInstr : Bool -/
-def EffectiveTBI (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : SailM (BitVec 1) := do
+noncomputable def EffectiveTBI (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : SailM (BitVec 1) := do
   let tbi ← (( do (undefined_bitvector_at (← occLabel 567) 1) ) : SailM (BitVec 1) )
   let tbid ← (( do (undefined_bitvector_at (← occLabel 568) 1) ) : SailM (BitVec 1) )
   let w__0 ← (( do (HaveEL el) ) : SailM Bool )
@@ -350,7 +350,7 @@ def EffectiveTBI (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : Sa
 
 
 /-- Type quantifiers: n : Int -/
-def Rmode_read (n : Int) (mode : (BitVec 5)) : SailM (BitVec 32) := do
+noncomputable def Rmode_read (n : Int) (mode : (BitVec 5)) : SailM (BitVec 32) := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 14)) "sail-inputs/03-v8_base.sail:6376.27-6376.28"
   let w__0 ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
   if ((bne w__0 SS_Secure) : Bool)
@@ -384,12 +384,12 @@ def Rmode_read (n : Int) (mode : (BitVec 5)) : SailM (BitVec 32) := do
       (pure ((Sail.BitVec.extractLsb w__8 31 0))))
 
 
-def StatisticalProfilingEnabled (_ : Unit) : SailM Bool := do
+noncomputable def StatisticalProfilingEnabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (StatisticalProfilingEnabled__1 w__0.EL)
 
 
-def CurrentNSVL_read (_ : Unit) : SailM Int := do
+noncomputable def CurrentNSVL_read (_ : Unit) : SailM Int := do
   let vl ← (( do (undefined_int_at (← occLabel 602) ()) ) : SailM Int )
   let w__4 ← (( do
     if ((← do
@@ -481,7 +481,7 @@ def CurrentNSVL_read (_ : Unit) : SailM Int := do
   (__ArmCertRequireVectorLength vl)
 
 
-def CurrentSVL_read (_ : Unit) : SailM Int := do
+noncomputable def CurrentSVL_read (_ : Unit) : SailM Int := do
   let vl ← (( do (undefined_int_at (← occLabel 606) ()) ) : SailM Int )
   let w__4 ← (( do
     if ((← do
@@ -573,7 +573,7 @@ def CurrentSVL_read (_ : Unit) : SailM Int := do
   (__ArmCertRequireVectorLength vl)
 
 
-def AArch64_IsFPEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
+noncomputable def AArch64_IsFPEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   let w__1 ← (( do
     if ((((el == EL0) || (el == EL1)) : Bool) : Bool)
     then
@@ -668,7 +668,7 @@ def AArch64_IsFPEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   (pure (true))
 
 
-def IsOriginalSVEEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
+noncomputable def IsOriginalSVEEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   let disabled ← (( do (undefined_bool_at (← occLabel 620) ()) ) : SailME Bool Bool )
   let w__0 ← (( do (ELUsingAArch32 el) ) : SailME Bool Bool )
   if (w__0 : Bool)

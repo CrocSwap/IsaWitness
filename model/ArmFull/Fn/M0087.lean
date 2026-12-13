@@ -106,58 +106,58 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: s : Int -/
-def SPMINTENSET_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+noncomputable def SPMINTENSET_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 
 /-- Type quantifiers: s : Int -/
-def SPMOVSCLR_EL0_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+noncomputable def SPMOVSCLR_EL0_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 
 /-- Type quantifiers: s : Int -/
-def SPMOVSSET_EL0_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+noncomputable def SPMOVSSET_EL0_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 
 /-- Type quantifiers: s : Int -/
-def SPMROOTCR_EL3_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+noncomputable def SPMROOTCR_EL3_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 
 /-- Type quantifiers: s : Int -/
-def SPMSCR_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+noncomputable def SPMSCR_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AArch64_ImpDefSysRegRead128 (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch64_ImpDefSysRegRead128 (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
   sailThrow ((Error_Undefined ()))
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AArch64_ImpDefSysRegWrite128 (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch64_ImpDefSysRegWrite128 (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
   sailThrow ((Error_Undefined ()))
 
 
 /-- Type quantifiers: el : Int, t : Int, t2 : Int -/
-def AArch64_ImpDefSysInstr128 (el : Int) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch64_ImpDefSysInstr128 (el : Int) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) (t2 : Int) : SailM Unit := do
   sailThrow ((Error_Undefined ()))
 
 
-def execute_aarch32_instrs_DBG_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_DBG_Op_A_txt (_ : Unit) : Unit :=
   ()
 
 
-def execute_aarch32_instrs_NOP_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_NOP_Op_A_txt (_ : Unit) : Unit :=
   ()
 
 
-def execute_aarch32_instrs_UDF_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_UDF_Op_A_txt (_ : Unit) : SailM Unit := do
   sailThrow ((Error_Undefined ()))
 
 
-def execute_aarch64_instrs_integer_flags_axflag (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_flags_axflag (_ : Unit) : SailM Unit := do
   let n : (BitVec 1) := 0#1
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -176,17 +176,17 @@ def execute_aarch64_instrs_integer_flags_axflag (_ : Unit) : SailM Unit := do
   writeReg PSTATE { w__7 with V := v }
 
 
-def execute_aarch64_instrs_integer_flags_cfinv (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_flags_cfinv (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   writeReg PSTATE { w__0 with C := (Complement.complement w__1.C) }
 
 
-def execute_aarch64_instrs_udf (_ : Unit) : Unit :=
+noncomputable def execute_aarch64_instrs_udf (_ : Unit) : Unit :=
   ()
 
 
-def execute_aarch64_instrs_integer_flags_xaflag (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_flags_xaflag (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   let n : (BitVec 1) := ((Complement.complement w__0.C) &&& (Complement.complement w__1.Z))
@@ -209,13 +209,13 @@ def execute_aarch64_instrs_integer_flags_xaflag (_ : Unit) : SailM Unit := do
   writeReg PSTATE { w__11 with V := v }
 
 
-def __SetThisInstrDetails (enc : __InstrEnc) (opcode : (BitVec 32)) (cond : (BitVec 4)) : SailM Unit := do
+noncomputable def __SetThisInstrDetails (enc : __InstrEnc) (opcode : (BitVec 32)) (cond : (BitVec 4)) : SailM Unit := do
   writeReg __ThisInstrEnc enc
   writeReg __ThisInstr opcode
   writeReg __currentCond cond
 
 
-def __CheckForEmulatorTermination (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def __CheckForEmulatorTermination (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg __emulator_termination_opcode ) : SailM (Option (BitVec 32)) )
   match w__0 with
   | .some magic =>
@@ -234,12 +234,12 @@ def __CheckForEmulatorTermination (enc : __InstrEnc) (instr : (BitVec 32)) : Sai
   | none => (pure (()))
 
 
-def __EndCycle (_ : Unit) : SailM Unit := do
+noncomputable def __EndCycle (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg __cycle_count ) : SailM Int )
   writeReg __cycle_count (w__0 +i 1)
 
 
-def __ListConfig (_ : Unit) : Unit :=
+noncomputable def __ListConfig (_ : Unit) : Unit :=
   let _ : Unit :=
     (print_endline
       "cpu.has_arm_v8-1=0 (bool) default = '0'\n        : Implement the ARMv8.1 Extension.\n")
@@ -453,17 +453,17 @@ def __ListConfig (_ : Unit) : Unit :=
 
 
 /-- Type quantifiers: m : Int, n : Int -/
-def fmod_int (n : Int) (m : Int) : Int :=
+noncomputable def fmod_int (n : Int) (m : Int) : Int :=
   (n -i (m *i (fdiv_int n m)))
 
 
 /-- Type quantifiers: i : Int, n : Int -/
-def integer_access (i : Int) (n : Int) : (BitVec 1) :=
+noncomputable def integer_access (i : Int) (n : Int) : (BitVec 1) :=
   (BitVec.access (integer_subrange i n n) 0)
 
 
 /-- Type quantifiers: l : Int, i : Int, n : Nat, n ≥ 0 -/
-def slice_mask {n : _} (i : Int) (l : Int) : (BitVec n) :=
+noncomputable def slice_mask {n : _} (i : Int) (l : Int) : (BitVec n) :=
   if ((l ≥b n) : Bool)
   then (Sail.BitVec.castWidth ((sail_ones n) <<< i))
   else
@@ -472,7 +472,7 @@ def slice_mask {n : _} (i : Int) (l : Int) : (BitVec n) :=
 
 
 /-- Type quantifiers: n : Nat, n > 0 -/
-def to_bytes_le {n : _} (b : (BitVec (8 * n))) : (Vector (BitVec 8) n) := Id.run do
+noncomputable def to_bytes_le {n : _} (b : (BitVec (8 * n))) : (Vector (BitVec 8) n) := Id.run do
   let res := (vectorInit (BitVec.zero 8))
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := (Sail.Int.toNatChecked ((n -i 1)))
@@ -488,7 +488,7 @@ def to_bytes_le {n : _} (b : (BitVec (8 * n))) : (Vector (BitVec 8) n) := Id.run
 
 
 /-- Type quantifiers: n : Nat, n > 0 -/
-def from_bytes_le {n : _} (v : (Vector (BitVec 8) n)) : (BitVec (8 * n)) := Id.run do
+noncomputable def from_bytes_le {n : _} (v : (Vector (BitVec 8) n)) : (BitVec (8 * n)) := Id.run do
   let res := (BitVec.zero (Sail.Int.toNatChecked ((8 *i n))))
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := (Sail.Int.toNatChecked ((n -i 1)))
@@ -504,23 +504,23 @@ def from_bytes_le {n : _} (v : (Vector (BitVec 8) n)) : (BitVec (8 * n)) := Id.r
 
 
 /-- Type quantifiers: m : Int, n : Nat, n ≥ 0 -/
-def zext_ones {n : _} (m : Int) : (BitVec n) :=
+noncomputable def zext_ones {n : _} (m : Int) : (BitVec n) :=
   let v : (BitVec n) :=
     (Sail.BitVec.castWidth (extsv (m := (Sail.Int.toNatChecked (n))) (1#1 : (BitVec 1))))
   (Sail.BitVec.castWidth (v >>> (n -i m)))
 
 
 /-- Type quantifiers: k_a : Type -/
-def sail_ignore_write_to (reg : (RegisterRef k_a)) : Unit :=
+noncomputable def sail_ignore_write_to (reg : (RegisterRef k_a)) : Unit :=
   (sail_mark_register reg "ignore_write")
 
 
 /-- Type quantifiers: k_a : Type -/
-def sail_pick_dependency (reg : (RegisterRef k_a)) : Unit :=
+noncomputable def sail_pick_dependency (reg : (RegisterRef k_a)) : Unit :=
   (sail_mark_register reg "pick")
 
 
-def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) : SailM Explicit_access_kind := do
+noncomputable def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) : SailM Explicit_access_kind := do
   let w__0 ← (( do (undefined_Access_variety (ℓ.child 0) ()) ) : SailM Access_variety )
   let w__1 ← (( do (undefined_Access_strength (ℓ.child 1) ()) ) : SailM Access_strength )
   (pure ({ variety := w__0
@@ -528,43 +528,43 @@ def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) : SailM Explic
 
 
 /-- Type quantifiers: k_ex10379468_ : Bool, k_ex10379467_ : Bool -/
-def iff (p : Bool) (q : Bool) : Bool :=
+noncomputable def iff (p : Bool) (q : Bool) : Bool :=
   ((implies p q) && (implies q p))
 
 
 /-- Type quantifiers: n : Nat, n ≥ 0 -/
-def Ones {n : _} : (BitVec n) :=
+noncomputable def Ones {n : _} : (BitVec n) :=
   (Sail.BitVec.castWidth (sail_ones n))
 
 
 /-- Type quantifiers: k_n : Nat, k_n ≥ 0 -/
-def IsOnes (x : (BitVec k_n)) : Bool :=
+noncomputable def IsOnes (x : (BitVec k_n)) : Bool :=
   (x == (Sail.BitVec.castWidth (sail_ones (Sail.BitVec.length x))))
 
 
 /-- Type quantifiers: y : Int, x : Int -/
-def Align_int (x : Int) (y : Int) : Int :=
+noncomputable def Align_int (x : Int) (y : Int) : Int :=
   ((fdiv_int x y) *i y)
 
 
 /-- Type quantifiers: n : Nat, n ≥ 0 -/
-def __UNKNOWN_bits (n : Nat) : SailM (BitVec n) := do
+noncomputable def __UNKNOWN_bits (n : Nat) : SailM (BitVec n) := do
   ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 6) (Sail.Int.toNatChecked (n))))
 
 
-def __UNKNOWN_signal (_ : Unit) : SailM signal := do
+noncomputable def __UNKNOWN_signal (_ : Unit) : SailM signal := do
   (undefined_signal (.site 12) ())
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def IsZeroBit (x : (BitVec k_N)) : (BitVec 1) :=
+noncomputable def IsZeroBit (x : (BitVec k_N)) : (BitVec 1) :=
   if ((IsZero x) : Bool)
   then 1#1
   else 0#1
 
 
 /-- Type quantifiers: k_N : Nat, shift : Nat, k_N ≥ 0 ∧ shift ≥ 0 -/
-def ASR_C (x : (BitVec k_N)) (shift : Nat) : ((BitVec k_N) × (BitVec 1)) :=
+noncomputable def ASR_C (x : (BitVec k_N)) (shift : Nat) : ((BitVec k_N) × (BitVec 1)) :=
   let carry_out :=
     if (((shift == 0) || ((Sail.BitVec.length x) == 0)) : Bool)
     then 0#1
@@ -576,7 +576,7 @@ def ASR_C (x : (BitVec k_N)) (shift : Nat) : ((BitVec k_N) × (BitVec 1)) :=
 
 
 /-- Type quantifiers: k_M : Nat, N : Nat, k_is_unsigned : Bool, k_M ≥ 0 ∧ N ≥ 0 -/
-def Extend (x : (BitVec k_M)) (N : Nat) (is_unsigned : Bool) : SailM (BitVec N) := do
+noncomputable def Extend (x : (BitVec k_M)) (N : Nat) (is_unsigned : Bool) : SailM (BitVec N) := do
   if (is_unsigned : Bool)
   then
     (do
@@ -589,7 +589,7 @@ def Extend (x : (BitVec k_M)) (N : Nat) (is_unsigned : Bool) : SailM (BitVec N) 
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def LowestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
+noncomputable def LowestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Int := ((Sail.BitVec.length x) -i 1)
   (do
@@ -607,7 +607,7 @@ def LowestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def HighestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
+noncomputable def HighestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Int := ((Sail.BitVec.length x) -i 1)
   (do
@@ -625,7 +625,7 @@ def HighestSetBit (x : (BitVec k_N)) : Int := ExceptM.run do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def BitCount (x : (BitVec k_N)) : Int := Id.run do
+noncomputable def BitCount (x : (BitVec k_N)) : Int := Id.run do
   let result : Int := 0
   let result ← (( do
     let loop_i_lower : Nat := 0
@@ -643,132 +643,132 @@ def BitCount (x : (BitVec k_N)) : Int := Id.run do
   (pure result)
 
 
-def _set_Configuration_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_Configuration_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_Configuration_Type_bits r v)
 
 
-def _set_ACCDATA_EL1_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_ACCDATA_EL1_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_ACCDATA_EL1_Type_bits r v)
 
 
-def _set_AMCFGR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCFGR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCFGR_EL0_Type_bits r v)
 
 
-def _set_AMCFGR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCFGR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCFGR_Type_bits r v)
 
 
-def _set_AMCG1IDR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCG1IDR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCG1IDR_EL0_Type_bits r v)
 
 
-def _set_AMCGCR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCGCR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCGCR_EL0_Type_bits r v)
 
 
-def _set_AMCGCR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCGCR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCGCR_Type_bits r v)
 
 
-def _set_AMCIDR0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCIDR0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCIDR0_Type_bits r v)
 
 
-def _set_AMCIDR1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCIDR1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCIDR1_Type_bits r v)
 
 
-def _set_AMCIDR2_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCIDR2_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCIDR2_Type_bits r v)
 
 
-def _set_AMCIDR3_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCIDR3_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCIDR3_Type_bits r v)
 
 
-def _set_AMCNTENCLR0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCNTENCLR0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCNTENCLR0_EL0_Type_bits r v)
 
 
-def _set_AMCNTENCLR0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCNTENCLR0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCNTENCLR0_Type_bits r v)
 
 
-def _set_AMCNTENCLR1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCNTENCLR1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCNTENCLR1_EL0_Type_bits r v)
 
 
-def _set_AMCNTENCLR1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCNTENCLR1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCNTENCLR1_Type_bits r v)
 
 
-def _set_AMCNTENSET0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCNTENSET0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCNTENSET0_EL0_Type_bits r v)
 
 
-def _set_AMCNTENSET0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCNTENSET0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCNTENSET0_Type_bits r v)
 
 
-def _set_AMCNTENSET1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCNTENSET1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCNTENSET1_EL0_Type_bits r v)
 
 
-def _set_AMCNTENSET1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCNTENSET1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCNTENSET1_Type_bits r v)
 
 
-def _set_AMCR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMCR_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMCR_EL0_Type_bits r v)
 
 
-def _set_AMCR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMCR_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMCR_Type_bits r v)
 
 
-def _set_AMDEVARCH_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMDEVARCH_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMDEVARCH_Type_bits r v)
 
 
-def _set_AMDEVTYPE_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+noncomputable def _set_AMDEVTYPE_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_AMDEVTYPE_Type_bits r v)
 
 
-def _set_AMEVCNTR0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMEVCNTR0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMEVCNTR0_EL0_Type_bits r v)
 
 
-def _set_AMEVCNTR0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMEVCNTR0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMEVCNTR0_Type_bits r v)
 
 
-def _set_AMEVCNTR1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def _set_AMEVCNTR1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMEVCNTR1_EL0_Type_bits r v)
 

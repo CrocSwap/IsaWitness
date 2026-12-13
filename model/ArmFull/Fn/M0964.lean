@@ -113,7 +113,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_psb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_psb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let op ← (( do (undefined_SystemHintOp (← occLabel 4020) ()) ) : SailM SystemHintOp )
   let op ← (( do
     match (BitVec.setWidth 7 (CRm +++ op2)) with
@@ -251,7 +251,7 @@ def decode_psb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4))
   (execute_aarch64_instrs_system_hints op)
 
 
-def decode_sev_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_sev_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let op ← (( do (undefined_SystemHintOp (← occLabel 4021) ()) ) : SailM SystemHintOp )
   let op ← (( do
     match (BitVec.setWidth 7 (CRm +++ op2)) with
@@ -389,7 +389,7 @@ def decode_sev_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4))
   (execute_aarch64_instrs_system_hints op)
 
 
-def decode_sevl_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_sevl_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let op ← (( do (undefined_SystemHintOp (← occLabel 4022) ()) ) : SailM SystemHintOp )
   let op ← (( do
     match (BitVec.setWidth 7 (CRm +++ op2)) with
@@ -527,7 +527,7 @@ def decode_sevl_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)
   (execute_aarch64_instrs_system_hints op)
 
 
-def decode_tsb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_tsb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let op ← (( do (undefined_SystemHintOp (← occLabel 4023) ()) ) : SailM SystemHintOp )
   let op ← (( do
     match (BitVec.setWidth 7 (CRm +++ op2)) with
@@ -665,7 +665,7 @@ def decode_tsb_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4))
   (execute_aarch64_instrs_system_hints op)
 
 
-def decode_wfe_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_wfe_aarch64_instrs_system_hints (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let op ← (( do (undefined_SystemHintOp (← occLabel 4024) ()) ) : SailM SystemHintOp )
   let op ← (( do
     match (BitVec.setWidth 7 (CRm +++ op2)) with
