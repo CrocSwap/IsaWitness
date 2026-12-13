@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.Arch.Interface.Exception.Iesb
@@ -61,6 +62,8 @@ namespace IsaWitness.Std.Exception
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Regime
 open IsaWitness.Std.Kit.Core.ObservationFrame
+open IsaWitness.Std.Kit.Tools.NoUser
+
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxRecDepth 22000
