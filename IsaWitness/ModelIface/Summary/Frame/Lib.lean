@@ -290,44 +290,68 @@ meta def alts : TacticM (Array Syntax) := do
     ← `(tactic| ((ev_unfold_head))),
     ← `(tactic| ((subst_vars; dsimp -zeta only [Eq.ndrec_symm])))]
 
-/-- Fast path for the bind rule: the rule lemma's binders as fresh metavariables, solved by unifying
-its conclusion with the goal as `refine` does, without elaborating syntax. Produces the goals of
-`ev_head Bind.bind; refine rule g_L% _ _ ?_ (fun _ => ?_)`, in the same order, for a rule
-`rule (L) {σ} {α β} (p) (f) (hp) (hf)` over the predicate `pred σ m`; `none` when the goal has
-another shape (the caller then runs the tactic). -/
-meta def fastBind (rule pred : Name) (g : MVarId) : MetaM (Option (List MVarId)) := g.withContext do
+/-- A replay fast path for one alternative of a rule table: the alternative at `idx`, when it is
+`ev_head [run] head; refine rule _ .. ?_ (fun _ => ?_) ..`, builds the same application directly. -/
+structure FastRule where
+  /-- The alternative's index in the table. -/
+  idx : Nat
+  /-- The `ev_head` test: under `ExceptT.run` or not, and the program's head constant. -/
+  isRun : Bool
+  head : Name
+  /-- The rule lemma applied to its fixed leading arguments (`g_L%` and the like). -/
+  rule : MetaM Expr
+  /-- The `?_` goals as (binder position counted from the end, binders each one introduces). -/
+  goals : List (Nat × Nat)
+
+/-- Runs `r` on `g`: the rule's remaining binders as fresh metavariables, solved by unifying its
+conclusion with the goal (as `refine` does, without elaborating syntax). Returns the goals in the
+order `refine` creates them, or `none` when the goal's shape differs (the caller then runs the
+tactic). -/
+meta def FastRule.run (r : FastRule) (g : MVarId) : MetaM (Option (List MVarId)) := g.withContext do
   let t ← instantiateMVars (← g.getType)
-  unless t.isAppOfArity pred 3 do return none
-  unless (t.getArg! 2).isAppOfArity ``Bind.bind 6 do return none
-  let L ← lawsHyp
-  let (xs, _, concl) ← forallMetaTelescope (← inferType (mkApp (mkConst rule) L))
-  unless xs.size == 7 do return none
+  let some p0 := t.getAppArgs.back? | return none
+  let isRun := p0.getAppFn.constName? == some ``ExceptT.run
+  unless isRun == r.isRun do return none
+  let p := if isRun then p0.getAppArgs.back!.consumeMData else p0
+  unless p.getAppFn.constName? == some r.head do return none
+  let h ← r.rule
+  let (xs, _, concl) ← forallMetaTelescope (← inferType h)
   unless ← isDefEq concl t do return none
-  let hp := xs[5]!
-  let hf := xs[6]!
-  let hpG ← mkFreshExprSyntheticOpaqueMVar (← instantiateMVars (← inferType hp))
-  let hfT ← instantiateMVars (← inferType hf)
-  let hfT ← forallBoundedTelescope hfT (some 1) fun ys b => do mkForallFVars ys b.headBeta
-  let hfG ← mkFreshExprSyntheticOpaqueMVar hfT
-  hp.mvarId!.assign hpG
-  hf.mvarId!.assign hfG
-  g.assign (← instantiateMVars (mkAppN (mkConst rule) (#[L] ++ xs)))
-  let (_, hf1) ← hfG.mvarId!.intro1
-  return some [hpG.mvarId!, hf1]
+  let mut out := []
+  for (i, n) in r.goals do
+    let x := xs[xs.size - 1 - i]!
+    let ty ← instantiateMVars (← inferType x)
+    let ty ← if n == 0 then pure ty else
+      forallBoundedTelescope ty (some n) fun ys b => do mkForallFVars ys b.headBeta
+    let gx ← mkFreshExprSyntheticOpaqueMVar ty
+    x.mvarId!.assign gx
+    let (_, g') ← gx.mvarId!.introN n
+    out := out ++ [g']
+  g.assign (← instantiateMVars (mkAppN h xs))
+  return some out
+
+/-- The two-goal bind shape `refine rule .. ?_ (fun _ => ?_)`. -/
+meta def FastRule.bind (idx : Nat) (isRun : Bool) (rule : MetaM Expr) : FastRule :=
+  { idx, isRun, head := ``Bind.bind, rule, goals := [(1, 0), (0, 1)] }
+
+/-- The frame table's fast paths: `bindG` and `bindE`. -/
+meta def frameFast : Array FastRule :=
+  #[.bind 6 false (return mkApp (mkConst ``bindG) (← lawsHyp)),
+    .bind 28 true (return mkApp (mkConst ``bindE) (← lawsHyp))]
 
 /-- Depth-first walk, the shape of `repeat'`. Record (`replay := none`): the first succeeding
 alternative per
 goal is appended to `rec`. Replay: the next recorded index is applied, never a search. -/
 meta partial def walk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Array Nat))
-    (replay : Option (IO.Ref (List Nat))) (fast : Option (Nat × Name × Name) := none) :
+    (replay : Option (IO.Ref (List Nat))) (fast : Array FastRule := #[]) :
     TacticM (List MVarId) := do
   if ← g.isAssigned then return []
   match replay with
   | some r =>
     let k :: rest := (← r.get) | throwError "g_replay: script exhausted"
     r.set rest
-    let fastGs ← match fast with
-      | some (i, rule, pred) => if i == k then fastBind rule pred g else pure none
+    let fastGs ← match fast.find? (·.idx == k) with
+      | some fr => fr.run g
       | none => pure none
     let gs ← match fastGs with
       | some gs => pure gs
@@ -379,7 +403,7 @@ elab "g_unfoldF " f:ident : tactic => do
 elab "g_replay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
   let rec ← IO.mkRef (#[] : Array Nat)
-  let gs ← walk (← alts) (← getMainGoal) rec (some r) (some (6, ``bindG, ``Respects))
+  let gs ← walk (← alts) (← getMainGoal) rec (some r) frameFast
   unless (← r.get).isEmpty do throwError "g_replay: script longer than the proof"
   setGoals gs
 

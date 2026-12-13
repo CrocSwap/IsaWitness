@@ -262,13 +262,19 @@ elab "g_rrowc% " r:ident f:ident : term => do
         (← mkAppM ``Row #[V, mkAppN (← mkConstWithLevelParams n) xs])))
     mkForallFVars xs body
 
+/-- The relational table's fast paths: `bindRel` and `Closed.bindE` through `relClosed`. -/
+meta def relFast : Array FastRule :=
+  #[.bind 7 false (return mkApp (mkConst ``bindRel) (← lawsHyp)),
+    .bind 24 true do
+      let C := mkApp2 (mkConst ``relClosed) (← lawsHyp) (← mkFreshExprMVar (mkConst ``FnSummary))
+      mkAppOptM ``Closed.bindE #[none, some C]]
+
 /-- Replay a literal rule-index script over the relational table, depth-first; never a search. -/
 elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
   let rec ← IO.mkRef (#[] : Array Nat)
   -- as the recorder runs: without error recovery, so a failing `first` branch is a failure
-  let gs ← withoutRecover <| walk (← relAlts) (← getMainGoal) rec (some r)
-    (some (7, ``bindRel, ``RespectsRel))
+  let gs ← withoutRecover <| walk (← relAlts) (← getMainGoal) rec (some r) relFast
   unless (← r.get).isEmpty do throwError "g_rreplay: script longer than the proof"
   setGoals gs
 
