@@ -6,7 +6,7 @@ meta import Lean.Elab.Tactic
 
 public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -126,9 +126,9 @@ local elab "fp_round_safe_step" : tactic => withMainContext do
   | .lam .. => focused action
   | _ => throwError "round effect head needs an explicit rule"
 
-theorem round_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt : Format) (value : real)
+theorem round_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real] (fmt : Format) (value : real)
     (input : RoundInput value)
-    (ctrl : BitVec 64) (mode : FPRounding) (except : Bool) :
+    (ctrl : BitVec 64) (mode : Model.FPRounding) (except : Bool) :
     SafeRaises (round fmt value input ctrl mode except) := by
   unfold round roundEarly
   apply earlySafeRaises_close

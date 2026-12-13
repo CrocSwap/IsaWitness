@@ -12,7 +12,7 @@ for these heads), so the forms' precise `raiseKinds` work with no superset. Port
 Statements are over Base `Prog.Raises`.
 -/
 
-open IsaWitness.ModelIface.Model IsaWitness.Std
+open IsaWitness.ModelIface IsaWitness.Std
     IsaWitness.Forms.Impl.SimdControlFacts IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Rules
@@ -135,13 +135,13 @@ theorem noRaise {p : Prog} (h : p.Raises []) : p.NoRaise := by
   | raise hk => exact absurd (hk default) List.not_mem_nil
 
 theorem casesNil {P : Prog → Prop} {F : Type} :
-    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [SailReal real] (x : F), P (c.prog real x) :=
+    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [Model.SailReal real] (x : F), P (c.prog real x) :=
   fun _ h => absurd h List.not_mem_nil
 
 theorem casesCons {P : Prog → Prop} {F : Type} {a : Case F} {l : List (Case F)}
-    (ha : ∀ (real : Type) [SailReal real] (x : F), P (a.prog real x))
-    (hl : ∀ c ∈ l, ∀ (real : Type) [SailReal real] (x : F), P (c.prog real x)) :
-    ∀ c ∈ a :: l, ∀ (real : Type) [SailReal real] (x : F), P (c.prog real x) := by
+    (ha : ∀ (real : Type) [Model.SailReal real] (x : F), P (a.prog real x))
+    (hl : ∀ c ∈ l, ∀ (real : Type) [Model.SailReal real] (x : F), P (c.prog real x)) :
+    ∀ c ∈ a :: l, ∀ (real : Type) [Model.SailReal real] (x : F), P (c.prog real x) := by
   intro c hc
   rcases List.mem_cons.mp hc with rfl | h
   · exact ha
@@ -149,15 +149,15 @@ theorem casesCons {P : Prog → Prop} {F : Type} {a : Case F} {l : List (Case F)
 
 /-- Lawful forms: the statement also binds `[SailReal.Laws real]`. -/
 theorem casesNilLaws {P : Prog → Prop} {F : Type} :
-    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : F),
+    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),
       P (c.prog real x) :=
   fun _ h => absurd h List.not_mem_nil
 
 theorem casesConsLaws {P : Prog → Prop} {F : Type} {a : Case F} {l : List (Case F)}
-    (ha : ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : F), P (a.prog real x))
-    (hl : ∀ c ∈ l, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : F),
+    (ha : ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F), P (a.prog real x))
+    (hl : ∀ c ∈ l, ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),
       P (c.prog real x)) :
-    ∀ c ∈ a :: l, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : F),
+    ∀ c ∈ a :: l, ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),
       P (c.prog real x) := by
   intro c hc
   rcases List.mem_cons.mp hc with rfl | h

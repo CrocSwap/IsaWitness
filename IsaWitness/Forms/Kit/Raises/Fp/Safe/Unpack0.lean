@@ -5,7 +5,7 @@ public import IsaWitness.Forms.Kit.Raises.Data
 
 @[expose] public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -35,7 +35,7 @@ local macro "fp_safe_step" : tactic => `(tactic|
 
 local macro "fp_safe" : tactic => `(tactic| iterate 125 (try fp_safe_step))
 
-variable {real : Type} [SailReal real]
+variable {real : Type} [Model.SailReal real]
 
 theorem unpackBits_safe (fmt : Format) (op : BitVec fmt.bits)
     (ctrl : BitVec 64) (except bfloat : Bool) :

@@ -9,7 +9,7 @@ public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
 
 @[expose] public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -39,9 +39,9 @@ local macro "fp_safe_step" : tactic => `(tactic|
 
 local macro "fp_safe" : tactic => `(tactic| iterate 125 (try fp_safe_step))
 
-variable {real : Type} [SailReal real]
+variable {real : Type} [Model.SailReal real]
 
-theorem compareValue_safe {real : Type} [SailReal real] (fmt : Format)
+theorem compareValue_safe {real : Type} [Model.SailReal real] (fmt : Format)
     (a b : BitVec fmt.bits) (signalAll : Bool) (ctrl : BitVec 64) :
     SafeRaises (Compare.value (real := real) fmt a b signalAll ctrl) := by
   unfold Compare.value

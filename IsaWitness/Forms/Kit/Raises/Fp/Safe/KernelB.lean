@@ -21,7 +21,7 @@ exceptions are
 (`S3RaisesMore.safeRule`).
 -/
 
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP
+open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP
     IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-variable {real : Type} [SailReal real] [SailReal.Laws real]
+variable {real : Type} [Model.SailReal real] [SailReal.Laws real]
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 20000 in

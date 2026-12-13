@@ -11,7 +11,7 @@ DecodeEL0 FP library's rs-free property) and `undefined ∈ rs`. Port of v10
 `Cycle.Proof.S3RaisesMore.rk_lower` / `rk_processException`, over any `rs`.
 -/
 
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Forms.Impl
+open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp
 public section
@@ -19,11 +19,11 @@ open IsaWitness.Forms.Kit.Raises.Rules IsaWitness.Forms.Kit.Raises.Fp.Safety
 
 variable {rs : List RaiseKind}
 
-theorem processException (except : FPExc) (fpcr : BitVec 64) {k : Prog} (h : k.Raises rs) :
+theorem processException (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (h : k.Raises rs) :
     (Forms.ScalarFP.processException except fpcr k).Raises rs := by
-  have takeR (el : BitVec 2) (rec : ExceptionRecord) : (Forms.ScalarFP.take el rec).Raises rs :=
+  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) : (Forms.ScalarFP.take el rec).Raises rs :=
     .call (fun _ => .done)
-  have enterR (rec : ExceptionRecord) : (Forms.ScalarFP.enter rec).Raises rs := by
+  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).Raises rs := by
     apply askEL2
     intro enabled
     cases enabled

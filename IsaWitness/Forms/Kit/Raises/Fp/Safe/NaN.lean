@@ -8,7 +8,7 @@ meta import Lean.Elab.Tactic
 
 @[expose] public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -91,24 +91,24 @@ elab "rk_fp_step" : tactic => withMainContext do
   | .lam .. => focused e
   | _ => throwError "arithmetic effect head needs an explicit rule"
 theorem processNaN_safe (fmt : Format) (op : BitVec fmt.bits) (ctrl : BitVec 64)
-    (fpexc : Bool) (kind : FPType) (valid : IsNaN kind) :
+    (fpexc : Bool) (kind : Model.FPType) (valid : IsNaN kind) :
     SafeRaises (processNaN fmt op ctrl fpexc kind valid) := by
   unfold processNaN
   iterate 70 (try first | exact defaultNaN_safe _ _ | rk_fp_step)
 
-theorem processNaNs_safe (fmt : Format) (a b : FPType)
+theorem processNaNs_safe (fmt : Format) (a b : Model.FPType)
     (op1 op2 : BitVec fmt.bits) (ctrl : BitVec 64) (fpexc : Bool) :
     SafeRaises (processNaNs fmt a b op1 op2 ctrl fpexc) := by
   unfold processNaNs
   iterate 140 (try first | exact processNaN_safe _ _ _ _ _ _ | rk_fp_step)
 
-theorem processNaNs3_safe (fmt : Format) (a b c : FPType)
+theorem processNaNs3_safe (fmt : Format) (a b c : Model.FPType)
     (op1 op2 op3 : BitVec fmt.bits) (ctrl : BitVec 64) (fpexc : Bool) :
     SafeRaises (processNaNs3 fmt a b c op1 op2 op3 ctrl fpexc) := by
   unfold processNaNs3
   iterate 160 (try first | exact processNaN_safe _ _ _ _ _ _ | rk_fp_step)
 
-theorem processDenorms3_safe (fmt : Format) (a b c : FPType) (ctrl : BitVec 64) :
+theorem processDenorms3_safe (fmt : Format) (a b c : Model.FPType) (ctrl : BitVec 64) :
     SafeRaises (processDenorms3 fmt a b c ctrl) := by
   unfold processDenorms3
   repeat' rk_fp_step

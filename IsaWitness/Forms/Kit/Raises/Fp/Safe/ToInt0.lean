@@ -8,7 +8,7 @@ meta import Lean.Elab.Tactic
 
 @[expose] public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -28,8 +28,8 @@ theorem finishing_safe (size : Format) (outcome : BitVec size.bits × Bool)
   unfold ToFixed.finishing
   repeat' rk_fp_step
 
-theorem fromUnpacked_safe {real : Type} [SailReal real] [SailReal.Laws real] (size : Format)
-    (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (input : FPType × BitVec 1 × real)
+theorem fromUnpacked_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real] (size : Format)
+    (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (input : Model.FPType × BitVec 1 × real)
     (ctrl : BitVec 64) : SafeRaises (ToFixed.fromUnpacked size fraction mode unsigned input ctrl) :=
         by
   unfold ToFixed.fromUnpacked

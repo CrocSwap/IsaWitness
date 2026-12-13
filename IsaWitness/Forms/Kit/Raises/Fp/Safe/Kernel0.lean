@@ -19,7 +19,7 @@ exceptions are
 (`S3RaisesMore.safeRule`).
 -/
 
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP
+open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP
     IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-variable {real : Type} [SailReal real] [SailReal.Laws real]
+variable {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
 
 /-- A fold of choice-site bumps keeps raise safety. -/
 theorem foldr_bump_safe {α : Type} (sites : List Nat) (tail : Effects α) (safe : SafeRaises tail) :

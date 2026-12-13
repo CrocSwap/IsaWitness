@@ -9,7 +9,7 @@ public import IsaWitness.Forms.Kit.Raises.Fp.Safe.MulDiv
 
 public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -17,7 +17,7 @@ set_option autoImplicit false
 set_option maxRecDepth 14000
 set_option maxHeartbeats 4000000
 
-theorem fpMulAdd_safe {real : Type} [SailReal real] [SailReal.Laws real]
+theorem fpMulAdd_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
     (fmt : Format) (addend op1 op2 : BitVec fmt.bits) (ctrl : BitVec 64) (fpexc : Bool) :
     SafeRaises (fpMulAdd (real := real) fmt addend op1 op2 ctrl fpexc) := by
   unfold fpMulAdd fpMulAddPrefix fpMulAddBody

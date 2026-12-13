@@ -11,7 +11,7 @@ lemmas for the kit programs that make a form's body (`SimdReg.writeV`, `VectorRe
 lemma applied to its body's lemma.
 -/
 
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Forms.Impl
+open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Heads
 public section
@@ -52,7 +52,7 @@ theorem decodePrefix (see : Int) (ks : List Nat) {p : Prog} (h : p.Raises rs) :
 /-- `BtiStep.cases`: every case program raises within `rs` when the execute does. -/
 theorem btiCases {E : BtiStep.ExecSpec F} {see : Int} {ks : List Nat}
     (h : ∀ x, (E.prog x).Raises rs) :
-    ∀ c ∈ BtiStep.cases E see ks, ∀ (real : Type) [SailReal real] (x : F),
+    ∀ c ∈ BtiStep.cases E see ks, ∀ (real : Type) [Model.SailReal real] (x : F),
       (c.prog real x).Raises rs := by
   intro c hc real _ x
   simp only [BtiStep.cases, List.mem_cons, List.not_mem_nil, or_false] at hc
@@ -63,7 +63,7 @@ theorem btiCases {E : BtiStep.ExecSpec F} {see : Int} {ks : List Nat}
 /-- `EodCases.cases`: the same for end-of-decode forms. -/
 theorem eodCases {D : Bool → F → Prog} {see : Int} {ks : List Nat}
     (h : ∀ b x, (D b x).Raises rs) :
-    ∀ c ∈ EodCases.cases D see ks, ∀ (real : Type) [SailReal real] (x : F),
+    ∀ c ∈ EodCases.cases D see ks, ∀ (real : Type) [Model.SailReal real] (x : F),
       (c.prog real x).Raises rs := by
   intro c hc real _ x
   simp only [EodCases.cases, List.mem_cons, List.not_mem_nil, or_false] at hc
@@ -72,7 +72,7 @@ theorem eodCases {D : Bool → F → Prog} {see : Int} {ks : List Nat}
 /-- `FieldReadyBtiStep.cases`: choice sites that depend on the fields. -/
 theorem fieldReadyCases {E : BtiStep.ExecSpec F} {see : Int} {sites : F → List Nat}
     (h : ∀ x, (E.prog x).Raises rs) :
-    ∀ c ∈ FieldReadyBtiStep.cases E see sites, ∀ (real : Type) [SailReal real] (x : F),
+    ∀ c ∈ FieldReadyBtiStep.cases E see sites, ∀ (real : Type) [Model.SailReal real] (x : F),
       (c.prog real x).Raises rs := by
   intro c hc real _ x
   simp only [FieldReadyBtiStep.cases, List.mem_cons, List.not_mem_nil, or_false] at hc

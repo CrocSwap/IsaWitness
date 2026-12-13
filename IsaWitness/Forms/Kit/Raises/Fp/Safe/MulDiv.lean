@@ -6,7 +6,7 @@ public import IsaWitness.Forms.Kit.Raises.Data
 
 public section
 
-open IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Safety
@@ -14,7 +14,7 @@ set_option autoImplicit false
 set_option maxRecDepth 14000
 set_option maxHeartbeats 4000000
 
-theorem fpMul_safe {real : Type} [SailReal real] [SailReal.Laws real]
+theorem fpMul_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
     (fmt : Format) (op1 op2 : BitVec fmt.bits) (ctrl : BitVec 64) :
     SafeRaises (fpMul (real := real) fmt op1 op2 ctrl) := by
   unfold fpMul fpMulPrefix fpMulBody
@@ -24,7 +24,7 @@ theorem fpMul_safe {real : Type} [SailReal real] [SailReal.Laws real]
     | exact processDenorms3_safe _ _ _ _ _
     | rk_fp_step
 
-theorem fpDiv_safe {real : Type} [SailReal real] [SailReal.Laws real]
+theorem fpDiv_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
     (fmt : Format) (op1 op2 : BitVec fmt.bits) (ctrl : BitVec 64) :
     SafeRaises (fpDiv (real := real) fmt op1 op2 ctrl) := by
   unfold fpDiv fpDivPrefix fpDivBody

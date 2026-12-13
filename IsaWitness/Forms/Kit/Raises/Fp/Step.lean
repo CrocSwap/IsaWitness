@@ -19,7 +19,7 @@ kit's `IsaWitness.Forms.Kit.Raises.Fp.Safety` library. `rk_walk` delegates `Safe
 -/
 
 open Lean Meta Elab Tactic
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Forms.Impl
+open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Fp.Step
 public section
