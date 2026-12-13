@@ -54,5 +54,11 @@ theorem Forms.VectorArithmetic.NegScalar.drawsSafe_ok :
     Forms.VectorArithmetic.NegScalar.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+-- `ds_walk` recurses past the default depth on this form.
+set_option maxRecDepth 20000 in
+theorem Forms.VectorArithmetic.Ursqrte.drawsSafe_ok :
+    Forms.VectorArithmetic.Ursqrte.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
 end
 end IsaWitness.Forms.Impl
