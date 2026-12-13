@@ -96,7 +96,7 @@ def provided():
 
 def link_lines(f, cs, prov):
     out = [f"theorem relL.{f} (L : FLaws) :", f"    g_rrel% {f} :="]
-    out += wrap(f"  rel.{f} L", [f" ({prov[c]})" if c in prov else f" (relL.{c} L)" for c in cs], "", "", 4)
+    out += wrap(f"  @rel.{f} L", [f" ({prov[c]})" if c in prov else f" (@relL.{c} L)" for c in cs], "", "", 4)
     return out + [""]
 
 
