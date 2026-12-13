@@ -158,7 +158,7 @@ meta def relAlts : TacticM (Array Syntax) := do
     ← `(tactic| (ev_beta)),
     ← `(tactic| (g_rpure)),
     ← `(tactic| (ev_jp)),
-    ← `(tactic| (ev_hyp)),
+    ← `(tactic| (ev_hyp2)),
     ← `(tactic| (g_rknown)),
     ← `(tactic| (g_rwr)),
     ← `(tactic| (g_rrd)),

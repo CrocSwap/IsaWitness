@@ -1,5 +1,5 @@
 module
-public import IsaWitness.ModelIface.Interface.Laws
+public import IsaWitness.ModelIface.Core.Interface.Laws
 @[expose] public section
 /-!
 # ModelIface Summary: monadic kit (private)
