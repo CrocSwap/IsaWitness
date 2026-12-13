@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultFlow
 public import IsaWitness.ModelIface.Core.Interface.Roots
-import IsaWitness.ModelIface.Arch.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Translate.Internal.Run
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 include hMF
