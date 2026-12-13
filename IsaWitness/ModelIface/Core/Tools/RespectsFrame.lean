@@ -24,6 +24,27 @@ theorem agree_of_respects {α : Type} {σ : FnSummary} {m : SailM α} {ls : List
     Agree ls s.regs (resultState (m s)).regs := fun l hl =>
   (hR s).1 l (hout l hl) l (List.mem_singleton_self l)
 
+/-- Every result preserves a projection that depends only on registers `ls` which every run leaves
+unchanged (the shape of burn-5's `FrameFacts.frame_F` fields, D664). -/
+theorem preserves_of_agree {α ρ : Type} {m : SailM α} {ls : List Loc} {proj : St → ρ}
+    (hA : ∀ s : St, Agree ls s.regs (resultState (m s)).regs)
+    (hp : ∀ s t : St, Agree ls s.regs t.regs → proj s = proj t) :
+    Kit.Core.ObservationFrame.Preserves proj m := by
+  intro s
+  have h := hp s _ (hA s)
+  cases e : m s <;> simp only [e, resultState] at h <;>
+    simp only [Kit.Core.ObservationFrame.stateOf, h]
+
+/-- Every successful result preserves a projection that depends only on unchanged registers. -/
+theorem successPreserves_of_agree {α ρ : Type} {m : SailM α} {ls : List Loc} {proj : St → ρ}
+    (hA : ∀ s : St, Agree ls s.regs (resultState (m s)).regs)
+    (hp : ∀ s t : St, Agree ls s.regs t.regs → proj s = proj t) :
+    Kit.Core.SuccessFrame.Preserves proj m := by
+  intro before value after e
+  have h := hp before _ (hA before)
+  simp only [e, resultState] at h
+  exact h.symm
+
 open IsaWitness.ModelIface in
 /-- Every result preserves a projection that reads only unwritten registers. -/
 theorem preserves_of_respects {α ρ : Type} {σ : FnSummary} {m : SailM α} {ls : List Loc}
