@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Model.Add3
 public import IsaWitness.Arch.Interface.Exception.Entry
 
 @[expose] public section

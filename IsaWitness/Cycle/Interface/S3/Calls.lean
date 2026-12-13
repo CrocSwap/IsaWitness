@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Model.Add3
 public import IsaWitness.Cycle.Interface.Outcome
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.MemCall
@@ -19,7 +20,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Exception.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Memory.Defs.MemPlanStmt
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.SysTableFpModel.Defs
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.S3.Calls: foundational (statements only; text verbatim from the signed-statement
 reference set, theorems restated as `Prop`s). -/
