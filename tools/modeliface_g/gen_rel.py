@@ -9,6 +9,8 @@ Inputs (inputs/modeliface_g/rel/):
   scope/<Scope>.txt    the scope's location list V, one `Loc` literal per line (today's
                        ConcreteSystem<Scope>Scope.direct, in order)
   rows/<Scope>.txt     the scope's handlers, one function per line (today's dispatcher table handlers)
+  provided.tsv         callees whose relational summary another namespace proves (P's promoted callees):
+                       function <TAB> Lean term of type `g_rrel% function`, with `L` in scope
 Outputs (under $RW_GEN_OUT if set, else the working tree):
   IsaWitness/ModelIface/Summary/Rel/Ok<nn>.lean       `rel.f`, assume-guarantee, packed by recorded cost
   IsaWitness/ModelIface/Summary/Rel/Link.lean         `relL.f`, composed callee-first
@@ -84,9 +86,16 @@ def rel_lines(f, cs, ks):
     return out + [""]
 
 
-def link_lines(f, cs):
+def provided():
+    p = IN / "provided.tsv"
+    if not p.exists():
+        return {}
+    return dict(l.split("\t", 1) for l in lines_of(p))
+
+
+def link_lines(f, cs, prov):
     out = [f"theorem relL.{f} (L : FLaws) :", f"    g_rrel% {f} :="]
-    out += wrap(f"  rel.{f} L", [f" (relL.{c} L)" for c in cs], "", "", 4)
+    out += wrap(f"  rel.{f} L", [f" ({prov[c]})" if c in prov else f" (relL.{c} L)" for c in cs], "", "", 4)
     return out + [""]
 
 
@@ -107,7 +116,8 @@ def row_lines(sc, h):
 def plan(rs):
     files = {}
     proved = [r for r in rs if r[2]]
-    linked = set()
+    prov = provided()
+    linked = set(prov)
     for f, cs, _, _ in proved:
         if all(c in linked for c in cs):
             linked.add(f)
@@ -128,12 +138,12 @@ def plan(rs):
                                                     sum((rel_lines(f, cs, ks) for f, cs, ks, _ in chunk), []))
     link = "IsaWitness.ModelIface.Summary.Rel.Link"
     files[f"{OUT_DIR}/Link.lean"] = module(ok_mods,
-                                           sum((link_lines(f, cs) for f, cs, _, _ in proved if f in linked), []))
+                                           sum((link_lines(f, cs, prov) for f, cs, _, _ in proved if f in linked), []))
     for sc in SCOPES:
         sp, hp = IN / "scope" / f"{sc}.txt", IN / "rows" / f"{sc}.txt"
         if not sp.exists():
             continue
-        hs = [h for h in lines_of(hp) if h in linked] if hp.exists() else []
+        hs = [h for h in lines_of(hp) if h in linked and h not in prov] if hp.exists() else []
         body = scope_lines(sc, lines_of(sp))
         chunks = [hs[i:i + ROWS_PER_MODULE] for i in range(0, len(hs), ROWS_PER_MODULE)] or [[]]
         base = f"IsaWitness.ModelIface.Summary.Rel.Rows.{sc}"

@@ -31,6 +31,19 @@ theorem setAgree_of {α : Type} {r : RegisterRef Regs α} (l : Loc)
   subst hl
   exact h v a b
 
+/-- A GPR read is carried by its own location. -/
+theorem reads_gpr (i : Nat) (h : i < 31) :
+    RegReads (ArmFull.Regs.ref_gpr i h) [Loc.gpr ⟨i, h⟩] :=
+  reads_of_copy _ fun _ _ => by
+    simp only [Loc.copy, ArmFull.Regs.ref_gpr, Fin.getElem_fin, Vector.getElem_set_self]
+
+/-- A GPR write fixes its own location whatever the old state. -/
+theorem setAgree_gpr (i : Nat) (h : i < 31) :
+    RegSetAgree (ArmFull.Regs.ref_gpr i h) [Loc.gpr ⟨i, h⟩] :=
+  setAgree_of _ fun _ _ _ => by
+    simp only [Loc.copy, ArmFull.Regs.ref_gpr, Fin.getElem_fin, Vector.getElem_set_self,
+      Vector.set_set]
+
 /-- A bank location's copy, read or written through its own reference (`RegMap` lemmas). -/
 macro "bank_rel" : tactic =>
   `(tactic| simp [Loc.copy, RegMap.set_same, RegMap.set_set_same])
@@ -347,5 +360,60 @@ theorem setAgree_PSTATE : RegSetAgree ArmFull.Register.PSTATE pstateLocs := by
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl := hl
   all_goals rfl
+
+/-! ## Vector registers (`_Z`, `_P`): one location per element -/
+
+theorem maskOf_cons (x : Loc) (xs : List Loc) :
+    maskOf (x :: xs) = maskOf xs ||| (1 <<< x.bit) := rfl
+
+theorem testBit_maskOf {l : Loc} : ∀ {ls : List Loc}, l ∈ ls → (maskOf ls).testBit l.bit = true
+  | [], h => nomatch h
+  | x :: xs, h => by
+    rw [maskOf_cons, Nat.testBit_or]
+    rcases List.mem_cons.mp h with rfl | h'
+    · simp [Nat.testBit_shiftLeft]
+    · simp [testBit_maskOf h']
+
+/-- A listed location lies inside the list's mask. -/
+theorem notOutside_mem {l : Loc} {ls : List Loc} (h : l ∈ ls) : ¬ OutsideMask (maskOf ls) l := by
+  intro h0
+  have := congrArg (fun m => m.testBit l.bit) h0
+  simp [Nat.testBit_and, testBit_maskOf h, Nat.testBit_shiftLeft] at this
+
+/-- The locations of `_Z` (the summarizer's `regLocs` order). -/
+def zLocs : List Loc := (List.finRange 32).map Loc.z
+
+/-- The locations of `_P`. -/
+def pLocs : List Loc := (List.finRange 16).map Loc.p
+
+theorem reads_Z : RegReads ArmFull.Register._Z zLocs := by
+  intro a b h
+  show a._Z = b._Z
+  apply Vector.ext
+  intro i hi
+  have e := h (.z ⟨i, hi⟩) (notOutside_mem (by simp [zLocs])) _ (List.mem_singleton_self _)
+  have := congrArg (fun r : Regs => r._Z[i]) e
+  simpa [Loc.copy] using this
+
+theorem reads_P : RegReads ArmFull.Register._P pLocs := by
+  intro a b h
+  show a._P = b._P
+  apply Vector.ext
+  intro i hi
+  have e := h (.p ⟨i, hi⟩) (notOutside_mem (by simp [pLocs])) _ (List.mem_singleton_self _)
+  have := congrArg (fun r : Regs => r._P[i]) e
+  simpa [Loc.copy] using this
+
+theorem setAgree_Z : RegSetAgree ArmFull.Register._Z zLocs := by
+  intro v a b l hl
+  simp only [zLocs, List.mem_map] at hl
+  obtain ⟨i, -, rfl⟩ := hl
+  simp [Loc.copy, ArmFull.Register._Z]
+
+theorem setAgree_P : RegSetAgree ArmFull.Register._P pLocs := by
+  intro v a b l hl
+  simp only [pLocs, List.mem_map] at hl
+  obtain ⟨i, -, rfl⟩ := hl
+  simp [Loc.copy, ArmFull.Register._P]
 
 end IsaWitness.ModelIface.Summary.Rel

@@ -60,8 +60,13 @@ elab "g_rknown" : tactic => withMainContext do
 /-- Run a tactic on a fresh goal of type `ty`; the closed proof. -/
 meta def proveBy (ty : Expr) (tac : TSyntax `tactic) : TacticM Expr := do
   let m ← mkFreshExprMVar ty
-  let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic tac) | throwError "proveBy: goals left"
-  instantiateMVars m
+  -- `Tactic.run` turns error recovery back on, under which a failed nested `by` logs an error and
+  -- leaves `sorry` instead of failing; so run without recovery and refuse any `sorry`
+  let [] ← Lean.Elab.Tactic.run m.mvarId! (withoutRecover (evalTactic tac))
+    | throwError "proveBy: goals left"
+  let pf ← instantiateMVars m
+  if pf.hasSorry || pf.hasMVar then throwError "proveBy: incomplete proof"
+  return pf
 
 /-- The per-kind lemma `<pfx>_<kind> k` for a bank reference `Regs.ref_<X> k`, if `r` is one. -/
 meta def bankFact (pfx : String) (r : Expr) : MetaM (Option Expr) := do
@@ -76,20 +81,34 @@ meta def bankFact (pfx : String) (r : Expr) : MetaM (Option Expr) := do
 /-- `RegReads r ls`: the kind lemma for a bank, `rfl`-copy for a single named field or GPR. -/
 meta def regReads (r ls : Expr) : TacticM Expr := do
   if (← whnfR r).isConstOf ``ArmFull.Register.PSTATE then return Lean.mkConst ``reads_PSTATE
+  if (← whnfR r).isConstOf ``ArmFull.Register._Z then return Lean.mkConst ``reads_Z
+  if (← whnfR r).isConstOf ``ArmFull.Register._P then return Lean.mkConst ``reads_P
+  if (← whnfR r).isAppOfArity ``ArmFull.Regs.ref_gpr 2 then
+    return mkAppN (Lean.mkConst ``reads_gpr) (← whnfR r).getAppArgs
   if let some e ← bankFact "reads" r then return e
   let ty ← mkAppM ``RegReads #[r, ls]
   proveBy ty (← `(tactic| first
     | exact reads_of_copy _ fun _ _ => rfl
-    | exact reads_of_copy _ fun _ _ => by simp [Loc.copy]))
+    | exact reads_of_copy _ fun _ _ => by simp [Loc.copy]
+    | exact reads_of_copy _ fun _ _ => by
+        simp only [Loc.copy, ArmFull.Regs.ref_gpr, Fin.getElem_fin, Vector.getElem_set_self,
+          Vector.set_set]))
 
 /-- `RegSetAgree r ls`: the kind lemma for a bank, `rfl` for a single named field or GPR. -/
 meta def regSetAgree (r ls : Expr) : TacticM Expr := do
   if (← whnfR r).isConstOf ``ArmFull.Register.PSTATE then return Lean.mkConst ``setAgree_PSTATE
+  if (← whnfR r).isConstOf ``ArmFull.Register._Z then return Lean.mkConst ``setAgree_Z
+  if (← whnfR r).isConstOf ``ArmFull.Register._P then return Lean.mkConst ``setAgree_P
+  if (← whnfR r).isAppOfArity ``ArmFull.Regs.ref_gpr 2 then
+    return mkAppN (Lean.mkConst ``setAgree_gpr) (← whnfR r).getAppArgs
   if let some e ← bankFact "setAgree" r then return e
   let ty ← mkAppM ``RegSetAgree #[r, ls]
   proveBy ty (← `(tactic| first
     | exact setAgree_of _ fun _ _ _ => rfl
-    | exact setAgree_of _ fun _ _ _ => by simp [Loc.copy]))
+    | exact setAgree_of _ fun _ _ _ => by simp [Loc.copy]
+    | exact setAgree_of _ fun _ _ _ => by
+        simp only [Loc.copy, ArmFull.Regs.ref_gpr, Fin.getElem_fin, Vector.getElem_set_self,
+          Vector.set_set]))
 
 /-- A register read `readReg r`: `readRegRel` with `r`'s locations, `RegReads` and one rmask
 `decide`. -/
@@ -124,11 +143,20 @@ elab "g_rwr" : tactic => withMainContext do
   g.assign pf
   replaceMainGoal []
 
+/-- `pure a` at the goal's own type arguments (a head test first, never a unification against the
+program). -/
+elab "g_rpure" : tactic => withMainContext do
+  let g ← getMainGoal
+  let (α, τ, p) ← relParts (← instantiateMVars (← g.getType))
+  unless p.isAppOfArity ``Pure.pure 4 do throwError "not pure"
+  g.assign (mkAppN (Lean.mkConst ``pureRel) #[← lawsHyp, τ, α, p.getArg! 3])
+  replaceMainGoal []
+
 /-- The flattened relational table: the frame table's program steps with the relational rules. -/
 meta def relAlts : TacticM (Array Syntax) := do
   return #[
     ← `(tactic| (ev_beta)),
-    ← `(tactic| (exact pureRel g_L% _)),
+    ← `(tactic| (g_rpure)),
     ← `(tactic| (ev_jp)),
     ← `(tactic| (ev_hyp)),
     ← `(tactic| (g_rknown)),
@@ -206,7 +234,8 @@ meta def relAlts : TacticM (Array Syntax) := do
     ← `(tactic| (exact writeByteRel g_L% _ _)),
     ← `(tactic| (exact throwRel g_L% _)),
     ← `(tactic| ((ev_unfold_head))),
-    ← `(tactic| ((subst_vars; dsimp -zeta only [Eq.ndrec_symm])))]
+    ← `(tactic| ((subst_vars; dsimp -zeta only [Eq.ndrec_symm]))),
+    ← `(tactic| (exact pureRel g_L% _))]
 
 /-- `g_rrel% f`: `∀ xs, RespectsRel sig.f (f xs)`. -/
 elab "g_rrel% " f:ident : term => do
@@ -224,7 +253,8 @@ elab "g_rrow% " v:ident f:ident : term => do
 elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
   let rec ← IO.mkRef (#[] : Array Nat)
-  let gs ← walk (← relAlts) (← getMainGoal) rec (some r)
+  -- as the recorder runs: without error recovery, so a failing `first` branch is a failure
+  let gs ← withoutRecover <| walk (← relAlts) (← getMainGoal) rec (some r)
   unless (← r.get).isEmpty do throwError "g_rreplay: script longer than the proof"
   setGoals gs
 
@@ -244,6 +274,7 @@ meta def proveRel (f : Name) (cs : Array Name) (body : TacticM Unit) : TermElabM
   unless gs.isEmpty do throwError "rel.{f}: {gs.length} goal(s) left"
   let pf ← instantiateMVars m
   if pf.hasMVar then throwError "rel.{f}: proof has metavariables"
+  if pf.hasSorry then throwError "rel.{f}: proof has sorry"
   addDecl <| Declaration.thmDecl { name := relName f, levelParams := [], type := ty, value := pf }
 
 /-- The recorder's walk (`walk` in record mode) that also keeps the first goal no rule closes: the
@@ -253,6 +284,9 @@ meta partial def relRecWalk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Arra
   if ← g.isAssigned then return []
   for i in [0:as.size] do
     let s ← saveState
+    -- the script is an `IO.Ref`, which `restore` does not roll back: cut it back by hand, or a
+    -- rule that applied but whose subgoals then failed would stay in the recorded script
+    let n0 := (← rec.get).size
     setGoals [g]
     try
       withoutRecover (evalTactic as[i]!)
@@ -261,7 +295,9 @@ meta partial def relRecWalk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Arra
       let mut out := []
       for g' in gs do out := out ++ (← relRecWalk as g' rec fail)
       return out
-    catch _ => s.restore
+    catch _ =>
+      s.restore
+      rec.modify (·.shrink n0)
   if (← fail.get).isNone then
     fail.set (some m!"{indentExpr (← instantiateMVars (← g.getType))}")
   throwError "g_rrec: no rule applies"
