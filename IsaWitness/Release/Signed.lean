@@ -6,6 +6,7 @@ public import IsaWitness.Cycle.Export.S7
 public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
+public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Step.Export.C1
 public import IsaWitness.ModelIface.Step.Export.C2
@@ -66,7 +67,6 @@ noncomputable def s3Canon
 (no export yet). -/
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
     [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
