@@ -1,0 +1,34 @@
+module
+public import IsaWitness.Forms.Reversal.Table0
+public import IsaWitness.Forms.Kit.ViewQuiet.Table
+
+/-! View-quiet facts (`viewQuiet_ok`) of the forms in `IsaWitness.Forms.Reversal.Table0`
+(gen_viewquiet.py; cycle-design S3 V2). -/
+
+set_option autoImplicit false
+namespace IsaWitness.Forms.Impl
+open IsaWitness.Std IsaWitness.Std.Cycle.Proof
+public section
+
+theorem Forms.Reversal.Rev32.viewQuiet_ok :
+    Forms.Reversal.Rev32.data.AllProgs
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm) := by
+  vq_walk
+
+theorem Forms.Reversal.Rev16.viewQuiet_ok :
+    Forms.Reversal.Rev16.data.AllProgs
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm) := by
+  vq_walk
+
+theorem Forms.Reversal.Rbit.viewQuiet_ok :
+    Forms.Reversal.Rbit.data.AllProgs
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm) := by
+  vq_walk
+
+theorem Forms.Reversal.Rev.viewQuiet_ok :
+    Forms.Reversal.Rev.data.AllProgs
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm) := by
+  vq_walk
+
+end
+end IsaWitness.Forms.Impl
