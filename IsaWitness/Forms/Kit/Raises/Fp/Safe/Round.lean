@@ -126,7 +126,8 @@ local elab "fp_round_safe_step" : tactic => withMainContext do
   | .lam .. => focused action
   | _ => throwError "round effect head needs an explicit rule"
 
-theorem round_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real] (fmt : Format) (value : real)
+theorem round_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real] (fmt : Format)
+    (value : real)
     (input : RoundInput value)
     (ctrl : BitVec 64) (mode : Model.FPRounding) (except : Bool) :
     SafeRaises (round fmt value input ctrl mode except) := by

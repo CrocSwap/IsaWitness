@@ -149,12 +149,14 @@ theorem casesCons {P : Prog → Prop} {F : Type} {a : Case F} {l : List (Case F)
 
 /-- Lawful forms: the statement also binds `[SailReal.Laws real]`. -/
 theorem casesNilLaws {P : Prog → Prop} {F : Type} :
-    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),
+    ∀ c ∈ ([] : List (Case F)), ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real]
+        (x : F),
       P (c.prog real x) :=
   fun _ h => absurd h List.not_mem_nil
 
 theorem casesConsLaws {P : Prog → Prop} {F : Type} {a : Case F} {l : List (Case F)}
-    (ha : ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F), P (a.prog real x))
+    (ha : ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F), P
+        (a.prog real x))
     (hl : ∀ c ∈ l, ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),
       P (c.prog real x)) :
     ∀ c ∈ a :: l, ∀ (real : Type) [Model.SailReal real] [Model.SailReal.Laws real] (x : F),

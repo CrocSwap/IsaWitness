@@ -17,7 +17,8 @@ set_option autoImplicit false
 set_option maxRecDepth 14000
 set_option maxHeartbeats 4000000
 
-theorem floatToInteger_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real] (fmt size : Format)
+theorem floatToInteger_safe {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
+    (fmt size : Format)
     (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (source : BitVec fmt.bits)
     (ctrl : BitVec 64) : SafeRaises (ToFixed.floatToIntegerScaled (real := real) fmt size fraction
         mode unsigned source ctrl) := by

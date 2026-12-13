@@ -21,7 +21,8 @@ variable {rs : List RaiseKind}
 
 theorem processException (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (h : k.Raises rs) :
     (Forms.ScalarFP.processException except fpcr k).Raises rs := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) : (Forms.ScalarFP.take el rec).Raises rs :=
+  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
+      (Forms.ScalarFP.take el rec).Raises rs :=
     .call (fun _ => .done)
   have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).Raises rs := by
     apply askEL2

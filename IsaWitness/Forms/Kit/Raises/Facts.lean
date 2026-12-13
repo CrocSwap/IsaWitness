@@ -23,7 +23,8 @@ theorem checkCptr (closed : ControlClosed P) {p : Prog} (h : P p) (trap : ∀ el
   intro enabled
   cases enabled
   · exact el3
-  · exact closed.test (closed.bump (closed.test (trap Model.EL2) el3)) (closed.test (trap Model.EL2) el3)
+  · exact closed.test (closed.bump (closed.test (trap Model.EL2) el3)) (closed.test
+      (trap Model.EL2) el3)
 
 theorem checkFpen (closed : ControlClosed P) {p : Prog} (h : P p) (trap : ∀ el, P (fpTrap el))
     (undefined : P (.raise (fun _ => .Error_Undefined ()))) : P (SimdAccess.checkFpen p) := by
