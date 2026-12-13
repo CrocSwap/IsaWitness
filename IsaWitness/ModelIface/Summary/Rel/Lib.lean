@@ -249,6 +249,19 @@ elab "g_rrow% " v:ident f:ident : term => do
   forallTelescope (← inferType (← mkConstWithLevelParams n)) fun xs _ => do
     mkForallFVars xs (← mkAppM ``Row #[V, mkAppN (← mkConstWithLevelParams n) xs])
 
+/-- `g_rrowc% R f`: the closed-V row (D652), `∀ xs, ∀ V ⊇ R, BitClosed V → Row V (f xs)`. -/
+elab "g_rrowc% " r:ident f:ident : term => do
+  let n := f.getId
+  let R ← elabTerm r none
+  forallTelescope (← inferType (← mkConstWithLevelParams n)) fun xs _ => do
+    let body ← withLocalDeclD `V (← mkAppM ``List #[Lean.mkConst ``Loc]) fun V => do
+      let sub ← withLocalDeclD `l (Lean.mkConst ``Loc) fun l => do
+        mkForallFVars #[l] (← mkArrow (← mkAppM ``Membership.mem #[R, l])
+          (← mkAppM ``Membership.mem #[V, l]))
+      mkForallFVars #[V] (← mkArrow sub (← mkArrow (← mkAppM ``BitClosed #[V])
+        (← mkAppM ``Row #[V, mkAppN (← mkConstWithLevelParams n) xs])))
+    mkForallFVars xs body
+
 /-- Replay a literal rule-index script over the relational table, depth-first; never a search. -/
 elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))

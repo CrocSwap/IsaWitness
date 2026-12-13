@@ -13,7 +13,7 @@ Inputs (inputs/modeliface_g/rel/):
                        function <TAB> Lean term of type `g_rrel% function`, with `L` in scope
 Outputs (under $RW_GEN_OUT if set, else the working tree):
   IsaWitness/ModelIface/Summary/Rel/Ok<nn>.lean       `rel.f`, assume-guarantee, packed by recorded cost
-  IsaWitness/ModelIface/Summary/Rel/Link.lean         `relL.f`, composed callee-first
+  IsaWitness/ModelIface/Summary/Rel/Link{,01,..}.lean `relL.f`, composed callee-first, in order
   IsaWitness/ModelIface/Summary/Rel/Rows/<Scope>.lean the scope literal, its `BitClosed` (one decide), and
                                                       one row per handler (one bridge application each)
 A function with an empty script gets no `rel`/`relL`; a handler without `relL` gets no row.
@@ -29,7 +29,8 @@ OUT_DIR = "IsaWitness/ModelIface/Summary/Rel"
 LIB = "IsaWitness.ModelIface.Summary.Rel.Lib"
 SIGS = os.environ.get("GEN_REL_SIGS", "IsaWitness.ModelIface.Summary.Data.Sigs")
 SCOPES = ["Write", "Read", "Instr", "Read128", "Write128", "InstrResult"]
-OK_BUDGET_MS = 22000                # predicted A725 ms per Ok module, under the packer's 30 s cap
+OK_BUDGET_MS = 25000                # recorded ms (X925) per Ok module: with the bind fast path about 12-25 s A725 replay
+LINK_PER_MODULE = 500              # relL theorems per Link module (~35 ms each on A725)
 OK_FIXED_MS, OK_FACTOR = 60, 1.0    # recorded ms: A725 when recorded on A725 cores (record --cores 0,1)
 ROWS_PER_MODULE = 400
 WIDTH = 100
@@ -100,17 +101,16 @@ def link_lines(f, cs, prov):
 
 
 def scope_lines(sc, locs):
-    out = [f"/-- Scope {sc} (today `ConcreteSystem{sc}Scope.direct`). -/", f"def scope{sc} : List Loc :="]
+    out = [f"/-- Scope {sc}: today's `ConcreteSystemAgreement.reads ConcreteSystem{sc}Scope.direct`. -/",
+           f"def scope{sc} : List Loc :="]
     out += wrap("  [", locs, ", ", "]", 3)
-    out += [f"theorem scope{sc}_closed (L : FLaws) : BitClosed scope{sc} :=",
-            "  bitClosed_of_twinOk L _ (by decide +kernel)", ""]
-    return out
+    return out + [""]
 
 
 def row_lines(sc, h):
-    return [f"theorem row{sc}.{h} (L : FLaws) :", f"    g_rrow% scope{sc} {h} := by", "  intros",
-            f"  refine row_of L _ _ (wf.{h}) ?_", f"    (scope{sc}_closed L) ?_",
-            f"  · apply relL.{h} L", "  · decide +kernel", ""]
+    return [f"theorem row{sc}.{h} (L : FLaws) :", f"    g_rrowc% scope{sc} {h} := by", "  intros",
+            f"  exact rowClosed_of L _ scope{sc} (wf.{h}) (by apply relL.{h} L) (by decide +kernel) _",
+            "    ‹_› ‹_›", ""]
 
 
 def plan(rs):
@@ -136,9 +136,14 @@ def plan(rs):
         ok_mods.append(f"IsaWitness.ModelIface.Summary.Rel.Ok{k:02d}")
         files[f"{OUT_DIR}/Ok{k:02d}.lean"] = module([SIGS, LIB, "ArmFull"],
                                                     sum((rel_lines(f, cs, ks) for f, cs, ks, _ in chunk), []))
-    link = "IsaWitness.ModelIface.Summary.Rel.Link"
-    files[f"{OUT_DIR}/Link.lean"] = module(ok_mods,
-                                           sum((link_lines(f, cs, prov) for f, cs, _, _ in proved if f in linked), []))
+    ls = [r for r in proved if r[0] in linked]
+    lchunks = [ls[i:i + LINK_PER_MODULE] for i in range(0, len(ls), LINK_PER_MODULE)] or [[]]
+    link = None
+    for k, ch in enumerate(lchunks):
+        name = "Link" if k == 0 else f"Link{k:02d}"
+        files[f"{OUT_DIR}/{name}.lean"] = module(ok_mods if link is None else ok_mods + [link],
+                                                 sum((link_lines(f, cs, prov) for f, cs, _, _ in ch), []))
+        link = f"IsaWitness.ModelIface.Summary.Rel.{name}"
     for sc in SCOPES:
         sp, hp = IN / "scope" / f"{sc}.txt", IN / "rows" / f"{sc}.txt"
         if not sp.exists():

@@ -416,4 +416,40 @@ theorem setAgree_P : RegSetAgree ArmFull.Register._P pLocs := by
   obtain ⟨i, -, rfl⟩ := hl
   simp [Loc.copy, ArmFull.Register._P]
 
+/-! ## Closed-V rows (D652): one mask check against `R` serves every bit-closed `V ⊇ R` -/
+
+theorem testBit_maskOf_of {b : Nat} : ∀ {ls : List Loc}, (maskOf ls).testBit b = true →
+    ∃ l ∈ ls, l.bit = b
+  | [], h => by simp [maskOf] at h
+  | x :: xs, h => by
+    rw [maskOf_cons, Nat.testBit_or] at h
+    rcases Bool.or_eq_true_iff.mp h with h | h
+    · obtain ⟨l, hl, e⟩ := testBit_maskOf_of h
+      exact ⟨l, List.mem_cons_of_mem _ hl, e⟩
+    · refine ⟨x, List.mem_cons_self .., ?_⟩
+      simp only [Nat.testBit_shiftLeft] at h
+      obtain ⟨hle, h1⟩ := by simpa using h
+      match hn : b - x.bit with
+      | 0 => omega
+      | n + 1 => rw [hn, Nat.testBit_succ] at h1; simp at h1
+
+/-- A sublist's mask lies inside the list's mask. -/
+theorem maskOf_mono {R V : List Loc} (h : ∀ l ∈ R, l ∈ V) : maskOf R &&& maskOf V = maskOf R := by
+  apply Nat.eq_of_testBit_eq; intro b
+  rw [Nat.testBit_and]
+  cases hb : (maskOf R).testBit b
+  · simp
+  · obtain ⟨l, hl, rfl⟩ := testBit_maskOf_of hb
+    simp [testBit_maskOf (h l hl)]
+
+theorem mask_le_trans {a r v : Nat} (h1 : a &&& r = a) (h2 : r &&& v = r) : a &&& v = a := by
+  rw [← h1, Nat.and_assoc, h2]
+
+/-- The closed-V row from the function's relational summary: the reads fit `R` (one decide), so
+for every bit-closed `V ⊇ R` the bridge applies. -/
+theorem rowClosed_of (L : FLaws) {σ : FnSummary} {α : Type} (m : SailM α) (R : List Loc)
+    (hσ : σ.WF) (h : RespectsRel σ m) (hr : maskOf σ.reads &&& maskOf R = maskOf σ.reads) :
+    ∀ V : List Loc, (∀ l ∈ R, l ∈ V) → BitClosed V → Row V m :=
+  fun V hRV hV => row_of L m V hσ h hV (mask_le_trans hr (maskOf_mono hRV))
+
 end IsaWitness.ModelIface.Summary.Rel
