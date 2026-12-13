@@ -2357,3 +2357,28 @@ end IsaWitness.ModelIface.Model.VBitOp
 namespace IsaWitness.ModelIface.Model.exception
 export ArmFull.exception (Error_ExceptionTaken Error_See Error_Undefined)
 end IsaWitness.ModelIface.Model.exception
+
+/-! The model's `scoped instance`s of namespace `ArmFull` (real-number syntax, AbstractReal.lean)
+were active wherever v10 wrote `open ArmFull`; here they are scoped to the two namespaces a
+consumer opens instead (C9: no model roots opened). -/
+namespace IsaWitness.ModelIface
+attribute [scoped instance] ArmFull.instOfNat_armFull
+attribute [scoped instance] ArmFull.instInhabited_armFull
+attribute [scoped instance] ArmFull.instNeg_armFull
+attribute [scoped instance] ArmFull.instAdd_armFull
+attribute [scoped instance] ArmFull.instSub_armFull
+attribute [scoped instance] ArmFull.instMul_armFull
+attribute [scoped instance] ArmFull.instDiv_armFull
+attribute [scoped instance] ArmFull.instBEq_armFull
+end IsaWitness.ModelIface
+
+namespace IsaWitness.ModelIface.Model
+attribute [scoped instance] ArmFull.instOfNat_armFull
+attribute [scoped instance] ArmFull.instInhabited_armFull
+attribute [scoped instance] ArmFull.instNeg_armFull
+attribute [scoped instance] ArmFull.instAdd_armFull
+attribute [scoped instance] ArmFull.instSub_armFull
+attribute [scoped instance] ArmFull.instMul_armFull
+attribute [scoped instance] ArmFull.instDiv_armFull
+attribute [scoped instance] ArmFull.instBEq_armFull
+end IsaWitness.ModelIface.Model

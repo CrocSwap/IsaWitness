@@ -127,11 +127,32 @@ def render(w):
                 cur += k + " "
             lines.append(cur.rstrip() + ")")
         lines += [f"end {dst}", ""]
+    sc = scoped_instances(REPO)
+    if sc:
+        lines += ["/-! The model's `scoped instance`s of namespace `ArmFull` (real-number syntax, AbstractReal.lean)",
+                  "were active wherever v10 wrote `open ArmFull`; here they are scoped to the two namespaces a",
+                  "consumer opens instead (C9: no model roots opened). -/"]
+        for ns in ("IsaWitness.ModelIface", "IsaWitness.ModelIface.Model"):
+            lines.append(f"namespace {ns}")
+            for n in sc:
+                lines.append(f"attribute [scoped instance] {n}")
+            lines += [f"end {ns}", ""]
     return "\n".join(lines)
 
 
+def scoped_instances(repo):
+    """Names of the anonymous `scoped instance : C R` declarations in model/ArmFull/*.lean (Lean names
+    them `ArmFull.inst<C>_armFull`)."""
+    out = []
+    for f in sorted((repo / "model/ArmFull").glob("*.lean")):
+        t = re.sub(r"/-.*?-/", "", f.read_text(errors="replace"), flags=re.S)
+        for m in re.finditer(r"(?m)^scoped instance\s*:\s*([A-Z]\w*)\b", t):
+            out.append(f"ArmFull.inst{m.group(1)}_armFull")
+    return out
+
+
 if __name__ == "__main__":
-    repo = Path(sys.argv[1])
+    repo = REPO = Path(sys.argv[1])
     texts, namesfile = repo / "docs/statements", repo / "tools/modeliface_model/names.txt"
     out = Path(os.environ.get("RW_GEN_OUT") or repo) / "IsaWitness/ModelIface/Core/Interface/Model.lean"
     names = model_names(repo)
