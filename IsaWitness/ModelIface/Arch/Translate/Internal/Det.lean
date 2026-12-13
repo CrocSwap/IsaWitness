@@ -958,7 +958,13 @@ meta def detStepCore : Lean.Elab.Tactic.TacticM Unit := do
     let hd := m.getAppFn.constName?
     let last := headLast m
     if hd == some ``Pure.pure then
-      run (← `(tactic| (refine DetH.pure ?_; first | det_leaf | (with_reducible rfl) | rfl | trivial | (dsimp only; rfl) | (simp; done) | (focus ((try dsimp only); (repeat' split) <;> (first | (exfalso; contradiction) | (intros; exfalso; contradiction) | (rename_i h; simp [h]; done) | (rename_i h1 h2; simp [h1, h2]; done) | (rename_i h1 h2 h3; simp [h1, h2, h3]; done) | (with_reducible rfl) | (dsimp only; with_reducible rfl) | (simp; done)))))))
+      run (← `(tactic| (refine DetH.pure ?_; first
+        | det_leaf | (with_reducible rfl) | rfl | trivial | (dsimp only; rfl) | (simp; done)
+        | (focus ((try dsimp only); (repeat' split) <;> (first
+            | (exfalso; contradiction) | (intros; exfalso; contradiction)
+            | (rename_i h; simp [h]; done) | (rename_i h1 h2; simp [h1, h2]; done)
+            | (rename_i h1 h2 h3; simp [h1, h2, h3]; done) | (with_reducible rfl)
+            | (dsimp only; with_reducible rfl) | (simp; done)))))))
     else if last == "throw" || last == "throwThe" then
       run (← `(tactic| exact DetH.throw))
     else if hd == some ``Functor.map then
@@ -1178,7 +1184,8 @@ meta def detRun (fuel : Nat) (stats : Bool) : Lean.Elab.Tactic.TacticM Unit := d
           if stats then
             let rows := tbl.toArray.qsort (fun a b => a.2.2 > b.2.2) |>.extract 0 25
             Lean.logInfo m!"det_run ABORT at step {steps} ({key}, \
-                {(← IO.monoMsNow) - t0}ms)\n{String.intercalate "\n" (rows.toList.map fun (k, n, t) => s!"{k}: {n} steps {t}ms")}"
+                {(← IO.monoMsNow) - t0}ms)\n{String.intercalate "\n" (rows.toList.map fun (k, n,
+                    t) => s!"{k}: {n} steps {t}ms")}"
           throw e
         saved.restore (restoreInfo := false)
         stuck := stuck.push g
@@ -1193,7 +1200,8 @@ meta def detRun (fuel : Nat) (stats : Bool) : Lean.Elab.Tactic.TacticM Unit := d
     let rows := tbl.toArray.qsort (fun a b => a.2.2 > b.2.2)
     let rows := rows.extract 0 25
     Lean.logInfo m!"det_run: {steps} steps, {stuck.size} stuck, {todo.length} \
-        unvisited\n{String.intercalate "\n" (rows.toList.map fun (k, n, t) => s!"{k}: {n} steps {t}ms")}"
+        unvisited\n{String.intercalate "\n" (rows.toList.map fun (k, n, t) =>
+            s!"{k}: {n} steps {t}ms")}"
   Lean.Elab.Tactic.setGoals (stuck.toList ++ todo)
 
 syntax "det_run" (num)? : tactic

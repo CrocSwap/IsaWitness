@@ -81,7 +81,8 @@ theorem paMax_okAll : OkAll (AArch64_PAMax ()) (fun m => 32 ≤ m) := by
 theorem pas_okAll (d128 : BitVec 1) (ps : BitVec 3) (tgx : TGx) :
     OkAll (AArch64_PhysicalAddressSize d128 ps tgx) (fun m => 32 ≤ m) := by
   have hps : ∀ p : BitVec 3, 32 ≤ (match p with
-      | 0#3 => (32 : Int) | 1#3 => 36 | 2#3 => 40 | 3#3 => 42 | 4#3 => 44 | 5#3 => 48 | 6#3 => 52 | _ => 56) := by
+      | 0#3 => (32 : Int) | 1#3 => 36 | 2#3 => 40 | 3#3 => 42
+      | 4#3 => 44 | 5#3 => 48 | 6#3 => 52 | _ => 56) := by
     intro p; split <;> omega
   unfold AArch64_PhysicalAddressSize
   refine OkAll.bind fun _ => ?_

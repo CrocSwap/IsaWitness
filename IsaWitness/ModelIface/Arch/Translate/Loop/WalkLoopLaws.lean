@@ -107,7 +107,10 @@ theorem s1_stage_eq (regime : Regime) (va : BitVec 64) (aligned : Bool) (acc : A
       IsaWitness.Std.Kit.StepRuntime.nativeFuelLoop fuel
         (monadLift (loopFuelExhausted () : SailM S1Stage) : SailME (FaultRecord × AddressDescriptor)
             S1Stage)
-        (IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body regime va aligned acc params minTx maxTx) IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition) initial :=
+        (IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration
+            (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body
+                regime va aligned acc params minTx maxTx)
+            IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition) initial :=
   IsaWitness.Std.Kit.Core.FuelLoops.until_eq fuel
       IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition initial
       (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body regime va aligned acc params
@@ -131,7 +134,10 @@ theorem s2_stage_eq (ipa : AddressDescriptor) (s1level : Option Int) (aligned : 
       IsaWitness.Std.Kit.StepRuntime.nativeFuelLoop fuel
         (monadLift (loopFuelExhausted () : SailM S2Stage) : SailME (FaultRecord × AddressDescriptor)
             S2Stage)
-        (IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration (IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_body ipa s1level aligned acc params minTx maxTx) IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_condition) initial :=
+        (IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration
+            (IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_body
+                ipa s1level aligned acc params minTx maxTx)
+            IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_condition) initial :=
   IsaWitness.Std.Kit.Core.FuelLoops.until_eq fuel
       IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_condition initial
       (IsaWitness.Std.Translate.Loop.StageLoopBodies.s2_loop0_body ipa s1level aligned acc params

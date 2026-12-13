@@ -39,7 +39,9 @@ open IsaWitness.Std.Translate.Proof IsaWitness.Std.Exception
 set_option autoImplicit false in
 /-- Facts restated from `Arch.Exception.Internal.Frames.CacheWalkFaultLeaves` (verbatim
 statements). -/
-class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves.Facts.Part0 [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
+class
+    _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves.Facts.Part0
+    [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   decodeTable_level : ∀ (descriptor : BitVec 64) (ds : BitVec 1) (tgx : TGx) (level : Int) (bound :
       FaultLevel level),
       OkAll (AArch64_DecodeDescriptorType descriptor 0#1 ds tgx level)
@@ -74,7 +76,9 @@ open IsaWitness.Std.Translate.Proof IsaWitness.Std.Exception
 set_option autoImplicit false in
 /-- Facts restated from `Arch.Exception.Internal.Frames.CacheWalkFaultLeaves` (verbatim
 statements). -/
-class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves.Facts.Part1 [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
+class
+    _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves.Facts.Part1
+    [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   permission_fault_fields : ∀ (fault : FaultRecord) (regime : Regime) (st : TTWState) (wp :
       S1TTWParams) (acc : AccessDescriptor) (stage : fault.secondstage = false) (gpc :
       fault.gpcf.gpf = .GPCF_None) (noFetch : (acc.acctype == .AccessType_IFETCH) = false),

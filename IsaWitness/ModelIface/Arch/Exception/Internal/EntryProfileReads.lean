@@ -21,7 +21,8 @@ set_option maxHeartbeats 300000
 
 set_option isawitness.sourceFrame.projectionFacts
   "IsaWitness.Std.Exception.Iesb.securityAt_regs,IsaWitness.Std.Exception.Iesb.el2Enabled_regs,Isa\
-      Witness.Std.Exception.Iesb.profilingOwner_regs,IsaWitness.Std.Exception.Iesb.profilingBuffer_regs" in
+      Witness.Std.Exception.Iesb.profilingOwner_regs,IsaWitness.Std.Exception.Iesb.profilingBuffer\
+      _regs" in
 source_projection_frame profilingAt_regs : (fun (el : BitVec 2) =>
     StatisticalProfilingEnabled__1 el)
   using (fun s : State => s.regs)
