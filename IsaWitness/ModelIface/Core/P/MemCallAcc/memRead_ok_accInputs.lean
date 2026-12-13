@@ -8,13 +8,15 @@ public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public section
 namespace IsaWitness.Std.Cycle.Proof.S3CallsQ
 
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Kit.Core
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+    IsaWitness.Std.Kit.Core
 set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1200000
 
 source_success_projection_frame memRead_ok_accInputs :
-  (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) => Mem_read va size acc) using accInputs
+  (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
+          => Mem_read va size acc) using accInputs
 
 end IsaWitness.Std.Cycle.Proof.S3CallsQ
 end

@@ -9,7 +9,8 @@ The success-path `accInputs` frames of the six memory calls (v10 `Cycle/Proof/S3
 restated as a Prop class; field names are the v10 theorem names. Proved in
 `Core.P.MemCallAcc.<field>`; the instance is in `Core.Export.ModelFacts`.
 -/
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Kit.Core
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+    IsaWitness.Std.Kit.Core
 open IsaWitness.Std.Cycle.Proof.S3CallsQ (accInputs)
 set_option autoImplicit false
 
