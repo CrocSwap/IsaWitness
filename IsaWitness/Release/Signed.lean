@@ -9,6 +9,7 @@ public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
+public import IsaWitness.ModelIface.Decode.Export.S7c
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
 
@@ -53,14 +54,13 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
-    (s7c : s7_decoder_coverage_stmt)
     (c1 : ArchFacts.IdRegMrsTrap)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
   ⟨s1Lattice, s1Rules, s1ProgRespects, s3, IsaWitness.Export.S4.s4_fetchInstr,
     (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
     IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
-    IsaWitness.Export.S7.classifyDecodeAgrees, s7c, c1,
+    IsaWitness.Export.S7.classifyDecodeAgrees, IsaWitness.Export.S7c.decoderCoverage, c1,
     IsaWitness.Export.C2.cfgAtControlLocal, IsaWitness.Export.C2.translationStable,
     IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
     IsaWitness.Export.C3.cfgAtSharedWalkControls, c3d⟩
