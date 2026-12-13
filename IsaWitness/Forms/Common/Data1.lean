@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet2
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 
@@ -824,10 +825,13 @@ namespace Forms.Conditional
 theorem sample_frames (taken : Bool) : sampleFootprint.Frames (recordSample taken) := by
   intro r
   simp [sampleFootprint, Footprint.restore, Loc.copy, recordSample,
-      Model.Register.SPESampleOpType_set,
-    Model.Register.SPESampleEvents, Model.Register.SPESampleClass,
-        Model.Register.SPESampleSubclass, Model.Regs.ref_BitVec_64,
-    Model.Regs.ref_BitVec_2, Model.Regs.ref_BitVec_8, regmap_set_self]
+      RegGet.SPESampleOpType_set,
+    RegGet.SPESampleEvents_get, RegGet.SPESampleEvents_set, RegGet.SPESampleClass_get,
+    RegGet.SPESampleClass_set,
+        RegGet.SPESampleSubclass_get, RegGet.SPESampleSubclass_set, RegGet.ref_BitVec_64_get,
+        RegGet.ref_BitVec_64_set,
+    RegGet.ref_BitVec_2_get, RegGet.ref_BitVec_2_set, RegGet.ref_BitVec_8_get,
+    RegGet.ref_BitVec_8_set, regmap_set_self]
 end Forms.Conditional
 
 
@@ -1093,10 +1097,13 @@ namespace LdstKit
 open SimdAccess Regime Mem Forms.AddSubShift in
 theorem speSIMDFP_frames : speFp.Frames speSIMDFP := by
   intro r
-  simp [speFp, Footprint.restore, Loc.copy, speSIMDFP, speGPR, Model.Register.SPESampleClass,
-    Model.Register.SPESampleSubclass, Model.Register.SPESampleSubclassValid,
-        Model.Regs.ref_BitVec_2,
-    Model.Regs.ref_BitVec_8, Model.Regs.ref_Bool, regmap_set_self]
+  simp [speFp, Footprint.restore, Loc.copy, speSIMDFP, speGPR, RegGet.SPESampleClass_get,
+      RegGet.SPESampleClass_set,
+    RegGet.SPESampleSubclass_get, RegGet.SPESampleSubclass_set, RegGet.SPESampleSubclassValid_get,
+    RegGet.SPESampleSubclassValid_set,
+        RegGet.ref_BitVec_2_get, RegGet.ref_BitVec_2_set,
+    RegGet.ref_BitVec_8_get, RegGet.ref_BitVec_8_set, RegGet.ref_Bool_get, RegGet.ref_Bool_set,
+    regmap_set_self]
 end LdstKit
 
 def LdstKit.vectorMemoryReads :
@@ -1323,8 +1330,10 @@ namespace Memory
 theorem advanceEl0Gcs_frames :
     Footprint.Frames [.bBitVec_64 .GCSPR_EL0] advanceEl0GcsRegs := by
   intro r
-  simp only [advanceEl0GcsRegs, Footprint.restore, List.foldl, Loc.copy, Model.Register.GCSPR_EL0,
-    Model.Regs.ref_BitVec_64, Model.RegMap.set_set_same, regmap_set_self]
+  simp only [advanceEl0GcsRegs, Footprint.restore, List.foldl, Loc.copy, RegGet.GCSPR_EL0_get,
+      RegGet.GCSPR_EL0_set,
+    RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set, IsaWitness.Forms.Impl.regMap_set_set_same,
+    regmap_set_self]
 end Memory
 
 namespace Forms.Branch
@@ -1472,7 +1481,8 @@ theorem inFlight_agree {r r' : Model.Regs} (h : Agree readsList r r') :
     Model.Register.SPESampleInFlight.get r = Model.Register.SPESampleInFlight.get r' := by
   have he := congrArg Model.Register.SPESampleInFlight.get (h (.bBool .SPESampleInFlight) (by
       simp [readsList]))
-  simpa [Loc.copy, Model.Register.SPESampleInFlight, Model.Regs.ref_Bool] using he
+  simpa [Loc.copy, Model.Register.SPESampleInFlight, RegGet.ref_Bool_get,
+      RegGet.ref_Bool_set] using he
 end Forms.Conditional
 
 def Forms.Conditional.sampleProg :
@@ -1492,19 +1502,23 @@ theorem sample_agree (taken : Bool) {r r' : Model.Regs} (h : Agree readsList r r
   have hs := congrArg Model.Register.SPESampleSubclass.get (h (.bBitVec_8 .SPESampleSubclass) (by
       simp [readsList]))
   have events : Model.Register.SPESampleEvents.get r = Model.Register.SPESampleEvents.get r' := by
-    simpa [Loc.copy, Model.Register.SPESampleEvents, Model.Regs.ref_BitVec_64] using he
+    simpa [Loc.copy, RegGet.SPESampleEvents_get, RegGet.SPESampleEvents_set,
+        RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set] using he
   have subclass : Model.Register.SPESampleSubclass.get r = Model.Register.SPESampleSubclass.get
       r' := by
-    simpa [Loc.copy, Model.Register.SPESampleSubclass, Model.Regs.ref_BitVec_8] using hs
+    simpa [Loc.copy, RegGet.SPESampleSubclass_get, RegGet.SPESampleSubclass_set,
+        RegGet.ref_BitVec_8_get, RegGet.ref_BitVec_8_set] using hs
   intro l hl
   change r.bank_BitVec_64 .SPESampleEvents = r'.bank_BitVec_64 .SPESampleEvents at events
   change r.bank_BitVec_8 .SPESampleSubclass = r'.bank_BitVec_8 .SPESampleSubclass at subclass
   simp only [sampleFootprint, List.mem_cons, List.not_mem_nil, or_false] at hl
   rcases hl with rfl | rfl | rfl | rfl <;>
-    simp [recordSample, events, subclass, Loc.copy, Model.Register.SPESampleOpType_set,
-      Model.Register.SPESampleEvents, Model.Register.SPESampleClass,
-          Model.Register.SPESampleSubclass,
-      Model.Regs.ref_BitVec_64, Model.Regs.ref_BitVec_2, Model.Regs.ref_BitVec_8]
+    simp [recordSample, events, subclass, Loc.copy, RegGet.SPESampleOpType_set,
+      RegGet.SPESampleEvents_get, RegGet.SPESampleEvents_set, RegGet.SPESampleClass_get,
+      RegGet.SPESampleClass_set,
+          RegGet.SPESampleSubclass_get, RegGet.SPESampleSubclass_set,
+      RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set, RegGet.ref_BitVec_2_get,
+      RegGet.ref_BitVec_2_set, RegGet.ref_BitVec_8_get, RegGet.ref_BitVec_8_set]
 end Forms.Conditional
 
 namespace Forms.IntegerPac.RegisterPac

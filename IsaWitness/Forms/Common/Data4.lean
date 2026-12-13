@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet2
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -257,7 +258,7 @@ theorem right_stops (input : Int × R) (limit fuel : Nat) (fits : limit < fuel)
   rw [twoPower_succ, ← Model.SailReal.Laws.mul_assoc, Model.SailReal.Laws.mul_comm
       (Model.SailReal.inv (twoPower limit)) (twoPower limit),
     Model.SailReal.Laws.mul_inv _ (pos_ne_zero positive), Model.SailReal.Laws.mul_comm
-        Model.SailReal.one, Model.SailReal.Laws.mul_one,
+        RegGet.SailReal_one_def, Model.SailReal.Laws.mul_one,
     Model.SailReal.Laws.mul_comm (Model.SailReal.inv (twoPower limit))] at order
   change Model.SailReal.le (Model.SailReal.ofInt 2) (iterate rightAdvance limit input).2 = false
   rw [iterate_right]

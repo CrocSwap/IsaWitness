@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet2
 public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
@@ -740,7 +741,8 @@ theorem hostAt_agree {r r' : Model.Regs} (e : SysEq r r')  : hostAt r = hostAt r
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1278,7 +1280,8 @@ theorem hostSites_agree {r r' : Model.Regs} (e : SysEq r r')  : hostSites r = ho
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1372,7 +1375,8 @@ theorem rmeEL3_agree {r r' : Model.Regs} (e : SysEq r r')  : rmeEL3 r = rmeEL3 r
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1420,7 +1424,8 @@ theorem effectiveSCR_EL3_NS_agree {r r' : Model.Regs} (e : SysEq r r')  : effect
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1468,7 +1473,8 @@ theorem nseNS_agree {r r' : Model.Regs} (e : SysEq r r')  : nseNS r = nseNS r' :
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1517,7 +1523,8 @@ theorem security0_agree {r r' : Model.Regs} (e : SysEq r r')  : security0 r = se
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1569,7 +1576,8 @@ theorem security0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : security0Si
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1621,7 +1629,8 @@ theorem mpam2_agree {r r' : Model.Regs} (e : SysEq r r')  : mpam2 r = mpam2 r' :
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1674,7 +1683,8 @@ theorem mpam3_agree {r r' : Model.Regs} (e : SysEq r r')  : mpam3 r = mpam3 r' :
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1728,7 +1738,8 @@ theorem mpam1_agree {r r' : Model.Regs} (e : SysEq r r')  : mpam1 r = mpam1 r' :
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1784,7 +1795,8 @@ theorem mpamEnabled_agree {r r' : Model.Regs} (e : SysEq r r')  : mpamEnabled r 
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1842,7 +1854,8 @@ theorem usePrimaryEL2_agree {r r' : Model.Regs} (e : SysEq r r')  : usePrimaryEL
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1901,7 +1914,8 @@ theorem usePrimaryEL10_agree {r r' : Model.Regs} (e : SysEq r r')  : usePrimaryE
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -1961,7 +1975,8 @@ theorem usePrimaryEL10Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : usePri
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2022,7 +2037,8 @@ theorem altSecure0_agree {r r' : Model.Regs} (e : SysEq r r') (p : Model.PARTIDs
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2085,7 +2101,8 @@ theorem altSecure0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : altSecure0
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2149,7 +2166,8 @@ theorem altRealm0_agree {r r' : Model.Regs} (e : SysEq r r') (p : Model.PARTIDsp
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2214,7 +2232,8 @@ theorem altRealm0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : altRealm0Si
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2281,7 +2300,8 @@ theorem altSpace0_agree {r r' : Model.Regs} (e : SysEq r r') (sec : Model.Securi
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
@@ -2349,7 +2369,8 @@ theorem altSpace0Sites_agree {r r' : Model.Regs} (e : SysEq r r') (sec : Model.S
                   RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
                       RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
                           RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
-                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                              RegGet.MPAMVPM7_EL2_get, RegGet.ref_BitVec_64_get,
+                              RegGet.ref_BitVec_64_set,
                                   RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64

@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet2
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -1381,7 +1382,7 @@ theorem finiteDenormal_nonzero {width : Nat} (fraction : BitVec width) (exponent
     have eq : fraction = 0 := BitVec.eq_of_toNat_eq (by simpa using same)
     subst fraction
     apply nonzero
-    simp [Model.IsZero, Model.BitVec.length]
+    simp [RegGet.IsZero_def, RegGet.BitVec_length_def]
   have fractionPos : Model.SailReal.lt (Model.SailReal.zero : R) (Model.to_real fraction.toNat) =
       true :=
     ofInt_lt_of_lt (by omega)

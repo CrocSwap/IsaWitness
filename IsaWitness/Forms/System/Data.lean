@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet2
 public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
@@ -919,7 +920,8 @@ theorem prog_reads (alias : Model.DSBAlias) (domain : Model.MBReqDomain) (nxs : 
     intro r t h
     obtain ⟨f, _, scr, _⟩ := allReads h
     simp only [extraSites, hcrxAvailable, el2Sites, hasEL2, hasEL3, nonSecure, secureEL2,
-      featureAt_congr f, RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, scr]
+      featureAt_congr f, RegGet.SCR_EL3_get, RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set,
+          scr]
     try rfl
   have dynamic : (barrier domain types (fun s => effectiveNxs s.regs)).Reads reads := by
     refine .call ?_ (fun _ => .done)
@@ -927,7 +929,8 @@ theorem prog_reads (alias : Model.DSBAlias) (domain : Model.MBReqDomain) (nxs : 
     obtain ⟨f, _, scr, hcrx⟩ := allReads h
     simp only [effectiveNxs, hcrxAvailable, el2At, hasEL2, hasEL3, nonSecure, secureEL2,
         secureEL2Allowed,
-      featureAt_congr f, RegGet.SCR_EL3_get, Model.Register.HCRX_EL2, Model.Regs.ref_BitVec_64,
+      featureAt_congr f, RegGet.SCR_EL3_get, RegGet.HCRX_EL2_get, RegGet.HCRX_EL2_set,
+          RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set,
           scr, hcrx]
   cases alias
   case DSBAlias_SSBB => exact .call (fun _ _ _ => rfl) (fun _ => .done)
@@ -1037,11 +1040,14 @@ theorem sameControl {r t : Model.Regs} (h : Agree reads r t) :
   change r.bank_Signal .RLPIDEN = t.bank_Signal .RLPIDEN at rl
   simp only [sites, allowed, hde, edscr, haltingAllowed, haltedAt, lockSites, locked, external,
     Mem.security0Sites, Mem.security0, Mem.nseNS, effectiveSCR_EL3_NS, rmeEL3, haveEL, hasEL3,
-    featureAt_congr f, Model.Register._EDSCR, Model.Register.MDCCSR_EL0, Model.Register.SCR_EL3,
-        Model.Register.OSDLR_EL1,
-    Model.Register.DBGPRCR_EL1, Model.Register.DBGEN, Model.Register.SPIDEN,
-        Model.Register.RLPIDEN, Model.Regs.ref_BitVec_32,
-    Model.Regs.ref_BitVec_64, Model.Regs.ref_Signal, ed, md, scr, lock, pwr, db, sp, rl]
+    featureAt_congr f, RegGet._EDSCR_get, RegGet._EDSCR_set, RegGet.MDCCSR_EL0_get,
+        RegGet.MDCCSR_EL0_set, Model.Register.SCR_EL3,
+        RegGet.OSDLR_EL1_get, RegGet.OSDLR_EL1_set,
+    RegGet.DBGPRCR_EL1_get, RegGet.DBGPRCR_EL1_set, RegGet.DBGEN_get, RegGet.DBGEN_set,
+    RegGet.SPIDEN_get, RegGet.SPIDEN_set,
+        RegGet.RLPIDEN_get, RegGet.RLPIDEN_set, RegGet.ref_BitVec_32_get, RegGet.ref_BitVec_32_set,
+    RegGet.ref_BitVec_64_get, RegGet.ref_BitVec_64_set, RegGet.ref_Signal_get,
+    RegGet.ref_Signal_set, ed, md, scr, lock, pwr, db, sp, rl]
   exact ⟨rfl, rfl⟩
 end Forms.System.HaltControl
 
