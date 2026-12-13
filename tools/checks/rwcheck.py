@@ -32,7 +32,9 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
   C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
                         def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
-                        to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them
+                        to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
+                        At land, a Lean pass (inst_values.lean, D604) checks every instance definition's value is
+                        literals and constructor applications only (a function applied to data is rejected)
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
@@ -322,6 +324,7 @@ def proof_violations(body, nonrfl=frozenset()):
 
 
 REEXPORT = "IsaWitness.ModelIface.Model"            # D592b: modsys's re-export namespace of the model's names
+REEXPORTS = (REEXPORT, "IsaWitness.ModelIface.Core.Model")   # D605: it lives in ModelIface.Core
 MODEL_DECL = re.compile(r"^(?:(namespace|section|end)\b[ \t]*(\S*)|(?:@\[[^\]]*\][ \t]*)*(?:(?:noncomputable|private|"
                         r"protected|partial|unsafe|nonrec)[ \t]+)*(?:def|abbrev|theorem|lemma|structure|inductive|class|"
                         r"instance|opaque|axiom)[ \t]+([^\s(:{\[]+))", re.M)
@@ -350,7 +353,9 @@ def model_suffixes(bodies):
 
 
 MODEL_ROOTS = ("ArmFull", "Sail")
-REEXPORT_FORMS = (REEXPORT + ".", "ModelIface.Model.", "Model.")
+REEXPORT_FORMS = tuple(sorted({x for r in REEXPORTS for x in (r + ".", r.split(".", 1)[1] + ".")}
+                             | {"Core.Model.", "Model."}, key=len, reverse=True))
+REEXPORT_NAMES = {f[:-1] for f in REEXPORT_FORMS}
 
 
 def model_hits(arg_text, suffixes):
@@ -391,7 +396,7 @@ def model_rule_violations(body, suffixes, foundational):
             t = tok.removeprefix("_root_.")
             if t.split(".")[0] in MODEL_ROOTS:
                 bad.append(f"{kind} of model namespace {tok} (body line {line(m)})")
-            elif t in (REEXPORT, "ModelIface.Model", "Model") or t.startswith(REEXPORT + "."):
+            elif t in REEXPORT_NAMES or any(t.startswith(r + ".") for r in REEXPORTS):
                 if kind != "open" or not foundational:
                     bad.append(f"{kind} of {tok}: the re-export namespace may only be opened, in a foundational "
                                f"module (body line {line(m)})")
@@ -929,6 +934,32 @@ def stored_times(worktree):
     return out, keys
 
 
+INST_TOOL = Path(__file__).resolve().parent / "inst_values.lean"
+
+
+def instance_values(worktree, tree, v, facts):
+    """C12, Lean half (D604): after the build, every definition of an instance module must have a literal-data
+    value (inst_values.lean: literals, constructor applications, literal encodings, names without value
+    arguments). The textual half (instance_check) cannot tell a constructor from a function; this can."""
+    inst = sorted(m for m in tree.modules if tree.kind(m) == "instance")
+    if not inst:
+        facts["instance values (Lean)"] = "no instance modules"
+        return
+    t0 = time.monotonic()
+    r = subprocess.run(["lake", "env", "lean", "--run", str(INST_TOOL), *inst], cwd=worktree,
+                       capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    for line in lines:
+        f = line.split("\t")
+        if len(f) == 3:
+            v["C12 instance"].append(f"{f[0]}: {f[1]}: {f[2]}")
+    done = [l for l in lines if l.startswith("ok ")]
+    if not done:
+        v["C12 instance"].append(f"inst_values.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
+    facts["instance values (Lean)"] = (f"{done[0][3:] if done else '?'} definition(s) in {len(inst)} module(s), "
+                                       f"{time.monotonic() - t0:.1f} s")
+
+
 def budget_checks(tree, times, v):
     """C4 and C5 on the import DAG of every built module (code and vendored model)."""
     mods = sorted(tree.modules)
@@ -1037,6 +1068,7 @@ def main():
     facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s"
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v))
+    instance_values(a.worktree, tree, v, facts)
     times, keys = stored_times(a.worktree)
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v))
