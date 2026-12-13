@@ -137,6 +137,23 @@ theorem writeBytesRel {n : Nat} (a : Nat) (v : BitVec (8 * n)) :
 theorem throwRel {α : Type} (e : exception) : RespectsRel σ (sailThrow e : SailM α) :=
   L.rel.throw σ e
 
+/-! ## Rows: today's per-handler Agreement form, from the bridge -/
+
+omit L in
+/-- Today's row form for scope `V`: agreement on `V` and on non-register state before gives the same
+outcome, with agreement on `V` and on non-register state after. -/
+def Row {α : Type} (V : List Loc) (m : SailM α) : Prop :=
+  ∀ s s' : St, Agree V s.regs s'.regs → SameNonRegs s s' →
+    match m s, m s' with
+    | .ok a t, .ok b t' => a = b ∧ Agree V t.regs t'.regs ∧ SameNonRegs t t'
+    | .error e t, .error e' t' => e = e' ∧ Agree V t.regs t'.regs ∧ SameNonRegs t t'
+    | _, _ => False
+
+/-- A row from the function's relational summary: one bridge application. -/
+theorem row_of {α : Type} (m : SailM α) (V : List Loc) (hσ : σ.WF) (h : RespectsRel σ m)
+    (hV : BitClosed V) (hr : maskOf σ.reads &&& maskOf V = maskOf σ.reads) : Row V m :=
+  L.agreementBridge σ m V hσ h hV hr
+
 /-! ## Scope side condition: `BitClosed` from one Bool check per scope -/
 
 omit L in

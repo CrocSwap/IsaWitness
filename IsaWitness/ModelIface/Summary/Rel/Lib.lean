@@ -213,6 +213,13 @@ elab "g_rrel% " f:ident : term => do
   let n := f.getId
   relStmtOf (← mkConstWithLevelParams n) (Lean.mkConst (sigName n))
 
+/-- `g_rrow% V f`: `∀ xs, Row V (f xs)`. -/
+elab "g_rrow% " v:ident f:ident : term => do
+  let n := f.getId
+  let V ← elabTerm v none
+  forallTelescope (← inferType (← mkConstWithLevelParams n)) fun xs _ => do
+    mkForallFVars xs (← mkAppM ``Row #[V, mkAppN (← mkConstWithLevelParams n) xs])
+
 /-- Replay a literal rule-index script over the relational table, depth-first; never a search. -/
 elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
