@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Crc.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Crc.Crc32c.raiseKinds_seeFree :
     ∀ k ∈ Forms.Crc.Crc32c.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.Crc.Crc32.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

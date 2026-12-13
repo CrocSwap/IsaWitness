@@ -8,10 +8,12 @@ public import IsaWitness.Forms.Extract.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Extract.Extr.raiseKinds_seeFree :
     ∀ k ∈ Forms.Extract.Extr.data.raiseKinds,
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

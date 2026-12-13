@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorLogical.BicImm.drawsSafe_ok :
     Forms.VectorLogical.BicImm.data.AllProgs (·.DrawsSafe) := by
@@ -57,4 +58,5 @@ theorem Forms.VectorLogical.And.drawsSafe_ok :
     Forms.VectorLogical.And.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

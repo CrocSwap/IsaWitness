@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorPermute.Zip1.drawsSafe_ok :
     Forms.VectorPermute.Zip1.data.AllProgs (·.DrawsSafe) := by
@@ -37,4 +38,5 @@ theorem Forms.VectorPermute.Uzp2.drawsSafe_ok :
     Forms.VectorPermute.Uzp2.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

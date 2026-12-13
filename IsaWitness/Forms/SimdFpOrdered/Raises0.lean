@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdFpOrdered.Stlur.raiseKinds_ok :
     Forms.SimdFpOrdered.Stlur.data.AllProgs
@@ -19,4 +20,5 @@ theorem Forms.SimdFpOrdered.Ldapur.raiseKinds_ok :
       (·.Raises Forms.SimdFpOrdered.Ldapur.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

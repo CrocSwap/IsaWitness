@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Crypto.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Crypto.SHA1M.raiseKinds_seeFree :
     ∀ k ∈ Forms.Crypto.SHA1M.data.raiseKinds,
@@ -49,4 +50,5 @@ theorem Forms.Crypto.SHA1SU1.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

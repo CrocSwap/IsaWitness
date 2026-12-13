@@ -8,6 +8,7 @@ public import IsaWitness.Forms.VectorArithmetic.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorArithmetic.SqaddVector.raiseKinds_seeFree :
     ∀ k ∈ Forms.VectorArithmetic.SqaddVector.data.raiseKinds,
@@ -69,4 +70,5 @@ theorem Forms.VectorArithmetic.Smaxv.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

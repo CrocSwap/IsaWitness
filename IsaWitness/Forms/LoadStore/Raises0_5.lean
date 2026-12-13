@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.LoadStore.Atomic.LDADDH.raiseKinds_ok :
     Forms.LoadStore.Atomic.LDADDH.data.AllProgs
@@ -79,4 +80,5 @@ theorem Forms.LoadStore.LdrLit.raises_ok :
       Forms.LoadStore.LdrLit.data.AllProgs (·.NoRaise) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

@@ -8,6 +8,7 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime
 public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+@[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Kit.Closure.WKeep IsaWitness.Std.Leak.WalkRegime
 open IsaWitness.Std.Translate
@@ -15,7 +16,7 @@ namespace IsaWitness.Std.Leak.AtEL
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
-private theorem hostEnabled (r : Regs) (hr : regimeV r = some .Regime_EL20) :
+theorem hostEnabled (r : Regs) (hr : regimeV r = some .Regime_EL20) :
     el2EnabledR r = true := by
   unfold regimeV at hr
   cases he : secV r.PSTATE.EL r <;> simp only [he, Option.map_none, Option.map_some] at hr

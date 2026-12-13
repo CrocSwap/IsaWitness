@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Multiply.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Multiply.Madd.raiseKinds_seeFree :
     ∀ k ∈ Forms.Multiply.Madd.data.raiseKinds,
@@ -39,4 +40,5 @@ theorem Forms.Multiply.Msub.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

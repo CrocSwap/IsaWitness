@@ -8,6 +8,7 @@ public import IsaWitness.Forms.SimdFpRegister.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdFpRegister.Ldr.raiseKinds_seeFree :
     ∀ k ∈ Forms.SimdFpRegister.Ldr.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.SimdFpRegister.Str.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

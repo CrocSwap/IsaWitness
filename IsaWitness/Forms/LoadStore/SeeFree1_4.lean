@@ -8,6 +8,7 @@ public import IsaWitness.Forms.LoadStore.Table1
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.LoadStore.Ldursh.raiseKinds_seeFree :
     ∀ k ∈ Forms.LoadStore.Ldursh.data.raiseKinds,
@@ -64,4 +65,5 @@ theorem Forms.LoadStore.LdrhReg.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

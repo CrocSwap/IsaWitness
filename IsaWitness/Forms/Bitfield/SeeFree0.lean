@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Bitfield.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Bitfield.Bfm.raiseKinds_seeFree :
     ∀ k ∈ Forms.Bitfield.Bfm.data.raiseKinds,
@@ -24,4 +25,5 @@ theorem Forms.Bitfield.Ubfm.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

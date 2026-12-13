@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.AddressRelative.Adrp.drawsSafe_ok :
     Forms.AddressRelative.Adrp.data.AllProgs (·.DrawsSafe) := by
@@ -17,4 +18,5 @@ theorem Forms.AddressRelative.Adr.drawsSafe_ok :
     Forms.AddressRelative.Adr.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

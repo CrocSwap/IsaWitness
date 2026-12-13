@@ -8,6 +8,7 @@ public import IsaWitness.Forms.IntegerPac.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.IntegerPac.Pacga.raiseKinds_seeFree :
     ∀ k ∈ Forms.IntegerPac.Pacga.data.raiseKinds,
@@ -59,4 +60,5 @@ theorem Forms.IntegerPac.Autib.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl
