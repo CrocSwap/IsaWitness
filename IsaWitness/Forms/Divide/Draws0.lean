@@ -1,0 +1,20 @@
+module
+public import IsaWitness.Forms.Divide.Table0
+public import IsaWitness.Forms.Kit.Draws.Table
+
+/-! Draw-safety facts (`drawsSafe_ok`) of the forms in `IsaWitness.Forms.Divide.Table0`
+(gen_draws.py; cycle-design S3 V2). -/
+
+set_option autoImplicit false
+namespace IsaWitness.Forms.Impl
+open IsaWitness.Std
+
+theorem Forms.Divide.Udiv.drawsSafe_ok :
+    Forms.Divide.Udiv.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
+theorem Forms.Divide.Sdiv.drawsSafe_ok :
+    Forms.Divide.Sdiv.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
+end IsaWitness.Forms.Impl
