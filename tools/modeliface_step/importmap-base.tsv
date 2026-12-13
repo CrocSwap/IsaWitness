@@ -1,6 +1,6 @@
 v10_module	replacements
 IsaWitness.Std.Base.Draw	-
-IsaWitness.Std.Base.Schema	IsaWitness.Base.Interface.FormSchema,IsaWitness.Base.Interface.Enum,IsaWitness.Base.Interface.FormClass,IsaWitness.Base.Interface.FormValid,IsaWitness.ModelIface.Interface.Vocab
+IsaWitness.Std.Base.Schema	IsaWitness.Base.Interface.FormSchema,IsaWitness.Base.Interface.Enum,IsaWitness.Base.Interface.FormClass,IsaWitness.Base.Interface.FormValid,IsaWitness.ModelIface.Core.Interface.Vocab
 IsaWitness.Std.Base.Readiness	IsaWitness.Base.Interface.Readiness
 IsaWitness.Std.Base.Features	IsaWitness.Base.Interface.Features
 IsaWitness.Std.Base.Readiness.Cycle	IsaWitness.Base.Interface.ReadinessCycle
