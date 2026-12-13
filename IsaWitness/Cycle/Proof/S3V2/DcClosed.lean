@@ -44,15 +44,27 @@ public class DcKit (canon : InventoryWitnesses) : Prop where
         ∃ alt0 ∈ (translate c (memOf sX) a va).alts, alt0.outcome = .ok pa attrs ng gp
   zeroBlock_of_gapCtx : ∀ {W : Footprint} {sX u : State},
     GapCtx canon W sX → ExecInvW W sX u → ZeroBlockWellFormed u.regs
-  zvaSize_eq : ∀ (r : Regs),
-    zvaSize r = 4 * 2 ^ (_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat
-  exec_el0_facts : ∀ {W : Footprint} {sX u : State},
-    ExecInvW W sX u →
-      u.regs.PSTATE.EL = EL0 ∧ noAArch32Above u.regs ∧
-      featureAt u.regs .FEAT_AA64EL0 = true ∧ SecurityEncodingValid u.regs ∧
-      u.regs.PSTATE.nRW = 0#1 ∧ featureAt u.regs .FEAT_TME = false
+
 
 public section
+
+private theorem zvaSize_eq (r : Regs) :
+    zvaSize r = 4 * 2 ^ (_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat := by
+  have e : ((4 : Int) * (2 : Int) ^
+      (((_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat : Nat) : Int)) =
+      ((4 * 2 ^ (_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat : Nat) : Int) := by
+    show (4 : Int) * (2 : Int) ^ (_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat = _
+    simp [Int.natCast_mul, Int.natCast_pow]
+  unfold zvaSize
+  dsimp only
+  rw [e, Sail.Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg _), Int.toNat_natCast]
+
+private theorem exec_el0_facts {W : Footprint} {sX u : State} (hu : ExecInvW W sX u) :
+    u.regs.PSTATE.EL = EL0 ∧ noAArch32Above u.regs ∧
+    featureAt u.regs .FEAT_AA64EL0 = true ∧ SecurityEncodingValid u.regs ∧
+    u.regs.PSTATE.nRW = 0#1 ∧ featureAt u.regs .FEAT_TME = false :=
+  ⟨hu.1.1.1.1.user.el0, hu.1.1.1.1.user.noAArch32Above, hu.1.1.1.1.user.aa64el0,
+   hu.1.1.1.1.user.securityEncoding, hu.1.1.1.1.user.aarch64, hu.1.1.2.1.1.2.1⟩
 
 private theorem dataMemoryBacked_of_gapCtx {canon : InventoryWitnesses}
     [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
@@ -160,14 +172,14 @@ theorem dcTranslate_contract {canon : InventoryWitnesses}
     DcTranslateContract W sX := by
   constructor
   · intro cr va size u hu
-    obtain ⟨h0, h32, h64, hv, hn, _⟩ := hK.exec_el0_facts hu
+    obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩, _⟩ :=
       hDc.dcConstruct_run cr h0 h32 h64 hv hn
     have htInv := hK.execInvW_same hr hm ht hu
     obtain ⟨c, hI⟩ := dcScope_of_fields hC htInv va acc hel hns hk hp
     exact dcTranslateOutcome_bind (canon := canon) hu size hrun hr hm ht hI
   · intro cr va size u hu
-    obtain ⟨h0, h32, h64, hv, hn, _⟩ := hK.exec_el0_facts hu
+    obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨_, ⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩⟩ :=
       hDc.dcConstruct_run cr h0 h32 h64 hv hn
     have htInv := hK.execInvW_same hr hm ht hu
@@ -183,7 +195,7 @@ theorem dcZero_scope {canon : InventoryWitnesses}
     (acc : AccessDescriptor) (hd : DcZeroDesc u.regs acc) :
     ∃ c, DcScope u va acc c ∧ acc.acctype = .AccessType_DCZero := by
   obtain ⟨s0, t0, hs0, hrun⟩ := hd
-  obtain ⟨h0, h32, h64, hv, hn, htme⟩ := hK.exec_el0_facts hu
+  obtain ⟨h0, h32, h64, hv, hn, htme⟩ := exec_el0_facts hu
   obtain ⟨hel, hns, hk, hz, hp⟩ := hDc.dcZero_fields hs0 hrun h0 h32 h64 hv hn htme
   obtain ⟨c, hI⟩ := dcScope_of_fields hC hu va acc hel hns hk hp
   exact ⟨c, hI, hz⟩
@@ -198,14 +210,14 @@ theorem dcZeroTranslate_contract {canon : InventoryWitnesses}
   obtain ⟨_, hI, _⟩ := dcZero_scope hC hu va acc hd
   exact dcTranslateOutcome_cache (canon := canon) hu hI size
 
-private theorem block_dvd {canon : InventoryWitnesses} [hK : DcKit canon]
+private theorem block_dvd
     {r : Regs} (h : ZeroBlockWellFormed r) :
     0 < zvaSize r ∧ zvaSize r ∣ 4096 := by
   let b := (_get_DCZID_EL0_Type_BS (Register.DCZID_EL0.get r)).toNat
   have e : zvaSize r = 2 ^ (2 + b) := by
-    rw [hK.zvaSize_eq, Nat.pow_add]
+    rw [zvaSize_eq, Nat.pow_add]
   have le : zvaSize r ≤ 2048 := by
-    rw [hK.zvaSize_eq]; exact h.1
+    rw [zvaSize_eq]; exact h.1
   rw [e] at le ⊢
   exact ⟨Nat.pow_pos (by decide), Nat.pow_dvd_pow 2
     ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp (show 2 ^ (2 + b) ≤ 2 ^ 12 by omega))⟩
@@ -219,8 +231,8 @@ private theorem block_fit {n pa : Nat} (hn : n ∣ 4096) (ha : n ∣ pa) (i : Na
 private theorem granuleBits_ge (t : TGx) : 12 ≤ granuleBits t := by
   cases t <;> decide
 
-private theorem zva_byte {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open] [hK : DcKit canon]
+private theorem zva_byte
+    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     {sX : State} (hb : DataMemoryBacked sX) {r : Regs}
     (hz : ZeroBlockWellFormed r) {x : BitVec 64} {c : Cfg} {a : Access}
     (cfg : cfgAt sX (Align_bits x (zvaSize r)) = some c) (hf : a.fetch = false)
@@ -229,7 +241,7 @@ private theorem zva_byte {canon : InventoryWitnesses}
     {pa : BitVec 56} {attrs : Attrs} {ng gp : Bool}
     (ok : alt.outcome = .ok pa.toNat attrs ng gp) (i : Nat) (hi : i < zvaSize r) :
     ZvaByteOK sX (pa + BitVec.ofNat 56 i) := by
-  obtain ⟨pos, dvd⟩ := block_dvd (canon := canon) hz
+  obtain ⟨pos, dvd⟩ := block_dvd hz
   have kept := hDc.offsetKept c _ _ _ _ _ _ _ _ mem ok
   have gran : 4096 ∣ 2 ^ granuleBits c.tgx :=
     Nat.pow_dvd_pow 2 (granuleBits_ge c.tgx)
@@ -289,7 +301,7 @@ theorem zvaStoreFrame_of_gapCtx {canon : InventoryWitnesses}
       · cases h.1.symm.trans hz
       · cases h.1.symm.trans hz
       · exact h.2
-    exact zva_byte (canon := canon) (dataMemoryBacked_of_gapCtx hC)
+    exact zva_byte (dataMemoryBacked_of_gapCtx hC)
       (hK.zeroBlock_of_gapCtx hC hu) (x := x) cfgX hf hw mem ok i hi
 
 /-- **S3 V2 `dcLeavesResV2_proved`**: cache translation contracts + DC ZVA store frame. -/
