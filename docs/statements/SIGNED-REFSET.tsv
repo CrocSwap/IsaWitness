@@ -9,6 +9,7 @@
 # The L2 re-sign (Doug D613, 2026-12-13 04:16Z): docs/statements/l2/, manifest l2/SHA256SUMS (sha256 61bf9cfb...).
 # Finding D616 (l2/FINDING-D616.md) RESOLVED by the SatValid re-sign D618 (Doug D651, 2026-12-13 08:12Z):
 # docs/statements/l2-D618/ (SatValid + RefConfig R1). Base C7 edits D643 signed (D651): docs/statements/base-D643/.
+# Prog data-only re-sign D623(e) (Doug D656, 2026-12-13 08:30Z): docs/statements/schema-D623e/ (diffs; no .lean).
 # Not yet signed: S7c (an open obligation).
 docs/statements/s1-summary.lean.txt	c092ec5c00355d8f1e7e8a37b9ced85379348596cfccdfdbb218d4e100909fa6	
 docs/statements/cycle-s3-s7.lean.txt	1c7cafd436ea0e5d483033b0e73165fd3b484f821e63a2d46d90690acc6bb955	
@@ -24,3 +25,6 @@ docs/statements/l2/D601-L2-generic.lean.txt	48df871fdc46b77ce5c3bfc165b997380b2f
 docs/statements/l2/D601-L2Sat-generic.lean.txt	c671c4e4508b7e816f6f4544d43b5514d3c068ae32bad844cc9c6b14c113ec8c	
 docs/statements/l2-D618/D601-L2Sat-generic-amend.lean.txt	e80555b583b94cce6651d4d13425da31331d7109c01fd33b213533c4f38e4f75	
 docs/statements/l2-D618/D601-RefConfigR1.lean.txt	6286fd571256e364d7cc2e4e97ddff13d8e6d5cf9a25d5bc7da6e58cb1e310eb	
+docs/statements/schema-D623e/FormSchema.diff	a2c6427b6c1479f6c7626cdbe58c7f5c966c2644d4128a5d9d3c9a71c504741d	
+docs/statements/schema-D623e/FormValid.diff	7f91c62505f084158ee7c5a61c844a05652e4179a4e20ea5f26999f750da9683	
+docs/statements/schema-D623e/vocabulary.diff	99fe0dd83556bca2b83637f62e8edc4fe7eb841864ce153268642052a9ea247a	
