@@ -1,0 +1,183 @@
+"""Generate Cycle [F] draft modules from l4-fidelity's refset (verbatim-extracted text).
+Usage: mkF.py OUTDIR   (writes OUTDIR/IsaWitness/Cycle/*.lean and OUTDIR/imports.txt)"""
+import os, re, sys
+RS = os.path.expanduser("~/fleet/sprint/rewrite/statements-refset-v2/")
+OLD = os.path.expanduser("~/fleet/sprint/launch-1/v10cold/")
+OUT = sys.argv[1]
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else "IsaWitness.Cycle"
+PRE = {"Vocab": """meta import Lean
+
+open Lean Elab Term Meta in
+/-- Enumerates the constructors of `IsaWitness.Std.Form` (from the old `Cycle.AllForms.Defs`; moves to Base or
+Tactics when lane-c/pipeline land it). -/
+local elab "gen_all_forms%" : term => do
+  let .inductInfo info ← getConstInfo ``IsaWitness.Std.Form
+    | throwError "expected inductive type IsaWitness.Std.Form"
+  let formTy := Lean.mkConst ``IsaWitness.Std.Form
+  let nilExpr := mkApp (Lean.mkConst ``List.nil [Lean.Level.zero]) formTy
+  let consFn := mkApp (Lean.mkConst ``List.cons [Lean.Level.zero]) formTy
+  let listExpr := info.ctors.foldr (fun ctor acc => mkApp2 consFn (Lean.mkConst ctor) acc) nilExpr
+  return listExpr
+"""}
+HDR = re.compile(r"^-- ===== (\S+) \(namespace (\S+)\) =====$")
+def sections(fn):
+    cur = None; out = []
+    for l in open(RS + fn).read().split("\n"):
+        m = HDR.match(l)
+        if m: cur = [m.group(1), m.group(2), []]; out.append(cur); continue
+        if cur: cur[2].append(l)
+    return out
+STMT = {"s4_fetchInstr_mapped": "S4Mapped", "s4_fetchInstr_fault": "S4Fault",
+        "s4_fetchInstr_pcAlignment": "S4PcAlignment", "s4_fetchInstr_illegalState": "S4IllegalState",
+        "s5_endOfInstruction": "S5EndOfInstruction", "s6_exceptionEntry_receipt": "S6Receipt",
+        "s6_exceptionEntry_far": "S6Far", "s7_classify_sound": "S7Sound", "s7_classify_complete": "S7Complete",
+        "s7_classify_decode_agrees": "S7DecodeAgrees", "s3ClassifiedFullV2": None}
+def topo(parts):
+    """Reorder (namespace-wrapped) section chunks so each declaration follows those it names."""
+    chunks = []
+    for part in parts:
+        head, rest = part.split("\n\n", 1)
+        ns = re.search(r"^namespace (\S+)$", head, re.M).group(1)
+        body = rest.rsplit(f"\n\nend {ns}", 1)[0]
+        cur = []
+        for blk in re.split(r"\n(?=/--|(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) )", body):
+            cur.append(blk)
+        # merge doc blocks with the following decl
+        decls = []; pend = ""
+        for b in cur:
+            if b.startswith("/--") and not re.search(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) ", b, re.M):
+                pend += b + "\n"; continue
+            decls.append((head, ns, pend + b)); pend = ""
+        chunks += decls
+    names = {}
+    for i, (h, ns, b) in enumerate(chunks):
+        m = re.search(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) (\S+)", b, re.M)
+        if m: names[m.group(1)] = i
+    tok = re.compile(r"[A-Za-z_][\w']*")
+    deps = {i: {names[t] for t in tok.findall(b) if t in names and names[t] != i} for i, (h, ns, b) in enumerate(chunks)}
+    order, seen = [], set()
+    def visit(i):
+        if i in seen: return
+        seen.add(i)
+        for j in sorted(deps[i]): visit(j)
+        order.append(i)
+    for i in range(len(chunks)): visit(i)
+    def head(i):
+        h, ns, b = chunks[i]
+        if "NotImpDefEnc" in b and not ns.endswith("SysGen") and "Proof.SysGen" not in h:
+            h += "\nopen IsaWitness.Std.Cycle.Proof.SysGen"
+        return h
+    return [f"{head(i)}\n\n{chunks[i][2].strip()}\n\nend {chunks[i][1]}\n" for i in order]
+DROPDEF = {"S3ClassifiedScopedV2"}
+def dropdefs(body):
+    out = []; skip = False
+    for l in body.split("\n"):
+        m = re.match(r"^(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev) (\S+)", l)
+        if m: skip = m.group(1) in DROPDEF
+        if skip and m and out and out[-1].endswith("-/"):
+            while out and not out[-1].startswith("/--"): out.pop()
+            if out: out.pop()
+        if skip and l == "": skip = False; continue
+        if not skip: out.append(l)
+    return "\n".join(out)
+def thm2prop(body):
+    """theorem NAME BINDERS : CONCL := …  ->  def STMT : Prop := ∀ BINDERS, CONCL"""
+    out = []; L = body.split("\n"); i = 0
+    while i < len(L):
+        m = re.match(r"^theorem (\S+)(.*)$", L[i])
+        if not m: out.append(L[i]); i += 1; continue
+        j = i; txt = [L[i]]
+        while not re.search(r":= …\s*$", txt[-1]): j += 1; txt.append(L[j])
+        i = j + 1
+        name = m.group(1); new = STMT.get(name, "DROP")
+        if new is None or new == "DROP":
+            # drop the theorem and its doc comment
+            while out and (out[-1].startswith("/--") or out[-1].startswith("  ") or out[-1].endswith("-/") or out[-1].startswith("`")):
+                if out[-1].startswith("/--"): out.pop(); break
+                out.pop()
+            continue
+        s = "\n".join(txt)[len("theorem " + name):]
+        s = re.sub(r"\s*:= …\s*$", "", s)
+        d = 0; k = None
+        for p, ch in enumerate(s):
+            if ch in "([{⦃": d += 1
+            elif ch in ")]}⦄": d -= 1
+            elif ch == ":" and d == 0 and s[p+1:p+2] != "=": k = p; break
+        binders, concl = s[:k].strip(), s[k+1:].strip()
+        out.append(f"def {new} : Prop :=")
+        out.append(f"  ∀ {binders},\n    {concl}" if binders else f"  {concl}")
+    return "\n".join(out)
+MODS = {  # module -> list of (refset file, source path) in order
+ "Vocab": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/AllForms/Defs.lean"),
+           ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs/Defs.lean"),
+           ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/DataMemory.lean"),
+           ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/OutcomeFootprint.lean"),
+           ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean")],
+ "Outcome": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/OutcomeDefs.lean"),
+             ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/Proof/S3Words.lean"),
+             ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/Proof/S3PartStmts.lean")],
+ "S3.Hyp": [("FILE", "new-card/S3Thin.lean", "/-- The S3 hypotheses with the canonical inventory", "/-- **Thin S3 ([F], Cycle).**", "IsaWitness.Std.Cycle.Proof")],
+ "S3.Scope": [("s3-scoped-v2.lean.txt", "*scope*")],
+ "S3.Scope+": [("OLD", "IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedEnc.lean", ["ExtraImpQS", "LandScopeQS"], "IsaWitness.Std.Cycle.Proof")],
+ "S3.V2": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean"),
+           ("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/Proof/S3ScopedV2.lean"),
+           ("FILE", "new-card/S3ThinV2.lean", "/-- **Thin S3 V2.** -/", "/-! ### Release.Signed", "IsaWitness.Std.Cycle.Proof")],
+ "S4": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S4Fetch.lean")],
+ "S5": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S5EndOfInstr.lean")],
+ "S6": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S6Exception.lean")],
+ "S7": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs.lean"),
+        ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S7Complete.lean"),
+        ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S7Classify.lean")],
+}
+V2OWN = {"IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean", "IsaWitness/Std/Cycle/Proof/S3ScopedV2.lean",
+         "IsaWitness/Std/Cycle/Proof/S3ClassifiedFullV2.lean",
+         "IsaWitness/Std/Cycle/AllForms/Defs.lean"}
+ORDER = ["Vocab", "Outcome", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
+DEPS = {"Vocab": [], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.Scope+": [("OLD", "IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedEnc.lean", ["ExtraImpQS", "LandScopeQS"], "IsaWitness.Std.Cycle.Proof")],
+ "S3.V2": ["S3.Scope"],
+        "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Vocab"]}
+secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
+oldimports = set()
+for mod in ORDER:
+    parts = []
+    ents = MODS[mod] + MODS.get(mod + "+", [])
+    for ent in ents:
+        if ent[0] == "OLD":
+            _, f, want, ns = ent; L = open(OLD + f).read().split("\n"); got = []
+            for i, l in enumerate(L):
+                m = re.match(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) (\S+)", l)
+                if m and m.group(1) in want:
+                    a = i
+                    while a > 0 and (L[a-1].startswith("/--") or (L[a-1] and not L[a-1].startswith(("def", "@[", "theorem")) and got is not None and L[a-1].strip().endswith("-/"))): a -= 1
+                    b = i
+                    while b < len(L) and L[b] != "": b += 1
+                    got.append("\n".join(L[a:b]))
+            parts.append(f"-- source: {f} (old tree; missing from the refset closure)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof IsaWitness.Std.Cycle.Proof.SysGen\n\n" + "\n\n".join(got) + f"\n\nend {ns}\n")
+            continue
+        if ent[0] == "FILE":
+            _, f, a, b, ns = ent; T = open(RS + f).read(); body = T[T.index(a):T.index(b)].rstrip()
+            parts.append(f"-- source: {f} (l4-fidelity thin draft)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof\n\n{body}\n\nend {ns}\n")
+            continue
+        fn, src = ent
+        for path, ns, lines in secs[fn]:
+            if (src == "*scope*" and path not in V2OWN) or path == src:
+                p = OLD + path
+                if os.path.exists(p):
+                    for l in open(p):
+                        m = re.match(r"^(?:public )?import (?:all )?(\S+)", l)
+                        if m and not m.group(1).startswith("IsaWitness.Std.Cycle"): oldimports.add(m.group(1))
+                opens = [l[3:] for l in lines if l.startswith("-- open ")]
+                body = "\n".join(l for l in lines if not l.startswith("-- open "))
+                body = thm2prop(dropdefs(body)).strip("\n")
+                parts.append(f"-- source: {path}\nnamespace {ns}\n" + "\n".join(opens) + "\n\n" + body + f"\n\nend {ns}\n")
+    if mod == "S3.Scope": parts = topo(parts)
+    imps = "\n".join(f"public import {PREFIX}.{d}" for d in DEPS[mod]) or "public import CycleDeps"
+    txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
+           f"module\n{imps}\n{PRE.get(mod, '')}\n@[expose] public section\n\n/-! # Cycle.{mod}: foundational (statements only; text verbatim from the\n"
+           f"signed-statement reference set, theorems restated as `Prop`s). -/\n\nset_option autoImplicit false\n\n"
+           + "\n".join(parts))
+    p = os.path.join(OUT, *PREFIX.split("."), *mod.split(".")) + ".lean"
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(txt)
+    print(mod, txt.count("\n"), "lines")
+open(os.path.join(OUT, "imports.txt"), "w").write("\n".join(sorted(oldimports)) + "\n")
+print(len(oldimports), "old non-Cycle imports")
