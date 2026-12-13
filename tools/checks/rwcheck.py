@@ -46,6 +46,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
                         checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
+  C13 duplicate         (D820) a module the candidate adds or changes declares no fully qualified name that another
+                        module also declares (textual scan: namespaces, _root_, private and anonymous skipped)
   C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
                         def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
                         to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
@@ -600,6 +602,7 @@ def static_checks(repo, ref, base, ns_text=None):
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
     signed_check(repo, ref, tree, found, v, facts)
     instance_check(tree, ns, found, v, facts)
+    duplicate_names(tree, code, locals().get("old"), v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -859,6 +862,68 @@ def model_tooling(tree, tooling):
         if not more:
             return out
         out |= more
+
+
+NAMED_DECL = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|"
+                        r"scoped)[ \t]+)*(theorem|lemma|def|abbrev|structure|inductive|class|opaque|axiom|instance|"
+                        r"shim_fact)[ \t]+([^\s:({\[]+)")
+SCOPE = re.compile(r"^(namespace|section|end)(?:[ \t]+([^\s]+))?[ \t]*$")
+
+
+def declared_names(text):
+    """Fully qualified names a module declares, from a textual scan (D820): top-level (unindented) declarations
+    with an explicit name, prefixed by the enclosing `namespace`s; `_root_.` resets the prefix; private
+    declarations (module-local in Lean) and anonymous instances are skipped."""
+    text = re.sub(r"/-.*?-/", "", text, flags=re.S)
+    scopes, out = [], set()
+    for line in text.split("\n"):
+        line = line.split("--")[0].rstrip()
+        if not line or line[0].isspace():
+            continue
+        sc = SCOPE.match(line)
+        if sc:
+            kind, name = sc.groups()
+            if kind == "namespace" and name:
+                scopes.append(("ns", name.split(".")))
+            elif kind == "section":
+                scopes.append(("sec", []))
+            elif scopes:
+                scopes.pop()
+            continue
+        m = NAMED_DECL.match(line)
+        if not m or "private" in re.sub(r"@\[[^\]]*\]", " ", line[:m.start(1)]).split():
+            continue
+        name = m.group(2)
+        if m.group(1) == "instance" and (name.startswith(("(", "[", "{", ":")) or name in {"where", ":="}):
+            continue
+        if name.startswith("_root_."):
+            out.add(name[len("_root_."):])
+        else:
+            out.add(".".join([c for kind, comps in scopes for c in comps] + [name]))
+    return out
+
+
+def duplicate_names(tree, code, old, v, facts):
+    """C13 duplicate (D820, Doug): a module changed or added by the candidate may not declare a fully qualified name
+    that another module of the tree also declares (two such modules fail together in one import closure).
+    Duplicates only among modules unchanged since base are reported as a fact, not a violation."""
+    t0 = time.monotonic()
+    names = {m: declared_names(tree.source(m)) for m in code}
+    owners = collections.defaultdict(set)
+    for m, ns_ in names.items():
+        for n in ns_:
+            owners[n].add(m)
+    changed = {m for m in code if old is None or old.modules.get(m, (None, None))[1] != tree.modules[m][1]}
+    dups = {n: ms for n, ms in owners.items() if len(ms) > 1}
+    bad = sorted((n, ms) for n, ms in dups.items() if ms & changed)
+    for n, ms in bad[:50]:
+        v["C13 duplicate"].append(f"{n}: declared in {', '.join(sorted(ms))}")
+    if len(bad) > 50:
+        v["C13 duplicate"].append(f"... {len(bad) - 50} more duplicated name(s)")
+    facts["duplicate names (C13)"] = (f"{sum(len(x) for x in names.values())} names in {len(code)} modules, "
+                                       f"{len(bad)} duplicated by changed modules, "
+                                       f"{len(dups) - len(bad)} pre-existing among unchanged modules; "
+                                       f"{time.monotonic() - t0:.2f} s")
 
 
 def instance_check(tree, ns, found, v, facts):
