@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Reversal.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Reversal.Rev32.raiseKinds_seeFree :
     ∀ k ∈ Forms.Reversal.Rev32.data.raiseKinds,
@@ -29,4 +30,5 @@ theorem Forms.Reversal.Rev.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SubtractPointer.Subps.drawsSafe_ok :
     Forms.SubtractPointer.Subps.data.AllProgs (·.DrawsSafe) := by
@@ -17,4 +18,5 @@ theorem Forms.SubtractPointer.Subp.drawsSafe_ok :
     Forms.SubtractPointer.Subp.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

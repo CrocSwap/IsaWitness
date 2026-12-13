@@ -8,6 +8,7 @@ public import IsaWitness.Forms.SubtractPointer.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SubtractPointer.Subps.raiseKinds_seeFree :
     ∀ k ∈ Forms.SubtractPointer.Subps.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.SubtractPointer.Subp.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

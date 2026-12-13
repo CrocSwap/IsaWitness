@@ -8,6 +8,7 @@ public import IsaWitness.Forms.LogicalShift.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.LogicalShift.Orn.raiseKinds_seeFree :
     ∀ k ∈ Forms.LogicalShift.Orn.data.raiseKinds,
@@ -49,4 +50,5 @@ theorem Forms.LogicalShift.Orr.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

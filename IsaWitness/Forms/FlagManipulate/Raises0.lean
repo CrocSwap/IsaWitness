@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.FlagManipulate.Cfinv.raiseKinds_ok :
     Forms.FlagManipulate.Cfinv.data.AllProgs
@@ -34,4 +35,5 @@ theorem Forms.FlagManipulate.Rmif.raiseKinds_ok :
       (·.Raises Forms.FlagManipulate.Rmif.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

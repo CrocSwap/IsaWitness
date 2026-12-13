@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Cssc.Umin.raiseKinds_ok :
     Forms.Cssc.Umin.data.AllProgs
@@ -44,4 +45,5 @@ theorem Forms.Cssc.Umax.raiseKinds_ok :
       (·.Raises Forms.Cssc.Umax.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

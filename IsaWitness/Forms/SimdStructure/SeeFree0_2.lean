@@ -8,6 +8,7 @@ public import IsaWitness.Forms.SimdStructure.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdStructure.Ld2Lane.raiseKinds_seeFree :
     ∀ k ∈ Forms.SimdStructure.Ld2Lane.data.raiseKinds,
@@ -69,4 +70,5 @@ theorem Forms.SimdStructure.Ld3Replicate.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

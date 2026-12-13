@@ -8,6 +8,7 @@ public import IsaWitness.Forms.VectorLogical.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorLogical.FmovImmediate.raiseKinds_seeFree :
     ∀ k ∈ Forms.VectorLogical.FmovImmediate.data.raiseKinds,
@@ -24,4 +25,5 @@ theorem Forms.VectorLogical.OrrImm.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

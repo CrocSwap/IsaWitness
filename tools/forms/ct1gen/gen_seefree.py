@@ -30,13 +30,13 @@ for p in sorted(glob.glob(os.path.join(W, "IsaWitness/Forms/*/Raises*.lean"))):
     out = ["module", f"public import {table}", "",
            f"/-! See-free raise kinds of the forms in `{table}`",
            "(gen_seefree.py): the `hk` premise of Cycle `CensusSee.form_seeFree`.",
-           "-/", "", "set_option autoImplicit false", "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", ""]
+           "-/", "", "set_option autoImplicit false", "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", "public section", ""]
     for f in keep:
         out += [f"theorem {f}.raiseKinds_seeFree :",
                 f"    ∀ k ∈ {f}.data.raiseKinds,",
                 "      k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by",
                 "  decide", ""]
-    out += ["end IsaWitness.Forms.Impl", ""]
+    out += ["end", "end IsaWitness.Forms.Impl", ""]
     q = os.path.join(os.path.dirname(p), f"SeeFree{k}.lean")
     open(q, "w").write("\n".join(out))
     made.append(q[len(W) + 1:-5].replace("/", "."))

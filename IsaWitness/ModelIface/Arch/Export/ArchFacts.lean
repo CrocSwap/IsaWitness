@@ -148,6 +148,14 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Proof.FetchPhysical
+public import IsaWitness.ModelIface.Arch.LoadStore.Pair
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreCross
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePair
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairU
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreProof
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public section
 /-!
 # IsaWitness.ModelIface.Arch.Export.ArchFacts
@@ -542,11 +550,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Fetch.V22.Facts where
   translate_ok_gp := @IsaWitness.Std.UserView.translate_ok_gp hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.LoadStore.Pair in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.LoadStore.Pair.Facts where
-  bigEndian_run := @Facts.bigEndian_run hMF hO
+  bigEndian_run := @IsaWitness.Std.LdstKit.bigEndian_run hMF hPR
 
 open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.Atomic in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -622,20 +629,78 @@ IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.ReadPlanCore.Facts where
   readPlan_entry_mem := @Facts.readPlan_entry_mem hMF hO
   readPlan_length := @Facts.readPlan_length hMF hO
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreCross in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreCross.Facts where
-  devpage2_run := @Facts.devpage2_run hMF hO
-  valid_of_okResult := @Facts.valid_of_okResult hMF hO
+  devpage2_run := @IsaWitness.Std.Mem.Store.devpage2_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  valid_of_okResult := @IsaWitness.Std.Mem.Store.valid_of_okResult hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreLocal in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts where
-  okResult_update_leaf := @Facts.okResult_update_leaf hMF hO
-  reads_acc_irrel := @Facts.reads_acc_irrel hMF hO
-  translate_after_updates := @Facts.translate_after_updates hMF hO
+  okResult_update_leaf := @IsaWitness.Std.Mem.Store.okResult_update_leaf hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  reads_acc_irrel := @IsaWitness.Std.Mem.Store.reads_acc_irrel hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  translate_after_updates := @IsaWitness.Std.Mem.Store.translate_after_updates hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
 open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreOrd in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -643,63 +708,291 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts where
   memSet2_alignedTransfer_run := @Facts.memSet2_alignedTransfer_run hMF hO
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StorePair in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts where
-  FrameOk_undefBV := @Facts.FrameOk_undefBV hMF hO
-  addInt_natCast := @Facts.addInt_natCast hMF hO
-  applyUpdate_isSome := @Facts.applyUpdate_isSome hMF hO
-  byte_extract := @Facts.byte_extract hMF hO
-  inQuantity16_of := @Facts.inQuantity16_of hMF hO
-  inQuantity16_of_aligned := @Facts.inQuantity16_of_aligned hMF hO
-  inScope_transport := @Facts.inScope_transport hMF hO
-  memOf_applyUpdate := @Facts.memOf_applyUpdate hMF hO
-  memSet2_pairQ_run := @Facts.memSet2_pairQ_run hMF hO
-  runVal_regs := @Facts.runVal_regs hMF hO
-  storeBytes_eq_range := @Facts.storeBytes_eq_range hMF hO
-  storeBytes_getElem?_out := @Facts.storeBytes_getElem?_out hMF hO
-  storePair_run := @Facts.storePair_run hMF hO
+  FrameOk_undefBV := @IsaWitness.Std.Mem.Store.FrameOk.undefBV hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  addInt_natCast := @IsaWitness.Std.Mem.Store.addInt_natCast hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  applyUpdate_isSome := @IsaWitness.Std.Mem.Store.applyUpdate_isSome hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  byte_extract := @IsaWitness.Std.Mem.Store.byte_extract hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  inQuantity16_of := @IsaWitness.Std.Mem.Store.inQuantity16_of hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  inQuantity16_of_aligned := @IsaWitness.Std.Mem.Store.inQuantity16_of_aligned hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  inScope_transport := @IsaWitness.Std.Mem.Store.inScope_transport hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  memOf_applyUpdate := @IsaWitness.Std.Mem.Store.memOf_applyUpdate hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  memSet2_pairQ_run := @IsaWitness.Std.Mem.Store.memSet2_pairQ_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  runVal_regs := @IsaWitness.Std.Mem.Store.runVal_regs hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  storeBytes_eq_range := @IsaWitness.Std.Mem.Store.storeBytes_eq_range hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  storeBytes_getElem?_out := @IsaWitness.Std.Mem.Store.storeBytes_getElem?_out hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  storePair_run := @IsaWitness.Std.Mem.Store.storePair_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StorePairU in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePairU.Facts where
-  memSet2_unalignedPairQ_run := @Facts.memSet2_unalignedPairQ_run hMF hO
+  memSet2_unalignedPairQ_run := @IsaWitness.Std.Mem.Store.memSet2_unalignedPairQ_run hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreProof in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts where
-  FrameOk_undefConstraint := @Facts.FrameOk_undefConstraint hMF hO
-  FrameOk_undefPMRS := @Facts.FrameOk_undefPMRS hMF hO
-  ReadPost_before := @Facts.ReadPost_before hMF hO
-  ReadPost_cast := @Facts.ReadPost_cast hMF hO
-  Runs_ofOk := @Facts.Runs_ofOk hMF hO
-  StoreAcc_be := @Facts.StoreAcc_be hMF hO
-  StorePost_before := @Facts.StorePost_before hMF hO
-  byte_eq := @Facts.byte_eq hMF hO
-  castWidth_eq_cast := @Facts.castWidth_eq_cast hMF hO
-  extractLsb'_castWidth := @Facts.extractLsb'_castWidth hMF hO
-  frame_bigEndState := @Facts.frame_bigEndState hMF hO
-  frame_bump := @Facts.frame_bump hMF hO
-  frame_skip := @Facts.frame_skip hMF hO
-  isAligned1_of := @Facts.isAligned1_of hMF hO
-  physMemWrite_run := @Facts.physMemWrite_run hMF hO
-  runs_map := @Facts.runs_map hMF hO
-  sailMemWrite_run := @Facts.sailMemWrite_run hMF hO
-  slice_ne := @Facts.slice_ne hMF hO
-  storeSingle_run := @Facts.storeSingle_run hMF hO
+  FrameOk_undefConstraint := @IsaWitness.Std.Mem.Store.FrameOk.undefConstraint hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  FrameOk_undefPMRS := @IsaWitness.Std.Mem.Store.FrameOk.undefPMRS hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  ReadPost_before := @IsaWitness.Std.Mem.Store.ReadPost.before hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  ReadPost_cast := @IsaWitness.Std.Mem.Store.ReadPost.cast hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  Runs_ofOk := @IsaWitness.Std.Mem.Store.Runs.ofOk hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  StoreAcc_be := @IsaWitness.Std.Mem.Store.StoreAcc.be hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  StorePost_before := @IsaWitness.Std.Mem.Store.StorePost.before hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  byte_eq := @IsaWitness.Std.Mem.Store.byte_eq hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  castWidth_eq_cast := @IsaWitness.Std.Mem.Store.castWidth_eq_cast hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  extractLsb'_castWidth := @IsaWitness.Std.Mem.Store.extractLsb'_castWidth hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  frame_bigEndState := @IsaWitness.Std.Mem.Store.frame_bigEndState hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  frame_bump := @IsaWitness.Std.Mem.Store.frame_bump hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  frame_skip := @IsaWitness.Std.Mem.Store.frame_skip hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  isAligned1_of := @IsaWitness.Std.Mem.Store.isAligned1_of hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  physMemWrite_run := @IsaWitness.Std.Mem.Store.physMemWrite_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  runs_map := @IsaWitness.Std.Mem.Store.runs_map hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  sailMemWrite_run := @IsaWitness.Std.Mem.Store.sailMemWrite_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  slice_ne := @IsaWitness.Std.Mem.Store.slice_ne hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  storeSingle_run := @IsaWitness.Std.Mem.Store.storeSingle_run hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreUnaligned in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts where
-  alignmentEnforced_det := @Facts.alignmentEnforced_det hMF hO
-  isAligned1_false := @Facts.isAligned1_false hMF hO
-  memSet2_unalignedQ_run := @Facts.memSet2_unalignedQ_run hMF hO
-  runs_of_runVal := @Facts.runs_of_runVal hMF hO
-  unalignedFaults_run := @Facts.unalignedFaults_run hMF hO
+  alignmentEnforced_det := @IsaWitness.Std.Mem.Store.alignmentEnforced_det hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  isAligned1_false := @IsaWitness.Std.Mem.Store.isAligned1_false hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  memSet2_unalignedQ_run := @IsaWitness.Std.Mem.Store.memSet2_unalignedQ_run hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  runs_of_runVal := @IsaWitness.Std.Mem.Store.runs_of_runVal hMF hTranslateInternalL2TopAddr
+      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
+      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
+      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
+      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  unalignedFaults_run := @IsaWitness.Std.Mem.Store.unalignedFaults_run hMF
+      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Shadow.DebugLimit.Facts where
@@ -865,6 +1158,7 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Proof.FetchPhysical.Facts where
   physMemRead4_ok := @IsaWitness.Std.Translate.Proof.physMemRead4_ok hMF
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePost.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts]
@@ -886,7 +1180,6 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Fetch.FetchControl.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Fetch.FetchTransport.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Fetch.FetchWord.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.LoadStore.Pair.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.Atomic.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ExclusivePayload.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadRead2.Facts]
@@ -895,13 +1188,7 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.MemReadPair.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.PlanLocality.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ReadPlanCore.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreCross.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreLocal.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreOrd.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StorePair.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StorePairU.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreProof.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreUnaligned.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.SysTableRows.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.AFDB.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.Igp.Facts]

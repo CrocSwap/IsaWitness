@@ -8,6 +8,7 @@ public import IsaWitness.Forms.VectorPermute.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorPermute.Zip1.raiseKinds_seeFree :
     ∀ k ∈ Forms.VectorPermute.Zip1.data.raiseKinds,
@@ -44,4 +45,5 @@ theorem Forms.VectorPermute.Uzp2.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

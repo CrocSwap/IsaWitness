@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Bitfield.Bfm.drawsSafe_ok :
     Forms.Bitfield.Bfm.data.AllProgs (·.DrawsSafe) := by
@@ -21,4 +22,5 @@ theorem Forms.Bitfield.Ubfm.drawsSafe_ok :
     Forms.Bitfield.Ubfm.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

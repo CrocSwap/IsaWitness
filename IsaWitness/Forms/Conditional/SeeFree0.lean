@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Conditional.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Conditional.CcmpReg.raiseKinds_seeFree :
     ∀ k ∈ Forms.Conditional.CcmpReg.data.raiseKinds,
@@ -49,4 +50,5 @@ theorem Forms.Conditional.CcmnReg.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

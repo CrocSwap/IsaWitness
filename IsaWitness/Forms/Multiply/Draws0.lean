@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Multiply.Madd.drawsSafe_ok :
     Forms.Multiply.Madd.data.AllProgs (·.DrawsSafe) := by
@@ -33,4 +34,5 @@ theorem Forms.Multiply.Msub.drawsSafe_ok :
     Forms.Multiply.Msub.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl
