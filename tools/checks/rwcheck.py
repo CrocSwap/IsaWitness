@@ -48,6 +48,10 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
   C13 duplicate         (D820) a module the candidate adds or changes declares no fully qualified name that another
                         module also declares (textual scan: namespaces, _root_, private and anonymous skipped)
+  C14 reachability      (D870) every module the candidate adds or changes is imported (transitively) by Release.Signed
+                        or by some *.Export.* module, or is run by an active gen/GENERATORS.tsv command
+  C15 banned-tactic     (D874) no module of our code uses sorry, native_decide or bv_decide, or names the axiom
+                        Lean.ofReduceBool (comments and string literals stripped)
   C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
                         def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
                         to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
@@ -61,7 +65,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         A725 core, else x2.3, the worst measured X925->A725 factor)
   C5 cold-budget        predicted cold build from recorded A725 times and the import DAG: critical path, total over
                         the A725-equivalent capacity, and a simulated schedule on 10 X925 (at the smallest measured
-                        speedup, 1.5x) + 10 A725 cores (D579), each <= 600 s
+                        speedup, 1.5x) + 10 A725 cores (D579), each <= 600 s; scaled by the cold calibration (D814);
+                        scheduled over the shipped cone only (D870: Release.Signed + every *.Export.* module + imports)
 
 Not modules (DATA_PATHS): `.lean` files under inputs/, model/sources/, gen/ or tools/, any lakefile.lean, and symlinks
 (the model's Sail links point at vendor/lean-sail). They are generator inputs and data, never built.
@@ -327,6 +332,19 @@ def nonrfl_theorems(body):
             if words:
                 names.add(".".join([x for x in stack if x] + [words[0].removeprefix("_root_.")]))
     return names
+
+
+SHIPPED_ROOT = "IsaWitness.Release.Signed"   # D870 (Doug): the shipped product is this module's import cone ...
+
+
+def shipped_cone(tree):
+    """... plus the cone of every module with an `Export` name component (*.Export.*), D870. Returns the cone and the
+    roots; generator-run modules are added by the caller where it matters (C14)."""
+    roots = sorted(m for m in tree.modules if m == SHIPPED_ROOT or "Export" in m.split("."))
+    cone = set(roots)
+    for m in roots:
+        cone |= import_closure(tree, m)
+    return cone, roots
 
 
 def import_closure(tree, m):
@@ -603,6 +621,8 @@ def static_checks(repo, ref, base, ns_text=None):
     signed_check(repo, ref, tree, found, v, facts)
     instance_check(tree, ns, found, v, facts)
     duplicate_names(tree, code, locals().get("old"), v, facts)
+    reachability(repo, ref, tree, code, locals().get("old"), v, facts)
+    banned_tactics(tree, code, v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -924,6 +944,85 @@ def duplicate_names(tree, code, old, v, facts):
                                        f"{len(bad)} duplicated by changed modules, "
                                        f"{len(dups) - len(bad)} pre-existing among unchanged modules; "
                                        f"{time.monotonic() - t0:.2f} s")
+
+
+def reachability(repo, ref, tree, code, old, v, facts):
+    """C14 reachability (D870, Doug): every module the candidate adds or changes is in the shipped cone (the import
+    closure of Release.Signed and of every *.Export.* module), so dead code is deleted, not parked. A module an active
+    gen/GENERATORS.tsv regeneration command names (run, not imported) counts as reached. Unreached modules the candidate
+    does not touch are reported as a fact (the D870 prune removes them)."""
+    t0 = time.monotonic()
+    cone, roots = shipped_cone(tree)
+    if SHIPPED_ROOT not in tree.modules:
+        facts["reachability (C14)"] = f"{SHIPPED_ROOT} not in the tree; not judged"
+        return
+    cmds = " ".join(r.get("regeneration_command", "") for r in active_generators(repo, ref)["active"])
+    run = {m for m in code if m in cmds or tree.modules[m][0] in cmds}
+    for m in sorted(run - cone):
+        cone |= {m} | import_closure(tree, m)
+    changed = {m for m in code if old is None or old.modules.get(m, (None, None))[1] != tree.modules[m][1]}
+    bad = sorted(m for m in changed if m not in cone)
+    for m in bad[:50]:
+        v["C14 reachability"].append(f"{m}: imported by neither {SHIPPED_ROOT} nor any *.Export.* module "
+                                     f"(wire it through an Export module, or delete it)")
+    if len(bad) > 50:
+        v["C14 reachability"].append(f"... {len(bad) - 50} more")
+    dead = sorted(m for m in code if m not in cone)
+    facts["reachability (C14)"] = (f"{len(roots)} roots, {len(cone & code)} of {len(code)} modules shipped, "
+                                   f"{len(bad)} unreached changed, {len(dead) - len(bad)} unreached unchanged; "
+                                   f"{time.monotonic() - t0:.2f} s")
+
+
+BANNED_TOKEN = re.compile(r"(?<![\w.'])(sorry|native_decide|bv_decide)(?![\w'!?])|\bLean\.ofReduceBool\b")
+
+
+def strip_comments_strings(text):
+    """Lean source with comments (`--`, nested `/- -/`, doc comments) and string literals blanked; newlines kept."""
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        c = text[i]
+        if depth:
+            if text.startswith("/-", i):
+                depth += 1; i += 2
+            elif text.startswith("-/", i):
+                depth -= 1; i += 2
+            else:
+                out.append("\n" if c == "\n" else " "); i += 1
+        elif text.startswith("/-", i):
+            depth = 1; i += 2
+        elif text.startswith("--", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif c == "'" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'!?.")) and \
+                re.match(r"'(?:\\.|[^\\'\n])'", text[i:i + 4]):
+            j = text.index("'", i + 1 + (text[i + 1] == "\\") + 1)   # a char literal such as '"' or '\''
+            out.append("' '"); i = j + 1
+        elif c == '"':
+            i += 1
+            while i < n and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+            out.append('""')
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
+def banned_tactics(tree, code, v, facts):
+    """C15 banned-tactic (D874, Doug's hard rule): no module of our code uses `sorry`, `native_decide` or `bv_decide`,
+    or names the axiom Lean.ofReduceBool, outside comments and string literals."""
+    t0 = time.monotonic()
+    hits = []
+    for m in sorted(code):
+        raw = tree.source(m)
+        if not any(w in raw for w in ("sorry", "native_decide", "bv_decide", "ofReduceBool")):
+            continue                                   # no candidate token at all: skip the strip (cost)
+        body = strip_comments_strings(raw)
+        for k, line in enumerate(body.splitlines(), 1):
+            for x in BANNED_TOKEN.finditer(line):
+                hits.append(f"{m}:{k}: {x.group(0)}")
+    v["C15 banned-tactic"] += hits[:50] + ([f"... {len(hits) - 50} more"] if len(hits) > 50 else [])
+    facts["banned tactics (C15)"] = f"{len(hits)} use(s) in {len(code)} modules; {time.monotonic() - t0:.2f} s"
 
 
 def instance_check(tree, ns, found, v, facts):
@@ -1384,11 +1483,15 @@ def fifo_schedule(mods, deps, cost):
 def budget_checks(tree, times, v):
     """C4 on every built module (code and vendored model). C5 (D814) on our code only: the vendored Sail model is a
     prebuilt dependency, so the schedule starts with its oleans built (its modules cost 0); the simulated schedule
-    is scaled by COLD_CAL to predict real wall seconds."""
-    mods = sorted(tree.modules)
-    missing = [m for m in mods if m not in times]
+    is scaled by COLD_CAL to predict real wall seconds. D870 (Doug): C5 schedules only the shipped cone (Release.Signed
+    and every *.Export.* module, with their imports); C4 still covers every module."""
+    allmods = sorted(tree.modules)
+    missing = [m for m in allmods if m not in times]
     v["C4 module-time"] += [f"{m}: no recorded build time for its current build key" for m in missing]
-    v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in mods if times.get(m, 0) > MODULE_MAX_S]
+    v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in allmods if times.get(m, 0) > MODULE_MAX_S]
+    shipped, _ = shipped_cone(tree)
+    mods = sorted(shipped) if SHIPPED_ROOT in tree.modules else allmods
+    unshipped = sum(times.get(m, 0.0) for m in allmods if m not in shipped and tree.kind(m) != "vendored-model")
     deps = {m: [d for d, _ in tree.imports[m] if d in tree.modules] for m in mods}
     cost = {m: times.get(m, 0.0) for m in mods}
     model = {m for m in mods if tree.kind(m) == "vendored-model"}
@@ -1408,9 +1511,13 @@ def budget_checks(tree, times, v):
     while end:
         chain.append(end)
         end = max(deps[end], key=lambda d: finish[d], default=None)
-    return {"modules with a time": len(mods) - len(missing), "modules over 60 s": sum(1 for m in mods if cost[m] > MODULE_MAX_S),
-            "slowest module": f"{max(cost.values(), default=0):.1f} s",
-            "total build time": f"{total:.0f} A725 core-s (vendored model, prebuilt for C5: {model_total:.0f} more)",
+    every = [times.get(m, 0.0) for m in allmods]
+    return {"modules with a time": len(allmods) - len(missing),
+            "modules over 60 s": sum(1 for x in every if x > MODULE_MAX_S),
+            "slowest module": f"{max(every, default=0):.1f} s",
+            "C5 scope (D870)": f"{len(mods)} of {len(allmods)} modules shipped (Release.Signed + *.Export.* cones); "
+                               f"{unshipped:.0f} A725 core-s of our code outside it",
+            "total build time": f"{total:.0f} A725 core-s shipped (vendored model, prebuilt for C5: {model_total:.0f} more)",
             f"total / {capacity:g} A725-equivalent cores": f"{total / capacity:.0f} s",
             "critical path": f"{critical:.0f} A725-s over {len(chain)} modules",
             "simulated cold build": f"{makespan:.0f} s (schedule {sim:.0f} s x calibration {COLD_CAL:.4f}, D814)",
