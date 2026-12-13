@@ -133,10 +133,12 @@ private theorem preserves_bind {α β : Type} {m : SailM α} {k : α → SailM �
 omit hMF in
 set_option maxRecDepth 8192 in
 private theorem sysOpsWrite_dcZva (el : BitVec 2) (t : Int) :
-    AArch64_AutoGen_SysOpsWrite el (integer_subrange (↑(1 : Nat)) 1 0) (integer_subrange (↑(3 : Nat)) 2 0)
+    AArch64_AutoGen_SysOpsWrite el (integer_subrange (↑(1 : Nat)) 1 0)
+      (integer_subrange (↑(3 : Nat)) 2 0)
       (integer_subrange (↑(7 : Nat)) 3 0) (integer_subrange (↑(1 : Nat)) 2 0)
       (integer_subrange (↑(4 : Nat)) 3 0) t =
-    DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc el (integer_subrange (↑(1 : Nat)) 1 0) (integer_subrange (↑(3 : Nat)) 2 0)
+    DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc el (integer_subrange (↑(1 : Nat)) 1 0)
+      (integer_subrange (↑(3 : Nat)) 2 0)
       (integer_subrange (↑(7 : Nat)) 3 0) (integer_subrange (↑(1 : Nat)) 2 0)
       (integer_subrange (↑(4 : Nat)) 3 0) t := by
   rfl
