@@ -13,7 +13,9 @@ public import IsaWitness.Cycle.Interface.Vocab
 [F], NEW (SPRINT-90, D809/D698, cycle-design): the 17 model-stepping lemmas of the v10 Leak modules
 split by D696 (Fault.ByteStore, Fault.QuantityV3, Fault.StoreLoop, FetchND.Fetch, FetchND.MappedV3),
 statements
-verbatim; the V2 and V3 copies of a lemma carry a V2/V3 suffix. `cutRegs s` is
+verbatim; the V2 and V3 copies of a lemma carry a V2/V3 suffix; the V3 copies use the V3
+`NoData`/`EvOK`
+(`FetchND.V3`, over `dataVATraceV3`) as in v10 MappedV3. `cutRegs s` is
 inlined (D821). Cycle consumes the class; Step
 supplies the instance. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -158,12 +160,12 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.Facts : Prop where
   memReadN : ∀ {n vasize pa_size : Nat} {ts : Type}
     (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak) (h : isExplicitV3
         req.access_kind = false),
-    NoData (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _)
+    FetchND.V3.NoData (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _)
   physMemReadNV3 : ∀ (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor)
     (ti : Option TranslationInfo) (hk : isExplicitV3 (AccessDescriptor_to_Access_kind accdesc) =
         false)
     (hmm : isMMIO desc.paddress.address.toNat = false),
-    NoData (PhysMemRead desc size accdesc ti)
+    FetchND.V3.NoData (PhysMemRead desc size accdesc ti)
   ifetch_kind_nonExplicitV3 : ∀ {acc : AccessDescriptor} (access : accessOf acc true = fetchAccess),
     isExplicitV3 (AccessDescriptor_to_Access_kind acc) = false
   fetchMemory_evV3 : ∀ (s : State) (va : BitVec 64) (acc : AccessDescriptor)
@@ -173,13 +175,14 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.Facts : Prop where
     (translateRead : ∀ st, Frame s st →
       ∃ d u, AArch64_TranslateAddress va acc true 4 st = .ok d u ∧
         d.fault.statuscode = Fault.Fault_None ∧ Register.SPESampleInFlight.get u.regs = false ∧
-        EvOK st u ∧
+        FetchND.V3.EvOK st u ∧
         ∀ v, Frame u v →
           Runs (PhysMemRead d 4 acc none) v (fun p t =>
-            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK
+            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧
+                FetchND.V3.EvOK
                 v t)),
     Runs (AArch64_MemSingle_read va 4 acc true) s
-      (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t)
+      (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ FetchND.V3.EvOK s t)
   fetchInstr_evV3 : ∀ (s : State) (aligned : s.regs._PC.toNat % 4 = 0)
     (acc : AccessDescriptor) (created : State) (create : CreateAccDescIFetch () s = .ok acc created)
     (word : BitVec 32) (regs : Regs) (mem : Std.ExtHashMap Nat (BitVec 8))
@@ -187,7 +190,8 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.Facts : Prop where
       { created with regs := Register.BTypeCompatible.set false created.regs }
       (fun _ u => u.regs.PSTATE.nRW = 0#1 ∧ u.regs._PC = s.regs._PC ∧
         Runs (AArch64_MemSingle_read s.regs._PC 4 acc true) u
-          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧ EvOK s t))),
+          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧
+                        FetchND.V3.EvOK s t))),
     Runs (__FetchInstr s.regs._PC) s
-      (fun a t => a = (.__A64, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t)
+      (fun a t => a = (.__A64, word) ∧ t.regs = regs ∧ t.mem = mem ∧ FetchND.V3.EvOK s t)
 end IsaWitness.Std.UserView

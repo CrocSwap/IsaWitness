@@ -227,3 +227,14 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 def EvOK (s t : State) : Prop := ∃ δ, t.events.toList = s.events.toList ++ δ ∧ dataVATraceV2 δ = []
 end IsaWitness.Std.Leak.FetchND
 
+-- v10 IsaWitness/Std/UserView/Leak/Internal/Leak/FetchND/MappedV3.lean (private there): the V3
+-- data-trace analogues of `FetchND.NoData` and `FetchND.EvOK`, over `dataVATraceV3`.
+namespace IsaWitness.Std.Leak.FetchND.V3
+open IsaWitness.Std.Kit.Closure (St M)
+open IsaWitness.Std
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+def NoData {α : Type} (p : M α) : Prop :=
+  ∀ s : St, ∃ δ : List Event, (fin (p s)).events.toList = s.events.toList ++ δ ∧ dataVATraceV3 δ =
+      []
+def EvOK (s t : State) : Prop := ∃ δ, t.events.toList = s.events.toList ++ δ ∧ dataVATraceV3 δ = []
+end IsaWitness.Std.Leak.FetchND.V3
