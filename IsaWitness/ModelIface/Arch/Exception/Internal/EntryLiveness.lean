@@ -51,7 +51,7 @@ set_option maxHeartbeats 1000000
 set_option linter.unusedSimpArgs false
 
 omit hMF in
-def livenessControls (r : Regs) :=
+def elCtrls (r : Regs) :=
   (r.FeatureImpl, Register.SCR_EL3.get r, r.«__ThisInstrEnc»)
 
 -- Adapted from the control-register projection in CycleEntryEpilogue.
@@ -60,7 +60,7 @@ def changesControls (l : Loc) : Bool :=
   decide (l = .field .FeatureImpl ∨ l = .bBitVec_64 .SCR_EL3 ∨ l = .field .«__ThisInstrEnc»)
 
 theorem copy_controls (l : Loc) (s t : Regs) (h : changesControls l = false) :
-    livenessControls (l.copy s t) = livenessControls t := by
+    elCtrls (l.copy s t) = elCtrls t := by
   have miss : ¬ (l = .field .FeatureImpl ∨ l = .bBitVec_64 .SCR_EL3 ∨ l = .field .«__ThisInstrEnc»)
       :=
     of_decide_eq_false h
@@ -69,12 +69,12 @@ theorem copy_controls (l : Loc) (s t : Regs) (h : changesControls l = false) :
     cases name <;> first | rfl | exact (miss (.inl rfl)).elim | exact (miss (.inr (.inr rfl))).elim
   | bBitVec_64 k =>
     have scr : k ≠ .SCR_EL3 := fun eq => miss (.inr (.inl (congrArg _ eq)))
-    simp [livenessControls, Loc.copy, Register.SCR_EL3, Regs.ref_BitVec_64, RegMap.set, scr, Ne.symm scr]
+    simp [elCtrls, Loc.copy, Register.SCR_EL3, Regs.ref_BitVec_64, RegMap.set, scr, Ne.symm scr]
   | _ => rfl
 
 theorem restore_controls (fp : Footprint) (s t : Regs)
     (disjoint : ∀ loc ∈ fp, changesControls loc = false) :
-    livenessControls (fp.restore s t) = livenessControls t := by
+    elCtrls (fp.restore s t) = elCtrls t := by
   induction fp generalizing t with
   | nil => rfl
   | cons loc rest ih =>
@@ -84,21 +84,21 @@ theorem restore_controls (fp : Footprint) (s t : Regs)
 
 theorem controls_of_restore (fp : Footprint) (s t : Regs)
     (f : fp.restore default s = fp.restore default t)
-    (all : (fp.all fun l => !changesControls l) = true) : livenessControls s = livenessControls t := by
+    (all : (fp.all fun l => !changesControls l) = true) : elCtrls s = elCtrls t := by
   have off (l : Loc) (h : l ∈ fp) : changesControls l = false := by
     have v := List.all_eq_true.mp all l h
     cases hval : changesControls l <;> simp [hval] at v ⊢
-  simpa only [restore_controls fp _ _ off] using congrArg livenessControls f
+  simpa only [restore_controls fp _ _ off] using congrArg elCtrls f
 
 theorem sve_controls (el : BitVec 2) (s t : State) (h : MaybeZeroSVEUppers el s = .ok () t) :
-    livenessControls t.regs = livenessControls s.regs := by
+    elCtrls t.regs = elCtrls s.regs := by
   have f := mz_sve el s
   rw [h] at f
   exact controls_of_restore _ _ _ f (by decide)
 
 theorem report_controls (el : BitVec 2) (hne : el ≠ EL0) (r : ExceptionRecord)
     (ret : BitVec 64) (vo : Int) (s t : State) (h : seg4pre el r ret vo s = .ok () t) :
-    livenessControls t.regs = livenessControls s.regs := by
+    elCtrls t.regs = elCtrls s.regs := by
   have f := Iesb.seg4pre_frame el hne r ret vo s
   rw [h] at f
   rcases IsaWitness.Std.Kit.Tools.ReadCongr.bv2_cases el with rfl | rfl | rfl | rfl
@@ -107,7 +107,7 @@ theorem report_controls (el : BitVec 2) (hne : el ≠ EL0) (r : ExceptionRecord)
 
 theorem save_controls (el : BitVec 2) (hne : el ≠ EL0) (r : ExceptionRecord)
     (ret : BitVec 64) (off vo : Int) (psr : BitVec 64) (s t : State)
-    (h : head5 el r ret off false false vo psr s = .ok () t) : livenessControls t.regs = livenessControls s.regs :=
+    (h : head5 el r ret off false false vo psr s = .ok () t) : elCtrls t.regs = elCtrls s.regs :=
         by
   have f := head5_save el hne r ret off false vo psr s
   rw [h] at f
@@ -116,14 +116,14 @@ theorem save_controls (el : BitVec 2) (hne : el ≠ EL0) (r : ExceptionRecord)
   all_goals exact controls_of_restore _ _ _ f (by decide)
 
 theorem postPrefix_controls (el : BitVec 2) :
-    Preserves (fun s => livenessControls s.regs) (p5A >>= fun _ =>
+    Preserves (fun s => elCtrls s.regs) (p5A >>= fun _ =>
         nmiCond el >>= fun b => p5N b >>= fun _ =>
       p5M false >>= fun _ => panCond >>= fun c => p5P c >>= fun _ => pstateTail) := by
   apply bind_preserves
   · exact fun s => controls_of_restore _ _ _ (Iesb.p5A_post s) (by decide)
   intro _
   apply bind_preserves
-  · exact fun s => congrArg (fun r => livenessControls r.1) (nmi_rmte el s)
+  · exact fun s => congrArg (fun r => elCtrls r.1) (nmi_rmte el s)
   intro b
   apply bind_preserves
   · exact fun s => controls_of_restore _ _ _ (Iesb.p5N_post b s) (by decide)
@@ -132,7 +132,7 @@ theorem postPrefix_controls (el : BitVec 2) :
   · exact fun s => controls_of_restore _ _ _ (Iesb.p5M_post s) (by decide)
   intro _
   apply bind_preserves
-  · exact fun s => congrArg (fun r => livenessControls r.1) (pan_rmte s)
+  · exact fun s => congrArg (fun r => elCtrls r.1) (pan_rmte s)
   intro b
   apply bind_preserves
   · exact fun s => controls_of_restore _ _ _ (Iesb.p5P_post b s) (by decide)
@@ -209,9 +209,9 @@ theorem seg5_entry_taken (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
   obtain ⟨v, hPrefix, hp⟩ := postPstate_prefix_ok el u hne huEl hu32
   have obs := postPrefix_controls el u
   rw [hPrefix] at obs
-  change livenessControls v.regs = livenessControls u.regs at obs
+  change elCtrls v.regs = elCtrls u.regs at obs
   have vh := obs.trans ctrlHead
-  obtain ⟨vf, vscr, _⟩ := by simpa only [livenessControls, Prod.mk.injEq] using vh
+  obtain ⟨vf, vscr, _⟩ := by simpa only [elCtrls, Prod.mk.injEq] using vh
   obtain ⟨vEl, vRw, _⟩ := by simpa only [postControl, Prod.mk.injEq] using hp
   have hVEl : v.regs.PSTATE.EL = el := vEl.trans huEl
   have hVRW : v.regs.PSTATE.nRW = 0#1 := vRw.trans huRW
@@ -314,8 +314,8 @@ theorem takeException_el0_taken (el : BitVec 2) (rec : ExceptionRecord) (ret : B
   have entry := takeTail_a64 el rec ret off sync s2 hA64 (same ▸ aa64)
   obtain ⟨u, hSVE⟩ := maybeZeroSVEUppers_ok el s2 eNe (same ▸ el0) (same ▸ noSme) (same ▸ noAa32El0)
     (same ▸ noAa32Above) (same ▸ aa64) (same ▸ vectorLengths)
-  have us := (sve_controls el s2 u hSVE).trans (congrArg livenessControls same)
-  obtain ⟨uFeat, _, _⟩ := by simpa only [livenessControls, Prod.mk.injEq] using us
+  have us := (sve_controls el s2 u hSVE).trans (congrArg elCtrls same)
+  obtain ⟨uFeat, _, _⟩ := by simpa only [elCtrls, Prod.mk.injEq] using us
   have uPS := mz_pstate el s2
   rw [hSVE] at uPS
   change u.regs.PSTATE = s2.regs.PSTATE at uPS
@@ -335,8 +335,8 @@ theorem takeException_el0_taken (el : BitVec 2) (rec : ExceptionRecord) (ret : B
   rw [hSp] at hW
   change w.regs = v.regs at hW
   have wu := hW.trans hV
-  have ws : livenessControls w.regs = livenessControls s.regs := (congrArg livenessControls wu).trans us
-  obtain ⟨wF, _, wIns⟩ := by simpa only [livenessControls, Prod.mk.injEq] using ws
+  have ws : elCtrls w.regs = elCtrls s.regs := (congrArg elCtrls wu).trans us
+  obtain ⟨wF, _, wIns⟩ := by simpa only [elCtrls, Prod.mk.injEq] using ws
   have wBrbe : featureAt w.regs .FEAT_BRBE = false := by simpa only [featureAt, wF] using noBrbe
   have wRme : featureAt w.regs .FEAT_RME = false := by simpa only [featureAt, wF] using noRme
   have wPfar : featureAt w.regs .FEAT_PFAR = false := by simpa only [featureAt, wF] using noPfar
@@ -352,7 +352,7 @@ theorem takeException_el0_taken (el : BitVec 2) (rec : ExceptionRecord) (ret : B
     exact reportException_ok rec el w kind wInstr (wu ▸ uEL) eNe (wu ▸ uRW) (wu ▸ u64)
       wRme wPfar (wu ▸ uNo32) recNoPa)
   have xs := (report_controls el eNe rec ret (off + 1024) w x hPre).trans ws
-  obtain ⟨xF, xS, _⟩ := by simpa only [livenessControls, Prod.mk.injEq] using xs
+  obtain ⟨xF, xS, _⟩ := by simpa only [elCtrls, Prod.mk.injEq] using xs
   have xHave : haveEL x.regs el = true := by simpa only [haveEL, featureAt, xF] using anyEl.1
   have xGcs : featureAt x.regs .FEAT_GCS = false := by simpa only [featureAt, xF] using noGcs
   have xRme : featureAt x.regs .FEAT_RME = false := by simpa only [featureAt, xF] using noRme
