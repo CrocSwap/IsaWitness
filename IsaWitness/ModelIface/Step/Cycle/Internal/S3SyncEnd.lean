@@ -52,13 +52,20 @@ theorem edscrOk_of_off_pf (s : State) (h : Debug.Off s) :
   rcases hst with h1 | h1 <;> rw [h1] <;> decide
 
 theorem syncEnd_of_epilogueReady_pf
-    (tE : State) (hEp : CycleEpilogueReady tE)
+    (tE : State) (hIdle : Register.SPESampleInFlight.get tE.regs = false)
+    (hStep : Register.ShouldAdvanceSS.get tE.regs = true →
+      featureAt tE.regs .FEAT_RME = false ∧
+      haveEL tE.regs EL3 = true ∧
+      _get_SCR_EL3_Type_NS (Register.SCR_EL3.get tE.regs) = 1#1 ∧
+      noAArch32Above tE.regs ∧
+      featureAt tE.regs .FEAT_AA64EL0 = true ∧
+      (tE.regs.PSTATE.EL = EL2 → el2At tE.regs = true) ∧
+      _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get tE.regs) = 0#1)
     (hNoIT : Register.ShouldAdvanceIT.get tE.regs = false)
     (hA64OrBranch : Register.__ThisInstrEnc.get tE.regs = .__A64 ∨
       Register.__BranchTaken.get tE.regs = true) :
     ∃ t : State,
       SyncEnd tE t ∧ Register._EDSCR.get t.regs = Register._EDSCR.get tE.regs := by
-  obtain ⟨hIdle, hStep⟩ := hEp
   have hspe := Debug.Off.spePost_idle_run tE hIdle
   generalize hE :
     ((Register.__ThisInstr.get tE.regs).extractLsb' 12 20 == 0b11010110100111110000#20) = isEret

@@ -28,7 +28,7 @@ theorem earlyEndDone_of_execW [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
   have hel0 : u.regs.PSTATE.EL = 0#2 := hCER.1.user.el0
   have hEp : CycleEpilogueReady u := exec_to_end' hCER
   have hA64 : Register.__ThisInstrEnc.get u.regs = .__A64 := hFrame.2
-  obtain ⟨t, hSyncEnd, hEdEq⟩ := hSE.syncEnd_of_epilogueReady u hEp hIT (Or.inl hA64)
+  obtain ⟨t, hSyncEnd, hEdEq⟩ := hSE.syncEnd_of_epilogueReady u hEp.1 hEp.2 hIT (Or.inl hA64)
   have hEdU : EdscrOk u := by
     unfold EdscrOk
     rcases hKmc.edscrNonDebug with h1 | h1 <;> simp only [Atom.holds, beq_iff_eq] at h1
