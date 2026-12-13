@@ -1,0 +1,20 @@
+module
+public import IsaWitness.Forms.AddressRelative.Table0
+public import IsaWitness.Forms.Kit.Draws.Table
+
+/-! Draw-safety facts (`drawsSafe_ok`) of the forms in `IsaWitness.Forms.AddressRelative.Table0`
+(gen_draws.py; cycle-design S3 V2). -/
+
+set_option autoImplicit false
+namespace IsaWitness.Forms.Impl
+open IsaWitness.Std
+
+theorem Forms.AddressRelative.Adrp.drawsSafe_ok :
+    Forms.AddressRelative.Adrp.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
+theorem Forms.AddressRelative.Adr.drawsSafe_ok :
+    Forms.AddressRelative.Adr.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
+end IsaWitness.Forms.Impl
