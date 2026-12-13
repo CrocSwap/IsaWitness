@@ -31,10 +31,12 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
-  C4 module-time        every module's recorded build time <= 60 s; every module has a recorded time for its
-                        current build key, recorded by `land` from its own build
-  C5 cold-budget        predicted cold build from recorded times and the import DAG: critical path, total/cores and
-                        a simulated schedule on CORES cores, each <= 600 s
+  C4 module-time        every module's recorded build time <= 60 A725-seconds; every module has a recorded time
+                        for its current build key, recorded by `land` from its own build, pinned to the A725
+                        cores 0-4,10-14 (D575)
+  C5 cold-budget        predicted cold build from recorded A725 times and the import DAG: critical path, total/cores
+                        and a simulated schedule on 20 A725 cores (stricter than the real 10 X925 + 10 A725), each
+                        <= 600 s
 
 Not modules (DATA_PATHS): `.lean` files under inputs/, model/sources/, gen/ or tools/, any lakefile.lean, and symlinks
 (the model's Sail links point at vendor/lean-sail). They are generator inputs and data, never built.
@@ -44,12 +46,16 @@ namespace imports it, whatever it is called, or if it is named <namespace prefix
 (<namespace prefix>.Export[.*]) are never foundational.
 The rewrite lands on a branch of IsaWitness (TARGET); `ROOT` as base is valid only while that branch does not exist.
 """
-import argparse, collections, hashlib, heapq, json, os, re, subprocess, sys, tempfile, time
+import argparse, collections, hashlib, heapq, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 600.0, 20, 100
+# D574/D575: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (about 2x faster). The
+# budget unit is the A725-second: land builds only on the A725 cores, and C5 simulates 20 A725 cores (stricter
+# than 10 X925 + 10 A725).
+BUILD_CORES, A725_PART, CORE_TAG = (0, 1, 2, 3, 4, 10, 11, 12, 13, 14), "0xd87", "a725"
 TIMES = ".lake/rw-times.tsv"                       # in the worktree: module, build key, seconds (written by land only)
 LAND_LOGS = ".lake/rw-land"                        # in the worktree: the build logs land wrote
 DATA_PATHS = ("inputs/", "model/sources/", "gen/", "tools/")
@@ -477,17 +483,42 @@ def trace_keys(worktree):
     return out
 
 
+def a725_cores():
+    """The slow cores (Cortex-A725, CPU part 0xd87) this land pins its build to; refuse if the machine differs."""
+    part, cur = {}, None
+    for line in Path("/proc/cpuinfo").read_text().splitlines():
+        if line.startswith("processor"):
+            cur = int(line.split(":")[1])
+        elif line.startswith("CPU part") and cur is not None:
+            part[cur] = line.split(":")[1].strip()
+    bad = [c for c in BUILD_CORES if part.get(c) != A725_PART]
+    if bad:
+        raise SystemExit(f"rwcheck: cores {bad} are not Cortex-A725 ({A725_PART}); C4 times would not be A725-seconds")
+    return ",".join(map(str, BUILD_CORES))
+
+
 def land_build(worktree, sha, v):
-    """D5: land runs the build itself and records only the times in the log it wrote."""
+    """D5: land runs the build itself and records only the times in the log it wrote. D575: the build is pinned to
+    the A725 cores, so every recorded time is in A725-seconds; a time without that tag does not count. If an
+    up-to-date module has no A725 time, land deletes the build outputs and rebuilds from nothing."""
+    cores = a725_cores()
     logdir = Path(worktree) / LAND_LOGS
     logdir.mkdir(parents=True, exist_ok=True)
     log = logdir / f"{sha}-{int(time.time())}.log"
+    times_now, keys = stored_times(worktree)
+    cold = bool(keys) and any(m not in times_now for m in keys)
+    if cold:
+        for build in [Path(worktree) / ".lake/build"] + [p / ".lake/build" for p in Path(worktree).iterdir() if p.is_dir()]:
+            if build.is_dir():
+                shutil.rmtree(build)
     t0 = time.monotonic()
+    env = {**os.environ, "LEAN_NUM_THREADS": str(len(BUILD_CORES))}
     with log.open("w") as w:
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
-            w.write(f"$ {' '.join(cmd)}\n")
+            w.write(f"$ taskset -c {cores} {' '.join(cmd)}\n")
             w.flush()
-            rc = subprocess.run(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT).returncode
+            rc = subprocess.run(["taskset", "-c", cores, *cmd], cwd=worktree, env=env, stdout=w,
+                                stderr=subprocess.STDOUT).returncode
             if rc != 0:
                 v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {rc}); see {log}")
                 break
@@ -496,18 +527,20 @@ def land_build(worktree, sha, v):
     with store.open("a") as w:
         for module, t in sorted(times.items()):
             if module in keys:
-                w.write(f"{module}\t{keys[module]}\t{t:.3f}\n")
-    return {"build": f"{time.monotonic() - t0:.1f} s wall, {len(times)} module(s) built, log {log.name}"}
+                w.write(f"{module}\t{keys[module]}\t{t:.3f}\t{CORE_TAG}\n")
+    return {"build": f"{time.monotonic() - t0:.1f} s wall on A725 cores {cores}, {len(times)} module(s) built"
+                     f"{' (cold: untagged times found)' if cold else ''}, log {log.name}"}
 
 
 def stored_times(worktree):
-    """module -> seconds for the module's CURRENT build key; a time recorded for another key does not count."""
+    """module -> A725-seconds for the module's CURRENT build key. A time recorded for another key, or without the
+    A725 tag (D575), does not count."""
     keys, out = trace_keys(worktree), {}
     store = Path(worktree) / TIMES
     for line in store.read_text().splitlines() if store.is_file() else ():
-        module, key, t = line.split("\t")
-        if keys.get(module) == key:
-            out[module] = float(t)
+        f = line.split("\t")
+        if len(f) == 4 and f[3] == CORE_TAG and keys.get(f[0]) == f[1]:
+            out[f[0]] = float(f[2])
     return out, keys
 
 
