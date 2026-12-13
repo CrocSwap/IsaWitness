@@ -6,7 +6,7 @@ public import ArmFull
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-public section
+@[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView.Decode.MrsDispatch
 set_option autoImplicit false

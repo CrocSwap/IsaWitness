@@ -74,13 +74,49 @@ def tsv(path, skip_header=True):
 def mod_path(root, m):
     return os.path.join(root, *m.split(".")) + ".lean"
 
-def wrap_long(text, width=100):
-    """C6: break an over-long line at its last ' (' that fits; continuation indented 4 more."""
+DECL_START = re.compile(r"^\s*(@\[[^\]]*\]\s*)*((private|protected|noncomputable|partial|unsafe)\s+)*"
+                        r"(theorem|lemma|def|abbrev|instance|structure|inductive|class)\b")
+PRIVATE = re.compile(r"^(\s*(?:@\[[^\]]*\]\s*)*)private\s+")
+
+
+AUX = re.compile(r"^(match_\d+|_sparseCasesOn_\d+|eq_\d+|eq_def|proof_\d+|_unfold|induct|else_eq|_cstage\d*)$")
+DECL_NAME = re.compile(r"\b(?:theorem|lemma|def|abbrev|instance|structure|inductive|class)\s+([^\s:({\[]+)")
+
+
+def promote(text, names):
+    """C1 (no import all): in a module that some v10 module imported with `import all`, make public exactly the
+    private declarations those importers reference (c1-promote.tsv, from v10 oleans: rf/PrivRefs.lean), and expose
+    its public sections, so plain `import` sees what `import all` saw. Visibility only: names, statements and proofs
+    are unchanged; every line keeps its number (omit.tsv rows stay valid)."""
+    roots = set()
+    for n in names:                                   # aux constants (matchers, eq lemmas) promote with their root
+        parts = n.split(".")
+        k = next((i for i, x in enumerate(parts) if AUX.match(x)), len(parts))
+        for j in range(1, k + 1): roots.add(".".join(parts[:j]))     # structure fields promote their structure
     out = []
     for ln in text.split("\n"):
-        while len(ln) > width:
+        if DECL_START.match(ln) and PRIVATE.match(ln):
+            m = DECL_NAME.search(ln)
+            if m and any(r == m.group(1) or r.endswith("." + m.group(1)) for r in roots):
+                ln = PRIVATE.sub(r"\1", ln)
+        if ln.strip() == "public section": ln = ln.replace("public section", "@[expose] public section")
+        out.append(ln)
+    return "\n".join(out)
+
+
+def wrap_long(text, width=100):
+    """C6: break an over-long declaration line (theorem/def/... header or a binder line) at its last ' (' that
+    fits and lies outside any {...} / [...] / (...); continuation indented 4 more. Other lines are left alone."""
+    out = []
+    for ln in text.split("\n"):
+        while len(ln) > width and (DECL_START.match(ln) or ln.lstrip().startswith(("(", "{", "["))):
             ind = len(ln) - len(ln.lstrip())
-            cut = ln.rfind(" (", ind + 1, width)
+            cut, d = -1, 0
+            for i, ch in enumerate(ln[:width]):
+                if ch in "({[": 
+                    if ch == "(" and d == 0 and i > ind and ln[i - 1] == " ": cut = i - 1
+                    d += 1
+                elif ch in ")}]": d -= 1
             if cut <= ind: break
             out.append(ln[:cut]); ln = " " * (ind + 4) + ln[cut + 1:]
         out.append(ln)
@@ -96,8 +132,8 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
         if in_header and (in_comment or line.strip() == "module" or not line.strip() or m):
             if m:
                 pub, meta, al, tgt = m.groups()
-                if tgt in step_of:
-                    out.append(f"{pub or ''}{meta or ''}import {al or ''}{step_of[tgt]}")
+                if tgt in step_of:              # C1: no import all; its targets are promoted (promote())
+                    out.append(f"{pub or ''}{meta or ''}import {step_of[tgt]}")
                 elif tgt in imap:
                     for r in imap[tgt]:
                         out.append(f"public {meta or ''}import {r}")
@@ -206,6 +242,16 @@ def main():
     for r in (tsv(ip) if os.path.exists(ip) else []):
         moved[r[0]] = (r[1], [x.strip() for x in r[2].split(",") if x.strip()])
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import_all = set()                    # every Step-scope module some Step-scope v10 module imports with `import all`
+    for r in pm:
+        if r[1] == "-": continue
+        for l in open(mod_path(a.v10, r[0])):
+            m = IMPORT.match(l.rstrip("\n"))
+            if m and m.group(3) and m.group(4) in step_of: import_all.add(m.group(4))
+    promo = {}                            # v10 module -> private names its import-all users reference
+    pp = os.path.join(cfg, "c1-promote.tsv")
+    for r in (tsv(pp) if os.path.exists(pp) else []):
+        if len(r) < 4 or r[3] != "keep-private": promo.setdefault(r[0], []).append(r[1])
     unmapped, outs = {}, []
     for r in todo:
         src = open(mod_path(a.v10, r[0])).read()
@@ -214,6 +260,7 @@ def main():
             src, gone = C.remove_decls(src, moved[r[0]][1])
             src = C.add_import(src, moved[r[0]][0], v10_form=True)
         txt = port_module(src, step_of, imap, unmapped, r[0])
+        if r[0] in import_all: txt = promote(txt, promo.get(r[0], []))
         outs.append((mod_path(a.repo, r[1]), wrap_long(apply_omits(txt, omits.get(r[1], [])))))
     if unmapped or a.report:
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
