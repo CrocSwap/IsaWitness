@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Outcome
-public import IsaWitness.Cycle.NonInventory
+public import IsaWitness.ModelIface.Decode.Interface.NonInventory
 
 @[expose] public section
 

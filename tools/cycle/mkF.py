@@ -130,19 +130,25 @@ V2OWN = {"IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean", "IsaWitness/Std/Cyc
          "IsaWitness/Std/Cycle/Proof/S3ClassifiedFullV2.lean",
          "IsaWitness/Std/Cycle/AllForms/Defs.lean"}
 ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
+# D611(b): NonInventory is ModelIface.Decode [F]. In tree mode S7 imports Decode's module and no copy is emitted;
+# in check mode (PREFIX != IsaWitness.Cycle) a copy is emitted as DecodeShim.NonInventory for compile checks only.
+DECODE_NONINV = "IsaWitness.ModelIface.Decode.Interface.NonInventory"
+EXT = {"S7": [DECODE_NONINV]}
 DEPS = {"NonInventory": [], "Vocab": [], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
-        "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome", "NonInventory"]}
+        "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
 oldimports = set()
 for mod in ORDER:
     parts = []
     if MODS[mod][0][0] == "COPY":
+        if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue   # D611(b): Decode [F]
         src = open(OLD + MODS[mod][0][1]).read()
         body = re.sub(r"^module\n(?:public import [^\n]*\n)+", "", src, count=1, flags=re.M)
         body = re.sub(r"^/-\nCopyright[^\n]*\n-/\n", "", body)
         txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
                f"module\npublic import CycleDeps\n" + body)
         p_ = os.path.join(OUT, *PREFIX.split("."), *mod.split(".")) + ".lean"
+        if mod == "NonInventory": p_ = os.path.join(OUT, "DecodeShim", "NonInventory.lean")
         os.makedirs(os.path.dirname(p_), exist_ok=True); open(p_, "w").write(txt)
         print(mod, txt.count("\n"), "lines (copied, generated)"); continue
     ents = MODS[mod] + MODS.get(mod + "+", [])
@@ -184,12 +190,16 @@ for mod in ORDER:
                 body = thm2prop(dropdefs(body)).strip("\n")
                 parts.append(f"-- source: {path}\nnamespace {ns}\n" + "\n".join(opens) + "\n\n" + body + f"\n\nend {ns}\n")
     if mod == "S3.Scope": parts = topo(parts)
-    imps = "\n".join(f"public import {PREFIX}.{d}" for d in DEPS[mod]) or "public import CycleDeps"
+    if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue
+    ext = [("DecodeShim.NonInventory" if PREFIX != "IsaWitness.Cycle" else e) for e in EXT.get(mod, [])]
+    imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]) \
+        or "public import CycleDeps"
     txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
            f"module\n{imps}\n{PRE.get(mod, '')}\n@[expose] public section\n\n/-! # Cycle.{mod}: foundational (statements only; text verbatim from the\n"
            f"signed-statement reference set, theorems restated as `Prop`s). -/\n\nset_option autoImplicit false\n\n"
            + "\n".join(parts))
     p = os.path.join(OUT, *PREFIX.split("."), *mod.split(".")) + ".lean"
+    if mod == "NonInventory": p = os.path.join(OUT, "DecodeShim", "NonInventory.lean")
     os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(txt)
     print(mod, txt.count("\n"), "lines")
 open(os.path.join(OUT, "imports.txt"), "w").write("\n".join(sorted(oldimports)) + "\n")
