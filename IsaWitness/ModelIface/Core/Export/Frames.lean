@@ -19,6 +19,7 @@ instance IsaWitness.ModelIface.Core.Export.framesFacts :
   speSIMDFP_frames := LdstKit.speSIMDFP_frames
   see_frames := BtiStep.see_frames
   updateZ_frames := SimdReg.updateZ_frames
+  sample_frames := sample_frames
   prog_framesOK := prog_framesOK
   storeWith_framesOK := storeWith_framesOK
   setX_framesOK := setX_framesOK

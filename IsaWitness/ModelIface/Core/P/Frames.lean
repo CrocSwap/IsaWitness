@@ -5,6 +5,7 @@ import IsaWitness.ModelIface.Core.P.Kit.SimdReg
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.SIMDFP
 import IsaWitness.ModelIface.Core.P.Model.BtiStep
+import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public section
 /-! Core.P (D656): proofs of `ModelFacts.Frames.Facts`. Each `FramesOK` field is the v10 frame lemma
 that
@@ -47,5 +48,14 @@ theorem speSIMDFPTail_framesOK : LdstKit.speSIMDFPTail.FramesOK :=
 theorem decodePrefix_framesOK (see : Int) (ks : List Nat) (p : Prog) (hp : p.FramesOK) :
     (BtiStep.decodePrefix see ks p).FramesOK :=
   .setRegs (fun _ => BtiStep.see_frames see) (bumps_framesOK ks hp)
+
+open IsaWitness.Std.Forms.Conditional ArmFull.Functions in
+/-- v10 `IsaWitness.Std.Forms.Conditional.sample_frames`, proof verbatim. -/
+theorem sample_frames (taken : Bool) : sampleFootprint.Frames (recordSample taken) := by
+  intro r
+  simp [sampleFootprint, Footprint.restore, Loc.copy, recordSample, Register.SPESampleOpType_set,
+    Register.SPESampleEvents, Register.SPESampleClass, Register.SPESampleSubclass,
+        Regs.ref_BitVec_64,
+    Regs.ref_BitVec_2, Regs.ref_BitVec_8, UserView.LocAlg.regmap_set_self]
 
 end IsaWitness.ModelIface.Core.P.Frames

@@ -4,6 +4,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDFP
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Forms.Conditional.Common.Defs
 @[expose] public section
 /-!
 # IsaWitness.ModelIface.Core.Interface.ModelFacts.Frames ([F], D623e/D656)
@@ -35,6 +36,9 @@ class IsaWitness.ModelIface.ModelFacts.Frames.Facts : Prop where
   /-- v10 `IsaWitness.Std.SimdReg.updateZ_frames`. -/
   updateZ_frames : ∀ (i : Fin 32) (value : BitVec 2048),
     Footprint.Frames [(.z i : Loc)] (SimdReg.updateZ i value)
+  /-- v10 `IsaWitness.Std.Forms.Conditional.sample_frames` (ct-1, C9). -/
+  sample_frames : ∀ taken : Bool,
+    Forms.Conditional.sampleFootprint.Frames (Forms.Conditional.recordSample taken)
   prog_framesOK : ∀ (draws : List Nat) (dst : BitVec 5) (value : Regs → BitVec 64),
     (GprResult.prog draws dst value).FramesOK
   storeWith_framesOK : ∀ (i : Fin 32) {n : Nat} (value : State → BitVec n) (vlen : Regs → Int),
