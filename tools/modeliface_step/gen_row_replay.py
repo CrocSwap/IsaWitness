@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Step row replay generator (D691, surge-program-a).
+
+Generator of IsaWitness/ModelIface/Step/Projection/Internal/RowReplay.lean and of the 361 scoped-system row
+modules surge-program-a owns in Step/PORTMAP.tsv (C11). Inputs: the v10 tree (read-only, env V10, default
+v10cold) and, for the tables, the logs of the record run.
+
+lib [step|v10]      write RowReplay.lean (to $ROWREPLAY_OUT): the family replay/record macros over v10's
+                    `systemXStep` alternatives, `scoped_system_step` with `rl_heads`/`rl_prims` flattened into
+                    one list in the same order. `v10` imports the v10 tactic modules (measurement builds
+                    against v10cold), `step` their Step ports (the checked-in file).
+rec  MOD OUT        the record variant of v10 module MOD (step macro -> <family>_rec), for the record build
+rep  MOD LOG OUT    the replay variant: step macro -> <family>_replay plus the `#replay_table` built from the
+                    record log LOG (entries sorted by declaration name: regeneration is byte-identical)
+emit REPO LOGDIR [ONLY]
+                    write every owned row module into REPO at its Step path: the Step port of the v10 module
+                    (tools/modeliface_step/gen_step_port.py's port_module, imports and StepFacts) with the
+                    replay rewrite; tables from LOGDIR/<Module>.rec.log. ONLY: file of v10 module names.
+
+Record run (the generator step): build each `rec` variant once (one lean per module); the logs' `replay_entry`
+lines are the tables. Check (C11): recording again from the checked-in RowReplay and re-emitting changes no file.
+"""
+import os, re, sys
+
+V10 = os.environ.get("V10", "/home/doug/fleet/sprint/launch-1/v10cold/IsaWitness/Std/")
+OUT_LIB = os.environ.get("ROWREPLAY_OUT", "IsaWitness/ModelIface/Step/Projection/Internal/RowReplay.lean")
+LIB_MOD = "IsaWitness.ModelIface.Step.Projection.Internal.RowReplay"
+UV = "IsaWitness.Std.UserView."
+
+# family: (v10 step macro, scope, leaf, member tactic)
+FAMILIES = {
+    "system_write": ("systemWriteStep", "ConcreteSystemWriteScope", "ConcreteSystemWrite", "system_write_member"),
+    "system_read": ("systemReadStep", "ConcreteSystemReadScope", "ConcreteSystemRead", "system_read_member"),
+    "system_instr": ("systemInstrStep", "ConcreteSystemInstrScope", "ConcreteSystemInstr", "system_instr_member"),
+    "system_write128": ("systemWrite128Step", "ConcreteSystemWrite128Scope", "ConcreteSystemWrite128",
+                        "system_write128_member"),
+    "system_read128": ("systemRead128Step", "ConcreteSystemRead128Scope", "ConcreteSystemRead128",
+                       "system_read128_member"),
+    "system_instrresult": ("systemInstrResultStep", "ConcreteSystemInstrResultScope", "ConcreteSystemInstrResult",
+                           "system_instrresult_member"),
+}
+TACTIC_MODS = ["Write", "Read", "Instr", "Write128", "Read128", "InstrResult"]
+
+
+def split_alts(lines, indent):
+    """Top-level `| alt` items at the given indentation (continuation lines kept)."""
+    pre = " " * indent + "| "
+    out, cur = [], None
+    for l in lines:
+        if l.startswith(pre):
+            if cur is not None:
+                out.append(cur)
+            cur = l[len(pre):]
+        elif cur is not None:
+            cur += "\n" + l
+    if cur is not None:
+        out.append(cur)
+    return [a.rstrip() for a in out]
+
+
+def strip_close(a):
+    """Drop the quotation's closing paren from the last alternative."""
+    if a.count("(") < a.count(")") and a.endswith(")"):
+        return a[:-1]
+    return a
+
+
+RL_NS = "IsaWitness.Std.Kit.Closure.RL"
+
+
+def rl_names():
+    """Theorems of namespace RL (RL.lean, RL/*.lean). Inlined rl_heads/rl_prims alternatives name them
+    fully: RL.lean resolved them inside namespace RL, while RowReplay also opens Kit.Closure, whose
+    Core.lean has lemmas of the same names (iteG, diteG, ...), which would make them ambiguous."""
+    import glob
+    names = set()
+    for f in [V10 + "Model/Closure/RL.lean"] + glob.glob(V10 + "Model/Closure/RL/*.lean"):
+        t = open(f).read()
+        if f"namespace {RL_NS}" not in t:
+            continue
+        names |= set(re.findall(r"^(?:private )?theorem (\w+)", t, re.M))
+    return names
+
+
+def qualify(a, names):
+    return re.sub(r"(?<![\w.])(" + "|".join(sorted(names, key=len, reverse=True)) + r")\b",
+                  lambda m: f"{RL_NS}.{m.group(1)}", a)
+
+
+def rl_inner(name):
+    src = open(V10 + "Model/Closure/RL.lean").read().split("\n")
+    s = [k for k, l in enumerate(src) if l.startswith(f"  | `(tactic| {name} $C resolving $reg)")][0]
+    body = []
+    for l in src[s + 1:]:
+        if not l.strip():
+            break
+        body.append(l)
+    alts = split_alts(body, 6)
+    alts[-1] = strip_close(alts[-1])
+    names = rl_names()
+    return [qualify(a, names) for a in alts]
+
+
+def step_alts():
+    src = open(V10 + "UserView/Projection/Internal/ConcreteSystemAgreement.lean").read().split("\n")
+    s = [k for k, l in enumerate(src) if l.startswith('macro "scoped_system_step"')][0]
+    body = []
+    for l in src[s + 2:]:  # after the macro line and "`(tactic| first"
+        if not l.strip():
+            break
+        body.append(l)
+    alts = split_alts(body, 2)
+    alts[-1] = strip_close(alts[-1])
+    flat = []
+    for a in alts:
+        m = re.fullmatch(r"(rl_heads|rl_prims) \(closed \$direct\) resolving \(intro _ _ _; rfl\)", a.strip())
+        if m:
+            for b in rl_inner(m.group(1)):
+                flat.append(b.replace("$C", "(closed $direct)").replace("$reg", "(intro _ _ _; rfl)"))
+        else:
+            flat.append(a)
+    first = f"ev_system_known {UV}ConcreteSystemUnallocatedAgreement.Leaf using $direct"
+    # IMPDEF tables: the string-literal simproc decides each `x == ".."` natively, where
+    # `decide := true` evaluated it in the elaborator (137 ms per use in ReadRows05Part09)
+    fast = "simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true, ite_true, ite_false]"
+    slow = "simp (config := {decide := true}) only [↓reduceIte]"
+    if not os.environ.get("IMPDEF_ORIG"):
+        flat = [a.replace(slow, fast) if "__IMPDEF_" in a else a for a in flat]
+    return [first] + flat
+
+
+def lib(target="step"):
+    alts = step_alts()
+    altlist = ",\n".join("    (" + a.replace("\n", "\n  ") + ")" for a in alts)
+    sig = '" direct:term:max " leaf " specific:ident " member " named:tacticSeq : tactic =>'
+    out = ["/-",
+           "Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.",
+           "-/",
+           "module",
+           "public meta import IsaWitness.ModelIface.Core.Tools.Replay"]
+    pre = UV if target == "v10" else "IsaWitness.ModelIface.Step."
+    out += [f"public import {pre}Projection.Internal.ConcreteSystem{t}Tactics" for t in TACTIC_MODS]
+    out += ["",
+            "/-! # Replay of the scoped system row families (generated by tools/gen/gen_row_replay.py lib)",
+            "",
+            "`<family>_rec` records (generator step), `<family>_replay` replays the script that",
+            "`#replay_table` loaded for the declaration. The alternatives are v10's `systemXStep`, i.e.",
+            "`repeat' first | ev_system_known .. | scoped_system_step ..`, with `scoped_system_step` and its",
+            f"`rl_heads`/`rl_prims` flattened into one list of {len(alts)} alternatives, in the same order. -/",
+            "",
+            "namespace IsaWitness.Std.UserView.ConcreteSystemAgreement",
+            "open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions",
+            "open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.RegisterAgreement "
+            "IsaWitness.Std.UserView.LocAlg",
+            "open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL",
+            "public section",
+            "",
+            ]
+    ib = [k for k, a in enumerate(alts) if a.startswith("(ev_head Bind.bind; refine ((closed $direct)).bind")]
+    ii = [k for k, a in enumerate(alts) if a.startswith(f"(ev_head ite; refine {RL_NS}.iteG (closed $direct)")]
+    assert len(ib) == 1 and len(ii) == 1, (ib, ii)
+    out += ["open Lean Meta in",
+            "/-- Replay fast paths of a family (scope `direct`): the bind and ite alternatives built in MetaM.",
+            "Same goals in the same order as their `refine`; a goal of another shape runs the tactic. -/",
+            "meta def rowFast (direct : Name) : Array IsaWitness.Replay.FastRule :=",
+            "  let c : MetaM Expr := pure (mkApp (mkConst ``closed) (mkConst direct))",
+            f"  #[IsaWitness.Replay.FastRule.bind {ib[0]} false",
+            "      (do mkAppM ``IsaWitness.Std.Kit.Closure.RL.ClosedRL.bind #[← c]),",
+            f"    {{ idx := {ii[0]}, isRun := false, head := ``ite, goals := [(1, 0), (0, 0)],",
+            "      rule := do mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[← c] }]",
+            ""]
+    for fam, (_, scope, _, _) in FAMILIES.items():
+        out += [f"meta initialize IsaWitness.Replay.registerFast `{fam} (rowFast ``{UV}{scope}.direct)"]
+    out += [""]
+    # the record walk saves and restores the state around every alternative it tries, so a handler
+    # near the driver's 200000 budget can exceed it (MPAM1_EL1 in WriteRows05Part15: 7.3 s searched,
+    # 14 s recorded). The generator step gets 4x; replay never tries a failing alternative.
+    out += ["/-- `rec_named_budget n [..]`: `rec_named` with the heartbeat limit raised to `n` (thousands) for the",
+            "record step. A tactic-level `set_option maxHeartbeats` changes only the options, not the limit",
+            "`Core.Context.maxHeartbeats` that whnf/isDefEq check, so it would have no effect. -/",
+            'syntax (name := recNamedBudget) "rec_named_budget " num " [" sepBy1(tacticSeq, ", ") "]" : tactic',
+            "",
+            "open Lean Elab Tactic in",
+            "@[tactic recNamedBudget] meta def evalRecNamedBudget : Tactic := fun stx => do",
+            "  let n := stx[1].isNatLit?.getD 0",
+            "  withTheReader Core.Context (fun c => { c with maxHeartbeats := n * 1000 }) do",
+            "    let d ← IsaWitness.Replay.currentDecl",
+            "    let (ks, gs) ← IsaWitness.Replay.record stx[3].getSepArgs .keep",
+            '    logInfo m!"replay_entry ({d}, {IsaWitness.Replay.scriptLit ks})"',
+            "    setGoals gs",
+            ""]
+    for mode, tac in (("rec", "rec_named_budget 800000"), ("replay", "replay_named")):
+        out += [f'macro "system_rows_{mode} {sig}',
+                f"  `(tactic| {tac} [",
+                altlist + "])",
+                ""]
+    for fam, (_, scope, leaf, member) in FAMILIES.items():
+        for mode in ("rec", "replay"):
+            out += [f'macro "{fam}_{mode}" : tactic =>',
+                    f"  `(tactic| system_rows_{mode} {UV}{scope}.direct leaf {UV}{leaf}.Leaf member {member})",
+                    ""]
+    out += ["end", "end IsaWitness.Std.UserView.ConcreteSystemAgreement", ""]
+    os.makedirs(os.path.dirname(OUT_LIB) or ".", exist_ok=True)
+    open(OUT_LIB, "w").write("\n".join(out))
+    print(f"{OUT_LIB}: {len(alts)} alternatives")
+
+
+def src_of(mod):
+    return open(V10 + mod.removeprefix("IsaWitness.Std.").replace(".", "/") + ".lean").read()
+
+
+def family_of(text):
+    hits = {fam for fam, (step, *_) in FAMILIES.items() if re.search(rf"\bby {step}\b", text)}
+    if len(hits) != 1:
+        raise SystemExit(f"expected one family, found {sorted(hits)}")
+    return hits.pop()
+
+
+IMPORT_LINE = re.compile(r"^(public\s+)?(meta\s+)?import\s", re.M)
+
+
+def rewrite(text, fam, mode):
+    """`by systemXStep` -> `by <family>_<mode>`, plus `import RowReplay` after the last import line."""
+    step = FAMILIES[fam][0]
+    n = len(re.findall(rf"\bby {step}\b", text))
+    text = re.sub(rf"\bby {step}\b", f"by {fam}_{mode}", text)
+    last = list(IMPORT_LINE.finditer(text))[-1]
+    j = text.index("\n", last.start())
+    text = text[:j + 1] + f"import {LIB_MOD}\n" + text[j + 1:]
+    return text, n
+
+
+def add_table(text, got, fam):
+    k = text.index("#scoped_system_slice")
+    return text[:k] + table(got, fam) + "\n" + text[k:]
+
+
+def emit(repo, logdir, only=None):
+    sys.path.insert(0, os.path.join(repo, "tools/modeliface_step"))
+    import gen_step_port as gp
+    pm = gp.tsv(os.path.join(repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
+    step_of = {r[0]: r[1] for r in pm}
+    cfg = os.path.join(repo, "tools/modeliface_step")
+    imap = {}
+    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
+        for r in gp.tsv(os.path.join(cfg, f)):
+            got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
+            imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
+    omit_path = os.path.join(cfg, "omit.tsv")
+    omits = {}
+    for r in (gp.tsv(omit_path) if os.path.exists(omit_path) else []):
+        omits.setdefault(r[0], []).append(r[1])
+    sel = set(open(only).read().split()) if only else None
+    done = missing = skipped = changed = 0
+    unmapped = {}
+    for r in pm:
+        if r[2] != "surge-program-a" or (sel is not None and r[0] not in sel):
+            continue
+        src = src_of(r[0])
+        hits = {f for f, (st, *_) in FAMILIES.items() if re.search(rf"\bby {st}\b", src)}
+        if len(hits) != 1:
+            skipped += 1                      # propGen families: not this generator's yet
+            continue
+        fam = hits.pop()
+        log = os.path.join(logdir, r[0].split(".")[-1] + ".rec.log")
+        if not os.path.exists(log):
+            missing += 1
+            continue
+        txt = gp.apply_omits(gp.port_module(src, step_of, imap, unmapped, r[0]), omits.get(r[1], []))
+        txt, _ = rewrite(txt, fam, "replay")
+        txt = add_table(txt, entries(log), fam)
+        changed += gp.write(gp.mod_path(repo, r[1]), txt, False)
+        done += 1
+    if unmapped:
+        for t in sorted(unmapped):
+            print(f"unmapped\t{t}\t{len(unmapped[t])}", file=sys.stderr)
+    print(f"emitted {done} modules ({changed} files changed); {missing} without a record log; "
+          f"{skipped} not a system row family", file=sys.stderr)
+
+
+def entries(log):
+    pat = re.compile(r"replay_entry \(([^,\s]+), #\[([0-9, ]*)\]\)")
+    got = {}
+    for m in pat.finditer(open(log).read()):
+        d, ks = m.group(1), m.group(2).replace(" ", "")
+        if d in got and got[d] != ks:
+            raise SystemExit(f"{d}: two different scripts")
+        got[d] = ks
+    return got
+
+
+def table(got, tag):
+    rows = [f"  ({d}, #[{ks.replace(',', ', ')}])" for d, ks in sorted(got.items())]
+    return f"#replay_table {tag} [\n" + ",\n".join(rows) + "]\n"
+
+
+def main():
+    cmd = sys.argv[1]
+    if cmd == "lib":
+        lib(sys.argv[2] if len(sys.argv) > 2 else "step")
+    elif cmd == "rec":
+        mod, out = sys.argv[2], sys.argv[3]
+        text = src_of(mod)
+        fam = family_of(text)
+        text, n = rewrite(text, fam, "rec")
+        open(out, "w").write(text)
+        print(f"{mod}\t{fam}\t{n} commands")
+    elif cmd == "rep":
+        mod, log, out = sys.argv[2], sys.argv[3], sys.argv[4]
+        text = src_of(mod)
+        fam = family_of(text)
+        text, n = rewrite(text, fam, "replay")
+        got = entries(log)
+        if not got:
+            raise SystemExit(f"{log}: no replay_entry lines")
+        text = add_table(text, got, fam)
+        open(out, "w").write(text)
+        print(f"{mod}\t{fam}\t{n} commands\t{len(got)} entries\t{sum(len(v.split(',')) for v in got.values())} steps")
+    elif cmd == "emit":
+        emit(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
