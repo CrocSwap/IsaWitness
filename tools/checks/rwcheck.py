@@ -20,14 +20,16 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
   C6 line-length        no line of any module is longer than 100 characters
-  C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`
+  C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`; no
+                        definition in it contains a tactic proof or names a theorem proved by more than rfl (D589)
                         (export modules [X] are not foundational and may hold proofs)
   C8 export             an export module (<prefix>.Export[.*]) is imported only by the Release namespace; it may
                         import its own namespace's private modules; <Release prefix>.Signed is imported by nothing
-  C9 model-rule         outside the model-interface namespace, no `unfold`/`delta`/simp-family call names an
+  C9 model-rule         (D592) outside the model-interface namespace, no `unfold`/`delta`/simp-/rw-family call names an
                         ArmFull constant, and no `open`/`export` names ArmFull (textual)
-  C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv;
-                        until l4-fidelity commits that file the check reports that it is absent)
+  C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
+                        checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
+                        docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
@@ -277,7 +279,23 @@ META_DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|pu
                        r"(macro|macro_rules|elab|elab_rules|syntax|notation|infix|infixl|infixr|prefix|postfix)\b", re.M)
 
 
-def proof_violations(body):
+def nonrfl_theorems(bodies):
+    """Last name component of every theorem/lemma in `bodies` whose proof is not `rfl` (D589)."""
+    names = set()
+    for body in bodies:
+        text = strip_comments(body)
+        starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
+        for a, b in zip(starts, starts[1:]):
+            item = text[a:b]
+            m = PROOF_DECL.match(item)
+            if m and m.group(1) != "example" and not RFL_PROOF.search(item.rstrip()):
+                words = item[m.end():].split()
+                if words:
+                    names.add(words[0].rsplit(".", 1)[-1])
+    return names
+
+
+def proof_violations(body, nonrfl=frozenset()):
     """C7, in a comment-free foundational module body: a theorem/lemma/example whose proof is not `rfl`; a `by`
     proof inside a definition (review #5); a macro/elab/syntax command, which can declare uncounted constants
     (review #7)."""
@@ -291,21 +309,90 @@ def proof_violations(body):
             bad.append(f"{name} has a proof that is not rfl")
         elif DATA_DECL.match(item) and re.search(r"\bby\b|\bdecreasing_by\b|\btermination_by\b", item):
             bad.append(f"{name}: a tactic proof inside a foundational definition")
+        elif DATA_DECL.match(item) and (used := sorted(set(t for t in IDENT.findall(item)
+                                                            if t.rsplit(".", 1)[-1] in nonrfl) - {name})):
+            bad.append(f"{name}: uses theorem(s) proved by more than rfl: {', '.join(used[:5])} (D589)")
         elif META_DECL.match(item):
             bad.append(f"{name}: macro/elab/syntax command in a foundational module")
     return bad
 
 
-def model_rule_violations(body):
-    """C9: model constants named by unfold/delta/simp-family calls, or opened, in a comment-free module body."""
+REEXPORT = "IsaWitness.ModelIface.Model"            # D592b: modsys's re-export namespace of the model's names
+MODEL_DECL = re.compile(r"^(?:(namespace|section|end)\b[ \t]*(\S*)|(?:@\[[^\]]*\][ \t]*)*(?:(?:noncomputable|private|"
+                        r"protected|partial|unsafe|nonrec)[ \t]+)*(?:def|abbrev|theorem|lemma|structure|inductive|class|"
+                        r"instance|opaque|axiom)[ \t]+([^\s(:{\[]+))", re.M)
+SCOPE = re.compile(r"(?<![A-Za-z0-9_.'])(open|export|namespace)\b([^\n]*?)(?=\bin\b|$|\n)", re.M)  # inline `open X in` too
+LEMMA_SUFFIX = re.compile(r"\.(?:eq_\d+|eq_def|eq_unfold|match_\d+)$")
+
+
+def model_suffixes(bodies):
+    """D592: every declaration name of the vendored model (namespace-tracked from its text), as the set of all its
+    suffixes at component boundaries: ArmFull.Functions.f gives f, Functions.f and ArmFull.Functions.f."""
+    out = set()
+    for body in bodies:
+        stack = []
+        for m in MODEL_DECL.finditer(body):
+            if m.group(1) == "namespace":
+                stack.append(m.group(2))
+            elif m.group(1) == "section":
+                stack.append("")
+            elif m.group(1) == "end":
+                if stack:
+                    stack.pop()
+            elif m.group(3):
+                parts = ".".join([x for x in stack if x] + [m.group(3).removeprefix("_root_.")]).split(".")
+                out.update(".".join(parts[i:]) for i in range(len(parts)))
+    return out
+
+
+MODEL_ROOTS = ("ArmFull", "Sail")
+REEXPORT_FORMS = (REEXPORT + ".", "ModelIface.Model.", "Model.")
+
+
+def model_hits(arg_text, suffixes):
+    """Identifier tokens that name a model declaration in a module that cannot open the model (C9 bans every
+    open/export/namespace that would make a bare name resolve to it): spelled with a model root (ArmFull..., Sail...),
+    or through the re-export namespace (IsaWitness.ModelIface.Model.x, ModelIface.Model.x, Model.x, x a model name),
+    equation lemmas (.eq_N, .eq_def, .eq_unfold, .match_N) included. A bare `map` or `run` is not a hit: the model
+    declares 37k names, many of them common words, and a bare name cannot reach them here."""
+    hits = []
+    for tok in IDENT.findall(arg_text):
+        t = LEMMA_SUFFIX.sub("", tok.removeprefix("_root_."))
+        if t.split(".")[0] in MODEL_ROOTS:
+            hits.append(tok)
+            continue
+        for pre in REEXPORT_FORMS:
+            if t.startswith(pre) and t[len(pre):] in suffixes:
+                hits.append(tok)
+                break
+    return hits
+
+
+def model_rule_violations(body, suffixes, foundational):
+    """C9 (D592), outside the model-interface namespace, in a comment-free module body: an unfold/delta, simp-family
+    or rw-family argument that names a model declaration (model_hits); a model equation lemma used anywhere; an
+    open/export of the model, or of the re-export namespace except in a foundational module."""
     text, bad = strip_comments(body), []
-    for regex, what in ((UNFOLD, "unfold/delta"), (SIMP, "simp"), (RW, "rw"), (OPEN, "open/export")):
+    line = lambda m: text.count("\n", 0, m.start()) + 1
+    for regex, what in ((UNFOLD, "unfold/delta"), (SIMP, "simp"), (RW, "rw")):
         for m in regex.finditer(text):
-            for name in MODEL_NAME.findall(m.group(1)):
-                line = text.count("\n", 0, m.start()) + 1
-                bad.append(f"{what} names {name} (body line {line})")
-    for m in EQN.finditer(text):
-        bad.append(f"uses model equation lemma {m.group(0)} (body line {text.count(chr(10), 0, m.start()) + 1})")
+            for name in model_hits(m.group(1), suffixes):
+                bad.append(f"{what} names model declaration {name} (body line {line(m)})")
+    for m in re.finditer(r"(?<![A-Za-z0-9_.'])[A-Za-z_][A-Za-z0-9_'.]*\.(?:eq_\d+|eq_def|eq_unfold|match_\d+)\b", text):
+        if model_hits(m.group(0), suffixes):
+            bad.append(f"uses model equation lemma {m.group(0)} (body line {line(m)})")
+    for m in SCOPE.finditer(text):
+        kind = m.group(1)
+        for tok in IDENT.findall(m.group(2)):
+            t = tok.removeprefix("_root_.")
+            if t.split(".")[0] in MODEL_ROOTS:
+                bad.append(f"{kind} of model namespace {tok} (body line {line(m)})")
+            elif t in (REEXPORT, "ModelIface.Model", "Model") or t.startswith(REEXPORT + "."):
+                if kind != "open" or not foundational:
+                    bad.append(f"{kind} of {tok}: the re-export namespace may only be opened, in a foundational "
+                               f"module (body line {line(m)})")
+            elif kind == "namespace" and (t == "IsaWitness.ModelIface" or t.startswith("IsaWitness.ModelIface.")):
+                bad.append(f"namespace {tok} outside the model-interface modules (body line {line(m)})")
     return bad
 
 
@@ -343,7 +430,7 @@ def static_checks(repo, ref, base, ns_text=None):
                 and "allowImportAll" in git(repo, "cat-file", "-p", oid):
             v["C1 no-import-all"].append(f"{path}: allowImportAll")
     code = {m for m in tree.modules if tree.kind(m) in {"code", "model-interface"}}
-    measure = {}
+    measure, nonrfl, suffixes = {}, None, None
     for m in code:
         text = tree.source(m)
         rows = text.split("\n")
@@ -377,9 +464,14 @@ def static_checks(repo, ref, base, ns_text=None):
                 v["C8 export"].append(f"{m}: imports {d}; the signed-statement module is a sink")
         body = tree.body[m].decode("utf-8", "replace")
         if mine_found:
-            v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body)]
+            if nonrfl is None:
+                nonrfl = nonrfl_theorems(tree.body[x].decode("utf-8", "replace") for x in code)
+            v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body, nonrfl)]
         if row[2] != "model-interface":
-            v["C9 model-rule"] += [f"{m}: {x}" for x in model_rule_violations(body)]
+            if suffixes is None:
+                suffixes = model_suffixes(tree.body[x].decode("utf-8", "replace") for x in tree.modules
+                                          if tree.kind(x) == "vendored-model")
+            v["C9 model-rule"] += [f"{m}: {x}" for x in model_rule_violations(body, suffixes, mine_found)]
     if base:
         old_ns = Namespaces(ns_text if ns_text is not None else show(repo, base, NAMESPACES))
         v["C2f frozen"] += [f"{NAMESPACES} row removed or changed: {chr(9).join(r)}" for r in old_ns.rows if r not in ns.rows]
@@ -399,21 +491,82 @@ def static_checks(repo, ref, base, ns_text=None):
         facts[f"foundational share of {name}"] = f"{100 * share:.2f}% ({part}/{total})"
         if share > THIN_MAX:
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
-    signed_check(repo, ref, tree, v, facts)
+    signed_check(repo, ref, tree, found, v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
 
-def signed_check(repo, ref, tree, v, facts):
-    """C10. SIGNED-REFSET.tsv rows: statement file (docs/statements/...), its sha256, the Release module that states
-    it. The file's sha256 must match, and each top-level `theorem` of the file must occur verbatim (whitespace
-    normalized) in that module."""
+NAMEMAP, SIGNED_SUMS = "docs/statements/NAMEMAP.tsv", "docs/statements/SHA256SUMS"
+IDENT = re.compile(r"[A-Za-z_\u00c0-\u024f\u0370-\u03ff\u1d00-\u1dbf\u2100-\u214f][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff"
+                   r"\u1d00-\u1dbf\u2080-\u209c\u2100-\u214f]*(?:\.[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?"
+                   r"\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*)*")
+
+
+SKIP_ITEM = re.compile(r"^(?:import|module|namespace|section|end|noncomputable\s+section|set_option)\b")
+OPEN_LINE = re.compile(r"^open\b")
+
+
+def signed_items(text):
+    """The comparable items of a signed text (comments stripped): a theorem/lemma by its statement (up to `:=`),
+    anything else (def, structure, instance, variable, open, ...) whole; layout items (import, namespace, section,
+    end, set_option) are skipped."""
+    text = strip_comments(text)
+    starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
+    for a, b in zip(starts, starts[1:]):
+        item = text[a:b].strip()
+        if not item or SKIP_ITEM.match(item):
+            continue
+        yield item.split(":=", 1)[0] if PROOF_DECL.match(item) else item
+
+
+def signed_check(repo, ref, tree, found, v, facts):
+    """C10 (D591). SIGNED-REFSET.tsv rows: statement file (docs/statements/...), its sha256, and the module that
+    states it (empty until it exists). The sha256 must match the row and the signed docs/statements/SHA256SUMS. For
+    a row with a module, every item of the file (signed_items) must occur in a foundational, export or Release
+    module after (1) whitespace normalization and (2) renaming whole identifier tokens through
+    docs/statements/NAMEMAP.tsv (old, new, kind, source: name rows apply everywhere, open-ns rows only in open lines,
+    where repeated namespaces then collapse; module rows are provenance only, since import lines are skipped). Nothing else may differ."""
     text = show(repo, ref, REFSET)
     if text is None:
         facts["signed refset"] = f"absent: C10 activates when {REFSET} is committed (l4-fidelity)"
         return
-    norm = lambda s: " ".join(s.split())
+    names, opens = {}, {}
+    for line in (show(repo, ref, NAMEMAP) or "").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = [x.strip() for x in line.split("\t")]
+        if len(f) != 4 or f[2] not in ("module", "name", "open-ns") or not all(IDENT.fullmatch(x) for x in f[:2]):
+            v["C10 signed"].append(f"{NAMEMAP}: bad row {line!r}")
+            continue
+        if f[2] == "module":
+            continue                                  # module paths occur only in import lines, which C10 skips
+        table = opens if f[2] == "open-ns" else names
+        if table.get(f[0], f[1]) != f[1]:
+            v["C10 signed"].append(f"{NAMEMAP}: {f[0]} mapped twice")
+        table[f[0]] = f[1]
+    sums = {}
+    for line in (show(repo, ref, SIGNED_SUMS) or "").splitlines():
+        f = line.split()
+        if len(f) == 2:
+            sums["docs/statements/" + f[1].lstrip("*")] = f[0]
+    norm = lambda t: " ".join(t.split())
+
+    def rename(item):
+        out = IDENT.sub(lambda m: names.get(m.group(0), m.group(0)), item)
+        if OPEN_LINE.match(item):
+            seen, toks = set(), []
+            for t in IDENT.sub(lambda m: opens.get(m.group(0), m.group(0)), out).split():
+                if t not in seen or not IDENT.fullmatch(t):
+                    toks.append(t)
+                seen.add(t)
+            out = " ".join(toks)
+        return norm(out)
+
+    stating = [m for m in tree.modules if tree.ns.row(m) and (tree.ns.row(m)[1] == RELEASE or m in found
+                                                             or tree.ns.export(m))]
+    haystack = "\0".join(norm(strip_comments(tree.source(m))) for m in sorted(stating))
     rows = [l.split("\t") for l in text.splitlines() if l.strip() and not l.startswith("#")]
+    checked = 0
     for r in rows:
         if len(r) != 3:
             v["C10 signed"].append(f"{REFSET}: bad row {chr(9).join(r)!r}")
@@ -423,19 +576,22 @@ def signed_check(repo, ref, tree, v, facts):
             v["C10 signed"].append(f"{path}: listed in {REFSET} but missing")
             continue
         blob = tree.blobs([tree.files[path]])[tree.files[path]]
-        if hashlib.sha256(blob).hexdigest() != digest:
-            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET}")
-        if module not in tree.modules or tree.ns.row(module)[1] != RELEASE:
-            v["C10 signed"].append(f"{module}: not a Release module")
+        actual = hashlib.sha256(blob).hexdigest()
+        signed = sums.get(path) or (sums.get(path[:-4]) if path.endswith(".lean.txt") else None)   # a .lean kept as .lean.txt
+        if actual != digest or signed != actual:
+            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET} or {SIGNED_SUMS}")
+        if not module:
+            continue                                  # not stated yet: only the text and its checksum are pinned
+        if module not in stating:
+            v["C10 signed"].append(f"{path}: {module} is not a foundational, export or Release module")
             continue
-        target = norm(strip_comments(tree.source(module)))
-        stmts = [s for s in re.split(r"(?m)^(?=theorem )", strip_comments(blob.decode("utf-8", "replace")))
-                 if s.startswith("theorem ")]
-        for s in stmts:
-            head = norm(s.split(":=", 1)[0])
-            if head not in target:
-                v["C10 signed"].append(f"{module}: signed statement {s.split()[1]} not stated verbatim")
-    facts["signed refset"] = f"{len(rows)} statement file(s)"
+        for item in signed_items(blob.decode("utf-8", "replace")):
+            checked += 1
+            if rename(item) not in haystack:
+                v["C10 signed"].append(f"{path}: not stated as signed (modulo whitespace and {NAMEMAP}): "
+                                       f"{norm(item)[:90]}")
+    facts["signed refset"] = (f"{len(rows)} statement file(s), {checked} item(s) compared, "
+                              f"{len(names)} name + {len(opens)} open-ns map row(s)")
 
 
 def generated_static(repo, ref, base, tree, v, facts):
