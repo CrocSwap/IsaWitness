@@ -155,6 +155,16 @@ public import IsaWitness.ModelIface.Arch.LoadStore.Pair
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreCross
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePair
+public import IsaWitness.ModelIface.Arch.Memory.Internal.UserSysFootprint.DcZva
+public import IsaWitness.ModelIface.Arch.Memory.Internal.Atomic
+public import IsaWitness.ModelIface.Arch.Memory.Internal.ExclusivePayload
+public import IsaWitness.ModelIface.Arch.Memory.Internal.LoadRead2
+public import IsaWitness.ModelIface.Arch.Memory.Internal.LoadSingle
+public import IsaWitness.ModelIface.Arch.Memory.Internal.MemReadCross
+public import IsaWitness.ModelIface.Arch.Memory.Internal.MemReadPair
+public import IsaWitness.ModelIface.Arch.Memory.Internal.PlanLocality
+public import IsaWitness.ModelIface.Arch.Memory.Internal.ReadPlanCore
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreOrd
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairU
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreProof
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
@@ -167,6 +177,27 @@ public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Pre
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Tail
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.OpenInst
+public import IsaWitness.ModelIface.Arch.Exception.Internal.TranslateFault
+public import IsaWitness.ModelIface.Arch.Exception.BranchTargetEntry
+public import IsaWitness.ModelIface.Arch.Exception.EntryAbortRoute
+public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortTarget
+public import IsaWitness.ModelIface.Arch.Exception.Internal.DataAbortRecord
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
+public import IsaWitness.ModelIface.Arch.Exception.AbortEntryLevel
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptLevel
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptRoutes
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryLiveness
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportRuns
+public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
+public import IsaWitness.ModelIface.Arch.SysTableRows
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Igp
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Loop
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.S1Top
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopAddr
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFull
 public section
 /-!
 # IsaWitness.ModelIface.Arch.Export.ArchFacts
@@ -214,31 +245,28 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.OffStmt.Facts where
   UserCtx_of_ready := @IsaWitness.Std.Debug.UserCtx.of_ready hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.AbortEntryLevel in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.AbortEntryLevel.Facts where
-  abort_elevated := @Facts.abort_elevated hMF hO
+  abort_elevated := IsaWitness.Std.Exception.abort_elevated
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.BranchTargetEntry in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.BranchTargetEntry.Facts where
-  branchTargetException_handoff := @Facts.branchTargetException_handoff hMF hO
+  branchTargetException_handoff := IsaWitness.Std.Exception.branchTargetException_handoff
   branchTargetException_handoff_with_record :=
-      @Facts.branchTargetException_handoff_with_record hMF hO
+      IsaWitness.Std.Exception.branchTargetException_handoff_with_record
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Ec.Facts where
   exceptionClassLowerV2 := @IsaWitness.Std.Exception.exceptionClassLowerV2 hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.EntryAbortRoute in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts where
-  instructionAbortRoute_agrees := @Facts.instructionAbortRoute_agrees hMF hO
-  instructionAbortRoute_lead := @Facts.instructionAbortRoute_lead hMF hO
-  instructionAbortSyndrome_fields := @Facts.instructionAbortSyndrome_fields hMF hO
+  instructionAbortRoute_agrees := IsaWitness.Std.Exception.instructionAbortRoute_agrees
+  instructionAbortRoute_lead := IsaWitness.Std.Exception.instructionAbortRoute_lead
+  instructionAbortSyndrome_fields := IsaWitness.Std.Exception.instructionAbortSyndrome_fields
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Feat.Facts where
@@ -246,33 +274,30 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Feat.Facts where
   isFeatureImplemented_run := @IsaWitness.Std.Exception.isFeatureImplemented_run hMF
   usingAArch32_false := @IsaWitness.Std.Exception.usingAArch32_false hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts.Part0] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0 where
-  keeps_absyn := @Facts.Part0.keeps_absyn hMF hO
-  keeps_of_run := @Facts.Part0.keeps_of_run hMF hO
-  rq_dfault := @Facts.Part0.rq_dfault hMF hO
-  rq_el2Enabled := @Facts.Part0.rq_el2Enabled hMF hO
-  rq_feature := @Facts.Part0.rq_feature hMF hO
-  rq_isDebugException := @Facts.Part0.rq_isDebugException hMF hO
-  rq_isExternalAbort := @Facts.Part0.rq_isExternalAbort hMF hO
-  rq_isSecondStage := @Facts.Part0.rq_isSecondStage hMF hO
-  rq_rme := @Facts.Part0.rq_rme hMF hO
-  userCtx_congr := @Facts.Part0.userCtx_congr hMF hO
+  keeps_absyn := IsaWitness.Std.Exception.keeps_absyn
+  keeps_of_run := IsaWitness.Std.Exception.keeps_of_run
+  rq_dfault := IsaWitness.Std.Exception.rq_dfault
+  rq_el2Enabled := IsaWitness.Std.Exception.rq_el2Enabled
+  rq_feature := IsaWitness.Std.Exception.rq_feature
+  rq_isDebugException := IsaWitness.Std.Exception.rq_isDebugException
+  rq_isExternalAbort := IsaWitness.Std.Exception.rq_isExternalAbort
+  rq_isSecondStage := IsaWitness.Std.Exception.rq_isSecondStage
+  rq_rme := IsaWitness.Std.Exception.rq_rme
+  userCtx_congr := IsaWitness.Std.Exception.userCtx_congr
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts.Part1] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1 where
-  el2Enabled_congr := @Facts.Part1.el2Enabled_congr hMF hO
+  el2Enabled_congr := IsaWitness.Std.Exception.el2Enabled_congr
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortTarget in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts where
-  abortTarget_el2 := @Facts.abortTarget_el2 hMF hO
-  abort_handoff_target := @Facts.abort_handoff_target hMF hO
+  abortTarget_el2 := IsaWitness.Std.Exception.abortTarget_el2
+  abort_handoff_target := IsaWitness.Std.Exception.abort_handoff_target
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Catch.Facts where
@@ -283,23 +308,21 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.CatchSplit.Facts where
   catch_split := @IsaWitness.Std.Exception.catch_split hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.DataAbortRecord in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.DataAbortRecord.Facts where
-  dataAbort_handoff_with_record := @Facts.dataAbort_handoff_with_record hMF hO
+  dataAbort_handoff_with_record := IsaWitness.Std.Exception.dataAbort_handoff_with_record
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Drive.Facts where
   keeps_occ_draw := @IsaWitness.Std.Exception.Drive.keeps_occ_draw hMF
   keeps_pure := @IsaWitness.Std.Exception.Drive.keeps_pure hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryCatchRuns in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts where
-  haltingAllowed_ok := @Facts.haltingAllowed_ok hMF hO
-  securityAtEL_noRme_ok := @Facts.securityAtEL_noRme_ok hMF hO
+  haltingAllowed_ok := IsaWitness.Std.Exception.haltingAllowed_ok
+  securityAtEL_noRme_ok := IsaWitness.Std.Exception.securityAtEL_noRme_ok
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCuts.Facts where
@@ -310,65 +333,59 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbControl.Facts w
   afterSync_quiet := @IsaWitness.Std.Exception.Iesb.afterSync_quiet hMF
   takeException_runs_plan := @IsaWitness.Std.Exception.Iesb.takeException_runs_plan hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryIesbObserved in
-instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts where
-  takeException_observed := @Facts.takeException_observed hMF hO
+  takeException_observed := IsaWitness.Std.Exception.Iesb.takeException_observed
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbSuffix.Facts where
   seg2_normalize_sync := @IsaWitness.Std.Exception.Iesb.seg2_normalize_sync hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptLevel in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptLevel.Facts where
-  elevated_bind := @Facts.elevated_bind hMF hO
-  elevated_ite := @Facts.elevated_ite hMF hO
-  elevated_terminal := @Facts.elevated_terminal hMF hO
-  ordinaryInterrupt_elevated := @Facts.ordinaryInterrupt_elevated hMF hO
-  pollRoute_aarch32 := @Facts.pollRoute_aarch32 hMF hO
-  pollRoute_addr := @Facts.pollRoute_addr hMF hO
-  pollRoute_assert := @Facts.pollRoute_assert hMF hO
-  pollRoute_el2Enabled := @Facts.pollRoute_el2Enabled hMF hO
-  pollRoute_occ := @Facts.pollRoute_occ hMF hO
-  pollRoute_syndrome := @Facts.pollRoute_syndrome hMF hO
-  prefix_bind := @Facts.prefix_bind hMF hO
-  prefix_ite := @Facts.prefix_ite hMF hO
-  prefix_ok := @Facts.prefix_ok hMF hO
-  prefix_pure := @Facts.prefix_pure hMF hO
-  prefix_read := @Facts.prefix_read hMF hO
-  ready_same := @Facts.ready_same hMF hO
+  elevated_bind := IsaWitness.Std.Exception.elevated_bind
+  elevated_ite := IsaWitness.Std.Exception.elevated_ite
+  elevated_terminal := IsaWitness.Std.Exception.elevated_terminal
+  ordinaryInterrupt_elevated := IsaWitness.Std.Exception.ordinaryInterrupt_elevated
+  pollRoute_aarch32 := IsaWitness.Std.Exception.pollRoute_aarch32
+  pollRoute_addr := IsaWitness.Std.Exception.pollRoute_addr
+  pollRoute_assert := IsaWitness.Std.Exception.pollRoute_assert
+  pollRoute_el2Enabled := IsaWitness.Std.Exception.pollRoute_el2Enabled
+  pollRoute_occ := IsaWitness.Std.Exception.pollRoute_occ
+  pollRoute_syndrome := IsaWitness.Std.Exception.pollRoute_syndrome
+  prefix_bind := IsaWitness.Std.Exception.prefix_bind
+  prefix_ite := IsaWitness.Std.Exception.prefix_ite
+  prefix_ok := IsaWitness.Std.Exception.prefix_ok
+  prefix_pure := IsaWitness.Std.Exception.prefix_pure
+  prefix_read := IsaWitness.Std.Exception.prefix_read
+  ready_same := IsaWitness.Std.Exception.ready_same
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptRoutes in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts where
-  EntryLivenessConfig_congr := @Facts.EntryLivenessConfig_congr hMF hO
-  ordinaryInterruptCaller_fiq := @Facts.ordinaryInterruptCaller_fiq hMF hO
-  ordinaryInterruptCaller_irq := @Facts.ordinaryInterruptCaller_irq hMF hO
-  ordinaryInterruptCaller_serror := @Facts.ordinaryInterruptCaller_serror hMF hO
-  ordinaryInterrupt_taken := @Facts.ordinaryInterrupt_taken hMF hO
+  EntryLivenessConfig_congr := IsaWitness.Std.Exception.EntryLivenessConfig.congr
+  ordinaryInterruptCaller_fiq := IsaWitness.Std.Exception.ordinaryInterruptCaller_fiq
+  ordinaryInterruptCaller_irq := IsaWitness.Std.Exception.ordinaryInterruptCaller_irq
+  ordinaryInterruptCaller_serror := IsaWitness.Std.Exception.ordinaryInterruptCaller_serror
+  ordinaryInterrupt_taken := IsaWitness.Std.Exception.ordinaryInterrupt_taken
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryLiveness in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts where
-  EntryLivenessConfig_intro := @Facts.EntryLivenessConfig_intro hMF hO
-  EntryLivenessRecord_intro := @Facts.EntryLivenessRecord_intro hMF hO
-  entryLivenessKind_iff := @Facts.entryLivenessKind_iff hMF hO
-  takeException_el0_taken := @Facts.takeException_el0_taken hMF hO
+  EntryLivenessConfig_intro := IsaWitness.Std.Exception.EntryLivenessConfig.intro
+  EntryLivenessRecord_intro := IsaWitness.Std.Exception.EntryLivenessRecord.intro
+  entryLivenessKind_iff := IsaWitness.Std.Exception.entryLivenessKind_iff
+  takeException_el0_taken := IsaWitness.Std.Exception.takeException_el0_taken
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryProfileOwner.Facts where
   elUsingAArch32_regs := @IsaWitness.Std.Exception.Iesb.elUsingAArch32_regs hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryReportRuns in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts where
-  entryReportReadsLength_iff := @Facts.entryReportReadsLength_iff hMF hO
+  entryReportReadsLength_iff := IsaWitness.Std.Exception.entryReportReadsLength_iff
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryRestore.Facts where
@@ -427,13 +444,12 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHook.Facts where
   leadFrom_bindv := @IsaWitness.Std.Exception.leadFrom_bindv hMF
   leadFrom_refl := @IsaWitness.Std.Exception.leadFrom_refl hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.IntHookEl0 in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts where
-  interruptHook_el0 := @Facts.interruptHook_el0 hMF hO
-  keeps_of_rframe := @Facts.keeps_of_rframe hMF hO
-  pendPhys_rframe := @Facts.pendPhys_rframe hMF hO
+  interruptHook_el0 := IsaWitness.Std.Exception.IntHookEl0.interruptHook_el0
+  keeps_of_rframe := IsaWitness.Std.Exception.IntHookEl0.keeps_of_rframe
+  pendPhys_rframe := IsaWitness.Std.Exception.IntHookEl0.pendPhys_rframe
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Irq.Facts where
@@ -501,11 +517,12 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Trace.Facts where
   bind_user := @IsaWitness.Std.Exception.bind_user hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.TranslateFault in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts where
-  translateAddress_with_fault_shape := @Facts.translateAddress_with_fault_shape hMF hO
+  translateAddress_with_fault_shape :=
+    @IsaWitness.Std.Exception.translateAddress_with_fault_shape hMF hIgp hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.UndefEntry.Facts where
@@ -568,17 +585,36 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 IsaWitness.ModelIface.Arch.ArchFacts.LoadStore.Pair.Facts where
   bigEndian_run := @IsaWitness.Std.LdstKit.bigEndian_run hMF hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.Atomic in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.Atomic.Facts where
-  bigEndFalse := @Facts.bigEndFalse hMF hO
-  castWord := @Facts.castWord hMF hO
-  dataAfterRead := @Facts.dataAfterRead hMF hO
-  dataRead := @Facts.dataRead hMF hO
-  deadWord := @Facts.deadWord hMF hO
-  modelResultMatcher := @Facts.modelResultMatcher hMF hO
-  narrowWord := @Facts.narrowWord hMF hO
+  bigEndFalse := IsaWitness.Std.Mem.Store.Atomic.bigEndFalse
+  castWord := IsaWitness.Std.Mem.Store.Atomic.castWord
+  dataAfterRead := IsaWitness.Std.Mem.Store.Atomic.dataAfterRead
+  dataRead := IsaWitness.Std.Mem.Store.Atomic.dataRead
+  deadWord := IsaWitness.Std.Mem.Store.Atomic.deadWord
+  modelResultMatcher := IsaWitness.Std.Mem.Store.Atomic.modelResultMatcher
+  narrowWord := IsaWitness.Std.Mem.Store.Atomic.narrowWord
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.ExclusiveMonitor.Facts where
@@ -586,61 +622,194 @@ IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.ExclusiveMonitor.Facts wher
   passAt_run := @IsaWitness.Std.Mem.ExclusiveMonitor.passAt_run hMF
   setExclusiveMonitors_run := @IsaWitness.Std.Mem.ExclusiveMonitor.setExclusiveMonitors_run hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ExclusivePayload in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.ExclusivePayload.Facts where
-  alignedGprReadCall := @Facts.alignedGprReadCall hMF hO
+  alignedGprReadCall := IsaWitness.Std.Mem.Store.alignedGprReadCall
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadRead2 in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.LoadRead2.Facts where
-  memRead2_quantitySingle_run := @Facts.memRead2_quantitySingle_run hMF hO
+  memRead2_quantitySingle_run := IsaWitness.Std.Mem.Store.memRead2_quantitySingle_run
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadSingle in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.LoadSingle.Facts where
-  readSingleChunk_run := @Facts.readSingleChunk_run hMF hO
-  transferRead_eq := @Facts.transferRead_eq hMF hO
-  transferRead_run := @Facts.transferRead_run hMF hO
+  readSingleChunk_run := IsaWitness.Std.Mem.Store.readSingleChunk_run
+  transferRead_eq := IsaWitness.Std.Mem.Store.transferRead_eq
+  transferRead_run := IsaWitness.Std.Mem.Store.transferRead_run
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.MemReadCross in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MemReadCross.Facts where
-  DataLoadAcc_be := @Facts.DataLoadAcc_be hMF hO
-  unalignedFaultsL_run := @Facts.unalignedFaultsL_run hMF hO
+  DataLoadAcc_be := IsaWitness.Std.Mem.Store.DataLoadAcc.be
+  unalignedFaultsL_run := IsaWitness.Std.Mem.Store.unalignedFaultsL_run
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.MemReadPair in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MemReadPair.Facts where
-  memRead2_quantity_run := @Facts.memRead2_quantity_run hMF hO
-  readAlignGate := @Facts.readAlignGate hMF hO
-  readAlignment := @Facts.readAlignment hMF hO
-  readHalf_eq := @Facts.readHalf_eq hMF hO
-  readSecond_quantity := @Facts.readSecond_quantity hMF hO
-  unalignedDataLoadFaults_run := @Facts.unalignedDataLoadFaults_run hMF hO
+  memRead2_quantity_run := IsaWitness.Std.Mem.Store.memRead2_quantity_run
+  readAlignGate := IsaWitness.Std.Mem.Store.readAlignGate
+  readAlignment := IsaWitness.Std.Mem.Store.readAlignment
+  readHalf_eq := IsaWitness.Std.Mem.Store.readHalf_eq
+  readSecond_quantity := IsaWitness.Std.Mem.Store.readSecond_quantity
+  unalignedDataLoadFaults_run := IsaWitness.Std.Mem.Store.unalignedDataLoadFaults_run
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MpamIFetch.Facts where
   genMpamIFetch_run := @IsaWitness.Std.Mem.genMpamIFetch_run hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.PlanLocality in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.PlanLocality.Facts where
-  planUpd_outside_leaves := @Facts.planUpd_outside_leaves hMF hO
+  planUpd_outside_leaves := IsaWitness.Std.Mem.Store.planUpd_outside_leaves
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ReadPlanCore in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.ReadPlanCore.Facts where
-  readPlan_entry := @Facts.readPlan_entry hMF hO
-  readPlan_entry_mem := @Facts.readPlan_entry_mem hMF hO
-  readPlan_length := @Facts.readPlan_length hMF hO
+  readPlan_entry := IsaWitness.Std.Mem.Store.readPlan_entry
+  readPlan_entry_mem := IsaWitness.Std.Mem.Store.readPlan_entry_mem
+  readPlan_length := IsaWitness.Std.Mem.Store.readPlan_length
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
@@ -715,11 +884,30 @@ IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts where
       hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
       hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreOrd in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [hTranslateInternalL2TopAddr :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [hTranslateInternalL2TopFull :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+    [hTranslateInternalL2TopFrame :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [hTranslateInternalWpDet : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+    [hTranslateInternalL2Loop :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+    [hTranslateInternalL2Pre : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+    [hTranslateInternalL2AFDB :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+    [hTranslateInternalL2Igp : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+    [hTranslateInternalL2S1Top :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+    [hTranslateInternalL2Tail :
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+    [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts where
-  memSet2_alignedTransfer_run := @Facts.memSet2_alignedTransfer_run hMF hO
+  memSet2_alignedTransfer_run := IsaWitness.Std.Mem.Store.memSet2_alignedTransfer_run
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
@@ -1011,11 +1199,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Shadow.DebugLimit.Facts where
   c27cLimit_debugCountLimit := @IsaWitness.Std.Shadow.c27cLimit_debugCountLimit hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.SysTableRows in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.SysTableRows.Facts where
-  xSetSpec := @Facts.xSetSpec hMF hO
+  xSetSpec := IsaWitness.Std.SysTable.xSetSpec
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Det.Facts where
@@ -1049,34 +1236,33 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts where
   afAllowed_ok := @IsaWitness.Std.Translate.Proof.afAllowed_ok hMF hPR
   dbAllowed_ok := @IsaWitness.Std.Translate.Proof.dbAllowed_ok hMF hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.Igp in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts where
-  regsAt_data := @Facts.regsAt_data hMF hO
+  regsAt_data := @IsaWitness.Std.Translate.Proof.regsAt_data hMF hIgp
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.Loop in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts where
-  FrameEv_then_upd := @Facts.FrameEv_then_upd hMF hO
-  s1_body_clamp := @Facts.s1_body_clamp hMF hO
+  FrameEv_then_upd := @IsaWitness.Std.Translate.Proof.FrameEv.then_upd hMF hIgp hPR
+  s1_body_clamp := @IsaWitness.Std.Translate.Proof.s1_body_clamp hMF hIgp hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts where
   txsz_clamp := @IsaWitness.Std.Translate.Proof.txsz_clamp hMF hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.S1Top in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts where
-  FrameOk_undefAccD := @Facts.FrameOk_undefAccD hMF hO
-  FrameOk_undefTLBL := @Facts.FrameOk_undefTLBL hMF hO
-  FrameOk_undefTTWS := @Facts.FrameOk_undefTTWS hMF hO
-  FrameUpd_then_frame := @Facts.FrameUpd_then_frame hMF hO
-  Runs_ofEvalTo := @Facts.Runs_ofEvalTo hMF hO
-  memAccesses_append := @Facts.memAccesses_append hMF hO
+  FrameOk_undefAccD := @IsaWitness.Std.Translate.Proof.FrameOk.undefAccD hMF hIgp hPR
+  FrameOk_undefTLBL := @IsaWitness.Std.Translate.Proof.FrameOk.undefTLBL hMF hIgp hPR
+  FrameOk_undefTTWS := @IsaWitness.Std.Translate.Proof.FrameOk.undefTTWS hMF hIgp hPR
+  FrameUpd_then_frame := @IsaWitness.Std.Translate.Proof.FrameUpd.then_frame hMF hIgp hPR
+  Runs_ofEvalTo := @IsaWitness.Std.Translate.Proof.Runs.ofEvalTo hMF hIgp hPR
+  memAccesses_append := @IsaWitness.Std.Translate.Proof.memAccesses_append hMF hIgp hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
@@ -1084,12 +1270,12 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts where
   createAddress_run := @IsaWitness.Std.Translate.Proof.createAddress_run hMF hPR
   normalNC_run := @IsaWitness.Std.Translate.Proof.normalNC_run hMF hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.TopAddr in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts where
-  translateAddress := @Facts.translateAddress hMF hO
-  translateEquiv := @Facts.translateEquiv hMF hO
+  translateAddress := @IsaWitness.Std.Translate.Proof.translateAddress hMF hIgp hPR
+  translateEquiv := @IsaWitness.Std.Translate.Proof.translateEquiv hMF hIgp hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
@@ -1097,15 +1283,15 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts where
   el2Enabled_frame := @IsaWitness.Std.Translate.Proof.el2Enabled_frame hMF hPR
   elUsing_frame := @IsaWitness.Std.Translate.Proof.elUsing_frame hMF hPR
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.TopFull in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts where
-  FrameOk_undefSS := @Facts.FrameOk_undefSS hMF hO
-  Runs_regsQ := @Facts.Runs_regsQ hMF hO
-  createFaulty_q := @Facts.createFaulty_q hMF hO
-  noFault1_fields_q := @Facts.noFault1_fields_q hMF hO
-  noFault1_q := @Facts.noFault1_q hMF hO
+  FrameOk_undefSS := @IsaWitness.Std.Translate.Proof.FrameOk.undefSS hMF hIgp hPR
+  Runs_regsQ := @IsaWitness.Std.Translate.Proof.Runs.regsQ hMF hIgp hPR
+  createFaulty_q := @IsaWitness.Std.Translate.Proof.createFaulty_q hMF hIgp hPR
+  noFault1_fields_q := @IsaWitness.Std.Translate.Proof.noFault1_fields_q hMF hIgp hPR
+  noFault1_q := @IsaWitness.Std.Translate.Proof.noFault1_q hMF hIgp hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts where
@@ -1167,40 +1353,9 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Proof.FetchPhysical.Facts where
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePost.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.AbortEntryLevel.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.BranchTargetEntry.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.EntryAbortRoute.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff.Facts.Part0]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff.Facts.Part1]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortTarget.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.DataAbortRecord.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryCatchRuns.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryIesbObserved.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptLevel.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptRoutes.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryLiveness.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryReportRuns.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.IntHookEl0.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.TranslateFault.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.Atomic.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ExclusivePayload.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadRead2.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadSingle.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.MemReadCross.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.MemReadPair.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.PlanLocality.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ReadPlanCore.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.StoreOrd.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.SysTableRows.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.Igp.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.Loop.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.S1Top.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.TopAddr.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.L2.TopFull.Facts]
     :
 IsaWitness.ModelIface.Arch.ArchFacts.ForStep where
   Census_C27bSelect := inferInstance
