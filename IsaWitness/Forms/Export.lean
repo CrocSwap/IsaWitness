@@ -1,14 +1,15 @@
 module
 public import IsaWitness.Forms.Api
 public import IsaWitness.Forms.Table.Raises
+public import IsaWitness.Forms.Table.Draws
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
 
 `Export.instance : Forms.Api.Instance Q V` over the Forms data table `Export.data`. The `FormValid`
 fields that are proved for every form come from the per-form theorems (`Export.raiseKinds_ok`,
-`Export.raises_ok`); the others are the fields of the class `Open Q V`, the state of the work
-(D664): each is discharged here as its per-form proofs land, and leaves `Open`.
+`Export.raises_ok`, `Export.drawsSafe_ok`); the others are the fields of the class `Open Q V`, the
+state of the work (D664): each is discharged here as its per-form proofs land, and leaves `Open`.
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +42,6 @@ class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
     d.AllProgs (·.ChoiceSites d.choices)
   invisible_sub : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     ∀ i ∈ d.invisible, i ∈ d.choices
-  drawsSafe_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.DrawsSafe)
   callArgs_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs V
@@ -65,7 +65,7 @@ def Export.instance [h : Open Q V] : Api.Instance Q V where
       raises_ok := Export.raises_ok f d hd
       raiseKinds_ok := Export.raiseKinds_ok f d hd
       invisible_sub := h.invisible_sub f d hd
-      drawsSafe_ok := h.drawsSafe_ok f d hd
+      drawsSafe_ok := Export.drawsSafe_ok f d hd
       callArgs_ok := h.callArgs_ok f d hd
       viewQuiet_ok := h.viewQuiet_ok f d hd
       framesOk := h.framesOk f d hd }

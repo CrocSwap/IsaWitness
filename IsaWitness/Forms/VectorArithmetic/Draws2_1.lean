@@ -54,5 +54,11 @@ theorem Forms.VectorArithmetic.UmullElement.drawsSafe_ok :
     Forms.VectorArithmetic.UmullElement.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+-- `ds_walk` recurses past the default depth on this form.
+set_option maxRecDepth 20000 in
+theorem Forms.VectorArithmetic.Urecpe.drawsSafe_ok :
+    Forms.VectorArithmetic.Urecpe.data.AllProgs (·.DrawsSafe) := by
+  ds_walk
+
 end
 end IsaWitness.Forms.Impl
