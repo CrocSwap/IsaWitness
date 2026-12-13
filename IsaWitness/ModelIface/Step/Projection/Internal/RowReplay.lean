@@ -36,7 +36,7 @@ meta def rowFast (direct : Name) : Array IsaWitness.Replay.FastRule :=
   #[IsaWitness.Replay.FastRule.bind 10 false
       (do mkAppM ``IsaWitness.Std.Kit.Closure.RL.ClosedRL.bind #[← c]),
     { idx := 11, isRun := false, head := ``ite, goals := [(1, 0), (0, 0)],
-      rule := do mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[← c] }]
+      rule := do mkAppM ``IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts.iteG #[← c] }]
 
 meta initialize
   IsaWitness.Replay.registerFast `system_write
