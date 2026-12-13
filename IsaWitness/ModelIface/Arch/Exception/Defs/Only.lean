@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Arch.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Exception.Internal.NoUserTail
 public import IsaWitness.ModelIface.Arch.Exception.Internal.Catch
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Only
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.Only` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Exception.Internal.Only`). -/
@@ -19,7 +20,6 @@ namespace IsaWitness.Std.Exception
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
 
-/-- `OSECCR_EL1`, the register the catch check reads its controls from. -/
-def osec (s : State) : BitVec 64 := s.regs.bank_BitVec_64 .OSECCR_EL1
+-- `osec` moved to the Arch [F] `Interface.Defs.Exception.Defs.Only` (D825, single owner).
 
 end IsaWitness.Std.Exception
