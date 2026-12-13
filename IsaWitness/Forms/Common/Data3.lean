@@ -631,7 +631,7 @@ open Model.SailReal RealLaws in
 variable {R : Type} [Model.SailReal R] [Model.SailReal.Laws R] in
 def absolute {limit : Nat} {x : R} (a : BoundedRatio limit x) : BoundedRatio limit
     (Model.SailReal.abs x) := by
-  unfold Model.SailReal.abs
+  rw [RegGet.SailReal_abs_def]
   split
   · exact a.negate
   · exact a

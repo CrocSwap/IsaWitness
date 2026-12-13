@@ -1041,7 +1041,7 @@ theorem sameControl {r t : Model.Regs} (h : Agree reads r t) :
   simp only [sites, allowed, hde, edscr, haltingAllowed, haltedAt, lockSites, locked, external,
     Mem.security0Sites, Mem.security0, Mem.nseNS, effectiveSCR_EL3_NS, rmeEL3, haveEL, hasEL3,
     featureAt_congr f, RegGet._EDSCR_get, RegGet._EDSCR_set, RegGet.MDCCSR_EL0_get,
-        RegGet.MDCCSR_EL0_set, Model.Register.SCR_EL3,
+        RegGet.MDCCSR_EL0_set, RegGet.SCR_EL3_get,
         RegGet.OSDLR_EL1_get, RegGet.OSDLR_EL1_set,
     RegGet.DBGPRCR_EL1_get, RegGet.DBGPRCR_EL1_set, RegGet.DBGEN_get, RegGet.DBGEN_set,
     RegGet.SPIDEN_get, RegGet.SPIDEN_set,

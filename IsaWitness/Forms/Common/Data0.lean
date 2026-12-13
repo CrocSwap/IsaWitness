@@ -64,7 +64,7 @@ set_option linter.unusedVariables false
 
 namespace IsaWitness.Forms.Impl
 
-/-- `RegMap.set_set_same` restated over modsys's rfl equation (not rfl itself, so not [F]; C7/C9). -/
+/-- `RegMap.set_set_same` over modsys's rfl equation (not rfl, so not [F]; C7/C9). -/
 theorem regMap_set_set_same {κ α : Type} [DecidableEq κ] (f : Model.RegMap κ α) (k : κ) (v w : α) :
     Model.RegMap.set (Model.RegMap.set f k v) k w = Model.RegMap.set f k w := by
   funext k'; simp only [RegGet.RegMap_set_def]; split <;> rfl
@@ -1111,7 +1111,7 @@ theorem le_of_sub_nonneg {a b : R} (h : Model.SailReal.le Model.SailReal.zero (M
   rw [Model.SailReal.Laws.add_zero] at e
   show Model.SailReal.le a b = true
   have cancel : Model.SailReal.add a (Model.SailReal.sub b a) = b := by
-    unfold Model.SailReal.sub
+    rw [RegGet.SailReal_sub_def]
     rw [Model.SailReal.Laws.add_comm a, Model.SailReal.Laws.add_assoc, Model.SailReal.Laws.add_comm
         (Model.SailReal.neg a) a, Model.SailReal.Laws.add_neg, Model.SailReal.Laws.add_zero]
   rwa [cancel] at e
@@ -1125,8 +1125,8 @@ theorem mul_cancel_left {a b c : R} (hc : c ≠ Model.SailReal.zero) (h : Model.
   have e := congrArg (Model.SailReal.mul (Model.SailReal.inv c)) h
   rw [← Model.SailReal.Laws.mul_assoc, ← Model.SailReal.Laws.mul_assoc,
       Model.SailReal.Laws.mul_comm (Model.SailReal.inv c) c, Model.SailReal.Laws.mul_inv _ hc] at e
-  rwa [Model.SailReal.Laws.mul_comm Model.SailReal.one a, Model.SailReal.Laws.mul_comm
-      Model.SailReal.one b, Model.SailReal.Laws.mul_one, Model.SailReal.Laws.mul_one] at e
+  rwa [Model.SailReal.Laws.mul_comm _ a, Model.SailReal.Laws.mul_comm _ b,
+    Model.SailReal.Laws.mul_one, Model.SailReal.Laws.mul_one] at e
 end RealLaws
 
 namespace RealLaws

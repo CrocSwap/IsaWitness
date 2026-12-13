@@ -550,9 +550,9 @@ variable {R : Type} [Model.SailReal R] [Model.SailReal.Laws R] in
 theorem add_cancel_left {a b c : R} (h : Model.SailReal.add a b = Model.SailReal.add a c) : b =
     c := by
   have e := congrArg (Model.SailReal.add (Model.SailReal.neg a)) h
-  simp only [← Model.SailReal.Laws.add_assoc, show Model.SailReal.add (Model.SailReal.neg a) a =
-      Model.SailReal.zero from
-    (Model.SailReal.Laws.add_comm _ _).trans (Model.SailReal.Laws.add_neg _), zero_add] at e
+  have hz : Model.SailReal.add (Model.SailReal.neg a) a = Model.SailReal.zero :=
+    (Model.SailReal.Laws.add_comm _ _).trans (Model.SailReal.Laws.add_neg _)
+  simp only [← Model.SailReal.Laws.add_assoc, hz, zero_add] at e
   exact e
 end RealLaws
 

@@ -185,7 +185,7 @@ variable {R : Type} [Model.SailReal R] [Model.SailReal.Laws R] in
 /-- The memoryless numerical magnitude operation used by FPRound. -/
 theorem abs_positive {a : R} (h : a ≠ Model.SailReal.zero) : Model.SailReal.lt Model.SailReal.zero
     (Model.SailReal.abs a) = true := by
-  unfold Model.SailReal.abs
+  rw [RegGet.SailReal_abs_def]
   cases sign : Model.SailReal.lt a Model.SailReal.zero
   · have forward : Model.SailReal.le Model.SailReal.zero a = true := by
       cases e : Model.SailReal.le Model.SailReal.zero a

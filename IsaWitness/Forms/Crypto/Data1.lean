@@ -332,8 +332,8 @@ def partw2Math (Vm Vn Vd : BitVec 128) : BitVec 128 :=
     rotateLeft (Model.BitVec.extractLsb Vm 31 0) 7
   let tmp := Vn ^^^ lanes
   let result := Vd ^^^ tmp
-  let delta := mix (rotateLeft (Model.BitVec.extractLsb tmp 31 0) 15)
-  (Model.BitVec.extractLsb result 127 96 ^^^ delta) +++ Model.BitVec.extractLsb result 95 0
+  let dlt := mix (rotateLeft (Model.BitVec.extractLsb tmp 31 0) 15)
+  (Model.BitVec.extractLsb result 127 96 ^^^ dlt) +++ Model.BitVec.extractLsb result 95 0
 end Forms.Crypto.Sm3
 
 def Forms.Crypto.Sm3.ss1Value :
