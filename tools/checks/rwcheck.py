@@ -285,20 +285,58 @@ META_DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|pu
                        r"(macro|macro_rules|elab|elab_rules|syntax|notation|infix|infixl|infixr|prefix|postfix)\b", re.M)
 
 
-def nonrfl_theorems(bodies):
-    """Last name component of every theorem/lemma in `bodies` whose proof is not `rfl` (D589)."""
-    names = set()
-    for body in bodies:
-        text = strip_comments(body)
-        starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
-        for a, b in zip(starts, starts[1:]):
-            item = text[a:b]
-            m = PROOF_DECL.match(item)
-            if m and m.group(1) != "example" and not RFL_PROOF.search(item.rstrip()):
-                words = item[m.end():].split()
-                if words:
-                    names.add(words[0].rsplit(".", 1)[-1])
+def nonrfl_theorems(body):
+    """Qualified names (namespace-tracked) of the theorems/lemmas in one module body whose proof is not `rfl`."""
+    text, names, stack = strip_comments(body), set(), []
+    starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
+    for a, b in zip(starts, starts[1:]):
+        item = text[a:b]
+        ns = re.match(r"(namespace|section|end)\b[ \t]*(\S*)", item)
+        if ns:
+            if ns.group(1) == "namespace":
+                stack.append(ns.group(2))
+            elif ns.group(1) == "section":
+                stack.append("")
+            elif stack:
+                stack.pop()
+            continue
+        m = PROOF_DECL.match(item)
+        if m and m.group(1) != "example" and not RFL_PROOF.search(item.rstrip()):
+            words = item[m.end():].split()
+            if words:
+                names.add(".".join([x for x in stack if x] + [words[0].removeprefix("_root_.")]))
     return names
+
+
+def import_closure(tree, m):
+    seen, todo = set(), [m]
+    while todo:
+        for d, _ in tree.imports.get(todo.pop(), ()):
+            if d in tree.modules and d not in seen:
+                seen.add(d)
+                todo.append(d)
+    return seen
+
+
+def nonrfl_refs(item, theorems):
+    """Theorems (qualified names) an item refers to: a token equal to one, or a component-boundary suffix of one
+    (as written under an open namespace). Tokens in declaration position (`name :`, `name :=`: binders, fields,
+    field assignments) are names being declared, not references (modsys, 03:59Z)."""
+    if not theorems:
+        return []
+    suffix = {}
+    for q in theorems:
+        parts = q.split(".")
+        for i in range(len(parts)):
+            suffix.setdefault(".".join(parts[i:]), q)
+    out = []
+    for mt in IDENT.finditer(item):
+        if re.match(r"\s*:(?!:)", item[mt.end():]):
+            continue
+        q = suffix.get(mt.group(0))
+        if q:
+            out.append(mt.group(0))
+    return sorted(set(out))
 
 
 def proof_violations(body, nonrfl=frozenset()):
@@ -315,8 +353,7 @@ def proof_violations(body, nonrfl=frozenset()):
             bad.append(f"{name} has a proof that is not rfl")
         elif DATA_DECL.match(item) and re.search(r"\bby\b|\bdecreasing_by\b|\btermination_by\b", item):
             bad.append(f"{name}: a tactic proof inside a foundational definition")
-        elif DATA_DECL.match(item) and (used := sorted(set(t for t in IDENT.findall(item)
-                                                            if t.rsplit(".", 1)[-1] in nonrfl) - {name})):
+        elif DATA_DECL.match(item) and (used := [t for t in nonrfl_refs(item, nonrfl) if t != name]):
             bad.append(f"{name}: uses theorem(s) proved by more than rfl: {', '.join(used[:5])} (D589)")
         elif META_DECL.match(item):
             bad.append(f"{name}: macro/elab/syntax command in a foundational module")
@@ -474,8 +511,9 @@ def static_checks(repo, ref, base, ns_text=None):
         body = tree.body[m].decode("utf-8", "replace")
         if mine_found:
             if nonrfl is None:
-                nonrfl = nonrfl_theorems(tree.body[x].decode("utf-8", "replace") for x in code)
-            v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body, nonrfl)]
+                nonrfl = {x: nonrfl_theorems(tree.body[x].decode("utf-8", "replace")) for x in code}
+            reach = set().union(*[nonrfl[d] for d in import_closure(tree, m) | {m} if d in nonrfl])
+            v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body, reach)]
         if row[2] != "model-interface":
             if suffixes is None:
                 suffixes = model_suffixes(tree.body[x].decode("utf-8", "replace") for x in tree.modules
