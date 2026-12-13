@@ -1276,3 +1276,4 @@ IsaWitness.Std.Kit.Memory.Internal.AtomicReads	IsaWitness.ModelIface.Step.Kit.Me
 IsaWitness.Std.Kit.SimdControlFacts	IsaWitness.ModelIface.Step.Kit.SimdControlFacts	l6-2	port		v10 Kit module in the Step closure; modsys: no ModelFacts statement uses it (12:34Z)
 IsaWitness.Std.Kit.SimdControlFacts.Defs	IsaWitness.ModelIface.Step.Kit.SimdControlFacts.Defs	l6-2	port		v10 Kit module in the Step closure; modsys: no ModelFacts statement uses it (12:34Z)
 IsaWitness.Std.Cycle.Proof.S5EndOfInstr	IsaWitness.ModelIface.Step.Cycle.Internal.S5EndOfInstr	cycle-design	port	15.70	CHEAP-60 S5 top (model unfolds, C9); bridge s5_endOfInstruction_holds : s5_endOfInstruction_stmt
+IsaWitness.Std.Cycle.Proof.S4Fetch	IsaWitness.ModelIface.Arch.Fetch.Internal.S4Fetch	cycle-design	port	9.48	CHEAP-60 S4 (D796): v10 theorems verbatim; UserView/Cycle lemmas rewrite lacks via new S4Frames Facts class; not yet the signed s4_fetchInstr_stmt (needs new glue, asked boss)

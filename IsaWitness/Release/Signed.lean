@@ -2,6 +2,7 @@ module
 public import IsaWitness.Release.Interface.Card
 public import IsaWitness.ModelIface.Core.Export.S1
 public import IsaWitness.ModelIface.Arch.Export.C3
+public import IsaWitness.Cycle.Export.S7
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -43,12 +44,13 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 theorem card_of_exports
     (s3 : S3CardV2 @LandScopeQ357S)
     (s4 : s4_fetchInstr_stmt) (s5 : s5_endOfInstruction_stmt) (s6 : s6_exceptionEntry_stmt)
-    (s7s : s7_classify_sound_stmt) (s7k : s7_classify_complete_stmt)
-    (s7d : s7_classify_decode_agrees_stmt) (s7c : s7_decoder_coverage_stmt)
+    (s7c : s7_decoder_coverage_stmt)
     (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal)
     (c2b : ArchFacts.TranslationStable)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
-  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6, s7s, s7k, s7d, s7c, c1, c2a, c2b,
+  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6,
+    IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
+    IsaWitness.Export.S7.classifyDecodeAgrees, s7c, c1, c2a, c2b,
     IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
     IsaWitness.Export.C3.cfgAtSharedWalkControls, c3d⟩
 

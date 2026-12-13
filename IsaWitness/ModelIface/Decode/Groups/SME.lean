@@ -1,0 +1,120 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Decode.Groups.SME.S00
+public import IsaWitness.ModelIface.Decode.Groups.SME.S01
+public import IsaWitness.ModelIface.Decode.Groups.SME.S02
+public import IsaWitness.ModelIface.Decode.Groups.SME.S03
+public import IsaWitness.ModelIface.Decode.Groups.SME.S04
+public import IsaWitness.ModelIface.Decode.Groups.SME.S05
+public import IsaWitness.ModelIface.Decode.Groups.SME.S06
+public import IsaWitness.ModelIface.Decode.Groups.SME.S07
+public import IsaWitness.ModelIface.Decode.Groups.SME.S08
+public import IsaWitness.ModelIface.Decode.Groups.SME.S09
+public import IsaWitness.ModelIface.Decode.Groups.SME.S10
+public import IsaWitness.ModelIface.Decode.Groups.SME.S11
+public import IsaWitness.ModelIface.Decode.Groups.SME.S12
+public import IsaWitness.ModelIface.Decode.Groups.SME.S13
+public import IsaWitness.ModelIface.Decode.Groups.SME.S14
+public import IsaWitness.ModelIface.Decode.Groups.SME.S15
+public import IsaWitness.ModelIface.Decode.Groups.SME.S16
+public import IsaWitness.ModelIface.Decode.FallThrough
+
+@[expose] public section
+
+/-! Scratch (D776): SME as an ordered route catalog, and its fall-through. -/
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.ModelIface.Decode.SimdRouting IsaWitness.ModelIface.Decode
+set_option autoImplicit false
+set_option maxRecDepth 8192
+
+namespace IsaWitness.ModelIface.Decode.Groups.SME
+
+theorem decodeSegments {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVec 32) :
+    (__DecodeA64_SME (real := real) pc word : SailM Unit) =
+      runSegments (__DecodeA64_SME__seg16 (real := real) pc word)
+        [__DecodeA64_SME__seg0 pc word,
+         __DecodeA64_SME__seg1 (real := real) pc word,
+         __DecodeA64_SME__seg2 pc word,
+         __DecodeA64_SME__seg3 pc word,
+         __DecodeA64_SME__seg4 pc word,
+         __DecodeA64_SME__seg5 (real := real) pc word,
+         __DecodeA64_SME__seg6 (real := real) pc word,
+         __DecodeA64_SME__seg7 (real := real) pc word,
+         __DecodeA64_SME__seg8 (real := real) pc word,
+         __DecodeA64_SME__seg9 pc word,
+         __DecodeA64_SME__seg10 pc word,
+         __DecodeA64_SME__seg11 pc word,
+         __DecodeA64_SME__seg12 pc word,
+         __DecodeA64_SME__seg13 pc word,
+         __DecodeA64_SME__seg14 pc word,
+         __DecodeA64_SME__seg15 (real := real) pc word] := by
+  rfl
+
+noncomputable def blocks {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVec
+    32) : List (List Arm) :=
+  [S00.entries pc word,
+   S01.entries (real := real) pc word,
+   S02.entries pc word,
+   S03.entries pc word,
+   S04.entries pc word,
+   S05.entries (real := real) pc word,
+   S06.entries (real := real) pc word,
+   S07.entries (real := real) pc word,
+   S08.entries (real := real) pc word,
+   S09.entries pc word,
+   S10.entries pc word,
+   S11.entries pc word,
+   S12.entries pc word,
+   S13.entries pc word,
+   S14.entries pc word,
+   S15.entries (real := real) pc word]
+
+def catalog : List (List Route) :=
+  [S00.routes,
+   S01.routes,
+   S02.routes,
+   S03.routes,
+   S04.routes,
+   S05.routes,
+   S06.routes,
+   S07.routes,
+   S08.routes,
+   S09.routes,
+   S10.routes,
+   S11.routes,
+   S12.routes,
+   S13.routes,
+   S14.routes,
+   S15.routes]
+
+theorem blocks_routes {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVec 32) :
+    (blocks (real := real) pc word).map (List.map Arm.route) = catalog := by
+  rfl
+
+/-- **SME fall-through.** Every route of every segment (the terminal one included) rejects the word:
+terminal fallback. -/
+theorem fallThrough {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVec 32) (s : State)
+    (rejects : ∀ routes ∈ catalog, ∀ r ∈ routes, r.guard.test word = false)
+    (rejectsLast : ∀ r ∈ S16.routes, r.guard.test word = false) :
+    (__DecodeA64_SME (real := real) pc word : SailM Unit) s = terminalFallback s := by
+  rw [decodeSegments]
+  simp only [S00.exactSegment, S01.exactSegment, S02.exactSegment, S03.exactSegment,
+      S04.exactSegment, S05.exactSegment, S06.exactSegment, S07.exactSegment, S08.exactSegment,
+      S09.exactSegment, S10.exactSegment, S11.exactSegment, S12.exactSegment, S13.exactSegment,
+      S14.exactSegment, S15.exactSegment]
+  refine (FallThrough.runSegments_rejects _ word (blocks (real := real) pc word) s ?_).trans ?_
+  · intro arms inside a member
+    exact rejects _ (by
+      rw [← blocks_routes (real := real) pc word]; exact List.mem_map.2 ⟨arms, inside, rfl⟩) a.route
+      (List.mem_map.2 ⟨a, member, rfl⟩)
+  rw [S16.exactSegment, runTerminal_eq]
+  refine FallThrough.runSegments_rejects _ word [S16.entries (real := real) pc word] s ?_
+  intro arms inside a member
+  simp only [List.mem_singleton] at inside
+  subst inside
+  exact rejectsLast a.route
+    (by rw [← S16.entries_routes (real := real) pc word]; exact List.mem_map.2 ⟨a, member, rfl⟩)
+
+end IsaWitness.ModelIface.Decode.Groups.SME
