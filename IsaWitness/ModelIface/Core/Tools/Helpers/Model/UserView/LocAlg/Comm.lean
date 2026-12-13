@@ -9,6 +9,9 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Pstate
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Other1
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Other2
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Other3
 
 @[expose] public noncomputable section
 
@@ -40,23 +43,31 @@ theorem copy_comm (l l' : Loc) (h : overlap l l' = false) (a b r : Regs) :
     | pstate f' => cases f' <;> rfl
     | nzcv => simp [overlap] at h
     | _ => rfl
-  | _ =>
-    cases l' with
-    | field f' => cases f' <;> rfl
-    | _ =>
-      first
-      | rfl
-      | (simp [overlap] at h
-         simp only [Loc.copy, Fin.getElem_fin]
-         congr 1
-         first
-         | exact regmap_set_comm _ h _ _
-         | exact regmap_set_comm _ (Ne.symm h) _ _
-         | (try simp only [Vector.getElem_set_ne, ne_eq, Fin.val_inj, h, Ne.symm h,
-              not_false_eq_true]
-            first
-            | exact Vector.set_comm _ _ (Fin.val_ne_of_ne h)
-            | exact Vector.set_comm _ _ (Fin.val_ne_of_ne (Ne.symm h))))
-
+  | gpr i => exact copy_comm_gpr i l' h a b r
+  | z i => exact copy_comm_z i l' h a b r
+  | vlow i => exact copy_comm_vlow i l' h a b r
+  | p i => exact copy_comm_p i l' h a b r
+  | bBitVec_32 k => exact copy_comm_bBitVec_32 k l' h a b r
+  | bVector_BitVec_32_16 k => exact copy_comm_bVector_BitVec_32_16 k l' h a b r
+  | bVector_BitVec_32_4 k => exact copy_comm_bVector_BitVec_32_4 k l' h a b r
+  | bVector_BitVec_64_32 k => exact copy_comm_bVector_BitVec_64_32 k l' h a b r
+  | bBitVec_64 k => exact copy_comm_bBitVec_64 k l' h a b r
+  | bVector_BitVec_64_16 k => exact copy_comm_bVector_BitVec_64_16 k l' h a b r
+  | bVector_BitVec_64_4 k => exact copy_comm_bVector_BitVec_64_4 k l' h a b r
+  | bVector_BitVec_32_31 k => exact copy_comm_bVector_BitVec_32_31 k l' h a b r
+  | bBool k => exact copy_comm_bBool k l' h a b r
+  | bInt k => exact copy_comm_bInt k l' h a b r
+  | bBitVec_1 k => exact copy_comm_bBitVec_1 k l' h a b r
+  | bBitVec_56 k => exact copy_comm_bBitVec_56 k l' h a b r
+  | bBitVec_16 k => exact copy_comm_bBitVec_16 k l' h a b r
+  | bBitVec_4 k => exact copy_comm_bBitVec_4 k l' h a b r
+  | bBitVec_128 k => exact copy_comm_bBitVec_128 k l' h a b r
+  | bVector_Bool_32 k => exact copy_comm_bVector_Bool_32 k l' h a b r
+  | bVector_BitVec_64_64 k => exact copy_comm_bVector_BitVec_64_64 k l' h a b r
+  | bOption_InterruptID k => exact copy_comm_bOption_InterruptID k l' h a b r
+  | bBitVec_8 k => exact copy_comm_bBitVec_8 k l' h a b r
+  | bBitVec_2 k => exact copy_comm_bBitVec_2 k l' h a b r
+  | bVector_BitVec_64_7 k => exact copy_comm_bVector_BitVec_64_7 k l' h a b r
+  | bSignal k => exact copy_comm_bSignal k l' h a b r
 
 end IsaWitness.Std.UserView.LocAlg
