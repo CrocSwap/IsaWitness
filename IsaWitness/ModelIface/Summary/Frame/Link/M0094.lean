@@ -21,11 +21,12 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0085
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0090
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -697,6 +698,36 @@ theorem AArch64_AutoGen_SysRegRead__seg6 (L : FLaws)
     MPAMVPM7_EL2_SysRegRead_7f9fcda98e26326e L) ( AFSR0_EL2_SysRegRead_acffc015481d1ac8 L) (
     APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f L) ( DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 L)
 
+theorem AArch64_AutoGen_SysRegRead__seg9 (L : FLaws)
+    : g_respF% AArch64_AutoGen_SysRegRead__seg9 :=
+  ok.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg9 L ( GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L)
+    ( GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L) ( BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 L) (
+    BRBSRC_EL1_SysRegRead_54e43d4416534fcb L) ( BRBSRC_EL1_SysRegRead_442e3527ac440384 L) (
+    GCSCR_EL1_SysRegRead_c10918a3ea4a2f5c L) ( BRBSRC_EL1_SysRegRead_867cb054c07cff2f L) (
+    AArch64_UnallocatedSysRegAccess L) ( BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f L) (
+    BRBSRC_EL1_SysRegRead_5b4b28442256ea43 L) ( BRBSRC_EL1_SysRegRead_843d617412783cba L) (
+    TTBR0_EL2_SysRegRead_213283d6df4659a2 L) ( BRBSRC_EL1_SysRegRead_a985e159abb6644f L) (
+    BRBCR_EL1_SysRegRead_e8e220b931609fe8 L) ( BRBSRC_EL1_SysRegRead_995cc54bcb3d899c L) (
+    BRBSRC_EL1_SysRegRead_612f81995305025e L) ( BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 L) (
+    BRBSRC_EL1_SysRegRead_e1966593749d3d3f L) ( GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 L) (
+    BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 L) ( BRBSRC_EL1_SysRegRead_5dedf70f29c9772d L) (
+    TTBR1_EL1_SysRegRead_b7baefd515331ebe L) ( RCWSMASK_EL1_SysRegRead_431036cb88e83e2a L) (
+    BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b L) ( GCSPR_EL1_SysRegRead_474789c62224c972 L) (
+    BRBSRC_EL1_SysRegRead_cf9b7af02d181adc L) ( PAR_EL1_SysRegRead_8d8d0b85bc9f516c L) (
+    BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 L) ( BRBTGTINJ_EL1_SysRegRead_0e58e4379b298df5 L) (
+    TTBR0_EL1_SysRegRead_ea81bf619338bdf3 L) ( VTTBR_EL2_SysRegRead_1816600c5e2db377 L) (
+    BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c L) ( S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 L) (
+    BRBSRC_EL1_SysRegRead_42de11a512022e40 L) ( BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 L) (
+    BRBSRC_EL1_SysRegRead_0343a6528d6efd4c L) ( GCSCR_EL1_SysRegRead_a1c1abc2b55fb304 L) (
+    GCSPR_EL2_SysRegRead_9daadab9c1c453f3 L) ( BRBSRC_EL1_SysRegRead_97cc6af3e6810121 L) (
+    GCSCR_EL3_SysRegRead_f722c361b12a49bd L) ( BRBTS_EL1_SysRegRead_a92810602a111e63 L) (
+    TTBR1_EL1_SysRegRead_004ea76932891707 L) ( BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd L) (
+    BRBSRC_EL1_SysRegRead_3ce62e599c7c836c L) ( BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 L) (
+    TTBR1_EL2_SysRegRead_0c064c5f1843df74 L) ( GCSCR_EL2_SysRegRead_cc7b26a3631eab6f L) (
+    BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 L) ( GCSPR_EL1_SysRegRead_efbe68095a628d64 L) (
+    RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 L) ( BRBSRC_EL1_SysRegRead_6a646a8b097b9662 L) (
+    TTBR0_EL2_SysRegRead_46a02b83889584ea L)
+
 theorem AArch64_AutoGen_SysRegRead__seg4 (L : FLaws)
     : g_respF% AArch64_AutoGen_SysRegRead__seg4 :=
   ok.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg4 L (
@@ -747,36 +778,6 @@ theorem AArch64_AutoGen_SysRegRead__seg4 (L : FLaws)
     DBGWCR_EL1_SysRegRead_ab00b8f6b1bf63cc L) ( PMEVTYPER_EL0_SysRegRead_c20edd6d6b9803a3 L) (
     OSLSR_EL1_SysRegRead_ee8639dd7aebdefe L) ( CNTPCT_EL0_SysRegRead_30a0e264d583fe56 L) (
     OSDTRTX_EL1_SysRegRead_9df6f1b9434b173d L)
-
-theorem AArch64_AutoGen_SysRegRead__seg9 (L : FLaws)
-    : g_respF% AArch64_AutoGen_SysRegRead__seg9 :=
-  ok.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg9 L ( GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L)
-    ( GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L) ( BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 L) (
-    BRBSRC_EL1_SysRegRead_54e43d4416534fcb L) ( BRBSRC_EL1_SysRegRead_442e3527ac440384 L) (
-    GCSCR_EL1_SysRegRead_c10918a3ea4a2f5c L) ( BRBSRC_EL1_SysRegRead_867cb054c07cff2f L) (
-    AArch64_UnallocatedSysRegAccess L) ( BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f L) (
-    BRBSRC_EL1_SysRegRead_5b4b28442256ea43 L) ( BRBSRC_EL1_SysRegRead_843d617412783cba L) (
-    TTBR0_EL2_SysRegRead_213283d6df4659a2 L) ( BRBSRC_EL1_SysRegRead_a985e159abb6644f L) (
-    BRBCR_EL1_SysRegRead_e8e220b931609fe8 L) ( BRBSRC_EL1_SysRegRead_995cc54bcb3d899c L) (
-    BRBSRC_EL1_SysRegRead_612f81995305025e L) ( BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 L) (
-    BRBSRC_EL1_SysRegRead_e1966593749d3d3f L) ( GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 L) (
-    BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 L) ( BRBSRC_EL1_SysRegRead_5dedf70f29c9772d L) (
-    TTBR1_EL1_SysRegRead_b7baefd515331ebe L) ( RCWSMASK_EL1_SysRegRead_431036cb88e83e2a L) (
-    BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b L) ( GCSPR_EL1_SysRegRead_474789c62224c972 L) (
-    BRBSRC_EL1_SysRegRead_cf9b7af02d181adc L) ( PAR_EL1_SysRegRead_8d8d0b85bc9f516c L) (
-    BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 L) ( BRBTGTINJ_EL1_SysRegRead_0e58e4379b298df5 L) (
-    TTBR0_EL1_SysRegRead_ea81bf619338bdf3 L) ( VTTBR_EL2_SysRegRead_1816600c5e2db377 L) (
-    BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c L) ( S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 L) (
-    BRBSRC_EL1_SysRegRead_42de11a512022e40 L) ( BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 L) (
-    BRBSRC_EL1_SysRegRead_0343a6528d6efd4c L) ( GCSCR_EL1_SysRegRead_a1c1abc2b55fb304 L) (
-    GCSPR_EL2_SysRegRead_9daadab9c1c453f3 L) ( BRBSRC_EL1_SysRegRead_97cc6af3e6810121 L) (
-    GCSCR_EL3_SysRegRead_f722c361b12a49bd L) ( BRBTS_EL1_SysRegRead_a92810602a111e63 L) (
-    TTBR1_EL1_SysRegRead_004ea76932891707 L) ( BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd L) (
-    BRBSRC_EL1_SysRegRead_3ce62e599c7c836c L) ( BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 L) (
-    TTBR1_EL2_SysRegRead_0c064c5f1843df74 L) ( GCSCR_EL2_SysRegRead_cc7b26a3631eab6f L) (
-    BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 L) ( GCSPR_EL1_SysRegRead_efbe68095a628d64 L) (
-    RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 L) ( BRBSRC_EL1_SysRegRead_6a646a8b097b9662 L) (
-    TTBR0_EL2_SysRegRead_46a02b83889584ea L)
 
 theorem AArch64_AutoGen_SysRegWrite__seg3 (L : FLaws)
     : g_respF% AArch64_AutoGen_SysRegWrite__seg3 :=
@@ -902,15 +903,6 @@ theorem AArch64_SysRegWrite128 (L : FLaws)
     : g_respF% AArch64_SysRegWrite128 :=
   ok.ArmFull.Functions.AArch64_SysRegWrite128 L ( AArch64_AutoGen_SysRegWrite128 L)
 
-theorem __DecodeA64_SME (L : FLaws)
-    : g_respF% __DecodeA64_SME :=
-  ok.ArmFull.Functions.__DecodeA64_SME L ( __DecodeA64_SME__seg11 L) ( __DecodeA64_SME__seg6 L) (
-    __DecodeA64_SME__seg7 L) ( __DecodeA64_SME__seg2 L) ( __DecodeA64_SME__seg4 L) (
-    __DecodeA64_SME__seg9 L) ( __DecodeA64_SME__seg15 L) ( __DecodeA64_SME__seg10 L) (
-    __DecodeA64_SME__seg14 L) ( __DecodeA64_SME__seg1 L) ( __DecodeA64_SME__seg5 L) (
-    __DecodeA64_SME__seg16 L) ( __DecodeA64_SME__seg0 L) ( __DecodeA64_SME__seg12 L) (
-    __DecodeA64_SME__seg3 L) ( __DecodeA64_SME__seg8 L) ( __DecodeA64_SME__seg13 L)
-
 theorem __DecodeA64_DataProcFPSIMD__seg0 (L : FLaws)
     : g_respF% __DecodeA64_DataProcFPSIMD__seg0 :=
   ok.ArmFull.Functions.__DecodeA64_DataProcFPSIMD__seg0 L (
@@ -953,6 +945,15 @@ theorem __DecodeA64_DataProcFPSIMD__seg0 (L : FLaws)
     decode_subhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow L) (
     decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr L) (
     decode_bfdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_bfdot L)
+
+theorem __DecodeA64_SME (L : FLaws)
+    : g_respF% __DecodeA64_SME :=
+  ok.ArmFull.Functions.__DecodeA64_SME L ( __DecodeA64_SME__seg11 L) ( __DecodeA64_SME__seg6 L) (
+    __DecodeA64_SME__seg7 L) ( __DecodeA64_SME__seg2 L) ( __DecodeA64_SME__seg4 L) (
+    __DecodeA64_SME__seg9 L) ( __DecodeA64_SME__seg15 L) ( __DecodeA64_SME__seg10 L) (
+    __DecodeA64_SME__seg14 L) ( __DecodeA64_SME__seg1 L) ( __DecodeA64_SME__seg5 L) (
+    __DecodeA64_SME__seg16 L) ( __DecodeA64_SME__seg0 L) ( __DecodeA64_SME__seg12 L) (
+    __DecodeA64_SME__seg3 L) ( __DecodeA64_SME__seg8 L) ( __DecodeA64_SME__seg13 L)
 
 theorem __DecodeA64_DataProcFPSIMD__seg6 (L : FLaws)
     : g_respF% __DecodeA64_DataProcFPSIMD__seg6 :=

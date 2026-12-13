@@ -30,22 +30,27 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0076
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0079
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0080
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0025
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0036
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0037
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0040
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0041
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0043
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0044
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -87,40 +92,6 @@ theorem NVMem_read__1 (L : FLaws)
 theorem Reduce (L : FLaws)
     : g_respF% Reduce :=
   ok.ArmFull.Functions.Reduce L ( Reduce__1 L) ( UsingAArch32 L) ( HaveAltFP L)
-
-theorem __DecodeA64_SME__seg14 (L : FLaws)
-    : g_respF% __DecodeA64_SME__seg14 :=
-  ok.ArmFull.Functions.__DecodeA64_SME__seg14 L ( decode_MOVT_ZT_R__ L) ( decode_ZERO_ZA1_RI_4 L) (
-    decode_SQCVTN_Z_MZ4__ L) ( decode_SQRSHRU_Z_MZ4__ L) ( decode_UZP_MZ_ZZ_2 L) (
-    decode_SEL_MZ_P_ZZ_4 L) ( decode_UQCVTN_Z_MZ4__ L) ( decode_ZERO_ZA4_RI_2 L) (
-    decode_SEL_MZ_P_ZZ_2 L) ( decode_SQCVTU_Z_MZ4__ L) ( decode_ZERO_ZT_I__ L) (
-    decode_ZERO_ZA2_RI_4 L) ( decode_SMOPS_ZA32_PP_ZZ_16 L) ( decode_UQCVT_Z_MZ4__ L) (
-    decode_UMOPA_ZA32_PP_ZZ_16 L) ( decode_ZIP_MZ_ZZ_2Q L) ( decode_BMOPS_ZA_PP_ZZ_32 L) (
-    decode_SQCVTU_Z_MZ2__ L) ( decode_ZIP_MZ_Z_4 L) ( decode_ZERO_ZA1_RI_2 L) ( decode_LUTI2_Z_ZTZ__
-    L) ( decode_LUTI4_Z_ZTZ__ L) ( decode_ZIP_MZ_Z_4Q L) ( decode_ZERO_ZA2_RI_2 L) (
-    decode_LUTI4_MZ4_ZTZ_1 L) ( decode_LUTI4_MZ2_ZTZ_8 L) ( decode_SQCVT_Z_MZ2__ L) (
-    decode_BMOPA_ZA_PP_ZZ_32 L) ( decode_ZERO_ZA4_RI_1 L) ( decode_SMOPA_ZA32_PP_ZZ_16 L) (
-    decode_LUTI2_MZ2_ZTZ_1 L) ( decode_LDR_ZT_BR__ L) ( decode_UZP_MZ_Z_4Q L) ( decode_UZP_MZ_ZZ_2Q
-    L) ( decode_SQCVT_Z_MZ4__ L) ( decode_ZIP_MZ_ZZ_2 L) ( decode_SQCVTUN_Z_MZ4__ L) (
-    decode_ZERO_ZA4_RI_4 L) ( decode_LUTI2_MZ2_ZTZ_8 L) ( decode_LUTI4_MZ2_ZTZ_1 L) (
-    decode_MOVT_R_ZT__ L) ( decode_LUTI2_MZ4_ZTZ_1 L) ( decode_STR_ZT_BR__ L) ( decode_ZERO_ZA2_RI_1
-    L) ( decode_UMOPS_ZA32_PP_ZZ_16 L) ( decode_UQCVT_Z_MZ2__ L) ( decode_UZP_MZ_Z_4 L)
-
-theorem __DecodeA64_SME__seg15 (L : FLaws)
-    : g_respF% __DecodeA64_SME__seg15 :=
-  ok.ArmFull.Functions.__DecodeA64_SME__seg15 L ( decode_MOVAZ_Z_RZA_D L) ( decode_FADD_ZA_ZW_4x4_16
-    L) ( decode_LUTI2_MZ4_ZTZ_4 L) ( decode_BFADD_ZA_ZW_2x2_16 L) ( decode_BFSUB_ZA_ZW_4x4_16 L) (
-    decode_BFSUB_ZA_ZW_2x2_16 L) ( decode_MOVAZ_MZ2_ZA_D1 L) ( decode_FSUB_ZA_ZW_2x2_16 L) (
-    decode_MOVAZ_MZ2_ZA_W1 L) ( decode_FMLS_ZA_ZZV_2x1_16 L) ( decode_FMLS_ZA_ZZW_2x2_16 L) (
-    decode_FMOPA_ZA_PP_ZZ_16 L) ( decode_MOVAZ_MZ4_ZA_H1 L) ( decode_MOVAZ_MZ4_ZA_D1 L) (
-    decode_MOVAZ_MZ4_ZA_B1 L) ( decode_BFMLA_ZA_ZZW_2x2_16 L) ( decode_MOVAZ_MZ2_ZA_H1 L) (
-    decode_BFMOPA_ZA_PP_ZZ_16 L) ( decode_BFADD_ZA_ZW_4x4_16 L) ( decode_MOVAZ_MZ2_ZA_B1 L) (
-    decode_BFMOPS_ZA_PP_ZZ_16 L) ( decode_MOVAZ_MZ4_ZA_W1 L) ( decode_FMOPS_ZA_PP_ZZ_16 L) (
-    decode_MOVAZ_Z_RZA_Q L) ( decode_FMLA_ZA_ZZW_2x2_16 L) ( decode_FMLA_ZA_ZZV_2x1_16 L) (
-    decode_FADD_ZA_ZW_2x2_16 L) ( decode_BFMLS_ZA_ZZV_2x1_16 L) ( decode_BFMLA_ZA_ZZV_2x1_16 L) (
-    decode_MOVAZ_MZ_ZA2_1 L) ( decode_MOVAZ_Z_RZA_B L) ( decode_BFMLS_ZA_ZZW_2x2_16 L) (
-    decode_MOVAZ_Z_RZA_W L) ( decode_FMLA_ZA_ZZW_4x4_16 L) ( decode_MOVAZ_MZ_ZA4_1 L) (
-    decode_LUTI4_MZ4_ZTZ_4 L) ( decode_FSUB_ZA_ZW_4x4_16 L) ( decode_MOVAZ_Z_RZA_H L)
 
 theorem __DecodeA64_DataProcFPSIMD__seg1 (L : FLaws)
     : g_respF% __DecodeA64_DataProcFPSIMD__seg1 :=
@@ -166,6 +137,40 @@ theorem __DecodeA64_DataProcFPSIMD__seg1 (L : FLaws)
     decode_cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_sisd L) (
     decode_cls_advsimd_aarch64_instrs_vector_arithmetic_unary_clsz L) (
     decode_fmov_float_aarch64_instrs_float_arithmetic_unary L)
+
+theorem __DecodeA64_SME__seg14 (L : FLaws)
+    : g_respF% __DecodeA64_SME__seg14 :=
+  ok.ArmFull.Functions.__DecodeA64_SME__seg14 L ( decode_MOVT_ZT_R__ L) ( decode_ZERO_ZA1_RI_4 L) (
+    decode_SQCVTN_Z_MZ4__ L) ( decode_SQRSHRU_Z_MZ4__ L) ( decode_UZP_MZ_ZZ_2 L) (
+    decode_SEL_MZ_P_ZZ_4 L) ( decode_UQCVTN_Z_MZ4__ L) ( decode_ZERO_ZA4_RI_2 L) (
+    decode_SEL_MZ_P_ZZ_2 L) ( decode_SQCVTU_Z_MZ4__ L) ( decode_ZERO_ZT_I__ L) (
+    decode_ZERO_ZA2_RI_4 L) ( decode_SMOPS_ZA32_PP_ZZ_16 L) ( decode_UQCVT_Z_MZ4__ L) (
+    decode_UMOPA_ZA32_PP_ZZ_16 L) ( decode_ZIP_MZ_ZZ_2Q L) ( decode_BMOPS_ZA_PP_ZZ_32 L) (
+    decode_SQCVTU_Z_MZ2__ L) ( decode_ZIP_MZ_Z_4 L) ( decode_ZERO_ZA1_RI_2 L) ( decode_LUTI2_Z_ZTZ__
+    L) ( decode_LUTI4_Z_ZTZ__ L) ( decode_ZIP_MZ_Z_4Q L) ( decode_ZERO_ZA2_RI_2 L) (
+    decode_LUTI4_MZ4_ZTZ_1 L) ( decode_LUTI4_MZ2_ZTZ_8 L) ( decode_SQCVT_Z_MZ2__ L) (
+    decode_BMOPA_ZA_PP_ZZ_32 L) ( decode_ZERO_ZA4_RI_1 L) ( decode_SMOPA_ZA32_PP_ZZ_16 L) (
+    decode_LUTI2_MZ2_ZTZ_1 L) ( decode_LDR_ZT_BR__ L) ( decode_UZP_MZ_Z_4Q L) ( decode_UZP_MZ_ZZ_2Q
+    L) ( decode_SQCVT_Z_MZ4__ L) ( decode_ZIP_MZ_ZZ_2 L) ( decode_SQCVTUN_Z_MZ4__ L) (
+    decode_ZERO_ZA4_RI_4 L) ( decode_LUTI2_MZ2_ZTZ_8 L) ( decode_LUTI4_MZ2_ZTZ_1 L) (
+    decode_MOVT_R_ZT__ L) ( decode_LUTI2_MZ4_ZTZ_1 L) ( decode_STR_ZT_BR__ L) ( decode_ZERO_ZA2_RI_1
+    L) ( decode_UMOPS_ZA32_PP_ZZ_16 L) ( decode_UQCVT_Z_MZ2__ L) ( decode_UZP_MZ_Z_4 L)
+
+theorem __DecodeA64_SME__seg15 (L : FLaws)
+    : g_respF% __DecodeA64_SME__seg15 :=
+  ok.ArmFull.Functions.__DecodeA64_SME__seg15 L ( decode_MOVAZ_Z_RZA_D L) ( decode_FADD_ZA_ZW_4x4_16
+    L) ( decode_LUTI2_MZ4_ZTZ_4 L) ( decode_BFADD_ZA_ZW_2x2_16 L) ( decode_BFSUB_ZA_ZW_4x4_16 L) (
+    decode_BFSUB_ZA_ZW_2x2_16 L) ( decode_MOVAZ_MZ2_ZA_D1 L) ( decode_FSUB_ZA_ZW_2x2_16 L) (
+    decode_MOVAZ_MZ2_ZA_W1 L) ( decode_FMLS_ZA_ZZV_2x1_16 L) ( decode_FMLS_ZA_ZZW_2x2_16 L) (
+    decode_FMOPA_ZA_PP_ZZ_16 L) ( decode_MOVAZ_MZ4_ZA_H1 L) ( decode_MOVAZ_MZ4_ZA_D1 L) (
+    decode_MOVAZ_MZ4_ZA_B1 L) ( decode_BFMLA_ZA_ZZW_2x2_16 L) ( decode_MOVAZ_MZ2_ZA_H1 L) (
+    decode_BFMOPA_ZA_PP_ZZ_16 L) ( decode_BFADD_ZA_ZW_4x4_16 L) ( decode_MOVAZ_MZ2_ZA_B1 L) (
+    decode_BFMOPS_ZA_PP_ZZ_16 L) ( decode_MOVAZ_MZ4_ZA_W1 L) ( decode_FMOPS_ZA_PP_ZZ_16 L) (
+    decode_MOVAZ_Z_RZA_Q L) ( decode_FMLA_ZA_ZZW_2x2_16 L) ( decode_FMLA_ZA_ZZV_2x1_16 L) (
+    decode_FADD_ZA_ZW_2x2_16 L) ( decode_BFMLS_ZA_ZZV_2x1_16 L) ( decode_BFMLA_ZA_ZZV_2x1_16 L) (
+    decode_MOVAZ_MZ_ZA2_1 L) ( decode_MOVAZ_Z_RZA_B L) ( decode_BFMLS_ZA_ZZW_2x2_16 L) (
+    decode_MOVAZ_Z_RZA_W L) ( decode_FMLA_ZA_ZZW_4x4_16 L) ( decode_MOVAZ_MZ_ZA4_1 L) (
+    decode_LUTI4_MZ4_ZTZ_4 L) ( decode_FSUB_ZA_ZW_4x4_16 L) ( decode_MOVAZ_Z_RZA_H L)
 
 theorem __DecodeA64_DataProcFPSIMD__seg8 (L : FLaws)
     : g_respF% __DecodeA64_DataProcFPSIMD__seg8 :=
@@ -583,20 +588,6 @@ theorem execute_LD1H_MZ_P_BI_4 (L : FLaws)
     ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
     ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_LD1H_MZ_P_BR_2 (L : FLaws)
-    : g_respF% execute_LD1H_MZ_P_BR_2 :=
-  ok.ArmFull.Functions.execute_LD1H_MZ_P_BR_2 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_MZ_P_BR_4 (L : FLaws)
-    : g_respF% execute_LD1H_MZ_P_BR_4 :=
-  ok.ArmFull.Functions.execute_LD1H_MZ_P_BR_4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
 theorem execute_LD1B_MZx_P_BI_2x8 (L : FLaws)
     : g_respF% execute_LD1B_MZx_P_BI_2x8 :=
   ok.ArmFull.Functions.execute_LD1B_MZx_P_BI_2x8 L ( CounterToPredicate L) ( P_read L) (
@@ -649,34 +640,6 @@ theorem execute_LD1D_MZx_P_BR_2x8 (L : FLaws)
 theorem execute_LD1D_MZx_P_BR_4x4 (L : FLaws)
     : g_respF% execute_LD1D_MZx_P_BR_4x4 :=
   ok.ArmFull.Functions.execute_LD1D_MZx_P_BR_4x4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1H_MZx_P_BI_2x8 (L : FLaws)
-    : g_respF% execute_LD1H_MZx_P_BI_2x8 :=
-  ok.ArmFull.Functions.execute_LD1H_MZx_P_BI_2x8 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1H_MZx_P_BI_4x4 (L : FLaws)
-    : g_respF% execute_LD1H_MZx_P_BI_4x4 :=
-  ok.ArmFull.Functions.execute_LD1H_MZx_P_BI_4x4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1H_MZx_P_BR_2x8 (L : FLaws)
-    : g_respF% execute_LD1H_MZx_P_BR_2x8 :=
-  ok.ArmFull.Functions.execute_LD1H_MZx_P_BR_2x8 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1H_MZx_P_BR_4x4 (L : FLaws)
-    : g_respF% execute_LD1H_MZx_P_BR_4x4 :=
-  ok.ArmFull.Functions.execute_LD1H_MZx_P_BR_4x4 L ( CounterToPredicate L) ( P_read L) (
     CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
     ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
     L) ( AnyActiveElement L)
@@ -754,6 +717,129 @@ theorem execute_LD1D_Z_P_BR_U64 (L : FLaws)
   ok.ArmFull.Functions.execute_LD1D_Z_P_BR_U64 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
     Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read
     L) ( CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1B_Z_P_BZ_D_64_unscaled (L : FLaws)
+    : g_respF% execute_LD1B_Z_P_BZ_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1B_Z_P_BZ_D_x32_unscaled (L : FLaws)
+    : g_respF% execute_LD1B_Z_P_BZ_D_x32_unscaled :=
+  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1B_Z_P_BZ_S_x32_unscaled (L : FLaws)
+    : g_respF% execute_LD1B_Z_P_BZ_S_x32_unscaled :=
+  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_S_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BI_U128 (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BI_U128 :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BI_U128 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
+    Z_set L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BR_U128 (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BR_U128 :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BR_U128 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
+    Z_set L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BZ_D_64_scaled (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BZ_D_64_scaled :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BZ_D_64_unscaled (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BZ_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BZ_D_x32_scaled (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BZ_D_x32_scaled :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_BZ_D_x32_unscaled (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_BZ_D_x32_unscaled :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1B_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LD1B_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LD1B_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1B_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LD1B_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LD1B_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1D_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LD1D_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LD1D_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZ_P_BR_2 (L : FLaws)
+    : g_respF% execute_LD1H_MZ_P_BR_2 :=
+  ok.ArmFull.Functions.execute_LD1H_MZ_P_BR_2 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZ_P_BR_4 (L : FLaws)
+    : g_respF% execute_LD1H_MZ_P_BR_4 :=
+  ok.ArmFull.Functions.execute_LD1H_MZ_P_BR_4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZx_P_BI_2x8 (L : FLaws)
+    : g_respF% execute_LD1H_MZx_P_BI_2x8 :=
+  ok.ArmFull.Functions.execute_LD1H_MZx_P_BI_2x8 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZx_P_BI_4x4 (L : FLaws)
+    : g_respF% execute_LD1H_MZx_P_BI_4x4 :=
+  ok.ArmFull.Functions.execute_LD1H_MZx_P_BI_4x4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZx_P_BR_2x8 (L : FLaws)
+    : g_respF% execute_LD1H_MZx_P_BR_2x8 :=
+  ok.ArmFull.Functions.execute_LD1H_MZx_P_BR_2x8 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1H_MZx_P_BR_4x4 (L : FLaws)
+    : g_respF% execute_LD1H_MZx_P_BR_4x4 :=
+  ok.ArmFull.Functions.execute_LD1H_MZx_P_BR_4x4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
 
 theorem execute_LD1H_ZA_P_RRR__ (L : FLaws)
     : g_respF% execute_LD1H_ZA_P_RRR__ :=
@@ -852,227 +938,6 @@ theorem execute_LD1RH_Z_P_BI_U64 (L : FLaws)
   ok.ArmFull.Functions.execute_LD1RH_Z_P_BI_U64 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
     Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read
     L) ( CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1B_Z_P_BZ_D_64_unscaled (L : FLaws)
-    : g_respF% execute_LD1B_Z_P_BZ_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1B_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    : g_respF% execute_LD1B_Z_P_BZ_D_x32_unscaled :=
-  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1B_Z_P_BZ_S_x32_unscaled (L : FLaws)
-    : g_respF% execute_LD1B_Z_P_BZ_S_x32_unscaled :=
-  ok.ArmFull.Functions.execute_LD1B_Z_P_BZ_S_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BI_U128 (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BI_U128 :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BI_U128 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
-    Z_set L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BR_U128 (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BR_U128 :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BR_U128 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
-    Z_set L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BZ_D_64_scaled (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BZ_D_64_scaled :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BZ_D_64_unscaled (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BZ_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BZ_D_x32_scaled (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BZ_D_x32_scaled :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_BZ_D_x32_unscaled :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_D_64_scaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_D_64_scaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_D_64_unscaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_D_x32_scaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_D_x32_scaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_D_x32_unscaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_D_x32_unscaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_S_x32_scaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_S_x32_scaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_S_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_BZ_S_x32_unscaled (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_BZ_S_x32_unscaled :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_S_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROB_Z_P_BI_U8 (L : FLaws)
-    : g_respF% execute_LD1ROB_Z_P_BI_U8 :=
-  ok.ArmFull.Functions.execute_LD1ROB_Z_P_BI_U8 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROB_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD1ROB_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD1ROB_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
-    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
-    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROD_Z_P_BI_U64 (L : FLaws)
-    : g_respF% execute_LD1ROD_Z_P_BI_U64 :=
-  ok.ArmFull.Functions.execute_LD1ROD_Z_P_BI_U64 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROD_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD1ROD_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD1ROD_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
-    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
-    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1B_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LD1B_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LD1B_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1B_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LD1B_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LD1B_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1D_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LD1D_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LD1D_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1H_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LD1H_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LD1H_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1Q_Z_P_AR_D_64_unscaled (L : FLaws)
-    : g_respF% execute_LD1Q_Z_P_AR_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_LD1Q_Z_P_AR_D_64_unscaled L ( Elem_read L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZ_P_BI_2 (L : FLaws)
-    : g_respF% execute_LD1W_MZ_P_BI_2 :=
-  ok.ArmFull.Functions.execute_LD1W_MZ_P_BI_2 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZ_P_BI_4 (L : FLaws)
-    : g_respF% execute_LD1W_MZ_P_BI_4 :=
-  ok.ArmFull.Functions.execute_LD1W_MZ_P_BI_4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZ_P_BR_2 (L : FLaws)
-    : g_respF% execute_LD1W_MZ_P_BR_2 :=
-  ok.ArmFull.Functions.execute_LD1W_MZ_P_BR_2 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZ_P_BR_4 (L : FLaws)
-    : g_respF% execute_LD1W_MZ_P_BR_4 :=
-  ok.ArmFull.Functions.execute_LD1W_MZ_P_BR_4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZx_P_BI_2x8 (L : FLaws)
-    : g_respF% execute_LD1W_MZx_P_BI_2x8 :=
-  ok.ArmFull.Functions.execute_LD1W_MZx_P_BI_2x8 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZx_P_BI_4x4 (L : FLaws)
-    : g_respF% execute_LD1W_MZx_P_BI_4x4 :=
-  ok.ArmFull.Functions.execute_LD1W_MZx_P_BI_4x4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZx_P_BR_2x8 (L : FLaws)
-    : g_respF% execute_LD1W_MZx_P_BR_2x8 :=
-  ok.ArmFull.Functions.execute_LD1W_MZx_P_BR_2x8 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
-
-theorem execute_LD1W_MZx_P_BR_4x4 (L : FLaws)
-    : g_respF% execute_LD1W_MZx_P_BR_4x4 :=
-  ok.ArmFull.Functions.execute_LD1W_MZx_P_BR_4x4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
-    L) ( AnyActiveElement L)
 
 theorem execute_LD1RQB_Z_P_BI_U8 (L : FLaws)
     : g_respF% execute_LD1RQB_Z_P_BI_U8 :=
@@ -1205,6 +1070,182 @@ theorem execute_LD1SB_Z_P_BR_S64 (L : FLaws)
   ok.ArmFull.Functions.execute_LD1SB_Z_P_BR_S64 L ( Extend L) ( P_read L) ( CheckSPAlignment L) (
     Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read
     L) ( CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_D_64_scaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_D_64_scaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_D_64_unscaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_D_x32_scaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_D_x32_scaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_D_x32_unscaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_D_x32_unscaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_D_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_S_x32_scaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_S_x32_scaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_S_x32_scaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_BZ_S_x32_unscaled (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_BZ_S_x32_unscaled :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_BZ_S_x32_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROB_Z_P_BI_U8 (L : FLaws)
+    : g_respF% execute_LD1ROB_Z_P_BI_U8 :=
+  ok.ArmFull.Functions.execute_LD1ROB_Z_P_BI_U8 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROB_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD1ROB_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD1ROB_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
+    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
+    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROD_Z_P_BI_U64 (L : FLaws)
+    : g_respF% execute_LD1ROD_Z_P_BI_U64 :=
+  ok.ArmFull.Functions.execute_LD1ROD_Z_P_BI_U64 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROD_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD1ROD_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD1ROD_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
+    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
+    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROH_Z_P_BI_U16 (L : FLaws)
+    : g_respF% execute_LD1ROH_Z_P_BI_U16 :=
+  ok.ArmFull.Functions.execute_LD1ROH_Z_P_BI_U16 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROH_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD1ROH_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD1ROH_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
+    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
+    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROW_Z_P_BI_U32 (L : FLaws)
+    : g_respF% execute_LD1ROW_Z_P_BI_U32 :=
+  ok.ArmFull.Functions.execute_LD1ROW_Z_P_BI_U32 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1ROW_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD1ROW_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD1ROW_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
+    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
+    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1H_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LD1H_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LD1H_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1Q_Z_P_AR_D_64_unscaled (L : FLaws)
+    : g_respF% execute_LD1Q_Z_P_AR_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_LD1Q_Z_P_AR_D_64_unscaled L ( Elem_read L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1SB_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LD1SB_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LD1SB_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1SB_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LD1SB_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LD1SB_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
+    Z_read L) ( Mem_read L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZ_P_BI_2 (L : FLaws)
+    : g_respF% execute_LD1W_MZ_P_BI_2 :=
+  ok.ArmFull.Functions.execute_LD1W_MZ_P_BI_2 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZ_P_BI_4 (L : FLaws)
+    : g_respF% execute_LD1W_MZ_P_BI_4 :=
+  ok.ArmFull.Functions.execute_LD1W_MZ_P_BI_4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZ_P_BR_2 (L : FLaws)
+    : g_respF% execute_LD1W_MZ_P_BR_2 :=
+  ok.ArmFull.Functions.execute_LD1W_MZ_P_BR_2 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZ_P_BR_4 (L : FLaws)
+    : g_respF% execute_LD1W_MZ_P_BR_4 :=
+  ok.ArmFull.Functions.execute_LD1W_MZ_P_BR_4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZx_P_BI_2x8 (L : FLaws)
+    : g_respF% execute_LD1W_MZx_P_BI_2x8 :=
+  ok.ArmFull.Functions.execute_LD1W_MZx_P_BI_2x8 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZx_P_BI_4x4 (L : FLaws)
+    : g_respF% execute_LD1W_MZx_P_BI_4x4 :=
+  ok.ArmFull.Functions.execute_LD1W_MZx_P_BI_4x4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZx_P_BR_2x8 (L : FLaws)
+    : g_respF% execute_LD1W_MZx_P_BR_2x8 :=
+  ok.ArmFull.Functions.execute_LD1W_MZx_P_BR_2x8 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
+
+theorem execute_LD1W_MZx_P_BR_4x4 (L : FLaws)
+    : g_respF% execute_LD1W_MZx_P_BR_4x4 :=
+  ok.ArmFull.Functions.execute_LD1W_MZx_P_BR_4x4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read
+    L) ( AnyActiveElement L)
 
 theorem execute_LD1SH_Z_P_BI_S32 (L : FLaws)
     : g_respF% execute_LD1SH_Z_P_BI_S32 :=
@@ -1369,78 +1410,6 @@ theorem execute_LD3H_Z_P_BR_Contiguous (L : FLaws)
     ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
     CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_LD3Q_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD3Q_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD3Q_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD3Q_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD3Q_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD3Q_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD3W_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD3W_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD3W_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD3W_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD3W_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD3W_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4B_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD4B_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4B_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4B_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD4B_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4B_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4D_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD4D_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4D_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4D_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD4D_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4D_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROH_Z_P_BI_U16 (L : FLaws)
-    : g_respF% execute_LD1ROH_Z_P_BI_U16 :=
-  ok.ArmFull.Functions.execute_LD1ROH_Z_P_BI_U16 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROH_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD1ROH_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD1ROH_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
-    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
-    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROW_Z_P_BI_U32 (L : FLaws)
-    : g_respF% execute_LD1ROW_Z_P_BI_U32 :=
-  ok.ArmFull.Functions.execute_LD1ROW_Z_P_BI_U32 L ( P_read L) ( CheckSPAlignment L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1ROW_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD1ROW_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD1ROW_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set
-    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement
-    L) ( SP_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
 theorem execute_LD1SB_Z_P_BZ_D_64_unscaled (L : FLaws)
     : g_respF% execute_LD1SB_Z_P_BZ_D_64_unscaled :=
   ok.ArmFull.Functions.execute_LD1SB_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Extend L) ( P_read L) (
@@ -1587,18 +1556,6 @@ theorem execute_LD1W_Z_P_BZ_S_x32_unscaled (L : FLaws)
     CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled
     L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( Mem_read L) (
     ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD1SB_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LD1SB_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LD1SB_Z_P_AI_D L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
-
-theorem execute_LD1SB_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LD1SB_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LD1SB_Z_P_AI_S L ( Elem_read L) ( Extend L) ( P_read L) ( Z_set L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) ( ActivePredicateElement L) (
-    Z_read L) ( Mem_read L) ( AnyActiveElement L)
 
 theorem execute_LD1SH_Z_P_AI_D (L : FLaws)
     : g_respF% execute_LD1SH_Z_P_AI_D :=
@@ -1846,6 +1803,160 @@ theorem execute_LDFF1SB_Z_P_BZ_S_x32_unscaled (L : FLaws)
     L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L) ( ElemFFR_set
     L) ( CreateAccDescSVEFF L)
 
+theorem execute_LDFF1B_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LDFF1B_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LDFF1B_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1B_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LDFF1B_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LDFF1B_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1D_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LDFF1D_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LDFF1D_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1H_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LDFF1H_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LDFF1H_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1H_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LDFF1H_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LDFF1H_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1SB_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LDFF1SB_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LDFF1SB_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1SB_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_LDFF1SB_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_LDFF1SB_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LDFF1SH_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_LDFF1SH_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_LDFF1SH_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
+    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
+    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
+
+theorem execute_LD3Q_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD3Q_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD3Q_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD3Q_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD3Q_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD3Q_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD3W_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD3W_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD3W_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD3W_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD3W_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD3W_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4B_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD4B_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4B_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4B_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD4B_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4B_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4D_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD4D_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4D_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4D_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD4D_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4D_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4H_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD4H_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4H_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4H_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD4H_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4H_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4Q_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD4Q_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4Q_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4Q_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD4Q_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4Q_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4W_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_LD4W_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4W_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LD4W_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_LD4W_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_LD4W_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
+    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LDNT1B_MZ_P_BI_2 (L : FLaws)
+    : g_respF% execute_LDNT1B_MZ_P_BI_2 :=
+  ok.ArmFull.Functions.execute_LDNT1B_MZ_P_BI_2 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_LDNT1B_MZ_P_BI_4 (L : FLaws)
+    : g_respF% execute_LDNT1B_MZ_P_BI_4 :=
+  ok.ArmFull.Functions.execute_LDNT1B_MZ_P_BI_4 L ( CounterToPredicate L) ( P_read L) (
+    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
+    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
 theorem execute_LDFF1SH_Z_P_BR_S32 (L : FLaws)
     : g_respF% execute_LDFF1SH_Z_P_BR_S32 :=
   ok.ArmFull.Functions.execute_LDFF1SH_Z_P_BR_S32 L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
@@ -2014,62 +2125,6 @@ theorem execute_LDFF1W_Z_P_BZ_S_x32_unscaled (L : FLaws)
     L) ( Mem_read L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L) ( ElemFFR_set
     L) ( CreateAccDescSVEFF L)
 
-theorem execute_LDFF1B_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LDFF1B_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LDFF1B_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1B_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LDFF1B_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LDFF1B_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1D_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LDFF1D_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LDFF1D_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1H_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LDFF1H_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LDFF1H_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1H_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LDFF1H_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LDFF1H_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1SB_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LDFF1SB_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LDFF1SB_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1SB_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_LDFF1SB_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_LDFF1SB_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LDFF1SH_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_LDFF1SH_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_LDFF1SH_Z_P_AI_D L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
-    P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
-    AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
 theorem execute_LDFF1SH_Z_P_AI_S (L : FLaws)
     : g_respF% execute_LDFF1SH_Z_P_AI_S :=
   ok.ArmFull.Functions.execute_LDFF1SH_Z_P_AI_S L ( Elem_read L) ( ElemFFR_read L) ( Extend L) (
@@ -2097,56 +2152,6 @@ theorem execute_LDFF1W_Z_P_AI_S (L : FLaws)
     P_read L) ( MemNF_read L) ( Z_set L) ( CheckNonStreamingSVEEnabled L) ( Elem_set L) (
     ActivePredicateElement L) ( Z_read L) ( Mem_read L) ( ConstrainUnpredictableBool L) (
     AnyActiveElement L) ( ElemFFR_set L) ( CreateAccDescSVEFF L)
-
-theorem execute_LD4H_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD4H_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4H_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4H_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD4H_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4H_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4Q_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD4Q_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4Q_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4Q_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD4Q_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4Q_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4W_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_LD4W_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4W_Z_P_BI_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LD4W_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_LD4W_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_LD4W_Z_P_BR_Contiguous L ( P_read L) ( CheckSPAlignment L) ( Z_set L)
-    ( CreateAccDescSVE L) ( Elem_set L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LDNT1B_MZ_P_BI_2 (L : FLaws)
-    : g_respF% execute_LDNT1B_MZ_P_BI_2 :=
-  ok.ArmFull.Functions.execute_LDNT1B_MZ_P_BI_2 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_LDNT1B_MZ_P_BI_4 (L : FLaws)
-    : g_respF% execute_LDNT1B_MZ_P_BI_4 :=
-  ok.ArmFull.Functions.execute_LDNT1B_MZ_P_BI_4 L ( CounterToPredicate L) ( P_read L) (
-    CheckSPAlignment L) ( Z_set L) ( CreateAccDescSVE L) ( Elem_set L) ( CheckStreamingSVEEnabled L)
-    ( HaveSVE2p1 L) ( ActivePredicateElement L) ( SP_read L) ( Mem_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
 theorem execute_LDNT1B_MZ_P_BR_2 (L : FLaws)
     : g_respF% execute_LDNT1B_MZ_P_BR_2 :=
@@ -2555,6 +2560,13 @@ theorem execute_ST1H_MZ_P_BR_2 (L : FLaws)
     HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
     ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
+theorem execute_ST1H_MZ_P_BR_4 (L : FLaws)
+    : g_respF% execute_ST1H_MZ_P_BR_4 :=
+  ok.ArmFull.Functions.execute_ST1H_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set L)
+    ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
 theorem execute_ST1B_MZx_P_BI_2x8 (L : FLaws)
     : g_respF% execute_ST1B_MZx_P_BI_2x8 :=
   ok.ArmFull.Functions.execute_ST1B_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
@@ -2611,6 +2623,34 @@ theorem execute_ST1D_MZx_P_BR_4x4 (L : FLaws)
     ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
     AnyActiveElement L)
 
+theorem execute_ST1H_MZx_P_BI_2x8 (L : FLaws)
+    : g_respF% execute_ST1H_MZx_P_BI_2x8 :=
+  ok.ArmFull.Functions.execute_ST1H_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
+theorem execute_ST1H_MZx_P_BI_4x4 (L : FLaws)
+    : g_respF% execute_ST1H_MZx_P_BI_4x4 :=
+  ok.ArmFull.Functions.execute_ST1H_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
+theorem execute_ST1H_MZx_P_BR_2x8 (L : FLaws)
+    : g_respF% execute_ST1H_MZx_P_BR_2x8 :=
+  ok.ArmFull.Functions.execute_ST1H_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
+theorem execute_ST1H_MZx_P_BR_4x4 (L : FLaws)
+    : g_respF% execute_ST1H_MZx_P_BR_4x4 :=
+  ok.ArmFull.Functions.execute_ST1H_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
 theorem execute_ST1B_ZA_P_RRR__ (L : FLaws)
     : g_respF% execute_ST1B_ZA_P_RRR__ :=
   ok.ArmFull.Functions.execute_ST1B_ZA_P_RRR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
@@ -2646,6 +2686,25 @@ theorem execute_ST1D_Z_P_BI__ (L : FLaws)
 theorem execute_ST1D_Z_P_BR__ (L : FLaws)
     : g_respF% execute_ST1D_Z_P_BR__ :=
   ok.ArmFull.Functions.execute_ST1D_Z_P_BR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_ST1H_ZA_P_RRR__ (L : FLaws)
+    : g_respF% execute_ST1H_ZA_P_RRR__ :=
+  ok.ArmFull.Functions.execute_ST1H_ZA_P_RRR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( ActivePredicateElement L) ( SP_read L) ( ConstrainUnpredictableBool L) (
+    CreateAccDescSME L) ( X_read L) ( AnyActiveElement L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_ST1H_Z_P_BI__ (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_BI__ :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_BI__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_ST1H_Z_P_BR__ (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_BR__ :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_BR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
     CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
     CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
@@ -2712,6 +2771,20 @@ theorem execute_ST1D_Z_P_BZ_D_x32_unscaled (L : FLaws)
     ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
     AnyActiveElement L)
 
+theorem execute_ST1H_Z_P_BZ_D_64_scaled (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_BZ_D_64_scaled :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
+theorem execute_ST1H_Z_P_BZ_D_64_unscaled (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_BZ_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled L) (
+    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
+    AnyActiveElement L)
+
 theorem execute_ST1B_Z_P_AI_D (L : FLaws)
     : g_respF% execute_ST1B_Z_P_AI_D :=
   ok.ArmFull.Functions.execute_ST1B_Z_P_AI_D L ( Elem_read L) ( Mem_set L) ( P_read L) (
@@ -2730,12 +2803,17 @@ theorem execute_ST1D_Z_P_AI_D (L : FLaws)
     CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
     AnyActiveElement L)
 
-theorem execute_ST1H_MZ_P_BR_4 (L : FLaws)
-    : g_respF% execute_ST1H_MZ_P_BR_4 :=
-  ok.ArmFull.Functions.execute_ST1H_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set L)
-    ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+theorem execute_ST1H_Z_P_AI_D (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_AI_D :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_AI_D L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
+    AnyActiveElement L)
+
+theorem execute_ST1H_Z_P_AI_S (L : FLaws)
+    : g_respF% execute_ST1H_Z_P_AI_S :=
+  ok.ArmFull.Functions.execute_ST1H_Z_P_AI_S L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
+    AnyActiveElement L)
 
 theorem execute_ST1W_MZ_P_BI_2 (L : FLaws)
     : g_respF% execute_ST1W_MZ_P_BI_2 :=
@@ -2786,76 +2864,6 @@ theorem execute_STNT1B_MZ_P_BR_2 (L : FLaws)
     HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
     ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_STNT1B_MZ_P_BR_4 (L : FLaws)
-    : g_respF% execute_STNT1B_MZ_P_BR_4 :=
-  ok.ArmFull.Functions.execute_STNT1B_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZ_P_BI_2 (L : FLaws)
-    : g_respF% execute_STNT1D_MZ_P_BI_2 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BI_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZ_P_BI_4 (L : FLaws)
-    : g_respF% execute_STNT1D_MZ_P_BI_4 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BI_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZ_P_BR_2 (L : FLaws)
-    : g_respF% execute_STNT1D_MZ_P_BR_2 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BR_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZ_P_BR_4 (L : FLaws)
-    : g_respF% execute_STNT1D_MZ_P_BR_4 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1H_MZ_P_BI_2 (L : FLaws)
-    : g_respF% execute_STNT1H_MZ_P_BI_2 :=
-  ok.ArmFull.Functions.execute_STNT1H_MZ_P_BI_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
-    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_ST1H_MZx_P_BI_2x8 (L : FLaws)
-    : g_respF% execute_ST1H_MZx_P_BI_2x8 :=
-  ok.ArmFull.Functions.execute_ST1H_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
-theorem execute_ST1H_MZx_P_BI_4x4 (L : FLaws)
-    : g_respF% execute_ST1H_MZx_P_BI_4x4 :=
-  ok.ArmFull.Functions.execute_ST1H_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
-theorem execute_ST1H_MZx_P_BR_2x8 (L : FLaws)
-    : g_respF% execute_ST1H_MZx_P_BR_2x8 :=
-  ok.ArmFull.Functions.execute_ST1H_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
-theorem execute_ST1H_MZx_P_BR_4x4 (L : FLaws)
-    : g_respF% execute_ST1H_MZx_P_BR_4x4 :=
-  ok.ArmFull.Functions.execute_ST1H_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
-    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
 theorem execute_ST1W_MZx_P_BI_2x8 (L : FLaws)
     : g_respF% execute_ST1W_MZx_P_BI_2x8 :=
   ok.ArmFull.Functions.execute_ST1W_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
@@ -2883,81 +2891,6 @@ theorem execute_ST1W_MZx_P_BR_4x4 (L : FLaws)
     L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
     ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
     AnyActiveElement L)
-
-theorem execute_STNT1B_MZx_P_BI_2x8 (L : FLaws)
-    : g_respF% execute_STNT1B_MZx_P_BI_2x8 :=
-  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1B_MZx_P_BI_4x4 (L : FLaws)
-    : g_respF% execute_STNT1B_MZx_P_BI_4x4 :=
-  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1B_MZx_P_BR_2x8 (L : FLaws)
-    : g_respF% execute_STNT1B_MZx_P_BR_2x8 :=
-  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1B_MZx_P_BR_4x4 (L : FLaws)
-    : g_respF% execute_STNT1B_MZx_P_BR_4x4 :=
-  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZx_P_BI_2x8 (L : FLaws)
-    : g_respF% execute_STNT1D_MZx_P_BI_2x8 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZx_P_BI_4x4 (L : FLaws)
-    : g_respF% execute_STNT1D_MZx_P_BI_4x4 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZx_P_BR_2x8 (L : FLaws)
-    : g_respF% execute_STNT1D_MZx_P_BR_2x8 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_STNT1D_MZx_P_BR_4x4 (L : FLaws)
-    : g_respF% execute_STNT1D_MZx_P_BR_4x4 :=
-  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) (
-    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
-    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
-    ( AnyActiveElement L)
-
-theorem execute_ST1H_ZA_P_RRR__ (L : FLaws)
-    : g_respF% execute_ST1H_ZA_P_RRR__ :=
-  ok.ArmFull.Functions.execute_ST1H_ZA_P_RRR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( ActivePredicateElement L) ( SP_read L) ( ConstrainUnpredictableBool L) (
-    CreateAccDescSME L) ( X_read L) ( AnyActiveElement L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
-theorem execute_ST1H_Z_P_BI__ (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_BI__ :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_BI__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_ST1H_Z_P_BR__ (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_BR__ :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_BR__ L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
 theorem execute_ST1Q_ZA_P_RRR__ (L : FLaws)
     : g_respF% execute_ST1Q_ZA_P_RRR__ :=
@@ -3165,44 +3098,6 @@ theorem execute_ST4W_Z_P_BR_Contiguous (L : FLaws)
     CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
     CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_STNT1B_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_STNT1B_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_STNT1B_Z_P_BI_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1B_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_STNT1B_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_STNT1B_Z_P_BR_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_Z_P_BI_Contiguous (L : FLaws)
-    : g_respF% execute_STNT1D_Z_P_BI_Contiguous :=
-  ok.ArmFull.Functions.execute_STNT1D_Z_P_BI_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_STNT1D_Z_P_BR_Contiguous (L : FLaws)
-    : g_respF% execute_STNT1D_Z_P_BR_Contiguous :=
-  ok.ArmFull.Functions.execute_STNT1D_Z_P_BR_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
-    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
-
-theorem execute_ST1H_Z_P_BZ_D_64_scaled (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_BZ_D_64_scaled :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_BZ_D_64_scaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
-theorem execute_ST1H_Z_P_BZ_D_64_unscaled (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_BZ_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_BZ_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CheckSPAlignment L) ( CreateAccDescSVE L) ( asl_Int L) ( CheckNonStreamingSVEEnabled L) (
-    ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
-    AnyActiveElement L)
-
 theorem execute_ST1H_Z_P_BZ_D_x32_scaled (L : FLaws)
     : g_respF% execute_ST1H_Z_P_BZ_D_x32_scaled :=
   ok.ArmFull.Functions.execute_ST1H_Z_P_BZ_D_x32_scaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
@@ -3287,18 +3182,6 @@ theorem execute_ST1W_Z_P_BZ_S_x32_unscaled (L : FLaws)
     ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L) (
     AnyActiveElement L)
 
-theorem execute_ST1H_Z_P_AI_D (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_AI_D :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_AI_D L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
-    AnyActiveElement L)
-
-theorem execute_ST1H_Z_P_AI_S (L : FLaws)
-    : g_respF% execute_ST1H_Z_P_AI_S :=
-  ok.ArmFull.Functions.execute_ST1H_Z_P_AI_S L ( Elem_read L) ( Mem_set L) ( P_read L) (
-    CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
-    AnyActiveElement L)
-
 theorem execute_ST1Q_Z_P_AR_D_64_unscaled (L : FLaws)
     : g_respF% execute_ST1Q_Z_P_AR_D_64_unscaled :=
   ok.ArmFull.Functions.execute_ST1Q_Z_P_AR_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L) (
@@ -3317,23 +3200,47 @@ theorem execute_ST1W_Z_P_AI_S (L : FLaws)
     CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
     AnyActiveElement L)
 
-theorem execute_STNT1B_Z_P_AR_D_64_unscaled (L : FLaws)
-    : g_respF% execute_STNT1B_Z_P_AR_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_STNT1B_Z_P_AR_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L)
-    ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
-    X_read L) ( AnyActiveElement L)
+theorem execute_STNT1B_MZ_P_BR_4 (L : FLaws)
+    : g_respF% execute_STNT1B_MZ_P_BR_4 :=
+  ok.ArmFull.Functions.execute_STNT1B_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_STNT1B_Z_P_AR_S_x32_unscaled (L : FLaws)
-    : g_respF% execute_STNT1B_Z_P_AR_S_x32_unscaled :=
-  ok.ArmFull.Functions.execute_STNT1B_Z_P_AR_S_x32_unscaled L ( Elem_read L) ( Mem_set L) ( P_read
-    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read
-    L) ( X_read L) ( AnyActiveElement L)
+theorem execute_STNT1D_MZ_P_BI_2 (L : FLaws)
+    : g_respF% execute_STNT1D_MZ_P_BI_2 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BI_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
-theorem execute_STNT1D_Z_P_AR_D_64_unscaled (L : FLaws)
-    : g_respF% execute_STNT1D_Z_P_AR_D_64_unscaled :=
-  ok.ArmFull.Functions.execute_STNT1D_Z_P_AR_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L)
-    ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
-    X_read L) ( AnyActiveElement L)
+theorem execute_STNT1D_MZ_P_BI_4 (L : FLaws)
+    : g_respF% execute_STNT1D_MZ_P_BI_4 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BI_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZ_P_BR_2 (L : FLaws)
+    : g_respF% execute_STNT1D_MZ_P_BR_2 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BR_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZ_P_BR_4 (L : FLaws)
+    : g_respF% execute_STNT1D_MZ_P_BR_4 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZ_P_BR_4 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1H_MZ_P_BI_2 (L : FLaws)
+    : g_respF% execute_STNT1H_MZ_P_BI_2 :=
+  ok.ArmFull.Functions.execute_STNT1H_MZ_P_BI_2 L ( CounterToPredicate L) ( Elem_read L) ( Mem_set
+    L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
+    HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
+    ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
 
 theorem execute_STNT1H_MZ_P_BI_4 (L : FLaws)
     : g_respF% execute_STNT1H_MZ_P_BI_4 :=
@@ -3383,6 +3290,62 @@ theorem execute_STNT1W_MZ_P_BR_4 (L : FLaws)
     L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L) (
     HaveSVE2p1 L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( CheckSVEEnabled L) (
     ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1B_MZx_P_BI_2x8 (L : FLaws)
+    : g_respF% execute_STNT1B_MZx_P_BI_2x8 :=
+  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1B_MZx_P_BI_4x4 (L : FLaws)
+    : g_respF% execute_STNT1B_MZx_P_BI_4x4 :=
+  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1B_MZx_P_BR_2x8 (L : FLaws)
+    : g_respF% execute_STNT1B_MZx_P_BR_2x8 :=
+  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1B_MZx_P_BR_4x4 (L : FLaws)
+    : g_respF% execute_STNT1B_MZx_P_BR_4x4 :=
+  ok.ArmFull.Functions.execute_STNT1B_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZx_P_BI_2x8 (L : FLaws)
+    : g_respF% execute_STNT1D_MZx_P_BI_2x8 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BI_2x8 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZx_P_BI_4x4 (L : FLaws)
+    : g_respF% execute_STNT1D_MZx_P_BI_4x4 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BI_4x4 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZx_P_BR_2x8 (L : FLaws)
+    : g_respF% execute_STNT1D_MZx_P_BR_2x8 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BR_2x8 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
+
+theorem execute_STNT1D_MZx_P_BR_4x4 (L : FLaws)
+    : g_respF% execute_STNT1D_MZx_P_BR_4x4 :=
+  ok.ArmFull.Functions.execute_STNT1D_MZx_P_BR_4x4 L ( CounterToPredicate L) ( Elem_read L) (
+    Mem_set L) ( P_read L) ( CheckSPAlignment L) ( CreateAccDescSVE L) ( CheckStreamingSVEEnabled L)
+    ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
+    ( AnyActiveElement L)
 
 theorem execute_STNT1H_MZx_P_BI_2x8 (L : FLaws)
     : g_respF% execute_STNT1H_MZx_P_BI_2x8 :=
@@ -3440,6 +3403,30 @@ theorem execute_STNT1W_MZx_P_BR_4x4 (L : FLaws)
     ( ActivePredicateElement L) ( Z_read L) ( SP_read L) ( ConstrainUnpredictableBool L) ( X_read L)
     ( AnyActiveElement L)
 
+theorem execute_STNT1B_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_STNT1B_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_STNT1B_Z_P_BI_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1B_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_STNT1B_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_STNT1B_Z_P_BR_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1D_Z_P_BI_Contiguous (L : FLaws)
+    : g_respF% execute_STNT1D_Z_P_BI_Contiguous :=
+  ok.ArmFull.Functions.execute_STNT1D_Z_P_BI_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1D_Z_P_BR_Contiguous (L : FLaws)
+    : g_respF% execute_STNT1D_Z_P_BR_Contiguous :=
+  ok.ArmFull.Functions.execute_STNT1D_Z_P_BR_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
+    CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
+    CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
 theorem execute_STNT1H_Z_P_BI_Contiguous (L : FLaws)
     : g_respF% execute_STNT1H_Z_P_BI_Contiguous :=
   ok.ArmFull.Functions.execute_STNT1H_Z_P_BI_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
@@ -3463,6 +3450,24 @@ theorem execute_STNT1W_Z_P_BR_Contiguous (L : FLaws)
   ok.ArmFull.Functions.execute_STNT1W_Z_P_BR_Contiguous L ( Elem_read L) ( Mem_set L) ( P_read L) (
     CheckSPAlignment L) ( CreateAccDescSVE L) ( ActivePredicateElement L) ( Z_read L) ( SP_read L) (
     CheckSVEEnabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1B_Z_P_AR_D_64_unscaled (L : FLaws)
+    : g_respF% execute_STNT1B_Z_P_AR_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_STNT1B_Z_P_AR_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L)
+    ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
+    X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1B_Z_P_AR_S_x32_unscaled (L : FLaws)
+    : g_respF% execute_STNT1B_Z_P_AR_S_x32_unscaled :=
+  ok.ArmFull.Functions.execute_STNT1B_Z_P_AR_S_x32_unscaled L ( Elem_read L) ( Mem_set L) ( P_read
+    L) ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read
+    L) ( X_read L) ( AnyActiveElement L)
+
+theorem execute_STNT1D_Z_P_AR_D_64_unscaled (L : FLaws)
+    : g_respF% execute_STNT1D_Z_P_AR_D_64_unscaled :=
+  ok.ArmFull.Functions.execute_STNT1D_Z_P_AR_D_64_unscaled L ( Elem_read L) ( Mem_set L) ( P_read L)
+    ( CreateAccDescSVE L) ( CheckNonStreamingSVEEnabled L) ( ActivePredicateElement L) ( Z_read L) (
+    X_read L) ( AnyActiveElement L)
 
 theorem execute_STNT1H_Z_P_AR_D_64_unscaled (L : FLaws)
     : g_respF% execute_STNT1H_Z_P_AR_D_64_unscaled :=

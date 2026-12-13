@@ -11,16 +11,20 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -40,11 +44,6 @@ theorem AArch32_EL2Enabled (L : FLaws)
     : g_respF% AArch32_EL2Enabled :=
   ok.ArmFull.Functions.AArch32_EL2Enabled L ( HaveSecureEL2Ext L) ( HaveEL L) ( __IMPDEF_boolean L)
 
-theorem AArch64_S1DirectBasePermissions (L : FLaws)
-    : g_respF% AArch64_S1DirectBasePermissions :=
-  ok.ArmFull.Functions.AArch64_S1DirectBasePermissions L ( HavePANExt L) (
-    undefined_S1AccessControls L) ( __IMPDEF_boolean L)
-
 theorem AArch64_ContiguousBitFaults (L : FLaws)
     : g_respF% AArch64_ContiguousBitFaults :=
   ok.ArmFull.Functions.AArch64_ContiguousBitFaults L ( ContiguousSize L) ( __IMPDEF_boolean L)
@@ -52,6 +51,11 @@ theorem AArch64_ContiguousBitFaults (L : FLaws)
 theorem AArch64_HaveS1TG (L : FLaws)
     : g_respF% AArch64_HaveS1TG :=
   ok.ArmFull.Functions.AArch64_HaveS1TG L ( __IMPDEF_boolean L)
+
+theorem AArch64_S1DirectBasePermissions (L : FLaws)
+    : g_respF% AArch64_S1DirectBasePermissions :=
+  ok.ArmFull.Functions.AArch64_S1DirectBasePermissions L ( HavePANExt L) (
+    undefined_S1AccessControls L) ( __IMPDEF_boolean L)
 
 theorem AArch64_S1TxSZFaults (L : FLaws)
     : g_respF% AArch64_S1TxSZFaults :=
@@ -142,6 +146,14 @@ theorem BRBEBranchOnISB (L : FLaws)
     : g_respF% BRBEBranchOnISB :=
   ok.ArmFull.Functions.BRBEBranchOnISB L ( __IMPDEF_boolean L)
 
+theorem CPYFOptionA (L : FLaws)
+    : g_respF% CPYFOptionA :=
+  ok.ArmFull.Functions.CPYFOptionA L ( __IMPDEF_boolean L)
+
+theorem CPYOptionA (L : FLaws)
+    : g_respF% CPYOptionA :=
+  ok.ArmFull.Functions.CPYOptionA L ( __IMPDEF_boolean L)
+
 theorem ConditionSyndrome (L : FLaws)
     : g_respF% ConditionSyndrome :=
   ok.ArmFull.Functions.ConditionSyndrome L ( AArch32_CurrentCond L) ( ConditionHolds L) (
@@ -155,21 +167,9 @@ theorem CreateFaultyAddressDescriptor (L : FLaws)
     : g_respF% CreateFaultyAddressDescriptor :=
   ok.ArmFull.Functions.CreateFaultyAddressDescriptor L ( undefined_AddressDescriptor L)
 
-theorem CPYFOptionA (L : FLaws)
-    : g_respF% CPYFOptionA :=
-  ok.ArmFull.Functions.CPYFOptionA L ( __IMPDEF_boolean L)
-
-theorem CPYOptionA (L : FLaws)
-    : g_respF% CPYOptionA :=
-  ok.ArmFull.Functions.CPYOptionA L ( __IMPDEF_boolean L)
-
 theorem CheckTransactionalSystemAccess (L : FLaws)
     : g_respF% CheckTransactionalSystemAccess :=
   ok.ArmFull.Functions.CheckTransactionalSystemAccess L ( __IMPDEF_boolean L)
-
-theorem EL3SDDUndefPriority (L : FLaws)
-    : g_respF% EL3SDDUndefPriority :=
-  ok.ArmFull.Functions.EL3SDDUndefPriority L ( EDSCR_read L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem DBGDTR_EL0_read__1 (L : FLaws)
     : g_respF% DBGDTR_EL0_read__1 :=
@@ -178,6 +178,10 @@ theorem DBGDTR_EL0_read__1 (L : FLaws)
 theorem DBGDTR_EL0_write (L : FLaws)
     : g_respF% DBGDTR_EL0_write :=
   ok.ArmFull.Functions.DBGDTR_EL0_write L ( __IMPDEF_boolean L)
+
+theorem EL3SDDUndefPriority (L : FLaws)
+    : g_respF% EL3SDDUndefPriority :=
+  ok.ArmFull.Functions.EL3SDDUndefPriority L ( EDSCR_read L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem DCInstNeedsTranslation (L : FLaws)
     : g_respF% DCInstNeedsTranslation :=

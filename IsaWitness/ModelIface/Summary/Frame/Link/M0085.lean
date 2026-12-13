@@ -18,17 +18,19 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0057
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0025
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0032
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0033
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -77,6 +79,18 @@ theorem TTBR0_EL1_SysRegWrite128_66ee61de597f133e (L : FLaws)
     L) ( TTBR0_EL1_read L) ( TTBR0_EL1_write L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read
     L) ( Halted L) ( TTBR0_EL2_write L) ( __IMPDEF_boolean L)
 
+theorem TTBR1_EL2_SysRegRead128_ae708511fcb38e92 (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegRead128_ae708511fcb38e92 :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegRead128_ae708511fcb38e92 L ( Split L) ( EDSCR_read L) ( X_set
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
+    NVMem_read__1 L) ( Halted L) ( TTBR1_EL1_read L) ( __IMPDEF_boolean L)
+
+theorem TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d L ( NVMem_set__1 L) ( EDSCR_read L)
+    ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+    ( Halted L) ( TTBR1_EL1_read L) ( __IMPDEF_boolean L) ( TTBR1_EL1_write L)
+
 theorem TTBR0_EL1_SysRegRead128_ef7a13f49fb9674d (L : FLaws)
     : g_respF% TTBR0_EL1_SysRegRead128_ef7a13f49fb9674d :=
   ok.ArmFull.Functions.TTBR0_EL1_SysRegRead128_ef7a13f49fb9674d L ( Split L) ( EDSCR_read L) ( X_set
@@ -100,18 +114,6 @@ theorem TTBR1_EL1_SysRegWrite128_d20c29029eb4ed94 (L : FLaws)
   ok.ArmFull.Functions.TTBR1_EL1_SysRegWrite128_d20c29029eb4ed94 L ( NVMem_set__1 L) ( EDSCR_read L)
     ( HaveEL L) ( ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
     Halted L) ( TTBR1_EL1_read L) ( __IMPDEF_boolean L) ( TTBR1_EL1_write L)
-
-theorem TTBR1_EL2_SysRegRead128_ae708511fcb38e92 (L : FLaws)
-    : g_respF% TTBR1_EL2_SysRegRead128_ae708511fcb38e92 :=
-  ok.ArmFull.Functions.TTBR1_EL2_SysRegRead128_ae708511fcb38e92 L ( Split L) ( EDSCR_read L) ( X_set
-    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
-    NVMem_read__1 L) ( Halted L) ( TTBR1_EL1_read L) ( __IMPDEF_boolean L)
-
-theorem TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d (L : FLaws)
-    : g_respF% TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d :=
-  ok.ArmFull.Functions.TTBR1_EL2_SysRegWrite128_4bfd1913f2c26b7d L ( NVMem_set__1 L) ( EDSCR_read L)
-    ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
-    ( Halted L) ( TTBR1_EL1_read L) ( __IMPDEF_boolean L) ( TTBR1_EL1_write L)
 
 theorem VTTBR_EL2_SysRegRead128_a9b3226c12a0e07e (L : FLaws)
     : g_respF% VTTBR_EL2_SysRegRead128_a9b3226c12a0e07e :=
@@ -2577,6 +2579,50 @@ theorem decode_cpypwtwn_aarch64_instrs_memory_mcpymset_cpy (L : FLaws)
     ( execute_aarch64_instrs_memory_mcpymset_cpy L) ( CheckMOPSEnabled L) ( HaveFeatMOPS L) (
     ConstrainUnpredictable L) ( __ArmCertEndOfDecode L) ( EndOfInstruction L)
 
+theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
+    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd :=
+  ok.ArmFull.Functions.decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L (
+    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
+    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd :=
+  ok.ArmFull.Functions.decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd L (
+    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
+    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd :=
+  ok.ArmFull.Functions.decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L (
+    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
+    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd :=
+  ok.ArmFull.Functions.decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd L (
+    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
+    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd :=
+  ok.ArmFull.Functions.decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd L (
+    execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode L)
+
+theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
+    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd :=
+  ok.ArmFull.Functions.decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd L (
+    execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode L)
+
+theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
+    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd :=
+  ok.ArmFull.Functions.decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd L (
+    execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode L)
+
+theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
+    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd :=
+  ok.ArmFull.Functions.decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd L (
+    execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode L)
+
 theorem decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback (L : FLaws)
     : g_respF% decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback :=
   ok.ArmFull.Functions.decode_ldapr_aarch64_instrs_memory_ordered_rcpc_writeback L (
@@ -3096,30 +3142,6 @@ theorem decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_orde
     ( __UNKNOWN_integer L) ( __ArmCertEndOfDecode L) (
     execute_aarch64_instrs_memory_vector_single_no_wb_ordered L)
 
-theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
-    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd :=
-  ok.ArmFull.Functions.decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L (
-    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
-    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd :=
-  ok.ArmFull.Functions.decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd L (
-    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd (L : FLaws)
-    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd :=
-  ok.ArmFull.Functions.decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L (
-    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd (L : FLaws)
-    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd :=
-  ok.ArmFull.Functions.decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd L (
-    HaveFP16Ext L) ( execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode
-    L)
-
 theorem decode_gcsstr_aarch64_instrs_memory_gcs_general_register (L : FLaws)
     : g_respF% decode_gcsstr_aarch64_instrs_memory_gcs_general_register :=
   ok.ArmFull.Functions.decode_gcsstr_aarch64_instrs_memory_gcs_general_register L (
@@ -3141,26 +3163,6 @@ theorem decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac (L
   ok.ArmFull.Functions.decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac L (
     HavePACExt L) ( execute_aarch64_instrs_memory_single_general_immediate_signed_pac L) (
     __ArmCertEndOfDecode L)
-
-theorem decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
-    : g_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd :=
-  ok.ArmFull.Functions.decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd L (
-    execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode L)
-
-theorem decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
-    : g_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd :=
-  ok.ArmFull.Functions.decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd L (
-    execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode L)
-
-theorem decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd (L : FLaws)
-    : g_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd :=
-  ok.ArmFull.Functions.decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd L (
-    execute_aarch64_instrs_vector_reduce_fp16_maxnm_sisd L) ( __ArmCertEndOfDecode L)
-
-theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd (L : FLaws)
-    : g_respF% decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd :=
-  ok.ArmFull.Functions.decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd L (
-    execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd L) ( __ArmCertEndOfDecode L)
 
 theorem decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
     : g_respF% decode_ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=

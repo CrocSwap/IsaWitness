@@ -26,16 +26,18 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0059
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0061
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0062
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0063
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0025
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -301,6 +303,11 @@ theorem __DecodeA64_SME__seg13 (L : FLaws)
     decode_SQRSHRUN_Z_MZ4__ L) ( decode_UMIN_MZ_ZZV_2x1 L) ( decode_ADD_MZ_ZZV_2x1 L) (
     decode_UQRSHR_Z_MZ4__ L) ( decode_SQRSHR_Z_MZ2__ L) ( decode_SQRSHRN_Z_MZ4__ L)
 
+theorem decode_AND_Z_ZI__ (L : FLaws)
+    : g_respF% decode_AND_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_AND_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( CurrentVL_read L) (
+    HaveSVE L) ( __ArmCertEndOfDecode L) ( execute_AND_Z_ZI__ L)
+
 theorem decode_ABS_Z_P_Z__ (L : FLaws)
     : g_respF% decode_ABS_Z_P_Z__ :=
   ok.ArmFull.Functions.decode_ABS_Z_P_Z__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
@@ -421,31 +428,6 @@ theorem decode_ANDS_P_P_PP_Z (L : FLaws)
   ok.ArmFull.Functions.decode_ANDS_P_P_PP_Z L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
     execute_ANDS_P_P_PP_Z L) ( __ArmCertEndOfDecode L)
 
-theorem decode_AND_Z_ZI__ (L : FLaws)
-    : g_respF% decode_AND_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_AND_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( CurrentVL_read L) (
-    HaveSVE L) ( __ArmCertEndOfDecode L) ( execute_AND_Z_ZI__ L)
-
-theorem decode_DUPM_Z_I__ (L : FLaws)
-    : g_respF% decode_DUPM_Z_I__ :=
-  ok.ArmFull.Functions.decode_DUPM_Z_I__ L ( DecodeBitMasks L) ( HaveSME L) ( execute_DUPM_Z_I__ L)
-    ( CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
-
-theorem decode_EOR_Z_ZI__ (L : FLaws)
-    : g_respF% decode_EOR_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_EOR_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( execute_EOR_Z_ZI__ L)
-    ( CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
-
-theorem decode_FCPY_Z_P_I__ (L : FLaws)
-    : g_respF% decode_FCPY_Z_P_I__ :=
-  ok.ArmFull.Functions.decode_FCPY_Z_P_I__ L ( HaveSME L) ( execute_FCPY_Z_P_I__ L) ( CurrentVL_read
-    L) ( HaveSVE L) ( VFPExpandImm L) ( __ArmCertEndOfDecode L)
-
-theorem decode_FDUP_Z_I__ (L : FLaws)
-    : g_respF% decode_FDUP_Z_I__ :=
-  ok.ArmFull.Functions.decode_FDUP_Z_I__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
-    VFPExpandImm L) ( execute_FDUP_Z_I__ L) ( __ArmCertEndOfDecode L)
-
 theorem decode_ANDV_R_P_Z__ (L : FLaws)
     : g_respF% decode_ANDV_R_P_Z__ :=
   ok.ArmFull.Functions.decode_ANDV_R_P_Z__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
@@ -505,6 +487,26 @@ theorem decode_BCAX_Z_ZZZ__ (L : FLaws)
     : g_respF% decode_BCAX_Z_ZZZ__ :=
   ok.ArmFull.Functions.decode_BCAX_Z_ZZZ__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE2 L) (
     execute_BCAX_Z_ZZZ__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_DUPM_Z_I__ (L : FLaws)
+    : g_respF% decode_DUPM_Z_I__ :=
+  ok.ArmFull.Functions.decode_DUPM_Z_I__ L ( DecodeBitMasks L) ( HaveSME L) ( execute_DUPM_Z_I__ L)
+    ( CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
+
+theorem decode_EOR_Z_ZI__ (L : FLaws)
+    : g_respF% decode_EOR_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_EOR_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( execute_EOR_Z_ZI__ L)
+    ( CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FCPY_Z_P_I__ (L : FLaws)
+    : g_respF% decode_FCPY_Z_P_I__ :=
+  ok.ArmFull.Functions.decode_FCPY_Z_P_I__ L ( HaveSME L) ( execute_FCPY_Z_P_I__ L) ( CurrentVL_read
+    L) ( HaveSVE L) ( VFPExpandImm L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FDUP_Z_I__ (L : FLaws)
+    : g_respF% decode_FDUP_Z_I__ :=
+  ok.ArmFull.Functions.decode_FDUP_Z_I__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
+    VFPExpandImm L) ( execute_FDUP_Z_I__ L) ( __ArmCertEndOfDecode L)
 
 theorem decode_BICS_P_P_PP_Z (L : FLaws)
     : g_respF% decode_BICS_P_P_PP_Z :=
@@ -1126,21 +1128,6 @@ theorem decode_LSL_Z_ZW__ (L : FLaws)
   ok.ArmFull.Functions.decode_LSL_Z_ZW__ L ( HaveSME L) ( execute_LSL_Z_ZW__ L) ( CurrentVL_read L)
     ( HaveSVE L) ( __ArmCertEndOfDecode L)
 
-theorem decode_ORR_Z_ZI__ (L : FLaws)
-    : g_respF% decode_ORR_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_ORR_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( CurrentVL_read L) (
-    HaveSVE L) ( execute_ORR_Z_ZI__ L) ( __ArmCertEndOfDecode L)
-
-theorem decode_SMAX_Z_ZI__ (L : FLaws)
-    : g_respF% decode_SMAX_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_SMAX_Z_ZI__ L ( HaveSME L) ( execute_SMAX_Z_ZI__ L) ( asl_Int L) (
-    CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
-
-theorem decode_SMIN_Z_ZI__ (L : FLaws)
-    : g_respF% decode_SMIN_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_SMIN_Z_ZI__ L ( execute_SMIN_Z_ZI__ L) ( HaveSME L) ( asl_Int L) (
-    CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
-
 theorem decode_LSRR_Z_P_ZZ__ (L : FLaws)
     : g_respF% decode_LSRR_Z_P_ZZ__ :=
   ok.ArmFull.Functions.decode_LSRR_Z_P_ZZ__ L ( HaveSME L) ( execute_LSRR_Z_P_ZZ__ L) (
@@ -1454,6 +1441,21 @@ theorem decode_MOVPRFX_Z_Z__ (L : FLaws)
 theorem decode_MSB_Z_P_ZZZ__ (L : FLaws)
     : g_respF% decode_MSB_Z_P_ZZZ__ :=
   ok.ArmFull.Functions.decode_MSB_Z_P_ZZZ__ L ( HaveSME L) ( execute_MSB_Z_P_ZZZ__ L) (
+    CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
+
+theorem decode_ORR_Z_ZI__ (L : FLaws)
+    : g_respF% decode_ORR_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_ORR_Z_ZI__ L ( DecodeBitMasks L) ( HaveSME L) ( CurrentVL_read L) (
+    HaveSVE L) ( execute_ORR_Z_ZI__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_SMAX_Z_ZI__ (L : FLaws)
+    : g_respF% decode_SMAX_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_SMAX_Z_ZI__ L ( HaveSME L) ( execute_SMAX_Z_ZI__ L) ( asl_Int L) (
+    CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
+
+theorem decode_SMIN_Z_ZI__ (L : FLaws)
+    : g_respF% decode_SMIN_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_SMIN_Z_ZI__ L ( execute_SMIN_Z_ZI__ L) ( HaveSME L) ( asl_Int L) (
     CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
 
 theorem decode_MUL_Z_P_ZZ__ (L : FLaws)
@@ -2686,96 +2688,6 @@ theorem decode_SQRSHL_Z_P_ZZ__ (L : FLaws)
   ok.ArmFull.Functions.decode_SQRSHL_Z_P_ZZ__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE2 L) (
     execute_SQRSHL_Z_P_ZZ__ L) ( __ArmCertEndOfDecode L)
 
-theorem decode_SQDECB_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQDECB_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQDECB_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECB_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQDECB_R_RS_X (L : FLaws)
-    : g_respF% decode_SQDECB_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQDECB_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQDECB_R_RS_X L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQDECD_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQDECD_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQDECD_R_RS_SX L ( HaveSME L) ( execute_SQDECD_R_RS_SX L) ( HaveSVE L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQDECD_R_RS_X (L : FLaws)
-    : g_respF% decode_SQDECD_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQDECD_R_RS_X L ( HaveSME L) ( execute_SQDECD_R_RS_X L) ( HaveSVE L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQDECH_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQDECH_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQDECH_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECH_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQDECH_R_RS_X (L : FLaws)
-    : g_respF% decode_SQDECH_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQDECH_R_RS_X L ( HaveSME L) ( execute_SQDECH_R_RS_X L) ( HaveSVE L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQDECW_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQDECW_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQDECW_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECW_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQDECW_R_RS_X (L : FLaws)
-    : g_respF% decode_SQDECW_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQDECW_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQDECW_R_RS_X L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQINCB_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQINCB_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQINCB_R_RS_SX L ( HaveSME L) ( execute_SQINCB_R_RS_SX L) ( HaveSVE L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQINCB_R_RS_X (L : FLaws)
-    : g_respF% decode_SQINCB_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQINCB_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQINCB_R_RS_X L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQINCD_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQINCD_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQINCD_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCD_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQINCD_R_RS_X (L : FLaws)
-    : g_respF% decode_SQINCD_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQINCD_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQINCD_R_RS_X L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQINCH_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQINCH_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQINCH_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCH_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQINCH_R_RS_X (L : FLaws)
-    : g_respF% decode_SQINCH_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQINCH_R_RS_X L ( execute_SQINCH_R_RS_X L) ( HaveSME L) ( HaveSVE L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_SQINCW_R_RS_SX (L : FLaws)
-    : g_respF% decode_SQINCW_R_RS_SX :=
-  ok.ArmFull.Functions.decode_SQINCW_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCW_R_RS_SX L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_SQINCW_R_RS_X (L : FLaws)
-    : g_respF% decode_SQINCW_R_RS_X :=
-  ok.ArmFull.Functions.decode_SQINCW_R_RS_X L ( HaveSME L) ( HaveSVE L) ( __ArmCertEndOfDecode L) (
-    execute_SQINCW_R_RS_X L)
-
-theorem decode_UMAX_Z_ZI__ (L : FLaws)
-    : g_respF% decode_UMAX_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_UMAX_Z_ZI__ L ( HaveSME L) ( asl_Int L) ( CurrentVL_read L) ( HaveSVE
-    L) ( execute_UMAX_Z_ZI__ L) ( __ArmCertEndOfDecode L)
-
-theorem decode_UMIN_Z_ZI__ (L : FLaws)
-    : g_respF% decode_UMIN_Z_ZI__ :=
-  ok.ArmFull.Functions.decode_UMIN_Z_ZI__ L ( HaveSME L) ( asl_Int L) ( CurrentVL_read L) ( HaveSVE
-    L) ( __ArmCertEndOfDecode L) ( execute_UMIN_Z_ZI__ L)
-
 theorem decode_SQRSHRNB_Z_ZI__ (L : FLaws)
     : g_respF% decode_SQRSHRNB_Z_ZI__ :=
   ok.ArmFull.Functions.decode_SQRSHRNB_Z_ZI__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE2 L) (
@@ -2961,6 +2873,116 @@ theorem decode_SSUBWT_Z_ZZ__ (L : FLaws)
   ok.ArmFull.Functions.decode_SSUBWT_Z_ZZ__ L ( execute_SSUBWT_Z_ZZ__ L) ( HaveSME L) (
     CurrentVL_read L) ( HaveSVE2 L) ( __ArmCertEndOfDecode L)
 
+theorem decode_SQDECB_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQDECB_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQDECB_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECB_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQDECB_R_RS_X (L : FLaws)
+    : g_respF% decode_SQDECB_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQDECB_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQDECB_R_RS_X L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQDECD_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQDECD_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQDECD_R_RS_SX L ( HaveSME L) ( execute_SQDECD_R_RS_SX L) ( HaveSVE L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQDECD_R_RS_X (L : FLaws)
+    : g_respF% decode_SQDECD_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQDECD_R_RS_X L ( HaveSME L) ( execute_SQDECD_R_RS_X L) ( HaveSVE L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQDECH_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQDECH_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQDECH_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECH_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQDECH_R_RS_X (L : FLaws)
+    : g_respF% decode_SQDECH_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQDECH_R_RS_X L ( HaveSME L) ( execute_SQDECH_R_RS_X L) ( HaveSVE L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQDECW_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQDECW_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQDECW_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQDECW_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQDECW_R_RS_X (L : FLaws)
+    : g_respF% decode_SQDECW_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQDECW_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQDECW_R_RS_X L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQINCB_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQINCB_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQINCB_R_RS_SX L ( HaveSME L) ( execute_SQINCB_R_RS_SX L) ( HaveSVE L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQINCB_R_RS_X (L : FLaws)
+    : g_respF% decode_SQINCB_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQINCB_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQINCB_R_RS_X L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQINCD_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQINCD_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQINCD_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCD_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQINCD_R_RS_X (L : FLaws)
+    : g_respF% decode_SQINCD_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQINCD_R_RS_X L ( HaveSME L) ( HaveSVE L) ( execute_SQINCD_R_RS_X L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQINCH_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQINCH_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQINCH_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCH_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQINCH_R_RS_X (L : FLaws)
+    : g_respF% decode_SQINCH_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQINCH_R_RS_X L ( execute_SQINCH_R_RS_X L) ( HaveSME L) ( HaveSVE L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_SQINCW_R_RS_SX (L : FLaws)
+    : g_respF% decode_SQINCW_R_RS_SX :=
+  ok.ArmFull.Functions.decode_SQINCW_R_RS_SX L ( HaveSME L) ( HaveSVE L) ( execute_SQINCW_R_RS_SX L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_SQINCW_R_RS_X (L : FLaws)
+    : g_respF% decode_SQINCW_R_RS_X :=
+  ok.ArmFull.Functions.decode_SQINCW_R_RS_X L ( HaveSME L) ( HaveSVE L) ( __ArmCertEndOfDecode L) (
+    execute_SQINCW_R_RS_X L)
+
+theorem decode_UMAX_Z_ZI__ (L : FLaws)
+    : g_respF% decode_UMAX_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_UMAX_Z_ZI__ L ( HaveSME L) ( asl_Int L) ( CurrentVL_read L) ( HaveSVE
+    L) ( execute_UMAX_Z_ZI__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_UMIN_Z_ZI__ (L : FLaws)
+    : g_respF% decode_UMIN_Z_ZI__ :=
+  ok.ArmFull.Functions.decode_UMIN_Z_ZI__ L ( HaveSME L) ( asl_Int L) ( CurrentVL_read L) ( HaveSVE
+    L) ( __ArmCertEndOfDecode L) ( execute_UMIN_Z_ZI__ L)
+
+theorem decode_SUB_ZA_ZW_2x2 (L : FLaws)
+    : g_respF% decode_SUB_ZA_ZW_2x2 :=
+  ok.ArmFull.Functions.decode_SUB_ZA_ZW_2x2 L ( CurrentVL_read L) ( HaveSMEI16I64 L) ( HaveSME2 L) (
+    __ArmCertEndOfDecode L) ( execute_SUB_ZA_ZW_2x2 L)
+
+theorem decode_SUB_ZA_ZW_4x4 (L : FLaws)
+    : g_respF% decode_SUB_ZA_ZW_4x4 :=
+  ok.ArmFull.Functions.decode_SUB_ZA_ZW_4x4 L ( execute_SUB_ZA_ZW_4x4 L) ( CurrentVL_read L) (
+    HaveSMEI16I64 L) ( HaveSME2 L) ( __ArmCertEndOfDecode L)
+
+theorem decode_SUB_ZA_ZZV_2x1 (L : FLaws)
+    : g_respF% decode_SUB_ZA_ZZV_2x1 :=
+  ok.ArmFull.Functions.decode_SUB_ZA_ZZV_2x1 L ( CurrentVL_read L) ( HaveSMEI16I64 L) (
+    execute_SUB_ZA_ZZV_2x1 L) ( HaveSME2 L) ( __ArmCertEndOfDecode L)
+
+theorem decode_SUQADD_Z_P_ZZ__ (L : FLaws)
+    : g_respF% decode_SUQADD_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.decode_SUQADD_Z_P_ZZ__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE2 L) (
+    execute_SUQADD_Z_P_ZZ__ L) ( __ArmCertEndOfDecode L)
+
 theorem decode_SUBHNB_Z_ZZ__ (L : FLaws)
     : g_respF% decode_SUBHNB_Z_ZZ__ :=
   ok.ArmFull.Functions.decode_SUBHNB_Z_ZZ__ L ( execute_SUBHNB_Z_ZZ__ L) ( HaveSME L) (
@@ -2980,21 +3002,6 @@ theorem decode_SUBR_Z_ZI__ (L : FLaws)
     : g_respF% decode_SUBR_Z_ZI__ :=
   ok.ArmFull.Functions.decode_SUBR_Z_ZI__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
     __ArmCertEndOfDecode L) ( execute_SUBR_Z_ZI__ L)
-
-theorem decode_SUB_ZA_ZW_2x2 (L : FLaws)
-    : g_respF% decode_SUB_ZA_ZW_2x2 :=
-  ok.ArmFull.Functions.decode_SUB_ZA_ZW_2x2 L ( CurrentVL_read L) ( HaveSMEI16I64 L) ( HaveSME2 L) (
-    __ArmCertEndOfDecode L) ( execute_SUB_ZA_ZW_2x2 L)
-
-theorem decode_SUB_ZA_ZW_4x4 (L : FLaws)
-    : g_respF% decode_SUB_ZA_ZW_4x4 :=
-  ok.ArmFull.Functions.decode_SUB_ZA_ZW_4x4 L ( execute_SUB_ZA_ZW_4x4 L) ( CurrentVL_read L) (
-    HaveSMEI16I64 L) ( HaveSME2 L) ( __ArmCertEndOfDecode L)
-
-theorem decode_SUB_ZA_ZZV_2x1 (L : FLaws)
-    : g_respF% decode_SUB_ZA_ZZV_2x1 :=
-  ok.ArmFull.Functions.decode_SUB_ZA_ZZV_2x1 L ( CurrentVL_read L) ( HaveSMEI16I64 L) (
-    execute_SUB_ZA_ZZV_2x1 L) ( HaveSME2 L) ( __ArmCertEndOfDecode L)
 
 theorem decode_SUB_ZA_ZZV_4x1 (L : FLaws)
     : g_respF% decode_SUB_ZA_ZZV_4x1 :=
@@ -3105,11 +3112,6 @@ theorem decode_SUNPKLO_Z_Z__ (L : FLaws)
     : g_respF% decode_SUNPKLO_Z_Z__ :=
   ok.ArmFull.Functions.decode_SUNPKLO_Z_Z__ L ( HaveSME L) ( execute_SUNPKLO_Z_Z__ L) (
     CurrentVL_read L) ( HaveSVE L) ( __ArmCertEndOfDecode L)
-
-theorem decode_SUQADD_Z_P_ZZ__ (L : FLaws)
-    : g_respF% decode_SUQADD_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.decode_SUQADD_Z_P_ZZ__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE2 L) (
-    execute_SUQADD_Z_P_ZZ__ L) ( __ArmCertEndOfDecode L)
 
 theorem decode_SUVDOT_ZA_ZZi_S4xi (L : FLaws)
     : g_respF% decode_SUVDOT_ZA_ZZi_S4xi :=

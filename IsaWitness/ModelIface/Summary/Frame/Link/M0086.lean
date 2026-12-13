@@ -14,9 +14,11 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0059
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0061
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0083
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0033
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -69,6 +71,215 @@ theorem decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed
     L ( execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx L) (
     ConstrainUnpredictable L) ( undefined_MemOp L) ( __ArmCertEndOfDecode L) ( EndOfInstruction L) (
     undefined_Constraint L)
+
+theorem decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
+    : g_respF% decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
+  ok.ArmFull.Functions.decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
+    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
+    : g_respF% decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
+  ok.ArmFull.Functions.decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
+    : g_respF% decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
+  ok.ArmFull.Functions.decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
+    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
+    : g_respF% decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
+  ok.ArmFull.Functions.decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
+    : g_respF% decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
+  ok.ArmFull.Functions.decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
+    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
+    : g_respF% decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
+  ok.ArmFull.Functions.decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
+    : g_respF% decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
+  ok.ArmFull.Functions.decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
+    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
+    : g_respF% decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
+  ok.ArmFull.Functions.decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered (L : FLaws)
+    : g_respF% decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered :=
+  ok.ArmFull.Functions.decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered L
+    ( __UNKNOWN_integer L) ( __ArmCertEndOfDecode L) (
+    execute_aarch64_instrs_memory_vector_single_no_wb_ordered L)
+
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpair (L : FLaws)
+    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpair :=
+  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpair L (
+    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost (L : FLaws)
+    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost :=
+  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost L (
+    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre (L : FLaws)
+    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre :=
+  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre L (
+    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettag (L : FLaws)
+    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettag :=
+  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettag L ( HaveMTEExt L) (
+    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpost (L : FLaws)
+    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettagpost :=
+  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettagpost L ( HaveMTEExt L) (
+    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpre (L : FLaws)
+    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettagpre :=
+  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettagpre L ( HaveMTEExt L) (
+    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair (L : FLaws)
+    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair :=
+  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair L (
+    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost (L : FLaws)
+    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost :=
+  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost L (
+    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre (L : FLaws)
+    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre :=
+  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre L (
+    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_prfm_lit_aarch64_instrs_memory_literal_general (L : FLaws)
+    : g_respF% decode_prfm_lit_aarch64_instrs_memory_literal_general :=
+  ok.ArmFull.Functions.decode_prfm_lit_aarch64_instrs_memory_literal_general L (
+    execute_aarch64_instrs_memory_literal_general L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
+    : g_respF% decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
+  ok.ArmFull.Functions.decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
+    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
+    : g_respF% decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
+  ok.ArmFull.Functions.decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
+    : g_respF% decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
+  ok.ArmFull.Functions.decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
+    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
+    : g_respF% decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
+  ok.ArmFull.Functions.decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
+    : g_respF% decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
+  ok.ArmFull.Functions.decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
+    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
+    : g_respF% decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
+  ok.ArmFull.Functions.decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
+    : g_respF% decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
+  ok.ArmFull.Functions.decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
+    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
+    : g_respF% decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
+  ok.ArmFull.Functions.decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
+    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stllr_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stllr_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stllr_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stllrb_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stllrb_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stllrb_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stllrh_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stllrh_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stllrh_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stlr_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stlr_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stlr_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stlrb_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stlrb_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stlrb_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stlrh_aarch64_instrs_memory_ordered (L : FLaws)
+    : g_respF% decode_stlrh_aarch64_instrs_memory_ordered :=
+  ok.ArmFull.Functions.decode_stlrh_aarch64_instrs_memory_ordered L (
+    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
+
+theorem decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
+    (L : FLaws)
+    : g_respF%
+        decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered :=
+    ok.ArmFull.Functions.decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
+    L ( execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+    (L : FLaws)
+    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+        :=
+    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+    L ( __ArmCertEndOfDecode L) (
+    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
+
+theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
+    (L : FLaws)
+    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx :=
+    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
+    L ( __ArmCertEndOfDecode L) (
+    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
+
+theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned (L : FLaws)
+    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned :=
+    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned
+    L ( __ArmCertEndOfDecode L) (
+    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
 
 theorem decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (L : FLaws)
     : g_respF% decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx :=
@@ -215,111 +426,6 @@ theorem decode_stxrh_aarch64_instrs_memory_exclusive_single (L : FLaws)
     execute_aarch64_instrs_memory_exclusive_single L) ( ConstrainUnpredictable L) (
     __ArmCertEndOfDecode L) ( EndOfInstruction L)
 
-theorem decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    : g_respF% decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
-  ok.ArmFull.Functions.decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
-    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    : g_respF% decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
-  ok.ArmFull.Functions.decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    : g_respF% decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
-  ok.ArmFull.Functions.decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
-    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    : g_respF% decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
-  ok.ArmFull.Functions.decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    : g_respF% decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
-  ok.ArmFull.Functions.decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
-    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    : g_respF% decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
-  ok.ArmFull.Functions.decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb (L : FLaws)
-    : g_respF% decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb :=
-  ok.ArmFull.Functions.decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb L (
-    __UNKNOWN_integer L) ( execute_aarch64_instrs_memory_vector_multiple_no_wb L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb (L : FLaws)
-    : g_respF% decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb :=
-  ok.ArmFull.Functions.decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __UNKNOWN_integer L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered (L : FLaws)
-    : g_respF% decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered :=
-  ok.ArmFull.Functions.decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered L
-    ( __UNKNOWN_integer L) ( __ArmCertEndOfDecode L) (
-    execute_aarch64_instrs_memory_vector_single_no_wb_ordered L)
-
-theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpair (L : FLaws)
-    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpair :=
-  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpair L (
-    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost (L : FLaws)
-    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost :=
-  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost L (
-    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre (L : FLaws)
-    : g_respF% decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre :=
-  ok.ArmFull.Functions.decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre L (
-    execute_aarch64_instrs_integer_tags_mcsettagpairpost L) ( HaveMTEExt L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_stg_aarch64_instrs_integer_tags_mcsettag (L : FLaws)
-    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettag :=
-  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettag L ( HaveMTEExt L) (
-    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpost (L : FLaws)
-    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettagpost :=
-  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettagpost L ( HaveMTEExt L) (
-    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpre (L : FLaws)
-    : g_respF% decode_stg_aarch64_instrs_integer_tags_mcsettagpre :=
-  ok.ArmFull.Functions.decode_stg_aarch64_instrs_integer_tags_mcsettagpre L ( HaveMTEExt L) (
-    execute_aarch64_instrs_integer_tags_mcsettagpost L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair (L : FLaws)
-    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair :=
-  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair L (
-    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost (L : FLaws)
-    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost :=
-  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost L (
-    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre (L : FLaws)
-    : g_respF% decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre :=
-  ok.ArmFull.Functions.decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre L (
-    execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost L) ( HaveMTEExt L) (
-    __ArmCertEndOfDecode L)
-
 theorem decode_str_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register (L : FLaws)
     : g_respF% decode_str_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register :=
   ok.ArmFull.Functions.decode_str_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register L (
@@ -367,110 +473,6 @@ theorem decode_stzgm_aarch64_instrs_integer_tags_mcsettagandzeroarray (L : FLaws
   ok.ArmFull.Functions.decode_stzgm_aarch64_instrs_integer_tags_mcsettagandzeroarray L (
     __ArmCertEndOfDecode L) ( HaveMTE2Ext L) (
     execute_aarch64_instrs_integer_tags_mcsettagandzeroarray L)
-
-theorem decode_prfm_lit_aarch64_instrs_memory_literal_general (L : FLaws)
-    : g_respF% decode_prfm_lit_aarch64_instrs_memory_literal_general :=
-  ok.ArmFull.Functions.decode_prfm_lit_aarch64_instrs_memory_literal_general L (
-    execute_aarch64_instrs_memory_literal_general L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    : g_respF% decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
-  ok.ArmFull.Functions.decode_st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
-    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    : g_respF% decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
-  ok.ArmFull.Functions.decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    : g_respF% decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
-  ok.ArmFull.Functions.decode_st2_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
-    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    : g_respF% decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
-  ok.ArmFull.Functions.decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    : g_respF% decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
-  ok.ArmFull.Functions.decode_st3_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
-    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    : g_respF% decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
-  ok.ArmFull.Functions.decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc (L : FLaws)
-    : g_respF% decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc :=
-  ok.ArmFull.Functions.decode_st4_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc L (
-    execute_aarch64_instrs_memory_vector_multiple_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc (L : FLaws)
-    : g_respF% decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc :=
-  ok.ArmFull.Functions.decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc L (
-    execute_aarch64_instrs_memory_vector_single_no_wb L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stllr_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stllr_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stllr_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stllrb_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stllrb_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stllrb_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stllrh_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stllrh_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stllrh_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stlr_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stlr_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stlr_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stlrb_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stlrb_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stlrb_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stlrh_aarch64_instrs_memory_ordered (L : FLaws)
-    : g_respF% decode_stlrh_aarch64_instrs_memory_ordered :=
-  ok.ArmFull.Functions.decode_stlrh_aarch64_instrs_memory_ordered L (
-    execute_aarch64_instrs_memory_ordered L) ( __ArmCertEndOfDecode L)
-
-theorem decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
-    (L : FLaws)
-    : g_respF%
-        decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered :=
-    ok.ArmFull.Functions.decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
-    L ( execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-    (L : FLaws)
-    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-        :=
-    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
-    L ( __ArmCertEndOfDecode L) (
-    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
-
-theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
-    (L : FLaws)
-    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx :=
-    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
-    L ( __ArmCertEndOfDecode L) (
-    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
-
-theorem decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned (L : FLaws)
-    : g_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned :=
-    ok.ArmFull.Functions.decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned
-    L ( __ArmCertEndOfDecode L) (
-    execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx L)
 
 theorem decode_stur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal
     (L : FLaws)

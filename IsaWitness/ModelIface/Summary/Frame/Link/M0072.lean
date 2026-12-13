@@ -22,15 +22,17 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0061
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0064
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0069
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0036
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0042
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -100,18 +102,6 @@ theorem BFSub_ZA (L : FLaws)
     : g_respF% BFSub_ZA :=
   ok.ArmFull.Functions.BFSub_ZA L ( BFSub__1 L)
 
-theorem FPRSqrtStepFused (L : FLaws)
-    : g_respF% FPRSqrtStepFused :=
-  ok.ArmFull.Functions.FPRSqrtStepFused L ( FPOnePointFive L) ( FPProcessNaNs__1 L) ( FPRoundingMode
-    L) ( undefined_FPType L) ( FPNeg L) ( HaveAltFP L) ( FPRound__2 L) ( FPCR_read L) ( FPUnpack__1
-    L) ( FPZero L) ( FPInfinity L)
-
-theorem FPRecipStepFused (L : FLaws)
-    : g_respF% FPRecipStepFused :=
-  ok.ArmFull.Functions.FPRecipStepFused L ( FPTwo L) ( FPProcessNaNs__1 L) ( FPRoundingMode L) (
-    undefined_FPType L) ( FPNeg L) ( HaveAltFP L) ( FPRound__2 L) ( FPCR_read L) ( FPUnpack__1 L) (
-    FPZero L) ( FPInfinity L)
-
 theorem FPMaxNum (L : FLaws)
     : g_respF% FPMaxNum :=
   ok.ArmFull.Functions.FPMaxNum L ( FPMax__1 L) ( FPUnpack L) ( UsingAArch32 L) ( undefined_FPType
@@ -121,12 +111,6 @@ theorem FPMinNum (L : FLaws)
     : g_respF% FPMinNum :=
   ok.ArmFull.Functions.FPMinNum L ( FPUnpack L) ( UsingAArch32 L) ( undefined_FPType L) ( HaveAltFP
     L) ( FPMin__1 L) ( FPInfinity L)
-
-theorem FPSqrt (L : FLaws)
-    : g_respF% FPSqrt :=
-  ok.ArmFull.Functions.FPSqrt L ( FPUnpack L) ( FPDefaultNaN__1 L) ( FPProcessException L) (
-    undefined_FPType L) ( FPProcessDenorm L) ( FPProcessNaN L) ( FPZero L) ( FPInfinity L) ( FPRound
-    L)
 
 theorem FPDiv (L : FLaws)
     : g_respF% FPDiv :=
@@ -139,25 +123,6 @@ theorem FPMul (L : FLaws)
   ok.ArmFull.Functions.FPMul L ( FPUnpack L) ( FPDefaultNaN__1 L) ( FPProcessException L) (
     undefined_FPType L) ( FPProcessNaNs L) ( FPProcessDenorms L) ( FPZero L) ( FPInfinity L) (
     FPRound L)
-
-theorem GCSSS1 (L : FLaws)
-    : g_respF% GCSSS1 :=
-  ok.ArmFull.Functions.GCSSS1 L ( GCSDataCheckException L) ( GCSEnabled L) ( GetCurrentGCSPointer L)
-    ( CreateAccDescGCSSS1 L) ( SetCurrentGCSPointer L) ( EndOfInstruction L) ( MemAtomic L)
-
-theorem FPScale (L : FLaws)
-    : g_respF% FPScale :=
-  ok.ArmFull.Functions.FPScale L ( FPUnpack L) ( undefined_FPType L) ( FPProcessDenorm L) (
-    FPProcessNaN L) ( FPZero L) ( FPInfinity L) ( FPRound L)
-
-theorem FPMulX (L : FLaws)
-    : g_respF% FPMulX :=
-  ok.ArmFull.Functions.FPMulX L ( FPTwo L) ( FPUnpack L) ( undefined_FPType L) ( FPProcessNaNs L) (
-    FPProcessDenorms L) ( FPZero L) ( FPInfinity L) ( FPRound L)
-
-theorem FPTrigSSel (L : FLaws)
-    : g_respF% FPTrigSSel :=
-  ok.ArmFull.Functions.FPTrigSSel L ( FPOne L) ( FPNeg L)
 
 theorem FPMax (L : FLaws)
     : g_respF% FPMax :=
@@ -214,6 +179,43 @@ theorem FPMulAddH_ZA (L : FLaws)
 theorem FPMulAdd_ZA (L : FLaws)
     : g_respF% FPMulAdd_ZA :=
   ok.ArmFull.Functions.FPMulAdd_ZA L ( FPMulAdd__1 L)
+
+theorem FPRSqrtStepFused (L : FLaws)
+    : g_respF% FPRSqrtStepFused :=
+  ok.ArmFull.Functions.FPRSqrtStepFused L ( FPOnePointFive L) ( FPProcessNaNs__1 L) ( FPRoundingMode
+    L) ( undefined_FPType L) ( FPNeg L) ( HaveAltFP L) ( FPRound__2 L) ( FPCR_read L) ( FPUnpack__1
+    L) ( FPZero L) ( FPInfinity L)
+
+theorem FPRecipStepFused (L : FLaws)
+    : g_respF% FPRecipStepFused :=
+  ok.ArmFull.Functions.FPRecipStepFused L ( FPTwo L) ( FPProcessNaNs__1 L) ( FPRoundingMode L) (
+    undefined_FPType L) ( FPNeg L) ( HaveAltFP L) ( FPRound__2 L) ( FPCR_read L) ( FPUnpack__1 L) (
+    FPZero L) ( FPInfinity L)
+
+theorem FPSqrt (L : FLaws)
+    : g_respF% FPSqrt :=
+  ok.ArmFull.Functions.FPSqrt L ( FPUnpack L) ( FPDefaultNaN__1 L) ( FPProcessException L) (
+    undefined_FPType L) ( FPProcessDenorm L) ( FPProcessNaN L) ( FPZero L) ( FPInfinity L) ( FPRound
+    L)
+
+theorem GCSSS1 (L : FLaws)
+    : g_respF% GCSSS1 :=
+  ok.ArmFull.Functions.GCSSS1 L ( GCSDataCheckException L) ( GCSEnabled L) ( GetCurrentGCSPointer L)
+    ( CreateAccDescGCSSS1 L) ( SetCurrentGCSPointer L) ( EndOfInstruction L) ( MemAtomic L)
+
+theorem FPScale (L : FLaws)
+    : g_respF% FPScale :=
+  ok.ArmFull.Functions.FPScale L ( FPUnpack L) ( undefined_FPType L) ( FPProcessDenorm L) (
+    FPProcessNaN L) ( FPZero L) ( FPInfinity L) ( FPRound L)
+
+theorem FPMulX (L : FLaws)
+    : g_respF% FPMulX :=
+  ok.ArmFull.Functions.FPMulX L ( FPTwo L) ( FPUnpack L) ( undefined_FPType L) ( FPProcessNaNs L) (
+    FPProcessDenorms L) ( FPZero L) ( FPInfinity L) ( FPRound L)
+
+theorem FPTrigSSel (L : FLaws)
+    : g_respF% FPTrigSSel :=
+  ok.ArmFull.Functions.FPTrigSSel L ( FPOne L) ( FPNeg L)
 
 theorem FPSub (L : FLaws)
     : g_respF% FPSub :=
@@ -645,12 +647,6 @@ theorem execute_aarch64_instrs_float_convert_fix (L : FLaws)
     Elem_set L) ( V_read L) ( X_set L) ( FPToFixed L) ( FixedToFP L) ( FPCR_read L) ( X_read L) (
     CheckFPEnabled64 L)
 
-theorem execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd (L : FLaws)
-    : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd L (
-    Elem_read L) ( V_set L) ( IsMerging L) ( Elem_set L) ( V_read L) ( FPRoundingMode L) ( FixedToFP
-    L) ( FPCR_read L) ( CheckFPAdvSIMDEnabled64 L)
-
 theorem execute_aarch64_instrs_memory_rcw_cas_128 (L : FLaws)
     : g_respF% execute_aarch64_instrs_memory_rcw_cas_128 :=
   ok.ArmFull.Functions.execute_aarch64_instrs_memory_rcw_cas_128 L ( CheckSPAlignment L) (
@@ -811,6 +807,33 @@ theorem execute_aarch64_instrs_memory_atomicops_swp (L : FLaws)
     L) ( CreateAccDescAtomicOp L) ( SP_read L) ( __UNKNOWN_bits L) ( X_read L) (
     SPESampleExtendedLoadStore L) ( MemAtomic L)
 
+theorem execute_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
+    : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_float_arithmetic_round_frint L ( V_set L) ( IsMerging
+    L) ( Elem_set L) ( V_read L) ( FPCR_read L) ( FPRoundInt L) ( CheckFPEnabled64 L)
+
+theorem execute_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
+    : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64 :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_float_arithmetic_round_frint_32_64 L ( V_set L) (
+    IsMerging L) ( Elem_set L) ( V_read L) ( FPRoundIntN L) ( FPCR_read L) ( CheckFPEnabled64 L)
+
+theorem execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd (L : FLaws)
+    : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd L (
+    Elem_read L) ( V_set L) ( FPCompareGT L) ( FPCompareGE L) ( IsMerging L) ( Elem_set L) (
+    FPCompareEQ L) ( V_read L) ( FPCR_read L) ( CheckFPAdvSIMDEnabled64 L) ( FPAbs L)
+
+theorem execute_aarch64_instrs_float_compare_uncond (L : FLaws)
+    : g_respF% execute_aarch64_instrs_float_compare_uncond :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_float_compare_uncond L ( FPCompare L) ( V_read L) (
+    FPCR_read L) ( FPZero L) ( CheckFPEnabled64 L)
+
+theorem execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd (L : FLaws)
+    : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd L (
+    Elem_read L) ( V_set L) ( IsMerging L) ( Elem_set L) ( V_read L) ( FPRoundingMode L) ( FixedToFP
+    L) ( FPCR_read L) ( CheckFPAdvSIMDEnabled64 L)
+
 theorem execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd (L : FLaws)
     : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd :=
   ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd L ( Elem_read
@@ -829,26 +852,10 @@ theorem execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_fp16_sis
     Elem_read L) ( V_set L) ( IsMerging L) ( Elem_set L) ( V_read L) ( FPRSqrtEstimate L) (
     FPCR_read L) ( CheckFPAdvSIMDEnabled64 L) ( CheckFPEnabled64 L)
 
-theorem execute_aarch64_instrs_float_arithmetic_round_frint (L : FLaws)
-    : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_float_arithmetic_round_frint L ( V_set L) ( IsMerging
-    L) ( Elem_set L) ( V_read L) ( FPCR_read L) ( FPRoundInt L) ( CheckFPEnabled64 L)
-
-theorem execute_aarch64_instrs_float_arithmetic_round_frint_32_64 (L : FLaws)
-    : g_respF% execute_aarch64_instrs_float_arithmetic_round_frint_32_64 :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_float_arithmetic_round_frint_32_64 L ( V_set L) (
-    IsMerging L) ( Elem_set L) ( V_read L) ( FPRoundIntN L) ( FPCR_read L) ( CheckFPEnabled64 L)
-
 theorem execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 (L : FLaws)
     : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 :=
   ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_unary_special_frecpx_fp16 L ( V_set
     L) ( IsMerging L) ( Elem_set L) ( V_read L) ( FPRecpX L) ( FPCR_read L) ( CheckFPEnabled64 L)
-
-theorem execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd (L : FLaws)
-    : g_respF% execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_fp16_sisd L (
-    Elem_read L) ( V_set L) ( FPCompareGT L) ( FPCompareGE L) ( IsMerging L) ( Elem_set L) (
-    FPCompareEQ L) ( V_read L) ( FPCR_read L) ( CheckFPAdvSIMDEnabled64 L) ( FPAbs L)
 
 theorem execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd (L : FLaws)
     : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd :=
@@ -896,11 +903,6 @@ theorem execute_aarch64_instrs_vector_arithmetic_unary_fp16_round (L : FLaws)
     : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_fp16_round :=
   ok.ArmFull.Functions.execute_aarch64_instrs_vector_arithmetic_unary_fp16_round L ( Elem_read L) (
     V_set L) ( Elem_set L) ( V_read L) ( FPCR_read L) ( CheckFPAdvSIMDEnabled64 L) ( FPRoundInt L)
-
-theorem execute_aarch64_instrs_float_compare_uncond (L : FLaws)
-    : g_respF% execute_aarch64_instrs_float_compare_uncond :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_float_compare_uncond L ( FPCompare L) ( V_read L) (
-    FPCR_read L) ( FPZero L) ( CheckFPEnabled64 L)
 
 theorem execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16 (L : FLaws)
     : g_respF% execute_aarch64_instrs_vector_arithmetic_unary_diff_neg_fp16 :=

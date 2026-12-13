@@ -11,15 +11,16 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -74,33 +75,28 @@ theorem BFMulH (L : FLaws)
   ok.ArmFull.Functions.BFMulH L ( BFUnpack L) ( BFRound L) ( FPDefaultNaN__1 L) ( undefined_FPType
     L) ( FPCR_read L) ( FPZero L) ( FPInfinity L)
 
-theorem ClearPendingVirtualSError (L : FLaws)
-    : g_respF% ClearPendingVirtualSError :=
-  ok.ArmFull.Functions.ClearPendingVirtualSError L ( HCR_read L) ( ELUsingAArch32 L) ( HCR_write L)
-
 theorem C27bReservedControl (L : FLaws)
     : g_respF% C27bReservedControl :=
   ok.ArmFull.Functions.C27bReservedControl L ( HaveAArch32EL L) ( HaveSecureEL2Ext L) ( HaveEL L) (
     HaveRME L) ( HaveAArch64 L) ( HaveSecureState L)
+
+theorem BRB_IALL (L : FLaws)
+    : g_respF% BRB_IALL :=
+  ok.ArmFull.Functions.BRB_IALL L ( GetBRBENumRecords L)
+
+theorem ClearPendingVirtualSError (L : FLaws)
+    : g_respF% ClearPendingVirtualSError :=
+  ok.ArmFull.Functions.ClearPendingVirtualSError L ( HCR_read L) ( ELUsingAArch32 L) ( HCR_write L)
 
 theorem ContextMatchingBreakpointRange (L : FLaws)
     : g_respF% ContextMatchingBreakpointRange :=
   ok.ArmFull.Functions.ContextMatchingBreakpointRange L ( NumContextAwareBreakpointsImplemented L) (
     NumBreakpointsImplemented L)
 
-theorem BRB_IALL (L : FLaws)
-    : g_respF% BRB_IALL :=
-  ok.ArmFull.Functions.BRB_IALL L ( GetBRBENumRecords L)
-
 theorem DebugTargetFrom (L : FLaws)
     : g_respF% DebugTargetFrom :=
   ok.ArmFull.Functions.DebugTargetFrom L ( HaveSecureEL2Ext L) ( HCR_read L) ( HaveEL L) (
     ELUsingAArch32 L) ( HDCR_read L) ( HaveAArch64 L)
-
-theorem DoubleLockStatus (L : FLaws)
-    : g_respF% DoubleLockStatus :=
-  ok.ArmFull.Functions.DoubleLockStatus L ( ELUsingAArch32 L) ( HaveDoubleLock L) ( DBGPRCR_read L)
-    ( DBGOSDLR_read L) ( Halted L)
 
 theorem ExternalRootInvasiveDebugEnabled (L : FLaws)
     : g_respF% ExternalRootInvasiveDebugEnabled :=
@@ -113,15 +109,16 @@ theorem FPAdd_BF16 (L : FLaws)
   ok.ArmFull.Functions.FPAdd_BF16 L ( BFUnpack L) ( BFRound L) ( FPDefaultNaN__1 L) (
     undefined_FPType L) ( FPCR_read L) ( FPZero L) ( FPInfinity L)
 
+theorem DoubleLockStatus (L : FLaws)
+    : g_respF% DoubleLockStatus :=
+  ok.ArmFull.Functions.DoubleLockStatus L ( ELUsingAArch32 L) ( HaveDoubleLock L) ( DBGPRCR_read L)
+    ( DBGOSDLR_read L) ( Halted L)
+
 theorem ExternalSecureNoninvasiveDebugEnabled (L : FLaws)
     : g_respF% ExternalSecureNoninvasiveDebugEnabled :=
   ok.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled L ( ExternalNoninvasiveDebugEnabled L)
     ( SecureOnlyImplementation L) ( HaveNoninvasiveDebugAuth L) ( HaveEL L) (
     ExternalSecureInvasiveDebugEnabled L)
-
-theorem GPCRegistersConsistent (L : FLaws)
-    : g_respF% GPCRegistersConsistent :=
-  ok.ArmFull.Functions.GPCRegistersConsistent L ( AArch64_PAMax L) ( DecodePPS L)
 
 theorem EffectiveSCR_EL3_NS (L : FLaws)
     : g_respF% EffectiveSCR_EL3_NS :=
@@ -130,6 +127,10 @@ theorem EffectiveSCR_EL3_NS (L : FLaws)
 theorem FPDefaultNaN (L : FLaws)
     : g_respF% FPDefaultNaN :=
   ok.ArmFull.Functions.FPDefaultNaN L ( FPDefaultNaN__1 L) ( FPCR_read L)
+
+theorem GPCRegistersConsistent (L : FLaws)
+    : g_respF% GPCRegistersConsistent :=
+  ok.ArmFull.Functions.GPCRegistersConsistent L ( AArch64_PAMax L) ( DecodePPS L)
 
 theorem IsVirtualSErrorPending (L : FLaws)
     : g_respF% IsVirtualSErrorPending :=

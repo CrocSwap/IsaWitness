@@ -118,7 +118,9 @@ meta def regSetCopy (r : Expr) (ls : Expr) : TacticM Expr := do
       | (intro v rs; exact pstate_copy_set v rs)
       | (intro v rs; exact p_copy_set v rs)
       | (intro v rs; exact z_copy_set v rs))
-  let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic tac) | throwError "RegSetCopy left goals"
+  -- `Tactic.run` turns recovery back on: a failing nested `by` would become `sorryAx` silently
+  let [] ← Lean.Elab.Tactic.run m.mvarId! (withoutRecover (evalTactic tac))
+    | throwError "RegSetCopy left goals"
   instantiateMVars m
 
 /-- A register write `writeReg r x`: `writeRegR` with `r`'s canonical locations, its `RegSetCopy`,
@@ -142,7 +144,8 @@ elab "g_wr" : tactic => withMainContext do
     (← mkAppM ``RegKeepsEL #[r])
   let hel ← mkFreshExprMVar elTy
   let tEl ← `(tactic| first | (intro h; exact absurd h (by decide)) | (intro _ _ _; rfl))
-  let [] ← Lean.Elab.Tactic.run hel.mvarId! (evalTactic tEl) | throwError "g_wr: EL side left goals"
+  let [] ← Lean.Elab.Tactic.run hel.mvarId! (withoutRecover (evalTactic tEl))
+    | throwError "g_wr: EL side left goals"
   let pf := mkAppN (Lean.mkConst ``writeRegR) #[← lawsHyp, τ, α, r, x, ls, ← wfOf τ, hset, hm, hel]
   unless ← isDefEq (← inferType pf) (← g.getType) do throwError "g_wr: type mismatch"
   g.assign pf
@@ -174,6 +177,30 @@ macro "g_unfold " f:ident : tactic => `(tactic| first
   | (delta $f:ident; ev_head_unary)
   | unfold $f:ident)
 
+/-- `ev_hyp`, trying first the hypotheses whose type mentions the join point (the only ones that
+can close the goal without unfolding: the join point is an abstract local), then all of them as
+before. -/
+elab "ev_hyp2" : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let (_, p, _) ← goalProgram t
+  let f := p.getAppFn
+  unless f.isFVar do throwError "head is not local"
+  let ds := (← getLCtx).foldl (init := #[]) fun acc d =>
+    if d.isImplementationDetail then acc else acc.push d
+  let (pre, post) := ds.partition fun d => d.fvarId != f.fvarId! && d.type.containsFVar f.fvarId!
+  for d in pre ++ post do
+    let pf := mkAppN d.toExpr p.getAppArgs
+    let ok ← try
+        let ty ← inferType pf
+        isDefEq ty t
+      catch _ => pure false
+    if ok then
+      g.assign pf
+      replaceMainGoal []
+      return
+  throwError "no hypothesis for the local call"
+
 /-- The flattened rule table: the alternatives of the v9 `sum_free` loop, in order, each one
 recorded index. -/
 meta def alts : TacticM (Array Syntax) := do
@@ -181,7 +208,7 @@ meta def alts : TacticM (Array Syntax) := do
     ← `(tactic| (ev_beta)),
     ← `(tactic| (g_pure)),
     ← `(tactic| (ev_jp)),
-    ← `(tactic| (ev_hyp)),
+    ← `(tactic| (ev_hyp2)),
     ← `(tactic| (g_known)),
     ← `(tactic| (g_wr)),
     ← `(tactic| ((ev_head Bind.bind; refine bindG g_L% _ _ ?_ (fun _ => ?_)))),
@@ -396,10 +423,11 @@ meta def proveOk (f : Name) (cs : Array Name) (body : TacticM Unit) : TermElabM 
   let m ← mkFreshExprSyntheticOpaqueMVar ty
   let fI : TSyntax `ident := mkCIdent f
   let pre ← `(tactic| (intros; g_unfold $fI))
-  let gs ← Tactic.run m.mvarId! (do evalTactic pre; body)
+  let gs ← Tactic.run m.mvarId! (withoutRecover do evalTactic pre; body)
   unless gs.isEmpty do throwError "ok.{f}: {gs.length} goal(s) left"
   let pf ← instantiateMVars m
   if pf.hasMVar then throwError "ok.{f}: proof has metavariables"
+  if pf.hasSorry then throwError "ok.{f}: proof uses sorry"
   addDecl <| Declaration.thmDecl { name := okName f, levelParams := [], type := ty, value := pf }
 
 meta def withGenOptions {α : Type} (x : CommandElabM α) : CommandElabM α :=

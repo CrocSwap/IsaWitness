@@ -12,535 +12,7 @@ open IsaWitness.ModelIface
 
 namespace ok.ArmFull.Functions
 
-theorem DBGBVR_EL1_SysRegRead_a6904466fe9c7a54 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_a6904466fe9c7a54 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_a6904466fe9c7a54
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegRead_c3ec1516735db5f7 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_c3ec1516735db5f7 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_c3ec1516735db5f7
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegRead_c5088163afaa4276 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_c5088163afaa4276 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_c5088163afaa4276
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_01d1bc9e52696bd3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_01d1bc9e52696bd3 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_01d1bc9e52696bd3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_0ffea2b5aaa11a7e (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_0ffea2b5aaa11a7e := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_0ffea2b5aaa11a7e
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_29714f88a060e4b6 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_29714f88a060e4b6 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_29714f88a060e4b6
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_55cdacc69a298806 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_55cdacc69a298806 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_55cdacc69a298806
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_852dfd64d8177f24 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_852dfd64d8177f24 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_852dfd64d8177f24
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_937d9c663e9c5fac (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_937d9c663e9c5fac := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_937d9c663e9c5fac
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_b07af68aa09a25a4 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_b07af68aa09a25a4 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_b07af68aa09a25a4
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_b6b7620b2590b0ed (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_b6b7620b2590b0ed := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_b6b7620b2590b0ed
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_bdc011d5eec3120d (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_bdc011d5eec3120d := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_bdc011d5eec3120d
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_bfd9ab96b75f8397 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_bfd9ab96b75f8397 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_bfd9ab96b75f8397
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_d66d369f6bf3258b (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_d66d369f6bf3258b := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_d66d369f6bf3258b
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_d9115397654925c1 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_d9115397654925c1 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_d9115397654925c1
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_de9cae5804e73d5d (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_de9cae5804e73d5d := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_de9cae5804e73d5d
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_fd95b8925256c672 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_fd95b8925256c672 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_fd95b8925256c672
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGBVR_EL1_SysRegWrite_ff943c25599ed8a6 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGBVR_EL1_SysRegWrite_ff943c25599ed8a6 := by
-  intros; g_unfoldF DBGBVR_EL1_SysRegWrite_ff943c25599ed8a6
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 4, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a (L : FLaws)
+theorem APIAKeyHi_EL1_SysRegRead_369091161dd81da7 (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
@@ -549,15 +21,15 @@ theorem DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a (L : FLaws)
     (h5 : g_respF% IsFeatureImplemented)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a := by
-  intros; g_unfoldF DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+    : g_respF% APIAKeyHi_EL1_SysRegRead_369091161dd81da7 := by
+  intros; g_unfoldF APIAKeyHi_EL1_SysRegRead_369091161dd81da7
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 (L : FLaws)
+theorem APIAKeyHi_EL1_SysRegWrite_dd50986e83c65aba (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% HaveEL)
     (h2 : g_respF% AArch64_SystemAccessTrap)
@@ -566,25 +38,15 @@ theorem DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 (L : FLaws)
     (h5 : g_respF% X_read)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 := by
-  intros; g_unfoldF DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
+    : g_respF% APIAKeyHi_EL1_SysRegWrite_dd50986e83c65aba := by
+  intros; g_unfoldF APIAKeyHi_EL1_SysRegWrite_dd50986e83c65aba
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
 
-theorem DBGCLAIMCLR_read (L : FLaws)
-    : g_respF% DBGCLAIMCLR_read := by
-  intros; g_unfoldF DBGCLAIMCLR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DBGCLAIMCLR_write (L : FLaws)
-    : g_respF% DBGCLAIMCLR_write := by
-  intros; g_unfoldF DBGCLAIMCLR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 (L : FLaws)
+theorem APIAKeyLo_EL1_SysRegRead_7d4296cd57d27a5d (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
@@ -593,15 +55,15 @@ theorem DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 (L : FLaws)
     (h5 : g_respF% IsFeatureImplemented)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 := by
-  intros; g_unfoldF DBGCLAIMSET_EL1_SysRegRead_e478959c32681458
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+    : g_respF% APIAKeyLo_EL1_SysRegRead_7d4296cd57d27a5d := by
+  intros; g_unfoldF APIAKeyLo_EL1_SysRegRead_7d4296cd57d27a5d
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 (L : FLaws)
+theorem APIAKeyLo_EL1_SysRegWrite_19be32b7aee48c9e (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% HaveEL)
     (h2 : g_respF% AArch64_SystemAccessTrap)
@@ -610,160 +72,1034 @@ theorem DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 (L : FLaws)
     (h5 : g_respF% X_read)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 := by
-  intros; g_unfoldF DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
+    : g_respF% APIAKeyLo_EL1_SysRegWrite_19be32b7aee48c9e := by
+  intros; g_unfoldF APIAKeyLo_EL1_SysRegWrite_19be32b7aee48c9e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
 
-theorem DBGCLAIMSET_read (L : FLaws)
-    : g_respF% DBGCLAIMSET_read := by
-  intros; g_unfoldF DBGCLAIMSET_read
-  g_replay #[6, 52, 6, 52, 2, 1]
+theorem APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2 := by
+  intros; g_unfoldF APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DBGCLAIMSET_write (L : FLaws)
-    : g_respF% DBGCLAIMSET_write := by
-  intros; g_unfoldF DBGCLAIMSET_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGDCCINT_read (L : FLaws)
-    : g_respF% DBGDCCINT_read := by
-  intros; g_unfoldF DBGDCCINT_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DBGDCCINT_write (L : FLaws)
-    : g_respF% DBGDCCINT_write := by
-  intros; g_unfoldF DBGDCCINT_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGDRAR_read (L : FLaws)
-    : g_respF% DBGDRAR_read := by
-  intros; g_unfoldF DBGDRAR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DBGDRAR_write (L : FLaws)
-    : g_respF% DBGDRAR_write := by
-  intros; g_unfoldF DBGDRAR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGDSCRext_read (L : FLaws)
-    (h0 : g_respF% DBGDSCRint_read)
-    : g_respF% DBGDSCRext_read := by
-  intros; g_unfoldF DBGDSCRext_read
-  g_replay #[6, 52, 6, 52, 2, 6, 4, 2, 6, 4, 2, 6, 4, 2, 1]
-
-theorem DBGDSCRext_write (L : FLaws)
-    (h0 : g_respF% DBGDSCRint_read)
-    (h1 : g_respF% DBGDSCRint_write)
-    : g_respF% DBGDSCRext_write := by
-  intros; g_unfoldF DBGDSCRext_write
-  g_replay #[2, 6, 52, 6, 5, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 5]
-
-theorem DBGDSCRint_read (L : FLaws)
-    : g_respF% DBGDSCRint_read := by
-  intros; g_unfoldF DBGDSCRint_read
-  g_replay #[6, 52, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 1]
-
-theorem DBGDSCRint_write (L : FLaws)
-    : g_respF% DBGDSCRint_write := by
-  intros; g_unfoldF DBGDSCRint_write
-  g_replay #[2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 5]
-
-theorem DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf (L : FLaws)
-    (h0 : g_respF% X_set)
+theorem APIBKeyHi_EL1_SysRegWrite_0d10c61af3148541 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% HaveEL)
     (h2 : g_respF% AArch64_SystemAccessTrap)
     (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% Halted)
-    : g_respF% DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf := by
-  intros; g_unfoldF DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 7, 6, 52, 4, 7, 7, 6, 6, 4, 7,
-    6, 52, 1, 1, 7, 4, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 1, 7, 1, 6, 52, 6, 52, 1, 1, 7,
-    4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 52, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52,
-    1, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 52, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7,
-    4, 6, 52, 4, 7, 6, 52, 4, 1]
+    (h4 : g_respF% IsFeatureImplemented)
+    (h5 : g_respF% X_read)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% APIBKeyHi_EL1_SysRegWrite_0d10c61af3148541 := by
+  intros; g_unfoldF APIBKeyHi_EL1_SysRegWrite_0d10c61af3148541
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
 
-theorem DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254 (L : FLaws)
+theorem APIBKeyLo_EL1_SysRegRead_c29446436810902b (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% APIBKeyLo_EL1_SysRegRead_c29446436810902b := by
+  intros; g_unfoldF APIBKeyLo_EL1_SysRegRead_c29446436810902b
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+
+theorem APIBKeyLo_EL1_SysRegWrite_7cc3f2a575353b80 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% AArch64_SystemAccessTrap)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% IsFeatureImplemented)
+    (h5 : g_respF% X_read)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% APIBKeyLo_EL1_SysRegWrite_7cc3f2a575353b80 := by
+  intros; g_unfoldF APIBKeyLo_EL1_SysRegWrite_7cc3f2a575353b80
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
+    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
+    7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
+
+theorem ASID_read (L : FLaws)
+    (h0 : g_respF% TTBR0_EL2_read)
+    (h1 : g_respF% TTBR0_read)
+    (h2 : g_respF% TTBCR_read)
+    (h3 : g_respF% TTBR1_read)
+    (h4 : g_respF% ELUsingAArch32)
+    (h5 : g_respF% TTBR0_EL1_read)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% CONTEXTIDR_read)
+    (h8 : g_respF% TTBR1_EL1_read)
+    : g_respF% ASID_read := by
+  intros; g_unfoldF ASID_read
+  g_replay #[6, 6, 4, 2, 0, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 52, 7, 6, 52,
+    1, 6, 4, 1, 6, 4, 7, 6, 52, 7, 6, 4, 1, 6, 4, 1, 6, 4, 7, 6, 4, 1, 6, 4, 7, 6, 4, 1, 6, 4, 1]
+
+theorem AT_S12E0R_SysOpsWrite_0c5b1bd4a1d08392 (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S12E0R_SysOpsWrite_0c5b1bd4a1d08392 := by
+  intros; g_unfoldF AT_S12E0R_SysOpsWrite_0c5b1bd4a1d08392
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 6, 52, 6, 52, 6, 1, 7, 1, 6,
+    52, 6, 52, 1, 7, 6, 4, 4, 6, 4, 4, 7, 6, 4, 7, 6, 4, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 1, 7, 1,
+    6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 4, 4, 1]
+
+theorem AT_S12E0W_SysOpsWrite_ebaedef9bc851c96 (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S12E0W_SysOpsWrite_ebaedef9bc851c96 := by
+  intros; g_unfoldF AT_S12E0W_SysOpsWrite_ebaedef9bc851c96
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 6, 52, 6, 52, 6, 1, 7, 1, 6,
+    52, 6, 52, 1, 7, 6, 4, 4, 6, 4, 4, 7, 6, 4, 7, 6, 4, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 1, 7, 1,
+    6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 4, 4, 1]
+
+theorem AT_S12E1R_SysOpsWrite_90c7bc3b4c4e8ad2 (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S12E1R_SysOpsWrite_90c7bc3b4c4e8ad2 := by
+  intros; g_unfoldF AT_S12E1R_SysOpsWrite_90c7bc3b4c4e8ad2
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 6, 52, 6, 52, 6, 1, 7, 1, 6,
+    52, 6, 52, 1, 7, 6, 4, 4, 6, 4, 4, 7, 6, 4, 7, 6, 4, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 1, 7, 1,
+    6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 4, 4, 1]
+
+theorem AT_S12E1W_SysOpsWrite_1152e7884348cb33 (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S12E1W_SysOpsWrite_1152e7884348cb33 := by
+  intros; g_unfoldF AT_S12E1W_SysOpsWrite_1152e7884348cb33
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 6, 52, 6, 52, 6, 1, 7, 1, 6,
+    52, 6, 52, 1, 7, 6, 4, 4, 6, 4, 4, 7, 6, 4, 7, 6, 4, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 1, 7, 1,
+    6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 4, 4, 1]
+
+theorem AT_S1E0R_SysOpsWrite_40187a824e445931 (L : FLaws)
     (h0 : g_respF% HaveEL)
     (h1 : g_respF% AArch64_SystemAccessTrap)
     (h2 : g_respF% EL2Enabled)
-    (h3 : g_respF% X_read)
-    (h4 : g_respF% Halted)
-    : g_respF% DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254 := by
-  intros; g_unfoldF DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 7, 6, 4, 5, 7, 7, 6, 6, 4, 7,
-    6, 52, 1, 1, 7, 4, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 1, 7, 1, 6, 52, 6, 52, 1, 1, 7,
-    4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 5, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52,
-    1, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 5, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4,
-    6, 4, 5, 7, 6, 4, 5, 1]
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E0R_SysOpsWrite_40187a824e445931 := by
+  intros; g_unfoldF AT_S1E0R_SysOpsWrite_40187a824e445931
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
 
-theorem DBGDTR_EL0_SysRegRead_59f5860954a90673 (L : FLaws)
-    (h0 : g_respF% DBGDTR_EL0_read__1)
+theorem AT_S1E0W_SysOpsWrite_5d5981498f3ff63f (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% AArch64_SystemAccessTrap)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E0W_SysOpsWrite_5d5981498f3ff63f := by
+  intros; g_unfoldF AT_S1E0W_SysOpsWrite_5d5981498f3ff63f
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
+
+theorem AT_S1E1RP_SysOpsWrite_597c8bbb547c9cc7 (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% AArch64_SystemAccessTrap)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E1RP_SysOpsWrite_597c8bbb547c9cc7 := by
+  intros; g_unfoldF AT_S1E1RP_SysOpsWrite_597c8bbb547c9cc7
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
+
+theorem AT_S1E1R_SysOpsWrite_efb944f010174dbe (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% AArch64_SystemAccessTrap)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E1R_SysOpsWrite_efb944f010174dbe := by
+  intros; g_unfoldF AT_S1E1R_SysOpsWrite_efb944f010174dbe
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
+
+theorem AT_S1E1WP_SysOpsWrite_56bf9c5f4fdf95fa (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% AArch64_SystemAccessTrap)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E1WP_SysOpsWrite_56bf9c5f4fdf95fa := by
+  intros; g_unfoldF AT_S1E1WP_SysOpsWrite_56bf9c5f4fdf95fa
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
+
+theorem AT_S1E1W_SysOpsWrite_97fd2fc3596f8e01 (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% AArch64_SystemAccessTrap)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% IsFeatureImplemented)
+    (h4 : g_respF% X_read)
+    (h5 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E1W_SysOpsWrite_97fd2fc3596f8e01 := by
+  intros; g_unfoldF AT_S1E1W_SysOpsWrite_97fd2fc3596f8e01
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
+    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
+    4, 1]
+
+theorem AT_S1E2R_SysOpsWrite_759b68e4499a5900 (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E2R_SysOpsWrite_759b68e4499a5900 := by
+  intros; g_unfoldF AT_S1E2R_SysOpsWrite_759b68e4499a5900
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 4, 4, 7, 6, 4, 7, 18, 6, 4,
+    4, 1]
+
+theorem AT_S1E2W_SysOpsWrite_f45a5d407163b4bd (L : FLaws)
+    (h0 : g_respF% AArch64_SystemAccessTrap)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% X_read)
+    (h3 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E2W_SysOpsWrite_f45a5d407163b4bd := by
+  intros; g_unfoldF AT_S1E2W_SysOpsWrite_f45a5d407163b4bd
+  g_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 4, 4, 7, 6, 4, 7, 18, 6, 4,
+    4, 1]
+
+theorem AT_S1E3R_SysOpsWrite_260837ba334806bd (L : FLaws)
+    (h0 : g_respF% X_read)
+    (h1 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E3R_SysOpsWrite_260837ba334806bd := by
+  intros; g_unfoldF AT_S1E3R_SysOpsWrite_260837ba334806bd
+  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 4, 1]
+
+theorem AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d (L : FLaws)
+    (h0 : g_respF% X_read)
+    (h1 : g_respF% AArch64_AT)
+    : g_respF% AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d := by
+  intros; g_unfoldF AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d
+  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 4, 1]
+
+theorem AbovePPS (L : FLaws)
+    (h0 : g_respF% DecodePPS)
+    : g_respF% AbovePPS := by
+  intros; g_unfoldF AbovePPS
+  g_replay #[6, 4, 1]
+
+theorem ActionRequired (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_boolean)
+    : g_respF% ActionRequired := by
+  intros; g_unfoldF ActionRequired
+  g_replay #[4]
+
+theorem ActivePredicateElement (L : FLaws)
+    : g_respF% ActivePredicateElement := by
+  intros; g_unfoldF ActivePredicateElement
+  g_replay #[6, 61, 2, 6, 61, 1]
+
+theorem AddGCSExRecord (L : FLaws)
+    (h0 : g_respF% Mem_set)
+    (h1 : g_respF% GetCurrentGCSPointer)
+    (h2 : g_respF% CreateAccDescGCS)
+    (h3 : g_respF% SetCurrentGCSPointer)
+    : g_respF% AddGCSExRecord := by
+  intros; g_unfoldF AddGCSExRecord
+  g_replay #[6, 52, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 2, 4]
+
+theorem AddGCSRecord (L : FLaws)
+    (h0 : g_respF% Mem_set)
+    (h1 : g_respF% GetCurrentGCSPointer)
+    (h2 : g_respF% CreateAccDescGCS)
+    (h3 : g_respF% SetCurrentGCSPointer)
+    : g_respF% AddGCSRecord := by
+  intros; g_unfoldF AddGCSRecord
+  g_replay #[6, 52, 6, 4, 6, 4, 6, 4, 2, 4]
+
+theorem AddPAC (L : FLaws)
+    (h0 : g_respF% HaveEnhancedPAC)
+    (h1 : g_respF% HaveEnhancedPAC2)
+    (h2 : g_respF% CalculateBottomPACBit)
+    (h3 : g_respF% S1TranslationRegime__1)
+    (h4 : g_respF% PtrHasUpperAndLowerAddRanges)
+    (h5 : g_respF% EffectiveMTX)
+    (h6 : g_respF% ConstPACField)
+    (h7 : g_respF% ComputePAC)
+    (h8 : g_respF% EffectiveTBI)
+    : g_respF% AddPAC := by
+  intros; g_unfoldF AddPAC
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 52, 6, 4, 2, 6, 52, 6, 4, 2, 2, 6, 4,
+    6, 7, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 6, 61, 6, 4, 7, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 2, 1, 6,
+    6, 52, 6, 1, 2, 0, 7, 1, 6, 52, 6, 1, 7, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 1, 7, 6,
+    6, 52, 6, 1, 7, 1, 6, 52, 1, 2, 1, 6, 6, 52, 6, 1, 2, 0, 7, 1, 6, 52, 6, 1, 7, 6, 52, 1, 1, 7,
+    6, 6, 52, 1, 3, 6, 1, 3, 2, 1, 2, 1, 6, 6, 4, 7, 4, 1, 2, 2, 6, 4, 7, 1, 2, 6, 7, 6, 61, 6, 61,
+    2, 1, 7, 6, 61, 6, 61, 2, 1, 6, 61, 6, 61, 2, 1, 6, 4, 2, 6, 61, 2, 2, 6, 7, 6, 4, 7, 1, 6, 4,
+    2, 1, 1, 6, 4, 7, 7, 6, 61, 2, 1, 6, 61, 2, 6, 61, 1, 7, 6, 61, 2, 1, 7, 6, 61, 2, 1, 6, 61, 2,
+    1]
+
+theorem AddPACDA (L : FLaws)
+    (h0 : g_respF% AddPAC)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AddPACDA := by
+  intros; g_unfoldF AddPACDA
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AddPACDB (L : FLaws)
+    (h0 : g_respF% AddPAC)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AddPACDB := by
+  intros; g_unfoldF AddPACDB
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AddPACGA (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% EL3SDDUndef)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% ComputePAC)
+    (h4 : g_respF% TrapPACUse)
+    (h5 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AddPACGA := by
+  intros; g_unfoldF AddPACGA
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 6, 4, 2, 0, 7, 6,
+    52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7,
+    6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1,
+    48, 48, 1, 48, 48, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 6,
+    4, 1]
+
+theorem AddPACIA (L : FLaws)
+    (h0 : g_respF% AddPAC)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AddPACIA := by
+  intros; g_unfoldF AddPACIA
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AddPACIB (L : FLaws)
+    (h0 : g_respF% AddPAC)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AddPACIB := by
+  intros; g_unfoldF AddPACIB
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AddrTop (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% ELUsingAArch32)
+    (h2 : g_respF% S1TranslationRegime)
+    (h3 : g_respF% EffectiveTBI)
+    : g_respF% AddrTop := by
+  intros; g_unfoldF AddrTop
+  g_replay #[6, 4, 6, 61, 6, 4, 6, 4, 7, 1, 6, 4, 2, 1]
+
+theorem AddressSupportsLS64 (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_boolean)
+    : g_respF% AddressSupportsLS64 := by
+  intros; g_unfoldF AddressSupportsLS64
+  g_replay #[4]
+
+theorem AdvSIMDExpandImm (L : FLaws)
+    (h0 : g_respF% ReservedEncoding)
+    (h1 : g_respF% UsingAArch32)
+    : g_respF% AdvSIMDExpandImm := by
+  intros; g_unfoldF AdvSIMDExpandImm
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47,
+    1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47,
+    1, 0, 2, 2, 2, 7, 6, 4, 2, 0, 2, 1, 7, 6, 4, 3, 3, 1]
+
+theorem AlignmentEnforced (L : FLaws)
+    (h0 : g_respF% HSCTLR_read)
+    (h1 : g_respF% SCTLR_read__2)
+    (h2 : g_respF% TranslationRegime)
+    (h3 : g_respF% ELUsingAArch32)
+    : g_respF% AlignmentEnforced := by
+  intros; g_unfoldF AlignmentEnforced
+  g_replay #[6, 52, 6, 4, 6, 6, 54, 55, 6, 48, 48, 6, 52, 2, 1, 48, 6, 4, 2, 1, 48, 6, 4, 7, 6, 4,
+    1, 6, 52, 1, 48, 6, 52, 2, 1, 48, 6, 4, 7, 6, 4, 1, 6, 52, 1, 1]
+
+theorem AlignmentFault (L : FLaws)
+    (h0 : g_respF% undefined_FaultRecord)
+    (h1 : g_respF% GPCNoFault)
+    : g_respF% AlignmentFault := by
+  intros; g_unfoldF AlignmentFault
+  g_replay #[6, 6, 54, 4, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 1]
+
+theorem AllInAlignedQuantity (L : FLaws)
+    : g_respF% AllInAlignedQuantity := by
+  intros; g_unfoldF AllInAlignedQuantity
+  g_replay #[6, 61, 1]
+
+theorem AltPARTIDspace (L : FLaws)
+    (h0 : g_respF% AltPIdRealm)
+    (h1 : g_respF% MPAM3_EL3_read)
+    (h2 : g_respF% AltPIdSecure)
+    : g_respF% AltPARTIDspace := by
+  intros; g_unfoldF AltPARTIDspace
+  g_replay #[48, 48, 6, 61, 1, 48, 6, 61, 6, 4, 7, 6, 4, 2, 1, 1, 48, 6, 61, 4, 48, 6, 61, 7, 1, 4]
+
+theorem AltPIdRealm (L : FLaws)
+    (h0 : g_respF% UsePrimarySpaceEL2)
+    (h1 : g_respF% UsePrimarySpaceEL10)
+    (h2 : g_respF% Unreachable)
+    (h3 : g_respF% ELIsInHost)
+    : g_respF% AltPIdRealm := by
+  intros; g_unfoldF AltPIdRealm
+  g_replay #[2, 2, 7, 6, 4, 7, 6, 4, 2, 1, 6, 4, 2, 1, 7, 6, 4, 2, 1, 7, 6, 4, 2, 1, 6, 4, 1]
+
+theorem AltPIdSecure (L : FLaws)
+    (h0 : g_respF% UsePrimarySpaceEL2)
+    (h1 : g_respF% UsePrimarySpaceEL10)
+    (h2 : g_respF% MPAM3_EL3_read)
+    (h3 : g_respF% Unreachable)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% ELIsInHost)
+    : g_respF% AltPIdSecure := by
+  intros; g_unfoldF AltPIdSecure
+  g_replay #[2, 6, 4, 2, 7, 7, 6, 4, 7, 6, 4, 2, 1, 6, 4, 2, 1, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 2, 1,
+    7, 7, 6, 4, 2, 1, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 2, 1, 7, 6, 4, 2, 1, 6, 4, 1]
+
+theorem AnyActiveElement (L : FLaws)
+    (h0 : g_respF% LastActiveElement)
+    : g_respF% AnyActiveElement := by
+  intros; g_unfoldF AnyActiveElement
+  g_replay #[6, 4, 1]
+
+theorem Auth (L : FLaws)
+    (h0 : g_respF% HaveEnhancedPAC2)
+    (h1 : g_respF% CalculateBottomPACBit)
+    (h2 : g_respF% HaveFPAC)
+    (h3 : g_respF% HaveFPACCombined)
+    (h4 : g_respF% EffectiveMTX)
+    (h5 : g_respF% ComputePAC)
+    (h6 : g_respF% EffectiveTBI)
+    (h7 : g_respF% AArch64_PACFailException)
+    : g_respF% Auth := by
+  intros; g_unfoldF Auth
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 52, 6, 4, 2, 6, 52, 6, 4, 2, 6, 4, 2,
+    7, 1, 6, 7, 6, 61, 6, 61, 2, 1, 7, 6, 61, 6, 61, 2, 1, 6, 61, 6, 61, 2, 1, 6, 4, 7, 6, 4, 7, 6,
+    61, 2, 1, 2, 6, 61, 2, 6, 6, 4, 7, 1, 6, 4, 1, 2, 0, 1, 7, 6, 7, 2, 4, 1, 3, 3, 7, 6, 4, 6, 61,
+    2, 6, 61, 2, 2, 6, 6, 4, 7, 1, 6, 4, 1, 2, 0, 1, 7, 6, 7, 2, 4, 1, 3, 3, 6, 4, 7, 6, 61, 2, 1,
+    2, 6, 61, 2, 2, 6, 6, 4, 7, 1, 6, 4, 1, 2, 0, 1, 7, 6, 7, 2, 4, 1, 3, 3]
+
+theorem AuthDA (L : FLaws)
+    (h0 : g_respF% Auth)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AuthDA := by
+  intros; g_unfoldF AuthDA
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AuthDB (L : FLaws)
+    (h0 : g_respF% Auth)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AuthDB := by
+  intros; g_unfoldF AuthDB
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AuthIA (L : FLaws)
+    (h0 : g_respF% Auth)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AuthIA := by
+  intros; g_unfoldF AuthIA
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem AuthIB (L : FLaws)
+    (h0 : g_respF% Auth)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% EL3SDDUndef)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% TrapPACUse)
+    (h6 : g_respF% EL3SDDUndefPriority)
+    : g_respF% AuthIB := by
+  intros; g_unfoldF AuthIB
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 52, 2, 6, 52, 2, 6, 7, 6, 4, 2, 6,
+    7, 6, 52, 1, 6, 52, 1, 2, 6, 6, 4, 2, 0, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7,
+    6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 7, 6, 52, 2, 2, 2, 1, 1, 48,
+    48, 7, 1, 6, 7, 4, 1, 7, 18, 7, 6, 4, 6, 54, 55, 7, 6, 4, 7, 18, 6, 4, 6, 54, 55, 4]
+
+theorem BFAdd (L : FLaws)
+    (h0 : g_respF% BFAdd__1)
+    : g_respF% BFAdd := by
+  intros; g_unfoldF BFAdd
+  g_replay #[2, 12, 4]
+
+theorem BFAdd_ZA (L : FLaws)
+    (h0 : g_respF% BFAdd__1)
+    : g_respF% BFAdd_ZA := by
+  intros; g_unfoldF BFAdd_ZA
+  g_replay #[2, 2, 2, 12, 4]
+
+theorem BFAdd__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPDefaultNaN__1)
+    (h2 : g_respF% FPProcessNaNs__1)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPProcessException)
+    (h5 : g_respF% undefined_FPType)
+    (h6 : g_respF% FPProcessDenorms)
+    (h7 : g_respF% FPUnpack__1)
+    (h8 : g_respF% FPZero)
+    (h9 : g_respF% FPInfinity)
+    : g_respF% BFAdd__1 := by
+  intros; g_unfoldF BFAdd__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 64, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6, 61, 6, 4, 6,
+    6, 54, 55, 6, 6, 54, 12, 55, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 6, 4, 2, 2, 6, 7, 2,
+    2, 2, 2, 6, 7, 6, 12, 4, 2, 2, 0, 1, 7, 6, 4, 3, 3, 7, 12, 4, 7, 12, 4, 7, 12, 4, 2, 7, 2, 12,
+    4, 12, 4, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFDotAdd (L : FLaws)
+    (h0 : g_respF% BFMulH)
+    (h1 : g_respF% HaveEBF16)
+    (h2 : g_respF% FPDot__1)
+    (h3 : g_respF% FPAdd_BF16)
+    (h4 : g_respF% FPAdd__1)
+    : g_respF% BFDotAdd := by
+  intros; g_unfoldF BFDotAdd
+  g_replay #[6, 61, 2, 6, 6, 54, 12, 55, 6, 6, 54, 12, 55, 6, 6, 4, 6, 1, 1, 7, 6, 12, 4, 6, 12, 4,
+    6, 12, 4, 12, 4, 2, 2, 2, 6, 12, 4, 4]
+
+theorem BFInfinity (L : FLaws)
+    : g_respF% BFInfinity := by
+  intros; g_unfoldF BFInfinity
+  g_replay #[6, 61, 2, 2, 1]
+
+theorem BFMatMulAdd (L : FLaws)
+    (h0 : g_respF% Elem_read)
+    (h1 : g_respF% Elem_set)
+    (h2 : g_respF% FPCR_read)
+    (h3 : g_respF% BFDotAdd)
+    : g_respF% BFMatMulAdd := by
+  intros; g_unfoldF BFMatMulAdd
+  g_replay #[6, 61, 6, 6, 54, 12, 55, 6, 6, 54, 55, 6, 2, 2, 2, 6, 46, 2, 48, 48, 2, 2, 6, 2, 6,
+    46, 2, 6, 4, 2, 6, 2, 2, 2, 6, 46, 2, 2, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 2, 1, 2, 1, 6, 4,
+    2, 6, 1, 2, 1, 2, 1, 2, 1, 2, 1, 48, 48, 1]
+
+theorem BFMax (L : FLaws)
+    (h0 : g_respF% UsingAArch32)
+    (h1 : g_respF% BFMax__1)
+    (h2 : g_respF% HaveAltFP)
+    : g_respF% BFMax := by
+  intros; g_unfoldF BFMax
+  g_replay #[6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 12, 4]
+
+theorem BFMaxNum (L : FLaws)
+    (h0 : g_respF% UsingAArch32)
+    (h1 : g_respF% undefined_FPType)
+    (h2 : g_respF% BFMax__1)
+    (h3 : g_respF% HaveAltFP)
+    (h4 : g_respF% FPUnpackBase__1)
+    (h5 : g_respF% BFInfinity)
+    : g_respF% BFMaxNum := by
+  intros; g_unfoldF BFMaxNum
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 4, 6, 61, 2, 2, 2, 2, 6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 6, 4, 48, 48, 2, 6, 4, 2, 2, 2, 6, 7, 7, 6, 12, 4, 2, 1, 6, 7, 12, 4, 1, 1, 1, 2, 12, 4]
+
+theorem BFMax__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPRoundingMode)
+    (h2 : g_respF% FPProcessException)
+    (h3 : g_respF% undefined_FPType)
+    (h4 : g_respF% FPProcessNaNs)
+    (h5 : g_respF% FPProcessDenorms)
+    (h6 : g_respF% FPUnpack__1)
+    (h7 : g_respF% FPZero)
+    (h8 : g_respF% FPInfinity)
+    (h9 : g_respF% BFZero)
+    : g_respF% BFMax__1 := by
+  intros; g_unfoldF BFMax__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 64, 6, 6, 54, 64, 6,
+    61, 2, 2, 6, 4, 6, 6, 54, 55, 6, 6, 54, 12, 55, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 7,
+    12, 4, 7, 6, 4, 7, 12, 4, 1, 6, 4, 2, 2, 6, 7, 6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 64, 6, 7,
+    6, 12, 4, 2, 1, 7, 2, 6, 12, 4, 2, 1, 2, 6, 12, 4, 2, 1, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFMin (L : FLaws)
+    (h0 : g_respF% BFMin__1)
+    (h1 : g_respF% UsingAArch32)
+    (h2 : g_respF% HaveAltFP)
+    : g_respF% BFMin := by
+  intros; g_unfoldF BFMin
+  g_replay #[6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 12, 4]
+
+theorem BFMinNum (L : FLaws)
+    (h0 : g_respF% BFMin__1)
+    (h1 : g_respF% UsingAArch32)
+    (h2 : g_respF% undefined_FPType)
+    (h3 : g_respF% HaveAltFP)
+    (h4 : g_respF% FPUnpackBase__1)
+    (h5 : g_respF% BFInfinity)
+    : g_respF% BFMinNum := by
+  intros; g_unfoldF BFMinNum
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 4, 6, 61, 2, 2, 2, 2, 6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 6, 4, 48, 48, 2, 6, 4, 2, 2, 2, 6, 7, 7, 6, 12, 4, 2, 1, 6, 7, 12, 4, 1, 1, 1, 2, 12, 4]
+
+theorem BFMin__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPRoundingMode)
+    (h2 : g_respF% FPProcessException)
+    (h3 : g_respF% undefined_FPType)
+    (h4 : g_respF% FPProcessNaNs)
+    (h5 : g_respF% FPProcessDenorms)
+    (h6 : g_respF% FPUnpack__1)
+    (h7 : g_respF% FPZero)
+    (h8 : g_respF% FPInfinity)
+    (h9 : g_respF% BFZero)
+    : g_respF% BFMin__1 := by
+  intros; g_unfoldF BFMin__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 64, 6, 6, 54, 64, 6,
+    61, 2, 2, 6, 4, 6, 6, 54, 55, 6, 6, 54, 12, 55, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 7,
+    12, 4, 7, 6, 4, 7, 12, 4, 1, 6, 4, 2, 2, 6, 7, 6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 64, 6, 7,
+    6, 12, 4, 2, 1, 7, 2, 6, 12, 4, 2, 1, 2, 6, 12, 4, 2, 1, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFMul (L : FLaws)
+    (h0 : g_respF% BFMul__1)
+    : g_respF% BFMul := by
+  intros; g_unfoldF BFMul
+  g_replay #[2, 12, 4]
+
+theorem BFMulAdd (L : FLaws)
+    (h0 : g_respF% BFMulAdd__1)
+    : g_respF% BFMulAdd := by
+  intros; g_unfoldF BFMulAdd
+  g_replay #[2, 12, 4]
+
+theorem BFMulAddH (L : FLaws)
+    (h0 : g_respF% FPMulAdd__1)
+    (h1 : g_respF% HaveAltFP)
+    : g_respF% BFMulAddH := by
+  intros; g_unfoldF BFMulAddH
+  g_replay #[6, 61, 2, 2, 2, 6, 6, 4, 1, 2, 2, 2, 4]
+
+theorem BFMulAddH_ZA (L : FLaws)
+    (h0 : g_respF% FPMulAdd_ZA)
+    : g_respF% BFMulAddH_ZA := by
+  intros; g_unfoldF BFMulAddH_ZA
+  g_replay #[6, 61, 2, 2, 4]
+
+theorem BFMulAdd_ZA (L : FLaws)
+    (h0 : g_respF% BFMulAdd__1)
+    : g_respF% BFMulAdd_ZA := by
+  intros; g_unfoldF BFMulAdd_ZA
+  g_replay #[2, 2, 2, 12, 4]
+
+theorem BFMulAdd__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPDefaultNaN__1)
+    (h2 : g_respF% FPProcessDenorms3)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPProcessException)
+    (h5 : g_respF% UsingAArch32)
+    (h6 : g_respF% undefined_FPType)
+    (h7 : g_respF% FPProcessNaNs3__1)
+    (h8 : g_respF% HaveAltFP)
+    (h9 : g_respF% FPUnpack__1)
+    (h10 : g_respF% FPZero)
+    (h11 : g_respF% FPInfinity)
+    : g_respF% BFMulAdd__1 := by
+  intros; g_unfoldF BFMulAdd__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 64, 6, 6, 54, 55, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 64, 6,
+    6, 54, 64, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6, 61, 6, 4, 6, 6, 54, 55, 6, 6, 54, 12,
+    55, 2, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 2, 6, 6,
+    4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 6, 7, 7, 6, 12, 4, 2, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1, 6,
+    7, 2, 2, 2, 2, 2, 2, 6, 7, 6, 12, 4, 2, 2, 0, 1, 7, 6, 4, 3, 3, 7, 12, 4, 7, 12, 4, 7, 12, 4,
+    2, 7, 2, 12, 4, 12, 4, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFMulH (L : FLaws)
+    (h0 : g_respF% BFUnpack)
+    (h1 : g_respF% BFRound)
+    (h2 : g_respF% FPDefaultNaN__1)
+    (h3 : g_respF% undefined_FPType)
+    (h4 : g_respF% FPCR_read)
+    (h5 : g_respF% FPZero)
+    (h6 : g_respF% FPInfinity)
+    : g_respF% BFMulH := by
+  intros; g_unfoldF BFMulH
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6,
+    6, 54, 64, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6, 61, 6, 6, 54, 12, 55, 6, 4, 6, 4, 48,
+    48, 2, 2, 2, 6, 4, 2, 2, 2, 7, 12, 4, 2, 2, 2, 2, 7, 12, 4, 7, 12, 4, 7, 12, 4, 12, 4]
+
+theorem BFMul__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPDefaultNaN__1)
+    (h2 : g_respF% FPProcessNaNs__1)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPProcessException)
+    (h5 : g_respF% undefined_FPType)
+    (h6 : g_respF% FPProcessDenorms)
+    (h7 : g_respF% FPUnpack__1)
+    (h8 : g_respF% FPZero)
+    (h9 : g_respF% FPInfinity)
+    : g_respF% BFMul__1 := by
+  intros; g_unfoldF BFMul__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6,
+    6, 54, 64, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6, 61, 6, 4, 6, 6, 54, 55, 6, 6, 54, 12,
+    55, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 6, 4, 2, 2, 6, 7, 2, 2, 2, 2, 6, 7, 6, 12, 4,
+    2, 2, 0, 1, 7, 6, 4, 3, 3, 7, 12, 4, 7, 12, 4, 12, 4, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFNeg (L : FLaws)
+    (h0 : g_respF% BFNeg__1)
+    : g_respF% BFNeg := by
+  intros; g_unfoldF BFNeg
+  g_replay #[6, 61, 2, 12, 4]
+
+theorem BFNeg__1 (L : FLaws)
+    (h0 : g_respF% UsingAArch32)
+    (h1 : g_respF% undefined_FPType)
+    (h2 : g_respF% HaveAltFP)
+    (h3 : g_respF% FPUnpackBase__1)
+    (h4 : g_respF% FPCR_read)
+    : g_respF% BFNeg__1 := by
+  intros; g_unfoldF BFNeg__1
+  g_replay #[49, 28, 28, 37, 54, 37, 4, 28, 37, 61, 28, 2, 0, 29, 37, 4, 31, 29, 28, 28, 37, 4, 31,
+    3, 28, 31, 3, 2, 0, 31, 29, 28, 28, 37, 4, 29, 2, 2, 28, 37, 4, 48, 48, 2, 29, 50, 31, 31, 3, 3]
+
+theorem BFRound (L : FLaws)
+    (h0 : g_respF% FPZero)
+    (h1 : g_respF% FPInfinity)
+    : g_respF% BFRound := by
+  intros; g_unfoldF BFRound
+  g_replay #[6, 61, 6, 61, 6, 6, 54, 12, 55, 2, 2, 2, 6, 6, 54, 55, 6, 6, 54, 64, 48, 48, 2, 6, 44,
+    1, 1, 6, 44, 1, 1, 2, 7, 12, 4, 2, 2, 2, 2, 2, 2, 7, 12, 4, 2, 1]
+
+theorem BFSub (L : FLaws)
+    (h0 : g_respF% BFSub__1)
+    : g_respF% BFSub := by
+  intros; g_unfoldF BFSub
+  g_replay #[2, 12, 4]
+
+theorem BFSub_ZA (L : FLaws)
+    (h0 : g_respF% BFSub__1)
+    : g_respF% BFSub_ZA := by
+  intros; g_unfoldF BFSub_ZA
+  g_replay #[2, 2, 2, 12, 4]
+
+theorem BFSub__1 (L : FLaws)
+    (h0 : g_respF% FPRoundBF)
+    (h1 : g_respF% FPDefaultNaN__1)
+    (h2 : g_respF% FPProcessNaNs__1)
+    (h3 : g_respF% FPRoundingMode)
+    (h4 : g_respF% FPProcessException)
+    (h5 : g_respF% undefined_FPType)
+    (h6 : g_respF% FPProcessDenorms)
+    (h7 : g_respF% FPUnpack__1)
+    (h8 : g_respF% FPZero)
+    (h9 : g_respF% FPInfinity)
+    : g_respF% BFSub__1 := by
+  intros; g_unfoldF BFSub__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 64, 6, 6, 54, 64, 6, 6, 54, 55, 6, 6, 54, 55, 6, 61, 6, 4, 6,
+    6, 54, 55, 6, 6, 54, 12, 55, 2, 2, 6, 4, 48, 48, 2, 2, 2, 6, 4, 2, 2, 2, 6, 4, 2, 2, 6, 7, 2,
+    2, 2, 2, 6, 7, 6, 12, 4, 2, 2, 0, 1, 7, 6, 4, 3, 3, 7, 12, 4, 7, 12, 4, 7, 12, 4, 2, 7, 2, 12,
+    4, 12, 4, 2, 0, 1, 7, 6, 4, 3, 3, 1, 1]
+
+theorem BFUnpack (L : FLaws)
+    (h0 : g_respF% undefined_FPType)
+    : g_respF% BFUnpack := by
+  intros; g_unfoldF BFUnpack
+  g_replay #[6, 61, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 48, 48, 6, 6, 54, 4, 6, 6, 54, 64, 2,
+    2, 1]
+
+theorem BFZero (L : FLaws)
+    : g_respF% BFZero := by
+  intros; g_unfoldF BFZero
+  g_replay #[6, 61, 2, 2, 1]
+
+theorem BRBCR_EL1_SysRegRead_e8e220b931609fe8 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% NVMem_read)
+    (h5 : g_respF% AArch64_SystemAccessTrap)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% Halted)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL1_SysRegRead_e8e220b931609fe8 := by
+  intros; g_unfoldF BRBCR_EL1_SysRegRead_e8e220b931609fe8
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 7, 6,
+    52, 6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 6, 4, 1, 7, 4, 18, 7, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 18, 7, 6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 7, 6, 52, 4, 18, 1]
+
+theorem BRBCR_EL1_SysRegWrite_bacf32e45cccac33 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% NVMem_set)
+    (h6 : g_respF% X_read)
+    (h7 : g_respF% Halted)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL1_SysRegWrite_bacf32e45cccac33 := by
+  intros; g_unfoldF BRBCR_EL1_SysRegWrite_bacf32e45cccac33
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 7, 6,
+    52, 6, 52, 6, 52, 1, 1, 7, 6, 4, 4, 6, 6, 4, 1, 7, 4, 18, 7, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 18, 7, 6, 6, 4, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 7, 6, 4, 5, 18, 1]
+
+theorem BRBCR_EL2_SysRegRead_3e399240c4f4d549 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% NVMem_read)
+    (h4 : g_respF% AArch64_SystemAccessTrap)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% IsFeatureImplemented)
+    (h7 : g_respF% Halted)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL2_SysRegRead_3e399240c4f4d549 := by
+  intros; g_unfoldF BRBCR_EL2_SysRegRead_3e399240c4f4d549
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6,
+    4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0,
+    6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1,
+    7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7,
+    18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 52, 1, 1, 7, 6,
+    4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1,
+    3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18,
+    6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 7, 6, 52,
+    4, 6, 52, 4, 7, 6, 52, 4, 1]
+
+theorem BRBCR_EL2_SysRegRead_7a9e81b09ce79591 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
     (h3 : g_respF% AArch64_SystemAccessTrap)
     (h4 : g_respF% EL2Enabled)
     (h5 : g_respF% Halted)
-    : g_respF% DBGDTR_EL0_SysRegRead_59f5860954a90673 := by
-  intros; g_unfoldF DBGDTR_EL0_SysRegRead_59f5860954a90673
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 7, 6, 4, 4, 7, 7, 6, 6, 4, 7,
-    6, 52, 1, 1, 7, 4, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 1, 7, 1, 6, 52, 6, 52, 1, 1, 7,
-    4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52,
-    1, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4,
-    6, 4, 4, 7, 6, 4, 4, 1]
+    (h6 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL2_SysRegRead_7a9e81b09ce79591 := by
+  intros; g_unfoldF BRBCR_EL2_SysRegRead_7a9e81b09ce79591
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6,
+    6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2,
+    0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7,
+    6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DBGDTR_EL0_SysRegWrite_a660c15660434176 (L : FLaws)
-    (h0 : g_respF% DBGDTR_EL0_write)
+theorem BRBCR_EL2_SysRegWrite_0f11184bdbd7fffd (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% AArch64_SystemAccessTrap)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% NVMem_set)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% X_read)
+    (h7 : g_respF% Halted)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL2_SysRegWrite_0f11184bdbd7fffd := by
+  intros; g_unfoldF BRBCR_EL2_SysRegWrite_0f11184bdbd7fffd
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6,
+    4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0,
+    6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1,
+    7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7,
+    18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 7, 6, 52, 6, 52, 6, 52, 1, 1, 7, 6,
+    4, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
+    7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 7, 6, 4, 5,
+    6, 4, 5, 7, 6, 4, 5, 1]
+
+theorem BRBCR_EL2_SysRegWrite_df7df73141024675 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% HaveEL)
     (h2 : g_respF% AArch64_SystemAccessTrap)
     (h3 : g_respF% EL2Enabled)
     (h4 : g_respF% X_read)
     (h5 : g_respF% Halted)
-    : g_respF% DBGDTR_EL0_SysRegWrite_a660c15660434176 := by
-  intros; g_unfoldF DBGDTR_EL0_SysRegWrite_a660c15660434176
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 7, 6, 4, 4, 7, 7, 6, 6, 4, 7,
-    6, 52, 1, 1, 7, 4, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 1, 7, 1, 6, 52, 6, 52, 1, 1, 7,
-    4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52,
-    1, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4,
-    6, 4, 4, 7, 6, 4, 4, 1]
+    (h6 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBCR_EL2_SysRegWrite_df7df73141024675 := by
+  intros; g_unfoldF BRBCR_EL2_SysRegWrite_df7df73141024675
+  g_replay #[6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6,
+    6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2,
+    0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7,
+    6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
 
-theorem DBGDTR_EL0_read__1 (L : FLaws)
+theorem BRBCycleCountingEnabled (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    : g_respF% BRBCycleCountingEnabled := by
+  intros; g_unfoldF BRBCycleCountingEnabled
+  g_replay #[6, 6, 4, 7, 6, 52, 1, 1, 7, 1, 6, 52, 2, 1]
+
+theorem BRBEBranch (L : FLaws)
+    (h0 : g_respF% BranchRecordAllowed)
+    (h1 : g_respF% PMUEvent)
+    (h2 : g_respF% BRBEMispredictAllowed)
+    (h3 : g_respF% FilterBranchRecord)
+    (h4 : g_respF% UpdateBranchRecordBuffer)
+    (h5 : g_respF% BranchEncCycleCount)
+    (h6 : g_respF% Unreachable)
+    (h7 : g_respF% HaveTME)
+    (h8 : g_respF% PC_read)
+    : g_respF% BRBEBranch := by
+  intros; g_unfoldF BRBEBranch
+  g_replay #[6, 52, 6, 4, 6, 7, 4, 1, 2, 0, 5, 7, 6, 6, 6, 54, 55, 6, 48, 48, 1, 48, 1, 48, 6, 4,
+    1, 48, 6, 4, 1, 48, 1, 48, 2, 1, 48, 1, 48, 6, 4, 1, 48, 6, 4, 1, 48, 6, 4, 1, 48, 6, 4, 1, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 4, 48, 48, 2, 2, 6, 4, 6, 7, 6, 52, 1, 1, 6, 6, 4, 7, 6, 52, 1, 1,
+    2, 6, 52, 2, 6, 6, 4, 1, 2, 6, 4, 6, 4, 6, 52, 6, 5, 4, 3, 3]
+
+theorem BRBEBranchOnISB (L : FLaws)
     (h0 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGDTR_EL0_read__1 := by
-  intros; g_unfoldF DBGDTR_EL0_read__1
-  g_replay #[6, 52, 6, 4, 6, 7, 6, 52, 2, 1, 6, 4, 7, 6, 52, 2, 1, 6, 52, 2, 1, 6, 4, 7, 6, 52, 2,
-    1, 6, 4, 7, 6, 52, 2, 1, 6, 52, 2, 1]
+    : g_respF% BRBEBranchOnISB := by
+  intros; g_unfoldF BRBEBranchOnISB
+  g_replay #[4]
 
-theorem DBGDTR_EL0_write (L : FLaws)
-    (h0 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGDTR_EL0_write := by
-  intros; g_unfoldF DBGDTR_EL0_write
-  g_replay #[2, 6, 4, 2, 0, 6, 4, 2, 0, 5, 7, 6, 6, 52, 5, 3, 6, 6, 4, 7, 6, 52, 5, 6, 52, 5, 3, 7,
-    6, 6, 52, 5, 3, 6, 6, 4, 7, 6, 52, 5, 6, 52, 5, 3]
+theorem BRBEException (L : FLaws)
+    (h0 : g_respF% BranchRecordAllowed)
+    (h1 : g_respF% PMUEvent)
+    (h2 : g_respF% UpdateBranchRecordBuffer)
+    (h3 : g_respF% BranchEncCycleCount)
+    (h4 : g_respF% Unreachable)
+    (h5 : g_respF% HaveBRBEv1p1)
+    (h6 : g_respF% HaveTME)
+    (h7 : g_respF% AArch64_BranchAddr)
+    : g_respF% BRBEException := by
+  intros; g_unfoldF BRBEException
+  g_replay #[49, 2, 2, 2, 2, 2, 0, 28, 37, 52, 28, 37, 4, 28, 37, 4, 2, 2, 0, 37, 5, 29, 28, 28,
+    28, 37, 54, 37, 55, 28, 48, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48,
+    31, 48, 28, 37, 4, 31, 48, 31, 48, 31, 48, 2, 31, 48, 31, 48, 2, 31, 48, 31, 48, 31, 48, 31,
+    48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31,
+    48, 28, 37, 4, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 28, 37, 4, 31, 48, 31, 48, 31, 48, 29,
+    31, 29, 31, 29, 31, 28, 37, 4, 31, 48, 31, 48, 31, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37,
+    55, 28, 37, 4, 48, 48, 2, 2, 28, 37, 4, 28, 29, 28, 37, 52, 31, 31, 28, 2, 0, 29, 28, 37, 52,
+    31, 31, 29, 28, 37, 4, 3, 28, 31, 3, 2, 2, 2, 2, 2, 2, 28, 29, 2, 31, 37, 4, 28, 37, 4, 28, 37,
+    52, 28, 37, 5, 37, 4, 3, 3, 29, 28, 28, 28, 37, 4, 28, 31, 29, 31, 28, 37, 52, 28, 37, 52, 31,
+    29, 50, 31, 3, 28, 29, 28, 37, 52, 29, 50, 31, 29, 28, 37, 52, 29, 50, 31, 31, 3]
 
-theorem DBGOSDLR_read (L : FLaws)
-    : g_respF% DBGOSDLR_read := by
-  intros; g_unfoldF DBGOSDLR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
+theorem BRBEExceptionReturn (L : FLaws)
+    (h0 : g_respF% BranchRecordAllowed)
+    (h1 : g_respF% PMUEvent)
+    (h2 : g_respF% BRBEMispredictAllowed)
+    (h3 : g_respF% UpdateBranchRecordBuffer)
+    (h4 : g_respF% BranchEncCycleCount)
+    (h5 : g_respF% HaveBRBEv1p1)
+    (h6 : g_respF% HaveTME)
+    (h7 : g_respF% PC_read)
+    : g_respF% BRBEExceptionReturn := by
+  intros; g_unfoldF BRBEExceptionReturn
+  g_replay #[49, 2, 2, 2, 0, 28, 37, 4, 28, 37, 52, 28, 37, 4, 2, 2, 0, 37, 5, 29, 28, 2, 28, 28,
+    37, 54, 37, 55, 28, 28, 37, 54, 37, 55, 28, 37, 4, 48, 48, 2, 2, 28, 37, 4, 28, 29, 28, 37, 52,
+    31, 31, 28, 2, 0, 29, 28, 37, 52, 31, 31, 29, 28, 37, 4, 3, 28, 31, 3, 2, 28, 29, 28, 37, 52,
+    31, 31, 28, 2, 0, 31, 29, 28, 37, 4, 3, 28, 31, 3, 2, 2, 2, 28, 29, 37, 4, 31, 2, 28, 37, 4,
+    28, 37, 52, 28, 37, 5, 37, 4, 3, 3, 29, 28, 28, 28, 37, 4, 28, 31, 29, 31, 28, 37, 52, 28, 37,
+    52, 31, 29, 50, 31, 3, 28, 29, 28, 37, 52, 29, 50, 31, 29, 28, 37, 52, 29, 50, 31, 31, 3]
 
-theorem DBGOSDLR_write (L : FLaws)
-    : g_respF% DBGOSDLR_write := by
-  intros; g_unfoldF DBGOSDLR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
+theorem BRBEISB (L : FLaws)
+    (h0 : g_respF% BRBEBranch)
+    (h1 : g_respF% PC_read)
+    : g_respF% BRBEISB := by
+  intros; g_unfoldF BRBEISB
+  g_replay #[2, 6, 4, 4]
 
-theorem DBGOSLSR_read (L : FLaws)
-    : g_respF% DBGOSLSR_read := by
-  intros; g_unfoldF DBGOSLSR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
+theorem BRBEMispredictAllowed (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    : g_respF% BRBEMispredictAllowed := by
+  intros; g_unfoldF BRBEMispredictAllowed
+  g_replay #[6, 6, 4, 7, 6, 52, 1, 1, 7, 1, 6, 52, 2, 1]
 
-theorem DBGOSLSR_write (L : FLaws)
-    : g_respF% DBGOSLSR_write := by
-  intros; g_unfoldF DBGOSLSR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c (L : FLaws)
+theorem BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
@@ -772,15 +1108,18 @@ theorem DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c (L : FLaws)
     (h5 : g_respF% IsFeatureImplemented)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c := by
-  intros; g_unfoldF DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+    : g_respF% BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 := by
+  intros; g_unfoldF BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DBGPRCR_EL1_SysRegWrite_61b4445159bc717f (L : FLaws)
+theorem BRBFCR_EL1_SysRegWrite_feda6cd6c387772e (L : FLaws)
     (h0 : g_respF% EDSCR_read)
     (h1 : g_respF% HaveEL)
     (h2 : g_respF% AArch64_SystemAccessTrap)
@@ -789,2570 +1128,1298 @@ theorem DBGPRCR_EL1_SysRegWrite_61b4445159bc717f (L : FLaws)
     (h5 : g_respF% X_read)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGPRCR_EL1_SysRegWrite_61b4445159bc717f := by
-  intros; g_unfoldF DBGPRCR_EL1_SysRegWrite_61b4445159bc717f
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0,
-    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1,
-    1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
+    : g_respF% BRBFCR_EL1_SysRegWrite_feda6cd6c387772e := by
+  intros; g_unfoldF BRBFCR_EL1_SysRegWrite_feda6cd6c387772e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
 
-theorem DBGPRCR_read (L : FLaws)
-    : g_respF% DBGPRCR_read := by
-  intros; g_unfoldF DBGPRCR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DBGPRCR_write (L : FLaws)
-    : g_respF% DBGPRCR_write := by
-  intros; g_unfoldF DBGPRCR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGVCR32_EL2_SysRegRead_6fe9bc763220955c (L : FLaws)
-    (h0 : g_respF% HaveAArch32EL)
-    (h1 : g_respF% EDSCR_read)
-    (h2 : g_respF% X_set)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% AArch64_SystemAccessTrap)
-    (h5 : g_respF% EL2Enabled)
-    (h6 : g_respF% Halted)
-    (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGVCR32_EL2_SysRegRead_6fe9bc763220955c := by
-  intros; g_unfoldF DBGVCR32_EL2_SysRegRead_6fe9bc763220955c
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 4, 7, 18, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7,
-    6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
-
-theorem DBGVCR32_EL2_SysRegWrite_2027ba18d0bb0f7c (L : FLaws)
-    (h0 : g_respF% HaveAArch32EL)
-    (h1 : g_respF% EDSCR_read)
+theorem BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
     (h3 : g_respF% AArch64_SystemAccessTrap)
     (h4 : g_respF% EL2Enabled)
-    (h5 : g_respF% X_read)
+    (h5 : g_respF% IsFeatureImplemented)
     (h6 : g_respF% Halted)
     (h7 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGVCR32_EL2_SysRegWrite_2027ba18d0bb0f7c := by
-  intros; g_unfoldF DBGVCR32_EL2_SysRegWrite_2027ba18d0bb0f7c
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 4, 7, 18, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7,
-    6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7,
-    6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
-
-theorem DBGVCR_read (L : FLaws)
-    : g_respF% DBGVCR_read := by
-  intros; g_unfoldF DBGVCR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DBGVCR_write (L : FLaws)
-    : g_respF% DBGVCR_write := by
-  intros; g_unfoldF DBGVCR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DBGWCR_EL1_SysRegRead_0d4001a88a9206f8 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_0d4001a88a9206f8 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_0d4001a88a9206f8
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_236e531d61e35213 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_236e531d61e35213 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_236e531d61e35213
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_2c1cc2102bf556aa (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_2c1cc2102bf556aa := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_2c1cc2102bf556aa
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_6ed96d96594172dd (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_6ed96d96594172dd := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_6ed96d96594172dd
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_732a44d59c35aeb3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_732a44d59c35aeb3 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_732a44d59c35aeb3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_74bf5d2a6cfe195c (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_74bf5d2a6cfe195c := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_74bf5d2a6cfe195c
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_782b8628944ba11a (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_782b8628944ba11a := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_782b8628944ba11a
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_7e97fa1e73481f2d (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_7e97fa1e73481f2d := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_7e97fa1e73481f2d
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_81a0b83ef7c202d4 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_81a0b83ef7c202d4 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_81a0b83ef7c202d4
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_9b436b8dcf826854 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_9b436b8dcf826854 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_9b436b8dcf826854
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_a0df5130cffc6ec3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_a0df5130cffc6ec3 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_a0df5130cffc6ec3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_aae6422db875ace5 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_aae6422db875ace5 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_aae6422db875ace5
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_ab00b8f6b1bf63cc (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_ab00b8f6b1bf63cc := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_ab00b8f6b1bf63cc
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_b7d3a0a1687ee605 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_b7d3a0a1687ee605 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_b7d3a0a1687ee605
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_d41ce14d142d5fc9 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_d41ce14d142d5fc9 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_d41ce14d142d5fc9
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegRead_d6acb1282794050a (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegRead_d6acb1282794050a := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegRead_d6acb1282794050a
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_0d601db72f451078 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_0d601db72f451078 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_0d601db72f451078
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_18462f760618e8fe (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_18462f760618e8fe := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_18462f760618e8fe
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_1c79cf637de59bc4 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_1c79cf637de59bc4 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_1c79cf637de59bc4
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_26c799c330f26506 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_26c799c330f26506 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_26c799c330f26506
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_2c96fce13ad4bca3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_2c96fce13ad4bca3 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_2c96fce13ad4bca3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_3550aa3a97d9acb5 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_3550aa3a97d9acb5 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_3550aa3a97d9acb5
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_3d5a9e41f298edee (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_3d5a9e41f298edee := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_3d5a9e41f298edee
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_3fb61300ed3d0b2e (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_3fb61300ed3d0b2e := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_3fb61300ed3d0b2e
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_5874322f7df6e594 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_5874322f7df6e594 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_5874322f7df6e594
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_6b9bd001fa5472bf (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_6b9bd001fa5472bf := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_6b9bd001fa5472bf
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_8596ad7b1510b4d0 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_8596ad7b1510b4d0 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_8596ad7b1510b4d0
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_99531412fe248a70 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_99531412fe248a70 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_99531412fe248a70
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_9a01e4eef27687e1 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_9a01e4eef27687e1 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_9a01e4eef27687e1
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_b844eaa7818871c4 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_b844eaa7818871c4 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_b844eaa7818871c4
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_bbc38f4d76601b93 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_bbc38f4d76601b93 := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_bbc38f4d76601b93
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWCR_EL1_SysRegWrite_f25a750222e0315f (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWCR_EL1_SysRegWrite_f25a750222e0315f := by
-  intros; g_unfoldF DBGWCR_EL1_SysRegWrite_f25a750222e0315f
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegRead_06f47f0db897fdec (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_06f47f0db897fdec := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_06f47f0db897fdec
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_19cc269e021d29f0 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_19cc269e021d29f0 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_19cc269e021d29f0
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_27540f902a0177f1 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_27540f902a0177f1 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_27540f902a0177f1
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_3ad260c7658f264f (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_3ad260c7658f264f := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_3ad260c7658f264f
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_419765ae001a7669 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_419765ae001a7669 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_419765ae001a7669
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_469f2550ef085d68 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_469f2550ef085d68 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_469f2550ef085d68
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_695a90ac9c89a050 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_695a90ac9c89a050 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_695a90ac9c89a050
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_bfffa222b59a2eac (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_bfffa222b59a2eac := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_bfffa222b59a2eac
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegRead_fae261a7c3341309 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% X_set)
-    (h4 : g_respF% HaveEL)
-    (h5 : g_respF% HaltingAllowed)
-    (h6 : g_respF% AArch64_SystemAccessTrap)
-    (h7 : g_respF% EL2Enabled)
-    (h8 : g_respF% IsFeatureImplemented)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegRead_fae261a7c3341309 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegRead_fae261a7c3341309
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
-    7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4,
-    6, 4, 7, 6, 52, 6, 4, 4, 6, 52, 4, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4,
-    7, 6, 52, 6, 4, 4, 6, 52, 4, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_0e74b22895679043 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_0e74b22895679043 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_0e74b22895679043
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_11bcd12fdb930549 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_11bcd12fdb930549 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_11bcd12fdb930549
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_1e44505a2360dca7 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_1e44505a2360dca7 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_1e44505a2360dca7
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_1fb1fea2e690a0e3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_1fb1fea2e690a0e3 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_1fb1fea2e690a0e3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_23079da74592c125 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_23079da74592c125 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_23079da74592c125
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_4c12a1266354ed31 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_4c12a1266354ed31 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_4c12a1266354ed31
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_5c185ce0c31c928c (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_5c185ce0c31c928c := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_5c185ce0c31c928c
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_7c615d5af77d3ffb (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_7c615d5af77d3ffb := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_7c615d5af77d3ffb
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_91254f0a6285bce0 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_91254f0a6285bce0 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_91254f0a6285bce0
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_9a9c86f74847526f (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_9a9c86f74847526f := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_9a9c86f74847526f
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_b09d023fdf3ab695 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_b09d023fdf3ab695 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_b09d023fdf3ab695
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_c2a564a92621de17 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_c2a564a92621de17 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_c2a564a92621de17
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_c31d1fb9ddb2a17a (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_c31d1fb9ddb2a17a := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_c31d1fb9ddb2a17a
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_e3e0a8c119a9f320 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_e3e0a8c119a9f320 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_e3e0a8c119a9f320
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_f3a1e531b8f544ee (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_f3a1e531b8f544ee := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_f3a1e531b8f544ee
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DBGWVR_EL1_SysRegWrite_fdd8c8e27256c2b3 (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% EffectiveMDSELR_EL1_BANK)
-    (h2 : g_respF% Halt)
-    (h3 : g_respF% HaveEL)
-    (h4 : g_respF% HaltingAllowed)
-    (h5 : g_respF% AArch64_SystemAccessTrap)
-    (h6 : g_respF% EL2Enabled)
-    (h7 : g_respF% IsFeatureImplemented)
-    (h8 : g_respF% X_read)
-    (h9 : g_respF% Halted)
-    (h10 : g_respF% __IMPDEF_boolean)
-    : g_respF% DBGWVR_EL1_SysRegWrite_fdd8c8e27256c2b3 := by
-  intros; g_unfoldF DBGWVR_EL1_SysRegWrite_fdd8c8e27256c2b3
-  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 4, 2, 6, 6, 4, 6, 1, 2, 0, 7, 1,
-    6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 18, 7, 18, 7, 6, 6, 4, 2, 0, 6, 1,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
-    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 7, 4, 6, 6, 4,
-    1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52,
-    6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6,
-    1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 7, 6, 6, 52, 6, 1, 2, 0, 1, 7, 6, 4,
-    3, 6, 1, 3, 7, 4, 6, 4, 7, 6, 52, 6, 4, 6, 4, 5, 6, 52, 6, 4, 5, 1]
-
-theorem DCInstNeedsTranslation (L : FLaws)
-    (h0 : g_respF% __IMPDEF_boolean)
-    : g_respF% DCInstNeedsTranslation := by
-  intros; g_unfoldF DCInstNeedsTranslation
-  g_replay #[7, 1, 7, 1, 6, 52, 7, 6, 4, 1, 6, 6, 52, 6, 1, 1, 7, 6, 4, 1, 1]
-
-theorem DCPSInstruction (L : FLaws)
-    (h0 : g_respF% CurrentSecurityState)
-    (h1 : g_respF% HaveSME)
-    (h2 : g_respF% DLR_write)
-    (h3 : g_respF% DSPSR_write)
-    (h4 : g_respF% HSR_write)
-    (h5 : g_respF% EDSCR_read)
-    (h6 : g_respF% AArch32_WriteMode)
-    (h7 : g_respF% SCTLR_read__2)
-    (h8 : g_respF% ESR_set__1)
-    (h9 : g_respF% HaveDoubleFaultExt)
-    (h10 : g_respF% Unreachable)
-    (h11 : g_respF% HaveEL)
-    (h12 : g_respF% ELUsingAArch32)
-    (h13 : g_respF% ResetSVEState)
-    (h14 : g_respF% HavePANExt)
-    (h15 : g_respF% UsingAArch32)
-    (h16 : g_respF% LR_write)
-    (h17 : g_respF% MaybeZeroSVEUppers)
-    (h18 : g_respF% EL2Enabled)
-    (h19 : g_respF% HaveGCS)
-    (h20 : g_respF% ConstrainUnpredictableBool)
-    (h21 : g_respF% HaveIESB)
-    (h22 : g_respF% UpdateEDSCRFields)
-    (h23 : g_respF% HaveUAOExt)
-    (h24 : g_respF% __UNKNOWN_bits)
-    (h25 : g_respF% IsSecureEL2Enabled)
-    (h26 : g_respF% HaveMTEExt)
-    (h27 : g_respF% SCTLR_read__1)
-    (h28 : g_respF% ELR_hyp_write)
-    (h29 : g_respF% EffectiveEA)
-    (h30 : g_respF% AArch64_MaybeZeroRegisterUppers)
-    (h31 : g_respF% SPSR_set)
-    (h32 : g_respF% ELR_set__1)
-    : g_respF% DCPSInstruction := by
-  intros; g_unfoldF DCPSInstruction
-  g_replay #[6, 6, 54, 55, 2, 6, 6, 54, 55, 2, 6, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 6, 4, 1,
-    1, 7, 6, 52, 2, 1, 6, 6, 4, 7, 6, 52, 1, 1, 7, 18, 1, 7, 6, 4, 7, 18, 6, 6, 52, 6, 1, 7, 6, 4,
-    1, 1, 7, 1, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 18, 1, 7, 6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 7, 18, 1,
-    6, 4, 1, 6, 4, 2, 6, 4, 2, 0, 6, 4, 6, 6, 4, 7, 6, 4, 1, 1, 6, 6, 4, 7, 6, 4, 1, 1, 6, 7, 7, 1,
-    6, 4, 6, 1, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 1, 6, 4, 2, 2, 1, 7, 6, 6, 52, 2,
-    0, 6, 4, 6, 61, 2, 2, 0, 2, 0, 6, 4, 6, 4, 6, 52, 6, 4, 6, 5, 6, 4, 6, 4, 6, 4, 4, 7, 6, 6, 4,
-    6, 4, 6, 4, 4, 3, 6, 6, 4, 4, 3, 7, 6, 6, 4, 6, 6, 4, 7, 6, 4, 1, 1, 7, 6, 52, 5, 1, 3, 6, 7,
-    4, 7, 6, 4, 6, 4, 7, 7, 6, 52, 5, 6, 4, 7, 6, 52, 5, 1, 1, 1, 3, 7, 6, 6, 52, 5, 3, 3, 3, 6, 6,
-    4, 2, 0, 6, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1, 3, 2, 0, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52,
-    6, 5, 6, 6, 4, 7, 2, 0, 7, 1, 2, 0, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6,
-    52, 1, 3, 6, 1, 3, 7, 6, 6, 52, 1, 3, 6, 1, 3, 1, 2, 0, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6,
-    4, 6, 5, 6, 4, 6, 5, 6, 4, 2, 0, 6, 4, 2, 0, 6, 4, 7, 6, 52, 5, 1, 7, 6, 6, 52, 5, 3, 3, 7, 6,
-    6, 52, 5, 3, 3, 7, 6, 6, 52, 5, 3, 3, 7, 6, 4, 3, 6, 4, 3, 7, 6, 4, 3, 3, 3]
-
-theorem DCZID_EL0_SysRegRead_9bb2971f34b1558f (L : FLaws)
-    (h0 : g_respF% X_set)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    : g_respF% DCZID_EL0_SysRegRead_9bb2971f34b1558f := by
-  intros; g_unfoldF DCZID_EL0_SysRegRead_9bb2971f34b1558f
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3,
-    6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2,
-    0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 52, 4, 7, 6, 52, 4,
-    7, 6, 52, 4, 1]
-
-theorem DC_CGDSW_SysOpsWrite_928589dc16baf135 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGDSW_SysOpsWrite_928589dc16baf135 := by
-  intros; g_unfoldF DC_CGDSW_SysOpsWrite_928589dc16baf135
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 := by
-  intros; g_unfoldF DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 := by
-  intros; g_unfoldF DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f := by
-  intros; g_unfoldF DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CGSW_SysOpsWrite_1f93959761278ed4 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGSW_SysOpsWrite_1f93959761278ed4 := by
-  intros; g_unfoldF DC_CGSW_SysOpsWrite_1f93959761278ed4
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CGVAC_SysOpsWrite_c31db9a0c232aa17 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGVAC_SysOpsWrite_c31db9a0c232aa17 := by
-  intros; g_unfoldF DC_CGVAC_SysOpsWrite_c31db9a0c232aa17
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CGVADP_SysOpsWrite_6e93030bf0a27352 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGVADP_SysOpsWrite_6e93030bf0a27352 := by
-  intros; g_unfoldF DC_CGVADP_SysOpsWrite_6e93030bf0a27352
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CGVAP_SysOpsWrite_884677eb0934135e (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CGVAP_SysOpsWrite_884677eb0934135e := by
-  intros; g_unfoldF DC_CGVAP_SysOpsWrite_884677eb0934135e
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CIGDPAE_SysOpsWrite_8bfd8283adbf50a4 (L : FLaws)
-    (h0 : g_respF% IsCurrentSecurityState)
-    (h1 : g_respF% AArch64_DC)
-    (h2 : g_respF% X_read)
-    : g_respF% DC_CIGDPAE_SysOpsWrite_8bfd8283adbf50a4 := by
-  intros; g_unfoldF DC_CIGDPAE_SysOpsWrite_8bfd8283adbf50a4
-  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 6, 4, 7, 18, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CIGDPAPA_SysOpsWrite_04c6858387bf2414 (L : FLaws)
-    (h0 : g_respF% X_read)
-    : g_respF% DC_CIGDPAPA_SysOpsWrite_04c6858387bf2414 := by
-  intros; g_unfoldF DC_CIGDPAPA_SysOpsWrite_04c6858387bf2414
-  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 1, 1]
-
-theorem DC_CIGDSW_SysOpsWrite_b520ae0cd5c0ff01 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CIGDSW_SysOpsWrite_b520ae0cd5c0ff01 := by
-  intros; g_unfoldF DC_CIGDSW_SysOpsWrite_b520ae0cd5c0ff01
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f := by
-  intros; g_unfoldF DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CIGSW_SysOpsWrite_72fc6e114637ba18 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CIGSW_SysOpsWrite_72fc6e114637ba18 := by
-  intros; g_unfoldF DC_CIGSW_SysOpsWrite_72fc6e114637ba18
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CIGVAC_SysOpsWrite_8404661bd642a412 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CIGVAC_SysOpsWrite_8404661bd642a412 := by
-  intros; g_unfoldF DC_CIGVAC_SysOpsWrite_8404661bd642a412
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CIPAE_SysOpsWrite_ab72a0dcf6c65302 (L : FLaws)
-    (h0 : g_respF% IsCurrentSecurityState)
-    (h1 : g_respF% AArch64_DC)
-    (h2 : g_respF% X_read)
-    : g_respF% DC_CIPAE_SysOpsWrite_ab72a0dcf6c65302 := by
-  intros; g_unfoldF DC_CIPAE_SysOpsWrite_ab72a0dcf6c65302
-  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 6, 4, 7, 18, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CIPAPA_SysOpsWrite_bec4067ecaf3ce6b (L : FLaws)
-    (h0 : g_respF% X_read)
-    : g_respF% DC_CIPAPA_SysOpsWrite_bec4067ecaf3ce6b := by
-  intros; g_unfoldF DC_CIPAPA_SysOpsWrite_bec4067ecaf3ce6b
-  g_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 1, 1]
-
-theorem DC_CISW_SysOpsWrite_b065e0cdcdd8276d (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CISW_SysOpsWrite_b065e0cdcdd8276d := by
-  intros; g_unfoldF DC_CISW_SysOpsWrite_b065e0cdcdd8276d
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CIVAC_SysOpsWrite_aa1291714e4724c8 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CIVAC_SysOpsWrite_aa1291714e4724c8 := by
-  intros; g_unfoldF DC_CIVAC_SysOpsWrite_aa1291714e4724c8
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CSW_SysOpsWrite_5e3c21c77aa230fd (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CSW_SysOpsWrite_5e3c21c77aa230fd := by
-  intros; g_unfoldF DC_CSW_SysOpsWrite_5e3c21c77aa230fd
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_CVAC_SysOpsWrite_a3e7839db596aa73 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CVAC_SysOpsWrite_a3e7839db596aa73 := by
-  intros; g_unfoldF DC_CVAC_SysOpsWrite_a3e7839db596aa73
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CVADP_SysOpsWrite_2fe8e7b346963113 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CVADP_SysOpsWrite_2fe8e7b346963113 := by
-  intros; g_unfoldF DC_CVADP_SysOpsWrite_2fe8e7b346963113
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CVAP_SysOpsWrite_6979d303ac43aa55 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CVAP_SysOpsWrite_6979d303ac43aa55 := by
-  intros; g_unfoldF DC_CVAP_SysOpsWrite_6979d303ac43aa55
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_CVAU_SysOpsWrite_994be56e554e4f7c (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_CVAU_SysOpsWrite_994be56e554e4f7c := by
-  intros; g_unfoldF DC_CVAU_SysOpsWrite_994be56e554e4f7c
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6,
-    6, 6, 4, 7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52,
-    6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4,
-    2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6,
-    6, 4, 1, 7, 4, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6,
-    4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_GVA_SysOpsWrite_26c60f1734aa9835 (L : FLaws)
-    (h0 : g_respF% AArch64_MemZero)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_GVA_SysOpsWrite_26c60f1734aa9835 := by
-  intros; g_unfoldF DC_GVA_SysOpsWrite_26c60f1734aa9835
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_GZVA_SysOpsWrite_6a4bc458b38a36cd (L : FLaws)
-    (h0 : g_respF% AArch64_MemZero)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_GZVA_SysOpsWrite_6a4bc458b38a36cd := by
-  intros; g_unfoldF DC_GZVA_SysOpsWrite_6a4bc458b38a36cd
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DC_IGDSW_SysOpsWrite_ad0a1d536c426f1f (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_IGDSW_SysOpsWrite_ad0a1d536c426f1f := by
-  intros; g_unfoldF DC_IGDSW_SysOpsWrite_ad0a1d536c426f1f
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_IGDVAC_SysOpsWrite_2b2dc8b1efa4218a (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_IGDVAC_SysOpsWrite_2b2dc8b1efa4218a := by
-  intros; g_unfoldF DC_IGDVAC_SysOpsWrite_2b2dc8b1efa4218a
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_IGSW_SysOpsWrite_b40e0b982eab4603 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_IGSW_SysOpsWrite_b40e0b982eab4603 := by
-  intros; g_unfoldF DC_IGSW_SysOpsWrite_b40e0b982eab4603
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_IGVAC_SysOpsWrite_79e5a655957681f5 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_IGVAC_SysOpsWrite_79e5a655957681f5 := by
-  intros; g_unfoldF DC_IGVAC_SysOpsWrite_79e5a655957681f5
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_ISW_SysOpsWrite_d415f7441de61c87 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_ISW_SysOpsWrite_d415f7441de61c87 := by
-  intros; g_unfoldF DC_ISW_SysOpsWrite_d415f7441de61c87
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_IVAC_SysOpsWrite_9a59a62370daa1c9 (L : FLaws)
-    (h0 : g_respF% AArch64_DC)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_IVAC_SysOpsWrite_9a59a62370daa1c9 := by
-  intros; g_unfoldF DC_IVAC_SysOpsWrite_9a59a62370daa1c9
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2,
-    0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4,
-    4, 1]
-
-theorem DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc (L : FLaws)
-    (h0 : g_respF% AArch64_MemZero)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc := by
-  intros; g_unfoldF DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52,
-    1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3,
-    6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6, 4, 4, 1]
-
-theorem DFAR_NS_write (L : FLaws)
-    : g_respF% DFAR_NS_write := by
-  intros; g_unfoldF DFAR_NS_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DFAR_S_write (L : FLaws)
-    (h0 : g_respF% HDFAR_read)
-    (h1 : g_respF% HDFAR_write)
-    : g_respF% DFAR_S_write := by
-  intros; g_unfoldF DFAR_S_write
-  g_replay #[2, 6, 4, 6, 4, 5]
-
-theorem DFAR_write (L : FLaws)
-    (h0 : g_respF% CurrentSecurityState)
-    (h1 : g_respF% DFAR_S_write)
-    (h2 : g_respF% DFAR_NS_write)
-    (h3 : g_respF% ELUsingAArch32)
-    : g_respF% DFAR_write := by
-  intros; g_unfoldF DFAR_write
-  g_replay #[2, 6, 6, 4, 7, 6, 4, 1, 1, 7, 4, 4]
-
-theorem DFSR_NS_read (L : FLaws)
-    : g_respF% DFSR_NS_read := by
-  intros; g_unfoldF DFSR_NS_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DFSR_NS_write (L : FLaws)
-    : g_respF% DFSR_NS_write := by
-  intros; g_unfoldF DFSR_NS_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DFSR_read (L : FLaws)
-    (h0 : g_respF% CurrentSecurityState)
-    (h1 : g_respF% undefined_DFSR_Type)
-    (h2 : g_respF% DFSR_NS_read)
-    (h3 : g_respF% ELUsingAArch32)
-    : g_respF% DFSR_read := by
-  intros; g_unfoldF DFSR_read
-  g_replay #[6, 6, 54, 4, 6, 6, 4, 7, 6, 4, 1, 1, 7, 52, 4]
-
-theorem DFSR_write (L : FLaws)
-    (h0 : g_respF% CurrentSecurityState)
-    (h1 : g_respF% DFSR_NS_write)
-    (h2 : g_respF% ELUsingAArch32)
-    : g_respF% DFSR_write := by
-  intros; g_unfoldF DFSR_write
-  g_replay #[2, 6, 6, 4, 7, 6, 4, 1, 1, 7, 5, 4]
-
-theorem DISR_read (L : FLaws)
-    : g_respF% DISR_read := by
-  intros; g_unfoldF DISR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DISR_write (L : FLaws)
-    : g_respF% DISR_write := by
-  intros; g_unfoldF DISR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DIT_SysRegRead_80b5d608e76aa495 (L : FLaws)
-    (h0 : g_respF% X_set)
-    : g_respF% DIT_SysRegRead_80b5d608e76aa495 := by
-  intros; g_unfoldF DIT_SysRegRead_80b5d608e76aa495
-  g_replay #[6, 52, 2, 7, 6, 52, 4, 7, 6, 52, 4, 7, 6, 52, 4, 7, 6, 52, 4, 1]
-
-theorem DIT_SysRegWrite_cb82290c1722296d (L : FLaws)
-    (h0 : g_respF% X_read)
-    : g_respF% DIT_SysRegWrite_cb82290c1722296d := by
-  intros; g_unfoldF DIT_SysRegWrite_cb82290c1722296d
-  g_replay #[6, 52, 2, 7, 6, 52, 6, 4, 5, 7, 6, 52, 6, 4, 5, 7, 6, 52, 6, 4, 5, 7, 6, 52, 6, 4, 5,
-    1]
-
-theorem DLR_EL0_SysRegRead_635696e4f590448d (L : FLaws)
-    (h0 : g_respF% X_set)
-    (h1 : g_respF% Halted)
-    : g_respF% DLR_EL0_SysRegRead_635696e4f590448d := by
-  intros; g_unfoldF DLR_EL0_SysRegRead_635696e4f590448d
-  g_replay #[6, 4, 7, 18, 6, 52, 4]
-
-theorem DLR_EL0_SysRegWrite_7614507cf751cf9d (L : FLaws)
-    (h0 : g_respF% X_read)
-    (h1 : g_respF% Halted)
-    : g_respF% DLR_EL0_SysRegWrite_7614507cf751cf9d := by
-  intros; g_unfoldF DLR_EL0_SysRegWrite_7614507cf751cf9d
-  g_replay #[6, 4, 7, 18, 6, 4, 5]
-
-theorem DLR_write (L : FLaws)
-    : g_respF% DLR_write := by
-  intros; g_unfoldF DLR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DRPSInstruction (L : FLaws)
-    (h0 : g_respF% HaveDoubleFaultExt)
-    (h1 : g_respF% UsingAArch32)
-    (h2 : g_respF% ConstrainUnpredictableBool)
-    (h3 : g_respF% HaveIESB)
-    (h4 : g_respF% DebugRestorePSR)
-    (h5 : g_respF% SCTLR_read__1)
-    (h6 : g_respF% EffectiveEA)
-    : g_respF% DRPSInstruction := by
-  intros; g_unfoldF DRPSInstruction
-  g_replay #[2, 6, 6, 4, 7, 6, 4, 1, 1, 6, 6, 4, 7, 6, 4, 1, 1, 6, 7, 7, 1, 6, 4, 6, 1, 2, 0, 7, 6,
-    52, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 1, 6, 4, 2, 2, 4]
-
-theorem DSPSR2_read (L : FLaws)
-    : g_respF% DSPSR2_read := by
-  intros; g_unfoldF DSPSR2_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem DSPSR2_write (L : FLaws)
-    : g_respF% DSPSR2_write := by
-  intros; g_unfoldF DSPSR2_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DSPSR_EL0_SysRegRead_e92e924519c42368 (L : FLaws)
-    (h0 : g_respF% X_set)
-    (h1 : g_respF% Halted)
-    : g_respF% DSPSR_EL0_SysRegRead_e92e924519c42368 := by
-  intros; g_unfoldF DSPSR_EL0_SysRegRead_e92e924519c42368
-  g_replay #[6, 4, 7, 18, 6, 52, 4]
-
-theorem DSPSR_EL0_SysRegWrite_2829d14e4c67df55 (L : FLaws)
-    (h0 : g_respF% X_read)
-    (h1 : g_respF% Halted)
-    : g_respF% DSPSR_EL0_SysRegWrite_2829d14e4c67df55 := by
-  intros; g_unfoldF DSPSR_EL0_SysRegWrite_2829d14e4c67df55
-  g_replay #[6, 4, 7, 18, 6, 4, 5]
-
-theorem DSPSR_write (L : FLaws)
-    : g_respF% DSPSR_write := by
-  intros; g_unfoldF DSPSR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c (L : FLaws)
-    (h0 : g_respF% AArch64_RestrictPrediction)
-    (h1 : g_respF% HaveEL)
-    (h2 : g_respF% AArch64_SystemAccessTrap)
-    (h3 : g_respF% EL2Enabled)
-    (h4 : g_respF% IsFeatureImplemented)
-    (h5 : g_respF% X_read)
-    : g_respF% DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c := by
-  intros; g_unfoldF DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c
-  g_replay #[6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 6, 6, 6, 4,
-    7, 6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6,
-    4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 6, 4,
-    2, 0, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 6, 4, 1, 7, 4, 6, 6, 4, 2, 0,
-    2, 0, 1, 7, 6, 6, 4, 6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 4, 4, 7, 6, 4, 4, 7, 6,
-    4, 4, 1]
-
-theorem DataMemoryBarrier (L : FLaws)
-    : g_respF% DataMemoryBarrier := by
-  intros; g_unfoldF DataMemoryBarrier
-  g_replay #[53]
-
-theorem DataSynchronizationBarrier (L : FLaws)
-    : g_respF% DataSynchronizationBarrier := by
-  intros; g_unfoldF DataSynchronizationBarrier
-  g_replay #[53]
-
-theorem DebugAddrTop (L : FLaws)
-    (h0 : g_respF% Have56BitVAExt)
-    (h1 : g_respF% Have52BitVAExt)
-    : g_respF% DebugAddrTop := by
-  intros; g_unfoldF DebugAddrTop
-  g_replay #[6, 4, 7, 1, 6, 4, 2, 1]
-
-theorem DebugExceptionReturnSS (L : FLaws)
-    (h0 : g_respF% AArch64_GenerateDebugExceptionsFrom)
-    (h1 : g_respF% DebugTargetFrom)
-    (h2 : g_respF% ELUsingAArch32)
-    (h3 : g_respF% UsingAArch32)
-    (h4 : g_respF% AArch32_GenerateDebugExceptions)
-    (h5 : g_respF% AArch32_GenerateDebugExceptionsFrom)
-    (h6 : g_respF% ELFromSPSR)
-    (h7 : g_respF% SecurityStateAtEL)
-    (h8 : g_respF% IllegalExceptionReturn)
-    (h9 : g_respF% AArch64_GenerateDebugExceptions)
-    (h10 : g_respF% Restarting)
-    (h11 : g_respF% Halted)
-    : g_respF% DebugExceptionReturnSS := by
-  intros; g_unfoldF DebugExceptionReturnSS
-  g_replay #[6, 6, 4, 2, 0, 7, 1, 6, 52, 1, 7, 6, 1, 3, 6, 4, 3, 6, 61, 6, 6, 54, 55, 6, 4, 6, 7,
-    1, 6, 4, 7, 4, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6, 52, 2, 1, 6, 4, 48, 48, 2, 2, 6,
-    61, 1, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 7, 1, 4, 6, 7, 4, 6, 61, 2, 4, 6, 4, 6, 6, 54, 55,
-    6, 6, 4, 6, 1, 2, 0, 6, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 61, 2, 1, 1]
-
-theorem DebugRestorePSR (L : FLaws)
-    (h0 : g_respF% DLR_write)
-    (h1 : g_respF% DSPSR_write)
-    (h2 : g_respF% SPSR_read)
-    (h3 : g_respF% UsingAArch32)
-    (h4 : g_respF% UpdateEDSCRFields)
-    (h5 : g_respF% __UNKNOWN_bits)
-    (h6 : g_respF% SetPSTATEFromPSR)
-    : g_respF% DebugRestorePSR := by
-  intros; g_unfoldF DebugRestorePSR
-  g_replay #[6, 4, 2, 0, 4, 7, 6, 6, 4, 6, 4, 6, 4, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52,
-    6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6,
-    5, 6, 52, 6, 5, 6, 4, 6, 4, 6, 4, 4, 3, 6, 6, 4, 6, 4, 6, 4, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52,
-    6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 4, 6, 5,
-    6, 4, 5, 3]
-
-theorem DebugTarget (L : FLaws)
-    (h0 : g_respF% CurrentSecurityState)
-    (h1 : g_respF% DebugTargetFrom)
-    : g_respF% DebugTarget := by
-  intros; g_unfoldF DebugTarget
-  g_replay #[6, 4, 4]
-
-theorem DebugTargetFrom (L : FLaws)
-    (h0 : g_respF% HaveSecureEL2Ext)
-    (h1 : g_respF% HCR_read)
+    : g_respF% BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 := by
+  intros; g_unfoldF BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+
+theorem BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
     (h2 : g_respF% HaveEL)
-    (h3 : g_respF% ELUsingAArch32)
-    (h4 : g_respF% HDCR_read)
-    (h5 : g_respF% HaveAArch64)
-    : g_respF% DebugTargetFrom := by
-  intros; g_unfoldF DebugTargetFrom
-  g_replay #[6, 6, 54, 55, 6, 6, 4, 7, 7, 1, 6, 4, 7, 6, 4, 6, 1, 7, 1, 6, 52, 1, 1, 1, 6, 7, 6, 4,
-    7, 6, 4, 6, 1, 7, 1, 6, 4, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 6, 6, 54, 55, 7, 1, 6, 6, 4, 2,
-    0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 1]
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 := by
+  intros; g_unfoldF BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
 
-theorem DecodeBitMasks (L : FLaws)
-    : g_respF% DecodeBitMasks := by
-  intros; g_unfoldF DecodeBitMasks
-  g_replay #[2, 2, 0, 6, 61, 6, 61, 2, 2, 0, 2, 2, 2, 2, 2, 6, 61, 2, 6, 61, 2, 6, 61, 2, 2, 1, 7,
-    6, 18, 3, 3, 7, 6, 18, 3, 3]
-
-theorem DecodeDevice (L : FLaws)
-    (h0 : g_respF% undefined_DeviceType)
-    : g_respF% DecodeDevice := by
-  intros; g_unfoldF DecodeDevice
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0,
-    6, 54, 4]
-
-theorem DecodeGPTBlock (L : FLaws)
-    (h0 : g_respF% GPIValid)
-    (h1 : g_respF% GPTL0Size)
-    (h2 : g_respF% undefined_GPTEntry)
-    (h3 : g_respF% __UNKNOWN_GPTEntry)
-    : g_respF% DecodeGPTBlock := by
-  intros; g_unfoldF DecodeGPTBlock
-  g_replay #[6, 61, 6, 6, 54, 4, 7, 6, 4, 1, 6, 4, 7, 6, 4, 1, 2, 2, 2, 6, 4, 2, 1]
-
-theorem DecodeGPTContiguous (L : FLaws)
-    (h0 : g_respF% GPIValid)
-    (h1 : g_respF% undefined_GPTEntry)
-    (h2 : g_respF% __UNKNOWN_GPTEntry)
-    : g_respF% DecodeGPTContiguous := by
-  intros; g_unfoldF DecodeGPTContiguous
-  g_replay #[49, 28, 37, 61, 28, 28, 37, 54, 37, 4, 29, 31, 2, 28, 37, 4, 29, 31, 2, 28, 48, 48,
-    70, 30, 71, 47, 47, 31, 30, 71, 47, 47, 31, 30, 71, 47, 47, 31, 0, 28, 37, 4, 28, 50, 31, 2, 31]
-
-theorem DecodeGPTGranules (L : FLaws)
-    (h0 : g_respF% GPIValid)
-    (h1 : g_respF% undefined_GPTEntry)
-    : g_respF% DecodeGPTGranules := by
-  intros; g_unfoldF DecodeGPTGranules
-  g_replay #[49, 28, 28, 37, 54, 37, 4, 2, 2, 28, 2, 28, 45, 28, 37, 4, 29, 28, 50, 2, 31, 2, 31,
-    2, 31, 2, 2, 2, 2, 31]
-
-theorem DecodeGPTTable (L : FLaws)
-    (h0 : g_respF% undefined_GPTTable)
-    (h1 : g_respF% AbovePPS)
-    (h2 : g_respF% GPTL0Size)
-    (h3 : g_respF% __UNKNOWN_GPTTable)
-    : g_respF% DecodeGPTTable := by
-  intros; g_unfoldF DecodeGPTTable
-  g_replay #[6, 61, 6, 6, 54, 4, 7, 6, 4, 1, 6, 4, 2, 2, 2, 7, 6, 4, 1, 2, 6, 4, 7, 6, 4, 1, 1]
-
-theorem DecodeLDFAttr (L : FLaws)
-    (h0 : g_respF% Unreachable)
-    (h1 : g_respF% undefined_MemAttrHints)
-    : g_respF% DecodeLDFAttr := by
-  intros; g_unfoldF DecodeLDFAttr
-  g_replay #[6, 6, 54, 4, 6, 7, 2, 1, 7, 2, 1, 7, 2, 1, 6, 4, 1, 2, 2, 1]
-
-theorem DecodePASpace (L : FLaws)
-    (h0 : g_respF% undefined_PASpace)
-    : g_respF% DecodePASpace := by
-  intros; g_unfoldF DecodePASpace
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0,
-    6, 54, 4]
-
-theorem DecodePGS (L : FLaws)
-    (h0 : g_respF% undefined_PGSe)
-    (h1 : g_respF% Unreachable)
-    : g_respF% DecodePGS := by
-  intros; g_unfoldF DecodePGS
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 6, 54, 4]
-
-theorem DecodePPS (L : FLaws)
-    (h0 : g_respF% Unreachable)
-    : g_respF% DecodePPS := by
-  intros; g_unfoldF DecodePPS
-  g_replay #[6, 52, 48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47,
-    47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 6, 54, 55]
-
-theorem DecodePredCount (L : FLaws)
-    (h0 : g_respF% CurrentVL_read)
-    (h1 : g_respF% FloorPow2)
-    : g_respF% DecodePredCount := by
-  intros; g_unfoldF DecodePredCount
-  g_replay #[6, 4, 2, 6, 6, 54, 55, 6, 48, 48, 70, 11, 71, 47, 47, 6, 4, 1, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11,
-    71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0,
-    1, 2, 1]
-
-theorem DecodeRegExtend (L : FLaws)
-    (h0 : g_respF% undefined_ExtendType)
-    : g_respF% DecodeRegExtend := by
-  intros; g_unfoldF DecodeRegExtend
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1,
-    11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 54, 4]
-
-theorem DecodeSDFAttr (L : FLaws)
-    (h0 : g_respF% undefined_MemAttrHints)
-    : g_respF% DecodeSDFAttr := by
-  intros; g_unfoldF DecodeSDFAttr
-  g_replay #[6, 6, 54, 4, 2, 2, 1]
-
-theorem DecodeSW (L : FLaws)
-    (h0 : g_respF% GetCacheInfo)
-    : g_respF% DecodeSW := by
-  intros; g_unfoldF DecodeSW
-  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 4, 48, 48, 2, 2, 2, 2, 1]
-
-theorem DecodeShareability (L : FLaws)
-    (h0 : g_respF% undefined_Shareability)
-    (h1 : g_respF% ConstrainUnpredictable)
-    : g_respF% DecodeShareability := by
-  intros; g_unfoldF DecodeShareability
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0, 6, 4, 48, 48, 6,
-    54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48,
-    6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4,
-    48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 1, 48, 1, 48, 1, 48,
-    6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4, 48, 6, 54, 4]
-
-theorem DecodeShift (L : FLaws)
-    (h0 : g_respF% undefined_ShiftType)
-    : g_respF% DecodeShift := by
-  intros; g_unfoldF DecodeShift
-  g_replay #[48, 70, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 11, 71, 47, 47, 1, 0,
-    6, 54, 4]
-
-theorem DefaultMPAMinfo (L : FLaws)
-    (h0 : g_respF% undefined_MPAMinfo)
-    : g_respF% DefaultMPAMinfo := by
-  intros; g_unfoldF DefaultMPAMinfo
-  g_replay #[6, 6, 54, 4, 2, 2, 2, 1]
-
-theorem DoubleLockStatus (L : FLaws)
-    (h0 : g_respF% ELUsingAArch32)
-    (h1 : g_respF% HaveDoubleLock)
-    (h2 : g_respF% DBGPRCR_read)
-    (h3 : g_respF% DBGOSDLR_read)
-    (h4 : g_respF% Halted)
-    : g_respF% DoubleLockStatus := by
-  intros; g_unfoldF DoubleLockStatus
-  g_replay #[6, 4, 7, 1, 6, 4, 7, 6, 4, 6, 1, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 6,
-    52, 6, 1, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3]
-
-theorem EDECCR_read (L : FLaws)
-    : g_respF% EDECCR_read := by
-  intros; g_unfoldF EDECCR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem EDECCR_write (L : FLaws)
-    : g_respF% EDECCR_write := by
-  intros; g_unfoldF EDECCR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem EDSCR2_read (L : FLaws)
-    : g_respF% EDSCR2_read := by
-  intros; g_unfoldF EDSCR2_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem EDSCR2_write (L : FLaws)
-    : g_respF% EDSCR2_write := by
-  intros; g_unfoldF EDSCR2_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem EDSCR_read (L : FLaws)
-    : g_respF% EDSCR_read := by
-  intros; g_unfoldF EDSCR_read
-  g_replay #[6, 52, 6, 52, 2, 1]
-
-theorem EDSCR_write (L : FLaws)
-    : g_respF% EDSCR_write := by
-  intros; g_unfoldF EDSCR_write
-  g_replay #[2, 6, 52, 6, 5, 5]
-
-theorem EL2Enabled (L : FLaws)
-    (h0 : g_respF% HaveEL)
-    (h1 : g_respF% SCR_GEN_read)
-    (h2 : g_respF% IsSecureEL2Enabled)
-    : g_respF% EL2Enabled := by
-  intros; g_unfoldF EL2Enabled
-  g_replay #[6, 4, 7, 6, 4, 6, 1, 2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 4, 1, 3, 1]
-
-theorem EL3SDDUndef (L : FLaws)
+theorem BRBINFINJ_EL1_SysRegWrite_9211713f1bfc2916 (L : FLaws)
     (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% Halted)
-    : g_respF% EL3SDDUndef := by
-  intros; g_unfoldF EL3SDDUndef
-  g_replay #[6, 4, 7, 6, 4, 1, 1]
-
-theorem EL3SDDUndefPriority (L : FLaws)
-    (h0 : g_respF% EDSCR_read)
-    (h1 : g_respF% Halted)
-    (h2 : g_respF% __IMPDEF_boolean)
-    : g_respF% EL3SDDUndefPriority := by
-  intros; g_unfoldF EL3SDDUndefPriority
-  g_replay #[6, 4, 2, 0, 7, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3]
-
-theorem ELFromM32 (L : FLaws)
-    (h0 : g_respF% EffectiveSCR_EL3_NS)
-    (h1 : g_respF% BadMode)
-    (h2 : g_respF% HaveEL)
-    (h3 : g_respF% EffectiveSCR_EL3_NSE)
-    (h4 : g_respF% SCR_GEN_read)
-    (h5 : g_respF% __UNKNOWN_bits)
-    (h6 : g_respF% HaveRME)
-    (h7 : g_respF% HaveAArch64)
-    : g_respF% ELFromM32 := by
-  intros; g_unfoldF ELFromM32
-  g_replay #[6, 6, 54, 55, 6, 4, 2, 6, 4, 6, 4, 2, 2, 6, 7, 2, 1, 7, 2, 1, 7, 6, 6, 4, 2, 0, 7, 6,
-    52, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 2, 1, 7, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1,
-    3, 6, 1, 3, 2, 2, 1, 7, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 2, 1, 7,
-    6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 2, 1, 7, 6, 6, 4, 2, 0, 7, 6, 52,
-    1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 2, 1, 7, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3,
-    6, 1, 3, 2, 2, 1, 48, 48, 1, 48, 48, 6, 2, 0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 6, 7, 1, 6,
-    2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 2, 1, 6, 7, 4, 1, 2, 1]
-
-theorem ELFromSPSR (L : FLaws)
-    (h0 : g_respF% EffectiveSCR_EL3_NS)
     (h1 : g_respF% HaveEL)
-    (h2 : g_respF% ELFromM32)
-    (h3 : g_respF% EffectiveSCR_EL3_NSE)
-    (h4 : g_respF% __UNKNOWN_bits)
-    (h5 : g_respF% IsSecureEL2Enabled)
-    (h6 : g_respF% HaveRME)
-    (h7 : g_respF% HaveAArch64)
-    (h8 : g_respF% HaveAArch32)
-    : g_respF% ELFromSPSR := by
-  intros; g_unfoldF ELFromSPSR
-  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 7, 2, 6, 4, 6, 4, 2, 6, 4, 6, 7, 1, 6, 4,
-    7, 1, 7, 1, 7, 1, 6, 6, 4, 6, 1, 1, 7, 1, 6, 2, 0, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3, 6,
-    1, 3, 7, 6, 4, 3, 6, 1, 3, 2, 1, 1, 6, 4, 7, 6, 4, 48, 48, 2, 2, 1, 2, 1, 48, 48, 6, 7, 4, 1,
-    2, 1]
+    (h2 : g_respF% AArch64_SystemAccessTrap)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% IsFeatureImplemented)
+    (h5 : g_respF% X_read)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __set_BRBINFINJ_EL1)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINFINJ_EL1_SysRegWrite_9211713f1bfc2916 := by
+  intros; g_unfoldF BRBINFINJ_EL1_SysRegWrite_9211713f1bfc2916
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 4, 7, 6, 4, 4, 1]
 
-theorem ELIsInHost (L : FLaws)
-    (h0 : g_respF% Unreachable)
-    (h1 : g_respF% ELUsingAArch32)
-    (h2 : g_respF% EL2Enabled)
-    (h3 : g_respF% HaveVirtHostExt)
-    : g_respF% ELIsInHost := by
-  intros; g_unfoldF ELIsInHost
-  g_replay #[6, 6, 4, 6, 1, 7, 1, 4, 7, 1, 2, 7, 1, 7, 6, 4, 7, 6, 52, 1, 1, 7, 1, 7, 6, 4, 7, 6,
-    52, 6, 52, 1, 1, 6, 4, 6, 54, 55]
+theorem BRBINF_EL1_SysRegRead_004189f53be4d3aa (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_004189f53be4d3aa := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_004189f53be4d3aa
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_059543eab5e966b1 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_059543eab5e966b1 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_059543eab5e966b1
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_06cfcedba145d8be (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_06cfcedba145d8be := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_06cfcedba145d8be
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_0b0a91ffc847ffa1 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_0b0a91ffc847ffa1 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_0b0a91ffc847ffa1
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_0dff5d276a18ac1b (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_0dff5d276a18ac1b := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_0dff5d276a18ac1b
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_1238ef792e876294 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_1238ef792e876294 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_1238ef792e876294
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_12a374a1337f2158 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_12a374a1337f2158 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_12a374a1337f2158
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_167b0f9ad00f744c (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_167b0f9ad00f744c := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_167b0f9ad00f744c
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_2c600906402c2b67 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_2c600906402c2b67 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_2c600906402c2b67
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_48bbd285cc41ccf1 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_48bbd285cc41ccf1 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_48bbd285cc41ccf1
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_4ae3373d3e11ea10 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_4ae3373d3e11ea10 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_4ae3373d3e11ea10
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_5328c51266b81007 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_5328c51266b81007 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_5328c51266b81007
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_5d1dd861f0ff77ac (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_5d1dd861f0ff77ac := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_5d1dd861f0ff77ac
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_68f733837a85950e (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_68f733837a85950e := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_68f733837a85950e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_6c58e23173be8c63 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_6c58e23173be8c63 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_6c58e23173be8c63
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_76723f8ffeba3316 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_76723f8ffeba3316 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_76723f8ffeba3316
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_923e32fe7fade07e (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_923e32fe7fade07e := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_923e32fe7fade07e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_956d322b1e39b0ab (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_956d322b1e39b0ab := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_956d322b1e39b0ab
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_97b6117930948ca0 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_97b6117930948ca0 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_97b6117930948ca0
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_a11664a8ed6f4106 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_a11664a8ed6f4106 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_a11664a8ed6f4106
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_b4a0ffb7768f7021 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_b4a0ffb7768f7021 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_b4a0ffb7768f7021
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_ca6fd21020d85edf (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_ca6fd21020d85edf := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_ca6fd21020d85edf
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_cd25feee447def98 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_cd25feee447def98 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_cd25feee447def98
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_d0c46fd015ceb879 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_d0c46fd015ceb879 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_d0c46fd015ceb879
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_d553e16381f68050 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_d553e16381f68050 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_d553e16381f68050
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_d6c042d579aad6ae (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_d6c042d579aad6ae := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_d6c042d579aad6ae
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_e899a449a42d0451 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_e899a449a42d0451 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_e899a449a42d0451
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_ea333ab47e4a6f1e (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_ea333ab47e4a6f1e := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_ea333ab47e4a6f1e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_ecdadc5359d94302 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_ecdadc5359d94302 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_ecdadc5359d94302
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_f0d2234cd65ac731 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_f0d2234cd65ac731 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_f0d2234cd65ac731
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_f4230c6e2734deb4 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_f4230c6e2734deb4 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_f4230c6e2734deb4
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBINF_EL1_SysRegRead_f576b69cab3c9e91 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBINF_EL1_SysRegRead_f576b69cab3c9e91 := by
+  intros; g_unfoldF BRBINF_EL1_SysRegRead_f576b69cab3c9e91
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 := by
+  intros; g_unfoldF BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 4, 7, 6, 52, 4, 1]
+
+theorem BRBSRCINJ_EL1_SysRegWrite_68622081934254f0 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% AArch64_SystemAccessTrap)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% IsFeatureImplemented)
+    (h5 : g_respF% __set_BRBSRCINJ_EL1)
+    (h6 : g_respF% X_read)
+    (h7 : g_respF% Halted)
+    (h8 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRCINJ_EL1_SysRegWrite_68622081934254f0 := by
+  intros; g_unfoldF BRBSRCINJ_EL1_SysRegWrite_68622081934254f0
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6, 4, 6, 1, 1,
+    7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 4, 7, 6, 4, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_0343a6528d6efd4c (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_0343a6528d6efd4c := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_0343a6528d6efd4c
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_2ff088f1ef08febc (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_2ff088f1ef08febc := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_2ff088f1ef08febc
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_33c4b2eee9151575 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_33c4b2eee9151575 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_33c4b2eee9151575
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_3ce62e599c7c836c (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_3ce62e599c7c836c := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_3ce62e599c7c836c
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_42de11a512022e40 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_42de11a512022e40 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_42de11a512022e40
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_442e3527ac440384 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_442e3527ac440384 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_442e3527ac440384
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_54e43d4416534fcb (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_54e43d4416534fcb := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_54e43d4416534fcb
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_561515c0c6afe1b8 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_561515c0c6afe1b8 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_561515c0c6afe1b8
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_5b4b28442256ea43 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_5b4b28442256ea43 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_5b4b28442256ea43
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_5dedf70f29c9772d (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_5dedf70f29c9772d := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_5dedf70f29c9772d
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_612f81995305025e (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_612f81995305025e := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_612f81995305025e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_629d83cb2c3319a3 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_629d83cb2c3319a3 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_629d83cb2c3319a3
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_66c1c459776c066e (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_66c1c459776c066e := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_66c1c459776c066e
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_6a646a8b097b9662 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_6a646a8b097b9662 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_6a646a8b097b9662
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_7c36b32dfd995b27
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_832b319ba0979511 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_832b319ba0979511 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_832b319ba0979511
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_843d617412783cba (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_843d617412783cba := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_843d617412783cba
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_867cb054c07cff2f (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_867cb054c07cff2f := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_867cb054c07cff2f
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_97cc6af3e6810121 (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_97cc6af3e6810121 := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_97cc6af3e6810121
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_995cc54bcb3d899c (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_995cc54bcb3d899c := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_995cc54bcb3d899c
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
+
+theorem BRBSRC_EL1_SysRegRead_a985e159abb6644f (L : FLaws)
+    (h0 : g_respF% EDSCR_read)
+    (h1 : g_respF% X_set)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% AArch64_SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% IsFeatureImplemented)
+    (h6 : g_respF% Halted)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% BRBSRC_EL1_SysRegRead_a985e159abb6644f := by
+  intros; g_unfoldF BRBSRC_EL1_SysRegRead_a985e159abb6644f
+  g_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 2, 0, 6,
+    1, 2, 0, 6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0,
+    6, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 4,
+    6, 1, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6,
+    6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 2, 0, 6, 1, 2, 0, 6, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 6,
+    4, 6, 1, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 7, 4, 6, 52, 4, 7, 6, 52, 7, 4, 6, 52, 4, 1]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

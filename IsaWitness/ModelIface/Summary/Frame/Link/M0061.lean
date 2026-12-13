@@ -27,21 +27,26 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0056
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0057
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0059
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0060
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0017
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0036
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0041
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0042
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0043
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -69,14 +74,14 @@ theorem AArch64_TranslateAddress (L : FLaws)
     AArch64_CheckDebug L) ( HaveRME L) ( GranuleProtectionCheck L) ( AArch64_GetTranslationStartInfo
     L) ( __IMPDEF_boolean L)
 
+theorem CheckFPAdvSIMDEnabled64 (L : FLaws)
+    : g_respF% CheckFPAdvSIMDEnabled64 :=
+  ok.ArmFull.Functions.CheckFPAdvSIMDEnabled64 L ( AArch64_CheckFPAdvSIMDEnabled L)
+
 theorem CheckNonStreamingSVEEnabled (L : FLaws)
     : g_respF% CheckNonStreamingSVEEnabled :=
   ok.ArmFull.Functions.CheckNonStreamingSVEEnabled L ( SMEAccessTrap L) ( HaveSME L) (
     CheckSVEEnabled L) ( IsFullA64Enabled L)
-
-theorem CheckFPAdvSIMDEnabled64 (L : FLaws)
-    : g_respF% CheckFPAdvSIMDEnabled64 :=
-  ok.ArmFull.Functions.CheckFPAdvSIMDEnabled64 L ( AArch64_CheckFPAdvSIMDEnabled L)
 
 theorem FPRoundBase__1 (L : FLaws)
     : g_respF% FPRoundBase__1 :=
@@ -421,11 +426,6 @@ theorem decode_UMIN_MZ_ZZW_4x4 (L : FLaws)
   ok.ArmFull.Functions.decode_UMIN_MZ_ZZW_4x4 L ( execute_UMIN_MZ_ZZW_4x4 L) ( CurrentVL_read L) (
     HaveSME2 L) ( __ArmCertEndOfDecode L)
 
-theorem decode_ZERO_ZA_I__ (L : FLaws)
-    : g_respF% decode_ZERO_ZA_I__ :=
-  ok.ArmFull.Functions.decode_ZERO_ZA_I__ L ( HaveSME L) ( CurrentSVL_read L) ( execute_ZERO_ZA_I__
-    L) ( __ArmCertEndOfDecode L)
-
 theorem decode_UQCVTN_Z_MZ4__ (L : FLaws)
     : g_respF% decode_UQCVTN_Z_MZ4__ :=
   ok.ArmFull.Functions.decode_UQCVTN_Z_MZ4__ L ( CurrentVL_read L) ( execute_UQCVTN_Z_MZ4__ L) (
@@ -455,6 +455,11 @@ theorem decode_UQRSHR_Z_MZ4__ (L : FLaws)
     : g_respF% decode_UQRSHR_Z_MZ4__ :=
   ok.ArmFull.Functions.decode_UQRSHR_Z_MZ4__ L ( CurrentVL_read L) ( execute_UQRSHR_Z_MZ4__ L) (
     HaveSME2 L) ( __ArmCertEndOfDecode L)
+
+theorem decode_ZERO_ZA_I__ (L : FLaws)
+    : g_respF% decode_ZERO_ZA_I__ :=
+  ok.ArmFull.Functions.decode_ZERO_ZA_I__ L ( HaveSME L) ( CurrentSVL_read L) ( execute_ZERO_ZA_I__
+    L) ( __ArmCertEndOfDecode L)
 
 theorem decode_URSHL_MZ_ZZV_2x1 (L : FLaws)
     : g_respF% decode_URSHL_MZ_ZZV_2x1 :=
@@ -566,62 +571,6 @@ theorem decode_ereta_aarch64_instrs_branch_unconditional_eret (L : FLaws)
   ok.ArmFull.Functions.decode_ereta_aarch64_instrs_branch_unconditional_eret L ( HavePACExt L) (
     execute_aarch64_instrs_branch_unconditional_eret L) ( __ArmCertEndOfDecode L)
 
-theorem execute_CNTP_R_PN__ (L : FLaws)
-    : g_respF% execute_CNTP_R_PN__ :=
-  ok.ArmFull.Functions.execute_CNTP_R_PN__ L ( CounterToPredicate L) ( P_read L) (
-    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( X_set L) ( ActivePredicateElement L) (
-    CheckSVEEnabled L)
-
-theorem execute_BRKPAS_P_P_PP__ (L : FLaws)
-    : g_respF% execute_BRKPAS_P_P_PP__ :=
-  ok.ArmFull.Functions.execute_BRKPAS_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
-    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_BRKPA_P_P_PP__ (L : FLaws)
-    : g_respF% execute_BRKPA_P_P_PP__ :=
-  ok.ArmFull.Functions.execute_BRKPA_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
-    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_BRKPBS_P_P_PP__ (L : FLaws)
-    : g_respF% execute_BRKPBS_P_P_PP__ :=
-  ok.ArmFull.Functions.execute_BRKPBS_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
-    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_BRKPB_P_P_PP__ (L : FLaws)
-    : g_respF% execute_BRKPB_P_P_PP__ :=
-  ok.ArmFull.Functions.execute_BRKPB_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
-    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_CLASTA_R_P_Z__ (L : FLaws)
-    : g_respF% execute_CLASTA_R_P_Z__ :=
-  ok.ArmFull.Functions.execute_CLASTA_R_P_Z__ L ( Elem_read L) ( P_read L) ( X_set L) ( Z_read L) (
-    LastActiveElement L) ( CheckSVEEnabled L) ( X_read L)
-
-theorem execute_CLASTB_R_P_Z__ (L : FLaws)
-    : g_respF% execute_CLASTB_R_P_Z__ :=
-  ok.ArmFull.Functions.execute_CLASTB_R_P_Z__ L ( Elem_read L) ( P_read L) ( X_set L) ( Z_read L) (
-    LastActiveElement L) ( CheckSVEEnabled L) ( X_read L)
-
-theorem execute_CLASTA_V_P_Z__ (L : FLaws)
-    : g_respF% execute_CLASTA_V_P_Z__ :=
-  ok.ArmFull.Functions.execute_CLASTA_V_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( V_read L) (
-    Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
-
-theorem execute_CLASTA_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_CLASTA_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_CLASTA_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
-
-theorem execute_CLASTB_V_P_Z__ (L : FLaws)
-    : g_respF% execute_CLASTB_V_P_Z__ :=
-  ok.ArmFull.Functions.execute_CLASTB_V_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( V_read L) (
-    Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
-
-theorem execute_CLASTB_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_CLASTB_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_CLASTB_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
-
 theorem execute_ADD_ZA_ZW_2x2 (L : FLaws)
     : g_respF% execute_ADD_ZA_ZW_2x2 :=
   ok.ArmFull.Functions.execute_ADD_ZA_ZW_2x2 L ( Elem_read L) ( ZAvector_set L) ( Elem_set L) (
@@ -711,6 +660,169 @@ theorem execute_ASR_Z_P_ZZ__ (L : FLaws)
     : g_respF% execute_ASR_Z_P_ZZ__ :=
   ok.ArmFull.Functions.execute_ASR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
     ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_ADDPL_R_RI__ (L : FLaws)
+    : g_respF% execute_ADDPL_R_RI__ :=
+  ok.ArmFull.Functions.execute_ADDPL_R_RI__ L ( X_set L) ( SP_read L) ( CheckSVEEnabled L) ( SP_set
+    L) ( X_read L)
+
+theorem execute_ADDVL_R_RI__ (L : FLaws)
+    : g_respF% execute_ADDVL_R_RI__ :=
+  ok.ArmFull.Functions.execute_ADDVL_R_RI__ L ( X_set L) ( SP_read L) ( CheckSVEEnabled L) ( SP_set
+    L) ( X_read L)
+
+theorem execute_ADDHA_ZA_PP_Z_32 (L : FLaws)
+    : g_respF% execute_ADDHA_ZA_PP_Z_32 :=
+  ok.ArmFull.Functions.execute_ADDHA_ZA_PP_Z_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_ADDHA_ZA_PP_Z_64 (L : FLaws)
+    : g_respF% execute_ADDHA_ZA_PP_Z_64 :=
+  ok.ArmFull.Functions.execute_ADDHA_ZA_PP_Z_64 L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_ADDVA_ZA_PP_Z_32 (L : FLaws)
+    : g_respF% execute_ADDVA_ZA_PP_Z_32 :=
+  ok.ArmFull.Functions.execute_ADDVA_ZA_PP_Z_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_ADDVA_ZA_PP_Z_64 (L : FLaws)
+    : g_respF% execute_ADDVA_ZA_PP_Z_64 :=
+  ok.ArmFull.Functions.execute_ADDVA_ZA_PP_Z_64 L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_ADCLB_Z_ZZZ__ (L : FLaws)
+    : g_respF% execute_ADCLB_Z_ZZZ__ :=
+  ok.ArmFull.Functions.execute_ADCLB_Z_ZZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ADCLT_Z_ZZZ__ (L : FLaws)
+    : g_respF% execute_ADCLT_Z_ZZZ__ :=
+  ok.ArmFull.Functions.execute_ADCLT_Z_ZZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ADDHNB_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_ADDHNB_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_ADDHNB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ADDHNT_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_ADDHNT_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_ADDHNT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ADD_Z_ZI__ (L : FLaws)
+    : g_respF% execute_ADD_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_ADD_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ADD_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_ADD_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_ADD_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_AND_Z_ZI__ (L : FLaws)
+    : g_respF% execute_AND_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_AND_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ASRD_Z_P_ZI__ (L : FLaws)
+    : g_respF% execute_ASRD_Z_P_ZI__ :=
+  ok.ArmFull.Functions.execute_ASRD_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_ASR_Z_P_ZI__ (L : FLaws)
+    : g_respF% execute_ASR_Z_P_ZI__ :=
+  ok.ArmFull.Functions.execute_ASR_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_ASR_Z_ZI__ (L : FLaws)
+    : g_respF% execute_ASR_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_ASR_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ASR_Z_ZW__ (L : FLaws)
+    : g_respF% execute_ASR_Z_ZW__ :=
+  ok.ArmFull.Functions.execute_ASR_Z_ZW__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet (L : FLaws)
+    : g_respF% decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet :=
+  ok.ArmFull.Functions.decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet L ( HaveFeatWFxT L) (
+    execute_aarch64_instrs_system_sysinstwithreg_wfet L) ( __ArmCertEndOfDecode L)
+
+theorem decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit (L : FLaws)
+    : g_respF% decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit :=
+  ok.ArmFull.Functions.decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit L ( HaveFeatWFxT L) (
+    execute_aarch64_instrs_system_sysinstwithreg_wfit L) ( __ArmCertEndOfDecode L)
+
+theorem execute_AND_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_AND_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_AND_Z_ZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_BCAX_Z_ZZZ__ (L : FLaws)
+    : g_respF% execute_BCAX_Z_ZZZ__ :=
+  ok.ArmFull.Functions.execute_BCAX_Z_ZZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_CNTP_R_PN__ (L : FLaws)
+    : g_respF% execute_CNTP_R_PN__ :=
+  ok.ArmFull.Functions.execute_CNTP_R_PN__ L ( CounterToPredicate L) ( P_read L) (
+    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( X_set L) ( ActivePredicateElement L) (
+    CheckSVEEnabled L)
+
+theorem execute_BRKPAS_P_P_PP__ (L : FLaws)
+    : g_respF% execute_BRKPAS_P_P_PP__ :=
+  ok.ArmFull.Functions.execute_BRKPAS_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
+    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_BRKPA_P_P_PP__ (L : FLaws)
+    : g_respF% execute_BRKPA_P_P_PP__ :=
+  ok.ArmFull.Functions.execute_BRKPA_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
+    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_BRKPBS_P_P_PP__ (L : FLaws)
+    : g_respF% execute_BRKPBS_P_P_PP__ :=
+  ok.ArmFull.Functions.execute_BRKPBS_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
+    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_BRKPB_P_P_PP__ (L : FLaws)
+    : g_respF% execute_BRKPB_P_P_PP__ :=
+  ok.ArmFull.Functions.execute_BRKPB_P_P_PP__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
+    L) ( LastActive L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_CLASTA_R_P_Z__ (L : FLaws)
+    : g_respF% execute_CLASTA_R_P_Z__ :=
+  ok.ArmFull.Functions.execute_CLASTA_R_P_Z__ L ( Elem_read L) ( P_read L) ( X_set L) ( Z_read L) (
+    LastActiveElement L) ( CheckSVEEnabled L) ( X_read L)
+
+theorem execute_CLASTB_R_P_Z__ (L : FLaws)
+    : g_respF% execute_CLASTB_R_P_Z__ :=
+  ok.ArmFull.Functions.execute_CLASTB_R_P_Z__ L ( Elem_read L) ( P_read L) ( X_set L) ( Z_read L) (
+    LastActiveElement L) ( CheckSVEEnabled L) ( X_read L)
+
+theorem execute_CLASTA_V_P_Z__ (L : FLaws)
+    : g_respF% execute_CLASTA_V_P_Z__ :=
+  ok.ArmFull.Functions.execute_CLASTA_V_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( V_read L) (
+    Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
+
+theorem execute_CLASTA_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_CLASTA_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_CLASTA_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
+
+theorem execute_CLASTB_V_P_Z__ (L : FLaws)
+    : g_respF% execute_CLASTB_V_P_Z__ :=
+  ok.ArmFull.Functions.execute_CLASTB_V_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( V_read L) (
+    Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
+
+theorem execute_CLASTB_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_CLASTB_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_CLASTB_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( Z_read L) ( LastActiveElement L) ( CheckSVEEnabled L)
 
 theorem execute_BICS_P_P_PP_Z (L : FLaws)
     : g_respF% execute_BICS_P_P_PP_Z :=
@@ -974,40 +1086,6 @@ theorem execute_EOR_Z_P_ZZ__ (L : FLaws)
   ok.ArmFull.Functions.execute_EOR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
     ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
 
-theorem execute_ADDPL_R_RI__ (L : FLaws)
-    : g_respF% execute_ADDPL_R_RI__ :=
-  ok.ArmFull.Functions.execute_ADDPL_R_RI__ L ( X_set L) ( SP_read L) ( CheckSVEEnabled L) ( SP_set
-    L) ( X_read L)
-
-theorem execute_ADDVL_R_RI__ (L : FLaws)
-    : g_respF% execute_ADDVL_R_RI__ :=
-  ok.ArmFull.Functions.execute_ADDVL_R_RI__ L ( X_set L) ( SP_read L) ( CheckSVEEnabled L) ( SP_set
-    L) ( X_read L)
-
-theorem execute_ADDHA_ZA_PP_Z_32 (L : FLaws)
-    : g_respF% execute_ADDHA_ZA_PP_Z_32 :=
-  ok.ArmFull.Functions.execute_ADDHA_ZA_PP_Z_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_ADDHA_ZA_PP_Z_64 (L : FLaws)
-    : g_respF% execute_ADDHA_ZA_PP_Z_64 :=
-  ok.ArmFull.Functions.execute_ADDHA_ZA_PP_Z_64 L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_ADDVA_ZA_PP_Z_32 (L : FLaws)
-    : g_respF% execute_ADDVA_ZA_PP_Z_32 :=
-  ok.ArmFull.Functions.execute_ADDVA_ZA_PP_Z_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_ADDVA_ZA_PP_Z_64 (L : FLaws)
-    : g_respF% execute_ADDVA_ZA_PP_Z_64 :=
-  ok.ArmFull.Functions.execute_ADDVA_ZA_PP_Z_64 L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
 theorem execute_BMOPA_ZA_PP_ZZ_32 (L : FLaws)
     : g_respF% execute_BMOPA_ZA_PP_ZZ_32 :=
   ok.ArmFull.Functions.execute_BMOPA_ZA_PP_ZZ_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
@@ -1019,61 +1097,6 @@ theorem execute_BMOPS_ZA_PP_ZZ_32 (L : FLaws)
   ok.ArmFull.Functions.execute_BMOPS_ZA_PP_ZZ_32 L ( Elem_read L) ( P_read L) ( Elem_set L) (
     ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
     CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_ADCLB_Z_ZZZ__ (L : FLaws)
-    : g_respF% execute_ADCLB_Z_ZZZ__ :=
-  ok.ArmFull.Functions.execute_ADCLB_Z_ZZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ADCLT_Z_ZZZ__ (L : FLaws)
-    : g_respF% execute_ADCLT_Z_ZZZ__ :=
-  ok.ArmFull.Functions.execute_ADCLT_Z_ZZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ADDHNB_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_ADDHNB_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_ADDHNB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ADDHNT_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_ADDHNT_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_ADDHNT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ADD_Z_ZI__ (L : FLaws)
-    : g_respF% execute_ADD_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_ADD_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ADD_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_ADD_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_ADD_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_AND_Z_ZI__ (L : FLaws)
-    : g_respF% execute_AND_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_AND_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ASRD_Z_P_ZI__ (L : FLaws)
-    : g_respF% execute_ASRD_Z_P_ZI__ :=
-  ok.ArmFull.Functions.execute_ASRD_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_ASR_Z_P_ZI__ (L : FLaws)
-    : g_respF% execute_ASR_Z_P_ZI__ :=
-  ok.ArmFull.Functions.execute_ASR_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_ASR_Z_ZI__ (L : FLaws)
-    : g_respF% execute_ASR_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_ASR_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ASR_Z_ZW__ (L : FLaws)
-    : g_respF% execute_ASR_Z_ZW__ :=
-  ok.ArmFull.Functions.execute_ASR_Z_ZW__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
 
 theorem execute_CADD_Z_ZZ__ (L : FLaws)
     : g_respF% execute_CADD_Z_ZZ__ :=
@@ -1189,16 +1212,6 @@ theorem execute_BRKN_P_P_PP__ (L : FLaws)
   ok.ArmFull.Functions.execute_BRKN_P_P_PP__ L ( P_read L) ( LastActive L) ( PredTest L) (
     CheckSVEEnabled L) ( P_set L)
 
-theorem decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet (L : FLaws)
-    : g_respF% decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet :=
-  ok.ArmFull.Functions.decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet L ( HaveFeatWFxT L) (
-    execute_aarch64_instrs_system_sysinstwithreg_wfet L) ( __ArmCertEndOfDecode L)
-
-theorem decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit (L : FLaws)
-    : g_respF% decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit :=
-  ok.ArmFull.Functions.decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit L ( HaveFeatWFxT L) (
-    execute_aarch64_instrs_system_sysinstwithreg_wfit L) ( __ArmCertEndOfDecode L)
-
 theorem execute_CNTB_R_S__ (L : FLaws)
     : g_respF% execute_CNTB_R_S__ :=
   ok.ArmFull.Functions.execute_CNTB_R_S__ L ( X_set L) ( CheckSVEEnabled L) ( DecodePredCount L)
@@ -1242,14 +1255,6 @@ theorem execute_CTERMEQ_RR__ (L : FLaws)
 theorem execute_CTERMNE_RR__ (L : FLaws)
     : g_respF% execute_CTERMNE_RR__ :=
   ok.ArmFull.Functions.execute_CTERMNE_RR__ L ( CheckSVEEnabled L) ( X_read L)
-
-theorem execute_AND_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_AND_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_AND_Z_ZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_BCAX_Z_ZZZ__ (L : FLaws)
-    : g_respF% execute_BCAX_Z_ZZZ__ :=
-  ok.ArmFull.Functions.execute_BCAX_Z_ZZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
 
 theorem execute_BIC_Z_ZZ__ (L : FLaws)
     : g_respF% execute_BIC_Z_ZZ__ :=
@@ -1383,81 +1388,6 @@ theorem execute_INSR_Z_R__ (L : FLaws)
     : g_respF% execute_INSR_Z_R__ :=
   ok.ArmFull.Functions.execute_INSR_Z_R__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L) ( X_read L)
 
-theorem execute_PNEXT_P_P_P__ (L : FLaws)
-    : g_respF% execute_PNEXT_P_P_P__ :=
-  ok.ArmFull.Functions.execute_PNEXT_P_P_P__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement L)
-    ( PredTest L) ( LastActiveElement L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_PEXT_PN_RR__ (L : FLaws)
-    : g_respF% execute_PEXT_PN_RR__ :=
-  ok.ArmFull.Functions.execute_PEXT_PN_RR__ L ( CounterToPredicate L) ( PredicateElement L) ( P_read
-    L) ( Elem_set L) ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_PEXT_PP_RR__ (L : FLaws)
-    : g_respF% execute_PEXT_PP_RR__ :=
-  ok.ArmFull.Functions.execute_PEXT_PP_RR__ L ( CounterToPredicate L) ( PredicateElement L) ( P_read
-    L) ( Elem_set L) ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_MOVA_ZA_P_RZ_B (L : FLaws)
-    : g_respF% execute_MOVA_ZA_P_RZ_B :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_B L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_ZA_P_RZ_D (L : FLaws)
-    : g_respF% execute_MOVA_ZA_P_RZ_D :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_D L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_ZA_P_RZ_H (L : FLaws)
-    : g_respF% execute_MOVA_ZA_P_RZ_H :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_H L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_ZA_P_RZ_Q (L : FLaws)
-    : g_respF% execute_MOVA_ZA_P_RZ_Q :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_Q L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_ZA_P_RZ_W (L : FLaws)
-    : g_respF% execute_MOVA_ZA_P_RZ_W :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_W L ( Elem_read L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_Z_P_RZA_B (L : FLaws)
-    : g_respF% execute_MOVA_Z_P_RZA_B :=
-  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_B L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
-theorem execute_MOVA_Z_P_RZA_D (L : FLaws)
-    : g_respF% execute_MOVA_Z_P_RZA_D :=
-  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_D L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
-theorem execute_MOVA_Z_P_RZA_H (L : FLaws)
-    : g_respF% execute_MOVA_Z_P_RZA_H :=
-  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_H L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
-theorem execute_MOVA_Z_P_RZA_Q (L : FLaws)
-    : g_respF% execute_MOVA_Z_P_RZA_Q :=
-  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_Q L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
-theorem execute_MOVA_Z_P_RZA_W (L : FLaws)
-    : g_respF% execute_MOVA_Z_P_RZA_W :=
-  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_W L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
-    ZAslice_read L)
-
 theorem execute_LSLR_Z_P_ZZ__ (L : FLaws)
     : g_respF% execute_LSLR_Z_P_ZZ__ :=
   ok.ArmFull.Functions.execute_LSLR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
@@ -1502,91 +1432,6 @@ theorem execute_MLS_Z_P_ZZZ__ (L : FLaws)
     : g_respF% execute_MLS_Z_P_ZZZ__ :=
   ok.ArmFull.Functions.execute_MLS_Z_P_ZZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
     ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_MOVPRFX_Z_P_Z__ (L : FLaws)
-    : g_respF% execute_MOVPRFX_Z_P_Z__ :=
-  ok.ArmFull.Functions.execute_MOVPRFX_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_MSB_Z_P_ZZZ__ (L : FLaws)
-    : g_respF% execute_MSB_Z_P_ZZZ__ :=
-  ok.ArmFull.Functions.execute_MSB_Z_P_ZZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_MUL_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_MUL_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_MUL_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_NANDS_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_NANDS_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_NANDS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_NAND_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_NAND_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_NAND_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_NEG_Z_P_Z__ (L : FLaws)
-    : g_respF% execute_NEG_Z_P_Z__ :=
-  ok.ArmFull.Functions.execute_NEG_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_NORS_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_NORS_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_NORS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_NOR_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_NOR_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_NOR_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_NOT_Z_P_Z__ (L : FLaws)
-    : g_respF% execute_NOT_Z_P_Z__ :=
-  ok.ArmFull.Functions.execute_NOT_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_ORNS_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_ORNS_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_ORNS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_ORN_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_ORN_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_ORN_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_ORQV_Z_P_Z__ (L : FLaws)
-    : g_respF% execute_ORQV_Z_P_Z__ :=
-  ok.ArmFull.Functions.execute_ORQV_Z_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_ORRS_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_ORRS_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_ORRS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_ORR_P_P_PP_Z (L : FLaws)
-    : g_respF% execute_ORR_P_P_PP_Z :=
-  ok.ArmFull.Functions.execute_ORR_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
-    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
-
-theorem execute_ORR_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_ORR_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_ORR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_ORV_R_P_Z__ (L : FLaws)
-    : g_respF% execute_ORV_R_P_Z__ :=
-  ok.ArmFull.Functions.execute_ORV_R_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) (
-    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_PFIRST_P_P_P__ (L : FLaws)
-    : g_respF% execute_PFIRST_P_P_P__ :=
-  ok.ArmFull.Functions.execute_PFIRST_P_P_P__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
-    L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
 
 theorem execute_LSL_Z_P_ZI__ (L : FLaws)
     : g_respF% execute_LSL_Z_P_ZI__ :=
@@ -1648,121 +1493,6 @@ theorem execute_MLS_Z_ZZZi_S (L : FLaws)
   ok.ArmFull.Functions.execute_MLS_Z_ZZZi_S L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
     CheckSVEEnabled L)
 
-theorem execute_MUL_Z_ZI__ (L : FLaws)
-    : g_respF% execute_MUL_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_MUL_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_MUL_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_MUL_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_MUL_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_MUL_Z_ZZi_D (L : FLaws)
-    : g_respF% execute_MUL_Z_ZZi_D :=
-  ok.ArmFull.Functions.execute_MUL_Z_ZZi_D L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_MUL_Z_ZZi_H (L : FLaws)
-    : g_respF% execute_MUL_Z_ZZi_H :=
-  ok.ArmFull.Functions.execute_MUL_Z_ZZi_H L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_MUL_Z_ZZi_S (L : FLaws)
-    : g_respF% execute_MUL_Z_ZZi_S :=
-  ok.ArmFull.Functions.execute_MUL_Z_ZZi_S L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_ORR_Z_ZI__ (L : FLaws)
-    : g_respF% execute_ORR_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_ORR_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_PMOV_P_ZI_B (L : FLaws)
-    : g_respF% execute_PMOV_P_ZI_B :=
-  ok.ArmFull.Functions.execute_PMOV_P_ZI_B L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
-    L)
-
-theorem execute_PMOV_P_ZI_D (L : FLaws)
-    : g_respF% execute_PMOV_P_ZI_D :=
-  ok.ArmFull.Functions.execute_PMOV_P_ZI_D L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
-    L)
-
-theorem execute_PMOV_P_ZI_H (L : FLaws)
-    : g_respF% execute_PMOV_P_ZI_H :=
-  ok.ArmFull.Functions.execute_PMOV_P_ZI_H L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
-    L)
-
-theorem execute_PMOV_P_ZI_S (L : FLaws)
-    : g_respF% execute_PMOV_P_ZI_S :=
-  ok.ArmFull.Functions.execute_PMOV_P_ZI_S L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
-    L)
-
-theorem execute_PMOV_Z_PI_B (L : FLaws)
-    : g_respF% execute_PMOV_Z_PI_B :=
-  ok.ArmFull.Functions.execute_PMOV_Z_PI_B L ( PredicateElement L) ( P_read L) ( Z_set L) (
-    CheckSVEEnabled L)
-
-theorem execute_PMOV_Z_PI_D (L : FLaws)
-    : g_respF% execute_PMOV_Z_PI_D :=
-  ok.ArmFull.Functions.execute_PMOV_Z_PI_D L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
-    L) ( CheckSVEEnabled L)
-
-theorem execute_PMOV_Z_PI_H (L : FLaws)
-    : g_respF% execute_PMOV_Z_PI_H :=
-  ok.ArmFull.Functions.execute_PMOV_Z_PI_H L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
-    L) ( CheckSVEEnabled L)
-
-theorem execute_PMOV_Z_PI_S (L : FLaws)
-    : g_respF% execute_PMOV_Z_PI_S :=
-  ok.ArmFull.Functions.execute_PMOV_Z_PI_S L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
-    L) ( CheckSVEEnabled L)
-
-theorem execute_PMULLB_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_PMULLB_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_PMULLB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_PMULLT_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_PMULLT_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_PMULLT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_PMUL_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_PMUL_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_PMUL_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
-    CheckSVEEnabled L)
-
-theorem execute_MOVAZ_MZ_ZA2_1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ_ZA2_1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ_ZA2_1 L ( Z_set L) ( ZAvector_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
-
-theorem execute_MOVAZ_MZ_ZA4_1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ_ZA4_1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ_ZA4_1 L ( Z_set L) ( ZAvector_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
-
-theorem execute_MOVA_MZ_ZA2_1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ_ZA2_1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ_ZA2_1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
-
-theorem execute_MOVA_MZ_ZA4_1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ_ZA4_1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ_ZA4_1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
-
-theorem execute_MOVA_ZA_MZ2_1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA_MZ2_1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_MZ2_1 L ( ZAvector_set L) ( Z_read L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA_MZ4_1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA_MZ4_1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA_MZ4_1 L ( ZAvector_set L) ( Z_read L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
 theorem execute_MOVAZ_MZ2_ZA_B1 (L : FLaws)
     : g_respF% execute_MOVAZ_MZ2_ZA_B1 :=
   ok.ArmFull.Functions.execute_MOVAZ_MZ2_ZA_B1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
@@ -1783,146 +1513,10 @@ theorem execute_MOVAZ_MZ2_ZA_W1 (L : FLaws)
   ok.ArmFull.Functions.execute_MOVAZ_MZ2_ZA_W1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
     CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
 
-theorem execute_MOVAZ_MZ4_ZA_B1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ4_ZA_B1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_B1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_MZ4_ZA_D1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ4_ZA_D1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_D1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_MZ4_ZA_H1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ4_ZA_H1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_H1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_MZ4_ZA_W1 (L : FLaws)
-    : g_respF% execute_MOVAZ_MZ4_ZA_W1 :=
-  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_W1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_Z_RZA_B (L : FLaws)
-    : g_respF% execute_MOVAZ_Z_RZA_B :=
-  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_B L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_Z_RZA_D (L : FLaws)
-    : g_respF% execute_MOVAZ_Z_RZA_D :=
-  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_D L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_Z_RZA_H (L : FLaws)
-    : g_respF% execute_MOVAZ_Z_RZA_H :=
-  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_H L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_Z_RZA_Q (L : FLaws)
-    : g_respF% execute_MOVAZ_Z_RZA_Q :=
-  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_Q L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVAZ_Z_RZA_W (L : FLaws)
-    : g_respF% execute_MOVAZ_Z_RZA_W :=
-  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_W L ( Z_set L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ2_ZA_B1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ2_ZA_B1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_B1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ2_ZA_D1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ2_ZA_D1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_D1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ2_ZA_H1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ2_ZA_H1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_H1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ2_ZA_W1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ2_ZA_W1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_W1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ4_ZA_B1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ4_ZA_B1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_B1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ4_ZA_D1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ4_ZA_D1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_D1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ4_ZA_H1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ4_ZA_H1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_H1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_MZ4_ZA_W1 (L : FLaws)
-    : g_respF% execute_MOVA_MZ4_ZA_W1 :=
-  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_W1 L ( Z_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
-
-theorem execute_MOVA_ZA2_Z_B1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA2_Z_B1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_B1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA2_Z_D1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA2_Z_D1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_D1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA2_Z_H1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA2_Z_H1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_H1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA2_Z_W1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA2_Z_W1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_W1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA4_Z_B1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA4_Z_B1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_B1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA4_Z_D1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA4_Z_D1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_D1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA4_Z_H1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA4_Z_H1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_H1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVA_ZA4_Z_W1 (L : FLaws)
-    : g_respF% execute_MOVA_ZA4_Z_W1 :=
-  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_W1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
-    CheckStreamingSVEAndZAEnabled L)
-
-theorem execute_MOVPRFX_Z_Z__ (L : FLaws)
-    : g_respF% execute_MOVPRFX_Z_Z__ :=
-  ok.ArmFull.Functions.execute_MOVPRFX_Z_Z__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_NBSL_Z_ZZZ__ (L : FLaws)
-    : g_respF% execute_NBSL_Z_ZZZ__ :=
-  ok.ArmFull.Functions.execute_NBSL_Z_ZZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_ORR_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_ORR_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_ORR_Z_ZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_PFALSE_P__ (L : FLaws)
-    : g_respF% execute_PFALSE_P__ :=
-  ok.ArmFull.Functions.execute_PFALSE_P__ L ( CheckSVEEnabled L) ( P_set L)
+theorem execute_PNEXT_P_P_P__ (L : FLaws)
+    : g_respF% execute_PNEXT_P_P_P__ :=
+  ok.ArmFull.Functions.execute_PNEXT_P_P_P__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement L)
+    ( PredTest L) ( LastActiveElement L) ( CheckSVEEnabled L) ( P_set L)
 
 theorem execute_REVB_Z_Z__ (L : FLaws)
     : g_respF% execute_REVB_Z_Z__ :=
@@ -2066,28 +1660,15 @@ theorem execute_SQNEG_Z_P_Z__ (L : FLaws)
   ok.ArmFull.Functions.execute_SQNEG_Z_P_Z__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set L)
     ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
 
-theorem execute_SQRSHLR_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQRSHLR_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQRSHLR_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
-    L)
+theorem execute_PEXT_PN_RR__ (L : FLaws)
+    : g_respF% execute_PEXT_PN_RR__ :=
+  ok.ArmFull.Functions.execute_PEXT_PN_RR__ L ( CounterToPredicate L) ( PredicateElement L) ( P_read
+    L) ( Elem_set L) ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( P_set L)
 
-theorem execute_SQRSHL_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQRSHL_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQRSHL_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
-    L)
-
-theorem execute_SQSHLR_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQSHLR_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQSHLR_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
-    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
-    L)
-
-theorem execute_SQSHL_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQSHL_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQSHL_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set L)
-    ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+theorem execute_PEXT_PP_RR__ (L : FLaws)
+    : g_respF% execute_PEXT_PP_RR__ :=
+  ok.ArmFull.Functions.execute_PEXT_PP_RR__ L ( CounterToPredicate L) ( PredicateElement L) ( P_read
+    L) ( Elem_set L) ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( P_set L)
 
 theorem execute_SQADD_Z_ZI__ (L : FLaws)
     : g_respF% execute_SQADD_Z_ZI__ :=
@@ -2308,136 +1889,6 @@ theorem execute_SQRDMLAH_Z_ZZZi_S (L : FLaws)
     : g_respF% execute_SQRDMLAH_Z_ZZZi_S :=
   ok.ArmFull.Functions.execute_SQRDMLAH_Z_ZZZi_S L ( Elem_read L) ( SignedSat L) ( Z_set L) (
     Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMLSH_Z_ZZZ__ (L : FLaws)
-    : g_respF% execute_SQRDMLSH_Z_ZZZ__ :=
-  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMLSH_Z_ZZZi_D (L : FLaws)
-    : g_respF% execute_SQRDMLSH_Z_ZZZi_D :=
-  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_D L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMLSH_Z_ZZZi_H (L : FLaws)
-    : g_respF% execute_SQRDMLSH_Z_ZZZi_H :=
-  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_H L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMLSH_Z_ZZZi_S (L : FLaws)
-    : g_respF% execute_SQRDMLSH_Z_ZZZi_S :=
-  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_S L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMULH_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQRDMULH_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMULH_Z_ZZi_D (L : FLaws)
-    : g_respF% execute_SQRDMULH_Z_ZZi_D :=
-  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_D L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMULH_Z_ZZi_H (L : FLaws)
-    : g_respF% execute_SQRDMULH_Z_ZZi_H :=
-  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_H L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRDMULH_Z_ZZi_S (L : FLaws)
-    : g_respF% execute_SQRDMULH_Z_ZZi_S :=
-  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_S L ( Elem_read L) ( SignedSat L) ( Z_set L) (
-    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRSHRNB_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQRSHRNB_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQRSHRNB_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRSHRNT_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQRSHRNT_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQRSHRNT_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRSHRN_Z_MZ2__ (L : FLaws)
-    : g_respF% execute_SQRSHRN_Z_MZ2__ :=
-  ok.ArmFull.Functions.execute_SQRSHRN_Z_MZ2__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQRSHRUNB_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQRSHRUNB_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQRSHRUNB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
-    L) ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQRSHRUNT_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQRSHRUNT_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQRSHRUNT_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
-    L) ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQRSHRUN_Z_MZ2__ (L : FLaws)
-    : g_respF% execute_SQRSHRUN_Z_MZ2__ :=
-  ok.ArmFull.Functions.execute_SQRSHRUN_Z_MZ2__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
-    L) ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQSHLU_Z_P_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHLU_Z_P_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHLU_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQSHL_Z_P_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHL_Z_P_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHL_Z_P_ZI__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set L)
-    ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQSHRNB_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHRNB_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHRNB_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQSHRNT_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHRNT_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHRNT_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQSHRUNB_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHRUNB_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHRUNB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
-    ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQSHRUNT_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQSHRUNT_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSHRUNT_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
-    ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQSUB_Z_ZI__ (L : FLaws)
-    : g_respF% execute_SQSUB_Z_ZI__ :=
-  ok.ArmFull.Functions.execute_SQSUB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( asl_Int L) ( Elem_set L) (
-    Z_read L) ( CheckSVEEnabled L) ( SatQ L)
-
-theorem execute_SQSUB_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQSUB_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQSUB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( asl_Int L) ( Elem_set L) (
-    Z_read L) ( CheckSVEEnabled L) ( SatQ L)
-
-theorem execute_SQXTNB_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQXTNB_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQXTNB_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQXTNT_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQXTNT_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQXTNT_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
-    L) ( Z_read L) ( CheckSVEEnabled L)
-
-theorem execute_SQXTUNB_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQXTUNB_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQXTUNB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
-    ( CheckSVEEnabled L) ( UnsignedSat L)
-
-theorem execute_SQXTUNT_Z_ZZ__ (L : FLaws)
-    : g_respF% execute_SQXTUNT_Z_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQXTUNT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
-    ( CheckSVEEnabled L) ( UnsignedSat L)
 
 theorem execute_SDOT_ZA32_ZZV_2x1 (L : FLaws)
     : g_respF% execute_SDOT_ZA32_ZZV_2x1 :=
@@ -2699,6 +2150,151 @@ theorem execute_SMLSL_ZA_ZZi_4xi (L : FLaws)
   ok.ArmFull.Functions.execute_SMLSL_ZA_ZZi_4xi L ( Elem_read L) ( ZAvector_set L) ( Elem_set L) (
     Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
 
+theorem execute_MOVA_ZA_P_RZ_B (L : FLaws)
+    : g_respF% execute_MOVA_ZA_P_RZ_B :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_B L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_ZA_P_RZ_D (L : FLaws)
+    : g_respF% execute_MOVA_ZA_P_RZ_D :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_D L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_ZA_P_RZ_H (L : FLaws)
+    : g_respF% execute_MOVA_ZA_P_RZ_H :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_H L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_ZA_P_RZ_Q (L : FLaws)
+    : g_respF% execute_MOVA_ZA_P_RZ_Q :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_Q L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_ZA_P_RZ_W (L : FLaws)
+    : g_respF% execute_MOVA_ZA_P_RZ_W :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_P_RZ_W L ( Elem_read L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_Z_P_RZA_B (L : FLaws)
+    : g_respF% execute_MOVA_Z_P_RZA_B :=
+  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_B L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_MOVA_Z_P_RZA_D (L : FLaws)
+    : g_respF% execute_MOVA_Z_P_RZA_D :=
+  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_D L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_MOVA_Z_P_RZA_H (L : FLaws)
+    : g_respF% execute_MOVA_Z_P_RZA_H :=
+  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_H L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_MOVA_Z_P_RZA_Q (L : FLaws)
+    : g_respF% execute_MOVA_Z_P_RZA_Q :=
+  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_Q L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_MOVA_Z_P_RZA_W (L : FLaws)
+    : g_respF% execute_MOVA_Z_P_RZA_W :=
+  ok.ArmFull.Functions.execute_MOVA_Z_P_RZA_W L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) (
+    ZAslice_read L)
+
+theorem execute_MOVPRFX_Z_P_Z__ (L : FLaws)
+    : g_respF% execute_MOVPRFX_Z_P_Z__ :=
+  ok.ArmFull.Functions.execute_MOVPRFX_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_MSB_Z_P_ZZZ__ (L : FLaws)
+    : g_respF% execute_MSB_Z_P_ZZZ__ :=
+  ok.ArmFull.Functions.execute_MSB_Z_P_ZZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_MUL_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_MUL_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_MUL_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_NANDS_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_NANDS_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_NANDS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_NAND_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_NAND_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_NAND_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_NEG_Z_P_Z__ (L : FLaws)
+    : g_respF% execute_NEG_Z_P_Z__ :=
+  ok.ArmFull.Functions.execute_NEG_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_NORS_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_NORS_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_NORS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_NOR_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_NOR_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_NOR_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_NOT_Z_P_Z__ (L : FLaws)
+    : g_respF% execute_NOT_Z_P_Z__ :=
+  ok.ArmFull.Functions.execute_NOT_Z_P_Z__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_ORNS_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_ORNS_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_ORNS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_ORN_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_ORN_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_ORN_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_ORQV_Z_P_Z__ (L : FLaws)
+    : g_respF% execute_ORQV_Z_P_Z__ :=
+  ok.ArmFull.Functions.execute_ORQV_Z_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_ORRS_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_ORRS_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_ORRS_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_ORR_P_P_PP_Z (L : FLaws)
+    : g_respF% execute_ORR_P_P_PP_Z :=
+  ok.ArmFull.Functions.execute_ORR_P_P_PP_Z L ( PredicateElement L) ( P_read L) ( Elem_set L) (
+    ActivePredicateElement L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_ORR_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_ORR_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_ORR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_ORV_R_P_Z__ (L : FLaws)
+    : g_respF% execute_ORV_R_P_Z__ :=
+  ok.ArmFull.Functions.execute_ORV_R_P_Z__ L ( Elem_read L) ( V_set L) ( P_read L) (
+    ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_PFIRST_P_P_P__ (L : FLaws)
+    : g_respF% execute_PFIRST_P_P_P__ :=
+  ok.ArmFull.Functions.execute_PFIRST_P_P_P__ L ( P_read L) ( Elem_set L) ( ActivePredicateElement
+    L) ( PredTest L) ( CheckSVEEnabled L) ( P_set L)
+
 theorem execute_PRFB_I_P_BI_S (L : FLaws)
     : g_respF% execute_PRFB_I_P_BI_S :=
   ok.ArmFull.Functions.execute_PRFB_I_P_BI_S L ( P_read L) ( ActivePredicateElement L) ( SP_read L)
@@ -2849,31 +2445,6 @@ theorem execute_SQADD_Z_P_ZZ__ (L : FLaws)
   ok.ArmFull.Functions.execute_SQADD_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
     ( ActivePredicateElement L) ( Z_read L) ( Sat L) ( CheckSVEEnabled L) ( AnyActiveElement L)
 
-theorem execute_SQSUBR_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQSUBR_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQSUBR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( Sat L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_SQSUB_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SQSUB_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SQSUB_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( Sat L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_SRHADD_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SRHADD_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SRHADD_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_SRSHLR_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SRSHLR_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SRSHLR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
-theorem execute_SRSHL_Z_P_ZZ__ (L : FLaws)
-    : g_respF% execute_SRSHL_Z_P_ZZ__ :=
-  ok.ArmFull.Functions.execute_SRSHL_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
-    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
-
 theorem execute_SMOPA_ZA32_PP_ZZ_16 (L : FLaws)
     : g_respF% execute_SMOPA_ZA32_PP_ZZ_16 :=
   ok.ArmFull.Functions.execute_SMOPA_ZA32_PP_ZZ_16 L ( Elem_read L) ( P_read L) ( asl_Int L) (
@@ -2909,6 +2480,91 @@ theorem execute_SMOPS_ZA_PP_ZZ_64 (L : FLaws)
   ok.ArmFull.Functions.execute_SMOPS_ZA_PP_ZZ_64 L ( Elem_read L) ( P_read L) ( asl_Int L) (
     Elem_set L) ( ZAtile_read L) ( ZAtile_set L) ( ActivePredicateElement L) ( Z_read L) (
     CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MUL_Z_ZI__ (L : FLaws)
+    : g_respF% execute_MUL_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_MUL_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_MUL_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_MUL_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_MUL_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_MUL_Z_ZZi_D (L : FLaws)
+    : g_respF% execute_MUL_Z_ZZi_D :=
+  ok.ArmFull.Functions.execute_MUL_Z_ZZi_D L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_MUL_Z_ZZi_H (L : FLaws)
+    : g_respF% execute_MUL_Z_ZZi_H :=
+  ok.ArmFull.Functions.execute_MUL_Z_ZZi_H L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_MUL_Z_ZZi_S (L : FLaws)
+    : g_respF% execute_MUL_Z_ZZi_S :=
+  ok.ArmFull.Functions.execute_MUL_Z_ZZi_S L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_ORR_Z_ZI__ (L : FLaws)
+    : g_respF% execute_ORR_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_ORR_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_PMOV_P_ZI_B (L : FLaws)
+    : g_respF% execute_PMOV_P_ZI_B :=
+  ok.ArmFull.Functions.execute_PMOV_P_ZI_B L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
+    L)
+
+theorem execute_PMOV_P_ZI_D (L : FLaws)
+    : g_respF% execute_PMOV_P_ZI_D :=
+  ok.ArmFull.Functions.execute_PMOV_P_ZI_D L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
+    L)
+
+theorem execute_PMOV_P_ZI_H (L : FLaws)
+    : g_respF% execute_PMOV_P_ZI_H :=
+  ok.ArmFull.Functions.execute_PMOV_P_ZI_H L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
+    L)
+
+theorem execute_PMOV_P_ZI_S (L : FLaws)
+    : g_respF% execute_PMOV_P_ZI_S :=
+  ok.ArmFull.Functions.execute_PMOV_P_ZI_S L ( Elem_set L) ( Z_read L) ( CheckSVEEnabled L) ( P_set
+    L)
+
+theorem execute_PMOV_Z_PI_B (L : FLaws)
+    : g_respF% execute_PMOV_Z_PI_B :=
+  ok.ArmFull.Functions.execute_PMOV_Z_PI_B L ( PredicateElement L) ( P_read L) ( Z_set L) (
+    CheckSVEEnabled L)
+
+theorem execute_PMOV_Z_PI_D (L : FLaws)
+    : g_respF% execute_PMOV_Z_PI_D :=
+  ok.ArmFull.Functions.execute_PMOV_Z_PI_D L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
+    L) ( CheckSVEEnabled L)
+
+theorem execute_PMOV_Z_PI_H (L : FLaws)
+    : g_respF% execute_PMOV_Z_PI_H :=
+  ok.ArmFull.Functions.execute_PMOV_Z_PI_H L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
+    L) ( CheckSVEEnabled L)
+
+theorem execute_PMOV_Z_PI_S (L : FLaws)
+    : g_respF% execute_PMOV_Z_PI_S :=
+  ok.ArmFull.Functions.execute_PMOV_Z_PI_S L ( PredicateElement L) ( P_read L) ( Z_set L) ( Z_read
+    L) ( CheckSVEEnabled L)
+
+theorem execute_PMULLB_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_PMULLB_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_PMULLB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_PMULLT_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_PMULLT_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_PMULLT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
+
+theorem execute_PMUL_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_PMUL_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_PMUL_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
+    CheckSVEEnabled L)
 
 theorem execute_PUNPKHI_P_P__ (L : FLaws)
     : g_respF% execute_PUNPKHI_P_P__ :=
@@ -3170,6 +2826,376 @@ theorem execute_SMULLT_Z_ZZi_S (L : FLaws)
   ok.ArmFull.Functions.execute_SMULLT_Z_ZZi_S L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
     ( CheckSVEEnabled L)
 
+theorem execute_PTRUE_PN_I__ (L : FLaws)
+    : g_respF% execute_PTRUE_PN_I__ :=
+  ok.ArmFull.Functions.execute_PTRUE_PN_I__ L ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) (
+    CheckSVEEnabled L) ( EncodePredCount L) ( P_set L)
+
+theorem execute_REV_P_P__ (L : FLaws)
+    : g_respF% execute_REV_P_P__ :=
+  ok.ArmFull.Functions.execute_REV_P_P__ L ( P_read L) ( CheckSVEEnabled L) ( Reverse L) ( P_set L)
+
+theorem execute_REV_Z_Z__ (L : FLaws)
+    : g_respF% execute_REV_Z_Z__ :=
+  ok.ArmFull.Functions.execute_REV_Z_Z__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L) ( Reverse L)
+
+theorem execute_MOVAZ_MZ_ZA2_1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ_ZA2_1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ_ZA2_1 L ( Z_set L) ( ZAvector_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
+
+theorem execute_MOVAZ_MZ_ZA4_1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ_ZA4_1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ_ZA4_1 L ( Z_set L) ( ZAvector_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
+
+theorem execute_MOVA_MZ_ZA2_1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ_ZA2_1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ_ZA2_1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
+
+theorem execute_MOVA_MZ_ZA4_1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ_ZA4_1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ_ZA4_1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
+
+theorem execute_MOVA_ZA_MZ2_1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA_MZ2_1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_MZ2_1 L ( ZAvector_set L) ( Z_read L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA_MZ4_1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA_MZ4_1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA_MZ4_1 L ( ZAvector_set L) ( Z_read L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVAZ_MZ4_ZA_B1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ4_ZA_B1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_B1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_MZ4_ZA_D1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ4_ZA_D1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_D1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_MZ4_ZA_H1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ4_ZA_H1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_H1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_MZ4_ZA_W1 (L : FLaws)
+    : g_respF% execute_MOVAZ_MZ4_ZA_W1 :=
+  ok.ArmFull.Functions.execute_MOVAZ_MZ4_ZA_W1 L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_Z_RZA_B (L : FLaws)
+    : g_respF% execute_MOVAZ_Z_RZA_B :=
+  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_B L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_Z_RZA_D (L : FLaws)
+    : g_respF% execute_MOVAZ_Z_RZA_D :=
+  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_D L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_Z_RZA_H (L : FLaws)
+    : g_respF% execute_MOVAZ_Z_RZA_H :=
+  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_H L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_Z_RZA_Q (L : FLaws)
+    : g_respF% execute_MOVAZ_Z_RZA_Q :=
+  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_Q L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVAZ_Z_RZA_W (L : FLaws)
+    : g_respF% execute_MOVAZ_Z_RZA_W :=
+  ok.ArmFull.Functions.execute_MOVAZ_Z_RZA_W L ( Z_set L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ2_ZA_B1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ2_ZA_B1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_B1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ2_ZA_D1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ2_ZA_D1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_D1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ2_ZA_H1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ2_ZA_H1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_H1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ2_ZA_W1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ2_ZA_W1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ2_ZA_W1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ4_ZA_B1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ4_ZA_B1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_B1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ4_ZA_D1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ4_ZA_D1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_D1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ4_ZA_H1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ4_ZA_H1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_H1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_MZ4_ZA_W1 (L : FLaws)
+    : g_respF% execute_MOVA_MZ4_ZA_W1 :=
+  ok.ArmFull.Functions.execute_MOVA_MZ4_ZA_W1 L ( Z_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L) ( ZAslice_read L)
+
+theorem execute_MOVA_ZA2_Z_B1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA2_Z_B1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_B1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA2_Z_D1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA2_Z_D1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_D1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA2_Z_H1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA2_Z_H1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_H1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA2_Z_W1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA2_Z_W1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA2_Z_W1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA4_Z_B1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA4_Z_B1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_B1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA4_Z_D1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA4_Z_D1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_D1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA4_Z_H1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA4_Z_H1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_H1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_MOVA_ZA4_Z_W1 (L : FLaws)
+    : g_respF% execute_MOVA_ZA4_Z_W1 :=
+  ok.ArmFull.Functions.execute_MOVA_ZA4_Z_W1 L ( Z_read L) ( ZAslice_set L) ( X_read L) (
+    CheckStreamingSVEAndZAEnabled L)
+
+theorem execute_PTEST__P_P__ (L : FLaws)
+    : g_respF% execute_PTEST__P_P__ :=
+  ok.ArmFull.Functions.execute_PTEST__P_P__ L ( P_read L) ( PredTest L) ( CheckSVEEnabled L)
+
+theorem execute_RDVL_R_I__ (L : FLaws)
+    : g_respF% execute_RDVL_R_I__ :=
+  ok.ArmFull.Functions.execute_RDVL_R_I__ L ( X_set L) ( CheckSVEEnabled L)
+
+theorem execute_MOVPRFX_Z_Z__ (L : FLaws)
+    : g_respF% execute_MOVPRFX_Z_Z__ :=
+  ok.ArmFull.Functions.execute_MOVPRFX_Z_Z__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_NBSL_Z_ZZZ__ (L : FLaws)
+    : g_respF% execute_NBSL_Z_ZZZ__ :=
+  ok.ArmFull.Functions.execute_NBSL_Z_ZZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_ORR_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_ORR_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_ORR_Z_ZZ__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_PFALSE_P__ (L : FLaws)
+    : g_respF% execute_PFALSE_P__ :=
+  ok.ArmFull.Functions.execute_PFALSE_P__ L ( CheckSVEEnabled L) ( P_set L)
+
+theorem execute_SQRSHLR_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQRSHLR_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQRSHLR_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
+    L)
+
+theorem execute_SQRSHL_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQRSHL_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQRSHL_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
+    L)
+
+theorem execute_SQSHLR_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQSHLR_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQSHLR_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
+    L)
+
+theorem execute_SQSHL_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQSHL_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQSHL_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set L)
+    ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_SQRDMLSH_Z_ZZZ__ (L : FLaws)
+    : g_respF% execute_SQRDMLSH_Z_ZZZ__ :=
+  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMLSH_Z_ZZZi_D (L : FLaws)
+    : g_respF% execute_SQRDMLSH_Z_ZZZi_D :=
+  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_D L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMLSH_Z_ZZZi_H (L : FLaws)
+    : g_respF% execute_SQRDMLSH_Z_ZZZi_H :=
+  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_H L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMLSH_Z_ZZZi_S (L : FLaws)
+    : g_respF% execute_SQRDMLSH_Z_ZZZi_S :=
+  ok.ArmFull.Functions.execute_SQRDMLSH_Z_ZZZi_S L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMULH_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQRDMULH_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMULH_Z_ZZi_D (L : FLaws)
+    : g_respF% execute_SQRDMULH_Z_ZZi_D :=
+  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_D L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMULH_Z_ZZi_H (L : FLaws)
+    : g_respF% execute_SQRDMULH_Z_ZZi_H :=
+  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_H L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRDMULH_Z_ZZi_S (L : FLaws)
+    : g_respF% execute_SQRDMULH_Z_ZZi_S :=
+  ok.ArmFull.Functions.execute_SQRDMULH_Z_ZZi_S L ( Elem_read L) ( SignedSat L) ( Z_set L) (
+    Elem_set L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRSHRNB_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQRSHRNB_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQRSHRNB_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRSHRNT_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQRSHRNT_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQRSHRNT_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRSHRN_Z_MZ2__ (L : FLaws)
+    : g_respF% execute_SQRSHRN_Z_MZ2__ :=
+  ok.ArmFull.Functions.execute_SQRSHRN_Z_MZ2__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQRSHRUNB_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQRSHRUNB_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQRSHRUNB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
+    L) ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQRSHRUNT_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQRSHRUNT_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQRSHRUNT_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
+    L) ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQRSHRUN_Z_MZ2__ (L : FLaws)
+    : g_respF% execute_SQRSHRUN_Z_MZ2__ :=
+  ok.ArmFull.Functions.execute_SQRSHRUN_Z_MZ2__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read
+    L) ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQSHLU_Z_P_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHLU_Z_P_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHLU_Z_P_ZI__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQSHL_Z_P_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHL_Z_P_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHL_Z_P_ZI__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set L)
+    ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQSHRNB_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHRNB_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHRNB_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQSHRNT_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHRNT_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHRNT_Z_ZI__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQSHRUNB_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHRUNB_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHRUNB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
+    ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQSHRUNT_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQSHRUNT_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSHRUNT_Z_ZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
+    ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQSUB_Z_ZI__ (L : FLaws)
+    : g_respF% execute_SQSUB_Z_ZI__ :=
+  ok.ArmFull.Functions.execute_SQSUB_Z_ZI__ L ( Elem_read L) ( Z_set L) ( asl_Int L) ( Elem_set L) (
+    Z_read L) ( CheckSVEEnabled L) ( SatQ L)
+
+theorem execute_SQSUB_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQSUB_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQSUB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( asl_Int L) ( Elem_set L) (
+    Z_read L) ( CheckSVEEnabled L) ( SatQ L)
+
+theorem execute_SQXTNB_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQXTNB_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQXTNB_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQXTNT_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQXTNT_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQXTNT_Z_ZZ__ L ( Elem_read L) ( SignedSat L) ( Z_set L) ( Elem_set
+    L) ( Z_read L) ( CheckSVEEnabled L)
+
+theorem execute_SQXTUNB_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQXTUNB_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQXTUNB_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
+    ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQXTUNT_Z_ZZ__ (L : FLaws)
+    : g_respF% execute_SQXTUNT_Z_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQXTUNT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L)
+    ( CheckSVEEnabled L) ( UnsignedSat L)
+
+theorem execute_SQSUBR_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQSUBR_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQSUBR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( Sat L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_SQSUB_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SQSUB_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SQSUB_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( Sat L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_SRHADD_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SRHADD_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SRHADD_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_SRSHLR_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SRSHLR_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SRSHLR_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
+theorem execute_SRSHL_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SRSHL_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SRSHL_Z_P_ZZ__ L ( Elem_read L) ( P_read L) ( Z_set L) ( Elem_set L)
+    ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement L)
+
 theorem execute_SRI_Z_ZZI__ (L : FLaws)
     : g_respF% execute_SRI_Z_ZZI__ :=
   ok.ArmFull.Functions.execute_SRI_Z_ZZI__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
@@ -3230,50 +3256,26 @@ theorem execute_SSUBWT_Z_ZZ__ (L : FLaws)
   ok.ArmFull.Functions.execute_SSUBWT_Z_ZZ__ L ( Elem_read L) ( Z_set L) ( Elem_set L) ( Z_read L) (
     CheckSVEEnabled L)
 
-theorem execute_PTRUE_PN_I__ (L : FLaws)
-    : g_respF% execute_PTRUE_PN_I__ :=
-  ok.ArmFull.Functions.execute_PTRUE_PN_I__ L ( CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) (
-    CheckSVEEnabled L) ( EncodePredCount L) ( P_set L)
+theorem execute_SUQADD_Z_P_ZZ__ (L : FLaws)
+    : g_respF% execute_SUQADD_Z_P_ZZ__ :=
+  ok.ArmFull.Functions.execute_SUQADD_Z_P_ZZ__ L ( Elem_read L) ( SignedSat L) ( P_read L) ( Z_set
+    L) ( Elem_set L) ( ActivePredicateElement L) ( Z_read L) ( CheckSVEEnabled L) ( AnyActiveElement
+    L)
 
-theorem execute_REV_P_P__ (L : FLaws)
-    : g_respF% execute_REV_P_P__ :=
-  ok.ArmFull.Functions.execute_REV_P_P__ L ( P_read L) ( CheckSVEEnabled L) ( Reverse L) ( P_set L)
+theorem execute_SUB_ZA_ZW_2x2 (L : FLaws)
+    : g_respF% execute_SUB_ZA_ZW_2x2 :=
+  ok.ArmFull.Functions.execute_SUB_ZA_ZW_2x2 L ( Elem_read L) ( ZAvector_set L) ( Elem_set L) (
+    Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
 
-theorem execute_REV_Z_Z__ (L : FLaws)
-    : g_respF% execute_REV_Z_Z__ :=
-  ok.ArmFull.Functions.execute_REV_Z_Z__ L ( Z_set L) ( Z_read L) ( CheckSVEEnabled L) ( Reverse L)
+theorem execute_SUB_ZA_ZW_4x4 (L : FLaws)
+    : g_respF% execute_SUB_ZA_ZW_4x4 :=
+  ok.ArmFull.Functions.execute_SUB_ZA_ZW_4x4 L ( Elem_read L) ( ZAvector_set L) ( Elem_set L) (
+    Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L) ( ZAvector_read L)
 
-theorem execute_PTEST__P_P__ (L : FLaws)
-    : g_respF% execute_PTEST__P_P__ :=
-  ok.ArmFull.Functions.execute_PTEST__P_P__ L ( P_read L) ( PredTest L) ( CheckSVEEnabled L)
-
-theorem execute_RDVL_R_I__ (L : FLaws)
-    : g_respF% execute_RDVL_R_I__ :=
-  ok.ArmFull.Functions.execute_RDVL_R_I__ L ( X_set L) ( CheckSVEEnabled L)
-
-theorem execute_WHILEGE_PN_RR__ (L : FLaws)
-    : g_respF% execute_WHILEGE_PN_RR__ :=
-  ok.ArmFull.Functions.execute_WHILEGE_PN_RR__ L ( PredCountTest L) ( asl_Int L) (
-    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( EncodePredCount L) ( X_read
-    L) ( P_set L)
-
-theorem execute_WHILEGT_PN_RR__ (L : FLaws)
-    : g_respF% execute_WHILEGT_PN_RR__ :=
-  ok.ArmFull.Functions.execute_WHILEGT_PN_RR__ L ( PredCountTest L) ( asl_Int L) (
-    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( EncodePredCount L) ( X_read
-    L) ( P_set L)
-
-theorem execute_WHILEHI_PN_RR__ (L : FLaws)
-    : g_respF% execute_WHILEHI_PN_RR__ :=
-  ok.ArmFull.Functions.execute_WHILEHI_PN_RR__ L ( PredCountTest L) ( asl_Int L) (
-    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( EncodePredCount L) ( X_read
-    L) ( P_set L)
-
-theorem execute_WHILEHS_PN_RR__ (L : FLaws)
-    : g_respF% execute_WHILEHS_PN_RR__ :=
-  ok.ArmFull.Functions.execute_WHILEHS_PN_RR__ L ( PredCountTest L) ( asl_Int L) (
-    CheckStreamingSVEEnabled L) ( HaveSVE2p1 L) ( CheckSVEEnabled L) ( EncodePredCount L) ( X_read
-    L) ( P_set L)
+theorem execute_SUB_ZA_ZZV_2x1 (L : FLaws)
+    : g_respF% execute_SUB_ZA_ZZV_2x1 :=
+  ok.ArmFull.Functions.execute_SUB_ZA_ZZV_2x1 L ( Elem_read L) ( ZAvector_set L) ( Elem_set L) (
+    Z_read L) ( X_read L) ( CheckStreamingSVEAndZAEnabled L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

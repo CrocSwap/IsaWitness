@@ -19,13 +19,14 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -54,6 +55,10 @@ theorem AArch32_PendingUnmaskedVirtualInterrupts (L : FLaws)
   ok.ArmFull.Functions.AArch32_PendingUnmaskedVirtualInterrupts L ( HCR_read L) (
     AArch64_PendingUnmaskedVirtualInterrupts L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L)
 
+theorem AArch32_GetTranslationStartInfo (L : FLaws)
+    : g_respF% AArch32_GetTranslationStartInfo :=
+  ok.ArmFull.Functions.AArch32_GetTranslationStartInfo L ( AArch32_GetS1TLBContext L)
+
 theorem AArch64_AutoGen_ArchitectureReset (L : FLaws)
     : g_respF% AArch64_AutoGen_ArchitectureReset :=
   ok.ArmFull.Functions.AArch64_AutoGen_ArchitectureReset L ( AArch64_AutoGen_ArchitectureReset__seg4
@@ -61,9 +66,16 @@ theorem AArch64_AutoGen_ArchitectureReset (L : FLaws)
     AArch64_AutoGen_ArchitectureReset__seg1 L) ( AArch64_AutoGen_ArchitectureReset__seg0 L) (
     AArch64_AutoGen_ArchitectureReset__seg3 L)
 
-theorem AArch32_GetTranslationStartInfo (L : FLaws)
-    : g_respF% AArch32_GetTranslationStartInfo :=
-  ok.ArmFull.Functions.AArch32_GetTranslationStartInfo L ( AArch32_GetS1TLBContext L)
+theorem AArch64_GetS1TLBContext (L : FLaws)
+    : g_respF% AArch64_GetS1TLBContext :=
+  ok.ArmFull.Functions.AArch64_GetS1TLBContext L ( AArch64_TLBContextEL3 L) ( AArch64_TLBContextEL20
+    L) ( AArch64_TLBContextEL2 L) ( undefined_TLBContext L) ( AArch64_TLBContextEL10 L)
+
+theorem AArch64_GetS1TTWParams (L : FLaws)
+    : g_respF% AArch64_GetS1TTWParams :=
+  ok.ArmFull.Functions.AArch64_GetS1TTWParams L ( AArch64_S1TTWParamsEL20 L) (
+    AArch64_S1TTWParamsEL10 L) ( AArch64_S1TTWParamsEL3 L) ( AArch64_S1TTWParamsEL2 L) (
+    undefined_S1TTWParams L)
 
 theorem AArch64_RestrictPrediction (L : FLaws)
     : g_respF% AArch64_RestrictPrediction :=
@@ -80,17 +92,6 @@ theorem AArch64_S1InitialTTWState (L : FLaws)
 theorem AArch64_ResetSIMDFPRegisters (L : FLaws)
     : g_respF% AArch64_ResetSIMDFPRegisters :=
   ok.ArmFull.Functions.AArch64_ResetSIMDFPRegisters L ( V_set L) ( __UNKNOWN_bits L)
-
-theorem AArch64_GetS1TLBContext (L : FLaws)
-    : g_respF% AArch64_GetS1TLBContext :=
-  ok.ArmFull.Functions.AArch64_GetS1TLBContext L ( AArch64_TLBContextEL3 L) ( AArch64_TLBContextEL20
-    L) ( AArch64_TLBContextEL2 L) ( undefined_TLBContext L) ( AArch64_TLBContextEL10 L)
-
-theorem AArch64_GetS1TTWParams (L : FLaws)
-    : g_respF% AArch64_GetS1TTWParams :=
-  ok.ArmFull.Functions.AArch64_GetS1TTWParams L ( AArch64_S1TTWParamsEL20 L) (
-    AArch64_S1TTWParamsEL10 L) ( AArch64_S1TTWParamsEL3 L) ( AArch64_S1TTWParamsEL2 L) (
-    undefined_S1TTWParams L)
 
 theorem BranchNotTaken (L : FLaws)
     : g_respF% BranchNotTaken :=

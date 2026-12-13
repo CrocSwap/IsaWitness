@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0053
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0055
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0064
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0069
@@ -14,7 +15,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0085
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0091
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0092
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0093
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000

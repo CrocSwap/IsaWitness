@@ -5,19 +5,24 @@ public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -47,6 +52,10 @@ theorem AArch64_EncodeSyncErrorSyndrome (L : FLaws)
     : g_respF% AArch64_EncodeSyncErrorSyndrome :=
   ok.ArmFull.Functions.AArch64_EncodeSyncErrorSyndrome L ( Unreachable L)
 
+theorem AArch64_HaveHPDExt (L : FLaws)
+    : g_respF% AArch64_HaveHPDExt :=
+  ok.ArmFull.Functions.AArch64_HaveHPDExt L ( IsFeatureImplemented L)
+
 theorem AArch64_RandomTag (L : FLaws)
     : g_respF% AArch64_RandomTag :=
   ok.ArmFull.Functions.AArch64_RandomTag L ( AArch64_NextRandomTagBit L)
@@ -54,10 +63,6 @@ theorem AArch64_RandomTag (L : FLaws)
 theorem AArch64_S1POR (L : FLaws)
     : g_respF% AArch64_S1POR :=
   ok.ArmFull.Functions.AArch64_S1POR L ( undefined_S1PORType L)
-
-theorem AArch64_HaveHPDExt (L : FLaws)
-    : g_respF% AArch64_HaveHPDExt :=
-  ok.ArmFull.Functions.AArch64_HaveHPDExt L ( IsFeatureImplemented L)
 
 theorem AArch64_S2DirectBasePermissions (L : FLaws)
     : g_respF% AArch64_S2DirectBasePermissions :=

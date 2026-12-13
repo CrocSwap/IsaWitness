@@ -24,13 +24,14 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -49,6 +50,11 @@ theorem AArch32_GetS1TTWParams (L : FLaws)
   ok.ArmFull.Functions.AArch32_GetS1TTWParams L ( AArch32_S1TTWParamsEL30 L) (
     AArch32_S1TTWParamsEL2 L) ( AArch32_S1TTWParamsEL10 L) ( undefined_S1TTWParams L)
 
+theorem AArch64_GetTranslationStartInfo (L : FLaws)
+    : g_respF% AArch64_GetTranslationStartInfo :=
+  ok.ArmFull.Functions.AArch64_GetTranslationStartInfo L ( AArch64_GetS1TLBContext L) (
+    undefined_TGx L)
+
 theorem AArch64_ReservedBreakpointType (L : FLaws)
     : g_respF% AArch64_ReservedBreakpointType :=
   ok.ArmFull.Functions.AArch64_ReservedBreakpointType L ( HaveAArch32EL L) ( HaveFeatABLE L) (
@@ -63,11 +69,6 @@ theorem AArch64_S1DisabledOutput (L : FLaws)
     SetInGuardedPage L) ( CreateAddressDescriptor L) ( AArch64_GetS1TTWParams L) (
     AArch64_S1HasAlignmentFault L) ( AArch64_S1ICacheEnabled L) ( EL2Enabled L) (
     undefined_AddressDescriptor L) ( undefined_MemAttrHints L)
-
-theorem AArch64_GetTranslationStartInfo (L : FLaws)
-    : g_respF% AArch64_GetTranslationStartInfo :=
-  ok.ArmFull.Functions.AArch64_GetTranslationStartInfo L ( AArch64_GetS1TLBContext L) (
-    undefined_TGx L)
 
 theorem BRBEExceptionReturn (L : FLaws)
     : g_respF% BRBEExceptionReturn :=
@@ -85,6 +86,11 @@ theorem BRB_INJ (L : FLaws)
     : g_respF% BRB_INJ :=
   ok.ArmFull.Functions.BRB_INJ L ( PMUEvent L) ( UpdateBranchRecordBuffer L) (
     ConstrainUnpredictableBool L) ( __UNKNOWN_bits L)
+
+theorem CalculateBottomPACBit (L : FLaws)
+    : g_respF% CalculateBottomPACBit :=
+  ok.ArmFull.Functions.CalculateBottomPACBit L ( CurrentSecurityState L) ( AArch64_GetS1TTWParams L)
+    ( TranslationRegime L) ( AArch64_PACEffectiveTxSZ L)
 
 theorem CreateAccDescASIMD (L : FLaws)
     : g_respF% CreateAccDescASIMD :=
@@ -166,11 +172,6 @@ theorem CreateAccDescRCW (L : FLaws)
 theorem CreateAccDescSTGMOPS (L : FLaws)
     : g_respF% CreateAccDescSTGMOPS :=
   ok.ArmFull.Functions.CreateAccDescSTGMOPS L ( NewAccDesc L) ( HaveTME L)
-
-theorem CalculateBottomPACBit (L : FLaws)
-    : g_respF% CalculateBottomPACBit :=
-  ok.ArmFull.Functions.CalculateBottomPACBit L ( CurrentSecurityState L) ( AArch64_GetS1TTWParams L)
-    ( TranslationRegime L) ( AArch64_PACEffectiveTxSZ L)
 
 theorem CreateAccDescAT (L : FLaws)
     : g_respF% CreateAccDescAT :=

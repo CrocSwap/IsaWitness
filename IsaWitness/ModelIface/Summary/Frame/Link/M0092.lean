@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0088
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000

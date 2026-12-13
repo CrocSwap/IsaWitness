@@ -7,16 +7,19 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -61,6 +64,14 @@ theorem AArch64_TLBI_RIPAS2 (L : FLaws)
     : g_respF% AArch64_TLBI_RIPAS2 :=
   ok.ArmFull.Functions.AArch64_TLBI_RIPAS2 L ( TLBI L) ( undefined_TLBIRecord L) ( Unreachable L) (
     TLBIRange L)
+
+theorem AArch64_TLBI_RVA (L : FLaws)
+    : g_respF% AArch64_TLBI_RVA :=
+  ok.ArmFull.Functions.AArch64_TLBI_RVA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
+
+theorem AArch64_TLBI_RVAA (L : FLaws)
+    : g_respF% AArch64_TLBI_RVAA :=
+  ok.ArmFull.Functions.AArch64_TLBI_RVAA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
 
 theorem AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e (L : FLaws)
     : g_respF% AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e :=
@@ -162,14 +173,6 @@ theorem AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a (L : FLaws)
   ok.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a L ( IsG1ActivityMonitorImplemented
     L) ( IsHighestEL L) ( X_read L)
 
-theorem AArch64_TLBI_RVA (L : FLaws)
-    : g_respF% AArch64_TLBI_RVA :=
-  ok.ArmFull.Functions.AArch64_TLBI_RVA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
-
-theorem AArch64_TLBI_RVAA (L : FLaws)
-    : g_respF% AArch64_TLBI_RVAA :=
-  ok.ArmFull.Functions.AArch64_TLBI_RVAA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
-
 theorem AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e (L : FLaws)
     : g_respF% AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e :=
   ok.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e L ( IsHighestEL L) ( X_read L)
@@ -202,6 +205,11 @@ theorem ExclusiveFault (L : FLaws)
     : g_respF% ExclusiveFault :=
   ok.ArmFull.Functions.ExclusiveFault L ( undefined_FaultRecord L) ( GPCNoFault L)
 
+theorem ImpDefInt (L : FLaws)
+    : g_respF% ImpDefInt :=
+  ok.ArmFull.Functions.ImpDefInt L ( getNumWatchpoints L) ( getNumCtxBreakpoints L) (
+    getNumBreakpoints L)
+
 theorem NoFault (L : FLaws)
     : g_respF% NoFault :=
   ok.ArmFull.Functions.NoFault L ( undefined_FaultRecord L) ( GPCNoFault L) (
@@ -210,11 +218,6 @@ theorem NoFault (L : FLaws)
 theorem NoFault__1 (L : FLaws)
     : g_respF% NoFault__1 :=
   ok.ArmFull.Functions.NoFault__1 L ( undefined_FaultRecord L) ( GPCNoFault L)
-
-theorem ImpDefInt (L : FLaws)
-    : g_respF% ImpDefInt :=
-  ok.ArmFull.Functions.ImpDefInt L ( getNumWatchpoints L) ( getNumCtxBreakpoints L) (
-    getNumBreakpoints L)
 
 theorem S1DecodeMemAttrs (L : FLaws)
     : g_respF% S1DecodeMemAttrs :=
@@ -259,11 +262,6 @@ theorem execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (L : FLaws
   ok.ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg L ( ExtendReg
     L) ( X_set L) ( SP_read L) ( SP_set L) ( X_read L)
 
-theorem undefined_AddressDescriptor (L : FLaws)
-    : g_respF% undefined_AddressDescriptor :=
-  ok.ArmFull.Functions.undefined_AddressDescriptor L ( undefined_FullAddress L) (
-    undefined_MemoryAttributes L) ( undefined_FaultRecord L) ( undefined_TLBContext L)
-
 theorem execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (L : FLaws)
     : g_respF% execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg :=
   ok.ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg L ( X_set L) (
@@ -278,6 +276,11 @@ theorem execute_aarch64_instrs_integer_shift_variable (L : FLaws)
     : g_respF% execute_aarch64_instrs_integer_shift_variable :=
   ok.ArmFull.Functions.execute_aarch64_instrs_integer_shift_variable L ( X_set L) ( ShiftReg L) (
     X_read L)
+
+theorem undefined_AddressDescriptor (L : FLaws)
+    : g_respF% undefined_AddressDescriptor :=
+  ok.ArmFull.Functions.undefined_AddressDescriptor L ( undefined_FullAddress L) (
+    undefined_MemoryAttributes L) ( undefined_FaultRecord L) ( undefined_TLBContext L)
 
 theorem undefined_TLBLine (L : FLaws)
     : g_respF% undefined_TLBLine :=

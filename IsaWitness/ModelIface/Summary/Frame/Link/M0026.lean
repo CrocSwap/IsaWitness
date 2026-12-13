@@ -23,14 +23,16 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -89,12 +91,6 @@ theorem AArch64_AutoGen_ArchitectureReset__seg5 (L : FLaws)
     IsFeatureImplemented L) ( __UNKNOWN_bits L) ( VTTBR_EL2_read L) ( TTBR0_EL2_write L) (
     TTBR1_EL1_read L) ( TTBR1_EL1_write L)
 
-theorem AArch64_S1NextWalkStateLeaf (L : FLaws)
-    : g_respF% AArch64_S1NextWalkStateLeaf :=
-  ok.ArmFull.Functions.AArch64_S1NextWalkStateLeaf L ( DecodePASpace L) ( undefined_FullAddress L) (
-    S1DecodeMemAttrs L) ( AArch64_S1ApplyOutputPerms L) ( AArch64_ContiguousBit L) (
-    AArch64_LeafBase L) ( HaveSecureState L) ( AArch64_MAIRAttr L) ( undefined_TTWState L)
-
 theorem AArch64_EncodePAR (L : FLaws)
     : g_respF% AArch64_EncodePAR :=
   ok.ArmFull.Functions.AArch64_EncodePAR L ( PAR_EL1_write L) ( AArch64_isPARFormatD128 L) (
@@ -109,19 +105,10 @@ theorem AArch64_ESBOperation (L : FLaws)
     AArch32_PhysicalSErrorSyndrome L) ( AArch64_PhysicalSErrorSyndrome L) ( DISR_write L) (
     AArch64_PhysicalSErrorTarget L) ( Halted L)
 
-theorem AArch64_S1TTBR (L : FLaws)
-    : g_respF% AArch64_S1TTBR :=
-  ok.ArmFull.Functions.AArch64_S1TTBR L ( TTBR0_EL2_read L) ( TTBR0_EL1_read L) ( TTBR1_EL1_read L)
-
 theorem AArch64_PendingUnmaskedPhysicalInterrupts (L : FLaws)
     : g_respF% AArch64_PendingUnmaskedPhysicalInterrupts :=
   ok.ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts L ( IRQPending L) ( HaveEL L) (
     ELUsingAArch32 L) ( EL2Enabled L) ( HaveVirtHostExt L) ( SCTLR_read__1 L) ( HaveFeatNMI L)
-
-theorem AArch64_S1CheckPermissions (L : FLaws)
-    : g_respF% AArch64_S1CheckPermissions :=
-  ok.ArmFull.Functions.AArch64_S1CheckPermissions L ( AArch64_S1ComputePermissions L) ( HaveGCS L) (
-    ConstrainUnpredictable L) ( __IMPDEF_boolean L)
 
 theorem AArch64_PendingUnmaskedVirtualInterrupts (L : FLaws)
     : g_respF% AArch64_PendingUnmaskedVirtualInterrupts :=
@@ -132,10 +119,20 @@ theorem AArch64_BranchAddr (L : FLaws)
     : g_respF% AArch64_BranchAddr :=
   ok.ArmFull.Functions.AArch64_BranchAddr L ( UsingAArch32 L) ( IsInHost L) ( AddrTop L)
 
+theorem AArch64_S1NextWalkStateLeaf (L : FLaws)
+    : g_respF% AArch64_S1NextWalkStateLeaf :=
+  ok.ArmFull.Functions.AArch64_S1NextWalkStateLeaf L ( DecodePASpace L) ( undefined_FullAddress L) (
+    S1DecodeMemAttrs L) ( AArch64_S1ApplyOutputPerms L) ( AArch64_ContiguousBit L) (
+    AArch64_LeafBase L) ( HaveSecureState L) ( AArch64_MAIRAttr L) ( undefined_TTWState L)
+
 theorem AArch64_UnalignedAccessFaults (L : FLaws)
     : g_respF% AArch64_UnalignedAccessFaults :=
   ok.ArmFull.Functions.AArch64_UnalignedAccessFaults L ( HaveLSE2Ext L) ( AlignmentEnforced L) (
     AllInAlignedQuantity L) ( SCTLR_read__1 L)
+
+theorem AArch64_S1TTBR (L : FLaws)
+    : g_respF% AArch64_S1TTBR :=
+  ok.ArmFull.Functions.AArch64_S1TTBR L ( TTBR0_EL2_read L) ( TTBR0_EL1_read L) ( TTBR1_EL1_read L)
 
 theorem AArch64_S1TTWParamsEL10 (L : FLaws)
     : g_respF% AArch64_S1TTWParamsEL10 :=
@@ -148,6 +145,11 @@ theorem AArch64_S1TTWParamsEL10 (L : FLaws)
     HavePAN3Ext L) ( undefined_S1TTWParams L) ( AArch64_S1DecodeTG0 L) ( HaveMTE4Ext L) (
     TTBR1_EL1_read L) ( HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
 
+theorem AArch64_S1CheckPermissions (L : FLaws)
+    : g_respF% AArch64_S1CheckPermissions :=
+  ok.ArmFull.Functions.AArch64_S1CheckPermissions L ( AArch64_S1ComputePermissions L) ( HaveGCS L) (
+    ConstrainUnpredictable L) ( __IMPDEF_boolean L)
+
 theorem AArch64_TLBContextEL10 (L : FLaws)
     : g_respF% AArch64_TLBContextEL10 :=
   ok.ArmFull.Functions.AArch64_TLBContextEL10 L ( HaveCommonNotPrivateTransExt L) ( TTBR0_EL1_read
@@ -158,10 +160,6 @@ theorem ASID_read (L : FLaws)
   ok.ArmFull.Functions.ASID_read L ( TTBR0_EL2_read L) ( TTBR0_read L) ( TTBCR_read L) ( TTBR1_read
     L) ( ELUsingAArch32 L) ( TTBR0_EL1_read L) ( EL2Enabled L) ( CONTEXTIDR_read L) ( TTBR1_EL1_read
     L)
-
-theorem CounterToPredicate (L : FLaws)
-    : g_respF% CounterToPredicate :=
-  ok.ArmFull.Functions.CounterToPredicate L ( CeilPow2 L) ( Elem_set L) ( CurrentVL_read L)
 
 theorem C27bReservedBP32 (L : FLaws)
     : g_respF% C27bReservedBP32 :=
@@ -175,6 +173,10 @@ theorem BigEndian (L : FLaws)
 theorem BTypeCompatible_PACIXSP (L : FLaws)
     : g_respF% BTypeCompatible_PACIXSP :=
   ok.ArmFull.Functions.BTypeCompatible_PACIXSP L ( SCTLR_read__1 L)
+
+theorem CounterToPredicate (L : FLaws)
+    : g_respF% CounterToPredicate :=
+  ok.ArmFull.Functions.CounterToPredicate L ( CeilPow2 L) ( Elem_set L) ( CurrentVL_read L)
 
 theorem DecodePredCount (L : FLaws)
     : g_respF% DecodePredCount :=
@@ -237,14 +239,6 @@ theorem P_set (L : FLaws)
     : g_respF% P_set :=
   ok.ArmFull.Functions.P_set L ( CurrentVL_read L) ( ConstrainUnpredictableBool L)
 
-theorem P_read (L : FLaws)
-    : g_respF% P_read :=
-  ok.ArmFull.Functions.P_read L ( CurrentVL_read L)
-
-theorem RCWCheck (L : FLaws)
-    : g_respF% RCWCheck :=
-  ok.ArmFull.Functions.RCWCheck L ( ProtectionEnabled L)
-
 theorem SPEISB (L : FLaws)
     : g_respF% SPEISB :=
   ok.ArmFull.Functions.SPEISB L ( SPEBranch__1 L) ( PC_read L)
@@ -253,6 +247,14 @@ theorem SPESampleLoadStore (L : FLaws)
     : g_respF% SPESampleLoadStore :=
   ok.ArmFull.Functions.SPESampleLoadStore L ( SPESetDataVirtualAddress L) (
     SPESetDataPhysicalAddress L) ( CollectPhysicalAddress L)
+
+theorem P_read (L : FLaws)
+    : g_respF% P_read :=
+  ok.ArmFull.Functions.P_read L ( CurrentVL_read L)
+
+theorem RCWCheck (L : FLaws)
+    : g_respF% RCWCheck :=
+  ok.ArmFull.Functions.RCWCheck L ( ProtectionEnabled L)
 
 theorem SPEBranch (L : FLaws)
     : g_respF% SPEBranch :=

@@ -16,15 +16,17 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -73,6 +75,10 @@ theorem AArch64_IsUnprivAccessPriv (L : FLaws)
   ok.ArmFull.Functions.AArch64_IsUnprivAccessPriv L ( EL2Enabled L) ( HaveUAOExt L) (
     HaveVirtHostExt L) ( HaveNVExt L)
 
+theorem AArch64_isPARFormatD128 (L : FLaws)
+    : g_respF% AArch64_isPARFormatD128 :=
+  ok.ArmFull.Functions.AArch64_isPARFormatD128 L ( Have128BitDescriptorExt L) ( EL2Enabled L)
+
 theorem AArch64_S1ApplyTablePerms (L : FLaws)
     : g_respF% AArch64_S1ApplyTablePerms :=
   ok.ArmFull.Functions.AArch64_S1ApplyTablePerms L ( EL2Enabled L)
@@ -80,10 +86,6 @@ theorem AArch64_S1ApplyTablePerms (L : FLaws)
 theorem AArch64_S1Enabled (L : FLaws)
     : g_respF% AArch64_S1Enabled :=
   ok.ArmFull.Functions.AArch64_S1Enabled L ( EL2Enabled L)
-
-theorem AArch64_isPARFormatD128 (L : FLaws)
-    : g_respF% AArch64_isPARFormatD128 :=
-  ok.ArmFull.Functions.AArch64_isPARFormatD128 L ( Have128BitDescriptorExt L) ( EL2Enabled L)
 
 theorem CheckValidStateMatch (L : FLaws)
     : g_respF% CheckValidStateMatch :=
@@ -95,6 +97,12 @@ theorem CurrentEL_SysRegRead_94be544516d41cc8 (L : FLaws)
     : g_respF% CurrentEL_SysRegRead_94be544516d41cc8 :=
   ok.ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8 L ( X_set L) ( EL2Enabled L)
 
+theorem ExtAbortToA64 (L : FLaws)
+    : g_respF% ExtAbortToA64 :=
+  ok.ArmFull.Functions.ExtAbortToA64 L ( IsDebugException L) ( IsExternalAbort__1 L) (
+    IsExternalSyncAbort L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L) ( SCR_GEN_read L) (
+    HaveRASExt L) ( IsSecondStage L)
+
 theorem ELFromSPSR (L : FLaws)
     : g_respF% ELFromSPSR :=
   ok.ArmFull.Functions.ELFromSPSR L ( EffectiveSCR_EL3_NS L) ( HaveEL L) ( ELFromM32 L) (
@@ -105,12 +113,6 @@ theorem ELIsInHost (L : FLaws)
     : g_respF% ELIsInHost :=
   ok.ArmFull.Functions.ELIsInHost L ( Unreachable L) ( ELUsingAArch32 L) ( EL2Enabled L) (
     HaveVirtHostExt L)
-
-theorem ExtAbortToA64 (L : FLaws)
-    : g_respF% ExtAbortToA64 :=
-  ok.ArmFull.Functions.ExtAbortToA64 L ( IsDebugException L) ( IsExternalAbort__1 L) (
-    IsExternalSyncAbort L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L) ( SCR_GEN_read L) (
-    HaveRASExt L) ( IsSecondStage L)
 
 theorem EffectiveMDSELR_EL1_BANK (L : FLaws)
     : g_respF% EffectiveMDSELR_EL1_BANK :=

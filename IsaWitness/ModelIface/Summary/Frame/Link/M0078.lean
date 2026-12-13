@@ -18,18 +18,22 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0075
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0076
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0077
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0025
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0032
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0036
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -121,31 +125,6 @@ theorem __DecodeA64_SVE__seg10 (L : FLaws)
     ( decode_ABS_Z_P_Z__ L) ( decode_ORNS_P_P_PP_Z L) ( decode_SQADD_Z_ZZ__ L) (
     decode_EORS_P_P_PP_Z L) ( decode_NEG_Z_P_Z__ L) ( decode_LSL_Z_P_ZI__ L) ( decode_FABS_Z_P_Z__
     L) ( decode_LSL_Z_P_ZW__ L) ( decode_SEL_P_P_PP__ L)
-
-theorem decode_FADD_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FADD_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FADD_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
-    execute_FADD_Z_P_ZS__ L) ( FPOne L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
-
-theorem decode_FMAXNM_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FMAXNM_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FMAXNM_Z_P_ZS__ L ( execute_FMAXNM_Z_P_ZS__ L) ( HaveSME L) (
-    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L)
-
-theorem decode_FMAX_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FMAX_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FMAX_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) ( FPOne
-    L) ( execute_FMAX_Z_P_ZS__ L) ( __ArmCertEndOfDecode L)
-
-theorem decode_FMINNM_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FMINNM_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FMINNM_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
-    FPOne L) ( execute_FMINNM_Z_P_ZS__ L) ( __ArmCertEndOfDecode L)
-
-theorem decode_FMIN_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FMIN_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FMIN_Z_P_ZS__ L ( HaveSME L) ( execute_FMIN_Z_P_ZS__ L) (
-    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L)
 
 theorem decode_BFADD_ZA_ZW_2x2_16 (L : FLaws)
     : g_respF% decode_BFADD_ZA_ZW_2x2_16 :=
@@ -466,6 +445,31 @@ theorem decode_BFMOPA_ZA32_PP_ZZ__ (L : FLaws)
     : g_respF% decode_BFMOPA_ZA32_PP_ZZ__ :=
   ok.ArmFull.Functions.decode_BFMOPA_ZA32_PP_ZZ__ L ( HaveSME L) ( CurrentVL_read L) (
     execute_BFMOPA_ZA32_PP_ZZ__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FADD_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FADD_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FADD_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
+    execute_FADD_Z_P_ZS__ L) ( FPOne L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
+
+theorem decode_FMAXNM_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FMAXNM_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FMAXNM_Z_P_ZS__ L ( execute_FMAXNM_Z_P_ZS__ L) ( HaveSME L) (
+    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FMAX_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FMAX_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FMAX_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) ( FPOne
+    L) ( execute_FMAX_Z_P_ZS__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FMINNM_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FMINNM_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FMINNM_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
+    FPOne L) ( execute_FMINNM_Z_P_ZS__ L) ( __ArmCertEndOfDecode L)
+
+theorem decode_FMIN_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FMIN_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FMIN_Z_P_ZS__ L ( HaveSME L) ( execute_FMIN_Z_P_ZS__ L) (
+    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L)
 
 theorem decode_BFMOPA_ZA_PP_ZZ_16 (L : FLaws)
     : g_respF% decode_BFMOPA_ZA_PP_ZZ_16 :=
@@ -1002,6 +1006,21 @@ theorem decode_FMLA_Z_ZZZi_H (L : FLaws)
   ok.ArmFull.Functions.decode_FMLA_Z_ZZZi_H L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
     __ArmCertEndOfDecode L) ( execute_FMLA_Z_ZZZi_H L)
 
+theorem decode_FMUL_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FMUL_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FMUL_Z_P_ZS__ L ( FPTwo L) ( HaveSME L) ( CurrentVL_read L) ( HaveSVE
+    L) ( execute_FMUL_Z_P_ZS__ L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
+
+theorem decode_FSUBR_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FSUBR_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FSUBR_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) ( FPOne
+    L) ( __ArmCertEndOfDecode L) ( FPPointFive L) ( execute_FSUBR_Z_P_ZS__ L)
+
+theorem decode_FSUB_Z_P_ZS__ (L : FLaws)
+    : g_respF% decode_FSUB_Z_P_ZS__ :=
+  ok.ArmFull.Functions.decode_FSUB_Z_P_ZS__ L ( HaveSME L) ( execute_FSUB_Z_P_ZS__ L) (
+    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
+
 theorem decode_FMLA_Z_ZZZi_S (L : FLaws)
     : g_respF% decode_FMLA_Z_ZZZi_S :=
   ok.ArmFull.Functions.decode_FMLA_Z_ZZZi_S L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) (
@@ -1167,26 +1186,6 @@ theorem decode_FMOPA_ZA_PP_ZZ_16 (L : FLaws)
   ok.ArmFull.Functions.decode_FMOPA_ZA_PP_ZZ_16 L ( execute_FMOPA_ZA_PP_ZZ_16 L) ( CurrentVL_read L)
     ( __ArmCertEndOfDecode L) ( HaveSMEF16F16 L)
 
-theorem decode_FMUL_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FMUL_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FMUL_Z_P_ZS__ L ( FPTwo L) ( HaveSME L) ( CurrentVL_read L) ( HaveSVE
-    L) ( execute_FMUL_Z_P_ZS__ L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
-
-theorem decode_FSUBR_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FSUBR_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FSUBR_Z_P_ZS__ L ( HaveSME L) ( CurrentVL_read L) ( HaveSVE L) ( FPOne
-    L) ( __ArmCertEndOfDecode L) ( FPPointFive L) ( execute_FSUBR_Z_P_ZS__ L)
-
-theorem decode_FSUB_Z_P_ZS__ (L : FLaws)
-    : g_respF% decode_FSUB_Z_P_ZS__ :=
-  ok.ArmFull.Functions.decode_FSUB_Z_P_ZS__ L ( HaveSME L) ( execute_FSUB_Z_P_ZS__ L) (
-    CurrentVL_read L) ( HaveSVE L) ( FPOne L) ( __ArmCertEndOfDecode L) ( FPPointFive L)
-
-theorem decode_LDR_ZA_RI__ (L : FLaws)
-    : g_respF% decode_LDR_ZA_RI__ :=
-  ok.ArmFull.Functions.decode_LDR_ZA_RI__ L ( HaveSME L) ( execute_LDR_ZA_RI__ L) ( CurrentSVL_read
-    L) ( __ArmCertEndOfDecode L)
-
 theorem decode_FMOPA_ZA_PP_ZZ_32 (L : FLaws)
     : g_respF% decode_FMOPA_ZA_PP_ZZ_32 :=
   ok.ArmFull.Functions.decode_FMOPA_ZA_PP_ZZ_32 L ( HaveSME L) ( execute_FMOPA_ZA_PP_ZZ_32 L) (
@@ -1336,6 +1335,11 @@ theorem decode_FVDOT_ZA_ZZi_2xi (L : FLaws)
     : g_respF% decode_FVDOT_ZA_ZZi_2xi :=
   ok.ArmFull.Functions.decode_FVDOT_ZA_ZZi_2xi L ( execute_FVDOT_ZA_ZZi_2xi L) ( CurrentVL_read L) (
     HaveSME2 L) ( __ArmCertEndOfDecode L)
+
+theorem decode_LDR_ZA_RI__ (L : FLaws)
+    : g_respF% decode_LDR_ZA_RI__ :=
+  ok.ArmFull.Functions.decode_LDR_ZA_RI__ L ( HaveSME L) ( execute_LDR_ZA_RI__ L) ( CurrentSVL_read
+    L) ( __ArmCertEndOfDecode L)
 
 theorem decode_LDNF1B_Z_P_BI_U16 (L : FLaws)
     : g_respF% decode_LDNF1B_Z_P_BI_U16 :=
@@ -1527,18 +1531,6 @@ theorem decode_fminnm_float_aarch64_instrs_float_arithmetic_max_min (L : FLaws)
 theorem decode_fmov_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
     : g_respF% decode_fmov_float_aarch64_instrs_float_arithmetic_unary :=
   ok.ArmFull.Functions.decode_fmov_float_aarch64_instrs_float_arithmetic_unary L ( HaveFP16Ext L) (
-    execute_aarch64_instrs_float_arithmetic_unary L) ( undefined_FPUnaryOp L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fneg_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
-    : g_respF% decode_fneg_float_aarch64_instrs_float_arithmetic_unary :=
-  ok.ArmFull.Functions.decode_fneg_float_aarch64_instrs_float_arithmetic_unary L ( HaveFP16Ext L) (
-    execute_aarch64_instrs_float_arithmetic_unary L) ( undefined_FPUnaryOp L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
-    : g_respF% decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary :=
-  ok.ArmFull.Functions.decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary L ( HaveFP16Ext L) (
     execute_aarch64_instrs_float_arithmetic_unary L) ( undefined_FPUnaryOp L) ( __ArmCertEndOfDecode
     L)
 
@@ -1875,84 +1867,6 @@ theorem
     L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd L) (
     HaveFP16Ext L) ( __ArmCertEndOfDecode L)
 
-theorem
-    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-    (L : FLaws)
-    : g_respF%
-        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-        :=
-    ok.ArmFull.Functions.decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd L) (
-    HaveFP16Ext L) ( __ArmCertEndOfDecode L)
-
-theorem decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    : g_respF% decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub :=
-  ok.ArmFull.Functions.decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub L (
-    execute_aarch64_instrs_float_arithmetic_mul_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
-    : g_respF% decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub :=
-  ok.ArmFull.Functions.decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub L (
-    execute_aarch64_instrs_float_arithmetic_mul_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product (L : FLaws)
-    : g_respF% decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product :=
-  ok.ArmFull.Functions.decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product L (
-    HaveFP16Ext L) ( execute_aarch64_instrs_float_arithmetic_mul_product L) ( __ArmCertEndOfDecode
-    L)
-
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-    (L : FLaws)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-        :=
-    ok.ArmFull.Functions.decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd L) ( HaveFP16Ext L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-    (L : FLaws)
-    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-        :=
-    ok.ArmFull.Functions.decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd L) ( HaveFP16Ext L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
-    (L : FLaws)
-    : g_respF%
-        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd :=
-    ok.ArmFull.Functions.decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd L) ( HaveFP16Ext L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
-    (L : FLaws)
-    : g_respF%
-        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd :=
-    ok.ArmFull.Functions.decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd L) ( HaveFP16Ext L)
-    ( __ArmCertEndOfDecode L)
-
-theorem decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 (L : FLaws)
-    : g_respF% decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 :=
-    ok.ArmFull.Functions.decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16
-    L ( HaveFP16Ext L) ( execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
-    (L : FLaws)
-    : g_respF% decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd :=
-    ok.ArmFull.Functions.decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
-    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd L) ( HaveFP16Ext L) (
-    __ArmCertEndOfDecode L)
-
-theorem decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub (L : FLaws)
-    : g_respF% decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub :=
-  ok.ArmFull.Functions.decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub L (
-    execute_aarch64_instrs_float_arithmetic_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode L)
-
 theorem decode_fabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd (L : FLaws)
     : g_respF% decode_fabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd :=
     ok.ArmFull.Functions.decode_fabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp_simd
@@ -2149,6 +2063,96 @@ theorem decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element
     ok.ArmFull.Functions.decode_fmulx_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_fp_sisd
     L ( execute_aarch64_instrs_vector_arithmetic_binary_element_mul_fp16_sisd L) (
     __ArmCertEndOfDecode L)
+
+theorem decode_fneg_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
+    : g_respF% decode_fneg_float_aarch64_instrs_float_arithmetic_unary :=
+  ok.ArmFull.Functions.decode_fneg_float_aarch64_instrs_float_arithmetic_unary L ( HaveFP16Ext L) (
+    execute_aarch64_instrs_float_arithmetic_unary L) ( undefined_FPUnaryOp L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary (L : FLaws)
+    : g_respF% decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary :=
+  ok.ArmFull.Functions.decode_fsqrt_float_aarch64_instrs_float_arithmetic_unary L ( HaveFP16Ext L) (
+    execute_aarch64_instrs_float_arithmetic_unary L) ( undefined_FPUnaryOp L) ( __ArmCertEndOfDecode
+    L)
+
+theorem
+    decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
+    (L : FLaws)
+    : g_respF%
+        decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
+        :=
+    ok.ArmFull.Functions.decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp16_extended_sisd L) (
+    HaveFP16Ext L) ( __ArmCertEndOfDecode L)
+
+theorem decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
+    : g_respF% decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub :=
+  ok.ArmFull.Functions.decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub L (
+    execute_aarch64_instrs_float_arithmetic_mul_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub (L : FLaws)
+    : g_respF% decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub :=
+  ok.ArmFull.Functions.decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub L (
+    execute_aarch64_instrs_float_arithmetic_mul_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product (L : FLaws)
+    : g_respF% decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product :=
+  ok.ArmFull.Functions.decode_fnmul_float_aarch64_instrs_float_arithmetic_mul_product L (
+    HaveFP16Ext L) ( execute_aarch64_instrs_float_arithmetic_mul_product L) ( __ArmCertEndOfDecode
+    L)
+
+theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
+    (L : FLaws)
+    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
+        :=
+    ok.ArmFull.Functions.decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_simd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd L) ( HaveFP16Ext L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
+    (L : FLaws)
+    : g_respF% decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
+        :=
+    ok.ArmFull.Functions.decode_frecps_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_recps_fp16_sisd L) ( HaveFP16Ext L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
+    (L : FLaws)
+    : g_respF%
+        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd :=
+    ok.ArmFull.Functions.decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_simd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd L) ( HaveFP16Ext L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
+    (L : FLaws)
+    : g_respF%
+        decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd :=
+    ok.ArmFull.Functions.decode_frsqrts_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_rsqrts_fp16_sisd L) ( HaveFP16Ext L)
+    ( __ArmCertEndOfDecode L)
+
+theorem decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 (L : FLaws)
+    : g_respF% decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 :=
+    ok.ArmFull.Functions.decode_fsqrt_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16
+    L ( HaveFP16Ext L) ( execute_aarch64_instrs_vector_arithmetic_unary_special_sqrt_fp16 L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
+    (L : FLaws)
+    : g_respF% decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd :=
+    ok.ArmFull.Functions.decode_fsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd
+    L ( execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_simd L) ( HaveFP16Ext L) (
+    __ArmCertEndOfDecode L)
+
+theorem decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub (L : FLaws)
+    : g_respF% decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub :=
+  ok.ArmFull.Functions.decode_fsub_float_aarch64_instrs_float_arithmetic_add_sub L (
+    execute_aarch64_instrs_float_arithmetic_add_sub L) ( HaveFP16Ext L) ( __ArmCertEndOfDecode L)
 
 theorem
     decode_fmulx_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_extended_simd
