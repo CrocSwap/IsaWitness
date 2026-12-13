@@ -1,10 +1,11 @@
 module
 public import IsaWitness.Forms.Kit.Draws.Heads
 public import IsaWitness.Forms.Kit.Draws.Walk
+public import IsaWitness.Forms.Kit.Draws.Fp
 
 /-! The draw-safety table: the raise-kind table's rows (`IsaWitness.Forms.Kit.Raises.Table`) with
-each rule lemma replaced by its `Prog.DrawsSafe` counterpart (mkdstable.py). The FP rows
-(`SafeRaises` delegate, `processException`, `Effects.lower`) have no counterpart yet. -/
+each rule lemma replaced by its `Prog.DrawsSafe` counterpart (mkdstable.py). FP: `Effects.lower`
+and `processException` (`Kit.Draws.Fp`); the `SafeRaises` delegate is not needed. -/
 
 open IsaWitness.Std IsaWitness.Forms.Impl
 
@@ -465,3 +466,5 @@ ds_pure IsaWitness.Forms.Kit.Draws.Rules.pure_ExceptionRecord
 ds_pure IsaWitness.Forms.Kit.Draws.Rules.pure_PASpace
 ds_pure IsaWitness.Forms.Kit.Draws.Rules.pure_AccessDescriptor
 ds_pure IsaWitness.Forms.Kit.Draws.Rules.pure_FPType
+ds_rule Forms.ScalarFP.Effects.lower IsaWitness.Forms.Kit.Draws.Fp.lower
+ds_rule Forms.ScalarFP.processException IsaWitness.Forms.Kit.Draws.Fp.processException
