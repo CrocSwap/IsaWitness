@@ -445,27 +445,14 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 is a
 v10 theorem statement, verbatim (its `S3V2F` def). -/
 class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
-  prog_runOK_execInv : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInv
   dcByVa_sysLeafOK : _root_.IsaWitness.Std.Cycle.Proof.DcVa.S3V2F.dcByVa_sysLeafOK
-  exclReadObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exclReadObligationNT
-  simdHalvesReadPObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.simdHalvesReadPObligationNT
-  memSet2DataByteCross_runOK2V :
-      _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet2DataByteCross_runOK2V
-  memSet1_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet1_runOK2
-  memSet1Pair_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet1Pair_runOK2
-  memSet2_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet2_runOK2
-  memSet2Pair_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet2Pair_runOK2
-  memSet2SimdHalves_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet2SimdHalves_runOK2
   call_runOK2_of_gaps_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.call_runOK2_of_gaps_writeV2
   prog_runOK_execInvTS_sets : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS_sets
-  censusDataLocs_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.censusDataLocs_eq
   el3Traps_of_gapFp : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.el3Traps_of_gapFp
   hintEsbCall_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.hintEsbCall_runOK2
   esbFacts_of_runR : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbFacts_of_runR
   execInvW_featureAt_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.execInvW_featureAt_eq
-  callT_runOK2_of_gaps : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.callT_runOK2_of_gaps
   timedWait_runOK2_el3 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.timedWait_runOK2_el3
-  prog_runOK_execInvTS : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS
   sys_writePState_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.SysGen.S3V2F.sys_writePState_runOK2
   debugCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.debugCalls_gap
   memExclusiveArgs_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memExclusiveArgs_gap
@@ -491,6 +478,8 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Facts (canon : InventoryWitnesses) :
   dcLeavesResV2_proved : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.dcLeavesResV2_proved canon
   drawsSafe_s3_free : _root_.IsaWitness.Std.Cycle.Proof.S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free
       canon
+  framesOk_s3_free : _root_.IsaWitness.Std.Cycle.Proof.S3PartTakenCensusV2.S3V2F.framesOk_s3_free
+      canon
   failDsbTransaction_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.failDsbTransaction_gap canon
   esbRunR_callArgs : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbRunR_callArgs canon
   cfgScope_sX : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.cfgScope_sX canon
@@ -508,7 +497,6 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Facts (canon : InventoryWitnesses) :
       canon
   sysCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.sysCalls_gap canon
   sysCallsT_of_writePState : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.sysCallsT_of_writePState canon
-  esbCallFacts_reachExec : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbCallFacts_reachExec canon
   userSysCallsT_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userSysCallsT_gap canon
   s3_partInterrupt : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.s3_partInterrupt canon
   s3_partMid : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.s3_partMid canon

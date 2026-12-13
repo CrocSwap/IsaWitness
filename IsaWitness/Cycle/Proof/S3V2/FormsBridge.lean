@@ -53,6 +53,19 @@ theorem drawsSafe_of_instance {Q : ∀ {α : Type}, State → Call α → Prop} 
     exact (I.valid f d hd).drawsSafe_ok cs hcs real fields
   · cases hcanon
 
+/-- **Unconditional `framesOk_s3_free`** (D882) for any `Forms.Api.Instance Q V`. -/
+theorem framesOk_of_instance {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+    (I : IsaWitness.Forms.Api.Instance Q V) :
+    S3PartTakenCensusV2.S3V2F.framesOk_s3_free I.inventory := by
+  intro inv s c acc H f w hw real _ _ cs hcs fields
+  have hcanon := H.invCanon f w hw
+  unfold IsaWitness.Forms.Api.Instance.inventory at hcanon
+  split at hcanon
+  · rename_i d hd
+    cases hcanon
+    exact (I.valid f d hd).framesOk cs hcs real fields
+  · cases hcanon
+
 /-- **`census_enc_v2` bridge** from a `Forms.Api.Instance` instantiated at `@CensusEncQV2` and
 `ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm`. Discharges `ViewQuietTS`, `Raises`, and
 `CallArgs` directly from `I.valid`; only `CensusFpOK` and the two data-level checks remain. -/
