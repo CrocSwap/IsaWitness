@@ -1,0 +1,116 @@
+module
+public import CycleDraft.L2
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
+open IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+set_option autoImplicit false
+
+/-! D601/D604 draft (cycle-design): the L2 satisfiability and negative-control statements, generic over `ChipProfile`,
+for l4-fidelity's L2 re-sign package. Signed source: l2-gb10-cycle-statements (`gb10_cycle_satisfiable`,
+`gb10_cycle_satisfiable_mapped`, `KeptCondition`, `keptConditions`, `KeptCondition.Holds`, `gb10_negativeControl`).
+Changes against the signed text, each marked NEW or CHANGED below:
+- `gb10` → a profile `chip` with witness choices `ch` and the decidable `SatValid chip ch` (NEW);
+- `S3RunHypsBase`/`S3RunHyps` (V1) → `S3RunHypsV2` (S3 V2 fields without `ready`), plus `CfgScope`/`WitnessedRetry`;
+- `S3Conclusion` → `S3ConclusionV2` at scope `S` (with `S3RunScope`).
+Draft, not signed. -/
+
+namespace IsaWitness.Cycle.L2
+@[expose] public section
+
+@@S3RUNHYPSV2@@
+/-- CHANGED (signed `gb10_cycle`), FLAG FOR DOUG: a change of premise, not a rename. S3 V2 (thin, canonical
+inventory `canon`, scope `S`) where the S3 premise `ready : UserReadyCycle s` is REPLACED by the chip profile's
+facts (`MatchesChipCensus chip`, `CycleChipValid chip`), `KernelMaintainedCfg`, `ModelTlbDisabled`,
+`ModelEmulatorOff`, EL0, AArch64 and SEE clean (as the signed V1 `gb10_cycle` did); the other S3 V2
+hypotheses are `S3RunHypsV2` plus `CfgScope`, `WitnessedRetry`, `S3RunScope`. -/
+def cycle_stmt (canon : InventoryWitnesses) (S : ∀ {α : Type}, State → Call α → Prop) : Prop :=
+  ∀ (chip : ChipProfile), CycleChipValid chip →
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (inv : InventoryWitnesses) (s : State)
+    (c : Translate.Cfg) (acc : AccessDescriptor),
+    MatchesChipCensus chip s.regs → KernelMaintainedCfg s.regs → ModelTlbDisabled s → ModelEmulatorOff s →
+    s.regs.PSTATE.EL = 0#2 → s.regs.PSTATE.nRW = 0#1 → Register.SEE.get s.regs < 0 →
+    S3RunHypsV2 canon inv s c acc → CfgScope s → WitnessedRetry inv s c acc → S3RunScope real S inv s →
+    S3ConclusionV2 real inv s c acc
+
+/-- NEW (D601): the chip-specific model-witness choices: the register bits the profile leaves open (today
+`Chip.GB10.VheWitnessChoices`, plus the witness PE). The instance package gives them as literals. -/
+structure SatChoices where
+  witnessPe : Nat
+  pmuCounterCount : Nat
+  tcrUnmeasured : BitVec 64
+  sctlrUnmeasured : BitVec 64
+  scrUnmeasured : BitVec 64
+  inactiveControlWord : BitVec 64
+  edscrWord : BitVec 32
+  cptrWord : BitVec 64
+  idUnmeasured : BitVec 64
+  unmeasuredFeature : Bool
+
+/-- NEW (D601): decidable, data-only consistency of the choices with the profile. PLACEHOLDER: the fields
+below are the ones known now; the port may add data-only fields (no model evaluation; C12). A weaker
+`SatValid` only makes the generic theorems stronger. -/
+structure SatValid (chip : ChipProfile) (ch : SatChoices) : Prop where
+  valid : CycleChipValid chip
+  pe : ch.witnessPe < chip.peCount
+  pmu : ∀ h : ch.witnessPe < chip.peCount,
+    ((chip.core ⟨ch.witnessPe, h⟩).microarchitecture.pmuEventCounterCounts.map (ch.pmuCounterCount ∈ ·)) = some true
+  edscr : ch.edscrWord = 1#32 ∨ ch.edscrWord = 2#32
+
+/-- CHANGED (signed `gb10_cycle_satisfiable`, fault path): generic in `chip`/`ch`; V2 hypotheses. -/
+def cycle_satisfiable_stmt (canon : InventoryWitnesses) : Prop :=
+  ∀ (chip : ChipProfile) (ch : SatChoices), SatValid chip ch →
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      MatchesChipCensus chip s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      CfgScope s ∧ ∀ inv : InventoryWitnesses, (∀ f w, inv f = some w → canon f = some w) →
+        S3RunHypsV2 canon inv s c acc
+
+/-- CHANGED (signed `gb10_cycle_satisfiable_mapped`): generic in `chip`/`ch`; V2 hypotheses. -/
+def cycle_satisfiable_mapped_stmt (canon : InventoryWitnesses) : Prop :=
+  ∀ (chip : ChipProfile) (ch : SatChoices), SatValid chip ch →
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus chip s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHypsV2 canon inv s c acc ∧ CfgScope s ∧ WitnessedRetry inv s c acc ∧
+      ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∃ pa a g p, alt.outcome = .ok pa a g p ∧
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none
+
+/-- One kept software condition or model assumption, as data for the controls. (signed, verbatim) -/
+inductive KeptCondition where
+  | atom (a : Atom)        -- one of the 17 `kernelMaintainedCfgAtoms`
+  | edscrNonDebug
+  | mair                   -- F1 (KMC field `mair`)
+  | emulatorOff            -- F3 model assumption
+  | tlbDisabled            -- model assumption
+
+/-- The kept conditions: every KMC atom, EDSCR.STATUS ∈ {1,2}, MAIR, and the two model assumptions. (signed,
+verbatim) -/
+def keptConditions : List KeptCondition :=
+  kernelMaintainedCfgAtoms.map .atom ++ [.edscrNonDebug, .mair, .emulatorOff, .tlbDisabled]
+
+/-- `s` meets condition `k`. (signed, verbatim) -/
+def KeptCondition.Holds (s : State) : KeptCondition → Prop
+  | .atom a => a.holds s.regs = true
+  | .edscrNonDebug =>
+      (Atom.sys32 ._EDSCR 0 6 1#6).holds s.regs = true ∨ (Atom.sys32 ._EDSCR 0 6 2#6).holds s.regs = true
+  | .mair => MairEncodingsWellFormed s.regs
+  | .emulatorOff => ModelEmulatorOff s
+  | .tlbDisabled => ModelTlbDisabled s
+
+/-- CHANGED (signed `gb10_negativeControl`): generic in `chip`/`ch`; V2 hypotheses (without `ready`, which
+contains the kept conditions) and V2 conclusion at scope `S`. -/
+def negativeControl_stmt (canon : InventoryWitnesses) (S : ∀ {α : Type}, State → Call α → Prop) : Prop :=
+  ∀ (chip : ChipProfile) (ch : SatChoices), SatValid chip ch →
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (k : KeptCondition), k ∈ keptConditions →
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus chip s.regs ∧
+      (∀ k' ∈ keptConditions, k' ≠ k → k'.Holds s) ∧ ¬ k.Holds s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHypsV2 canon inv s c acc ∧ CfgScope s ∧ WitnessedRetry inv s c acc ∧ S3RunScope real S inv s ∧
+      ¬ S3ConclusionV2 real inv s c acc
+
+end
+end IsaWitness.Cycle.L2
