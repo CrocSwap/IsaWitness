@@ -4,12 +4,15 @@ ModelGen.run), the ModelGen half of the pinned v10 Base/Inventory/Defs.lean, now
 
 Same enumeration as v10's tools/gen_inventory.py: every `undefined_T (ℓ : ChoiceLabel) (_ : Unit) : SailM T`
 of the model, in file order over sorted ArmFull/**/*.lean. The post-pass made these `noncomputable def`; both
-spellings are accepted. Usage: gen_modelgen.py <repo> <out>
+spellings are accepted.
+Usage: gen_modelgen.py <repo>; writes $RW_GEN_OUT/<path> if set, else <repo>/<path>.
 """
 import glob, os, re, sys
 from pathlib import Path
 
-repo, out = sys.argv[1], sys.argv[2]
+repo = sys.argv[1]
+TARGET = "IsaWitness/ModelIface/Core/Interface/ModelGen.lean"
+out = os.path.join(os.environ.get("RW_GEN_OUT") or repo, TARGET)
 model = os.path.join(repo, "model")
 src = "".join(open(f).read() for f in sorted(glob.glob(os.path.join(model, "ArmFull", "**", "*.lean"), recursive=True)))
 

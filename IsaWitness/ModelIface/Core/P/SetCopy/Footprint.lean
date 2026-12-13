@@ -73,7 +73,7 @@ theorem keep (x : Loc) (W regs : Regs) (ls : List Loc) (hne : ∀ l' ∈ ls, x.b
       ih (fun l'' h => hne l'' (List.mem_cons_of_mem _ h))]
 
 /-- The footprint of a register write follows from its inside equation. -/
-theorem setCopyFootprint : SetCopyFootprintLaw := by
+theorem setCopyFootprint_holds : SetCopyFootprintLaw := by
   intro α r ls hsc v regs l hl x hx
   simp only [List.mem_singleton] at hx; subst hx
   have hne : ∀ l' ∈ ls, x.bit ≠ l'.bit := by

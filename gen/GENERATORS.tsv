@@ -2649,4 +2649,4 @@ tools/registry_v2/groups.py	tools/registry_v2/groups.py	this repository (main)	s
 docs/l1-generality/l1-assumptions.tsv	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	frozen@952f4b71395 (generator reads v9 code deleted in R1)	
 docs/l1-generality/COUNTS.txt	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	frozen@952f4b71395 (generator reads v9 code deleted in R1)	
 docs/l1-generality/impdef-groups.tsv	tools/l1_generality/impdef_groups.py	this repository (main)	python3 tools/l1_generality/impdef_groups.py	frozen@952f4b71395 (generator reads v9 code deleted in R1)	
-IsaWitness/ModelIface/Core/Interface/ModelGen.lean	tools/modeliface_model/gen_modelgen.py	this repository (rewrite)	python3 tools/modeliface_model/gen_modelgen.py . $RW_GEN_OUT/IsaWitness/ModelIface/Core/Interface/ModelGen.lean	active	
+IsaWitness/ModelIface/Core/Interface/ModelGen.lean	tools/modeliface_model/gen_modelgen.py	this repository (rewrite)	python3 tools/modeliface_model/gen_modelgen.py .	active	
