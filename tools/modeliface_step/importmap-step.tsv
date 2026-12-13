@@ -10,7 +10,8 @@ IsaWitness.Std.Base.Memory.Call	IsaWitness.Base.Interface.MemCall
 IsaWitness.Std.Base.Inventory.Defs	IsaWitness.Base.Interface.Form
 IsaWitness.Std.Model.UserView.LocAlg.Defs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocAlg.Defs
 IsaWitness.Std.Kit.UserView.Defs	IsaWitness.Arch.Interface.UserView
-IsaWitness.Std.Arch.LoadStore.Pair.Defs	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
-IsaWitness.Std.Arch.Memory.Defs.CallFootprintCore	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
-IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
-IsaWitness.Std.Arch.Memory.Internal.LoadSingle	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
+IsaWitness.Std.Arch.LoadStore.Pair.Defs	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports,IsaWitness.ModelIface.Step.Kit.ArchAliases
+IsaWitness.Std.Arch.Memory.Defs.CallFootprintCore	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports,IsaWitness.ModelIface.Step.Kit.ArchAliases
+IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports,IsaWitness.ModelIface.Step.Kit.ArchAliases
+IsaWitness.Std.Arch.Memory.Internal.LoadSingle	IsaWitness.ModelIface.Arch.Interface.Defs.StepExports,IsaWitness.ModelIface.Step.Kit.ArchAliases
+IsaWitness.Std.Arch.Translate.Internal.Draws	IsaWitness.ModelIface.Core.Tools.Quiet

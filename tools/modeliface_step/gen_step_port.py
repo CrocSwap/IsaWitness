@@ -309,6 +309,12 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
             if l in seen: continue
             seen.add(l)
         ded.append(l)
+    # ev_known (Core) applies a leaf lemma positionally; Step leaves carry a leading [StepFacts] instance, so Step
+    # uses ev_known_i (surge-program-a's Step.Kit.EvKnownI: synthesizes leading instance binders)
+    if facts and any(re.search(r"\bev_known\b(?!_)", l) for l in body):
+        body = [re.sub(r"\bev_known\b(?!_)", "ev_known_i", l) for l in body]
+        k = max(i for i, l in enumerate(ded) if IMPORT.match(l))
+        ded.insert(k + 1, "public import IsaWitness.ModelIface.Step.Kit.EvKnownI")
     if facts and not any("public section" in l for l in body):
         # v10 importers reached this module's decls through `import all`; C1 turns that into `import`, so the decls
         # must be exported (no `private` decl changes: promote handles those)

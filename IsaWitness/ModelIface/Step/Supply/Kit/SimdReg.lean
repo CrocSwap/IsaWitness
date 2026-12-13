@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Step.Supply.Model.Agree
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
