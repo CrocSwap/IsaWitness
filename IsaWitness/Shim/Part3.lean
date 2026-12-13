@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Tools.ShimFact
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Census.C27bSelect
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
@@ -461,3 +462,13 @@ shim_fact IsaWitness.Shim.IsaWitness.Std.undef_pure :=
   IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts.undef_pure
 shim_fact IsaWitness.Shim.IsaWitness.Std.usingAArch32_run :=
   IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts.usingAArch32_run
+shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.catchPre_noUser :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.catchPre_noUser
+shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.Iesb.entrySyncPlan_noUser :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.entrySyncPlan_noUser
+shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.Iesb.entrySyncPlan_rmte :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.entrySyncPlan_rmte
+shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.mz_noUser :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.mz_noUser
+shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.mz_osec :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.mz_osec
