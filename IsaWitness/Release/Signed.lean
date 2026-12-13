@@ -1,6 +1,8 @@
 module
 public import IsaWitness.Release.Interface.Card
 public import IsaWitness.ModelIface.Core.Export.S1
+public import IsaWitness.ModelIface.Arch.Export.C3
+public import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
 
@@ -44,11 +46,11 @@ theorem card_of_exports
     (s7s : s7_classify_sound_stmt) (s7k : s7_classify_complete_stmt)
     (s7d : s7_classify_decode_agrees_stmt) (s7c : s7_decoder_coverage_stmt)
     (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal)
-    (c2b : ArchFacts.TranslationStable) (c3a : ArchFacts.WalkUpdateIsFlags)
-    (c3b : ArchFacts.UpdateBytesFrame) (c3c : ArchFacts.CfgAtSharedWalkControls)
+    (c2b : ArchFacts.TranslationStable)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
-  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6, s7s, s7k, s7d, s7c, c1, c2a, c2b, c3a, c3b,
-    c3c, c3d⟩
+  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6, s7s, s7k, s7d, s7c, c1, c2a, c2b,
+    IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
+    IsaWitness.Export.C3.cfgAtSharedWalkControls, c3d⟩
 
 end IsaWitness.Release
 end
