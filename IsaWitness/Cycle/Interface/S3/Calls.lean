@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Model.Add3
 public import IsaWitness.Cycle.Interface.Outcome
+public import IsaWitness.Cycle.Interface.S3.Scope
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.MemCall
 public import IsaWitness.Base.Interface.EndOfDecode
@@ -215,12 +216,6 @@ def EL3RouteTrap (u : IsaWitness.Std.State) : Exc → Prop
 /-- All EL3 trap calls `PartTaken` admits: `EL3TrapCall` (vector / AS0 / exc-route FP) or
 `EL3RouteTrap` (userSys FP, WFx and PAC trap to EL3, decision 128). -/
 def EL3TrapCallR (u : IsaWitness.Std.State) (e : Exc) : Prop := EL3TrapCall u e ∨ EL3RouteTrap u e
-
-/-- The signed IMPDEF scope (`S3HypBase.noImpDefSys`), as a call-argument fact: the encoding is
-outside `op0 ∈ {01, 11}, CRn ∈ {1011, 1111}` (decision 109 D1). -/
-def SysImpOut (op0 crn : Int) : Prop :=
-  ((integer_subrange op0 1 0 == 0b01#2 || integer_subrange op0 1 0 == 0b11#2) &&
-    (integer_subrange crn 3 0 == 0b1011#4 || integer_subrange crn 3 0 == 0b1111#4)) = false
 
 /-- Call-argument scope of the non-terminal `.sys` calls (decision 109 D1): SYS/SYSL have `op0 =
 0b01` and `0 ≤ t ≤ 31`, and the SYS / SYSL / SYSP calls are outside the IMPLEMENTATION DEFINED

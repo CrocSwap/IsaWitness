@@ -1,0 +1,145 @@
+diff --git a/IsaWitness/Cycle/Interface/CycleStmt.lean b/IsaWitness/Cycle/Interface/CycleStmt.lean
+index 72b19d6442..d2d8dc884d 100644
+--- a/IsaWitness/Cycle/Interface/CycleStmt.lean
++++ b/IsaWitness/Cycle/Interface/CycleStmt.lean
+@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
+ module
+ public import IsaWitness.Cycle.Interface.Vocab
+ public import IsaWitness.Arch.Interface.Fetch
++public import IsaWitness.ModelIface.Step.Interface.Ready
+ public import IsaWitness.Base.Interface.Regime
+ public import IsaWitness.Arch.Interface.Exception.EntryLiveness
+ 
+@@ -20,22 +21,9 @@ open IsaWitness.Std
+ open IsaWitness.ModelIface.Model IsaWitness.ModelIface.Model.Register IsaWitness.Std.Regime
+     IsaWitness.Std.Exception
+ 
+--- source: IsaWitness/Std/UserView/Cycle/Internal/CycleAssembly.lean (signed vocabulary)
+-namespace IsaWitness.Std.UserView
+-
+-/-- The non-secure configuration selected by the supported fetch scope. -/
+-def NonSecureCycle (r : Regs) : Prop :=
+-  featureAt r .FEAT_RME = false ∧ haveEL r EL3 = true ∧
+-    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get r) = 1#1
+-
+-end IsaWitness.Std.UserView
+-
+ -- source: IsaWitness/Std/UserView/Cycle/Internal/CycleStmt.lean (signed vocabulary)
+ namespace IsaWitness.Std.UserView
+ 
+-/-- The branch type of the last cycle is not `RESET` (`__TopLevel` would run `CheckResetCatch`). -/
+-def BttNotReset (r : Regs) : Prop := r.Branchtypetaken ≠ BranchType.BranchType_RESET
+-
+ /-- `__TopLevel` before its catch, on a state that is not halted: the draws at sites 7639 / 7640 and
+ `Halted` (evaluated; `false` under `Debug.Off`), and the interrupt request it builds. -/
+ def cycleDraws : SailM InterruptReq := do
+diff --git a/IsaWitness/Cycle/Interface/EntryCtx.lean b/IsaWitness/Cycle/Interface/EntryCtx.lean
+index 710abc1471..07e07a4419 100644
+--- a/IsaWitness/Cycle/Interface/EntryCtx.lean
++++ b/IsaWitness/Cycle/Interface/EntryCtx.lean
+@@ -2,35 +2,8 @@
+ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+ -/
+ module
+-public import IsaWitness.ModelIface.Core.Interface.Model.Add3
+-public import IsaWitness.Arch.Interface.Exception.Entry
++public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+ 
+-@[expose] public noncomputable section
+-
+-/-! # Cycle.EntryCtx: foundational (statements only). The ordinary exception-entry context that S6
+-names (`Exception.Iesb.EntryCtx`), verbatim from v10 `Arch.Exception.Internal.EntryIesb`;
+-carried by Cycle until Arch [F] exports it (SPRINT-90). -/
+-
+-set_option autoImplicit false
+-
+-open IsaWitness.ModelIface.Model IsaWitness.Std.Exception
+-namespace IsaWitness.Std.Exception.Iesb
+-
+-structure EntryCtx (el : BitVec 2) (s : State) : Prop where
+-  /-- Sail's own entry assertion: the target exists, is AArch64, and is not below the current level.
+-  -/
+-  haveEL : Query (HaveEL el) s true
+-  targetA64 : QueryD (ELUsingAArch32 el) s false
+-  notBelow : s.regs.PSTATE.EL.toNat ≤ el.toNat
+-  el_ne0 : el ≠ 0#2
+-  /-- Taken from AArch64 state. -/
+-  fromA64 : s.regs.PSTATE.nRW = 0#1
+-  /-- Not in Debug state (debug-state entry is a separate function). -/
+-  notHalted : Query (Halted ()) s false
+-  /-- No transaction in progress (otherwise the transaction fails first). -/
+-  noTx : Query (HaveTME ()) s false ∨ s.regs.TSTATE.depth = 0
+-  /-- The security state of the target level is well defined (the model raises `Unreachable` on
+-reserved SCR_EL3.{NSE, NS}). -/
+-  secState : ∃ ss, QueryD (SecurityStateAtEL el) s ss
+-
+-end IsaWitness.Std.Exception.Iesb
++/-! # Cycle.EntryCtx: `IsaWitness.Std.Exception.Iesb.EntryCtx` is the landed Arch definition
++(`ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb`, same text); this module
++re-exports it so the two copies no longer collide. -/
+diff --git a/IsaWitness/Cycle/Interface/S3/Calls.lean b/IsaWitness/Cycle/Interface/S3/Calls.lean
+index e03baad806..24c3ac57c1 100644
+--- a/IsaWitness/Cycle/Interface/S3/Calls.lean
++++ b/IsaWitness/Cycle/Interface/S3/Calls.lean
+@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
+ module
+ public import IsaWitness.ModelIface.Core.Interface.Model.Add3
+ public import IsaWitness.Cycle.Interface.Outcome
++public import IsaWitness.Cycle.Interface.S3.Scope
+ public import IsaWitness.Base.Interface.Features
+ public import IsaWitness.Base.Interface.MemCall
+ public import IsaWitness.Base.Interface.EndOfDecode
+@@ -216,12 +217,6 @@ def EL3RouteTrap (u : IsaWitness.Std.State) : Exc → Prop
+ `EL3RouteTrap` (userSys FP, WFx and PAC trap to EL3, decision 128). -/
+ def EL3TrapCallR (u : IsaWitness.Std.State) (e : Exc) : Prop := EL3TrapCall u e ∨ EL3RouteTrap u e
+ 
+-/-- The signed IMPDEF scope (`S3HypBase.noImpDefSys`), as a call-argument fact: the encoding is
+-outside `op0 ∈ {01, 11}, CRn ∈ {1011, 1111}` (decision 109 D1). -/
+-def SysImpOut (op0 crn : Int) : Prop :=
+-  ((integer_subrange op0 1 0 == 0b01#2 || integer_subrange op0 1 0 == 0b11#2) &&
+-    (integer_subrange crn 3 0 == 0b1011#4 || integer_subrange crn 3 0 == 0b1111#4)) = false
+-
+ /-- Call-argument scope of the non-terminal `.sys` calls (decision 109 D1): SYS/SYSL have `op0 =
+ 0b01` and `0 ≤ t ≤ 31`, and the SYS / SYSL / SYSP calls are outside the IMPLEMENTATION DEFINED
+ space (`SysImpOut`). That is NOT guaranteed by the decoder or the access check: `op0 = 0b01`,
+diff --git a/IsaWitness/Cycle/Interface/Vocab.lean b/IsaWitness/Cycle/Interface/Vocab.lean
+index 3715c61191..3789f0e8ad 100644
+--- a/IsaWitness/Cycle/Interface/Vocab.lean
++++ b/IsaWitness/Cycle/Interface/Vocab.lean
+@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
+ -/
+ module
+ public import IsaWitness.Base.Interface.Classify
++public import IsaWitness.Base.Interface.FormValid
+ public import IsaWitness.Base.Interface.FormSchema
+ public import IsaWitness.Base.Interface.Features
+ public import IsaWitness.Base.Interface.MemCall
+@@ -409,28 +410,3 @@ exception. -/
+ 
+ end IsaWitness.Std.Cycle
+ 
+--- source: IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean
+-namespace IsaWitness.Std
+-open IsaWitness.Std IsaWitness.Std.UserView
+-open IsaWitness.ModelIface.Model
+-
+-/-- The call-argument condition `Q` holds at every call, under the guard the path to it establishes:
+-a `peek` fixes the value read, a `test` records which branch was taken (as: some state with
+-these registers takes it), and a register update forgets the guard; after a call the guard is
+-the exact post-state of a run of the call returning `v` from a guarded state (so after an
+-always-erroring call it is `False`). Draw steps keep it (they keep the registers). -/
+-@[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
+-  | _, .done => True
+-  | G, .setRegs g _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
+-  | G, .bump _ k => Prog.CallArgs Q G k
+-  | G, .skip _ k => Prog.CallArgs Q G k
+-  | G, .peek f k => ∀ v, Prog.CallArgs Q (fun r => G r ∧ f r = v) (k v)
+-  | G, .choose _ _ k => ∀ v, Prog.CallArgs Q G (k v)
+-  | G, .test c t e =>
+-      Prog.CallArgs Q (fun r => G r ∧ ∃ s : State, s.regs = r ∧ c s = true) t ∧
+-        Prog.CallArgs Q (fun r => G r ∧ ∃ s : State, s.regs = r ∧ c s = false) e
+-  | G, .call c k => (∀ s, G s.regs → Q s (c s)) ∧
+-      ∀ v, Prog.CallArgs Q (fun r => ∃ s t, G s.regs ∧ (c s).run s = .ok v t ∧ t.regs = r) (k v)
+-  | _, .raise _ => True
+-
+-end IsaWitness.Std

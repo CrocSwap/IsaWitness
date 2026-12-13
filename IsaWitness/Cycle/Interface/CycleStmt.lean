@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Interface.Vocab
 public import IsaWitness.Arch.Interface.Fetch
+public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 
@@ -20,21 +21,8 @@ open IsaWitness.Std
 open IsaWitness.ModelIface.Model IsaWitness.ModelIface.Model.Register IsaWitness.Std.Regime
     IsaWitness.Std.Exception
 
--- source: IsaWitness/Std/UserView/Cycle/Internal/CycleAssembly.lean (signed vocabulary)
-namespace IsaWitness.Std.UserView
-
-/-- The non-secure configuration selected by the supported fetch scope. -/
-def NonSecureCycle (r : Regs) : Prop :=
-  featureAt r .FEAT_RME = false ∧ haveEL r EL3 = true ∧
-    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get r) = 1#1
-
-end IsaWitness.Std.UserView
-
 -- source: IsaWitness/Std/UserView/Cycle/Internal/CycleStmt.lean (signed vocabulary)
 namespace IsaWitness.Std.UserView
-
-/-- The branch type of the last cycle is not `RESET` (`__TopLevel` would run `CheckResetCatch`). -/
-def BttNotReset (r : Regs) : Prop := r.Branchtypetaken ≠ BranchType.BranchType_RESET
 
 /-- `__TopLevel` before its catch, on a state that is not halted: the draws at sites 7639 / 7640 and
 `Halted` (evaluated; `false` under `Debug.Off`), and the interrupt request it builds. -/
