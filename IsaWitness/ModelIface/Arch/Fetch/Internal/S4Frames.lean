@@ -161,7 +161,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
 
 omit hMF in
 /-- D847 OPEN: the S4Frames.Facts fields with no proof in rewrite yet (9 of 11);
-the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4Frames.Facts` follows (Arch.Export.S4). -/
+the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4Frames.Facts` follows
+(Arch.Export.S4). -/
 class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open [hMF :
 IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   takeException_el0_taken_fetchKind : ∀ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64)

@@ -48,7 +48,8 @@ open IsaWitness.Std
 namespace IsaWitness.Std.UserView.S4Proofs.EntryFrames
 
 theorem fetchEntryFp_restore_cut (r : Regs) :
-    fetchEntryFp.restore r (Register.__InstructionStep.set false (Register.BTypeCompatible.set false r)) = r := by
+    fetchEntryFp.restore r
+      (Register.__InstructionStep.set false (Register.BTypeCompatible.set false r)) = r := by
   cases r
   simp only [Footprint.restore, fetchEntryFp, List.foldl, Loc.copy, Register.__InstructionStep,
     Register.BTypeCompatible, Regs.ref_Bool, Register.InGuardedPage]
@@ -60,7 +61,8 @@ theorem fetchEntryFp_restore_cut (r : Regs) :
 
 theorem fetchEntryFp_restore_igp (g : Bool) (r : Regs) :
     fetchEntryFp.restore r
-      (Register.InGuardedPage.set g (Register.__InstructionStep.set false (Register.BTypeCompatible.set false r))) =
+      (Register.InGuardedPage.set g
+        (Register.__InstructionStep.set false (Register.BTypeCompatible.set false r))) =
       r := by
   cases r
   simp only [Footprint.restore, fetchEntryFp, List.foldl, Loc.copy, Register.__InstructionStep,

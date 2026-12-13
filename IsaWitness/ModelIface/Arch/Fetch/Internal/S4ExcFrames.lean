@@ -90,7 +90,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
 
 omit hMF in
 /-- D847 OPEN: the S4ExcFrames.Facts fields with no proof in rewrite yet (7 of 9);
-the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4ExcFrames.Facts` follows (Arch.Export.S4). -/
+the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4ExcFrames.Facts` follows
+(Arch.Export.S4). -/
 class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open [hMF :
 IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   receipt_transport : ∀ (X : Footprint) (hX : X.Sublist entryInertLocs)

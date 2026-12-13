@@ -49,10 +49,11 @@ open ArmFull.Register
 
 namespace IsaWitness.Std.UserView.S4Proofs.AbortRoute
 
+open IsaWitness.ModelIface.Arch.ArchFacts.Exception in
 theorem fetchAbortRoute_agrees
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts] :
     fetchAbortRoute AArch64_TakeException = AArch64_Abort := by
   unfold fetchAbortRoute AArch64_Abort
-  rw [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts.instructionAbortRoute_agrees]
+  rw [EntryAbortRoute.Facts.instructionAbortRoute_agrees]
 
 end IsaWitness.Std.UserView.S4Proofs.AbortRoute
