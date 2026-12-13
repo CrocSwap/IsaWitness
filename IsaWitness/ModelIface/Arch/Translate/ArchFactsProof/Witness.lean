@@ -275,8 +275,9 @@ private noncomputable def stE0 : State := { st P true with regs := regsE }
 omit hMF in
 /-- The same state at EL3. -/
 private noncomputable def stE3 : State :=
-  { st P true with regs := (Loc.pstate .EL).copy
-      { regsE with PSTATE := { regsE.PSTATE with EL := 3#2 } } regsE }
+  { st P true with
+      regs := (Loc.pstate .EL).copy
+        { regsE with PSTATE := { regsE.PSTATE with EL := 3#2 } } regsE }
 
 private theorem el_disjoint :
     ∀ l ∈ prePstateLocs, UserView.LocAlg.overlap l (.pstate .EL) = false := by
