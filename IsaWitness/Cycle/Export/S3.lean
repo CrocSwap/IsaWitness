@@ -3,22 +3,59 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.S3.V2
+public import IsaWitness.Forms.Api
+public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.Class
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 import IsaWitness.Cycle.Proof.S3V2.Card
+import IsaWitness.Cycle.Proof.S3V2.FormsBridge
 
 public section
 
 /-! [X] (D869/D872, Release input) The thin S3 V2 classification (`S3ClassifiedV2G`, the `s3` card
 field without its inventory witness) from cycle-design `S3V2.Card.s3ClassifiedV2G_of_classes` over
-the OPEN classes `S3V2Top.Leaves` / `S3V2Top.Facts canon`. Imported only by Release (C8). -/
+the OPEN classes `S3V2Top.Leaves` / `S3V2Top.Facts canon`, plus the generic `Forms.Api.Instance`
+bridges for `drawsSafe_s3_free` and `census_enc_v2`. Imported only by Release (C8). -/
 set_option autoImplicit false
 
 namespace IsaWitness.Export.S3
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 
-theorem s3Classified (canon : InventoryWitnesses) [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon] :
+theorem s3Classified (canon : InventoryWitnesses) [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+    [IsaWitness.Cycle.Proof.S3V2Top.Leaves] [IsaWitness.Cycle.Proof.S3V2Top.Facts canon] :
     S3ClassifiedV2G canon @LandScopeQ357S :=
   s3ClassifiedV2G_of_classes (canon := canon)
+
+/-- Unconditional `S3V2F.drawsSafe_s3_free` for any `Forms.Api.Instance`. -/
+theorem drawsSafe_of_instance {Q : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
+    {V : Prog → Prop} (I : IsaWitness.Forms.Api.Instance Q V) :
+    S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free I.inventory :=
+  IsaWitness.Std.Cycle.Proof.S3V2.drawsSafe_of_instance I
+
+/-- Unconditional `S3V2F.framesOk_s3_free` (D882) for any `Forms.Api.Instance`. -/
+theorem framesOk_of_instance {Q : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
+    {V : Prog → Prop} (I : IsaWitness.Forms.Api.Instance Q V) :
+    S3PartTakenCensusV2.S3V2F.framesOk_s3_free I.inventory :=
+  IsaWitness.Std.Cycle.Proof.S3V2.framesOk_of_instance I
+
+/-- `S3V2F.census_enc_v2` bridge from a `Forms.Api.Instance` at `@CensusEncQV2` and
+`ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm`. -/
+theorem census_of_instance
+    (I : IsaWitness.Forms.Api.Instance @CensusEncQV2
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm))
+    (hFp : ∀ (f : Form) (d : FormData f) (hd : I.data f = some d),
+      CensusFpOK (I.valid f d hd).toWitness)
+    (hRk : ∀ (f : Form) (d : FormData f), I.data f = some d →
+      ∀ k ∈ d.raiseKinds,
+        k ∈ ([.undefined, .see, .exceptionTaken, .unpredictable] : List RaiseKind))
+    (hLs64 : ∀ (f : Form) (d : FormData f), I.data f = some d →
+      ∀ k ∈ ([CallKind.load64B, .store64B, .store64BRet] : List CallKind),
+        k ∈ d.calls → f ∈ ls64Forms) :
+    S3PartTakenCensusV2.S3V2F.census_enc_v2 I.inventory :=
+  IsaWitness.Std.Cycle.Proof.S3V2.census_of_instance I hFp hRk hLs64
 
 end IsaWitness.Export.S3
