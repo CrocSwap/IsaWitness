@@ -2095,13 +2095,13 @@ export ArmFull.Fault (Fault_None)
 end IsaWitness.ModelIface.Model.Fault
 
 namespace IsaWitness.ModelIface.Model.Feature
-export ArmFull.Feature (FEAT_AA32EL0 FEAT_AA64EL2 FEAT_AA64EL3 FEAT_AES FEAT_AFP FEAT_BRBE
-  FEAT_BTI FEAT_CHK FEAT_CLRBHB FEAT_CRC32 FEAT_CSSC FEAT_DGH FEAT_DotProd FEAT_DoubleLock
-  FEAT_FP16 FEAT_FRINTTS FEAT_FlagM FEAT_FlagM2 FEAT_GCS FEAT_HBC FEAT_HCX FEAT_I8MM FEAT_JSCVT
-  FEAT_LS64 FEAT_LS64_ACCDATA FEAT_LS64_V FEAT_LSE FEAT_LSE128 FEAT_LSE2 FEAT_MPAMv0p1
-  FEAT_MPAMv1p1 FEAT_MTE FEAT_PAuth FEAT_PMULL FEAT_RAS FEAT_RDM FEAT_RME FEAT_SB FEAT_SEL2
-  FEAT_SHA1 FEAT_SHA256 FEAT_SHA3 FEAT_SHA512 FEAT_SM3 FEAT_SM4 FEAT_SME FEAT_SME_FA64 FEAT_SPE
-  FEAT_SVE FEAT_TME FEAT_TRF FEAT_VHE FEAT_XS)
+export ArmFull.Feature (FEAT_AA32EL0 FEAT_AA32EL1 FEAT_AA32EL2 FEAT_AA32EL3 FEAT_AA64EL2
+  FEAT_AA64EL3 FEAT_AES FEAT_AFP FEAT_BRBE FEAT_BTI FEAT_CHK FEAT_CLRBHB FEAT_CRC32 FEAT_CSSC
+  FEAT_DGH FEAT_DotProd FEAT_DoubleLock FEAT_FP16 FEAT_FRINTTS FEAT_FlagM FEAT_FlagM2 FEAT_GCS
+  FEAT_HBC FEAT_HCX FEAT_I8MM FEAT_JSCVT FEAT_LS64 FEAT_LS64_ACCDATA FEAT_LS64_V FEAT_LSE
+  FEAT_LSE128 FEAT_LSE2 FEAT_MPAMv0p1 FEAT_MPAMv1p1 FEAT_MTE FEAT_PAuth FEAT_PMULL FEAT_RAS
+  FEAT_RDM FEAT_RME FEAT_SB FEAT_SEL2 FEAT_SHA1 FEAT_SHA256 FEAT_SHA3 FEAT_SHA512 FEAT_SM3
+  FEAT_SM4 FEAT_SME FEAT_SME_FA64 FEAT_SPE FEAT_SVE FEAT_TME FEAT_TRF FEAT_VHE FEAT_XS)
 end IsaWitness.ModelIface.Model.Feature
 
 namespace IsaWitness.ModelIface.Model.GCSInstruction
@@ -2318,8 +2318,15 @@ export ArmFull.SailME (run throw)
 end IsaWitness.ModelIface.Model.SailME
 
 namespace IsaWitness.ModelIface.Model.SailReal
-export Sail.SailReal (Laws abs inv mul ofInt zero)
+export Sail.SailReal (Laws abs add beq ceil div floor inv le lt mul neg npow ofInt one powNat
+  sqrt? sub zero zpow)
 end IsaWitness.ModelIface.Model.SailReal
+
+namespace IsaWitness.ModelIface.Model.SailReal.Laws
+export Sail.SailReal.Laws (add_assoc add_comm add_le_add_left add_neg add_zero beq_iff floor_le
+  inv_zero le_antisymm le_refl le_total le_trans lt_floor_add_one lt_iff mul_add mul_assoc
+  mul_comm mul_inv mul_nonneg mul_one ofInt_add ofInt_mul sqrt?_sound zero_ne_one)
+end IsaWitness.ModelIface.Model.SailReal.Laws
 
 namespace IsaWitness.ModelIface.Model.SecurityState
 export ArmFull.SecurityState (SS_NonSecure SS_Realm SS_Root SS_Secure casesOn ctorIdx rec)

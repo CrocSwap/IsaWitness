@@ -21,7 +21,7 @@ DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|noncomput
                   r"(?!:)([A-Za-z_«][^\s:({\[]*)")
 ID = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 CTOR = re.compile(r"^\s*\|\s*([A-Za-z_][A-Za-z0-9_']*)")
-FIELD = re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_']*)\s*:")
+FIELD = re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_'!?]*)\s*:")
 
 
 def model_names(repo):
@@ -160,7 +160,9 @@ if __name__ == "__main__":
     for f in sorted(p for p in texts.rglob("*.lean.txt") if "historical" not in p.parts):
         toks |= tokens_of(f.read_text(errors="replace"))
     w = wanted(names, toks)
-    extra = [l.strip() for l in namesfile.read_text().split("\n") if l.strip() and not l.startswith("#")]
+    manual = repo / "tools/modeliface_model/names-manual.txt"   # hand-kept: owners' requests harvest can't see
+    extra = [l.strip() for f in (namesfile, manual) if f.is_file()
+             for l in f.read_text().split("\n") if l.strip() and not l.startswith("#")]
     w |= {n for n in extra if n in names}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(w))
