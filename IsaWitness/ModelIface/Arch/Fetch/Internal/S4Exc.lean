@@ -65,7 +65,7 @@ open IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts
 entries drop their `SyncEnd` tail (the only users of `hsec`/`hIT`); missing lemmas are Facts
 fields (`S4Frames`, `S4ExcFrames`, landed ArchFacts classes). -/
 
-theorem fetchAbortCutM (s : IsaWitness.Std.State) (scope : FetchScope s) (c : Cfg)
+theorem fetchAbortCutM (s : IsaWitness.Std.State) (scope : FetchScopeNS s) (c : Cfg)
     (config : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
       ∃ kind level, alt.outcome = .fault kind level)
@@ -89,7 +89,7 @@ theorem fetchAbortCutM (s : IsaWitness.Std.State) (scope : FetchScope s) (c : Cf
     dsimp only [afterBit]
     rw [descFrame.1]
   have step := checkSoftwareStep_off afterBit
-    (by rw [regsBit]; exact scope.ready.el0)
+    (by rw [regsBit]; exact scope.el0)
     (by rw [regsBit]; exact initialScope.noA32)
     (by rw [regsBit]; exact valid)
     (by rw [regsBit]; exact nonsecure)
@@ -108,8 +108,8 @@ theorem fetchAbortCutM (s : IsaWitness.Std.State) (scope : FetchScope s) (c : Cf
       exact congrArg (Register.__InstructionStep.set false) regsBit
     have memCut : afterStep.mem = s.mem := frame.2.1.trans descFrame.2.1
     have tagsCut : afterStep.tags = s.tags := frame.2.2.2.2.2.2.trans descFrame.2.2.2.2.2.2
-    refine ⟨by rw [regsCut]; exact scope.ready.aarch64, by rw [regsCut]; rfl, ?_⟩
-    apply S4ExcFrames.Facts.fetchMemory_abort_of_translate _ _ _ scope.ready.aligned tag Q
+    refine ⟨by rw [regsCut]; exact scope.aarch64, by rw [regsCut]; rfl, ?_⟩
+    apply S4ExcFrames.Facts.fetchMemory_abort_of_translate _ _ _ scope.aligned tag Q
     intro atTranslate frame
     have atRegs : atTranslate.regs = cutRegs s := frame.1.trans regsCut
     have atMem : atTranslate.mem = s.mem := frame.2.1.trans memCut
@@ -164,7 +164,7 @@ theorem fetchAbortCutM (s : IsaWitness.Std.State) (scope : FetchScope s) (c : Cf
     · rw [atRegs]
       exact ⟨none, rfl⟩
   obtain ⟨ad, beforeAbort, tail, facts, fetchEq⟩ :=
-    S4ExcFrames.Facts.fetchInstr_abort_of_parts s scope.ready.aligned acc created create Q read
+    S4ExcFrames.Facts.fetchInstr_abort_of_parts s scope.aligned acc created create Q read
   obtain ⟨shape, access, ctx, _, _, hm, ht, gp, regs⟩ := facts
   exact ⟨ad, beforeAbort, tail, shape, access, ctx, hm, ht, gp, regs, fetchEq⟩
 
@@ -251,7 +251,7 @@ theorem edscr_of_ready (s : State) (hready : UserReadyCycle s) :
 /-- The faulting fetch at `s` (S4 fault proof) with the entry state exposed: its registers are `s`'s
 up to the
 fetch prelude's writes, memory and tags are `s`'s. -/
-theorem fetchFault_entry (s : State) (hready : UserReadyCycle s) (scope : FetchScope s) (c :
+theorem fetchFault_entry (s : State) (hready : UserReadyCycle s) (scope : FetchScopeNS s) (c :
     Translate.Cfg)
     (hcfg : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,

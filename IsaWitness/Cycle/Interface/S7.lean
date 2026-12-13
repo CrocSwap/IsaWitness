@@ -81,8 +81,11 @@ def s7_decoder_coverage_stmt : Prop :=
       (__DecodeA64 (real := real) pc w : SailM Unit) s = .error (.User e) t ∧
       (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true) ∨
     -- Amended by Doug 2026-12-13 (D804, option B): with a pending branch-target fault, end of
-    -- decode raises the branch-target exception; `u` differs from `s` only in choice counters.
-    (btiFault s = true ∧ ∃ u : State, u = { s with choiceOcc := u.choiceOcc } ∧
+    -- decode raises the branch-target exception. `u` differs from `s` only in choice counters and
+    -- (amendment C) the `SEE` latch, which the decoder writes before it runs the selected clause.
+    (btiFault s = true ∧ ∃ u : State,
+      u = { s with regs := Register.SEE.set (Register.SEE.get u.regs) s.regs,
+                   choiceOcc := u.choiceOcc } ∧
       (__DecodeA64 (real := real) pc w : SailM Unit) s = bteAt u)
 
 end IsaWitness.Std.Cycle
