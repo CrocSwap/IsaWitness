@@ -34,13 +34,16 @@ theorem alignBits_toNat (x : BitVec 64) (n : Nat) :
   have below : x.toNat / n * n < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.div_mul_le_self _ _) x.isLt
   unfold Align_bits Align_int
   rw [show Sail.BitVec.toNatInt x = Int.ofNat x.toNat from rfl, fdiv]
-  change (Sail.BitVec.castWidth (Slice_int (Int.ofNat (x.toNat / n * n)) 0 64) : BitVec 64).toNat = _
+  change (Sail.BitVec.castWidth (Slice_int (Int.ofNat (x.toNat / n * n)) 0 64) : BitVec 64).toNat =
+      _
   simp only [Slice_int]
   rw [castWidth_toNat _ rfl, castWidth_toNat _ rfl]
   have below65 : x.toNat / n * n < 2 ^ 65 := Nat.lt_trans below (by decide)
-  simp only [get_slice_int, show Int.toNatChecked 0 = 0 by decide, BitVec.extractLsb'_toNat, Nat.shiftRight_zero]
+  simp only [get_slice_int, show Int.toNatChecked 0 = 0 by decide, BitVec.extractLsb'_toNat,
+      Nat.shiftRight_zero]
   change (BitVec.ofInt 65 ((x.toNat / n * n : Nat) : Int)).toNat % 2 ^ 64 = _
-  simp only [BitVec.ofInt_natCast, BitVec.toNat_ofNat, Nat.mod_eq_of_lt below65, Nat.mod_eq_of_lt below]
+  simp only [BitVec.ofInt_natCast, BitVec.toNat_ofNat, Nat.mod_eq_of_lt below65, Nat.mod_eq_of_lt
+      below]
 
 theorem aligned4_ok (va : BitVec 64) (ha : va.toNat % 4 = 0) :
     IsAligned__1 va 4 = true := by
@@ -63,7 +66,8 @@ theorem within16_ok (va : BitVec 64) (ha : va.toNat % 4 = 0) (s : State) :
     simp only [BitVec.toNat_add, show (3 : BitVec 64).toNat = 3 from rfl, Nat.reducePow]
     simp only [Nat.reducePow] at bound
     exact Nat.mod_eq_of_lt (by omega)
-  have alignedEnd : Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va 4) 1) 16 = Align_bits va 16 := by
+  have alignedEnd : Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va 4) 1) 16 = Align_bits va
+      16 := by
     apply BitVec.eq_of_toNat_eq
     change (Align_bits _ (Int.ofNat 16)).toNat = (Align_bits va (Int.ofNat 16)).toNat
     rw [alignBits_toNat _ 16, alignBits_toNat _ 16, endByte]
@@ -134,7 +138,8 @@ private theorem of_events_eq {α : Type} (p : M α) (h : ∀ s : St, (fin (p s))
 private theorem pureN {α : Type} (a : α) : NoData (pure a : M α) := of_events_eq _ (fun _ => rfl)
 private theorem logEventN (e : Event) (h : dataVATraceV3 [e] = []) :
     NoData (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit) :=
-  (noData_iff _).2 fun s => ⟨[e], by show (s.events.push e).toList = _; exact Array.toList_push .., h⟩
+  (noData_iff _).2 fun s =>
+      ⟨[e], by show (s.events.push e).toList = _; exact Array.toList_push .., h⟩
 
 private theorem bindN {α β : Type} (p : M α) (f : α → M β) (hp : NoData p)
     (hf : ∀ a, NoData (f a)) : NoData (p >>= f) := by
@@ -152,7 +157,8 @@ private theorem bindN {α β : Type} (p : M α) (f : α → M β) (hp : NoData p
   | error e s₁ => intro h1; exact ⟨δ1, h1, t1⟩
 
 private theorem readBytesN (n a : Nat) :
-    NoData (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool)) := by
+    NoData (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool))
+        := by
   refine of_events_eq _ (fun s => ?_)
   rcases Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state (ue := ArmFull.exception) n a s with
     ⟨v, hv⟩ | ⟨e, he⟩
@@ -169,8 +175,10 @@ theorem memReadN {n vasize pa_size : Nat} {ts : Type}
   simp [dataVATraceV3, h]
 
 theorem physMemReadN (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor)
-    (ti : Option TranslationInfo) (hk : isExplicitV3 (AccessDescriptor_to_Access_kind accdesc) = false)
-    (hmm : isMMIO desc.paddress.address.toNat = false) : NoData (PhysMemRead desc size accdesc ti) := by
+    (ti : Option TranslationInfo) (hk : isExplicitV3 (AccessDescriptor_to_Access_kind accdesc) =
+        false)
+    (hmm : isMMIO desc.paddress.address.toNat = false) : NoData (PhysMemRead desc size accdesc ti)
+        := by
   obtain ⟨gic, uart⟩ := Bool.or_eq_false_iff.mp hmm
   have hG : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb desc.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false :=
@@ -192,10 +200,12 @@ theorem physMemReadN (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDe
 
 open IsaWitness.Std.Leak.FetchND.V3 (EvOK)
 open IsaWitness.Std.Translate.Proof IsaWitness.Std.Leak.LeakInst
-theorem _root_.IsaWitness.Std.Leak.FetchND.V3.EvOK.of_eq {s t : State} (h : t.events = s.events) : EvOK s t :=
+theorem _root_.IsaWitness.Std.Leak.FetchND.V3.EvOK.of_eq {s t : State} (h : t.events = s.events) :
+    EvOK s t :=
   ⟨[], by rw [h, List.append_nil], dataVATraceV3_nil⟩
 
-theorem _root_.IsaWitness.Std.Leak.FetchND.V3.EvOK.trans {a b c : State} (h1 : EvOK a b) (h2 : EvOK b c) : EvOK a c := by
+theorem _root_.IsaWitness.Std.Leak.FetchND.V3.EvOK.trans {a b c : State} (h1 : EvOK a b) (h2 : EvOK
+    b c) : EvOK a c := by
   obtain ⟨δ1, e1, d1⟩ := h1
   obtain ⟨δ2, e2, d2⟩ := h2
   exact ⟨δ1 ++ δ2, by rw [e2, e1, List.append_assoc], by rw [dataVATraceV3_append, d1, d2]; rfl⟩
@@ -212,7 +222,8 @@ theorem runs_ev_of_noData {α : Type} {m : SailM α} {v : State} {P : α → Sta
 /-- `fetchMemory_of_translate` with the event log: the translation and the payload read append only
 non-explicit events. -/
 theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
-    (aligned : va.toNat % 4 = 0) (tag : acc.tagchecked = false) (transaction : acc.transactional = false)
+    (aligned : va.toNat % 4 = 0) (tag : acc.tagchecked = false) (transaction : acc.transactional =
+        false)
     (word : BitVec 32) (regs : Regs) (mem : Std.ExtHashMap Nat (BitVec 8))
     (translateRead : ∀ st, Frame s st →
       ∃ d u, AArch64_TranslateAddress va acc true 4 st = .ok d u ∧
@@ -220,7 +231,8 @@ theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
         EvOK st u ∧
         ∀ v, Frame u v →
           Runs (PhysMemRead d 4 acc none) v (fun p t =>
-            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK v t)) :
+            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK
+                v t)) :
     Runs (AArch64_MemSingle_read va 4 acc true) s
       (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t) := by
   unfold AArch64_MemSingle_read AArch64_MemSingle_read__1
@@ -262,7 +274,8 @@ theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
         refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1632) fun l _ h => ?_))
         refine Runs.frameOk (FrameOk.undefBool l) fun _ y j => ?_
         have f4 := f3.trans (h.trans j)
-        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false, pure_bind, ite_self]
+        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false,
+            pure_bind, ite_self]
         refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1633) fun l _ h => ?_))
         refine Runs.frameOk (FrameOk.ofQuiet (Quiet.physMemRetStatus l)) fun _ readState k => ?_
         have fr := f4.trans (h.trans k)
@@ -282,7 +295,8 @@ theorem fetchInstr_ev (s : State) (aligned : s.regs._PC.toNat % 4 = 0)
       { created with regs := Register.BTypeCompatible.set false created.regs }
       (fun _ u => u.regs.PSTATE.nRW = 0#1 ∧ u.regs._PC = s.regs._PC ∧
         Runs (AArch64_MemSingle_read s.regs._PC 4 acc true) u
-          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧ EvOK s t))) :
+          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧ EvOK s t)))
+              :
     Runs (__FetchInstr s.regs._PC) s
       (fun a t => a = (.__A64, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t) := by
   unfold __FetchInstr
@@ -328,7 +342,8 @@ private theorem of_events_eq {α : Type} (p : M α) (h : ∀ s : St, (fin (p s))
 private theorem pureN {α : Type} (a : α) : NoData (pure a : M α) := of_events_eq _ (fun _ => rfl)
 private theorem logEventN (e : Event) (h : dataVATraceV2 [e] = []) :
     NoData (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit) :=
-  (noData_iff _).2 fun s => ⟨[e], by show (s.events.push e).toList = _; exact Array.toList_push .., h⟩
+  (noData_iff _).2 fun s =>
+      ⟨[e], by show (s.events.push e).toList = _; exact Array.toList_push .., h⟩
 
 private theorem bindN {α β : Type} (p : M α) (f : α → M β) (hp : NoData p)
     (hf : ∀ a, NoData (f a)) : NoData (p >>= f) := by
@@ -346,7 +361,8 @@ private theorem bindN {α β : Type} (p : M α) (f : α → M β) (hp : NoData p
   | error e s₁ => intro h1; exact ⟨δ1, h1, t1⟩
 
 private theorem readBytesN (n a : Nat) :
-    NoData (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool)) := by
+    NoData (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool))
+        := by
   refine of_events_eq _ (fun s => ?_)
   rcases Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state (ue := ArmFull.exception) n a s with
     ⟨v, hv⟩ | ⟨e, he⟩
@@ -363,8 +379,10 @@ theorem memReadN {n vasize pa_size : Nat} {ts : Type}
   simp [dataVATraceV2, h]
 
 theorem physMemReadN (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor)
-    (ti : Option TranslationInfo) (hk : isExplicitV2 (AccessDescriptor_to_Access_kind accdesc) = false)
-    (hmm : isMMIO desc.paddress.address.toNat = false) : NoData (PhysMemRead desc size accdesc ti) := by
+    (ti : Option TranslationInfo) (hk : isExplicitV2 (AccessDescriptor_to_Access_kind accdesc) =
+        false)
+    (hmm : isMMIO desc.paddress.address.toNat = false) : NoData (PhysMemRead desc size accdesc ti)
+        := by
   obtain ⟨gic, uart⟩ := Bool.or_eq_false_iff.mp hmm
   have hG : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb desc.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false :=
@@ -386,10 +404,12 @@ theorem physMemReadN (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDe
 
 open IsaWitness.Std.Leak.FetchND (EvOK)
 open IsaWitness.Std.Translate.Proof IsaWitness.Std.Leak.LeakInst
-theorem _root_.IsaWitness.Std.Leak.FetchND.EvOK.of_eq {s t : State} (h : t.events = s.events) : EvOK s t :=
+theorem _root_.IsaWitness.Std.Leak.FetchND.EvOK.of_eq {s t : State} (h : t.events = s.events) : EvOK
+    s t :=
   ⟨[], by rw [h, List.append_nil], dataVATraceV2_nil⟩
 
-theorem _root_.IsaWitness.Std.Leak.FetchND.EvOK.trans {a b c : State} (h1 : EvOK a b) (h2 : EvOK b c) : EvOK a c := by
+theorem _root_.IsaWitness.Std.Leak.FetchND.EvOK.trans {a b c : State} (h1 : EvOK a b) (h2 : EvOK b
+    c) : EvOK a c := by
   obtain ⟨δ1, e1, d1⟩ := h1
   obtain ⟨δ2, e2, d2⟩ := h2
   exact ⟨δ1 ++ δ2, by rw [e2, e1, List.append_assoc], by rw [dataVATraceV2_append, d1, d2]; rfl⟩
@@ -407,7 +427,8 @@ theorem runs_ev_of_noData {α : Type} {m : SailM α} {v : State} {P : α → Sta
 /-- `fetchMemory_of_translate` with the event log: the translation and the payload read append only
 non-explicit events. -/
 theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
-    (aligned : va.toNat % 4 = 0) (tag : acc.tagchecked = false) (transaction : acc.transactional = false)
+    (aligned : va.toNat % 4 = 0) (tag : acc.tagchecked = false) (transaction : acc.transactional =
+        false)
     (word : BitVec 32) (regs : Regs) (mem : Std.ExtHashMap Nat (BitVec 8))
     (translateRead : ∀ st, Frame s st →
       ∃ d u, AArch64_TranslateAddress va acc true 4 st = .ok d u ∧
@@ -415,7 +436,8 @@ theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
         EvOK st u ∧
         ∀ v, Frame u v →
           Runs (PhysMemRead d 4 acc none) v (fun p t =>
-            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK v t)) :
+            p = (CreatePhysMemRetStatus Fault.Fault_None, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK
+                v t)) :
     Runs (AArch64_MemSingle_read va 4 acc true) s
       (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t) := by
   unfold AArch64_MemSingle_read AArch64_MemSingle_read__1
@@ -457,7 +479,8 @@ theorem fetchMemory_ev (s : State) (va : BitVec 64) (acc : AccessDescriptor)
         refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1632) fun l _ h => ?_))
         refine Runs.frameOk (FrameOk.undefBool l) fun _ y j => ?_
         have f4 := f3.trans (h.trans j)
-        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false, pure_bind, ite_self]
+        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false,
+            pure_bind, ite_self]
         refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1633) fun l _ h => ?_))
         refine Runs.frameOk (FrameOk.ofQuiet (Quiet.physMemRetStatus l)) fun _ readState k => ?_
         have fr := f4.trans (h.trans k)
@@ -477,7 +500,8 @@ theorem fetchInstr_ev (s : State) (aligned : s.regs._PC.toNat % 4 = 0)
       { created with regs := Register.BTypeCompatible.set false created.regs }
       (fun _ u => u.regs.PSTATE.nRW = 0#1 ∧ u.regs._PC = s.regs._PC ∧
         Runs (AArch64_MemSingle_read s.regs._PC 4 acc true) u
-          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧ EvOK s t))) :
+          (fun w t => w = word ∧ t.regs = regs ∧ t.mem = mem ∧ t.regs.PSTATE.IL = 0#1 ∧ EvOK s t)))
+              :
     Runs (__FetchInstr s.regs._PC) s
       (fun a t => a = (.__A64, word) ∧ t.regs = regs ∧ t.mem = mem ∧ EvOK s t) := by
   unfold __FetchInstr
@@ -512,14 +536,16 @@ private theorem ifetchKind {acc : AccessDescriptor} (access : accessOf acc true 
   cases kind : acc.acctype
   all_goals first | rfl | (rw [kind] at fetch; cases fetch)
 
-theorem ifetch_kind_nonExplicitV3 {acc : AccessDescriptor} (access : accessOf acc true = fetchAccess) :
+theorem ifetch_kind_nonExplicitV3 {acc : AccessDescriptor} (access : accessOf acc true =
+    fetchAccess) :
     isExplicitV3 (AccessDescriptor_to_Access_kind acc) = false := by
   have kind := ifetchKind access
   unfold AccessDescriptor_to_Access_kind
   rw [kind]
   rfl
 
-theorem ifetch_kind_nonExplicitV2 {acc : AccessDescriptor} (access : accessOf acc true = fetchAccess) :
+theorem ifetch_kind_nonExplicitV2 {acc : AccessDescriptor} (access : accessOf acc true =
+    fetchAccess) :
     isExplicitV2 (AccessDescriptor_to_Access_kind acc) = false := by
   have kind := ifetchKind access
   unfold AccessDescriptor_to_Access_kind
