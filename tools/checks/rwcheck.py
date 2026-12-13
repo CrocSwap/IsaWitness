@@ -19,7 +19,9 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         this land adds a docs/statements/**/*.diff, listed with its sha256 in its directory's
                         SHA256SUMS and in SIGNED-REFSET.tsv (empty module column), whose hunks for the module,
                         applied to the frozen text, give the candidate byte for byte; removal or move is always
-                        rejected. Rows of NAMESPACES.tsv present at base are unchanged
+                        rejected. D785 (Doug): additions are allowed without a signature: new declarations,
+                        imports (header) and comments, with every frozen line kept (whitespace aside) and no
+                        insertion inside a frozen declaration. Rows of NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
   C6 line-length        no line of any module is longer than 100 characters, except a line that is only
@@ -567,7 +569,13 @@ def static_checks(repo, ref, base, ns_text=None):
         for m, (path, oid) in sorted(old.modules.items()):
             if m in old_found and tree.modules.get(m, (None, None))[1] != oid:
                 if m in tree.modules and tree.modules[m][0] == path:
+                    why = additive_change(old.text[oid], tree.text[tree.modules[m][1]])
+                    if why is None:
+                        early.setdefault("additive [F] changes", []).append(m)
+                        continue
+                    add_why = why
                     why = signed_change(repo, ref, old, tree, m, path, oid)
+                    why = why and f"not additive: {add_why}; not signed: {why}"
                     if why is None:
                         early.setdefault("signed [F] changes", []).append(m)
                         continue
@@ -580,8 +588,10 @@ def static_checks(repo, ref, base, ns_text=None):
              f"{len(found)} ({100 * len(found) / max(len(code), 1):.2f}%), of which {sum(1 for m in found if ns.named_interface(m))} named Interface",
              "export modules": sum(1 for m in code if ns.export(m)),
              "tooling modules [T]": f"{len(tooling)}, of which {len(model_tools)} model tooling"}
-    if early:
+    if early.get("signed [F] changes"):
         facts["signed [F] changes (C2f)"] = ", ".join(early["signed [F] changes"])
+    if early.get("additive [F] changes"):
+        facts["additive [F] changes (C2f, D785)"] = ", ".join(early["additive [F] changes"])
     for i, name in enumerate(("lines", "non-whitespace characters", "declarations")):
         total, part = sum(measure[m][i] for m in code), sum(measure[m][i] for m in found)
         share = part / total if total else 0.0
@@ -752,6 +762,51 @@ def instance_proof_violation(item):
         if not m or m.group(0).split(".")[0] in INST_KEYWORDS:
             return f"argument `{rest[:40]}` is not a name, literal or (by decide)/(by rfl)"
         rest = rest[m.end():].strip()
+    return None
+
+
+IMPORT_LINE = re.compile(r"^(?:public[ \t]+)?(?:meta[ \t]+)?import[ \t]")
+STRUCTURAL = re.compile(r"^(?:open|variable|set_option|namespace|section|end|universe|attribute|local|scoped|notation|"
+                        r"infix|infixl|infixr|prefix|postfix|export|omit|include|module|noncomputable[ \t]+section|"
+                        r"@\[[^\]]*\][ \t]*(?:open|variable))\b")
+
+
+def additive_change(old_bytes, new_bytes):
+    """C2f additive (D785, Doug): the candidate is the frozen module with insertions only. Whitespace is ignored
+    (lines compared with runs of blanks collapsed, blank lines dropped). Every frozen line stays, in order; an
+    insertion may sit only before a top-level command of the frozen text (or at its end), never inside a frozen
+    declaration; an inserted chunk, comments removed, is either import lines in the header or new declarations
+    (it starts with a declaration and contains no top-level open/variable/set_option/attribute/namespace/section/
+    end... before the frozen text ends, since those would change how frozen declarations elaborate). Returns None
+    when admitted, else the reason."""
+    import difflib
+    norm = lambda b: [" ".join(l.split()) for l in b.decode("utf-8", "replace").splitlines() if l.strip()]
+    raw_old = [l for l in old_bytes.decode("utf-8", "replace").splitlines() if l.strip()]
+    a, b = norm(old_bytes), norm(new_bytes)
+    top = {i for i, l in enumerate(raw_old) if not l[:1].isspace()} | {len(a)}
+    header_end = next((i for i, l in enumerate(a) if not (IMPORT_LINE.match(l) or l == "module" or l.startswith("--")
+                                                            or l.startswith("/-"))), len(a))
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "insert":
+            return f"frozen line {i1 + 1} changed or removed: {a[i1][:60]!r}" if i1 < len(a) else "frozen text changed"
+        if i1 not in top:
+            return f"insertion inside a frozen declaration (before frozen line {i1 + 1}: {a[i1][:50]!r})"
+        chunk = re.sub(r"/-.*?-/", "", "\n".join(b[j1:j2]), flags=re.S)
+        lines = [l for l in (x.split("--")[0].rstrip() for x in chunk.splitlines()) if l.strip()]
+        if not lines:
+            continue
+        if all(IMPORT_LINE.match(l) for l in lines):
+            if i1 > header_end:
+                return f"import added after the header (before frozen line {i1 + 1})"
+            continue
+        if i1 < len(a) and not DECL.match(lines[0]):
+            return f"inserted text before frozen line {i1 + 1} is not a new declaration: {lines[0][:60]!r}"
+        if i1 < len(a):
+            bad = [l for l in lines if STRUCTURAL.match(l)]
+            if bad:
+                return f"inserted command before frozen line {i1 + 1} changes how frozen declarations elaborate: {bad[0][:60]!r}"
     return None
 
 
