@@ -1,0 +1,5 @@
+gate	scope	seconds	measured	conditions	note
+rwcheck static	git-only checks C1-C3, C6-C11 (Lean header parser on 1,573 modules)	2.2	2026-12-13 R3 8860b48672d	gb10, cores 0-11, LEAN_NUM_THREADS=12	in every land; also the pre-commit form (rwcheck static)
+rwcheck land (warm)	static + generators + lake build replay (nothing to build) + C4/C5	3.5	2026-12-13 R3 8860b48672d	gb10, cores 0-11, LEAN_NUM_THREADS=12	per-land cost when only checks run
+rwcheck land (cold model)	as above, building the vendored model from nothing	299.6	2026-12-13 R3 8860b48672d	gb10, cores 0-11, LEAN_NUM_THREADS=12	model 1,573 modules: 297.3 s wall, 2,441 core-s, slowest 30.0 s; predicted on 20 cores: 225 s simulated, critical path 149 s
+model regen (verification)	model/sources/regen.sh, byte-identical against CANONICAL-SOURCES.sha256	1818	2026-12-13 R2 bd373a02a60	gb10, core 14, cold Z3 cache, 24.4 GB	not in land (C11 checks the sha256 manifests); D535 exempt; run on a model bump
