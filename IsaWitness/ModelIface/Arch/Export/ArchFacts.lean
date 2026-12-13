@@ -160,6 +160,7 @@ public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreProof
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Fetch.FetchControl
+public import IsaWitness.ModelIface.Arch.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Arch.Fetch.FetchWord
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.AFDB
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Pre
@@ -541,16 +542,15 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchLocal.Facts where
   projMem_fetch_update := @IsaWitness.Std.UserView.projMem_fetch_update hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Fetch.FetchTransport in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts where
-  cfgAt_ns_eq_of_regs := @Facts.cfgAt_ns_eq_of_regs hMF hO
-  cfgAt_regs_only := @Facts.cfgAt_regs_only hMF hO
-  cfgAt_some_of_regs := @Facts.cfgAt_some_of_regs hMF hO
-  inScope_same_regs_mem := @Facts.inScope_same_regs_mem hMF hO
-  scope_nonsecure_eval := @Facts.scope_nonsecure_eval hMF hO
-  scope_security := @Facts.scope_security hMF hO
+  cfgAt_ns_eq_of_regs := @IsaWitness.Std.Translate.Proof.cfgAt_ns_eq_of_regs hMF hPR
+  cfgAt_regs_only := @IsaWitness.Std.Translate.Proof.cfgAt_regs_only hMF hPR
+  cfgAt_some_of_regs := @IsaWitness.Std.Translate.Proof.cfgAt_some_of_regs hMF hPR
+  inScope_same_regs_mem := @IsaWitness.Std.Translate.Proof.inScope_same_regs_mem hMF hPR
+  scope_nonsecure_eval := @IsaWitness.Std.Translate.Proof.scope_nonsecure_eval hMF hPR
+  scope_security := @IsaWitness.Std.Translate.Proof.scope_security hMF hPR
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
@@ -1186,7 +1186,6 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryReportRuns.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.IntHookEl0.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.TranslateFault.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Fetch.FetchTransport.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.Atomic.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.ExclusivePayload.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Memory.Internal.LoadRead2.Facts]
