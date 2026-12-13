@@ -4,6 +4,7 @@
 # l6-2/userview 7e5691a80e7: 2 [F] files, +23 names
 # arch/phaseB 72bc4c62a5d: 21 [F] files, +444 names
 # extra m44_forms_ct1_model5.txt: +421 names
+# extra m44_forms_all.txt: +18 names
 ArmFull.AccessDescriptor
 ArmFull.AccessDescriptor.a32lsmd
 ArmFull.AccessDescriptor.acctype
@@ -50,6 +51,9 @@ ArmFull.Bank_BitVec_32
 ArmFull.Bank_BitVec_32._EDSCR
 ArmFull.Bank_BitVec_64
 ArmFull.Bank_BitVec_64.ACCDATA_EL1
+ArmFull.Bank_BitVec_64.CPACR_EL1
+ArmFull.Bank_BitVec_64.CPTR_EL2
+ArmFull.Bank_BitVec_64.CPTR_EL3
 ArmFull.Bank_BitVec_64.DBGPRCR_EL1
 ArmFull.Bank_BitVec_64.ELR_EL1
 ArmFull.Bank_BitVec_64.ELR_EL2
@@ -77,6 +81,9 @@ ArmFull.Bank_BitVec_64.OSDLR_EL1
 ArmFull.Bank_BitVec_64.SCR_EL3
 ArmFull.Bank_BitVec_64.SCTLR_EL1
 ArmFull.Bank_BitVec_64.SCTLR_EL2
+ArmFull.Bank_BitVec_64.SMCR_EL1
+ArmFull.Bank_BitVec_64.SMCR_EL2
+ArmFull.Bank_BitVec_64.SMCR_EL3
 ArmFull.Bank_BitVec_64.SPESampleEvents
 ArmFull.Bank_BitVec_64.SPSR_EL1
 ArmFull.Bank_BitVec_64.SPSR_EL2
@@ -216,6 +223,7 @@ ArmFull.Feature.FEAT_LS64_ACCDATA
 ArmFull.Feature.FEAT_LS64_V
 ArmFull.Feature.FEAT_LSE
 ArmFull.Feature.FEAT_LSE128
+ArmFull.Feature.FEAT_LSE2
 ArmFull.Feature.FEAT_MPAMv0p1
 ArmFull.Feature.FEAT_MPAMv1p1
 ArmFull.Feature.FEAT_MTE
@@ -233,6 +241,7 @@ ArmFull.Feature.FEAT_SHA512
 ArmFull.Feature.FEAT_SM3
 ArmFull.Feature.FEAT_SM4
 ArmFull.Feature.FEAT_SME
+ArmFull.Feature.FEAT_SME_FA64
 ArmFull.Feature.FEAT_SPE
 ArmFull.Feature.FEAT_SVE
 ArmFull.Feature.FEAT_TME
@@ -410,14 +419,18 @@ ArmFull.Functions.__FetchInstr
 ArmFull.Functions.__IMPDEF_boolean
 ArmFull.Functions.__TopLevel
 ArmFull.Functions._get_BRBIDR0_EL1_Type_NUMREC
+ArmFull.Functions._get_CPACR_EL1_Type_FPEN
 ArmFull.Functions._get_CPACR_EL1_Type_SMEN
 ArmFull.Functions._get_CPACR_EL1_Type_ZEN
+ArmFull.Functions._get_CPTR_EL2_Type_FPEN
 ArmFull.Functions._get_CPTR_EL2_Type_SMEN
+ArmFull.Functions._get_CPTR_EL2_Type_TFP
 ArmFull.Functions._get_CPTR_EL2_Type_TSM
 ArmFull.Functions._get_CPTR_EL2_Type_TZ
 ArmFull.Functions._get_CPTR_EL2_Type_ZEN
 ArmFull.Functions._get_CPTR_EL3_Type_ESM
 ArmFull.Functions._get_CPTR_EL3_Type_EZ
+ArmFull.Functions._get_CPTR_EL3_Type_TFP
 ArmFull.Functions._get_DBGPRCR_EL1_Type_CORENPDRQ
 ArmFull.Functions._get_DCZID_EL0_Type_BS
 ArmFull.Functions._get_EDECR_Type_OSUCE
@@ -426,6 +439,7 @@ ArmFull.Functions._get_EDECR_Type_RCE
 ArmFull.Functions._get_EDECR_Type_SS
 ArmFull.Functions._get_EDSCR_Type_HDE
 ArmFull.Functions._get_EDSCR_Type_INTdis
+ArmFull.Functions._get_EDSCR_Type_SDD
 ArmFull.Functions._get_EDSCR_Type_STATUS
 ArmFull.Functions._get_EDSCR_Type_TDA
 ArmFull.Functions._get_FPCRType_AH
@@ -438,6 +452,7 @@ ArmFull.Functions._get_FPCRType_NEP
 ArmFull.Functions._get_FPCRType_RMode
 ArmFull.Functions._get_FPCRType_UFE
 ArmFull.Functions._get_GCSCRE0_EL1_Type_PCRSEL
+ArmFull.Functions._get_GCSPR_EL0_Type_PTR
 ArmFull.Functions._get_GPCCR_EL3_Type_GPC
 ArmFull.Functions._get_GPCCR_EL3_Type_L0GPTSZ
 ArmFull.Functions._get_GPCCR_EL3_Type_PGS
@@ -504,8 +519,11 @@ ArmFull.Functions._get_SCTLR_EL1_Type_EnASR
 ArmFull.Functions._get_SCTLR_EL2_Type_EnALS
 ArmFull.Functions._get_SCTLR_EL2_Type_EnAS0
 ArmFull.Functions._get_SCTLR_EL2_Type_EnASR
+ArmFull.Functions._get_SMCR_EL1_Type_FA64
 ArmFull.Functions._get_SMCR_EL1_Type_LEN
+ArmFull.Functions._get_SMCR_EL2_Type_FA64
 ArmFull.Functions._get_SMCR_EL2_Type_LEN
+ArmFull.Functions._get_SMCR_EL3_Type_FA64
 ArmFull.Functions._get_SMCR_EL3_Type_LEN
 ArmFull.Functions._get_TCR_EL1_Type_E0PD1
 ArmFull.Functions._get_TCR_EL1_Type_TBI0
@@ -1993,6 +2011,7 @@ ArmFull.SystemHintOp.SystemHintOp_WFI
 ArmFull.TGx
 ArmFull.TMState
 ArmFull.TMState.depth
+ArmFull.VBitOp
 ArmFull.VBitOp.VBitOp_VBIF
 ArmFull.VBitOp.VBitOp_VBIT
 ArmFull.VBitOp.VBitOp_VBSL
