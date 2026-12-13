@@ -36,13 +36,35 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+set_option hygiene false in
+macro "wk_cached" : tactic => `(tactic| repeat' (first
+    | (ev_head ArmFull.readReg; assumption)
+    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; assumption)
+    | rl_heads IgpKeep.closed resolving wk_reg
+    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg;
+        rw [IgpKeep.iff]; refine IsaWitness.Std.Kit.Closure.WKeep.writeRegW _ _ _ ?_; wk_reg)
+    | (ev_head ArmFull.writeReg; unfold ArmFull.writeReg;
+        rw [IgpKeep.iff]; refine IsaWitness.Std.Kit.Closure.WKeep.writeRegW _ _ _ ?_; wk_reg)
+    | ev_known IgpKeepAuto
+    | rl_prims IgpKeep.closed resolving wk_reg
+    | (ev_unfold_head)
+    | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 1000000 in
 theorem _root_.IgpKeepAuto.ArmFull.Functions.AArch64_S1TTWParamsEL10 :
     prop_stmt% @ArmFull.Functions.AArch64_S1TTWParamsEL10 @IgpKeep := by
   intro v
-  cases v <;>
-  · unfold _root_.ArmFull.Functions.AArch64_S1TTWParamsEL10
-    simp (config := {decide := true}) only [↓reduceIte]
-    write_keep_tac IgpKeep IgpKeepAuto
+  unfold _root_.ArmFull.Functions.AArch64_S1TTWParamsEL10
+  have r_TCR_EL1 : IgpKeep (readReg Register.TCR_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_TCR2_EL1 : IgpKeep (readReg Register.TCR2_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_SCTLR_EL1 : IgpKeep (readReg Register.SCTLR_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_HCR_EL2 : IgpKeep (readReg Register.HCR_EL2) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_SCTLR2_EL2 : IgpKeep (readReg Register.SCTLR2_EL2) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_SCR_EL3 : IgpKeep (readReg Register.SCR_EL3) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_PIR_EL1 : IgpKeep (readReg Register.PIR_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_PIRE0_EL1 : IgpKeep (readReg Register.PIRE0_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_MAIR_EL1 : IgpKeep (readReg Register.MAIR_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  have r_MAIR2_EL1 : IgpKeep (readReg Register.MAIR2_EL1) := by write_keep_tac IgpKeep IgpKeepAuto
+  show IgpKeep _
+  wk_cached
 end IsaWitness.Std.Translate.IgpCongr
