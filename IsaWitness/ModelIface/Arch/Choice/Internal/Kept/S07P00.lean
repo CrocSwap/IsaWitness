@@ -7,7 +7,6 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.AbsTactic
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S00P00
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S00P01
@@ -49,4 +48,4 @@ include hMF
 
 set_option Elab.async false
 
-#cs_gen_stage_abs ArmFull.Functions.__TopLevel 150 60 7 0
+#cs_gen_stage ArmFull.Functions.__TopLevel 150 60 7 0

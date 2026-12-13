@@ -6,7 +6,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.Base
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.AbsTactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S06P00
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S07P00
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S08P00
@@ -33,7 +33,7 @@ namespace IsaWitness.Std.Debug.Off
 
 private theorem speEnabled_csKeep : CsKeep (StatisticalProfilingEnabled ()) := by
   unfold StatisticalProfilingEnabled
-  cs_free_abs
+  cs_free
 
 theorem spePre_quiet (s : State) (h : Off s) : Quiet (SPEPreExecution ()) s () := by
   obtain ⟨u, hu, hregs, hmem, htags, hevents⟩ := h.speOff s ⟨rfl, rfl, rfl, rfl⟩
