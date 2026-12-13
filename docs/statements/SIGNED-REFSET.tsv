@@ -38,3 +38,6 @@ docs/statements/s7c-amendB-D806/s7c-amendB.diff	6e89a0bf638021df7fe8e6231d18c515
 docs/statements/s4-D808/s4-D808.diff	22224caa112f56c5d9f0bc1ae5d1f6a8a1db569534595bb27d6cacef62ee0b0b	
 # S7c amendment C (Doug D836, 2026-12-13 ~19:58Z): docs/statements/s7c-amendC-D836/ (one diff: Cycle/Interface/S7.lean, the D804 disjunct's u may also differ in the SEE latch).
 docs/statements/s7c-amendC-D836/s7c-amendC.diff	8a2bfb3eb10ace8b4af8558fce93a406fa68d2d69908158844b19e842cdd2df7	
+docs/statements/s4-H5/amended/SignedProps.lean.txt	7e60f137414da71504e2f467438901a0078785348644fbf1e8abcbed2e47d1a8	
+# S4 amendment H5 (hnoRes = S3 noResidual; on D808; signed by Doug, D836): docs/statements/s4-H5/.
+docs/statements/s4-H5/s4-H5.diff	89ec03dd204aeb0a0ff04ae0175039146f900051cbd7c053ce3a632054d7ad6d	
