@@ -160,6 +160,12 @@ private structure Cache where
   stem : Name
   mode : FrameMode := .allResults
   checkedLeaves : Array (Name × Name) := #[]
+  /-- Section instance variables (e.g. `[ForArch]`) kept in scope for callee summaries: each
+  summary abstracts them first and every use applies them. -/
+  sectionInsts : Array Expr := #[]
+  /-- The local context and instances that hold exactly the section variables. -/
+  sectionLCtx : LocalContext := {}
+  sectionLocalInsts : LocalInstances := #[]
 
 -- Only a checked impossibility of ordinary return permits successful-only
 -- framing to skip an action's intermediate mutations.
@@ -351,12 +357,13 @@ mutual
     let args := key.getAppArgs
     if let .const root levels := head then
       let segment := root.getString!
-      if (`ArmFull.Functions).isPrefixOf root && !project.hasFVar &&
+      let closedProject := !project.hasAnyFVar (fun id => !cache.sectionInsts.contains (.fvar id))
+      if (`ArmFull.Functions).isPrefixOf root && closedProject &&
           !segment.startsWith "match_" && !segment.startsWith "_sparseCasesOn" then
         let useSummary (name : Name) : MetaM Expr := do
           if segment == "DecodePGS" then trace[Kit.projectionFrame]
                                            m!"DecodePGS summary application"
-          let proof := mkAppN (mkConst name) args
+          let proof := mkAppN (mkConst name) (cache.sectionInsts ++ args)
           let expected ← frameType cache.mode project action
           if segment == "DecodePGS" then trace[Kit.projectionFrame]
                                            m!"DecodePGS expected type built"
@@ -376,7 +383,8 @@ mutual
         if (← cache.pending.get).contains root then
           throwError "projection frame: recursive model callee requires an induction law: {root}"
         let info ← getConstInfo root
-        let buildSummary : MetaM (Option Name) := withLCtx {} {} do
+        let buildSummary : MetaM (Option Name) :=
+            withLCtx cache.sectionLCtx cache.sectionLocalInsts do
           forallTelescope info.type fun parameters _ => do
             if parameters.size != args.size || !info.levelParams.isEmpty || !levels.isEmpty
                 then return none
@@ -391,8 +399,8 @@ mutual
               let proof ← proveCore cache project source 0
               let expected ← frameType cache.mode project source
               let proof ← checkRequested proof expected
-              let type ← mkForallFVars parameters expected
-              let value ← mkLambdaFVars parameters proof
+              let type ← mkForallFVars (cache.sectionInsts ++ parameters) expected
+              let value ← mkLambdaFVars (cache.sectionInsts ++ parameters) proof
               if value.hasMVar || value.hasSorry
                   then throwError "projection frame: incomplete universal summary"
               let name ← mkFreshUserName (cache.stem.str "_callee")
@@ -872,7 +880,14 @@ end
 private def elaborateInput (mode : FrameMode) (name input projection : Syntax) : CommandElabM
           Unit := do
   let name := (← getCurrNamespace) ++ name.getId
-  liftTermElabM do
+  -- `runTermElabM`: the section variables are in scope, so a leaf fact or projection that takes
+  -- a section instance (e.g. `[ForArch]`) is synthesized from it; the theorem abstracts the ones
+  -- it uses.
+  runTermElabM fun sectionVars => do
+    let sectionLCtx ← getLCtx
+    let sectionLocalInsts ← getLocalInstances
+    let sectionInsts ← sectionVars.filterM fun v => do
+      return (← v.fvarId!.getDecl).binderInfo.isInstImplicit
     let input ← elabTerm input none
     let projection ← elabTerm projection none
     synthesizeSyntheticMVarsNoPostponing
@@ -898,13 +913,15 @@ private def elaborateInput (mode : FrameMode) (name input projection : Syntax) :
       let summaries ← IO.mkRef ({} : NameMap Name)
       let pending ← IO.mkRef ({} : NameSet)
       let checkedLeaves ← ProjectionFrameLeaves.checkedFacts (frameName mode)
-      let cache : Cache := {actions,summaries,pending,stem := name,mode,checkedLeaves}
+      let cache : Cache := {actions,summaries,pending,stem := name,mode,checkedLeaves,
+                            sectionInsts,sectionLCtx,sectionLocalInsts}
       let proof ← prove cache projection action 0
       let requested ← frameType cache.mode projection action
       unless ← withTransparency .all (isDefEq (← inferType proof) requested) do
         throwError "projection frame: generated proof changed the requested action or projection"
       let proof ← mkExpectedTypeHint proof requested
       let proof ← mkLambdaFVars args proof
+      let proof ← mkLambdaFVars sectionVars proof (usedOnly := true)
       let type ← inferType proof
       withTransparency .all (check proof)
       if proof.hasMVar || proof.hasSorry then throwError "projection frame: incomplete proof"
