@@ -1,91 +1,56 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.P.Model.Summary.Gen
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P1P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P1P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P2
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P3
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P4
-import IsaWitness.ModelIface.Core.P.Model.Summary.Gen
-import IsaWitness.ModelIface.Core.P.Model.Summary.Laws
-import IsaWitness.ModelIface.Core.P.Model.Summary.Laws.Core
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C1P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C2P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C3P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S01C4P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P1P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C1P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S02C2P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P1P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S03C1P4
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P2
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P3
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S04C1P4
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S05C1P1
-import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S05C1P1
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.S05C1P2P1
-/-! Generated by the SummaryAuto planner from `ArmFull.Functions.__TopLevel`: stage 5, callee levels
-4-9, 238 functions.
-Do not edit: regenerate with the planner. Piece 2/3 of S05C1P2 (split for the A725 module budget,
-D706). Piece 2/3 of S05C1 -/
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P05
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P06
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P07
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P08
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P09
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P10
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P11
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P12
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P13
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P14
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P15
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P16
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P17
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P05
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P06
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P07
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P08
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P09
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P10
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P05
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P06
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P07
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P08
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P05
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P06
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P07
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L05P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L05P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P05
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P06
 
-@[expose] public noncomputable section
-
-open IsaWitness.Std IsaWitness.Std.SummaryPhase0 IsaWitness.Std.SummaryPhase0.Gen
-
-set_option Elab.async false
-
-#sum_gen_slice [
-  ArmFull.Functions.CheckTransactionalSystemAccess
-]
+/-! Re-export (D813 chain cut): the summaries this module and every earlier planner module held
+now live in the level pieces imported above. The name and import closure stay for consumers. -/
