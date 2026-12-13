@@ -98,7 +98,20 @@ MODS = {  # module -> list of sources in order (refset section, FILE slice, SIGN
  "S3.Calls": [("OLD", "IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean", ["Prog.Late"], "IsaWitness.Std"),
               ("OLD", "IsaWitness/Std/Cycle/Kit/Receipt/Defs/Transport.lean", ["entryReadLocs"], "IsaWitness.Std.Exception.Iesb"),
               ("OLD", "IsaWitness/Std/Cycle/Proof/S3TerminalCallStrict/Defs.lean", ["Prog.ViewQuietTS"], "IsaWitness.Std"),
-              ("OLD", "IsaWitness/Std/Cycle/Proof/S3TakenQ.lean", ["PartTakenTerm"], "IsaWitness.Std.Cycle.Proof")],
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3TakenQ.lean", ["PartTakenTerm"], "IsaWitness.Std.Cycle.Proof"),
+              # NEW (D582): the census call condition FormValid.callArgs_ok names (ExcArgsOK), with its
+              # closure: PartTakenQ and its EL3 trap residue, ExcOK. Old-tree defs, verbatim.
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3ExcCallsSveSme/Defs.lean", ["EntryLivenessKindExt"],
+               "IsaWitness.Std.Cycle.Proof", "open IsaWitness.Std.Exception"),
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3El3Traps/Defs.lean", ["EL3VecTrap", "EL3As0Trap", "EL3TrapCall"],
+               "IsaWitness.Std.Cycle.Proof", "open IsaWitness.Std.Exception"),
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3TakenQ.lean",
+               ["ExcCallPremise", "EL3WfxTrap", "EL3PacTrap", "EL3RouteTrap", "EL3TrapCallR", "SysImpOut", "SysScope",
+                "PartTakenQ"], "IsaWitness.Std.Cycle.Proof",
+               "open IsaWitness.Std.Exception IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor\n"
+               "open IsaWitness.Std.Forms.Branch"),
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3CallArgsAuto.lean", ["TargetOK", "KindOK", "ExcOK", "ExcArgsOK"],
+               "IsaWitness.Std.Cycle.Proof.S3CallArgsAuto", "open IsaWitness.Std.SimdAccess IsaWitness.Std.Exception")],
  "Vocab": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/AllForms/Defs.lean"),
            ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs/Defs.lean"),
            ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/DataMemory.lean"),
@@ -158,7 +171,8 @@ for mod in ORDER:
             parts.append(f"-- source: docs/statements/historical/cycle-phase0-statements.lean.txt (SIGNED text, D577)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std\nopen IsaWitness.Std.Regime (haveEL noAArch32Above)\nopen IsaWitness.Std.UserView (ifetchAcc cycleDraws userPrefix userFetchAddr userMid execHandler userEnd)\n\n{body}\n\nend {ns}\n")
             continue
         if ent[0] == "OLD":
-            _, f, want, ns = ent; L = open(OLD + f).read().split("\n"); got = []
+            _, f, want, ns = ent[:4]; xopen = (ent[4] + "\n") if len(ent) > 4 else ""
+            L = open(OLD + f).read().split("\n"); got = []
             for i, l in enumerate(L):
                 m = re.match(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) (\S+)", l)
                 if m and m.group(1) in want:
@@ -169,7 +183,7 @@ for mod in ORDER:
                     b = i
                     while b < len(L) and L[b] != "": b += 1
                     got.append("\n".join(L[a:b]))
-            parts.append(f"-- source: {f} (old tree; missing from the refset closure)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof\n\n" + "\n\n".join(got) + f"\n\nend {ns}\n")
+            parts.append(f"-- source: {f} (old tree; missing from the refset closure)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof\n" + xopen + "\n" + "\n\n".join(got) + f"\n\nend {ns}\n")
             continue
         if ent[0] == "FILE":
             _, f, a, b, ns = ent; T = open(RS + f).read(); body = T[T.index(a):T.index(b)].rstrip()
