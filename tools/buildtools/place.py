@@ -6,8 +6,9 @@ output lands (buildtools; surge-stageb, 2026-12-13).
     place.py --tree ROOT [ROOT ...] --times TSV|LOG ... --plan PLAN.json [--replace-prefix P] [--consumers C.json]
              [--family-map PREFIX=FAMILY ...] [--rwcheck PATH]
 
-Base: every module under the --tree roots, with its recorded time (--times: rwcheck's .lake/rw-times.tsv rows
-`module key seconds`, a `module seconds` TSV, or Lake logs). A base module with no recorded time is predicted by the
+Base: every module under the --tree roots, with its recorded time (--times: the land store
+~/fleet/rw/land-store/times.tsv (R3.3, A725-seconds), rwcheck's old `module key seconds` rows, a `module seconds`
+TSV, or Lake logs). A base module with no recorded time is predicted by the
 cost model (family by --family-map prefix, else the cold bound) and counted in the report.
 Plan: pack.py's plan; its modules are added with their predicted costs and imports. --replace-prefix drops the base
 modules a regeneration replaces. --consumers {"Existing.Module": ["Plan.Module", ...]} adds the edges from existing
@@ -61,6 +62,8 @@ def read_times(paths):
     for p in paths:
         for ln in open(p, errors="replace"):
             c = ln.rstrip("\n").split("\t")
+            if len(c) >= 6 and c[3] == "a725eq":
+                out[c[0]] = float(c[2]); continue          # land store (R3.3): module, key, A725-s, a725eq, log, core
             if len(c) == 3 and c[0] != "module":
                 try:
                     out[c[0]] = float(c[2]); continue      # rwcheck store: module, build key, seconds

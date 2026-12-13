@@ -328,6 +328,20 @@ def fit_units(units, batches=None, q=0.9, batch_size=50, seed=7):
     return m, stats
 
 
+LAND_STORE = os.path.expanduser("~/fleet/rw/land-store/times.tsv")
+
+
+def land_store_times(path=LAND_STORE):
+    """module -> (A725-seconds, core) from launch-1's land store (R3.3, D579): rows module, build key, A725-seconds
+    (X925 times already x2.3), tag a725eq, land log, core. Later rows win."""
+    out = {}
+    for ln in open(path, errors="replace"):
+        c = ln.rstrip("\n").split("\t")
+        if len(c) >= 6 and c[3] == "a725eq":
+            out[c[0]] = (float(c[2]), int(c[5]))
+    return out
+
+
 def lake_times(paths):
     """module -> seconds from Lake logs ('Built X (1.3s)' lines; the last occurrence wins) or module/seconds TSVs."""
     out = {}
@@ -353,13 +367,18 @@ def main():
     p = sub.add_parser("predict", help="estimate modules: FILE.lean ... (closure = direct imports unless --closure)")
     p.add_argument("files", nargs="+"); p.add_argument("--family"); p.add_argument("--closure", type=int)
     p.add_argument("--tree", help="tree with model/ArmFull/Fn for the model_kchars feature")
-    p = sub.add_parser("calibrate-family", help="fit FAMILY from built modules: their sources and Lake log(s)")
+    p = sub.add_parser("calibrate-family", help="fit FAMILY from built modules: their sources and the land store "
+                       "(default) or Lake log(s)")
     p.add_argument("family"); p.add_argument("--src-root", required=True, help="root dir that module names map under")
-    p.add_argument("--log", nargs="+", required=True); p.add_argument("--prefix", required=True,
+    p.add_argument("--log", nargs="+", help="Lake logs / module-seconds TSVs instead of the land store")
+    p.add_argument("--land-store", default=LAND_STORE)
+    p.add_argument("--use-converted", action="store_true", help="land store: also use X925 times converted x2.3 "
+                   "(default: A725-core rows only, which are exact)")
+    p.add_argument("--prefix", required=True,
                    help="module-name prefix selecting the family's modules in the log")
     p.add_argument("--closure-from-lake", action="store_true", help="(reserved)"); p.add_argument("--tree")
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--core-type", required=True, choices=["A725", "X925", "mixed"],
+    p.add_argument("--core-type", choices=["A725", "X925", "mixed"],
                    help="cores the build ran on (D574); X925 needs --x925-factor; mixed is refused unless --allow-mixed")
     p.add_argument("--x925-factor", type=float); p.add_argument("--allow-mixed", action="store_true")
     p = sub.add_parser("calibrate-units", help="fit FAMILY from per-unit timings: TSV unit, seconds, feature...")
@@ -413,14 +432,22 @@ def main():
             reg.save()
     elif a.cmd == "calibrate-family":
         k = 1.0
-        if a.core_type == "X925":
+        if a.log and not a.core_type:
+            sys.exit("calibrate-family: Lake logs need --core-type (D574); the land store carries the core per row")
+        if not a.log:
+            st = land_store_times(a.land_store)
+            times = {m: t for m, (t, core) in st.items() if m.startswith(a.prefix)
+                     and (CORE_TYPE[core] == "A725" or a.use_converted)}
+            a.core_type = "land store" + (" incl. X925 x2.3" if a.use_converted else ", A725 rows")
+        elif a.core_type == "X925":
             if not a.x925_factor:
                 sys.exit("calibrate-family: an X925 build needs --x925-factor (A725-s per X925-s, measured)")
             k = a.x925_factor
         elif a.core_type == "mixed" and not a.allow_mixed:
             sys.exit("calibrate-family: unpinned builds mix A725 and X925 cores (D574); pin to A725 cores or pass "
                      "--allow-mixed (times then read low by up to 2x on the X925 share)")
-        times = {m: t * k for m, t in lake_times(a.log).items() if m.startswith(a.prefix)}
+        if a.log:
+            times = {m: t * k for m, t in lake_times(a.log).items() if m.startswith(a.prefix)}
         rows, ys, names = [], [], []
         for m, t in sorted(times.items()):
             fn = os.path.join(a.src_root, m.replace(".", "/") + ".lean")
@@ -429,7 +456,7 @@ def main():
         if len(rows) < 5:
             sys.exit(f"calibrate-family: {len(rows)} measured modules under {a.prefix}; need at least 5")
         m, loo = fit_family(reg, rows, ys)
-        m.note = f"{UNIT} ({a.core_type}); {len(rows)} modules under {a.prefix} from {', '.join(a.log)}"
+        m.note = f"{UNIT} ({a.core_type}); {len(rows)} modules under {a.prefix} from {', '.join(a.log or [a.land_store])}"
         for n, y, r in zip(names, ys, loo):
             print(f"{n}\t{y:.2f} s\tloo actual/pred {r:.2f}")
         print(f"family {a.family}: n={m.n} q_upper={m.q_upper:.2f} loo median |log ratio| "
