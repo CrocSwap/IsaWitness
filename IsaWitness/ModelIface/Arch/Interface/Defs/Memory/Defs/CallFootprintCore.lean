@@ -19,4 +19,14 @@ set_option linter.unusedSimpArgs false
 def outside (ws : List Loc) (s : State) : { l : Loc // ∀ w ∈ ws, w.overlaps l = false } → Regs :=
   fun l => l.val.copy s.regs default
 
+/-- All `PField` locations plus `.nzcv` (the full `PSTATE` register). -/
+def allPStateLocs : List Loc :=
+  .nzcv :: [
+    .pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .EXLOCK, .pstate .PAN, .pstate .UAO,
+    .pstate .DIT, .pstate .TCO, .pstate .PM, .pstate .PPEND, .pstate .BTYPE, .pstate .ZA, .pstate
+        .SM,
+    .pstate .ALLINT, .pstate .SS, .pstate .IL, .pstate .EL, .pstate .nRW, .pstate .SP, .pstate .Q,
+    .pstate .GE, .pstate .SSBS, .pstate .IT, .pstate .J, .pstate .T, .pstate .E, .pstate .M
+  ]
+
 end IsaWitness.Std.Mem.CallFootprintCore

@@ -22,4 +22,7 @@ set_option autoImplicit false
 /-- Data accesses at EL0 are big-endian when the EL0 regime's `SCTLR.E0E` is set. -/
 def bigEnd (r : Regs) : Bool := _get_SCTLRType_E0E (sctlr0 r) != 0#1
 
+def bigEndState (s : State) : State := bumpState 667 (skipState (regime0Sites s.regs) (bumpState 739
+    s))
+
 end IsaWitness.Std.LdstKit

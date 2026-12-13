@@ -39,9 +39,6 @@ namespace IsaWitness.Std.LdstKit
 noncomputable section
 
 
-omit hMF in
-def bigEndState (s : State) : State := bumpState 667 (skipState (regime0Sites s.regs) (bumpState 739
-    s))
 
 omit hMF in
 /-- `BigEndian` as a program: its draw, the EL0 regime's draws, then `bigEnd`. -/

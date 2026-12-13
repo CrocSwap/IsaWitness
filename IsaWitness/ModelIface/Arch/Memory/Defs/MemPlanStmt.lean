@@ -43,24 +43,7 @@ structure DataStoreAcc (acc : AccessDescriptor) : Prop where
 
 
 
-omit hMF in
-/-- Byte `i` a load returns: memory at its PA after the updates of bytes `0..i`. -/
-noncomputable def planByte (ee : Bool) (plan : List (Nat × Option LeafUpdate)) (m : Std.ExtHashMap
-    Nat (BitVec 8)) (i : Nat) :
-    BitVec 8 :=
-  (planUpd ee plan m (i + 1)).getD (plan.getD i (0, none)).1 0
 
-omit hMF in
-/-- The common side conditions of a plan: no MMIO, no wrap, no store/read byte in a walked
-descriptor.
-(AMENDMENT (signed by Doug 2026-12-10): the no-wrap bound is `p.1 + 1 ≤ 2 ^ 56`.) -/
-def PlanOk (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (plan : List (Nat ×
-    Option LeafUpdate)) :
-    Prop :=
-  (∀ p ∈ plan, isMMIO p.1 = false) ∧ (∀ p ∈ plan, p.1 + 1 ≤ 2 ^ 56) ∧
-  (∀ i < n, ∀ c', cfgAt s (va + BitVec.ofNat 64 i) = some c' →
-    ∀ a ∈ (translate c' (memOf s) (accessOf acc true) (va + BitVec.ofNat 64 i)).reads, ∀ j < 8,
-      ∀ p ∈ plan, p.1 ≠ a + j)
 
 omit hMF in
 /-- Chunk primitive, store: one `MemSingle_set__1` on `k ≤ 16` bytes inside one 16-byte quantity.
