@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Fetch
 public import IsaWitness.ModelIface.Arch.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 
@@ -23,9 +24,17 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.
 namespace IsaWitness.Std.Cycle.Proof
 set_option autoImplicit false
 
-/-- v10 `Arch.Translate.Internal.PropsWalk.singleAlt` (verbatim statement). -/
-class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts : Prop where
-  singleAlt : SingleAlt
+/-- NEW fact (SPRINT-90, D819, cycle-design; no v10 source: the v10 S4 card had no `htags` or
+`hchoice`): a successful EL0 fetch leaves allocation tags and the oracle choice state as they were.
+The fetch writes neither: oracle draws are functions of the choice state and the occurrence label
+(the translation part is `TranslateEquiv`'s `choiceState` clause), and the only memory write is the
+descriptor update. -/
+class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts
+    [IsaWitness.ModelIface.ModelFacts.ForArch] :
+    Prop where
+  fetch_tagsChoice : ∀ (s : State) (w : BitVec 32) (t : State), FetchScopeNS s →
+    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, w) t →
+    t.tags = s.tags ∧ t.choiceState = s.choiceState
 
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
@@ -110,7 +119,7 @@ theorem fetchWord_readWordLE (s : State) (va : BitVec 64) (c : Translate.Cfg) (p
 field of `Outcome.ok`; the card writes the 3rd, `nG`), under `hres` and `hss` (the v10 S3 fetch's
 hypotheses, absent from
 the card S4). The proof follows the v10 mapped branch of `S3Fetch.fetch_cases`. -/
-theorem s4_fetch_mapped_case [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
+theorem s4_fetch_mapped_case
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts]
     (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
     (hready : UserReadyCycle s) (hacc : ifetchAcc s = some acc)
@@ -136,7 +145,7 @@ theorem s4_fetch_mapped_case [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
       ⟨acc, c, hacc, inScope⟩⟩
   obtain ⟨a', st, -, ha', -, hfa, -, -⟩ := ifetchAcc_run hacc
   subst ha'
-  have hlen := IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts.singleAlt c (memOf s)
+  have hlen := IsaWitness.Std.Translate.singleAlt c (memOf s)
     (accessOf a' true) s.regs._PC hres
   obtain ⟨alt, halt⟩ : ∃ alt, (translate c (memOf s) (accessOf a' true) s.regs._PC).alts = [alt] :=
       by
