@@ -1,0 +1,1995 @@
+ArmFull.Functions.AArch32_PARInnerAttrs	
+ArmFull.Functions.AArch64_ImpDefSysInstr128	
+ArmFull.Functions.AArch64_ImpDefSysRegWrite128	
+ArmFull.Functions.AArch64_S1DCacheEnabled	
+ArmFull.Functions.AArch64_S1OutputMECID	
+ArmFull.Functions.ACTLR2_NS_write	
+ArmFull.Functions.ADFSR_NS_write	
+ArmFull.Functions.AESSubBytes	
+ArmFull.Functions.AMAIR0_NS_read	
+ArmFull.Functions.AMCFGR_read	
+ArmFull.Functions.AMCNTENCLR0_read	
+ArmFull.Functions.AMCNTENSET0_read	
+ArmFull.Functions.AMCR_read	
+ArmFull.Functions.AMEVCNTR1_read	
+ArmFull.Functions.AMEVTYPER1_set	
+ArmFull.Functions.AllInAlignedQuantity	
+ArmFull.Functions.BitDeposit	
+ArmFull.Functions.BranchRawCycleCount	
+ArmFull.Functions.C47PickBPNOTIMPL	
+ArmFull.Functions.C47PickINSTRDEVICE	
+ArmFull.Functions.C47PickNVNV1	
+ArmFull.Functions.C47PickS2RESMEMATTR	
+ArmFull.Functions.C47PickWBOVERLAPLD	
+ArmFull.Functions.CCSIDR2_write	
+ArmFull.Functions.CLIDR_write	
+ArmFull.Functions.CNTHCTL_write	
+ArmFull.Functions.CNTHP_CTL_write	
+ArmFull.Functions.CNTHVS_CTL_write	
+ArmFull.Functions.CNTKCTL_write	
+ArmFull.Functions.CNTP_CVAL_NS_write	
+ArmFull.Functions.CNTV_CTL_write	
+ArmFull.Functions.CONTEXTIDR_NS_write	
+ArmFull.Functions.CPYPreSizeChoice	
+ArmFull.Functions.CTR_read	
+ArmFull.Functions.ConstrainUnpredictableBool	
+ArmFull.Functions.DACR_NS_write	
+ArmFull.Functions.DBGBCR_set	
+ArmFull.Functions.DBGBXVR_set	
+ArmFull.Functions.DBGCLAIMSET_write	
+ArmFull.Functions.DBGDRAR_write	
+ArmFull.Functions.DBGDTRRXext_write	
+ArmFull.Functions.DBGDTRTXint_write	
+ArmFull.Functions.DBGOSECCR_write	
+ArmFull.Functions.DBGPRCR_write	
+ArmFull.Functions.DBGWCR_set	
+ArmFull.Functions.DFAR_NS_write	
+ArmFull.Functions.DISR_write	
+ArmFull.Functions.DSPSR2_write	
+ArmFull.Functions.DataSynchronizationBarrier	
+ArmFull.Functions.EDECCR_write	
+ArmFull.Functions.EDSCR_write	
+ArmFull.Functions.ERRIDR_write	
+ArmFull.Functions.ERXADDR2_write	
+ArmFull.Functions.ERXCTLR2_write	
+ArmFull.Functions.ERXFR_read	
+ArmFull.Functions.ERXMISC1_write	
+ArmFull.Functions.ERXMISC3_write	
+ArmFull.Functions.ERXMISC5_write	
+ArmFull.Functions.ERXMISC7_write	
+ArmFull.Functions.Elem_set	
+ArmFull.Functions.Extend	
+ArmFull.Functions.FPEXC_write	
+ArmFull.Functions.FPOne	
+ArmFull.Functions.FPSCR_write	
+ArmFull.Functions.FPZero	
+ArmFull.Functions.GetCurrentGCSPointer	
+ArmFull.Functions.HACTLR2_write	
+ArmFull.Functions.HADFSR_write	
+ArmFull.Functions.HAMAIR0_write	
+ArmFull.Functions.HCPTR_write	
+ArmFull.Functions.HCR_write	
+ArmFull.Functions.HDFAR_write	
+ArmFull.Functions.HMAIR0_write	
+ArmFull.Functions.HPFAR_write	
+ArmFull.Functions.HSCTLR_write	
+ArmFull.Functions.HSTR_write	
+ArmFull.Functions.HTPIDR_write	
+ArmFull.Functions.HVBAR_write	
+ArmFull.Functions.ICC_AP0R_set	
+ArmFull.Functions.ICC_AP1R_S_set	
+ArmFull.Functions.ICC_BPR0_write	
+ArmFull.Functions.ICC_BPR1_S_write	
+ArmFull.Functions.ICC_CTLR_S_write	
+ArmFull.Functions.ICC_EOIR0_write	
+ArmFull.Functions.ICC_HPPIR0_write	
+ArmFull.Functions.ICC_HSRE_write	
+ArmFull.Functions.ICC_IAR1_write	
+ArmFull.Functions.ICC_IGRPEN1_NS_write	
+ArmFull.Functions.ICC_PMR_write	
+ArmFull.Functions.ICC_SGI0R_write	
+ArmFull.Functions.ICC_SRE_NS_write	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_59f0de8946000971	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_6e9c00e7ee655a1c	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a	
+ArmFull.Functions.ICH_EISR_write	
+ArmFull.Functions.ICH_HCR_write	
+ArmFull.Functions.ICH_LR_set	
+ArmFull.Functions.ICH_VMCR_write	
+ArmFull.Functions.ICV_AP0R_set	
+ArmFull.Functions.ICV_BPR0_write	
+ArmFull.Functions.ICV_CTLR_write	
+ArmFull.Functions.ICV_EOIR0_write	
+ArmFull.Functions.ICV_HPPIR0_write	
+ArmFull.Functions.ICV_IAR0_write	
+ArmFull.Functions.ICV_IGRPEN0_write	
+ArmFull.Functions.ICV_PMR_write	
+ArmFull.Functions.ID_AFR0_write	
+ArmFull.Functions.ID_DFR1_write	
+ArmFull.Functions.ID_ISAR1_write	
+ArmFull.Functions.ID_ISAR3_write	
+ArmFull.Functions.ID_ISAR5_write	
+ArmFull.Functions.ID_MMFR0_write	
+ArmFull.Functions.ID_MMFR2_write	
+ArmFull.Functions.ID_MMFR4_write	
+ArmFull.Functions.ID_PFR0_write	
+ArmFull.Functions.ID_PFR2_write	
+ArmFull.Functions.IFSR_NS_write	
+ArmFull.Functions.InitVariantImplemented	
+ArmFull.Functions.IsEventRegisterSet	
+ArmFull.Functions.IsExternalSyncAbort	
+ArmFull.Functions.IsSecondStage	
+ArmFull.Functions.MAIR0_S_write	
+ArmFull.Functions.MIDR_write	
+ArmFull.Functions.MPIDR_write	
+ArmFull.Functions.MVFR1_write	
+ArmFull.Functions.NMRR_NS_read	
+ArmFull.Functions.PACInvSub	
+ArmFull.Functions.PMCCFILTR_read	
+ArmFull.Functions.PMCEID0_read	
+ArmFull.Functions.PMCEID2_read	
+ArmFull.Functions.PMCNTENCLR_read	
+ArmFull.Functions.PMCNTEN_read	
+ArmFull.Functions.PMEVCNTR_read	
+ArmFull.Functions.PMINTENCLR_read	
+ArmFull.Functions.PMINTEN_read	
+ArmFull.Functions.PMOVSSET_read	
+ArmFull.Functions.PMSELR_read	
+ArmFull.Functions.PMUSERENR_read	
+ArmFull.Functions.PhysicalCountInt	
+ArmFull.Functions.RBankSelect	
+ArmFull.Functions.RShr	
+ArmFull.Functions.ResetSMEState	
+ArmFull.Functions.SCTLR_NS_write	
+ArmFull.Functions.SETPreSizeChoice	
+ArmFull.Functions.SPEEmptyRecord	
+ArmFull.Functions.SPESampleMemSet	
+ArmFull.Functions.SPSR_hyp_read	
+ArmFull.Functions.SP_read	
+ArmFull.Functions.SetBTypeNext	
+ArmFull.Functions.SpeculationBarrier	
+ArmFull.Functions.TPIDRPRW_NS_write	
+ArmFull.Functions.TPIDRURW_NS_write	
+ArmFull.Functions.TTBCR2_NS_write	
+ArmFull.Functions.TTBR0_EL2_write	
+ArmFull.Functions.TweakCellInvRot	
+ArmFull.Functions.VBAR_NS_read	
+ArmFull.Functions.VDISR_read	
+ArmFull.Functions.VMPIDR_write	
+ArmFull.Functions.VTCR_write	
+ArmFull.Functions.ZT0_read	
+ArmFull.Functions.__CheckForEmulatorTermination	
+ArmFull.Functions.__GIC_InterruptPending	
+ArmFull.Functions.__UNKNOWN_PMGtype	
+ArmFull.Functions.__UNKNOWN_integer	
+ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field	
+ArmFull.Functions.__set_CNTHPS_CTL_EL2	
+ArmFull.Functions.__set_CNTPS_CTL_EL1	
+ArmFull.Functions.__set_GPCCR_EL3	
+ArmFull.Functions.end_translation	
+ArmFull.Functions.execute_aarch64_instrs_integer_flags_cfinv	
+ArmFull.Functions.report_tlbi	
+ArmFull.Functions.undefined_AccessType	
+ArmFull.Functions.undefined_CONTEXTIDR_Type	
+ArmFull.Functions.undefined_CachePASpace	
+ArmFull.Functions.undefined_DACR_Type	
+ArmFull.Functions.undefined_DeviceType	
+ArmFull.Functions.undefined_FPConvOp	
+ArmFull.Functions.undefined_FPUnaryOp	
+ArmFull.Functions.undefined_GPTEntry	
+ArmFull.Functions.undefined_ICC_BPR1_Type	
+ArmFull.Functions.undefined_ICC_IGRPEN1_Type	
+ArmFull.Functions.undefined_ImmediateOp	
+ArmFull.Functions.undefined_MAIR0_Type	
+ArmFull.Functions.undefined_MBReqTypes	
+ArmFull.Functions.undefined_MemOp	
+ArmFull.Functions.undefined_NMRR_Type	
+ArmFull.Functions.undefined_PGSe	
+ArmFull.Functions.undefined_PrefetchHint	
+ArmFull.Functions.undefined_S1AccessControls	
+ArmFull.Functions.undefined_S2PIRType	
+ArmFull.Functions.undefined_SRType	
+ArmFull.Functions.undefined_SystemHintOp	
+ArmFull.Functions.undefined_TLBIOp	
+ArmFull.Functions.undefined_TTBR0_Type	
+ArmFull.Functions.undefined_VBitOp	
+ArmFull.Functions.write_gpr_bits	
+ArmFull.Functions.AArch32_CurrentCond	
+ArmFull.Functions.AArch32_VAIsOutOfRange	
+ArmFull.Functions.AArch64_ImpDefSysRegRead	
+ArmFull.Functions.AArch64_NextRandomTagBit	
+ArmFull.Functions.AArch64_S1DisabledOutputMECID	
+ArmFull.Functions.AArch64_S2OutputMECID	
+ArmFull.Functions.ACTLR_NS_read	
+ArmFull.Functions.AESInvMixColumns	
+ArmFull.Functions.AIDR_read	
+ArmFull.Functions.AMAIR0_NS_write	
+ArmFull.Functions.AMCFGR_write	
+ArmFull.Functions.AMCNTENCLR0_write	
+ArmFull.Functions.AMCNTENSET0_write	
+ArmFull.Functions.AMCR_write	
+ArmFull.Functions.AMEVCNTR1_set	
+ArmFull.Functions.AMUSERENR_read	
+ArmFull.Functions.BFInfinity	
+ArmFull.Functions.BitExtract	
+ArmFull.Functions.C47PickALUEXCEPTIONRETURN	
+ArmFull.Functions.C47PickDATAOVERLAP	
+ArmFull.Functions.C47PickLDPOVERLAP	
+ArmFull.Functions.C47PickRESBPMASK	
+ArmFull.Functions.C47PickSMD	
+ArmFull.Functions.C47PickWBOVERLAPST	
+ArmFull.Functions.CCSIDR_read	
+ArmFull.Functions.CNTFRQ_read	
+ArmFull.Functions.CNTHPS_CTL_read	
+ArmFull.Functions.CNTHP_CVAL_read	
+ArmFull.Functions.CNTHV_CTL_read	
+ArmFull.Functions.CNTP_CTL_NS_read	
+ArmFull.Functions.CNTVOFF_read	
+ArmFull.Functions.CNTV_CVAL_read	
+ArmFull.Functions.CPACR_read__1	
+ArmFull.Functions.CPYSizeChoice	
+ArmFull.Functions.CTR_write	
+ArmFull.Functions.ConsumptionOfSpeculativeDataBarrier	
+ArmFull.Functions.DBGAUTHSTATUS_read	
+ArmFull.Functions.DBGBVR_read	
+ArmFull.Functions.DBGCLAIMCLR_read	
+ArmFull.Functions.DBGDCCINT_read	
+ArmFull.Functions.DBGDSCRint_read	
+ArmFull.Functions.DBGDTRRXint_read	
+ArmFull.Functions.DBGOSDLR_read	
+ArmFull.Functions.DBGOSLSR_read	
+ArmFull.Functions.DBGVCR_read	
+ArmFull.Functions.DBGWVR_read	
+ArmFull.Functions.DFSR_NS_read	
+ArmFull.Functions.DLR_read	
+ArmFull.Functions.DSPSR_read	
+ArmFull.Functions.DecodeBitMasks	
+ArmFull.Functions.EDSCR2_read	
+ArmFull.Functions.ELR_hyp_read	
+ArmFull.Functions.ERRSELR_read	
+ArmFull.Functions.ERXADDR_read	
+ArmFull.Functions.ERXCTLR_read	
+ArmFull.Functions.ERXMISC0_read	
+ArmFull.Functions.ERXMISC2_read	
+ArmFull.Functions.ERXMISC4_read	
+ArmFull.Functions.ERXMISC6_read	
+ArmFull.Functions.ERXSTATUS_read	
+ArmFull.Functions.EncodeGPCSC	
+ArmFull.Functions.ExternalInvasiveDebugEnabled	
+ArmFull.Functions.FPExpCoefficient_read	
+ArmFull.Functions.FPOnePointFive	
+ArmFull.Functions.FPThree	
+ArmFull.Functions.FirstBranchAfterProhibited	
+ArmFull.Functions.HACR_read	
+ArmFull.Functions.HACTLR_read	
+ArmFull.Functions.HAIFSR_read	
+ArmFull.Functions.HAMAIR1_read	
+ArmFull.Functions.HCR2_read	
+ArmFull.Functions.HDCR_read	
+ArmFull.Functions.HIFAR_read	
+ArmFull.Functions.HMAIR1_read	
+ArmFull.Functions.HRMR_read	
+ArmFull.Functions.HSR_read	
+ArmFull.Functions.HTCR_read	
+ArmFull.Functions.HTRFCR_read	
+ArmFull.Functions.HasArchVersion	
+ArmFull.Functions.ICC_AP1R_NS_read	
+ArmFull.Functions.ICC_ASGI1R_read	
+ArmFull.Functions.ICC_BPR1_NS_read	
+ArmFull.Functions.ICC_CTLR_NS_read	
+ArmFull.Functions.ICC_DIR_read	
+ArmFull.Functions.ICC_EOIR1_read	
+ArmFull.Functions.ICC_HPPIR1_read	
+ArmFull.Functions.ICC_IAR0_read	
+ArmFull.Functions.ICC_IGRPEN0_read	
+ArmFull.Functions.ICC_IGRPEN1_S_read	
+ArmFull.Functions.ICC_RPR_read	
+ArmFull.Functions.ICC_SGI1R_read	
+ArmFull.Functions.ICC_SRE_S_read	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_e9c19cba17805bc5	
+ArmFull.Functions.ICH_AP0R_read	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_7e396ec20ce46cc8	
+ArmFull.Functions.ICH_AP1R_read	
+ArmFull.Functions.ICH_ELRSR_read	
+ArmFull.Functions.ICH_LRC_read	
+ArmFull.Functions.ICH_MISR_read	
+ArmFull.Functions.ICH_VTR_read	
+ArmFull.Functions.ICV_AP1R_read	
+ArmFull.Functions.ICV_BPR1_read	
+ArmFull.Functions.ICV_DIR_read	
+ArmFull.Functions.ICV_EOIR1_read	
+ArmFull.Functions.ICV_HPPIR1_read	
+ArmFull.Functions.ICV_IAR1_read	
+ArmFull.Functions.ICV_IGRPEN1_read	
+ArmFull.Functions.ICV_RPR_read	
+ArmFull.Functions.ID_DFR0_read	
+ArmFull.Functions.ID_ISAR0_read	
+ArmFull.Functions.ID_ISAR2_read	
+ArmFull.Functions.ID_ISAR4_read	
+ArmFull.Functions.ID_ISAR6_read	
+ArmFull.Functions.ID_MMFR1_read	
+ArmFull.Functions.ID_MMFR3_read	
+ArmFull.Functions.ID_MMFR5_read	
+ArmFull.Functions.ID_PFR1_read	
+ArmFull.Functions.IFAR_NS_read	
+ArmFull.Functions.IPAValid	
+ArmFull.Functions.InstructionSynchronizationBarrier	
+ArmFull.Functions.IsExclusiveGlobal	
+ArmFull.Functions.IsFeatureImplemented	
+ArmFull.Functions.LS64InstructionSyndrome	
+ArmFull.Functions.MAIR1_S_read	
+ArmFull.Functions.MPAM3_EL3_read	
+ArmFull.Functions.MVFR0_read	
+ArmFull.Functions.MVFR2_read	
+ArmFull.Functions.NMRR_NS_write	
+ArmFull.Functions.PACSub	
+ArmFull.Functions.PMCCFILTR_write	
+ArmFull.Functions.PMCEID0_write	
+ArmFull.Functions.PMCEID2_write	
+ArmFull.Functions.PMCNTENCLR_write	
+ArmFull.Functions.PMCNTEN_write	
+ArmFull.Functions.PMEVCNTR_set	
+ArmFull.Functions.PMINTENCLR_write	
+ArmFull.Functions.PMINTEN_write	
+ArmFull.Functions.PMOVSSET_write	
+ArmFull.Functions.PMSELR_write	
+ArmFull.Functions.PMUSERENR_write	
+ArmFull.Functions.Poly32Mod2	
+ArmFull.Functions.REVIDR_read	
+ArmFull.Functions.RecipEstimate	
+ArmFull.Functions.ResetSVEState	
+ArmFull.Functions.SDER32_EL3_read	
+ArmFull.Functions.SETSizeChoice	
+ArmFull.Functions.SPESampleAddOpOther__1	
+ArmFull.Functions.SPESampleSIMDFPLoadStore	
+ArmFull.Functions.SPSR_hyp_write	
+ArmFull.Functions.SP_set	
+ArmFull.Functions.SetCurrentGCSPointer	
+ArmFull.Functions.SpeculativeStoreBypassBarrierToVA	
+ArmFull.Functions.TPIDRURO_NS_read	
+ArmFull.Functions.TRFCR_read	
+ArmFull.Functions.TTBCR_NS_read	
+ArmFull.Functions.ThisInstr	
+ArmFull.Functions.TweakCellRot	
+ArmFull.Functions.VBAR_NS_write	
+ArmFull.Functions.VDISR_write	
+ArmFull.Functions.VPIDR_read	
+ArmFull.Functions.VTTBR_EL2_read	
+ArmFull.Functions.ZT0_set	
+ArmFull.Functions.__DefaultCond	
+ArmFull.Functions.__Reset	
+ArmFull.Functions.__UNKNOWN_bit	
+ArmFull.Functions.__get_MPAMIDR_EL1	
+ArmFull.Functions.__set_BRBINFINJ_EL1	
+ArmFull.Functions.__set_CNTHP_CTL_EL2	
+ArmFull.Functions.__set_CNTP_CTL_EL0	
+ArmFull.Functions.__set_MDSCR_EL1	
+ArmFull.Functions.execute_aarch32_instrs_SETPAN_Op_A_txt	
+ArmFull.Functions.execute_aarch64_instrs_integer_flags_xaflag	
+ArmFull.Functions.return_exception	
+ArmFull.Functions.undefined_BranchType	
+ArmFull.Functions.undefined_CSSELR_Type	
+ArmFull.Functions.undefined_CacheType	
+ArmFull.Functions.undefined_DFSR_Type	
+ArmFull.Functions.undefined_ErrorState	
+ArmFull.Functions.undefined_FPMaxMinOp	
+ArmFull.Functions.undefined_Fault	
+ArmFull.Functions.undefined_GPTTable	
+ArmFull.Functions.undefined_ICC_CTLR_EL1_Type	
+ArmFull.Functions.undefined_ICC_SRE_EL1_Type	
+ArmFull.Functions.undefined_InstrSet	
+ArmFull.Functions.undefined_MAIR1_Type	
+ArmFull.Functions.undefined_MOPSStage	
+ArmFull.Functions.undefined_MemTagType	
+ArmFull.Functions.undefined_PARTIDspaceType	
+ArmFull.Functions.undefined_PRRR_Type	
+ArmFull.Functions.undefined_PrivilegeLevel	
+ArmFull.Functions.undefined_S1PIRType	
+ArmFull.Functions.undefined_SCTLRType	
+ArmFull.Functions.undefined_SecurityState	
+ArmFull.Functions.undefined_TGx	
+ArmFull.Functions.undefined_TMFailure	
+ArmFull.Functions.undefined_TTBR1_Type	
+ArmFull.Functions.undefined___InstrEnc	
+ArmFull.Functions.AArch32_ITAdvance	
+ArmFull.Functions.AArch64_ChooseNonExcludedTag	
+ArmFull.Functions.AArch64_ImpDefSysRegRead128	
+ArmFull.Functions.AArch64_ReportTagCheckFault	
+ArmFull.Functions.AArch64_S1EPD	
+ArmFull.Functions.AArch64_S2StartLevel	
+ArmFull.Functions.ACTLR_NS_write	
+ArmFull.Functions.AESInvSubBytes	
+ArmFull.Functions.AIFSR_NS_read	
+ArmFull.Functions.AMAIR1_NS_read	
+ArmFull.Functions.AMCGCR_read	
+ArmFull.Functions.AMCNTENCLR1_read	
+ArmFull.Functions.AMCNTENSET1_read	
+ArmFull.Functions.AMEVCNTR0_EL0_read	
+ArmFull.Functions.AMEVTYPER0_read	
+ArmFull.Functions.AMUSERENR_write	
+ArmFull.Functions.BFZero	
+ArmFull.Functions.BitGroup	
+ArmFull.Functions.C47PickBASEOVERLAP	
+ArmFull.Functions.C47PickDEVICETAGSTORE	
+ArmFull.Functions.C47PickLS64UNSUPPORTED	
+ArmFull.Functions.C47PickRESTnSZ	
+ArmFull.Functions.C47PickShareability	
+ArmFull.Functions.CACHE_OP	
+ArmFull.Functions.CCSIDR_write	
+ArmFull.Functions.CNTFRQ_write	
+ArmFull.Functions.CNTHPS_CTL_write	
+ArmFull.Functions.CNTHP_CVAL_write	
+ArmFull.Functions.CNTHV_CTL_write	
+ArmFull.Functions.CNTP_CTL_NS_write	
+ArmFull.Functions.CNTVOFF_write	
+ArmFull.Functions.CNTV_CVAL_write	
+ArmFull.Functions.CPACR_write	
+ArmFull.Functions.CSSELR_NS_read	
+ArmFull.Functions.ClearEventRegister	
+ArmFull.Functions.ContiguousSize	
+ArmFull.Functions.DBGAUTHSTATUS_write	
+ArmFull.Functions.DBGBVR_set	
+ArmFull.Functions.DBGCLAIMCLR_write	
+ArmFull.Functions.DBGDCCINT_write	
+ArmFull.Functions.DBGDSCRint_write	
+ArmFull.Functions.DBGDTRTXext_read	
+ArmFull.Functions.DBGOSDLR_write	
+ArmFull.Functions.DBGOSLSR_write	
+ArmFull.Functions.DBGVCR_write	
+ArmFull.Functions.DBGWVR_set	
+ArmFull.Functions.DFSR_NS_write	
+ArmFull.Functions.DLR_write	
+ArmFull.Functions.DSPSR_write	
+ArmFull.Functions.Din_read	
+ArmFull.Functions.EDSCR2_write	
+ArmFull.Functions.ELR_hyp_write	
+ArmFull.Functions.ERRSELR_write	
+ArmFull.Functions.ERXADDR_write	
+ArmFull.Functions.ERXCTLR_write	
+ArmFull.Functions.ERXMISC0_write	
+ArmFull.Functions.ERXMISC2_write	
+ArmFull.Functions.ERXMISC4_write	
+ArmFull.Functions.ERXMISC6_write	
+ArmFull.Functions.ERXSTATUS_write	
+ArmFull.Functions.EndOfInstruction	
+ArmFull.Functions.FPConvertNaN	
+ArmFull.Functions.FPInfinity	
+ArmFull.Functions.FPPointFive	
+ArmFull.Functions.FPTrigMAddCoefficient_read	
+ArmFull.Functions.FloorPow2	
+ArmFull.Functions.HACR_write	
+ArmFull.Functions.HACTLR_write	
+ArmFull.Functions.HAIFSR_write	
+ArmFull.Functions.HAMAIR1_write	
+ArmFull.Functions.HCR2_write	
+ArmFull.Functions.HDCR_write	
+ArmFull.Functions.HIFAR_write	
+ArmFull.Functions.HMAIR1_write	
+ArmFull.Functions.HRMR_write	
+ArmFull.Functions.HSR_write	
+ArmFull.Functions.HTCR_write	
+ArmFull.Functions.HTRFCR_write	
+ArmFull.Functions.Hint_Branch	
+ArmFull.Functions.ICC_AP1R_NS_set	
+ArmFull.Functions.ICC_ASGI1R_write	
+ArmFull.Functions.ICC_BPR1_NS_write	
+ArmFull.Functions.ICC_CTLR_NS_write	
+ArmFull.Functions.ICC_DIR_write	
+ArmFull.Functions.ICC_EOIR1_write	
+ArmFull.Functions.ICC_HPPIR1_write	
+ArmFull.Functions.ICC_IAR0_write	
+ArmFull.Functions.ICC_IGRPEN0_write	
+ArmFull.Functions.ICC_IGRPEN1_S_write	
+ArmFull.Functions.ICC_RPR_write	
+ArmFull.Functions.ICC_SGI1R_write	
+ArmFull.Functions.ICC_SRE_S_write	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_1b21d2434fab897a	
+ArmFull.Functions.ICH_AP0R_set	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_20248cc458e10785	
+ArmFull.Functions.ICH_AP1R_set	
+ArmFull.Functions.ICH_ELRSR_write	
+ArmFull.Functions.ICH_LRC_set	
+ArmFull.Functions.ICH_MISR_write	
+ArmFull.Functions.ICH_VTR_write	
+ArmFull.Functions.ICV_AP1R_set	
+ArmFull.Functions.ICV_BPR1_write	
+ArmFull.Functions.ICV_DIR_write	
+ArmFull.Functions.ICV_EOIR1_write	
+ArmFull.Functions.ICV_HPPIR1_write	
+ArmFull.Functions.ICV_IAR1_write	
+ArmFull.Functions.ICV_IGRPEN1_write	
+ArmFull.Functions.ICV_RPR_write	
+ArmFull.Functions.ID_DFR0_write	
+ArmFull.Functions.ID_ISAR0_write	
+ArmFull.Functions.ID_ISAR2_write	
+ArmFull.Functions.ID_ISAR4_write	
+ArmFull.Functions.ID_ISAR6_write	
+ArmFull.Functions.ID_MMFR1_write	
+ArmFull.Functions.ID_MMFR3_write	
+ArmFull.Functions.ID_MMFR5_write	
+ArmFull.Functions.ID_PFR1_write	
+ArmFull.Functions.IFAR_NS_write	
+ArmFull.Functions.ISR_read	
+ArmFull.Functions.IsAsyncAbort	
+ArmFull.Functions.IsExclusiveLocal	
+ArmFull.Functions.IsG1ActivityMonitorImplemented	
+ArmFull.Functions.LastInITBlock	
+ArmFull.Functions.MAIR1_S_write	
+ArmFull.Functions.MPAM3_EL3_write	
+ArmFull.Functions.MVFR0_write	
+ArmFull.Functions.MVFR2_write	
+ArmFull.Functions.PACCellInvShuffle	
+ArmFull.Functions.PACSub1	
+ArmFull.Functions.PMCCNTR_read	
+ArmFull.Functions.PMCEID1_read	
+ArmFull.Functions.PMCEID3_read	
+ArmFull.Functions.PMCNTENSET_read	
+ArmFull.Functions.PMCR_read	
+ArmFull.Functions.PMEVTYPER_read	
+ArmFull.Functions.PMINTENSET_read	
+ArmFull.Functions.PMOVSR_read	
+ArmFull.Functions.PMOVS_read	
+ArmFull.Functions.PMSWINC_read	
+ArmFull.Functions.PRRR_NS_read	
+ArmFull.Functions.PredCountTest	
+ArmFull.Functions.ROL	
+ArmFull.Functions.RecipSqrtEstimate	
+ArmFull.Functions.RotCell	
+ArmFull.Functions.SDER32_EL3_write	
+ArmFull.Functions.SPEAddByteToRecord	
+ArmFull.Functions.SPESampleExtendedLoadStore	
+ArmFull.Functions.SPEStartCounter	
+ArmFull.Functions.SPSR_svc_read	
+ArmFull.Functions.SendEventLocal	
+ArmFull.Functions.SetInGuardedPage	
+ArmFull.Functions.Split	
+ArmFull.Functions.TPIDRURO_NS_write	
+ArmFull.Functions.TRFCR_write	
+ArmFull.Functions.TTBCR_NS_write	
+ArmFull.Functions.ThisInstrLength	
+ArmFull.Functions.Unreachable	
+ArmFull.Functions.VDFSR_read	
+ArmFull.Functions.VFPExpandImm	
+ArmFull.Functions.VPIDR_write	
+ArmFull.Functions.VTTBR_EL2_write	
+ArmFull.Functions.ZeroUnsignedSatQ	
+ArmFull.Functions.__GIC_AcknowledgeInterrupt	
+ArmFull.Functions.__SetThisInstrDetails	
+ArmFull.Functions.__UNKNOWN_bits	
+ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field	
+ArmFull.Functions.__set_BRBSRCINJ_EL1	
+ArmFull.Functions.__set_CNTHVS_CTL_EL2	
+ArmFull.Functions.__set_CNTP_CTL_S	
+ArmFull.Functions.__set_MDSELR_EL1	
+ArmFull.Functions.execute_aarch32_instrs_UDF_Op_A_txt	
+ArmFull.Functions.mapvpmw	
+ArmFull.Functions.start_translation	
+ArmFull.Functions.undefined_CNTP_CTL_Type	
+ArmFull.Functions.undefined_CacheOp	
+ArmFull.Functions.undefined_CompareOp	
+ArmFull.Functions.undefined_DSBAlias	
+ArmFull.Functions.undefined_Exception	
+ArmFull.Functions.undefined_FPRounding	
+ArmFull.Functions.undefined_GCSInstruction	
+ArmFull.Functions.undefined_ICC_AP1R_EL1_Type	
+ArmFull.Functions.undefined_ICC_CTLR_Type	
+ArmFull.Functions.undefined_ICC_SRE_Type	
+ArmFull.Functions.undefined_InterruptReq	
+ArmFull.Functions.undefined_MAIRType	
+ArmFull.Functions.undefined_MemAtomicOp	
+ArmFull.Functions.undefined_MemType	
+ArmFull.Functions.undefined_PAR_Type	
+ArmFull.Functions.undefined_PSTATEField	
+ArmFull.Functions.undefined_Regime	
+ArmFull.Functions.undefined_S1PORType	
+ArmFull.Functions.undefined_SCTLR_Type	
+ArmFull.Functions.undefined_Shareability	
+ArmFull.Functions.undefined_TLBILevel	
+ArmFull.Functions.undefined_TTBCR2_Type	
+ArmFull.Functions.undefined_TimeStamp	
+ArmFull.Functions.write_gpr	
+ArmFull.Functions.AArch32_MAIRAttr	
+ArmFull.Functions.AArch64_ContiguousBit	
+ArmFull.Functions.AArch64_ImpDefSysRegWrite	
+ArmFull.Functions.AArch64_S1AMECFault	
+ArmFull.Functions.AArch64_S1ICacheEnabled	
+ArmFull.Functions.ACTLR2_NS_read	
+ArmFull.Functions.ADFSR_NS_read	
+ArmFull.Functions.AESMixColumns	
+ArmFull.Functions.AIFSR_NS_write	
+ArmFull.Functions.AMAIR1_NS_write	
+ArmFull.Functions.AMCGCR_write	
+ArmFull.Functions.AMCNTENCLR1_write	
+ArmFull.Functions.AMCNTENSET1_write	
+ArmFull.Functions.AMEVCNTR0_EL0_set	
+ArmFull.Functions.AMEVTYPER1_read	
+ArmFull.Functions.ActivePredicateElement	
+ArmFull.Functions.BTypeCompatible_BTI	
+ArmFull.Functions.BitReverse	
+ArmFull.Functions.C47PickBPNOTCTXCMP	
+ArmFull.Functions.C47PickDEVPAGE2	
+ArmFull.Functions.C47PickMOPSOVERLAP31	
+ArmFull.Functions.C47PickRESWPMASK	
+ArmFull.Functions.C47PickVMSR	
+ArmFull.Functions.CCSIDR2_read	
+ArmFull.Functions.CLIDR_read	
+ArmFull.Functions.CNTHCTL_read	
+ArmFull.Functions.CNTHP_CTL_read	
+ArmFull.Functions.CNTHVS_CTL_read	
+ArmFull.Functions.CNTKCTL_read__1	
+ArmFull.Functions.CNTP_CVAL_NS_read	
+ArmFull.Functions.CNTV_CTL_read	
+ArmFull.Functions.CONTEXTIDR_NS_read	
+ArmFull.Functions.CPYPostSizeChoice	
+ArmFull.Functions.CSSELR_NS_write	
+ArmFull.Functions.ConditionHolds	
+ArmFull.Functions.DACR_NS_read	
+ArmFull.Functions.DBGBCR_read	
+ArmFull.Functions.DBGBXVR_read	
+ArmFull.Functions.DBGCLAIMSET_read	
+ArmFull.Functions.DBGDRAR_read	
+ArmFull.Functions.DBGDTRRXext_read	
+ArmFull.Functions.DBGDTRTXext_write	
+ArmFull.Functions.DBGOSECCR_read	
+ArmFull.Functions.DBGPRCR_read	
+ArmFull.Functions.DBGWCR_read	
+ArmFull.Functions.DFAR_NS_read	
+ArmFull.Functions.DISR_read	
+ArmFull.Functions.DSPSR2_read	
+ArmFull.Functions.DataMemoryBarrier	
+ArmFull.Functions.EDECCR_read	
+ArmFull.Functions.EDSCR_read	
+ArmFull.Functions.ERRIDR_read	
+ArmFull.Functions.ERXADDR2_read	
+ArmFull.Functions.ERXCTLR2_read	
+ArmFull.Functions.ERXFR2_read	
+ArmFull.Functions.ERXMISC1_read	
+ArmFull.Functions.ERXMISC3_read	
+ArmFull.Functions.ERXMISC5_read	
+ArmFull.Functions.ERXMISC7_read	
+ArmFull.Functions.Elem_read	
+ArmFull.Functions.ExclusiveMonitorsStatus	
+ArmFull.Functions.FPEXC_read	
+ArmFull.Functions.FPMaxNormal	
+ArmFull.Functions.FPSCR_read__1	
+ArmFull.Functions.FPTwo	
+ArmFull.Functions.GetCacheInfo	
+ArmFull.Functions.HACTLR2_read	
+ArmFull.Functions.HADFSR_read	
+ArmFull.Functions.HAMAIR0_read	
+ArmFull.Functions.HCPTR_read	
+ArmFull.Functions.HCR_read	
+ArmFull.Functions.HDFAR_read	
+ArmFull.Functions.HMAIR0_read	
+ArmFull.Functions.HPFAR_read	
+ArmFull.Functions.HSCTLR_read	
+ArmFull.Functions.HSTR_read	
+ArmFull.Functions.HTPIDR_read	
+ArmFull.Functions.HVBAR_read	
+ArmFull.Functions.ICC_AP0R_read	
+ArmFull.Functions.ICC_AP1R_S_read	
+ArmFull.Functions.ICC_BPR0_read	
+ArmFull.Functions.ICC_BPR1_S_read	
+ArmFull.Functions.ICC_CTLR_S_read	
+ArmFull.Functions.ICC_EOIR0_read	
+ArmFull.Functions.ICC_HPPIR0_read	
+ArmFull.Functions.ICC_HSRE_read	
+ArmFull.Functions.ICC_IAR1_read	
+ArmFull.Functions.ICC_IGRPEN1_NS_read	
+ArmFull.Functions.ICC_PMR_read	
+ArmFull.Functions.ICC_SGI0R_read	
+ArmFull.Functions.ICC_SRE_NS_read	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0	
+ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_be89bf34888417e0	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_30ea39c810423a08	
+ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_9327d1291a4f4958	
+ArmFull.Functions.ICH_EISR_read	
+ArmFull.Functions.ICH_HCR_read	
+ArmFull.Functions.ICH_LR_read	
+ArmFull.Functions.ICH_VMCR_read	
+ArmFull.Functions.ICV_AP0R_read	
+ArmFull.Functions.ICV_BPR0_read	
+ArmFull.Functions.ICV_CTLR_read	
+ArmFull.Functions.ICV_EOIR0_read	
+ArmFull.Functions.ICV_HPPIR0_read	
+ArmFull.Functions.ICV_IAR0_read	
+ArmFull.Functions.ICV_IGRPEN0_read	
+ArmFull.Functions.ICV_PMR_read	
+ArmFull.Functions.ID_AFR0_read	
+ArmFull.Functions.ID_DFR1_read	
+ArmFull.Functions.ID_ISAR1_read	
+ArmFull.Functions.ID_ISAR3_read	
+ArmFull.Functions.ID_ISAR5_read	
+ArmFull.Functions.ID_MMFR0_read	
+ArmFull.Functions.ID_MMFR2_read	
+ArmFull.Functions.ID_MMFR4_read	
+ArmFull.Functions.ID_PFR0_read	
+ArmFull.Functions.ID_PFR2_read	
+ArmFull.Functions.IFSR_NS_read	
+ArmFull.Functions.ISR_write	
+ArmFull.Functions.IsDebugException	
+ArmFull.Functions.IsExternalAbort	
+ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented	
+ArmFull.Functions.MAIR0_S_read	
+ArmFull.Functions.MIDR_read	
+ArmFull.Functions.MPIDR_read	
+ArmFull.Functions.MVFR1_read	
+ArmFull.Functions.MaxImplementedSVL	
+ArmFull.Functions.PACCellShuffle	
+ArmFull.Functions.PC_read	
+ArmFull.Functions.PMCCNTR_write	
+ArmFull.Functions.PMCEID1_write	
+ArmFull.Functions.PMCEID3_write	
+ArmFull.Functions.PMCNTENSET_write	
+ArmFull.Functions.PMCR_write	
+ArmFull.Functions.PMEVTYPER_set	
+ArmFull.Functions.PMINTENSET_write	
+ArmFull.Functions.PMOVSR_write	
+ArmFull.Functions.PMOVS_write	
+ArmFull.Functions.PMSWINC_write	
+ArmFull.Functions.PRRR_NS_write	
+ArmFull.Functions.PredicateElement	
+ArmFull.Functions.ROR_C	
+ArmFull.Functions.ReservedEncoding	
+ArmFull.Functions.SCTLR_NS_read	
+ArmFull.Functions.SETPostSizeChoice	
+ArmFull.Functions.SPEBufferIsFull	
+ArmFull.Functions.SPESampleGeneralPurposeLoadStore	
+ArmFull.Functions.SPEStopCounter	
+ArmFull.Functions.SPSR_svc_write	
+ArmFull.Functions.SetBTypeCompatible	
+ArmFull.Functions.SignedSatQ	
+ArmFull.Functions.TPIDRPRW_NS_read	
+ArmFull.Functions.TPIDRURW_NS_read	
+ArmFull.Functions.TTBCR2_NS_read	
+ArmFull.Functions.TTBR0_EL2_read	
+ArmFull.Functions.ThrowSError	
+ArmFull.Functions.UnsignedSatQ	
+ArmFull.Functions.VDFSR_write	
+ArmFull.Functions.VMPIDR_read	
+ArmFull.Functions.VTCR_read	
+ArmFull.Functions.V_read	
+ArmFull.Functions.__ArmCertRequireVectorLength	
+ArmFull.Functions.__GIC_ClearActiveInterrupt	
+ArmFull.Functions.__UNKNOWN_PARTIDtype	
+ArmFull.Functions.__UNKNOWN_boolean	
+ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field	
+ArmFull.Functions.__set_BRBTGTINJ_EL1	
+ArmFull.Functions.__set_CNTHV_CTL_EL2	
+ArmFull.Functions.__set_CNTV_CTL_EL0	
+ArmFull.Functions.asl_Int	
+ArmFull.Functions.execute_aarch64_instrs_integer_flags_axflag	
+ArmFull.Functions.read_gpr	
+ArmFull.Functions.take_exception	
+ArmFull.Functions.undefined_CNTP_CVAL_Type	
+ArmFull.Functions.undefined_CacheOpScope	
+ArmFull.Functions.undefined_Constraint	
+ArmFull.Functions.undefined_DescriptorType	
+ArmFull.Functions.undefined_ExtendType	
+ArmFull.Functions.undefined_FPType	
+ArmFull.Functions.undefined_GPCF	
+ArmFull.Functions.undefined_ICC_BPR1_EL1_Type	
+ArmFull.Functions.undefined_ICC_IGRPEN1_EL1_Type	
+ArmFull.Functions.undefined_IFSR_Type	
+ArmFull.Functions.undefined_LogicalOp	
+ArmFull.Functions.undefined_MBReqDomain	
+ArmFull.Functions.undefined_MemAttrHints	
+ArmFull.Functions.undefined_MoveWideOp	
+ArmFull.Functions.undefined_PASpace	
+ArmFull.Functions.undefined_Permissions	
+ArmFull.Functions.undefined_RestrictType	
+ArmFull.Functions.undefined_S2AccessControls	
+ArmFull.Functions.undefined_SDFType	
+ArmFull.Functions.undefined_ShiftType	
+ArmFull.Functions.undefined_TLBIMemAttr	
+ArmFull.Functions.undefined_TTBCR_Type	
+ArmFull.Functions.undefined_VARange	
+ArmFull.Functions.AArch32_EncodeAsyncErrorSyndrome	ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch32_ExceptionClass	ArmFull.Functions.ThisInstrLength ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch32_ReportedInnerAttrs	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch32_ReportedOuterAttrs	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch64_EncodeAsyncErrorSyndrome	ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch64_EncodeSyncErrorSyndrome	ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch64_ExecutingERETInstr	ArmFull.Functions.ThisInstr
+ArmFull.Functions.AArch64_RandomTag	ArmFull.Functions.AArch64_NextRandomTagBit
+ArmFull.Functions.AArch64_S2DirectBasePermissions	ArmFull.Functions.undefined_S2AccessControls
+ArmFull.Functions.AArch64_S2IndirectBasePermissions	ArmFull.Functions.undefined_S2AccessControls
+ArmFull.Functions.AArch64_SettingAccessFlagPermitted	ArmFull.Functions.ConstrainUnpredictableBool
+ArmFull.Functions.AArch64_TTWalkMECID	ArmFull.Functions.Unreachable
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_32a7e4332477435d	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_6fb8f8a119c2917d	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_90b97336851e0b89	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_9b9b8289286b389f	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_bc26fe69d64e9fcd	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_fab3ea7a2072d326	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_1aa3b39d45f679b5	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_7037d0a12cbf01ad	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_74ccc6eecceec9f9	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_9d4925d599bf21f3	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_a45d1ca97a349f4b	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_c76c398d7598cd2b	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AddressSupportsLS64	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.BFRound	ArmFull.Functions.FPZero ArmFull.Functions.FPInfinity
+ArmFull.Functions.BFUnpack	ArmFull.Functions.undefined_FPType
+ArmFull.Functions.CeilPow2	ArmFull.Functions.FloorPow2
+ArmFull.Functions.ComputePACIMPDEF	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.ConditionPassed	ArmFull.Functions.AArch32_CurrentCond ArmFull.Functions.ConditionHolds
+ArmFull.Functions.ConstPACField	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.ConstrainUnpredictable	ArmFull.Functions.C47PickLS64UNSUPPORTED ArmFull.Functions.C47PickBPNOTCTXCMP ArmFull.Functions.C47PickALUEXCEPTIONRETURN ArmFull.Functions.C47PickLDPOVERLAP ArmFull.Functions.C47PickRESBPMASK ArmFull.Functions.C47PickVMSR ArmFull.Functions.C47PickShareability ArmFull.Functions.C47PickSMD ArmFull.Functions.C47PickMOPSOVERLAP31 ArmFull.Functions.C47PickDEVICETAGSTORE ArmFull.Functions.C47PickNVNV1 ArmFull.Functions.C47PickWBOVERLAPLD ArmFull.Functions.C47PickDATAOVERLAP ArmFull.Functions.C47PickS2RESMEMATTR ArmFull.Functions.C47PickBPNOTIMPL ArmFull.Functions.C47PickDEVPAGE2 ArmFull.Functions.C47PickRESTnSZ ArmFull.Functions.C47PickWBOVERLAPST ArmFull.Functions.C47PickBASEOVERLAP ArmFull.Functions.C47PickINSTRDEVICE ArmFull.Functions.C47PickRESWPMASK
+ArmFull.Functions.ConstrainUnpredictableInteger	ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.DecodeDevice	ArmFull.Functions.undefined_DeviceType
+ArmFull.Functions.DecodeLDFAttr	ArmFull.Functions.Unreachable ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.DecodeRegExtend	ArmFull.Functions.undefined_ExtendType
+ArmFull.Functions.DecodeSDFAttr	ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.DecodeShift	ArmFull.Functions.undefined_ShiftType
+ArmFull.Functions.ELR_set	ArmFull.Functions.Unreachable
+ArmFull.Functions.ElemFFR_read	ArmFull.Functions.PredicateElement
+ArmFull.Functions.ErrorIsContained	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.FAR_set	ArmFull.Functions.Unreachable
+ArmFull.Functions.FPDecodeRounding	ArmFull.Functions.undefined_FPRounding
+ArmFull.Functions.FaultIsCorrected	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.FirstActive	ArmFull.Functions.PredicateElement ArmFull.Functions.ActivePredicateElement
+ArmFull.Functions.GPTL0Size	ArmFull.Functions.Unreachable
+ArmFull.Functions.GetCurrentEXLOCKEN	ArmFull.Functions.Unreachable
+ArmFull.Functions.GetNreg	ArmFull.Functions.ThisInstr
+ArmFull.Functions.Have128BitDescriptorExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Have52BitIPAAndPASpaceExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Have52BitVAExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Have56BitVAExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAArch32BF16Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAArch32Int8MatMulExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAESExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAccessFlagUpdateExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAltFP	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBF16Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBRBExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBit128PMULLExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveCNTSCExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveCSSC	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDGHExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDOTPExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDoPD	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDoubleFaultExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveE0PDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveECVExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveEnhancedPAC	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveExtendedECDebugEvents	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFCADDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFJCVTZSExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFP16MulNoRoundingToFP32Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFPACCombined	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatCLRBHB	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatEBEP	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatHCX	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatLS64	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatLS64_V	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatMOPS	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatRPRES	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatTCR2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatWFxT	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFlagFormatExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFrintExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveGTGExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveIDSExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveInt8MatMulExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveLSE128	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMPAMExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMPAMv1p1Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTE4Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTEAsyncExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTEExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTEStoreOnlyExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveNVExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveNoninvasiveDebugAuth	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACIMPAuth	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACQARMA3Auth	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACQARMA5Auth	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePAN3Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePFAR	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3ICNTR	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3p4	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3p7	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveRASExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveRME	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveS1POExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveS2POExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSHA1Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSHA3Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSM3Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSME	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSME2p1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSMEF16F16	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSMEFullA64	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSSBSExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2BitPerm	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2SHA3	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2p1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVEFP32MatMulExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSecureEL2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSmallTranslationTableExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStatisticalProfiling	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStatisticalProfilingv1p1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStatisticalProfilingv1p4	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSysReg128	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveTME	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveTrapLoadStoreMultipleDeviceExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveV82Debug	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Havev8p4Debug	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Havev8p9Debug	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.ICH_AP0R_SysRegRead32_f7de8d51fc141ec6	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP0R_SysRegWrite32_0687237dd975d38e	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP0R_SysRegWrite32_e8e0b6211baf6183	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegRead32_21b1b518e28be46b	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegWrite32_100dab3ceee19d37	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegWrite32_9d0709acdf26e0db	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ImpDefBits	ArmFull.Functions.PhysicalCountInt
+ArmFull.Functions.IsAsyncAbort__1	ArmFull.Functions.IsAsyncAbort
+ArmFull.Functions.IsExternalAbort__1	ArmFull.Functions.IsExternalAbort
+ArmFull.Functions.IsSynchronizablePhysicalSErrorPending	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.LastActiveElement	ArmFull.Functions.ActivePredicateElement
+ArmFull.Functions.LookUpRIndex	ArmFull.Functions.RBankSelect
+ArmFull.Functions.MemCpyDirectionChoice	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MemCpyParametersIllformedM	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MemSetParametersIllformedE	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MemSetZeroSizeCheck	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.NoneActive	ArmFull.Functions.ActivePredicateElement
+ArmFull.Functions.Prefetch	ArmFull.Functions.undefined_PrefetchHint
+ArmFull.Functions.Qin_read	ArmFull.Functions.Din_read
+ArmFull.Functions.ReportErrorAsIMPDEF	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportErrorAsUER	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportErrorAsUncategorized	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportedPARShareability	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.Restarting	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.Reverse	ArmFull.Functions.Elem_read ArmFull.Functions.Elem_set
+ArmFull.Functions.S2CombineS1AttrHints	ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.SPEAddPacketToRecord	ArmFull.Functions.Unreachable ArmFull.Functions.SPEAddByteToRecord
+ArmFull.Functions.SPESampleAddOpOther	ArmFull.Functions.SPESampleAddOpOther__1
+ArmFull.Functions.SetPSTATE_ZA	ArmFull.Functions.ResetSMEState
+ArmFull.Functions.SignedSat	ArmFull.Functions.SignedSatQ
+ArmFull.Functions.SoftwareStep_SteppedEX	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.StateIsRecoverable	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.TLBI	ArmFull.Functions.report_tlbi
+ArmFull.Functions.TLBIncludesGPT	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.TweakShuffle	ArmFull.Functions.TweakCellRot
+ArmFull.Functions.UnsignedRecipEstimate	ArmFull.Functions.RecipEstimate
+ArmFull.Functions.VBAR_read	ArmFull.Functions.Unreachable
+ArmFull.Functions.VirtualIRQPending	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.WaitForEventUntilDelay	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.__UNKNOWN_GPTEntry	ArmFull.Functions.undefined_GPTEntry
+ArmFull.Functions.__UNKNOWN_PASpace	ArmFull.Functions.undefined_PASpace
+ArmFull.Functions.__UNKNOWN_Shareability	ArmFull.Functions.undefined_Shareability
+ArmFull.Functions.__WriteGIC	ArmFull.Functions.__GIC_ClearActiveInterrupt
+ArmFull.Functions.__get_OSDLR_EL1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.__get_selected_PMEVCNTR	ArmFull.Functions.PMEVCNTR_read ArmFull.Functions.PMSELR_read
+ArmFull.Functions.__set_CNTHP_CTL	ArmFull.Functions.CNTHP_CTL_read ArmFull.Functions.CNTHP_CTL_write
+ArmFull.Functions.__set_PMCR	ArmFull.Functions.PMCR_write ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.PMCR_read
+ArmFull.Functions.__set_PMCR_EL0	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.__set_selected_PMEVTYPER	ArmFull.Functions.PMEVTYPER_set ArmFull.Functions.PMSELR_read
+ArmFull.Functions.execute_aarch32_instrs_ISB_Op_A_txt	ArmFull.Functions.InstructionSynchronizationBarrier
+ArmFull.Functions.execute_aarch32_instrs_SEVL_Op_A_txt	ArmFull.Functions.SendEventLocal
+ArmFull.Functions.execute_aarch64_instrs_system_barriers_dmb	ArmFull.Functions.DataMemoryBarrier
+ArmFull.Functions.getCacheID	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.set_R	ArmFull.Functions.write_gpr
+ArmFull.Functions.undefined_ExecutionCntxt	ArmFull.Functions.undefined_RestrictType ArmFull.Functions.undefined_SecurityState
+ArmFull.Functions.undefined_GPCFRecord	ArmFull.Functions.undefined_GPCF
+ArmFull.Functions.undefined_MPAMinfo	ArmFull.Functions.undefined_PARTIDspaceType
+ArmFull.Functions.undefined_MemoryAttributes	ArmFull.Functions.undefined_DeviceType ArmFull.Functions.undefined_Shareability ArmFull.Functions.undefined_MemTagType ArmFull.Functions.undefined_MemType ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.undefined_S1TTWParams	ArmFull.Functions.undefined_MAIRType ArmFull.Functions.undefined_S1PIRType ArmFull.Functions.undefined_TGx
+ArmFull.Functions.undefined_S2TTWParams	ArmFull.Functions.undefined_TGx ArmFull.Functions.undefined_S2PIRType
+ArmFull.Functions.AArch32_HaveHPDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.AArch32_IsExclusiveVA	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.AArch32_PAROuterAttrs	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch64_HaveHPDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.AArch64_S1POR	ArmFull.Functions.undefined_S1PORType
+ArmFull.Functions.AArch64_S2InconsistentSL	ArmFull.Functions.AArch64_S2StartLevel
+ArmFull.Functions.AArch64_S2OverlayPermissions	ArmFull.Functions.undefined_S2AccessControls
+ArmFull.Functions.AArch64_SettingDirtyStatePermitted	ArmFull.Functions.ConstrainUnpredictableBool
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_0efd385ac3f50aa7	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_48d575ae64c47181	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_8025c4d237ad3c30	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_906fb8ee06808f75	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_9967025452c01cd2	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_9c52ba86b79d6d1b	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegRead_fa89039688bc4bb9	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_16f386a96bc6f4d5	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_31c0cdbd9c1a5aa3	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_4c087411a832c41e	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_972cb3f0c159a0b7	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_9dd8ffd73516d6df	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_ad5b87d3125380af	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_bbcf6bc1df66bebc	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.ActionRequired	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.C27bSelect	ArmFull.Functions.Unreachable
+ArmFull.Functions.ChooseRandomNonExcludedTag	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.DBGDSCRext_read	ArmFull.Functions.DBGDSCRint_read
+ArmFull.Functions.DBGDSCRext_write	ArmFull.Functions.DBGDSCRint_read ArmFull.Functions.DBGDSCRint_write
+ArmFull.Functions.DFAR_S_read	ArmFull.Functions.HDFAR_read
+ArmFull.Functions.DFAR_S_write	ArmFull.Functions.HDFAR_read ArmFull.Functions.HDFAR_write
+ArmFull.Functions.D_read	ArmFull.Functions.V_read
+ArmFull.Functions.DecodeImmShift	ArmFull.Functions.undefined_SRType
+ArmFull.Functions.DecodePASpace	ArmFull.Functions.undefined_PASpace
+ArmFull.Functions.DecodePGS	ArmFull.Functions.undefined_PGSe ArmFull.Functions.Unreachable
+ArmFull.Functions.DecodePPS	ArmFull.Functions.Unreachable
+ArmFull.Functions.DecodeRegShift	ArmFull.Functions.undefined_SRType
+ArmFull.Functions.DecodeSW	ArmFull.Functions.GetCacheInfo
+ArmFull.Functions.ELR_read	ArmFull.Functions.Unreachable
+ArmFull.Functions.ESR_set	ArmFull.Functions.Unreachable
+ArmFull.Functions.EncodeSDFSC	ArmFull.Functions.Unreachable
+ArmFull.Functions.ErrorIsSynchronized	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.FPDecodeRM	ArmFull.Functions.undefined_FPRounding
+ArmFull.Functions.FPExpA	ArmFull.Functions.FPExpCoefficient_read
+ArmFull.Functions.FilterBranchRecord	ArmFull.Functions.Unreachable
+ArmFull.Functions.GCSPCRSelected	ArmFull.Functions.Unreachable
+ArmFull.Functions.GetAccumulatedFPExceptions	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.GetLoadStoreType	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.Halted	ArmFull.Functions.EDSCR_read
+ArmFull.Functions.Have16bitVMID	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Have52BitPAExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Have56BitPAExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAArch32	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAArch32EL	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAArch64	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAIEExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAccessFlagUpdateForTableExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveAtomicExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBRBEv1p1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBTIExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveBlockBBM	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveCRCExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveCommonNotPrivateTransExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDITExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDirtyBitModifierExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDoubleFault2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveDoubleLock	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveEBF16	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveEL	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveEnhancedPAC2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveExtendedExecuteNeverExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFGTExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFP16Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFPAC	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatABLE	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatCMOW	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatHBC	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatHPMN0	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatLS64_ACCDATA	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatMEC	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatNMI	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatSCTLR2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatTIDCP1	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFeatXS	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveFlagManipulateExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveGCS	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveHPMDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveIESB	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveLRCPC3Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveLSE2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMPAMv0p1Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTE2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTEAsymFaultExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTECanonicalTagCheckingExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveMTEPermExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveNV2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveNoSecurePMUDisableOverride	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACIMPGeneric	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACQARMA3Generic	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePACQARMA5Generic	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePANExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3TH	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HavePMUv3p5	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveQRDMLAHExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveRASv2Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveS1PIExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveS2PIExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSBExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSHA256Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSHA512Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSM4Ext	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSME2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSMEB16B16	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSMEF64F64	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSMEI16I64	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2AES	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2PMULL128	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVE2SM4	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVEB16B16	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSVEFP64MatMulExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSelfHostedTrace	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStage2MemAttrControl	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStatisticalProfilingFDS	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveStatisticalProfilingv1p2	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveSysInstr128	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveTHExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveTWEDExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveUAOExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.HaveVirtHostExt	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.Havev8p8Debug	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.ICH_AP0R_SysRegRead32_941887291ce9d9ce	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP0R_SysRegRead32_fa5d134ae7836c23	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP0R_SysRegWrite32_e8bf01c9f2e53161	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegRead32_19b0a11aa0aeb1f4	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegRead32_893d03c9b3bc367a	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.ICH_AP1R_SysRegWrite32_4eff4ec729dbfa39	ArmFull.Functions.HSTR_read ArmFull.Functions.ICC_HSRE_read
+ArmFull.Functions.IRQPending	ArmFull.Functions.__GIC_InterruptPending
+ArmFull.Functions.IsASEInstruction	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.IsExternalAbortTakenSynchronously	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.IsExternalSyncAbort__1	ArmFull.Functions.IsExternalSyncAbort
+ArmFull.Functions.LastActive	ArmFull.Functions.PredicateElement ArmFull.Functions.ActivePredicateElement
+ArmFull.Functions.LocalTimeoutEvent	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MAP_vPARTID	ArmFull.Functions.mapvpmw
+ArmFull.Functions.MatMulAdd	ArmFull.Functions.Elem_read ArmFull.Functions.asl_Int ArmFull.Functions.Elem_set
+ArmFull.Functions.MaxImplementedVL	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.MemCpyParametersIllformedE	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MemCpyZeroSizeCheck	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.MemSetParametersIllformedM	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.NextInstrAddr	ArmFull.Functions.ThisInstrLength
+ArmFull.Functions.PACMult	ArmFull.Functions.RotCell
+ArmFull.Functions.Q_read	ArmFull.Functions.V_read
+ArmFull.Functions.RemapRegsHaveResetValues	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportErrorAsUC	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportErrorAsUEU	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.ReportedPARAttrs	ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.ResetExternalDebugRegisters	ArmFull.Functions.EDSCR_read ArmFull.Functions.EDSCR_write
+ArmFull.Functions.SCTLR_read	ArmFull.Functions.Unreachable
+ArmFull.Functions.SHA256hash	ArmFull.Functions.Elem_read ArmFull.Functions.ROL
+ArmFull.Functions.S_read	ArmFull.Functions.V_read
+ArmFull.Functions.SatQ	ArmFull.Functions.SignedSatQ ArmFull.Functions.UnsignedSatQ
+ArmFull.Functions.SetPSTATE_SM	ArmFull.Functions.ResetSVEState
+ArmFull.Functions.Shift_C	ArmFull.Functions.ROR_C
+ArmFull.Functions.SoftwareStep_DidNotStep	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.StandardFPSCRValue	ArmFull.Functions.FPSCR_read__1
+ArmFull.Functions.T32ExpandImm_C	ArmFull.Functions.ROR_C
+ArmFull.Functions.TLBIPRange	ArmFull.Functions.Unreachable
+ArmFull.Functions.TweakInvShuffle	ArmFull.Functions.TweakCellInvRot
+ArmFull.Functions.UnsignedRSqrtEstimate	ArmFull.Functions.RecipSqrtEstimate
+ArmFull.Functions.UnsignedSat	ArmFull.Functions.UnsignedSatQ
+ArmFull.Functions.VirtualFIQPending	ArmFull.Functions.__UNKNOWN_boolean
+ArmFull.Functions.Vpart_read	ArmFull.Functions.V_read
+ArmFull.Functions.__IMPDEF_bit	ArmFull.Functions.__UNKNOWN_bit
+ArmFull.Functions.__UNKNOWN_GPTTable	ArmFull.Functions.undefined_GPTTable
+ArmFull.Functions.__UNKNOWN_SDFType	ArmFull.Functions.undefined_SDFType
+ArmFull.Functions.__UNKNOWN_VARange	ArmFull.Functions.undefined_VARange
+ArmFull.Functions.__get_DBGOSDLR	ArmFull.Functions.IsFeatureImplemented
+ArmFull.Functions.__get_selected_PMEVTYPER	ArmFull.Functions.PMEVTYPER_read ArmFull.Functions.PMSELR_read
+ArmFull.Functions.__set_CNTP_CTL_NS	ArmFull.Functions.CNTP_CTL_NS_read ArmFull.Functions.CNTP_CTL_NS_write
+ArmFull.Functions.__set_CNTV_CTL	ArmFull.Functions.CNTV_CTL_read ArmFull.Functions.CNTV_CTL_write
+ArmFull.Functions.__set_MPAM3_EL3	ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.MPAM3_EL3_write
+ArmFull.Functions.__set_selected_PMEVCNTR	ArmFull.Functions.PMEVCNTR_set ArmFull.Functions.PMSELR_read
+ArmFull.Functions.execute_aarch32_instrs_CSDB_Op_A_txt	ArmFull.Functions.ConsumptionOfSpeculativeDataBarrier
+ArmFull.Functions.execute_aarch32_instrs_SB_Op_A_txt	ArmFull.Functions.SpeculationBarrier
+ArmFull.Functions.execute_aarch32_instrs_SSBB_Op_A_txt	ArmFull.Functions.SpeculativeStoreBypassBarrierToVA
+ArmFull.Functions.execute_aarch64_instrs_system_barriers_sb	ArmFull.Functions.SpeculationBarrier
+ArmFull.Functions.get_R	ArmFull.Functions.read_gpr
+ArmFull.Functions.set_R_bits	ArmFull.Functions.write_gpr_bits
+ArmFull.Functions.undefined_FullAddress	ArmFull.Functions.undefined_PASpace
+ArmFull.Functions.undefined_GPTTLBLine	ArmFull.Functions.undefined_GPTEntry
+ArmFull.Functions.undefined_PhysMemRetStatus	ArmFull.Functions.undefined_ErrorState ArmFull.Functions.undefined_Fault
+ArmFull.Functions.undefined_TLBContext	ArmFull.Functions.undefined_PASpace ArmFull.Functions.undefined_Regime ArmFull.Functions.undefined_SecurityState ArmFull.Functions.undefined_TGx
+ArmFull.Functions.undefined_TLBIRecord	ArmFull.Functions.undefined_PASpace ArmFull.Functions.undefined_TLBIOp ArmFull.Functions.undefined_Regime ArmFull.Functions.undefined_SecurityState ArmFull.Functions.undefined_TLBILevel ArmFull.Functions.undefined_TLBIMemAttr
+ArmFull.Functions.A32ExpandImm_C	ArmFull.Functions.Shift_C
+ArmFull.Functions.AArch32_DTLBI_ALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_DTLBI_ASID	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_DTLBI_VA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_GetS2TLBContext	ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch32_GetS2TTWParams	ArmFull.Functions.HSCTLR_read ArmFull.Functions.VTCR_read ArmFull.Functions.HCR_read ArmFull.Functions.undefined_S2TTWParams
+ArmFull.Functions.AArch32_GetVARange	ArmFull.Functions.__UNKNOWN_VARange
+ArmFull.Functions.AArch32_ITLBI_ALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_ITLBI_ASID	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_ITLBI_VA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_PARFaultStatusSD	ArmFull.Functions.IsExternalAbort__1 ArmFull.Functions.EncodeSDFSC
+ArmFull.Functions.AArch32_PEErrorState	ArmFull.Functions.ReportErrorAsUC ArmFull.Functions.StateIsRecoverable ArmFull.Functions.ErrorIsSynchronized ArmFull.Functions.ErrorIsContained ArmFull.Functions.ReportErrorAsUEU ArmFull.Functions.ReportErrorAsUER ArmFull.Functions.ActionRequired
+ArmFull.Functions.AArch32_ReportHypEntry	ArmFull.Functions.HSR_write ArmFull.Functions.HPFAR_write ArmFull.Functions.HIFAR_write ArmFull.Functions.HPFAR_read ArmFull.Functions.HDFAR_write ArmFull.Functions.AArch32_ExceptionClass ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch32_ResetSpecialRegisters	ArmFull.Functions.DLR_write ArmFull.Functions.DSPSR_write ArmFull.Functions.SPSR_svc_write ArmFull.Functions.HaveEL ArmFull.Functions.SPSR_hyp_write ArmFull.Functions.SPSR_svc_read ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.ELR_hyp_write
+ArmFull.Functions.AArch32_S1LDHasPermissionsFault	ArmFull.Functions.HavePANExt ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.AArch32_S1TTWParamsEL2	ArmFull.Functions.HSCTLR_read ArmFull.Functions.HTCR_read ArmFull.Functions.HaveTrapLoadStoreMultipleDeviceExt ArmFull.Functions.HMAIR1_read ArmFull.Functions.HMAIR0_read ArmFull.Functions.undefined_S1TTWParams ArmFull.Functions.AArch32_HaveHPDExt
+ArmFull.Functions.AArch32_S2HasPermissionsFault	ArmFull.Functions.HaveExtendedExecuteNeverExt ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.AArch32_SDStageOA	ArmFull.Functions.undefined_FullAddress
+ArmFull.Functions.AArch32_TLBContextEL2	ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch32_TLBI_ALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_TLBI_ASID	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_TLBI_IPAS2	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_TLBI_VA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_TLBI_VAA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_TLBI_VMALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch32_WatchpointByteMatch	ArmFull.Functions.DBGWVR_read ArmFull.Functions.ConstrainUnpredictableBool ArmFull.Functions.ConstrainUnpredictableInteger ArmFull.Functions.DBGWCR_read ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.AArch64_AutoGen_ArchitectureReset__seg0	ArmFull.Functions.HaveEL ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch64_AutoGen_ArchitectureReset__seg3	ArmFull.Functions.HaveEL ArmFull.Functions.SDER32_EL3_write ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.SDER32_EL3_read
+ArmFull.Functions.AArch64_LeafBase	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.Have56BitPAExt
+ArmFull.Functions.AArch64_MAIRAttr	ArmFull.Functions.HaveAIEExt
+ArmFull.Functions.AArch64_MaxTxSZ	ArmFull.Functions.HaveSmallTranslationTableExt
+ArmFull.Functions.AArch64_NextTableBase	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.Have56BitPAExt
+ArmFull.Functions.AArch64_ResetSpecialRegisters	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveEL ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch64_S1HasAlignmentFault	ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.HaveMTEExt
+ArmFull.Functions.AArch64_S1IndirectBasePermissions	ArmFull.Functions.HavePANExt ArmFull.Functions.undefined_S1AccessControls
+ArmFull.Functions.AArch64_S1MinTxSZ	ArmFull.Functions.Have56BitVAExt ArmFull.Functions.Have52BitVAExt
+ArmFull.Functions.AArch64_S1OverlayPermissions	ArmFull.Functions.AArch64_S1POR ArmFull.Functions.undefined_S1AccessControls
+ArmFull.Functions.AArch64_S1SLTTEntryAddress	ArmFull.Functions.undefined_FullAddress
+ArmFull.Functions.AArch64_S1TTBaseAddress	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.Have56BitPAExt
+ArmFull.Functions.AArch64_S2ApplyOutputPerms	ArmFull.Functions.HaveS2POExt ArmFull.Functions.HaveExtendedExecuteNeverExt ArmFull.Functions.undefined_Permissions
+ArmFull.Functions.AArch64_S2ComputePermissions	ArmFull.Functions.HaveS2POExt ArmFull.Functions.AArch64_S2IndirectBasePermissions ArmFull.Functions.undefined_S2AccessControls ArmFull.Functions.AArch64_S2OverlayPermissions ArmFull.Functions.AArch64_S2DirectBasePermissions
+ArmFull.Functions.AArch64_S2HasAlignmentFault	ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.HaveMTEExt
+ArmFull.Functions.AArch64_S2SLTTEntryAddress	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.AArch64_S2StartLevel
+ArmFull.Functions.AArch64_S2TTBaseAddress	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.AArch64_S2StartLevel ArmFull.Functions.Have56BitPAExt
+ArmFull.Functions.AArch64_TLBContextEL2	ArmFull.Functions.TTBR0_EL2_read ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch64_TLBContextEL20	ArmFull.Functions.TTBR0_EL2_read ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch64_TLBContextEL3	ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch64_TLBIP_IPAS2	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch64_TLBIP_RIPAS2	ArmFull.Functions.TLBI ArmFull.Functions.TLBIPRange ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch64_TLBIP_RVA	ArmFull.Functions.TLBI ArmFull.Functions.TLBIPRange ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBIP_RVAA	ArmFull.Functions.TLBI ArmFull.Functions.TLBIPRange ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBIP_VA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBIP_VAA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_ALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_ASID	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_IPAS2	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.Unreachable
+ArmFull.Functions.AArch64_TLBI_PAALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.HaveRME
+ArmFull.Functions.AArch64_TLBI_RPA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.DecodePGS ArmFull.Functions.HaveRME
+ArmFull.Functions.AArch64_TLBI_VA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_VAA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_VMALL	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TLBI_VMALLS12	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord
+ArmFull.Functions.AArch64_TTEntryAddress	ArmFull.Functions.undefined_FullAddress
+ArmFull.Functions.AbovePPS	ArmFull.Functions.DecodePPS
+ArmFull.Functions.AnyActiveElement	ArmFull.Functions.LastActiveElement
+ArmFull.Functions.BRBCycleCountingEnabled	ArmFull.Functions.HaveEL
+ArmFull.Functions.BRBEMispredictAllowed	ArmFull.Functions.HaveEL
+ArmFull.Functions.BadMode	ArmFull.Functions.HaveAArch32EL
+ArmFull.Functions.C27bReservedBP64	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveFeatABLE ArmFull.Functions.HaveEL ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.HaveV82Debug
+ArmFull.Functions.C27bSimpleAllowed	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveECVExt ArmFull.Functions.HaveMTEAsymFaultExt
+ArmFull.Functions.C27cEnsureDebugConfig	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.Havev8p9Debug
+ArmFull.Functions.CacheConfigRead	ArmFull.Functions.getCacheID
+ArmFull.Functions.CheckOSUnlockCatch	ArmFull.Functions.HaveDoPD ArmFull.Functions.Halted
+ArmFull.Functions.ComputePACQARMA	ArmFull.Functions.PACSub1 ArmFull.Functions.PACCellShuffle ArmFull.Functions.PACInvSub ArmFull.Functions.PACSub ArmFull.Functions.PACCellInvShuffle ArmFull.Functions.TweakShuffle ArmFull.Functions.TweakInvShuffle ArmFull.Functions.PACMult
+ArmFull.Functions.DebugAddrTop	ArmFull.Functions.Have56BitVAExt ArmFull.Functions.Have52BitVAExt
+ArmFull.Functions.DecodeShareability	ArmFull.Functions.undefined_Shareability ArmFull.Functions.ConstrainUnpredictable
+ArmFull.Functions.DefaultMPAMinfo	ArmFull.Functions.undefined_MPAMinfo
+ArmFull.Functions.EL3SDDUndef	ArmFull.Functions.EDSCR_read ArmFull.Functions.Halted
+ArmFull.Functions.ELR_read__1	ArmFull.Functions.ELR_read
+ArmFull.Functions.ELR_set__1	ArmFull.Functions.ELR_set
+ArmFull.Functions.ELStateUsingAArch32K	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.__UNKNOWN_boolean ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveVirtHostExt
+ArmFull.Functions.EffectiveEA	ArmFull.Functions.EDSCR_read ArmFull.Functions.HaveAArch64 ArmFull.Functions.Halted
+ArmFull.Functions.EffectiveSCR_EL3_NSE	ArmFull.Functions.HaveRME
+ArmFull.Functions.EffectiveSCR_EL3_RW	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveAArch64
+ArmFull.Functions.EncodePARAttrs	ArmFull.Functions.HaveMTEPermExt ArmFull.Functions.HaveMTEExt
+ArmFull.Functions.EncodePARange	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.Have56BitPAExt
+ArmFull.Functions.EncodeVARange	ArmFull.Functions.Have56BitVAExt ArmFull.Functions.Have52BitVAExt
+ArmFull.Functions.ExternalNoninvasiveDebugEnabled	ArmFull.Functions.HaveNoninvasiveDebugAuth ArmFull.Functions.ExternalInvasiveDebugEnabled
+ArmFull.Functions.ExternalRealmInvasiveDebugEnabled	ArmFull.Functions.HaveRME ArmFull.Functions.ExternalInvasiveDebugEnabled
+ArmFull.Functions.FPRoundingMode	ArmFull.Functions.FPDecodeRounding
+ArmFull.Functions.GPCFault	ArmFull.Functions.undefined_GPCFRecord
+ArmFull.Functions.GPCNoFault	ArmFull.Functions.undefined_GPCFRecord
+ArmFull.Functions.GPICheck	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.Unreachable
+ArmFull.Functions.GPIIndex	ArmFull.Functions.DecodePGS
+ArmFull.Functions.GPIValid	ArmFull.Functions.HaveSecureEL2Ext
+ArmFull.Functions.GPTLevel0Index	ArmFull.Functions.GPTL0Size ArmFull.Functions.DecodePPS
+ArmFull.Functions.GPTLevel1Index	ArmFull.Functions.GPTL0Size ArmFull.Functions.DecodePGS
+ArmFull.Functions.HandleExternalTTWAbort	ArmFull.Functions.IsExternalSyncAbort__1 ArmFull.Functions.IsExternalAbortTakenSynchronously ArmFull.Functions.HaveRASExt
+ArmFull.Functions.HasLargeAddress	ArmFull.Functions.Unreachable ArmFull.Functions.Have52BitIPAAndPASpaceExt
+ArmFull.Functions.HighestEL	ArmFull.Functions.HaveEL
+ArmFull.Functions.IFAR_S_read	ArmFull.Functions.HaveEL ArmFull.Functions.HIFAR_read
+ArmFull.Functions.IFAR_S_write	ArmFull.Functions.HIFAR_write ArmFull.Functions.HaveEL ArmFull.Functions.HIFAR_read
+ArmFull.Functions.InStreamingMode	ArmFull.Functions.HaveSME
+ArmFull.Functions.IsPow2	ArmFull.Functions.CeilPow2 ArmFull.Functions.FloorPow2
+ArmFull.Functions.MPAM1_EL1_read	ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.HaveEL
+ArmFull.Functions.MPAM1_EL1_write	ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.HaveEL ArmFull.Functions.MPAM3_EL3_write
+ArmFull.Functions.NormalNCMemAttr	ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.PFAR_set	ArmFull.Functions.Unreachable ArmFull.Functions.HaveRME ArmFull.Functions.HavePFAR
+ArmFull.Functions.PLOfEL	ArmFull.Functions.undefined_PrivilegeLevel ArmFull.Functions.HaveAArch64
+ArmFull.Functions.PhysMemTagRead	ArmFull.Functions.undefined_PhysMemRetStatus
+ArmFull.Functions.PhysMemTagWrite	ArmFull.Functions.undefined_PhysMemRetStatus
+ArmFull.Functions.PhysMemWrite	ArmFull.Functions.__WriteGIC
+ArmFull.Functions.PredTest	ArmFull.Functions.FirstActive ArmFull.Functions.LastActive ArmFull.Functions.NoneActive
+ArmFull.Functions.RMR_read	ArmFull.Functions.HaveEL
+ArmFull.Functions.RMR_write	ArmFull.Functions.HaveEL
+ArmFull.Functions.ReportAsGPCException	ArmFull.Functions.HaveRME
+ArmFull.Functions.S1ConstrainUnpredictableRESMAIR	ArmFull.Functions.HaveFeatXS ArmFull.Functions.HaveMTE2Ext
+ArmFull.Functions.S2DecodeCacheability	ArmFull.Functions.__UNKNOWN_boolean ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.S2MemTagType	ArmFull.Functions.HaveMTE2Ext
+ArmFull.Functions.SCR_GEN_read	ArmFull.Functions.HaveEL ArmFull.Functions.HaveAArch64
+ArmFull.Functions.SDER_read	ArmFull.Functions.HaveEL ArmFull.Functions.SDER32_EL3_read
+ArmFull.Functions.SDER_write	ArmFull.Functions.HaveEL ArmFull.Functions.SDER32_EL3_write ArmFull.Functions.SDER32_EL3_read
+ArmFull.Functions.SPEEvent	ArmFull.Functions.HaveStatisticalProfilingv1p1 ArmFull.Functions.HaveStatisticalProfilingv1p4
+ArmFull.Functions.Sat	ArmFull.Functions.SignedSat ArmFull.Functions.UnsignedSat
+ArmFull.Functions.SetPSTATE_SVCR	ArmFull.Functions.SetPSTATE_ZA ArmFull.Functions.SetPSTATE_SM
+ArmFull.Functions.Shift	ArmFull.Functions.Shift_C
+ArmFull.Functions.StageOA	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.ContiguousSize
+ArmFull.Functions.T32ExpandImm	ArmFull.Functions.T32ExpandImm_C
+ArmFull.Functions.UsePACIMP	ArmFull.Functions.HavePACIMPGeneric ArmFull.Functions.HavePACIMPAuth
+ArmFull.Functions.UsePACQARMA3	ArmFull.Functions.HavePACQARMA3Auth ArmFull.Functions.HavePACQARMA3Generic
+ArmFull.Functions.UsePACQARMA5	ArmFull.Functions.HavePACQARMA5Auth ArmFull.Functions.HavePACQARMA5Generic
+ArmFull.Functions.UsingAArch32	ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveAArch32
+ArmFull.Functions.WaitForEvent	ArmFull.Functions.HaveFeatWFxT ArmFull.Functions.LocalTimeoutEvent ArmFull.Functions.IsEventRegisterSet
+ArmFull.Functions.WaitForInterrupt	ArmFull.Functions.HaveFeatWFxT ArmFull.Functions.LocalTimeoutEvent
+ArmFull.Functions.X_read	ArmFull.Functions.get_R
+ArmFull.Functions.X_set	ArmFull.Functions.set_R
+ArmFull.Functions.__IMPDEF_bits	ArmFull.Functions.ImpDefBits
+ArmFull.Functions.__UNKNOWN_FullAddress	ArmFull.Functions.undefined_FullAddress
+ArmFull.Functions.__UNKNOWN_GPTTLBLine	ArmFull.Functions.undefined_GPTTLBLine
+ArmFull.Functions.__UNKNOWN_MemoryAttributes	ArmFull.Functions.undefined_MemoryAttributes
+ArmFull.Functions.__UNKNOWN_PhysMemRetStatus	ArmFull.Functions.undefined_PhysMemRetStatus
+ArmFull.Functions.__get_SCR_EL3	ArmFull.Functions.HaveAArch32EL
+ArmFull.Functions.__set_DBGDSCRext	ArmFull.Functions.DBGOSLSR_read ArmFull.Functions.DBGDSCRext_write ArmFull.Functions.DBGDSCRext_read
+ArmFull.Functions.__set_MPAM2_EL2	ArmFull.Functions.HaveEL
+ArmFull.Functions.decode_aarch32_instrs_CLRBHB_A1enc_A_txt	ArmFull.Functions.HaveFeatCLRBHB ArmFull.Functions.ConditionPassed ArmFull.Functions.EndOfInstruction
+ArmFull.Functions.decode_aarch32_instrs_CLRBHB_T1enc_A_txt	ArmFull.Functions.HaveFeatCLRBHB ArmFull.Functions.ConditionPassed ArmFull.Functions.EndOfInstruction
+ArmFull.Functions.decode_aarch32_instrs_CLREX_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_CLREX_T1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_CSDB_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_CSDB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_DBG_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_DBG_T1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_ISB_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_ISB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_ISB_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_ISB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_NOP_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_NOP_T1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_NOP_T2enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_PSSBB_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SB_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SETPAN_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SETPAN_Op_A_txt ArmFull.Functions.HavePANExt
+ArmFull.Functions.decode_aarch32_instrs_SEVL_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SEVL_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SEVL_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SEVL_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SEVL_T2enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SEVL_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SEV_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SEV_T1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SEV_T2enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SSBB_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SSBB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_TSB_A1enc_A_txt	ArmFull.Functions.HaveSelfHostedTrace ArmFull.Functions.ConditionPassed ArmFull.Functions.EndOfInstruction
+ArmFull.Functions.decode_aarch32_instrs_UDF_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_UDF_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_UDF_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_UDF_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_UDF_T2enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_UDF_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_YIELD_A1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_YIELD_T1enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_YIELD_T2enc_A_txt	ArmFull.Functions.ConditionPassed
+ArmFull.Functions.genRandomNum	ArmFull.Functions.SHA256hash
+ArmFull.Functions.undefined_AccessDescriptor	ArmFull.Functions.undefined_AccessType ArmFull.Functions.undefined_MemAtomicOp ArmFull.Functions.undefined_CacheOpScope ArmFull.Functions.undefined_VARange ArmFull.Functions.undefined_SecurityState ArmFull.Functions.undefined_CacheOp ArmFull.Functions.undefined_CacheType ArmFull.Functions.undefined_MPAMinfo
+ArmFull.Functions.undefined_CacheRecord	ArmFull.Functions.undefined_AccessType ArmFull.Functions.undefined_CacheOpScope ArmFull.Functions.undefined_FullAddress ArmFull.Functions.undefined_CachePASpace ArmFull.Functions.undefined_Shareability ArmFull.Functions.undefined_SecurityState ArmFull.Functions.undefined_CacheOp ArmFull.Functions.undefined_CacheType
+ArmFull.Functions.undefined_ExceptionRecord	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.undefined_Exception
+ArmFull.Functions.undefined_TTWState	ArmFull.Functions.undefined_SDFType ArmFull.Functions.undefined_FullAddress ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.undefined_Permissions
+ArmFull.Functions.A32ExpandImm	ArmFull.Functions.A32ExpandImm_C
+ArmFull.Functions.AArch32_S1TTWParamsEL30	ArmFull.Functions.AArch32_GetVARange ArmFull.Functions.MAIR0_S_read ArmFull.Functions.HaveTrapLoadStoreMultipleDeviceExt ArmFull.Functions.MAIR1_S_read ArmFull.Functions.undefined_S1TTWParams ArmFull.Functions.AArch32_HaveHPDExt
+ArmFull.Functions.AArch32_SysRegReadCanWriteAPSR	ArmFull.Functions.UsingAArch32
+ArmFull.Functions.AArch32_TLBContextEL30	ArmFull.Functions.AArch32_GetVARange ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.AArch64_AutoGen_ArchitectureReset__seg4	ArmFull.Functions.MPAM1_EL1_read ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.HaveEL ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.MPAM3_EL3_write ArmFull.Functions.MPAM1_EL1_write
+ArmFull.Functions.AArch64_ExceptionClass	ArmFull.Functions.ThisInstrLength ArmFull.Functions.Unreachable ArmFull.Functions.UsingAArch32
+ArmFull.Functions.AArch64_ResetGeneralRegisters	ArmFull.Functions.X_set ArmFull.Functions.__UNKNOWN_bits
+ArmFull.Functions.AArch64_S2ApplyFWBMemAttrs	ArmFull.Functions.undefined_DeviceType ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.DecodeShareability ArmFull.Functions.S2MemTagType ArmFull.Functions.DecodeDevice ArmFull.Functions.undefined_MemAttrHints
+ArmFull.Functions.AArch64_S2NextWalkStateTable	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.AArch64_NextTableBase ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch64_WatchpointByteMatch	ArmFull.Functions.DebugAddrTop ArmFull.Functions.ConstrainUnpredictableBool ArmFull.Functions.ConstrainUnpredictableInteger ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.ACTLR_EL3_SysRegRead_c20b5bca7bc57751	ArmFull.Functions.X_set
+ArmFull.Functions.ACTLR_EL3_SysRegWrite_32865ae0e6068940	ArmFull.Functions.X_read
+ArmFull.Functions.AFSR0_EL3_SysRegRead_2d1994fbdbde12d8	ArmFull.Functions.X_set
+ArmFull.Functions.AFSR0_EL3_SysRegWrite_1c6f9ccfd5716ce3	ArmFull.Functions.X_read
+ArmFull.Functions.AFSR1_EL3_SysRegRead_bbfc01f9fd46f6c4	ArmFull.Functions.X_set
+ArmFull.Functions.AFSR1_EL3_SysRegWrite_9124b1facd539906	ArmFull.Functions.X_read
+ArmFull.Functions.ALLINT_SysRegRead_ee53c92ec04c7280	ArmFull.Functions.X_set
+ArmFull.Functions.AMAIR2_EL3_SysRegRead_3e5d4dd4506a8fae	ArmFull.Functions.X_set
+ArmFull.Functions.AMAIR2_EL3_SysRegWrite_2519753087e4450a	ArmFull.Functions.X_read
+ArmFull.Functions.AMAIR_EL3_SysRegRead_098fd5c15cd15cd8	ArmFull.Functions.X_set
+ArmFull.Functions.AMAIR_EL3_SysRegWrite_31ae559cd6a97a1f	ArmFull.Functions.X_read
+ArmFull.Functions.AdvSIMDExpandImm	ArmFull.Functions.ReservedEncoding ArmFull.Functions.UsingAArch32
+ArmFull.Functions.BranchEncCycleCount	ArmFull.Functions.BRBCycleCountingEnabled ArmFull.Functions.BranchRawCycleCount ArmFull.Functions.FirstBranchAfterProhibited
+ArmFull.Functions.BranchToAddr	ArmFull.Functions.Hint_Branch ArmFull.Functions.UsingAArch32
+ArmFull.Functions.C27bMAIR	ArmFull.Functions.C27bSelect ArmFull.Functions.S1ConstrainUnpredictableRESMAIR
+ArmFull.Functions.CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488	ArmFull.Functions.X_set
+ArmFull.Functions.CNTHCTL_EL2_SysRegWrite_c57f8627acf05dc2	ArmFull.Functions.X_read
+ArmFull.Functions.CPTR_EL3_SysRegRead_7b3995450955fa38	ArmFull.Functions.X_set
+ArmFull.Functions.CPTR_EL3_SysRegWrite_3835d83d048c2034	ArmFull.Functions.X_read
+ArmFull.Functions.ComputePAC	ArmFull.Functions.UsePACQARMA3 ArmFull.Functions.ComputePACIMPDEF ArmFull.Functions.ComputePACQARMA ArmFull.Functions.UsePACIMP ArmFull.Functions.UsePACQARMA5
+ArmFull.Functions.ConstrainUnpredictableBits	ArmFull.Functions.C27bSelect ArmFull.Functions.C27bSimpleAllowed ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.CurrentInstrSet	ArmFull.Functions.undefined_InstrSet ArmFull.Functions.UsingAArch32
+ArmFull.Functions.DC_CIGDPAPA_SysOpsWrite_04c6858387bf2414	ArmFull.Functions.X_read
+ArmFull.Functions.DC_CIPAPA_SysOpsWrite_bec4067ecaf3ce6b	ArmFull.Functions.X_read
+ArmFull.Functions.DIT_SysRegRead_80b5d608e76aa495	ArmFull.Functions.X_set
+ArmFull.Functions.DIT_SysRegWrite_cb82290c1722296d	ArmFull.Functions.X_read
+ArmFull.Functions.DLR_EL0_SysRegRead_635696e4f590448d	ArmFull.Functions.X_set ArmFull.Functions.Halted
+ArmFull.Functions.DLR_EL0_SysRegWrite_7614507cf751cf9d	ArmFull.Functions.X_read ArmFull.Functions.Halted
+ArmFull.Functions.DSPSR_EL0_SysRegRead_e92e924519c42368	ArmFull.Functions.X_set ArmFull.Functions.Halted
+ArmFull.Functions.DSPSR_EL0_SysRegWrite_2829d14e4c67df55	ArmFull.Functions.X_read ArmFull.Functions.Halted
+ArmFull.Functions.DecodeGPTBlock	ArmFull.Functions.GPIValid ArmFull.Functions.GPTL0Size ArmFull.Functions.undefined_GPTEntry ArmFull.Functions.__UNKNOWN_GPTEntry
+ArmFull.Functions.DecodeGPTContiguous	ArmFull.Functions.GPIValid ArmFull.Functions.undefined_GPTEntry ArmFull.Functions.__UNKNOWN_GPTEntry
+ArmFull.Functions.DecodeGPTGranules	ArmFull.Functions.GPIValid ArmFull.Functions.undefined_GPTEntry
+ArmFull.Functions.DecodeGPTTable	ArmFull.Functions.undefined_GPTTable ArmFull.Functions.AbovePPS ArmFull.Functions.GPTL0Size ArmFull.Functions.__UNKNOWN_GPTTable
+ArmFull.Functions.ELR_EL3_SysRegRead_48156757f03c05da	ArmFull.Functions.X_set
+ArmFull.Functions.ELStateUsingAArch32	ArmFull.Functions.ELStateUsingAArch32K
+ArmFull.Functions.ESR_EL3_SysRegRead_ba1b08f3b6ea1fa7	ArmFull.Functions.X_set
+ArmFull.Functions.ESR_EL3_SysRegWrite_d8e4dd481971160d	ArmFull.Functions.X_read
+ArmFull.Functions.EncodeLDFSC	ArmFull.Functions.Unreachable ArmFull.Functions.UsingAArch32 ArmFull.Functions.Have56BitPAExt ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveRASExt ArmFull.Functions.HaveMTE2Ext
+ArmFull.Functions.ExceptionSyndrome	ArmFull.Functions.__UNKNOWN_PASpace ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.undefined_ExceptionRecord
+ArmFull.Functions.ExtendReg	ArmFull.Functions.Extend ArmFull.Functions.X_read
+ArmFull.Functions.FAR_EL3_SysRegRead_5f326570429f53a6	ArmFull.Functions.X_set
+ArmFull.Functions.FAR_EL3_SysRegWrite_d150ecea5bb2beb8	ArmFull.Functions.X_read
+ArmFull.Functions.FPDefaultNaN__1	ArmFull.Functions.UsingAArch32 ArmFull.Functions.HaveAltFP
+ArmFull.Functions.GCSCR_EL3_SysRegRead_f722c361b12a49bd	ArmFull.Functions.X_set
+ArmFull.Functions.GCSCR_EL3_SysRegWrite_7d39fd6ab827245b	ArmFull.Functions.X_read
+ArmFull.Functions.GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882	ArmFull.Functions.X_set
+ArmFull.Functions.GCSPR_EL3_SysRegWrite_2c3789955c87eb01	ArmFull.Functions.X_read
+ArmFull.Functions.GCSReturnValueCheckEnabled	ArmFull.Functions.UsingAArch32
+ArmFull.Functions.GPCCR_EL3_SysRegRead_709f878e2648a87d	ArmFull.Functions.X_set
+ArmFull.Functions.GPCCR_EL3_SysRegWrite_34a621e690dc851f	ArmFull.Functions.__set_GPCCR_EL3 ArmFull.Functions.X_read
+ArmFull.Functions.GPTBR_EL3_SysRegRead_fe0f38a8cd7c60a9	ArmFull.Functions.X_set
+ArmFull.Functions.GPTBR_EL3_SysRegWrite_6f7a8066a1cb6176	ArmFull.Functions.X_read
+ArmFull.Functions.GPTTLBLookup	ArmFull.Functions.__UNKNOWN_GPTTLBLine
+ArmFull.Functions.GetPSRFromPSTATE	ArmFull.Functions.HaveBTIExt ArmFull.Functions.HaveDITExt ArmFull.Functions.HavePANExt ArmFull.Functions.UsingAArch32 ArmFull.Functions.HaveGCS ArmFull.Functions.HaveSSBSExt ArmFull.Functions.HaveUAOExt ArmFull.Functions.HaveMTEExt ArmFull.Functions.HaveFeatNMI
+ArmFull.Functions.ICC_SRE_EL3_SysRegRead_7a177b6c72e9cd7e	ArmFull.Functions.X_set
+ArmFull.Functions.ICC_SRE_EL3_SysRegWrite_b650b212ede313fc	ArmFull.Functions.X_read
+ArmFull.Functions.ImpDefBool	ArmFull.Functions.HaveStatisticalProfilingv1p2 ArmFull.Functions.HasArchVersion ArmFull.Functions.HighestEL
+ArmFull.Functions.ImplementedSMEVectorLength	ArmFull.Functions.MaxImplementedSVL ArmFull.Functions.IsPow2
+ArmFull.Functions.ImplementedSVEVectorLength	ArmFull.Functions.IsPow2 ArmFull.Functions.MaxImplementedVL
+ArmFull.Functions.InitFeatureImpl	ArmFull.Functions.C27cEnsureDebugConfig
+ArmFull.Functions.IsHighestEL	ArmFull.Functions.HighestEL
+ArmFull.Functions.MAIR2_EL3_SysRegRead_06e8ce86a19999af	ArmFull.Functions.X_set
+ArmFull.Functions.MAIR2_EL3_SysRegWrite_47b59b09cadb288b	ArmFull.Functions.X_read
+ArmFull.Functions.MAIR_EL3_SysRegRead_3a3602f6f0c9e03f	ArmFull.Functions.X_set
+ArmFull.Functions.MAIR_EL3_SysRegWrite_77100e09b4275a77	ArmFull.Functions.X_read
+ArmFull.Functions.MDCR_EL3_SysRegRead_fa75e32e1a0e4d27	ArmFull.Functions.X_set
+ArmFull.Functions.MDCR_EL3_SysRegWrite_83616ee112453f2c	ArmFull.Functions.X_read
+ArmFull.Functions.MECIDR_EL2_SysRegRead_22d6791638dc141a	ArmFull.Functions.X_set
+ArmFull.Functions.MECID_RL_A_EL3_SysRegRead_50a71cb28bab1988	ArmFull.Functions.X_set
+ArmFull.Functions.MECID_RL_A_EL3_SysRegWrite_be910360ddec275a	ArmFull.Functions.X_read
+ArmFull.Functions.MFAR_EL3_SysRegRead_6520d659502d749b	ArmFull.Functions.X_set
+ArmFull.Functions.MFAR_EL3_SysRegWrite_036c1c3c4a295873	ArmFull.Functions.X_read
+ArmFull.Functions.MPAM3_EL3_SysRegRead_2770962b9f8f46c1	ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.X_set
+ArmFull.Functions.MPAM3_EL3_SysRegWrite_350da3ad09fd23ed	ArmFull.Functions.__set_MPAM3_EL3 ArmFull.Functions.X_read
+ArmFull.Functions.MPAMisEnabled	ArmFull.Functions.MPAM1_EL1_read ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.HighestEL
+ArmFull.Functions.NZCV_SysRegRead_66dd3f91dc048279	ArmFull.Functions.X_set
+ArmFull.Functions.NZCV_SysRegWrite_a24ec14709a57410	ArmFull.Functions.X_read
+ArmFull.Functions.NumContextAwareBreakpointsImplemented	ArmFull.Functions.C27cEnsureDebugConfig
+ArmFull.Functions.PAN_SysRegRead_ffa7ce033244778f	ArmFull.Functions.X_set
+ArmFull.Functions.PAN_SysRegWrite_2264c0f921011765	ArmFull.Functions.X_read
+ArmFull.Functions.PIR_EL3_SysRegRead_1dc2ca24d5a22e66	ArmFull.Functions.X_set
+ArmFull.Functions.PIR_EL3_SysRegWrite_159b4ed98919a7a7	ArmFull.Functions.X_read
+ArmFull.Functions.PMUEvent__2	ArmFull.Functions.HavePMUv3 ArmFull.Functions.UsingAArch32 ArmFull.Functions.PMEVTYPER_read
+ArmFull.Functions.PM_SysRegRead_801ea1615b4051f7	ArmFull.Functions.X_set
+ArmFull.Functions.PM_SysRegWrite_b080c52627d6ad22	ArmFull.Functions.X_read
+ArmFull.Functions.POR_EL3_SysRegRead_dd4204e711df2c15	ArmFull.Functions.X_set
+ArmFull.Functions.POR_EL3_SysRegWrite_09c8bd91786b4cc2	ArmFull.Functions.X_read
+ArmFull.Functions.PhysicalOffsetIsValid	ArmFull.Functions.HaveEL ArmFull.Functions.EffectiveSCR_EL3_RW ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveECVExt
+ArmFull.Functions.S2CombineS1MemAttrs	ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.HaveMTEPermExt ArmFull.Functions.S2MemTagType ArmFull.Functions.S2CombineS1AttrHints
+ArmFull.Functions.S2DecodeMemAttrs	ArmFull.Functions.S2DecodeCacheability ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.HaveMTEPermExt ArmFull.Functions.DecodeShareability ArmFull.Functions.DecodeDevice
+ArmFull.Functions.SCR_EL3_SysRegRead_b8dcdb7a98ef0967	ArmFull.Functions.X_set ArmFull.Functions.__get_SCR_EL3
+ArmFull.Functions.SCR_EL3_SysRegWrite_b664c319973b52d6	ArmFull.Functions.X_read
+ArmFull.Functions.SCTLR2_EL3_SysRegRead_87ae87d52be38631	ArmFull.Functions.X_set
+ArmFull.Functions.SCTLR2_EL3_SysRegWrite_78fc138b1a53fb7d	ArmFull.Functions.X_read
+ArmFull.Functions.SCTLR_EL3_SysRegRead_6ae2b7096922ae74	ArmFull.Functions.X_set
+ArmFull.Functions.SCTLR_EL3_SysRegWrite_5a24dde2d7f68746	ArmFull.Functions.X_read
+ArmFull.Functions.SCXTNUM_EL3_SysRegRead_ad99c3bb5365f4d5	ArmFull.Functions.X_set
+ArmFull.Functions.SCXTNUM_EL3_SysRegWrite_5070eac7134cb9ba	ArmFull.Functions.X_read
+ArmFull.Functions.SDER32_EL3_SysRegRead_e8c9baf258d1c833	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.X_set ArmFull.Functions.HaveEL ArmFull.Functions.SDER32_EL3_read
+ArmFull.Functions.SDER32_EL3_SysRegWrite_b1dc0570bf04f2cb	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveEL ArmFull.Functions.SDER32_EL3_write ArmFull.Functions.X_read
+ArmFull.Functions.SPEResetSampleStorage	ArmFull.Functions.__IMPDEF_bits
+ArmFull.Functions.SPMACCESSR_EL3_SysRegRead_04a853a73f22109c	ArmFull.Functions.X_set
+ArmFull.Functions.SPMACCESSR_EL3_SysRegWrite_01596d02a5af2d0d	ArmFull.Functions.X_read
+ArmFull.Functions.SPMROOTCR_EL3_SysRegRead_cc1acadd5685fbb1	ArmFull.Functions.X_set
+ArmFull.Functions.SPMROOTCR_EL3_SysRegWrite_0baeba57352c9f52	ArmFull.Functions.X_read
+ArmFull.Functions.SPSR_EL3_SysRegRead_df09fc431da6e372	ArmFull.Functions.X_set
+ArmFull.Functions.SPSR_read	ArmFull.Functions.Unreachable ArmFull.Functions.UsingAArch32 ArmFull.Functions.SPSR_svc_read ArmFull.Functions.SPSR_hyp_read
+ArmFull.Functions.SPSR_set	ArmFull.Functions.SPSR_svc_write ArmFull.Functions.Unreachable ArmFull.Functions.SPSR_hyp_write ArmFull.Functions.UsingAArch32 ArmFull.Functions.SPSR_svc_read ArmFull.Functions.SPSR_hyp_read
+ArmFull.Functions.SPSel_SysRegRead_40cc9773567bb9cf	ArmFull.Functions.X_set
+ArmFull.Functions.SPSel_SysRegWrite_0f30d004facde41d	ArmFull.Functions.X_read
+ArmFull.Functions.SP_EL0_SysRegRead_83d763503fa7e549	ArmFull.Functions.X_set
+ArmFull.Functions.SP_EL0_SysRegWrite_eb3954d261630177	ArmFull.Functions.X_read
+ArmFull.Functions.SP_EL2_SysRegRead_d604bd0fb0757c08	ArmFull.Functions.X_set
+ArmFull.Functions.SP_EL2_SysRegWrite_ff905d2134243823	ArmFull.Functions.X_read
+ArmFull.Functions.SSBS_SysRegRead_2e7b32f98c2852d5	ArmFull.Functions.X_set
+ArmFull.Functions.SSBS_SysRegWrite_9913e9eaee3498e8	ArmFull.Functions.X_read
+ArmFull.Functions.SetResetVector	ArmFull.Functions.HaveEL ArmFull.Functions.HaveAArch64 ArmFull.Functions.HighestEL
+ArmFull.Functions.ShiftReg	ArmFull.Functions.X_read
+ArmFull.Functions.TCO_SysRegRead_fec6636824256193	ArmFull.Functions.X_set
+ArmFull.Functions.TCO_SysRegWrite_ad1525aaa3fbe60d	ArmFull.Functions.X_read
+ArmFull.Functions.TCR_EL3_SysRegRead_0d04522059172f43	ArmFull.Functions.X_set
+ArmFull.Functions.TCR_EL3_SysRegWrite_7cd20b115677d482	ArmFull.Functions.X_read
+ArmFull.Functions.TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c	ArmFull.Functions.X_set
+ArmFull.Functions.TFSR_EL3_SysRegWrite_f3f90e5ae77101da	ArmFull.Functions.X_read
+ArmFull.Functions.TLBIRange	ArmFull.Functions.Unreachable ArmFull.Functions.HasLargeAddress
+ArmFull.Functions.TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472	ArmFull.Functions.AArch64_TLBI_PAALL
+ArmFull.Functions.TLBI_PAALL_SysOpsWrite_30c81768c02bd90b	ArmFull.Functions.AArch64_TLBI_PAALL
+ArmFull.Functions.TLBI_RPALOS_SysOpsWrite_a11d11817d32a6eb	ArmFull.Functions.AArch64_TLBI_RPA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RPAOS_SysOpsWrite_a15697b49d6ed58f	ArmFull.Functions.AArch64_TLBI_RPA ArmFull.Functions.X_read
+ArmFull.Functions.TPIDR_EL3_SysRegRead_165fa3219105298e	ArmFull.Functions.X_set
+ArmFull.Functions.TPIDR_EL3_SysRegWrite_ea00df52cbaac80c	ArmFull.Functions.X_read
+ArmFull.Functions.TTBR0_EL3_SysRegRead_b3013f97ed37beea	ArmFull.Functions.X_set
+ArmFull.Functions.TTBR0_EL3_SysRegWrite_3f52a3edf2b13467	ArmFull.Functions.X_read
+ArmFull.Functions.ThisInstrAddr	ArmFull.Functions.UsingAArch32
+ArmFull.Functions.UAO_SysRegRead_4c61cdd9d285c8cc	ArmFull.Functions.X_set
+ArmFull.Functions.UAO_SysRegWrite_3265e241e210a049	ArmFull.Functions.X_read
+ArmFull.Functions.VBAR_EL3_SysRegRead_1921cc85b07f3896	ArmFull.Functions.X_set
+ArmFull.Functions.VBAR_EL3_SysRegWrite_a4ea3bd6f4a6393d	ArmFull.Functions.X_read
+ArmFull.Functions.WalkMemAttrs	ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.DecodeShareability ArmFull.Functions.DecodeSDFAttr
+ArmFull.Functions.__IMPDEF_MemoryAttributes	ArmFull.Functions.__UNKNOWN_MemoryAttributes
+ArmFull.Functions.__UNKNOWN_AccessDescriptor	ArmFull.Functions.undefined_AccessDescriptor
+ArmFull.Functions.__UNKNOWN_TTWState	ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.__set_MPAM1_EL1	ArmFull.Functions.MPAM1_EL1_read ArmFull.Functions.HaveEL ArmFull.Functions.MPAM1_EL1_write
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_carry	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_immediate	ArmFull.Functions.X_set ArmFull.Functions.SP_read ArmFull.Functions.SP_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_address_pc_rel	ArmFull.Functions.X_set ArmFull.Functions.PC_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_cnt	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_div	ArmFull.Functions.asl_Int ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_smax_imm	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64	ArmFull.Functions.asl_Int ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi	ArmFull.Functions.asl_Int ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress	ArmFull.Functions.X_set ArmFull.Functions.SP_read ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags	ArmFull.Functions.X_set ArmFull.Functions.SP_read ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_rbit	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_rev	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_unary_abs	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_unary_cnt	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_unary_ctz	ArmFull.Functions.X_set ArmFull.Functions.BitReverse ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_bitfield	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_conditional_compare_immediate	ArmFull.Functions.ConditionHolds ArmFull.Functions.SPESampleAddOpOther ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_conditional_compare_register	ArmFull.Functions.ConditionHolds ArmFull.Functions.SPESampleAddOpOther ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_conditional_select	ArmFull.Functions.ConditionHolds ArmFull.Functions.X_set ArmFull.Functions.SPESampleAddOpOther ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_crc	ArmFull.Functions.X_set ArmFull.Functions.BitReverse ArmFull.Functions.X_read ArmFull.Functions.Poly32Mod2
+ArmFull.Functions.execute_aarch64_instrs_integer_flags_rmif	ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_flags_setf	ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_ins_ext_extract_immediate	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_ins_ext_insert_movewide	ArmFull.Functions.X_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_logical_immediate	ArmFull.Functions.X_set ArmFull.Functions.SP_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_tags_mcinserttagmask	ArmFull.Functions.X_set ArmFull.Functions.SP_read ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_memory_single_general_range	ArmFull.Functions.SP_read ArmFull.Functions.X_read
+ArmFull.Functions.getNumBreakpoints	ArmFull.Functions.C27cEnsureDebugConfig
+ArmFull.Functions.getNumCtxBreakpoints	ArmFull.Functions.C27cEnsureDebugConfig
+ArmFull.Functions.getNumWatchpoints	ArmFull.Functions.C27cEnsureDebugConfig
+ArmFull.Functions.undefined_FaultRecord	ArmFull.Functions.undefined_AccessDescriptor ArmFull.Functions.undefined_GPCFRecord ArmFull.Functions.undefined_FullAddress ArmFull.Functions.undefined_ErrorState ArmFull.Functions.undefined_Fault
+ArmFull.Functions.undefined_TLBRecord	ArmFull.Functions.undefined_TLBContext ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch32_CommonFaultStatus	ArmFull.Functions.IsAsyncAbort__1 ArmFull.Functions.IsExternalAbort__1 ArmFull.Functions.EncodeLDFSC ArmFull.Functions.AArch32_PEErrorState ArmFull.Functions.HaveRASExt ArmFull.Functions.EncodeSDFSC ArmFull.Functions.AArch32_EncodeAsyncErrorSyndrome
+ArmFull.Functions.AArch32_DefaultTEXDecode	ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.ConstrainUnpredictableBits ArmFull.Functions.DecodeSDFAttr ArmFull.Functions.Unreachable ArmFull.Functions.__IMPDEF_MemoryAttributes
+ArmFull.Functions.AArch32_PARFaultStatusLD	ArmFull.Functions.EncodeLDFSC
+ArmFull.Functions.AArch64_PARFaultStatus	ArmFull.Functions.EncodeLDFSC
+ArmFull.Functions.AArch64_S2InitialTTWState	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.WalkMemAttrs ArmFull.Functions.AArch64_S2StartLevel ArmFull.Functions.AArch64_S2TTBaseAddress ArmFull.Functions.VTTBR_EL2_read ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch64_S2NextWalkStateLeaf	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.AArch64_S2ApplyOutputPerms ArmFull.Functions.S2DecodeMemAttrs ArmFull.Functions.AArch64_S2ApplyFWBMemAttrs ArmFull.Functions.AArch64_ContiguousBit ArmFull.Functions.AArch64_LeafBase ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch64_SS2InitialTTWState	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.WalkMemAttrs ArmFull.Functions.AArch64_S2StartLevel ArmFull.Functions.AArch64_S2TTBaseAddress ArmFull.Functions.VTTBR_EL2_read ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch64_TLBI_RIPAS2	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.Unreachable ArmFull.Functions.TLBIRange
+ArmFull.Functions.AArch64_TLBI_RVA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.TLBIRange
+ArmFull.Functions.AArch64_TLBI_RVAA	ArmFull.Functions.TLBI ArmFull.Functions.undefined_TLBIRecord ArmFull.Functions.TLBIRange
+ArmFull.Functions.AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMCR_EL0_SysRegWrite_6a9019dd97aa8af1	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e	ArmFull.Functions.IsHighestEL ArmFull.Functions.AMEVCNTR0_EL0_set ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_a28bd21dde7b55b6	ArmFull.Functions.IsHighestEL ArmFull.Functions.AMEVCNTR0_EL0_set ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_ca5a4224a458ea03	ArmFull.Functions.IsHighestEL ArmFull.Functions.AMEVCNTR0_EL0_set ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed	ArmFull.Functions.IsHighestEL ArmFull.Functions.AMEVCNTR0_EL0_set ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_2cb2cddc132a8d44	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_3743486d55da4508	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_44cf3260f4372341	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_4a152435dd65137a	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_5139d9a03c76c81b	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_59bacd045e260141	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_6bd5d306c662d714	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_887d0ce81624d210	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_909b4a89534d73e1	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_f1dd22a5ecbcbc6b	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.AlignmentFault	ArmFull.Functions.undefined_FaultRecord ArmFull.Functions.GPCNoFault
+ArmFull.Functions.CNTFRQ_EL0_SysRegWrite_f59bce36e5e3ca32	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.DebugWriteFault	ArmFull.Functions.Unreachable ArmFull.Functions.EncodeLDFSC ArmFull.Functions.HaveRME
+ArmFull.Functions.ExclusiveFault	ArmFull.Functions.undefined_FaultRecord ArmFull.Functions.GPCNoFault
+ArmFull.Functions.GetTimestamp	ArmFull.Functions.PhysicalCountInt ArmFull.Functions.__IMPDEF_bits ArmFull.Functions.PhysicalOffsetIsValid
+ArmFull.Functions.ImpDefInt	ArmFull.Functions.getNumWatchpoints ArmFull.Functions.getNumCtxBreakpoints ArmFull.Functions.getNumBreakpoints
+ArmFull.Functions.InITBlock	ArmFull.Functions.CurrentInstrSet
+ArmFull.Functions.NoFault	ArmFull.Functions.undefined_FaultRecord ArmFull.Functions.GPCNoFault ArmFull.Functions.__UNKNOWN_AccessDescriptor
+ArmFull.Functions.NoFault__1	ArmFull.Functions.undefined_FaultRecord ArmFull.Functions.GPCNoFault
+ArmFull.Functions.RMR_EL1_SysRegRead_9adb359c4ff7cc32	ArmFull.Functions.X_set ArmFull.Functions.IsHighestEL
+ArmFull.Functions.RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.RMR_EL3_SysRegRead_412ca53e076c7a6e	ArmFull.Functions.X_set ArmFull.Functions.IsHighestEL
+ArmFull.Functions.RMR_EL3_SysRegWrite_d2303115883d7964	ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read
+ArmFull.Functions.RVBAR_EL1_SysRegRead_c839c12def98ebc4	ArmFull.Functions.X_set ArmFull.Functions.IsHighestEL
+ArmFull.Functions.RVBAR_EL3_SysRegRead_d57b9abefb0ea569	ArmFull.Functions.X_set ArmFull.Functions.IsHighestEL
+ArmFull.Functions.S1DecodeMemAttrs	ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.DecodeShareability ArmFull.Functions.C27bMAIR ArmFull.Functions.HaveFeatXS ArmFull.Functions.S1ConstrainUnpredictableRESMAIR ArmFull.Functions.DecodeDevice ArmFull.Functions.DecodeLDFAttr ArmFull.Functions.HaveMTE2Ext
+ArmFull.Functions.SPSRWriteByInstr	ArmFull.Functions.SPSR_read ArmFull.Functions.SPSR_set
+ArmFull.Functions.SelectInstrSet	ArmFull.Functions.CurrentInstrSet
+ArmFull.Functions.UsePrimarySpaceEL2	ArmFull.Functions.MPAMisEnabled ArmFull.Functions.MPAM3_EL3_read
+ArmFull.Functions.__IMPDEF_boolean	ArmFull.Functions.ImpDefBool
+ArmFull.Functions.__UNKNOWN_FaultRecord	ArmFull.Functions.undefined_FaultRecord
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg	ArmFull.Functions.ExtendReg ArmFull.Functions.X_set ArmFull.Functions.SP_read ArmFull.Functions.SP_set ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg	ArmFull.Functions.X_set ArmFull.Functions.ShiftReg ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_logical_shiftedreg	ArmFull.Functions.X_set ArmFull.Functions.ShiftReg ArmFull.Functions.X_read
+ArmFull.Functions.execute_aarch64_instrs_integer_shift_variable	ArmFull.Functions.X_set ArmFull.Functions.ShiftReg ArmFull.Functions.X_read
+ArmFull.Functions.undefined_AddressDescriptor	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.undefined_MemoryAttributes ArmFull.Functions.undefined_FaultRecord ArmFull.Functions.undefined_TLBContext
+ArmFull.Functions.undefined_TLBLine	ArmFull.Functions.undefined_TLBRecord
+ArmFull.Functions.AArch32_AutoGen_ArchitectureReset__seg3	ArmFull.Functions.EDSCR_read ArmFull.Functions.EDSCR_write ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch32_EL2Enabled	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch32_FaultSyndrome	ArmFull.Functions.IsAsyncAbort__1 ArmFull.Functions.IsExternalSyncAbort__1 ArmFull.Functions.IsExternalAbort__1 ArmFull.Functions.EncodeLDFSC ArmFull.Functions.__UNKNOWN_bit ArmFull.Functions.AArch32_PEErrorState ArmFull.Functions.HaveRASExt ArmFull.Functions.IsSecondStage ArmFull.Functions.AArch32_EncodeAsyncErrorSyndrome ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_ContiguousBitFaults	ArmFull.Functions.ContiguousSize ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_HaveS1TG	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_S1DirectBasePermissions	ArmFull.Functions.HavePANExt ArmFull.Functions.undefined_S1AccessControls ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_S1TxSZFaults	ArmFull.Functions.Have52BitVAExt ArmFull.Functions.AArch64_S1MinTxSZ ArmFull.Functions.AArch64_MaxTxSZ ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_6269036dfbd59a24	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_7e132038a6af9b7c	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_85fbd4e6563d2700	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_8b9bd86620491fc7	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_a9e61442f4e1c8cd	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_bc02f6fe6d8b784f	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_be5c5b889ae5d0cb	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_c43b886db277fa04	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_e549f9ca48c70852	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_ed2615d4120abbd7	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_f55a7574a9b217fe	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_f744e58350c3c492	ArmFull.Functions.IsG1ActivityMonitorImplemented ArmFull.Functions.IsHighestEL ArmFull.Functions.X_read ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.BRBEBranchOnISB	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.CPYFOptionA	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.CPYOptionA	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.CheckTransactionalSystemAccess	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.ConditionSyndrome	ArmFull.Functions.AArch32_CurrentCond ArmFull.Functions.ConditionHolds ArmFull.Functions.UsingAArch32 ArmFull.Functions.ConstrainUnpredictableBool ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.CreateAddressDescriptor	ArmFull.Functions.NoFault ArmFull.Functions.undefined_AddressDescriptor
+ArmFull.Functions.CreateFaultyAddressDescriptor	ArmFull.Functions.undefined_AddressDescriptor
+ArmFull.Functions.DBGDTR_EL0_read__1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.DBGDTR_EL0_write	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.DCInstNeedsTranslation	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.DebugWriteExternalAbort	ArmFull.Functions.Unreachable ArmFull.Functions.NoFault ArmFull.Functions.EncodeLDFSC ArmFull.Functions.HaveRASExt ArmFull.Functions.HaveRME ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.EL3SDDUndefPriority	ArmFull.Functions.EDSCR_read ArmFull.Functions.Halted ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.GetPendingPhysicalSError	ArmFull.Functions.__UNKNOWN_FaultRecord ArmFull.Functions.GPCNoFault
+ArmFull.Functions.ICInstNeedsTranslation	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.InsertIESBBeforeException	ArmFull.Functions.HaveIESB ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.IsSErrorEdgeTriggered	ArmFull.Functions.HaveDoubleFaultExt ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.IsSecureBelowEL3	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.SCR_GEN_read ArmFull.Functions.HaveAArch64 ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.JMCR_SysRegWrite32_5cdfe87c581e3185	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.JOSCR_SysRegWrite32_88e20b8662c98b9c	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.MemHasTransactionalAccess	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.NonSecureOnlyImplementation	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.SETGOptionA	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.SETOptionA	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.SPESetDataPhysicalAddress	ArmFull.Functions.Unreachable ArmFull.Functions.HaveMTE2Ext ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.SecureOnlyImplementation	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__IMPDEF_integer	ArmFull.Functions.ImpDefInt
+ArmFull.Functions.__UNKNOWN_AddressDescriptor	ArmFull.Functions.undefined_AddressDescriptor
+ArmFull.Functions.__UNKNOWN_TLBLine	ArmFull.Functions.undefined_TLBLine
+ArmFull.Functions.__get_FPCR	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_FPEXC32_EL2	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_FPSCR	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_HSCTLR	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_PMCR	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_PMCR_EL0	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_PMSDSFR_EL1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_PMSEVFR_EL1	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_PMSNEVFR_EL1	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_SCTLR	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_SCTLR_EL1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_SCTLR_NS	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__get_SCTLR_S	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_FPCR	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_FPEXC32_EL2	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_HSCTLR	ArmFull.Functions.HSCTLR_read ArmFull.Functions.HSCTLR_write ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_PMSNEVFR_EL1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_PMSSCR_EL1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_SCTLR_EL1	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_SCTLR_EL2	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_SCTLR_NS	ArmFull.Functions.SCTLR_NS_read ArmFull.Functions.SCTLR_NS_write ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.__set_SCTLR_S	ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.decode_aarch32_instrs_CSDB_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_CSDB_Op_A_txt ArmFull.Functions.InITBlock ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_PSSBB_T1enc_A_txt	ArmFull.Functions.InITBlock ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SB_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SB_Op_A_txt ArmFull.Functions.InITBlock ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_SETPAN_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_SETPAN_Op_A_txt ArmFull.Functions.InITBlock ArmFull.Functions.HavePANExt
+ArmFull.Functions.decode_aarch32_instrs_SSBB_T1enc_A_txt	ArmFull.Functions.InITBlock ArmFull.Functions.execute_aarch32_instrs_SSBB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_TSB_T1enc_A_txt	ArmFull.Functions.InITBlock ArmFull.Functions.HaveSelfHostedTrace ArmFull.Functions.ConditionPassed ArmFull.Functions.EndOfInstruction
+ArmFull.Functions.AArch32_AbortSyndrome	ArmFull.Functions.ExceptionSyndrome ArmFull.Functions.AArch32_FaultSyndrome ArmFull.Functions.IPAValid
+ArmFull.Functions.AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.NonSecureOnlyImplementation
+ArmFull.Functions.AArch32_SystemAccessTrapSyndrome	ArmFull.Functions.ExceptionSyndrome ArmFull.Functions.Unreachable ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.undefined_ExceptionRecord ArmFull.Functions.ConditionSyndrome
+ArmFull.Functions.AArch64_AArch32SystemAccessTrapSyndrome	ArmFull.Functions.ExceptionSyndrome ArmFull.Functions.Unreachable ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.undefined_ExceptionRecord ArmFull.Functions.ConditionSyndrome ArmFull.Functions.LookUpRIndex
+ArmFull.Functions.AArch64_BlockBBMSupportLevel	ArmFull.Functions.HaveBlockBBM ArmFull.Functions.__IMPDEF_integer ArmFull.Functions.__UNKNOWN_integer
+ArmFull.Functions.AArch64_HaveS2TG	ArmFull.Functions.HaveGTGExt ArmFull.Functions.AArch64_HaveS1TG ArmFull.Functions.HaveEL ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_PACEffectiveTxSZ	ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.AArch64_S1TxSZFaults ArmFull.Functions.AArch64_S1MinTxSZ ArmFull.Functions.AArch64_MaxTxSZ
+ArmFull.Functions.AArch64_PAMax	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.AArch64_S1DecodeTG0	ArmFull.Functions.AArch64_HaveS1TG ArmFull.Functions.__IMPDEF_bits ArmFull.Functions.undefined_TGx
+ArmFull.Functions.AArch64_S1DecodeTG1	ArmFull.Functions.AArch64_HaveS1TG ArmFull.Functions.__IMPDEF_bits ArmFull.Functions.undefined_TGx
+ArmFull.Functions.AArch64_SystemAccessTrapSyndrome	ArmFull.Functions.ExceptionSyndrome ArmFull.Functions.ThisInstr ArmFull.Functions.Unreachable ArmFull.Functions.undefined_ExceptionRecord ArmFull.Functions.ConditionSyndrome
+ArmFull.Functions.ELUsingAArch32	ArmFull.Functions.ELStateUsingAArch32 ArmFull.Functions.IsSecureBelowEL3
+ArmFull.Functions.ELUsingAArch32K	ArmFull.Functions.IsSecureBelowEL3 ArmFull.Functions.ELStateUsingAArch32K
+ArmFull.Functions.ExternalSecureInvasiveDebugEnabled	ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveEL ArmFull.Functions.ExternalInvasiveDebugEnabled
+ArmFull.Functions.FPCR_read	ArmFull.Functions.__get_FPCR
+ArmFull.Functions.FPSCR_read	ArmFull.Functions.__get_FPSCR ArmFull.Functions.FPSCR_read__1
+ArmFull.Functions.GetBRBENumRecords	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.GetNumEventCounters	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.HaveSecureState	ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.HaveRME
+ArmFull.Functions.MaxBlockSizeCopiedBytes	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.NumBreakpointsImplemented	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.NumWatchpointsImplemented	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.S1TLBLookup	ArmFull.Functions.__UNKNOWN_TLBLine
+ArmFull.Functions.S2TLBLookup	ArmFull.Functions.__UNKNOWN_TLBLine
+ArmFull.Functions.SPEGetDataSourcePayloadSize	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.SPEGetEventsPayloadSize	ArmFull.Functions.__IMPDEF_integer
+ArmFull.Functions.AArch64_BlockDescSupported	ArmFull.Functions.AArch64_PAMax
+ArmFull.Functions.AArch64_BlocknTFaults	ArmFull.Functions.HaveBlockBBM ArmFull.Functions.AArch64_BlockBBMSupportLevel ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_PhysicalAddressSize	ArmFull.Functions.AArch64_PAMax ArmFull.Functions.Have52BitPAExt ArmFull.Functions.Have56BitPAExt ArmFull.Functions.Have52BitIPAAndPASpaceExt
+ArmFull.Functions.AArch64_S1TTWParamsEL3	ArmFull.Functions.AArch64_HaveHPDExt ArmFull.Functions.HavePACExt ArmFull.Functions.HaveAccessFlagUpdateExt ArmFull.Functions.HaveS1PIExt ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveFeatMEC ArmFull.Functions.HaveTHExt ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveDirtyBitModifierExt ArmFull.Functions.HaveRME ArmFull.Functions.undefined_S1TTWParams ArmFull.Functions.AArch64_S1DecodeTG0 ArmFull.Functions.HaveMTE4Ext ArmFull.Functions.HaveAccessFlagUpdateForTableExt ArmFull.Functions.HaveAIEExt
+ArmFull.Functions.AArch64_S2CheckPermissions	ArmFull.Functions.AArch64_S2ComputePermissions ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HaveGCS ArmFull.Functions.ConstrainUnpredictable ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_S2DecodeTG0	ArmFull.Functions.__IMPDEF_bits ArmFull.Functions.AArch64_HaveS2TG ArmFull.Functions.undefined_TGx
+ArmFull.Functions.AArch64_S2InvalidSL	ArmFull.Functions.AArch64_PAMax ArmFull.Functions.HaveSmallTranslationTableExt
+ArmFull.Functions.AArch64_S2MinTxSZ	ArmFull.Functions.AArch64_PAMax ArmFull.Functions.Have52BitPAExt
+ArmFull.Functions.BFMulH	ArmFull.Functions.BFUnpack ArmFull.Functions.BFRound ArmFull.Functions.FPDefaultNaN__1 ArmFull.Functions.undefined_FPType ArmFull.Functions.FPCR_read ArmFull.Functions.FPZero ArmFull.Functions.FPInfinity
+ArmFull.Functions.BRB_IALL	ArmFull.Functions.GetBRBENumRecords
+ArmFull.Functions.C27bReservedControl	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.HaveRME ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveSecureState
+ArmFull.Functions.ClearPendingVirtualSError	ArmFull.Functions.HCR_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HCR_write
+ArmFull.Functions.ContextMatchingBreakpointRange	ArmFull.Functions.NumContextAwareBreakpointsImplemented ArmFull.Functions.NumBreakpointsImplemented
+ArmFull.Functions.DebugTargetFrom	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HCR_read ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HDCR_read ArmFull.Functions.HaveAArch64
+ArmFull.Functions.DoubleLockStatus	ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HaveDoubleLock ArmFull.Functions.DBGPRCR_read ArmFull.Functions.DBGOSDLR_read ArmFull.Functions.Halted
+ArmFull.Functions.EffectiveSCR_EL3_NS	ArmFull.Functions.HaveEL ArmFull.Functions.HaveSecureState
+ArmFull.Functions.ExternalRootInvasiveDebugEnabled	ArmFull.Functions.ExternalRealmInvasiveDebugEnabled ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.ExternalSecureInvasiveDebugEnabled ArmFull.Functions.HaveRME ArmFull.Functions.ExternalInvasiveDebugEnabled
+ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled	ArmFull.Functions.ExternalNoninvasiveDebugEnabled ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveNoninvasiveDebugAuth ArmFull.Functions.HaveEL ArmFull.Functions.ExternalSecureInvasiveDebugEnabled
+ArmFull.Functions.FPAdd_BF16	ArmFull.Functions.BFUnpack ArmFull.Functions.BFRound ArmFull.Functions.FPDefaultNaN__1 ArmFull.Functions.undefined_FPType ArmFull.Functions.FPCR_read ArmFull.Functions.FPZero ArmFull.Functions.FPInfinity
+ArmFull.Functions.FPDefaultNaN	ArmFull.Functions.FPDefaultNaN__1 ArmFull.Functions.FPCR_read
+ArmFull.Functions.GPCRegistersConsistent	ArmFull.Functions.AArch64_PAMax ArmFull.Functions.DecodePPS
+ArmFull.Functions.IsSecureEL2Enabled	ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.IsVirtualSErrorPending	ArmFull.Functions.HCR_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.PMUCounterIsHyp	ArmFull.Functions.HaveEL ArmFull.Functions.HaveFeatHPMN0 ArmFull.Functions.ConstrainUnpredictableBool ArmFull.Functions.HDCR_read ArmFull.Functions.GetNumEventCounters ArmFull.Functions.HaveAArch64
+ArmFull.Functions.RegimeUsingAArch32	ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.UpdateBranchRecordBuffer	ArmFull.Functions.GetBRBENumRecords
+ArmFull.Functions.AArch64_DecodeDescriptorType	ArmFull.Functions.AArch64_BlockDescSupported ArmFull.Functions.undefined_DescriptorType
+ArmFull.Functions.AArch64_GenerateDebugExceptionsFrom	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.DoubleLockStatus ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.Halted ArmFull.Functions.SDER32_EL3_read
+ArmFull.Functions.AArch64_OAOutOfRange	ArmFull.Functions.AArch64_PhysicalAddressSize
+ArmFull.Functions.AArch64_S2TxSZFaults	ArmFull.Functions.Have52BitPAExt ArmFull.Functions.AArch64_S2MinTxSZ ArmFull.Functions.AArch64_MaxTxSZ ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.C27bConstrainControl	ArmFull.Functions.C27bReservedControl ArmFull.Functions.C27bSelect
+ArmFull.Functions.EL2Enabled	ArmFull.Functions.HaveEL ArmFull.Functions.SCR_GEN_read ArmFull.Functions.IsSecureEL2Enabled
+ArmFull.Functions.ELFromM32	ArmFull.Functions.EffectiveSCR_EL3_NS ArmFull.Functions.BadMode ArmFull.Functions.HaveEL ArmFull.Functions.EffectiveSCR_EL3_NSE ArmFull.Functions.SCR_GEN_read ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.HaveRME ArmFull.Functions.HaveAArch64
+ArmFull.Functions.IsContextMatchingBreakpoint	ArmFull.Functions.ContextMatchingBreakpointRange
+ArmFull.Functions.PMUOverflowCondition	ArmFull.Functions.HavePMUv3ICNTR ArmFull.Functions.PMOVSR_read ArmFull.Functions.PMUCounterIsHyp ArmFull.Functions.HDCR_read ArmFull.Functions.PMCR_read ArmFull.Functions.PMCNTENCLR_read ArmFull.Functions.GetNumEventCounters ArmFull.Functions.HaveAArch64 ArmFull.Functions.PMINTENCLR_read
+ArmFull.Functions.ProfilingBufferOwner	ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.ConstrainUnpredictableBits ArmFull.Functions.HaveEL ArmFull.Functions.undefined_SecurityState ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.HaveRME
+ArmFull.Functions.AArch32_GeneralExceptionsToAArch64	ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled
+ArmFull.Functions.AArch32_GenerateDebugExceptionsFrom	ArmFull.Functions.DBGOSLSR_read ArmFull.Functions.AArch64_GenerateDebugExceptionsFrom ArmFull.Functions.DebugTargetFrom ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.DoubleLockStatus ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.SDER_read ArmFull.Functions.Halted ArmFull.Functions.AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled
+ArmFull.Functions.AArch32_GetNumEventCountersAccessible	ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HaveFeatHPMN0 ArmFull.Functions.EL2Enabled ArmFull.Functions.ConstrainUnpredictableInteger ArmFull.Functions.HDCR_read ArmFull.Functions.GetNumEventCounters
+ArmFull.Functions.AArch32_WriteMode	ArmFull.Functions.ELFromM32
+ArmFull.Functions.AArch64_CheckNVCondsIfCurrentEL	ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveNVExt
+ArmFull.Functions.AArch64_GetNumEventCountersAccessible	ArmFull.Functions.HaveFeatHPMN0 ArmFull.Functions.EL2Enabled ArmFull.Functions.ConstrainUnpredictableInteger ArmFull.Functions.GetNumEventCounters
+ArmFull.Functions.AArch64_IsUnprivAccessPriv	ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveUAOExt ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.HaveNVExt
+ArmFull.Functions.AArch64_MaybeZeroRegisterUppers	ArmFull.Functions.set_R_bits ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.UsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.ConstrainUnpredictableBool
+ArmFull.Functions.AArch64_S1ApplyTablePerms	ArmFull.Functions.EL2Enabled
+ArmFull.Functions.AArch64_S1Enabled	ArmFull.Functions.EL2Enabled
+ArmFull.Functions.AArch64_isPARFormatD128	ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.EL2Enabled
+ArmFull.Functions.CheckValidStateMatch	ArmFull.Functions.HaveAArch32EL ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.C27bConstrainControl ArmFull.Functions.__UNKNOWN_bit ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.HaveRME ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveSecureState ArmFull.Functions.undefined_Constraint
+ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8	ArmFull.Functions.X_set ArmFull.Functions.EL2Enabled
+ArmFull.Functions.ELFromSPSR	ArmFull.Functions.EffectiveSCR_EL3_NS ArmFull.Functions.HaveEL ArmFull.Functions.ELFromM32 ArmFull.Functions.EffectiveSCR_EL3_NSE ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.HaveRME ArmFull.Functions.HaveAArch64 ArmFull.Functions.HaveAArch32
+ArmFull.Functions.ELIsInHost	ArmFull.Functions.Unreachable ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveVirtHostExt
+ArmFull.Functions.EffectiveMDSELR_EL1_BANK	ArmFull.Functions.HaveEL ArmFull.Functions.NumWatchpointsImplemented ArmFull.Functions.EL2Enabled ArmFull.Functions.NumBreakpointsImplemented
+ArmFull.Functions.ExtAbortToA64	ArmFull.Functions.IsDebugException ArmFull.Functions.IsExternalAbort__1 ArmFull.Functions.IsExternalSyncAbort ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.SCR_GEN_read ArmFull.Functions.HaveRASExt ArmFull.Functions.IsSecondStage
+ArmFull.Functions.HiLoPMUOverflow	ArmFull.Functions.PMUOverflowCondition
+ArmFull.Functions.InterruptPending	ArmFull.Functions.IRQPending ArmFull.Functions.IsVirtualSErrorPending ArmFull.Functions.EL2Enabled ArmFull.Functions.VirtualFIQPending ArmFull.Functions.VirtualIRQPending
+ArmFull.Functions.IsHCRXEL2Enabled	ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveFeatHCX
+ArmFull.Functions.IsSCTLR2EL2Enabled	ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveFeatSCTLR2
+ArmFull.Functions.IsTCR2EL2Enabled	ArmFull.Functions.HaveFeatTCR2 ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled
+ArmFull.Functions.IsTMEEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled
+ArmFull.Functions.MPAMisVirtual	ArmFull.Functions.EL2Enabled
+ArmFull.Functions.ProfilingBufferEnabled	ArmFull.Functions.EffectiveSCR_EL3_NS ArmFull.Functions.ProfilingBufferOwner ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_SecurityState ArmFull.Functions.HaveRME ArmFull.Functions.HaveStatisticalProfiling
+ArmFull.Functions.SecurityStateAtEL	ArmFull.Functions.EffectiveSCR_EL3_NS ArmFull.Functions.SecureOnlyImplementation ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.Unreachable ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveRME
+ArmFull.Functions.SelfHostedExtendedBPWPEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.NumWatchpointsImplemented ArmFull.Functions.EL2Enabled ArmFull.Functions.NumBreakpointsImplemented
+ArmFull.Functions.UsePrimarySpaceEL10	ArmFull.Functions.MPAMisEnabled ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.EL2Enabled
+ArmFull.Functions.VDISR_EL2_SysRegRead_07ff39acd959bbaf	ArmFull.Functions.X_set ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled ArmFull.Functions.Halted
+ArmFull.Functions.VDISR_EL2_SysRegWrite_22757a602e967277	ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled ArmFull.Functions.X_read ArmFull.Functions.Halted
+ArmFull.Functions.VMID_read	ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.Have16bitVMID ArmFull.Functions.VTTBR_EL2_read
+ArmFull.Functions.__get_ID_AA64ISAR0_EL1	ArmFull.Functions.EL2Enabled
+ArmFull.Functions.execute_aarch32_instrs_DMB_Op_A_txt	ArmFull.Functions.undefined_MBReqDomain ArmFull.Functions.HCR_read ArmFull.Functions.DataMemoryBarrier ArmFull.Functions.EL2Enabled ArmFull.Functions.undefined_MBReqTypes
+ArmFull.Functions.getMPAM_PARTID	ArmFull.Functions.MPAM1_EL1_read ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.EL2Enabled ArmFull.Functions.__UNKNOWN_PARTIDtype
+ArmFull.Functions.getMPAM_PMG	ArmFull.Functions.MPAM1_EL1_read ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.EL2Enabled ArmFull.Functions.__UNKNOWN_PMGtype
+ArmFull.Functions.AArch32_PMUSwIncrement	ArmFull.Functions.PMUEvent__2 ArmFull.Functions.HDCR_read ArmFull.Functions.PMCR_read ArmFull.Functions.AArch32_GetNumEventCountersAccessible
+ArmFull.Functions.AArch32_WriteModeByInstr	ArmFull.Functions.AArch32_WriteMode ArmFull.Functions.HCR_read ArmFull.Functions.HaveEL ArmFull.Functions.ELFromM32
+ArmFull.Functions.AArch64_ClearEventCounters	ArmFull.Functions.AArch64_GetNumEventCountersAccessible
+ArmFull.Functions.AArch64_GetS2TLBContext	ArmFull.Functions.HaveCommonNotPrivateTransExt ArmFull.Functions.EL2Enabled ArmFull.Functions.undefined_TLBContext ArmFull.Functions.VMID_read ArmFull.Functions.VTTBR_EL2_read
+ArmFull.Functions.AArch64_NSS2TTWParams	ArmFull.Functions.HaveAccessFlagUpdateExt ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.HaveStage2MemAttrControl ArmFull.Functions.HaveFeatCMOW ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.HaveTHExt ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveDirtyBitModifierExt ArmFull.Functions.HaveS2PIExt ArmFull.Functions.undefined_S2TTWParams ArmFull.Functions.VTTBR_EL2_read ArmFull.Functions.AArch64_S2DecodeTG0 ArmFull.Functions.HaveAccessFlagUpdateForTableExt
+ArmFull.Functions.AArch64_PEErrorState	ArmFull.Functions.ReportErrorAsIMPDEF ArmFull.Functions.IsExternalSyncAbort__1 ArmFull.Functions.ReportErrorAsUC ArmFull.Functions.FaultIsCorrected ArmFull.Functions.StateIsRecoverable ArmFull.Functions.ReportErrorAsUncategorized ArmFull.Functions.ErrorIsSynchronized ArmFull.Functions.ErrorIsContained ArmFull.Functions.ReportErrorAsUEU ArmFull.Functions.ExtAbortToA64 ArmFull.Functions.ReportErrorAsUER ArmFull.Functions.ActionRequired
+ArmFull.Functions.AArch64_PMUSwIncrement	ArmFull.Functions.AArch64_GetNumEventCountersAccessible ArmFull.Functions.PMUEvent__2
+ArmFull.Functions.AArch64_S1NextWalkStateTable	ArmFull.Functions.undefined_FullAddress ArmFull.Functions.AArch64_NextTableBase ArmFull.Functions.AArch64_S1ApplyTablePerms ArmFull.Functions.undefined_TTWState
+ArmFull.Functions.AArch64_S1TTWParamsEL2	ArmFull.Functions.AArch64_HaveHPDExt ArmFull.Functions.HavePACExt ArmFull.Functions.HaveAccessFlagUpdateExt ArmFull.Functions.HaveS1PIExt ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveFeatMEC ArmFull.Functions.HaveEL ArmFull.Functions.HaveTHExt ArmFull.Functions.IsSCTLR2EL2Enabled ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveDirtyBitModifierExt ArmFull.Functions.HaveRME ArmFull.Functions.IsTCR2EL2Enabled ArmFull.Functions.undefined_S1TTWParams ArmFull.Functions.AArch64_S1DecodeTG0 ArmFull.Functions.HaveMTE4Ext ArmFull.Functions.HaveAccessFlagUpdateForTableExt ArmFull.Functions.HaveAIEExt
+ArmFull.Functions.AArch64_S1TTWParamsEL20	ArmFull.Functions.AArch64_HaveHPDExt ArmFull.Functions.HavePACExt ArmFull.Functions.HaveAccessFlagUpdateExt ArmFull.Functions.HaveS1PIExt ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.HaveFeatCMOW ArmFull.Functions.TTBR0_EL2_read ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.HaveFeatMEC ArmFull.Functions.HaveTrapLoadStoreMultipleDeviceExt ArmFull.Functions.HaveSVE ArmFull.Functions.HaveEL ArmFull.Functions.HaveTME ArmFull.Functions.HaveTHExt ArmFull.Functions.AArch64_S1DecodeTG1 ArmFull.Functions.IsSCTLR2EL2Enabled ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveDirtyBitModifierExt ArmFull.Functions.HaveE0PDExt ArmFull.Functions.HaveRME ArmFull.Functions.IsTCR2EL2Enabled ArmFull.Functions.HavePAN3Ext ArmFull.Functions.undefined_S1TTWParams ArmFull.Functions.AArch64_S1DecodeTG0 ArmFull.Functions.HaveMTE4Ext ArmFull.Functions.HaveAccessFlagUpdateForTableExt ArmFull.Functions.HaveAIEExt
+ArmFull.Functions.AArch64_SS2TTWParams	ArmFull.Functions.HaveAccessFlagUpdateExt ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.HaveStage2MemAttrControl ArmFull.Functions.HaveFeatCMOW ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.Unreachable ArmFull.Functions.HaveTHExt ArmFull.Functions.Have52BitIPAAndPASpaceExt ArmFull.Functions.HaveDirtyBitModifierExt ArmFull.Functions.HaveS2PIExt ArmFull.Functions.undefined_S2TTWParams ArmFull.Functions.VTTBR_EL2_read ArmFull.Functions.AArch64_S2DecodeTG0 ArmFull.Functions.HaveAccessFlagUpdateForTableExt
+ArmFull.Functions.AltPIdRealm	ArmFull.Functions.UsePrimarySpaceEL2 ArmFull.Functions.UsePrimarySpaceEL10 ArmFull.Functions.Unreachable ArmFull.Functions.ELIsInHost
+ArmFull.Functions.AltPIdSecure	ArmFull.Functions.UsePrimarySpaceEL2 ArmFull.Functions.UsePrimarySpaceEL10 ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.Unreachable ArmFull.Functions.EL2Enabled ArmFull.Functions.ELIsInHost
+ArmFull.Functions.CurrentSecurityState	ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.ExternalDebugInterruptsDisabled	ArmFull.Functions.ExternalRealmInvasiveDebugEnabled ArmFull.Functions.EDSCR_read ArmFull.Functions.ExternalRootInvasiveDebugEnabled ArmFull.Functions.Havev8p4Debug ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.ExternalSecureInvasiveDebugEnabled ArmFull.Functions.ExternalInvasiveDebugEnabled
+ArmFull.Functions.GCSEnabled	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.GCSPCRSelected ArmFull.Functions.HaveEL ArmFull.Functions.UsingAArch32 ArmFull.Functions.EL2Enabled
+ArmFull.Functions.IllegalExceptionReturn	ArmFull.Functions.ELUsingAArch32K ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.UsingAArch32 ArmFull.Functions.GetCurrentEXLOCKEN ArmFull.Functions.ELFromSPSR ArmFull.Functions.HaveGCS ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.IsSecureBelowEL3 ArmFull.Functions.Halted
+ArmFull.Functions.IsInHost	ArmFull.Functions.ELIsInHost
+ArmFull.Functions.IsSCTLR2EL1Enabled	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveFeatSCTLR2
+ArmFull.Functions.IsTCR2EL1Enabled	ArmFull.Functions.HaveFeatTCR2 ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.HaveEL ArmFull.Functions.EL2Enabled
+ArmFull.Functions.MismatchedCpySetTargetEL	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.EL2Enabled
+ArmFull.Functions.PMUCounterMask	ArmFull.Functions.HavePMUv3ICNTR ArmFull.Functions.AArch64_GetNumEventCountersAccessible ArmFull.Functions.UsingAArch32 ArmFull.Functions.HaveAArch64 ArmFull.Functions.AArch32_GetNumEventCountersAccessible
+ArmFull.Functions.S1TranslationRegime	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.ELIsInHost
+ArmFull.Functions.SecurityStateForRegime	ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.StatisticalProfilingEnabled__1	ArmFull.Functions.ProfilingBufferOwner ArmFull.Functions.Unreachable ArmFull.Functions.ProfilingBufferEnabled ArmFull.Functions.UsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.undefined_SecurityState ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.HaveStatisticalProfiling
+ArmFull.Functions.StoreOnlyTagCheckingEnabled	ArmFull.Functions.HaveMTEStoreOnlyExt ArmFull.Functions.ELIsInHost
+ArmFull.Functions.TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVAE3IS_SysOpsWrite128_b118fa02f013962a	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVAE3OS_SysOpsWrite128_33932d5a554256a9	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVAE3_SysOpsWrite128_66b8dabb6e1234b5	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3IS_SysOpsWrite128_46d9aa7cf0e1fea9	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3OS_SysOpsWrite128_49511edcb37be47c	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3_SysOpsWrite128_6d1241c816962fe5	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e	ArmFull.Functions.AArch64_TLBIP_RVA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3IS_SysOpsWrite128_41a3b7f5eb2783af	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3IS_SysOpsWrite128_436ad5bd6c95d188	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3OS_SysOpsWrite128_0bd4cb2b344ca9a6	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3OS_SysOpsWrite128_7791c494d2ef59ef	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3_SysOpsWrite128_2fd14fc00c09a0fd	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VAE3_SysOpsWrite128_46537a58be020b54	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3IS_SysOpsWrite128_c86e34b8232f3903	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3IS_SysOpsWrite128_df84b0484150f9e9	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3OS_SysOpsWrite128_e22bb7777364db32	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3OS_SysOpsWrite128_f558b9d9636e92e8	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3_SysOpsWrite128_48fc2e32848138c0	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBIP_VALE3_SysOpsWrite128_da83d084586f123a	ArmFull.Functions.AArch64_TLBIP_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_ALLE3IS_SysOpsWrite_95e13b1ef487429e	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_ALLE3OS_SysOpsWrite_f5180bd2c6904111	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5	ArmFull.Functions.AArch64_TLBI_ALL ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions.TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVAE3OS_SysOpsWrite_51cc3eac56f81d7f	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVAE3_SysOpsWrite_9115183869722fc4	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3IS_SysOpsWrite_7257c0dcb24e4a80	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3OS_SysOpsWrite_bdb9e7fcdda16e82	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3_SysOpsWrite_14a8b6cb081a1329	ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790	ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.VMID_read ArmFull.Functions.AArch64_TLBI_RVA ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3IS_SysOpsWrite_067b7469c1e1bb6d	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3IS_SysOpsWrite_26beb941bc870811	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3OS_SysOpsWrite_b1a90c282b7de961	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3_SysOpsWrite_41a4620adcceb248	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VAE3_SysOpsWrite_de8987d56f578140	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3IS_SysOpsWrite_dae432255a8b0524	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3OS_SysOpsWrite_af6269968bb4ec2c	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3_SysOpsWrite_6432751b5694bad8	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389	ArmFull.Functions.AArch64_TLBI_VA ArmFull.Functions.IsFeatureImplemented ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.X_read
+ArmFull.Functions.TargetSecurityState	ArmFull.Functions.undefined_SecurityState ArmFull.Functions.SecurityStateAtEL ArmFull.Functions.HaveRME
+ArmFull.Functions.decode_aarch32_instrs_DMB_A1enc_A_txt	ArmFull.Functions.ConditionPassed ArmFull.Functions.execute_aarch32_instrs_DMB_Op_A_txt
+ArmFull.Functions.decode_aarch32_instrs_DMB_T1enc_A_txt	ArmFull.Functions.ConditionPassed ArmFull.Functions.execute_aarch32_instrs_DMB_Op_A_txt
+ArmFull.Functions.execute_aarch32_instrs_DSB_Op_A_txt	ArmFull.Functions.undefined_MBReqDomain ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.HCR_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.HaveFeatXS ArmFull.Functions.EL2Enabled ArmFull.Functions.DataSynchronizationBarrier ArmFull.Functions.undefined_MBReqTypes
+ArmFull.Functions.execute_aarch64_instrs_system_tme_tcommit	ArmFull.Functions.IsTMEEnabled
+ArmFull.Functions.execute_aarch64_instrs_system_tme_ttest	ArmFull.Functions.IsTMEEnabled ArmFull.Functions.X_set
+ArmFull.Functions.genPARTID	ArmFull.Functions.MPAMisVirtual ArmFull.Functions.getMPAM_PARTID ArmFull.Functions.MAP_vPARTID
+ArmFull.Functions.genPMG	ArmFull.Functions.getMPAM_PMG
+ArmFull.Functions.getISR	ArmFull.Functions.IRQPending ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.UsingAArch32 ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveFeatNMI
+ArmFull.Functions.AArch32_ClearEventCounters	ArmFull.Functions.AArch64_ClearEventCounters ArmFull.Functions.HaveAArch64 ArmFull.Functions.PMEVCNTR_set ArmFull.Functions.AArch32_GetNumEventCountersAccessible
+ArmFull.Functions.AArch32_GenerateDebugExceptions	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.AArch32_GenerateDebugExceptionsFrom
+ArmFull.Functions.AArch64_ChkFeat	ArmFull.Functions.GCSEnabled ArmFull.Functions.HaveGCS
+ArmFull.Functions.AArch64_FaultSyndrome	ArmFull.Functions.HaveNV2Ext ArmFull.Functions.IsExternalSyncAbort__1 ArmFull.Functions.HaveFeatLS64 ArmFull.Functions.AArch64_PEErrorState ArmFull.Functions.AArch64_EncodeSyncErrorSyndrome ArmFull.Functions.IsExternalAbort__1 ArmFull.Functions.EncodeLDFSC ArmFull.Functions.__UNKNOWN_bit ArmFull.Functions.HaveRASExt ArmFull.Functions.IsSecondStage ArmFull.Functions.GetLoadStoreType ArmFull.Functions.LS64InstructionSyndrome ArmFull.Functions.__IMPDEF_boolean
+ArmFull.Functions.AArch64_GenerateDebugExceptions	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.AArch64_GenerateDebugExceptionsFrom
+ArmFull.Functions.AArch64_IsFPEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveVirtHostExt
+ArmFull.Functions.AArch64_PhysicalSErrorSyndrome	ArmFull.Functions.AArch64_PEErrorState ArmFull.Functions.GetPendingPhysicalSError ArmFull.Functions.AArch64_EncodeAsyncErrorSyndrome ArmFull.Functions.__IMPDEF_bits
+ArmFull.Functions.AArch64_PhysicalSErrorTarget	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.IsSCTLR2EL1Enabled ArmFull.Functions.HaveDoubleFaultExt ArmFull.Functions.HaveDoubleFault2Ext ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.IsSCTLR2EL2Enabled ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.EffectiveEA
+ArmFull.Functions.AArch64_RLS2TTWParams	ArmFull.Functions.AArch64_NSS2TTWParams ArmFull.Functions.HaveFeatMEC ArmFull.Functions.IsSCTLR2EL2Enabled
+ArmFull.Functions.AArch64_ReportException	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.AArch64_ExceptionClass ArmFull.Functions.ESR_set ArmFull.Functions.PFAR_set ArmFull.Functions.FAR_set ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.HaveRME ArmFull.Functions.HavePFAR
+ArmFull.Functions.AArch64_RouteToSErrorOffset	ArmFull.Functions.IsSCTLR2EL1Enabled ArmFull.Functions.HaveDoubleFaultExt ArmFull.Functions.HaveDoubleFault2Ext ArmFull.Functions.IsSCTLR2EL2Enabled
+ArmFull.Functions.AArch64_S1E0POEnabled	ArmFull.Functions.HaveS1POExt ArmFull.Functions.IsTCR2EL1Enabled ArmFull.Functions.IsTCR2EL2Enabled
+ArmFull.Functions.AArch64_S1POEnabled	ArmFull.Functions.HaveS1POExt ArmFull.Functions.IsTCR2EL1Enabled ArmFull.Functions.IsTCR2EL2Enabled
+ArmFull.Functions.AArch64_SyncExternalAbortTarget	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.HaveDoubleFault2Ext ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveRASExt ArmFull.Functions.IsSecondStage ArmFull.Functions.EffectiveEA
+ArmFull.Functions.ACTLR2_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ACTLR2_NS_read
+ArmFull.Functions.ACTLR2_write	ArmFull.Functions.ACTLR2_NS_write ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ACTLR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ACTLR_NS_read
+ArmFull.Functions.ACTLR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ACTLR_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ADFSR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ADFSR_NS_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ADFSR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ADFSR_NS_write
+ArmFull.Functions.AIFSR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AIFSR_NS_read
+ArmFull.Functions.AIFSR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AIFSR_NS_write
+ArmFull.Functions.AMAIR0_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AMAIR0_NS_read
+ArmFull.Functions.AMAIR0_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AMAIR0_NS_write
+ArmFull.Functions.AMAIR1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AMAIR1_NS_read
+ArmFull.Functions.AMAIR1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.AMAIR1_NS_write
+ArmFull.Functions.AltPARTIDspace	ArmFull.Functions.AltPIdRealm ArmFull.Functions.MPAM3_EL3_read ArmFull.Functions.AltPIdSecure
+ArmFull.Functions.BankedRegisterAccessValid	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.HaveEL
+ArmFull.Functions.BranchRecordAllowed	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.HaveEL ArmFull.Functions.HaveBRBEv1p1 ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.EL2Enabled
+ArmFull.Functions.CNTP_CTL_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_CNTP_CTL_Type ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.CNTP_CTL_NS_read
+ArmFull.Functions.CNTP_CTL_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.CNTP_CTL_NS_write
+ArmFull.Functions.CNTP_CVAL_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.CNTP_CVAL_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_CNTP_CVAL_Type
+ArmFull.Functions.CNTP_CVAL_write	ArmFull.Functions.CNTP_CVAL_NS_write ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.CONTEXTIDR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.CONTEXTIDR_NS_read ArmFull.Functions.undefined_CONTEXTIDR_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.CONTEXTIDR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.CONTEXTIDR_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.CPSRWriteByInstr	ArmFull.Functions.HaveDITExt ArmFull.Functions.HaveSSBSExt ArmFull.Functions.AArch32_WriteModeByInstr
+ArmFull.Functions.CSSELR_read	ArmFull.Functions.CSSELR_NS_read ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_CSSELR_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.CSSELR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.CSSELR_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.CheckMOPSEnabled	ArmFull.Functions.IsHCRXEL2Enabled ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled
+ArmFull.Functions.CountPMUEvents	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.PMCNTENSET_read ArmFull.Functions.HavePMUv3ICNTR ArmFull.Functions.HiLoPMUOverflow ArmFull.Functions.HaveSecureEL2Ext ArmFull.Functions.PMCCFILTR_read ArmFull.Functions.HavePMUv3p5 ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.PMEVTYPER_read ArmFull.Functions.HavePMUv3p7 ArmFull.Functions.PMUCounterIsHyp ArmFull.Functions.HDCR_read ArmFull.Functions.HaveNoSecurePMUDisableOverride ArmFull.Functions.PMCR_read ArmFull.Functions.HaveHPMDExt ArmFull.Functions.HaveRME ArmFull.Functions.GetNumEventCounters ArmFull.Functions.HaveAArch64 ArmFull.Functions.SDER_read ArmFull.Functions.Halted ArmFull.Functions.SDER32_EL3_read ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled
+ArmFull.Functions.CurrentNSVL_read	ArmFull.Functions.__ArmCertRequireVectorLength ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.ImplementedSVEVectorLength
+ArmFull.Functions.CurrentSVL_read	ArmFull.Functions.__ArmCertRequireVectorLength ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.ImplementedSMEVectorLength
+ArmFull.Functions.DACR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.DACR_NS_read ArmFull.Functions.undefined_DACR_Type
+ArmFull.Functions.DACR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.DACR_NS_write
+ArmFull.Functions.DFAR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.DFAR_S_read ArmFull.Functions.DFAR_NS_read
+ArmFull.Functions.DFAR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.DFAR_S_write ArmFull.Functions.DFAR_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.DFSR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_DFSR_Type ArmFull.Functions.DFSR_NS_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.DFSR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.DFSR_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.DebugTarget	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.DebugTargetFrom
+ArmFull.Functions.EffectiveMTX	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.S1TranslationRegime ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.ELIsInHost ArmFull.Functions.HaveMTE4Ext
+ArmFull.Functions.EffectiveTBI	ArmFull.Functions.HavePACExt ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.S1TranslationRegime ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.ELIsInHost
+ArmFull.Functions.EffectiveTCMA	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.S1TranslationRegime ArmFull.Functions.HaveVirtHostExt ArmFull.Functions.ELIsInHost
+ArmFull.Functions.GCSPCREnabled	ArmFull.Functions.GCSEnabled ArmFull.Functions.GCSPCRSelected
+ArmFull.Functions.HaltingAllowed	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ExternalRealmInvasiveDebugEnabled ArmFull.Functions.ExternalRootInvasiveDebugEnabled ArmFull.Functions.DoubleLockStatus ArmFull.Functions.ExternalSecureInvasiveDebugEnabled ArmFull.Functions.ExternalInvasiveDebugEnabled ArmFull.Functions.Halted
+ArmFull.Functions.ICC_AP1R_EL1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_ICC_AP1R_EL1_Type
+ArmFull.Functions.ICC_AP1R_EL1_set	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_AP1R_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_AP1R_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_AP1R_S_read
+ArmFull.Functions.ICC_AP1R_set	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_AP1R_NS_set ArmFull.Functions.ICC_AP1R_S_set ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_BPR1_EL1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_ICC_BPR1_EL1_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_BPR1_EL1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_BPR1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_ICC_BPR1_Type ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_BPR1_S_read ArmFull.Functions.ICC_BPR1_NS_read
+ArmFull.Functions.ICC_BPR1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_BPR1_S_write ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_BPR1_NS_write
+ArmFull.Functions.ICC_CTLR_EL1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_ICC_CTLR_EL1_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_CTLR_EL1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_CTLR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_ICC_CTLR_Type ArmFull.Functions.ICC_CTLR_NS_read ArmFull.Functions.ICC_CTLR_S_read
+ArmFull.Functions.ICC_CTLR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_CTLR_NS_write ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_CTLR_S_write
+ArmFull.Functions.ICC_IGRPEN1_EL1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_ICC_IGRPEN1_EL1_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_IGRPEN1_EL1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_IGRPEN1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_IGRPEN1_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_IGRPEN1_S_read ArmFull.Functions.undefined_ICC_IGRPEN1_Type
+ArmFull.Functions.ICC_IGRPEN1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_IGRPEN1_NS_write ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_IGRPEN1_S_write
+ArmFull.Functions.ICC_SRE_EL1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_ICC_SRE_EL1_Type
+ArmFull.Functions.ICC_SRE_EL1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.ICC_SRE_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_SRE_S_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_ICC_SRE_Type ArmFull.Functions.ICC_SRE_NS_read
+ArmFull.Functions.ICC_SRE_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ICC_SRE_S_write ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.ICC_SRE_NS_write
+ArmFull.Functions.IFAR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.IFAR_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.IFAR_S_read
+ArmFull.Functions.IFAR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.IFAR_NS_write ArmFull.Functions.IFAR_S_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.IFSR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.IFSR_NS_read ArmFull.Functions.undefined_IFSR_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.IFSR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.IFSR_NS_write
+ArmFull.Functions.IsCurrentSecurityState	ArmFull.Functions.CurrentSecurityState
+ArmFull.Functions.IsD128Enabled	ArmFull.Functions.Have128BitDescriptorExt ArmFull.Functions.IsTCR2EL1Enabled ArmFull.Functions.IsTCR2EL2Enabled ArmFull.Functions.ELIsInHost
+ArmFull.Functions.IsFullA64Enabled	ArmFull.Functions.HaveEL ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveSMEFullA64
+ArmFull.Functions.IsOriginalSVEEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveVirtHostExt
+ArmFull.Functions.IsSMEEnabled	ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled ArmFull.Functions.HaveVirtHostExt
+ArmFull.Functions.NMRR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.NMRR_NS_read ArmFull.Functions.undefined_NMRR_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.NMRR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.NMRR_NS_write
+ArmFull.Functions.PAR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_PAR_Type
+ArmFull.Functions.PAR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.PRRR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.PRRR_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_PRRR_Type
+ArmFull.Functions.PRRR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.PRRR_NS_write
+ArmFull.Functions.Rmode_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.BadMode ArmFull.Functions.get_R ArmFull.Functions.LookUpRIndex
+ArmFull.Functions.Rmode_set	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.BadMode ArmFull.Functions.set_R_bits ArmFull.Functions.set_R ArmFull.Functions.ConstrainUnpredictableBool ArmFull.Functions.HaveAArch64 ArmFull.Functions.LookUpRIndex
+ArmFull.Functions.S1TranslationRegime__1	ArmFull.Functions.S1TranslationRegime
+ArmFull.Functions.SCTLR_read__2	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.SCTLR_NS_read ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_SCTLR_Type
+ArmFull.Functions.SCTLR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.SCTLR_NS_write
+ArmFull.Functions.SPESampleAddAddressPCVirtual	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.Unreachable ArmFull.Functions.ThisInstrAddr
+ArmFull.Functions.SPE_PMBIDR_P_Read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ProfilingBufferOwner ArmFull.Functions.undefined_SecurityState
+ArmFull.Functions.SPSRaccessValid	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.HaveEL
+ArmFull.Functions.StatisticalProfilingEnabled	ArmFull.Functions.StatisticalProfilingEnabled__1
+ArmFull.Functions.TPIDRPRW_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.TPIDRPRW_NS_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TPIDRPRW_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.TPIDRPRW_NS_write
+ArmFull.Functions.TPIDRURO_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.TPIDRURO_NS_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TPIDRURO_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.TPIDRURO_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TPIDRURW_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.TPIDRURW_NS_read ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TPIDRURW_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.TPIDRURW_NS_write
+ArmFull.Functions.TTBCR2_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_TTBCR2_Type ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.TTBCR2_NS_read
+ArmFull.Functions.TTBCR2_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.TTBCR2_NS_write ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TTBCR_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_TTBCR_Type ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.TTBCR_NS_read
+ArmFull.Functions.TTBCR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.TTBCR_NS_write
+ArmFull.Functions.TTBR0_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_TTBR0_Type
+ArmFull.Functions.TTBR0_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TTBR1_read	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.undefined_TTBR1_Type ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TTBR1_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.TranslationRegime	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.Unreachable ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.undefined_Regime ArmFull.Functions.ELIsInHost
+ArmFull.Functions.UpdateEDSCRFields	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.EDSCR_read ArmFull.Functions.ExternalRootInvasiveDebugEnabled ArmFull.Functions.HaveEL ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.UsingAArch32 ArmFull.Functions.SCR_GEN_read ArmFull.Functions.undefined_SecurityState ArmFull.Functions.__UNKNOWN_bit ArmFull.Functions.ExternalSecureInvasiveDebugEnabled ArmFull.Functions.__UNKNOWN_bits ArmFull.Functions.IsSecureEL2Enabled ArmFull.Functions.HaveRME ArmFull.Functions.Halted ArmFull.Functions.EDSCR_write
+ArmFull.Functions.VBAR_read__2	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.VBAR_NS_read
+ArmFull.Functions.VBAR_write	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.VBAR_NS_write
+ArmFull.Functions.WFETrapDelay	ArmFull.Functions.IsInHost ArmFull.Functions.EL2Enabled
+ArmFull.Functions.__set_CNTP_CTL	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.__set_CNTP_CTL_NS ArmFull.Functions.ELUsingAArch32 ArmFull.Functions.__set_CNTP_CTL_S
+ArmFull.Functions.__set_SCTLR	ArmFull.Functions.CurrentSecurityState ArmFull.Functions.__set_SCTLR_NS ArmFull.Functions.__set_SCTLR_S ArmFull.Functions.ELUsingAArch32
+ArmFull.Functions.decode_aarch32_instrs_DSB_A1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_DSB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.decode_aarch32_instrs_DSB_T1enc_A_txt	ArmFull.Functions.execute_aarch32_instrs_DSB_Op_A_txt ArmFull.Functions.ConditionPassed
+ArmFull.Functions.execute_aarch32_instrs_CPS_OpT_AS_txt	ArmFull.Functions.AArch32_WriteModeByInstr
+ArmFull.Functions.genMPAM	ArmFull.Functions.EL2Enabled ArmFull.Functions.genPARTID ArmFull.Functions.undefined_MPAMinfo ArmFull.Functions.genPMG
