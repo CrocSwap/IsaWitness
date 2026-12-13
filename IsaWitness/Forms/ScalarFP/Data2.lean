@@ -63,6 +63,12 @@ set_option linter.unusedVariables false
 
 namespace IsaWitness.Forms.Impl
 
+/-- Sail's `npow_eq_spec`, cited as a term (C9; C7 keeps it out of [F], modsys 59e5ad50139). -/
+private theorem npow_spec {R : Type} [Sail.SailReal R] (x : R) (n : Nat) :
+    Sail.SailReal.npow x n = Sail.realNpowSpec Sail.SailReal.mul Sail.SailReal.one x n :=
+  Sail.SailReal.npow_eq_spec x n
+
+
 namespace Forms.ScalarFP.SimdRoundIntegral.FrintAVector
 open SimdAccess Forms.ScalarFP.RoundIntegralN in
 def encode (x : Fields) : BitVec 32 := 0#1 +++ x.q +++ 92#7 +++ x.sz +++ 2146#12 +++ x.rn +++ x.rd
@@ -1451,7 +1457,7 @@ namespace Forms.ScalarFP.BoundedRatio
 open Model.SailReal RealLaws in
 variable {R : Type} [Model.SailReal R] [Model.SailReal.Laws R] in
 theorem npow_two (n : Nat) : (Model.SailReal.npow (Model.SailReal.ofInt 2) n : R) = twoPower n := by
-  rw [IsaWitness.ModelIface.ModelFacts.SailRealPow.npow_eq_spec]
+  rw [IsaWitness.Forms.Impl.npow_spec]
   induction n with
   | zero => rfl
   | succ n ih => rw [IsaWitness.ModelIface.ModelFacts.SailRealPow.realNpowSpec_succ, ih, twoPower_succ]

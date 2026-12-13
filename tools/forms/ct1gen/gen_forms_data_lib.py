@@ -493,7 +493,7 @@ def sailrealpow(txt, needs=False):
     """C9: Sail's npow_eq_spec / realNpowSpec unfolding go through modsys's [F] SailRealPow (Facts class field and
     rfl equations); the declaration takes the Facts instance as a variable."""
     if not needs and not re.search(r"(?<![\w.'])(?:Model\.SailReal\.|Sail\.SailReal\.)?npow_eq_spec\b|(?<![\w.'])realNpowSpec\b", txt): return txt
-    txt = re.sub(r"(?<![\w.'])(?:Model\.SailReal\.|Sail\.SailReal\.)?npow_eq_spec\b", f"{SRP}.npow_eq_spec", txt)
+    txt = re.sub(r"(?<![\w.'])(?:Model\.SailReal\.|Sail\.SailReal\.)?npow_eq_spec\b", "IsaWitness.Forms.Impl.npow_spec", txt)   # modsys 59e5ad50139 (C7): Forms-private copy
     def _rnp(m):   # in a rw list unfold the successor step only (rw fails on an absent pattern); simp takes both
         before = txt[:m.start()]; k = before.rfind("[")
         if k >= 0 and re.search(r"\b(?:rw|rewrite|rwa|erw)\s*$", before[:k]): return f"{SRP}.realNpowSpec_succ"
@@ -697,6 +697,12 @@ def emit(D, I, F, names, forms, module, imports):
         if not e or len(a) < 12: continue
         body = data_text(a, e)
         lines.append(f"def {rel(form)}.data : FormData {model(a[0])} where\n" + body)
+    if any("IsaWitness.Forms.Impl.npow_spec" in l for l in lines):
+        i = lines.index("namespace IsaWitness.Forms.Impl")
+        lines.insert(i + 1, "\n/-- Sail's `npow_eq_spec`, cited as a term (C9; C7 keeps it out of [F], modsys 59e5ad50139). -/\n"
+                     "private theorem npow_spec {R : Type} [Sail.SailReal R] (x : R) (n : Nat) :\n"
+                     "    Sail.SailReal.npow x n = Sail.realNpowSpec Sail.SailReal.mul Sail.SailReal.one x n :=\n"
+                     "  Sail.SailReal.npow_eq_spec x n\n")
     lines.append("end IsaWitness.Forms.Impl\n")
     body = "\n".join(lines)
     bi = [m for m in base_imports(D, list(names), body) if f"public import {m}" not in lines]
