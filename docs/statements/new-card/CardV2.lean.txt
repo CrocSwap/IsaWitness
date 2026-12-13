@@ -1,0 +1,67 @@
+/-
+D542/D577 DRAFT (l4-fidelity, uncommitted). D577: S4/S5/S6/S7c as signed (`SignedProps`), S3 = V2 only. Stand-in for `Release.Card` ([F]): the L1 card as a structure of
+Props naming only foundational statements, no strings, no evidence ledger. Built against the v9/v10 tree;
+`type_of%` stands in for the verbatim statement text that the rewrite spells out in each owner's [F]
+statement module (the text is copied from the signed sources, not regenerated).
+-/
+module
+public import IsaWitness.Std.Model.Summary.Laws.Core
+public import IsaWitness.Std.Arch.Translate.Internal.ArchFacts
+public import IsaWitness.Std.Cycle.Proof.S7Complete
+public import IsaWitness.Std.Cycle.Proof.S7Classify
+public import SignedProps
+public import S3ThinV2
+public import IsaWitness.Std.Model.Summary.Laws
+
+@[expose] public section
+
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.SummaryPhase0 IsaWitness.Std.Cycle.Proof
+
+namespace IsaWitness.Std.RewriteDraft
+set_option autoImplicit false
+
+/-! ### Statement Props (owner [F] modules; rewrite: verbatim text, here `type_of%`) -/
+-- ModelIface [F]
+def S1Lattice : Prop :=
+  (type_of% @Summary.le_refl) ∧ (type_of% @Summary.le_trans) ∧ (type_of% @Summary.le_join_left) ∧
+  (type_of% @Summary.le_join_right) ∧ (type_of% @Summary.join_le) ∧ (type_of% @Summary.bot_le)
+def S1Rules : Prop :=
+  (type_of% @respects_iff_on) ∧ (type_of% @respects_mono) ∧ (type_of% @elChange_of_writes) ∧
+  (type_of% @respects_pure) ∧ (type_of% @respects_bind) ∧ (type_of% @respects_bind_join) ∧
+  (type_of% @respects_ite) ∧ (type_of% @respects_dite) ∧ (type_of% @respects_tryCatch) ∧
+  (type_of% @respects_readReg) ∧ (type_of% @respects_logEvent) ∧ (type_of% @respects_occLabel) ∧
+  (type_of% @respects_chooseAt) ∧ (type_of% @respects_choose) ∧ (type_of% @respects_memRead) ∧
+  (type_of% @respects_throwUser) ∧ (type_of% @respects_throwFail) ∧ (type_of% @respects_writeReg) ∧
+  (type_of% @respects_writeByte) ∧ (type_of% @respects_call) ∧ (type_of% @respects_closedCS)
+/-- D555 (4): the full S1 law set: all 27 theorems of Laws/Core plus `prog_respects` (Laws). -/
+def S1ProgRespects : Prop := type_of% @prog_respects
+-- Cycle [F]
+-- S4, S5, S6, S7c: the signed text (D577), `SignedProps` (verbatim from the signed freeze)
+def S7Sound : Prop := type_of% @s7_classify_sound
+def S7Complete : Prop := type_of% @Proof.s7_classify_complete
+def S7DecodeAgrees : Prop := type_of% @Proof.s7_classify_decode_agrees
+/-- **The L1 card** ([F], `Release.Card`): every field a signed statement, nothing else. D555: S3 is V2;
+the stand-in takes the run scope `S` as a parameter because `LandScopeQ357S` is not built in v10cold. In the
+rewrite the card is `Card @LandScopeQ357S`, with that definition in Cycle [F]. -/
+structure Card (S : ∀ {α : Type}, State → Call α → Prop) : Prop where
+  s1Lattice : S1Lattice
+  s1Rules : S1Rules
+  s1ProgRespects : S1ProgRespects
+  s3 : S3CardV2 S
+  s4 : s4_fetchInstr_stmt
+  s5 : s5_endOfInstruction_stmt
+  s6 : s6_exceptionEntry_stmt
+  s7Sound : S7Sound
+  s7Complete : S7Complete
+  s7DecodeAgrees : S7DecodeAgrees
+  s7c : s7_decoder_coverage_stmt
+  c1IdRegMrsTrap : ArchFacts.IdRegMrsTrap
+  c2CfgAtControlLocal : ArchFacts.CfgAtControlLocal
+  c2TranslationStable : ArchFacts.TranslationStable
+  c3WalkUpdateIsFlags : ArchFacts.WalkUpdateIsFlags
+  c3UpdateBytesFrame : ArchFacts.UpdateBytesFrame
+  c3CfgAtSharedWalkControls : ArchFacts.CfgAtSharedWalkControls
+  c3WalkUpdatePreservesEl0Read : ArchFacts.WalkUpdatePreservesEl0Read
+
+end IsaWitness.Std.RewriteDraft
+end

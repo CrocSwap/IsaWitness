@@ -1,0 +1,51 @@
+-- Signed-statement reference text, extracted from IsaWitness 952f4b71395 by stmtx.py (proofs elided).
+
+-- ===== IsaWitness/Chip/GB10/CycleL2Cfg.lean (namespace IsaWitness.Chip.GB10.CycleL2Cfg) =====
+-- open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
+-- open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+/-- Every `UserReadyCycle` condition that GB10's chip facts close (rows 3–7g, 7i, 7j and 9 of the table). -/
+structure GB10ChipPart (s : State) : Prop where
+  aa64el0 : featureAt s.regs .FEAT_AA64EL0 = true
+  noAArch32Above :
+    featureAt s.regs .FEAT_AA32EL1 = false ∧ featureAt s.regs .FEAT_AA32EL2 = false ∧
+    featureAt s.regs .FEAT_AA32EL3 = false
+  implementationParameters : ImplementationParametersWellFormed s.regs
+  securityEncoding : SecurityEncodingValid s.regs
+  debugResources : DebugResourcesWellFormed s.regs
+  pmuCounters : PmuCountersWellFormed s.regs
+  paMax : PAMaxWellFormed s.regs
+  zeroBlock : ZeroBlockWellFormed s.regs
+  brbeRecords : BrbeRecordsWellFormed s.regs
+  rmeDependencies : RmeDependencies s.regs
+  res0Walk : Res0WalkWellFormed s.regs
+  gptConfig : GptConfigWellFormed s.regs
+  realmEL2 : RealmEL2 s.regs
+  noTme : featureAt s.regs .FEAT_TME = false
+
+/-- (2, Full part) `MatchesChipFull gb10` alone closes every chip row except the four census parameters (7a–7d). -/
+theorem gb10_chipPart_full (s : State) (m : MatchesChipFull gb10 s.regs) :
+    featureAt s.regs .FEAT_AA64EL0 = true ∧
+    (featureAt s.regs .FEAT_AA32EL1 = false ∧ featureAt s.regs .FEAT_AA32EL2 = false ∧
+      featureAt s.regs .FEAT_AA32EL3 = false) ∧
+    ImplementationParametersWellFormed s.regs ∧ SecurityEncodingValid s.regs ∧
+    BrbeRecordsWellFormed s.regs ∧ RmeDependencies s.regs ∧ Res0WalkWellFormed s.regs ∧
+    GptConfigWellFormed s.regs ∧ RealmEL2 s.regs ∧ featureAt s.regs .FEAT_TME = false := …
+
+/-- (2) `MatchesChipCensus gb10` closes the whole chip-determined part. -/
+theorem gb10_chipPart (s : State) (m : MatchesChipCensus gb10 s.regs) : GB10ChipPart s := …
+
+/-- On a GB10 state at AArch64 EL0, the kernel-maintained configuration and the model's emulator-off
+setting give the cycle configuration `Cfg`. -/
+theorem gb10_cfg (s : State) (m : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs) (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1) :
+    Cfg s := …
+
+/-- On a GB10 state at AArch64 EL0 with SEE clean, the census, the kernel-maintained configuration (which
+includes MAIR well-formedness) and the model's emulator-off setting give `UserReadyCycle`. -/
+theorem gb10_userReadyCycle (s : State) (m : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs)
+    (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1)
+    (seeClean : Register.SEE.get s.regs < 0) :
+    UserReadyCycle s := …

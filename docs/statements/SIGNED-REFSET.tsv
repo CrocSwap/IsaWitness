@@ -1,0 +1,9 @@
+# SIGNED-REFSET.tsv (C10). Rows: statement file (docs/statements/...) <TAB> its sha256 <TAB> the Release module that
+# states it. Rows are added as the Release modules land (none exists yet), so C10 has nothing to compare today.
+#
+# The signed set (Doug D593, 2026-12-13 03:16Z): every file listed in docs/statements/SHA256SUMS (frozen, sha256
+# 90259d35bb364dc089cfd725b12af9ee5d757d4b6681ce3ac1fa926791966aca). The three new-card/*.lean files are committed as
+# new-card/*.lean.txt: a .lean file under docs/ would be a module in no namespace (C2). Their bytes are identical;
+# docs/statements/check-signed.sh verifies the whole set against SHA256SUMS.
+# Re-rooting, renaming and re-wrapping of signed text: only through docs/statements/NAMEMAP.tsv (D591, D592).
+# Not yet signed: the L2 re-sign (gb10_cycle sats, negative control) and S7c (an open obligation).
