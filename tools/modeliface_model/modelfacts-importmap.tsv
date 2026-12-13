@@ -175,6 +175,7 @@ IsaWitness.Std.Model.Closure.WKeep	IsaWitness.ModelIface.Core.Interface.ModelFac
 IsaWitness.Std.Model.EndOfDecode	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 IsaWitness.Std.Model.LocFrame.Copy	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 IsaWitness.Std.Model.LocFrame.Shared	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Shared
+IsaWitness.Std.Model.ModelGenRun	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0,IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
 IsaWitness.Std.Model.ModelGenRun.Part0	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0
 IsaWitness.Std.Model.ModelGenRun.Part1	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
 IsaWitness.Std.Model.Readiness.Pac	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Readiness.Pac.Defs

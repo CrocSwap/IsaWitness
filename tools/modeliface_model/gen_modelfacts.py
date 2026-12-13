@@ -537,6 +537,9 @@ for rel in sorted(_rels):
     if rel in TOOLS_RELS:
         reps.append(TOOLS_RELS[rel])
     reps += [m for n, m in in_tools if _src_of.get(n) == V10_PFX + rel]
+    if not reps:   # a v10 umbrella module that only re-exports its parts (e.g. Model.ModelGenRun)
+        reps = sorted(m for m in (f"{IFACE_MOD}.{r}" for r in _cls_rel
+                                  if r.startswith(rel + ".") and r.count(".") == rel.count(".") + 1))
     if reps:
         _imap.append(f"{V10_PFX}{rel}\t{','.join(dict.fromkeys(reps))}")
 # v10 Kit.Tools.* / Kit.Pilot.* moved wholesale to Core.Tools (tools-map rows Core.Interface.Tools.*).
