@@ -1,0 +1,17 @@
+# Namespaces of the rewrite (ARCHITECTURE.md section 4). Columns: module prefix, namespace, kind, source root.
+# Rows are frozen once committed (rwcheck C2f): add rows, never edit or remove them.
+IsaWitness.ModelIface	modeliface	model-interface	.
+IsaWitness.Base	base	code	.
+IsaWitness.Forms	forms	code	.
+IsaWitness.Arch	arch	code	.
+IsaWitness.Cycle	cycle	code	.
+IsaWitness.UserView	userview	code	.
+IsaWitness.Chip	chip	code	.
+IsaWitness.Tactics	tactics	code	.
+IsaWitness.Release	release	code	.
+ArmFull	model	vendored-model	model
+ArmCert.BuildTools	model	vendored-model	model
+Sail	model	vendored-model	vendor/lean-sail
+Init	ext	external	-
+Std	ext	external	-
+Lean	ext	external	-

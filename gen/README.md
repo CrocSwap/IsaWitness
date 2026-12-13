@@ -42,5 +42,5 @@ that port transformation (`PORT.py`).
   file name to depth 9; the GB10 name search stopped at its 9-minute cap, so a missing generator could still exist
   in an unsearched part of `~/fleet/sprint`. A content search for the SummaryAuto planner over all sprint `*.py`
   found nothing.
-- Chip-fact inputs under `packages/Chip/gen/gb10/inputs/` cite `generate-static-inputs.py` and
+- Chip-fact inputs under `inputs/gb10/inputs/` cite `generate-static-inputs.py` and
   `gb10-profile/generate.py`; both were found (paths in GENERATORS.tsv) and left to the chip-fact restore.

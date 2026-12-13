@@ -1,0 +1,58 @@
+# Root package of the rewrite (D542 R3). One library per namespace (NAMESPACES.tsv); the vendored model is
+# the path dependency `model` (importable only by ModelIface, rwcheck C2). No modules yet: namespaces grow under
+# the checks in tools/checks/ (rwcheck.py), which every commit from R3 on passes.
+name = "IsaWitness"
+version = "0.1.0"
+enableArtifactCache = false
+restoreAllArtifacts = false
+defaultTargets = ["IsaWitness.ModelIface", "IsaWitness.Base", "IsaWitness.Forms", "IsaWitness.Arch", "IsaWitness.Cycle", "IsaWitness.UserView", "IsaWitness.Chip", "IsaWitness.Tactics", "IsaWitness.Release"]
+moreLeanArgs = ["-j1", "-M12288"]
+
+[[require]]
+name = "IsaWitnessModel"
+path = "model"
+
+[[lean_lib]]
+name = "IsaWitness.ModelIface"
+roots = []
+globs = ["IsaWitness.ModelIface.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Base"
+roots = []
+globs = ["IsaWitness.Base.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Forms"
+roots = []
+globs = ["IsaWitness.Forms.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Arch"
+roots = []
+globs = ["IsaWitness.Arch.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Cycle"
+roots = []
+globs = ["IsaWitness.Cycle.+"]
+
+[[lean_lib]]
+name = "IsaWitness.UserView"
+roots = []
+globs = ["IsaWitness.UserView.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Chip"
+roots = []
+globs = ["IsaWitness.Chip.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Tactics"
+roots = []
+globs = ["IsaWitness.Tactics.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Release"
+roots = []
+globs = ["IsaWitness.Release.+"]
