@@ -16,6 +16,8 @@ import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchIllegalState
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryCtx
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchAbortCut
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchTagsChoice
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryLivenessFetchKind
 import IsaWitness.ModelIface.Arch.Fetch.Internal.FetchCongr.Instance
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
@@ -47,10 +49,10 @@ instance fetchCongrOpen : Fetch.FetchCongr.Open :=
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-    [Exception.EntryLivenessFetchKind.Open] :
+    :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind :=
-    Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
+    IsaWitness.Std.Exception.EntryLivenessFetchKindProof.takeException_el0_taken_fetchKind
   exceptionEntry_ctx_of_halted := IsaWitness.Std.UserView.Decode.exceptionEntry_ctx_of_halted
   actualFetchAbortCut := IsaWitness.Std.UserView.actualFetchAbortCut
   checkIllegalState_route := IsaWitness.Std.UserView.checkIllegalState_route
@@ -91,6 +93,12 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
   [Fetch.FetchTransport.Facts] [Exception.Internal.TranslateFault.Facts]
   [Exception.Internal.EntrySecurityState.Facts] [Exception.Internal.S6Frames.Facts]
+
+/-- D879: `S4Mapped.Facts` closed by `S4Proofs.fetch_tagsChoice`. -/
+instance s4MappedFacts [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] :
+    IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts where
+  fetch_tagsChoice := IsaWitness.Std.UserView.S4Proofs.fetch_tagsChoice
 
 theorem s4_fetchInstr [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts] :
     IsaWitness.Std.Cycle.s4_fetchInstr_stmt :=
