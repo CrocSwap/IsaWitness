@@ -287,9 +287,37 @@ def wrap_line(line):
         return [line]
     ind = len(line) - len(line.lstrip())
     body = line.lstrip()
-    if body.startswith("/--") or body.startswith("--"):
+    if body.startswith("--"):
+        k = line.rfind(" ", ind + 4, R.LINE_MAX + 1)
+        return [line[:k]] + wrap_line(" " * ind + "-- " + line[k + 1:])
+    if body.startswith("/--"):
         k = line.rfind(" ", ind + 4, R.LINE_MAX + 1)
         return [line[:k]] + wrap_line(" " * (ind + 4) + line[k + 1:])
+    # a declaration whose keyword and name alone are too long: the keyword alone, then the name alone
+    # (the C6 identifier exemption), then the rest
+    m = re.match(r"(\s*)((?:private |protected )?(?:theorem|lemma|def|abbrev)) ([^\s(]+)(.*)$", line)
+    if m and len(m.group(1) + m.group(2) + " " + m.group(3)) > R.LINE_MAX:
+        rest = [m.group(1) + "    " + m.group(4).strip()] if m.group(4).strip() else []
+        return ([m.group(1) + m.group(2), m.group(1) + "    " + m.group(3)] +
+                [l for r in rest for l in wrap_line(r)])
+    # a command (`#prop_gen f H P [lo hi] by tac`): arguments on continuation lines (no column checks
+    # in a command's arguments); `by tac` whole, on its own line if it does not fit
+    if body.startswith("#") and ind == 0:
+        head, sep, tac = line.partition(" by ")
+        out, cur = [], ""
+        for t in head.split(" "):
+            if cur and len(cur) + 1 + len(t) > R.LINE_MAX:
+                out.append(cur)
+                cur = "    " + t
+            else:
+                cur = f"{cur} {t}" if cur else t
+        if sep:
+            if len(cur) + len(sep) + len(tac) <= R.LINE_MAX:
+                cur += sep + tac
+            else:
+                out.append(cur)
+                cur = "    by " + tac
+        return out + [cur]
     # inside the last bracket list that crosses the limit: break after a comma, align after `[`
     # (also when the list closes before the limit and what follows it overflows: `simp only [..] at h`
     # must not break before `h`)
@@ -298,6 +326,10 @@ def wrap_line(line):
         k = line.rfind(", ", b, R.LINE_MAX - 1)
         if k > b and "]" not in line[b:k]:
             return [line[:k + 1]] + wrap_line(" " * (b + 1) + line[k + 2:])
+    # `simpa [..] using e` / `simp .. using`: `using e` on its own line (read as part of the tactic)
+    k = line.rfind(" using ")
+    if k > ind and len(line[k + 1:]) + ind + 4 <= R.LINE_MAX and line[:k].count("(") == line[:k].count(")"):
+        return wrap_line(line[:k]) + [" " * (ind + 4) + line[k + 1:]]
     # `t1; t2` at depth 0 -> t2 on its own line at the column where the tactic sequence starts
     if "<;>" not in body:
         m = re.match(r"\s*(?:\| [^=]*=> |· )?", line)
@@ -405,44 +437,31 @@ def src_of(mod):
 HOLD = {"IsaWitness.Std.UserView.Decode.Forms.Internal.SeeRetryProofs"}
 
 
-def emit(repo, logdir, only=None):
-    """Port the KA propGen modules of surge-program-a with l6-2's port_module (and wrap_long), on
-    replay_named with the tables of their record logs."""
-    sys.path.insert(0, os.path.join(repo, "tools/modeliface_step"))
-    import gen_step_port as gp
-    pm = gp.tsv(os.path.join(repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
-    step_of = {r[0]: r[1] for r in pm}
-    cfg = os.path.join(repo, "tools/modeliface_step")
-    imap = {}
-    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
-        for r in gp.tsv(os.path.join(cfg, f)):
-            got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
-            imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
-    omit_path = os.path.join(cfg, "omit.tsv")
-    omits = {}
-    for r in (gp.tsv(omit_path) if os.path.exists(omit_path) else []):
-        omits.setdefault(r[0], []).append(r[1])
+def emit(repo, logdir, only=None, has=None, conv=None, ents=None, imp=None, label="KA"):
+    """Port surge-program-a's modules of this tool into REPO (Step paths) on replay_named, with the
+    tables of their record logs: R.porter (l6-2's port with promotion), the conversion, wrap_proofs,
+    l6-2's wrap_long, the tables."""
+    has, conv, ents = has or has_ka, conv or (lambda t: convert(t, "replay")[0]), ents or entries
+    imp = imp or (lambda t: add_import(t, "step"))
+    gp, pm, port, unmapped = R.porter(repo)
     sel = set(open(only).read().split()) if only else None
     done = missing = changed = 0
-    unmapped = {}
     for r in pm:
         if r[2] != "surge-program-a" or (sel is not None and r[0] not in sel):
             continue
-        src = src_of(r[0])
-        if not has_ka(src) or r[0] in HOLD:
+        if not has(src_of(r[0])) or r[0] in HOLD:
             continue
         log = os.path.join(logdir, r[0].split(".")[-1] + ".rec.log")
         if not os.path.exists(log):
             missing += 1
             continue
-        txt = gp.apply_omits(gp.port_module(src, step_of, imap, unmapped, r[0]), omits.get(r[1], []))
-        txt = gp.wrap_long(wrap_proofs(convert(add_import(txt, "step"), "replay")[0]))
-        txt = add_tables(txt, entries(log))
+        txt = gp.wrap_long(wrap_proofs(conv(imp(port(r)))))
+        txt = add_tables(txt, ents(log))
         changed += gp.write(gp.mod_path(repo, r[1]), txt, False)
         done += 1
     for t in sorted(unmapped):
         print(f"unmapped\t{t}\t{len(unmapped[t])}", file=sys.stderr)
-    print(f"emitted {done} KA modules ({changed} files changed); {missing} without a record log",
+    print(f"emitted {done} {label} modules ({changed} files changed); {missing} without a record log",
           file=sys.stderr)
 
 

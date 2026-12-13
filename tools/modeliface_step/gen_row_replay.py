@@ -258,24 +258,61 @@ def add_table(text, got, fam):
     return text[:k] + table(got, fam) + "\n" + text[k:]
 
 
-def emit(repo, logdir, only=None):
+def porter(repo, v10=None):
+    """l6-2's port of one v10 module as gen_step_port.main does it: D706 moved declarations, port_module,
+    C1 promotion (a module some v10 module imports with `import all`), omits; wrap_long is left to the
+    caller. Returns (gp, PORTMAP rows, port(row) -> text, unmapped)."""
     sys.path.insert(0, os.path.join(repo, "tools/modeliface_step"))
     import gen_step_port as gp
+    v10 = v10 or V10.removesuffix("IsaWitness/Std/")
+    cfg = os.path.join(repo, "tools/modeliface_step")
     pm = gp.tsv(os.path.join(repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
     step_of = {r[0]: r[1] for r in pm}
-    cfg = os.path.join(repo, "tools/modeliface_step")
     imap = {}
     for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
         for r in gp.tsv(os.path.join(cfg, f)):
             got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
             imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
-    omit_path = os.path.join(cfg, "omit.tsv")
     omits = {}
-    for r in (gp.tsv(omit_path) if os.path.exists(omit_path) else []):
+    op = os.path.join(cfg, "omit.tsv")
+    for r in (gp.tsv(op) if os.path.exists(op) else []):
         omits.setdefault(r[0], []).append(r[1])
+    moved = {}
+    ip = os.path.join(cfg, "interface.tsv")
+    for r in (gp.tsv(ip) if os.path.exists(ip) else []):
+        moved[r[0]] = (r[1], [x.strip() for x in r[2].split(",") if x.strip()])
+    import_all = set()
+    for r in pm:
+        if r[1] == "-":
+            continue
+        for l in open(gp.mod_path(v10, r[0])):
+            m = gp.IMPORT.match(l.rstrip("\n"))
+            if m and m.group(3) and m.group(4) in step_of:
+                import_all.add(m.group(4))
+    promo = {}
+    pp = os.path.join(cfg, "c1-promote.tsv")
+    for r in (gp.tsv(pp) if os.path.exists(pp) else []):
+        if len(r) < 4 or r[3] != "keep-private":
+            promo.setdefault(r[0], []).append(r[1])
+    unmapped = {}
+
+    def port(r):
+        src = open(gp.mod_path(v10, r[0])).read()
+        if r[0] in moved:
+            import cut_decls as C
+            src, _ = C.remove_decls(src, moved[r[0]][1])
+            src = C.add_import(src, moved[r[0]][0], v10_form=True)
+        txt = gp.port_module(src, step_of, imap, unmapped, r[0])
+        if r[0] in import_all:
+            txt = gp.promote(txt, promo.get(r[0], []))
+        return gp.apply_omits(txt, omits.get(r[1], []))
+    return gp, pm, port, unmapped
+
+
+def emit(repo, logdir, only=None):
+    gp, pm, port, unmapped = porter(repo)
     sel = set(open(only).read().split()) if only else None
     done = missing = skipped = changed = 0
-    unmapped = {}
     for r in pm:
         if r[2] != "surge-program-a" or (sel is not None and r[0] not in sel):
             continue
@@ -289,8 +326,7 @@ def emit(repo, logdir, only=None):
         if not os.path.exists(log):
             missing += 1
             continue
-        txt = gp.apply_omits(gp.port_module(src, step_of, imap, unmapped, r[0]), omits.get(r[1], []))
-        txt, _ = rewrite(txt, fam, "replay")
+        txt, _ = rewrite(port(r), fam, "replay")
         txt = add_table(txt, entries(log), fam)
         changed += gp.write(gp.mod_path(repo, r[1]), txt, False)
         done += 1
