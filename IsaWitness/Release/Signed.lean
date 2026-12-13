@@ -8,6 +8,7 @@ public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Step.Export.C2
+public import IsaWitness.Cycle.Export.S3
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Decode.Export.S7c
 
@@ -54,10 +55,20 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
-    (s3 : S3CardV2 @LandScopeQ357S)
+    (canon : InventoryWitnesses) [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+    (s3Total : ∀ f, f ∉ excludedForms → (canon f).isSome)
+    (s3Retry : ∀ s c acc, WitnessedRetry canon s c acc)
+    (s3Census : IsaWitness.Export.S3.CensusPremise canon)
+    (s3DrawsSafe : IsaWitness.Export.S3.DrawsSafePremise canon)
+    (s3DcRes : DcLeavesResV2 canon) (s3RunAll : IsaWitness.Export.S3.RunAllPremise canon)
+    (s3SeeRetry : PartSeeRetryV2 canon)
     (c1 : ArchFacts.IdRegMrsTrap)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
-  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, IsaWitness.Export.S4.s4_fetchInstr,
+  ⟨s1Lattice, s1Rules, s1ProgRespects,
+    ⟨canon, s3Total, s3Retry, IsaWitness.Export.S3.s3Classified canon s3Census s3DrawsSafe s3DcRes
+      s3RunAll s3SeeRetry⟩,
+    IsaWitness.Export.S4.s4_fetchInstr,
     (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
     IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
