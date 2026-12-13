@@ -69,7 +69,8 @@ theorem retire_of_ready
     · show _get_MDSCR_EL1_Type_SS (sP.regs.bank_BitVec_64 .MDSCR_EL1) = 0#1
       rw [fMDSCR]; exact hstep.off.mdscr.1
   obtain ⟨t, hSync, hed⟩ :=
-    hSE.syncEnd_of_epilogueReady sP hEpP (by rw [fIT]; exact hIT) (Or.inl (by rw [fEnc]; exact henc))
+    hSE.syncEnd_of_epilogueReady sP hEpP (by rw [fIT]; exact hIT)
+      (Or.inl (by rw [fEnc]; exact henc))
   refine ⟨sP, t, hrun, hSync.1, ?_, by rw [hSync.2.1.elPreserved]; exact hel0P, ?_⟩
   · exact {
       pcAdvance := by rw [hSync.2.1.pcAdvance, fPC, fBT]

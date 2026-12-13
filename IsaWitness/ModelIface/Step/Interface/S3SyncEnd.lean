@@ -14,7 +14,7 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
 namespace IsaWitness.ModelIface.Step.S3SyncEnd
 set_option autoImplicit false
 
-/-- [F] (D903): Step-layer epilogue and PMU-EDSCR facts consumed by `Cycle.Proof.S3V2.{EarlyEnd,Retire}`. -/
+/-- [F] (D903): Step-layer epilogue and PMU-EDSCR facts for `Cycle.Proof.S3V2.{EarlyEnd,Retire}`. -/
 class Facts : Prop where
   syncEnd_of_epilogueReady : ∀ (tE : State) (hEp : CycleEpilogueReady tE)
     (hNoIT : Register.ShouldAdvanceIT.get tE.regs = false)
