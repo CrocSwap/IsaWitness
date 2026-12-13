@@ -246,7 +246,8 @@ def SimdRelease (a : AccessDescriptor) : Prop :=
   a.acqpc = false ∧ a.exclusive = false ∧ a.limitedordered = false ∧ a.nontemporal = false
 
 /-- NEW (SPRINT-90): copies of the two Forms register predicates `PartTakenQ` names (v10
-`Forms.System.HaltControl.{edscr, hde}`, `Forms.System.DsbBody.inTransaction`), under Cycle names until
+`Forms.System.HaltControl.{edscr, hde}`, `Forms.System.DsbBody.inTransaction`),
+under Cycle names until
 Forms [F] exports them. -/
 def callEdscr (r : Regs) : BitVec 32 :=
   Sail.BitVec.updateSubrange (Register._EDSCR.get r) 30 29
