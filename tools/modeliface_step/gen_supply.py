@@ -53,7 +53,7 @@ def main():
     pm = G.tsv(os.path.join(a.repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
     step_of = {r[0]: r[1] for r in pm if r[1] != "-"}
     imap = {}
-    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv") and "supply" not in x):
+    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):   # incl. last run's supply rows: supplies import each other
         for r in G.tsv(os.path.join(cfg, f)):
             got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
             imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
@@ -67,6 +67,7 @@ def main():
                                   if False else "\n".join(l for l in src.split("\n") if l.strip() == "module" or G.IMPORT.match(l)),
                                   step_of, imap, {}, "x")
         imps = [x.group(4) for l in probe_imp.split("\n") for x in [G.IMPORT.match(l)] if x] + imap[m] + [G.SHIMS]
+        imap_m = [t for t in imap[m] if not t.startswith("IsaWitness.ModelIface.Step.Supply.")]
         have = declared_closure(a.repo, imps)      # repo = rewrite merged + Step ports: everything the supply sees
         syn = {n for n in names if re.search(r'^(?:(?:local|scoped)\s+)?(?:macro|syntax)\s+"%s"' % re.escape(n), src, re.M)}
         dn = sorted(names - syn)
@@ -90,10 +91,11 @@ def main():
         tail = m.split("IsaWitness.Std.", 1)[1]
         me = "IsaWitness.ModelIface.Step.Supply." + tail
         unmapped = {}
-        out = G.port_module(txt, step_of, imap, unmapped, me)
+        imap_self = {k: [t for t in v if t != me] for k, v in imap.items()}
+        out = G.port_module(txt, step_of, imap_self, unmapped, me)
         out = "\n".join(l for l in out.split("\n"))
         k = max(i for i, l in enumerate(out.split("\n")) if G.IMPORT.match(l))
-        ls = out.split("\n"); ls[k + 1:k + 1] = [f"public import {t}" for t in imap[m]]
+        ls = out.split("\n"); ls[k + 1:k + 1] = [f"public import {t}" for t in imap[m] if t != me]
         body = "\n".join(ls); mac = ""
         if syn:
             k2 = body.find("\nmacro ")
