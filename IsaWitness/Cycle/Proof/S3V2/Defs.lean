@@ -1274,8 +1274,8 @@ def MemReadPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc : 
         (va + BitVec.ofNat 64 i)).alts,
         ∀ pa a g p, alt.outcome = .ok pa a g p →
           (∀ k < 1, Translate.isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
-            Kit.Closure.UserOnly.ReadBacked 1 pa {t with mem := Translate.applyUpdate c.ee t.mem
-                alt.update})) ∨
+            Kit.Closure.UserOnly.ReadBacked 1 pa
+              {t with mem := Translate.applyUpdate c.ee t.mem alt.update})) ∨
   (∃ c : Translate.Cfg, ExclReadArgs u va n acc c) ∨
   (n = 16 ∧ ∃ c : Translate.Cfg, SimdReadArgs u va acc c false) ∨
   (n = 16 ∧ ∃ c : Translate.Cfg, SimdMidReadArgs u va acc c) ∨
