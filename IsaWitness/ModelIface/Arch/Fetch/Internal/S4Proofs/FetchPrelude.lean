@@ -27,7 +27,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.Base.Interface.Regime
-import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchData
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

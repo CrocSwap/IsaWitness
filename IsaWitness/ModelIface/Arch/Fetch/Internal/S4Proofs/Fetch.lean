@@ -78,20 +78,18 @@ public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
 public import IsaWitness.Arch.Interface.UserView
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
-public import IsaWitness.ModelIface.Step.Supply.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
-public import IsaWitness.ModelIface.Step.Supply.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
-public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchData
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchPrelude
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
@@ -141,7 +139,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Cop
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchCongr
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchCongr
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
