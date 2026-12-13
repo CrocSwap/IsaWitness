@@ -61,4 +61,54 @@ theorem restore_trans {B : List Loc} (hB : B.Pairwise Disj) (a b c : ArmFull.Reg
         = a := by
   rw [← restore_restore B (pairwise_overlap_of_disj hB) a b c, h2, h1]
 
+private theorem overlap_true {l m : Loc} (h : overlap l m = true) :
+    l = m ∨ (∃ i, l = .z i ∧ m = .vlow i) ∨ (∃ i, l = .vlow i ∧ m = .z i) := by
+  unfold overlap at h
+  split at h
+  · rename_i i j; exact Or.inr (Or.inl ⟨i, rfl, by rw [beq_iff_eq.mp h]⟩)
+  · rename_i i j; exact Or.inr (Or.inr ⟨i, rfl, by rw [beq_iff_eq.mp h]⟩)
+  · exact Or.inl (beq_iff_eq.mp h)
+
+private theorem copy_comm_same (l m : Loc) (a r : ArmFull.Regs) :
+    l.copy a (m.copy a r) = m.copy a (l.copy a r) := by
+  cases hlm : overlap l m with
+  | false => exact copy_comm l m hlm a a r
+  | true =>
+    rcases overlap_true hlm with rfl | ⟨i, rfl, rfl⟩ | ⟨i, rfl, rfl⟩
+    · rfl
+    · simp only [Loc.copy, Fin.getElem_fin, Vector.getElem_set_self, Vector.set_set,
+        vlow_merge_self]
+    · simp only [Loc.copy, Fin.getElem_fin, Vector.getElem_set_self, Vector.set_set,
+        vlow_merge_self]
+
+private theorem restore_absorb_one (a : ArmFull.Regs) {l : Loc} :
+    ∀ (B : Footprint), l ∈ B → ∀ r,
+      Footprint.restore B a (l.copy a r) = Footprint.restore B a r := by
+  intro B
+  induction B with
+  | nil => intro h; cases h
+  | cons x B ih =>
+    intro hl r
+    rw [restore_cons, restore_cons]
+    by_cases hx : l = x
+    · subst hx; rw [copy_dst]
+    · rw [copy_comm_same x l a r]
+      exact ih ((List.mem_cons.mp hl).resolve_left hx) _
+
+private theorem restore_absorb (a : ArmFull.Regs) (B : Footprint) :
+    ∀ (A : Footprint), A ⊆ B → ∀ r,
+      Footprint.restore B a (Footprint.restore A a r) = Footprint.restore B a r := by
+  intro A
+  induction A with
+  | nil => intro _ r; rfl
+  | cons x A ih =>
+    intro h r
+    rw [restore_cons, ih (fun y hy => h (List.mem_cons_of_mem _ hy)) (x.copy a r)]
+    exact restore_absorb_one a B (h (List.mem_cons.mpr (Or.inl rfl))) r
+
+/-- A frame on a smaller footprint is a frame on a larger one (no disjointness needed). -/
+theorem restore_frame_mono {A B : Footprint} (h : A ⊆ B) {a b : ArmFull.Regs}
+    (hA : Footprint.restore A a b = a) : Footprint.restore B a b = a := by
+  rw [← restore_absorb a B A h b, hA]; exact restore_self B a
+
 end IsaWitness.Std.Exception
