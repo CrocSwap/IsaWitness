@@ -15,7 +15,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 /-! # LOAD/STORE kit: register offset
 
-`execute_aarch64_instrs_memory_single_general_register` is `ExtendReg m ext shift 64` followed by the shared body
+`execute_aarch64_instrs_memory_single_general_register` is `ExtendReg m ext shift 64` followed by
+    the shared body
 (`reg_eq`) at draw sites 4546/4547. `ExtendReg` reads `X[m]` (XZR for 31) and draws its two
     overwritten sites
 (`AddSubExtend.extendReg_run`); the rest is `loadProg`/`storeProg` with no writeback. -/

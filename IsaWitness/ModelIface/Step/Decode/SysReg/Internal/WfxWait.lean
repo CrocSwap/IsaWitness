@@ -67,12 +67,12 @@ theorem checkWfxTrap_run (event : Bool) (el : BitVec 2) (s : State)
   have tDef : bumpState 727 s = t := rfl
   rcases route with rfl | ⟨rfl, _⟩ | ⟨rfl, _⟩
   all_goals
-    cases event <;> simp (config := {decide := true}) only [AArch64_CheckForWFxTrap,
-                                                            Regime.haveEL_run,
+    cases event <;> simp (config := {decide := true}) only
+        [AArch64_CheckForWFxTrap, Regime.haveEL_run,
       available, ArmFull.assert, PreSail.assert, Bind.bind, EStateM.bind, pure, EStateM.pure,
       ↓reduceIte, occLabel_run, tDef, draw, wfxType, Bool.false_eq_true, wfxTrapCheckState,
-      wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;> split <;> simp_all only
-      [↓reduceIte, EStateM.pure]
+      wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;> split <;> simp_all only [↓reduceIte,
+          EStateM.pure]
 
 
 def WaitTrapEdge (event : Bool) (r : Regs) : Prop :=

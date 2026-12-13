@@ -194,8 +194,10 @@ abbrev BranchAdvSimdScope (context : State → Prop) : Prop :=
   vectorArithmeticBranchForm bti simd Cnt.form Cnt.encode (fun _ => []) @cnt_btt,
   vectorArithmeticBranchForm bti simd Umaxp.form Umaxp.encode (fun _ => []) @umaxp_btt,
   vectorArithmeticBranchForm bti simd Xtn.form Xtn.encode (fun _ => []) @xtn_btt,
-  vectorArithmeticBranchForm bti simd AddpScalar.form AddpScalar.encode (fun _ => []) @addpScalar_btt,
-  vectorArithmeticBranchForm bti simd AddpVector.form AddpVector.encode (fun _ => []) @addpVector_btt,
+  vectorArithmeticBranchForm bti simd AddpScalar.form AddpScalar.encode (fun _ => [])
+      @addpScalar_btt,
+  vectorArithmeticBranchForm bti simd AddpVector.form AddpVector.encode (fun _ => [])
+      @addpVector_btt,
   vectorArithmeticBranchForm bti simd CmgeZeroScalar.form CmgeZeroScalar.encode
       (CmgeZeroScalar.decodeSites) @cmgeZeroScalar_btt,
   vectorArithmeticBranchForm bti simd Cmhs.form Cmhs.encode (Cmhs.decodeSites) @cmhs_btt,
@@ -220,20 +222,30 @@ abbrev BranchAdvSimdScope (context : State → Prop) : Prop :=
   vectorArithmeticBranchForm bti simd Ext.form Ext.encode (fun _ => []) @ext_btt,
   vectorArithmeticBranchForm bti simd Zip1.form Zip1.encode (fun _ => []) @zip1_btt,
   vectorArithmeticBranchForm bti simd DupScalar.form DupScalar.encode (fun _ => []) @dupScalar_btt,
-  vectorArithmeticBranchForm bti simd DupGeneral.form DupGeneral.encode (fun _ => []) @dupGeneral_btt,
+  vectorArithmeticBranchForm bti simd DupGeneral.form DupGeneral.encode (fun _ => [])
+      @dupGeneral_btt,
   vectorArithmeticBranchForm bti simd InsVector.form InsVector.encode (fun _ => []) @insVector_btt,
-  vectorArithmeticBranchForm bti simd InsGeneral.form InsGeneral.encode (fun _ => []) @insGeneral_btt,
+  vectorArithmeticBranchForm bti simd InsGeneral.form InsGeneral.encode (fun _ => [])
+      @insGeneral_btt,
   vectorArithmeticBranchForm bti simd DupVector.form DupVector.encode (fun _ => []) @dupVector_btt,
   vectorArithmeticBranchForm bti simd Tbl.form Tbl.encode (fun _ => []) @tbl_btt,
   vectorArithmeticBranchForm bti simd Umov.form Umov.encode (fun _ => []) @umov_btt,
-  vectorArithmeticBranchForm bti simd Movi.form Movi.encode (Movi.preSites) (fun real _ x s ready step access taken => movi_btt (real := real) x s ready step (fun _ => access) taken),
-  vectorArithmeticBranchForm bti simd BicImm.form BicImm.encode (BicImm.preSites) (fun real _ x s ready step access taken => bicImmVector_btt (real := real) x s ready step (fun _ => access) taken),
-  vectorArithmeticBranchForm bti simd ShlVector.form ShlVector.encode (fun _ => []) (fun real _ x s ready step access taken => shlVector_btt (real := real) x s ready step step.off access taken),
-  vectorArithmeticBranchForm bti simd Shrn.form Shrn.encode (fun _ => []) (fun real _ x s ready step access taken => shrn_btt (real := real) x s ready step step.off access taken),
-  vectorArithmeticBranchForm bti simd Sshll.form Sshll.encode (fun _ => []) (fun real _ x s ready step access taken => sshll_btt (real := real) x s ready step step.off access taken),
-  vectorArithmeticBranchForm bti simd Ushll.form Ushll.encode (fun _ => []) (fun real _ x s ready step access taken => ushll_btt (real := real) x s ready step step.off access taken),
-  vectorArithmeticBranchForm bti simd UshrScalar.form UshrScalar.encode (fun _ => []) (fun real _ x s ready step access taken => ushrScalar_btt (real := real) x s ready step step.off access taken),
-  vectorArithmeticBranchForm bti simd UshrVector.form UshrVector.encode (fun _ => []) (fun real _ x s ready step access taken => ushrVector_btt (real := real) x s ready step step.off access taken)
+  vectorArithmeticBranchForm bti simd Movi.form Movi.encode (Movi.preSites)
+      (fun real _ x s ready step access taken => movi_btt (real := real) x s ready step (fun _ => access) taken),
+  vectorArithmeticBranchForm bti simd BicImm.form BicImm.encode (BicImm.preSites)
+      (fun real _ x s ready step access taken => bicImmVector_btt (real := real) x s ready step (fun _ => access) taken),
+  vectorArithmeticBranchForm bti simd ShlVector.form ShlVector.encode (fun _ => [])
+      (fun real _ x s ready step access taken => shlVector_btt (real := real) x s ready step step.off access taken),
+  vectorArithmeticBranchForm bti simd Shrn.form Shrn.encode (fun _ => [])
+      (fun real _ x s ready step access taken => shrn_btt (real := real) x s ready step step.off access taken),
+  vectorArithmeticBranchForm bti simd Sshll.form Sshll.encode (fun _ => [])
+      (fun real _ x s ready step access taken => sshll_btt (real := real) x s ready step step.off access taken),
+  vectorArithmeticBranchForm bti simd Ushll.form Ushll.encode (fun _ => [])
+      (fun real _ x s ready step access taken => ushll_btt (real := real) x s ready step step.off access taken),
+  vectorArithmeticBranchForm bti simd UshrScalar.form UshrScalar.encode (fun _ => [])
+      (fun real _ x s ready step access taken => ushrScalar_btt (real := real) x s ready step step.off access taken),
+  vectorArithmeticBranchForm bti simd UshrVector.form UshrVector.encode (fun _ => [])
+      (fun real _ x s ready step access taken => ushrVector_btt (real := real) x s ready step step.off access taken)
 ]
 
 end IsaWitness.Std.UserView.Decode

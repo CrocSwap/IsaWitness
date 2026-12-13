@@ -12,14 +12,16 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore
 /-!
 # C2a, part 1: each configuration query reads only `translationControlLocs`
 
-`ActionRequires translationControlLocs` for every model query `cfgAt` makes (`q_*`), by the syntactic read
+`ActionRequires translationControlLocs` for every model query `cfgAt` makes (`q_*`), by the
+    syntactic read
 closure of `Kit.Closure.RL`. Leaves: the regime queries (`UserView.RegimeAgreement`), a `PSTATE`
     read whose
 continuation uses only `EL` and `nRW` (`pstate_bind`), and register reads in the list (`c2_read`).
     Dead
-IMPLEMENTATION DEFINED dispatch branches are pruned by deciding their closed string conditions. `S1TTBR` is
-covered for the two regimes `cfgAt` admits (EL1&0, EL2&0)
-the walk parameters are in `C2aWalkParams`.
+IMPLEMENTATION DEFINED dispatch branches are pruned by deciding their closed string conditions.
+    `S1TTBR` is
+covered for the two regimes `cfgAt` admits (EL1&0, EL2&0); the walk parameters are in
+    `C2aWalkParams`.
 -/
 
 public import IsaWitness.ModelIface.Step.Shims
@@ -125,8 +127,7 @@ theorem Leaf.ArmFull.Functions.IsInHost (u : Unit) : ActionRequires translationC
 scoped macro "c2_route" : tactic => `(tactic| repeat'
   first
   | (ev_head Bind.bind; refine pstate_bind _ (fun p q h1 h2 => by simp only [h1, h2]) (fun _ => ?_))
-  | (ev_head ite;
-     simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
+  | (ev_head ite; simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
   | rl_heads closed resolving c2_read
   | ev_known IsaWitness.Std.ArchFacts.C2a.Leaf
   | rl_prims closed resolving c2_read
@@ -181,8 +182,8 @@ theorem q_epd (r : Regime) (va : BitVec 64) : ActionRequires translationControlL
 
 theorem q_ttbr (r : Regime) (va : BitVec 64) (h : Translate.isV1Regime r = true) :
     ActionRequires translationControlLocs (AArch64_S1TTBR r va) := by
-  cases r <;> simp only [Translate.isV1Regime,
-                         Bool.false_eq_true] at h <;> (unfold AArch64_S1TTBR; c2_route)
+  cases r <;> simp only [Translate.isV1Regime, Bool.false_eq_true] at h <;>
+      (unfold AArch64_S1TTBR; c2_route)
 
 theorem q_lpa : ActionRequires translationControlLocs (Have52BitPAExt ()) := by
   unfold Have52BitPAExt

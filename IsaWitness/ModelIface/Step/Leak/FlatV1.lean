@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatMain
 # MemCallFlatV1: the public interface (lane A census A27)
 
 The single import for the flat-memory refinement of the `MemV1` memory calls. The proofs live in
-`Leak/Internal/Leak/Flat/*`
-this module re-exports their statements and the definitions they mention, all in
+`Leak/Internal/Leak/Flat/*`; this module re-exports their statements and the definitions they
+    mention, all in
 namespace `IsaWitness.Std.Leak`.
 
 * `MemCallFlatV1` / `memCallFlatV1`: a `MemV1` call (`read`, `readP`, `write`, `writeP`, `writePO`,

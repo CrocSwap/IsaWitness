@@ -162,13 +162,15 @@ private theorem structureElementRange_checked (sz : StructureSize) (load : Bool)
   | succ count ih =>
     simp only [RangeTransfer.programFrom, structureRegisters, RangeTransfer.program]
     refine structureRegisterRange_checked sz load base acc start limit Stable
-      (fun j bound r t valid => read j bound start r t valid) vectorFrame registers 0 i rt _ s stable (by
+      (fun j bound r t valid => read j bound start r t valid) vectorFrame registers 0 i rt _ s
+          stable (by
         rw [Nat.succ_mul] at bound
         omega) ?_
     intro _ t valid
     refine ih (start + 1) (i + registers) t valid (by rw [Nat.succ_mul] at bound; omega) ?_
     intro u kept
-    simpa only [show i + registers + count * registers = i + (count + 1) * registers by rw [Nat.succ_mul]; omega]
+    simpa only
+        [show i + registers + count * registers = i + (count + 1) * registers by rw [Nat.succ_mul]; omega]
       using finish u kept
 
 private theorem structureRepeatRange_checked (sz : StructureSize) (load : Bool) (base : BitVec 64)

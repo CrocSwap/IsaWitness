@@ -145,12 +145,14 @@ theorem cycleExecReady_branchRegister (s : State) (bt : BranchType)
 
 theorem cycleExecReady_branchPC (s : State) (address : BitVec 64) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register._PC.set address s.regs} :=
-  cycleExecReady_decoderData s (Register._PC.set address s.regs) (.field ._PC) (Or.inr (Or.inr (by decide)))
+  cycleExecReady_decoderData s (Register._PC.set address s.regs) (.field ._PC)
+      (Or.inr (Or.inr (by decide)))
     phase ((cycleExecReady_iff s).1 phase).1.btt
 
 theorem cycleExecReady_branchTaken (s : State) (taken : Bool) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.__BranchTaken.set taken s.regs} :=
-  cycleExecReady_decoderData s (Register.__BranchTaken.set taken s.regs) (.field .__BranchTaken) (Or.inr (Or.inr (by decide)))
+  cycleExecReady_decoderData s (Register.__BranchTaken.set taken s.regs) (.field .__BranchTaken)
+      (Or.inr (Or.inr (by decide)))
     phase ((cycleExecReady_iff s).1 phase).1.btt
 
 theorem cycleExecReady_lastBranchValid (s : State) (valid : Bool) (phase : CycleExecReady s) :

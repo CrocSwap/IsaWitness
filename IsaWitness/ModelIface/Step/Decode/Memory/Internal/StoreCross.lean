@@ -30,8 +30,8 @@ private theorem storeChunk_normal_or_fault {t : State} {va : BitVec 64} {acc : A
     NormalOrTaken (AArch64_MemSingle_set va 1 acc aligned value) t
       (fun _ u => StorePost t (translate c (memOf t) (accessOf acc aligned) va) c.ee 1
         (Sail.BitVec.castWidth value) u) := by
-  have data : (accessOf acc aligned).fetch = false :=
-    by unfold accessOf; rcases store.gpr with kind | kind <;> rw [kind] <;> rfl
+  have data : (accessOf acc aligned).fetch = false := by unfold accessOf; rcases store.gpr with
+      kind | kind <;> rw [kind] <;> rfl
   have quantity : inQuantity16 va 1 := inQuantity16_of (by omega) (by omega)
   unfold AArch64_MemSingle_set
   dsimp only
@@ -43,10 +43,9 @@ private theorem storeChunk_normal_or_fault {t : State} {va : BitVec 64} {acc : A
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      obtain ⟨ordinary, bound⟩ :=
-        ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-      exact ⟨pa, attrs, ng, gp, outcome, fun i hi => by rw [show i = 0 by omega,
-                                                            Nat.add_zero]; exact ordinary, bound⟩
+      obtain ⟨ordinary, bound⟩ := ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa
+          attrs ng gp outcome
+      exact ⟨pa, attrs, ng, gp, outcome, fun i hi => by rw [show i = 0 by omega, Nat.add_zero]; exact ordinary, bound⟩
     exact normalOrTaken_of_run (by simpa only [Sail.BitVec.castWidth_eq] using (
       storeSingle_run aligned value scope store lse mte (.inl rfl) quantity chunks))
   · exact Or.inr (memSingleSet_fault_taken t va 1 acc aligned false value (.inl rfl) quantity
@@ -67,8 +66,8 @@ theorem storeDataPost_scopeFrame {s t : State} {va : BitVec 64} {acc : AccessDes
       (translate c (memOf t) access x).reads = (translate c (memOf s) access x).reads ∧
       ∀ address : Nat, (s.mem[address]?).isSome → (t.mem[address]?).isSome := by
   obtain ⟨alt, member, pa, attrs, ng, gp, outcome, regs, mem, _, _⟩ := post
-  have data : (accessOf acc aligned).fetch = false :=
-    by unfold accessOf; rcases dataKind with kind | kind <;> rw [kind] <;> rfl
+  have data : (accessOf acc aligned).fetch = false := by unfold accessOf; rcases dataKind with
+      kind | kind <;> rw [kind] <;> rfl
   have singleton : (translate c (memOf s) (accessOf acc aligned) va).alts = [alt] := by
     rcases dataTranslation_cases c (memOf s) (accessOf acc aligned) va data with
       ⟨only, _, _, _, _, one, _⟩ | faults
@@ -225,8 +224,7 @@ theorem memSet2_byteCross_of_guard {s : State} {va : BitVec 64} {n : Nat} {acc :
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
-                  rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
     rw [quantityFalse]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run
@@ -239,7 +237,8 @@ theorem memSet2_byteCross_of_guard {s : State} {va : BitVec 64} {n : Nat} {acc :
       .ok () atStore := by rcases width with rfl | rfl | rfl | rfl <;> rfl
   try rw [bind_assoc]
   refine normalOrTaken_bind
-      (normalOrTaken_of_run (Runs.ofOk (P := fun _ t => t = atStore) sizeOk rfl)) fun _ state same => ?_
+      (normalOrTaken_of_run (Runs.ofOk (P := fun _ t => t = atStore) sizeOk rfl)) fun _ state
+          same => ?_
   subst state
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.occ 1648) (fun _ _ f => f))) fun label w f1 => ?_
@@ -254,7 +253,7 @@ theorem memSet2_byteCross_of_guard {s : State} {va : BitVec 64} {n : Nat} {acc :
   have lrcpc : HaveLRCPC3Ext () ready = .ok (featureAt ready.regs .FEAT_LRCPC3) ready := by
     rw [HaveLRCPC3Ext, feature_run]
   have highFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) ready = .ok false ready :=
-    by
+      by
     rw [bind_okS lrcpc]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run
@@ -291,7 +290,8 @@ theorem memSet2_byteCross_of_guard {s : State} {va : BitVec 64} {n : Nat} {acc :
     split <;> rfl
   try rw [bind_assoc]
   refine normalOrTaken_bind
-      (normalOrTaken_of_run (Runs.ofOk (P := fun _ t => t = bumpState 1195 u) allowed rfl)) fun _ state same => ?_
+      (normalOrTaken_of_run (Runs.ofOk (P := fun _ t => t = bumpState 1195 u) allowed rfl)) fun _
+          state same => ?_
   subst state
   try rw [bind_assoc]
   refine normalOrTaken_bind

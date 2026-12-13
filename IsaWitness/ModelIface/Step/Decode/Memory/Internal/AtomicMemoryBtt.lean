@@ -185,7 +185,8 @@ theorem ldadd_btt {real : Type} [SailReal real] (x : LDADD.Fields) (s : State)
     split <;> decide
   exact atomicLdBtt LDADD.decode_eq x s x.Rn x.Rs x.Rt AtomicOp.add.toMem
     ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rt != 31#5)
-    4368 (LDADD.dsz x) (dbytes (LDADD.dsz x)) word width (fun _ => rfl) ready step lse taken stack payload
+    4368 (LDADD.dsz x) (dbytes (LDADD.dsz x)) word width (fun _ => rfl) ready step lse taken stack
+        payload
 
 theorem ldclr_btt {real : Type} [SailReal real] (x : LDCLR.Fields) (s : State)
     (ready : UserReady LDCLR.form s) (step : StepReady s)
@@ -207,7 +208,8 @@ theorem ldclr_btt {real : Type} [SailReal real] (x : LDCLR.Fields) (s : State)
     split <;> decide
   exact atomicLdBtt LDCLR.decode_eq x s x.Rn x.Rs x.Rt AtomicOp.clr.toMem
     ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rt != 31#5)
-    4371 (LDCLR.dsz x) (dbytes (LDCLR.dsz x)) word width (fun _ => rfl) ready step lse taken stack payload
+    4371 (LDCLR.dsz x) (dbytes (LDCLR.dsz x)) word width (fun _ => rfl) ready step lse taken stack
+        payload
 
 theorem ldeor_btt {real : Type} [SailReal real] (x : LDEOR.Fields) (s : State)
     (ready : UserReady LDEOR.form s) (step : StepReady s)
@@ -229,7 +231,8 @@ theorem ldeor_btt {real : Type} [SailReal real] (x : LDEOR.Fields) (s : State)
     split <;> decide
   exact atomicLdBtt LDEOR.decode_eq x s x.Rn x.Rs x.Rt AtomicOp.eor.toMem
     ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rt != 31#5)
-    4374 (LDEOR.dsz x) (dbytes (LDEOR.dsz x)) word width (fun _ => rfl) ready step lse taken stack payload
+    4374 (LDEOR.dsz x) (dbytes (LDEOR.dsz x)) word width (fun _ => rfl) ready step lse taken stack
+        payload
 
 theorem ldset_btt {real : Type} [SailReal real] (x : LDSET.Fields) (s : State)
     (ready : UserReady LDSET.form s) (step : StepReady s)
@@ -251,7 +254,8 @@ theorem ldset_btt {real : Type} [SailReal real] (x : LDSET.Fields) (s : State)
     split <;> decide
   exact atomicLdBtt LDSET.decode_eq x s x.Rn x.Rs x.Rt AtomicOp.set.toMem
     ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rt != 31#5)
-    4377 (LDSET.dsz x) (dbytes (LDSET.dsz x)) word width (fun _ => rfl) ready step lse taken stack payload
+    4377 (LDSET.dsz x) (dbytes (LDSET.dsz x)) word width (fun _ => rfl) ready step lse taken stack
+        payload
 
 end IsaWitness.Std.UserView.Decode
 end

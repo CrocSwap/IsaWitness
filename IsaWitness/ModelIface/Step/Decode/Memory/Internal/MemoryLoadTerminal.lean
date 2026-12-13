@@ -331,8 +331,7 @@ theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State 
             width quantity memory.lse2 memory.noMTE2
       (translateData_fault_taken_with_terminal scope data.data aligned faults entry)
     exact Or.inr
-        ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault],
-         terminalAt⟩
+        ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault], terminalAt⟩
 
 end IsaWitness.Std.Translate.Proof
 end

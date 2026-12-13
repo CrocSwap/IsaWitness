@@ -8,8 +8,8 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTranspor
 /-!
 # C2a: register locality of the translation configuration
 
-Every query `cfgAt` makes reads only `translationControlLocs` (`C2aClosure`, `C2aWalkParams`)
-its direct reads
+Every query `cfgAt` makes reads only `translationControlLocs` (`C2aClosure`, `C2aWalkParams`); its
+    direct reads
 (`__tlb_enabled`, `TCR_EL1`, `TCR_EL2`) are in the list. Agreement on the list with the same
     non-register state
 gives equal query values, and `cfgAt` reads nothing but registers

@@ -24,17 +24,16 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
     `S` with
 effects `E` (v2.3.1 `FormEffects`): every location a program reads is a user-view location, a
     location named by
-one of `S`'s context atoms, or a configuration location of the profile `P`
-every location it writes is a
-user-view location or a kept location of `P`
-every call has a kind `P` allows. It is a `Bool` over the lists
+one of `S`'s context atoms, or a configuration location of the profile `P`; every location it writes
+    is a
+user-view location or a kept location of `P`; every call has a kind `P` allows. It is a `Bool` over
+    the lists
 `S.reads`, `E.writes` and `E.calls`, so the gate computes it per form. `liftable_sound` turns `=
     true` into the
 program facts (`Prog.Reads`, `Prog.Writes`, `Prog.Calls`) over the named lists.
 
 Calls: `liftable` checks only that each call's kind is allowed. A call's register effect is not in
-    `E.writes`
-it is
+    `E.writes`; it is
 the call interpretation's obligation (`Interp.call` in `ProjStep`: congruence on agreeing states),
     not a
 `CallFootprint`. The schema's remark that a form whose calls lack a `CallFootprint` "is not

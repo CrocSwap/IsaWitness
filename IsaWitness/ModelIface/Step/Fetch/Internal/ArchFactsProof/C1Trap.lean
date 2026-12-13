@@ -9,8 +9,8 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 # C1 building blocks: the EC 0x18 trap and its ISS
 
 `AArch64_SystemAccessTrap tgt 24` from EL0 reaches `AArch64_TakeException tgt rec PC 0` with a
-System-register-trap record whose ISS is built from `ThisInstr`
-for the feature-ID `MRS` word that ISS is
+System-register-trap record whose ISS is built from `ThisInstr`; for the feature-ID `MRS` word that
+    ISS is
 `idTrapIss`. Adapted from `UserView.Decode.systemTrap_handoff`, keeping the syndrome.
 -/
 
@@ -68,8 +68,8 @@ private theorem trapSyndrome_keeps (word : BitVec 32) (s : State) :
       record.exceptype = .Exception_SystemRegisterTrap ∧ record.syndrome = Zeros (n := 25) :=
     ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   obtain ⟨record, produced, kind, zero⟩ := report
-  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () :
-                             SailM ExceptionRecord) s =
+  have drawn : ∃ discarded,
+      (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
       .ok discarded t := ⟨_, rfl⟩
   obtain ⟨_, exactDraw⟩ := drawn
   obtain ⟨before, selected, same⟩ := produced

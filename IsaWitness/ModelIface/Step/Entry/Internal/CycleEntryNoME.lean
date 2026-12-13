@@ -182,8 +182,8 @@ private theorem fetchAbortTaken (s : IsaWitness.Std.State) (va : BitVec 64) (fau
      (targetEnabled is2))
   have entryQuiet : CatchQuiet entry := by unfold CatchQuiet at *; rwa [entryRegs, uRegs]
   have configuration : EntryLivenessConfig entry.regs := by rwa [entryRegs, uRegs]
-  have kind : EntryLivenessKind rec.exceptype :=
-    by rw [rKind]; exact (entryLivenessKind_iff _).2 (by simp)
+  have kind : EntryLivenessKind rec.exceptype := by rw [rKind]; exact (entryLivenessKind_iff _).2
+      (by simp)
   have length : EntryReportReadsLength rec.exceptype → entry.regs.«__ThisInstrEnc» ≠ .__T16 := by
     rw [rKind, entryReportReadsLength_iff]
     simp

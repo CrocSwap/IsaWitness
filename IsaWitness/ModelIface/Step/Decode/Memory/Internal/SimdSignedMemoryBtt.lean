@@ -66,8 +66,10 @@ private theorem immediateSource (mode : VectorImmediateMode) (load : Bool) (rt r
   | some width =>
     cases mode with
     | unscaled => exact signedVectorUnscaledSource _ _ _ _ _ _ _ _ _
-    | preIndexed => exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
-    | postIndexed => exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
+    | preIndexed => exact
+        BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
+    | postIndexed => exact
+        BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
 
 theorem signedVector_decode_btt {F real : Type} [SailReal real] {form : Form}
     {encode : F → BitVec 32}

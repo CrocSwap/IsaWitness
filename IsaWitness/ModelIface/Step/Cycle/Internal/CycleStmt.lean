@@ -18,18 +18,17 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 Statement layer. One Sail step `__TopLevel ()` (model/ArmFull/Fn/M1554.lean:362) on a state that is
     not halted
-factors as follows (each piece a literal copy of the model's code; the equivalences are the
-                    theorems here):
+factors as follows
+    (each piece a literal copy of the model's code; the equivalences are the theorems here):
 
 * `CycleSplit`: `cycleDraws`
     (the draws at sites 7639 / 7640 and `Halted`, outside any catch, as in the model),
   then, under `topHandler`, `TakePendingInterrupts`: `true` is the interrupt branch
       (L6 consumes it as an interrupt
-  visit
-  OPEN, owner exception library / surge: from EL0 its run is the entry of `IrqEntryV2` or the FIQ /
-      SError
-  analogues); `false` runs the `Branchtypetaken = RESET` check (literal
-  skipped under `BttNotReset`) and
+  visit; OPEN, owner exception library / surge: from EL0 its run is the entry of `IrqEntryV2` or the
+      FIQ / SError
+  analogues); `false` runs the `Branchtypetaken = RESET` check (literal; skipped under
+      `BttNotReset`) and
   `__InstructionExecute ()`.
 * `UserStep`: `__InstructionExecute ()` is `userPrefix` (draws, `EDSCR`, `EDESR`), then under
     `execHandler`:
@@ -47,7 +46,8 @@ factors as follows (each piece a literal copy of the model's code; the equivalen
 
 Every equation is on the whole result, error results included.
 
-Readiness: `Debug.Off s` (burn-5; its `noHalt.edscr` gives `Halted () = false`), `Debug.UserCtx s` (burn-5:
+Readiness: `Debug.Off s` (burn-5; its `noHalt.edscr` gives `Halted () = false`), `Debug.UserCtx s`
+    (burn-5:
 EL0, nRW = 0, no AArch32 above, security encoding valid; for the OFF frames),
 `CycleReady s.regs` (math-1 v2.5b: emulator termination off, `EDESR = 0`), `BttNotReset s.regs`
     (initial fact:
@@ -111,8 +111,7 @@ def userPrefix : SailM (__InstrEnc × BitVec 32) := do
   else (pure (()))
   pure (enc, instr)
 
-/-- Inside `__InstructionExecute`'s catch, before the fetch: `ShouldAdvanceIT` / `ShouldAdvanceSS`;
-    returns the
+/-- Inside `__InstructionExecute`'s catch, before the fetch: `ShouldAdvanceIT` / `ShouldAdvanceSS`; returns the
 fetch address `ThisInstrAddr 64`. -/
 def userFetchAddr : SailM (BitVec 64) := do
   let w__4 ← (( do
@@ -190,8 +189,8 @@ def userEnd : SailM Unit := do
 
 /-- The decode-execute of a fetched A64 word, as `__DecodeExecute .__A64` runs it when not halted:
     the form's
-`__DecodeA64` at `PC.toNat`
-on `SEE` the model's own retry (`ExecuteA64`, which re-checks `Halted`). -/
+`__DecodeA64` at `PC.toNat`; on `SEE` the model's own retry
+    (`ExecuteA64`, which re-checks `Halted`). -/
 def decodeRun (instr : BitVec 32) : SailM Unit :=
   sailTryCatch
     (do let pc ← (( do readReg _PC ) : SailM (BitVec 64) ); (__DecodeA64 (BitVec.toNat pc) instr))
@@ -250,31 +249,33 @@ def DecodeExecuteA64 : Prop :=
     with
 `Branchtypetaken ≠ RESET` (successful or not).
 
-Census (model at main, `__TopLevel` call cone, 14905 functions): `Branchtypetaken` is written by `Hint_Branch` (via
+Census (model at main, `__TopLevel` call cone, 14905 functions): `Branchtypetaken` is written by
+    `Hint_Branch` (via
 `BranchTo` / `BranchToAddr`), by `initialize_registers_2` (not in the cone) and by `__TopLevel`'s
 own RESET check
 (`UNKNOWN`). Literal branch types passed in the cone: ERET, DIR, TMFAIL, and RESET only in
     `AArch64_TakeReset` /
 `AArch32_TakeReset`, reached through `TakeReset` from (a) the tail of `AArch64_SysRegWrite`
     (an `RMR_EL1/2/3` write
-with RR set
-at EL0 the concrete handlers `RMR_EL1/EL3_SysRegWrite_*` (M0173:346/364) throw `Error_Undefined` and
-`RMR_EL2_SysRegWrite_*` (M0524:519) traps or throws, before the tail
-`AArch64_CheckSystemAccess` is only the TME
+with RR set; at EL0 the concrete handlers `RMR_EL1/EL3_SysRegWrite_*` (M0173:346/364) throw
+    `Error_Undefined` and
+`RMR_EL2_SysRegWrite_*` (M0524:519) traps or throws, before the tail; `AArch64_CheckSystemAccess` is
+    only the TME
 check (burn-3, `SysTable.checkSystemAccess_off`)), (b) `AArch32_SysRegWrite` (A32 encodings
     only), (c) `__InitSystem`.
 Non-literal call sites: the A64 unconditional branch forms (type from the decoded fields),
     `BranchWritePC` /
 `BXWritePC` (A32), `AArch64_TakeException` and the AArch32 mode entries.
-Sub-obligations: (O1) the A64 branch forms pass only non-RESET types: census done (M1485: B/BL pass DIR/DIRCALL;
-BR/BLR/RET forms pass INDIR/INDCALL/RET or throw `Error_Undefined`
-the earlier `undefined_BranchType` draw is
-shadowed before use); `AArch64_TakeException` and the AArch32 mode entries pass `EXCEPTION`; proof
-route: a
+Sub-obligations: (O1) the A64 branch forms pass only non-RESET types: census done
+    (M1485: B/BL pass DIR/DIRCALL;
+BR/BLR/RET forms pass INDIR/INDCALL/RET or throw `Error_Undefined`; the earlier
+    `undefined_BranchType` draw is
+shadowed before
+    use); `AArch64_TakeException` and the AArch32 mode entries pass `EXCEPTION`; proof route: a
 `source_projection_frame` (all results) on `Branchtypetaken` with `Hint_Branch` as a value-checked
-    hook
-(O2) at EL0 AArch64 no
-path reaches `TakeReset` (the RMR handlers throw before `AArch64_SysRegWrite`'s tail; A32 decode unreachable for
+    hook; (O2) at EL0 AArch64 no
+path reaches `TakeReset`
+    (the RMR handlers throw before `AArch64_SysRegWrite`'s tail; A32 decode unreachable for
 `.__A64`). -/
 def BttPreserved : Prop :=
   ∀ (real : Type) [SailReal real] (s : State), StepReady s →

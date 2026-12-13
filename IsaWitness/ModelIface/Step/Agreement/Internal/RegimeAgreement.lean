@@ -219,7 +219,8 @@ private theorem hostMode_exact (el : BitVec 2) : ELIsInHost el = hostMode el := 
 private theorem hostField_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V)
     (f : BitVec 64 → Bool) :
     ActionAgreement V SameNonRegs (do let r ← readReg Register.HCR_EL2; pure (f r)) :=
-  read64_agreement .HCR_EL2 (mem _ (by decide)) (fun v => pure (f v)) (fun _ => ActionAgreement.pure _)
+  read64_agreement .HCR_EL2 (mem _ (by decide)) (fun v => pure (f v))
+      (fun _ => ActionAgreement.pure _)
 
 private theorem unreachable_agreement {V : List Loc} :
     ActionAgreement V SameNonRegs

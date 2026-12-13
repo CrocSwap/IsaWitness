@@ -266,8 +266,7 @@ theorem memRead_pairedSuccess {n : Nat} (req : Request n) :
       apply List.mem_range'.mpr
       exact ⟨i, hi, by simp [Nat.add_comm]⟩)
   have result := (paired_read_request req s t u v a b runLeft runRight same).1
-  exact ⟨result, rfl, by rw [h₁, h₂]
-  exact ⟨⟨views.regs, views.oracle, views.occurrences⟩, fun _ eq => eq⟩⟩
+  exact ⟨result, rfl, by rw [h₁, h₂]; exact ⟨⟨views.regs, views.oracle, views.occurrences⟩, fun _ eq => eq⟩⟩
 
 private abbrev WriteRequest (n : Nat) :=
   Mem_write_request n 64 (BitVec 56) (Option TranslationInfo) arm_acc_type

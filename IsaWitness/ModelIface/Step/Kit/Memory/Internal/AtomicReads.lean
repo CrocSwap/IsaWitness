@@ -189,9 +189,8 @@ private theorem agree_mpamGPR0Sites {r r' : Regs} (h : Agree ldstReads r r') :
   have hup10s : usePrimaryEL10Sites r = usePrimaryEL10Sites r' := by
     simp [usePrimaryEL10Sites, hen, hm3, agree_el2Sites h]
   have halts : ∀ sec p, altSpace0Sites r sec p = altSpace0Sites r' sec p := fun sec p => by
-    cases sec <;> simp [altSpace0Sites, altSecure0Sites, altRealm0Sites, hup10s, hen,
-                        agree_hostAt h, agree_hostSites h, agree_haveEL h, agree_feat h, agree_el2At
-                            h, agree_el2Sites h, hm3]
+    cases sec <;> simp
+        [altSpace0Sites, altSecure0Sites, altRealm0Sites, hup10s, hen, agree_hostAt h, agree_hostSites h, agree_haveEL h, agree_feat h, agree_el2At h, agree_el2Sites h, hm3]
   have hvis : ∀ el, isVirtual el r = isVirtual el r' := fun el => by
     simp [isVirtual, hmidr, hmhcr, hhcr, agree_haveEL h, agree_el2At h, agree_hostAt h]
   have hviss : isVirtualSites r = isVirtualSites r' := by
@@ -256,36 +255,36 @@ theorem accAcqRelProg_reads (memop : MemOp) (tagchecked : Bool) {k : AccessDescr
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accAcqRelProg memop tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accAcqRel0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
-                                          agree_tmeFlag h]) hk
+    unfold accAcqRel0 newAccDescGPR0; rw
+        [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
 
 theorem accLORProg_reads (memop : MemOp) (tagchecked : Bool) {k : AccessDescriptor → Prog}
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accLORProg memop tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accLOR0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
-                                       agree_tmeFlag h]) hk
+    unfold accLOR0 newAccDescGPR0; rw
+        [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
 
 theorem accLDAcqPCProg_reads (tagchecked : Bool) {k : AccessDescriptor → Prog}
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accLDAcqPCProg tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accLDAcqPC0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
-                                           agree_tmeFlag h]) hk
+    unfold accLDAcqPC0 newAccDescGPR0; rw
+        [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
 
 theorem accAtomicOpProg_reads (modop : MemAtomicOp) (acquire release tagchecked : Bool)
     {k : AccessDescriptor → Prog} (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accAtomicOpProg modop acquire release tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accAtomicOp0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
-                                            agree_tmeFlag h]) hk
+    unfold accAtomicOp0 newAccDescGPR0; rw
+        [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
 
 theorem accExLDSTProg_reads (memop : MemOp) (acqrel tagchecked : Bool)
     {k : AccessDescriptor → Prog} (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accExLDSTProg memop acqrel tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accExLDST0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
-                                          agree_tmeFlag h]) hk
+    unfold accExLDST0 newAccDescGPR0; rw
+        [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
 
 theorem spCheckProg_reads {k : Prog} (hk : k.Reads ldstReads) :
     (spCheckProg k).Reads ldstReads := by

@@ -70,16 +70,18 @@ theorem sail_mem_read_auxExt {n : Nat}
             simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get,
                        EStateM.get] at hr
             cases hm : st.mem.get? addr with
-            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw,
-                                 EStateM.throw] at hr; cases hr; rfl
+            | none => simp only
+                [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw, EStateM.throw] at hr;
+                    cases hr; rfl
             | some b => simp only [hm, pure, EStateM.pure] at hr; cases hr
           | succ m' =>
             rw [PreSail.readBytes.eq_3 addr (m' + 1) (by omega)] at hr
             simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get,
                        EStateM.get] at hr
             cases hm : st.mem.get? addr with
-            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw,
-                                 EStateM.throw] at hr; cases hr; rfl
+            | none => simp only
+                [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw, EStateM.throw] at hr;
+                    cases hr; rfl
             | some b =>
               simp only [hm, pure, EStateM.pure] at hr
               cases hr2 : (PreSail.readBytes (m' + 1) (addr + 1) : SailM _) st with

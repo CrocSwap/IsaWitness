@@ -73,7 +73,8 @@ private theorem read2_simdHalves_normal_or_taken {s : State} {va : BitVec 64}
   simp only [Bool.false_eq_true, ite_false]
   have ready := beforeGate.trans frame
   refine normalOrTaken_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ after finalRegs => ?_
-  · refine normalOrTaken_bind (normalOrTaken_map _ (first before ready)) fun low midway lowPost => ?_
+  · refine normalOrTaken_bind (normalOrTaken_map _ (first before ready)) fun low midway lowPost =>
+      ?_
     obtain ⟨_, _, midRegs, stable⟩ := lowPost
     refine normalOrTaken_bind (normalOrTaken_map _ (second midway midRegs stable)) fun high finish
         highPost => ?_
@@ -242,7 +243,8 @@ theorem memRead2_simdHalves_normal_or_fault_regs {s : State} {va : BitVec 64}
   obtain ⟨firstQuantity, secondQuantity⟩ := simdHalf_quantities eightAligned
   have raw := read2_simdHalves_normal_or_taken scope data memory pair eightAligned simd little
       unordered
-    (fun t => ∃ low, ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_ ?_
+    (fun t => ∃ low, ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_
+        ?_
   case refine_1 =>
     intro t frame
     have here := inScope_same_regs_mem scope frame.1 frame.2.1
@@ -251,8 +253,7 @@ theorem memRead2_simdHalves_normal_or_fault_regs {s : State} {va : BitVec 64}
       simd aligned pair firstQuantity unordered
       (by rw [sameMem]; intro alt member pa attrs ng gp outcome
           obtain ⟨ordinary, wrap, bytes⟩ := firstBacking alt member pa attrs ng gp outcome
-          exact ⟨ordinary, wrap,
-                 by unfold ReadBacked at bytes ⊢; simpa only [frame.2.1] using bytes⟩)
+          exact ⟨ordinary, wrap, by unfold ReadBacked at bytes ⊢; simpa only [frame.2.1] using bytes⟩)
       (entry t frame.1) with ⟨val, u, completed, post⟩ | fault
     · rw [sameMem] at post
       have same : u.regs = t.regs := by obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post; exact regs
@@ -324,8 +325,7 @@ private theorem storeSimdHalf_normal_or_fault {s : State} {va : BitVec 64} {acc 
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases pair
     · refine normalOrTaken_of_run
         ((storeSingle_run (n := 8) aligned value scope store memory.lse2 memory.noMTE2
@@ -371,7 +371,8 @@ theorem memSet2_simdHalves_normal_or_fault_regs {s : State} {va : BitVec 64}
     exact isAligned1_of va 8 (by decide) eightAligned
   obtain ⟨firstQuantity, secondQuantity⟩ := simdHalf_quantities eightAligned
   have raw := set2_simdHalves_normal_or_taken scope store memory pair eightAligned simd little value
-    (fun t => ∃ low, PairPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_ ?_
+    (fun t => ∃ low, PairPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_
+        ?_
   case refine_1 =>
     intro low t frame
     have here := inScope_same_regs_mem scope frame.1 frame.2.1

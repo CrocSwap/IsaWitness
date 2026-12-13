@@ -18,8 +18,8 @@ Goals `p.Writes ws`, `p.Calls cs`, `p.ChoiceSites chs`, `p.NoRaise` for a concre
     `p` (with free
 encoding fields). `prog_head` puts the program in head normal form with the structural stepper of
 `LiftableCheck`
-(delta + matcher/ite reduction, no evaluation of guards)
-then the constructor of `Prog` applies, and footprint
+(delta + matcher/ite reduction, no evaluation of guards); then the constructor of `Prog` applies,
+    and footprint
 membership goals close by splitting on the field-dependent `ite`s.
 -/
 

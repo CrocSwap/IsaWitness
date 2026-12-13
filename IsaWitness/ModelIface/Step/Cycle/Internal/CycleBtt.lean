@@ -28,7 +28,8 @@ under StepReady (EdesrZero; Debug.Off MDSCR.SS = 0; speHooks_off) in a separate 
 
 source_projection_frame userFetchAddr_btt : (userFetchAddr : SailM (BitVec 64)) using bttP
 source_projection_frame cycleDraws_btt : (cycleDraws : SailM InterruptReq) using bttP
-source_projection_frame userMid_btt : fun (e : __InstrEnc) (w : BitVec 32) => (userMid e w : SailM Unit)
+source_projection_frame userMid_btt : fun (e : __InstrEnc) (w : BitVec 32) =>
+    (userMid e w : SailM Unit)
     using bttP
 
 

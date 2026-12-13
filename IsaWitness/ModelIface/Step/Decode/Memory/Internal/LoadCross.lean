@@ -187,9 +187,7 @@ theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDe
   subst after
   try rw [bind_assoc]
   refine normalOrTaken_bind
-      (normalOrTaken_of_run
-       (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same
-       => ?_
+      (normalOrTaken_of_run (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same => ?_
   subst after
   try rw [bind_assoc]
   refine normalOrTaken_bind
@@ -230,8 +228,8 @@ theorem readDataPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDesc
       (∀ x a, (translate c (memOf u) a x).reads = (translate c (memOf s) a x).reads) ∧
       ∀ address : Nat, (s.mem[address]?).isSome → (u.mem[address]?).isSome := by
   obtain ⟨alt, member, pa, attrs, ng, gp, outcome, regs, mem, _, _⟩ := post
-  have data : (accessOf acc aligned).fetch = false :=
-    by unfold accessOf; rcases dataKind with kind | kind <;> rw [kind] <;> rfl
+  have data : (accessOf acc aligned).fetch = false := by unfold accessOf; rcases dataKind with
+      kind | kind <;> rw [kind] <;> rfl
   have singleton : (translate c (memOf s) (accessOf acc aligned) va).alts = [alt] := by
     rcases dataTranslation_cases c (memOf s) (accessOf acc aligned) va data with
       ⟨only, _, _, _, _, one, _⟩ | faults
@@ -318,7 +316,8 @@ theorem memRead2_dataByteCross_normal_or_fault_regs {s : State} {va : BitVec 64}
         :=
       by
   have raw := memRead2_byteCross_of_guard scope data memory
-    (fun t frame => unalignedFaultsL_run scope data notOrdered memory frame.1) width pair misaligned crosses noHalves
+    (fun t frame => unalignedFaultsL_run scope data notOrdered memory frame.1) width pair misaligned
+        crosses noHalves
     (fun _ _ mem => CrossingReadMemory s c acc va n mem) ⟨fun _ _ => rfl, fun _ => id⟩ ?_
   case refine_1 =>
     intro i hi flag t regs stable

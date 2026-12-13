@@ -246,7 +246,8 @@ private theorem svcChecked (imm : BitVec 16) (s entry : State) (el : BitVec 2)
     cases x
     have hu := ssAdvance_keeps hStep
     have uEL : u.regs.PSTATE.EL = EL0 :=
-      (show u.regs.PSTATE.EL = s.regs.PSTATE.EL from congrArg (fun r => r.PSTATE.EL) hu).trans ready.el0
+      (show u.regs.PSTATE.EL = s.regs.PSTATE.EL from congrArg (fun r => r.PSTATE.EL) hu).trans
+          ready.el0
     have encSame := congrArg (fun r => r.«__ThisInstrEnc») hu
     change u.regs.«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» at encSame
     have uInstr : u.regs.«__ThisInstrEnc» ≠ .__T16 := encSame ▸ enc.not_t16

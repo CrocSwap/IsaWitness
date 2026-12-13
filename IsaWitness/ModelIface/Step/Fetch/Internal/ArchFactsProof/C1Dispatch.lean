@@ -11,7 +11,8 @@ import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MrsReadSelection
 
 For each encoding (CRm = 0..7, op2 = 0..7) of op0 = 3, op1 = 0, CRn = 0: the dispatcher's selected
     handler
-(42 allocated handlers, 22 unallocated encodings), each computed by `rfl`, and the EL0 trap of the dispatched
+(42 allocated handlers, 22 unallocated encodings), each computed by `rfl`, and the EL0 trap of the
+    dispatched
 read. Generated from the dispatcher table (`MrsDispatch.selectedHandler`).
 -/
 
@@ -494,142 +495,133 @@ theorem autoGen_lead (s u : State) (op2 : BitVec 3) (crm : BitVec 4) (hcrm : crm
     decide
   rcases h4 crm hcrm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   rcases h3 op2 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [sel_0_0]; simp only [Option.elim]
-    exact traps_MIDR_EL1_SysRegRead_5aac357d91bc3b98 s u 0#3 0#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_0_1]; simp only [Option.elim]
-    exact unalloc_lead s u 1#3 0#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_0_2]; simp only [Option.elim]
-    exact unalloc_lead s u 2#3 0#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_0_3]; simp only [Option.elim]
-    exact unalloc_lead s u 3#3 0#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_0_4]; simp only [Option.elim]
-    exact unalloc_lead s u 4#3 0#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_0_5]; simp only [Option.elim]
-    exact traps_VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e s u 5#3 0#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_0_6]; simp only [Option.elim]
-    exact traps_REVIDR_EL1_SysRegRead_ec0a78562653e4de s u 6#3 0#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_0_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 0#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_1_0]; simp only [Option.elim]
-    exact traps_ID_PFR0_EL1_SysRegRead_51a48b3c62008265 s u 0#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_1]; simp only [Option.elim]
-    exact traps_ID_PFR1_EL1_SysRegRead_0333fe2887e1adfd s u 1#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_2]; simp only [Option.elim]
-    exact traps_ID_DFR0_EL1_SysRegRead_fd3ff6eac0bbb4f5 s u 2#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_3]; simp only [Option.elim]
-    exact traps_ID_AFR0_EL1_SysRegRead_8cb989b34cb8a122 s u 3#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_4]; simp only [Option.elim]
-    exact traps_ID_MMFR0_EL1_SysRegRead_911dfac1545c3c44 s u 4#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_5]; simp only [Option.elim]
-    exact traps_ID_MMFR1_EL1_SysRegRead_5bc0d8918ab34ceb s u 5#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_6]; simp only [Option.elim]
-    exact traps_ID_MMFR2_EL1_SysRegRead_8d15523f6def058f s u 6#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_1_7]; simp only [Option.elim]
-    exact traps_ID_MMFR3_EL1_SysRegRead_a9cd04d27834c148 s u 7#3 1#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_0]; simp only [Option.elim]
-    exact traps_ID_ISAR0_EL1_SysRegRead_24c5894e067c2865 s u 0#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_1]; simp only [Option.elim]
-    exact traps_ID_ISAR1_EL1_SysRegRead_659998c6404a0adc s u 1#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_2]; simp only [Option.elim]
-    exact traps_ID_ISAR2_EL1_SysRegRead_b7383eed8683183b s u 2#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_3]; simp only [Option.elim]
-    exact traps_ID_ISAR3_EL1_SysRegRead_e32f388e1b8f6c5e s u 3#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_4]; simp only [Option.elim]
-    exact traps_ID_ISAR4_EL1_SysRegRead_b41d0fd5cce0f813 s u 4#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_5]; simp only [Option.elim]
-    exact traps_ID_ISAR5_EL1_SysRegRead_7b34ff950445f0bc s u 5#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_6]; simp only [Option.elim]
-    exact traps_ID_MMFR4_EL1_SysRegRead_f8caea53c1015428 s u 6#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_2_7]; simp only [Option.elim]
-    exact traps_ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 s u 7#3 2#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_0]; simp only [Option.elim]
-    exact traps_MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 s u 0#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_1]; simp only [Option.elim]
-    exact traps_MVFR1_EL1_SysRegRead_ac66b9abd61faeb2 s u 1#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_2]; simp only [Option.elim]
-    exact traps_MVFR2_EL1_SysRegRead_56cfaa06768c8d8a s u 2#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_3]; simp only [Option.elim]
-    exact unalloc_lead s u 3#3 3#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_3_4]; simp only [Option.elim]
-    exact traps_ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005 s u 4#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_5]; simp only [Option.elim]
-    exact traps_ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db s u 5#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_6]; simp only [Option.elim]
-    exact traps_ID_MMFR5_EL1_SysRegRead_aa9b432015ad78b6 s u 6#3 3#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_3_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 3#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_4_0]; simp only [Option.elim]
-    exact traps_ID_AA64PFR0_EL1_SysRegRead_f36f783e888272fe s u 0#3 4#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_4_1]; simp only [Option.elim]
-    exact traps_ID_AA64PFR1_EL1_SysRegRead_99547bac83e88d23 s u 1#3 4#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_4_2]; simp only [Option.elim]
-    exact traps_ID_AA64PFR2_EL1_SysRegRead_c98524f93c119d97 s u 2#3 4#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_4_3]; simp only [Option.elim]
-    exact unalloc_lead s u 3#3 4#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_4_4]; simp only [Option.elim]
-    exact traps_ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be s u 4#3 4#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_4_5]; simp only [Option.elim]
-    exact traps_ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064 s u 5#3 4#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_4_6]; simp only [Option.elim]
-    exact unalloc_lead s u 6#3 4#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_4_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 4#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_5_0]; simp only [Option.elim]
-    exact traps_ID_AA64DFR0_EL1_SysRegRead_2534c3350994a417 s u 0#3 5#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_5_1]; simp only [Option.elim]
-    exact traps_ID_AA64DFR1_EL1_SysRegRead_efaff2fa63cea9e4 s u 1#3 5#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_5_2]; simp only [Option.elim]
-    exact unalloc_lead s u 2#3 5#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_5_3]; simp only [Option.elim]
-    exact unalloc_lead s u 3#3 5#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_5_4]; simp only [Option.elim]
-    exact traps_ID_AA64AFR0_EL1_SysRegRead_d690252709f00b61 s u 4#3 5#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_5_5]; simp only [Option.elim]
-    exact traps_ID_AA64AFR1_EL1_SysRegRead_1072eb4f153853b5 s u 5#3 5#4 t e2 hsu hel hidst hE2 hhave
-  · rw [sel_5_6]; simp only [Option.elim]
-    exact unalloc_lead s u 6#3 5#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_5_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 5#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_6_0]; simp only [Option.elim]
-    exact traps_ID_AA64ISAR0_EL1_SysRegRead_bbc5747e80790ed5 s u 0#3 6#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_6_1]; simp only [Option.elim]
-    exact traps_ID_AA64ISAR1_EL1_SysRegRead_5f004fea0c608df9 s u 1#3 6#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_6_2]; simp only [Option.elim]
-    exact traps_ID_AA64ISAR2_EL1_SysRegRead_c585336ab0c39b5d s u 2#3 6#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_6_3]; simp only [Option.elim]
-    exact unalloc_lead s u 3#3 6#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_6_4]; simp only [Option.elim]
-    exact unalloc_lead s u 4#3 6#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_6_5]; simp only [Option.elim]
-    exact unalloc_lead s u 5#3 6#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_6_6]; simp only [Option.elim]
-    exact unalloc_lead s u 6#3 6#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_6_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 6#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_7_0]; simp only [Option.elim]
-    exact traps_ID_AA64MMFR0_EL1_SysRegRead_52d0be9703325603 s u 0#3 7#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_7_1]; simp only [Option.elim]
-    exact traps_ID_AA64MMFR1_EL1_SysRegRead_8e0c46321a1a5a47 s u 1#3 7#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_7_2]; simp only [Option.elim]
-    exact traps_ID_AA64MMFR2_EL1_SysRegRead_cc8ba5aa21a8fd21 s u 2#3 7#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_7_3]; simp only [Option.elim]
-    exact traps_ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943 s u 3#3 7#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_7_4]; simp only [Option.elim]
-    exact traps_ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b s u 4#3 7#4 t e2 hsu hel hidst hE2
-        hhave
-  · rw [sel_7_5]; simp only [Option.elim]
-    exact unalloc_lead s u 5#3 7#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_7_6]; simp only [Option.elim]
-    exact unalloc_lead s u 6#3 7#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
-  · rw [sel_7_7]; simp only [Option.elim]
-    exact unalloc_lead s u 7#3 7#4 t e2 hsu hel hidst haa hE2 hhave (by decide)
+  · rw [sel_0_0]; simp only [Option.elim]; exact traps_MIDR_EL1_SysRegRead_5aac357d91bc3b98 s u 0#3
+      0#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_0_1]; simp only [Option.elim]; exact unalloc_lead s u 1#3 0#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_0_2]; simp only [Option.elim]; exact unalloc_lead s u 2#3 0#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_0_3]; simp only [Option.elim]; exact unalloc_lead s u 3#3 0#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_0_4]; simp only [Option.elim]; exact unalloc_lead s u 4#3 0#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_0_5]; simp only [Option.elim]; exact traps_VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e s u
+      5#3 0#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_0_6]; simp only [Option.elim]; exact traps_REVIDR_EL1_SysRegRead_ec0a78562653e4de s u
+      6#3 0#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_0_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 0#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_1_0]; simp only [Option.elim]; exact traps_ID_PFR0_EL1_SysRegRead_51a48b3c62008265 s u
+      0#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_1]; simp only [Option.elim]; exact traps_ID_PFR1_EL1_SysRegRead_0333fe2887e1adfd s u
+      1#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_2]; simp only [Option.elim]; exact traps_ID_DFR0_EL1_SysRegRead_fd3ff6eac0bbb4f5 s u
+      2#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_3]; simp only [Option.elim]; exact traps_ID_AFR0_EL1_SysRegRead_8cb989b34cb8a122 s u
+      3#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_4]; simp only [Option.elim]; exact traps_ID_MMFR0_EL1_SysRegRead_911dfac1545c3c44 s u
+      4#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_5]; simp only [Option.elim]; exact traps_ID_MMFR1_EL1_SysRegRead_5bc0d8918ab34ceb s u
+      5#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_6]; simp only [Option.elim]; exact traps_ID_MMFR2_EL1_SysRegRead_8d15523f6def058f s u
+      6#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_1_7]; simp only [Option.elim]; exact traps_ID_MMFR3_EL1_SysRegRead_a9cd04d27834c148 s u
+      7#3 1#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_0]; simp only [Option.elim]; exact traps_ID_ISAR0_EL1_SysRegRead_24c5894e067c2865 s u
+      0#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_1]; simp only [Option.elim]; exact traps_ID_ISAR1_EL1_SysRegRead_659998c6404a0adc s u
+      1#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_2]; simp only [Option.elim]; exact traps_ID_ISAR2_EL1_SysRegRead_b7383eed8683183b s u
+      2#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_3]; simp only [Option.elim]; exact traps_ID_ISAR3_EL1_SysRegRead_e32f388e1b8f6c5e s u
+      3#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_4]; simp only [Option.elim]; exact traps_ID_ISAR4_EL1_SysRegRead_b41d0fd5cce0f813 s u
+      4#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_5]; simp only [Option.elim]; exact traps_ID_ISAR5_EL1_SysRegRead_7b34ff950445f0bc s u
+      5#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_6]; simp only [Option.elim]; exact traps_ID_MMFR4_EL1_SysRegRead_f8caea53c1015428 s u
+      6#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_2_7]; simp only [Option.elim]; exact traps_ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 s u
+      7#3 2#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_0]; simp only [Option.elim]; exact traps_MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 s u 0#3
+      3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_1]; simp only [Option.elim]; exact traps_MVFR1_EL1_SysRegRead_ac66b9abd61faeb2 s u 1#3
+      3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_2]; simp only [Option.elim]; exact traps_MVFR2_EL1_SysRegRead_56cfaa06768c8d8a s u 2#3
+      3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_3]; simp only [Option.elim]; exact unalloc_lead s u 3#3 3#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_3_4]; simp only [Option.elim]; exact traps_ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005 s u
+      4#3 3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_5]; simp only [Option.elim]; exact traps_ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db s u
+      5#3 3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_6]; simp only [Option.elim]; exact traps_ID_MMFR5_EL1_SysRegRead_aa9b432015ad78b6 s u
+      6#3 3#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_3_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 3#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_4_0]; simp only [Option.elim]; exact traps_ID_AA64PFR0_EL1_SysRegRead_f36f783e888272fe s
+      u 0#3 4#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_4_1]; simp only [Option.elim]; exact traps_ID_AA64PFR1_EL1_SysRegRead_99547bac83e88d23 s
+      u 1#3 4#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_4_2]; simp only [Option.elim]; exact traps_ID_AA64PFR2_EL1_SysRegRead_c98524f93c119d97 s
+      u 2#3 4#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_4_3]; simp only [Option.elim]; exact unalloc_lead s u 3#3 4#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_4_4]; simp only [Option.elim]; exact traps_ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be s
+      u 4#3 4#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_4_5]; simp only [Option.elim]; exact traps_ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064
+      s u 5#3 4#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_4_6]; simp only [Option.elim]; exact unalloc_lead s u 6#3 4#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_4_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 4#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_5_0]; simp only [Option.elim]; exact traps_ID_AA64DFR0_EL1_SysRegRead_2534c3350994a417 s
+      u 0#3 5#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_5_1]; simp only [Option.elim]; exact traps_ID_AA64DFR1_EL1_SysRegRead_efaff2fa63cea9e4 s
+      u 1#3 5#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_5_2]; simp only [Option.elim]; exact unalloc_lead s u 2#3 5#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_5_3]; simp only [Option.elim]; exact unalloc_lead s u 3#3 5#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_5_4]; simp only [Option.elim]; exact traps_ID_AA64AFR0_EL1_SysRegRead_d690252709f00b61 s
+      u 4#3 5#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_5_5]; simp only [Option.elim]; exact traps_ID_AA64AFR1_EL1_SysRegRead_1072eb4f153853b5 s
+      u 5#3 5#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_5_6]; simp only [Option.elim]; exact unalloc_lead s u 6#3 5#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_5_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 5#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_6_0]; simp only [Option.elim]; exact traps_ID_AA64ISAR0_EL1_SysRegRead_bbc5747e80790ed5
+      s u 0#3 6#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_6_1]; simp only [Option.elim]; exact traps_ID_AA64ISAR1_EL1_SysRegRead_5f004fea0c608df9
+      s u 1#3 6#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_6_2]; simp only [Option.elim]; exact traps_ID_AA64ISAR2_EL1_SysRegRead_c585336ab0c39b5d
+      s u 2#3 6#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_6_3]; simp only [Option.elim]; exact unalloc_lead s u 3#3 6#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_6_4]; simp only [Option.elim]; exact unalloc_lead s u 4#3 6#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_6_5]; simp only [Option.elim]; exact unalloc_lead s u 5#3 6#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_6_6]; simp only [Option.elim]; exact unalloc_lead s u 6#3 6#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_6_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 6#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_7_0]; simp only [Option.elim]; exact traps_ID_AA64MMFR0_EL1_SysRegRead_52d0be9703325603
+      s u 0#3 7#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_7_1]; simp only [Option.elim]; exact traps_ID_AA64MMFR1_EL1_SysRegRead_8e0c46321a1a5a47
+      s u 1#3 7#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_7_2]; simp only [Option.elim]; exact traps_ID_AA64MMFR2_EL1_SysRegRead_cc8ba5aa21a8fd21
+      s u 2#3 7#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_7_3]; simp only [Option.elim]; exact traps_ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943
+      s u 3#3 7#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_7_4]; simp only [Option.elim]; exact traps_ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b
+      s u 4#3 7#4 t e2 hsu hel hidst hE2 hhave
+  · rw [sel_7_5]; simp only [Option.elim]; exact unalloc_lead s u 5#3 7#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_7_6]; simp only [Option.elim]; exact unalloc_lead s u 6#3 7#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
+  · rw [sel_7_7]; simp only [Option.elim]; exact unalloc_lead s u 7#3 7#4 t e2 hsu hel hidst haa hE2
+      hhave (by decide)
 
 end IsaWitness.Std.ArchFacts.C1

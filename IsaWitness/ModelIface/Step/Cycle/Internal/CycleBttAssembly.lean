@@ -56,12 +56,12 @@ theorem keeps_tryCatch {α : Type} {x : SailM α} {h : exception → SailM α} {
     | _ => exact h1
 
 theorem userEnd_keeps (t : State) (hoff : Debug.Off t) : KeepsBtt userEnd t := by
-  intro hb; have :=
-    userEnd_btt t hoff; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
+  intro hb; have := userEnd_btt t hoff; simp only [bttP] at this; unfold BttNotReset at *; rw
+      [this]; exact hb
 
 theorem userPrefix_keeps (s : State) (hz : EdesrZero s.regs) : KeepsBtt userPrefix s := by
-  intro hb; have :=
-    userPrefix_btt s hz; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
+  intro hb; have := userPrefix_btt s hz; simp only [bttP] at this; unfold BttNotReset at *; rw
+      [this]; exact hb
 
 /-- **BttPreserved, user body** (assembly): under StepReady the user instruction body keeps
     Branchtypetaken ≠ RESET,

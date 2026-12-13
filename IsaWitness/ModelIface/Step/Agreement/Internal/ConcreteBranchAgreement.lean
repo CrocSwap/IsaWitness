@@ -486,10 +486,7 @@ macro "spe_step" : tactic => `(tactic| repeat'
   first
   | rl_heads branchAgreementClosed resolving branch_query_read
   | ev_known IsaWitness.Std.UserView.BranchAuto
-  | (ev_head __IMPDEF_boolean; first
-      | exact spePrevEretQuery
-      | exact spePrevExceptionQuery
-      | exact spePrevIsbQuery)
+  | (ev_head __IMPDEF_boolean; first | exact spePrevEretQuery | exact spePrevExceptionQuery | exact spePrevIsbQuery)
   | (ev_head ArmFull.writeReg; spe_write)
   | (ev_head PreSail.writeReg; spe_write)
   | rl_prims branchAgreementClosed resolving branch_query_read

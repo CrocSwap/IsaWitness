@@ -34,8 +34,8 @@ private theorem iesbInsertExact (el : BitVec 2) (s : State) :
     InsertIESBBeforeException el s = .ok false s := by
   unfold InsertIESBBeforeException HaveIESB __IMPDEF_boolean
   simp only [bind, EStateM.bind, feature_run, sail_ite_apply, pure_apply]
-  cases hf : featureAt s.regs .FEAT_IESB <;> simp only [hf, Bool.false_eq_true, ite_false,
-                                                        ite_true, implicitIesbExact]
+  cases hf : featureAt s.regs .FEAT_IESB <;> simp only
+      [hf, Bool.false_eq_true, ite_false, ite_true, implicitIesbExact]
 
 theorem implicitIesb_agreement {V : List Loc} (el : BitVec 2) :
     ActionAgreement V SameNonRegs (InsertIESBBeforeException el) := by

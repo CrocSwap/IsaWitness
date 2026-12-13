@@ -118,7 +118,8 @@ private theorem orderedAtomicChoice_with_terminal {terminal : State → Prop} (v
     (aligned pair seed : Bool) (s : State)
         (ordered : (acc.exclusive || acc.atomicop || acc.acqsc || acc.acqpc || acc.relsc) = true)
     (noLs64 : acc.ls64 = false) (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
-    NormalOrTakenWith terminal (transferAtomic va ad acc aligned pair seed) s (fun v t => v = true ∧ Frame s t) :=
+    NormalOrTakenWith terminal (transferAtomic va ad acc aligned pair seed) s
+        (fun v t => v = true ∧ Frame s t) :=
       by
   unfold transferAtomic
   simp only [ordered, ite_true]
@@ -130,14 +131,14 @@ private theorem orderedAtomicChoice_with_terminal {terminal : State → Prop} (v
         unfold ConstrainUnpredictableBool
         exact FrameOk.bind (FrameOk.occ 514) FrameOk.undefBool
       refine normalOrTakenWith_bind
-          (normalOrTakenWith_of_run (Runs.frameOk chooses (fun _ _ f => f))) fun permit cut frame => ?_
+          (normalOrTakenWith_of_run (Runs.frameOk chooses (fun _ _ f => f))) fun permit cut frame =>
+              ?_
       cases permit
       · simp only [Bool.not_false, ite_true, pure_bind]
         obtain ⟨final, taken, ended⟩ :=
           alignmentAbort_taken_with_terminal acc va noLs64 (entry cut frame.1)
-        exact .inr ⟨final,
-                    by rw [← bind_assoc]
-                    exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken, ended⟩
+        exact .inr
+            ⟨final, by rw [← bind_assoc]; exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken, ended⟩
       · exact Or.inl ⟨true, cut, rfl, rfl, frame⟩
     · exact Or.inl ⟨true, s, rfl, rfl, Frame.refl s⟩
 
@@ -167,8 +168,8 @@ private theorem readOrderedChunk_okTranslation_with_terminal {terminal : State �
     (fun _ _ f => f))) fun initial v entry => ?_
   have J := inScope_same_regs_mem I entry.1 entry.2.1
   have hmem : memOf v = memOf s := by unfold memOf; rw [entry.2.1]
-  have lse : HaveLSE2Ext () v = .ok true v :=
-    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.lse2]
+  have lse : HaveLSE2Ext () v = .ok true v := by unfold HaveLSE2Ext; rw
+      [Exception.isFeatureImplemented_run, entry.1, M.lse2]
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (⟨true, v, lse, rfl,
       rfl⟩ : Runs (HaveLSE2Ext ()) v (fun b t => b = true ∧ t = v))) fun _ t enabled => ?_
@@ -180,8 +181,8 @@ private theorem readOrderedChunk_okTranslation_with_terminal {terminal : State �
     unfold AllInAlignedQuantity
     rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ v = .ok () v by rw [le]; rfl)]
     exact congrArg (fun b => EStateM.Result.ok b v) quantity
-  have mte : HaveMTE2Ext () v = .ok false v :=
-    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
+  have mte : HaveMTE2Ext () v = .ok false v := by unfold HaveMTE2Ext; rw
+      [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
   -- The three prefixes read the quantity, MTE enable, and translation in sequence.
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.bind ⟨true, v, allIn,
@@ -190,7 +191,7 @@ private theorem readOrderedChunk_okTranslation_with_terminal {terminal : State �
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.bind ⟨false, v, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
       Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) v
-        (fun b t => b = false ∧ t = v)))
+          (fun b t => b = false ∧ t = v)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
@@ -223,8 +224,8 @@ private theorem readOrderedChunk_okTranslation_with_terminal {terminal : State �
                                   same => ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
-    by
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated =
+      .ok false translated := by
     rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
                   [HaveMTE2Ext, feature_run, noTags])]
     rfl
@@ -252,8 +253,8 @@ private theorem readOrderedChunk_okTranslation_with_terminal {terminal : State �
     (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS) (fun _ _ f => f))) fun initStatus ready
     statusDraw => ?_
   have whole := walkS.then_frame ((atomicDraw.trans atomicFrame).trans statusDraw)
-  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false :=
-    by rw [actualPA]; exact regular
+  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false := by rw [actualPA];
+      exact regular
   have actualPresent : ∀ i < n, ∃ b, ready.mem.get? (ad.paddress.address.toNat + i) = some b := by
     rw [whole.2.1, actualPA]
     exact fun i hi => Option.isSome_iff_exists.mp (present i hi)
@@ -291,8 +292,8 @@ private theorem storeOrderedChunk_okTranslation_with_terminal {terminal : State 
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.assert (s := s) (P := fun _ t => t = s) sizeOk rfl)) fun _ t same => ?_
   subst t
-  have lse : HaveLSE2Ext () s = .ok true s :=
-    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, M.lse2]
+  have lse : HaveLSE2Ext () s = .ok true s := by unfold HaveLSE2Ext; rw
+      [Exception.isFeatureImplemented_run, M.lse2]
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (⟨true, s, lse, rfl,
       rfl⟩ : Runs (HaveLSE2Ext ()) s (fun b t => b = true ∧ t = s))) fun _ t enabled => ?_
@@ -308,12 +309,12 @@ private theorem storeOrderedChunk_okTranslation_with_terminal {terminal : State 
     (Runs.bind ⟨true, s, allIn,
                 Runs.assert rfl rfl⟩ : Runs _ s (fun _ t => t = s))) fun _ t same => ?_
   subst t
-  have mte : HaveMTE2Ext () s = .ok false s :=
-    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, M.noMTE2]
+  have mte : HaveMTE2Ext () s = .ok false s := by unfold HaveMTE2Ext; rw
+      [Exception.isFeatureImplemented_run, M.noMTE2]
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.bind ⟨false, s, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
       Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) s
-        (fun b t => b = false ∧ t = s)))
+          (fun b t => b = false ∧ t = s)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
@@ -342,8 +343,8 @@ private theorem storeOrderedChunk_okTranslation_with_terminal {terminal : State 
                                   same => ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
-    by
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated =
+      .ok false translated := by
     rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
                   [HaveMTE2Ext, feature_run, noTags])]
     rfl
@@ -379,8 +380,10 @@ private theorem storeOrderedChunk_okTranslation_with_terminal {terminal : State 
       ad.paddress.address.toNat >>> 16 ≠ UART_BASE.toNat := by
     unfold isMMIO at outside
     simpa only [Bool.or_eq_false_iff, beq_eq_false_iff_ne] using outside
-  have gic : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)).toNat = GIC_BASE.toNat := by decide
-  have uart : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)).toNat = UART_BASE.toNat := by decide
+  have gic : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)).toNat =
+      GIC_BASE.toNat := by decide
+  have uart : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)).toNat =
+      UART_BASE.toNat := by decide
   have notGic := slice_ne ad.paddress.address _ (by rw [gic]; exact address.1)
   have notUart := slice_ne ad.paddress.address _ (by rw [uart]; exact address.2)
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run (physMemWrite_run ad n acc _ chosen
@@ -426,8 +429,8 @@ theorem atomicReadChunk_normal_or_fault_with_terminal {terminal : State → Prop
     intro selected member
     rw [singleton, List.mem_singleton] at member
     subst selected
-    obtain ⟨ram, bound, bytes⟩ :=
-      backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
+    obtain ⟨ram, bound, bytes⟩ := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa
+        attrs ng gp outcome
     exact ⟨pa, attrs, ng, gp, outcome, ram, bound,
            fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
   · exact .inr
@@ -519,8 +522,8 @@ theorem atomicRead_quantity_with_terminal {terminal : State → Prop} {s : State
     NormalOrTakenWith terminal (Mem_read__2 va n acc false false) s (fun _ t => t.regs = s.regs) :=
       by
   let aligned := IsAligned__1 va n
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   unfold Mem_read__2
   dsimp only
   simp only [Bool.false_eq_true, ite_false, noHalves]
@@ -577,11 +580,12 @@ theorem atomicStore_quantity_with_terminal {terminal : State → Prop} {s : Stat
     (backing : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
       ∀ pa a g p, alt.outcome = .ok pa a g p → (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
-    NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s (fun _ t => t.regs = s.regs) :=
+    NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s
+        (fun _ t => t.regs = s.regs) :=
       by
   let aligned := IsAligned__1 va n
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   unfold Mem_set__2
   dsimp only
   simp only [Bool.false_eq_true, ite_false, noHalves]
@@ -649,8 +653,8 @@ private theorem orderedRead_cross_with_terminal {terminal : State → Prop} {s :
     · rfl
     · exact False.elim (crosses (inQuantity16_of_aligned (.inr width) check))
   have misaligned := isAligned1_false va n (.inr width) aligned
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   have raw := memRead2_byteCross_of_guard_with_terminal (terminal := terminal) scope data memory
       guard width false misaligned crosses noHalves
     (fun _ _ mem => CrossingReadMemory s c acc va n mem) ⟨fun _ _ => rfl, fun _ => id⟩ ?_
@@ -692,15 +696,16 @@ private theorem orderedStore_cross_with_terminal {terminal : State → Prop} {s 
           ∀ j < n, ∀ a ∈ (translate c (memOf s) (accessOf acc true) (va + BitVec.ofNat 64 j)).reads,
             ∀ k < 8, pa ≠ a + k)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
-    NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s (fun _ t => t.regs = s.regs) :=
+    NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s
+        (fun _ t => t.regs = s.regs) :=
       by
   have aligned : isAligned va n = false := by
     cases check : isAligned va n
     · rfl
     · exact False.elim (crosses (inQuantity16_of_aligned (.inr width) check))
   have misaligned := isAligned1_false va n (.inr width) aligned
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   have endian : BigEndian acc.acctype = BigEndian .AccessType_GPR := by rw [gpr]
   have raw := memSet2_byteCross_of_guard_with_terminal (terminal := terminal) scope endian memory
       guard noHalves value width false misaligned crosses little
@@ -744,11 +749,12 @@ public theorem orderedMemRead_normal_or_fault_with_terminal {terminal : State �
       ∃ t, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) t ∧ terminal t := by
   obtain ⟨scope, lanes, memory, little, whole, bytes, _⟩ := ready
   have gate t (frame : Frame s t) := orderedAlignment_run (n := n) c scope frame memory gpr
-    data.plain.1 data.plain.2.1 data.plain.2.2 ordered (by rcases width with rfl | rfl | rfl | rfl
-                                                        | rfl <;> decide)
+    data.plain.1 data.plain.2.1 data.plain.2.2 ordered
+        (by rcases width with rfl | rfl | rfl | rfl | rfl <;> decide)
   cases fault : orderedAlignmentFault s va n
   · have good t (frame : Frame s t) := by simpa only [fault] using gate t frame
-    have raw : NormalOrTakenWith terminal (Mem_read__2 va n acc false false) s (fun _ t => t.regs = s.regs) :=
+    have raw : NormalOrTakenWith terminal (Mem_read__2 va n acc false false) s
+        (fun _ t => t.regs = s.regs) :=
       by
       by_cases qty : inQuantity16 va n
       · exact atomicRead_quantity_with_terminal scope gpr memory width qty
@@ -804,7 +810,8 @@ public theorem orderedMemStore_normal_or_fault_with_terminal {terminal : State �
     (by rcases width with rfl | rfl | rfl | rfl | rfl <;> decide)
   cases fault : orderedAlignmentFault s va n
   · have good t (frame : Frame s t) := by simpa only [fault] using gate t frame
-    have raw : NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s (fun _ t => t.regs = s.regs) :=
+    have raw : NormalOrTakenWith terminal (Mem_set__2 va n acc false false value) s
+        (fun _ t => t.regs = s.regs) :=
       by
       by_cases qty : inQuantity16 va n
       · exact atomicStore_quantity_with_terminal scope gpr memory value width qty

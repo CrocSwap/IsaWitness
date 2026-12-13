@@ -153,8 +153,8 @@ theorem ld1Structure_branch_btt {real : Type} [SailReal real]
           _ _ _ _ _ _ _
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open Ld2 in
 theorem ld2Structure_branch_btt {real : Type} [SailReal real]
@@ -178,8 +178,8 @@ theorem ld2Structure_branch_btt {real : Type} [SailReal real]
           _ _ _ _ _ _ _
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open St1 in
 theorem st1Structure_branch_btt {real : Type} [SailReal real]
@@ -203,8 +203,8 @@ theorem st1Structure_branch_btt {real : Type} [SailReal real]
           _ _ _ _ _ _ _
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open Ld1MultiplePost in
 theorem ld1StructurePost_branch_btt {real : Type} [SailReal real]
@@ -285,7 +285,8 @@ theorem ld1Lane_branch_btt {real : Type} [SailReal real]
     · exact of_frame _ (fun _ => rfl)
     · rw [← singleRaw_eq false _ _ _ _ _ 0 0]
       unfold singleRawModel
-      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _
+          _ _ _ _ _ _ _ _ _ _ _
   intro t mem
   rw [program_run x t mem]
   cases valid : operands x <;> simp only [program, checkedSingleStructureProgram, valid]
@@ -306,7 +307,8 @@ theorem st1LanePost_branch_btt {real : Type} [SailReal real]
     · exact of_frame _ (fun _ => rfl)
     · rw [← singleRaw_eq false _ _ _ _ _ 0 0]
       unfold singleRawModel
-      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _
+          _ _ _ _ _ _ _ _ _ _ _
   intro t mem
   rw [program_run x t mem]
   cases valid : operands x <;> simp only [program, checkedSingleStructureProgram, valid]

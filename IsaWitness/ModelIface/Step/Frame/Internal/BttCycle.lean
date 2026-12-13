@@ -244,9 +244,7 @@ theorem bttPreserved_at_a64 {P I E : State → Prop} (hR : CycleInv P I E)
       show ¬Register.Branchtypetaken.get t2.regs = _ → _
       cases Register.Branchtypetaken.get t2.regs <;> intro h <;> first | rfl | exact absurd rfl h
     refine keeps_bindI (x := (readReg Register.Branchtypetaken : SailM BranchType))
-      (fun hb' => by rw
-       [show (readReg Register.Branchtypetaken : SailM BranchType) t2 = .ok _ t2 from rfl]
-       exact hb')
+      (fun hb' => by rw [show (readReg Register.Branchtypetaken : SailM BranchType) t2 = .ok _ t2 from rfl]; exact hb')
       fun w t3 h3 => ?_
     injection h3 with hw ht
     subst hw ht

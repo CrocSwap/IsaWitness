@@ -50,7 +50,8 @@ private theorem readReplicate_run (sz : StructureSize) (rt : Fin 32) (addr : Bit
     (acc : AccessDescriptor) (m : SailM Unit) (k : Prog) (s : State)
         (hs : ReadyBtiStep.ExecutionConfig s.regs)
     (next : ∀ t, ReadyBtiStep.ExecutionConfig t.regs → m t = k.run t) :
-    EStateM.bind (replicateModel sz rt addr acc) (fun _ => m) s = (replicateProg sz rt addr acc k).run s :=
+    EStateM.bind (replicateModel sz rt addr acc) (fun _ => m) s =
+        (replicateProg sz rt addr acc k).run s :=
       by
   simp only [replicateModel, replicateProg, Prog.run_call, Call.run, Mem.Call.run,
              Prog.thenProg_run,
@@ -101,17 +102,15 @@ private theorem rawLane_eq (sz : StructureSize) (load : Bool) (index : Int) (rt 
           ↓reduceIte,
       show (Sail.Int.toNatChecked ((1 : Int) - 1)) = 0 by rfl,
       show (0 : Nat) = 0 from rfl, show (addr + 0#64) = addr by simp,
-      map_eq_pure_bind, bind_assoc, pure_bind, bind_pure, Sail.BitVec.castWidth_eq, oneIteration]
-      <;> rfl
+      map_eq_pure_bind, bind_assoc, pure_bind, bind_pure, Sail.BitVec.castWidth_eq,
+          oneIteration] <;> rfl
 
 private theorem rawReplicate_eq (sz : StructureSize) (load : Bool) (index : Int) (rt : Fin 32)
     (addr : BitVec 64)
     (acc : AccessDescriptor) (seed : BitVec 128) (element : BitVec sz.lane.bits) :
     rawSingleTransfer sz.bits sz.lane.bits index (structureOp load) true addr acc rt.val seed
         element =
-      (do replicateModel sz rt addr acc; pure (BitVec.ofNat 64 sz.lane.bytes) : SailM
-       (BitVec 64)) :=
-        by
+      (do replicateModel sz rt addr acc; pure (BitVec.ofNat 64 sz.lane.bytes) : SailM (BitVec 64)) := by
   obtain ⟨q, lane⟩ := sz
   cases q <;> cases lane <;>
     simp only [rawSingleTransfer, replicateModel, repeatedLane, StructureSize.bits,
@@ -198,8 +197,8 @@ private theorem rawFinish_eq (rn : BitVec 5) (post : Option (BitVec 5)) (unused 
       Bool.false_eq_true, ↓reduceIte, bind_pure_unit]
   | some rm =>
     rw [← structurePostExit_syntax]
-    simp only [rawFinish, Option.isSome_some, Option.elim, Bool.true_eq, ↓reduceIte,
-               bind_assoc] <;> rfl
+    simp only [rawFinish, Option.isSome_some, Option.elim, Bool.true_eq, ↓reduceIte, bind_assoc] <;>
+        rfl
 
 private theorem rawPrefix_exact (datasize esize : Nat) (index unused : Int) (memop : MemOp)
     (rn : BitVec 5) (replicate : Bool) (rt : Fin 32) (post : Option (BitVec 5)) :
@@ -235,7 +234,7 @@ theorem singleRaw_eq (quad load : Bool) (format : SingleStructureFormat load) (r
     simp only [singleRawModel, rawPrefix_exact, rawPrefix, singleStructureModel, singleBody,
                formatLane,
       castSeed, vectorBaseModel, pass, bind_assoc, pure_bind, beq_iff_eq, Bool.false_eq_true,
-        ↓reduceIte] <;> rfl
+          ↓reduceIte] <;> rfl
   | replicate sz =>
     have pass (a : BitVec 64) (acc : AccessDescriptor) (seed : BitVec 128) (e : BitVec sz.lane.bits)
         :
@@ -246,7 +245,7 @@ theorem singleRaw_eq (quad load : Bool) (format : SingleStructureFormat load) (r
     simp only [singleRawModel, rawPrefix_exact, rawPrefix, singleStructureModel, singleBody,
                formatLane,
       castSeed, vectorBaseModel, pass, bind_assoc, pure_bind, beq_iff_eq, Bool.false_eq_true,
-        ↓reduceIte] <;> rfl
+          ↓reduceIte] <;> rfl
 
 theorem singleStructure_reads (load : Bool) (format : SingleStructureFormat load) (rn : BitVec 5)
     (post : Option (BitVec 5)) (rt : Fin 32) :
@@ -274,7 +273,8 @@ theorem singleStructure_effects (load : Bool) (format : SingleStructureFormat lo
   apply structureBase_effects
   intro acc base
   have finish := structureExit_effects load rn post base
-  have write {n : Nat} (v : BitVec n) : StructureEffectsAt true post.isSome (SimdReg.writeV rt fun _ => v) :=
+  have write {n : Nat} (v : BitVec n) : StructureEffectsAt true post.isSome
+      (SimdReg.writeV rt fun _ => v) :=
     SimdReg.writeV_effects _ _ writesZ (by decide)
   have append (p q : Prog) (hp : StructureEffectsAt true post.isSome p)
       (hq : StructureEffectsAt true post.isSome q) : StructureEffectsAt true post.isSome

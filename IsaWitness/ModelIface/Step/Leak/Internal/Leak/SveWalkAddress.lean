@@ -68,25 +68,15 @@ macro "wsk3_step" : tactic => `(tactic| repeat'
       | rw [ite_eq_right Bool.false_ne_true]
       | refine WSK.ite _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head ArmFull.readReg; exact ⟨wv3_readReg _, keepsReadRegAny _⟩)
-  | (ev_head ArmFull.occLabel;
-     exact ⟨ScopedWalkQuietV3.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
-  | (ev_head ArmFull.undefined_bool_at;
-     exact ⟨wv3_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
+  | (ev_head ArmFull.occLabel; exact ⟨ScopedWalkQuietV3.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
+  | (ev_head ArmFull.undefined_bool_at; exact ⟨wv3_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
   | (ev_head ArmFull.assert; exact ⟨ScopedWalkQuietV3.assert _ _, keepsAssertT _ _⟩)
-  | (ev_head SPEStartCounter;
-     exact ⟨ScopedWalkQuietV3.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
-  | (ev_head SPEStopCounter;
-     exact ⟨ScopedWalkQuietV3.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
-  | (ev_head start_translation;
-     exact ⟨wv3_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
-  | (ev_head end_translation;
-     exact ⟨wv3_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
-  | (ev_head AArch64_CheckDebug;
-     exact ⟨ScopedWalkQuietV3.of_preserves_events (checkDebug_events _ _ _),
-            (skCheckDebug _ _ _).ks⟩)
-  | (ev_head AArch64_S1Translate;
-     exact ⟨ScopedWalkQuietV3.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _),
-            keepsT (stageOne_snapshot _ _ _ _ _)⟩)
+  | (ev_head SPEStartCounter; exact ⟨ScopedWalkQuietV3.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
+  | (ev_head SPEStopCounter; exact ⟨ScopedWalkQuietV3.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
+  | (ev_head start_translation; exact ⟨wv3_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
+  | (ev_head end_translation; exact ⟨wv3_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
+  | (ev_head AArch64_CheckDebug; exact ⟨ScopedWalkQuietV3.of_preserves_events (checkDebug_events _ _ _), (skCheckDebug _ _ _).ks⟩)
+  | (ev_head AArch64_S1Translate; exact ⟨ScopedWalkQuietV3.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _), keepsT (stageOne_snapshot _ _ _ _ _)⟩)
   | ev_casesOn
   | ev_cases
   | exact ⟨ScopedWalkQuietV3.of_preserves_events (by ev_known IsaWitness.Std.Leak.WalkEvents),

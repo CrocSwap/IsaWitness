@@ -82,8 +82,8 @@ private theorem wneE_createTTEUpdate {ε α : Type} (acc : AccessDescriptor)
       Functor.map, EStateM.map] at h
     cases o : CreateAccDescTTEUpdate acc s with
     | error e u => rw [o] at h; cases h
-    | ok a0 u => have hta :=
-      createAccDescTTEUpdate_acctype acc s a0 u o; rw [o] at h; cases h; exact hta
+    | ok a0 u => have hta := createAccDescTTEUpdate_acctype acc s a0 u o; rw [o] at h; cases h;
+        exact hta
   · exact wneE_liftSnapshot (WalkEvents.ArmFull.Functions.CreateAccDescTTEUpdate acc)
       (S1WF.ArmFull.Functions.CreateAccDescTTEUpdate acc)
 
@@ -98,8 +98,8 @@ private theorem wneE_createS1TTW {ε α : Type} (tl : Bool) (vr : VARange) (acc 
       Functor.map, EStateM.map] at h
     cases o : CreateAccDescS1TTW tl vr acc s with
     | error e u => rw [o] at h; cases h
-    | ok a0 u => have hta :=
-      createAccDescS1TTW_acctype tl vr acc s a0 u o; rw [o] at h; cases h; exact hta
+    | ok a0 u => have hta := createAccDescS1TTW_acctype tl vr acc s a0 u o; rw [o] at h; cases h;
+        exact hta
   · exact wneE_liftSnapshot (WalkEvents.ArmFull.Functions.CreateAccDescS1TTW tl vr acc)
       (S1WF.ArmFull.Functions.CreateAccDescS1TTW tl vr acc)
 
@@ -127,9 +127,11 @@ private theorem wneE_returnedFault {n : Nat} {α : Type} (fault : FaultRecord) (
       pure fallback :
         SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n) α) := by
   refine wneE_bind
-      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ =>
+          ?_
   refine wneE_bind
-      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ =>
+          ?_
   refine wneE_bind
       (wneE_map _
        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ =>
@@ -145,9 +147,11 @@ private theorem wneE_faultValue (n : Nat) (fault : FaultRecord) :
         SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n)
           (FaultRecord × AddressDescriptor × TTWState × BitVec n)) := by
   refine wneE_bind
-      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ =>
+          ?_
   refine wneE_bind
-      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+      (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ =>
+          ?_
   refine wneE_bind
       (wneE_map _
        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ =>
@@ -188,9 +192,11 @@ private theorem s1RetryStep_wne (params : S1TTWParams) (va : BitVec 64) (acc : A
         · intro _; exact wneE_bind (wneE_assert _ _) (fun _ => wneE_pure _)
         · exact fun _ => wneE_pure _
       refine wneE_bind
-          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun nextEntry => ?_
+          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+              nextEntry => ?_
       refine wneE_bind
-          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun outOfRange => ?_
+          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+              outOfRange => ?_
       refine wneE_bind ?_ (fun _ => wneE_pure _)
       apply wneE_ite
       · exact fun _ => wneE_returnedFault _ _
@@ -201,7 +207,8 @@ private theorem s1RetryStep_wne (params : S1TTWParams) (va : BitVec 64) (acc : A
           · exact fun _ => wneE_pure _
         refine wneE_bind ?_ fun blocked => ?_
         · apply wneE_ite
-          · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
+          · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+              (by ev_known S1WF)
           · exact fun _ => wneE_pure _
         refine wneE_bind ?_ (fun _ => wneE_pure _)
         apply wneE_ite
@@ -290,7 +297,8 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
   · exact fun _ => wneE_faultValue _ _
   · intro _
     refine wneE_bind
-        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun initial => ?_
+        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+            initial => ?_
     refine wneE_bind ?_ fun descriptor => ?_
     · refine wneE_bind (wneE_occ 1595) fun label => ?_
       exact wneE_map _ (wneE_unknownVec label _)
@@ -298,9 +306,11 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
     · refine wneE_bind (wneE_occ 1596) fun label => ?_
       exact wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
     refine wneE_bind
-        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun mecid => ?_
+        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+            mecid => ?_
     refine wneE_bind
-        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun enabled => ?_
+        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+            enabled => ?_
     refine wneE_bind ?_ fun address => ?_
     · apply wneE_ite
       · intro _
@@ -312,9 +322,11 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
     · refine wneE_bind (wneE_occ 1597) fun label => ?_
       exact wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
     refine wneE_bind
-        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun entry => ?_
+        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+            entry => ?_
     refine wneE_bind
-        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun badAddress => ?_
+        (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+            badAddress => ?_
     apply wneE_ite
     · exact fun _ => wneE_faultValue _ _
     · intro _
@@ -324,10 +336,12 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
       rcases final with ⟨_, _, descriptor, descType, fault, _, _, _, walkAddress, walk⟩
       simp only []
       refine wneE_bind
-          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun oa => ?_
+          (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun
+              oa => ?_
       refine wneE_bind ?_ fun contiguousFault => ?_
       · apply wneE_ite
-        · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
+        · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+            (by ev_known S1WF)
         · exact fun _ => wneE_pure _
       refine wneE_bind ?_ fun finalFault => ?_
       · apply wneE_ite
@@ -335,14 +349,16 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
         · intro _
           refine wneE_bind ?_ fun blocks => ?_
           · apply wneE_ite
-            · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
+            · exact fun _ => wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+                (by ev_known S1WF)
             · exact fun _ => wneE_pure _
           apply wneE_ite
           · exact fun _ => wneE_pure _
           · intro _
             refine wneE_bind (wneE_assert _ _) fun _ => ?_
             refine wneE_bind
-                (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun amec => ?_
+                (wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))
+                    fun amec => ?_
             apply wneE_ite
             · exact fun _ => wneE_pure _
             · intro _
@@ -381,7 +397,8 @@ macro "wne_s1t_leaf" : tactic => `(tactic| first
   | with_reducible exact wneE_readReg _
   | with_reducible exact wneE_unknownBool _
   | with_reducible exact wneE_unknownVec _ _
-  | with_reducible exact wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
+  | with_reducible exact wneE_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+      (by ev_known S1WF)
   | exact wneE_lift (s1Walk_wne _ _ _ _ _)
         (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
   | exact wneE_swap _ _ _ _ _ _ _ ‹_›
@@ -485,25 +502,15 @@ macro "wsk_step" : tactic => `(tactic| repeat'
       | rw [if_neg Bool.false_ne_true]
       | refine WSK.ite _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head ArmFull.readReg; exact ⟨wne_readReg _, keepsReadRegAny _⟩)
-  | (ev_head ArmFull.occLabel;
-     exact ⟨ScopedWalkNoExplicit.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
-  | (ev_head ArmFull.undefined_bool_at;
-     exact ⟨wne_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
+  | (ev_head ArmFull.occLabel; exact ⟨ScopedWalkNoExplicit.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
+  | (ev_head ArmFull.undefined_bool_at; exact ⟨wne_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
   | (ev_head ArmFull.assert; exact ⟨ScopedWalkNoExplicit.assert _ _, keepsAssertT _ _⟩)
-  | (ev_head SPEStartCounter;
-     exact ⟨ScopedWalkNoExplicit.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
-  | (ev_head SPEStopCounter;
-     exact ⟨ScopedWalkNoExplicit.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
-  | (ev_head start_translation;
-     exact ⟨wne_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
-  | (ev_head end_translation;
-     exact ⟨wne_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
-  | (ev_head AArch64_CheckDebug;
-     exact ⟨ScopedWalkNoExplicit.of_preserves_events (checkDebug_events _ _ _),
-            (skCheckDebug _ _ _).ks⟩)
-  | (ev_head AArch64_S1Translate;
-     exact ⟨ScopedWalkNoExplicit.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _),
-            keepsT (stageOne_snapshot _ _ _ _ _)⟩)
+  | (ev_head SPEStartCounter; exact ⟨ScopedWalkNoExplicit.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
+  | (ev_head SPEStopCounter; exact ⟨ScopedWalkNoExplicit.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
+  | (ev_head start_translation; exact ⟨wne_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
+  | (ev_head end_translation; exact ⟨wne_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
+  | (ev_head AArch64_CheckDebug; exact ⟨ScopedWalkNoExplicit.of_preserves_events (checkDebug_events _ _ _), (skCheckDebug _ _ _).ks⟩)
+  | (ev_head AArch64_S1Translate; exact ⟨ScopedWalkNoExplicit.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _), keepsT (stageOne_snapshot _ _ _ _ _)⟩)
   | ev_casesOn
   | ev_cases
   | exact ⟨ScopedWalkNoExplicit.of_preserves_events (by ev_known IsaWitness.Std.Leak.WalkEvents),

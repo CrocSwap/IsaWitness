@@ -88,7 +88,8 @@ theorem cu_overlap_run (u : Unpredictable) (site : Nat) (overlap : Bool) (bti : 
         eod_bind bti _ _ (bumpState site s) hb nrw aa64 (by
           simp only [EndOfInstruction, sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw,
                      EStateM.throw, EStateM.bind, Prog.run_raise])
-      rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;> simp [EndOfInstruction, sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
+      rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;> simp
+          [EndOfInstruction, sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
     · by_cases r1 : (Sail.Int.toNatChecked rank == 1) = true
       · simp (config := {decide := true}) only [r0, r1, pairAction, Bool.false_eq_true,
                                                 ↓reduceIte, ArmFull.assert, PreSail.assert,
@@ -99,7 +100,8 @@ theorem cu_overlap_run (u : Unpredictable) (site : Nat) (overlap : Bool) (bti : 
           eod_bind bti _ _ (bumpState site s) hb nrw aa64 (by
             simp only [sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw,
                        EStateM.bind, Prog.run_raise])
-        rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;> simp [sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
+        rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;>
+            simp [sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
       · simp (config := {decide := true}) only [r0, r1, pairAction, Bool.false_eq_true,
                                                 ↓reduceIte, ArmFull.assert, PreSail.assert,
           Bool.true_or, pure_bind, bind_assoc, pure, EStateM.pure]

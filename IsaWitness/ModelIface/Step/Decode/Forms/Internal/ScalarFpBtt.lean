@@ -286,7 +286,8 @@ private theorem formatProgram_controls (ftype : BitVec 2) (p : Format → Prog) 
     (h0 : AtEL0 s)
     (each : ∀ fmt, A64EL0OK ((p fmt).run s) ∧ NoSee ((p fmt).run s)) :
     A64EL0OK ((formatProgram ftype p).run s) ∧ NoSee ((formatProgram ftype p).run s) :=
-  formatDecode_controls ftype p (.raise (fun _ => .Error_Undefined ())) s each (undefinedProgram_check s h0)
+  formatDecode_controls ftype p (.raise (fun _ => .Error_Undefined ())) s each
+      (undefinedProgram_check s h0)
 
 private theorem fpMove_controls (fmt : Format) (dst : Fin 32) (source : Move.Source)
     (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs) (access : FpAccessEdge s)
@@ -331,7 +332,8 @@ theorem fabs_btt {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
     intro _
     exact calculation_controls fmt (Fabs.dst x) (Fabs.dst x) (SimdReg.readV (Fabs.src x) fmt.bits)
       (Sign.value real false fmt) _ (ReadyBtiStep.preparedConfig ready _ [4107]) access edges scope
-      (fun operands ctrl => sign_raises real false fmt operands ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+      (fun operands ctrl => sign_raises real false fmt operands ctrl) ⟨step.user.el0, step.btt⟩
+          step.user.aarch64
   · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
                                                  step.btt⟩ step.user.aarch64
                                                  (fun _ => undefinedProgram_check t
@@ -359,7 +361,8 @@ theorem fneg_btt {real : Type} [SailReal real] (x : Fneg.Fields) (s : State)
     intro _
     exact calculation_controls fmt (Fneg.dst x) (Fneg.dst x) (SimdReg.readV (Fneg.src x) fmt.bits)
       (Sign.value real true fmt) _ (ReadyBtiStep.preparedConfig ready _ [4109]) access edges scope
-      (fun operands ctrl => sign_raises real true fmt operands ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+      (fun operands ctrl => sign_raises real true fmt operands ctrl) ⟨step.user.el0, step.btt⟩
+          step.user.aarch64
   · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
                                                  step.btt⟩ step.user.aarch64
                                                  (fun _ => undefinedProgram_check t
@@ -383,7 +386,8 @@ theorem fadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fadd.Fi
   exact calculation_controls fmt (Fadd.dst x) (Fadd.srcN x)
     (binaryOperands fmt (Fadd.srcN x) (Fadd.srcM x))
     (fun args ctrl => fpAdd (real := real) fmt args.1 args.2 ctrl true)
-    t cfg access edges scope (fun args ctrl => fpAdd_raises fmt args.1 args.2 ctrl true) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    t cfg access edges scope (fun args ctrl => fpAdd_raises fmt args.1 args.2 ctrl true)
+        ⟨step.user.el0, step.btt⟩ step.user.aarch64
 
 
 theorem fsub_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fsub.Fields) (s : State)
@@ -403,7 +407,8 @@ theorem fsub_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fsub.Fi
   exact calculation_controls fmt (Fsub.dst x) (Fsub.srcN x)
     (binaryOperands fmt (Fsub.srcN x) (Fsub.srcM x))
     (fun args ctrl => fpSub (real := real) fmt args.1 args.2 ctrl true)
-    t cfg access edges scope (fun args ctrl => fpSub_raises fmt args.1 args.2 ctrl true) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    t cfg access edges scope (fun args ctrl => fpSub_raises fmt args.1 args.2 ctrl true)
+        ⟨step.user.el0, step.btt⟩ step.user.aarch64
 
 
 theorem fmul_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmul.Fields) (s : State)
@@ -423,7 +428,8 @@ theorem fmul_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmul.Fi
   exact calculation_controls fmt (Fmul.dst x) (Fmul.srcN x)
     (binaryOperands fmt (Fmul.srcN x) (Fmul.srcM x))
     (fun args ctrl => fpMul (real := real) fmt args.1 args.2 ctrl)
-    t cfg access edges scope (fun args ctrl => fpMul_raises fmt args.1 args.2 ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    t cfg access edges scope (fun args ctrl => fpMul_raises fmt args.1 args.2 ctrl)
+        ⟨step.user.el0, step.btt⟩ step.user.aarch64
 
 
 theorem fdiv_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fdiv.Fields) (s : State)
@@ -443,7 +449,8 @@ theorem fdiv_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fdiv.Fi
   exact calculation_controls fmt (Fdiv.dst x) (Fdiv.srcN x)
     (binaryOperands fmt (Fdiv.srcN x) (Fdiv.srcM x))
     (fun args ctrl => fpDiv (real := real) fmt args.1 args.2 ctrl)
-    t cfg access edges scope (fun args ctrl => fpDiv_raises fmt args.1 args.2 ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    t cfg access edges scope (fun args ctrl => fpDiv_raises fmt args.1 args.2 ctrl)
+        ⟨step.user.el0, step.btt⟩ step.user.aarch64
 
 
 theorem fmadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmadd.Fields) (s : State)

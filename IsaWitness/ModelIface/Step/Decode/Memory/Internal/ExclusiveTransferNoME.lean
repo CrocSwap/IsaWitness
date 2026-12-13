@@ -120,8 +120,8 @@ private theorem exclBase_checked {rn : BitVec 5} (unknown : Bool) (k : BitVec 64
       (fun sp aligned => payload _ _ (.inl ⟨sp, aligned, rfl, rfl⟩))
       (fun gpr => payload _ _ (.inr ⟨gpr, rfl, rfl⟩))
   · have gpr : rn.toNat ≠ 31 := fun sp => ordinary (.inl sp)
-    have unknownTrue : unknown = true :=
-      by cases unknown; exact False.elim (ordinary (.inr rfl)); rfl
+    have unknownTrue : unknown = true := by cases unknown; exact False.elim (ordinary (.inr rfl));
+        rfl
     simp only [exclBaseProg, gpr, unknownTrue, ite_false, ite_true, Prog.run_choose, Undef.run]
     exact memory _ _ (by rw [ExclusiveStoreAddress, ite_eq_right ordinary]; exact ⟨rfl, rfl⟩)
 

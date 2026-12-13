@@ -16,32 +16,40 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.CAS.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.CASB.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.CASB.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CASB.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.CASB.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CASB.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.CASB.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.CASH.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.CASH.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CASH.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.CASH.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.CASH.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.CASH.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.LDADDH.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness.spec IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness.spec
+      IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness.effects (by decide +kernel)

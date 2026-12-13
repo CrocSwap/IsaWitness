@@ -52,8 +52,8 @@ theorem featGuard_run (feat : Feature) (m : SailM Unit) (p : Prog) (s : State)
   unfold FeatureGate.guard featGuardProg
   rw [Prog.run_test]
   cases h : featureAt s.regs feat
-  · simp only [Bool.false_eq_true, ↓reduceIte, Prog.run_raise, sailThrow, throw,
-               MonadExceptOf.throw, EStateM.throw]; rfl
+  · simp only
+      [Bool.false_eq_true, ↓reduceIte, Prog.run_raise, sailThrow, throw, MonadExceptOf.throw, EStateM.throw]; rfl
   · simp only [↓reduceIte, hm]
 
 theorem lseBumpEodProg_reads (bti : Bool) (site : Nat) {p : Prog} (hp : p.Reads ldstReads) :

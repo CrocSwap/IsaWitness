@@ -62,7 +62,8 @@ elab "cacheWalkPhysicalSource " stem:ident cuts:(ident)* : tactic => withMainCon
   for cut in cuts do
     let name ← realizeGlobalConstNoOverloadWithInfo cut
     let proof := mkConst name
-    let head ← forallTelescope (← inferType proof) fun _ body => pure body.getAppArgs.back!.getAppFn.constName!
+    let head ← forallTelescope (← inferType proof) fun _ body => pure
+        body.getAppArgs.back!.getAppFn.constName!
     cache.modify (·.insert head name)
   let read := mkConst ``PreSail.readBytes
   let readProof ← forallBoundedTelescope (← inferType read) (some 6) fun xs _ =>

@@ -52,7 +52,8 @@ theorem checkDebug_of_clearHDE_MDE (base : State)
     (hde : _get_EDSCR_Type_HDE (Exception.edscrB base.regs) = 0#1)
     (mde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get base.regs) = 0#1) (va : BitVec 64)
     (acc : AccessDescriptor) (size : Int) (nv : (acc.acctype == .AccessType_NV2) = false) :
-    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc) (AArch64_CheckDebug va acc size) :=
+    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc)
+        (AArch64_CheckDebug va acc size) :=
       by
   unfold AArch64_CheckDebug
   refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBvAt _ _)))

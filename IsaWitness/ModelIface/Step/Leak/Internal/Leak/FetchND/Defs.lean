@@ -69,8 +69,8 @@ theorem chooseAtN (q : Sail.Primitive) (l : ChoiceLabel) :
     is empty. -/
 theorem logEventN (e : Event) (h : dataVATraceV2 [e] = []) :
     NoData (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit) :=
-  (noData_iff _).2 fun s => ⟨[e],
-                             by show (s.events.push e).toList = _; exact Array.toList_push .., h⟩
+  (noData_iff _).2 fun s => ⟨[e], by show
+      (s.events.push e).toList = _; exact Array.toList_push .., h⟩
 
 theorem takeExceptionN (f : Arch.fault) :
     NoData (Sail.ConcurrencyInterfaceV1.PreSail.sail_take_exception f : M Unit) :=
@@ -93,8 +93,7 @@ theorem bindN {α β : Type} (p : M α) (f : α → M β) (hp : NoData p) (hf : 
   | ok a s₁ =>
     intro h1
     obtain ⟨δ2, h2, t2⟩ := (noData_iff _).1 (hf a) s₁
-    exact ⟨δ1 ++ δ2, by rw [h2, show s₁.events.toList = s.events.toList ++ δ1 from h1,
-                            List.append_assoc], by rw [dataVATraceV2_append, t1, t2]; rfl⟩
+    exact ⟨δ1 ++ δ2, by rw [h2, show s₁.events.toList = s.events.toList ++ δ1 from h1, List.append_assoc], by rw [dataVATraceV2_append, t1, t2]; rfl⟩
   | error e s₁ => intro h1; exact ⟨δ1, h1, t1⟩
 
 theorem tryCatchN {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α) (hp : NoData p)
@@ -147,15 +146,11 @@ end
 
 macro "nd_free" : tactic => `(tactic| repeat' (first
   | nd_heads IsaWitness.Std.Leak.FetchND.ndClosed
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg;
-     exact IsaWitness.Std.Leak.FetchND.writeRegN _ _)
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact IsaWitness.Std.Leak.FetchND.writeRegN _ _)
   | (ev_head ArmFull.writeReg; exact IsaWitness.Std.Leak.FetchND.writeRegN _ _)
-  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_take_exception;
-     exact IsaWitness.Std.Leak.FetchND.takeExceptionN _)
-  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_translation_start;
-     exact IsaWitness.Std.Leak.FetchND.translationStartN _)
-  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_translation_end;
-     exact IsaWitness.Std.Leak.FetchND.translationEndN _)
+  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_take_exception; exact IsaWitness.Std.Leak.FetchND.takeExceptionN _)
+  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_translation_start; exact IsaWitness.Std.Leak.FetchND.translationStartN _)
+  | (ev_head ArmFull.ConcurrencyInterfaceV1.sail_translation_end; exact IsaWitness.Std.Leak.FetchND.translationEndN _)
   | ev_known IsaWitness.Std.Leak.FetchND.NdAuto
   | nd_prims IsaWitness.Std.Leak.FetchND.ndClosed
   | (ev_unfold_head)

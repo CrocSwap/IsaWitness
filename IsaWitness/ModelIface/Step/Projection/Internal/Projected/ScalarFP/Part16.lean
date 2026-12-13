@@ -16,8 +16,10 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness.spec IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.Ucvtf.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness.spec IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness.effects (by decide +kernel)

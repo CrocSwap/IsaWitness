@@ -144,8 +144,7 @@ theorem memSet2_data_quantity_fault_taken {s : State} {va : BitVec 64} {n : Nat}
     rcases width with rfl | rfl | rfl | rfl | rfl <;> rfl
   have inQuantity : AllInAlignedQuantity va n 16 atStore = .ok true atStore := by
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
-                  rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
     exact congrArg (fun result => EStateM.Result.ok result atStore) quantity
   have query :
       (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool)
@@ -206,8 +205,7 @@ theorem memSet2_quantity_data_normal_or_fault_regs {s : State} {va : BitVec 64} 
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases aligned : isAligned va n
     · have modelAligned := isAligned1_false va n width aligned
       obtain ⟨_, final, completed, post⟩ :=

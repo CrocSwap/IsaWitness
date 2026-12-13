@@ -16,32 +16,40 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.ScalarFP.Fsub.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.Fsub.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fsub.witness.spec IsaWitness.Std.Forms.ScalarFP.Fsub.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fsub.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.Fsub.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness.spec IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness.spec IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness.spec IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness.spec IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness.spec IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness.spec IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness.spec IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness.effects (by decide +kernel)

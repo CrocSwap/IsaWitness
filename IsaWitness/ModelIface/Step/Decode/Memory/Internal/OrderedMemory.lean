@@ -45,7 +45,8 @@ theorem orderedAlignment_run {s t : State} {va : BitVec 64} {n : Nat} {acc : Acc
     refine guard.mono fun b u ⟨result, frame⟩ => ⟨?_, frame⟩
     simp only [exclusive, atomic, Bool.false_or, Bool.false_eq_true, ite_false, ordered,
                Bool.true_and, current.1] at result
-    cases naa : _get_SCTLRType_nAA (LdstKit.sctlr0 s.regs) == 0#1 <;> simpa only [naa, Bool.false_and,
+    cases naa : _get_SCTLRType_nAA (LdstKit.sctlr0 s.regs) == 0#1 <;> simpa only
+        [naa, Bool.false_and,
       Bool.true_and, Bool.false_eq_true, ite_false, ite_true] using result
   · simp only [orderedAlignmentFault, aligned, Bool.not_true, Bool.false_and, Bool.false_eq_true,
                ite_false]
@@ -100,8 +101,8 @@ theorem atomicRead_quantity {s : State} {va : BitVec 64} {n : Nat} {acc : Access
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     NormalOrTaken (Mem_read__2 va n acc false false) s (fun _ t => t.regs = s.regs) := by
   let aligned := IsAligned__1 va n
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   unfold Mem_read__2
   dsimp only
   simp only [Bool.false_eq_true, ite_false, noHalves]
@@ -159,8 +160,8 @@ theorem atomicStore_quantity {s : State} {va : BitVec 64} {n : Nat} {acc : Acces
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     NormalOrTaken (Mem_set__2 va n acc false false value) s (fun _ t => t.regs = s.regs) := by
   let aligned := IsAligned__1 va n
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   unfold Mem_set__2
   dsimp only
   simp only [Bool.false_eq_true, ite_false, noHalves]
@@ -235,8 +236,8 @@ private theorem orderedRead_cross {s : State} {va : BitVec 64} {n : Nat} {acc : 
     · rfl
     · exact False.elim (crosses (inQuantity16_of_aligned (.inr width) check))
   have misaligned := isAligned1_false va n (.inr width) aligned
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   have raw := memRead2_byteCross_of_guard scope data memory guard width false misaligned crosses
       noHalves
     (fun _ _ mem => CrossingReadMemory s c acc va n mem) ⟨fun _ _ => rfl, fun _ => id⟩ ?_
@@ -283,8 +284,8 @@ private theorem orderedStore_cross {s : State} {va : BitVec 64} {n : Nat} {acc :
     · rfl
     · exact False.elim (crosses (inQuantity16_of_aligned (.inr width) check))
   have misaligned := isAligned1_false va n (.inr width) aligned
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   have endian : BigEndian acc.acctype = BigEndian .AccessType_GPR := by rw [gpr]
   have raw := memSet2_byteCross_of_guard scope endian memory guard noHalves value width false
       misaligned crosses little
@@ -343,8 +344,8 @@ public theorem orderedMemRead_normal_or_fault {s : State} {va : BitVec 64} {n : 
       ∃ t, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) t := by
   obtain ⟨scope, lanes, memory, little, whole, bytes, entry⟩ := ready
   have gate t (frame : Frame s t) := orderedAlignment_run (n := n) c scope frame memory gpr
-    data.plain.1 data.plain.2.1 data.plain.2.2 ordered (by rcases width with rfl | rfl | rfl | rfl
-                                                        | rfl <;> decide)
+    data.plain.1 data.plain.2.1 data.plain.2.2 ordered
+        (by rcases width with rfl | rfl | rfl | rfl | rfl <;> decide)
   cases fault : orderedAlignmentFault s va n
   · have good t (frame : Frame s t) := by simpa only [fault] using gate t frame
     have raw : NormalOrTaken (Mem_read__2 va n acc false false) s (fun _ t => t.regs = s.regs) := by
@@ -403,7 +404,8 @@ public theorem orderedMemStore_normal_or_fault {s : State} {va : BitVec 64} {n :
     (by rcases width with rfl | rfl | rfl | rfl | rfl <;> decide)
   cases fault : orderedAlignmentFault s va n
   · have good t (frame : Frame s t) := by simpa only [fault] using gate t frame
-    have raw : NormalOrTaken (Mem_set__2 va n acc false false value) s (fun _ t => t.regs = s.regs) :=
+    have raw : NormalOrTaken (Mem_set__2 va n acc false false value) s
+        (fun _ t => t.regs = s.regs) :=
       by
       by_cases qty : inQuantity16 va n
       · exact atomicStore_quantity scope gpr memory value width qty

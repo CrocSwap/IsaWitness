@@ -93,7 +93,9 @@ retry latch, runs end-of-decode, and ends the instruction if BTI permits it. -/
 theorem autiaAlias_exact {real : Type} [SailReal real] (s : State)
     (ready : UserReady Autia.form s) (off : Debug.Off s) :
     (__DecodeExecute (real := real) .__A64 (Autia.encode ⟨0#1,1#1⟩)) s =
-      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ()) (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) := by
+      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ())
+          (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) :=
+              by
   let retry : State := {s with regs := Register.SEE.set 63 s.regs}
   have raw := Autia.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready
       rfl
@@ -113,7 +115,9 @@ own source SEE index. -/
 theorem autibAlias_exact {real : Type} [SailReal real] (s : State)
     (ready : UserReady Autib.form s) (off : Debug.Off s) :
     (__DecodeExecute (real := real) .__A64 (Autib.encode ⟨0#1,1#1⟩)) s =
-      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ()) (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) := by
+      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ())
+          (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) :=
+              by
   let retry : State := {s with regs := Register.SEE.set 65 s.regs}
   have raw := Autib.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready
       rfl

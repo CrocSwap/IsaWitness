@@ -364,7 +364,8 @@ theorem convertProgram_noME {real : Type} [SailReal real] [SailReal.Laws real]
   let value := Convert.integerToFloatAt (real := real) fmt size unsigned
     (Convert.readInt size src u.regs) ctrl (Convert.zeroFraction size)
   have eq : (Prog.peek fpcrAt fun fpcr =>
-      askMerging (fun _ => fpcr) (fun merge => Convert.transfer (real := real) fmt size dst src unsigned
+      askMerging (fun _ => fpcr)
+          (fun merge => Convert.transfer (real := real) fmt size dst src unsigned
         merge fpcr 4196 4197 (Convert.zeroFraction size))).run t =
         (value.lower (Convert.writeback fmt dst plan.1 seed)).run u := by
     simp only [Prog.run_peek, askMerging_run, Convert.transfer, BtiStep.run_bumps, value, ctrl,

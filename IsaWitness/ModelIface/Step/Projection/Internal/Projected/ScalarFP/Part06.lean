@@ -16,32 +16,40 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfScalar.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtpuHalfVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.Fcvtzs.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.Fcvtzs.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcvtzs.witness.spec IsaWitness.Std.Forms.ScalarFP.Fcvtzs.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcvtzs.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.Fcvtzs.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.witness.spec IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.witness.spec
+      IsaWitness.Std.Forms.ScalarFP.FcvtzsHalfScalar.witness.effects (by decide +kernel)

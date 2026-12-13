@@ -4,7 +4,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutDefs
 
 /-! # The memory fault cut: composition (D369)
 
-A completed cut followed by any cut is a cut of the concatenated access list: its prefix is the whole first list
+A completed cut followed by any cut is a cut of the concatenated access list: its prefix is the
+    whole first list
 plus the second cut's prefix, and its writes are the first writes then the second ones. The split
     pair (low half
 done, high half aborted) and the call/program cuts compose this way. -/

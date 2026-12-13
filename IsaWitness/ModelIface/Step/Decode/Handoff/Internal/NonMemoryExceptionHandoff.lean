@@ -170,7 +170,8 @@ private theorem accessRoute (target : BitVec 2) (s : State)
 
 theorem fpAccessTrap_handoff (target : BitVec 2) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) :
-    Lead (AArch64_AdvSIMDFPAccessTrap target) s (fun action => ∃ (record : ExceptionRecord) (el : BitVec 2),
+    Lead (AArch64_AdvSIMDFPAccessTrap target) s
+        (fun action => ∃ (record : ExceptionRecord) (el : BitVec 2),
       ((el = EL2 ∧ el2At s.regs = true ∧ record.exceptype = .Exception_Uncategorized) ∨
         (el = target ∧ record.exceptype = .Exception_AdvSIMDFPAccessTrap)) ∧
       record.ipavalid = false ∧ record.pavalid = false ∧

@@ -44,8 +44,8 @@ theorem PlainGprReadReady.transferOutcome {s : State} {va : BitVec 64} {n : Nat}
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     MemoryTransferOutcome (Mem_read va n acc) s terminal := by
   obtain ⟨scope, lanes, memory, little, wholeBacking, byteBacking, _⟩ := ready
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   by_cases quantity : inQuantity16 va n
   · exact memRead_quantity_data_normal_or_fault_regs_with_terminal scope noHalves width data
       unordered
@@ -86,8 +86,8 @@ theorem plainStore_transferOutcome {s : State} {va : BitVec 64} {n : Nat}
             ∀ k < 8, pa ≠ a + k)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     MemoryTransferOutcome (Mem_set va n acc value) s terminal := by
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
-    by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
+      rw [gpr]; rfl
   unfold MemoryTransferOutcome Mem_set
   simp only [Sail.BitVec.castWidth_eq]
   have raw :

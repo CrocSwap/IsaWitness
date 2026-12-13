@@ -43,8 +43,7 @@ theorem toNat_eq_leVal {n : Nat} (v : BitVec (n * 8)) (f : Nat → BitVec 8) (va
     rw [← h i hi, BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow,
       show (2 : Nat) ^ (8 * i) = 256 ^ i by rw [Nat.pow_mul]])]
   have hlt := v.isLt
-  exact (Nat.mod_eq_of_lt (by rw [show (256 : Nat) ^ n = 2 ^ (n * 8) by rw [Nat.mul_comm,
-                                  Nat.pow_mul]]; exact hlt)).symm
+  exact (Nat.mod_eq_of_lt (by rw [show (256 : Nat) ^ n = 2 ^ (n * 8) by rw [Nat.mul_comm, Nat.pow_mul]]; exact hlt)).symm
 
 end
 

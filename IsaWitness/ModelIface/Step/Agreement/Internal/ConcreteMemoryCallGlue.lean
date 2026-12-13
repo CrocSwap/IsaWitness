@@ -170,8 +170,8 @@ elab "use_translation_leaf" : tactic => withMainContext do
   let some head := action.getAppFn.constName? | throwError "no model head"
   let proof := `IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf ++ head
   unless (← getEnv).contains proof do throwError "no translation leaf for {head}"
-  evalTactic (← `(tactic| apply useTranslation; ev_known
-                  IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
+  evalTactic
+      (← `(tactic| apply useTranslation; ev_known IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
 
 macro "memory_call_step" : tactic => `(tactic| repeat'
   first

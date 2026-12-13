@@ -22,17 +22,16 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
     `S` with
 effects `E` (v2.3.1 `FormEffects`): every location a program reads is a user-view location, a
     location named by
-one of `S`'s context atoms, or a configuration location of the profile `P`
-every location it writes is a
-user-view location or a kept location of `P`
-every call has a kind `P` allows. It is a `Bool` over the lists
+one of `S`'s context atoms, or a configuration location of the profile `P`; every location it writes
+    is a
+user-view location or a kept location of `P`; every call has a kind `P` allows. It is a `Bool` over
+    the lists
 `S.reads`, `E.writes` and `E.calls`, so the gate computes it per form. `liftable_sound` turns `=
     true` into the
 program facts (`Prog.Reads`, `Prog.Writes`, `Prog.Calls`) over the named lists.
 
 Calls: `liftable` checks only that each call's kind is allowed. A call's register effect is not in
-    `E.writes`
-it is
+    `E.writes`; it is
 the call interpretation's obligation (`Interp.call` in `ProjStep`: congruence on agreeing states),
     not a
 `CallFootprint`. The schema's remark that a form whose calls lack a `CallFootprint` "is not
@@ -69,8 +68,8 @@ set_option autoImplicit false
 
 /-- The location a context atom reads, if it names one. `signal` atoms are vocabulary only (v2.4)
     and name none.
-These locations only ENLARGE the set two runs must agree on (`readClass ⊆ V` in `liftable_projStep`)
-nothing here
+These locations only ENLARGE the set two runs must agree on
+    (`readClass ⊆ V` in `liftable_projStep`); nothing here
 claims a location is fixed. Showing that the two states agree on `V` is the consumer's obligation.
     -/
 @[expose] def Atom.loc? : Atom → Option Loc
@@ -143,8 +142,8 @@ structure Lifts (P : LiftProfile) {form : Form} (S : FormSpec form) : Prop where
 
 /-- BTI state read by every form (branch-target check). `PSTATE.BTYPE` and the page's guarded
     attribute are
-finding F3: proposed for the user view (BTYPE in `projRegs`, the guarded bit in the fetch view)
-until then they
+finding F3: proposed for the user view (BTYPE in `projRegs`, the guarded bit in the fetch view);
+    until then they
 are named here. -/
 @[expose] def btiLocs : List Loc := [.pstate .BTYPE, .bBool .InGuardedPage, .field .BTypeCompatible]
 
@@ -163,8 +162,7 @@ SPE-off frame. -/
   [.bBool .SPESampleInFlight, .bBitVec_64 .SPESampleEvents, .bBitVec_8 .SPESampleSubclass,
    .bBitVec_2 .SPESampleClass, .field .SPESampleOpType]
 
-/-- Memory-access controls read by the load/store forms (v1.1; one named discharge each, none
-    assumed here):
+/-- Memory-access controls read by the load/store forms (v1.1; one named discharge each, none assumed here):
 * `SCTLR_EL1`, `SCTLR_EL2`: the EL0 SP alignment check reads the signed host bank,
   `IsaWitness.Chip.GB10.gb10_vhe_spBad` (`vheSctlrMask`).
 * The MPAM banks: the access descriptor's PARTID/PMG are the NonSecure defaults on the VHE host,

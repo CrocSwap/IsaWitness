@@ -32,8 +32,8 @@ private theorem undef_regs {α : Type} (u : Undef α) (label : ChoiceLabel) (s :
   cases u with
   | range lo hi =>
     by_cases h : lo ≤ hi <;>
-      simp only [Undef.run, undefined_range_at, PreSail.undefined_range_at, h, ite_true,
-                 ite_false] <;> rfl
+      simp only [Undef.run, undefined_range_at, PreSail.undefined_range_at, h, ite_true, ite_false]
+          <;> rfl
   | model g => cases g <;> rfl
   | bits | bool | int | nat | real => rfl
 
@@ -106,7 +106,8 @@ theorem exceptionAction (e : Exc) : ActionRequires (exceptionReads e) e.run := b
   | undefinedFault => exact ExceptionAdapterAgreement.undefinedFault mem
   | systemAccessTrap el ec => exact ExceptionAdapterAgreement.systemTrap mem el ec
   | fpAccessTrap el => exact ExceptionAdapterAgreement.fpAccessTrap mem el
-  | takeException el record ret off => exact ExceptionEntryAgreement.takeException_agreement mem el record ret off
+  | takeException el record ret off => exact ExceptionEntryAgreement.takeException_agreement mem el
+      record ret off
   | checkSupervisorTrap imm => exact ExceptionAdapterAgreement.supervisorTrap mem imm
   | alignmentAbort va acc => exact actionRequires_run (ExceptionAbortAgreement.alignmentAbort va
                                                        acc) mem

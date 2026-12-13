@@ -17,152 +17,190 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.System.Autia.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Autia.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Autia.witness.spec IsaWitness.Std.Forms.System.Autia.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Autia.witness.spec
+      IsaWitness.Std.Forms.System.Autia.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Autib.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Autib.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Autib.witness.spec IsaWitness.Std.Forms.System.Autib.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Autib.witness.spec
+      IsaWitness.Std.Forms.System.Autib.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Brk.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Brk.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Brk.witness.spec IsaWitness.Std.Forms.System.Brk.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Brk.witness.spec
+      IsaWitness.Std.Forms.System.Brk.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Chkfeat.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Chkfeat.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Chkfeat.witness.spec IsaWitness.Std.Forms.System.Chkfeat.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Chkfeat.witness.spec
+      IsaWitness.Std.Forms.System.Chkfeat.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Clrbhb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Clrbhb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Clrbhb.witness.spec IsaWitness.Std.Forms.System.Clrbhb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Clrbhb.witness.spec
+      IsaWitness.Std.Forms.System.Clrbhb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Csdb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Csdb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Csdb.witness.spec IsaWitness.Std.Forms.System.Csdb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Csdb.witness.spec
+      IsaWitness.Std.Forms.System.Csdb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dcps1.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Dcps1.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps1.fullWitness.spec IsaWitness.Std.Forms.System.Dcps1.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps1.fullWitness.spec
+      IsaWitness.Std.Forms.System.Dcps1.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dcps2.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Dcps2.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps2.fullWitness.spec IsaWitness.Std.Forms.System.Dcps2.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps2.fullWitness.spec
+      IsaWitness.Std.Forms.System.Dcps2.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dcps3.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Dcps3.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps3.fullWitness.spec IsaWitness.Std.Forms.System.Dcps3.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dcps3.fullWitness.spec
+      IsaWitness.Std.Forms.System.Dcps3.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dgh.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Dgh.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Dgh.witness.spec IsaWitness.Std.Forms.System.Dgh.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Dgh.witness.spec
+      IsaWitness.Std.Forms.System.Dgh.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dmb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Dmb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Dmb.witness.spec IsaWitness.Std.Forms.System.Dmb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Dmb.witness.spec
+      IsaWitness.Std.Forms.System.Dmb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Dsb.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Dsb.witness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dsb.witness.spec IsaWitness.Std.Forms.System.Dsb.witness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Dsb.witness.spec
+      IsaWitness.Std.Forms.System.Dsb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.DsbNxs.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.DsbNxs.witness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.DsbNxs.witness.spec IsaWitness.Std.Forms.System.DsbNxs.witness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.DsbNxs.witness.spec
+      IsaWitness.Std.Forms.System.DsbNxs.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Esb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Esb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Esb.witness.spec IsaWitness.Std.Forms.System.Esb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Esb.witness.spec
+      IsaWitness.Std.Forms.System.Esb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Hint.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Hint.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Hint.witness.spec IsaWitness.Std.Forms.System.Hint.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Hint.witness.spec
+      IsaWitness.Std.Forms.System.Hint.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Hlt.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Hlt.witness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Hlt.witness.spec IsaWitness.Std.Forms.System.Hlt.witness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Hlt.witness.spec
+      IsaWitness.Std.Forms.System.Hlt.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Hvc.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Hvc.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Hvc.witness.spec IsaWitness.Std.Forms.System.Hvc.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Hvc.witness.spec
+      IsaWitness.Std.Forms.System.Hvc.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Isb.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Isb.witness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Isb.witness.spec IsaWitness.Std.Forms.System.Isb.witness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Isb.witness.spec
+      IsaWitness.Std.Forms.System.Isb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Mrs.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.System.Mrs.fullWitness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Mrs.fullWitness.spec IsaWitness.Std.Forms.System.Mrs.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Mrs.fullWitness.spec
+      IsaWitness.Std.Forms.System.Mrs.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Msr.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.System.Msr.fullWitness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Msr.fullWitness.spec IsaWitness.Std.Forms.System.Msr.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Msr.fullWitness.spec
+      IsaWitness.Std.Forms.System.Msr.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.MsrImmediate.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.System.MsrImmediate.fullWitness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.MsrImmediate.fullWitness.spec IsaWitness.Std.Forms.System.MsrImmediate.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.MsrImmediate.fullWitness.spec
+      IsaWitness.Std.Forms.System.MsrImmediate.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Nop.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Nop.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Nop.witness.spec IsaWitness.Std.Forms.System.Nop.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Nop.witness.spec
+      IsaWitness.Std.Forms.System.Nop.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Psb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Psb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Psb.witness.spec IsaWitness.Std.Forms.System.Psb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Psb.witness.spec
+      IsaWitness.Std.Forms.System.Psb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Sb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sb.witness.spec IsaWitness.Std.Forms.System.Sb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sb.witness.spec
+      IsaWitness.Std.Forms.System.Sb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sev.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Sev.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sev.witness.spec IsaWitness.Std.Forms.System.Sev.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sev.witness.spec
+      IsaWitness.Std.Forms.System.Sev.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sevl.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Sevl.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sevl.witness.spec IsaWitness.Std.Forms.System.Sevl.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Sevl.witness.spec
+      IsaWitness.Std.Forms.System.Sevl.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Smc.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Smc.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Smc.witness.spec IsaWitness.Std.Forms.System.Smc.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Smc.witness.spec
+      IsaWitness.Std.Forms.System.Smc.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Svc.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Svc.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Svc.witness.spec IsaWitness.Std.Forms.System.Svc.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Svc.witness.spec
+      IsaWitness.Std.Forms.System.Svc.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sys.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.System.Sys.fullWitness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Sys.fullWitness.spec IsaWitness.Std.Forms.System.Sys.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Sys.fullWitness.spec
+      IsaWitness.Std.Forms.System.Sys.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sysl.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.System.Sysl.fullWitness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Sysl.fullWitness.spec IsaWitness.Std.Forms.System.Sysl.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.System.Sysl.fullWitness.spec
+      IsaWitness.Std.Forms.System.Sysl.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Sysp.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Sysp.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Sysp.fullWitness.spec IsaWitness.Std.Forms.System.Sysp.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Sysp.fullWitness.spec
+      IsaWitness.Std.Forms.System.Sysp.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Tsb.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Tsb.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Tsb.witness.spec IsaWitness.Std.Forms.System.Tsb.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Tsb.witness.spec
+      IsaWitness.Std.Forms.System.Tsb.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Udf.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Udf.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Udf.witness.spec IsaWitness.Std.Forms.System.Udf.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Udf.witness.spec
+      IsaWitness.Std.Forms.System.Udf.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Wfe.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Wfe.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Wfe.witness.spec IsaWitness.Std.Forms.System.Wfe.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Wfe.witness.spec
+      IsaWitness.Std.Forms.System.Wfe.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Wfet.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Wfet.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Wfet.fullWitness.spec IsaWitness.Std.Forms.System.Wfet.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Wfet.fullWitness.spec
+      IsaWitness.Std.Forms.System.Wfet.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Wfi.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Wfi.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Wfi.witness.spec IsaWitness.Std.Forms.System.Wfi.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Wfi.witness.spec
+      IsaWitness.Std.Forms.System.Wfi.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Wfit.projStep : ProjectedForm systemEffectsProfile
     IsaWitness.Std.Forms.System.Wfit.fullWitness.spec :=
-  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Wfit.fullWitness.spec IsaWitness.Std.Forms.System.Wfit.fullWitness.effects (by decide +kernel)
+  @liftable_projStep systemEffectsProfile _ IsaWitness.Std.Forms.System.Wfit.fullWitness.spec
+      IsaWitness.Std.Forms.System.Wfit.fullWitness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.System.Yield.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.System.Yield.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Yield.witness.spec IsaWitness.Std.Forms.System.Yield.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.System.Yield.witness.spec
+      IsaWitness.Std.Forms.System.Yield.witness.effects (by decide +kernel)

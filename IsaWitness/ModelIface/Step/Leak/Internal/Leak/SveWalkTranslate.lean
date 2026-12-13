@@ -34,7 +34,8 @@ macro "wv3_s1t_leaf" : tactic => `(tactic| first
   | with_reducible exact wv3E_readReg _
   | with_reducible exact wv3E_unknownBool _
   | with_reducible exact wv3E_unknownVec _ _
-  | with_reducible exact wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
+  | with_reducible exact wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+      (by ev_known S1WF)
   | exact wv3E_lift (s1Walk_wne _ _ _ _ _)
         (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
   | exact wv3E_swap _ _ _ _ _ _ _ ‹_›

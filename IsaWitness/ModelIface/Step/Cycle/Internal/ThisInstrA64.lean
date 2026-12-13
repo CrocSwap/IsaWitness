@@ -16,7 +16,8 @@ public section
     field:
 `IsaWitness.Std.Base.Readiness` is Core. `ThisInstrA64 r` says the current instruction's encoding is
     A64. It is
-established by every user step: under the fetch scope (AArch64, `nRW = 0`) `__FetchInstr` returns `__A64`, and
+established by every user step: under the fetch scope (AArch64, `nRW = 0`) `__FetchInstr` returns
+    `__A64`, and
 `__InstructionExecute` passes that encoding to `__SetThisInstrDetails`, which writes
     `__ThisInstrEnc`. It discharges
 the `≠ __T16` hypotheses of E5 (`exceptionClassLowerV2`), `thisInstrLength_keeps` and E5'

@@ -219,12 +219,12 @@ elab "use_system_callee" : tactic => withMainContext do
   let (_, action, _) ← goalProgram target
   let some head := action.getAppFn.constName? | throwError "no model head"
   if (← getEnv).contains (`IsaWitness.Std.UserView.ConcreteMemoryCallGlue.Leaf ++ head) then
-    evalTactic (← `(tactic| apply promoteMemory; ev_known
-                    IsaWitness.Std.UserView.ConcreteMemoryCallGlue.Leaf))
+    evalTactic
+        (← `(tactic| apply promoteMemory; ev_known IsaWitness.Std.UserView.ConcreteMemoryCallGlue.Leaf))
   else if (← getEnv).contains (`IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf ++ head)
       then
-    evalTactic (← `(tactic| apply promoteTranslation; ev_known
-                    IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
+    evalTactic
+        (← `(tactic| apply promoteTranslation; ev_known IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
   else
     throwError "no checked system callee for {head}"
 

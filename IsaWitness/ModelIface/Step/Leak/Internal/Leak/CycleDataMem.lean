@@ -77,7 +77,8 @@ theorem dataMemGuardCall_noOk {α : Type} (c : Call α) (hc : isDataMemGuardCall
     cases e with
     | branchTargetException va => exact branchTargetException_noOk va
     | fpAccessTrap el => exact fpAccessTrap_noOk el
-    | takeException el rec ret off => exact IsaWitness.Std.UserView.Decode.takeException_noOk el rec ret off
+    | takeException el rec ret off => exact IsaWitness.Std.UserView.Decode.takeException_noOk el rec
+        ret off
     | spAlignmentFault => exact spAlignmentFault_noOk
     | callSupervisor _ | softwareBreakpoint _ | undefinedFault
     | systemAccessTrap _ _ | checkSupervisorTrap _ | alignmentAbort _ _ =>

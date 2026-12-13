@@ -81,8 +81,8 @@ private theorem ld1Structure_branch_noME {real : Type} [SailReal real]
     (memorySize x.q x.size) (operands x) (target x.rt) ?_ backing
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open Ld2 in
 private theorem ld2Structure_branch_noME {real : Type} [SailReal real]
@@ -97,8 +97,8 @@ private theorem ld2Structure_branch_noME {real : Type} [SailReal real]
     (memorySize x.q x.size) (operands x) (target x.rt) ?_ backing
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open St1 in
 private theorem st1Structure_branch_noME {real : Type} [SailReal real]
@@ -113,8 +113,8 @@ private theorem st1Structure_branch_noME {real : Type} [SailReal real]
     (memorySize x.q x.size) (operands x) (target x.rt) ?_ backing
   intro t mem
   rw [program_run x t mem]
-  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram,
-                                      h] <;> rfl
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;>
+      rfl
 
 open Ld1MultiplePost in
 private theorem ld1StructurePost_branch_noME {real : Type} [SailReal real]

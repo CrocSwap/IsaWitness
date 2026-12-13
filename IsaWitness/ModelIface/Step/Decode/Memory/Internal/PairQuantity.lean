@@ -42,8 +42,8 @@ theorem memRead2_pair_quantity_normal_or_fault {s : State} {va : BitVec 64} {n :
           :=
         by
   have size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by omega
-  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false :=
-    by unfold accessOf; rw [gpr]; rfl
+  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false := by unfold accessOf; rw
+      [gpr]; rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc (isAligned va (n / 2))) va notFetch with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
   · have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
@@ -56,8 +56,8 @@ theorem memRead2_pair_quantity_normal_or_fault {s : State} {va : BitVec 64} {n :
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      obtain ⟨ordinary, wrap, bytes⟩ :=
-        ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
+      obtain ⟨ordinary, wrap, bytes⟩ := ram alt (by rw [singleton]; exact List.mem_singleton_self _)
+          pa attrs ng gp outcome
       exact ⟨pa, attrs, ng, gp, outcome, ordinary, wrap,
              fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
     obtain ⟨value, final, completed, _⟩ :=
@@ -89,8 +89,8 @@ theorem memSet2_pair_quantity_normal_or_fault {s : State} {va : BitVec 64} {n : 
           final :=
         by
   have size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by omega
-  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false :=
-    by unfold accessOf; rw [gpr]; rfl
+  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false := by unfold accessOf; rw
+      [gpr]; rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc (isAligned va (n / 2))) va notFetch with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
   · have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
@@ -102,8 +102,7 @@ theorem memSet2_pair_quantity_normal_or_fault {s : State} {va : BitVec 64} {n : 
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases aligned : isAligned va (n / 2)
     · obtain ⟨_, final, completed, _⟩ := memSet2_unalignedPairQ_run false value scope store memory
         width aligned quantity little (by simpa only [aligned] using chunks) noHalves

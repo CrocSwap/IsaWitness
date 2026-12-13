@@ -40,8 +40,8 @@ theorem memRead2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
           terminal final :=
         by
   have size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by omega
-  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false :=
-    by unfold accessOf; rw [gpr]; rfl
+  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false := by unfold accessOf; rw
+      [gpr]; rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc (isAligned va (n / 2))) va notFetch with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
   · have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
@@ -54,8 +54,8 @@ theorem memRead2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      obtain ⟨ordinary, wrap, bytes⟩ :=
-        ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
+      obtain ⟨ordinary, wrap, bytes⟩ := ram alt (by rw [singleton]; exact List.mem_singleton_self _)
+          pa attrs ng gp outcome
       exact ⟨pa, attrs, ng, gp, outcome, ordinary, wrap,
              fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
     obtain ⟨value, final, completed, post⟩ :=
@@ -64,8 +64,8 @@ theorem memRead2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
       (by rw [unordered]; intro impossible; cases impossible)
     obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
     exact Or.inl ⟨value, final, completed, regs⟩
-  · refine Or.inr (memRead2_data_quantity_fault_taken_with_terminal memory size (by rw [gpr]; rfl)
-                   true ?_ quantity ?_)
+  · refine Or.inr
+      (memRead2_data_quantity_fault_taken_with_terminal memory size (by rw [gpr]; rfl) true ?_ quantity ?_)
     · intro t frame
       simpa only [ite_true, pairAlign width] using
         (readAlignGate scope data memory frame.1 (n := n) (va := va)
@@ -89,8 +89,8 @@ theorem memSet2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
           final ∧ terminal final :=
         by
   have size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by omega
-  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false :=
-    by unfold accessOf; rw [gpr]; rfl
+  have notFetch : (accessOf acc (isAligned va (n / 2))).fetch = false := by unfold accessOf; rw
+      [gpr]; rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc (isAligned va (n / 2))) va notFetch with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
   · have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by
@@ -102,8 +102,7 @@ theorem memSet2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases aligned : isAligned va (n / 2)
     · obtain ⟨_, final, completed, post⟩ :=
       memSet2_unalignedPairQ_run false value scope store memory
@@ -115,7 +114,8 @@ theorem memSet2_pair_quantity_normal_or_fault_with_terminal {terminal : State �
         width natural quantity little (by simpa only [aligned] using chunks) noHalves
       obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
       exact Or.inl ⟨final, completed, regs⟩
-  · exact Or.inr (memSet2_data_quantity_fault_taken_with_terminal scope store memory (by rw [gpr]; rfl) value true size quantity little
+  · exact Or.inr
+      (memSet2_data_quantity_fault_taken_with_terminal scope store memory (by rw [gpr]; rfl) value true size quantity little
       (by simpa only [ite_true, pairAlign width] using
         (translateData_fault_taken_with_terminal (n := n) scope (.inl gpr) (isAligned va (n / 2))
          faults entry)))
@@ -210,7 +210,7 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
   have lrcpc : HaveLRCPC3Ext () begin = .ok (featureAt begin.regs .FEAT_LRCPC3) begin := by
     rw [HaveLRCPC3Ext, feature_run]
   have lowFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin :=
-    by
+      by
     rw [bind_okS lrcpc]
     rfl
   simp only [Bool.and_false]
@@ -223,7 +223,8 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
   simp only [Bool.false_eq_true, ite_false]
   refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ after finalRegs => ?_
   · refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ finish sameRegs => ?_
-    · refine normalOrTakenWith_bind (normalOrTakenWith_map _ (first begin ready)) fun low midway lowPost => ?_
+    · refine normalOrTakenWith_bind (normalOrTakenWith_map _ (first begin ready)) fun low midway
+        lowPost => ?_
       obtain ⟨_, _, midRegs, stable⟩ := lowPost
       refine normalOrTakenWith_bind (normalOrTakenWith_map _ (second midway midRegs stable)) fun
           high finish highPost => ?_
@@ -309,8 +310,7 @@ private theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} 
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
-                  rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
     rw [quantityFalse]
     rfl
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
@@ -462,8 +462,7 @@ private theorem storeHalf_with_terminal {terminal : State → Prop} {s : State} 
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     obtain ⟨v, t, actual, post⟩ := storeSingle_run true value scope store memory.lse2 memory.noMTE2
       width quantity chunks
     exact Or.inl ⟨v, t, actual, by simpa only [castWidth_eq_cast (Nat.mul_comm _ _)] using post⟩

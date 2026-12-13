@@ -233,8 +233,8 @@ private theorem divide_decodeOutcomes {F real : Type} [SailReal real] {form : Fo
       Forms.Divide.exec_eq unsigned operands real x after el0
     exact ⟨_, actual.trans rfl⟩
   obtain ⟨final, execution⟩ := normal
-  have noSee : NoSee (Forms.Divide.body real unsigned (operands x) after) :=
-    by rw [execution]; trivial
+  have noSee : NoSee (Forms.Divide.body real unsigned (operands x) after) := by rw [execution];
+      trivial
   exact ⟨fun taken => noME_a64_bti_at (body := fun y => Forms.Divide.body real unsigned
                                        (operands y)) (sites :=
                                          []) x s ready off direct ⟨noME_of_ok execution, noSee⟩

@@ -144,8 +144,8 @@ theorem memCallFlatV1 : MemCallFlatV1 := by
     exact ⟨by simp, fun f _ => ⟨f, rfl, by simp,
                                 fun y hy _ => FlatMon.setExclusive_flat hready hdis hrun y hy⟩⟩
   | exclusivePass va sz =>
-    have hA : ∀ w, accVAs w (Mem.Call.exclusivePass va sz) = [] :=
-      by intro w; simp [accVAs, memAccs]
+    have hA : ∀ w, accVAs w (Mem.Call.exclusivePass va sz) = [] := by intro w; simp
+        [accVAs, memAccs]
     rw [hA, hA]
     exact ⟨by simp, fun f _ => ⟨f, rfl, by simp,
                                 fun y hy _ => FlatMon.exclusivePass_flat hready hdis hrun y hy⟩⟩

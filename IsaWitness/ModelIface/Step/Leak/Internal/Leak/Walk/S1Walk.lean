@@ -138,7 +138,8 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
             · exact fun _ => scopedPureE _
             · intro _
               refine scopedBindE
-                  (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun badOutput => ?_
+                  (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+                      badOutput => ?_
               apply scopedIteE
               · exact fun _ => scopedPureE _
               · intro _

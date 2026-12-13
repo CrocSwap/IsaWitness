@@ -113,12 +113,13 @@ private theorem atomic128Body_run (deadSite : Nat) (op : Lse128Op) (acquire rele
       X_read Rt.toNat 64 >>= fun value1_name =>
       X_read Rt2.toNat 64 >>= fun value2_name =>
       CreateAccDescAtomicOp op.toMem acquire release (Rn.toNat != 31) >>= fun accdesc =>
-      (if (Rn.toNat == 31) = true then (do CheckSPAlignment (); SP_read ()) else X_read Rn.toNat
-       64) >>= fun address =>
+      (if (Rn.toNat == 31) = true then (do CheckSPAlignment (); SP_read ()) else X_read Rn.toNat 64)
+          >>= fun address =>
       BigEndian accdesc.acctype >>= fun w__2 =>
       __UNKNOWN_bits 128 >>= fun comparevalue =>
       MemAtomic address comparevalue
-        (if w__2 = true then value1_name +++ value2_name else value2_name +++ value1_name) accdesc >>= fun data =>
+        (if w__2 = true then value1_name +++ value2_name else value2_name +++ value1_name) accdesc
+            >>= fun data =>
       BigEndian accdesc.acctype >>= fun w__3 =>
       if w__3 = true then
         X_set Rt.toNat 64 (Sail.BitVec.extractLsb data 127 64) >>= fun _ =>

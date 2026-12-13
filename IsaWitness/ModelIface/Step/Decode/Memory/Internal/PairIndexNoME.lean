@@ -286,7 +286,8 @@ theorem pairIndexOverlap_noME (b overlapWB overlapPair : Bool) (body : Bool → 
   let wbCut := indexedEodState 1208 overlapWB s
   have flag : featureAt wbCut.regs .FEAT_BTI = b := by rw [indexedEodState_regs]; exact feature
   have bodyPath (wbU wb : Bool) :=
-    ldpOverlap_noME b overlapPair (fun rtU => body rtU wbU wb) wbCut flag bodyBti (fun rtU => execute rtU wbU wb)
+    ldpOverlap_noME b overlapPair (fun rtU => body rtU wbU wb) wbCut flag bodyBti
+        (fun rtU => execute rtU wbU wb)
   cases overlapWB
   · exact bodyPath false true
   · simp only [pairOverlapLD, ite_true]

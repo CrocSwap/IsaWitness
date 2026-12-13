@@ -411,24 +411,21 @@ theorem sync_vmidRead : SyncPair (VMID_read ()) :=
 theorem sync_impdef_podp : SyncPair (__IMPDEF_boolean "Memory system does not supports PoDP") := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first
-      | exact sync_pure _
-      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first | exact sync_pure _ |
+      (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
 theorem sync_impdef_pop : SyncPair (__IMPDEF_boolean "Memory system does not supports PoP") := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first
-      | exact sync_pure _
-      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first | exact sync_pure _ |
+      (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
 theorem sync_impdef_icTrans : SyncPair (__IMPDEF_boolean "Instruction Cache needs translation") :=
   by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first
-      | exact sync_pure _
-      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first | exact sync_pure _ |
+      (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
 theorem sync_dcNeedsTrans (opscope : CacheOpScope) :
     SyncPair (DCInstNeedsTranslation opscope) :=
@@ -683,9 +680,8 @@ theorem createAccDescDC_el {cache : CacheRecord} {s t : State} {ad : AccessDescr
   simp only [Bind.bind, EStateM.bind] at h
   cases h1 : NewAccDesc .AccessType_DC s with
   | error e u => rw [h1] at h; cases h
-  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure,
-                                         EStateM.pure] at h; cases h; dsimp only; exact
-                                         newAccDesc_el hel h1
+  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure, EStateM.pure] at h; cases h; dsimp only; exact
+      newAccDesc_el hel h1
 
 theorem createAccDescIC_el {cache : CacheRecord} {s t : State} {ad : AccessDescriptor}
     (hel : s.regs.PSTATE.EL = EL0) (h : CreateAccDescIC cache s = .ok ad t) : ad.el = EL0 := by
@@ -693,9 +689,8 @@ theorem createAccDescIC_el {cache : CacheRecord} {s t : State} {ad : AccessDescr
   simp only [Bind.bind, EStateM.bind] at h
   cases h1 : NewAccDesc .AccessType_IC s with
   | error e u => rw [h1] at h; cases h
-  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure,
-                                         EStateM.pure] at h; cases h; dsimp only; exact
-                                         newAccDesc_el hel h1
+  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure, EStateM.pure] at h; cases h; dsimp only; exact
+      newAccDesc_el hel h1
 
 theorem cacheOp_run (c : CacheRecord) (s : State) :
     CACHE_OP c s = .ok () { s with events := s.events.push (.cacheOp c) } := rfl

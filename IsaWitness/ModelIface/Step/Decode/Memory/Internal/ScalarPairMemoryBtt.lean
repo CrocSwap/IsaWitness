@@ -154,7 +154,8 @@ theorem ldpOffset_btt {real : Type} [SailReal real] (x : Fields) (s : State)
           | rfl⟩)
     | succ k =>
       cases k
-      · exact eodProgram_keepsBtt b undefProg cut feature bti hCut aCut (fun _ => ⟨fun hb => hb, rfl⟩)
+      · exact eodProgram_keepsBtt b undefProg cut feature bti hCut aCut
+          (fun _ => ⟨fun hb => hb, rfl⟩)
       · exact live true
   · have atCut : cut = after := by simp only [cut, ldpEntryState, ite_eq_right overlap, after]
     apply keepsAndClean_of_eq (b := (EodCases.eodW b (code false)).run) (t := cut) ?_ frame

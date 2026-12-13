@@ -86,8 +86,7 @@ theorem cbz_btt {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CBZ.encode x)) s :=
   branchDecode_btt CBZ.decode_eq x s
-    (fun t _ cfg phase => by rw [CBZ.exec_eq x t cfg]; exact compare_body_ready true x.sf x.Rt
-     x.imm19 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [CBZ.exec_eq x t cfg]; exact compare_body_ready true x.sf x.Rt x.imm19 t cfg phase) ready step takenBti security
 
 theorem cbnz_btt {real : Type} [SailReal real] (x : CBNZ.Fields) (s : State)
     (ready : UserReady CBNZ.form s) (step : StepReady s)
@@ -96,8 +95,7 @@ theorem cbnz_btt {real : Type} [SailReal real] (x : CBNZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CBNZ.encode x)) s :=
   branchDecode_btt CBNZ.decode_eq x s
-    (fun t _ cfg phase => by rw [CBNZ.exec_eq x t cfg]; exact compare_body_ready false x.sf x.Rt
-     x.imm19 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [CBNZ.exec_eq x t cfg]; exact compare_body_ready false x.sf x.Rt x.imm19 t cfg phase) ready step takenBti security
 
 theorem tbz_btt {real : Type} [SailReal real] (x : TBZ.Fields) (s : State)
     (ready : UserReady TBZ.form s) (step : StepReady s)
@@ -106,8 +104,7 @@ theorem tbz_btt {real : Type} [SailReal real] (x : TBZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (TBZ.encode x)) s :=
   branchDecode_btt TBZ.decode_eq x s
-    (fun t _ cfg phase => by rw [TBZ.exec_eq x t cfg]; exact bitTest_body_ready 0#1 x.b5 x.b40 x.Rt
-     x.imm14 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [TBZ.exec_eq x t cfg]; exact bitTest_body_ready 0#1 x.b5 x.b40 x.Rt x.imm14 t cfg phase) ready step takenBti security
 
 theorem tbnz_btt {real : Type} [SailReal real] (x : TBNZ.Fields) (s : State)
     (ready : UserReady TBNZ.form s) (step : StepReady s)
@@ -116,8 +113,7 @@ theorem tbnz_btt {real : Type} [SailReal real] (x : TBNZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (TBNZ.encode x)) s :=
   branchDecode_btt TBNZ.decode_eq x s
-    (fun t _ cfg phase => by rw [TBNZ.exec_eq x t cfg]; exact bitTest_body_ready 1#1 x.b5 x.b40
-     x.Rt x.imm14 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [TBNZ.exec_eq x t cfg]; exact bitTest_body_ready 1#1 x.b5 x.b40 x.Rt x.imm14 t cfg phase) ready step takenBti security
 
 theorem bl_btt {real : Type} [SailReal real] (x : BitVec 26) (s : State)
     (ready : UserReady BL.form s) (step : StepReady s)

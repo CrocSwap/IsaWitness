@@ -20,8 +20,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # The generic projection theorem for effect programs, over any call interpretation
 
-`Prog.runWith H` runs an effect program with the calls interpreted by `H`
-`Prog.run` is the instance
+`Prog.runWith H` runs an effect program with the calls interpreted by `H`; `Prog.run` is the
+    instance
 `H := Call.run` (Sail's sequential semantics), `Prog.run_eq_runWith`. `projStep` is stated for an
     arbitrary
 interpretation `I : Interp V cs`
@@ -30,8 +30,8 @@ relation `M` on the non-register
     state): two runs of a program from states that agree on the registers `V` and are
 `M`-related end with equal values or equal errors, agree on `V` and are `M`-related. The weak-memory
     layer plugs in a
-different `Interp` without touching the per-form facts
-the sequential memory through the Translate view is one
+different `Interp` without touching the per-form facts; the sequential memory through the Translate
+    view is one
 instance.
 
 Hypotheses on the program: it reads only `R ⊆ V` (`Prog.Reads`, schema), writes only `W` with

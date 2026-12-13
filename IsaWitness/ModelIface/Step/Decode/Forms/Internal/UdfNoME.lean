@@ -27,7 +27,8 @@ theorem udf_decodeOutcomes {real : Type} [SailReal real] (x : Fields) (s : State
   let undefined : SailM Unit := sailThrow (.Error_Undefined ())
   let instr := __DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x)
   let enabled := featureAt s.regs .FEAT_BTI
-  have decoded : instr s = (EodCases.eodW enabled (.raise (fun _ => .Error_Undefined ()))).run after :=
+  have decoded : instr s = (EodCases.eodW enabled (.raise (fun _ => .Error_Undefined ()))).run
+      after :=
     decode_eq enabled real x _ s ready rfl
   have split : EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => undefined) after =
       (EodCases.eodW enabled (.raise (fun _ => .Error_Undefined ()))).run after :=
@@ -38,7 +39,8 @@ theorem udf_decodeOutcomes {real : Type} [SailReal real] (x : Fields) (s : State
       ⟨after, Or.inr rfl⟩
   exact ⟨fun taken => noME_a64_bti_at (body := fun _ => undefined) (sites := []) x s ready off dispatch
       ⟨checked.1, checked.2.1⟩ ((takenBtiEdge_iff after).1 taken),
-    fun btt => noSError_a64_bti_at (body := fun _ => undefined) (sites := []) x s ready off btt dispatch
+    fun btt => noSError_a64_bti_at (body := fun _ => undefined) (sites := []) x s ready off btt
+        dispatch
       (fun _ => ⟨checked.2.2, checked.2.1⟩)⟩
 
 end IsaWitness.Std.UserView.Decode

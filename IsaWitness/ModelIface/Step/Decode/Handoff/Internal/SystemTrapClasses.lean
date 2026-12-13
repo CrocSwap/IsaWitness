@@ -33,7 +33,8 @@ private theorem scalarSystemSyndrome_keeps (word : BitVec 32) (ec : Int) (s : St
     let c := bumpState 725 after
     let final := bumpState 726 c
     obtain ⟨discarded, draw⟩ : ∃ v,
-        (do let l ← ArmFull.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
+        (do let l ← ArmFull.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s
+            =
         .ok v t := ⟨_, rfl⟩
     obtain ⟨report, made, kind, noPa⟩ : ∃ r, ExceptionSyndrome .Exception_AdvSIMDFPAccessTrap t =
         .ok r after ∧

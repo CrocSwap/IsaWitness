@@ -16,8 +16,7 @@ set_option Elab.async false
 scoped macro "level_route" : tactic => `(tactic| repeat'
   first
   | (ev_head ELUsingAArch32; apply keepUsing; decide)
-  | (ev_head ite;
-     simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
+  | (ev_head ite; simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
   | rl_heads Keep.closed resolving wk_reg
   | ev_known IsaWitness.Std.Leak.AtEL.Known
   | rl_prims Keep.closed resolving wk_reg

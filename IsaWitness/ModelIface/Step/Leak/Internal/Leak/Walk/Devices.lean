@@ -114,7 +114,8 @@ theorem checkedRegWrite {α : Type} (reg : RegisterRef Regs α) (value : α)
     (same : ∀ {a b}, UserContentRegsEq a b → UserContentRegsEq (reg.set value a) (reg.set value b))
         :
     Checked (ArmFull.writeReg reg value : SailM Unit) :=
-  pairedPublicStep (result := fun _ => ()) (step := reg.set value) (fun _ => rfl) (fun h => ⟨rfl, same h⟩)
+  pairedPublicStep (result := fun _ => ()) (step := reg.set value) (fun _ => rfl)
+      (fun h => ⟨rfl, same h⟩)
 
 theorem checkedClearActiveInterrupt (id : BitVec 32) :
     Checked (__GIC_ClearActiveInterrupt id) := by

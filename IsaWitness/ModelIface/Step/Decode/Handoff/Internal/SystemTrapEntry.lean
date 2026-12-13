@@ -40,8 +40,8 @@ theorem trapSyndrome_keeps (word : BitVec 32) (s : State) :
       record.exceptype = .Exception_SystemRegisterTrap ∧ record.pavalid = false :=
     ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   obtain ⟨record, produced, kind, noPa⟩ := report
-  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () :
-                             SailM ExceptionRecord) s =
+  have drawn : ∃ discarded,
+      (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
       .ok discarded t := ⟨_, rfl⟩
   obtain ⟨_, exactDraw⟩ := drawn
   obtain ⟨before, selected, same⟩ := produced

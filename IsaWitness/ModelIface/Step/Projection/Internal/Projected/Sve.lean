@@ -17,4 +17,5 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.Sve.Cntd.projStep : ProjectedForm systemProfile
     IsaWitness.Std.Forms.Sve.Cntd.witness.spec :=
-  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.Sve.Cntd.witness.spec IsaWitness.Std.Forms.Sve.Cntd.witness.effects (by decide +kernel)
+  @liftable_projStep systemProfile _ IsaWitness.Std.Forms.Sve.Cntd.witness.spec
+      IsaWitness.Std.Forms.Sve.Cntd.witness.effects (by decide +kernel)

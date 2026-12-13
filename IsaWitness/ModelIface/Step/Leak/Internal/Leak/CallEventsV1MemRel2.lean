@@ -338,8 +338,8 @@ theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
           vb_bind_const_false
             (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && false))
             (fun _ _ _ h => by
-              obtain ⟨b, _, _, op⟩ :=
-                bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
+              obtain ⟨b, _, _, op⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact
+                  Bool.and_false b) ?_
         refine vb_congr orF (vb_bind ?_ fun _ => vb_pure _)
         refine vb_ite _ (fun hc => by cases hc) fun _ => ?_
         refine vb_congr ?_ (vb_bind (vb_map _ (vb_ms_read0 va _ acc _ hel hrelAcc)) fun _ =>
@@ -418,7 +418,8 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
       · refine vb_assert_bind _ _ fun ha1 => ?_
         refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun
             _ =>
-          vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ => ?_
+          vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+              ?_
         refine vb_congr ?_
             (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
              hrelAcc)
@@ -442,8 +443,8 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
         refine vb_bind_const_false
           (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && false))
           (fun _ _ _ h => by
-            obtain ⟨b, _, _, op⟩ :=
-              bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
+            obtain ⟨b, _, _, op⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact
+                Bool.and_false b) ?_
         refine vb_ite _ (fun hc => by cases hc) fun _ => vb_assert_bind _ _ fun ha3 => ?_
         refine vb_congr ?_
             (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
@@ -519,7 +520,8 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
       · refine vb_assert_bind _ _ fun ha1 => ?_
         refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun
             _ =>
-          vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ => ?_
+          vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+              ?_
         refine vb_congr ?_
             (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
              hrelAcc)
@@ -541,7 +543,8 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
           vb_bind_lqp (lqp_bind (lqp_occLabel 1651) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           vb_assert_bind _ _ fun ha2 => ?_
         refine vb_bind_lqp
-            (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun w8 => ?_
+            (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun
+                w8 => ?_
         have e : size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16 := by
           rcases hsz with rfl | h | h | h | h
           · exact absurd ha1 (by decide)

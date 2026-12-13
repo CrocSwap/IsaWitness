@@ -104,11 +104,32 @@ def promote(text, names):
     return "\n".join(out)
 
 
+def wrap_app(text, width=100):
+    """C6 for what wrap_proofs/wrap_long leave: break a long line at its last top-level space (outside (), [], {},
+    ⟨⟩, strings and comments) past indentation+8 and within the width; continuation 4 further right (an
+    application's further arguments). Lines with a comment or string literal are left alone."""
+    out = []
+    for ln in text.split("\n"):
+        while len(ln) > width and "--" not in ln and '"' not in ln and "/-" not in ln:
+            ind = len(ln) - len(ln.lstrip())
+            d, cut = 0, -1
+            for i, ch in enumerate(ln[:width + 1]):
+                if ch in "([{⟨": d += 1
+                elif ch in ")]}⟩": d -= 1
+                elif ch == " " and d == 0 and i > ind + 8 and ln[i - 1] not in "(" and not ln[i + 1:].startswith((":=", "=>", "|")):
+                    cut = i
+            if cut < 0 or cut >= len(ln) - 1: break
+            out.append(ln[:cut]); ln = " " * (ind + 4) + ln[cut + 1:]
+        out.append(ln)
+    return "\n".join(out)
+
+
 def wrap_proofs(text):
     """C6 over v10 hand proofs: surge-program-a's wrap (gen_ka_replay.wrap_proofs), line count may change, so it
     runs after apply_omits."""
     import gen_ka_replay as K
-    return K.wrap_proofs(text)
+    return "\n".join(l for line in text.split("\n")
+                     for l in ([line] if ";" in line else K.wrap_line(line)))   # ; inside parens: keep
 
 
 def wrap_long(text, width=100):
@@ -269,7 +290,7 @@ def main():
             src = C.add_import(src, moved[r[0]][0], v10_form=True)
         txt = port_module(src, step_of, imap, unmapped, r[0])
         if r[0] in import_all: txt = promote(txt, promo.get(r[0], []))
-        outs.append((mod_path(a.repo, r[1]), wrap_long(wrap_proofs(apply_omits(txt, omits.get(r[1], []))))))
+        outs.append((mod_path(a.repo, r[1]), wrap_app(wrap_long(wrap_proofs(apply_omits(txt, omits.get(r[1], [])))))))
     if unmapped or a.report:
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
             print(f"{t}\t{len(unmapped[t])}")

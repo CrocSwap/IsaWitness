@@ -177,8 +177,8 @@ theorem securityStateAtEL0_ok (s : State) (hrme : featureAt s.regs .FEAT_RME = f
     unfold SecureOnlyImplementation __IMPDEF_boolean; exact Regime.secureOnly_run s1
   have ha32 : ELUsingAArch32 EL3 s1 = .ok (Regime.elUsing EL3 s1).1 (Regime.elUsing EL3 s1).2 :=
     Regime.elUsing_run EL3 s1 Regime.el3_ne
-  have hstep0 : ((do let l ← liftM (occLabel 503); liftM (undefined_bitvector_at l 2) : SailME
-                  SecurityState (BitVec 2)) : SailM _) s =
+  have hstep0 :
+      ((do let l ← liftM (occLabel 503); liftM (undefined_bitvector_at l 2) : SailME SecurityState (BitVec 2)) : SailM _) s =
       .ok (.ok (oracleChoiceSource.chooseAt (.bitvector 2)
                 (ChoiceLabel.occ 503 (s.choiceOcc.getD 503 0)) s.choiceState)) s1 :=
         rfl
@@ -281,8 +281,8 @@ theorem kr_icc_sre_el1_read_at (s : State) (h0 : s.regs.PSTATE.EL = 0#2)
       rw [Regime.bind_okS hmid]
       exact ⟨_, _, rfl, hr2⟩
     | true =>
-      obtain ⟨v, t, hcs, htr⟩ :=
-        currentSecurityState_ok s2 (by rw [hr2]; exact h0) (by rw [hr2]; exact hrme)
+      obtain ⟨v, t, hcs, htr⟩ := currentSecurityState_ok s2 (by rw [hr2]; exact h0)
+          (by rw [hr2]; exact hrme)
       have hmid : (do
         if (← ELUsingAArch32 EL3) then do
           let w__1 ← CurrentSecurityState ()
@@ -386,8 +386,7 @@ macro "ku_step_no_unfold" : tactic => `(tactic| first
   | (ev_head ArmFull.readReg; exact kr_to_ku (kr_readReg _))
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact kr_to_ku (kr_readReg _))
   | (ev_head ArmFull.writeReg; exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg;
-     exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
   | (ev_head ArmFull.Functions.IsFeatureImplemented; exact kr_to_ku (kr_isFeatureImplemented _))
   | (ev_head ArmFull.Functions.HaveEL; exact kr_to_ku (kr_haveEL _))
   | (ev_head ArmFull.Functions.EL2Enabled; exact kr_to_ku kr_el2Enabled)

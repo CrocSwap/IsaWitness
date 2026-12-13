@@ -84,9 +84,8 @@ private theorem systemControls_atSee {reads : List Loc} {action : SailM Unit}
       copy_pstateNrw (h (.pstate .nRW) (by simp [view])),
       copy_btt (h (.field .Branchtypetaken) (by simp [view]))⟩
   change A64EL0OK (action t) ∧ NoSee (action t)
-  cases hs : action s <;> cases ht : action t <;> rw [hs,
-                                                      ht] at related <;> simp only [ResRel] at
-                                                      related
+  cases hs : action s <;> cases ht : action t <;> rw [hs, ht] at related <;> simp only [ResRel] at
+      related
   · obtain ⟨el, nrw, btt⟩ := controls related.2.1
     simpa only [hs, A64EL0OK, AtEL0, BttNotReset, NoSee, el, nrw, btt] using checked
   · rename_i err u otherErr v
@@ -153,7 +152,8 @@ theorem msr_btt_of_checked {real : Type} [SailReal real] (x : Msr.Fields) (s : S
   exact systemControls_atSee
       (ConcreteSystemWrite.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat
        x.op2.toNat x.rt.toNat)
-    (systemReadsIndependent _ (by decide)) Msr.form.seeIndex s ⟨KAAuto.ArmFull.Functions.AArch64_SysRegWrite _ _ _ _ _ _ s (atEL0_of_stepReady step) step.user.aarch64, checked⟩
+    (systemReadsIndependent _ (by decide)) Msr.form.seeIndex s
+        ⟨KAAuto.ArmFull.Functions.AArch64_SysRegWrite _ _ _ _ _ _ s (atEL0_of_stepReady step) step.user.aarch64, checked⟩
 
 
 theorem sys_btt_of_checked {real : Type} [SailReal real] (x : Sys.Fields) (s : State)

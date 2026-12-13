@@ -18,7 +18,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 Models `execute_aarch64_instrs_memory_exclusive_pair` for `pair = true`, `MemOp_LOAD`, `elsize ∈
     {32, 64}`:
 * `Unpredictable_LDPOVERLAP` (`Rt = Rt2`, site `1197`) before `__ArmCertEndOfDecode ()`.
-* `sz = 1` (`datasize = 128`) with `rt_unknown = true`: `.call (fun _ => .defect .ldxpOverlap128)` (`ModelDefect`).
+* `sz = 1` (`datasize = 128`) with `rt_unknown = true`: `.call (fun _ => .defect .ldxpOverlap128)`
+    (`ModelDefect`).
 * `sz = 0` (`elsize = 32`) with `rt_unknown = false`: `Mem_read addr 8 acc` + `BigEndian`
     (`bigEndProg`, using
   `setExcl_bigEndCfg` + `UserView.memRead_readCfg`).
@@ -164,8 +165,8 @@ theorem exclLoadPair_run (acqrel : Bool) (elsz : Nat) (he : elsz = 32 ∨ elsz =
         simp only [h32eq, ↓reduceIte, bind_assoc, bind_map_left]
         show EStateM.bind _ _ _ = _
         simp only [EStateM.bind]
-        revert hdb8; generalize Sail.Int.toNatChecked (((32 * 2 : Nat) : Int).ediv 8) = d8
-        intro hdb8; subst hdb8
+        revert hdb8; generalize Sail.Int.toNatChecked (((32 * 2 : Nat) : Int).ediv 8) = d8; intro
+            hdb8; subst hdb8
         split
         · rename_i data s2 hmr2
           have hpre2 : bigEndPre s2.regs :=

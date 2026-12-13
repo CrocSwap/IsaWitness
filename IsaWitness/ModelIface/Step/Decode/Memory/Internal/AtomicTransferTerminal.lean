@@ -59,8 +59,7 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
   have first := f1.trans f2
   have mq : featureAt q.regs .FEAT_MTE2 = false := first.1 ▸ noMte
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
-    (Runs.bind (Runs.ofOk (v := false) (by unfold HaveMTE2Ext; rw
-                                        [Exception.isFeatureImplemented_run, mq])
+    (Runs.bind (Runs.ofOk (v := false) (by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, mq])
       (Runs.pure (P := fun b t => b = false ∧ t = q) ⟨rfl, rfl⟩)))) fun _ t eq => ?_
   obtain ⟨rfl, rfl⟩ := eq
   simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
@@ -107,8 +106,7 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
         rw [dwalk.2.1, physical]; exact chunk
 
       refine Runs.bind
-          (Runs.assert (beq_iff_eq.mpr (by simp only [Sail.BitVec.length,
-                                                      Int.natCast_mul]; omega)) ?_)
+          (Runs.assert (beq_iff_eq.mpr (by simp only [Sail.BitVec.length, Int.natCast_mul]; omega)) ?_)
       rw [narrowWord operand]
       refine Runs.bind
           (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono fun read r info => ?_))
@@ -125,8 +123,8 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       have es : featureAt e.regs .FEAT_MTE_STORE_ONLY = false := er ▸ noStoreOnly
       simp only [Bool.false_eq_true, ↓reduceIte]
       refine Runs.bind (Runs.bind (Runs.ofOk (v := false)
-        (by unfold HaveMTEStoreOnlyExt; rw [Exception.isFeatureImplemented_run,
-                                            es]) (Runs.pure ?_)))
+        (by unfold HaveMTEStoreOnlyExt; rw [Exception.isFeatureImplemented_run, es])
+            (Runs.pure ?_)))
       simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
       -- Reduce the two result representations and finish the physical write branch.
       have hm0 : isMMIO ad.paddress.address.toNat = false := by
@@ -149,8 +147,8 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
           exact data.2.2.1.trans dwalk.1
     · obtain ⟨ad, before, translated, checked, final, taken, endReady⟩ :=
         translateData_fault_taken_with_terminal I (.inl gpr) aligned faults entry cut f
-      exact .inr ⟨final, by rw [bind_okS translated]; simp only [checked, ite_true, bind,
-                  EStateM.bind, taken], endReady⟩
+      exact .inr
+          ⟨final, by rw [bind_okS translated]; simp only [checked, ite_true, bind, EStateM.bind, taken], endReady⟩
   · obtain ⟨final, taken,
             endReady⟩ := alignmentAbort_taken_with_terminal acc va noLs64
             (fun address fault before shape access same => entry address fault before shape access

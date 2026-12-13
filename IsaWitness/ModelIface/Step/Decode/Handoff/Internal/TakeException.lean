@@ -225,8 +225,8 @@ theorem pe_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     cases res with
     | error err =>
       cases err with
-      | inl e => cases e <;> simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
-                                         PostExcMERes] using h1
+      | inl e => cases e <;> simpa only
+          [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure, PostExcMERes] using h1
       | inr v => simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
                              PostExcMERes] using h1
     | ok a => simpa only [EStateM.bind, ox, ExceptT.bindCont] using hk a t h1.1 h1.2
@@ -239,10 +239,10 @@ theorem pe_liftME {ε α : Type} (x : SailM α) (hx : KeepsPostExc x) :
   have h1 := hx s hb hn
   change PostExcMERes (EStateM.bind x (fun a => pure (Except.ok a)) s)
   cases ox : x s with
-  | ok a t => rw [ox] at h1; simpa only [EStateM.bind, ox, pure, EStateM.pure, PostExcMERes,
-                                         PostExcOK] using h1
-  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, PostExcMERes,
-                                                        PostExcOK] using h1
+  | ok a t => rw [ox] at h1; simpa only
+      [EStateM.bind, ox, pure, EStateM.pure, PostExcMERes, PostExcOK] using h1
+  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, PostExcMERes, PostExcOK]
+      using h1
 theorem pe_iteME {ε α : Type} {p : Prop} {inst : Decidable p} {a b : SailME ε α}
     (ha : p → PostExcME a) (hb : ¬ p → PostExcME b) : PostExcME (@ite _ p inst a b) := by
   cases inst with
@@ -370,12 +370,8 @@ local macro "pe_steps" : tactic => `(tactic| repeat' (first
   | (ev_head Pure.pure; exact pe_pure _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact pe_read _)
   | (ev_head ArmFull.readReg; exact pe_read _)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first
-      | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
-      | (refine pe_writePState _ ?_; first | assumption | rfl))
-  | (ev_head ArmFull.writeReg; first
-      | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
-      | (refine pe_writePState _ ?_; first | assumption | rfl))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
+  | (ev_head ArmFull.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
   | (ev_head ArmFull.occLabel; exact pe_occLabel _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact pe_occLabel_pre _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.logEvent; exact pe_logEvent _)
@@ -403,9 +399,7 @@ local macro "pe_steps" : tactic => `(tactic| repeat' (first
   | (ev_head Functor.map; refine pe_map _ _ ?_)
   | (ev_head Eq.ndrec_symm; refine pe_cast _ _ ?_)
   | (ev_head List.forM; refine pe_forM _ _ (fun _ => ?_))
-  | (ev_head ForIn.forIn; first
-      | (refine pe_intForIn _ _ _ (fun _ _ => ?_))
-      | (refine pe_forIn _ _ _ (fun _ _ => ?_)))
+  | (ev_head ForIn.forIn; first | (refine pe_intForIn _ _ _ (fun _ _ => ?_)) | (refine pe_forIn _ _ _ (fun _ _ => ?_)))
   | (ev_head ArmFull.sailWhileFuelM; refine pe_while _ _ _ _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head IntRange.forIn'.loop; refine pe_intLoop _ _ (fun _ _ _ => ?_) _ _ _)
   | (ev_head ArmFull.SailME.run; refine pe_runSME _ ?_)
@@ -535,12 +529,8 @@ theorem takeException_pe (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
     | (ev_head Pure.pure; exact pe_pure _)
     | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact pe_read _)
     | (ev_head ArmFull.readReg; exact pe_read _)
-    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first
-        | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
-        | (refine pe_writePState _ ?_; first | assumption | rfl))
-    | (ev_head ArmFull.writeReg; first
-        | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
-        | (refine pe_writePState _ ?_; first | assumption | rfl))
+    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
+    | (ev_head ArmFull.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
     | (ev_head ArmFull.occLabel; exact pe_occLabel _)
     | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact pe_occLabel_pre _)
     | (ev_head ArmFull.undefined_bitvector_at; exact pe_undefBV _ _)
@@ -548,10 +538,8 @@ theorem takeException_pe (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
     | (ev_head ArmFull.undefined_int_at; exact pe_undefInt _ _)
     | (ev_head ArmFull.assert; exact pe_assert _ _)
     | (ev_head ArmFull.Functions.BranchTo; refine branchTo_pe _ _ (by intro h; cases h) _)
-    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState;
-       exact takeExceptionInDebugState_pe _ _)
-    | (ev_head ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts;
-       exact PEAuto.TakeUnmaskedPhysicalSErrorInterrupts _)
+    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState; exact takeExceptionInDebugState_pe _ _)
+    | (ev_head ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts; exact PEAuto.TakeUnmaskedPhysicalSErrorInterrupts _)
     | (ev_head ArmFull.Functions.CheckExceptionCatch; exact checkExceptionCatch_pe _)
     | (ev_head ArmFull.Functions.EndOfInstruction; exact PEAuto.EndOfInstruction _)
     | (ev_head ArmFull.Functions.FailTransaction; exact failTransaction_pe _ _)
@@ -605,8 +593,7 @@ theorem takeException_noOk (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec
     | ev_hyp
     | (ev_head Bind.bind; refine noOk_bind_right (fun _ => ?_))
     | (ev_head ite; refine noOk_ite (fun _ => ?_) (fun _ => ?_))
-    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState;
-       exact takeExceptionInDebugState_noOk _ _)
+    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState; exact takeExceptionInDebugState_noOk _ _)
     | (ev_head ArmFull.Functions.EndOfInstruction; exact noOk_endOfInstruction)
     | ev_casesOn
     | ev_cases)

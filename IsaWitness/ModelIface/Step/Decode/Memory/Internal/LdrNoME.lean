@@ -410,8 +410,8 @@ theorem ldrhImmU_noME {real : Type} [SailReal real]
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s :=
   loadU_decode_noME (sites := [4489, 4490,
                                4491]) ready off (dsz x) (regsz x) false x.Rn x.Rt (offset x)
-    (.inr (.inl (by unfold dbytes dsz; decide +kernel))) (decode_eq real x _ s
-                                                          (BtiStep.ready_see form s ready))
+    (.inr (.inl (by unfold dbytes dsz; decide +kernel)))
+        (decode_eq real x _ s (BtiStep.ready_see form s ready))
     (exec_eq x _ (memReady_decode form.seeIndex [4489, 4490, 4491] (memReady_of ready)))
     stack memory bti
 

@@ -68,7 +68,8 @@ theorem vectorPairLoadDecode_btt {real : Type} [SailReal real]
   apply decodeProgram_keepsBtt word s step.off _ decoded dispatch (fun _ => controls.2)
   unfold pairDecodeProg
   cases width : pairSize opc with
-  | none => exact eodProgram_keepsBtt _ _ decoded rfl btiInvalid controls cfg.aarch64 (fun _ => ⟨fun hb => hb, rfl⟩)
+  | none => exact eodProgram_keepsBtt _ _ decoded rfl btiInvalid controls cfg.aarch64
+      (fun _ => ⟨fun hb => hb, rfl⟩)
   | some size =>
     let flag := featureAt decoded.regs .FEAT_BTI
     let after := vectorPairDecodeState rt rt2 decoded
@@ -80,7 +81,8 @@ theorem vectorPairLoadDecode_btt {real : Type} [SailReal real]
     have prepared : MemReady after := memReady_regs regs memCfg
     have casesAt (action : PairAction) :
         let body := match action with
-          | .transfer unknown => ldrVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2) (pairOffset size imm) unknown
+          | .transfer unknown => ldrVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2)
+              (pairOffset size imm) unknown
           | .undefined => .raise (fun _ => .Error_Undefined ())
           | .stop => .raise (fun _ => .Error_ExceptionTaken ())
         KeepsBtt (EodCases.eodW flag body).run after ∧ NoSee ((EodCases.eodW flag body).run after)
@@ -107,7 +109,8 @@ theorem vectorPairLoadDecode_btt {real : Type} [SailReal real]
           (by simp only [after, vectorPairDecodeState, overlap, Bool.false_eq_true, ite_false,
                          flag]) same
         (casesAt (.transfer false))
-    · have choose := undef_pure (.range 0 2) (by change (0 : Int) ≤ 2; decide) (nextLabel 1197 decoded) (bumpState 1197 decoded)
+    · have choose := undef_pure (.range 0 2) (by change (0 : Int) ≤ 2; decide)
+        (nextLabel 1197 decoded) (bumpState 1197 decoded)
       obtain ⟨rank, draw⟩ := choose
       refine keepsAndClean_of_eq (s := decoded) (t := after) ?_ same (casesAt (pairAction rank))
       simp only [pairOverlap, overlap, ite_true, Prog.run_choose, draw, after,

@@ -51,7 +51,8 @@ private theorem normalOrTakenWith_forIn {terminal : State → Prop} {β : Type} 
       NormalOrTakenWith terminal (body i b) t (fun r t' => ∃ b', r = .yield b' ∧ Inv (i + 1) b' t'))
     (init : β) (s : State) (h0 : Inv first init s) {r : IntRange}
         (hr : r = RangeFold.boundsFrom first size) :
-    NormalOrTakenWith terminal (forIn (m := SailM) r init body) s (fun b t => Inv (first + size) b t) := by
+    NormalOrTakenWith terminal (forIn (m := SailM) r init body) s
+        (fun b t => Inv (first + size) b t) := by
   subst hr
   have aux (remaining start : Nat) (hs : first ≤ start) (h : start + remaining = first + size)
       (b : β) (t : State)
@@ -192,9 +193,7 @@ theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s
   subst after
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
-      (normalOrTakenWith_of_run
-       (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same
-       => ?_
+      (normalOrTakenWith_of_run (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same => ?_
   subst after
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
@@ -248,7 +247,8 @@ theorem memRead2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : St
      terminal final) :=
       by
   have raw := memRead2_byteCross_of_guard_with_terminal (terminal := terminal) scope data memory
-    (fun t frame => unalignedFaultsL_run scope data notOrdered memory frame.1) width pair misaligned crosses noHalves
+    (fun t frame => unalignedFaultsL_run scope data notOrdered memory frame.1) width pair misaligned
+        crosses noHalves
     (fun _ _ mem => CrossingReadMemory s c acc va n mem) ⟨fun _ _ => rfl, fun _ => id⟩ ?_
   case refine_1 =>
     intro i hi flag t regs stable
@@ -283,8 +283,8 @@ private theorem storeChunk_normal_or_fault_with_terminal {terminal : State → P
     NormalOrTakenWith terminal (AArch64_MemSingle_set va 1 acc aligned value) t
       (fun _ u => StorePost t (translate c (memOf t) (accessOf acc aligned) va) c.ee 1
         (Sail.BitVec.castWidth value) u) := by
-  have data : (accessOf acc aligned).fetch = false :=
-    by unfold accessOf; rcases store.gpr with kind | kind <;> rw [kind] <;> rfl
+  have data : (accessOf acc aligned).fetch = false := by unfold accessOf; rcases store.gpr with
+      kind | kind <;> rw [kind] <;> rfl
   have quantity : inQuantity16 va 1 := inQuantity16_of (by omega) (by omega)
   unfold AArch64_MemSingle_set
   dsimp only
@@ -296,10 +296,9 @@ private theorem storeChunk_normal_or_fault_with_terminal {terminal : State → P
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      obtain ⟨ordinary, bound⟩ :=
-        ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-      exact ⟨pa, attrs, ng, gp, outcome, fun i hi => by rw [show i = 0 by omega,
-                                                            Nat.add_zero]; exact ordinary, bound⟩
+      obtain ⟨ordinary, bound⟩ := ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa
+          attrs ng gp outcome
+      exact ⟨pa, attrs, ng, gp, outcome, fun i hi => by rw [show i = 0 by omega, Nat.add_zero]; exact ordinary, bound⟩
     exact normalOrTakenWith_of_run (by simpa only [Sail.BitVec.castWidth_eq] using (
       storeSingle_run aligned value scope store lse mte (.inl rfl) quantity chunks))
   · exact Or.inr
@@ -326,7 +325,8 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
       NormalOrTakenWith terminal
           (AArch64_MemSingle_set (va + BitVec.ofNat 64 i) 1 acc aligned value) t
         (fun _ u => u.regs = s.regs ∧ Stable u.mem)) :
-    NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s (fun _ t => t.regs = s.regs ∧ Stable t.mem) :=
+    NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s
+        (fun _ t => t.regs = s.regs ∧ Stable t.mem) :=
       by
   have hbe : LdstKit.bigEnd s.regs = false := by
     rw [dataEndian] at little
@@ -378,8 +378,7 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
-                  rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
     rw [quantityFalse]
     rfl
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
@@ -392,7 +391,8 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
       .ok () atStore := by rcases width with rfl | rfl | rfl | rfl <;> rfl
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
-      (normalOrTakenWith_of_run (Runs.ofOk (P := fun _ t => t = atStore) sizeOk rfl)) fun _ state same => ?_
+      (normalOrTakenWith_of_run (Runs.ofOk (P := fun _ t => t = atStore) sizeOk rfl)) fun _ state
+          same => ?_
   subst state
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.frameOk (FrameOk.occ 1648) (fun _ _ f => f))) fun label w f1 => ?_
@@ -407,7 +407,7 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
   have lrcpc : HaveLRCPC3Ext () ready = .ok (featureAt ready.regs .FEAT_LRCPC3) ready := by
     rw [HaveLRCPC3Ext, feature_run]
   have highFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) ready = .ok false ready :=
-    by
+      by
     rw [bind_okS lrcpc]
     rfl
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
@@ -444,7 +444,8 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
     split <;> rfl
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
-      (normalOrTakenWith_of_run (Runs.ofOk (P := fun _ t => t = bumpState 1195 u) allowed rfl)) fun _ state same => ?_
+      (normalOrTakenWith_of_run (Runs.ofOk (P := fun _ t => t = bumpState 1195 u) allowed rfl)) fun
+          _ state same => ?_
   subst state
   try rw [bind_assoc]
   refine normalOrTakenWith_bind

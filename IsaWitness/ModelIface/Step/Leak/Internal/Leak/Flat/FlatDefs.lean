@@ -116,8 +116,8 @@ def DescDisjoint (s : State) : Prop :=
 
 /-- **A27 `MemCallFlatV1`.** A covered memory call that returns `v` from `s` to `t`, with its plan
     side conditions,
-unaliased written VAs and EL0 data pages disjoint from the tables: its read bytes are visible
-for any flat memory `f`
+unaliased written VAs and EL0 data pages disjoint from the tables: its read bytes are visible; for
+    any flat memory `f`
 agreeing with the user view on the read bytes, some `f'` is the flat step's result, the user view of
     `t` shows `f'`
 on the written bytes, and every lower-half (TTBR0, user) byte of the user view that is no written

@@ -16,36 +16,45 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrbImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrbImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrbImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrbImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrbImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrbImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrhImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrsbImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrshImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.LdrswImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness.spec IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.StrImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.StrImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrImmU.witness.spec IsaWitness.Std.Forms.LoadStore.StrImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.StrImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.StrbImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.StrbImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrbImmU.witness.spec IsaWitness.Std.Forms.LoadStore.StrbImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrbImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.StrbImmU.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.LoadStore.StrhImmU.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.LoadStore.StrhImmU.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrhImmU.witness.spec IsaWitness.Std.Forms.LoadStore.StrhImmU.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrhImmU.witness.spec
+      IsaWitness.Std.Forms.LoadStore.StrhImmU.witness.effects (by decide +kernel)

@@ -155,7 +155,8 @@ theorem checkedS1RetryStep (params : S1TTWParams) (va : BitVec 64) (acc : Access
     apply scopedIteE
     · intro _
       refine scopedBindE ?_ fun _ => ?_
-      · refine scopedBindE (scopedLiftSnapshot (pairedOccLabel _) (S1WF.ArmFull.occLabel _)) fun label => ?_
+      · refine scopedBindE (scopedLiftSnapshot (pairedOccLabel _) (S1WF.ArmFull.occLabel _)) fun
+          label => ?_
         exact scopedLiftSnapshot (by ev_known C6WalkOracleLeaf) (by ev_known S1WF)
       refine scopedBindE (scopedUpdateAccessDescriptor _) fun access => ?_
       refine scopedBindE (scopedAssertE _ _) fun _ => ?_

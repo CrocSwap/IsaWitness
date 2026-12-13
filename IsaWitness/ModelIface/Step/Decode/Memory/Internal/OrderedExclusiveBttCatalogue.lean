@@ -315,13 +315,17 @@ theorem stlxr_branch_btt {real : Type} [SailReal real]
 @[expose] def exclusiveMemoryBranchForms
     (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking) :
     List (BranchDecodeForm context) := [
-  scopedBranchForm Forms.LoadStore.Exclusive.LDXR.form Forms.LoadStore.Exclusive.LDXR.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.Exclusive.LDXR.form Forms.LoadStore.Exclusive.LDXR.encode _
+      (fun real _ x s ready step latch configured backing =>
       ldxr_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.Exclusive.LDAXR.form Forms.LoadStore.Exclusive.LDAXR.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.Exclusive.LDAXR.form Forms.LoadStore.Exclusive.LDAXR.encode _
+      (fun real _ x s ready step latch configured backing =>
       ldaxr_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.Exclusive.STXR.form Forms.LoadStore.Exclusive.STXR.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.Exclusive.STXR.form Forms.LoadStore.Exclusive.STXR.encode _
+      (fun real _ x s ready step latch configured backing =>
       stxr_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.Exclusive.STLXR.form Forms.LoadStore.Exclusive.STLXR.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.Exclusive.STLXR.form Forms.LoadStore.Exclusive.STLXR.encode _
+      (fun real _ x s ready step latch configured backing =>
       stlxr_branch_btt (real := real) configuration x s ready step latch configured backing)
 ]
 

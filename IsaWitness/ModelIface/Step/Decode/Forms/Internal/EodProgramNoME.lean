@@ -30,8 +30,8 @@ theorem decodeProgram_noME {real : Type} [SailReal real] (word : BitVec 32) (s :
     (dispatch : __DecodeA64 (real := real) s.regs._PC.toNat word s = p.run t)
     (checked : NoME p.run t ∧ NoSee (p.run t)) :
     NoME (__DecodeExecute (real := real) .__A64 word) s := by
-  have noSee : NoSee (__DecodeA64 (real := real) s.regs._PC.toNat word s) := by rw [dispatch]
-  exact checked.2
+  have noSee : NoSee (__DecodeA64 (real := real) s.regs._PC.toNat word s) := by rw [dispatch]; exact
+      checked.2
   have actual := (decodeExecute_eq_of_noSee word s off noSee).trans dispatch
   exact noME_iff.2 fun err final h => noME_iff.1 checked.1 err final (actual.symm.trans h)
 

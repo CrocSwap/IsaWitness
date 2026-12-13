@@ -340,15 +340,20 @@ theorem ldpswOffset_branch_btt {real : Type} [SailReal real]
 @[expose] def indexedPairBranchForms
     (configuration : GprPairBranchScope context readBacking writeBacking signedBacking) :
     List (BranchDecodeForm context) := [
-  scopedBranchForm Forms.LoadStore.LdpPost.form Forms.LoadStore.LdpPost.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.LdpPost.form Forms.LoadStore.LdpPost.encode _
+      (fun real _ x s ready step latch configured backing =>
       ldpPost_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.StpPre.form Forms.LoadStore.StpPre.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.StpPre.form Forms.LoadStore.StpPre.encode _
+      (fun real _ x s ready step latch configured backing =>
       stpPre_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.LdpPre.form Forms.LoadStore.LdpPre.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.LdpPre.form Forms.LoadStore.LdpPre.encode _
+      (fun real _ x s ready step latch configured backing =>
       ldpPre_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.StpPost.form Forms.LoadStore.StpPost.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.StpPost.form Forms.LoadStore.StpPost.encode _
+      (fun real _ x s ready step latch configured backing =>
       stpPost_branch_btt (real := real) configuration x s ready step latch configured backing),
-  scopedBranchForm Forms.LoadStore.LdpswOffset.form Forms.LoadStore.LdpswOffset.encode _ (fun real _ x s ready step latch configured backing =>
+  scopedBranchForm Forms.LoadStore.LdpswOffset.form Forms.LoadStore.LdpswOffset.encode _
+      (fun real _ x s ready step latch configured backing =>
       ldpswOffset_branch_btt (real := real) configuration x s ready step latch configured backing)
 ]
 

@@ -103,8 +103,7 @@ theorem ka_write {α : Type} (r : RegisterRef Regs α) (v : α)
     KeepsA64EL0 (writeReg r v : SailM PUnit) := by
   intro s h0 hn
   change AtEL0 { s with regs := r.set v s.regs } ∧ (r.set v s.regs).PSTATE.nRW = 0#1
-  exact ⟨⟨by rw [hel]; exact h0.1, by unfold BttNotReset; rw [hbtt]; exact h0.2⟩, by rw [hnrw]
-  exact hn⟩
+  exact ⟨⟨by rw [hel]; exact h0.1, by unfold BttNotReset; rw [hbtt]; exact h0.2⟩, by rw [hnrw]; exact hn⟩
 
 theorem ka_writePState (v : ProcState) (hel : v.EL = 0#2) (hn : v.nRW = 0#1) :
     KeepsA64EL0 (writeReg Register.PSTATE v : SailM PUnit) := fun _ h0 _ => ⟨⟨hel, h0.2⟩, hn⟩
@@ -264,10 +263,12 @@ def A64EL0MERes {ε α : Type}
     (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) : Prop
         :=
   match r with
-  | .ok (.error (.inl (.User e))) t => (t.regs.PSTATE.EL = 0#2 ∨ e = .Error_ExceptionTaken ()) ∧ BttNotReset t.regs
+  | .ok (.error (.inl (.User e))) t => (t.regs.PSTATE.EL = 0#2 ∨ e = .Error_ExceptionTaken ()) ∧
+      BttNotReset t.regs
   | .ok (.error (.inl _)) t => BttNotReset t.regs
   | .ok _ t => AtEL0 t ∧ t.regs.PSTATE.nRW = 0#1
-  | .error (.User e) t => (t.regs.PSTATE.EL = 0#2 ∨ e = .Error_ExceptionTaken ()) ∧ BttNotReset t.regs
+  | .error (.User e) t => (t.regs.PSTATE.EL = 0#2 ∨ e = .Error_ExceptionTaken ()) ∧ BttNotReset
+      t.regs
   | .error _ t => BttNotReset t.regs
 
 def KeepsA64EL0ME {ε α : Type} (action : SailME ε α) : Prop :=
@@ -303,8 +304,8 @@ theorem ka_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     cases res with
     | error err =>
       cases err with
-      | inl e => cases e <;> simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
-                                         A64EL0MERes] using h1
+      | inl e => cases e <;> simpa only
+          [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure, A64EL0MERes] using h1
       | inr v => simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
                              A64EL0MERes] using h1
     | ok a => simpa only [EStateM.bind, ox, ExceptT.bindCont] using hk a t h1.1 h1.2
@@ -318,10 +319,10 @@ theorem ka_liftME {ε α : Type} (x : SailM α) (hx : KeepsA64EL0 x) : KeepsA64E
   have h1 := hx s h0 hn
   change A64EL0MERes (EStateM.bind x (fun a => pure (Except.ok a)) s)
   cases ox : x s with
-  | ok a t => rw [ox] at h1; simpa only [EStateM.bind, ox, pure, EStateM.pure, A64EL0MERes,
-                                         A64EL0OK] using h1
-  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, A64EL0MERes,
-                                                        A64EL0OK] using h1
+  | ok a t => rw [ox] at h1; simpa only
+      [EStateM.bind, ox, pure, EStateM.pure, A64EL0MERes, A64EL0OK] using h1
+  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, A64EL0MERes, A64EL0OK]
+      using h1
 theorem ka_iteME {ε α : Type} {p : Prop} {inst : Decidable p} {a b : SailME ε α}
     (ha : p → KeepsA64EL0ME a) (hb : ¬ p → KeepsA64EL0ME b) : KeepsA64EL0ME (@ite _ p inst a b) :=
       by
@@ -472,12 +473,8 @@ macro "ka_step_no_unfold" : tactic => `(tactic| first
   | (ev_head Pure.pure; exact ka_pure _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact ka_read _)
   | (ev_head ArmFull.readReg; exact ka_read _)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first
-      | exact ka_write _ _ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
-      | (refine ka_writePState _ ?_ ?_; (first | assumption | rfl); (first | assumption | rfl)))
-  | (ev_head ArmFull.writeReg; first
-      | exact ka_write _ _ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
-      | (refine ka_writePState _ ?_ ?_; (first | assumption | rfl); (first | assumption | rfl)))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first | exact ka_write _ _ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) | (refine ka_writePState _ ?_ ?_; (first | assumption | rfl); (first | assumption | rfl)))
+  | (ev_head ArmFull.writeReg; first | exact ka_write _ _ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) | (refine ka_writePState _ ?_ ?_; (first | assumption | rfl); (first | assumption | rfl)))
   | (ev_head ArmFull.sailThrow; exact ka_throwUser _)
   | (ev_head ArmFull.Functions.AArch64_TakeException; exact ka_takeException _ _ _ _)
   | (ev_head ArmFull.Functions.Hint_Branch; refine ka_hint _ (by intro h; cases h))
@@ -506,9 +503,7 @@ macro "ka_step_no_unfold" : tactic => `(tactic| first
   | (ev_head Functor.map; refine ka_map _ _ ?_)
   | (ev_head Eq.ndrec_symm; refine ka_cast _ _ ?_)
   | (ev_head List.forM; refine ka_forM _ _ (fun _ => ?_))
-  | (ev_head ForIn.forIn; first
-      | (refine ka_intForIn _ _ _ (fun _ _ => ?_))
-      | (refine ka_forIn _ _ _ (fun _ _ => ?_)))
+  | (ev_head ForIn.forIn; first | (refine ka_intForIn _ _ _ (fun _ _ => ?_)) | (refine ka_forIn _ _ _ (fun _ _ => ?_)))
   | (ev_head ArmFull.sailWhileFuelM; refine ka_while _ _ _ _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head IntRange.forIn'.loop; refine ka_intLoop _ _ (fun _ _ _ => ?_) _ _ _)
   | (ev_head ArmFull.SailME.run; refine ka_runSME _ ?_)

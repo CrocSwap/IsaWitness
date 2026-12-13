@@ -38,7 +38,8 @@ def undef : Prog := .raise (fun _ => .Error_Undefined ())
 
 def afterDecode (E : ExecSpec F) (bti : Bool) (x : F) : Prog :=
   if bti then
-    .test btiFault (.call (fun s => .exc (.branchTargetException (pcBits s))) fun _ => E.prog x) (E.prog x)
+    .test btiFault (.call (fun s => .exc (.branchTargetException (pcBits s))) fun _ => E.prog x)
+        (E.prog x)
   else E.prog x
 
 def formCase (E : ExecSpec F) (reject : F → Bool) (see : Int) (ks : List Nat)

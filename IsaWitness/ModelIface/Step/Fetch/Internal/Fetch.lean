@@ -322,8 +322,8 @@ theorem fetch_abort_handoff_framed (s : State) (scope : FetchScope s) (c : Cfg)
   obtain ⟨continuation, beforeEntry, ⟨record, rfl⟩, same, abortEq⟩ :=
     Exception.abort_handoff_target s.regs._PC ad.fault beforeAbort ctx shape nv2
   have a64 : beforeEntry.regs.PSTATE.nRW = 0#1 := by rw [same.1]; exact ctx.aarch64
-  have branch : beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken :=
-    by rw [same.1]; exact btt
+  have branch : beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken := by rw [same.1]; exact
+      btt
   refine ⟨ad, beforeAbort, beforeEntry, record, tail, shape, access, same, pc, a64, branch,
           fetchEq.trans ?_⟩
   simpa only [pc] using bind_eq_of_run_eq abortEq tail

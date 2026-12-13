@@ -23,8 +23,8 @@ kernel-checked L1 `FormWitness` (`FormSpec` + `FormEffects`) and Sail's `UserCon
 Format coordinated with `burn-5` (cycle owner, `8b22`):
 * `addrDeps : List Loc` — locations whose values feed effective addresses
     (and thus walks / cache sets).
-* `ctrlDeps : List Loc` — locations that feed next PC or fault/exception decisions
-`hasDataDepNonContentControl`
+* `ctrlDeps : List Loc` — locations that feed next PC or fault/exception decisions;
+    `hasDataDepNonContentControl`
   is derived directly from `ctrlDeps`.
 * `intrinsicNonContentWrites`, `speProfileWrites`, `branchControlWrites`, `hasSysRegWrite`,
   `eventShape`, `isCacheMaintOperandForm` (feeds `gap.c6-maint`).
@@ -383,7 +383,8 @@ theorem entryGuardCall_noOk {α : Type} (c : Call α) (hc : isEntryGuardCall c.k
     cases e with
     | branchTargetException va => exact branchTargetException_noOk va
     | fpAccessTrap el => exact fpAccessTrap_noOk el
-    | takeException el rec ret off => exact IsaWitness.Std.UserView.Decode.takeException_noOk el rec ret off
+    | takeException el rec ret off => exact IsaWitness.Std.UserView.Decode.takeException_noOk el rec
+        ret off
     | callSupervisor _ | softwareBreakpoint _ | spAlignmentFault | undefinedFault
     | systemAccessTrap _ _ | checkSupervisorTrap _ | alignmentAbort _ _ =>
       simp [Call.kind, Exc.kind, isEntryGuardCall] at hc
@@ -393,7 +394,8 @@ theorem entryGuardCall_noOk {α : Type} (c : Call α) (hc : isEntryGuardCall c.k
     cases op <;> simp [Call.kind, isEntryGuardCall] at hc
   | userSys op =>
     cases op <;> simp [Call.kind, isEntryGuardCall] at hc
-  | barrier _ | barrierExt _ | profile _ | debug _ | failDsbTransaction | pac _ | query _ | defect _ =>
+  | barrier _ | barrierExt _ | profile _ | debug _ | failDsbTransaction | pac _ | query _ | defect
+      _ =>
     simp [Call.kind, isEntryGuardCall] at hc
 
 private theorem occLabel_events (k : Nat) (s : State) :

@@ -62,7 +62,8 @@ def userReads : UserSysOp → List Loc
       if row.dir = .read then ConcreteSystemAgreement.reads ConcreteSystemReadScope.direct
         else ConcreteSystemAgreement.reads ConcreteSystemWriteScope.direct
   | .dcZva .. => accessCheckReads ++ ConcreteSystemAgreement.reads ConcreteSystemInstrScope.direct
-  | .msrImm .. => accessCheckReads ++ ConcreteSystemAgreement.reads ConcretePStateActionAgreement.direct
+  | .msrImm .. => accessCheckReads ++ ConcreteSystemAgreement.reads
+      ConcretePStateActionAgreement.direct
   | .hint .. => ConcreteSystemAgreement.reads ConcreteSystemAuxScope.direct
   | .timedWait _ => []
 
@@ -127,12 +128,8 @@ theorem callReads_covered {α : Type} (c : Call α) (admitted : c.kind ∈ syste
                                                         ConcreteSystemCallAgreement.callReads_eq,
                                                             ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or]) h
   | exc e =>
-    cases e <;> intro l h <;> exact domainSub (by simp only
-                                               [callReads,
-                                                ConcreteSystemCallAgreement.callReads_eq,
-                                                    ConcreteInterpAgreement.exceptionReads_eq,
-                                                        sysReads, userReads, callReadDomains,
-                                                            List.mem_cons, true_or, or_true]) h
+    cases e <;> intro l h <;> exact domainSub
+        (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
   | barrier _ | barrierExt _ =>
     intro l h
     simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, List.not_mem_nil] at h
@@ -142,9 +139,8 @@ theorem callReads_covered {α : Type} (c : Call α) (admitted : c.kind ∈ syste
       intro l h
       simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, sysReads,
                  List.not_mem_nil] at h
-    all_goals intro l h; exact domainSub (by simp only [callReads,
-                                                        ConcreteSystemCallAgreement.callReads_eq,
-                                                            ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+    all_goals intro l h; exact domainSub
+        (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
   | userSys op =>
     cases op with
     | timedWait _ =>
@@ -165,9 +161,8 @@ theorem callReads_covered {α : Type} (c : Call α) (admitted : c.kind ∈ syste
                                        ConcreteInterpAgreement.exceptionReads_eq, sysReads,
                                            userReads, callReadDomains, List.mem_cons, true_or,
                                                or_true]) ha
-      · split at hr <;> exact domainSub (by simp only [callReads,
-                                                       ConcreteSystemCallAgreement.callReads_eq,
-                                                           ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) hr
+      · split at hr <;> exact domainSub
+          (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) hr
     | read _ _ | write _ _ | dcZva _ | msrImm _ _ _ _ _ =>
       intro l h
       simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, userReads] at h

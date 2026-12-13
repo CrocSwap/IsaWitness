@@ -160,14 +160,16 @@ theorem writes_streamingTrap : SimdAccess.streamingTrap.Writes ws :=
                                                 (fun _ => .choose
                                                  (fun _ => .call (fun _ => .done)))))
 theorem calls_streamingTrap (h : CallKind.takeException ∈ cs) : SimdAccess.streamingTrap.Calls cs :=
-  SimdControlFacts.streamingTrap callsClosed (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ =>
+  SimdControlFacts.streamingTrap callsClosed
+      (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ =>
     .call (fun _ => h) (fun _ => .done)))))
 theorem choices_streamingTrap (h1 : 721 ∈ ks) (h2 : 137 ∈ ks) (h3 : 6 ∈ ks) :
     SimdAccess.streamingTrap.ChoiceSites ks :=
   SimdControlFacts.streamingTrap choicesClosed (fun _ => .choose h1 (fun _ => .choose h2 (fun _ =>
     .choose h3 (fun _ => .call (fun _ => .done)))))
 theorem noRaise_streamingTrap : SimdAccess.streamingTrap.NoRaise :=
-  SimdControlFacts.streamingTrap noRaiseClosed (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ =>
+  SimdControlFacts.streamingTrap noRaiseClosed
+      (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ =>
     .call (fun _ => .done)))))
 
 

@@ -16,7 +16,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 For each `FormSpec` constant, one tab-separated line
 `spec  reads∉v1  writes∉v1  calls∉v1  reads∉bare  writes∉bare  calls  raises  stuck  nodes`:
-* reads: `S.reads` outside `readClass` of `v1Profile` / of the empty profile (kernel-reduced `readsOutside`);
+* reads: `S.reads` outside `readClass` of `v1Profile` / of the empty profile
+    (kernel-reduced `readsOutside`);
 * writes: the union of the `setRegs` footprints outside `writeClass` / outside `userLocs`;
 * calls: the call kinds met (`CallKind` constructor names); raises: `raise` leaves;
 * stuck: program nodes the walk could not reduce to a `Prog` constructor or a branch point.
@@ -86,8 +87,7 @@ where
   isRecursor (h : Name) : MetaM Bool := do
     return match (← getEnv).find? h with | some (.recInfo _) => true | _ => false
 
-/-- The branches of a branch point, each under fresh variables, folded with `f`; `none` if `e` is
-    not one. -/
+/-- The branches of a branch point, each under fresh variables, folded with `f`; `none` if `e` is not one. -/
 meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → σ → MetaM σ) : MetaM
     (Option σ) :=
   do
@@ -124,8 +124,7 @@ meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → �
 
 meta def wh (e : Expr) : MetaM Expr := step e
 
-/-- Elements of a list literal; a branch point contributes the elements of every branch (closed over
-    the branch
+/-- Elements of a list literal; a branch point contributes the elements of every branch (closed over the branch
 variables so they stay well scoped). -/
 meta partial def listElems (e : Expr) : MetaM (Array Expr) := do
   let e ← step e
@@ -210,8 +209,7 @@ meta partial def walk (users : Array String) (fuel : Nat) (e : Expr) (acc : Acc)
       withArg k fun b => walk (fuel - 1) b { acc with seen := acc.seen.insert k }
   | (``Prog.raise, _) => return { acc with raises := acc.raises + 1 }
   | (``List.foldr, args) =>
-      -- `bumps ks p` with field-dependent sites: the bumps only advance draw counters; continue
-      -- with `p`
+      -- `bumps ks p` with field-dependent sites: the bumps only advance draw counters; continue with `p`
       if args.size == 5 && args[2]!.isConstOf ``Prog.bump then walk (fuel - 1) args[3]! acc
       else return { acc with stuck := acc.stuck.push "List.foldr" }
   | (n, _) => do

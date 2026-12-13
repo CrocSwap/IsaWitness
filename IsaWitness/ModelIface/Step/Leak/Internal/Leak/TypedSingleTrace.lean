@@ -85,23 +85,20 @@ public theorem single_read_trace (va : BitVec 64) (size : Nat) (acc : AccessDesc
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
-                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
-                                              exact tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false
+      (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
-                                                   featureAt_congr
-                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
-                                                     mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false
+        (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ :=
-    readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact speOff) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact speOff) ospe1;
+      subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨hp_tr, hdv_tr, hwb, hmm⟩ := walk s1e s1g ad1 hr1_e hm1_e ot1 hnf1
   obtain ⟨hG0, hU0⟩ := Mem.Store.Atomic.dataPage hmm
@@ -118,12 +115,10 @@ public theorem single_read_trace (va : BitVec 64) (size : Nat) (acc : AccessDesc
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then
-                         (do let w__12 ← ConstrainUnpredictableBool
-                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
-                          pure (! w__12)) else pure false)
+            let w__13 ←
+                (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
             if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
-              pure true)
+                pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     split
@@ -131,7 +126,8 @@ public theorem single_read_trace (va : BitVec 64) (size : Nat) (acc : AccessDesc
     · split
       · refine lqp_bind ?_ fun w13 => ?_
         · split
-          · exact lqp_bind (LQPLeaf.ArmFull.Functions.ConstrainUnpredictableBool _) fun b => lqp_pure (! b)
+          · exact lqp_bind (LQPLeaf.ArmFull.Functions.ConstrainUnpredictableBool _) fun b =>
+              lqp_pure (! b)
           · exact lqp_pure false
         · split
           · exact ⟨(fun _ _ _ _ _ _ _ _ h1 _ => by
@@ -234,23 +230,20 @@ public theorem single_write_trace (va : BitVec 64) (size : Nat) (acc : AccessDes
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
-                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
-                                              exact tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false
+      (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
-                                                   featureAt_congr
-                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
-                                                     mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false
+        (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ :=
-    readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact speOff) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact speOff) ospe1;
+      subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨hp_tr, hdv_tr, hwb, hmm⟩ := walk s1e s1g ad1 hr1_e hm1_e ot1 hnf1
   obtain ⟨hG0, hU0⟩ := Mem.Store.Atomic.dataPage hmm
@@ -271,12 +264,10 @@ public theorem single_write_trace (va : BitVec 64) (size : Nat) (acc : AccessDes
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then
-                         (do let w__12 ← ConstrainUnpredictableBool
-                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
-                          pure (! w__12)) else pure false)
+            let w__13 ←
+                (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
             if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
-              pure true)
+                pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     split
@@ -284,7 +275,8 @@ public theorem single_write_trace (va : BitVec 64) (size : Nat) (acc : AccessDes
     · split
       · refine lqp_bind ?_ fun w13 => ?_
         · split
-          · exact lqp_bind (LQPLeaf.ArmFull.Functions.ConstrainUnpredictableBool _) fun b => lqp_pure (! b)
+          · exact lqp_bind (LQPLeaf.ArmFull.Functions.ConstrainUnpredictableBool _) fun b =>
+              lqp_pure (! b)
           · exact lqp_pure false
         · split
           · exact ⟨(fun _ _ _ _ _ _ _ _ h1 _ => by

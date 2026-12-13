@@ -16,32 +16,40 @@ set_option autoImplicit false
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.Uaddlv.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.Uaddw.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.UdotElement.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.UdotVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.UdotVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UdotVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UdotVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UdotVector.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.UdotVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.UhaddVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.UhsubVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.UmaxVector.witness.effects (by decide +kernel)
 
 theorem IsaWitness.Std.Forms.VectorArithmetic.Umaxp.projStep : ProjectedForm v1Profile
     IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness.spec :=
-  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness.effects (by decide +kernel)
+  @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness.spec
+      IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness.effects (by decide +kernel)

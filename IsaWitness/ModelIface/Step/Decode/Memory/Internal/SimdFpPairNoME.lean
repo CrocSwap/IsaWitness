@@ -206,7 +206,8 @@ theorem vectorPairLoadDecode_noME {real : Type} [SailReal real]
   apply decodeProgram_noME word s off _ decoded dispatch
   unfold pairDecodeProg
   cases width : pairSize opc with
-  | none => exact eodProgram_noME _ _ decoded rfl btiInvalid (fun _ => undefinedProgram_noME decoded)
+  | none => exact eodProgram_noME _ _ decoded rfl btiInvalid
+      (fun _ => undefinedProgram_noME decoded)
   | some size =>
     let flag := featureAt decoded.regs .FEAT_BTI
     let after := vectorPairDecodeState rt rt2 decoded
@@ -214,7 +215,8 @@ theorem vectorPairLoadDecode_noME {real : Type} [SailReal real]
     have enabled : featureAt after.regs .FEAT_BTI = flag := by rw [regs]
     have casesAt (action : PairAction) :
         let body := match action with
-          | .transfer unknown => ldrVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2) (pairOffset size imm) unknown
+          | .transfer unknown => ldrVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2)
+              (pairOffset size imm) unknown
           | .undefined => .raise (fun _ => .Error_Undefined ())
           | .stop => .raise (fun _ => .Error_ExceptionTaken ())
         NoME (EodCases.eodW flag body).run after ∧ NoSee ((EodCases.eodW flag body).run after) := by
@@ -232,7 +234,8 @@ theorem vectorPairLoadDecode_noME {real : Type} [SailReal real]
           (by simp only [after, vectorPairDecodeState, overlap, Bool.false_eq_true, ite_false,
                          flag])
         (casesAt (.transfer false))
-    · have choose := undef_pure (.range 0 2) (by change (0 : Int) ≤ 2; decide) (nextLabel 1197 decoded) (bumpState 1197 decoded)
+    · have choose := undef_pure (.range 0 2) (by change (0 : Int) ≤ 2; decide)
+        (nextLabel 1197 decoded) (bumpState 1197 decoded)
       obtain ⟨rank, draw⟩ := choose
       refine outcomes_of_eq (s := decoded) (t := after) ?_ (casesAt (pairAction rank))
       simp only [pairOverlap, overlap, ite_true, Prog.run_choose, draw, after,
@@ -244,7 +247,8 @@ def vectorPairStoreProgram (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5)
     (imm : BitVec 7) (opc : BitVec 2) : Prog :=
   match pairSize opc with
   | none => .raise (fun _ => .Error_Undefined ())
-  | some size => strVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2) (pairOffset size imm)
+  | some size => strVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2)
+      (pairOffset size imm)
 
 theorem vectorPairStoreDecode_noME {F real : Type} [SailReal real] {form : Form}
     {encode : F → BitVec 32} {model : F → SailM Unit}

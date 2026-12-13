@@ -17,18 +17,18 @@ public import IsaWitness.Std.Kit.Translate.Internal.Equiv  -- `memOf` only; no `
 L6 component 6 (observation preservation, owned by modsys in CertiFFI) composes facts placed by "who makes it
 true". This file states the Sail-level ones:
 
-* the per-cycle real observer `cycleLeak` (input PC plus the cycle's own events, write values
-                                           erased);
+* the per-cycle real observer `cycleLeak`
+    (input PC plus the cycle's own events, write values erased);
 * **L1** (architecture, to be proved in Std): `WalkLeakDetermined`, a translation's events and
     result are a
   function of the VA, the public controls and the bytes at the descriptor addresses it actually
-      reads
-  `UserCycleLeakDetermined`, an
+      reads; `UserCycleLeakDetermined`, an
   EL0 cycle's observation is a function of public state and its virtual-address trace;
 * **L2 data** `CacheGeometry` (measured, no premises) and the hardware premises it parameterizes,
   placed in **L5-B** (hardware contract) per layer-model: `HwLeakOfPhysLinesAt`,
       `HwUptakeCommitted`,
-  `HwFlagUpdatesArch`, and the L5 deployment assumption `PublicInitialMicro` (all four ratified by Doug).
+  `HwFlagUpdatesArch`, and the L5 deployment assumption `PublicInitialMicro`
+      (all four ratified by Doug).
   Residual channels outside the claim: speculative and transient accesses, hardware prefetch,
       walk-cache and
   TLB-fill timing beyond committed walk reads, contention, operand-dependent timing, DRAM, power and
@@ -69,12 +69,12 @@ address touched (data, fetch, walk descriptor), translation starts and ends, har
     so walk
 descriptor reads and hardware AF/DBM descriptor updates (`AK_ttw`) stay distinct from fetches and
     ordinary data
-accesses
-physical address and size are exact. The descriptor LEVEL is not carried by the Sail event: it is the
+accesses; physical address and size are exact. The descriptor LEVEL is not carried by the Sail
+    event: it is the
 position of the read in the spec's `Translate.translate ... |>.reads`. Every non-memory event
     (translation start and
-end, exception entry and return, TLBI, cache maintenance, barriers) is kept whole. This is the
-clock-free MODEL proxy;
+end, exception entry and return, TLBI, cache maintenance,
+    barriers) is kept whole. This is the clock-free MODEL proxy;
 physical timing evidence is separate (`HwLeakOfPhysLinesAt`). -/
 inductive ObsItem where
   | fetch (pa size : Nat)
@@ -134,8 +134,8 @@ theorem typedLeak_of_cycleLeak {s1 t1 s2 t2 : State} (h : cycleLeak s1 t1 = cycl
 write from a register value, plus the copies exception entry makes of it:
 X0..X30, SP_EL0, the SIMD/FP/SVE/SME files (`_Z`, `_P`, `_FFR`, `_ZA`, `_ZT0`), FPSR, FPCR,
     TPIDR_EL0, TPIDR2_EL0, PSTATE.{N,Z,C,V,TCO,DIT,SSBS},
-and those PSTATE bits inside SPSR_EL1 and SPSR_EL2 (exception entry saves PSTATE there; EL2 for the
-                                                    EL2&0 host).
+and those PSTATE bits inside SPSR_EL1 and SPSR_EL2
+    (exception entry saves PSTATE there; EL2 for the EL2&0 host).
 The admitted decoder write-footprint coverage is a separate obligation. -/
 @[expose] def userContentOf (r1 r2 : Regs) : Regs :=
   let r := { r1 with
@@ -162,8 +162,8 @@ structure LowEq (D : Nat → Prop) (s1 s2 : State) : Prop where
   mem  : ∀ pa, ¬ D pa → s1.mem.get? pa = s2.mem.get? pa
   /-- Every other field is equal except the event log, which the model never reads (the observation
       is the
-  per-cycle delta, compared in `cycleLeak`). REVIEW: `sailOutput` is kept equal; no EL0 path writes
-  it in scope. -/
+  per-cycle delta, compared in
+      `cycleLeak`). REVIEW: `sailOutput` is kept equal; no EL0 path writes it in scope. -/
   rest : { s1 with regs := s2.regs, mem := s2.mem, events := s2.events } = s2
 
 /-! ## Event classification -/
@@ -232,8 +232,8 @@ load or store, so `dataVATrace` misses them), and TLB invalidation kept whole (E
 
 /-- **L1 `WalkLeakDetermined`** (r4: reached-read form). Who makes it true: the architecture (to be
     proved in Std
-by a two-run walk argument on the release path
-not started, pending Doug's review of the C6 statement package).
+by a two-run walk argument on the release path; not started, pending Doug's review of the C6
+    statement package).
 Two states with the same public registers and oracle state, and the same bytes at every physical
     address the first
 translation actually read (the reads in its own event delta), translate `va` to the same descriptor
@@ -258,7 +258,8 @@ Release-path constraints (r4, explicit): an EL0 access, TLB modelling off and RM
     the chip's
 release walk controls `Release s1` (a parameter, so Std stays chip-agnostic). These are public
     registers, so they
-hold at `s2` too by `UserContentRegsEq`. The GB10 instance is `gb10WalkLeakDetermined` (LeakGb10) with
+hold at `s2` too by `UserContentRegsEq`. The GB10 instance is `gb10WalkLeakDetermined` (LeakGb10)
+    with
 `Release :=
   IsaWitness.Chip.GB10.ReleaseWalkControls`, inhabited with RME off at the measured witness state
 (`gb10WalkRelease_inhabited`). TLB modelling off is the accepted L5 deployment input (C6-QUIET). -/
@@ -283,15 +284,18 @@ hold at `s2` too by `UserContentRegsEq`. The GB10 instance is `gb10WalkLeakDeter
 `WalkLeakDetermined`, the instruction step lemmas and the fetch
     path). Two EL0 cycles from states that are low
 equivalent for secret bytes `D` have the same observation and stay low equivalent, provided:
-* the first cycle's fetch and walk reads avoid `D` (code and page tables are public; modsys discharges this from
+* the first cycle's fetch and walk reads avoid `D`
+    (code and page tables are public; modsys discharges this from
   ownership: code pages and table pages are outside content);
 * both cycles make the same virtual data accesses (the IM `StepObs.accesses`), issue the same
     maintenance
-  operations with the same operands (`maintTrace`; NEEDED INPUT: the IM StepObs has no maintenance operands, so
+  operations with the same operands
+      (`maintTrace`; NEEDED INPUT: the IM StepObs has no maintenance operands, so
   modsys supplies it from the program side or scopes EL0 maintenance
       out), and end at the same PC (the next IM
   step's `pc`).
-The content domain grows by writes that can carry task content. Matched AF/DBM updates stay public. Needs TLB
+The content domain grows by writes that can carry task content. Matched AF/DBM updates stay public.
+    Needs TLB
 modelling off (the L5 deployment fact), stated as the hypothesis on `s1`. -/
 @[expose] def UserCycleLeakDetermined (real : Type) [SailReal real] : Prop :=
   ∀ (D : Nat → Prop) (s1 s2 t1 t2 : State),
@@ -375,8 +379,7 @@ flush or partitioning). A hypothesis where C6 composes. -/
 @[expose] def PublicInitialMicro {Micro : Type} (micro : State → Micro) (s1 s2 : State) : Prop :=
   micro s1 = micro s2
 
-/-- **L5-B `HwUptakeCommitted`** (uptake, scoped form). STATUS: ratified, Doug 2026-12-07T01:47Z
-    (U1); the r4
+/-- **L5-B `HwUptakeCommitted`** (uptake, scoped form). STATUS: ratified, Doug 2026-12-07T01:47Z (U1); the r4
 same-history form was not ratified, and the modelled alternative
     (every physical access a function of public data and
 the committed trace) was dropped. The physical line trace considered by the claim is exactly the
@@ -422,9 +425,9 @@ theorem hwLeakOfLinesAt_of_committed {L Micro Core : Type} {G : Core → CacheGe
                                                 b.getLsbD)
     | _ => none
 
-/-- **L5-B `HwFlagUpdatesArch`** (hardware contract; L2 supplies FEAT_HAFDBS / HAFT presence).
-    STATUS: ratified,
-Doug 2026-12-06T22:20Z, as an architectural premise (FEAT_HAFDBS updates are defined by the Arm ARM; the GB10
+/-- **L5-B `HwFlagUpdatesArch`** (hardware contract; L2 supplies FEAT_HAFDBS / HAFT presence). STATUS: ratified,
+Doug 2026-12-06T22:20Z, as an architectural premise
+    (FEAT_HAFDBS updates are defined by the Arm ARM; the GB10
 release controls set TCR_EL2.HA = HD = 1). The hardware's
 own AF/dirty-state descriptor updates of an execution (`hwFlags`, observed on the physical machine)
     are exactly

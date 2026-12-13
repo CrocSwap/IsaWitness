@@ -125,9 +125,8 @@ theorem ldrReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4548, 4549, 4550] s
   have cfg : MemReady cut := memReady_decode form.seeIndex
@@ -165,9 +164,8 @@ theorem ldrbReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4551, 4552, 4553] s
   have cfg : MemReady cut := memReady_decode form.seeIndex
@@ -205,9 +203,8 @@ theorem ldrhReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4554, 4555, 4556] s
   have cfg : MemReady cut := memReady_decode form.seeIndex
@@ -245,9 +242,8 @@ theorem ldrsbReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4557, 4558, 4559] s
   have cfg : MemReady cut := memReady_decode form.seeIndex
@@ -285,9 +281,8 @@ theorem ldrshReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4560, 4561, 4562] s
   have cfg : MemReady cut := memReady_decode form.seeIndex
@@ -325,9 +320,8 @@ theorem ldrswReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first
-        | decide
-        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
+        (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4563, 4564, 4565] s
   have cfg : MemReady cut := memReady_decode form.seeIndex

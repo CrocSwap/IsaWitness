@@ -1890,15 +1890,7 @@ private def cases9 (op0 : BitVec 2) (op1 : BitVec 3) (CRn : BitVec 4) (op2 : Bit
      (op2 == 0b000#3)) : Bool), VTTBR_EL2_SysRegRead_1816600c5e2db377⟩,
   ⟨((((((CRm == 0b0000#4) && (CRn == 0b0010#4)) && (op0 == 0b11#2)) && (op1 == 0b101#3)) &&
      (op2 == 0b000#3)) : Bool), TTBR0_EL1_SysRegRead_ea81bf619338bdf3⟩,
-  ⟨((((((match CRm with | _ => true : Bool) &&
-        (let b__1 := CRn;
-         (if ((((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb b__1 3 3)) ==
-                (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 2)
-                                         (Sail.BitVec.extractLsb b__1 1 0)) ==
-                                         (0b11#2 : (BitVec 2)))) : Bool) then true else false :
-                                         Bool))) && (op0 == 0b11#2)) && (match op1 with | _ => true
-                                         : Bool)) && (match op2 with | _ => true : Bool)) : Bool),
-                                         S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480⟩,
+  ⟨((((((match CRm with | _ => true : Bool) && (let b__1 := CRn; (if ((((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb b__1 3 3)) == (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb b__1 1 0)) == (0b11#2 : (BitVec 2)))) : Bool) then true else false : Bool))) && (op0 == 0b11#2)) && (match op1 with | _ => true : Bool)) && (match op2 with | _ => true : Bool)) : Bool), S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480⟩,
   ⟨((((((CRm == 0b0000#4) && (CRn == 0b1101#4)) && (op0 == 0b11#2)) && (op1 == 0b000#3)) &&
      (op2 == 0b110#3)) : Bool), RCWMASK_EL1_SysRegRead_5e28ff06021a9b89⟩,
   ⟨((((((CRm == 0b0000#4) && (CRn == 0b0010#4)) && (op0 == 0b11#2)) && (op1 == 0b100#3)) &&

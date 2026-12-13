@@ -74,7 +74,8 @@ private theorem physicalIRQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
     (_get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) == 1#1))
   let target := if to3 then EL3 else if to2 then EL2 else EL1
   have route : InterruptTarget s target :=
-    physicalTarget s to3 to2 (fun h => (Bool.and_eq_true_iff.mp h).1) (fun h => (Bool.and_eq_true_iff.mp h).1)
+    physicalTarget s to3 to2 (fun h => (Bool.and_eq_true_iff.mp h).1)
+        (fun h => (Bool.and_eq_true_iff.mp h).1)
   have dest : InterruptTarget entry target := by
     unfold InterruptTarget at *
     exact ⟨route.1, by rw [se.1]; exact route.2.1, fun is2 => by
@@ -120,7 +121,8 @@ private theorem physicalFIQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
     (_get_HCR_EL2_Type_FMO (Register.HCR_EL2.get s.regs) == 1#1))
   let target := if to3 then EL3 else if to2 then EL2 else EL1
   have route : InterruptTarget s target :=
-    physicalTarget s to3 to2 (fun h => (Bool.and_eq_true_iff.mp h).1) (fun h => (Bool.and_eq_true_iff.mp h).1)
+    physicalTarget s to3 to2 (fun h => (Bool.and_eq_true_iff.mp h).1)
+        (fun h => (Bool.and_eq_true_iff.mp h).1)
   have dest : InterruptTarget entry target := by
     unfold InterruptTarget at *
     exact ⟨route.1, by rw [se.1]; exact route.2.1, fun is2 => by
@@ -222,8 +224,8 @@ private theorem virtualSErrorCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   let rec' := { rec with syndrome := (Sail.BitVec.updateSubrange
     (BitVec.update rec.syndrome 24 (Bit (_get_VSESR_EL2_Type_IDS vse))) 23 0
         (_get_VSESR_EL2_Type_ISS vse)) }
-  have rV : readReg VSESR_EL2 made = .ok vse made :=
-    by rw [show vse = VSESR_EL2.get made.regs by rw [ms]]; rfl
+  have rV : readReg VSESR_EL2 made = .ok vse made := by rw
+      [show vse = VSESR_EL2.get made.regs by rw [ms]]; rfl
   let atClear := (elUsing EL2 made).2
   have hEl : ELUsingAArch32 EL2 made = .ok false atClear := by
     rw [elUsing_run _ _ (by decide), elUsing_false _ _ (ms ▸ no32) (by decide)]
@@ -277,8 +279,8 @@ private theorem virtualSurveyGuards (s : State) (mask : BitVec 3)
     ⟨ur, proofFrame.2.1.trans frame.2.1, proofFrame.2.2.2.2.2.2.trans frame.2.2.1,
       proofFrame.2.2.1.trans frame.2.2.2⟩
   have rwP : readReg Register.PSTATE wb = .ok s.regs.PSTATE wb := by rw [← frame.1] <;> rfl
-  have rwH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u :=
-    by rw [← ur] <;> rfl
+  have rwH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u := by rw [← ur] <;>
+      rfl
   have query : HaveFeatNMI () u = .ok false u := by
     unfold HaveFeatNMI
     exact (show featureAt u.regs .FEAT_NMI = false by rwa [ur]) ▸ isFeatureImplemented_query

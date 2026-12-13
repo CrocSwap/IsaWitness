@@ -347,8 +347,7 @@ macro_rules
       | ev_hyp
       | (ev_head Bind.bind; refine ($C).bind _ _ ?_ (fun _ => ?_))
       | (ev_head ite; refine iteG $C _ _ _ ?_ ?_)
-      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch;
-         refine sailTryCatchG $C _ _ ?_ (fun _ => ?_))
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch; refine sailTryCatchG $C _ _ ?_ (fun _ => ?_))
       | (ev_head ArmFull.sailTryCatch; refine armTryCatchG $C _ _ ?_ (fun _ => ?_))
       | (ev_head WellFounded.Nat.fix; refine natFixG $C _ _ (fun _ _ _ => ?_) _)
       | (ev_head dite; refine diteG $C _ _ _ (fun _ => ?_) (fun _ => ?_))

@@ -295,7 +295,7 @@ theorem warmResetConfig_eq  : warmResetConfig = (do
 
 theorem warmResetSource :
     TakeReset false = warmResetStartup (do warmResetCold false; warmResetVariant warmResetConfig) :=
-      by
+        by
   unfold TakeReset warmResetStartup warmResetCold warmResetVariant warmResetConfig
   rfl
 

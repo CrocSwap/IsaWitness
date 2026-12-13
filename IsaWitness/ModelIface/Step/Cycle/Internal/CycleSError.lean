@@ -187,7 +187,8 @@ theorem userBody_noSError_of_latched_decode {real : Type} [SailReal real] {P I E
       AvoidsSErrorAt (execHandler enc w ex) t)
     (endReady : ∀ t, E t → CycleEpilogueReady t)
     (t : State) (pt : P t) : AvoidsSErrorAt (userBody (real := real)) t :=
-  userBody_noSError_of_selected_decode ready.atLatch fetch (fun t live _ => decode t live) handle endReady t pt
+  userBody_noSError_of_selected_decode ready.atLatch fetch (fun t live _ => decode t live) handle
+      endReady t pt
 
 /-- Only actual cycle paths need an SError exclusion for the side-effecting phases. -/
 theorem userBody_noSError_of_cuts {real : Type} [SailReal real] {P I E : State → Prop}

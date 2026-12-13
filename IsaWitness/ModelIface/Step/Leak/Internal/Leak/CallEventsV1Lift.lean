@@ -16,8 +16,8 @@ both over `Bool × Option Nat`). This module lifts a per-call fact to a whole pr
 
 * `accLog H A p s`: the accesses `A` of the calls a run of `p` under handler `H` makes, in order. It
     has
-  the same recursion as `Prog.runWith` (and as CertiFFI's `callLog`)
-  a call whose handler fails still contributes
+  the same recursion as `Prog.runWith` (and as CertiFFI's `callLog`); a call whose handler fails
+      still contributes
   its accesses.
 * `CallBytes A c s`: one call's events, against its accesses. On `.ok` the events only append, and
     their bytes are
@@ -26,7 +26,8 @@ both over `Bool × Option Nat`). This module lifts a per-call fact to a whole pr
   earlier page's events.
 * `CallsBytes A p s`: `CallBytes` holds at every call the real run reaches, and every draw it
     reaches is safe.
-* `prog_callBytes`: then the whole run's bytes are the log's bytes (`.ok`: equal sets; error: a subset).
+* `prog_callBytes`: then the whole run's bytes are the log's bytes
+    (`.ok`: equal sets; error: a subset).
 
 The per-call facts for the memory call kinds are separate
     (they depend on the decisions about atomics, DC ZVA and
@@ -84,8 +85,7 @@ noncomputable def accLog (H : Handler) (A : AccFn) : Prog → State → List (Bo
       | .error _ _ => []
   | .raise _, _ => []
 
-/-- One call's events against its accesses: on `.ok`, appended events with exactly the accesses'
-    bytes; on an
+/-- One call's events against its accesses: on `.ok`, appended events with exactly the accesses' bytes; on an
 error, appended events with a subset of them. -/
 def CallBytes (A : AccFn) {α : Type} (c : Call α) (s : State) : Prop :=
   (∀ v t, c.run s = .ok v t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (A s.regs c))

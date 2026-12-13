@@ -37,8 +37,7 @@ theorem write_gpr_frame (k : Nat) (v : BitVec 64) (s : State) :
   | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 => exact ⟨_, rfl, rfl, rfl⟩
   | _ + 30 => exact ⟨_, rfl, rfl, rfl⟩
 
-/-- `X_set` changes only a general-purpose register; a failed assertion leaves the state unchanged
-    and is not a user exception. -/
+/-- `X_set` changes only a general-purpose register; a failed assertion leaves the state unchanged and is not a user exception. -/
 theorem xset_frame (n : Int) (w : Nat) (v : BitVec w) (s : State) :
     match X_set n w v s with
     | .ok _ t => t.regs.PSTATE = s.regs.PSTATE ∧ t.regs.Branchtypetaken = s.regs.Branchtypetaken

@@ -263,14 +263,14 @@ theorem ProgSafeOn.of_false {p : Prog} : ProgSafeOn (fun _ => False) p := by
   | peek _ _ ih =>
     dsimp only [ProgSafeOn]; exact fun v => ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) (ih v)
   | choose _ _ _ ih =>
-    dsimp only [ProgSafeOn]
-    exact ⟨fun ⟨_, hf⟩ => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, _, _, hf, _, _⟩ => hf) (ih v)⟩
+    dsimp only [ProgSafeOn]; exact
+        ⟨fun ⟨_, hf⟩ => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, _, _, hf, _, _⟩ => hf) (ih v)⟩
   | test _ _ _ iht ihe =>
-    dsimp only [ProgSafeOn]
-    exact ⟨ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) iht, ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) ihe⟩
+    dsimp only [ProgSafeOn]; exact
+        ⟨ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) iht, ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) ihe⟩
   | call _ _ ih =>
-    dsimp only [ProgSafeOn]
-    exact ⟨fun _ hf => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, hf, _⟩ => hf) (ih v)⟩
+    dsimp only [ProgSafeOn]; exact
+        ⟨fun _ hf => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, hf, _⟩ => hf) (ih v)⟩
   | raise _ => trivial
 
 theorem ProgSafeOn.of_safe {reach : State → Prop} {p : Prog} (h : p.Safe) : ProgSafeOn reach p := by
@@ -321,9 +321,8 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
     by_cases hv : f s.regs = v
     · subst hv
       exact ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (ih (f s.regs) (hu (f s.regs)) hrun)
-    · exact ProgSafeOn.mono (fun s0 ⟨hs0,
-                                     hfv⟩ => by subst hs0
-                                     exact False.elim (hv hfv)) ProgSafeOn.of_false
+    · exact ProgSafeOn.mono (fun s0 ⟨hs0, hfv⟩ => by subst hs0; exact False.elim (hv hfv))
+        ProgSafeOn.of_false
   | choose site u k ih =>
     dsimp only [ProgSafeOn]
     rcases hu with ⟨hus, huk⟩
@@ -343,8 +342,8 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
             subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0; rfl)
             (ih v0 (huk v0) hrun)
         · exact ProgSafeOn.mono (fun s' ⟨s0, l0, u0', hs0, ho0, hru0⟩ => by
-            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0
-            exact False.elim (hv rfl))
+            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0; exact False.elim
+                (hv rfl))
             ProgSafeOn.of_false
   | test c t' e' iht ihe =>
     dsimp only [ProgSafeOn]
@@ -352,15 +351,12 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
     simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get] at hrun
     cases hc : c s
     · simp only [hc, Bool.false_eq_true, ↓reduceIte] at hrun
-      refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0,
-                                       hct⟩ => by subst hs0; rw [hc] at hct
-                                       cases hct) ProgSafeOn.of_false,
+      refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0, hct⟩ => by subst hs0; rw [hc] at hct; cases hct) ProgSafeOn.of_false,
               ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (ihe hue hrun)⟩
     · simp only [hc, ↓reduceIte] at hrun
       refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (iht hut hrun),
-              ProgSafeOn.mono (fun s0 ⟨hs0,
-                                       hcf⟩ => by subst hs0; rw [hc] at hcf
-                                       cases hcf) ProgSafeOn.of_false⟩
+              ProgSafeOn.mono (fun s0 ⟨hs0, hcf⟩ => by subst hs0; rw [hc] at hcf; cases hcf)
+                  ProgSafeOn.of_false⟩
   | call c k ih =>
     dsimp only [ProgSafeOn]
     simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get] at hrun

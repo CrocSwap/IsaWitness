@@ -68,7 +68,8 @@ theorem elUsing_fst (el : BitVec 2) (s : State) (hne : el ≠ EL0) : (elUsing el
 
 theorem el2Enabled_fst (s : State) : (el2Enabled s).1 = el2EnabledR s.regs := by
   unfold el2Enabled el2EnabledR isSecureEL2Enabled
-  cases h2 : haveEL s.regs EL2 <;> cases h3 : haveEL s.regs EL3 <;> cases hs : featureAt s.regs .FEAT_SEL2 <;>
+  cases h2 : haveEL s.regs EL2 <;> cases h3 : haveEL s.regs EL3 <;> cases hs : featureAt s.regs
+      .FEAT_SEL2 <;>
     simp [h2, h3, hs, bump_regs, elUsing_fst EL3 _ el3_ne] <;> split <;> simp_all
 
 /-- `ELIsInHost EL0`, value. -/
@@ -139,13 +140,15 @@ theorem secAt_spec (el : BitVec 2) (s : State) (hr : featureAt s.regs .FEAT_RME 
   have hb : (bumpState 503 s).regs = s.regs := rfl
   unfold SecurityStateAtEL SailME.run PreSail.PreSailME.run secV
   rcases bit2_cases el with rfl | rfl | rfl | rfl <;>
-  cases h3 : haveEL s.regs EL3 <;> cases he : el2EnabledR s.regs <;> cases hu : elUsingR EL3 s.regs <;>
+  cases h3 : haveEL s.regs EL3 <;> cases he : el2EnabledR s.regs <;> cases hu : elUsingR EL3 s.regs
+      <;>
   simp [hr, h3, he, hu, HaveRME, bind, EStateM.bind, ExceptT.bind, ExceptT.run, ExceptT.mk,
     ExceptT.bindCont, label, draw, feat, hel, hso, hu3, he2, hpu, hth, lift_read
         (β := SecurityState), pure, ExceptT.pure,
     EStateM.pure, hb, sail_ite_apply, SailME.throw, PreSail.PreSailME.throw, ArmFull.assert,
         PreSail.assert,
-    elUsing_regs, el2Enabled_regs, show (0#2 == EL3) = false by decide, show (1#2 == EL3) = false by decide,
+    elUsing_regs, el2Enabled_regs, show (0#2 == EL3) = false by decide, show (1#2 == EL3) = false by
+        decide,
     show (2#2 == EL3) = false by decide, show (3#2 == EL3) = true by decide, show (0#2 == EL2) =
         false by decide,
     show (1#2 == EL2) = false by decide, show (2#2 == EL2) = true by decide, show (0#2 != EL2) =
@@ -182,8 +185,8 @@ theorem runVal_regime (s : State) (hr : featureAt s.regs .FEAT_RME = false) :
     have hu3 : (elUsing EL3 u).2.regs = s.regs := (elUsing_regs EL3 u).trans hu
     simp only [hv, Option.map_some]
     cases v <;> cases hb : elUsingR EL3 s.regs <;>
-      simp (config := {decide := true}) [hb, h3, hh _ hu3, hh _ hu, pure, EStateM.bind,
-                                         EStateM.pure] <;>
+      simp (config := {decide := true})
+          [hb, h3, hh _ hu3, hh _ hu, pure, EStateM.bind, EStateM.pure] <;>
       split <;> simp_all
 
 theorem regimeV_congr {r r' : Regs} (el : r.PSTATE.EL = r'.PSTATE.EL)
@@ -195,15 +198,15 @@ theorem regimeV_congr {r r' : Regs} (el : r.PSTATE.EL = r'.PSTATE.EL)
   have e3 : Register.SCR_EL3.get r' = Register.SCR_EL3.get r := scr3.symm
   have e1 : Register.SCR.get r' = Register.SCR.get r := scr.symm
   have eh : Register.HCR_EL2.get r' = Register.HCR_EL2.get r := hcr.symm
-  have c1 : secBelowR r' = secBelowR r :=
-    by simp only [secBelowR, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
+  have c1 : secBelowR r' = secBelowR r := by simp only
+      [secBelowR, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
   have c2 : ∀ x, elUsingR x r' = elUsingR x r := fun x => by
     simp only [elUsingR, c1, haveEL, haveAArch32EL, haveAArch64, hf, e3, eh] <;> rfl
-  have c3 : el2EnabledR r' = el2EnabledR r :=
-    by simp only [el2EnabledR, c2, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
+  have c3 : el2EnabledR r' = el2EnabledR r := by simp only
+      [el2EnabledR, c2, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
   have c4 : host0R r' = host0R r := by simp only [host0R, c2, c3, hf, eh] <;> rfl
-  have c5 : ∀ x, secV x r' = secV x r :=
-    fun x => by simp only [secV, c2, c3, haveEL, hf, e3, e1] <;> rfl
+  have c5 : ∀ x, secV x r' = secV x r := fun x => by simp only [secV, c2, c3, haveEL, hf, e3, e1]
+      <;> rfl
   simp only [regimeV, c2, c4, c5, ← el]
 
 /-- `TranslationRegime EL0` transports along the five registers it reads, given FEAT_RME off. -/

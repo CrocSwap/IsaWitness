@@ -44,7 +44,8 @@ theorem okResult_aligned (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64)
       · exfalso
         revert h
         simp only [hf, hal]
-        cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && acc.write) <;> simp [okResult]
+        cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && acc.write) <;> simp
+            [okResult]
       · simp only [hf, hal] at h ⊢
         simpa using h
 
@@ -91,7 +92,8 @@ theorem okResult_write_read (c : Cfg) (m : PhysMem) (va : BitVec 64) (a : Bool) 
         · exfalso
           revert h
           simp only [Bool.not_false, Bool.true_and, hal, ↓reduceIte]
-          cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && true) <;> simp [okResult]
+          cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && true) <;> simp
+              [okResult]
         · simp [hal, hw, hr, okResult] at h ⊢
           exact h.1
       · exfalso
@@ -101,7 +103,8 @@ theorem okResult_write_read (c : Cfg) (m : PhysMem) (va : BitVec 64) (a : Bool) 
             ((c.attrs { fetch := false, read := true, write := false, aligned := true } d.toNat).device &&
             !a) = true
         · simp only [Bool.not_false, Bool.true_and, hal, ↓reduceIte]
-          cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && true) <;> simp [okResult]
+          cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && true) <;> simp
+              [okResult]
         · simp only [Bool.not_false, Bool.true_and, Bool.false_and, hal, hw', Bool.not_true,
                      Bool.not_false,
             Bool.and_true, Bool.or_true, Bool.false_or, ↓reduceIte]

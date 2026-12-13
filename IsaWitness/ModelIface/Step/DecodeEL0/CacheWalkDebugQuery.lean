@@ -25,7 +25,8 @@ source_no_user debugNoUser : AArch64_GenerateDebugExceptions ()
 
 theorem checkDebug_off (base : State) (off : Debug.Off base) (va : BitVec 64)
     (acc : AccessDescriptor) (size : Int) (nv : (acc.acctype == .AccessType_NV2) = false) :
-    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc) (AArch64_CheckDebug va acc size) :=
+    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc)
+        (AArch64_CheckDebug va acc size) :=
       by
   unfold AArch64_CheckDebug
   refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBvAt _ _)))

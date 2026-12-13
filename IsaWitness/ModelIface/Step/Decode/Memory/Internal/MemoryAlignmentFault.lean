@@ -95,8 +95,7 @@ theorem alignmentFault_record (acc : AccessDescriptor) (s : State) (noLs64 : acc
   dsimp only
   refine Runs.bind ((alignmentGpc_record t).mono fun gpc u effect => ?_)
   exact Runs.pure
-      ⟨⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), by change (0 : Int) ≤ 0; decide,
-        by change (0 : Int) ≤ 3; decide, rfl, effect.1, noLs64⟩,
+      ⟨⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), by change (0 : Int) ≤ 0; decide, by change (0 : Int) ≤ 3; decide, rfl, effect.1, noLs64⟩,
     rfl, outer.trans effect.2⟩
 
 theorem alignmentAbort_taken {s : State} (acc : AccessDescriptor) (va : BitVec 64)

@@ -108,8 +108,8 @@ theorem entry_epilogue_ready_at {s t : State} {el : BitVec 2} {rec : ExceptionRe
   have mdscr : Register.MDSCR_EL1.get t.regs = Register.MDSCR_EL1.get s.regs :=
     (congrArg (fun p => p.2.2.1) saved).symm
   have now : t.regs.PSTATE.EL = el := by rw [ps]; exact pstateEL q el s.regs.PSTATE
-  have feat (f : Feature) : featureAt t.regs f = featureAt s.regs f :=
-    by unfold featureAt; rw [feats]
+  have feat (f : Feature) : featureAt t.regs f = featureAt s.regs f := by unfold featureAt; rw
+      [feats]
   have at2 : el2At t.regs = el2At s.regs := by
     simp only [el2At, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, feat, scr]
   refine (cycleEpilogueReady_iff t).2 ⟨(congrArg (fun p => p.2.2.2) saved).symm.trans idle,

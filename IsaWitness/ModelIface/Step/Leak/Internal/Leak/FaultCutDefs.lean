@@ -14,8 +14,10 @@ access list `L` (`accBytes`):
 - every EL0-readable byte afterwards holds the value of its last committed write, or its old value
     if none.
 
-The view is virtual (`el0ReadByte?`), so translation-table AF / dirty updates made by the walks are absorbed. A
-successful access is a `MemDoneCut` (`n` = full length; a read has `Wr = []`). An abort (`Error_ExceptionTaken`) is a
+The view is virtual (`el0ReadByte?`), so translation-table AF / dirty updates made by the walks are
+    absorbed. A
+successful access is a `MemDoneCut` (`n` = full length; a read has `Wr = []`). An abort
+    (`Error_ExceptionTaken`) is a
 `MemAbortCut` (`n` < full length). The two are separate: an abort is never inferred from an access
     log. -/
 

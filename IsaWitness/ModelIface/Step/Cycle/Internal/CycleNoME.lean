@@ -89,8 +89,8 @@ theorem thisInstrAddr64_ok (t : State) : (ThisInstrAddr 64 : SailM (BitVec 64)) 
 theorem userFetchAddr_ok (t : State) : ∃ v u, (userFetchAddr : SailM (BitVec 64)) t = .ok v u := by
   unfold userFetchAddr
   simp only [bind, EStateM.bind]
-  split <;> rename_i h <;> simp_all [PreSail.readReg_apply, pure, EStateM.pure, writeReg,
-                                     PreSail.writeReg] <;>
+  split <;> rename_i h <;> simp_all
+      [PreSail.readReg_apply, pure, EStateM.pure, writeReg, PreSail.writeReg] <;>
     first | exact ⟨_, _, thisInstrAddr64_ok _⟩ | skip
   all_goals (split at h <;> simp [EStateM.bind, EStateM.pure, PreSail.readReg_apply] at h)
 
@@ -473,8 +473,7 @@ theorem cycleTry_eq (req : InterruptReq) : cycleTry (real := real) req = (do
     else pure ()) := by
   unfold cycleTry; rfl
 
-/-- **Named obligation `noSError` (L1 #6 P2; not proved, owner: pipeline's User-only closure
-    generator).** From a
+/-- **Named obligation `noSError` (L1 #6 P2; not proved, owner: pipeline's User-only closure generator).** From a
 pre-fetch state, after the cycle draws, the body never throws an SError. True because the only
     thrower,
 `ThrowSError` inside `TakeUnmaskedPhysicalSErrorInterrupts`, never fires with `PSTATE.nRW = 0`

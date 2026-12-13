@@ -47,12 +47,14 @@ theorem unallocatedSysRegAccess_ordinary (read : Bool) (op0 : BitVec 2) (op1 op2
   rcases noId with skip | noId | noId
   all_goals first | have skip := beq_eq_false_iff_ne.mpr noId | skip
   all_goals
-    cases feature : featureAt u.regs .FEAT_TIDCP1 <;> cases enabled : el2At u.regs <;> dsimp only [u] at feature enabled <;>
+    cases feature : featureAt u.regs .FEAT_TIDCP1 <;> cases enabled : el2At u.regs <;> dsimp only
+        [u] at feature enabled <;>
     simp only [AArch64_UnallocatedSysRegAccess, ArmFull.SailME.run, PreSail.PreSailME.run,
       liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.bind, ExceptT.bindCont,
       ExceptT.run, ExceptT.mk, bind, EStateM.bind, Functor.map, EStateM.map, pure, skip,
       EStateM.pure, ExceptT.pure, PreSail.readReg_apply, occLabel_run, hb, lvl, EL0, EL1, EL2, EL3,
-      HaveIDSExt, HaveFeatTIDCP1, feature_run, feature, enabled, el2, reserved, custom, show ((crn == 11#4) || (crn == 15#4)) = false by simp [outside11, outside15], BitVec.reduceBEq,
+      HaveIDSExt, HaveFeatTIDCP1, feature_run, feature, enabled, el2, reserved, custom, show
+          ((crn == 11#4) || (crn == 15#4)) = false by simp [outside11, outside15], BitVec.reduceBEq,
       Bool.and_false, Bool.false_and, Bool.and_true, Bool.true_and, Bool.or_true, Bool.false_or,
       Bool.or_false, Bool.false_eq_true, Bool.true_eq, ↓reduceIte]
   all_goals rfl

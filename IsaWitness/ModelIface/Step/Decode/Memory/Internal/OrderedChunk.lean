@@ -28,7 +28,8 @@ private theorem orderedAtomicChoice (va : BitVec 64) (ad : AddressDescriptor)
     (aligned pair seed : Bool) (s : State)
         (ordered : (acc.exclusive || acc.atomicop || acc.acqsc || acc.acqpc || acc.relsc) = true)
     (noLs64 : acc.ls64 = false) (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
-    NormalOrTaken (transferAtomic va ad acc aligned pair seed) s (fun v t => v = true ∧ Frame s t) :=
+    NormalOrTaken (transferAtomic va ad acc aligned pair seed) s
+        (fun v t => v = true ∧ Frame s t) :=
       by
   unfold transferAtomic
   simp only [ordered, ite_true]
@@ -44,9 +45,8 @@ private theorem orderedAtomicChoice (va : BitVec 64) (ad : AddressDescriptor)
       cases permit
       · simp only [Bool.not_false, ite_true, pure_bind]
         obtain ⟨final, taken⟩ := alignmentAbort_taken acc va noLs64 (entry cut frame.1)
-        exact .inr ⟨final,
-                    by rw [← bind_assoc]
-                    exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
+        exact .inr
+            ⟨final, by rw [← bind_assoc]; exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
       · exact Or.inl ⟨true, cut, rfl, rfl, frame⟩
     · exact Or.inl ⟨true, s, rfl, rfl, Frame.refl s⟩
 
@@ -77,8 +77,8 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     (fun _ _ f => f))) fun initial v entry => ?_
   have J := inScope_same_regs_mem I entry.1 entry.2.1
   have hmem : memOf v = memOf s := by unfold memOf; rw [entry.2.1]
-  have lse : HaveLSE2Ext () v = .ok true v :=
-    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.lse2]
+  have lse : HaveLSE2Ext () v = .ok true v := by unfold HaveLSE2Ext; rw
+      [Exception.isFeatureImplemented_run, entry.1, M.lse2]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (⟨true, v, lse, rfl,
       rfl⟩ : Runs (HaveLSE2Ext ()) v (fun b t => b = true ∧ t = v))) fun _ t enabled => ?_
@@ -90,8 +90,8 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     unfold AllInAlignedQuantity
     rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ v = .ok () v by rw [le]; rfl)]
     exact congrArg (fun b => EStateM.Result.ok b v) quantity
-  have mte : HaveMTE2Ext () v = .ok false v :=
-    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
+  have mte : HaveMTE2Ext () v = .ok false v := by unfold HaveMTE2Ext; rw
+      [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
   -- The three prefixes read the quantity, MTE enable, and translation in sequence.
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.bind ⟨true, v, allIn,
@@ -100,7 +100,7 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.bind ⟨false, v, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
       Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) v
-        (fun b t => b = false ∧ t = v)))
+          (fun b t => b = false ∧ t = v)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
@@ -133,8 +133,8 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
                               ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
-    by
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated =
+      .ok false translated := by
     rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
                   [HaveMTE2Ext, feature_run, noTags])]
     rfl
@@ -162,8 +162,8 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS) (fun _ _ f => f))) fun initStatus ready
     statusDraw => ?_
   have whole := walkS.then_frame ((atomicDraw.trans atomicFrame).trans statusDraw)
-  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false :=
-    by rw [actualPA]; exact regular
+  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false := by rw [actualPA];
+      exact regular
   have actualPresent : ∀ i < n, ∃ b, ready.mem.get? (ad.paddress.address.toNat + i) = some b := by
     rw [whole.2.1, actualPA]
     exact fun i hi => Option.isSome_iff_exists.mp (present i hi)
@@ -202,8 +202,8 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.assert (s := s) (P := fun _ t => t = s) sizeOk rfl)) fun _ t same => ?_
   subst t
-  have lse : HaveLSE2Ext () s = .ok true s :=
-    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, M.lse2]
+  have lse : HaveLSE2Ext () s = .ok true s := by unfold HaveLSE2Ext; rw
+      [Exception.isFeatureImplemented_run, M.lse2]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (⟨true, s, lse, rfl,
       rfl⟩ : Runs (HaveLSE2Ext ()) s (fun b t => b = true ∧ t = s))) fun _ t enabled => ?_
@@ -219,12 +219,12 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     (Runs.bind ⟨true, s, allIn,
                 Runs.assert rfl rfl⟩ : Runs _ s (fun _ t => t = s))) fun _ t same => ?_
   subst t
-  have mte : HaveMTE2Ext () s = .ok false s :=
-    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, M.noMTE2]
+  have mte : HaveMTE2Ext () s = .ok false s := by unfold HaveMTE2Ext; rw
+      [Exception.isFeatureImplemented_run, M.noMTE2]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.bind ⟨false, s, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
       Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) s
-        (fun b t => b = false ∧ t = s)))
+          (fun b t => b = false ∧ t = s)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
@@ -253,8 +253,8 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
                               ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
-    by
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated =
+      .ok false translated := by
     rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
                   [HaveMTE2Ext, feature_run, noTags])]
     rfl
@@ -290,8 +290,10 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
       ad.paddress.address.toNat >>> 16 ≠ UART_BASE.toNat := by
     unfold isMMIO at outside
     simpa only [Bool.or_eq_false_iff, beq_eq_false_iff_ne] using outside
-  have gic : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)).toNat = GIC_BASE.toNat := by decide
-  have uart : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)).toNat = UART_BASE.toNat := by decide
+  have gic : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)).toNat =
+      GIC_BASE.toNat := by decide
+  have uart : (Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)).toNat =
+      UART_BASE.toNat := by decide
   have notGic := slice_ne ad.paddress.address _ (by rw [gic]; exact address.1)
   have notUart := slice_ne ad.paddress.address _ (by rw [uart]; exact address.2)
   refine normalOrTaken_bind (normalOrTaken_of_run (physMemWrite_run ad n acc _ chosen
@@ -336,8 +338,8 @@ theorem atomicReadChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     intro selected member
     rw [singleton, List.mem_singleton] at member
     subst selected
-    obtain ⟨ram, bound, bytes⟩ :=
-      backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
+    obtain ⟨ram, bound, bytes⟩ := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa
+        attrs ng gp outcome
     exact ⟨pa, attrs, ng, gp, outcome, ram, bound,
            fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
   · exact .inr

@@ -16,7 +16,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 Models `execute_aarch64_instrs_memory_exclusive_pair` for `pair = true`, `MemOp_LOAD`, `elsize ∈
     {32, 64}`:
 * `Unpredictable_LDPOVERLAP` (`Rt = Rt2`, site `1197`) before `__ArmCertEndOfDecode ()`.
-* `sz = 1` (`datasize = 128`) with `rt_unknown = true`: `.call (fun _ => .defect .ldxpOverlap128)` (`ModelDefect`).
+* `sz = 1` (`datasize = 128`) with `rt_unknown = true`: `.call (fun _ => .defect .ldxpOverlap128)`
+    (`ModelDefect`).
 * `sz = 0` (`elsize = 32`) with `rt_unknown = false`: `Mem_read addr 8 acc` + `BigEndian`
     (`bigEndProg`, using
   `setExcl_bigEndCfg` + `UserView.memRead_readCfg`).

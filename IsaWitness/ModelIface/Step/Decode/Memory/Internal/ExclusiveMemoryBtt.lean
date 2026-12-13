@@ -131,9 +131,9 @@ private theorem exclusiveStoreDecodeBtt {F real : Type} [SailReal real] {form : 
       step.user.aarch64 ?_
   dsimp only
   refine exclusiveCuBtt _ rnUnknown flag _ afterRt (rtRegs ▸ decodedFeature)
-    (fun t same => taken t (same.trans rtRegs)) (by unfold AtEL0; rw [rtRegs]; exact
-                                                 ⟨step.user.el0,
-                                                  step.btt⟩) (rtRegs.symm ▸ step.user.aarch64) ?_
+    (fun t same => taken t (same.trans rtRegs))
+        (by unfold AtEL0; rw [rtRegs]; exact ⟨step.user.el0, step.btt⟩)
+            (rtRegs.symm ▸ step.user.aarch64) ?_
   dsimp only
   have same := endRegs.trans rtRegs
   have ctl : AtEL0 cut := by unfold AtEL0; rw [same]; exact ⟨step.user.el0, step.btt⟩

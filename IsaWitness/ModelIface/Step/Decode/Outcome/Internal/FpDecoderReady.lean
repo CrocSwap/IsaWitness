@@ -148,7 +148,8 @@ theorem advSimdOutcome_of_fpOutcome (s : State)
   have access := checkAdvSimd_run .done s cfg.el0 cfg.noAArch32Above cfg.aa64el0
   rw [checkAdvSimd, ← checkFpen_run _ s cfg.el0 cfg.noAArch32Above cfg.aa64el0] at access
   have same : AArch64_CheckFPAdvSIMDEnabled () s = AArch64_CheckFPEnabled () s := by
-    cases actual : AArch64_CheckFPAdvSIMDEnabled () s <;> cases checked : AArch64_CheckFPEnabled () s
+    cases actual : AArch64_CheckFPAdvSIMDEnabled () s <;> cases checked : AArch64_CheckFPEnabled ()
+        s
     all_goals
       first
         | simp only [EStateM.bind, actual, checked, Prog.run_done] at access; exact access

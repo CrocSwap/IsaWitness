@@ -43,8 +43,7 @@ local macro "interrupt_entry_steps" : tactic => `(tactic| repeat' (first
   | (ev_head ArmFull.undefined_int_at; exact pe_undefInt _ _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.logEvent; exact pe_logEvent _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact pe_read _)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg;
-     exact pe_write _ _ (fun _ => rfl) (fun _ => rfl))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact pe_write _ _ (fun _ => rfl) (fun _ => rfl))
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact pe_occLabel_pre _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.chooseAt; exact pe_chooseAt _ _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.undefined_bitvector_at; exact pe_undefBV _ _)

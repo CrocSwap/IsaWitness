@@ -275,7 +275,8 @@ theorem fetchTranslate_of_equiv (equiv : TranslateEquiv) (s : State) (va : BitVe
       change (okGuarded r).getD false = gp
       simp only [okGuarded, one, Option.getD_some]
     obtain ⟨level, addr, leaf, tab, reached, bit⟩ :=
-      translate_ok_gp c (memOf s) fetchAccess va _ (by rw [one]; exact List.mem_singleton_self _) _ _ _ _ rfl
+      translate_ok_gp c (memOf s) fetchAccess va _ (by rw [one]; exact List.mem_singleton_self _) _
+          _ _ _ rfl
     have hRegs : t.regs = Register.InGuardedPage.set (fetchGuarded s va) s.regs := by
       unfold RegsAfter at regs
       rw [fetch] at regs

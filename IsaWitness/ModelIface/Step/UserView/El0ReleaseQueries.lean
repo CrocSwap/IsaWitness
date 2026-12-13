@@ -70,8 +70,8 @@ theorem el0_scope_debug {s : State} (u : Debug.UserCtx s) (off : Debug.Off s)
     congrArg (·.2.2.1) frame, congrArg (·.2.2.2) frame⟩
   obtain ⟨w, answer, hde, _, _⟩ := off.noHalt.edscr
   obtain ⟨_, read, _⟩ := answer t same
-  cases b <;> simp [HaltOnBreakpointOrWatchpoint, runVal, bind, EStateM.bind, allowed, read, hde,
-                    pure, EStateM.pure]
+  cases b <;> simp
+      [HaltOnBreakpointOrWatchpoint, runVal, bind, EStateM.bind, allowed, read, hde, pure, EStateM.pure]
 
 /-- The actual descriptor returned for the fetch contains all the plain access fields. -/
 theorem el0_fetch_descriptor {s : State} (u : Debug.UserCtx s)

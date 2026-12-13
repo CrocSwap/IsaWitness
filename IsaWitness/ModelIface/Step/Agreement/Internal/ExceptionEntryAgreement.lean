@@ -187,12 +187,8 @@ private theorem takeExceptionSource_agreement {V : List Loc}
         | exact checkpointRead_agree tx hr
         | exact agree_b64 hr .SCR_EL3 scr
         | exact agree_b64 hr .HCR_EL2 hcr)
-    | (ev_head ArmFull.writeReg; first
-        | exact writePstate_agreement _
-        | exact entryBType_agreement _)
-    | (ev_head PreSail.writeReg; first
-        | exact writePstate_agreement _
-        | exact entryBType_agreement _)
+    | (ev_head ArmFull.writeReg; first | exact writePstate_agreement _ | exact entryBType_agreement _)
+    | (ev_head PreSail.writeReg; first | exact writePstate_agreement _ | exact entryBType_agreement _)
     | (ev_head ArmFull.assert; exact assert_agreement _ _)
     | (ev_head undefined_bool_at; exact c.chooseAt .bool _)
     | ev_unfold_head

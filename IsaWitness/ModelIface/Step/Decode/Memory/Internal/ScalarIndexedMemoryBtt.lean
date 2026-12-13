@@ -97,7 +97,8 @@ private theorem loadIndexOverlap_btt (b overlap : Bool) (body : Bool → Bool �
       · exact eodProgram_keepsBtt b nopProg cut flag bti hCut aCut (fun _ => ⟨fun hb => hb, by first
           | trivial
           | rfl⟩)
-      · exact eodProgram_keepsBtt b undefProg cut flag bti hCut aCut (fun _ => ⟨fun hb => hb, by first
+      · exact eodProgram_keepsBtt b undefProg cut flag bti hCut aCut
+          (fun _ => ⟨fun hb => hb, by first
           | trivial
           | rfl⟩)
       · exact runBody true true
@@ -150,7 +151,8 @@ private theorem storeIndexOverlap_btt (b overlap : Bool) (body : Bool → Prog) 
       · exact eodProgram_keepsBtt b nopProg cut flag bti hCut aCut (fun _ => ⟨fun hb => hb, by first
           | trivial
           | rfl⟩)
-      · exact eodProgram_keepsBtt b undefProg cut flag bti hCut aCut (fun _ => ⟨fun hb => hb, by first
+      · exact eodProgram_keepsBtt b undefProg cut flag bti hCut aCut
+          (fun _ => ⟨fun hb => hb, by first
           | trivial
           | rfl⟩)
       · exact runBody true

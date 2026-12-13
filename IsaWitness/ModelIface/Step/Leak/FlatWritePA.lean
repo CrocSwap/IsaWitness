@@ -10,8 +10,8 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatCore
 
 Decision 287 restricts `El0PAInjOn` to owned writable VAs whose EL0 *write* translation succeeds
     (`el0WritePA?`,
-the write twin of `el0ReadPA?`). `memCallFlatV1` asks for `El0PAInjOn s
-(fun va => va.toNat ∈ accVAs true c)`;
+the write twin of `el0ReadPA?`). `memCallFlatV1` asks for `El0PAInjOn s (fun va => va.toNat ∈ accVAs
+    true c)`;
 `el0WritePA_of_ready` shows every VA in that set has a successful EL0 write translation, so the
     restricted premise
 covers it once the VA is also owned writable (an L4/L6 fact).

@@ -272,8 +272,8 @@ theorem checkedBindWhen {α β : Type} {first : SailM α} {next : α → SailM �
       read pa (by rw [List.flatMap_append]; exact List.mem_append_left _ hit)
     obtain ⟨rfl, sameFirst, afterFirst⟩ := h.2 views sFirst tFirst e₁ e₂ readsFirst
     have readsSecond : ReadsAgree s' t' l₂ := fun pa hit =>
-      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _
-                                     hit))
+      afterFirst.memory pa
+          (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _ hit))
     obtain ⟨result, sameSecond, afterSecond⟩ :=
       (k c (project sFirst)).2 afterFirst.pair sSecond tSecond e₃ e₄ readsSecond
     refine ⟨result, ?_, afterSecond.pair,
@@ -334,8 +334,8 @@ theorem scopedBindWhen {α β : Type} {scope : State → Prop} {first : SailM α
       read pa (by rw [List.flatMap_append]; exact List.mem_append_left _ hit)
     obtain ⟨rfl, sameFirst, afterFirst⟩ := h.2 scS scT views sFirst tFirst e₁ e₂ readsFirst
     have readsSecond : ReadsAgree s' t' l₂ := fun pa hit =>
-      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _
-                                     hit))
+      afterFirst.memory pa
+          (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _ hit))
     obtain ⟨result, sameSecond, afterSecond⟩ :=
       (k c canReach).2 scS' scT' afterFirst.pair sSecond tSecond e₃ e₄ readsSecond
     refine ⟨result, ?_, afterSecond.pair,

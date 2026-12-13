@@ -108,7 +108,7 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
   have lrcpc : HaveLRCPC3Ext () begin = .ok (featureAt begin.regs .FEAT_LRCPC3) begin := by
     rw [HaveLRCPC3Ext, feature_run]
   have lowFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin :=
-    by
+      by
     rw [bind_okS lrcpc]
     rfl
   simp only [Bool.and_false]
@@ -121,7 +121,8 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
   simp only [Bool.false_eq_true, ite_false]
   refine normalOrTaken_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ after finalRegs => ?_
   · refine normalOrTaken_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ finish sameRegs => ?_
-    · refine normalOrTaken_bind (normalOrTaken_map _ (first begin ready)) fun low midway lowPost => ?_
+    · refine normalOrTaken_bind (normalOrTaken_map _ (first begin ready)) fun low midway lowPost =>
+        ?_
       obtain ⟨_, _, midRegs, stable⟩ := lowPost
       refine normalOrTaken_bind (normalOrTaken_map _ (second midway midRegs stable)) fun high finish
           highPost => ?_
@@ -205,8 +206,7 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
-                  rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
     rw [quantityFalse]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run
@@ -358,8 +358,7 @@ private theorem storeHalf_normal_or_fault {s : State} {va : BitVec 64} {acc : Ac
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome,
-             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     obtain ⟨v, t, actual, post⟩ := storeSingle_run true value scope store memory.lse2 memory.noMTE2
       width quantity chunks
     exact Or.inl ⟨v, t, actual, by simpa only [castWidth_eq_cast (Nat.mul_comm _ _)] using post⟩
