@@ -5,6 +5,7 @@ public import IsaWitness.ModelIface.Arch.Export.C3
 public import IsaWitness.Cycle.Export.S7
 public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
+public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 
@@ -46,20 +47,6 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 (no export yet). -/
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.SpePre.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]

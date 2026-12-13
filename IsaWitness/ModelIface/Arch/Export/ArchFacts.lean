@@ -156,6 +156,10 @@ public section
 discharge the `ModelFacts.*` hypotheses of Arch and Step.
 -/
 
+-- (l4-fidelity, D821) own namespace: the anonymous instances here and in Core.Export.ModelFacts
+-- were both auto-named `instFacts_N` at the root, so Release could not import both.
+namespace IsaWitness.Export.ArchFacts
+
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Census.C27bSelect.Facts where
   modelSelectStep_eq := @IsaWitness.Std.Census.modelSelectStep_eq hMF
@@ -1009,3 +1013,5 @@ IsaWitness.ModelIface.Arch.ArchFacts.ForStep where
   Translate_Internal_Wf := inferInstance
   Translate_Internal_WpDet := inferInstance
   Translate_Proof_FetchPhysical := inferInstance
+
+end IsaWitness.Export.ArchFacts
