@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import ArmFull
 public import IsaWitness.ModelIface.Core.Interface.Roots
 
@@ -7,6 +8,8 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 @[expose] public noncomputable section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Std.Translate
+open IsaWitness.Std.Mem
 
 namespace IsaWitness.Std.Mem.Store
 

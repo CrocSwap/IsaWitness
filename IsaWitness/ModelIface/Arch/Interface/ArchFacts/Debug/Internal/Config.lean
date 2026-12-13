@@ -32,7 +32,10 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   edeccr_answers : ∀ (s : State),
       Answers (EDECCR_read ()) s (BitVec.slice (Register.OSECCR_EL1.get s.regs) 0 32)
   edscrHaltFields : ∀ (raw : BitVec 32) (channel : BitVec 2),
-      let view
+      let view := Sail.BitVec.updateSubrange raw 30 29 channel
+      _get_EDSCR_Type_HDE view = _get_EDSCR_Type_HDE raw ∧
+      _get_EDSCR_Type_TDA view = _get_EDSCR_Type_TDA raw ∧
+      _get_EDSCR_Type_STATUS view = _get_EDSCR_Type_STATUS raw
   edscr_answers : ∀ (s : State),
       Answers (EDSCR_read ()) s (Exception.edscrB s.regs)
 end IsaWitness.Std.Debug

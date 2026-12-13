@@ -17,10 +17,6 @@ set_option autoImplicit false
 namespace IsaWitness.Std.Mem.Store
 
 
-/-- The physical address and data read after a successful translation. -/
-def PhysicalReadPost {n : Nat} (s : State) (pa : Nat) (v : BitVec (n * 8)) (t : State) : Prop :=
-  DataReadFrame s t ∧
-    ∀ i < n, s.mem.get? (pa + i) = some (v.extractLsb' (8 * i) 8)
 
 
 
