@@ -3,12 +3,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr
+public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.OpenInst
 public section
 /-!
 # IsaWitness.ModelIface.Arch.Export.IgpCongr
 
-[X], D875: ships the `Arch.Translate.Internal.IgpCongr` chain (parameterised by `OpenIgp`) so its
-modules are in the shipped cone (C14) while downstream consumers (`L2.Igp`, `TopAddr`,
-`TranslateFault`) are wired onto `OpenIgp`.
+[X], D875: ships the `Arch.Translate.Internal.IgpCongr` chain together with `OpenInst`
+(discharging all three `OpenIgp` fields with no open assumptions).
 -/
 end
