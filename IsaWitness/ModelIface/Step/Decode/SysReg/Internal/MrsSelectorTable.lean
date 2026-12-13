@@ -40,7 +40,8 @@ private theorem discard (m : SailM Unit) : (m >>= fun _ => pure ()) = m := by
   | error e t => simp [Bind.bind, EStateM.bind, h]
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
-theorem selectFirst_resume {α : Type} (xs : List (Bool × α)) (run : α → SailM Unit) (rest : SailM Unit) :
+theorem selectFirst_resume {α : Type} (xs : List (Bool × α)) (run : α → SailM Unit)
+    (rest : SailM Unit) :
     (do let next ← selectFirst xs (fun h => run h >>= fun _ => pure false) (pure true)
         if next then rest else pure ()) = selectFirst xs run rest := by
   induction xs with
