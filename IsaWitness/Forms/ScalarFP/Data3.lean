@@ -1382,7 +1382,7 @@ theorem finiteDenormal_nonzero {width : Nat} (fraction : BitVec width) (exponent
     have eq : fraction = 0 := BitVec.eq_of_toNat_eq (by simpa using same)
     subst fraction
     apply nonzero
-    simp [RegGet.IsZero_def, RegGet.BitVec_length_def]
+    simp [RegGet.IsZero_def]
   have fractionPos : Model.SailReal.lt (Model.SailReal.zero : R) (Model.to_real fraction.toNat) =
       true :=
     ofInt_lt_of_lt (by omega)

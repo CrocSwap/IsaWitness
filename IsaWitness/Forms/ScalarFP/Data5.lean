@@ -563,14 +563,12 @@ theorem unpackBits_returns (fmt : Format) (fpval : BitVec fmt.bits) (fpcr : BitV
   iterate 3 (apply Effects.ensures_seq; intro)
   refine Effects.returns_bind (p := fun p => checkedOperand (p.1, p.2.2)) ?_ ?_
   · cases fmt
-    · simp (config := {decide := true}) only [Format.bits, RegGet.BitVec_length_def,
-        BitVec.reduceBEq,
+    · simp (config := {decide := true}) only [Format.bits, BitVec.reduceBEq,
         Bool.not_false, Bool.true_and, Bool.true_eq, ↓reduceIte]
       apply Effects.ensures_pure
       apply bounds16
     all_goals
-      simp (config := {decide := true}) only [Format.bits, RegGet.BitVec_length_def,
-          BitVec.reduceBEq,
+      simp (config := {decide := true}) only [Format.bits, BitVec.reduceBEq,
         Bool.not_false, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or,
         Bool.true_eq, Bool.false_eq_true, ↓reduceIte]
     · iterate 2 (apply Effects.ensures_seq; intro)

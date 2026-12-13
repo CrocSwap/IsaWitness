@@ -255,10 +255,11 @@ theorem right_stops (input : Int × R) (limit fuel : Nat) (fits : limit < fuel)
   apply iterateWhile_terminates _ _ _ limit _ fits
   have positive := twoPower_pos (R := R) limit
   have order := mul_lt_mul_left upper (inv_pos positive)
+  have h1 : ∀ x : R, Model.SailReal.mul Model.SailReal.one x = x := fun x =>
+    (Model.SailReal.Laws.mul_comm _ _).trans (Model.SailReal.Laws.mul_one x)
   rw [twoPower_succ, ← Model.SailReal.Laws.mul_assoc, Model.SailReal.Laws.mul_comm
       (Model.SailReal.inv (twoPower limit)) (twoPower limit),
-    Model.SailReal.Laws.mul_inv _ (pos_ne_zero positive), Model.SailReal.Laws.mul_comm
-        RegGet.SailReal_one_def, Model.SailReal.Laws.mul_one,
+    Model.SailReal.Laws.mul_inv _ (pos_ne_zero positive), h1,
     Model.SailReal.Laws.mul_comm (Model.SailReal.inv (twoPower limit))] at order
   change Model.SailReal.le (Model.SailReal.ofInt 2) (iterate rightAdvance limit input).2 = false
   rw [iterate_right]
