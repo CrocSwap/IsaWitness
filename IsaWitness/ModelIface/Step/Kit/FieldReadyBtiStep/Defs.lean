@@ -19,12 +19,15 @@ public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Base.Interface.FormClass
 public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.RangedBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.ReadyBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
