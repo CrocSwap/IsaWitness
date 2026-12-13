@@ -31,6 +31,17 @@ verdict() { # result, detail
     "$(( $(date +%s) - t0 ))" "$2" "$NOTE" >> "$LANDLOG"
   echo "land.sh: $1 $CAND (rewrite $(git rev-parse --short HEAD)) $2"
 }
+# A candidate that touches the model, the vendored Sail library, a lakefile or the toolchain rebuilds a large
+# cone (up to the whole model, all 20 cores): it lands only inside a launch-1 window of windows.tsv (D598).
+WINDOWS=/home/doug/fleet/sprint/rewrite/windows.tsv
+if ! git diff --quiet "$OLD" "$NEW" -- model vendor lakefile.toml lake-manifest.json lean-toolchain; then
+  now=$(date -u +%s)
+  inwin=$(awk -F'\t' -v now="$now" 'NR > 1 && $4 == "launch-1" {
+      cmd = "date -u -d " $1 " +%s"; cmd | getline a; close(cmd)
+      cmd = "date -u -d " $2 " +%s"; cmd | getline b; close(cmd)
+      if (now >= a && now < b) print "yes" }' "$WINDOWS" | head -1)
+  [ "$inwin" = yes ] || { verdict REJECTED "touches model/vendor/lakefile/toolchain: needs a launch-1 window in $WINDOWS"; exit 1; }
+fi
 # Rule 4: the checks change only by a land of the check tool, from its owner.
 if ! git diff --quiet "$OLD" "$NEW" -- tools/checks; then
   others=$(git log --format=%an "$OLD..$NEW" -- tools/checks | grep -vx "$OWNER" | sort -u | tr '\n' ' ')

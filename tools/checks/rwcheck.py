@@ -592,11 +592,13 @@ def signed_check(repo, ref, tree, found, v, facts):
         if table.get(f[0], f[1]) != f[1]:
             v["C10 signed"].append(f"{NAMEMAP}: {f[0]} mapped twice")
         table[f[0]] = f[1]
-    sums = {}
-    for line in (show(repo, ref, SIGNED_SUMS) or "").splitlines():
-        f = line.split()
-        if len(f) == 2:
-            sums["docs/statements/" + f[1].lstrip("*")] = f[0]
+    sums = {}                                         # every signed set's manifest, relative to its directory
+    for manifest in sorted(p for p in tree.files if p.startswith("docs/statements/") and p.endswith("/SHA256SUMS")):
+        base_dir = manifest[: -len("SHA256SUMS")]
+        for line in (show(repo, ref, manifest) or "").splitlines():
+            f = line.split()
+            if len(f) == 2:
+                sums[base_dir + f[1].lstrip("*")] = f[0]
     norm = lambda t: " ".join(t.split())
 
     def rename(item):
@@ -627,7 +629,7 @@ def signed_check(repo, ref, tree, found, v, facts):
         actual = hashlib.sha256(blob).hexdigest()
         signed = sums.get(path) or (sums.get(path[:-4]) if path.endswith(".lean.txt") else None)   # a .lean kept as .lean.txt
         if actual != digest or signed != actual:
-            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET} or {SIGNED_SUMS}")
+            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET} or its directory's SHA256SUMS")
         if not module:
             continue                                  # not stated yet: only the text and its checksum are pinned
         if module not in stating:
