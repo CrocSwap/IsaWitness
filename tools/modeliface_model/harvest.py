@@ -36,7 +36,11 @@ for b in branches:
     files = [f for f in files if git("cat-file", "-t", f"{b}:{f}").strip() == "blob"] if files else []
     n0 = len(found)
     for f in files:
-        for t in tokens_of(git("show", f"{b}:{f}")):
+        toks = tokens_of(git("show", f"{b}:{f}"))
+        for pre in ("IsaWitness.ModelIface.Core.Model.", "IsaWitness.ModelIface.Model.", "ModelIface.Model.",
+                    "Core.Model.", "Model."):          # spellings through the re-export (launch-1 C9 note)
+            toks |= {t[len(pre):] for t in toks if t.startswith(pre)}
+        for t in toks:
             for src in roots:
                 if t.startswith(src + ".") and t in names:
                     found.add(t)

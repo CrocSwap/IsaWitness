@@ -1,9 +1,9 @@
-# cycle/phaseB c55559edaf1: 11 [F] files, +134 names
-# base/lanec 8fbfdf89d31: 11 [F] files, +904 names
-# forms/ct1 43edc0951cc: 1 [F] files, +0 names
-# l6-2/userview f333362b7fc: 2 [F] files, +42 names
-# arch/phaseB 1b713e6b1e9: 23 [F] files, +452 names
-# extra m44_forms_ct1_model5.txt: +504 names
+# cycle/phaseB f3d01379b3f: 12 [F] files, +144 names
+# base/lanec 7d58c5c16e1: 11 [F] files, +903 names
+# forms/ct1 2c43cb30fa7: 2 [F] files, +130 names
+# l6-2/userview 7e5691a80e7: 2 [F] files, +23 names
+# arch/phaseB 72bc4c62a5d: 21 [F] files, +444 names
+# extra m44_forms_ct1_model5.txt: +421 names
 ArmFull.AccessDescriptor
 ArmFull.AccessDescriptor.a32lsmd
 ArmFull.AccessDescriptor.acctype
@@ -51,6 +51,9 @@ ArmFull.Bank_BitVec_32._EDSCR
 ArmFull.Bank_BitVec_64
 ArmFull.Bank_BitVec_64.ACCDATA_EL1
 ArmFull.Bank_BitVec_64.DBGPRCR_EL1
+ArmFull.Bank_BitVec_64.ELR_EL1
+ArmFull.Bank_BitVec_64.ELR_EL2
+ArmFull.Bank_BitVec_64.ELR_EL3
 ArmFull.Bank_BitVec_64.GCSCRE0_EL1
 ArmFull.Bank_BitVec_64.GCSPR_EL0
 ArmFull.Bank_BitVec_64.HCRX_EL2
@@ -75,8 +78,13 @@ ArmFull.Bank_BitVec_64.SCR_EL3
 ArmFull.Bank_BitVec_64.SCTLR_EL1
 ArmFull.Bank_BitVec_64.SCTLR_EL2
 ArmFull.Bank_BitVec_64.SPESampleEvents
+ArmFull.Bank_BitVec_64.SPSR_EL1
+ArmFull.Bank_BitVec_64.SPSR_EL2
+ArmFull.Bank_BitVec_64.SPSR_EL3
 ArmFull.Bank_BitVec_64.TCR_EL1
 ArmFull.Bank_BitVec_64.TCR_EL2
+ArmFull.Bank_BitVec_64.TPIDRRO_EL0
+ArmFull.Bank_BitVec_64.TPIDR_EL0
 ArmFull.Bank_BitVec_64.ZCR_EL1
 ArmFull.Bank_BitVec_64.ZCR_EL2
 ArmFull.Bank_BitVec_64.ZCR_EL3
@@ -89,6 +97,7 @@ ArmFull.Bank_Bool.SPESampleInFlight
 ArmFull.Bank_Bool.SPESampleSubclassValid
 ArmFull.Bank_Bool.__isb_is_branch
 ArmFull.Bank_Int
+ArmFull.Bank_Int.SEE
 ArmFull.Bank_Int.__max_implemented_smeveclen
 ArmFull.Bank_Int.__max_implemented_sveveclen
 ArmFull.Bank_Signal
@@ -180,6 +189,8 @@ ArmFull.Fault
 ArmFull.Fault.Fault_None
 ArmFull.Feature
 ArmFull.Feature.FEAT_AA32EL0
+ArmFull.Feature.FEAT_AA64EL2
+ArmFull.Feature.FEAT_AA64EL3
 ArmFull.Feature.FEAT_AES
 ArmFull.Feature.FEAT_AFP
 ArmFull.Feature.FEAT_BRBE
@@ -214,6 +225,7 @@ ArmFull.Feature.FEAT_RAS
 ArmFull.Feature.FEAT_RDM
 ArmFull.Feature.FEAT_RME
 ArmFull.Feature.FEAT_SB
+ArmFull.Feature.FEAT_SEL2
 ArmFull.Feature.FEAT_SHA1
 ArmFull.Feature.FEAT_SHA256
 ArmFull.Feature.FEAT_SHA3
@@ -1677,6 +1689,9 @@ ArmFull.Register.FPCR
 ArmFull.Register.FPSR
 ArmFull.Register.FeatureImpl
 ArmFull.Register.GCSCRE0_EL1
+ArmFull.Register.GCSCR_EL1
+ArmFull.Register.GCSCR_EL2
+ArmFull.Register.GCSCR_EL3
 ArmFull.Register.GCSPR_EL0
 ArmFull.Register.GPCCR_EL3
 ArmFull.Register.HCRX_EL2
@@ -1732,6 +1747,7 @@ ArmFull.Register.PMCCNTR_EL0
 ArmFull.Register.PMCNTENSET_EL0
 ArmFull.Register.PMCR_EL0
 ArmFull.Register.PMEVCNTR_EL0
+ArmFull.Register.PMEVCNTSVR_EL1
 ArmFull.Register.PMICNTR_EL0
 ArmFull.Register.PMOVSCLR_EL0
 ArmFull.Register.PMOVSSET_EL0
@@ -1740,9 +1756,11 @@ ArmFull.Register.PMSCR_EL2
 ArmFull.Register.PMSELR_EL0
 ArmFull.Register.PMSWINC_EL0
 ArmFull.Register.PMUEventAccumulator
+ArmFull.Register.PMULastThresholdValue
 ArmFull.Register.PMUSERENR_EL0
 ArmFull.Register.PMXEVCNTR_EL0
 ArmFull.Register.PSTATE
+ArmFull.Register.PhysicalCount
 ArmFull.Register.R0
 ArmFull.Register.R1
 ArmFull.Register.R10
@@ -1809,6 +1827,9 @@ ArmFull.Register.SPSR_EL1
 ArmFull.Register.SPSR_EL2
 ArmFull.Register.SPSR_EL3
 ArmFull.Register.SP_EL0
+ArmFull.Register.SP_EL1
+ArmFull.Register.SP_EL2
+ArmFull.Register.SP_EL3
 ArmFull.Register.ShouldAdvanceIT
 ArmFull.Register.ShouldAdvanceSS
 ArmFull.Register.TCR2_EL1
@@ -1826,6 +1847,9 @@ ArmFull.Register.TTBR0_S
 ArmFull.Register.TTBR1_EL2
 ArmFull.Register.TTBR1_NS
 ArmFull.Register.TTBR1_S
+ArmFull.Register.VBAR_EL1
+ArmFull.Register.VBAR_EL2
+ArmFull.Register.VBAR_EL3
 ArmFull.Register.VariantImplemented
 ArmFull.Register.ZCR_EL1
 ArmFull.Register.ZCR_EL2
@@ -1837,14 +1861,18 @@ ArmFull.Register._FFR
 ArmFull.Register._HCR
 ArmFull.Register._MPAM1_EL1
 ArmFull.Register._MPAM3_EL3
+ArmFull.Register._P
 ArmFull.Register._PC
 ArmFull.Register._TTBR0_EL1
 ArmFull.Register._TTBR0_EL2
 ArmFull.Register._TTBR1_EL1
+ArmFull.Register._Z
 ArmFull.Register._ZA
+ArmFull.Register._ZT0
 ArmFull.Register.__BranchTaken
 ArmFull.Register.__ExclusiveMonitorSet
 ArmFull.Register.__InstructionStep
+ArmFull.Register.__SPE_LFSR
 ArmFull.Register.__ThisInstr
 ArmFull.Register.__ThisInstrEnc
 ArmFull.Register.__block_bbm_implemented
@@ -1857,6 +1885,7 @@ ArmFull.Register.__last_branch_valid
 ArmFull.Register.__last_cycle_count
 ArmFull.Register.__max_implemented_smeveclen
 ArmFull.Register.__max_implemented_sveveclen
+ArmFull.Register.__mpam_vpmr_max
 ArmFull.Register.__num_ctx_breakpoints
 ArmFull.Register.__supported_pa_size
 ArmFull.Register.__tlb_enabled
