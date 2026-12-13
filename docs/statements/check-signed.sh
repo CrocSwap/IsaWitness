@@ -1,8 +1,11 @@
 #!/bin/sh
-# Verify docs/statements against the signed manifest SHA256SUMS (Doug D593; new-card/*.lean are stored as
-# *.lean.txt) and the pinned vocabulary texts pinned/<v10 path>.txt against PINNED.txt (IsaWitness 952f4b71395).
+# Verify docs/statements against the signed manifests: SHA256SUMS (Doug D593) and l2/SHA256SUMS (Doug D613).
+# A signed *.lean file is stored as *.lean.txt (a .lean under docs/ would be a module in no namespace, C2).
+# Also checks the pinned vocabulary texts pinned/<v10 path>.txt against PINNED.txt (IsaWitness 952f4b71395).
 cd "$(dirname "$0")" || exit 2
-sed -e 's/ /  /' -e 's#\(new-card/[A-Za-z0-9]*\.lean\)$#\1.txt#' SHA256SUMS | sha256sum -c --quiet || exit 1
-echo "signed set verifies ($(wc -l < SHA256SUMS) files)"
+for d in . l2; do
+  (cd "$d" && sed -e 's/ /  /' -e 's#\(\.lean\)$#\1.txt#' SHA256SUMS | sha256sum -c --quiet) || exit 1
+  echo "signed set $d verifies ($(wc -l < "$d/SHA256SUMS") files)"
+done
 grep -v '^#' PINNED.txt | awk '{print $1 "  pinned/" $3 ".txt"}' | sha256sum -c --quiet || exit 1
 echo "pinned texts verify ($(grep -vc '^#' PINNED.txt) files)"
