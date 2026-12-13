@@ -82,6 +82,7 @@ THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 600.0, 20, 100
 A725_PART, X925_PART, CORE_TAG = "0xd87", "0xd85", "a725eq"
 X925_TO_A725_WORST, X925_SPEEDUP_MIN = 2.3, 1.5
 FAST_CORES, SLOW_CORES = 10, 10
+LAST_CORE = 0                                         # D689: placed on only when the other A725 cores are busy
 LAND_DIR = Path("/home/doug/fleet/rw/land-store")    # land-owned, outside every worktree (review #1)
 TIMES, LAND_LOGS = LAND_DIR / "times.tsv", LAND_DIR / "logs"
 DATA_PATHS = ("inputs/", "model/sources/", "gen/", "tools/")
@@ -1006,7 +1007,9 @@ def pin_and_watch(proc, parts, placed, root):
             free = [c for c in cores if c not in busy] or cores
             try:
                 now = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[36])
-                free.sort(key=lambda c: (parts[c] != A725_PART, c != now, c))   # A725 first: measured, not converted
+                # A725 first (measured, not converted; D599); core 0 last among them (D689: it also runs the
+                # land's own unpinned processes, and small lands serialized onto it at 1.5-2.7x)
+                free.sort(key=lambda c: (parts[c] != A725_PART, c == LAST_CORE, c != now, c))
                 core = free[0]
                 os.sched_setaffinity(pid, {core})
             except (OSError, ValueError, IndexError):
