@@ -1,0 +1,20 @@
+module
+public import IsaWitness.ModelIface.Core.Interface.MemCallAcc
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+/-! Core.P (D641): the success-path `accInputs` frames of `Mem_read`, `Mem_read__1`, `Mem_set`,
+`Mem_set__1`, `AArch64_SetExclusiveMonitors`, `AArch64_ExclusiveMonitorsPass`; v10
+`Cycle/Proof/S3CallsQLSFrames1/2` verbatim, minus its `import all`s. -/
+
+public section
+namespace IsaWitness.Std.Cycle.Proof.S3CallsQ
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Kit.Core
+set_option autoImplicit false
+set_option maxRecDepth 20000
+set_option maxHeartbeats 1200000
+
+source_success_projection_frame memRead_ok_accInputs :
+  (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) => Mem_read va size acc) using accInputs
+
+end IsaWitness.Std.Cycle.Proof.S3CallsQ
+end
