@@ -5,20 +5,7 @@ RS = os.path.expanduser("~/fleet/sprint/rewrite/statements-refset-v2/")
 OLD = os.path.expanduser("~/fleet/sprint/launch-1/v10cold/")
 OUT = sys.argv[1]
 PREFIX = sys.argv[2] if len(sys.argv) > 2 else "IsaWitness.Cycle"
-PRE = {"Vocab": """meta import Lean
-
-open Lean Elab Term Meta in
-/-- Enumerates the constructors of `IsaWitness.Std.Form` (from the old `Cycle.AllForms.Defs`; moves to Base or
-Tactics when lane-c/pipeline land it). -/
-local elab "gen_all_forms%" : term => do
-  let .inductInfo info ← getConstInfo ``IsaWitness.Std.Form
-    | throwError "expected inductive type IsaWitness.Std.Form"
-  let formTy := Lean.mkConst ``IsaWitness.Std.Form
-  let nilExpr := mkApp (Lean.mkConst ``List.nil [Lean.Level.zero]) formTy
-  let consFn := mkApp (Lean.mkConst ``List.cons [Lean.Level.zero]) formTy
-  let listExpr := info.ctors.foldr (fun ctor acc => mkApp2 consFn (Lean.mkConst ctor) acc) nilExpr
-  return listExpr
-"""}
+PRE = {}
 HDR = re.compile(r"^-- ===== (\S+) \(namespace (\S+)\) =====$")
 def sections(fn):
     cur = None; out = []
@@ -64,11 +51,12 @@ def topo(parts):
             h += "\nopen IsaWitness.Std.Cycle.Proof.SysGen"
         return h
     return [f"{head(i)}\n\n{chunks[i][2].strip()}\n\nend {chunks[i][1]}\n" for i in order]
-DROPDEF = {"S3ClassifiedScopedV2", "LandScopeQ357"}  # LandScopeQ357: configured variant, unsigned (l4-fidelity 02:52Z)
+# D614/l4-fidelity: the classifier moved to Base [F] (IsaWitness.Base.Classify), same names and namespace.
+DROPDEF = {"S3ClassifiedScopedV2", "LandScopeQ357", "allForms", "matchesForm", "classifyForm", "classifyFormAbove"}  # LandScopeQ357: configured variant, unsigned (l4-fidelity 02:52Z)
 def dropdefs(body):
     out = []; skip = False
     for l in body.split("\n"):
-        m = re.match(r"^(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev) (\S+)", l)
+        m = re.match(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev) (\S+)", l)
         if m: skip = m.group(1) in DROPDEF
         if skip and m and out and out[-1].endswith("-/"):
             while out and not out[-1].startswith("/--"): out.pop()
@@ -139,7 +127,9 @@ ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Calls", "S3.Hyp", "S3.Scope", "
 # D611(b): NonInventory is ModelIface.Decode [F]. In tree mode S7 imports Decode's module and no copy is emitted;
 # in check mode (PREFIX != IsaWitness.Cycle) a copy is emitted as DecodeShim.NonInventory for compile checks only.
 DECODE_NONINV = "IsaWitness.ModelIface.Decode.Interface.NonInventory"
-EXT = {"S7": [DECODE_NONINV]}
+BASE_CLASSIFY = "IsaWitness.Base.Classify"
+EXT = {"Vocab": [BASE_CLASSIFY], "S7": [DECODE_NONINV]}
+CHECK_SHIM = {DECODE_NONINV: "DecodeShim.NonInventory", BASE_CLASSIFY: "BaseShim.Classify"}
 DEPS = {"NonInventory": [], "Vocab": [], "S3.Calls": ["Outcome"], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
         "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
@@ -199,9 +189,9 @@ for mod in ORDER:
                 parts.append(f"-- source: {path}\nnamespace {ns}\n" + "\n".join(opens) + "\n\n" + body + f"\n\nend {ns}\n")
     if mod == "S3.Scope": parts = topo(parts)
     if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue
-    ext = [("DecodeShim.NonInventory" if PREFIX != "IsaWitness.Cycle" else e) for e in EXT.get(mod, [])]
-    imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]) \
-        or "public import CycleDeps"
+    ext = [(CHECK_SHIM[e] if PREFIX != "IsaWitness.Cycle" else e) for e in EXT.get(mod, [])]
+    imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]
+                     + ([] if DEPS[mod] else ["public import CycleDeps"]))
     txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
            f"module\n{imps}\n{PRE.get(mod, '')}\n@[expose] public section\n\n/-! # Cycle.{mod}: foundational (statements only; text verbatim from the\n"
            f"signed-statement reference set, theorems restated as `Prop`s). -/\n\nset_option autoImplicit false\n\n"
@@ -212,3 +202,10 @@ for mod in ORDER:
     print(mod, txt.count("\n"), "lines")
 open(os.path.join(OUT, "imports.txt"), "w").write("\n".join(sorted(oldimports)) + "\n")
 print(len(oldimports), "old non-Cycle imports")
+
+# check mode: Base's Classify against the old tree (Base.Form -> CycleDeps), for compile checks only
+if PREFIX != "IsaWitness.Cycle":
+    src = open(os.path.expanduser("~/fleet/sprint/rewrite/formrows-draft/base/Classify.lean")).read()
+    src = src.replace("public import IsaWitness.Base.Form", "public import CycleDeps")
+    os.makedirs(os.path.join(OUT, "BaseShim"), exist_ok=True)
+    open(os.path.join(OUT, "BaseShim", "Classify.lean"), "w").write(src)

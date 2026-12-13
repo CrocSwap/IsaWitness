@@ -135,12 +135,6 @@ def ReachExec (s sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32
     (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF ∧
     userMid .__A64 w sF = .ok () sX
 
-/-- AMENDMENT (signed by Doug 2026-12-10): first form in `allForms` matching `w` with `see <
-f.seeIndex` (the re-decode target selected by `__DecodeExecute` after `Error_See` raises `SEE`
-to `see`). -/
-def classifyFormAbove (see : Int) (w : BitVec 32) : Option Form :=
-  allForms.find? (fun f => decide (see < f.seeIndex) && matchesForm f w)
-
 /-- AMENDMENT (signed by Doug 2026-12-10): decoded form for `w` above `SEE = see`, pinning the
 SEE-retry target uniquely to the model's re-decode (ruling out the shadowing form `d0`, which
 raised `SEE` to `d0.form.seeIndex`). -/

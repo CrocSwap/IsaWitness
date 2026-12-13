@@ -2,20 +2,8 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.Base.Classify
 public import CycleDeps
-meta import Lean
-
-open Lean Elab Term Meta in
-/-- Enumerates the constructors of `IsaWitness.Std.Form` (from the old `Cycle.AllForms.Defs`; moves
-to Base or Tactics when lane-c/pipeline land it). -/
-local elab "gen_all_forms%" : term => do
-  let .inductInfo info ← getConstInfo ``IsaWitness.Std.Form
-    | throwError "expected inductive type IsaWitness.Std.Form"
-  let formTy := Lean.mkConst ``IsaWitness.Std.Form
-  let nilExpr := mkApp (Lean.mkConst ``List.nil [Lean.Level.zero]) formTy
-  let consFn := mkApp (Lean.mkConst ``List.cons [Lean.Level.zero]) formTy
-  let listExpr := info.ctors.foldr (fun ctor acc => mkApp2 consFn (Lean.mkConst ctor) acc) nilExpr
-  return listExpr
 
 @[expose] public section
 
@@ -28,13 +16,7 @@ set_option autoImplicit false
 namespace IsaWitness.Std.Cycle
 open Lean Elab Term Meta
 
-/-- All 786 constructors of `IsaWitness.Std.Form`, generated mechanically from the inductive type.
--/
-def allForms : List Form := gen_all_forms%
 
-/-- Computable bit-pattern check for whether a 32-bit A64 word `w` matches form `f`. -/
-def matchesForm (f : Form) (w : BitVec 32) : Bool :=
-  (w &&& f.mask == f.value) && f.reserved.all (fun c => w &&& c.1 != c.2)
 
 end IsaWitness.Std.Cycle
 
@@ -288,11 +270,6 @@ structure DecodedForm (inv : InventoryWitnesses) where
   witness : FormWitness form
   inInv : inv form = some witness
   fields : witness.spec.Fields
-
-/-- Computable first-match scan over the `Std.Inventory.Form` table using
-`Form.mask/value/reserved`. -/
-def classifyForm (w : BitVec 32) : Option Form :=
-  allForms.find? (fun f => matchesForm f w)
 
 /-- **S7 (Generic word classifier).** Scans the `Std.Inventory.Form` table via `classifyForm`, looks
 up the form's witness in `inv`, and extracts the decoded field value using
