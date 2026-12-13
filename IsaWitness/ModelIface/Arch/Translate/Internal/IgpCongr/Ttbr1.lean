@@ -36,6 +36,8 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+include hIgp
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 1000000 in
 theorem _root_.IgpKeepAuto.ArmFull.Functions.TTBR1_EL1_read :

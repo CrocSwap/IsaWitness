@@ -36,6 +36,8 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+include hIgp
 #prop_gen ArmFull.Functions.AArch64_S1TTBR IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.Have52BitPAExt IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_PAMax IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto

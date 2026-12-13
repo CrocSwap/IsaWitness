@@ -36,6 +36,8 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+include hIgp
 /-- The value of a query commuting with the `InGuardedPage` write is the same before and after it.
   -/
 theorem runVal_igp {α : Type} {p : SailM α} (h : IgpKeep p) (g : Bool) (s : State) :

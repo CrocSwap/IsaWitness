@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.Ttbr0r
+public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.G2b
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
@@ -36,6 +36,8 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+include hIgp
 #prop_gen_slice ArmFull.Functions.TranslationRegime IgpKeep IgpKeepAuto 45 49 by
     write_keep_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_S1Enabled IgpKeep IgpKeepAuto by
