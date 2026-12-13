@@ -1,0 +1,54 @@
+module
+public import IsaWitness.Release.Interface.Card
+public import IsaWitness.ModelIface.Core.Export.S1
+
+/-! # Release.Signed (sink): the L1 card from the namespaces' exports
+
+Assembles `L1Card` (signed CardAssemblyV2). S1 comes from `ModelIface.Core.Export.S1`. The fields
+whose export is not in yet enter as hypotheses of `card_of_exports`: these are the open obligations
+named in the land report. -/
+
+@[expose] public section
+
+namespace IsaWitness.Release
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.SummaryPhase0
+set_option autoImplicit false
+
+/-- S1 from the ModelIface export (28 signed theorems). -/
+theorem s1Lattice : S1Lattice :=
+  ⟨@IsaWitness.Export.S1.Summary.le_refl, @IsaWitness.Export.S1.Summary.le_trans,
+    @IsaWitness.Export.S1.Summary.le_join_left,
+    @IsaWitness.Export.S1.Summary.le_join_right,
+    @IsaWitness.Export.S1.Summary.join_le, @IsaWitness.Export.S1.Summary.bot_le⟩
+
+theorem s1Rules : S1Rules :=
+  ⟨@IsaWitness.Export.S1.respects_iff_on, @IsaWitness.Export.S1.respects_mono,
+    @IsaWitness.Export.S1.elChange_of_writes, @IsaWitness.Export.S1.respects_pure,
+    @IsaWitness.Export.S1.respects_bind, @IsaWitness.Export.S1.respects_bind_join,
+    @IsaWitness.Export.S1.respects_ite, @IsaWitness.Export.S1.respects_dite,
+    @IsaWitness.Export.S1.respects_tryCatch, @IsaWitness.Export.S1.respects_readReg,
+    @IsaWitness.Export.S1.respects_logEvent, @IsaWitness.Export.S1.respects_occLabel,
+    @IsaWitness.Export.S1.respects_chooseAt, @IsaWitness.Export.S1.respects_choose,
+    @IsaWitness.Export.S1.respects_memRead, @IsaWitness.Export.S1.respects_throwUser,
+    @IsaWitness.Export.S1.respects_throwFail, @IsaWitness.Export.S1.respects_writeReg,
+    @IsaWitness.Export.S1.respects_writeByte, @IsaWitness.Export.S1.respects_call,
+    @IsaWitness.Export.S1.respects_closedCS⟩
+
+theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
+
+/-- The L1 card from the exports; each remaining hypothesis is an open obligation
+(no export yet). -/
+theorem card_of_exports
+    (s3 : S3CardV2 @LandScopeQ357S)
+    (s4 : s4_fetchInstr_stmt) (s5 : s5_endOfInstruction_stmt) (s6 : s6_exceptionEntry_stmt)
+    (s7s : s7_classify_sound_stmt) (s7k : s7_classify_complete_stmt)
+    (s7d : s7_classify_decode_agrees_stmt) (s7c : s7_decoder_coverage_stmt)
+    (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal)
+    (c2b : ArchFacts.TranslationStable) (c3a : ArchFacts.WalkUpdateIsFlags)
+    (c3b : ArchFacts.UpdateBytesFrame) (c3c : ArchFacts.CfgAtSharedWalkControls)
+    (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
+  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6, s7s, s7k, s7d, s7c, c1, c2a, c2b, c3a, c3b,
+    c3c, c3d⟩
+
+end IsaWitness.Release
+end
