@@ -181,33 +181,34 @@ export ArmFull.Functions (AArch32_ITAdvance AArch64_Abort AArch64_AdvSIMDFPAcces
   CountLeadingZeroBits CreateAccDescIFetch CurrentSecurityState DCPSInstruction
   DebugHalt_HaltInstruction DefaultPARTID DefaultPMG EDECCR_read EDSCR_read EDSCR_write EL0 EL1
   EL2 EL2Enabled EL3 ELIsInHost ELUsingAArch32 EffectiveShareability EndOfInstruction FFmul02
-  FFmul03 FFmul09 FFmul0B FFmul0D FFmul0E FailTransaction GetCurrentEXLOCKEN GetPSRFromPSTATE
-  HaltOnBreakpointOrWatchpoint Halt__1 Halted Have52BitPAExt HaveBTIExt HaveEL HaveFeatNMI HaveGCS
-  HaveMTEExt HaveNV2Ext HaveNVExt HavePANExt HaveRME HaveSSBSExt HaveUAOExt Hint_WFE Hint_WFI
-  IsAligned__1 IsExceptionTaken IsInHost IsOnes IsSEE IsUNDEFINED IsUNPREDICTABLE IsZero IsZeroBit
-  LoadCheckGCSRecord MAX_ZERO_BLOCK_SIZE MemAtomic MemAtomicRCW MemAttr_NC MemLoad64B MemStore64B
-  MemStore64BWithRet Mem_read Mem_read__1 Mem_set Mem_set__1 Mem_set__2 Mk_SCRType Ones
-  PARTIDspaceFromSS PMUEvent PMU_EVENT_INST_SPEC PolynomialMult ROR RoundTowardsZero
-  S1ConstrainUnpredictableRESMAIR S1DecodeMemAttrs SCTLR_read SCTLR_read__1 SHAchoose
-  SHAhashSIGMA0 SHAhashSIGMA1 SHAmajority SHAparity SPEBranch SPEBranch__1 SPEPostExecution
-  SPEPreExecution SPESampleExtendedLoadStore SPESetDataVirtualAddress SSAdvance Sbox
-  StatisticalProfilingEnabled Strip TAG_GRANULE TakePendingInterrupts ThisInstrAddr
-  ThisInstrLength TranslationRegime UnallocatedA32_Instruction UnallocatedT32_16_Instruction
-  UnallocatedT32_32_Instruction Unreachable UsingAArch32 VBAR_read Zeros __ArmCertEndOfDecode
-  __CheckForEmulatorTermination __DecodeA64 __DecodeExecute __DefaultCond __FetchInstr
-  __IMPDEF_boolean __SetThisInstrDetails __TopLevel _get_BRBIDR0_EL1_Type_NUMREC
-  _get_CPACR_EL1_Type_SMEN _get_CPACR_EL1_Type_ZEN _get_CPTR_EL2_Type_SMEN _get_CPTR_EL2_Type_TSM
-  _get_CPTR_EL2_Type_TZ _get_CPTR_EL2_Type_ZEN _get_CPTR_EL3_Type_ESM _get_CPTR_EL3_Type_EZ
-  _get_DBGPRCR_EL1_Type_CORENPDRQ _get_DCZID_EL0_Type_BS _get_EDECR_Type_OSUCE _get_EDECR_Type_PME
-  _get_EDECR_Type_RCE _get_EDECR_Type_SS _get_EDSCR_Type_HDE _get_EDSCR_Type_INTdis
-  _get_EDSCR_Type_STATUS _get_EDSCR_Type_TDA _get_FPCRType_AH _get_FPCRType_AHP _get_FPCRType_DN
-  _get_FPCRType_FIZ _get_FPCRType_FZ _get_FPCRType_FZ16 _get_FPCRType_NEP _get_FPCRType_RMode
-  _get_FPCRType_UFE _get_GCSCRE0_EL1_Type_PCRSEL _get_GPCCR_EL3_Type_GPC
-  _get_GPCCR_EL3_Type_L0GPTSZ _get_GPCCR_EL3_Type_PGS _get_GPCCR_EL3_Type_PPS
-  _get_HCRX_EL2_Type_EnALS _get_HCRX_EL2_Type_EnAS0 _get_HCRX_EL2_Type_EnASR
-  _get_HCRX_EL2_Type_FnXS _get_HCRX_EL2_Type_GCSEn _get_HCR_EL2_Type_AMO _get_HCR_EL2_Type_E2H
-  _get_HCR_EL2_Type_NV _get_HCR_EL2_Type_NV1 _get_HCR_EL2_Type_NV2 _get_HCR_EL2_Type_RW
-  _get_HCR_EL2_Type_TGE _get_HCR_EL2_Type_VSE _get_MDSCR_EL1_Type_MDE _get_MDSCR_EL1_Type_SS
+  FFmul03 FFmul09 FFmul0B FFmul0D FFmul0E FailTransaction GIC_BASE GetCurrentEXLOCKEN
+  GetPSRFromPSTATE HaltOnBreakpointOrWatchpoint Halt__1 Halted Have52BitPAExt HaveBTIExt HaveEL
+  HaveFeatNMI HaveGCS HaveMTEExt HaveNV2Ext HaveNVExt HavePANExt HaveRME HaveSSBSExt HaveUAOExt
+  Hint_WFE Hint_WFI IsAligned__1 IsExceptionTaken IsInHost IsOnes IsSEE IsUNDEFINED
+  IsUNPREDICTABLE IsZero IsZeroBit LoadCheckGCSRecord MAX_ZERO_BLOCK_SIZE MemAtomic MemAtomicRCW
+  MemAttr_NC MemLoad64B MemStore64B MemStore64BWithRet Mem_read Mem_read__1 Mem_set Mem_set__1
+  Mem_set__2 Mk_SCRType Ones PARTIDspaceFromSS PMUEvent PMU_EVENT_INST_SPEC PolynomialMult ROR
+  RoundTowardsZero S1ConstrainUnpredictableRESMAIR S1DecodeMemAttrs SCTLR_read SCTLR_read__1
+  SHAchoose SHAhashSIGMA0 SHAhashSIGMA1 SHAmajority SHAparity SPEBranch SPEBranch__1
+  SPEPostExecution SPEPreExecution SPESampleExtendedLoadStore SPESetDataVirtualAddress SSAdvance
+  Sbox StatisticalProfilingEnabled Strip TAG_GRANULE TakePendingInterrupts ThisInstrAddr
+  ThisInstrLength TranslationRegime UART_BASE UnallocatedA32_Instruction
+  UnallocatedT32_16_Instruction UnallocatedT32_32_Instruction Unreachable UsingAArch32 VBAR_read
+  Zeros __ArmCertEndOfDecode __CheckForEmulatorTermination __DecodeA64 __DecodeExecute
+  __DefaultCond __FetchInstr __IMPDEF_boolean __SetThisInstrDetails __TopLevel
+  _get_BRBIDR0_EL1_Type_NUMREC _get_CPACR_EL1_Type_SMEN _get_CPACR_EL1_Type_ZEN
+  _get_CPTR_EL2_Type_SMEN _get_CPTR_EL2_Type_TSM _get_CPTR_EL2_Type_TZ _get_CPTR_EL2_Type_ZEN
+  _get_CPTR_EL3_Type_ESM _get_CPTR_EL3_Type_EZ _get_DBGPRCR_EL1_Type_CORENPDRQ
+  _get_DCZID_EL0_Type_BS _get_EDECR_Type_OSUCE _get_EDECR_Type_PME _get_EDECR_Type_RCE
+  _get_EDECR_Type_SS _get_EDSCR_Type_HDE _get_EDSCR_Type_INTdis _get_EDSCR_Type_STATUS
+  _get_EDSCR_Type_TDA _get_FPCRType_AH _get_FPCRType_AHP _get_FPCRType_DN _get_FPCRType_FIZ
+  _get_FPCRType_FZ _get_FPCRType_FZ16 _get_FPCRType_NEP _get_FPCRType_RMode _get_FPCRType_UFE
+  _get_GCSCRE0_EL1_Type_PCRSEL _get_GPCCR_EL3_Type_GPC _get_GPCCR_EL3_Type_L0GPTSZ
+  _get_GPCCR_EL3_Type_PGS _get_GPCCR_EL3_Type_PPS _get_HCRX_EL2_Type_EnALS
+  _get_HCRX_EL2_Type_EnAS0 _get_HCRX_EL2_Type_EnASR _get_HCRX_EL2_Type_FnXS
+  _get_HCRX_EL2_Type_GCSEn _get_HCR_EL2_Type_AMO _get_HCR_EL2_Type_E2H _get_HCR_EL2_Type_NV
+  _get_HCR_EL2_Type_NV1 _get_HCR_EL2_Type_NV2 _get_HCR_EL2_Type_RW _get_HCR_EL2_Type_TGE
+  _get_HCR_EL2_Type_VSE _get_MDSCR_EL1_Type_MDE _get_MDSCR_EL1_Type_SS
   _get_MPAM0_EL1_Type_PARTID_D _get_MPAM0_EL1_Type_PMG_D _get_MPAM1_EL1_Type_MPAMEN
   _get_MPAM1_EL1_Type_PARTID_D _get_MPAM1_EL1_Type_PMG_D _get_MPAM2_EL2_Type_ALTSP_EL2
   _get_MPAM2_EL2_Type_ALTSP_HFC _get_MPAM2_EL2_Type_MPAMEN _get_MPAM3_EL3_Type_ALTSP_HEN
@@ -1963,8 +1964,8 @@ export ArmFull.Functions (AArch32_ITAdvance AArch64_Abort AArch64_AdvSIMDFPAcces
   undefined_WFxType undefined_ZCR_EL1_Type undefined_ZCR_EL2_Type undefined_ZCR_EL3_Type
   undefined___InstrEnc undefined_signal)
 export Sail (Error Primitive Result SailReal get_slice_int set_slice)
-export Sail.ConcurrencyInterfaceV1 (Access_strength Access_variety ChoiceLabel Event
-  Explicit_access_kind Mem_read_request Mem_write_request PreSailM PreSailME RegisterRef
+export Sail.ConcurrencyInterfaceV1 (Access_strength Access_variety Arch ChoiceLabel Event
+  Explicit_access_kind Mem_read_request Mem_write_request PreSailM PreSailME RegMap RegisterRef
   SequentialState oracleChoiceSource)
 end IsaWitness.ModelIface.Model
 
@@ -2173,17 +2174,17 @@ export Sail.ConcurrencyInterfaceV1.RegMap (set)
 end IsaWitness.ModelIface.Model.RegMap
 
 namespace IsaWitness.ModelIface.Model.Register
-export ArmFull.Register (ACCDATA_EL1 BRBCR_EL1 BRBCR_EL2 BRBFCR_EL1 BRBTS_EL1 BTypeCompatible
-  BTypeNext Branchtypetaken CNTHPS_CTL_EL2 CNTHPS_CVAL_EL2 CNTHP_CTL_EL2 CNTHP_CVAL_EL2
-  CNTHVS_CTL_EL2 CNTHVS_CVAL_EL2 CNTHV_CTL_EL2 CNTHV_CVAL_EL2 CNTP_CTL_EL0 CNTP_CVAL_EL0
-  CNTV_CTL_EL0 CNTV_CVAL_EL0 CPACR_EL1 CPTR_EL2 CPTR_EL3 DBGDTRTX_EL0 DBGEN DBGPRCR_EL1 DCZID_EL0
-  EDECR EDESR ELR_EL1 ELR_EL2 ELR_EL3 ESR_EL1 ESR_EL2 ESR_EL3 EventRegister FAR_EL1 FAR_EL2
-  FAR_EL3 FEAT_AA32BF16_IMPLEMENTED FEAT_AA32EL0_IMPLEMENTED FEAT_AA32EL1_IMPLEMENTED
-  FEAT_AA32EL2_IMPLEMENTED FEAT_AA32EL3_IMPLEMENTED FEAT_AA32HPD_IMPLEMENTED
-  FEAT_AA32I8MM_IMPLEMENTED FEAT_AA64EL0_IMPLEMENTED FEAT_AA64EL1_IMPLEMENTED
-  FEAT_AA64EL2_IMPLEMENTED FEAT_AA64EL3_IMPLEMENTED FEAT_ABLE_IMPLEMENTED FEAT_ADERR_IMPLEMENTED
-  FEAT_AES_IMPLEMENTED FEAT_AFP_IMPLEMENTED FEAT_AIE_IMPLEMENTED FEAT_AMUv1_IMPLEMENTED
-  FEAT_AMUv1p1_IMPLEMENTED FEAT_ANERR_IMPLEMENTED FEAT_ASMv8p2_IMPLEMENTED
+export ArmFull.Register (ACCDATA_EL1 BRBCR_EL1 BRBCR_EL2 BRBFCR_EL1 BRBIDR0_EL1 BRBTS_EL1
+  BTypeCompatible BTypeNext Branchtypetaken CNTHPS_CTL_EL2 CNTHPS_CVAL_EL2 CNTHP_CTL_EL2
+  CNTHP_CVAL_EL2 CNTHVS_CTL_EL2 CNTHVS_CVAL_EL2 CNTHV_CTL_EL2 CNTHV_CVAL_EL2 CNTP_CTL_EL0
+  CNTP_CVAL_EL0 CNTV_CTL_EL0 CNTV_CVAL_EL0 CPACR_EL1 CPTR_EL2 CPTR_EL3 DBGDTRTX_EL0 DBGEN
+  DBGPRCR_EL1 DCZID_EL0 EDECR EDESR ELR_EL1 ELR_EL2 ELR_EL3 ESR_EL1 ESR_EL2 ESR_EL3 EventRegister
+  FAR_EL1 FAR_EL2 FAR_EL3 FEAT_AA32BF16_IMPLEMENTED FEAT_AA32EL0_IMPLEMENTED
+  FEAT_AA32EL1_IMPLEMENTED FEAT_AA32EL2_IMPLEMENTED FEAT_AA32EL3_IMPLEMENTED
+  FEAT_AA32HPD_IMPLEMENTED FEAT_AA32I8MM_IMPLEMENTED FEAT_AA64EL0_IMPLEMENTED
+  FEAT_AA64EL1_IMPLEMENTED FEAT_AA64EL2_IMPLEMENTED FEAT_AA64EL3_IMPLEMENTED FEAT_ABLE_IMPLEMENTED
+  FEAT_ADERR_IMPLEMENTED FEAT_AES_IMPLEMENTED FEAT_AFP_IMPLEMENTED FEAT_AIE_IMPLEMENTED
+  FEAT_AMUv1_IMPLEMENTED FEAT_AMUv1p1_IMPLEMENTED FEAT_ANERR_IMPLEMENTED FEAT_ASMv8p2_IMPLEMENTED
   FEAT_AdvSIMD_IMPLEMENTED FEAT_BBM_IMPLEMENTED FEAT_BF16_IMPLEMENTED FEAT_BRBE_IMPLEMENTED
   FEAT_BRBEv1p1_IMPLEMENTED FEAT_BTI_IMPLEMENTED FEAT_CCIDX_IMPLEMENTED FEAT_CHK_IMPLEMENTED
   FEAT_CLRBHB_IMPLEMENTED FEAT_CMOW_IMPLEMENTED FEAT_CNTSC_IMPLEMENTED
@@ -2250,26 +2251,26 @@ export ArmFull.Register (ACCDATA_EL1 BRBCR_EL1 BRBCR_EL2 BRBFCR_EL1 BRBTS_EL1 BT
   FEAT_TTL_IMPLEMENTED FEAT_TTST_IMPLEMENTED FEAT_TWED_IMPLEMENTED FEAT_UAO_IMPLEMENTED
   FEAT_VHE_IMPLEMENTED FEAT_VMID16_IMPLEMENTED FEAT_VPIPT_IMPLEMENTED FEAT_WFxT_IMPLEMENTED
   FEAT_XNX_IMPLEMENTED FEAT_XS_IMPLEMENTED FEAT_nTLBPA_IMPLEMENTED FPCR FPSR FeatureImpl
-  GCSCRE0_EL1 GCSPR_EL0 HCRX_EL2 HCR_EL2 HPFAR_EL2 HTTBR ID_AA64MMFR0_EL1 ID_AA64MMFR1_EL1
-  ID_AA64MMFR2_EL1 ID_AA64MMFR3_EL1 InGuardedPage IsWFEsleep IsWFIsleep MAIR2_EL1 MAIR2_EL2
-  MAIR_EL1 MAIR_EL2 MAIR_EL3 MDCCSR_EL0 MDCR_EL2 MDSCR_EL1 MFAR_EL3 MPAM0_EL1 MPAM2_EL2
-  MPAMHCR_EL2 MPAMIDR_EL1 MPAMSM_EL1 MPAMVPM0_EL2 MPAMVPM1_EL2 MPAMVPM2_EL2 MPAMVPM3_EL2
+  GCSCRE0_EL1 GCSPR_EL0 GPCCR_EL3 HCRX_EL2 HCR_EL2 HPFAR_EL2 HTTBR ID_AA64MMFR0_EL1
+  ID_AA64MMFR1_EL1 ID_AA64MMFR2_EL1 ID_AA64MMFR3_EL1 InGuardedPage IsWFEsleep IsWFIsleep MAIR2_EL1
+  MAIR2_EL2 MAIR_EL1 MAIR_EL2 MAIR_EL3 MDCCSR_EL0 MDCR_EL2 MDSCR_EL1 MFAR_EL3 MIDR_EL1 MPAM0_EL1
+  MPAM2_EL2 MPAMHCR_EL2 MPAMIDR_EL1 MPAMSM_EL1 MPAMVPM0_EL2 MPAMVPM1_EL2 MPAMVPM2_EL2 MPAMVPM3_EL2
   MPAMVPM4_EL2 MPAMVPM5_EL2 MPAMVPM6_EL2 MPAMVPM7_EL2 MPAMVPMV_EL2 NSACR NUM_BREAKPOINTS
-  NUM_WATCHPOINTS OSDLR_EL1 OSECCR_EL1 PFAR_EL1 PFAR_EL2 PIRE0_EL1 PIRE0_EL2 PIR_EL1 PIR_EL2
-  PMBLIMITR_EL1 PMCCFILTR_EL0 PMCCNTR_EL0 PMCNTENSET_EL0 PMCR_EL0 PMEVCNTR_EL0 PMEVCNTSVR_EL1
-  PMICNTR_EL0 PMOVSCLR_EL0 PMOVSSET_EL0 PMSCR_EL1 PMSCR_EL2 PMSELR_EL0 PMSWINC_EL0
+  NUM_PMU_COUNTERS NUM_WATCHPOINTS OSDLR_EL1 OSECCR_EL1 PFAR_EL1 PFAR_EL2 PIRE0_EL1 PIRE0_EL2
+  PIR_EL1 PIR_EL2 PMBLIMITR_EL1 PMCCFILTR_EL0 PMCCNTR_EL0 PMCNTENSET_EL0 PMCR_EL0 PMEVCNTR_EL0
+  PMEVCNTSVR_EL1 PMICNTR_EL0 PMOVSCLR_EL0 PMOVSSET_EL0 PMSCR_EL1 PMSCR_EL2 PMSELR_EL0 PMSWINC_EL0
   PMUEventAccumulator PMULastThresholdValue PMUSERENR_EL0 PMXEVCNTR_EL0 PSTATE PhysicalCount R0 R1
   R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R2 R20 R21 R22 R23 R24 R25 R26 R27 R28 R29 R3 R30 R4 R5
-  R6 R7 R8 R9 RC RLPIDEN Records_INF Records_SRC Records_TGT SCR SCR_EL3 SCTLR2_EL1 SCTLR2_EL2
-  SCTLR_EL1 SCTLR_EL2 SCTLR_EL3 SCXTNUM_EL0 SEE SMCR_EL1 SMCR_EL2 SMCR_EL3 SPERecordData
-  SPESampleAddress SPESampleAddressValid SPESampleClass SPESampleCounter SPESampleEvents
-  SPESampleInFlight SPESampleOpType SPESamplePreviousBranchAddress
+  R6 R7 R8 R9 RC REVIDR_EL1 RLPIDEN Records_INF Records_SRC Records_TGT SCR SCR_EL3 SCTLR2_EL1
+  SCTLR2_EL2 SCTLR_EL1 SCTLR_EL2 SCTLR_EL3 SCXTNUM_EL0 SEE SMCR_EL1 SMCR_EL2 SMCR_EL3
+  SPERecordData SPESampleAddress SPESampleAddressValid SPESampleClass SPESampleCounter
+  SPESampleEvents SPESampleInFlight SPESampleOpType SPESamplePreviousBranchAddress
   SPESamplePreviousBranchAddressValid SPESampleSubclass SPESampleSubclassValid SPIDEN SPSR_EL1
   SPSR_EL2 SPSR_EL3 SP_EL0 SP_EL1 SP_EL2 SP_EL3 ShouldAdvanceIT ShouldAdvanceSS TCR2_EL1 TCR2_EL2
   TCR_EL1 TCR_EL2 TCR_EL3 TPIDR2_EL0 TPIDRRO_EL0 TPIDR_EL0 TSTATE TTBR0_EL3 TTBR0_NS TTBR0_S
   TTBR1_EL2 TTBR1_NS TTBR1_S VariantImplemented ZCR_EL1 ZCR_EL2 ZCR_EL3 _DormantCtlReg _EDECCR
   _EDSCR _FFR _HCR _MPAM1_EL1 _MPAM3_EL3 _P _PC _TTBR0_EL1 _TTBR0_EL2 _TTBR1_EL1 _Z _ZA _ZT0
-  __BranchTaken __ExclusiveMonitorSet __InstructionStep __SPE_LFSR __ThisInstrEnc
+  __BranchTaken __ExclusiveMonitorSet __InstructionStep __SPE_LFSR __ThisInstr __ThisInstrEnc
   __block_bbm_implemented __clock_divider __emulator_termination_opcode __impdef_TG0 __impdef_TG1
   __isb_is_branch __last_branch_valid __last_cycle_count __max_implemented_smeveclen
   __max_implemented_sveveclen __mpam_vpmr_max __num_ctx_breakpoints __supported_pa_size

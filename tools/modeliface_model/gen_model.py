@@ -65,7 +65,11 @@ def model_names(repo):
 def tokens_of(text):
     s = re.sub(r"/-.*?-/", " ", text, flags=re.S)
     s = re.sub(r"--(?! open)[^\n]*", " ", s)
-    return set(ID.findall(s))
+    toks = set()
+    for t in ID.findall(s):                    # every dotted prefix: GIC_BASE.toNat -> GIC_BASE too
+        parts = t.split(".")
+        toks.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
+    return toks
 
 
 def wanted(names, toks):
