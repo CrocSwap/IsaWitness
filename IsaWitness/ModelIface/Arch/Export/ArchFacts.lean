@@ -465,6 +465,8 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts where
   restore_append := @IsaWitness.Std.Exception.restore_append hMF
   restore_perm := @IsaWitness.Std.Exception.restore_perm hMF
+  restore_trans := @IsaWitness.Std.Exception.restore_trans hMF
+  restore_frame_mono := @IsaWitness.Std.Exception.restore_frame_mono hMF
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts where

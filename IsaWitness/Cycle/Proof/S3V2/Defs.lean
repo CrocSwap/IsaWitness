@@ -3185,16 +3185,16 @@ the run's actual start state; `S` (in `Prog.CallArgs`) is meant to be structural
         SyncEnd tE t ∧ EdscrOk t
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenBridge:89
+-- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenBridge:82
 namespace IsaWitness.Std.Cycle.Proof
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
 set_option autoImplicit false
-/-- OPEN field statement (v10 `exceptionOutcomeTaken_mono`,
-  IsaWitness.Std.Cycle.Proof.S3PartTakenBridge). -/
-@[reducible] def S3V2F.exceptionOutcomeTaken_mono : Prop :=
-  ∀ {E E' : Footprint} (hE : E ⊆ E') {cls : ExceptionClass} {s t : State}, ExceptionOutcomeTaken E
-      cls s t → ExceptionOutcomeTaken E' cls s t
+theorem append_subset_append_right {α : Type} {X Y Y' : List α} (h : Y ⊆ Y') : X ++ Y ⊆ X ++ Y' :=
+  fun x hx => by
+    rcases List.mem_append.mp hx with h1 | h2
+    · exact List.mem_append.mpr (Or.inl h1)
+    · exact List.mem_append.mpr (Or.inr (h h2))
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.UserView.Cycle.Internal.CycleAssembly:41

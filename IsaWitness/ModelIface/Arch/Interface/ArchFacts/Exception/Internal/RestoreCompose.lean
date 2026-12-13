@@ -23,4 +23,8 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComp
       Footprint.restore (A ++ B) a r = Footprint.restore B a (Footprint.restore A a r)
   restore_perm : ∀ {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise Disj) (a r : ArmFull.Regs),
       Footprint.restore A a r = Footprint.restore B a r
+  restore_trans : ∀ {B : List Loc} (hB : B.Pairwise Disj) (a b c : ArmFull.Regs),
+      Footprint.restore B a b = a → Footprint.restore B b c = b → Footprint.restore B a c = a
+  restore_frame_mono : ∀ {A B : Footprint} (h : A ⊆ B) {a b : ArmFull.Regs},
+      Footprint.restore A a b = a → Footprint.restore B a b = a
 end IsaWitness.Std.Exception
