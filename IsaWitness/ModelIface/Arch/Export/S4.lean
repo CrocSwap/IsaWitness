@@ -12,6 +12,9 @@ import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Transport
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
+public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
 
@@ -32,7 +35,7 @@ open IsaWitness.ModelIface.Arch.Fetch.Internal IsaWitness.ModelIface.Arch.ArchFa
 open IsaWitness.Std.UserView.S4Proofs
 
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
-instance s4FramesFacts [Exception.EntryAbortRoute.Facts]
+instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
     [S4Frames.Open] :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind := S4Frames.Open.takeException_el0_taken_fetchKind
@@ -41,24 +44,25 @@ instance s4FramesFacts [Exception.EntryAbortRoute.Facts]
   checkIllegalState_route := S4Frames.Open.checkIllegalState_route
   fetchInstr_illegal_cut := S4Frames.Open.fetchInstr_illegal_cut
   fetchInstr_pcAlignment_cut := S4Frames.Open.fetchInstr_pcAlignment_cut
-  userCtx_cutRegs := S4Frames.Open.userCtx_cutRegs
+  userCtx_cutRegs := IsaWitness.Std.UserView.userCtx_cutRegs
   fetchAbortRoute_agrees := AbortRoute.fetchAbortRoute_agrees
   fetchProducer := S4Frames.Open.fetchProducer
   fetch_word_and_guarded := S4Frames.Open.fetch_word_and_guarded
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
 /-- D847: `S4ExcFrames.Facts` from its OPEN part plus the proved fields. -/
-instance s4ExcFramesFacts [Receipt.Lo32.Open] [S4ExcFrames.Open] :
+instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Fetch.FetchCongr.Open]
+    [Receipt.Lo32.Open] [S4ExcFrames.Open] :
     S4ExcFrames.Facts where
   receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport
   entryInertLocs_eq := IsaWitness.Std.Exception.Iesb.entryInertLocs_eq
   fetchEntryFp_restore_cut := EntryFrames.fetchEntryFp_restore_cut
   fetchEntryFp_restore_igp := EntryFrames.fetchEntryFp_restore_igp
-  fetchInstr_abort_of_parts := S4ExcFrames.Open.fetchInstr_abort_of_parts
-  fetchMemory_abort_of_translate := S4ExcFrames.Open.fetchMemory_abort_of_translate
-  ifetchKind := S4ExcFrames.Open.ifetchKind
-  leafBase_abort_inputs := S4ExcFrames.Open.leafBase_abort_inputs
-  scope_cut := S4ExcFrames.Open.scope_cut
+  fetchInstr_abort_of_parts := IsaWitness.Std.UserView.fetchInstr_abort_of_parts
+  fetchMemory_abort_of_translate := IsaWitness.Std.Translate.Proof.fetchMemory_abort_of_translate
+  ifetchKind := IsaWitness.Std.UserView.ifetchKind
+  leafBase_abort_inputs := IsaWitness.Std.UserView.leafBase_abort_inputs
+  scope_cut := IsaWitness.Std.UserView.scope_cut
 
 end
 open IsaWitness.ModelIface.Arch.ArchFacts
