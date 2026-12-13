@@ -906,8 +906,8 @@ private def elaborateInput (mode : FrameMode) (name input projection : Syntax) :
       -- checked.
       let rootModule := environment.header.moduleNames[index.toNat]!
       -- In the rewrite layout the v10 `IsaWitness.Std.*` definitions live in ModelIface modules
-      -- (ModelDefs, Arch, Core.P) and Base (e.g. `Prog.run` in `Base.Interface.FormSchema`); they are
-      -- still imported, so the proof stays about the action.
+      -- (ModelDefs, Arch, Core.P) and in Base (e.g. `Prog.run`, in `Base.Interface.FormSchema`);
+      -- they are still imported, so the proof stays about the action.
       let stdHome := [`IsaWitness.Std, `IsaWitness.ModelIface, `IsaWitness.Base].any
         (·.isPrefixOf rootModule)
       unless ((`ArmFull.Functions).isPrefixOf root && (`ArmFull.Fn).isPrefixOf rootModule) ||

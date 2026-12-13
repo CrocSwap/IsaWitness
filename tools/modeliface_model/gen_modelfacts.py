@@ -217,6 +217,28 @@ def field_lines(fname, hdr, inc):
     return out
 
 
+def fit100(lines):
+    """C6: no generated line over 100 columns. Breaks a field/binder line at the last space before
+    column 100 (continuation 4 deeper than the field, 6 for a 2-indented field), a `class X : Prop
+    where` header before `Prop`, an umbrella field `f : T` before T, and doc text anywhere."""
+    out = []
+    for line in lines:
+        while len(line) > 100:
+            ind = len(line) - len(line.lstrip())
+            m = re.match(r"^(class \S+ :) (Prop where)$", line)
+            if m:
+                out.append(m.group(1)); line = "    " + m.group(2); continue
+            m = re.match(r"^(  \w+ :) (\S+)$", line)
+            if m:
+                out.append(m.group(1)); line = "      " + m.group(2); continue
+            cut = line.rfind(" ", ind + 8, 100)
+            if cut < 0:
+                break
+            out.append(line[:cut]); line = " " * (6 if ind == 2 else ind if ind == 0 else ind + 4) + line[cut + 1:]
+        out.append(line)
+    return out
+
+
 def wrap(text, indent):
     """Break a long field line at spaces (outside nothing smart: continuation lines get deeper indent)."""
     out, cur = [], indent
@@ -383,7 +405,7 @@ for mod in sorted(want):
         ""]
     out = OUT / IFACE / (rel.replace(".", "/") + ".lean")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(head + body))
+    out.write_text("\n".join(fit100(head + body)))
 exp = ["module"] + sorted({f"public import IsaWitness.ModelIface.Core.P.{rel}" for _, rel, _ in classes}) + \
     sorted({f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}" for _, rel, _ in classes}) + [
     "public section", "/-!", "# IsaWitness.ModelIface.Core.Export.ModelFacts", "",
@@ -448,14 +470,14 @@ for who, cls in sorted(umbrellas.items()):
     lines += [f"attribute [instance] {uname}.{f}" for f, _ in fs]
     o2 = OUT / IFACE / f"For{who}.lean"
     o2.parent.mkdir(parents=True, exist_ok=True)
-    o2.write_text("\n".join(lines) + "\n")
+    o2.write_text("\n".join(fit100(lines)) + "\n")
     exp[1:1] = [f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.For{who}"] + sorted(
         {f"import {pm}" for _, _, _, pm in EXTRA.get(who, [])})
     exp.append(f"instance : {uname} where")
     exp += [f"  {f} := inferInstance" for f, _ in fs] + [""]
 print("umbrellas", {w: len(c) for w, c in umbrellas.items()})
 (OUT / "IsaWitness/ModelIface/Core/Export").mkdir(parents=True, exist_ok=True)
-(OUT / "IsaWitness/ModelIface/Core/Export/ModelFacts.lean").write_text("\n".join(exp))
+(OUT / "IsaWitness/ModelIface/Core/Export/ModelFacts.lean").write_text("\n".join(fit100(exp)))
 (OUT / "tools/modeliface_model").mkdir(parents=True, exist_ok=True)
 (OUT / "tools/modeliface_model/modelfacts-fields.tsv").write_text("\n".join(fields_tsv) + "\n")
 (OUT / "tools/modeliface_model/modelfacts-pending.tsv").write_text("\n".join(pending_rows) + "\n")

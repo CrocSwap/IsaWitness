@@ -80,7 +80,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts : Prop wher
       sameRegs P) {ε α : Type} (m : M α) (hm : P m),
       P (monadLift m : ExceptT ε M α).run
   natFixG : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
-      P) {α : Sort u_mf1} {β : Type} (h : α → Nat) (F : (x : α) → ((y : α) → InvImage (· < ·) h y x → M
+      P) {α : Sort u_mf1} {β : Type} (h : α → Nat) (F : (x : α) → ((y : α) → InvImage (· < ·) h y x
+          → M
       β) → M β) (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) →
       P (F x rec)) (x : α),
       P (WellFounded.Nat.fix (motive := fun _ => M β) h F x)

@@ -29,7 +29,8 @@ open ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
 set_option autoImplicit false in
 /-- Facts restated from `Core.P.Kit.Memory.Internal.AccDescAtomicEL0` (verbatim statements). -/
-class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts : Prop where
+class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts :
+    Prop where
   accDescProg_run : ∀ (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor →
       Prog) (s : State),
       (accDescProg f k).run s =
