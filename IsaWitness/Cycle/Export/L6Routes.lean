@@ -7,6 +7,7 @@ public import IsaWitness.Cycle.Proof.L6.L2.TlbErrata
 public import IsaWitness.Cycle.Proof.L6.L2.ErrorQuiet
 public import IsaWitness.Cycle.Proof.L6.L2.ReturnsOfNil
 public import IsaWitness.Cycle.Proof.L6.L2.ErrorOrder
+public import IsaWitness.Cycle.Proof.L6.L2.RetryNoDataV3
 public import IsaWitness.Cycle.Proof.S3V2.ReachExec
 public import IsaWitness.Cycle.Proof.S3V2.SeeRetry
 
@@ -32,6 +33,7 @@ export IsaWitness.Cycle.Proof.L6.L2 (
   Prog.returns_of_nil
   see_disjoint_projection
   ErrorOrder.quiet
+  seeRaised_events
 )
 export IsaWitness.Std.Cycle.Proof.S3V2 (
   memPremises_reachExec
