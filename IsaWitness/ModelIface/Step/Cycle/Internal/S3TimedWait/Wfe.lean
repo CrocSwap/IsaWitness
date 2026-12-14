@@ -1,0 +1,512 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3TimedWait.Core
+
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.Std.UserView IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
+open IsaWitness.Std.Exception IsaWitness.Std.Exception.Iesb
+open IsaWitness.ModelIface.Step.S3DcVa IsaWitness.ModelIface.Step.S3TimedWait
+
+namespace IsaWitness.ModelIface.Step.S3TimedWait
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+set_option maxRecDepth 20000
+set_option maxHeartbeats 4000000
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+
+private theorem pstate_get (r : Regs) : Register.PSTATE.get r = r.PSTATE := rfl
+
+private theorem bit1_cases (b : BitVec 1) : b = 0#1 ∨ b = 1#1 := by revert b; decide
+
+private theorem hasEL3_of_execInvW {W : Footprint} {sX t : State} (h : ExecInvW W sX t) :
+    hasEL3 t.regs = true := by
+  have h1 := h.1.1.1.2.2.1
+  exact (haveEL3_eq t.regs h.1.1.1.1.user.noAArch32Above).symm.trans h1
+
+private theorem wfxEl3_err (hEd : EdscrPreserved12)
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
+    (hDone12 : WfxEl12Done W sX E) (hEl3 : WfxEl3Callback W sX Iw E)
+    (event : Bool) (hI : ExecInvW W sX u) (h3 : hasEL3 u.regs = true)
+    (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
+           else _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get u.regs) = 1#1) :
+    ∃ e final, AArch64_WFxTrap (if event then .WFxType_WFET else .WFxType_WFIT) EL3 u =
+        .error e final ∧
+      StepOK (ExecInvW W sX) Iw E
+        (.error e final : EStateM.Result (Sail.Error exception) State Unit) := by
+  have hCER := hI.1.1.1
+  have hNo := wfxTrapTimed_noOk event EL3 u hCER.1.user.el0 hCER.1.user.aarch64
+    hCER.1.user.noAArch32Above hCER.1.user.aa64el0 (by decide)
+  have hR := wfxTrapTimed_el3_step hEd hI hDone12 hEl3 event h3 htw
+  generalize AArch64_WFxTrap (if event then .WFxType_WFET else .WFxType_WFIT) EL3 u = r at hR hNo
+  cases r with
+  | ok v f => exact absurd rfl (hNo v f)
+  | error e f => exact ⟨e, f, rfl, hR⟩
+
+private theorem stepOK_bind_err_eq {α β : Type} {Is Iw E : State → Prop}
+    {m : SailM α} {k : α → SailM β} {s t : State} {e : Sail.Error exception}
+    (hm : m s = .error e t) (he : StepOK Is Iw E (.error e t : EStateM.Result _ _ β)) :
+    StepOK Is Iw E ((m >>= k) s) := by
+  change StepOK Is Iw E (EStateM.bind m k s)
+  rw [EStateM.bind, hm]; exact he
+
+private theorem wfeFinish_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
+    (hI : ExecInvW W sX u) (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int)
+    (tel : BitVec 2) (tr : Bool)
+    (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true) ∨
+      (tel = EL3 ∧ _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1)) :
+    StepOK (ExecInvW W sX) Iw E (wfeFinish timeout tel tr u) := by
+  have ⟨⟨⟨hCER, ⟨hSync, _⟩, _, _, _, _⟩, _⟩, _⟩ := hI
+  have hEL0 : u.regs.PSTATE.EL = EL0 := hCER.1.user.el0
+  unfold wfeFinish
+  cases tr
+  · refine stepOK_bind_ok (a := false) (t := u) rfl ?_
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    obtain ⟨t, ht, hIt⟩ := waitForEvent_execInvW hWd hWait hI timeout
+    rw [ht]; exact hIt
+  · have hw23 : (if true = true then (do let w ← readReg Register.PSTATE; pure (w.EL != EL3 : Bool))
+        else pure false) u = .ok true u := by
+      simp only [↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply, pstate_get, hEL0,
+        show (EL0 != EL3) = true from rfl, pure, EStateM.pure]
+    refine stepOK_bind_ok hw23 ?_
+    simp only [↓reduceIte]
+    obtain ⟨de, d, q1, hDel, hSame1⟩ : ∃ de d q1, WFETrapDelay tel u = .ok (de, d) q1 ∧ Drive.Same u
+      q1 := by
+      rcases hTel rfl with h1 | h2 | ⟨rfl, _⟩
+      · exact wfeTrapDelay_same u hEL0 hCER.1.user.noAArch32Above hCER.1.user.aa64el0 (Or.inl h1)
+      · exact wfeTrapDelay_same u hEL0 hCER.1.user.noAArch32Above hCER.1.user.aa64el0 (Or.inr h2)
+      · exact wfeTrapDelay_same3 u hCER.1.user.noAArch32Above (hasEL3_of_execInvW hI)
+    refine stepOK_bind_ok hDel ?_
+    obtain ⟨w25, hWait25⟩ : ∃ b, WaitForEventUntilDelay de d q1 = .ok b (bumpState 8 q1) := ⟨_, rfl⟩
+    refine stepOK_bind_ok hWait25 ?_
+    have hIq2 : ExecInvW W sX (bumpState 8 q1) :=
+      execInvW_of_same hI hSame1.1 hSame1.2.1 hSame1.2.2.1
+    cases w25
+    · simp only [Bool.not_false, ↓reduceIte]
+      have hQ : (bumpState 8 q1).regs = u.regs := hSame1.1
+      obtain ⟨e, final, hTrap, hR⟩ : ∃ e final, AArch64_WFxTrap (if true then .WFxType_WFET else
+        .WFxType_WFIT) tel
+          (bumpState 8 q1) = .error e final ∧ StepOK (ExecInvW W sX) Iw E
+            (.error e final : EStateM.Result (Sail.Error exception) State Unit) := by
+        rcases hTel rfl with h1 | h2 | ⟨rfl, hTwe⟩
+        · obtain ⟨f, h, hd⟩ := wfxTrapTimed_el12_done hEd hIq2 hDone12 true (Or.inl h1)
+          exact ⟨_, f, h, ⟨by decide, by simpa [IsExceptionTaken] using hd⟩⟩
+        · obtain ⟨f, h, hd⟩ := wfxTrapTimed_el12_done hEd hIq2 hDone12 true
+            (Or.inr ⟨h2.1, by rw [hQ]; exact h2.2⟩)
+          exact ⟨_, f, h, ⟨by decide, by simpa [IsExceptionTaken] using hd⟩⟩
+        · exact wfxEl3_err hEd hDone12 hEl3 true hIq2 (hasEL3_of_execInvW hIq2)
+            (by simp only [ite_true]; rw [hQ]; exact hTwe)
+      simp only [ite_true] at hTrap; rw [hTrap]
+      exact hR
+    · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
+      exact hIq2
+
+private theorem wfeStepEl3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
+    (hI : ExecInvW W sX u)
+    (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E)
+    (timeout : Int) (tel : BitVec 2) (tr : Bool)
+    (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
+    StepOK (ExecInvW W sX) Iw E (wfeStepEl3 timeout tel tr u) := by
+  rcases bit1_cases (_get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs)) with hNoEl3 | hTwe1
+  · have ⟨⟨⟨hCER, ⟨hSync, _⟩, _, _, _, _⟩, _⟩, _⟩ := hI
+    have hEL0 : u.regs.PSTATE.EL = EL0 := hCER.1.user.el0
+    have hEL3 : hasEL3 u.regs = true := hasEL3_of_execInvW hI
+    have hNoEl3B : (_get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) == 1#1) = false := by
+      rw [hNoEl3]; rfl
+    unfold wfeStepEl3
+    cases tr
+    · have hQEL3 : HaveEL EL3 u = .ok true u := by
+        rw [IsaWitness.Std.Regime.haveEL_run, haveEL3_eq _ hCER.1.user.noAArch32Above, hEL3]
+      have hw19 : (do
+          if ((← do if (!false : Bool) then HaveEL EL3 else pure false) : Bool) then
+            (do let w ← readReg Register.PSTATE; pure (w.EL != EL3 : Bool))
+          else pure false) u = .ok true u := by
+        change (EStateM.bind (HaveEL EL3) _) u = _; rw [EStateM.bind, hQEL3]
+        simp only [↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply, pstate_get, hEL0,
+          show (EL0 != EL3) = true from rfl, pure, EStateM.pure]
+      refine stepOK_bind_ok hw19 ?_
+      cases hTw : featureAt u.regs .FEAT_TWED
+      · have hC3 := checkWfxTrapTimed_run true EL3 u hEL0 hCER.1.user.noAArch32Above
+          hCER.1.user.aa64el0 (.inr (.inr ⟨rfl, hEL3⟩))
+        have hT3 : wfxTrapControl true EL3 u.regs = false := by
+          simp only [wfxTrapControl, show (EL3 = EL1) = false from by decide,
+            show (EL3 = EL2) = false from by decide, Bool.false_eq_true, ↓reduceIte, hNoEl3B]
+        have hC3ok : AArch64_CheckForWFxTrap EL3 .WFxType_WFET u = .ok () (wfxTrapCheckState EL3 u)
+          := by
+          simpa [wfxTypeTimed, hT3] using hC3
+        have hStep : (do
+            if true then
+              (do let w20 ← HaveTWEDExt ()
+                  if w20 then
+                    (do let w21 ← readReg Register.SCR_EL3
+                        pure (EL3, (_get_SCR_EL3_Type_TWE w21 == 1#1 : Bool)))
+                  else (do AArch64_CheckForWFxTrap EL3 .WFxType_WFET; pure (tel, false)))
+            else pure (tel, false)) u = .ok (tel, false) (wfxTrapCheckState EL3 u) := by
+          simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hTw,
+            Bool.false_eq_true, hC3ok, pure, EStateM.pure]
+        refine stepOK_bind_ok hStep ?_
+        have hS3 := wfxTrapCheckState_same EL3 u
+        exact wfeFinish_stepOK hWd hWait (execInvW_of_same hI hS3.1 hS3.2.1 hS3.2.2.1) hEd hE
+          hDone12 hEl3
+          timeout tel false (fun h => by cases h)
+      · have hStep : (do
+            if true then
+              (do let w20 ← HaveTWEDExt ()
+                  if w20 then
+                    (do let w21 ← readReg Register.SCR_EL3
+                        pure (EL3, (_get_SCR_EL3_Type_TWE w21 == 1#1 : Bool)))
+                  else (do AArch64_CheckForWFxTrap EL3 .WFxType_WFET; pure (tel, false)))
+            else pure (tel, false)) u = .ok (EL3, false) u := by
+          simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hTw,
+            PreSail.readReg_apply, hNoEl3B, pure, EStateM.pure]
+        refine stepOK_bind_ok hStep ?_
+        exact wfeFinish_stepOK hWd hWait hI hEd hE hDone12 hEl3 timeout EL3 false (fun h => by cases
+          h)
+    · refine stepOK_bind_ok (a := false) (t := u) rfl ?_
+      refine stepOK_bind_ok (a := (tel, true)) (t := u) rfl ?_
+      exact wfeFinish_stepOK hWd hWait hI hEd hE hDone12 hEl3 timeout tel true
+        (fun h => (hTel h).elim Or.inl (fun h2 => Or.inr (Or.inl h2)))
+  · have ⟨⟨⟨hCER, ⟨hSync, _⟩, _, _, _, _⟩, _⟩, _⟩ := hI
+    have hEL0 : u.regs.PSTATE.EL = EL0 := hCER.1.user.el0
+    have hEL3 : hasEL3 u.regs = true := hasEL3_of_execInvW hI
+    have hTwe1B : (_get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) == 1#1) = true := by
+      rw [hTwe1]; rfl
+    unfold wfeStepEl3
+    cases tr
+    · have hQEL3 : HaveEL EL3 u = .ok true u := by
+        rw [IsaWitness.Std.Regime.haveEL_run, haveEL3_eq _ hCER.1.user.noAArch32Above, hEL3]
+      have hw19 : (do
+          if ((← do if (!false : Bool) then HaveEL EL3 else pure false) : Bool) then
+            (do let w ← readReg Register.PSTATE; pure (w.EL != EL3 : Bool))
+          else pure false) u = .ok true u := by
+        change (EStateM.bind (HaveEL EL3) _) u = _; rw [EStateM.bind, hQEL3]
+        simp only [↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply, pstate_get, hEL0,
+          show (EL0 != EL3) = true from rfl, pure, EStateM.pure]
+      refine stepOK_bind_ok hw19 ?_
+      cases hTw : featureAt u.regs .FEAT_TWED
+      · have hC3 := checkWfxTrapTimed_run true EL3 u hEL0 hCER.1.user.noAArch32Above
+          hCER.1.user.aa64el0 (.inr (.inr ⟨rfl, hEL3⟩))
+        have hT3 : wfxTrapControl true EL3 u.regs = true := by
+          simp only [wfxTrapControl, show (EL3 = EL1) = false from by decide,
+            show (EL3 = EL2) = false from by decide, Bool.false_eq_true, ↓reduceIte, hTwe1B]
+        have hS3 := wfxTrapCheckState_same EL3 u
+        have hIc : ExecInvW W sX (wfxTrapCheckState EL3 u) := execInvW_of_same hI hS3.1 hS3.2.1
+          hS3.2.2.1
+        obtain ⟨e, final, hTrap, hR⟩ := wfxEl3_err hEd hDone12 hEl3 true hIc (hasEL3_of_execInvW
+          hIc)
+          (by simp only [ite_true]; rw [hS3.1]; exact hTwe1)
+        simp only [ite_true] at hTrap
+        have hC3err : AArch64_CheckForWFxTrap EL3 .WFxType_WFET u = .error e final := by
+          simpa [wfxTypeTimed, hT3, hTrap] using hC3
+        have hStep : (do
+            if true then
+              (do let w20 ← HaveTWEDExt ()
+                  if w20 then
+                    (do let w21 ← readReg Register.SCR_EL3
+                        pure (EL3, (_get_SCR_EL3_Type_TWE w21 == 1#1 : Bool)))
+                  else (do AArch64_CheckForWFxTrap EL3 .WFxType_WFET; pure (tel, false)))
+            else pure (tel, false)) u = .error e final := by
+          simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hTw,
+            Bool.false_eq_true, hC3err]
+        refine stepOK_bind_err_eq hStep ?_
+        exact hR
+      · have hStep : (do
+            if true then
+              (do let w20 ← HaveTWEDExt ()
+                  if w20 then
+                    (do let w21 ← readReg Register.SCR_EL3
+                        pure (EL3, (_get_SCR_EL3_Type_TWE w21 == 1#1 : Bool)))
+                  else (do AArch64_CheckForWFxTrap EL3 .WFxType_WFET; pure (tel, false)))
+            else pure (tel, false)) u = .ok (EL3, true) u := by
+          simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hTw,
+            PreSail.readReg_apply, hTwe1B, pure, EStateM.pure]
+        refine stepOK_bind_ok hStep ?_
+        exact wfeFinish_stepOK hWd hWait hI hEd hE hDone12 hEl3 timeout EL3 true (fun _ => Or.inr
+          (Or.inr ⟨rfl, hTwe1⟩))
+    · refine stepOK_bind_ok (a := false) (t := u) rfl ?_
+      refine stepOK_bind_ok (a := (tel, true)) (t := u) rfl ?_
+      exact wfeFinish_stepOK hWd hWait hI hEd hE hDone12 hEl3 timeout tel true
+        (fun h => (hTel h).elim Or.inl (fun h2 => Or.inr (Or.inl h2)))
+
+private theorem wfeStepEl2_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
+    (hI : ExecInvW W sX u)
+    (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E)
+    (timeout : Int) (tel : BitVec 2) (tr : Bool)
+    (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
+    StepOK (ExecInvW W sX) Iw E (wfeStepEl2 timeout tel tr u) := by
+  have ⟨⟨⟨hCER, ⟨hSync, _⟩, _, _, _, _⟩, _⟩, _⟩ := hI
+  have hEL0 : u.regs.PSTATE.EL = EL0 := hCER.1.user.el0
+  unfold wfeStepEl2
+  cases tr
+  · have hEl2Run := el2Query_run u hCER.1.user.noAArch32Above hCER.1.user.aa64el0
+    let q2 := BtiStep.bumpsState (el2Sites u.regs) u
+    have hS2 : Drive.Same u q2 := bumpsState_same (el2Sites u.regs) u
+    cases hEn : el2At u.regs
+    · have hw13 : (do
+          if ((← do
+               if ((← do
+                    if (!false : Bool) then
+                      (do if ((← do let w ← readReg Register.PSTATE; pure (w.EL == EL0 : Bool)) :
+                        Bool)
+                          then pure true
+                          else (do let w ← readReg Register.PSTATE; pure (w.EL == EL1 : Bool)))
+                    else pure false) : Bool) then EL2Enabled () else pure false) : Bool) then
+            (do let w ← IsInHost (); pure (!w : Bool))
+          else pure false) u = .ok false q2 := by
+        simp only [Bool.not_false, ↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply,
+          pstate_get, hEL0, beq_self_eq_true, pure, EStateM.pure, hEl2Run, hEn, Bool.false_eq_true,
+            q2]
+      refine stepOK_bind_ok hw13 ?_
+      refine stepOK_bind_ok (a := (tel, false)) (t := q2) rfl ?_
+      exact wfeStepEl3_stepOK hWd hWait (execInvW_of_same hI hS2.1 hS2.2.1 hS2.2.2.1)
+        hEd hE hDone12 hEl3 timeout tel false (fun h => by cases h)
+    · have hHostRun := isInHost_run q2 (hS2.1.symm ▸ hEL0) (hS2.1.symm ▸ hCER.1.user.noAArch32Above)
+        (hS2.1.symm ▸ hCER.1.user.aa64el0)
+      let q3 := BtiStep.bumpsState (hostSites q2.regs) q2
+      have hS3 : Drive.Same u q3 := by
+        have hb := bumpsState_same (hostSites q2.regs) q2
+        exact ⟨hb.1.trans hS2.1, hb.2.1.trans hS2.2.1, hb.2.2.1.trans hS2.2.2.1, hb.2.2.2.trans
+          hS2.2.2.2⟩
+      have hw13 : (do
+          if ((← do
+               if ((← do
+                    if (!false : Bool) then
+                      (do if ((← do let w ← readReg Register.PSTATE; pure (w.EL == EL0 : Bool)) :
+                        Bool)
+                          then pure true
+                          else (do let w ← readReg Register.PSTATE; pure (w.EL == EL1 : Bool)))
+                    else pure false) : Bool) then EL2Enabled () else pure false) : Bool) then
+            (do let w ← IsInHost (); pure (!w : Bool))
+          else pure false) u = .ok (!hostAt q2.regs) q3 := by
+        simp only [Bool.not_false, ↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply,
+          pstate_get, hEL0, beq_self_eq_true, pure, EStateM.pure, hEl2Run, hEn, hHostRun, q2, q3]
+      refine stepOK_bind_ok hw13 ?_
+      cases hH : hostAt q2.regs
+      · simp only [Bool.not_false]
+        cases hTw : featureAt u.regs .FEAT_TWED
+        · have hC2 := checkWfxTrapTimed_run true EL2 q3 (hS3.1.symm ▸ hEL0) (hS3.1.symm ▸
+            hCER.1.user.noAArch32Above) (hS3.1.symm ▸ hCER.1.user.aa64el0) (.inr (.inl ⟨rfl,
+          hS3.1.symm ▸ hEn⟩))
+          cases hT2 : wfxTrapControl true EL2 q3.regs
+          · have hC2ok : AArch64_CheckForWFxTrap EL2 .WFxType_WFET q3 = .ok () (wfxTrapCheckState
+              EL2 q3) := by
+              simpa [wfxTypeTimed, hT2] using hC2
+            have hStep : (do
+                if true then
+                  (do let w14 ← HaveTWEDExt ()
+                      if w14 then
+                        (do let w15 ← readReg Register.HCR_EL2
+                            pure (EL2, (_get_HCR_EL2_Type_TWE w15 == 1#1 : Bool)))
+                      else (do AArch64_CheckForWFxTrap EL2 .WFxType_WFET; pure (tel, false)))
+                else pure (tel, false)) q3 = .ok (tel, false) (wfxTrapCheckState EL2 q3) := by
+              simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hS3.1, hTw,
+                Bool.false_eq_true, hC2ok, pure, EStateM.pure]
+            refine stepOK_bind_ok hStep ?_
+            have hS4 : Drive.Same u (wfxTrapCheckState EL2 q3) := by
+              have hs := wfxTrapCheckState_same EL2 q3
+              exact ⟨hs.1.trans hS3.1, hs.2.1.trans hS3.2.1, hs.2.2.1.trans hS3.2.2.1,
+                hs.2.2.2.trans hS3.2.2.2⟩
+            exact wfeStepEl3_stepOK hWd hWait (execInvW_of_same hI hS4.1 hS4.2.1 hS4.2.2.1)
+              hEd hE hDone12 hEl3 timeout tel false (fun h => by cases h)
+          · have hS4 : Drive.Same u (wfxTrapCheckState EL2 q3) := by
+              have hs := wfxTrapCheckState_same EL2 q3
+              exact ⟨hs.1.trans hS3.1, hs.2.1.trans hS3.2.1, hs.2.2.1.trans hS3.2.2.1,
+                hs.2.2.2.trans hS3.2.2.2⟩
+            have hI4 := execInvW_of_same hI hS4.1 hS4.2.1 hS4.2.2.1
+            obtain ⟨final, hTrap, hDone⟩ := wfxTrapTimed_el12_done hEd hI4 hDone12 true (.inr ⟨rfl,
+              hS4.1.symm ▸ hEn⟩)
+            have hC2e : AArch64_CheckForWFxTrap EL2 .WFxType_WFET q3 =
+                .error (.User (.Error_ExceptionTaken ())) final := by
+              simp only [ite_true] at hTrap; simpa [wfxTypeTimed, hT2, hTrap] using hC2
+            have hErr : (do
+                if true then
+                  (do let w14 ← HaveTWEDExt ()
+                      if w14 then
+                        (do let w15 ← readReg Register.HCR_EL2
+                            pure (EL2, (_get_HCR_EL2_Type_TWE w15 == 1#1 : Bool)))
+                      else (do AArch64_CheckForWFxTrap EL2 .WFxType_WFET; pure (tel, false)))
+                else pure (tel, false)) q3 = .error (.User (.Error_ExceptionTaken ())) final := by
+              simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hS3.1, hTw,
+                Bool.false_eq_true, hC2e]
+            exact stepOK_bind_err_eq hErr ⟨by decide, by simpa [IsExceptionTaken] using hDone⟩
+        · have hStep : (do
+              if true then
+                (do let w14 ← HaveTWEDExt ()
+                    if w14 then
+                      (do let w15 ← readReg Register.HCR_EL2
+                          pure (EL2, (_get_HCR_EL2_Type_TWE w15 == 1#1 : Bool)))
+                    else (do AArch64_CheckForWFxTrap EL2 .WFxType_WFET; pure (tel, false)))
+              else pure (tel, false)) q3 =
+              .ok (EL2, (_get_HCR_EL2_Type_TWE (Register.HCR_EL2.get u.regs) == 1#1 : Bool)) q3 :=
+                by
+            simp only [↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt, feature_run, hS3.1, hTw,
+              PreSail.readReg_apply, pure, EStateM.pure]
+          refine stepOK_bind_ok hStep ?_
+          exact wfeStepEl3_stepOK hWd hWait (execInvW_of_same hI hS3.1 hS3.2.1 hS3.2.2.1)
+            hEd hE hDone12 hEl3 timeout EL2 (_get_HCR_EL2_Type_TWE (Register.HCR_EL2.get u.regs) ==
+              1#1)
+            (fun _ => .inr ⟨rfl, hS3.1.symm ▸ hEn⟩)
+      · simp only [Bool.not_true]
+        refine stepOK_bind_ok (a := (tel, false)) (t := q3) rfl ?_
+        exact wfeStepEl3_stepOK hWd hWait (execInvW_of_same hI hS3.1 hS3.2.1 hS3.2.2.1)
+          hEd hE hDone12 hEl3 timeout tel false (fun h => by cases h)
+  · refine stepOK_bind_ok (a := false) (t := u) rfl ?_
+    refine stepOK_bind_ok (a := (tel, true)) (t := u) rfl ?_
+    exact wfeStepEl3_stepOK hWd hWait hI hEd hE hDone12 hEl3 timeout tel true hTel
+
+private theorem wfeTailTimed_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
+    (hI : ExecInvW W sX u)
+    (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E)
+    (timeout : Int) (seed : BitVec 2) :
+    StepOK (ExecInvW W sX) Iw E (wfeTailTimed timeout seed u) := by
+  have ⟨⟨⟨hCER, ⟨hSync, _⟩, _, _, _, _⟩, _⟩, _⟩ := hI
+  have hEL0 : u.regs.PSTATE.EL = EL0 := hCER.1.user.el0
+  unfold wfeTailTimed
+  refine stepOK_bind_ok (a := u.regs.PSTATE) (t := u) rfl ?_
+  cases hTw : featureAt u.regs .FEAT_TWED
+  · have hC1 := checkWfxTrapTimed_run true EL1 u hEL0 hCER.1.user.noAArch32Above hCER.1.user.aa64el0
+      (.inl rfl)
+    have hS1 := wfxTrapCheckState_same EL1 u
+    cases hT1 : wfxTrapControl true EL1 u.regs
+    · have hC1ok : AArch64_CheckForWFxTrap EL1 .WFxType_WFET u = .ok () (wfxTrapCheckState EL1 u) :=
+        by
+        simpa [wfxTypeTimed, hT1] using hC1
+      have hStep : (do
+          if ((u.regs.PSTATE.EL == EL0) : Bool) then
+            (do let w5 ← HaveTWEDExt ()
+                if w5 then
+                  (do let sctlr ← SCTLR_read__1 ()
+                      pure (EL1, (_get_SCTLRType_nTWE sctlr == 0#1 : Bool)))
+                else (do AArch64_CheckForWFxTrap EL1 .WFxType_WFET; pure (seed, false)))
+          else pure (seed, false)) u = .ok (seed, false) (wfxTrapCheckState EL1 u) := by
+        simp only [hEL0, beq_self_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt,
+          feature_run,
+          hTw, Bool.false_eq_true, hC1ok, pure, EStateM.pure]
+      refine stepOK_bind_ok hStep ?_
+      exact wfeStepEl2_stepOK hWd hWait (execInvW_of_same hI hS1.1 hS1.2.1 hS1.2.2.1)
+        hEd hE hDone12 hEl3 timeout seed false (fun h => by cases h)
+    · have hI1 := execInvW_of_same hI hS1.1 hS1.2.1 hS1.2.2.1
+      obtain ⟨final, hTrap, hDone⟩ := wfxTrapTimed_el12_done hEd hI1 hDone12 true (.inl rfl)
+      have hC1e : AArch64_CheckForWFxTrap EL1 .WFxType_WFET u =
+          .error (.User (.Error_ExceptionTaken ())) final := by
+        simp only [ite_true] at hTrap; simpa [wfxTypeTimed, hT1, hTrap] using hC1
+      have hErr : (do
+          if ((u.regs.PSTATE.EL == EL0) : Bool) then
+            (do let w5 ← HaveTWEDExt ()
+                if w5 then
+                  (do let sctlr ← SCTLR_read__1 ()
+                      pure (EL1, (_get_SCTLRType_nTWE sctlr == 0#1 : Bool)))
+                else (do AArch64_CheckForWFxTrap EL1 .WFxType_WFET; pure (seed, false)))
+          else pure (seed, false)) u = .error (.User (.Error_ExceptionTaken ())) final := by
+        simp only [hEL0, beq_self_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt,
+          feature_run,
+          hTw, Bool.false_eq_true, hC1e]
+      exact stepOK_bind_err_eq hErr ⟨by decide, by simpa [IsExceptionTaken] using hDone⟩
+  · have hSctlr := LdstKit.sctlr1_run u hEL0 hCER.1.user.noAArch32Above hCER.1.user.aa64el0
+    let u1 := bumpState 667 (skipState (LdstKit.regime0Sites u.regs) u)
+    have hS1 : Drive.Same u u1 := skipState_same (LdstKit.regime0Sites u.regs) u
+    have hStep : (do
+        if ((u.regs.PSTATE.EL == EL0) : Bool) then
+          (do let w5 ← HaveTWEDExt ()
+              if w5 then
+                (do let sctlr ← SCTLR_read__1 ()
+                    pure (EL1, (_get_SCTLRType_nTWE sctlr == 0#1 : Bool)))
+              else (do AArch64_CheckForWFxTrap EL1 .WFxType_WFET; pure (seed, false)))
+        else pure (seed, false)) u =
+        .ok (EL1, (_get_SCTLRType_nTWE (LdstKit.sctlr0 u.regs) == 0#1 : Bool)) u1 := by
+      simp only [hEL0, beq_self_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, HaveTWEDExt,
+        feature_run,
+        hTw, hSctlr, pure, EStateM.pure, u1]
+    refine stepOK_bind_ok hStep ?_
+    exact wfeStepEl2_stepOK hWd hWait (execInvW_of_same hI hS1.1 hS1.2.1 hS1.2.2.1)
+      hEd hE hDone12 hEl3 timeout EL1 (_get_SCTLRType_nTWE (LdstKit.sctlr0 u.regs) == 0#1) (fun _ =>
+        .inl rfl)
+
+theorem hintWfeTimedE3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
+    (hI : ExecInvW W sX u)
+    (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int) :
+    StepOK (ExecInvW W sX) Iw E
+      (Hint_WFE timeout .WFxType_WFET u) := by
+  let a := bumpState 730 u
+  let b := bumpState 731 a
+  let c := bumpState 732 b
+  let d := bumpState 733 c
+  have aDef : bumpState 730 u = a := rfl
+  have bDef : bumpState 731 a = b := rfl
+  have cDef : bumpState 732 b = c := rfl
+  have dDef : bumpState 733 c = d := rfl
+  obtain ⟨vA, drawA⟩ : ∃ v, undefined_int_at (nextLabel 730 u) () a = .ok v a := ⟨_, rfl⟩
+  obtain ⟨vB, drawB⟩ : ∃ v, undefined_bool_at (nextLabel 731 a) () b = .ok v b := ⟨_, rfl⟩
+  obtain ⟨vC, drawC⟩ : ∃ v, undefined_SCTLRType (nextLabel 732 b) () c = .ok v c := ⟨_, rfl⟩
+  obtain ⟨vD, drawD⟩ : ∃ v, undefined_bool_at (nextLabel 733 c) () d = .ok v d := ⟨_, rfl⟩
+  have hId : ExecInvW W sX d := execInvW_of_same hI rfl rfl rfl
+  unfold Hint_WFE
+  refine stepOK_bind_ok (show (do undefined_int_at (← occLabel 730) ()) u = .ok vA a by
+    simp only [Bind.bind, EStateM.bind, occLabel_run, aDef, drawA]) ?_
+  refine stepOK_bind_ok (show (do undefined_bool_at (← occLabel 731) ()) a = .ok vB b by
+    simp only [Bind.bind, EStateM.bind, occLabel_run, bDef, drawB]) ?_
+  refine stepOK_bind_ok (show (do undefined_SCTLRType (← occLabel 732) ()) b = .ok vC c by
+    simp only [Bind.bind, EStateM.bind, occLabel_run, cDef, drawC]) ?_
+  refine stepOK_bind_ok (show (do undefined_bool_at (← occLabel 733) ()) c = .ok vD d by
+    simp only [Bind.bind, EStateM.bind, occLabel_run, dDef, drawD]) ?_
+  refine stepOK_bind_ok (show IsEventRegisterSet () d = .ok (Register.EventRegister.get d.regs ==
+    1#1) d from rfl) ?_
+  cases hEv : (Register.EventRegister.get d.regs == 1#1)
+  · simp only [Bool.false_eq_true, ↓reduceIte]
+    cases hFt : featureAt d.regs .FEAT_WFxT
+    · have hw3 : (do if (← HaveFeatWFxT ()) then LocalTimeoutEvent timeout else pure false) d = .ok
+        false d := by
+        simp only [Bind.bind, EStateM.bind, HaveFeatWFxT, feature_run, hFt, Bool.false_eq_true,
+          ↓reduceIte,
+          pure, EStateM.pure]
+      refine stepOK_bind_ok hw3 ?_
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      let m := bumpState 734 d
+      obtain ⟨seed, hSeed⟩ : ∃ v, undefined_bitvector_at (nextLabel 734 d) 2 m = .ok v m := ⟨_, rfl⟩
+      refine stepOK_bind_ok (show (do undefined_bitvector_at (← occLabel 734) 2) d = .ok seed m by
+        simp only [Bind.bind, EStateM.bind, occLabel_run, hSeed, m]) ?_
+      exact wfeTailTimed_stepOK hWd hWait (execInvW_of_same (v := m) hId rfl rfl rfl) hEd hE hDone12
+        hEl3 timeout seed
+    · obtain ⟨elapsed, hTimeout⟩ : ∃ b', LocalTimeoutEvent timeout d = .ok b' (bumpState 8 d) := ⟨_,
+        rfl⟩
+      have hw3 : (do if (← HaveFeatWFxT ()) then LocalTimeoutEvent timeout else pure false) d =
+          .ok elapsed (bumpState 8 d) := by
+        simp only [Bind.bind, EStateM.bind, HaveFeatWFxT, feature_run, hFt, ↓reduceIte, hTimeout]
+      refine stepOK_bind_ok hw3 ?_
+      cases elapsed
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        let m := bumpState 734 (bumpState 8 d)
+        obtain ⟨seed, hSeed⟩ : ∃ v, undefined_bitvector_at (nextLabel 734 (bumpState 8 d)) 2 m = .ok
+          v m := ⟨_, rfl⟩
+        refine stepOK_bind_ok (show (do undefined_bitvector_at (← occLabel 734) 2) (bumpState 8 d) =
+          .ok seed m by
+          simp only [Bind.bind, EStateM.bind, occLabel_run, hSeed, m]) ?_
+        exact wfeTailTimed_stepOK hWd hWait (execInvW_of_same (v := m) hId rfl rfl rfl) hEd hE
+          hDone12 hEl3 timeout seed
+      · simp only [↓reduceIte]
+        exact endOfInstruction_stepOK (execInvW_of_same hId rfl rfl rfl) hE
+  · simp only [↓reduceIte, ClearEventRegister, PreSail.writeReg_apply]
+    exact (execInvW_set_eventReg hWd hWait 0#1 hId)
+
+end IsaWitness.ModelIface.Step.S3TimedWait
