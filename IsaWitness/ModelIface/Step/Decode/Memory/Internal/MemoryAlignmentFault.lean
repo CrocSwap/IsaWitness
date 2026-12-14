@@ -253,7 +253,7 @@ private theorem alignmentGpc_record (s : State) :
   unfold GPCNoFault
   have draw (label : ChoiceLabel) : FrameOk (undefined_GPCFRecord label ()) := by
     unfold undefined_GPCFRecord
-    frame_tac2
+    step_frame_tac2
   refine Runs.bind (Runs.frameOk (FrameOk.bind (FrameOk.occ 883) draw) fun _ t frame => ?_)
   exact Runs.pure ⟨rfl, frame⟩
 
