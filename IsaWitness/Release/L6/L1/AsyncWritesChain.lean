@@ -1,13 +1,25 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.L6.L3A.AsyncMaintained
-public import IsaWitness.Cycle.Proof.L6.L3A.WalkFold
 
 @[expose] public noncomputable section
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Translate
 open IsaWitness.Std.Release IsaWitness.Cycle.Proof.L6.L3A
 namespace IsaWitness.Release.L6.L1
 set_option autoImplicit false
+
+private theorem fold_bytes_outside_local (ws : List (Nat × BitVec 8))
+    (m : Std.ExtHashMap Nat (BitVec 8)) {a : Nat} (hout : ∀ w ∈ ws, w.1 ≠ a) :
+    (ws.foldl (fun acc w => acc.insert w.1 w.2) m).get? a = m.get? a := by
+  induction ws generalizing m with
+  | nil => rfl
+  | cons w ws ih =>
+    have hne : w.1 ≠ a := hout w (List.mem_cons_self ..)
+    have hrest : ∀ x ∈ ws, x.1 ≠ a := fun x hx => hout x (List.mem_cons_of_mem _ hx)
+    simp only [List.foldl_cons]
+    rw [ih (m.insert w.1 w.2) hrest]
+    simp only [Std.ExtHashMap.get?_eq_getElem?, Std.ExtHashMap.getElem?_insert,
+      beq_iff_eq, hne, ↓reduceIte]
 
 theorem l1CycleStart357S_of_disjoint_chain [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
@@ -38,10 +50,10 @@ theorem l1CycleStart357S_of_disjoint_chain [IsaWitness.ModelIface.ModelFacts.For
       rw [r, d.walk] at away code
       refine ⟨r'.trans r, ?_, ?_⟩
       · intro a ha i hi
-        rw [m, fold_bytes_outside _ _ (fun w hw => away w hw a ha i hi)]
+        rw [m, fold_bytes_outside_local _ _ (fun w hw => away w hw a ha i hi)]
         exact d a ha i hi
       · intro alt ha pa a g p ok i hi
-        rw [m, fold_bytes_outside _ _ (fun w hw => code w hw alt ha pa a g p ok i hi)]
+        rw [m, fold_bytes_outside_local _ _ (fun w hw => code w hw alt ha pa a g p ok i hi)]
         exact b alt ha pa a g p ok i hi
   obtain ⟨r, d, b⟩ := preserved n (Nat.le_refl n)
   exact L1CycleStartPremises357S.of_local_memory h r d b dbg ram
