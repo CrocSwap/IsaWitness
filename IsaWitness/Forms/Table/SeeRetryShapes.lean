@@ -623,6 +623,98 @@ private theorem sh_UcvtfVector :
     · simp only [*] at hC
       exact shape_of_noSee hq (by rk_walk) hC
 
+private theorem noSee_FcvtzsScalar :
+    ∀ c ∈ Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.data.cases,
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
+        ProgNoSee (c.prog real x) := by
+  intro c hc real _ _ x
+  have hC := Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.calls_ok c hc real x
+  have hq : CallKind.query ∉ Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.data.calls := by decide
+  revert hC
+  simp only [Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.data,
+    Forms.ScalarFP.Sign.RealEndOfDecode.cases] at hc
+  rcases hc with _ | ⟨_, _ | ⟨_, ⟨⟩⟩⟩ <;>
+  · intro hC
+    dsimp only [Forms.ScalarFP.Sign.RealEndOfDecode.caseB] at hC ⊢
+    replace hC := calls_decodePrefix_inv hC
+    apply noSee_decodePrefix
+    unfold Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.body at hC ⊢
+    unfold Case.ofLawful at hC ⊢
+    dsimp only at hC ⊢
+    simp only [‹SailReal.Laws real›, ↓reduceDIte] at hC ⊢
+    unfold Forms.ScalarFP.SimdScaledToFixed.converted at hC ⊢
+    simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at hC ⊢
+    exact noSee_of_raises_calls see_not_mem_seeFreeKinds hq (by rk_walk) hC
+
+private theorem noSee_FcvtzuScalar :
+    ∀ c ∈ Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.data.cases,
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
+        ProgNoSee (c.prog real x) := by
+  intro c hc real _ _ x
+  have hC := Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.calls_ok c hc real x
+  have hq : CallKind.query ∉ Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.data.calls := by decide
+  revert hC
+  simp only [Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.data,
+    Forms.ScalarFP.Sign.RealEndOfDecode.cases] at hc
+  rcases hc with _ | ⟨_, _ | ⟨_, ⟨⟩⟩⟩ <;>
+  · intro hC
+    dsimp only [Forms.ScalarFP.Sign.RealEndOfDecode.caseB] at hC ⊢
+    replace hC := calls_decodePrefix_inv hC
+    apply noSee_decodePrefix
+    unfold Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.body at hC ⊢
+    unfold Case.ofLawful at hC ⊢
+    dsimp only at hC ⊢
+    simp only [‹SailReal.Laws real›, ↓reduceDIte] at hC ⊢
+    unfold Forms.ScalarFP.SimdScaledToFixed.converted at hC ⊢
+    simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at hC ⊢
+    exact noSee_of_raises_calls see_not_mem_seeFreeKinds hq (by rk_walk) hC
+
+private theorem noSee_ScvtfScalar :
+    ∀ c ∈ Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.data.cases,
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
+        ProgNoSee (c.prog real x) := by
+  intro c hc real _ _ x
+  have hC := Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.calls_ok c hc real x
+  have hq : CallKind.query ∉ Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.data.calls := by decide
+  revert hC
+  simp only [Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.data,
+    Forms.ScalarFP.Sign.RealEndOfDecode.cases] at hc
+  rcases hc with _ | ⟨_, _ | ⟨_, ⟨⟩⟩⟩ <;>
+  · intro hC
+    dsimp only [Forms.ScalarFP.Sign.RealEndOfDecode.caseB] at hC ⊢
+    replace hC := calls_decodePrefix_inv hC
+    apply noSee_decodePrefix
+    unfold Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.body at hC ⊢
+    unfold Case.ofLawful at hC ⊢
+    dsimp only at hC ⊢
+    simp only [‹SailReal.Laws real›, ↓reduceDIte] at hC ⊢
+    unfold Forms.ScalarFP.SimdScaledFromFixed.converted at hC ⊢
+    simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at hC ⊢
+    exact noSee_of_raises_calls see_not_mem_seeFreeKinds hq (by rk_walk) hC
+
+private theorem noSee_UcvtfScalar :
+    ∀ c ∈ Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.data.cases,
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
+        ProgNoSee (c.prog real x) := by
+  intro c hc real _ _ x
+  have hC := Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.calls_ok c hc real x
+  have hq : CallKind.query ∉ Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.data.calls := by decide
+  revert hC
+  simp only [Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.data,
+    Forms.ScalarFP.Sign.RealEndOfDecode.cases] at hc
+  rcases hc with _ | ⟨_, _ | ⟨_, ⟨⟩⟩⟩ <;>
+  · intro hC
+    dsimp only [Forms.ScalarFP.Sign.RealEndOfDecode.caseB] at hC ⊢
+    replace hC := calls_decodePrefix_inv hC
+    apply noSee_decodePrefix
+    unfold Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.body at hC ⊢
+    unfold Case.ofLawful at hC ⊢
+    dsimp only at hC ⊢
+    simp only [‹SailReal.Laws real›, ↓reduceDIte] at hC ⊢
+    unfold Forms.ScalarFP.SimdScaledFromFixed.converted at hC ⊢
+    simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at hC ⊢
+    exact noSee_of_raises_calls see_not_mem_seeFreeKinds hq (by rk_walk) hC
+
 public section
 
 /-- **All 14 `SeeRetry.seeRaiserForms` in `fullData` satisfy `ProgSeeShape`** (D1009). -/
@@ -647,6 +739,33 @@ theorem fullData_raisers_seeShape (f : Form) (d : FormData f)
   · cases hd; exact sh_SqrshrnVector
   · cases hd; exact sh_UqrshrnVector
   · cases hd; exact sh_SqrshrunVector
+
+/-- The 4 `sisd` forms in `seeRaiserForms18` outside `seeRaiserForms14` never raise `Error_See`. -/
+theorem fullData_sisd4_noSee (f : Form) (d : FormData f)
+    (h18 : f ∈ seeRaiserForms18) (h14 : f ∉ seeRaiserForms14) (hd : fullData f = some d) :
+    ∀ c ∈ d.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : d.Fields),
+      ProgNoSee (c.prog real x) := by
+  simp only [seeRaiserForms18, List.mem_cons, List.not_mem_nil, or_false] at h18
+  rcases h18 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · cases hd; exact noSee_FcvtzsScalar
+  · cases hd; exact noSee_FcvtzuScalar
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · cases hd; exact noSee_ScvtfScalar
+  · cases hd; exact noSee_UcvtfScalar
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
+  · exact absurd (by decide) h14
 
 end
 

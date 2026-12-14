@@ -8,6 +8,7 @@ public import IsaWitness.Cycle.Export.S3Dc
 public import IsaWitness.Cycle.Export.S3CallDispatch
 public import IsaWitness.Cycle.Export.S3CallSub
 public import IsaWitness.Cycle.Export.S3SeeRetryInv
+public import IsaWitness.Cycle.Export.S3SeeRetry
 public import IsaWitness.Cycle.Export.S3OtherCalls
 public import IsaWitness.Cycle.Export.S3SysCalls
 public import IsaWitness.Cycle.Export.S3UserSysCallsT
@@ -15,6 +16,7 @@ public import IsaWitness.Cycle.Export.S3Fetch
 public import IsaWitness.Cycle.Export.S3Interrupt
 public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.Forms.Export.SeeClean
+public import IsaWitness.Forms.Export.SeeRetryShapes
 public import IsaWitness.Forms.Export.EsbFormOk
 public import IsaWitness.Forms.Export.CensusFull
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
@@ -58,6 +60,8 @@ public import IsaWitness.ModelIface.Step.Export.CallNoSee
 public import IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
 public import IsaWitness.ModelIface.Step.Export.S3TimedWait
 public import IsaWitness.ModelIface.Step.Export.S3CallSub
+public import IsaWitness.ModelIface.Decode.Export.SimdFallthrough
+public import IsaWitness.ModelIface.Step.Export.SeeRetryDecode
 public import IsaWitness.ModelIface.Arch.Export.S3ProfileOff
 public import IsaWitness.ModelIface.Arch.Export.S3PacWpDet
 public import IsaWitness.ModelIface.Step.Export.S3SysCallsSub
@@ -157,7 +161,6 @@ theorem s3V2Leaves_of_remaining
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
   userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
-  s3_partSeeRetryV2_proved : SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon
 
 private theorem formsNoSee_to_cycle {p : Prog}
     (h : IsaWitness.Forms.Export.SeeClean.ProgNoSee p) :
@@ -213,6 +216,55 @@ theorem canonSeeClean_of_fullData {Q : ∀ {α : Type}, State → Call α → Pr
       exact SeeRetryInv.Prog.SeeClean.of_noSee
         (SeeRetryInv.Prog.NoSee.of_raises_calls SeeRetryInv.see_not_mem_seeFreeKinds
           (IsaWitness.Forms.Export.SeeClean.all_noQuery f d hdf) hR hC)
+  · cases hW
+
+private theorem nonRaiserNoSee_of_fullData {Q : ∀ {α : Type}, State → Call α → Prop}
+    {V : Prog → Prop}
+    (I : IsaWitness.Forms.Api.Instance Q V)
+    (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData)
+    (hP : SeeRetryInv.PrimNoSee) :
+    SeeRetry.NonRaiserNoSee I.inventory := by
+  refine ⟨fun real _ _ g W hW hg sX cs hcs x e s1 hDS hrun => ?_⟩
+  unfold IsaWitness.Forms.Api.Instance.inventory at hW
+  split at hW
+  · rename_i d hd
+    cases hW
+    have hdf : IsaWitness.Forms.Table.SeeCleanData.fullData g = some d := by
+      rw [← hdata]; exact hd
+    by_cases h18 : g ∈ IsaWitness.Forms.Export.SeeClean.seeRaiserForms18
+    · exact SeeRetryInv.Prog.NoSee.run hP
+        (formsNoSee_to_cycle
+          (IsaWitness.Forms.Export.SeeRetryShapes.fullData_sisd4_noSee g d h18 hg hdf cs hcs real
+            x))
+        hDS hrun
+    · have hv := I.valid g d hd
+      have hR : (cs.prog real x).Raises IsaWitness.Cycle.Proof.CensusSee.seeFreeKinds :=
+        IsaWitness.Cycle.Proof.CensusMono.raises_mono
+          (IsaWitness.Forms.Export.SeeClean.nonRaiser_raiseKinds_seeFree g d hdf h18)
+          (hv.raiseKinds_ok cs hcs real x)
+      have hC : (cs.prog real x).Calls d.calls := hv.calls_ok cs hcs real x
+      exact SeeRetryInv.Prog.NoSee.run hP
+        (SeeRetryInv.Prog.NoSee.of_raises_calls SeeRetryInv.see_not_mem_seeFreeKinds
+          (IsaWitness.Forms.Export.SeeClean.all_noQuery g d hdf) hR hC)
+        hDS hrun
+  · cases hW
+
+private theorem raiserShapes_of_fullData {Q : ∀ {α : Type}, State → Call α → Prop}
+    {V : Prog → Prop}
+    (I : IsaWitness.Forms.Api.Instance Q V)
+    (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData) :
+    SeeRetryRaisers.RaiserShapes I.inventory := by
+  refine ⟨fun f W hmem hW real _ _ c0 hc0 x => ?_⟩
+  unfold IsaWitness.Forms.Api.Instance.inventory at hW
+  split at hW
+  · rename_i d hd
+    cases hW
+    have hdf : IsaWitness.Forms.Table.SeeCleanData.fullData f = some d := by
+      rw [← hdata]; exact hd
+    rcases IsaWitness.Forms.Export.SeeRetryShapes.fullData_raisers_seeShape f d hmem hdf c0 hc0
+        real x with hno | ⟨ks, e, hp, hw⟩
+    · exact Or.inl (formsNoSee_to_cycle hno)
+    · exact Or.inr ⟨ks, e, hp, hw⟩
   · cases hW
 
 private theorem callArgs_notEsb_to_cycle {p : Prog} {G : ArmFull.Regs → Prop}
@@ -337,6 +389,30 @@ theorem s3V2Facts_of_remaining
     IsaWitness.Export.S3.memPremises_reachExec I.inventory
       IsaWitness.Export.C2.cfgAtControlLocal hSA
       IsaWitness.Export.S4.s4_fetchInstr
+  let hReady : S3V2F.s3_partReadyExec I.inventory :=
+    IsaWitness.Export.S3.s3_partReadyExec I.inventory
+      IsaWitness.Export.C2.cfgAtControlLocal hSA
+      IsaWitness.Export.S4.s4_fetchInstr
+  let hDSFree : S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free I.inventory :=
+    IsaWitness.Export.S3.drawsSafe_of_instance I
+  let hPrimNoSee : SeeRetryInv.PrimNoSee :=
+    ⟨IsaWitness.Export.CallNoSee.primNoSee_call
+      IsaWitness.ModelIface.Step.Export.ModelCallsNoSee.modelCallsNoSee⟩
+  haveI : SeeRetry.NonRaiserNoSee I.inventory :=
+    nonRaiserNoSee_of_fullData I hdata hPrimNoSee
+  haveI : SeeRetry.FetchRetryTarget I.inventory :=
+    IsaWitness.Export.S3SeeRetry.fetchRetryTarget I.inventory
+      IsaWitness.Export.C2.cfgAtControlLocal hSA
+      IsaWitness.Export.S4.s4_fetchInstr
+  have hDSCanon : ∀ (real : Type) [IsaWitness.ModelIface.Model.SailReal real]
+      [IsaWitness.ModelIface.Model.SailReal.Laws real]
+      (f : Form) (W : FormWitness f), I.inventory f = some W →
+      ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases → ∀ x, (c.prog real x).DrawsSafe := by
+    intro real _ _ f W hW c hc x
+    unfold IsaWitness.Forms.Api.Instance.inventory at hW
+    split at hW
+    · rename_i d hd; cases hW; exact (I.valid f d hd).drawsSafe_ok c hc real x
+    · cases hW
   exact {
     zva_sysLeafOK := fun {W sX} => IsaWitness.Export.S3StageB.zva_sysLeafOK
       IsaWitness.Export.S6.s6_exceptionEntry hReachInv
@@ -388,7 +464,10 @@ theorem s3V2Facts_of_remaining
         IsaWitness.Export.S4.s4_fetchInstr
     s3_partPrefix := IsaWitness.Export.S3.s3_partPrefix I.inventory
     s3_partFetch := IsaWitness.Export.S3Fetch.s3_partFetch
-    s3_partSeeRetryV2_proved := h.s3_partSeeRetryV2_proved
+    s3_partSeeRetryV2_proved :=
+      IsaWitness.Export.S3SeeRetry.s3_partSeeRetryV2_direct hReady hDSFree
+        ⟨IsaWitness.Export.SeeFramesDebugOff.see_frames_keeps_debugOff⟩
+        hPrimNoSee (raiserShapes_of_fullData I hdata) hDSCanon
   }
 
 end IsaWitness.Release

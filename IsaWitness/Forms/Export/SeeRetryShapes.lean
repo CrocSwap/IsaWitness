@@ -32,6 +32,13 @@ theorem fullData_raisers_seeShape (f : Form) (d : FormData f)
       ProgSeeShape f.seeIndex (raiserWordCond f (d.encode x)) (c.prog real x) :=
   IsaWitness.Forms.Table.SeeRetryShapes.fullData_raisers_seeShape f d hR hd
 
+theorem fullData_sisd4_noSee (f : Form) (d : FormData f)
+    (h18 : f ∈ IsaWitness.Forms.Table.SeeCleanData.seeRaiserForms18)
+    (h14 : f ∉ seeRaiserForms14) (hd : fullData f = some d) :
+    ∀ c ∈ d.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : d.Fields),
+      IsaWitness.Forms.Table.SeeCleanRaisers.ProgNoSee (c.prog real x) :=
+  IsaWitness.Forms.Table.SeeRetryShapes.fullData_sisd4_noSee f d h18 h14 hd
+
 end
 
 end IsaWitness.Forms.Export.SeeRetryShapes

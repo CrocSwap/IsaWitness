@@ -37,7 +37,6 @@ theorem fetchRetryTarget (canon : InventoryWitnesses)
     [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
     [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
     [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     (hCtl : ArchFacts.CfgAtControlLocal)
     (hLen : ∀ (c : IsaWitness.Std.Translate.Cfg) (mem : IsaWitness.Std.Translate.PhysMem)
       (acc : IsaWitness.Std.Translate.Access) (va : BitVec 64),
@@ -64,6 +63,25 @@ theorem s3_partSeeRetryV2_full
       ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases → ∀ x, (c.prog real x).DrawsSafe) :
     SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon :=
   s3_partSeeRetryV2_proved_full hOff hP hSh hDS_canon
+
+theorem s3_partSeeRetryV2_direct
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts]
+    [IsaWitness.ModelIface.Decode.SimdFallthrough.Facts]
+    [IsaWitness.ModelIface.Step.SeeRetryDecode.Facts]
+    {canon : InventoryWitnesses}
+    [NonRaiserNoSee canon]
+    [FetchRetryTarget canon]
+    (hReady : S3V2F.s3_partReadyExec canon)
+    (hDS_free : S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free canon)
+    (hOff : SeeFramesDebugOff)
+    (hP : PrimNoSee)
+    (hSh : RaiserShapes canon)
+    (hDS_canon : ∀ (real : Type) [SailReal real] [SailReal.Laws real]
+      (f : Form) (W : FormWitness f), canon f = some W →
+      ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases → ∀ x, (c.prog real x).DrawsSafe) :
+    SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon :=
+  s3_partSeeRetryV2_proved_direct hReady hDS_free hOff hP hSh hDS_canon
 
 end
 

@@ -221,15 +221,16 @@ private theorem hint_pac_noSee {canon : InventoryWitnesses} (hSh : RaiserShapes 
 /-- **Main D1009 theorem**: discharges `SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon`
 directly from `S3V2Top.Facts canon`, `NonRaiserNoSee canon`, `FetchRetryTarget canon`,
 `SeeFramesDebugOff`, `PrimNoSee`, `RaiserShapes canon`, and `DrawsSafe` on `canon`. -/
-theorem s3_partSeeRetryV2_proved_full
+theorem s3_partSeeRetryV2_proved_direct
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hRun : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts]
     [hSimd : IsaWitness.ModelIface.Decode.SimdFallthrough.Facts]
     [hSD : IsaWitness.ModelIface.Step.SeeRetryDecode.Facts]
     {canon : InventoryWitnesses}
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     [hNR : NonRaiserNoSee canon]
     [hFR : FetchRetryTarget canon]
+    (hReady : S3V2F.s3_partReadyExec canon)
+    (hDS_free : S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free canon)
     (hOff : SeeFramesDebugOff)
     (hP : PrimNoSee)
     (hSh : RaiserShapes canon)
@@ -238,7 +239,7 @@ theorem s3_partSeeRetryV2_proved_full
       ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases → ∀ x, (c.prog real x).DrawsSafe) :
     SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon := by
   intro real _ _ inv s c acc H hWR sF sX drawn w d0 hReach hcl c0 hc0 _hctx e s1 hrun hsee
-  obtain ⟨hU, -, hE, hMem⟩ := hF.s3_partReadyExec inv s c acc H sF sX drawn w d0 hReach hcl
+  obtain ⟨hU, -, hE, hMem⟩ := hReady inv s c acc H sF sX drawn w d0 hReach hcl
   have hC : RetryCtx canon inv sX d0.form.seeIndex w d0.form :=
     ⟨hU, hE, hMem, H.invCanon, hFR.retryTarget H hWR hReach hcl⟩
   have hw := s7_classify_sound inv w d0 hcl
@@ -252,7 +253,7 @@ theorem s3_partSeeRetryV2_proved_full
       · split at hcl
         · cases hcl; exact hf
         · cases hcl
-  have hDS := hF.drawsSafe_s3_free inv s c acc H d0.form d0.witness d0.inInv real c0 hc0 d0.fields
+  have hDS := hDS_free inv s c acc H d0.form d0.witness d0.inInv real c0 hc0 d0.fields
   show RetryOutcome real inv w s1
   obtain ⟨f, W, hinv, x⟩ := d0
   simp only at hC hw hcf hDS hc0 hrun
@@ -366,5 +367,24 @@ theorem s3_partSeeRetryV2_proved_full
         (hSimd.decode_sqrshrunVector _ _ hwc (Int.le_of_eq hS.symm))
   · have hns := hNR.noSee real f W (H.invCanon f W hinv) hmem sX c0 hc0 x e s1 hDS hrun
     rw [hsee] at hns; cases hns
+
+/-- Wrapper taking `[S3V2Top.Facts canon]`. -/
+theorem s3_partSeeRetryV2_proved_full
+    [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+    [hRun : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts]
+    [hSimd : IsaWitness.ModelIface.Decode.SimdFallthrough.Facts]
+    [hSD : IsaWitness.ModelIface.Step.SeeRetryDecode.Facts]
+    {canon : InventoryWitnesses}
+    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+    [hNR : NonRaiserNoSee canon]
+    [hFR : FetchRetryTarget canon]
+    (hOff : SeeFramesDebugOff)
+    (hP : PrimNoSee)
+    (hSh : RaiserShapes canon)
+    (hDS_canon : ∀ (real : Type) [SailReal real] [SailReal.Laws real]
+      (f : Form) (W : FormWitness f), canon f = some W →
+      ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases → ∀ x, (c.prog real x).DrawsSafe) :
+    SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon :=
+  s3_partSeeRetryV2_proved_direct hF.s3_partReadyExec hF.drawsSafe_s3_free hOff hP hSh hDS_canon
 
 end IsaWitness.Cycle.Proof.S3V2.SeeRetryRaisers
