@@ -114,13 +114,32 @@ meta partial def exposeList (e : Expr) (fuel : Nat := 200) : MetaM Expr := do
   | none => return e
 
 /-- Prunes split branches with a contradictory hypothesis. -/
+theorem ite_elim {α : Type _} {P : α → Prop} {c : Prop} [Decidable c] {a b : α}
+    (ht : c → P a) (hf : ¬ c → P b) : P (if c then a else b) := by
+  split
+  · exact ht ‹_›
+  · exact hf ‹_›
+
+theorem dite_elim {α : Type _} {P : α → Prop} {c : Prop} [Decidable c] {a : c → α} {b : ¬ c → α}
+    (ht : ∀ h, P (a h)) (hf : ∀ h, P (b h)) : P (if h : c then a h else b h) := by
+  split
+  · exact ht ‹_›
+  · exact hf ‹_›
+
+theorem cond_elim {α : Type _} {P : α → Prop} {c : Bool} {a b : α}
+    (ht : c = true → P a) (hf : c = false → P b) : P (cond c a b) := by
+  cases c
+  · exact hf rfl
+  · exact ht rfl
+
 meta def pruneDead (gs : List MVarId) : TacticM (List MVarId) := do
   let mut live : Array MVarId := #[]
   for g in gs do
-    if let some [] ← observing? (evalTacticAt (← `(tactic| contradiction)) g) then
+    if ← g.withContext (g.contradictionCore {}) then
       continue
     live := live.push g
   return live.toList
+
 
 /-- The case goal `∀ c ∈ L, ∀ real [_] (x), P (c.prog real x)`. -/
 meta def caseStep? (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
@@ -204,7 +223,37 @@ meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
     return [← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p'.headBeta))]
   | none =>
     if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
-      let some gs ← splitTarget? g | throwError "fk_walk: split failed at {h}"
+      if h == ``ite && p.getAppNumArgs >= 5 &&
+          !p.getAppArgs[1]!.hasFVar && !p.getAppArgs[2]!.hasFVar then
+        let a := p.getAppArgs
+        let rest := a.extract 5 a.size
+        let d ← whnf a[2]!
+        if d.isAppOf ``Decidable.isTrue then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[3]! rest).headBeta))]
+        if d.isAppOf ``Decidable.isFalse then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[4]! rest).headBeta))]
+      if h == ``cond && p.getAppNumArgs >= 4 && !p.getAppArgs[1]!.hasFVar then
+        let a := p.getAppArgs
+        let rest := a.extract 4 a.size
+        let b ← whnf a[1]!
+        if b.isConstOf ``Bool.true then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[2]! rest).headBeta))]
+        if b.isConstOf ``Bool.false then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[3]! rest).headBeta))]
+      if h == ``ite && p.getAppNumArgs == 5 then
+        let gs ← (← applyConst g ``ite_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
+      if h == ``dite && p.getAppNumArgs == 5 then
+        let gs ← (← applyConst g ``dite_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
+      if h == ``cond && p.getAppNumArgs == 4 then
+        let gs ← (← applyConst g ``cond_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
+      let some gs ← splitTarget? g | throwError "walk: split failed at {h}"
       return ← pruneDead gs
     throwError "fk_walk: no fk_rule/fk_unfold row for head {h}{indentExpr p}"
 
