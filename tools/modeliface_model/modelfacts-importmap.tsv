@@ -155,6 +155,7 @@ IsaWitness.Std.Model.BtiStep.Defs	IsaWitness.ModelIface.Core.Interface.ModelDefs
 IsaWitness.Std.Model.Choice.Defs.DeadDraw	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw,IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
 IsaWitness.Std.Model.Closure.CS	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CS
 IsaWitness.Std.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CSKeep
+IsaWitness.Std.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 IsaWitness.Std.Model.Closure.Core.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 IsaWitness.Std.Model.Closure.RL	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
 IsaWitness.Std.Model.Closure.UserOnly.Contracts	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts
