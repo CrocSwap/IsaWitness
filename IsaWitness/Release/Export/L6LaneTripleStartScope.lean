@@ -1,8 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.L6LaneTripleClosed
+public import IsaWitness.Cycle.Export.L6SimdStructL5DStart
+public import IsaWitness.Cycle.Export.L6SimdStructL5DCycle
 import IsaWitness.ModelIface.Step.Export.L6ZScope
-import IsaWitness.Release.Export.SveV1.Step
+public import IsaWitness.Release.Export.SveV1.Step
 import IsaWitness.Release.S3V2Wiring
 
 /-! # L6 Lane L5D (`#373` `LaneTripleStart`): `tripleStart` preserves 357S premises & `CfgScope` -/

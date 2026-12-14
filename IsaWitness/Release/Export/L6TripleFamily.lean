@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.Export.L6LaneTripleClosed
 public import IsaWitness.Release.Export.L6TripleRun
 public import IsaWitness.Release.Export.L6StructureTop
 public import IsaWitness.Cycle.Export.L6SimdStructL5DCycle
