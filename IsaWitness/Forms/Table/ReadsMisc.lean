@@ -164,35 +164,27 @@ private theorem exec_reads_mono {F : Type} {ls : List Loc} (E : BtiStep.ExecSpec
   reads_mono hsub (E.prog_reads x)
 
 open SimdAccess in
-/-- Shared access gate. The continuation may read additional predicate or vector locations. -/
-public theorem sveBody_reads {ls : List Loc} (b : Bool) (p : Prog)
-    (incl : ∀ l ∈ Forms.Sve.Cntd.reads, l ∈ ls) (hfin : p.Reads ls) :
-    (SimdAccess.testRegs Forms.Sve.Cntd.available
-      (EodCases.eodW b (SveAccess.checkSVE p)) (EodCases.eodW b Forms.Sve.Cntd.undef)).Reads
-        ls := by
-  have hacc : ∀ l ∈ SimdAccess.accessReads, l ∈ ls :=
-    by
-      have sub : ∀ l ∈ SimdAccess.accessReads, l ∈ Forms.Sve.Cntd.reads := list_sub_of_all rfl
-      exact fun l h => incl l (sub l h)
-  have hbti : ∀ l ∈ BtiStep.btiReads, l ∈ ls := fun l h => incl l (cntd_bti l h)
-  have pc : Loc.field RField._PC ∈ ls := incl _ (by decide)
-  have hfeat : ∀ f r r', Agree ls r r' → featureAt r f = featureAt r' f :=
-    fun f _ _ h => FeatureGate.feature_agree f h (incl _ cntd_feat)
-  have hcheckEL3 : ∀ {p : Prog}, p.Reads ls →
-      (SimdAccess.checkEL3 p).Reads ls := by
+private theorem cntd_reads_ok :
+    Forms.Sve.Cntd.data.AllProgs (·.Reads Forms.Sve.Cntd.data.reads) := by
+  have hacc : ∀ l ∈ SimdAccess.accessReads, l ∈ Forms.Sve.Cntd.reads := list_sub_of_all rfl
+  have hlen : ∀ l ∈ SimdReg.lengthReads, l ∈ Forms.Sve.Cntd.reads := list_sub_of_all rfl
+  have hfeat : ∀ f r r', Agree Forms.Sve.Cntd.reads r r' → featureAt r f = featureAt r' f :=
+    fun f _ _ h => FeatureGate.feature_agree f h cntd_feat
+  have hcheckEL3 : ∀ {p : Prog}, p.Reads Forms.Sve.Cntd.reads →
+      (SimdAccess.checkEL3 p).Reads Forms.Sve.Cntd.reads := by
     intro p hp
     unfold SimdAccess.checkEL3
     exact SimdAccess.testRegs_reads (by simd_reads hacc)
       (SimdAccess.testRegs_reads (by simd_reads hacc) (.raise fun _ _ _ => rfl)
         (.call (fun _ _ _ => rfl) fun _ => .done)) hp
-  have henter : ∀ ec code el, (SveAccess.enterTrap ec code el).Reads ls := by
+  have henter : ∀ ec code el, (SveAccess.enterTrap ec code el).Reads Forms.Sve.Cntd.reads := by
     intro ec code el
     unfold SveAccess.enterTrap
     refine .choose fun _ => .choose fun _ => .choose fun _ => ?_
     refine .call (fun s s' h => ?_) fun _ => .done
-    have hp := congrArg (fun q : Model.Regs => q._PC) (h (Loc.field RField._PC) pc)
+    have hp := congrArg (fun q : Model.Regs => q._PC) (h (Loc.field RField._PC) (by decide))
     simp only [Loc.copy] at hp; rw [hp]
-  have hroute : ∀ ec code target, (SveAccess.routeTrap ec code target).Reads ls
+  have hroute : ∀ ec code target, (SveAccess.routeTrap ec code target).Reads Forms.Sve.Cntd.reads
       := by
     intro ec code target
     unfold SveAccess.routeTrap
@@ -202,13 +194,13 @@ public theorem sveBody_reads {ls : List Loc} (b : Bool) (p : Prog)
       · exact henter _ _ _
       · exact SimdAccess.testRegs_reads (by simd_reads hacc) (henter _ _ _) (henter _ _ _)
     · exact henter _ _ _
-  have hvt : ∀ stream target, (SveAccess.vectorTrap stream target).Reads ls := by
+  have hvt : ∀ stream target, (SveAccess.vectorTrap stream target).Reads Forms.Sve.Cntd.reads := by
     intro stream target; unfold SveAccess.vectorTrap SveAccess.smeTrap SveAccess.sveTrap
     split <;> exact hroute _ _ _
-  have hfp : ∀ el, (SimdAccess.fpTrap el).Reads ls :=
+  have hfp : ∀ el, (SimdAccess.fpTrap el).Reads Forms.Sve.Cntd.reads :=
     fun el => .call (fun _ _ _ => rfl) fun _ => .done
-  have hcheck : ∀ stream {p : Prog}, p.Reads ls →
-      (SveAccess.checkVectorMode stream p).Reads ls := by
+  have hcheck : ∀ stream {p : Prog}, p.Reads Forms.Sve.Cntd.reads →
+      (SveAccess.checkVectorMode stream p).Reads Forms.Sve.Cntd.reads := by
     intro stream p hp
     unfold SveAccess.checkVectorMode SveAccess.checkVectorEL2 SveAccess.checkVectorEL3
     refine .bump (SimdAccess.askHost_reads hacc fun host => ?_)
@@ -229,7 +221,7 @@ public theorem sveBody_reads {ls : List Loc} (b : Bool) (p : Prog)
             (SimdAccess.testRegs SimdAccess.el2TrapTfp (SimdAccess.fpTrap Model.EL2) rest)
           SimdAccess.testRegs (VectorEnable.el2Blocked stream) (SveAccess.vectorTrap stream
               Model.EL2) fp
-        else rest).Reads ls := by
+        else rest).Reads Forms.Sve.Cntd.reads := by
       refine SimdAccess.askEL2_reads hacc fun enabled => ?_
       have hrest : (SimdAccess.testRegs (fun r => SimdAccess.hasEL3 r && VectorEnable.el3Blocked
           stream r)
@@ -240,7 +232,7 @@ public theorem sveBody_reads {ls : List Loc} (b : Bool) (p : Prog)
           (if stream then SimdAccess.testRegs (fun r => SimdAccess.hasEL3 r &&
               SimdAccess.el3TrapEnabled r)
              (SimdAccess.fpTrap Model.EL3) p
-           else SimdAccess.checkEL3 p)).Reads ls := by
+           else SimdAccess.checkEL3 p)).Reads Forms.Sve.Cntd.reads := by
         refine SimdAccess.testRegs_reads (by cases stream <;> unfold VectorEnable.el3Blocked <;>
             simd_reads hacc) ?_ ?_
         · cases stream
@@ -265,52 +257,42 @@ public theorem sveBody_reads {ls : List Loc} (b : Bool) (p : Prog)
         (hvt stream Model.EL1)
         (SimdAccess.testRegs_reads (by simd_reads hacc) (hfp Model.EL1) hel2)
     · exact hel2
+  refine eodCases_reads _ _ _ rfl fun b x => ?_
+  unfold Forms.Sve.Cntd.body
   refine SimdAccess.testRegs_reads (fun r r' h => by
     unfold Forms.Sve.Cntd.available
     rw [hfeat .FEAT_SVE r r' h, hfeat .FEAT_SME r r' h])
-    (EodCases.eodW_reads hbti b ?_)
-    (EodCases.eodW_reads hbti b (.raise fun _ _ _ => rfl))
+    (EodCases.eodW_reads cntd_bti b ?_)
+    (EodCases.eodW_reads cntd_bti b (.raise fun _ _ _ => rfl))
   unfold SveAccess.checkSVE
+  have hfin : (SveCount.finish x.imm4 x.pattern x.rd).Reads Forms.Sve.Cntd.reads := by
+    unfold SveCount.finish
+    have hres : (GprResult.prog [1743] x.rd (SveCount.countValue x.imm4 x.pattern)).Reads
+        Forms.Sve.Cntd.reads := by
+      unfold GprResult.prog
+      refine BtiStep.bumps_reads _ _ (.setRegs (fun _ _ r r' _ hr l hl => ?_) .done)
+      have hlen_eq : SimdLength.lengthAt r = SimdLength.lengthAt r' :=
+        SimdReg.lengthAt_reads hacc hlen r r' hr
+      have hval : SveCount.countValue x.imm4 x.pattern r =
+          SveCount.countValue x.imm4 x.pattern r' := by
+        unfold SveCount.countValue; rw [hlen_eq]
+      rw [hval]
+      unfold GprResult.footprint at hl
+      split at hl
+      · rename_i hrange
+        have hne : x.rd.toNat ≠ 31 := by omega
+        simp only [List.mem_singleton] at hl
+        subst l
+        simp [Forms.AddSubShift.writeX64, hne, Loc.copy, Forms.AddSubShift.set_after]
+      · simp at hl
+    exact SimdAccess.testRegs_reads (by simd_reads hacc)
+      (SimdReg.lengthSetup_reads hacc true hres)
+      (SimdReg.lengthSetup_reads hacc false hres)
   exact SimdAccess.testRegs_reads (by simd_reads hacc)
     (hcheck true hfin)
     (SimdAccess.testRegs_reads (fun r r' h => by
       rw [hfeat .FEAT_SME r r' h, hfeat .FEAT_SVE r r' h])
       (hcheck true (hroute _ _ _)) (hcheck false hfin))
-
-open SimdAccess in
-public theorem sveCount_reads (rd : BitVec 5) (value : Model.Regs → BitVec 64)
-    (respects : ∀ r r', SimdLength.lengthAt r = SimdLength.lengthAt r' → value r = value r') :
-    (let result := GprResult.prog [1743] rd value
-     SimdAccess.testRegs SimdAccess.streaming
-       (SimdLength.lengthSetup true result) (SimdLength.lengthSetup false result)).Reads
-         Forms.Sve.Cntd.reads := by
-  have hacc : ∀ l ∈ SimdAccess.accessReads, l ∈ Forms.Sve.Cntd.reads := list_sub_of_all rfl
-  have hlen : ∀ l ∈ SimdReg.lengthReads, l ∈ Forms.Sve.Cntd.reads := list_sub_of_all rfl
-  have hres : (GprResult.prog [1743] rd value).Reads Forms.Sve.Cntd.reads := by
-    unfold GprResult.prog
-    refine BtiStep.bumps_reads _ _ (.setRegs (fun _ _ r r' _ hr l hl => ?_) .done)
-    have hlen_eq : SimdLength.lengthAt r = SimdLength.lengthAt r' :=
-      SimdReg.lengthAt_reads hacc hlen r r' hr
-    have hval : value r = value r' := respects r r' hlen_eq
-    rw [hval]
-    unfold GprResult.footprint at hl
-    split at hl
-    · rename_i hrange
-      have hne : rd.toNat ≠ 31 := by omega
-      simp only [List.mem_singleton] at hl
-      subst l
-      simp [Forms.AddSubShift.writeX64, hne, Loc.copy, Forms.AddSubShift.set_after]
-    · simp at hl
-  exact SimdAccess.testRegs_reads (by simd_reads hacc)
-    (SimdReg.lengthSetup_reads hacc true hres)
-    (SimdReg.lengthSetup_reads hacc false hres)
-
-private theorem cntd_reads_ok :
-    Forms.Sve.Cntd.data.AllProgs (·.Reads Forms.Sve.Cntd.data.reads) := by
-  refine eodCases_reads _ _ _ rfl fun b x => ?_
-  apply sveBody_reads b (SveCount.finish x.imm4 x.pattern x.rd) (fun _ h => h)
-  exact sveCount_reads x.rd (SveCount.countValue x.imm4 x.pattern)
-    (fun _ _ eq => by unfold SveCount.countValue; rw [eq])
 
 rd_side sfp_feat_regs
 rd_rule SimdAccess.testRegs SimdAccess.testRegs_reads

@@ -3,11 +3,11 @@ module
 public import IsaWitness.Forms.Proof.SveV1.P.Cases
 public import IsaWitness.Forms.Proof.SveV1.P.CntbEffects
 public import IsaWitness.Forms.Proof.SveV1.P.CntbEncode
-import IsaWitness.Forms.Table.ReadsMisc
+import IsaWitness.Forms.Table.SveV1.AccessGate
 
 public section
 namespace IsaWitness.Forms.Impl.Forms.Sve.Cntb
-open IsaWitness.Std IsaWitness.Std.SveV1 IsaWitness.Forms.Table.ReadsMisc
+open IsaWitness.Std IsaWitness.Std.SveV1 IsaWitness.Forms.Table.SveV1.AccessGate
 set_option autoImplicit false
 
 theorem reads : program.Every (·.Reads program.reads) := by
