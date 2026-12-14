@@ -38,3 +38,15 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Facts : Prop w
       ∈ ls),
       r.bank_Int k = r'.bank_Int k
 end IsaWitness.Std.SimdReg
+
+namespace IsaWitness.Std.SimdReg
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull
+open ArmFull.Functions
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
+set_option autoImplicit false in
+/-- Facts restated from `Core.P.Kit.SimdVectorStore` (verbatim statements). -/
+class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Add1.Facts : Prop where
+  writeV_run : ∀ {n : Nat} (i : Fin 32) (width : Width n) (value : Regs → BitVec n) (s : State)
+      (ready : ReadyBtiStep.ExecutionConfig s.regs),
+      V_set i.val n (value s.regs) s = (writeV i value).run s
+end IsaWitness.Std.SimdReg

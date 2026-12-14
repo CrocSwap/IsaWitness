@@ -38,6 +38,7 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
 public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.GcsPush
 public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
+public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamASIMD
 public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamEL0
 public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Security
 public import IsaWitness.ModelIface.Core.P.Kit.RangeFold
@@ -111,6 +112,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Interna
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Exclusive
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamASIMD
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
@@ -171,6 +173,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts where
 
 instance : IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts where
   sp_read_el0 := @IsaWitness.Std.Regs.sp_read_el0
+
+instance : IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts where
+  sp_set_el0 := @IsaWitness.Std.Regs.sp_set_el0
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.AddSubShift.Core.Lemmas.Facts where
   rd64_agree := @IsaWitness.Std.Forms.AddSubShift.rd64_agree
@@ -261,6 +266,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part0 whe
 instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part1 where
   width := @IsaWitness.Std.LdstKit.VectorTransferSize.width
 
+instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Add1.Facts where
+  speSIMDFPTail_run := @IsaWitness.Std.LdstKit.speSIMDFPTail_run
+
 instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFPPairFrames.Facts where
   store_ok_el0 := @IsaWitness.Std.LdstKit.store_ok_el0
 
@@ -269,6 +277,12 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructure.Facts wh
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Facts where
   StructureSize_valid := @IsaWitness.Std.LdstKit.StructureSize.valid
+
+instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts where
+  StructureSize_inBounds := @IsaWitness.Std.LdstKit.StructureSize.inBounds
+  loadStructureLane_run := @IsaWitness.Std.LdstKit.loadStructureLane_run
+  structureElemPut_model := @IsaWitness.Std.LdstKit.structureElemPut_model
+  structureElemRead_model := @IsaWitness.Std.LdstKit.structureElemRead_model
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Sequence.Facts where
   thenProg_run := @IsaWitness.Std.Prog.thenProg_run
@@ -298,6 +312,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts where
 instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Facts where
   accASIMDProg_run := @IsaWitness.Std.Mem.accASIMDProg_run
 
+instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Add1.Facts where
+  createAccDescASIMD_run := @IsaWitness.Std.Mem.createAccDescASIMD_run
+
 instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts where
   accDescProg_run := @IsaWitness.Std.Mem.accDescProg_run
   createAccDescExLDST_run := @IsaWitness.Std.Mem.createAccDescExLDST_run
@@ -321,6 +338,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.GcsPush.Facts wh
 instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MemStep.Facts where
   memReady_decode := @IsaWitness.Std.MemStep.memReady_decode
   memReady_of := @IsaWitness.Std.MemStep.memReady_of
+
+instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamASIMD.Facts where
+  genMpamASIMD_run := @IsaWitness.Std.Mem.genMpamASIMD_run
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts where
   altSpace0_run := @IsaWitness.Std.Mem.altSpace0_run
@@ -386,6 +406,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Facts where
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Facts where
   agree_bInt := @IsaWitness.Std.SimdReg.agree_bInt
+
+instance : IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Add1.Facts where
+  writeV_run := @IsaWitness.Std.SimdReg.writeV_run
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.SveAccess.Trap.Facts where
   enterTrap_run := @IsaWitness.Std.SveAccess.enterTrap_run
@@ -796,3 +819,11 @@ instance : IsaWitness.ModelIface.ModelFacts.ForStep where
   Model_Run_Facts_Part0 := inferInstance
   Model_Run_Facts_Part1 := inferInstance
   Model_SimdAccess := inferInstance
+
+instance : IsaWitness.ModelIface.ModelFacts.ForStep.Add1 where
+  Base_Regs_SP_Add1 := inferInstance
+  Kit_LoadStore_SIMDFP_Add1 := inferInstance
+  Kit_LoadStore_SIMDStructureLane_Add1 := inferInstance
+  Kit_Memory_Internal_AccDescASIMD_Add1 := inferInstance
+  Kit_Memory_Internal_MpamASIMD := inferInstance
+  Kit_SimdVectorStore_Add1 := inferInstance

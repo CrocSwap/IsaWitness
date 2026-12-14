@@ -68,3 +68,29 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Fa
   StructureSize_valid : ∀ (sz : StructureSize),
       SimdReg.Width sz.bits
 end IsaWitness.Std.LdstKit
+
+namespace IsaWitness.Std.LdstKit
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull
+open ArmFull.Functions
+open IsaWitness.Std.Mem IsaWitness.Std.UserView
+open IsaWitness.Std.UserView
+set_option autoImplicit false in
+/-- Facts restated from `Core.P.Kit.LoadStore.SIMDStructureLane` (verbatim statements). -/
+class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts :
+    Prop where
+  StructureSize_inBounds : ∀ (sz : StructureSize) (e : Nat) (he : e < sz.elements),
+      (e + 1) * sz.lane.bits ≤ sz.bits
+  loadStructureLane_run : ∀ (sz : StructureSize) (e : Nat) (he : e < sz.elements) (rt : Fin 32)
+      (addr : BitVec 64) (acc : AccessDescriptor) (m : BitVec sz.bits → SailM Unit) (k : Prog) (s :
+      State) (hs : ReadyBtiStep.ExecutionConfig s.regs) (next : ∀ v t, ReadyBtiStep.ExecutionConfig
+      t.regs → m v t = k.run t),
+      EStateM.bind (loadStructureLaneModel sz e rt.val addr acc) m s = (loadStructureLane sz e rt
+          addr
+          acc k).run s
+  structureElemPut_model : ∀ (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v : BitVec
+      sz.bits) (lane : BitVec sz.lane.bits),
+      Elem_set v e sz.lane.bits lane = pure (structureElemPut sz e v lane)
+  structureElemRead_model : ∀ (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v : BitVec
+      sz.bits),
+      Elem_read v e sz.lane.bits = pure (structureElemRead sz e v)
+end IsaWitness.Std.LdstKit

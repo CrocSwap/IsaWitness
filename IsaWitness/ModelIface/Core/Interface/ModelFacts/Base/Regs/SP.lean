@@ -20,3 +20,13 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts : Prop where
   sp_read_el0 : ∀ (s : State) (el0 : s.regs.PSTATE.EL = 0#2),
       SP_read () s = .ok s.regs.SP_EL0 s
 end IsaWitness.Std.Regs
+
+namespace IsaWitness.Std.Regs
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull
+open ArmFull.Functions
+set_option autoImplicit false in
+/-- Facts restated from `Core.P.Base.Regs.SP` (verbatim statements). -/
+class _root_.IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts : Prop where
+  sp_set_el0 : ∀ (v : BitVec 64) (s : State) (el0 : s.regs.PSTATE.EL = 0#2),
+      SP_set v s = .ok () { s with regs := { s.regs with SP_EL0 := v } }
+end IsaWitness.Std.Regs

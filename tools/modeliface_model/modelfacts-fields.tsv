@@ -7,6 +7,7 @@ IsaWitness.Std.Regs.x_read8_total_spec	IsaWitness.ModelIface.ModelFacts.Base.Reg
 IsaWitness.Std.Regs.x_write32_total_spec	IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts	x_write32_total_spec
 IsaWitness.Std.Regs.x_write64_total_spec	IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts	x_write64_total_spec
 IsaWitness.Std.Regs.sp_read_el0	IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts	sp_read_el0
+IsaWitness.Std.Regs.sp_set_el0	IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts	sp_set_el0
 IsaWitness.Std.Forms.AddSubShift.rd64_agree	IsaWitness.ModelIface.ModelFacts.Kit.AddSubShift.Core.Lemmas.Facts	rd64_agree
 IsaWitness.Std.Forms.AddSubShift.readsList_bti	IsaWitness.ModelIface.ModelFacts.Kit.AddSubShift.Core.Lemmas.Facts	readsList_bti
 IsaWitness.Std.Forms.Branch.hcrxPlan	IsaWitness.ModelIface.ModelFacts.Kit.Branch.GcsPlan.Hcrx.Facts	hcrxPlan
@@ -60,9 +61,14 @@ IsaWitness.Std.LdstKit.sysEq_of_agree	IsaWitness.ModelIface.ModelFacts.Kit.LoadS
 IsaWitness.Std.LdstKit.toReadsList	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Reads.Facts	toReadsList
 IsaWitness.Std.LdstKit.speSIMDFP_frames	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part0	speSIMDFP_frames
 IsaWitness.Std.LdstKit.VectorTransferSize.width	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part1	width
+IsaWitness.Std.LdstKit.speSIMDFPTail_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Add1.Facts	speSIMDFPTail_run
 IsaWitness.Std.LdstKit.store_ok_el0	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFPPairFrames.Facts	store_ok_el0
 IsaWitness.Std.LdstKit.frozenStructure_eq	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructure.Facts	frozenStructure_eq
 IsaWitness.Std.LdstKit.StructureSize.valid	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Facts	StructureSize_valid
+IsaWitness.Std.LdstKit.StructureSize.inBounds	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts	StructureSize_inBounds
+IsaWitness.Std.LdstKit.loadStructureLane_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts	loadStructureLane_run
+IsaWitness.Std.LdstKit.structureElemPut_model	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts	structureElemPut_model
+IsaWitness.Std.LdstKit.structureElemRead_model	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts	structureElemRead_model
 IsaWitness.Std.Prog.thenProg_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Sequence.Facts	thenProg_run
 IsaWitness.Std.LdstKit.bind_dead	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Single.Facts	bind_dead
 IsaWitness.Std.LdstKit.speTail_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Single.Facts	speTail_run
@@ -81,6 +87,7 @@ IsaWitness.Std.LdstKit.wbTailSP_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadSto
 IsaWitness.Std.LdstKit.wbTailX_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts	wbTailX_run
 IsaWitness.Std.LdstKit.wbTail_reads	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts	wbTail_reads
 IsaWitness.Std.Mem.accASIMDProg_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Facts	accASIMDProg_run
+IsaWitness.Std.Mem.createAccDescASIMD_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Add1.Facts	createAccDescASIMD_run
 IsaWitness.Std.Mem.accDescProg_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts	accDescProg_run
 IsaWitness.Std.Mem.createAccDescExLDST_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts	createAccDescExLDST_run
 IsaWitness.Std.Mem.accGPRProg_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescEL0.Facts	accGPRProg_run
@@ -93,6 +100,7 @@ IsaWitness.Std.LdstKit.exclStoreSingle_run	IsaWitness.ModelIface.ModelFacts.Kit.
 IsaWitness.Std.Memory.config_occ	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.GcsPush.Facts	config_occ
 IsaWitness.Std.MemStep.memReady_decode	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MemStep.Facts	memReady_decode
 IsaWitness.Std.MemStep.memReady_of	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MemStep.Facts	memReady_of
+IsaWitness.Std.Mem.genMpamASIMD_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamASIMD.Facts	genMpamASIMD_run
 IsaWitness.Std.Mem.altSpace0_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts	altSpace0_run
 IsaWitness.Std.Mem.bindME_ok	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts	bindME_ok
 IsaWitness.Std.Mem.default_run	IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts	default_run
@@ -140,6 +148,7 @@ IsaWitness.Std.SimdReg.agree_Z	IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Fact
 IsaWitness.Std.SimdReg.updateZ_frames	IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Facts	updateZ_frames
 IsaWitness.Std.SimdReg.vectorUpdate_eq	IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Facts	vectorUpdate_eq
 IsaWitness.Std.SimdReg.agree_bInt	IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Facts	agree_bInt
+IsaWitness.Std.SimdReg.writeV_run	IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Add1.Facts	writeV_run
 IsaWitness.Std.SveAccess.enterTrap_run	IsaWitness.ModelIface.ModelFacts.Kit.SveAccess.Trap.Facts	enterTrap_run
 IsaWitness.Std.SysTable.checkSystemAccess_off	IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts	checkSystemAccess_off
 IsaWitness.Std.SysTable.currentELTail_el0	IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts	currentELTail_el0
