@@ -118,19 +118,19 @@ theorem walkAbort {s y z : State} {ex : exception} (x : Fields) (seed : AccessDe
 
 end St1bBi
 
-theorem storeBiAbortMemory {real : Type} [SailReal real] {s t : State} {w : BitVec 32}
+theorem storeBiAbortSplit {real : Type} [SailReal real] {s t : State} {w : BitVec 32}
     (chip : MatchesChipFull gb10 s.regs) (ram : DataMemoryBacked s)
     (memory : Mem.Store.MemPremises s) (inv : ExecInvW [] s s)
     (ready : Ready .st1bBi s) (hit : w &&& DeltaKey.st1bBi.desc.mask = DeltaKey.st1bBi.desc.value)
     {ex : exception} (err : (__DecodeExecute (real := real) .__A64 w : SailM Unit) s =
       .error (.User ex) t) :
-    t.mem = s.mem ∨ ex = .Error_ExceptionTaken () ∧
+    (t.mem = s.mem ∧ t.events = s.events) ∨ ex = .Error_ExceptionTaken () ∧
       ∃ x, St1bBi.encode x = w ∧ St1bBi.AbortMemory x s t := by
   have path := selectedStoreBi (real := real) chip ram memory inv ready hit
   dsimp only at path
   rw [err] at path
   rcases path with stop | ⟨u, same, run⟩
-  · exact .inl stop.errorFrame.1
+  · exact .inl ⟨stop.errorFrame.1, stop.errorFrame.2.1⟩
   have live := IsaWitness.ModelIface.Step.S3DataAbort.Facts.cycleExecReady_sameRegs same.1
     (IsaWitness.ModelIface.Step.S3Undef.Facts.see_ready _ inv.1.1.1)
   obtain ⟨x, eq⟩ := St1bBi.encode_onto w hit
@@ -157,6 +157,17 @@ theorem storeBiAbortMemory {real : Type} [SailReal real] {s t : State} {w : BitV
     obtain ⟨_, _, _, _, _, _, _, _, _, mt, _⟩ :=
       ((_root_.IsaWitness.Std.Exception.Iesb.takeException_observed el rec
         y.regs._PC 0 b ctx quiet).2 _ _ entry).2
-    exact .inl ((mt.trans pre.2.1).trans ym)
+    exact .inl ⟨(mt.trans pre.2.1).trans ym,
+      ((takeException_events el rec _ _ b _ ctx quiet _ entry).trans pre.2.2.2).trans ye⟩
+
+theorem storeBiAbortMemory {real : Type} [SailReal real] {s t : State} {w : BitVec 32}
+    (chip : MatchesChipFull gb10 s.regs) (ram : DataMemoryBacked s)
+    (memory : Mem.Store.MemPremises s) (inv : ExecInvW [] s s)
+    (ready : Ready .st1bBi s) (hit : w &&& DeltaKey.st1bBi.desc.mask = DeltaKey.st1bBi.desc.value)
+    {ex : exception} (err : (__DecodeExecute (real := real) .__A64 w : SailM Unit) s =
+      .error (.User ex) t) :
+    t.mem = s.mem ∨ ex = .Error_ExceptionTaken () ∧
+      ∃ x, St1bBi.encode x = w ∧ St1bBi.AbortMemory x s t := by
+  exact (storeBiAbortSplit chip ram memory inv ready hit err).imp_left And.left
 
 end IsaWitness.Std.SveV1
