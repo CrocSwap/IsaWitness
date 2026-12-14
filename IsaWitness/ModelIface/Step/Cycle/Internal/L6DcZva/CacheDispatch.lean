@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6DcZva.ZeroDispatch
 
-/-! # D369/A34/D1161: `CacheDispatch` — IC IVAU & DC CVAC keys under real dispatch (Row 174) -/
+/-! # D369/A34/D1167: `CacheDispatch` — IC IVAU & DC CVAC keys under real dispatch (Row 174) -/
 
 @[expose] public noncomputable section
 open Sail ArmFull ArmFull.Functions
@@ -45,5 +45,23 @@ theorem cacheGuards_exclusive (op0 : BitVec 2) (op1 : BitVec 3)
   · rintro ⟨⟨⟨⟨⟨h1, _⟩, _⟩, _⟩, _⟩, ⟨⟨⟨⟨h2, _⟩, _⟩, _⟩, _⟩⟩; rw [h1] at h2; cases h2
   · rintro ⟨⟨⟨⟨⟨h1, _⟩, _⟩, _⟩, _⟩, ⟨⟨⟨⟨h2, _⟩, _⟩, _⟩, _⟩⟩; rw [h1] at h2; cases h2
   · rintro ⟨⟨⟨⟨⟨h1, _⟩, _⟩, _⟩, _⟩, ⟨⟨⟨⟨h2, _⟩, _⟩, _⟩, _⟩⟩; rw [h1] at h2; cases h2
+
+/-- Full `CacheDispatch` (Row 174): DC CVAC and IC IVAU dispatch under `AArch64_AutoGen_SysOpsWrite`
+together with pairwise mutual exclusion of DC ZVA, IC IVAU, and DC CVAC guards. -/
+theorem cacheDispatch :
+    (∀ (el : BitVec 2) (t : Int),
+      AArch64_AutoGen_SysOpsWrite el 1#2 3#3 7#4 1#3 10#4 t =
+        DC_CVAC_SysOpsWrite_a3e7839db596aa73 el 1#2 3#3 7#4 1#3 10#4 t) ∧
+    (∀ (el : BitVec 2) (t : Int),
+      AArch64_AutoGen_SysOpsWrite el 1#2 3#3 7#4 1#3 5#4 t =
+        IC_IVAU_SysOpsWrite_f40d5c6453a840a5 el 1#2 3#3 7#4 1#3 5#4 t) ∧
+    (∀ (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4),
+      ¬ (cacheVaGuard 4#4 op0 op1 crn op2 crm = true ∧
+          cacheVaGuard 5#4 op0 op1 crn op2 crm = true) ∧
+      ¬ (cacheVaGuard 4#4 op0 op1 crn op2 crm = true ∧
+          cacheVaGuard 10#4 op0 op1 crn op2 crm = true) ∧
+      ¬ (cacheVaGuard 5#4 op0 op1 crn op2 crm = true ∧
+          cacheVaGuard 10#4 op0 op1 crn op2 crm = true)) :=
+  ⟨cvac_dispatch, ivau_dispatch, cacheGuards_exclusive⟩
 
 end IsaWitness.Std.Cycle.Proof
