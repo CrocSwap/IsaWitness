@@ -4,6 +4,7 @@ public import IsaWitness.Cycle.Export.S3
 public import IsaWitness.Cycle.Export.S3StageB
 public import IsaWitness.Cycle.Export.S3V2Surge
 public import IsaWitness.Cycle.Export.S3AtomicArgs
+public import IsaWitness.Cycle.Export.S3Dc
 public import IsaWitness.Cycle.Export.S3CallDispatch
 public import IsaWitness.Cycle.Export.S3SeeRetryInv
 public import IsaWitness.Cycle.Export.S3OtherCalls
@@ -17,6 +18,7 @@ public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Arch.Export.C3
+public import IsaWitness.ModelIface.Arch.Export.DcTranslate
 public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Arch.Export.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Export.Pmu
@@ -34,6 +36,7 @@ public import IsaWitness.ModelIface.Arch.Export.SpePre
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.ModelIface.Step.Export.S3DataAbort
 public import IsaWitness.ModelIface.Step.Export.S3DcVa
+public import IsaWitness.ModelIface.Step.Export.S3DcKit
 public import IsaWitness.ModelIface.Step.Export.S3ExecChain
 public import IsaWitness.ModelIface.Step.Export.S3ExecSet
 public import IsaWitness.ModelIface.Step.Export.S3MemHelpers
@@ -147,11 +150,9 @@ theorem s3V2Leaves_of_remaining
 `ModelCallsNoSee` D812 + 3 sub-dispatcher bundles; 16/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
   census_enc_v2 : S3PartTakenCensusV2.S3V2F.census_enc_v2 canon
-  dcLeavesResV2_proved : S3V2F.dcLeavesResV2_proved canon
   esbFormOk : EsbRunR.EsbFormOk canon
   otherCallsSub : OtherCalls.OtherCallsSubDispatchers canon
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
-  dcTranslate : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open
   modelCallsNoSee : IsaWitness.Export.CallNoSee.ModelCallsNoSee
   sysCallsSub : SysCalls.SysCallsSubDispatchers canon
   userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
@@ -245,7 +246,7 @@ theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop}
     zva_sysLeafOK := fun {W sX} => IsaWitness.Export.S3StageB.zva_sysLeafOK
       IsaWitness.Export.S6.s6_exceptionEntry hReachInv
     census_enc_v2 := h.census_enc_v2
-    dcLeavesResV2_proved := h.dcLeavesResV2_proved
+    dcLeavesResV2_proved := IsaWitness.Export.S3Dc.dcLeavesResV2_closed hReachInv
     drawsSafe_s3_free := IsaWitness.Export.S3.drawsSafe_of_instance I
     framesOk_s3_free := IsaWitness.Export.S3.framesOk_of_instance I
     failDsbTransaction_gap := IsaWitness.Export.S3StageB.failDsbTransaction_gap
@@ -259,7 +260,6 @@ theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop}
         IsaWitness.Export.C2.cfgAtControlLocal hSA
         IsaWitness.Export.S4.s4_fetchInstr
     memAtomicArgs_of_gapCtx :=
-      haveI := h.dcTranslate
       IsaWitness.Export.S3AtomicArgs.memAtomicArgs_of_gapCtx hMemPrem hReachInv
     otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory h.otherCallsSub
     sysRegDispatchClosedPt357_proved := h.sysRegDispatchClosedPt357_proved

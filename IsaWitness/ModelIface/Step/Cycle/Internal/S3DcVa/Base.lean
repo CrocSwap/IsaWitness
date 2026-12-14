@@ -55,8 +55,8 @@ def Ps (W : Footprint) (sX : State) {α : Type} (m : SailM α) : Prop :=
   ∀ s, ExecInvW W sX s → ∃ v t, m s = .ok v t ∧
     t.regs = s.regs ∧ t.mem = s.mem ∧ t.tags = s.tags
 
-theorem sI_same {W : Footprint} {sX : State} (s u : State)
-    (hr : u.regs = s.regs) (hm : u.mem = s.mem) (ht : u.tags = s.tags)
+theorem sI_same_regs {W : Footprint} {sX : State} (s u : State)
+    (hr : u.regs = s.regs) (hTIu : Cycle.TakenInv sX u)
     (h : ExecInvW W sX s) : ExecInvW W sX u := by
   obtain ⟨⟨⟨hCER, hEF, hKmc, hIT, hCfg, hTI⟩, hAgree⟩, hRes⟩ := h
   have hUserU : Debug.UserCtx u :=
@@ -94,15 +94,20 @@ theorem sI_same {W : Footprint} {sX : State} (s u : State)
     have hag : Agree ArchFacts.translationControlLocs s.regs u.regs := by
       intro l _; rw [hr]; exact UserView.LocAlg.copy_self l s.regs
     exact (ArchFacts.cfgAtControlLocal s u va hag).trans (hCfg va)
+  exact ⟨⟨⟨hSRu, by rw [hr]; exact hEF, by rw [hr]; exact hKmc, by rw [hr]; exact hIT,
+    hCfgU, hTIu⟩, by rw [hr]; exact hAgree⟩, by rw [hr]; exact hRes⟩
+
+theorem sI_same {W : Footprint} {sX : State} (s u : State)
+    (hr : u.regs = s.regs) (hm : u.mem = s.mem) (ht : u.tags = s.tags)
+    (h : ExecInvW W sX s) : ExecInvW W sX u := by
   have hTIu : Cycle.TakenInv sX u := by
-    obtain ⟨h1, h2, h3, h4⟩ := hTI
+    obtain ⟨h1, h2, h3, h4⟩ := h.1.1.2.2.2.2.2
     exact ⟨ht.trans h1, fun a ha => h2 a (hm ▸ ha),
       fun va c acc hc d hd => by
         have hmo : Translate.memOf u = Translate.memOf s := by unfold Translate.memOf; rw [hm]
         rw [hmo]; exact h3 va c acc hc d hd,
       fun a ha => by rw [hm]; exact h4 a ha⟩
-  exact ⟨⟨⟨hSRu, by rw [hr]; exact hEF, by rw [hr]; exact hKmc, by rw [hr]; exact hIT,
-    hCfgU, hTIu⟩, by rw [hr]; exact hAgree⟩, by rw [hr]; exact hRes⟩
+  exact sI_same_regs s u hr hTIu h
 
 theorem ps_of_same {W : Footprint} {sX : State} {α : Type} {m : SailM α}
     (h : ∀ s, ∃ v t, m s = .ok v t ∧
