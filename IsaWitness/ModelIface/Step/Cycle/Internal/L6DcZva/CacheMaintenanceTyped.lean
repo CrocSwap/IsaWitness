@@ -48,6 +48,7 @@ theorem cacheMaint_typed {s t : State} {k : AccessType} {cr : CacheRecord} {va :
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
     (reads : ∀ acc u (ad : AddressDescriptor) (m : State),
       acc.acctype = k →
+      cfgAt u va = some c →
       AArch64_TranslateAddress va acc true size u = .ok ad m →
       ∀ pa len v ak tag, Event.memRead pa len v ak tag ∈ eventDelta u m →
         pa ∈ (translate c (memOf u) (accessOf acc true) va).reads)
@@ -72,7 +73,7 @@ theorem cacheMaint_typed {s t : State} {k : AccessType} {cr : CacheRecord} {va :
       (hregs.symm ▸ htlb) (hregs.symm ▸ hrme) (hreg u1 hregs)
       (hregs.symm ▸ hmde) (hregs.symm ▸ hhde) hta
   have hq := cache_quiet_walk (by rw [hacc2]; exact hk) hram hcfg pref walk
-    (reads _ u1 ad m hacc2 hta)
+    (reads _ u1 ad m hacc2 hcfg hta)
   have h1 := noDataV3_trans (noDataV3_of_events_eq hev) hq
   exact noDataV3_trans h1 (noDataV3_of_events_eq (hTail ad m htl))
 
