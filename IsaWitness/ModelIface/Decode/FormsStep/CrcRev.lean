@@ -419,8 +419,10 @@ private theorem modelLoop_W16 (operand result : BitVec 32) (rev_index : Int) (s 
                 loop_vars_1 ← do
                   let rev_index : Int := rev_index
                   let index : Int := index
-                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41065.83-41065.84"
-                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41066.75-41066.76"
+                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41065.83-41065.84"
+                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41066.75-41066.76"
                   let result : (BitVec datasize) :=
                     (Sail.BitVec.updateSubrange result (Sail.Int.toNatChecked ((rev_index +i 7)))
                       (Sail.Int.toNatChecked (rev_index))
@@ -468,8 +470,10 @@ private theorem modelLoop_W32 (operand result : BitVec 32) (rev_index : Int) (s 
                 loop_vars_1 ← do
                   let rev_index : Int := rev_index
                   let index : Int := index
-                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41065.83-41065.84"
-                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41066.75-41066.76"
+                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41065.83-41065.84"
+                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41066.75-41066.76"
                   let result : (BitVec datasize) :=
                     (Sail.BitVec.updateSubrange result (Sail.Int.toNatChecked ((rev_index +i 7)))
                       (Sail.Int.toNatChecked (rev_index))
@@ -517,8 +521,10 @@ private theorem modelLoop_X16 (operand result : BitVec 64) (rev_index : Int) (s 
                 loop_vars_1 ← do
                   let rev_index : Int := rev_index
                   let index : Int := index
-                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41065.83-41065.84"
-                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41066.75-41066.76"
+                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41065.83-41065.84"
+                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41066.75-41066.76"
                   let result : (BitVec datasize) :=
                     (Sail.BitVec.updateSubrange result (Sail.Int.toNatChecked ((rev_index +i 7)))
                       (Sail.Int.toNatChecked (rev_index))
@@ -566,8 +572,10 @@ private theorem modelLoop_X32 (operand result : BitVec 64) (rev_index : Int) (s 
                 loop_vars_1 ← do
                   let rev_index : Int := rev_index
                   let index : Int := index
-                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41065.83-41065.84"
-                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41066.75-41066.76"
+                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41065.83-41065.84"
+                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41066.75-41066.76"
                   let result : (BitVec datasize) :=
                     (Sail.BitVec.updateSubrange result (Sail.Int.toNatChecked ((rev_index +i 7)))
                       (Sail.Int.toNatChecked (rev_index))
@@ -615,8 +623,10 @@ private theorem modelLoop_X64 (operand result : BitVec 64) (rev_index : Int) (s 
                 loop_vars_1 ← do
                   let rev_index : Int := rev_index
                   let index : Int := index
-                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41065.83-41065.84"
-                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize)) "sail-inputs/15-instrs64.sail:41066.75-41066.76"
+                  ArmFull.assert ((0 ≤b rev_index) && ((rev_index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41065.83-41065.84"
+                  ArmFull.assert ((0 ≤b index) && ((index +i 7) <b datasize))
+                    "sail-inputs/15-instrs64.sail:41066.75-41066.76"
                   let result : (BitVec datasize) :=
                     (Sail.BitVec.updateSubrange result (Sail.Int.toNatChecked ((rev_index +i 7)))
                       (Sail.Int.toNatChecked (rev_index))
