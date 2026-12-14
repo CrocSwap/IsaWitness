@@ -113,7 +113,7 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 3000000
 
 source_no_user entrySyncPlan_noUser : fun (el : BitVec 2) => entrySyncPlan el
-source_projection_frame entrySyncPlan_rmte : fun (el : BitVec 2) => entrySyncPlan el using rmte
+source_projection_frame entrySyncPlan_rmte_step : fun (el : BitVec 2) => entrySyncPlan el using rmte
 /-- Verbatim from `Arch.Exception.Defs.Only` (not in the Arch interface). -/
 def osec (s : State) : BitVec 64 := s.regs.bank_BitVec_64 .OSECCR_EL1
 source_no_user mz_noUser : fun (el : BitVec 2) => MaybeZeroSVEUppers el
@@ -144,7 +144,7 @@ theorem tail_log (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off 
   rw [takeException_runs_plan el rec ret off s s1 hEL h32 h1r hc.notBelow hH] at h
   obtain ⟨⟨before, sync⟩, u, hp, h⟩ :=
     bind_user h (IsaWitness.Std.Exception.Iesb.entrySyncPlan_noUser el s1)
-  have planFrame := IsaWitness.Std.Exception.Iesb.entrySyncPlan_rmte el s1
+  have planFrame := IsaWitness.Std.Exception.Iesb.entrySyncPlan_rmte_step el s1
   rw [hp] at planFrame
   have hur : u.regs = s.regs := (congrArg Prod.fst planFrame).trans h1r
   have hue : u.events = s.events := (congrArg (fun q => q.2.2.2) planFrame).trans h1e

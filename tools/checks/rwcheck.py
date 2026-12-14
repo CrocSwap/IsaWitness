@@ -82,7 +82,7 @@ from pathlib import Path
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
-THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1200.0, 20, 100
+THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 900.0, 20, 100
 # D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
 # measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
 # free core as soon as it starts, so every module's core is known: a time measured on an A725 core counts as is; any
@@ -1765,7 +1765,8 @@ def main():
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v, c5_times))
     rc = report(v, facts, t0, f"land {sha}")
-    if rc == 0 and LAND_RUN.get("pending_rows"):   # D977(b): a REJECTED land writes no rows to times.tsv
+    # D1326: write measured rows even on C4/C5 reject (data is data; reject still rejects).
+    if LAND_RUN.get("pending_rows") and all(k in {"C4 module-time", "C5 build-budget"} for k, xs in v.items() if xs):
         with TIMES.open("a") as w:
             w.writelines(LAND_RUN["pending_rows"])
     return rc
