@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Decode.Interface.LdstSegments
+public import IsaWitness.ModelIface.Decode.Internal.LdstSegments
 public import IsaWitness.ModelIface.Decode.LdstSegments.S00
 public import IsaWitness.ModelIface.Decode.LdstSegments.S01
 public import IsaWitness.ModelIface.Decode.LdstSegments.S02
@@ -30,7 +30,8 @@ theorem catalogModel (pc : Int) (word : BitVec 32) :
         word)) := by
   rw [LdstRouting.decodeSegments, S08.exactSegment, runTerminal_eq, runSegments_snoc]
   simp only [S00.exactSegment, S01.exactSegment, S02.exactSegment, S03.exactSegment,
-      S04.exactSegment, S05.exactSegment, S06.exactSegment, S07.exactSegment, blocks, List.map_cons,
+      S04.exactSegment, S05.exactSegment, S06.exactSegment, S07.exactSegment, blocks,
+          LdstSegmentsData.blocks, instLdstSegmentsData, blocksData, List.map_cons,
       List.map_nil, List.cons_append, List.nil_append]
 
 /-- Exact LOAD/STORE dispatch at a word pinned by `mask`/`value`, from a route certificate. -/

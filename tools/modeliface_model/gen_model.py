@@ -126,19 +126,31 @@ def render(w, module="IsaWitness.ModelIface.Core.Interface.Model", add=None):
     for dst in sorted(groups):
         lines.append(f"namespace {dst}")
         for src in sorted(groups[dst]):
+            items = sorted(groups[dst][src])
             cur = f"export {src} ("
-            for k in sorted(groups[dst][src]):
-                if len(k) > 97:
-                    if cur.strip():
+            if add is None:
+                for idx, k in enumerate(items):
+                    suf = ")" if idx == len(items) - 1 else ""
+                    sep = "" if cur.endswith("(") or cur == "  " else " "
+                    if len(cur) + len(sep) + len(k) + len(suf) > 100:
                         lines.append(cur.rstrip())
-                    lines.append("  " + k)
-                    cur = "  "
-                    continue
-                if len(cur) + len(k) + 2 > 100:
-                    lines.append(cur.rstrip())
-                    cur = "  "
-                cur += k + " "
-            lines.append(cur.rstrip() + ")")
+                        cur = "  " + k
+                    else:
+                        cur += sep + k
+                lines.append(cur + ")")
+            else:
+                for k in items:
+                    if len(k) > 97:
+                        if cur.strip():
+                            lines.append(cur.rstrip())
+                        lines.append("  " + k)
+                        cur = "  "
+                        continue
+                    if len(cur) + len(k) + 2 > 100:
+                        lines.append(cur.rstrip())
+                        cur = "  "
+                    cur += k + " "
+                lines.append(cur.rstrip() + ")")
         lines += [f"end {dst}", ""]
     sc = scoped_instances(REPO) if add is None else []
     if sc:
@@ -207,7 +219,10 @@ if __name__ == "__main__":
             o = out.parent / (mod.split(".")[-1] + ".lean") if i == 1 else out.parent / "Model" / f"Add{i}.lean"
             o.parent.mkdir(parents=True, exist_ok=True)
             o.write_text(render(fz, mod, None if i == 1 else i)); done |= fz
-        rest = w - done
+        pf = repo / "tools/modeliface_model/model-pruned-1.txt"
+        pruned_set = ({l.strip() for l in pf.read_text().split("\n") if l.strip() and not l.startswith("#")}
+                      if pf.is_file() else set())
+        rest = w - done - pruned_set
         if rest:
             mod = f"IsaWitness.ModelIface.Core.Interface.Model.Add{k}"
             o = out.parent / "Model" / f"Add{k}.lean"
