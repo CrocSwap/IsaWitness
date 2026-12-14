@@ -6,14 +6,21 @@ public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
+public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
 import IsaWitness.Cycle.Proof.S3V2.TopLevelEq
 import IsaWitness.Cycle.Proof.S3V2.EarlyEnd
 import IsaWitness.Cycle.Proof.S3V2.Retire
+import IsaWitness.Cycle.Proof.S3V2.MemArgs
 
 public section
-/-! [X] (D903, S3V2 surge-a slice 1) Proves 3 of the 11 assigned `S3V2Top.Leaves` fields
-(`topLevel_eq`, `earlyEndDone_of_execW`, `retire_of_ready`). -/
+/-! [X] (D903, S3V2 surge-a) Proves assigned `S3V2Top.Leaves` fields
+(`topLevel_eq`, `earlyEndDone_of_execW`, `retire_of_ready`, `writePQ_of`,
+`memExclusiveArgs_gap`). -/
 set_option autoImplicit false
 
 namespace IsaWitness.Export.S3V2Surge
@@ -33,5 +40,18 @@ theorem retire_of_ready
     [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
     S3V2F.retire_of_ready :=
   IsaWitness.Std.Cycle.Proof.S3V2Surge.retire_of_ready
+
+theorem writePQ_of : S3V2F.writePQ_of :=
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.writePQ_of
+
+theorem memExclusiveArgs_gap
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts] :
+    S3V2F.memExclusiveArgs_gap :=
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.memExclusiveArgs_gap
 
 end IsaWitness.Export.S3V2Surge
