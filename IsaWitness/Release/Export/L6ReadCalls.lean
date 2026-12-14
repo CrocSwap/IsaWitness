@@ -631,4 +631,204 @@ theorem readErrorCalls [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
   | exc e => cases e <;> simp [Call.kind,Exc.kind] at hk
   | _ => simp [Call.kind] at hk
 
+private theorem readPairFrame {W : Footprint} {sX u : State}
+    (hI : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+    {pair : Bool} (hP : MemReadPPremise u va n acc pair) :
+    RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
+      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u) (Mem_read__1 va n acc pair u) := by
+    rcases hP with
+      ⟨c, hSc, hNotSimd, hn, hPair8, hLoad, _, hInQ, hMem, _, hOk⟩ |
+      ⟨c, hSc, hScAll, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ, hLanes⟩ |
+      ⟨rfl, c, hSc, hLoad, hAs, hMem, h8, _, _, h1, h2⟩ |
+      ⟨rfl, c, hSc, hLoad, hMem, hn8, hAlHalf, hNotQ, hNotSimd, _, h1, h2⟩ |
+      ⟨c, hSc, hFault, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ⟩ |
+      ⟨rfl, _, hRP0⟩ |
+      ⟨rfl, c, hSc, hNotSimd, hLoad, hOrd, hn, hMem, _, hNotAlIf, hOkInQ, hScAll, hLanes⟩ |
+      ⟨rfl, c, hSc, hFault, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ⟩
+    · refine memRead_single_core hI pair false hSc hNotSimd hLoad.data hLoad.plain.2.2 hMem
+        hn hInQ (fun hp _ _ _ => hPair8 hp) ?_
+      have hAlEq : isAligned va (if pair then n / 2 else n) =
+          IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else n) := by
+        cases pair
+        · simp only [Bool.false_eq_true, ite_false]
+          exact isAligned_eq_isAligned1_cs va n hn
+        · simp only [ite_true]
+          exact isAligned_eq_isAligned1_half va n (hPair8 rfl)
+      rwa [← hAlEq]
+    · exact memRead_byteCross_core hI pair false hSc hScAll hNotSimd hLoad.data
+        hLoad.plain.2.2 hMem hn hNotAl hNotQ hLanes
+    · exact memRead_simdHalves_core hI pair false hSc hLoad hAs hMem h8 h1 h2
+    · have hn5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by rcases hn8 with rfl | rfl <;> omega
+      have hAl1 : IsAligned__1 va (Int.toNatChecked ((n : Int).ediv 2)) = true := by
+        rw [← isAligned_eq_isAligned1_half va n hn8]; exact hAlHalf
+      have hHalfEq : Int.toNatChecked ((n : Int).ediv 2) = readHalf n := by
+        rcases hn8 with rfl | rfl <;> rfl
+      let Inv (t : State) : Prop := t.regs = u.regs ∧ TakenInv sX t
+      refine memRead_dispatch hI true false hSc hLoad.data hLoad.plain.2.2 hMem hn5
+        (fun _ _ _ _ => hn8) ⟨rfl, hI.1.1.2.2.2.2.2⟩
+        (fun t1 t2 ⟨hr1, hti1⟩ hr12 hm12 ht12 =>
+          ⟨hr12.symm.trans hr1, takenInv_congr' hm12.symm ht12.symm hti1⟩)
+        (fun t ht => ht)
+        (fun t addr k aligned ⟨hrt, hTIt⟩ hk hqk hrc => ?_)
+      cases hrc with
+      | single hq => exact (hNotQ hq).elim
+      | simdLo hAs hN h8 =>
+        have : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = true := by
+          rw [hAs, hN, show (8 : Int) = ((8 : Nat) : Int) from rfl,
+            hSPr.isAligned1_of va 8 (by omega) h8]; rfl
+        exact absurd (hNotSimd.symm.trans this) Bool.false_ne_true
+      | simdHi hAs hN h8 =>
+        have : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = true := by
+          rw [hAs, hN, show (8 : Int) = ((8 : Nat) : Int) from rfl,
+            hSPr.isAligned1_of va 8 (by omega) h8]; rfl
+        exact absurd (hNotSimd.symm.trans this) Bool.false_ne_true
+      | straddle0 _ _ _ hna =>
+        simp only [ite_true] at hna
+        exact absurd (hna.symm.trans hAl1) Bool.false_ne_true
+      | straddleI _ _ _ hna =>
+        simp only [ite_true] at hna
+        exact absurd (hna.symm.trans hAl1) Bool.false_ne_true
+      | pairLo _ _ _ hAl _ hAddr hK hMemEq =>
+        subst aligned; subst addr; subst k
+        have hcfgX : Translate.cfgAt sX va = some c := (hI.1.1.2.2.2.2.1 va).symm.trans hSc.cfg
+        refine ⟨c, inScope_of_regs_mem_cs hSc hrt hMemEq, fun alt halt =>
+          ⟨⟨hrt, takenInv_of_alt hTIt hcfgX halt⟩, fun pa attrs ng gp hok => ?_⟩⟩
+        have hmEq : Translate.memOf t = Translate.memOf u := by unfold Translate.memOf; rw [hMemEq]
+        rw [hmEq] at halt
+        obtain ⟨hmm, hlt, hrb⟩ := h1 alt halt pa attrs ng gp hok
+        rw [hHalfEq]
+        exact ⟨hmm, hlt, by have := readBacked_to_isSome hrb; simpa only [hMemEq] using this⟩
+      | pairHi _ _ _ hAl _ hAddr hK c1 hSc1 alt1 hAlt1 pa1 a1 g1 p1 hOk1 hMemEq hBk1 =>
+        subst aligned; subst addr; subst k
+        have hcEq : c1 = c := Option.some.inj (hSc1.cfg.symm.trans hSc.cfg)
+        subst c1
+        have hBk1' : ∀ i < readHalf n,
+            ((Translate.applyUpdate c.ee u.mem alt1.update).get? (pa1 + i)).isSome := by
+          rw [← hHalfEq]; simpa only [hMemEq] using hBk1
+        obtain ⟨low, hRP⟩ := exists_readPost_of_backed hAlt1 hOk1 hBk1'
+        obtain ⟨hSc2, hRes2⟩ := h2 low { u with
+          mem := Translate.applyUpdate c.ee u.mem alt1.update } hRP
+        rw [hHalfEq]
+        have hSc2t := inScope_of_regs_mem_cs hSc2 hrt hMemEq
+        have hcfgX2 : Translate.cfgAt sX (BitVec.addInt va (readHalf n)) = some c :=
+          (hI.1.1.2.2.2.2.1 _).symm.trans (hFT.cfgAt_some_of_regs hSc2.cfg rfl)
+        refine ⟨c, hSc2t, fun alt halt =>
+          ⟨⟨hrt, takenInv_of_alt hTIt hcfgX2 halt⟩, fun pa attrs ng gp hok => ?_⟩⟩
+        have hmEq : Translate.memOf t =
+            Translate.memOf { u with mem := Translate.applyUpdate c.ee u.mem alt1.update } := by
+          unfold Translate.memOf; rw [hMemEq]
+        rw [hmEq] at halt
+        obtain ⟨hmm, hlt, hrb⟩ := hRes2 alt halt pa attrs ng gp hok
+        exact ⟨hmm, hlt, by have := readBacked_to_isSome hrb; simpa only [hMemEq] using this⟩
+    · have hn5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by rcases hn with h | h | h | h <;> omega
+      exact memRead_fault0_core hI pair false hSc hFault hNotSimd hLoad.data
+        hLoad.plain.2.2 hMem hn5 (fun _ => hNotAl) hNotQ
+    · -- pair = false ∧ MemReadPremise u va n acc
+      rcases hRP0 with
+        ⟨c, hSc, hNotSimd, hn, hLoad, _, hInQ, hMem, _, hOk⟩ |
+        ⟨c, hSc, hScAll, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ, hLanes⟩ |
+        ⟨c, hSc, hNotSimd, hLoad, _, hn, hMem, _, hOkInQ, hScAll, hLanes⟩ |
+        ⟨c, hSc, hGpr, hExcl, hRcw, hMem, _, hn, hOkInQ⟩ |
+        ⟨rfl, c, hSc, hLoad, hAs, hMem, h8, _, _, h1, h2⟩ |
+        ⟨rfl, c, h16, _, hSc, hLoad, hAs, hMem, _, h1, h2⟩ |
+        ⟨c, hSc, hFault, hNotSimd, hLoad, hMem, hn, hNotQ⟩
+      · exact memRead_single_core hI false false hSc hNotSimd hLoad.data hLoad.plain.2.2
+          hMem
+          hn hInQ (fun h => by cases h) hOk
+      · exact memRead_byteCross_core hI false false hSc hScAll hNotSimd hLoad.data
+          hLoad.plain.2.2 hMem hn hNotAl hNotQ hLanes
+      · by_cases hInQ : inQuantity16 va n
+        · exact memRead_single_core hI false false hSc hNotSimd hLoad.data hLoad.plain.2.2
+            hMem
+            hn hInQ (fun h => by cases h) (fun alt halt pa attrs ng gp hok => by
+              obtain ⟨hmm, hlt, hrb⟩ := hOkInQ hInQ alt halt pa attrs ng gp hok
+              exact ⟨hmm, hlt, readBacked_to_isSome hrb⟩)
+        · have hn2 : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by
+            rcases hn with rfl | h | h | h | h
+            · exact (hInQ (hSP.inQuantity16_of (by omega) (by omega))).elim
+            all_goals omega
+          have hNotAl : IsAligned__1 va (n : Int) = false := by
+            apply hSU.isAligned1_false va n hn
+            cases ha : isAligned va n
+            · rfl
+            · exact (hInQ (hSP.inQuantity16_of_aligned hn ha)).elim
+          exact memRead_byteCross_core hI false false hSc (hScAll hInQ) hNotSimd hLoad.data
+            hLoad.plain.2.2 hMem hn2 hNotAl hInQ (hLanes hInQ)
+      · have hNotSimd : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false
+          := by
+          rw [hGpr]; rfl
+        by_cases hInQ : inQuantity16 va n
+        · exact memRead_single_core hI false false hSc hNotSimd (.inl hGpr) hRcw hMem
+            hn hInQ (fun h => by cases h) (fun alt halt pa attrs ng gp hok => by
+              obtain ⟨hmm, hlt, hrb⟩ := hOkInQ hInQ alt halt pa attrs ng gp hok
+              exact ⟨hmm, hlt, readBacked_to_isSome hrb⟩)
+        · let Inv (t : State) : Prop := t.regs = u.regs ∧ TakenInv sX t
+          exact memRead_dispatch hI false false hSc (.inl hGpr) hRcw hMem hn
+            (fun h => by cases h) ⟨rfl, hI.1.1.2.2.2.2.2⟩
+            (fun t1 t2 ⟨hr1, hti1⟩ hr12 hm12 ht12 =>
+              ⟨hr12.symm.trans hr1, takenInv_congr' hm12.symm ht12.symm hti1⟩)
+            (fun t ht => ht)
+            (fun _ _ _ _ _ _ _ hrc => by
+              cases hrc with
+              | single hq => exact (hInQ hq).elim
+              | simdLo hAs => rw [hGpr] at hAs; cases hAs
+              | simdHi hAs => rw [hGpr] at hAs; cases hAs
+              | pairLo hp => cases hp
+              | pairHi hp => cases hp
+              | straddle0 _ _ hne => rw [hExcl] at hne; cases hne
+              | straddleI _ _ hne => rw [hExcl] at hne; cases hne)
+      · exact memRead_simdHalves_core hI false false hSc hLoad hAs hMem h8 h1 h2
+      · exact memRead_simdHalves_core hI false false hSc hLoad hAs hMem (by omega) h1 h2
+      · exact memRead_fault0_core hI false false hSc hFault hNotSimd hLoad.data
+          hLoad.plain.2.2 hMem hn (fun h => by cases h) hNotQ
+    · -- pair = true ∧ ordered (acqsc || acqpc || relsc = true)
+      have hSpecTrue : (acc.exclusive || acc.atomicop || acc.acqsc || acc.acqpc || acc.relsc) =
+        true := by
+        cases h1 : acc.acqsc <;> cases h2 : acc.acqpc <;> cases h3 : acc.relsc <;>
+          simp_all
+      by_cases hInQ : inQuantity16 va n
+      · exact memRead_single_core hI true false hSc hNotSimd hLoad.data hLoad.plain.2.2 hMem
+          hn hInQ (fun _ _ _ hns => absurd (hns.symm.trans hSpecTrue) Bool.false_ne_true)
+          (fun alt halt pa attrs ng gp hok => by
+            obtain ⟨hmm, hlt, hrb⟩ := hOkInQ hInQ alt halt pa attrs ng gp hok
+            exact ⟨hmm, hlt, readBacked_to_isSome hrb⟩)
+      · have hn2 : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by
+          rcases hn with rfl | h | h | h | h
+          · exact (hInQ (hSP.inQuantity16_of (by omega) (by omega))).elim
+          all_goals omega
+        exact memRead_byteCross_core hI true false hSc (hScAll hInQ) hNotSimd hLoad.data
+          hLoad.plain.2.2 hMem hn2 (hNotAlIf hInQ) hInQ (hLanes hInQ)
+    · exact memRead_fault0_core hI true false hSc hFault hNotSimd hLoad.data
+        hLoad.plain.2.2 hMem hn (fun _ => hNotAl) hNotQ
+
+theorem readPairErrorCalls [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    {W : Footprint} {r : State} (back : DataMemoryBacked r) (mem : MemPremises r)
+    (term : ∀ {α : Type}, Call α → Prop) :
+    ErrorCalls @ErrorCallQ W [.readP] r @term := by
+  intro α a u hk hi hq
+  cases a with
+  | mem op =>
+    cases op with
+    | readP va n acc pair =>
+      have q : PartTakenQ u (.mem (.readP va n acc pair)) := hq.scope
+      have hp := leaves.memReadPPremise_of_readPQ_any (va := va) back mem hi.1 (readPQ_of q)
+      have res := readPairFrame hi.1 hp
+      change RunOK2 _ _ _ ((Call.mem (.readP va n acc pair)).run u) at res
+      cases he : (Call.mem (.readP va n acc pair)).run u with
+      | ok v t =>
+        rw [he] at res
+        exact ⟨fun _ => ⟨res.1, by rw [res.2]; exact hi.2⟩, fun _ => trivial⟩
+      | error e t =>
+        rw [he] at res
+        cases e <;> try contradiction
+        obtain ⟨allowed, outcome⟩ := res
+        constructor <;> intro _ <;> refine ⟨allowed, ?_⟩ <;>
+          split at outcome <;> first | contradiction | simp_all only [ite_true] <;>
+            exact fun _ => ⟨outcome.1, outcome.2.trans (projRegs_of_execInvP hi)⟩
+    | _ => simp [Call.kind,Mem.Call.kind] at hk
+  | sys op => cases op <;> simp [Call.kind] at hk
+  | userSys op => cases op <;> simp [Call.kind] at hk
+  | exc e => cases e <;> simp [Call.kind,Exc.kind] at hk
+  | _ => simp [Call.kind] at hk
+
 end IsaWitness.Release.Export.L6ReadCalls

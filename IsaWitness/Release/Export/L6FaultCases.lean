@@ -116,15 +116,21 @@ private theorem restart {W : Footprint} {x r : State} (h : ExecInvP W x r) :
   exact execInvP_start ⟨⟨⟨ready, frame, kmc, it, fun _ => rfl, ti⟩,
     fun k _ => LocAlg.copy_self k _⟩, RestoreAlg.Facts.restore_self _ _⟩
 
-theorem otherFormRegs_of_faultCases [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+theorem exit_of_faultCase [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [RestoreComposeMono.Facts] [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
     [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
     (H : S3HypFullG fullInventory inv s c acc)
     (entry : DirectEntryProjection)
-    (facts : ∀ sF sX drawn w r (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
-      ReachExec s sF sX drawn w → ExecForm real inv w sX r d cs →
-      ErrorCase real r d cs ∨ FaultCase real sX r d cs) : OtherFormRegs real inv s := by
-  intro sF sX drawn w r d cs reach form args u
+    {sF sX r : State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    {d : DecodedForm inv} {cs : Case d.witness.spec.Fields}
+    (reach : ReachExec s sF sX drawn w) (form : ExecForm real inv w sX r d cs)
+    (args : (cs.prog real d.fields).CallArgs @LandScopeQ357S (fun _ => True))
+    (facts : ErrorCase real r d cs ∨ FaultCase real sX r d cs) :
+    ∀ u, (∀ e, (cs.prog real d.fields).run r = .error (.User e) u →
+        (IsUNDEFINED e || IsUNPREDICTABLE e) = true → ExecW sX u → projRegs u = projRegs r) ∧
+      ((cs.prog real d.fields).run r = .error (.User (.Error_ExceptionTaken ())) u →
+        u.regs.PSTATE.EL ≠ 0#2 → CycleEpilogueReady u ∧ projRegs u = projRegs r) := by
+  intro u
   have cen := hF.census_enc_v2 inv s c acc H _ _ d.inInv
   have safe := hF.drawsSafe_s3_free _ _ _ _ H _ _ d.inInv real cs form.1 d.fields
   have frames := hF.framesOk_s3_free _ _ _ _ H _ _ d.inInv real cs form.1 d.fields
@@ -138,7 +144,7 @@ theorem otherFormRegs_of_faultCases [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
   have calls := d.witness.effects.calls_ok cs form.1 real d.fields
   have result : RunOK2 (fun _ => True) (fun v => projRegs v = projRegs r) (TakenRegs r)
       ((cs.prog real d.fields).run r) := by
-    rcases facts sF sX drawn w r d cs reach form with
+    rcases facts with
       (ret | ⟨term, hq, ok⟩) | ⟨init, fa, hq, others⟩
     · obtain ⟨v, eq⟩ := ret r
       rw [eq]
@@ -161,5 +167,16 @@ theorem otherFormRegs_of_faultCases [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
   · intro he
     rw [he] at result
     simpa only [TakenRegs, IsExceptionTaken, ite_true] using result.2
+
+theorem otherFormRegs_of_faultCases [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [RestoreComposeMono.Facts] [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+    (H : S3HypFullG fullInventory inv s c acc)
+    (entry : DirectEntryProjection)
+    (facts : ∀ sF sX drawn w r (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
+      ReachExec s sF sX drawn w → ExecForm real inv w sX r d cs →
+      ErrorCase real r d cs ∨ FaultCase real sX r d cs) : OtherFormRegs real inv s := by
+  intro sF sX drawn w r d cs reach form args
+  exact exit_of_faultCase H entry reach form args (facts sF sX drawn w r d cs reach form)
 
 end IsaWitness.Release.Export.L6Faults
