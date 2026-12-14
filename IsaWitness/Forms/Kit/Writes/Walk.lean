@@ -120,10 +120,101 @@ meta partial def exposeFp (e : Expr) (fuel : Nat := 100) : MetaM Expr := do
 meta def pruneDead (gs : List MVarId) : TacticM (List MVarId) := do
   let mut live : Array MVarId := #[]
   for g in gs do
-    if let some [] ← observing? (evalTacticAt (← `(tactic| contradiction)) g) then
+    if ← g.withContext (g.contradictionCore {}) then
       continue
     live := live.push g
   return live.toList
+
+theorem ite_elim {α : Type _} {P : α → Prop} {c : Prop} [Decidable c] {a b : α}
+    (ht : c → P a) (hf : ¬ c → P b) : P (if c then a else b) := by
+  split
+  · exact ht ‹_›
+  · exact hf ‹_›
+
+theorem dite_elim {α : Type _} {P : α → Prop} {c : Prop} [Decidable c] {a : c → α} {b : ¬ c → α}
+    (ht : ∀ h, P (a h)) (hf : ∀ h, P (b h)) : P (if h : c then a h else b h) := by
+  split
+  · exact ht ‹_›
+  · exact hf ‹_›
+
+theorem cond_elim {α : Type _} {P : α → Prop} {c : Bool} {a b : α}
+    (ht : c = true → P a) (hf : c = false → P b) : P (cond c a b) := by
+  cases c
+  · exact hf rfl
+  · exact ht rfl
+
+meta def userLocsName : Name := `IsaWitness.Forms.Impl.UserView.userLocs
+
+/-- Unfold `ws` to see if it is `userLocs` or `userLocs ++ tail` (without unfolding `userLocs`). -/
+meta partial def exposeWsShape (e : Expr) (fuel : Nat := 30) : MetaM Expr := do
+  if fuel = 0 then return e
+  let e ← whnfCore e
+  if let .proj n i v := e.getAppFn then
+    let v_e ← exposeWsShape v (fuel - 1)
+    if v_e != v then return ← exposeWsShape (mkAppN (.proj n i v_e) e.getAppArgs) (fuel - 1)
+  let some h := e.getAppFn.constName? | return e
+  if h == userLocsName || h == ``List.append || h == ``HAppend.hAppend ||
+      h == ``List.cons || h == ``List.nil then
+    return e
+  match ← withTransparency .all (unfoldDefinition? e) with
+  | some e_u => exposeWsShape e_u (fuel - 1)
+  | none => return e
+
+/-- Returns `some none` if `ws` is `userLocs`, `some (some tail)` if `ws` is `userLocs ++ tail`. -/
+meta def matchUserLocs? (ws : Expr) : MetaM (Option (Option Expr)) := do
+  let e ← exposeWsShape ws
+  if e.isConstOf userLocsName then return some none
+  if (e.isAppOf ``List.append || e.isAppOf ``HAppend.hAppend) && e.getAppNumArgs >= 2 then
+    let a := e.getAppArgs
+    let lhs ← exposeWsShape a[a.size - 2]!
+    if lhs.isConstOf userLocsName then
+      return some (some a[a.size - 1]!)
+  return none
+
+/-- Fast direct `List.Mem` table for any literal or `append` list (unfolding `ws` via `whnf`). -/
+meta partial def buildMemTable (ws : Expr) : MetaM (Std.HashMap Expr Expr) := do
+  let rec go (e : Expr) : MetaM (List (Expr × Expr)) := do
+    let e ← whnf e
+    if e.isAppOfArity ``List.cons 3 then
+      let α := e.getAppArgs[0]!
+      let hd := e.getAppArgs[1]!
+      let tl := e.getAppArgs[2]!
+      let headPf := mkApp3 (mkConst ``List.Mem.head [Level.zero]) α hd tl
+      let rest ← go tl
+      let tailPfs := rest.map fun (el, pf) =>
+        (el, mkApp5 (mkConst ``List.Mem.tail [Level.zero]) α hd tl el pf)
+      return (hd, headPf) :: tailPfs
+    else
+      return []
+  let pairs ← go ws
+  let mut tbl : Std.HashMap Expr Expr := {}
+  for (el, pf) in pairs do
+    if !tbl.contains el then tbl := tbl.insert el pf
+  return tbl
+
+meta def tryDirectMem (wsCache : IO.Ref (Std.HashMap Expr (Std.HashMap Expr Expr)))
+    (g : MVarId) (t : Expr) : MetaM Bool := do
+  unless t.isAppOfArity ``Membership.mem 5 do return false
+  let args := t.getAppArgs
+  let ws := args[3]!
+  let el := args[4]!
+  let tbl ← match (← wsCache.get).get? ws with
+    | some tbl => pure tbl
+    | none =>
+      let tbl ← buildMemTable ws
+      wsCache.modify (·.insert ws tbl)
+      pure tbl
+  if let some pf := tbl.get? el then
+    if ← isDefEq (← inferType pf) t then
+      g.assign pf
+      return true
+  let el_d ← whnfD el
+  if el_d != el then
+    if let some pf := tbl.get? el_d then
+      if ← isDefEq (← inferType pf) t then
+        g.assign pf
+        return true
+  return false
 
 /-- Handles `∀ l ∈ fp, l ∈ ws` by decomposing `fp` into concrete locs or `gpr`/`z` ranges. -/
 meta def subStep? (g : MVarId) (t : Expr) : TacticM (Option (List MVarId)) := do
@@ -143,7 +234,19 @@ meta def subStep? (g : MVarId) (t : Expr) : TacticM (Option (List MVarId)) := do
   if h == ``List.cons then return some (← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.sub_cons)
   if h == ``List.append || h == ``HAppend.hAppend then
     return some (← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.sub_append)
-  if h == xFpName then return some (← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.xFp_sub)
+  if h == xFpName then
+    let ws := rest.getAppArgs[3]!
+    let d := fp'.appArg!
+    match ← matchUserLocs? ws with
+    | some none =>
+      let pf := mkApp (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.xFp_sub_userLocs) d
+      if ← isDefEq (← inferType pf) (← g.getType) then g.assign pf; return some []
+    | some (some tail) =>
+      let pf := mkApp2 (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.xFp_sub_userLocs_append)
+        tail d
+      if ← isDefEq (← inferType pf) (← g.getType) then g.assign pf; return some []
+    | none => pure ()
+    return some (← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.xFp_sub)
   if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
     if let some gs ← splitTarget? g then return some (← pruneDead gs)
   if !fp'.hasFVar then
@@ -175,17 +278,23 @@ meta def caseStep? (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
   return some (← g.apply (← mkConstWithFreshMVarLevels lem) { synthAssignedInstances := false })
 
 /-- Closes a ground goal via a per-walk cache or `decide`. -/
-meta def closeGround (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) (t : Expr) :
+meta abbrev WsCache := IO.Ref (Std.HashMap Expr (Std.HashMap Expr Expr))
+
+meta def closeGround (cache : IO.Ref (Std.HashMap Expr Expr)) (wsCache : WsCache)
+    (g : MVarId) (t : Expr) :
     TacticM Unit := do
   if let some pf := (← cache.get).get? t then
     g.assign pf
+    return
+  if ← tryDirectMem wsCache g t then
+    cache.modify (·.insert t (← instantiateMVars (mkMVar g)))
     return
   let [] ← evalTacticAt (← `(tactic| decide)) g
     | throwError "wk_walk: decide left goals{indentExpr t}"
   cache.modify (·.insert t (← instantiateMVars (mkMVar g)))
 
 /-- One step at `g`, chosen by the goal's shape. -/
-meta def step (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) :
+meta def step (cache : IO.Ref (Std.HashMap Expr Expr)) (wsCache : WsCache) (g : MVarId) :
     TacticM (List MVarId) := g.withContext do
   let t ← whnfR (← instantiateMVars (← g.getType))
   if let some gs ← subStep? g t then return gs
@@ -201,7 +310,7 @@ meta def step (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) :
       g.assign (← mkEqRefl t.appArg!)
       return []
     if !t.hasFVar then
-      closeGround cache g t
+      closeGround cache wsCache g t
       return []
     throwError "wk_walk: equation is not rfl{indentExpr t}"
   if t.isAppOf ``Membership.mem then
@@ -209,21 +318,41 @@ meta def step (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) :
     if args.size == 5 then
       let el := args[4]!
       if !el.hasFVar then
-        closeGround cache g t
+        closeGround cache wsCache g t
         return []
       let el' ← whnfD el
       let t' := mkAppN t.getAppFn (args.set! 4 el')
       let g ← g.replaceTargetDefEq t'
       if !el'.hasFVar then
-        closeGround cache g t'
+        closeGround cache wsCache g t'
         return []
       if el'.isAppOf `IsaWitness.Std.Loc.gpr then
+        let ws := args[3]!
+        match ← matchUserLocs? ws with
+        | some none =>
+          let pf := mkApp (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.gpr_mem_userLocs) el'.appArg!
+          if ← isDefEq (← inferType pf) t' then g.assign pf; return []
+        | some (some tail) =>
+          let pf := mkApp2 (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.gpr_mem_userLocs_append)
+            tail el'.appArg!
+          if ← isDefEq (← inferType pf) t' then g.assign pf; return []
+        | none => pure ()
         return ← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.gpr_mem_of_all
       if el'.isAppOf `IsaWitness.Std.Loc.z then
+        let ws := args[3]!
+        match ← matchUserLocs? ws with
+        | some none =>
+          let pf := mkApp (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.z_mem_userLocs) el'.appArg!
+          if ← isDefEq (← inferType pf) t' then g.assign pf; return []
+        | some (some tail) =>
+          let pf := mkApp2 (mkConst ``IsaWitness.Forms.Kit.Writes.Rules.z_mem_userLocs_append)
+            tail el'.appArg!
+          if ← isDefEq (← inferType pf) t' then g.assign pf; return []
+        | none => pure ()
         return ← applyConst g ``IsaWitness.Forms.Kit.Writes.Rules.z_mem_of_all
       if let some gs ← splitTarget? g then return ← pruneDead gs
       throwError "wk_walk: write loc still mentions a variable{indentExpr el'}"
-    closeGround cache g t
+    closeGround cache wsCache g t
     return []
   unless t.isAppOf writesName do
     throwError "wk_walk: no rule for the goal{indentExpr t}"
@@ -248,18 +377,50 @@ meta def step (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) :
     return [← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p'.headBeta))]
   | none =>
     if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
+      if h == ``ite && p.getAppNumArgs >= 5 &&
+          !p.getAppArgs[1]!.hasFVar && !p.getAppArgs[2]!.hasFVar then
+        let a := p.getAppArgs
+        let rest := a.extract 5 a.size
+        let d ← whnf a[2]!
+        if d.isAppOf ``Decidable.isTrue then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[3]! rest).headBeta))]
+        if d.isAppOf ``Decidable.isFalse then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[4]! rest).headBeta))]
+      if h == ``cond && p.getAppNumArgs >= 4 && !p.getAppArgs[1]!.hasFVar then
+        let a := p.getAppArgs
+        let rest := a.extract 4 a.size
+        let b ← whnf a[1]!
+        if b.isConstOf ``Bool.true then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[2]! rest).headBeta))]
+        if b.isConstOf ``Bool.false then
+          return [← g.replaceTargetDefEq
+            (mkAppN t.getAppFn (args.pop.push (mkAppN a[3]! rest).headBeta))]
+      if h == ``ite && p.getAppNumArgs == 5 then
+        let gs ← (← applyConst g ``ite_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
+      if h == ``dite && p.getAppNumArgs == 5 then
+        let gs ← (← applyConst g ``dite_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
+      if h == ``cond && p.getAppNumArgs == 4 then
+        let gs ← (← applyConst g ``cond_elim).mapM fun gi => do pure (← gi.intro1).2
+        return ← pruneDead gs
       let some gs ← splitTarget? g | throwError "wk_walk: split failed at {h}"
       return ← pruneDead gs
     throwError "wk_walk: no wk_rule/wk_unfold row for head {h}{indentExpr p}"
 
-meta partial def walk (cache : IO.Ref (Std.HashMap Expr Expr)) (g : MVarId) : TacticM Unit := do
+meta partial def walk (cache : IO.Ref (Std.HashMap Expr Expr)) (wsCache : WsCache)
+    (g : MVarId) : TacticM Unit := do
   if ← g.isAssigned then return
-  for g' in ← step cache g do walk cache g'
+  for g' in ← step cache wsCache g do walk cache wsCache g'
 
 /-- `wk_walk`: proves every open goal by the walk, or fails naming the first head without a rule. -/
 elab "wk_walk" : tactic => do
   let cache ← IO.mkRef ({} : Std.HashMap Expr Expr)
-  for g in ← getUnsolvedGoals do walk cache g
+  let wsCache ← IO.mkRef ({} : Std.HashMap Expr (Std.HashMap Expr Expr))
+  for g in ← getUnsolvedGoals do walk cache wsCache g
   setGoals []
 
 end
