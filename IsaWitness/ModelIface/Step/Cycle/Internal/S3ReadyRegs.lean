@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.ModelIface.Step.Shims
-import IsaWitness.ModelIface.Core.P.Model.Closure.RL
 import IsaWitness.ModelIface.Step.Kit.EvKnownI
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
