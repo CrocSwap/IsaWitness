@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CallNoSee
 import IsaWitness.ModelIface.Step.Cycle.Internal.ModelCallsNoSee
 
-/-! [X] (D812 / D998): closed `ModelCallsNoSee` witness matching `Step.CallNoSee.ModelCallsNoSee`. -/
+/-! [X] (D812 / D998): closed `ModelCallsNoSee` witness matching `Step.CallNoSee`. -/
 
 public section
 namespace IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
