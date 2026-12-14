@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Interface.S4
 public import IsaWitness.Cycle.Interface.Outcome
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3ReachEsb
+public import IsaWitness.ModelIface.Arch.Interface.S3ReachEsb
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2aClosure
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
@@ -29,6 +29,7 @@ variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
   [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
   [hSF : IsaWitness.ModelIface.Step.StepFacts]
   [hCfg : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+  [hRA : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
 
 private def rmte (s : State) := (s.regs, s.mem, s.tags, s.events)
 
@@ -476,7 +477,7 @@ theorem reachExec_esb_word_pf (hS4 : s4_fetchInstr_stmt)
   have hNoTme : featureAt s.regs .FEAT_TME = false := hSync.2.1
   obtain ⟨s4, hRF, hFetch, hMid⟩ := hReach
   obtain ⟨hr4, hm4, ht4, he4⟩ :=
-    IsaWitness.ModelIface.Arch.S3ReachEsb.reachFetch_s4_rel_pf
+    hRA.reachFetch_s4_rel
       hUser hNoTme hReady.cfg.cycleReady.2 hBtt hRF
   have hReady4 := s4_userReadyCycle hr4 hm4 ht4 he4 hReady
   have hSync4 : CycleSynchronousEntryConfig s4.regs := by rw [hr4]; exact hSync
@@ -511,7 +512,7 @@ theorem reachExec_esb_word_pf (hS4 : s4_fetchInstr_stmt)
     rw [hMemOf4, hAccEq] at halt
     obtain ⟨alt, hmAlt, pa, attrs, nG, gp, hok, _, hw', _⟩ := halt
     rw [hm4] at hw'
-    have hEq := IsaWitness.ModelIface.Arch.S3ReachEsb.reachExec_esb_eq_pf
+    have hEq := hRA.reachExec_esb_eq
       hUser hNoTme hReady.cfg.cycleReady.2 hBtt ⟨s4, hRF, hFetch, hMid⟩
     exact ⟨⟨alt, hmAlt, pa, attrs, nG, gp, hok, hwEq.trans hw'⟩, hEq⟩
 

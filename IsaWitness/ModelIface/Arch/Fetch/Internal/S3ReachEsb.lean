@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.Outcome
+public import IsaWitness.ModelIface.Arch.Interface.S3ReachEsb
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3ReachEsbA
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3ReachEsbMem
 public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
@@ -401,13 +402,6 @@ private theorem mdccsr_pipe_noop (r : Regs) :
           exact Nat.testBit_lt_two_pow
             (Nat.lt_of_lt_of_le x.isLt (Nat.pow_le_pow_right (by omega) hgt))
         simp [hlt, hfalse]
-
-def s4Regs (r : Regs) : Regs :=
-  { r with
-    bank_BitVec_32 := (r.bank_BitVec_32.set ._EDSCR
-      (_update_EDSCR_Type_PipeAdv (IsaWitness.Std.Exception.edscrB r) 1#1)),
-    ShouldAdvanceIT := false,
-    ShouldAdvanceSS := true }
 
 theorem reachFetch_s4_rel_pf {s s4 : State} {drawn : __InstrEnc × BitVec 32}
     (hUser : Debug.UserCtx s) (hNoTme : featureAt s.regs .FEAT_TME = false)
