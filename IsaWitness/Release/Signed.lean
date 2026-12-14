@@ -20,6 +20,7 @@ public import IsaWitness.Forms.Export.ViewQuiet
 public import IsaWitness.Forms.Export.CallArgs
 public import IsaWitness.Release.MissingSysStep
 public import IsaWitness.Release.S3V2Wiring
+public import IsaWitness.Release.FormsStepAll
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Core.Export.MemCallAcc
@@ -63,24 +64,19 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
   (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm)
 
-/-- Remaining open `Forms.Open` fields after wiring `ViewQuiet` and `CallArgs` (D934). -/
-class FormsOpenRemaining : Prop where
-  step : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d → d.Step
-
-theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
+/-- All 774/774 `Forms.Open` obligations discharged from Release exports (D1124). -/
+theorem formsOpen_of_exports :
     IsaWitness.Forms.Open @CensusEncQV2 S3FormV where
-  step := h.step
+  step := IsaWitness.Release.FormsStepAll.formsStep_all
   callArgs_ok := by
     haveI := IsaWitness.ModelIface.Core.Export.memCallAccFacts
     exact IsaWitness.Forms.Export.CallArgs.callArgs_ok
   viewQuiet_ok := IsaWitness.Forms.Export.ViewQuiet.viewQuiet_ok
 
 /-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
-noncomputable def s3Canon
-    [FormsOpenRemaining]
-    : InventoryWitnesses :=
+noncomputable def s3Canon : InventoryWitnesses :=
   haveI := missingSysStep_inst
-  haveI := formsOpen_of_remaining
+  haveI := formsOpen_of_exports
   IsaWitness.Forms.Export.Inventory.canon
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
 
@@ -215,14 +211,11 @@ theorem stepFacts_of_pmu :
     Arch_ArchFacts_Translate_Internal_WpDet_Facts := hArch.Translate_Internal_WpDet
     Arch_ArchFacts_Translate_Proof_FetchPhysical_Facts := hArch.Translate_Proof_FetchPhysical
   }
-/-- The L1 card from the exports; each remaining hypothesis is an open obligation
-(no export yet). -/
-theorem card_of_exports
-    [FormsOpenRemaining]
-    : L1Card :=
+/-- The complete L1 card from the exports (ZERO open hypotheses!). -/
+theorem card_of_exports : L1Card :=
   haveI := stepFacts_of_pmu
   haveI := missingSysStep_inst
-  haveI := formsOpen_of_remaining
+  haveI := formsOpen_of_exports
   haveI := s3V2Leaves_of_remaining
   haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon :=
     s3V2Facts_of_remaining
