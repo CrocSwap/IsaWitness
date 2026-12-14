@@ -6,6 +6,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Orde
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Exclusive
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.UserView.ReadOk
 @[expose] public section
 
 /-!
@@ -97,5 +99,12 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts : Prop whe
       (((if (Rn.toNat == 31 : Bool) then do CheckSPAlignment (); SP_read ()
          else if (rn_unknown : Bool) then __UNKNOWN_bits 64
          else X_read Rn.toNat 64) >>= m) : SailM Unit) s = (exclBaseProg Rn rn_unknown k).run s
+
+  authDA_ok_readCfg : ∀ (x y : BitVec 64) (c : Bool),
+      IsaWitness.Std.Kit.Core.SuccessFrame.Preserves IsaWitness.Std.UserView.readCfg
+        (AuthDA x y c)
+  authDB_ok_readCfg : ∀ (x y : BitVec 64) (c : Bool),
+      IsaWitness.Std.Kit.Core.SuccessFrame.Preserves IsaWitness.Std.UserView.readCfg
+        (AuthDB x y c)
 
 end IsaWitness.Std.LdstKit

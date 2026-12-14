@@ -11,6 +11,7 @@ import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
+import IsaWitness.ModelIface.Core.P.MemCallAcc.authD_ok_readCfg
 public section
 
 /-! # IsaWitness.ModelIface.Core.Export.ModelFactsAdd
@@ -42,5 +43,7 @@ instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts where
   speSetDataVATail_run := @IsaWitness.Std.LdstKit.speSetDataVATail_run
   exclLoadSingle_run := @IsaWitness.Std.LdstKit.exclLoadSingle_run
   exclBaseProg_run := @IsaWitness.Std.LdstKit.exclBaseProg_run
+  authDA_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDA_ok_readCfg
+  authDB_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDB_ok_readCfg
 
 end IsaWitness.Export.ModelFactsAdd
