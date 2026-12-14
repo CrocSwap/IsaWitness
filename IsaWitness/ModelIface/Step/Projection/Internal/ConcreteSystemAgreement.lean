@@ -558,12 +558,217 @@ elab "ev_system_known " ns:ident " using " direct:term:max : tactic => withMainC
   goal.assign proof
   replaceMainGoal []
 
+theorem impdefBool_el3_sdd :
+    __IMPDEF_boolean "EL3 trap priority when SDD == '1'" = pure false := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_tdosa_el3 :
+    __IMPDEF_boolean "Trapped by MDCR_EL3.TDOSA" = pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_tdosa_el2 :
+    __IMPDEF_boolean "Trapped by MDCR_EL2.TDOSA" = pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_amevcntr1_el0 :
+    __IMPDEF_boolean "AMEVCNTR1_EL0[m] is fixed" = pure false := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_amevcntr1 :
+    __IMPDEF_boolean "AMEVCNTR1[m] is fixed" = pure false := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_gicd_ds0 :
+    __IMPDEF_boolean "GICD_CTLR.DS==0, Secure access" = pure false := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_itd :
+    __IMPDEF_boolean "IMPLEMENTED_ITD" = pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_cp15ben :
+    __IMPDEF_boolean "IMPLEMENTED_CP15BEN" = pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_io :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_dz :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Divide by Zero floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_of :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Overflow floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_uf :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Underflow floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_ix :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Inexact floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fp_id :
+    __IMPDEF_boolean "IMPLEMENTED_trapping of Input Denormal floating-point exceptions" =
+      pure true := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+theorem impdefBool_fpscr_len :
+    __IMPDEF_boolean "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ" = pure false := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
+
+open Lean Meta Elab Tactic in
+private meta def impdefBoolLemma? : String → Option Name
+  | "EL3 trap priority when SDD == '1'" => some ``impdefBool_el3_sdd
+  | "Trapped by MDCR_EL3.TDOSA" => some ``impdefBool_tdosa_el3
+  | "Trapped by MDCR_EL2.TDOSA" => some ``impdefBool_tdosa_el2
+  | "AMEVCNTR1_EL0[m] is fixed" => some ``impdefBool_amevcntr1_el0
+  | "AMEVCNTR1[m] is fixed" => some ``impdefBool_amevcntr1
+  | "GICD_CTLR.DS==0, Secure access" => some ``impdefBool_gicd_ds0
+  | "IMPLEMENTED_ITD" => some ``impdefBool_itd
+  | "IMPLEMENTED_CP15BEN" => some ``impdefBool_cp15ben
+  | "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions" => some ``impdefBool_fp_io
+  | "IMPLEMENTED_trapping of Divide by Zero floating-point exceptions" => some ``impdefBool_fp_dz
+  | "IMPLEMENTED_trapping of Overflow floating-point exceptions" => some ``impdefBool_fp_of
+  | "IMPLEMENTED_trapping of Underflow floating-point exceptions" => some ``impdefBool_fp_uf
+  | "IMPLEMENTED_trapping of Inexact floating-point exceptions" => some ``impdefBool_fp_ix
+  | "IMPLEMENTED_trapping of Input Denormal floating-point exceptions" => some ``impdefBool_fp_id
+  | "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ" => some ``impdefBool_fpscr_len
+  | _ => none
+
+open Lean Meta Elab Tactic in
+elab "fast_impdef_bool" : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let (_, p0, _) ← goalProgram t
+  let p := p0.consumeMData
+  unless p.getAppFn.constName? == some ``ArmFull.Functions.__IMPDEF_boolean do failure
+  if let some (Expr.lit (Literal.strVal s)) := p.getAppArgs[0]? then
+    if let some thm := impdefBoolLemma? s then
+      let id := mkIdent thm
+      evalTactic (← `(tactic| rw [$id:ident]))
+      return
+  evalTactic (← `(tactic| unfold __IMPDEF_boolean ImpDefBool;
+    simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]))
+
+open Lean Meta Elab Tactic in
+private meta def sysFastApply (rule : Expr) (g : MVarId) (goals : List (Nat × Nat)) :
+    MetaM (Option (List MVarId)) :=
+  g.withContext do
+    let t ← instantiateMVars (← g.getType)
+    let (xs, bis, concl) ← forallMetaTelescope (← inferType rule)
+    unless ← isDefEq concl t do return none
+    let goalIdx := goals.map (fun (i, _) => xs.size - 1 - i)
+    for j in [0:xs.size] do
+      if goalIdx.contains j then continue
+      let m := xs[j]!.mvarId!
+      if ← m.isAssigned then continue
+      unless bis[j]! == .instImplicit do return none
+      let some inst ← synthInstance? (← instantiateMVars (← m.getType)) | return none
+      unless ← isDefEq xs[j]! inst do return none
+    let mut out := []
+    for (i, n) in goals do
+      let x := xs[xs.size - 1 - i]!
+      let ty ← instantiateMVars (← inferType x)
+      let ty ← if n == 0 then pure ty else
+        forallBoundedTelescope ty (some n) fun ys b => do mkForallFVars ys b.headBeta
+      let gx ← mkFreshExprSyntheticOpaqueMVar ty
+      x.mvarId!.assign gx
+      let (_, g') ← gx.mvarId!.introN n
+      out := out ++ [g']
+    g.assign (← instantiateMVars (mkAppN rule xs))
+    return some out
+
+open Lean Meta Elab Tactic IsaWitness.Std.Kit.Closure.RL in
+elab "system_fast_step " direct:term:max : tactic => withMainContext do
+  let g ← getMainGoal
+  let target ← instantiateMVars (← g.getType)
+  let (_, p0, isRun) ← goalProgram target
+  let p := p0.consumeMData
+  let some h := p.getAppFn.constName? | failure
+  let args := p.getAppArgs
+  let scope ← Term.elabTerm direct (some (mkApp (mkConst ``List [.zero]) (mkConst ``Loc)))
+  let cl ← mkAppM ``closed #[scope]
+  let res : Option (List MVarId) ←
+    if !isRun then
+      if h == ``Bind.bind then
+        sysFastApply (← mkAppM ``ClosedRL.bind #[cl]) g [(1, 0), (0, 1)]
+      else if h == ``ite then
+        if args.size >= 2 && !args[1]!.hasFVar then pure none
+        else sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[cl]) g [(1, 0), (0, 0)]
+      else if h == ``dite then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.diteG #[cl]) g [(1, 1), (0, 1)]
+      else if h == ``Functor.map then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.mapG #[cl]) g [(0, 0)]
+      else if h == ``Pure.pure then
+        sysFastApply (← mkAppM ``ClosedRL.pure #[cl]) g []
+      else if h == ``Sail.ConcurrencyInterfaceV1.PreSail.occLabel then
+        sysFastApply (← mkAppM ``ClosedRL.occLabel #[cl]) g []
+      else if h == ``Sail.ConcurrencyInterfaceV1.PreSail.choose then
+        sysFastApply (← mkAppM ``ClosedRL.choose #[cl]) g []
+      else if h == ``Sail.ConcurrencyInterfaceV1.PreSail.chooseAt then
+        sysFastApply (← mkAppM ``ClosedRL.chooseAt #[cl]) g []
+      else if h == ``Sail.ConcurrencyInterfaceV1.PreSail.logEvent then
+        sysFastApply (← mkAppM ``ClosedRL.logEvent #[cl]) g []
+      else if h == ``EStateM.throw then
+        sysFastApply (← mkAppM ``ClosedRL.throw #[cl]) g []
+      else if h == ``ArmFull.assert then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.assertG #[cl]) g []
+      else if h == ``Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.runME #[cl]) g [(0, 0)]
+      else if h == ``ArmFull.SailME.run then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.runSME #[cl]) g [(0, 0)]
+      else pure none
+    else
+      if h == ``Bind.bind then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.bindE #[cl]) g [(1, 0), (0, 1)]
+      else if h == ``ite then
+        if args.size >= 2 && !args[1]!.hasFVar then pure none
+        else sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteE #[cl]) g [(1, 0), (0, 0)]
+      else if h == ``dite then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.diteE #[cl]) g [(1, 1), (0, 1)]
+      else if h == ``Pure.pure then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.pureE #[cl]) g []
+      else if h == ``MonadExcept.throw || h == ``MonadExceptOf.throw then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.throwE #[cl]) g []
+      else if h == ``ExceptT.lift then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.liftE #[cl]) g [(0, 0)]
+      else if h == ``MonadLiftT.monadLift || h == ``MonadLift.monadLift || h == ``liftM then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.monadLiftE #[cl]) g [(0, 0)]
+      else if h == ``Functor.map then
+        sysFastApply (← mkAppM ``IsaWitness.Std.Kit.Closure.RL.mapE #[cl]) g [(0, 0)]
+      else pure none
+  let some gs := res | failure
+  replaceMainGoal gs
+
 macro "scoped_system_step" direct:term:max " leaf " specific:ident " member " named:tacticSeq :
     tactic =>
   `(tactic| first
+  | system_fast_step $direct
   | reset_vector_reg
-  | (ev_head __IMPDEF_boolean; unfold __IMPDEF_boolean ImpDefBool;
-      simp (config := {decide := true}) only [↓reduceIte])
+  | fast_impdef_bool
   | (ev_head __IMPDEF_integer; unfold __IMPDEF_integer ImpDefInt;
       simp (config := {decide := true}) only [↓reduceIte])
   | (ev_head __IMPDEF_bits; unfold __IMPDEF_bits ImpDefBits;
@@ -584,8 +789,8 @@ macro "scoped_system_step" direct:term:max " leaf " specific:ident " member " na
   | ev_known_i $specific
   | ev_system_known IsaWitness.Std.UserView.ConcreteSystemAgreement.Leaf using $direct
   | use_system_callee
-  | rl_prims (closed $direct) resolving (intro _ _ _; rfl)
   | ev_unfold_head
+  | rl_prims (closed $direct) resolving (intro _ _ _; rfl)
   | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
 
 end

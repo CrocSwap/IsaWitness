@@ -73,13 +73,25 @@ open Lean Elab Tactic in
     logInfo m!"replay_entry ({d}, {IsaWitness.Replay.scriptLit ks})"
     setGoals gs
 
+macro "fast_pure_step " direct:term:max : tactic =>
+  `(tactic| first
+    | (ev_head Pure.pure; exact ((closed $direct)).pure _)
+    | (ev_unfold_head; repeat' first
+        | fast_impdef_bool
+        | (ev_head __IMPDEF_bits; unfold __IMPDEF_bits ImpDefBits;
+            simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true])
+        | system_fast_step $direct
+        | ev_beta
+        | ev_jp
+        | ev_unfold_head)
+    | exact ((closed $direct)).pure _)
+
 macro "system_rows_rec " direct:term:max " leaf " specific:ident " member "
     named:tacticSeq : tactic =>
   `(tactic| rec_named_budget 800000 [
     (ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf using $direct),
     (reset_vector_reg),
-    ((ev_head __IMPDEF_boolean; unfold __IMPDEF_boolean ImpDefBool;
-        simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true, ite_true, ite_false])),
+    (fast_impdef_bool),
     ((ev_head __IMPDEF_integer; unfold __IMPDEF_integer ImpDefInt;
         simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true, ite_true, ite_false])),
     ((ev_head __IMPDEF_bits; unfold __IMPDEF_bits ImpDefBits;
@@ -171,7 +183,7 @@ macro "system_rows_rec " direct:term:max " leaf " specific:ident " member "
     (exact ((closed $direct)).chooseAt _ _),
     (exact ((closed $direct)).choose _),
     (exact ((closed $direct)).throw _),
-    (exact ((closed $direct)).pure _),
+    (fast_pure_step $direct),
     (exact IsaWitness.Std.Kit.Closure.RL.assertG (closed $direct) _ _),
     (exact IsaWitness.Std.Kit.Closure.RL.pickG (closed $direct) _ _),
     (exact IsaWitness.Std.Kit.Closure.RL.rangeG (closed $direct) _ _ _),
@@ -188,8 +200,7 @@ macro "system_rows_replay " direct:term:max " leaf " specific:ident " member "
   `(tactic| replay_named [
     (ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf using $direct),
     (reset_vector_reg),
-    ((ev_head __IMPDEF_boolean; unfold __IMPDEF_boolean ImpDefBool;
-        simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true, ite_true, ite_false])),
+    (fast_impdef_bool),
     ((ev_head __IMPDEF_integer; unfold __IMPDEF_integer ImpDefInt;
         simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true, ite_true, ite_false])),
     ((ev_head __IMPDEF_bits; unfold __IMPDEF_bits ImpDefBits;
@@ -281,7 +292,7 @@ macro "system_rows_replay " direct:term:max " leaf " specific:ident " member "
     (exact ((closed $direct)).chooseAt _ _),
     (exact ((closed $direct)).choose _),
     (exact ((closed $direct)).throw _),
-    (exact ((closed $direct)).pure _),
+    (fast_pure_step $direct),
     (exact IsaWitness.Std.Kit.Closure.RL.assertG (closed $direct) _ _),
     (exact IsaWitness.Std.Kit.Closure.RL.pickG (closed $direct) _ _),
     (exact IsaWitness.Std.Kit.Closure.RL.rangeG (closed $direct) _ _ _),

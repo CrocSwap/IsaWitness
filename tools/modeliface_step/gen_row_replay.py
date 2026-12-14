@@ -126,6 +126,17 @@ def step_alts():
     slow = "simp (config := {decide := true}) only [↓reduceIte]"
     if not os.environ.get("IMPDEF_ORIG"):
         flat = [a.replace(slow, fast) if "__IMPDEF_" in a else a for a in flat]
+        out_flat = []
+        for a in flat:
+            if a.strip().startswith("(ev_head __IMPDEF_boolean;"):
+                out_flat.append("fast_impdef_bool")
+            elif a.strip() == "exact ((closed $direct)).pure _":
+                out_flat.append("fast_pure_step $direct")
+            elif a.strip() == "ev_known $specific":
+                out_flat.append("ev_known_i $specific")
+            else:
+                out_flat.append(a)
+        flat = out_flat
     return [first] + flat
 
 
@@ -151,7 +162,8 @@ def lib(target="step"):
            "Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.",
            "-/",
            "module",
-           "public meta import IsaWitness.ModelIface.Core.Tools.Replay"]
+           "public meta import IsaWitness.ModelIface.Core.Tools.Replay",
+           "public import IsaWitness.ModelIface.Step.Kit.EvKnownI"]
     pre = UV if target == "v10" else "IsaWitness.ModelIface.Step."
     out += [f"public import {pre}Projection.Internal.ConcreteSystem{t}Tactics" for t in TACTIC_MODS]
     out += ["",
@@ -181,7 +193,7 @@ def lib(target="step"):
             "MetaM. Same goals in the same order as their `refine`; a goal of another shape runs the",
             "tactic. -/",
             "meta def rowFast (direct : Name) : Array IsaWitness.Replay.FastRule :=",
-            "  let c : MetaM Expr := pure (mkApp (mkConst ``closed) (mkConst direct))",
+            "  let c : MetaM Expr := mkAppM ``closed #[mkConst direct]",
             f"  #[IsaWitness.Replay.FastRule.bind {ib[0]} false",
             "      (do mkAppM ``IsaWitness.Std.Kit.Closure.RL.ClosedRL.bind #[← c]),",
             f"    {{ idx := {ii[0]}, isRun := false, head := ``ite, goals := [(1, 0), (0, 0)],",
@@ -208,6 +220,19 @@ def lib(target="step"):
             "    let (ks, gs) ← IsaWitness.Replay.record stx[3].getSepArgs .keep",
             '    logInfo m!"replay_entry ({d}, {IsaWitness.Replay.scriptLit ks})"',
             "    setGoals gs",
+            ""]
+    out += ['macro "fast_pure_step " direct:term:max : tactic =>',
+            "  `(tactic| first",
+            "    | (ev_head Pure.pure; exact ((closed $direct)).pure _)",
+            "    | (ev_unfold_head; repeat' first",
+            "        | fast_impdef_bool",
+            "        | (ev_head __IMPDEF_bits; unfold __IMPDEF_bits ImpDefBits;",
+            "            simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true])",
+            "        | system_fast_step $direct",
+            "        | ev_beta",
+            "        | ev_jp",
+            "        | ev_unfold_head)",
+            "    | exact ((closed $direct)).pure _)",
             ""]
     for mode, tac in (("rec", "rec_named_budget 800000"), ("replay", "replay_named")):
         out += [f'macro "system_rows_{mode} {sig}',
