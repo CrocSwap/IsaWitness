@@ -58,7 +58,7 @@ abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
 /-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
 noncomputable def s3Canon
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
-    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV] :
+    [IsaWitness.Forms.Export.Inventory.MissingSysStep] :
     InventoryWitnesses :=
   IsaWitness.Forms.Export.Inventory.canon
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
@@ -68,7 +68,7 @@ noncomputable def s3Canon
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
-    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV]
+    [IsaWitness.Forms.Export.Inventory.MissingSysStep]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
