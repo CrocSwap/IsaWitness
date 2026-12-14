@@ -1,0 +1,43 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.SPSR_EL1_SysRegWrite_f71c6fe811b4fd71
+#system_el0_undefined ArmFull.Functions.MAIR2_EL2_SysRegWrite_e772542d41ef21f4
+#system_el0_undefined ArmFull.Functions.MAIR2_EL2_SysRegWrite_947c3848493bf9b8
+#system_el0_undefined ArmFull.Functions.MDSCR_EL1_SysRegWrite_77b35d79c41eeb78
+#system_el0_undefined ArmFull.Functions.MAIR_EL3_SysRegWrite_77100e09b4275a77
+#system_el0_undefined ArmFull.Functions.SPSel_SysRegWrite_0f30d004facde41d
+#system_el0_undefined ArmFull.Functions.SPSR_fiq_SysRegWrite_2563b670f1657883
+#system_el0_undefined ArmFull.Functions.MECID_P0_EL2_SysRegWrite_e612f6294b4993e5
+#system_el0_undefined ArmFull.Functions.GPCCR_EL3_SysRegWrite_34a621e690dc851f
+#system_el0_undefined ArmFull.Functions.HDFGWTR2_EL2_SysRegWrite_e3193a6400b6a613
+#system_el0_undefined ArmFull.Functions.TCR2_EL1_SysRegWrite_8d0ce9228b7cb5c8
+#system_el0_undefined ArmFull.Functions.CNTPOFF_EL2_SysRegWrite_daa2a43614202ee5
+#system_el0_undefined ArmFull.Functions.AFSR0_EL1_SysRegWrite_bfb8a5c21b8a15cd
+#system_el0_undefined ArmFull.Functions.AFSR0_EL1_SysRegWrite_be844a45265221f7
+#system_el0_undefined ArmFull.Functions.VSTTBR_EL2_SysRegWrite_313d4b469c28863c
+#system_el0_undefined ArmFull.Functions.TRFCR_EL2_SysRegWrite_20a366481946c8fe
+#system_el0_undefined ArmFull.Functions.TRFCR_EL2_SysRegWrite_75efd6fa24ddc2b7
+#system_el0_undefined ArmFull.Functions.CNTHP_CTL_EL2_SysRegWrite_52dddcddc87d9536
+#system_el0_undefined ArmFull.Functions.CNTHVS_TVAL_EL2_SysRegWrite_e71ca762af073cad
+#system_el0_undefined ArmFull.Functions.CNTHP_TVAL_EL2_SysRegWrite_7488d8357bdbd8b8
+#system_el0_undefined ArmFull.Functions.SPMACCESSR_EL2_SysRegWrite_5752c6190c2458e4
+#system_el0_undefined ArmFull.Functions.CNTHCTL_EL2_SysRegWrite_ee82b0f294f84a10
+#system_el0_undefined ArmFull.Functions.CNTHCTL_EL2_SysRegWrite_c57f8627acf05dc2
+#system_el0_undefined ArmFull.Functions.OSDTRRX_EL1_SysRegWrite_8dcacb00f53cccfe
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

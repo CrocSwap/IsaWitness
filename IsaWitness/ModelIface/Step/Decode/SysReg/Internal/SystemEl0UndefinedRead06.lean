@@ -1,0 +1,43 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11
+#system_el0_undefined ArmFull.Functions.ACTLR_EL1_SysRegRead_cc5a0755f0205a72
+#system_el0_undefined ArmFull.Functions.VNCR_EL2_SysRegRead_fd49e25478d53eb1
+#system_el0_undefined ArmFull.Functions.PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775
+#system_el0_undefined ArmFull.Functions.CNTP_CTL_EL0_SysRegRead_15357e2547a6f65f
+#system_el0_undefined ArmFull.Functions.HFGITR2_EL2_SysRegRead_9589905774d1f5d8
+#system_el0_undefined ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_42829873ebd7042d
+#system_el0_undefined ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094
+#system_el0_undefined ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506
+#system_el0_undefined ArmFull.Functions.CNTHP_CVAL_EL2_SysRegRead_5a841847b0720163
+#system_el0_undefined ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2
+#system_el0_undefined ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea
+#system_el0_undefined ArmFull.Functions.MFAR_EL3_SysRegRead_6520d659502d749b
+#system_el0_undefined ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92
+#system_el0_undefined ArmFull.Functions.SPSR_EL2_SysRegRead_c62428913c72a08e
+#system_el0_undefined ArmFull.Functions.TCR_EL1_SysRegRead_906af64cf526e3f6
+#system_el0_undefined ArmFull.Functions.TCR_EL1_SysRegRead_3c972cf7b788a8a1
+#system_el0_undefined ArmFull.Functions.SCTLR2_EL1_SysRegRead_e0ec1b448b49d808
+#system_el0_undefined ArmFull.Functions.SCTLR2_EL1_SysRegRead_90cdeb4a4ee1955f
+#system_el0_undefined ArmFull.Functions.APDAKeyLo_EL1_SysRegRead_da997907626beb36
+#system_el0_undefined ArmFull.Functions.ISR_EL1_SysRegRead_9452dc797f0bae53
+#system_el0_undefined ArmFull.Functions.AFSR1_EL1_SysRegRead_3cf8f86fbb276328
+#system_el0_undefined ArmFull.Functions.AFSR1_EL1_SysRegRead_00f51d0e1b73738c
+#system_el0_undefined ArmFull.Functions.PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

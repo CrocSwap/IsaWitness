@@ -29,7 +29,7 @@ private def rmteP (s : State) := (s.regs, s.mem, s.tags, s.events)
 
 source_projection_frame securityAt_rmte : fun (el : BitVec 2) => SecurityStateAtEL el using rmteP
 
-private theorem catchQuiet_of_off {s t : State} (hOff : Debug.Off s) (hr : t.regs = s.regs) :
+theorem catchQuiet_of_off {s t : State} (hOff : Debug.Off s) (hr : t.regs = s.regs) :
     CatchQuiet t := by
   obtain ⟨u, hrun, _⟩ := hOff.noHalt.edeccr s ⟨rfl, rfl, rfl, rfl⟩
   simp only [EDECCR_read, bind, EStateM.bind, pure, EStateM.pure, PreSail.readReg_apply] at hrun
@@ -63,7 +63,7 @@ private theorem haveEL_of_el2At {r : Regs} (h : SimdAccess.el2At r = true) :
   simp only [show (EL2 == EL0 || EL2 == EL1) = false from rfl, show (EL2 == EL2) = true from rfl,
     Bool.false_eq_true, ↓reduceIte, h.1, Bool.true_or]
 
-private theorem entryCtx_of_regs {s before : State}
+theorem entryCtx_of_regs {s before : State}
     (hUser : Debug.UserCtx s) (hOff : Debug.Off s)
     (hNoRme : featureAt s.regs .FEAT_RME = false)
     (hNoTme : featureAt s.regs .FEAT_TME = false)
