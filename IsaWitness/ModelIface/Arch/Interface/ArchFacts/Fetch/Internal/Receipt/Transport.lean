@@ -6,7 +6,9 @@ public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.Arch.Interface.Exception.Iesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.Cycle.Interface.S3.Calls
 @[expose] public section
 /-!
 # IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
@@ -50,10 +52,22 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transpo
   takeException_preserves_edscr : ∀ (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)
       (rec : ExceptionRecord)
       (hkind : rec.exceptype = .Exception_Uncategorized ∨
-        rec.exceptype = .Exception_BranchTarget)
+        rec.exceptype = .Exception_BranchTarget ∨ rec.exceptype = .Exception_DataAbort)
       (ret : BitVec 64)
-      (off : Int) (s t : State) (hc : EntryCtx el s) (hq : CatchQuiet s)
+      (off : Int) (s t : State) (hc : Iesb.EntryCtx el s) (hq : CatchQuiet s)
       (hrun : AArch64_TakeException el rec ret off s =
         .error (.User (.Error_ExceptionTaken ())) t),
       Register._EDSCR.get t.regs = Register._EDSCR.get s.regs
+  reads_transport_agree : ∀ (q : EntryQ) (el : BitVec 2) (rec : ExceptionRecord) (off : Int)
+      (hel : el ≠ 0#2) (s e : State) (ha64 : s.regs.PSTATE.nRW = 0#1)
+      (hview : Agree entryReadLocs s.regs e.regs) (h : q.Reads el rec off e),
+      q.Reads el rec off s
+  s6_exceptionEntry_far : ∀ (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)
+      (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (s : State)
+      (hc : Iesb.EntryCtx el s) (hq : CatchQuiet s) (e : ArmFull.exception) (t : State)
+      (hrun : AArch64_TakeException el rec ret off s = .error (.User e) t),
+      (reports rec = true → reportsFar rec.exceptype = true →
+        t.regs.bank_BitVec_64 (farOf el) = rec.vaddress) ∧
+      (reports rec = false →
+        t.regs.bank_BitVec_64 (farOf el) = s.regs.bank_BitVec_64 (farOf el))
 end IsaWitness.Std.Exception.Iesb

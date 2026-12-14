@@ -67,9 +67,10 @@ private theorem isSecureEL2_edscr : Preserves edscrP (IsSecureEL2Enabled ()) := 
   simp only [stateOf, edscrP, IsaWitness.Std.Regime.isSecureEL2Enabled_regs]
 
 private theorem ec_edscr {x : Exception}
-    (hx : x = .Exception_Uncategorized ∨ x = .Exception_BranchTarget) (el : BitVec 2) :
+    (hx : x = .Exception_Uncategorized ∨ x = .Exception_BranchTarget ∨
+      x = .Exception_DataAbort) (el : BitVec 2) :
     Preserves edscrP (AArch64_ExceptionClass x el) := by
-  rcases hx with rfl | rfl <;>
+  rcases hx with rfl | rfl | rfl <;>
   · unfold AArch64_ExceptionClass
     simp only [Bind.bind]
     have hA32 : Preserves edscrP (UsingAArch32 ()) := fun s => by rw [usingAArch32_stateOf]
@@ -96,7 +97,8 @@ private theorem pfarSet_edscr (el : BitVec 2) (v : BitVec 64) :
     intro s; rfl
 
 private theorem report1_edscr (e : ExceptionRecord)
-    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget) :
+    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget ∨
+      e.exceptype = .Exception_DataAbort) :
     Preserves edscrP (reportAt1 e) := by
   have hSec : Preserves edscrP (CurrentSecurityState ()) :=
     fun s => congrArg (fun r : Regs => r.bank_BitVec_32 ._EDSCR) (currentSecurity_regs s)
@@ -115,7 +117,8 @@ private theorem report1_edscr (e : ExceptionRecord)
   all_goals rfl
 
 private theorem report2_edscr (e : ExceptionRecord)
-    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget) :
+    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget ∨
+      e.exceptype = .Exception_DataAbort) :
     Preserves edscrP (reportAt2 e) := by
   have hSec : Preserves edscrP (CurrentSecurityState ()) :=
     fun s => congrArg (fun r : Regs => r.bank_BitVec_32 ._EDSCR) (currentSecurity_regs s)
@@ -213,7 +216,8 @@ private theorem brbeLift_edscr {α : Type} (act : SailM α) (h : Preserves edscr
     Preserves edscrP (liftM act : SailME Unit α) := except_lift_preserves _ _ h
 
 private theorem brbeEntry_edscr (rec : ExceptionRecord)
-    (hx : rec.exceptype = .Exception_Uncategorized ∨ rec.exceptype = .Exception_BranchTarget)
+    (hx : rec.exceptype = .Exception_Uncategorized ∨ rec.exceptype = .Exception_BranchTarget ∨
+      rec.exceptype = .Exception_DataAbort)
     (ret address : BitVec 64) (el : BitVec 2) (trapped : Bool) :
     Preserves edscrP (BRBEException rec ret address el trapped) := by
   unfold BRBEException
@@ -237,7 +241,7 @@ private theorem brbeEntry_edscr (rec : ExceptionRecord)
           | exact fun _ => rfl
     | intro value
   all_goals try rfl
-  all_goals rcases hx with h | h <;> rw [h] <;> rfl
+  all_goals rcases hx with h | h | h <;> rw [h] <;> rfl
 
 private noncomputable def reportAndRecord' (el : BitVec 2) (e : ExceptionRecord)
     (ret : BitVec 64) (vo : Int) (report : SailM Unit) : SailM Unit := do
@@ -263,7 +267,8 @@ theorem sctlrCurrent_regs' : Preserves (fun s : State => s.regs) (SCTLR_read__1 
     rfl
 
 theorem seg4pre_edscr (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2) (e : ExceptionRecord)
-    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget)
+    (hx : e.exceptype = .Exception_Uncategorized ∨ e.exceptype = .Exception_BranchTarget ∨
+      e.exceptype = .Exception_DataAbort)
     (ret : BitVec 64) (vo : Int) : Preserves edscrP (seg4pre el e ret vo) := by
   have hstep : ∀ (report : SailM Unit), Preserves edscrP report →
       Preserves edscrP (reportAndRecord' el e ret vo report) := by

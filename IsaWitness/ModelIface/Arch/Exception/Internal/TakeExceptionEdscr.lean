@@ -126,7 +126,8 @@ private theorem post5_edscr (el : BitVec 2) (r : ExceptionRecord) (ret : BitVec 
 
 public theorem takeException_preserves_edscr
     (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2) (rec : ExceptionRecord)
-    (hkind : rec.exceptype = .Exception_Uncategorized ∨ rec.exceptype = .Exception_BranchTarget)
+    (hkind : rec.exceptype = .Exception_Uncategorized ∨ rec.exceptype = .Exception_BranchTarget ∨
+      rec.exceptype = .Exception_DataAbort)
     (ret : BitVec 64) (off : Int) (s t : State) (hc : Iesb.EntryCtx el s) (hq : CatchQuiet s)
     (hrun : AArch64_TakeException el rec ret off s =
       .error (.User (.Error_ExceptionTaken ())) t) :
@@ -138,7 +139,7 @@ public theorem takeException_preserves_edscr
     hw6, -, -⟩ := takeException_cuts_of_segment el rec ret off s hc hq (.Error_ExceptionTaken ()) w
       ⟨s2, u, hr, hm, hs⟩
   have hkind' : rec'.exceptype = .Exception_Uncategorized ∨
-      rec'.exceptype = .Exception_BranchTarget := by
+      rec'.exceptype = .Exception_BranchTarget ∨ rec'.exceptype = .Exception_DataAbort := by
     rw [hrec']; unfold entryExc
     have hne3 : (el == 3#2) = false := by rcases hel with rfl | rfl <;> decide
     simp only [hne3, Bool.and_false, Bool.false_eq_true, ↓reduceIte]; exact hkind

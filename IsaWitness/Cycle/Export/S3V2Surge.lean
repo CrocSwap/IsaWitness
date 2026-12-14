@@ -11,6 +11,10 @@ public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 public import IsaWitness.ModelIface.Step.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Interface.S3WriteP
+public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
+public import IsaWitness.ModelIface.Step.Interface.S3MemSet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
@@ -28,13 +32,14 @@ import IsaWitness.Cycle.Proof.S3V2.MemArgs
 import IsaWitness.Cycle.Proof.S3V2.UndefRetry
 import IsaWitness.Cycle.Proof.S3V2.StraddleRead
 import IsaWitness.Cycle.Proof.S3V2.StraddleWriteP
+import IsaWitness.Cycle.Proof.S3V2.WriteV2
 
 public section
 /-! [X] (D903, S3V2 surge-a) Proves assigned `S3V2Top.Leaves` fields
 (`topLevel_eq`, `earlyEndDone_of_execW`, `retire_of_ready`, `writePQ_of`,
 `memExclusiveArgs_gap`, `undefined_entryV2`, `retryRun`,
 `memReadPremise_of_readQ_any`, `memReadPPremise_of_readPQ_any`,
-`memWritePPremise_of_writePQ_any`). -/
+`memWritePPremise_of_writePQ_any`, `memWrite_runOK2_of_writeV2`). -/
 set_option autoImplicit false
 
 namespace IsaWitness.Export.S3V2Surge
@@ -131,5 +136,29 @@ theorem memWritePPremise_of_writePQ_any
     [IsaWitness.ModelIface.Step.S3WriteP.Facts] :
     S3V2F.memWritePPremise_of_writePQ_any :=
   IsaWitness.Std.Cycle.Proof.S3V2Surge.memWritePPremise_of_writePQ_any_pf
+
+
+theorem memWrite_runOK2_of_writeV2
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    [IsaWitness.ModelIface.Step.S3Straddle.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Step.S3WriteP.Facts]
+    [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+    [IsaWitness.ModelIface.Step.S3MemSet.Facts] :
+    S3V2F.memWrite_runOK2_of_writeV2 :=
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.memWrite_runOK2_of_writeV2_pf
 
 end IsaWitness.Export.S3V2Surge

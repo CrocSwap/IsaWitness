@@ -149,7 +149,8 @@ private theorem retryEod'
       obtain ⟨el, rec, entry, tE, hLv, hTy, hSame, hCtx, hQuiet, hTake, hRun, hEL, hRec,
         hIt, hEnc, hSpe, hSS⟩ :=
         hU.bti_take u hEW.1 hEW.2.1.1.1 hEW.2.1.1.2.1 hEW.2.1.2 hEW.2.2.2.1
-      have hEd := hRT.takeException_preserves_edscr el hLv rec (.inr hTy) u.regs._PC 0 entry tE
+      have hEd := hRT.takeException_preserves_edscr el hLv rec (.inr (.inl hTy))
+        u.regs._PC 0 entry tE
         hCtx hQuiet hTake
       have hTr := hRT.receipt_transport_see_mem el rec u.regs._PC 0 hLv sX entry tE ha64
         (hSame.1 ▸ h.2) (hSame.2.2.1.trans hEW.2.2.2.2.2.1) hRec
