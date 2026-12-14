@@ -42,10 +42,10 @@ private theorem callArgs_of_noTake {ks : List CallKind}
     exact ⟨fun s _ => faultArg_of_ne_take s _ (fun h => hno (h ▸ hmem s)),
       fun v => ih v _⟩
 
-private theorem speTail_quiet : speTail.Calls [] ∧ speTail.Raises [] :=
+theorem speTail_quiet : speTail.Calls [] ∧ speTail.Raises [] :=
   ⟨.test (.setRegs .done) .done, .test (.setRegs .done) .done⟩
 
-private theorem setX_quiet (r : BitVec 5) (v : BitVec 64) {k : Prog}
+theorem setX_quiet (r : BitVec 5) (v : BitVec 64) {k : Prog}
     (hk : k.Calls [] ∧ k.Raises []) : (setX r v k).Calls [] ∧ (setX r v k).Raises [] :=
   ⟨.setRegs hk.1, .setRegs hk.2⟩
 
@@ -56,7 +56,7 @@ private theorem setBase_quiet (r : BitVec 5) (v : BitVec 64) {k : Prog}
   · exact ⟨.setRegs hk.1, .setRegs hk.2⟩
   · exact setX_quiet r v hk
 
-private theorem wbTail_quiet (rn : BitVec 5) (wb wbU : Bool) (addr : BitVec 64) :
+theorem wbTail_quiet (rn : BitVec 5) (wb wbU : Bool) (addr : BitVec 64) :
     (wbTail rn wb wbU addr).Calls [] ∧ (wbTail rn wb wbU addr).Raises [] := by
   unfold wbTail
   split
@@ -66,7 +66,7 @@ private theorem wbTail_quiet (rn : BitVec 5) (wb wbU : Bool) (addr : BitVec 64) 
     · exact setBase_quiet rn addr speTail_quiet
   · exact speTail_quiet
 
-private theorem eo_accGPR (op : MemOp) (na unpriv tc : Bool)
+theorem eo_accGPR (op : MemOp) (na unpriv tc : Bool)
     {k : AccessDescriptor → Prog} (h : ∀ a, ErrorOrder (k a)) :
     ErrorOrder (Std.Mem.accGPRProg op na unpriv tc k) := by
   unfold Std.Mem.accGPRProg
@@ -87,19 +87,19 @@ private theorem eo_storeData (dsz : Nat) (rt : BitVec 5) (rtU : Bool)
   · exact fun _ => h _
   · exact fun _ => h _
 
-private theorem eo_bumps (ks : List Nat) {p : Prog} (hp : ErrorOrder p) :
+theorem eo_bumps (ks : List Nat) {p : Prog} (hp : ErrorOrder p) :
     ErrorOrder (Impl.BtiStep.bumps ks p) := by
   induction ks with
   | nil => exact hp
   | cons _ _ ih => exact ih
 
-private theorem eo_eodW (b : Bool) {p : Prog} (hp : ErrorOrder p) :
+theorem eo_eodW (b : Bool) {p : Prog} (hp : ErrorOrder p) :
     ErrorOrder (Impl.EodCases.eodW b p) := by
   cases b
   · exact hp
   · exact ⟨.inl ⟨fun _ h => h, fun _ => hp⟩, hp⟩
 
-private theorem eo_eodCases {F : Type} (D : Bool → F → Prog) (see : Int) (ks : List Nat)
+theorem eo_eodCases {F : Type} (D : Bool → F → Prog) (see : Int) (ks : List Nat)
     (h : ∀ b x, ErrorOrder (D b x)) :
     ∀ cs ∈ Impl.EodCases.cases D see ks, ∀ (real : Type) [SailReal real] x,
       ErrorOrder (cs.prog real x) := by
@@ -154,7 +154,7 @@ def formsRegLoadStore : List Form :=
     Forms.LoadStore.LdrsbReg.form, Forms.LoadStore.LdrshReg.form, Forms.LoadStore.LdrswReg.form,
     Forms.LoadStore.StrReg.form, Forms.LoadStore.StrbReg.form, Forms.LoadStore.StrhReg.form ]
 
-private theorem fo_cons {f : Form} (d : FormData f) {fs : List Form}
+theorem fo_cons {f : Form} (d : FormData f) {fs : List Form}
     (eq : fullInstance.data f = some d)
     (hNoTake : CallKind.takeException ∉ d.calls)
     (hOrd : ∀ cs ∈ d.cases, ∀ (real : Type) [SailReal real] x, ErrorOrder (cs.prog real x))
@@ -204,7 +204,7 @@ theorem checkedSingleFaultOrder :
       (eo_eodCases _ _ [] fun _ _ => eo_regDecode _ _ _ (eo_regStore _ _ _ _ _ _)) <|
     (fun _ h => nomatch h)
 
-private theorem eo_btiCases {F : Type} (E : Impl.BtiStep.ExecSpec F) (see : Int) (ks : List Nat)
+theorem eo_btiCases {F : Type} (E : Impl.BtiStep.ExecSpec F) (see : Int) (ks : List Nat)
     (h : ∀ x, ErrorOrder (E.prog x)) :
     ∀ cs ∈ Impl.BtiStep.cases E see ks, ∀ (real : Type) [SailReal real] x,
       ErrorOrder (cs.prog real x) := by

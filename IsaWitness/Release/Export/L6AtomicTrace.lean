@@ -28,11 +28,16 @@ variable [IsaWitness.ModelIface.Step.S3Straddle.Facts]
 variable [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
 
 
-theorem atomic_events_at {aligned : Bool} {W : Footprint} {sX s t : State} {va : BitVec 64} {n :
+omit [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+  [IsaWitness.ModelIface.Step.S3MemHelpers.Facts] [IsaWitness.ModelIface.Step.S3DcKit.Facts]
+  [IsaWitness.ModelIface.Step.S3Straddle.Facts] [IsaWitness.ModelIface.Arch.S3Straddle.Facts] in
+theorem atomic_events_local {aligned : Bool} {s t : State} {va : BitVec 64} {n :
   Nat}
     {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}
-    (back : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX)
-    (host : runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (walk : ∀ (request : Int) (q u : State) (ad : AddressDescriptor), Frame s q →
+      AArch64_TranslateAddress va acc aligned request q = .ok ad u → IsFault ad = false →
+      EventsPrefix q u ∧ dataVATraceV3 (eventDelta q u) = [] ∧
+      isMMIO ad.paddress.address.toNat = false)
     (ax : Access va n acc true) (path : Atomic.PathAt aligned va acc cmp operand s old t) :
     EventsPrefix s t ∧
     dataVATraceV3 (eventDelta s t) = (some va.toNat, n, false) ::
@@ -42,9 +47,7 @@ theorem atomic_events_at {aligned : Bool} {W : Footprint} {sX s t : State} {va :
     Cycle.Proof.NoSveDataEventsV2 (eventDelta s t) ∧ runBytesV3 s t = runBytes s t := by
 
   obtain ⟨q,u,d,r,e,ad,request,status,fr,translation,good,de,read,er,write⟩ := path
-  have ctrl := Recovered.readFacts.controls back inv host
-  obtain ⟨pref,quiet,_,mm⟩ :=
-    ax.walkRequestV3 back inv wb ctrl request aligned q u ad fr.1 fr.2.1 translation good
+  obtain ⟨pref,quiet,mm⟩ := walk request q u ad fr translation good
   have hv := translateAddress_vaddress va acc aligned request q u ad translation
   obtain ⟨hG,hU⟩ := Atomic.dataPage mm
   have pr : EventsPrefix s d :=
@@ -69,6 +72,26 @@ theorem atomic_events_at {aligned : Bool} {W : Footprint} {sX s t : State} {va :
         simp only [hf, Bool.false_eq_true, ↓reduceIte]
         exact ⟨v, ev.trans er, wr⟩)
     simpa only [hf] using h
+
+theorem atomic_events_at {aligned : Bool} {W : Footprint} {sX s t : State} {va : BitVec 64} {n :
+  Nat}
+    {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}
+    (back : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX)
+    (host : runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (ax : Access va n acc true) (path : Atomic.PathAt aligned va acc cmp operand s old t) :
+    EventsPrefix s t ∧
+    dataVATraceV3 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    dataVATraceV2 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    Cycle.Proof.NoSveDataEventsV2 (eventDelta s t) ∧ runBytesV3 s t = runBytes s t := by
+
+  refine atomic_events_local ?_ ax path
+  intro request q u ad fr translation good
+  have ctrl := Recovered.readFacts.controls back inv host
+  obtain ⟨pref,quiet,_,mm⟩ :=
+    ax.walkRequestV3 back inv wb ctrl request aligned q u ad fr.1 fr.2.1 translation good
+  exact ⟨pref,quiet,mm⟩
 
 theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}

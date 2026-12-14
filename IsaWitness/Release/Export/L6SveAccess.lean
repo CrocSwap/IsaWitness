@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.SveV1.EntryBranch
 public import IsaWitness.Release.Export.L6DirectExit
 public import IsaWitness.ModelIface.Step.Export.L6SpAlign
 public import IsaWitness.ModelIface.Step.Export.SveV1.V.Trap
@@ -34,7 +35,8 @@ private theorem accessEntry {rec : ExceptionRecord} (phase : CycleExecReady s)
     (pa : rec.pavalid = false)
     (run : AArch64_TakeException target rec s.regs._PC 0 t =
       .error (.User exc) z) :
-    z.events = s.events ∧ SveAccessReceipt s.regs z := by
+    (z.events = s.events ∧ z.mem = s.mem ∧ z.regs.__BranchTaken = true) ∧
+      SveAccessReceipt s.regs z := by
   have usr := phase.1.user
   have nz : target ≠ EL0 := by rcases possible with rfl | ⟨rfl, _⟩ | rfl <;> decide
   have avail : haveEL s.regs target = true := by
@@ -53,7 +55,10 @@ private theorem accessEntry {rec : ExceptionRecord} (phase : CycleExecReady s)
   have quiet := Decode.catchQuiet_of_off s t phase.1.off same
   obtain ⟨rfl, receipt⟩ := (IsaWitness.Std.Exception.Iesb.takeException_observed target rec
     s.regs._PC 0 t ctx quiet).2 _ z run
-  refine ⟨(takeException_events target rec _ _ t z ctx quiet _ run).trans same.2.2.2, ?_⟩
+  have ⟨_, _, _, _, _, _, _, _, _, mem, _⟩ := receipt
+  have events := (takeException_events target rec _ _ t z ctx quiet _ run).trans same.2.2.2
+  refine ⟨⟨events, mem.trans same.2.1,
+    IsaWitness.ModelIface.Arch.SveV1.entryBranch ctx quiet run⟩, ?_⟩
   refine ⟨target, rec, t, same.1, kind, pa, nz, ?_, run, receipt⟩
   obtain ⟨_, _, _, _, _, ps, _⟩ := receipt
   simp only [ps, entryPState, apply_ite ProcState.EL, ite_self]
@@ -63,7 +68,8 @@ private theorem fpAccessEntry
     (phase : CycleExecReady s) (noTme : featureAt s.regs .FEAT_TME = false)
     (possible : SupportsEl s target)
     (run : (fpTrap target).run s = .error (.User exc) z) :
-    z.events = s.events ∧ SveAccessReceipt s.regs z := by
+    (z.events = s.events ∧ z.mem = s.mem ∧ z.regs.__BranchTaken = true) ∧
+      SveAccessReceipt s.regs z := by
   have usr := phase.1.user
   obtain ⟨_, mid, ⟨rec, el, route, pa, rfl⟩, same, eq⟩ :=
     fpTrap_handoff target s usr.noAArch32Above usr.aa64el0 usr.aarch64
@@ -79,7 +85,8 @@ private theorem vectorEntry [trap : IsaWitness.ModelIface.ModelFacts.Kit.SveAcce
     (possible : SupportsEl s target)
     (run : (SveAccess.enterTrap .Exception_SVEAccessTrap 0#25 target).run s =
       .error (.User exc) z) :
-    z.events = s.events ∧ SveAccessReceipt s.regs z := by
+    (z.events = s.events ∧ z.mem = s.mem ∧ z.regs.__BranchTaken = true) ∧
+      SveAccessReceipt s.regs z := by
   let rec0 : ExceptionRecord :=
     { (SimdAccess.syndrome s).1 with exceptype := .Exception_SVEAccessTrap, syndrome := 0#25 }
   let mid := (SimdAccess.syndrome s).2
@@ -101,7 +108,8 @@ omit runFacts bti in
 private theorem vectorAccessEntry (phase : CycleExecReady s)
     (noTme : featureAt s.regs .FEAT_TME = false) (possible : SupportsEl s target)
     (run : (sveTrap target).run s = .error (.User exc) z) :
-    z.events = s.events ∧ SveAccessReceipt s.regs z := by
+    (z.events = s.events ∧ z.mem = s.mem ∧ z.regs.__BranchTaken = true) ∧
+      SveAccessReceipt s.regs z := by
   unfold sveTrap routeTrap at run
   split at run
   · let after := BtiStep.bumpsState (el2Sites s.regs) s
@@ -110,7 +118,8 @@ private theorem vectorAccessEntry (phase : CycleExecReady s)
     have ready := da.cycleExecReady_sameRegs same phase
     have off : featureAt after.regs .FEAT_TME = false := by rw [same, noTme]
     rw [simd.askEL2_run] at run
-    rw [← same, ← (GateFrame.bumps (el2Sites s.regs) s).2.2.2]
+    have bumped := GateFrame.bumps (el2Sites s.regs) s
+    rw [← same, ← bumped.2.2.2, ← bumped.2.1]
     cases enabled : el2At s.regs with
     | false =>
       simp only [enabled, Bool.false_eq_true, ite_false] at run
@@ -168,7 +177,8 @@ omit trap simd runFacts bti da hGpr hReg hAe hEnd hRdy hLen hGprRes hEod hProg
 private theorem branchReceipt (phase : CycleExecReady s) (off : featureAt s.regs .FEAT_TME = false)
     (ran : AArch64_BranchTargetException (pcBits s) s =
       .error (.User exc) z) :
-    z.events = s.events ∧ SveGateReceipt s.regs z := by
+    (z.events = s.events ∧ z.mem = s.mem ∧ z.regs.__BranchTaken = true) ∧
+      SveGateReceipt s.regs z := by
   obtain ⟨_, before, ⟨record, kind, _, _, rfl⟩, same, eq⟩ :=
     IsaWitness.Std.Exception.branchTargetException_handoff_with_record (pcBits s) s
       phase.1.user.el0 phase.1.user.noAArch32Above.2.2
@@ -179,7 +189,12 @@ private theorem branchReceipt (phase : CycleExecReady s) (off : featureAt s.regs
   have receipt := ((IsaWitness.Std.Exception.Iesb.takeException_observed el record
     s.regs._PC 0 before ctx quiet).2 _ z ran).2
   have levels : el = 1#2 ∨ el = 2#2 := by unfold el undefTarget; split <;> decide
-  refine ⟨(takeException_events el record _ _ before z ctx quiet _ ran).trans same.2.2.2, ?_⟩
+  have events := (takeException_events el record _ _ before z ctx quiet _ ran).trans same.2.2.2
+  obtain ⟨rfl, proof⟩ := (IsaWitness.Std.Exception.Iesb.takeException_observed el record
+    s.regs._PC 0 before ctx quiet).2 _ z ran
+  have ⟨_, _, _, _, _, _, _, _, _, mem, _⟩ := proof
+  refine ⟨⟨events, mem.trans same.2.1,
+    IsaWitness.ModelIface.Arch.SveV1.entryBranch ctx quiet ran⟩, ?_⟩
   exact .inr ⟨el, record, before, same.1, levels, kind, receipt⟩
 
 omit runFacts bti hGpr hReg hAe hEnd hRdy hLen hGprRes hEod hProg in
@@ -236,9 +251,10 @@ theorem lengthGateTrace (b : Bool) (phase : CycleExecReady s)
 
 open Leak IsaWitness.ModelIface.Step.Cycle.L3A
 
-theorem checkErrorLog (p : Prog) (returns : ∀ t, Finish.Returns p t)
+theorem checkErrorFrame (p : Prog) (returns : ∀ t, Finish.Returns p t)
     (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
-    (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events := by
+    (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
   obtain ⟨_, off⟩ := gateFeatures matched
   obtain ⟨i, m, _⟩ := matched
   have tm := m.2.2 .FEAT_TME false (by
@@ -253,18 +269,21 @@ theorem checkErrorLog (p : Prog) (returns : ∀ t, Finish.Returns p t)
   | undef t same eq =>
     rw [eq] at ran
     cases ran
-    exact same.2.2.2
+    exact ⟨same.2.2.2, same.2.1, by intro h; cases h⟩
   | vector t same el supported eq =>
-    exact (vectorAccessEntry (da.cycleExecReady_sameRegs same.1 phase)
-      (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1.trans same.2.2.2
+    obtain ⟨events, mem, branch⟩ := (vectorAccessEntry (da.cycleExecReady_sameRegs same.1 phase)
+      (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1
+    exact ⟨events.trans same.2.2.2, mem.trans same.2.1, fun _ => branch⟩
   | fp t same el supported eq =>
-    exact (fpAccessEntry (da.cycleExecReady_sameRegs same.1 phase)
-      (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1.trans same.2.2.2
+    obtain ⟨events, mem, branch⟩ := (fpAccessEntry (da.cycleExecReady_sameRegs same.1 phase)
+      (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1
+    exact ⟨events.trans same.2.2.2, mem.trans same.2.1, fun _ => branch⟩
 
-theorem gateErrorLog (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
+theorem gateErrorFrame (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
     (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
     (ran : (gate b (EodCases.eodW b (checkSVE p))).run s =
-      .error (.User exc) z) : z.events = s.events := by
+      .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
   have on : enabled s.regs = true := by simp [enabled, (gateFeatures matched).1]
   simp only [gate, testRegs, hProg.run_test, on, ite_true, EodCases.eodW] at ran
   split at ran
@@ -281,23 +300,43 @@ theorem gateErrorLog (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
         change (core i).implemented _ = _
         unfold core
         split <;> rfl)
-      exact (branchReceipt phase tm eq).1
-    · exact checkErrorLog p returns phase matched ran
-  · exact checkErrorLog p returns phase matched ran
+      obtain ⟨events, mem, branch⟩ := (branchReceipt phase tm eq).1
+      exact ⟨events, mem, fun _ => branch⟩
+    · exact checkErrorFrame p returns phase matched ran
+  · exact checkErrorFrame p returns phase matched ran
 
-theorem lengthGateErrorLog (b : Bool) (k : Nat → Prog)
+theorem lengthGateErrorFrame (b : Bool) (k : Nat → Prog)
     (returns : ∀ vl t, Finish.Returns (k vl) t) (phase : CycleExecReady s)
     (matched : MatchesChipFull gb10 s.regs)
     (ran : (withVL fun vl => gate b (EodCases.eodW b (checkSVE (k vl)))).run s =
-      .error (.User exc) z) : z.events = s.events := by
+      .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
   have frame := GateFrame.bumps (lengthSites (streaming s.regs) s.regs) s
-  refine Eq.trans ?_ frame.2.2.2
-  apply gateErrorLog (exc := exc) b (k (lengthAt s.regs).toNat) (returns _)
+  rw [← frame.2.2.2, ← frame.2.1]
+  apply gateErrorFrame (exc := exc) b (k (lengthAt s.regs).toNat) (returns _)
     (da.cycleExecReady_sameRegs frame.1 phase)
     (by rw [frame.1]; exact matched)
   cases hs : streaming s.regs <;>
     simpa only [withVL, testRegs, hProg.run_test, hs, Bool.false_eq_true, ite_false, ite_true,
       hLen.lengthSetup_run, hProg.run_peek, bti.bumpsState_regs] using ran
+
+theorem checkErrorLog (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events :=
+  (checkErrorFrame p returns phase matched ran).1
+
+theorem gateErrorLog (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (gate b (EodCases.eodW b (checkSVE p))).run s =
+      .error (.User exc) z) : z.events = s.events :=
+  (gateErrorFrame b p returns phase matched ran).1
+
+theorem lengthGateErrorLog (b : Bool) (k : Nat → Prog)
+    (returns : ∀ vl t, Finish.Returns (k vl) t) (phase : CycleExecReady s)
+    (matched : MatchesChipFull gb10 s.regs)
+    (ran : (withVL fun vl => gate b (EodCases.eodW b (checkSVE (k vl)))).run s =
+      .error (.User exc) z) : z.events = s.events :=
+  (lengthGateErrorFrame b k returns phase matched ran).1
 
 theorem checkEvents (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
     (ran : (checkSVE .done).run s = .error (.User exc) z) : z.events = s.events :=

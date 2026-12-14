@@ -11,12 +11,12 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1600000
 
-private def cas : AccessDescriptor :=
+def mappedCas : AccessDescriptor :=
   { storeAcc with
     read := true, atomicop := true, modop := .MemAtomicOp_CAS
     exclusive := false, rcw := false }
 
-private theorem casScope : InScope start 0#64 cas config where
+theorem mappedCasScope : InScope start 0#64 mappedCas config where
   cfg := store_scope.cfg
   el0 := store_scope.el0
   nonsecure := store_scope.nonsecure
@@ -33,17 +33,18 @@ private theorem casScope : InScope start 0#64 cas config where
   descMem := by
     intro a ha
     rw [start_mem] at ha
-    have same : (translate config (fun x => (lookup x).getD 0) (accessOf cas true) 0#64).reads =
+    have same : (translate config (fun x => (lookup x).getD 0) (accessOf mappedCas true) 0#64).reads
+      =
         (translate config (fun x => (lookup x).getD 0) (accessOf storeAcc true) 0#64).reads :=
       by decide +kernel
     rw [same, ← start_mem] at ha
     exact store_scope.descMem a ha
 
-private theorem leaf {alt : Alt}
-    (ha : alt ∈ (translate config (memOf start) (accessOf cas true) 0#64).alts) :
+theorem mappedCasLeaf {alt : Alt}
+    (ha : alt ∈ (translate config (memOf start) (accessOf mappedCas true) 0#64).alts) :
     (∃ a g p, alt.outcome = .ok 0x20000 a g p) ∧ alt.update = none := by
   rw [start_mem] at ha
-  have chk : (translate config (fun x => (lookup x).getD 0) (accessOf cas true) 0#64).alts.all
+  have chk : (translate config (fun x => (lookup x).getD 0) (accessOf mappedCas true) 0#64).alts.all
       okAt = true := by decide +kernel
   have ok := List.all_eq_true.mp chk alt ha
   unfold okAt at ok
@@ -52,6 +53,19 @@ private theorem leaf {alt : Alt}
     simp only [Bool.and_eq_true, beq_iff_eq, Option.isNone_iff_eq_none] at ok
     exact ⟨⟨a, g, p, by rw [e, ok.1]⟩, ok.2⟩
   · cases ok
+
+theorem mapped_chunks : ∀ alt ∈
+    (translate config (memOf start) (accessOf mappedCas true) 0#64).alts,
+    ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
+      DataChunk (applyUpdate config.ee start.mem alt.update) pa 1 := by
+  intro alt ha
+  obtain ⟨⟨a,g,p,ok⟩, hu⟩ := mappedCasLeaf ha
+  refine ⟨_, _, _, _, ok, by decide +kernel, ?_⟩
+  intro i hi
+  have : i = 0 := by omega
+  subst i
+  rw [hu, applyUpdate, start_get]
+  exact ⟨0, by decide +kernel⟩
 
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 include hMF
@@ -92,23 +106,12 @@ theorem cas_mapped_run (cmp val : BitVec 8) :
         memAccesses evs = (translate config (memOf s) (accessOf acc true) 0#64).reads.map
           (fun a => (false, a, 8)) ++
           ((false, 0x20000, 1) :: if cmp = 0 then [(true, 0x20000, 1)] else []) := by
-  have atom : AtomicAcc cas := ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
-  have chunks : ∀ alt ∈ (translate config (memOf start) (accessOf cas true) 0#64).alts,
-      ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
-        DataChunk (applyUpdate config.ee start.mem alt.update) pa 1 := by
-    intro alt ha
-    obtain ⟨⟨a,g,p,ok⟩, hu⟩ := leaf ha
-    refine ⟨_, _, _, _, ok, by decide +kernel, ?_⟩
-    intro i hi
-    have : i = 0 := by omega
-    subst i
-    rw [hu, applyUpdate, start_get]
-    exact ⟨0, by decide +kernel⟩
+  have atom : AtomicAcc mappedCas := ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
   obtain ⟨v,t,hr,alt,ha,pa,a,g,p,ok,vals,hm,_,_,_,_,evs,pref,ev⟩ :=
     IsaWitness.ModelIface.Arch.Export.L6AtomicPlan.atomic_effects (n := 1) cmp val
-      casScope atom memory.noMTE2 (by decide +kernel)
-      (by decide +kernel) (.inl rfl) (by decide +kernel) chunks
-  obtain ⟨⟨_,_,_,ho⟩,hu⟩ := leaf ha
+      mappedCasScope atom memory.noMTE2 (by decide +kernel)
+      (by decide +kernel) (.inl rfl) (by decide +kernel) mapped_chunks
+  obtain ⟨⟨_,_,_,ho⟩,hu⟩ := mappedCasLeaf ha
   rw [ho] at ok
   cases ok
   have h := vals 0 (by decide)
@@ -116,8 +119,8 @@ theorem cas_mapped_run (cmp val : BitVec 8) :
   have hv : v = 0#8 := by simpa using (Option.some.inj h).symm
   subst v
   rw [hu] at hm ev
-  refine ⟨start,t,cas,rfl,rfl,hr,?_,evs,pref,?_⟩
-  · simpa [result, cas, applyUpdate, bne_iff_ne, ite_not] using hm
-  · simpa [result, cas, accessesOf, bne_iff_ne, ite_not] using ev
+  refine ⟨start,t,mappedCas,rfl,rfl,hr,?_,evs,pref,?_⟩
+  · simpa [result, mappedCas, applyUpdate, bne_iff_ne, ite_not] using hm
+  · simpa [result, mappedCas, accessesOf, bne_iff_ne, ite_not] using ev
 
 end IsaWitness.Release.L6.L4B

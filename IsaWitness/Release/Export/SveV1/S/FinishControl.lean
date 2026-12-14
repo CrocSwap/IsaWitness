@@ -25,6 +25,32 @@ set_option maxHeartbeats 2000000
 
 attribute [local instance] stepSupplier
 
+theorem storePassAt {W : Footprint} {sX s t : State}
+    {va : Nat → BitVec 64} {ids : List Nat} {src : Nat → BitVec 8} {acc : AccessDescriptor}
+    (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
+    (el : acc.el = EL0) (ns : acc.ss = .SS_NonSecure)
+    (plain : acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
+      acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX)
+    (fold : ByteFold (fun i u v => ∃ b, Mem_set (va i) 1 acc (src i) u = .ok b v)
+      (fun _ _ _ => False) ids s t ids none) :
+    ExecInvW W sX t ∧ t.regs = s.regs := by
+  induction ids generalizing s with
+  | nil => cases fold; exact ⟨inv, rfl⟩
+  | cons i ids ih =>
+    cases fold with
+    | next run rest =>
+      obtain ⟨⟨⟩, run⟩ := run
+      rcases storeByteControl (va := va i) (src i) kind wr el ns plain ram inv memory with
+        ⟨u, ok, iu, regs⟩ | ⟨u, bad, _⟩
+      · rw [ok] at run
+        cases run
+        obtain ⟨it, hr⟩ := ih iu rest
+        exact ⟨it, hr.trans regs⟩
+      · rw [bad] at run
+        cases run
+
 theorem storePassControl {W : Footprint} {sX s t : State}
     {p : BytePlan} {ids : List Nat} {src : Nat → BitVec 8} {acc : AccessDescriptor}
     (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
@@ -36,20 +62,7 @@ theorem storePassControl {W : Footprint} {sX s t : State}
     (fold : ByteFold (fun i u v => ∃ b, Mem_set (p.va i) 1 acc (src i) u = .ok b v)
       (fun _ _ _ => False) ids s t ids none) :
     ExecInvW W sX t ∧ t.regs = s.regs := by
-  induction ids generalizing s with
-  | nil => cases fold; exact ⟨inv, rfl⟩
-  | cons i ids ih =>
-    cases fold with
-    | next run rest =>
-      obtain ⟨⟨⟩, run⟩ := run
-      rcases storeByteControl (va := p.va i) (src i) kind wr el ns plain ram inv memory with
-        ⟨u, ok, iu, regs⟩ | ⟨u, bad, _⟩
-      · rw [ok] at run
-        cases run
-        obtain ⟨it, hr⟩ := ih iu rest
-        exact ⟨it, hr.trans regs⟩
-      · rw [bad] at run
-        cases run
+  exact storePassAt (va := p.va) kind wr el ns plain ram inv memory fold
 
 theorem storeFinishControlFull {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
     (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
