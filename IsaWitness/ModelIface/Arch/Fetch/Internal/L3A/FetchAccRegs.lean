@@ -82,4 +82,22 @@ theorem fetchAcc_of_scope {s t : State} {va : BitVec 64} {acc : AccessDescriptor
     curSS := by rw [hs, ← scope.nonsecure]; exact scope.curSS
     descMem := by rw [hf, ← access]; exact scope.descMem }
 
+/-- Register equality fixes the translation access even when the oracle
+draws for the unused fields of NewAccDesc differ. -/
+theorem ifetch_access_of_regs {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+    (sc : InScope s va acc c) (regs : t.regs = s.regs) :
+    (ifetchAcc t).map (fun a => accessOf a true) =
+      (ifetchAcc s).map (fun a => accessOf a true) ∧
+    (ifetchAcc t).map (fun a => accessOf a true) = some fetchAccess := by
+  obtain ⟨valid, ns⟩ := scope_security sc
+  have get (u : State) (eq : u.regs = s.regs) :
+      (ifetchAcc u).map (fun a => accessOf a true) = some fetchAccess := by
+    obtain ⟨a, ha, _, _, _, _, h⟩ := ifetchAcc_scoped (s := u)
+      (by rw [eq]; exact sc.execEL0) (by rw [eq]; exact sc.noA32)
+      (by rw [eq]; exact sc.aa64el0) (by rw [eq]; exact sc.aarch64)
+      (by rw [eq]; exact valid) (by rw [eq]; exact ns)
+    rw [ha, Option.map_some]
+    exact congrArg some h
+  exact ⟨(get t regs).trans (get s rfl).symm, get t regs⟩
+
 end IsaWitness.ModelIface.Arch.L3A
