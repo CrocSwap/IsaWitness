@@ -18,8 +18,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C2f frozen            a module that is foundational at base is byte-identical in the candidate, unless (D659, Doug)
                         this land adds a docs/statements/**/*.diff, listed with its sha256 in its directory's
                         SHA256SUMS and in SIGNED-REFSET.tsv (empty module column), whose hunks for the module,
-                        applied to the frozen text, give the candidate byte for byte; removal or move is always
-                        rejected. D785 (Doug): additions are allowed without a signature: new declarations,
+                        applied to the frozen text, give the candidate byte for byte; removal is admitted iff
+                        covered by such a signed diff (D932, R3.28); any other removal or move is rejected. D785 (Doug): additions are allowed without a signature: new declarations,
                         imports (header) and comments, with every frozen line kept (whitespace aside) and no
                         insertion inside a frozen declaration. Rows of NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
@@ -600,8 +600,14 @@ def static_checks(repo, ref, base, ns_text=None):
                         early.setdefault("signed [F] changes", []).append(m)
                         continue
                     v["C2f frozen"].append(f"{m}: committed foundational module changed ({why})")
+                elif m not in tree.modules:
+                    why = signed_change(repo, ref, old, tree, m, path, oid)
+                    if why is None:
+                        early.setdefault("signed [F] removals", []).append(m)
+                        continue
+                    v["C2f frozen"].append(f"{m}: committed foundational module removed ({why})")
                 else:
-                    v["C2f frozen"].append(f"{m}: committed foundational module removed or moved")
+                    v["C2f frozen"].append(f"{m}: committed foundational module moved")
     found &= code
     facts = {"modules": len(code), "vendored model modules": sum(1 for m in tree.modules if tree.kind(m) == "vendored-model"),
              "namespaces": len({r[1] for r in ns.rows if r[2] != "external"}), "foundational modules":
@@ -610,6 +616,8 @@ def static_checks(repo, ref, base, ns_text=None):
              "tooling modules [T]": f"{len(tooling)}, of which {len(model_tools)} model tooling"}
     if early.get("signed [F] changes"):
         facts["signed [F] changes (C2f)"] = ", ".join(early["signed [F] changes"])
+    if early.get("signed [F] removals"):
+        facts["signed [F] removals (C2f, D932)"] = f"{len(early['signed [F] removals'])} module(s)"
     if early.get("additive [F] changes"):
         facts["additive [F] changes (C2f, D785)"] = ", ".join(early["additive [F] changes"])
     for i, name in enumerate(("lines", "non-whitespace characters", "declarations")):
@@ -843,7 +851,7 @@ def signed_change(repo, ref, old, tree, m, path, old_oid):
         f = l.split("\t")
         if l.strip() and not l.startswith("#") and len(f) == 3:
             refset[f[0]] = (f[1], f[2])
-    want, tried = tree.text[tree.modules[m][1]], 0
+    want, tried = (None if m not in tree.modules else tree.text[tree.modules[m][1]]), 0
     for diff in sorted(p for p in tree.files if p.startswith("docs/statements/") and p.endswith(".diff")):
         if diff in old.files:
             continue                                   # an old signature does not cover a new change
@@ -865,7 +873,7 @@ def signed_change(repo, ref, old, tree, m, path, old_oid):
             (Path(tmp) / "s.diff").write_bytes(blob)
             run = subprocess.run(["git", "apply", "--unsafe-paths", f"--include={path}", "s.diff"], cwd=tmp,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            if run.returncode == 0 and target.read_bytes() == want:
+            if run.returncode == 0 and ((want is None and not target.exists()) or (want is not None and target.exists() and target.read_bytes() == want)):
                 return None
     return ("no signed diff added by this land covers it" if not tried else
             "the signed diff, applied to the frozen module, does not give the candidate byte for byte "
