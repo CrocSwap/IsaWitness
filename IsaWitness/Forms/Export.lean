@@ -7,6 +7,7 @@ public import IsaWitness.Forms.Table.Writes
 public import IsaWitness.Forms.Table.Frames
 public import IsaWitness.Forms.Table.BasicFields
 public import IsaWitness.Forms.Table.Encode
+public import IsaWitness.Forms.Table.Choices
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
@@ -29,8 +30,6 @@ variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
 class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
   reads_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.Reads d.reads)
   step : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.Step
-  choices_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    d.AllProgs (·.ChoiceSites d.choices)
   callArgs_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs V
@@ -49,7 +48,7 @@ def Export.instance [h : Open Q V] : Api.Instance Q V where
       step := h.step f d hd
       writes_ok := Export.writes_ok f d hd
       calls_ok := Export.calls_ok f d hd
-      choices_ok := h.choices_ok f d hd
+      choices_ok := Export.choices_ok f d hd
       raises_ok := Export.raises_ok f d hd
       raiseKinds_ok := Export.raiseKinds_ok f d hd
       invisible_sub := Export.invisible_sub f d hd
