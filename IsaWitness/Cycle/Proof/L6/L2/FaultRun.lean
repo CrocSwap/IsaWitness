@@ -38,7 +38,7 @@ private theorem exec_to_end {s : State} (entry : CycleExecReady s) : CycleEpilog
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [hRCM : RestoreComposeMono.Facts] [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
 
-private theorem set_census {W : Footprint} {r : State} (hd : W.Pairwise Exception.Disj)
+theorem set_census {W : Footprint} {r : State} (hd : W.Pairwise Exception.Disj)
     (g : State → Regs → Regs) (fp : Footprint) (set : CensusSet W g fp)
     (dis : ∀ k ∈ Exception.Iesb.entryReadLocs ++ errorOrderUserLocs, ∀ l ∈ fp,
       LocAlg.overlap k l = false)
