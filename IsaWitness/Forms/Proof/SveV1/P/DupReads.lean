@@ -3,11 +3,11 @@ module
 public import IsaWitness.Forms.Proof.SveV1.P.DupData
 import IsaWitness.Forms.Common.Data3
 import IsaWitness.Forms.Kit.Reads
-import IsaWitness.Forms.Table.ReadsMisc
+import IsaWitness.Forms.Table.SveV1.AccessGate
 
 public section
 namespace IsaWitness.Forms.Impl.Forms.Sve
-open IsaWitness.Std IsaWitness.ModelIface IsaWitness.Forms.Table.ReadsMisc
+open IsaWitness.Std IsaWitness.ModelIface IsaWitness.Forms.Table.SveV1.AccessGate
 open IsaWitness.Forms.Impl.SimdAccess IsaWitness.Forms.Impl.SimdLength
 open IsaWitness.Forms.Kit.Reads
 set_option autoImplicit false
