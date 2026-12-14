@@ -6,6 +6,7 @@ public import IsaWitness.Forms.Table.Calls
 public import IsaWitness.Forms.Table.Writes
 public import IsaWitness.Forms.Table.Frames
 public import IsaWitness.Forms.Table.BasicFields
+public import IsaWitness.Forms.Table.Encode
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
@@ -26,12 +27,6 @@ variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
 
 /-- The `FormValid` fields not yet proved per form (D852), over the Forms table. -/
 class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
-  encode_mask : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ x, d.encode x &&& f.mask = f.value
-  encode_inj : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    Function.Injective d.encode
-  encode_onto : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, d.encode x = w
   reads_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.Reads d.reads)
   step : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.Step
   choices_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
@@ -44,9 +39,9 @@ class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
 def Export.instance [h : Open Q V] : Api.Instance Q V where
   data := Export.data
   valid f d hd :=
-    { encode_mask := h.encode_mask f d hd
-      encode_inj := h.encode_inj f d hd
-      encode_onto := h.encode_onto f d hd
+    { encode_mask := Export.encode_mask f d hd
+      encode_inj := Export.encode_inj f d hd
+      encode_onto := Export.encode_onto f d hd
       sat := Export.sat f d hd
       covers := Export.covers f d hd
       reads_ok := h.reads_ok f d hd
