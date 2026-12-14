@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Control
+public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Error
 public import IsaWitness.ModelIface.Step.Proof.SveV1.L.UpperWitness
 public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Abort
 public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Call

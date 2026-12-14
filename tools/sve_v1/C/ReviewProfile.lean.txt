@@ -1,0 +1,8 @@
+module
+import IsaWitness.Release.Export.L6SveProfile
+import IsaWitness.Release.Export.L6SveInterruptControls
+open IsaWitness.Std.SveV1
+#print axioms eodProfile
+#print axioms checkProfile
+#print axioms pathProfile
+#print axioms interruptControls

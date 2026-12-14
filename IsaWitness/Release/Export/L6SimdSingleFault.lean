@@ -138,7 +138,7 @@ private theorem eo_btiCases {F : Type} (E : Impl.BtiStep.ExecSpec F) (see : Int)
   · exact .inl ⟨rfl, eo_bumps ks ⟨.inl ⟨fun _ h => h, fun _ => h x⟩, h x⟩⟩
 
 /-- All 10 vector single-register load and store forms (register-offset, unsigned-immediate,
-pre/post-indexed, and unscaled immediate). -/
+pre/post-indexed, unscaled, literal, ordered). -/
 def formsSimdSingle : List Form :=
   [ Forms.SimdFpRegister.Ldr.form, Forms.SimdFpRegister.Str.form,
     Forms.SimdFpUnsigned.Ldr.form, Forms.SimdFpUnsigned.Str.form,
@@ -206,8 +206,56 @@ private theorem eo_immProg (mode : VectorImmediateMode) (load : Bool) (rt rn : B
           (eo_vectorPairExit_quiet mode.addressing rn _).2)
     · exact eo_loadVectorThen w _ _ a (eo_vectorPairExit_quiet mode.addressing rn _)
 
-/-- **D1167 `SimdSingleFault` (Row 314)**: full `FaultOrder` (`ErrorOrder` + universal
-`CallArgs @FaultArg`) on all 10 vector single-register load and store forms. -/
+private theorem fo_peek {α : Type} {f : Regs → α} {k : α → Prog}
+    (h : ∀ v, FaultOrder (k v)) : FaultOrder (.peek f k) :=
+  ⟨fun v => (h v).1, fun _ v => (h v).2 _⟩
+
+private theorem fo_quiet {p : Prog} (h : p.Calls [] ∧ p.Raises []) : FaultOrder p :=
+  ⟨eo_of_quiet h.1 h.2, callArgs_of_noTake (by decide) h.1⟩
+
+private theorem fo_loadVector (size : VectorTransferSize) (rt : Fin 32) (addr : BitVec 64)
+    (acc : AccessDescriptor) : FaultOrder (loadVector size rt addr acc) := by
+  unfold loadVector loadVectorThen
+  refine FaultOrder.call (fun _ h => h) (fun _ => trivial) fun v => ?_
+  exact fo_quiet (eo_then_quiet (eo_writeV_quiet rt (fun _ => v)) speSIMDFPTail_quiet)
+
+private theorem fo_storeVector (size : VectorTransferSize) (rt : Fin 32) (addr : BitVec 64)
+    (acc : AccessDescriptor) : FaultOrder (storeVector size rt addr acc) := by
+  unfold storeVector storeVectorThen
+  apply fo_peek
+  intro _
+  exact FaultOrder.call (fun _ h => h) (fun _ => trivial) fun _ => fo_quiet speSIMDFPTail_quiet
+
+private theorem fo_base (rn : BitVec 5) {k : BitVec 64 → Prog} (h : ∀ a, FaultOrder (k a)) :
+    FaultOrder (baseProg rn k) := by
+  refine ⟨eo_base rn (fun a => (h a).1), ?_⟩
+  unfold baseProg
+  split
+  · exact fun _ => ⟨⟨fun _ _ => trivial, fun _ a => (h a).2 _⟩, fun a => (h a).2 _⟩
+  · exact fun _ a => (h a).2 _
+
+private theorem fo_acc (op : MemOp) (tc : Bool) {k : AccessDescriptor → Prog}
+    (h : ∀ v, FaultOrder (k v)) : FaultOrder (Std.Mem.accASIMDProg op false tc k) := by
+  unfold Std.Mem.accASIMDProg
+  apply FaultOrder.choice
+  intro v
+  exact fo_peek (f := Std.Mem.accASIMD0 op false tc v) h
+
+private theorem fo_ordered (size : VectorTransferSize) (load : Bool) (rn : BitVec 5)
+    (rt : Fin 32) (offset : BitVec 64) : FaultOrder (orderedVectorProg size load rn rt offset) := by
+  unfold orderedVectorProg
+  apply FaultOrder.adv
+  unfold vectorMemoryBaseProg
+  apply FaultOrder.closed.bump
+  apply FaultOrder.closed.bump
+  apply fo_acc
+  intro a
+  apply fo_base
+  intro b
+  split
+  · exact fo_loadVector _ _ _ _
+  · exact fo_storeVector _ _ _ _
+
 theorem checkedSimdSingleFault :
     ∀ f ∈ formsSimdSingle, ∀ w : FormWitness f, fullInventory f = some w →
       CallKind.takeException ∉ w.effects.calls ∧
@@ -246,5 +294,182 @@ theorem checkedSimdSingleFault :
     eo_simdSingle_data Forms.SimdFpImmediate.Stur.data rfl (by decide)
       (eo_btiCases _ _ [] fun x => eo_immProg .unscaled false _ _ _ _) <|
     (fun _ h => nomatch h)
+
+open IsaWitness.Forms.Impl.Forms.SimdFpPair
+
+private theorem eo_eodW (b : Bool) {p : Prog} (hp : ErrorOrder p) :
+    ErrorOrder (Impl.EodCases.eodW b p) := by
+  cases b
+  · exact hp
+  · exact ⟨.inl ⟨fun _ h => h, fun _ => hp⟩, hp⟩
+
+private theorem eo_eodCases {F : Type} (D : Bool → F → Prog) (see : Int) (ks : List Nat)
+    (h : ∀ b x, ErrorOrder (D b x)) :
+    ∀ cs ∈ Impl.EodCases.cases D see ks, ∀ (real : Type) [SailReal real] x,
+      ErrorOrder (cs.prog real x) := by
+  intro cs hc real _ x
+  simp only [Impl.EodCases.cases, List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl
+  · exact .inl ⟨rfl, eo_bumps ks (h false x)⟩
+  · exact .inl ⟨rfl, eo_bumps ks (h true x)⟩
+
+private theorem vectorPrefix (mode : VectorPairAddressing) (op : MemOp) (rn : BitVec 5)
+    {k : AccessDescriptor → BitVec 64 → Prog} (h : ∀ a b, ErrorOrder (k a b)) :
+    ErrorOrder (pairPrefix mode op rn k) :=
+  eo_fpen (eo_bumps _ (eo_accASIMD _ _ _ fun a => eo_base rn (h a)))
+
+private theorem vectorLoad (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
+    (rt rt2 : Fin 32) (off : BitVec 64) (unk : Bool) :
+    ErrorOrder (ldrVectorPairProg mode size rn rt rt2 off unk) := by
+  unfold ldrVectorPairProg
+  apply vectorPrefix
+  intro a addr
+  unfold readVectorPair
+  refine .inl ⟨fun _ h => h, fun left => .inl ⟨fun _ h => h, fun right => ?_⟩⟩
+  have both (v w : BitVec size.transfer.bits) :
+      ErrorOrder (writeVectorPair rt rt2 v w (vectorPairExit mode rn (addr + off))) := by
+    have q := eo_then_quiet (eo_writeV_quiet rt (fun _ => v))
+      (eo_then_quiet (eo_writeV_quiet rt2 (fun _ => w)) (eo_vectorPairExit_quiet mode rn (addr +
+          off)))
+    exact eo_of_quiet q.1 q.2
+  unfold pairUnknown
+  split
+  · exact fun v => both v
+  · exact both left right
+
+private theorem vectorStore (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
+    (rt rt2 : Fin 32) (off : BitVec 64) :
+    ErrorOrder (strVectorPairProg mode size rn rt rt2 off) := by
+  unfold strVectorPairProg
+  apply vectorPrefix
+  intro a addr
+  unfold storeVectorPair
+  intro _ _
+  have q := eo_vectorPairExit_quiet mode rn (addr + off)
+  exact .inl ⟨fun _ h => h, fun _ => .inl ⟨fun _ h => h, fun _ => eo_of_quiet q.1 q.2⟩⟩
+
+private theorem vectorPairDecode (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5)
+    (imm : BitVec 7) (opc : BitVec 2) (bti : Bool) :
+    ErrorOrder (pairDecodeProg mode rn rt rt2 imm opc bti) := by
+  unfold pairDecodeProg
+  split
+  · exact eo_eodW bti trivial
+  · rename_i size _
+    have branch (act : PairAction) : ErrorOrder (match act with
+      | .transfer u => Impl.EodCases.eodW bti (ldrVectorPairProg mode size rn (pairRegister rt)
+          (pairRegister rt2) (pairOffset size imm) u)
+      | .undefined => Impl.EodCases.eodW bti (.raise fun _ => .Error_Undefined ())
+      | .stop => Impl.EodCases.eodW bti (.raise fun _ => .Error_ExceptionTaken ())) := by
+      cases act
+      · exact eo_eodW bti (vectorLoad _ _ _ _ _ _ _)
+      · exact eo_eodW bti trivial
+      · exact eo_eodW bti trivial
+    unfold Impl.LdstKit.pairOverlap
+    split
+    · exact fun v => branch (pairAction v)
+    · exact branch (.transfer false)
+
+def pairForms : List Form := [Ldnp.form, Stnp.form, LdpOffset.form, LdpPost.form, LdpPre.form,
+    StpOffset.form, StpPost.form, StpPre.form]
+
+theorem checkedSimdPairFault :
+    ∀ f ∈ pairForms, ∀ w : FormWitness f, fullInventory f = some w →
+      CallKind.takeException ∉ w.effects.calls ∧
+      ∀ cs ∈ w.spec.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x) := by
+  refine
+    eo_simdSingle_data Ldnp.data rfl (by decide)
+      (eo_eodCases Ldnp.program _ [] fun _ _ => vectorPairDecode _ _ _ _ _ _ _) <|
+    eo_simdSingle_data Stnp.data rfl (by decide)
+      (eo_btiCases Stnp.exec _ [] fun v => by
+        change ErrorOrder (Stnp.program v)
+        unfold Stnp.program
+        split
+        · trivial
+        · apply vectorStore) <|
+    eo_simdSingle_data LdpOffset.data rfl (by decide)
+      (eo_eodCases LdpOffset.program _ [] fun _ _ => vectorPairDecode _ _ _ _ _ _ _) <|
+    eo_simdSingle_data LdpPost.data rfl (by decide)
+      (eo_eodCases LdpPost.program _ [] fun _ _ => vectorPairDecode _ _ _ _ _ _ _) <|
+    eo_simdSingle_data LdpPre.data rfl (by decide)
+      (eo_eodCases LdpPre.program _ [] fun _ _ => vectorPairDecode _ _ _ _ _ _ _) <|
+    eo_simdSingle_data StpOffset.data rfl (by decide)
+      (eo_btiCases StpOffset.exec _ [] fun v => by
+        change ErrorOrder (StpOffset.program v)
+        unfold StpOffset.program
+        split
+        · trivial
+        · apply vectorStore) <|
+    eo_simdSingle_data StpPost.data rfl (by decide)
+      (eo_btiCases StpPost.exec _ [] fun v => by
+        change ErrorOrder (StpPost.program v)
+        unfold StpPost.program
+        split
+        · trivial
+        · apply vectorStore) <|
+    eo_simdSingle_data StpPre.data rfl (by decide)
+      (eo_btiCases StpPre.exec _ [] fun v => by
+        change ErrorOrder (StpPre.program v)
+        unfold StpPre.program
+        split
+        · trivial
+        · apply vectorStore) <|
+    fun _ h => nomatch h
+
+
+def extraForms : List Form :=
+  [Forms.SimdFpLiteral.form, Forms.SimdFpOrdered.Ldapur.form, Forms.SimdFpOrdered.Stlur.form]
+
+private theorem extraCons {f : Form} (d : FormData f) {fs : List Form}
+    (eq : fullInstance.data f = some d)
+    (hOrd : ∀ cs ∈ d.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x))
+    (rest : ∀ g ∈ fs, ∀ w : FormWitness g, fullInventory g = some w →
+      ∀ cs ∈ w.spec.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x)) :
+    ∀ g ∈ f :: fs, ∀ w : FormWitness g, fullInventory g = some w →
+      ∀ cs ∈ w.spec.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x) := by
+  intro g hg w hw
+  rcases List.mem_cons.mp hg with rfl | tail
+  · unfold fullInventory IsaWitness.Forms.Api.Instance.inventory at hw
+    split at hw
+    · rename_i d' hd
+      cases Option.some.inj (hd.symm.trans eq)
+      cases hw
+      exact hOrd
+    contradiction
+  exact rest g tail w hw
+
+theorem checkedExtra : ∀ g ∈ extraForms, ∀ w : FormWitness g, fullInventory g = some w →
+    ∀ cs ∈ w.spec.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x) := by
+  refine
+    extraCons Forms.SimdFpLiteral.data rfl ?_ <|
+    extraCons Forms.SimdFpOrdered.Ldapur.data rfl ?_ <|
+    extraCons Forms.SimdFpOrdered.Stlur.data rfl ?_ <|
+    fun _ h => nomatch h
+  · apply FaultOrder.cases Forms.SimdFpLiteral.exec _ []
+    intro v
+    change FaultOrder (Forms.SimdFpLiteral.program v)
+    unfold Forms.SimdFpLiteral.program
+    split
+    · exact FaultOrder.fail
+    · unfold vectorLiteralProg
+      apply fo_peek
+      intro addr
+      apply FaultOrder.fpen
+      apply fo_acc
+      intro acc
+      exact fo_loadVector _ _ _ _
+  · apply FaultOrder.cases Forms.SimdFpOrdered.Ldapur.exec _ []
+    intro v
+    change FaultOrder (Forms.SimdFpOrdered.Ldapur.program v)
+    unfold Forms.SimdFpOrdered.Ldapur.program Forms.SimdFpOrdered.orderedProg
+    split
+    · exact FaultOrder.fail
+    · exact fo_ordered _ _ _ _ _
+  · apply FaultOrder.cases Forms.SimdFpOrdered.Stlur.exec _ []
+    intro v
+    change FaultOrder (Forms.SimdFpOrdered.Stlur.program v)
+    unfold Forms.SimdFpOrdered.Stlur.program Forms.SimdFpOrdered.orderedProg
+    split
+    · exact FaultOrder.fail
+    · exact fo_ordered _ _ _ _ _
 
 end IsaWitness.Release.Export.L6SimdSingleFault

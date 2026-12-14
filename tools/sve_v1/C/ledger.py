@@ -19,7 +19,19 @@ body = "IsaWitness/Cycle/Proof/SveV1/C/Body.lean"
 retire = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Retire.lean"
 top = "IsaWitness/Release/Export/L6SveTop.lean"
 preempt = "IsaWitness/Release/Export/L6SvePreempt.lean"
+reached = "IsaWitness/Release/Export/L6SveReached.lean"
+safe = "IsaWitness/Release/Export/L6SveSafe.lean"
+level="IsaWitness/Release/Export/L6SveLevel.lean"
+see="IsaWitness/Release/Export/L6SveSee.lean"
+profile="IsaWitness/Release/Export/L6SveProfile.lean"
 entries = {
+ "SV580": (profile,"eodProfile","","Arbitrary continuation. Branch target produces taken, disjoint from undefined or unpredictable."),
+ "SV581": (profile,"checkProfile pathProfile","","GateFrame contains regs, mem, tags and events (conjunct order tags then events). Actual length and arbitrary continuation."),
+ "SV701": (level,"accessLevel","","Exact access check and EL0 contradiction."),
+ "SV702": (level,"eodLevel","","Exact arbitrary continuation and guard flags."),
+ "SV582": (see,"seeControls","","Same ExecInvW and SEE hypotheses and both control conclusions."),
+ "SV726": (reached,"reachedPc","","Reached PC and cleared branch from exactly H and reach."),
+ "SV617": (safe,"reachSafe","","Inline decoded body matches v10. Catch cannot introduce an SError."),
  "SV764": (preempt,"preempted","","Exact preemption entry receipt, absence and top-level result hypotheses."),
  "SV852": (preempt,"interruptReturn","","Same saved return PC, vector and status, type, target and FAR policy."),
  "SV710": (retire, "retiredUser", "", "Uses only DecoderOutcome.2.2 with arbitrary epilogue predicate. PMU and userEnd preserve EL0."),
@@ -67,6 +79,21 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             if i=="SV681":
                 reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
 
+        elif module==profile:
+            sha = "2a65ade373"
+            status, deps = "PROVED","none beyond original row"
+            probe = "ReviewProfile.lean.txt std axioms, 0.939 A725-s"
+            reason=reason.split(". ",1)[1]
+        elif module in (level,see):
+            sha = "e2105b4348"
+            status, deps = "PROVED","none beyond original row"
+            probe = "ReviewRegister.lean.txt std axioms, " + ("0.717" if module==see else "1.800") + " A725-s"
+            reason=reason.split(". ",1)[1]
+        elif module in (safe,reached):
+            sha = "34d81c89d3"
+            status, deps = "PROVED","none beyond original row"
+            probe = "ReviewTop.lean.txt std axioms, " + ("0.762" if module==reached else "1.100") + " A725-s"
+            if module==safe: reason=reason.split(". ",1)[1]
         elif module==preempt:
             sha = "b39d7ddd4e"
             status, deps = "PROVED","none"

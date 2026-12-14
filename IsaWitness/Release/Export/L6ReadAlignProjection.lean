@@ -19,19 +19,19 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
   [hDA : IsaWitness.ModelIface.Step.S3DataAbort.Facts]
 
-theorem abort_projection_terminal {sX u : State} (h : ExecW sX u) {acc : AccessDescriptor}
+theorem abort_ready_terminal {u : State} (ready : CycleExecReady u)
+    (frame : ExecFrame u.regs) {acc : AccessDescriptor}
     (data : (acc.acctype == .AccessType_IFETCH) = false) (z : State) (hz : z.regs = u.regs) :
     DataAbortEntryWith (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u) z acc := by
   intro va fault before shape access rb
   have bregs := rb.trans hz
-  have frame := h.2.1
   have not16 : u.regs.«__ThisInstrEnc» ≠ .__T16 := by rw [frame.2]; intro e; cases e
   obtain ⟨el, rec, entry, t, lvl, _, same, _, _, ctx, quiet, take, run, ht, hr, _, _, spe, ss⟩ :=
-    hDA.dataAbort_take u before va fault h.1 frame.1.1 frame.1.2.1 frame.1.2.2 not16 bregs
+    hDA.dataAbort_take u before va fault ready frame.1.1 frame.1.2.1 frame.1.2.2 not16 bregs
       shape (by rw [access]; exact data)
   refine ⟨t, run, ⟨spe, ss⟩, ?_⟩
   have he : el = 1#2 ∨ el = 2#2 ∨ el = 3#2 := lvl.imp_right Or.inl
-  have user := h.1.1.user
+  have user := ready.1.user
   obtain ⟨_, _, _, _, _, _, _, _, fp, _⟩ := id hr
   have kept := entryKept_of_receipt (extra := []) (s := entry.regs) (t := t.regs)
     he rfl (by simpa only [List.append_nil] using fp)
@@ -40,6 +40,11 @@ theorem abort_projection_terminal {sX u : State} (h : ExecW sX u) {acc : AccessD
     (by rw [same]; exact user.el0) (by rw [same]; exact user.aarch64) he ht hr kept
     (hV.low el rec _ _ entry ctx quiet _ t take)
   rw [eq, projRegs_congr same, bregs, projRegs_pc_el0 user.el0]
+
+theorem abort_projection_terminal {sX u : State} (h : ExecW sX u) {acc : AccessDescriptor}
+    (data : (acc.acctype == .AccessType_IFETCH) = false) (z : State) (hz : z.regs = u.regs) :
+    DataAbortEntryWith (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u) z acc :=
+  abort_ready_terminal h.1 h.2.1 data z hz
 
 theorem readAlign_projection {x s : State} (h : ExecW x s) {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor}

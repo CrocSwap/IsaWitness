@@ -49,9 +49,9 @@ variable {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitn
     {d : DecodedForm inv} {cs : Case d.witness.spec.Fields}
 
 omit [SailReal.Laws real] in
-theorem memoryCalls (H : S3HypFullG fullInventory inv s c acc)
+theorem nonDirectMemoryCalls (H : S3HypFullG fullInventory inv s c acc)
     (reach : ReachExec s f x dr w) (_form : ExecForm real inv w x r d cs)
-    (kinds : ∀ k ∈ d.witness.effects.calls, k ∈ memoryKinds) :
+    (kinds : ∀ k ∈ nonDirect d.witness.effects.calls, k ∈ memoryKinds) :
     ErrorCalls @ErrorCallQ (censusWritesFp d.witness)
       (nonDirect d.witness.effects.calls) x @PartTakenTerm := by
   have facts : IsaWitness.Cycle.Proof.S3V2Top.Facts fullInventory := inferInstance
@@ -60,7 +60,7 @@ theorem memoryCalls (H : S3HypFullG fullInventory inv s c acc)
   have fp := (facts.census_enc_v2 inv s c acc H _ _ d.inInv).1
   intro α a u hk
   have member := (List.mem_filter.mp hk).1
-  have h := kinds _ member
+  have h := kinds _ hk
   simp only [memoryKinds, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with (hr | hp | hw | hwp | he | hprof) | simple
   · exact L6ReadCalls.readErrorCalls back mem _ a u (List.mem_singleton.mpr hr)
@@ -70,6 +70,14 @@ theorem memoryCalls (H : S3HypFullG fullInventory inv s c acc)
   · exact L6Monitor.monitorErrorCalls_of_census _ fp back mem (he ▸ member) a u (by simp [he])
   · exact profileErrorCalls_of_census _ fp (hprof ▸ member) a u (List.mem_singleton.mpr hprof)
   exact L6Primitive.simpleCalls _ _ a u simple
+
+omit [SailReal.Laws real] in
+theorem memoryCalls (H : S3HypFullG fullInventory inv s c acc)
+    (reach : ReachExec s f x dr w) (_form : ExecForm real inv w x r d cs)
+    (kinds : ∀ k ∈ d.witness.effects.calls, k ∈ memoryKinds) :
+    ErrorCalls @ErrorCallQ (censusWritesFp d.witness)
+      (nonDirect d.witness.effects.calls) x @PartTakenTerm :=
+  nonDirectMemoryCalls H reach _form (fun k hk => kinds k (List.mem_filter.mp hk).1)
 
 theorem orderedExit (H : S3HypFullG fullInventory inv s c acc)
     (reach : ReachExec s f x dr w) (form : ExecForm real inv w x r d cs)
