@@ -19,7 +19,7 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 800000
 
-theorem byteUndefinedFrame {real : Type} [SailReal real] {key : DeltaKey}
+theorem byteGateDispatch {real : Type} [SailReal real] {key : DeltaKey}
     (p : Program key) (step : Step p) (body : Bool → p.Fields → Prog)
     (casesEq : p.cases = IsaWitness.Forms.Impl.EodCases.cases body key.desc.see [])
     (fields : p.Fields) (x : State) (ready : Ready key x) (matched : MatchesChipFull gb10 x.regs)
@@ -29,10 +29,13 @@ theorem byteUndefinedFrame {real : Type} [SailReal real] {key : DeltaKey}
       (if invalid then undefinedBody else checkSVE (k vl))))
     (finish : invalid = false → ∀ u, DataMemoryBacked u → Mem.Store.MemPremises u →
       ExecInvW [] u u → ∀ e t, (k (lengthAt u.regs).toNat).run u = .error (.User e) t →
-        e = .Error_ExceptionTaken ())
-    {z : State} (bad : (__DecodeExecute (real := real) .__A64 (p.encode fields) :
-      SailM Unit) x = .error (.User (.Error_Undefined ())) z) :
-    GateFrame {x with regs := Register.SEE.set key.desc.see x.regs} z := by
+        e = .Error_ExceptionTaken ()) :
+    let s := {x with regs := Register.SEE.set key.desc.see x.regs}
+    let b := featureAt x.regs .FEAT_BTI
+    let result := (__DecodeExecute (real := real) .__A64 (p.encode fields) : SailM Unit) x
+    result = (withVL fun vl => gate b (EodCases.eodW b
+      (if invalid then undefinedBody else checkSVE (k vl)))).run s ∧
+      ∀ z, result = .error (.User (.Error_Undefined ())) z → GateFrame s z := by
   let s : State := {x with regs := Register.SEE.set key.desc.see x.regs}
   let b := featureAt x.regs .FEAT_BTI
   let c := IsaWitness.Forms.Impl.EodCases.caseB body key.desc.see [] b
@@ -62,8 +65,11 @@ theorem byteUndefinedFrame {real : Type} [SailReal real] {key : DeltaKey}
     apply finish ok u backed memory state e t
     rw [same.1]
     exact err
-  rw [decodeNoRetry _ x phase, run, form] at bad
-  · rcases undefByteFrame k invalid b seen chip bad with frame | ⟨ok, u, same, err⟩
+  dsimp only
+  rw [decodeNoRetry _ x phase, run, form]
+  · refine ⟨rfl, ?_⟩
+    intro z bad
+    rcases undefByteFrame k invalid b seen chip bad with frame | ⟨ok, u, same, err⟩
     · exact frame
     · cases tail ok u same err
   · intro e t err
@@ -76,5 +82,22 @@ theorem byteUndefinedFrame {real : Type} [SailReal real] {key : DeltaKey}
       | undef _ eq _ => cases eq; exact .inl rfl
       | taken _ eq _ _ => cases eq; exact .inr rfl
     · exact .inr (tail ok u same (eq.symm.trans err))
+
+theorem byteUndefinedFrame {real : Type} [SailReal real] {key : DeltaKey}
+    (p : Program key) (step : Step p) (body : Bool → p.Fields → Prog)
+    (casesEq : p.cases = IsaWitness.Forms.Impl.EodCases.cases body key.desc.see [])
+    (fields : p.Fields) (x : State) (ready : Ready key x) (matched : MatchesChipFull gb10 x.regs)
+    (ram : DataMemoryBacked x) (mem : Mem.Store.MemPremises x) (inv : ExecInvW [] x x)
+    (invalid : Bool) (k : Nat → Prog)
+    (form : ∀ b, body b fields = withVL fun vl => gate b (EodCases.eodW b
+      (if invalid then undefinedBody else checkSVE (k vl))))
+    (finish : invalid = false → ∀ u, DataMemoryBacked u → Mem.Store.MemPremises u →
+      ExecInvW [] u u → ∀ e t, (k (lengthAt u.regs).toNat).run u = .error (.User e) t →
+        e = .Error_ExceptionTaken ())
+    {z : State} (bad : (__DecodeExecute (real := real) .__A64 (p.encode fields) :
+      SailM Unit) x = .error (.User (.Error_Undefined ())) z) :
+    GateFrame {x with regs := Register.SEE.set key.desc.see x.regs} z := by
+  exact (byteGateDispatch (real := real) p step body casesEq fields x ready matched
+    ram mem inv invalid k form finish).2 z bad
 
 end IsaWitness.Std.SveV1

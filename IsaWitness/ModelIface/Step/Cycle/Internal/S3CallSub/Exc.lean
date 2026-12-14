@@ -122,7 +122,7 @@ private theorem take_to_receipt (hEd : EdscrPreserved12) {s mid : State}
   exact ⟨tE, hTk, el, rec, ret, off, mid, hel12, hSame.1, hSame.2.1, hSame.2.2.1,
     el_of_receipt hObs.2, hEl2, hObs.2, hFar, hEdF⟩
 
-private theorem swBrk_handoff (imm : BitVec 16) (s : State)
+theorem swBrk_handoff (imm : BitVec 16) (s : State)
     (el0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs)
     (h64 : featureAt s.regs .FEAT_AA64EL0 = true) :
     let tg := if el2At s.regs && (hcrTge s.regs ||
