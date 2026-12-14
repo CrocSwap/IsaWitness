@@ -439,7 +439,7 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
   obtain ⟨rfl, rfl⟩ := result
   exact Or.inl ⟨_, _, rfl, (frame_bigEndState after).1.trans finalRegs⟩
 
-private theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} {s : State}
+theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (store : StoreAcc acc)
     (memory : MemPremises s) (gpr : acc.acctype = .AccessType_GPR) (v : BitVec (n * 8))
@@ -447,6 +447,7 @@ private theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} 
     (little : runVal (BigEndian acc.acctype) s = some false)
     (Stable : State → Prop)
     (first : ∀ (value : BitVec (readHalf n * 8)) t, Frame s t →
+      (∀ j < readHalf n, value.extractLsb' (8 * j) 8 = v.extractLsb' (8 * j) 8) →
       NormalOrTakenWith terminal (AArch64_MemSingle_set__1 va (readHalf n) acc true false value) t
         (fun _ u => u.regs = s.regs ∧ Stable u))
     (second : ∀ (value : BitVec (readHalf n * 8)) t, t.regs = s.regs → Stable t →
@@ -560,8 +561,16 @@ private theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} 
     (P := fun _ t => t = ready) halfWidth rfl)) fun _ state same => ?_
   subst state
   try rw [bind_assoc]
-  refine normalOrTakenWith_bind (first _ ready readyFrame) fun _ middle firstPost => ?_
-  exact second _ middle firstPost.1 firstPost.2
+  refine normalOrTakenWith_bind (first _ ready readyFrame ?_) fun _ middle firstPost => ?_
+  case refine_2 => exact second _ middle firstPost.1 firstPost.2
+  · intro j hj
+    have ediv2 (x : Int) : x.ediv 2 = x / 2 := rfl
+    rw [extractLsb'_castWidth _, extractLsb'_castWidth _, byte_extract]
+    · congr 1
+      simp (disch := omega) only [Int.toNatChecked_of_nonneg, ediv2]; omega
+    all_goals simp (disch := omega) only [readHalf, Int.toNatChecked_of_nonneg, ediv2] at hj ⊢ <;>
+      omega
+
 
 theorem memRead2_pairAlignedCross_normal_or_fault_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat}
@@ -705,7 +714,7 @@ theorem memSet2_pairAlignedCross_normal_or_fault_with_terminal {terminal : State
     (fun t => ∃ low, StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n)
      low t) ?_ ?_
   case refine_1 =>
-    intro low t frame
+    intro low t frame _
     have here := inScope_same_regs_mem scope frame.1 frame.2.1
     have sameMem : memOf t = memOf s := by unfold memOf; rw [frame.2.1]
     rcases storeHalf_with_terminal here store gpr low (premises frame.1) halfWidth firstQuantity
