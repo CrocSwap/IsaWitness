@@ -335,8 +335,10 @@ private theorem checkAdvSimd_regs
           · exact hc3
           · exact testRegs_preserves _ hc3 htrap
       exact testRegs_preserves _
-        (askHost_preserves fun b => by cases b with | false =>
-           exact testRegs_preserves _ hc2 htrap | true => exact hc2)
+        (askHost_preserves fun b => by
+          cases b
+          · exact testRegs_preserves _ hc2 htrap
+          · exact hc2)
         htrap
     have hcs : Preserves (checkStreaming .done) := testRegs_preserves _ hfull hdone
     exact (hcs u t hrun).trans hu
