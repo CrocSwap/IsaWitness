@@ -49,4 +49,16 @@ theorem spAlignmentFault_projection {W : Footprint} {sX s : State} {Is Iw : Stat
     (hV.low el rec _ _ entry ctx quiet _ t take)
   rw [eq, projRegs_congr same.1, projRegs_pc_el0 user.el0]
 
+theorem alignCheck_projection [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+    {W : Footprint} {sX s : State} (Is Iw : State → Prop)
+    (h : L5B.ExecInvP W sX s) :
+    RunOK2 Is Iw (fun t => t.regs.PSTATE.EL ≠ 0#2 → CycleEpilogueReady t ∧ projRegs t = projRegs sX)
+      (Exc.spAlignmentFault.run s) ∧
+    ∀ (va : BitVec 64) (acc : AccessDescriptor),
+      acc.ls64 = false → (acc.acctype == .AccessType_IFETCH) = false →
+      RunOK2 Is Iw
+        (fun t => t.regs.PSTATE.EL ≠ 0#2 → CycleEpilogueReady t ∧ projRegs t = projRegs sX)
+        ((Exc.alignmentAbort va acc).run s) :=
+  ⟨spAlignmentFault_projection h, alignmentAbort_projection h⟩
+
 end IsaWitness.Release.L6.L5C
