@@ -422,7 +422,7 @@ theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s :
   obtain ⟨final, taken, terminalAt⟩ := entry va ad.fault beforeAbort shape access abortRegs
   exact ⟨ad, beforeAbort, translated, fault, final, taken, terminalAt⟩
 
-private theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State → Prop}
+theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (dataKind : acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD)
