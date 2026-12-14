@@ -1,24 +1,19 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Cycle.Proof.L6.L2.ZeroPhysicalImage
-public import IsaWitness.Cycle.Proof.L6.L2.ZeroInterval
-public import IsaWitness.Cycle.Proof.L6.L2.ZeroWalkKept
-public import IsaWitness.Cycle.Proof.L6.L2.ZeroVisibleImage
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.ZeroEventKind
+public import IsaWitness.Cycle.Export.L6Zero
+public import IsaWitness.ModelIface.Step.Export.L6ZeroEvent
 
 /-!
-# [X] L6 Lane L2 V3ZeroData exports (D1043, M6)
+# [X] L6 Lane L2 Release V3ZeroData exports (D1043, M6)
 
-Exports `ZeroImage`, `ZeroImage.start`, `ZeroImage.write`, `ZeroImage.interval`,
-`WalkBytesKept.of_zero`, `CodeBytesKept.of_zero`, `zero_visible_pa_and_outside`,
-and DCZero non-SVE event facts (`accKind_dcZero_not_sve`, `sveDataEvent_dcZero_*`).
+Combines `IsaWitness.Cycle.Export.L6Zero` and `IsaWitness.ModelIface.Step.Export.L6ZeroEvent`.
 -/
 
 namespace IsaWitness.Release.Export.L6Zero
 set_option autoImplicit false
 
 public section
-export IsaWitness.Cycle.Proof.L6.L2 (
+export IsaWitness.Cycle.Export.L6Zero (
   ZeroImage
   ZeroImage.start
   ZeroImage.write
@@ -30,7 +25,7 @@ export IsaWitness.Cycle.Proof.L6.L2 (
   zeroReadAcc
   zero_visible_pa_and_outside
 )
-export IsaWitness.Std.Leak (
+export IsaWitness.ModelIface.Step.Export.L6ZeroEvent (
   accKind_dcZero_not_sve
   sveDataEvent_dcZero_write
   sveDataEvent_dcZero_read

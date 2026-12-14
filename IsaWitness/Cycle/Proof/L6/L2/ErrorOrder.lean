@@ -2,7 +2,6 @@
 module
 public import IsaWitness.Cycle.Interface.L6Routes
 public import IsaWitness.Cycle.Proof.L6.L2.ReturnsOfNil
-public import IsaWitness.ModelIface.Arch.Kit.UserView.Liftable.Defs
 
 /-!
 # L6 Lane L2 (M9 ErrorCallRoutes): `ErrorOrder` (D1043, v10 `Cycle.Proof.ErrorOrder`)
@@ -18,15 +17,24 @@ open Sail ArmFull IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle.Pr
 namespace IsaWitness.Cycle.Proof.L6.L2
 set_option autoImplicit false
 
+/-- User-visible projection locations (matches `UserView.userLocs` in `Liftable.Defs`). -/
+def errorOrderUserLocs : List Loc :=
+  (List.finRange 31).map Loc.gpr ++ (List.finRange 32).map Loc.z ++
+  [.nzcv, .field .SP_EL0, .field .«_PC», .pstate .EL, .field .FPCR, .field .FPSR,
+   .bBitVec_64 .TPIDR_EL0, .bBitVec_64 .TPIDRRO_EL0,
+   .bBitVec_64 .ELR_EL1, .bBitVec_64 .ELR_EL2, .bBitVec_64 .ELR_EL3,
+   .bBitVec_64 .SPSR_EL1, .bBitVec_64 .SPSR_EL2, .bBitVec_64 .SPSR_EL3]
+
 theorem see_disjoint_projection :
-    ∀ r ∈ IsaWitness.Std.Exception.Iesb.entryReadLocs ++ userLocs,
+    ∀ r ∈ IsaWitness.Std.Exception.Iesb.entryReadLocs ++ errorOrderUserLocs,
       ∀ l ∈ ([.bInt .SEE] : Footprint),
       UserView.LocAlg.overlap r l = false := by
-  unfold IsaWitness.Std.Exception.Iesb.entryReadLocs userLocs
+  unfold IsaWitness.Std.Exception.Iesb.entryReadLocs errorOrderUserLocs
   decide +kernel
 
 theorem ErrorOrder.quiet {p : Prog} (h : ErrorOrder p) (safe : p.DrawsSafe) :
-    Prog.ErrorQuiet (IsaWitness.Std.Exception.Iesb.entryReadLocs ++ userLocs) @PartTakenTerm p := by
+    Prog.ErrorQuiet (IsaWitness.Std.Exception.Iesb.entryReadLocs ++ errorOrderUserLocs)
+      @PartTakenTerm p := by
   induction p with
   | done | raise => exact True.intro
   | setRegs g fp k ih =>
