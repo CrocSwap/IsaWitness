@@ -16,6 +16,7 @@ public import IsaWitness.Forms.Export.SeeClean
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
+public import IsaWitness.ModelIface.Arch.Export.C3
 public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Arch.Export.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Export.Pmu
@@ -29,12 +30,16 @@ public import IsaWitness.ModelIface.Arch.Export.S3ReachEsb
 public import IsaWitness.ModelIface.Arch.Export.S3Straddle
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.S6
+public import IsaWitness.ModelIface.Arch.Export.SpePre
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.ModelIface.Step.Export.S3DataAbort
 public import IsaWitness.ModelIface.Step.Export.S3DcVa
+public import IsaWitness.ModelIface.Step.Export.S3ExecChain
+public import IsaWitness.ModelIface.Step.Export.S3ExecSet
 public import IsaWitness.ModelIface.Step.Export.S3MemHelpers
 public import IsaWitness.ModelIface.Step.Export.S3MemSet
 public import IsaWitness.ModelIface.Step.Export.S3PStateWrite
+public import IsaWitness.ModelIface.Step.Export.S3Prefix
 public import IsaWitness.ModelIface.Step.Export.S3ReachEsb
 public import IsaWitness.ModelIface.Step.Export.S3Straddle
 public import IsaWitness.ModelIface.Step.Export.S3SyncEnd
@@ -45,10 +50,10 @@ public import IsaWitness.ModelIface.Step.Export.SeeFramesDebugOff
 public import IsaWitness.ModelIface.Step.Export.CallNoSee
 
 /-!
-# Release.S3V2Wiring (D1005): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly from landed exports
+# Release.S3V2Wiring (D1005/D1009): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly
 
-Assembles `S3V2Top.Leaves` (19/22 closed + 1 narrowed to `CallSubDispatchers`) and
-`S3V2Top.Facts I.inventory` (11/25 closed + `seeRetryInv_of_link` down to D812 `ModelCallsNoSee`
+Assembles `S3V2Top.Leaves` (20/22 closed + 1 narrowed to `CallSubDispatchers`) and
+`S3V2Top.Facts I.inventory` (16/25 closed + `seeRetryInv_of_link` down to D812 `ModelCallsNoSee`
 + `esbRunR_callArgs` down to `EsbFormOk` + 3 narrowed to `*SubDispatchers`), exposing
 `S3V2LeavesRemaining` and `S3V2FactsRemaining` for `Release.Signed.card_of_exports`.
 -/
@@ -60,11 +65,47 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 open IsaWitness.Cycle.Proof.S3V2
 set_option autoImplicit false
 
-/-- Remaining open `S3V2Top.Leaves` obligations (2 raw fields + `CallSubDispatchers`;
-19/22 fields already closed on `rewrite`). -/
+private theorem walkFrom_reads_aligned8
+    [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+    (c : Translate.Cfg) (m : Translate.PhysMem) (va : BitVec 64) :
+    ∀ fuel level base perms, base % 8 = 0 →
+      ∀ d ∈ (c.walkFrom m va fuel level base perms).1, d % 8 = 0 := by
+  intro fuel
+  induction fuel with
+  | zero => intro level base perms _ d hd; simp [Translate.Cfg.walkFrom] at hd
+  | succ f ih =>
+    intro level base perms hbase d hd
+    unfold Translate.Cfg.walkFrom at hd
+    dsimp only at hd
+    split at hd
+    · simp at hd
+    · simp only [List.mem_cons] at hd
+      rcases hd with rfl | hd
+      · exact hAS.descAddr_aligned c level base va hbase
+      · split at hd
+        · simp at hd
+        · split at hd
+          · exact ih _ _ _ (hAS.nextTable_aligned c _) d hd
+          · split at hd
+            · repeat' (split at hd <;> try simp at hd)
+              all_goals simp at hd
+            · simp at hd
+
+private theorem translate_reads_aligned8
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+    [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    (c : Translate.Cfg) (m : Translate.PhysMem) (acc : Translate.Access) (va : BitVec 64) :
+    ∀ d ∈ (Translate.translate c m acc va).reads, d % 8 = 0 := by
+  by_cases hc : (c.epd || c.vaOutOfRange acc va || c.e0pd) = true
+  · unfold Translate.translate; simp [hc]
+  · rw [hPW.translate_reads c m acc va hc]
+    exact walkFrom_reads_aligned8 c m va 4 _ _ _ (hAS.tableBase0_aligned c)
+
+/-- Remaining open `S3V2Top.Leaves` obligations (1 raw field + `CallSubDispatchers`;
+20/22 fields already closed on `rewrite`). -/
 class S3V2LeavesRemaining : Prop where
   callSub : S3V2CallDispatch.CallSubDispatchers
-  prog_runOK_execInvTS_sets : S3V2F.prog_runOK_execInvTS_sets
   timedWait_runOK2_el3 : S3V2F.timedWait_runOK2_el3
 
 /-- Assembles `S3V2Top.Leaves` from landed exports + `S3V2LeavesRemaining`. -/
@@ -79,7 +120,8 @@ theorem s3V2Leaves_of_remaining
       IsaWitness.Export.S6.s6_exceptionEntry
     call_runOK2_of_gaps_writeV2 :=
       IsaWitness.Export.S3CallDispatch.call_runOK2_of_gaps_writeV2 h.callSub
-    prog_runOK_execInvTS_sets := h.prog_runOK_execInvTS_sets
+    prog_runOK_execInvTS_sets :=
+      IsaWitness.Export.S3.prog_runOK_execInvTS_sets IsaWitness.Export.C2.cfgAtControlLocal
     el3Traps_of_gapFp := IsaWitness.Export.S3StageB.el3Traps_of_gapFp
     hintEsbCall_runOK2 := IsaWitness.Export.S3StageB.hintEsbCall_runOK2
     esbFacts_of_runR := IsaWitness.Export.S3StageB.esbFacts_of_runR
@@ -101,23 +143,18 @@ theorem s3V2Leaves_of_remaining
     undefined_entryV2 := IsaWitness.Export.S3V2Surge.undefined_entryV2
   }
 
-/-- Remaining open `S3V2Top.Facts canon` obligations (9 raw fields + `esbFormOk` + `dcTranslate` +
-`ModelCallsNoSee` D812 + 3 sub-dispatcher bundles; 11/25 fields closed on `rewrite`). -/
+/-- Remaining open `S3V2Top.Facts canon` obligations (4 raw fields + `esbFormOk` + `dcTranslate` +
+`ModelCallsNoSee` D812 + 3 sub-dispatcher bundles; 16/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
   census_enc_v2 : S3PartTakenCensusV2.S3V2F.census_enc_v2 canon
   dcLeavesResV2_proved : S3V2F.dcLeavesResV2_proved canon
   esbFormOk : EsbRunR.EsbFormOk canon
-  reachExec_execInv : S3V2F.reachExec_execInv canon
-  s3_partReadyExec : S3V2F.s3_partReadyExec canon
   otherCallsSub : OtherCalls.OtherCallsSubDispatchers canon
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
-  memPremises_reachExec : S3V2F.memPremises_reachExec canon
   dcTranslate : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open
   modelCallsNoSee : IsaWitness.Export.CallNoSee.ModelCallsNoSee
   sysCallsSub : SysCalls.SysCallsSubDispatchers canon
   userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
-  s3_partMid : S3V2F.s3_partMid canon
-  s3_partPrefix : S3V2F.s3_partPrefix canon
   s3_partSeeRetryV2_proved : SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon
 
 private theorem formsNoSee_to_cycle {p : Prog}
@@ -182,52 +219,71 @@ theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop}
     (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData)
     [IsaWitness.ModelIface.Step.StepFacts]
     [h : S3V2FactsRemaining I.inventory] :
-    IsaWitness.Cycle.Proof.S3V2Top.Facts I.inventory := {
-  zva_sysLeafOK := by
-    haveI := IsaWitness.Export.S6.spePostFacts
-    haveI := IsaWitness.ModelIface.Step.Export.S3DcVa.facts
-    haveI := IsaWitness.ModelIface.Step.Export.S3Zva.facts
-    exact fun {W sX} => IsaWitness.Export.S3StageB.zva_sysLeafOK
-      IsaWitness.Export.S6.s6_exceptionEntry h.reachExec_execInv
-  census_enc_v2 := h.census_enc_v2
-  dcLeavesResV2_proved := h.dcLeavesResV2_proved
-  drawsSafe_s3_free := IsaWitness.Export.S3.drawsSafe_of_instance I
-  framesOk_s3_free := IsaWitness.Export.S3.framesOk_of_instance I
-  failDsbTransaction_gap := IsaWitness.Export.S3StageB.failDsbTransaction_gap
-  esbRunR_callArgs := IsaWitness.Export.S3StageB.esbRunR_callArgs
-    IsaWitness.Export.S4.s4_fetchInstr h.esbFormOk
-  cfgScope_sX := IsaWitness.Export.S3StageB.cfgScope_sX
-  cfgScope_of_gap := IsaWitness.Export.S3StageB.cfgScope_of_gap
-  reachExec_execInv := h.reachExec_execInv
-  s3_partReadyExec := h.s3_partReadyExec
-  memAtomicArgs_of_gapCtx :=
-    haveI := h.dcTranslate
-    IsaWitness.Export.S3AtomicArgs.memAtomicArgs_of_gapCtx
-      h.memPremises_reachExec h.reachExec_execInv
-  otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory h.otherCallsSub
-  sysRegDispatchClosedPt357_proved := h.sysRegDispatchClosedPt357_proved
-  sysRegCallsT357_of_closedPt := IsaWitness.Export.S3StageB.sysRegCallsT357_of_closedPt
-  memPremises_reachExec := h.memPremises_reachExec
-  seeRetryInv_of_link :=
-    IsaWitness.Export.S3SeeRetryInv.seeRetryInv_of_link I.inventory
-      IsaWitness.Export.C2.cfgAtControlLocal
-      ⟨IsaWitness.Export.SeeFramesDebugOff.see_frames_keeps_debugOff⟩
-      ⟨IsaWitness.Export.CallNoSee.primNoSee_call h.modelCallsNoSee⟩
-      (canonSeeClean_of_fullData I hdata)
-  sysCalls_gap := IsaWitness.Export.S3SysCalls.sysCalls_gap I.inventory h.sysCallsSub
-  sysCallsT_of_writePState := IsaWitness.Export.S3StageB.sysCallsT_of_writePState
-  userSysCallsT_gap :=
-    IsaWitness.Export.S3UserSysCallsT.userSysCallsT_gap I.inventory
-      IsaWitness.Export.S3StageB.hintEsbCall_runOK2 h.userSysCallsTSub
-  s3_partInterrupt := by
-    haveI := IsaWitness.Export.S6.spePostFacts
-    exact IsaWitness.Export.S3Interrupt.s3_partInterrupt
-  s3_partMid := h.s3_partMid
-  s3_partPrefix := h.s3_partPrefix
-  s3_partFetch := by
-    haveI := IsaWitness.Export.S6.spePostFacts
-    exact IsaWitness.Export.S3Fetch.s3_partFetch
-  s3_partSeeRetryV2_proved := h.s3_partSeeRetryV2_proved
-}
+    IsaWitness.Cycle.Proof.S3V2Top.Facts I.inventory := by
+  haveI : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.SpePre.Facts := by
+    let hO : IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts :=
+      inferInstance
+    exact ⟨hO.spePre_quiet⟩
+  haveI := IsaWitness.Export.S6.spePostFacts
+  haveI := IsaWitness.ModelIface.Step.Export.S3DcVa.facts
+  haveI := IsaWitness.ModelIface.Step.Export.S3Zva.facts
+  let hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
+      (Translate.translate c mem acc va).alts.length = 1 :=
+    IsaWitness.ModelIface.Arch.S3Fetch.Facts.singleAlt
+  let hReachInv : S3V2F.reachExec_execInv I.inventory :=
+    IsaWitness.Export.S3.reachExec_execInv I.inventory
+      IsaWitness.Export.C2.cfgAtControlLocal hSA
+      IsaWitness.Export.C3.walkUpdateIsFlags
+      IsaWitness.Export.C3.cfgAtSharedWalkControls
+      translate_reads_aligned8
+      IsaWitness.Export.S4.s4_fetchInstr
+  let hMemPrem : S3V2F.memPremises_reachExec I.inventory :=
+    IsaWitness.Export.S3.memPremises_reachExec I.inventory
+      IsaWitness.Export.C2.cfgAtControlLocal hSA
+      IsaWitness.Export.S4.s4_fetchInstr
+  exact {
+    zva_sysLeafOK := fun {W sX} => IsaWitness.Export.S3StageB.zva_sysLeafOK
+      IsaWitness.Export.S6.s6_exceptionEntry hReachInv
+    census_enc_v2 := h.census_enc_v2
+    dcLeavesResV2_proved := h.dcLeavesResV2_proved
+    drawsSafe_s3_free := IsaWitness.Export.S3.drawsSafe_of_instance I
+    framesOk_s3_free := IsaWitness.Export.S3.framesOk_of_instance I
+    failDsbTransaction_gap := IsaWitness.Export.S3StageB.failDsbTransaction_gap
+    esbRunR_callArgs := IsaWitness.Export.S3StageB.esbRunR_callArgs
+      IsaWitness.Export.S4.s4_fetchInstr h.esbFormOk
+    cfgScope_sX := IsaWitness.Export.S3StageB.cfgScope_sX
+    cfgScope_of_gap := IsaWitness.Export.S3StageB.cfgScope_of_gap
+    reachExec_execInv := hReachInv
+    s3_partReadyExec :=
+      IsaWitness.Export.S3.s3_partReadyExec I.inventory
+        IsaWitness.Export.C2.cfgAtControlLocal hSA
+        IsaWitness.Export.S4.s4_fetchInstr
+    memAtomicArgs_of_gapCtx :=
+      haveI := h.dcTranslate
+      IsaWitness.Export.S3AtomicArgs.memAtomicArgs_of_gapCtx hMemPrem hReachInv
+    otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory h.otherCallsSub
+    sysRegDispatchClosedPt357_proved := h.sysRegDispatchClosedPt357_proved
+    sysRegCallsT357_of_closedPt := IsaWitness.Export.S3StageB.sysRegCallsT357_of_closedPt
+    memPremises_reachExec := hMemPrem
+    seeRetryInv_of_link :=
+      IsaWitness.Export.S3SeeRetryInv.seeRetryInv_of_link I.inventory
+        IsaWitness.Export.C2.cfgAtControlLocal
+        ⟨IsaWitness.Export.SeeFramesDebugOff.see_frames_keeps_debugOff⟩
+        ⟨IsaWitness.Export.CallNoSee.primNoSee_call h.modelCallsNoSee⟩
+        (canonSeeClean_of_fullData I hdata)
+    sysCalls_gap := IsaWitness.Export.S3SysCalls.sysCalls_gap I.inventory h.sysCallsSub
+    sysCallsT_of_writePState := IsaWitness.Export.S3StageB.sysCallsT_of_writePState
+    userSysCallsT_gap :=
+      IsaWitness.Export.S3UserSysCallsT.userSysCallsT_gap I.inventory
+        IsaWitness.Export.S3StageB.hintEsbCall_runOK2 h.userSysCallsTSub
+    s3_partInterrupt := IsaWitness.Export.S3Interrupt.s3_partInterrupt
+    s3_partMid :=
+      IsaWitness.Export.S3.s3_partMid I.inventory
+        IsaWitness.Export.C2.cfgAtControlLocal hSA
+        IsaWitness.Export.S4.s4_fetchInstr
+    s3_partPrefix := IsaWitness.Export.S3.s3_partPrefix I.inventory
+    s3_partFetch := IsaWitness.Export.S3Fetch.s3_partFetch
+    s3_partSeeRetryV2_proved := h.s3_partSeeRetryV2_proved
+  }
 
 end IsaWitness.Release
