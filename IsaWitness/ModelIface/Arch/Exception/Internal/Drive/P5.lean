@@ -10,7 +10,6 @@ public import ArmFull
 public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
 public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
 public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P4
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
