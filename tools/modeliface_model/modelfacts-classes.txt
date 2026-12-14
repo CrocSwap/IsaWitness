@@ -1,5 +1,6 @@
 IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts
 IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts
+IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts
 IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.AddSubShift.Core.Lemmas.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Branch.GcsPlan.Hcrx.Facts
@@ -17,15 +18,18 @@ IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Ordered.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.PairFrames.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.RangeTransfer.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Reads.Facts
+IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Add1.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part0
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part1
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFPPairFrames.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructure.Facts
+IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Add1.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructureLane.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Sequence.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Single.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.WbDecode.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts
+IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Add1.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescEL0.Facts
@@ -33,6 +37,7 @@ IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Atomic.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Exclusive.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.GcsPush.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MemStep.Facts
+IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamASIMD.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.RangeFold.Facts
@@ -41,6 +46,7 @@ IsaWitness.ModelIface.ModelFacts.Kit.ScalarFP.EffectBounds.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SimdLength.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SimdLengthQuery.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Facts
+IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Add1.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SimdVectorStore.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SveAccess.Trap.Facts
 IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts

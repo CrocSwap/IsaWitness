@@ -87,6 +87,7 @@ IsaWitness.Std.Kit.Memory.Internal.Atomic	IsaWitness.ModelIface.Core.Interface.M
 IsaWitness.Std.Kit.Memory.Internal.Exclusive	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Exclusive
 IsaWitness.Std.Kit.Memory.Internal.GcsPush	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
 IsaWitness.Std.Kit.Memory.Internal.MemStep	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+IsaWitness.Std.Kit.Memory.Internal.MpamASIMD	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamASIMD
 IsaWitness.Std.Kit.Memory.Internal.MpamEL0	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
 IsaWitness.Std.Kit.Memory.Internal.Security	IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
 IsaWitness.Std.Kit.Pilot.BitFieldSummary	IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
@@ -154,7 +155,6 @@ IsaWitness.Std.Model.BtiStep.Defs	IsaWitness.ModelIface.Core.Interface.ModelDefs
 IsaWitness.Std.Model.Choice.Defs.DeadDraw	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw,IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
 IsaWitness.Std.Model.Closure.CS	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CS
 IsaWitness.Std.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CSKeep
-IsaWitness.Std.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 IsaWitness.Std.Model.Closure.Core.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 IsaWitness.Std.Model.Closure.RL	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
 IsaWitness.Std.Model.Closure.UserOnly.Contracts	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts

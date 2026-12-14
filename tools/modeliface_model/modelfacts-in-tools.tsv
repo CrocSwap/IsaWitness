@@ -6,7 +6,6 @@ IsaWitness.Std.DeadDraw.mono	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice
 IsaWitness.Std.DeadDraw.pure	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
 IsaWitness.Std.DeadDraw.readReg	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
 IsaWitness.Std.DeadDraw.throw	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
-IsaWitness.Std.Kit.Closure.jpG	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 IsaWitness.Std.Kit.Core.ObservationFrame.bind_preserves	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 IsaWitness.Std.Kit.Core.ObservationFrame.dite_preserves	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 IsaWitness.Std.Kit.Core.ObservationFrame.except_bind_preserves	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame

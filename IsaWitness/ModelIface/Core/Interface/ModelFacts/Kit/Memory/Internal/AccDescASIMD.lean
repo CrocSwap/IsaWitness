@@ -40,3 +40,18 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.F
         (k (accASIMD0 memop nontemporal tagchecked (adDraw s) s.regs)).run
           (skipState (accVectorSites s.regs) (bumpState 769 s))
 end IsaWitness.Std.Mem
+
+namespace IsaWitness.Std.Mem
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull
+open ArmFull.Functions
+open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.MemStep
+set_option autoImplicit false in
+/-- Facts restated from `Core.P.Kit.Memory.Internal.AccDescASIMD` (verbatim statements). -/
+class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Add1.Facts :
+    Prop where
+  createAccDescASIMD_run : ∀ (memop : MemOp) (nontemporal tagchecked : Bool) (s : State) (ready :
+      MemReady s),
+      CreateAccDescASIMD memop nontemporal tagchecked s =
+        .ok (accASIMD0 memop nontemporal tagchecked (adDraw s) s.regs)
+          (skipState (accVectorSites s.regs) (bumpState 769 s))
+end IsaWitness.Std.Mem
