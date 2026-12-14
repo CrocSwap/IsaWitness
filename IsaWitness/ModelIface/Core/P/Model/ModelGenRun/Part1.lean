@@ -22,10 +22,12 @@ namespace IsaWitness.Std
 
 theorem ModelGen.«run_AccessDescriptor» : ModelGen.run .«AccessDescriptor» = fun l =>
     undefined_AccessDescriptor l () := rfl
-theorem ModelGen.«ty_AccessDescriptor» : ModelGen.ty .«AccessDescriptor» = _root_.ArmFull.AccessDescriptor := rfl
+theorem ModelGen.«ty_AccessDescriptor» : ModelGen.ty .«AccessDescriptor» =
+    _root_.ArmFull.AccessDescriptor := rfl
 theorem ModelGen.«run_ExceptionRecord» : ModelGen.run .«ExceptionRecord» = fun l =>
     undefined_ExceptionRecord l () := rfl
-theorem ModelGen.«ty_ExceptionRecord» : ModelGen.ty .«ExceptionRecord» = _root_.ArmFull.ExceptionRecord := rfl
+theorem ModelGen.«ty_ExceptionRecord» : ModelGen.ty .«ExceptionRecord» =
+    _root_.ArmFull.ExceptionRecord := rfl
 theorem ModelGen.«run_FPType» : ModelGen.run .«FPType» = fun l =>
     undefined_FPType l () := rfl
 theorem ModelGen.«ty_FPType» : ModelGen.ty .«FPType» = _root_.ArmFull.FPType := rfl

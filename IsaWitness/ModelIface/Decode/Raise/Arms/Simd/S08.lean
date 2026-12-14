@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Decode.Raise.Ctx
-public import IsaWitness.ModelIface.Decode.Interface.SimdSegments.S08
+public import IsaWitness.ModelIface.Decode.Internal.SimdSegments.S08
 public import IsaWitness.ModelIface.Decode.Raise.R24
 
 /-! S7c: every clause of `IsaWitness.ModelIface.Decode.SimdSegments.S08`

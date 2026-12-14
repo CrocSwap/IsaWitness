@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Decode.Raise.Ctx
-public import IsaWitness.ModelIface.Decode.Interface.LdstSegments.S07
+public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S07
 public import IsaWitness.ModelIface.Decode.Raise.R22
 public import IsaWitness.ModelIface.Decode.Raise.R23
 public import IsaWitness.ModelIface.Decode.Raise.Special
