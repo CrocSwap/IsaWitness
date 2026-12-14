@@ -33,24 +33,30 @@ public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftLong
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithDotForms
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMatRecipForms
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorLogicalFmovUshl
+public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms
+public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms
+public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms
 
 /-!
 # `IsaWitness.ModelIface.Decode.Export.FormsStepSimd` (D934 / D937 / D969)
 
 Exports `FormData.Step` equations for the SIMD/FP half of `Forms.Open.step` (`ct-1`).
-Current coverage (175/203 ct-1 share):
+Current coverage (196/196 ct-1 share COMPLETE):
 - `VectorLogical` (15/15 COMPLETE): `And`, `BicReg`, `Orn`, `OrrReg`, `Bif`, `Bit`, `Bsl`, `Eor`,
   `Not`, `BicImm`, `OrrImm`, `Mvni`, `Movi`, `FmovHalf`, `FmovImm`.
 - `VectorPermute` (7/7 COMPLETE): `Ext`, `Trn1`, `Trn2`, `Uzp1`, `Uzp2`, `Zip1`, `Zip2`.
 - `VectorTransfer` (9/9 COMPLETE): `DupScalar`, `DupVector`, `DupGeneral`, `InsVector`,
   `InsGeneral`, `Smov`, `Umov`, `Tbl`, `Tbx`.
-- `VectorArithmetic` (144):
+- `VectorArithmetic` non-saturating (144/144 COMPLETE):
   - Wrapping (8), register compare (12), zero compare (10), extrema/abs-diff (12),
     halving & pairwise add (7), disparate widening (12), immediate right shifts scalar+vector (16),
     rev16/32/64 (3), cls/clz/cnt (3), saddlv/uaddlv/saddlp/uaddlp/sadalp/uadalp (6),
     shll/xtn/addhn/raddhn/subhn/rsubhn (6), smaxv/sminv/umaxv/uminv (4), rbit/addpScalar/addv (3),
     non-saturating multiply vec+elt (19), shl/sli/sri scalar+vec (6), shrn/rshrn/sshll/ushll (4),
     sdot/udot/sudot/usdot (7), smmla/ummla/usmmla/urecpe/ursqrte (5), ushl vec (1).
+- `SimdFp*` Load/Store (21/21 COMPLETE):
+  - `SimdFpLiteral` (1), `SimdFpOrdered` (2), `SimdFpRegister` (2), `SimdFpUnsigned` (2),
+    `SimdFpImmediate` (6), `SimdFpPair` (8).
 -/
 
 @[expose] public noncomputable section
@@ -170,5 +176,48 @@ export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMatRecipForms (
 
 export IsaWitness.ModelIface.Decode.FormsStep.VectorLogicalFmovUshl (
   step_fmov_half step_fmov_imm step_ushl_vec)
+
+abbrev step_simdfp_literal :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Literal.step
+abbrev step_simdfp_ldapur :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Ordered.Ldapur.step
+abbrev step_simdfp_stlur :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Ordered.Stlur.step
+abbrev step_simdfp_ldr_reg :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Register.Ldr.step
+abbrev step_simdfp_str_reg :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Register.Str.step
+abbrev step_simdfp_ldr_unsigned :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Unsigned.Ldr.step
+abbrev step_simdfp_str_unsigned :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpSingleForms.Unsigned.Str.step
+abbrev step_simdfp_ldr_post :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.LdrPost.step
+abbrev step_simdfp_ldr_pre :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.LdrPre.step
+abbrev step_simdfp_ldur :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.Ldur.step
+abbrev step_simdfp_str_post :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.StrPost.step
+abbrev step_simdfp_str_pre :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.StrPre.step
+abbrev step_simdfp_stur :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpImmediateForms.Stur.step
+abbrev step_simdfp_ldnp :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.Ldnp.step
+abbrev step_simdfp_ldp_post :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.LdpPost.step
+abbrev step_simdfp_ldp_pre :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.LdpPre.step
+abbrev step_simdfp_ldp_offset :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.LdpOffset.step
+abbrev step_simdfp_stnp :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.Stnp.step
+abbrev step_simdfp_stp_post :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.StpPost.step
+abbrev step_simdfp_stp_pre :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.StpPre.step
+abbrev step_simdfp_stp_offset :=
+  @IsaWitness.ModelIface.Decode.FormsStep.SimdFpPairForms.StpOffset.step
 
 end IsaWitness.Export.FormsStepSimd
