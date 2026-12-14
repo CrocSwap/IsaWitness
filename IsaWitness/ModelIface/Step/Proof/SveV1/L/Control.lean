@@ -23,22 +23,25 @@ private theorem noTagControlL [IsaWitness.ModelIface.Step.StepFacts] {s : State}
   simp only [Bool.false_and]
   rfl
 
-theorem loadSingleControl [IsaWitness.ModelIface.Step.StepFacts]
-    (P : State → Prop) {x s : State} {va : BitVec 64} {acc : AccessDescriptor}
+theorem loadSingleControlLog [IsaWitness.ModelIface.Step.StepFacts]
+    (P : State → Prop) (log : Prop) {x s : State} {va : BitVec 64} {acc : AccessDescriptor}
     (exec : ExecW x s) (kind : acc.acctype = .AccessType_SVE)
     (lse : featureAt s.regs .FEAT_LSE2 = true)
     (mte : featureAt s.regs .FEAT_MTE2 = false)
     (spe : Register.SPESampleInFlight.get s.regs = false)
     (walk : ∀ u : State, u.regs = s.regs → u.mem = s.mem →
       ∃ ad m, AArch64_TranslateAddress va acc true 1 u = .ok ad m ∧
-        m.regs = s.regs ∧ (∀ t : State, t.regs = s.regs → t.mem = m.mem → P t) ∧
+        (log → EventsPrefix u m) ∧ m.regs = s.regs ∧
+        (∀ t : State, t.regs = s.regs → t.mem = m.mem → P t) ∧
         (IsFault ad = true → Exception.TranslationFaultShape ad.fault ∧ ad.fault.access = acc) ∧
         (IsFault ad = false →
           Translate.isMMIO ad.paddress.address.toNat = false ∧
           ∃ v, m.mem.get? ad.paddress.address.toNat = some v)) :
-    (∃ v t, AArch64_MemSingle_read__1 va 1 acc true false s = .ok v t ∧ P t) ∨
+    (∃ v t, AArch64_MemSingle_read__1 va 1 acc true false s = .ok v t ∧
+      (log → EventsPrefix s t) ∧ P t) ∨
     (∃ t, AArch64_MemSingle_read__1 va 1 acc true false s =
-      .error (.User (.Error_ExceptionTaken ())) t ∧ SveAbortTrace va acc s.regs t ∧
+      .error (.User (.Error_ExceptionTaken ())) t ∧ (log → EventsPrefix s t) ∧
+      SveAbortTrace va acc s.regs t ∧
       Register.SPESampleInFlight.get t.regs = false) := by
   unfold AArch64_MemSingle_read__1
   have sizeOk : ArmFull.assert
@@ -65,7 +68,9 @@ theorem loadSingleControl [IsaWitness.ModelIface.Step.StepFacts]
     rfl
   erw [bind_okS gate]
   have tag := noTagControlL (s := u) acc (fr.1 ▸ mte)
-  obtain ⟨ad, m, tr, rm, retainL, fault, good⟩ := walk u fr.1 fr.2.1
+  obtain ⟨ad, m, tr, preLog, rm, retainL, fault, good⟩ := walk u fr.1 fr.2.1
+  have mid (h : log) : EventsPrefix s m :=
+    (EventsPrefix.of_eq fr.2.2.1).trans (preLog h)
   erw [bind_okS tag]
   simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
   erw [bind_okS tr]
@@ -94,13 +99,46 @@ theorem loadSingleControl [IsaWitness.ModelIface.Step.StepFacts]
     have phys := physicalLoad ad acc none z v kind off
       (by rw [fz.2.1, fy.2.1, fw.2.1]; exact backed)
     rw [bind_okS phys]
-    exact Or.inl ⟨v, _, rfl, retainL _ (fz.1.trans (fy.1.trans (fw.1.trans rm)))
+    refine Or.inl ⟨v, _, rfl, ?_, retainL _ (fz.1.trans (fy.1.trans (fw.1.trans rm)))
       (fz.2.1.trans (fy.2.1.trans fw.2.1))⟩
+    intro h
+    have pre : EventsPrefix s z := (mid h).trans (EventsPrefix.of_eq
+      (fz.2.2.1.trans (fy.2.2.1.trans fw.2.2.1)))
+    exact pre.trans (EventsPrefix.of_append (δ := [(byteAt ad acc v false).logged]) (by simp))
   · obtain ⟨shape, access⟩ := fault f
-    obtain ⟨last, abort, _, _, trace, idle⟩ :=
+    obtain ⟨last, abort, events, _, trace, idle⟩ :=
       byteAbortEntry (va := va) exec kind rm shape access
     right
-    refine ⟨last, ?_, trace, idle⟩
+    have ep (h : log) : EventsPrefix s last :=
+      (mid h).trans (EventsPrefix.of_append (δ := [.takeException (some ad.fault)])
+        (by simp [events]))
+    refine ⟨last, ?_, ep, trace, idle⟩
     simp only [↓reduceIte, bind, EStateM.bind, abort]
+
+theorem loadSingleControl [IsaWitness.ModelIface.Step.StepFacts]
+    (P : State → Prop) {x s : State} {va : BitVec 64} {acc : AccessDescriptor}
+    (exec : ExecW x s) (kind : acc.acctype = .AccessType_SVE)
+    (lse : featureAt s.regs .FEAT_LSE2 = true)
+    (mte : featureAt s.regs .FEAT_MTE2 = false)
+    (spe : Register.SPESampleInFlight.get s.regs = false)
+    (walk : ∀ u : State, u.regs = s.regs → u.mem = s.mem →
+      ∃ ad m, AArch64_TranslateAddress va acc true 1 u = .ok ad m ∧
+        m.regs = s.regs ∧ (∀ t : State, t.regs = s.regs → t.mem = m.mem → P t) ∧
+        (IsFault ad = true → Exception.TranslationFaultShape ad.fault ∧ ad.fault.access = acc) ∧
+        (IsFault ad = false →
+          Translate.isMMIO ad.paddress.address.toNat = false ∧
+          ∃ v, m.mem.get? ad.paddress.address.toNat = some v)) :
+    (∃ v t, AArch64_MemSingle_read__1 va 1 acc true false s = .ok v t ∧ P t) ∨
+    (∃ t, AArch64_MemSingle_read__1 va 1 acc true false s =
+      .error (.User (.Error_ExceptionTaken ())) t ∧ SveAbortTrace va acc s.regs t ∧
+      Register.SPESampleInFlight.get t.regs = false) := by
+  have walk' := fun u hr hm => walk u hr hm
+  have result := loadSingleControlLog (va := va) P False exec kind lse mte spe (by
+    intro u hr hm
+    obtain ⟨ad, m, tr, post⟩ := walk' u hr hm
+    exact ⟨ad, m, tr, False.elim, post⟩)
+  rcases result with ⟨v, t, ok, _, pass⟩ | ⟨t, bad, _, rest⟩
+  · exact .inl ⟨v, t, ok, pass⟩
+  · exact .inr ⟨t, bad, rest⟩
 
 end IsaWitness.Std.SveV1

@@ -24,7 +24,9 @@ safe = "IsaWitness/Release/Export/L6SveSafe.lean"
 level="IsaWitness/Release/Export/L6SveLevel.lean"
 see="IsaWitness/Release/Export/L6SveSee.lean"
 profile="IsaWitness/Release/Export/L6SveProfile.lean"
+phys="IsaWitness/Release/Export/SveV1/B/Quiet.lean"
 entries = {
+ "SV1061": (phys,"sve_pattern_physical","","Identical physical bytes and translation update equivalence including arbitrary w."),
  "SV580": (profile,"eodProfile","","Arbitrary continuation. Branch target produces taken, disjoint from undefined or unpredictable."),
  "SV581": (profile,"checkProfile pathProfile","","GateFrame contains regs, mem, tags and events (conjunct order tags then events). Actual length and arbitrary continuation."),
  "SV701": (level,"accessLevel","","Exact access check and EL0 contradiction."),
@@ -57,6 +59,9 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
     except subprocess.CalledProcessError: old = {}
     module = decl = new = deps = sha = probe = ""
     reason, status = row["task"], "OPEN"
+    if i in ("SV777","SV784"):
+        status="RETIRED-MODEL"
+        reason="D1219. State.tags is Unit, so equality holds for every state pair."
     if i in entries:
         module,names,deps,reason = entries[i]
         props = statements(Path(module).read_text())
@@ -79,6 +84,10 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             if i=="SV681":
                 reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
 
+        elif module==phys:
+            sha="a3718539a2"
+            status,deps="PROVED","none beyond original row"
+            probe="std axioms, 1.500 A725-s"
         elif module==profile:
             sha = "2a65ade373"
             status, deps = "PROVED","none beyond original row"
