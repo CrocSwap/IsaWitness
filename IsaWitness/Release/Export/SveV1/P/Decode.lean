@@ -14,13 +14,15 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 2000000
 
-theorem registerDecode {real : Type} [SailReal real] {k : DeltaKey}
+theorem registerDispatch {real : Type} [SailReal real] {k : DeltaKey}
     (p : Program k) (step : Step p) (body : Bool → p.Fields → Prog)
     (casesEq : p.cases = IsaWitness.Forms.Impl.EodCases.cases body k.desc.see [])
     (x : p.Fields) (s : State) (ready : Ready k s) (phase : CycleExecReady s)
     (enc : ThisInstrA64 s.regs) (matched : MatchesChipFull gb10 s.regs)
     (exit : ∀ b t, ReadyBtiStep.ExecutionConfig t.regs → CycleExecReady t →
       ThisInstrA64 t.regs → MatchesChipFull gb10 t.regs → RegisterExit ((body b x).run t)) :
+    (__DecodeExecute (real := real) .__A64 (p.encode x) : SailM Unit) s =
+      (__DecodeA64 (real := real) s.regs._PC.toNat (p.encode x) : SailM Unit) s ∧
     RegisterExit ((__DecodeExecute (real := real) .__A64 (p.encode x) : SailM Unit) s) := by
   haveI := stepSupplier
   let t : State := {s with regs := Register.SEE.set k.desc.see s.regs}
@@ -43,13 +45,23 @@ theorem registerDecode {real : Type} [SailReal real] {k : DeltaKey}
   have post := exit b t cfg
     (IsaWitness.ModelIface.Step.S3Undef.Facts.see_ready k.desc.see phase) enc matched
   rw [decodeNoRetry _ s phase, run]
-  · exact post
+  · exact ⟨rfl, post⟩
   · intro e u err
     rw [run] at err
     cases post with
     | normal _ h _ => rw [h] at err; cases err
     | undef _ h _ => rw [h] at err; cases err; exact .inl rfl
     | taken _ h _ => rw [h] at err; cases err; exact .inr rfl
+
+theorem registerDecode {real : Type} [SailReal real] {k : DeltaKey}
+    (p : Program k) (step : Step p) (body : Bool → p.Fields → Prog)
+    (casesEq : p.cases = IsaWitness.Forms.Impl.EodCases.cases body k.desc.see [])
+    (x : p.Fields) (s : State) (ready : Ready k s) (phase : CycleExecReady s)
+    (enc : ThisInstrA64 s.regs) (matched : MatchesChipFull gb10 s.regs)
+    (exit : ∀ b t, ReadyBtiStep.ExecutionConfig t.regs → CycleExecReady t →
+      ThisInstrA64 t.regs → MatchesChipFull gb10 t.regs → RegisterExit ((body b x).run t)) :
+    RegisterExit ((__DecodeExecute (real := real) .__A64 (p.encode x) : SailM Unit) s) := by
+  exact (registerDispatch (real := real) p step body casesEq x s ready phase enc matched exit).2
 
 theorem cntbDecodeExit {real : Type} [SailReal real] (x : Cntb.Fields) (s : State)
     (ready : Ready .cntb s) (phase : CycleExecReady s)

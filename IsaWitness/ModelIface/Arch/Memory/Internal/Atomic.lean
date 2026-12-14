@@ -272,15 +272,19 @@ private theorem finishPlan {n : Nat} {s u t : State} {c : Cfg} {va : BitVec 64} 
 The specification preserves the chosen translation leaf update even when a compare suppresses the
 write. -/
 -- CORE: the atomic byte relation composes one translation, the data read, and the optional write.
-def AccessPath {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
+def PathAt (aligned : Bool) {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
     (cmp operand : BitVec (8*n)) (s : State) (old : BitVec (8*n)) (t : State) : Prop :=
   ∃ q u d r e ad request status,
-    Frame s q ∧ AArch64_TranslateAddress va acc true request q = .ok ad u ∧
+    Frame s q ∧ AArch64_TranslateAddress va acc aligned request q = .ok ad u ∧
     IsFault ad = false ∧ d.events = u.events ∧
     PhysMemRead ad n acc none d = .ok (status, old) r ∧ e.events = r.events ∧
     WritePath acc.modop ad acc cmp operand e old t
 
-theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
+abbrev AccessPath {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
+    (cmp operand : BitVec (8*n)) (s : State) (old : BitVec (8*n)) (t : State) : Prop :=
+  PathAt true va acc cmp operand s old t
+
+theorem memAtomic_guarded {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
     Nat}
     (compare operand : BitVec (8 * n)) (I : InScope s va acc c)
     (gpr : acc.acctype = .AccessType_GPR) (atomic : acc.atomicop = true)
@@ -288,27 +292,33 @@ theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c 
     (noStoreOnly : featureAt s.regs .FEAT_MTE_STORE_ONLY = false)
     (littleEndian : LdstKit.bigEnd s.regs = false)
     (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
-    (aligned : IsAligned__1 va (n : Int) = true)
-    (chunks : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
+    (guard : ∀ q, Frame s q →
+      Runs (if !IsAligned__1 va n then AArch64_UnalignedAccessFaults acc va n else pure false)
+        q (fun b z => b = false ∧ Frame q z))
+    (chunks : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va (n : Int))) va).alts,
       ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
         DataChunk (applyUpdate c.ee s.mem alt.update) pa n) :
     Runs (MemAtomic va compare operand acc) s (fun v t =>
-      AtomicPost c va acc compare operand s v t ∧ AccessPath va acc compare operand s v t) := by
+      ((IsAligned__1 va (n : Int)) = true → AtomicPost c va acc compare operand s v t) ∧
+      PathAt (IsAligned__1 va (n : Int)) va acc compare operand s v t) := by
   unfold MemAtomic
   simp only [narrowWord]
   refine Runs.bind (Runs.assert atomic ?_)
   refine Runs.bind (Runs.assert (by rcases size with rfl | rfl | rfl | rfl | rfl <;> rfl) ?_)
   refine Runs.bind (Runs.frameOk (deadWord 1654 (8 * n)) fun _ p f1 => ?_)
-  refine Runs.bind (Runs.frameOk (deadWord 1655 (8 * n)) fun _ q' f2 => ?_)
-  have f := f1.trans f2
-  have mq : featureAt q'.regs .FEAT_MTE2 = false := f.1 ▸ noMte
-  simp only [aligned, Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure_bind]
+  refine Runs.bind (Runs.frameOk (deadWord 1655 (8 * n)) fun _ q f2 => ?_)
+  have first := f1.trans f2
+  have mq : featureAt q.regs .FEAT_MTE2 = false := first.1 ▸ noMte
   refine Runs.bind (Runs.bind (Runs.ofOk (v := false)
     (by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, mq]) (Runs.pure ?_)))
   simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte, pure_bind]
+  refine Runs.bind ((guard q first).mono fun b q' ⟨hb,f3⟩ => ?_)
+  subst b
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  have f := first.trans f3
   have J : InScope q' va acc c := inScope_same_regs_mem I f.1 f.2.1
   have hm : memOf q' = memOf s := by unfold memOf; rw [f.2.1]
-  refine Runs.bind ((recorded (translateAddress J (Or.inl gpr) true _)).mono
+  refine Runs.bind ((recorded (translateAddress J (Or.inl gpr) (IsAligned__1 va (n : Int)) _)).mono
     fun ad u ⟨translation, h⟩ => ?_)
   obtain ⟨alt, member, walkEvents, agree, walk, walkAccesses⟩ := h
   simp only [hm] at member walkAccesses
@@ -316,13 +326,14 @@ theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c 
   rw [okay] at agree
   obtain ⟨_, fault, physical, _, _⟩ := agree
   have good : IsFault ad = false := by unfold IsFault; rw [fault]; rfl
-  have start : leafBase acc (translate c (memOf q') (accessOf acc true) va) q' = q' := by
+  have start : leafBase acc (translate c (memOf q') (accessOf acc (IsAligned__1 va (n : Int))) va)
+    q' = q' := by
     unfold leafBase
     split
     · exact regsAt_data (by rw [gpr]; rfl) _ _
     · rfl
   rw [start] at walk
-  have mu : featureAt u.regs .FEAT_MTE2 = false := walk.1 ▸ mq
+  have mu : featureAt u.regs .FEAT_MTE2 = false := (walk.1.trans f3.1) ▸ mq
   simp only [good, Bool.false_eq_true, ↓reduceIte]
   refine Runs.bind (Runs.bind (Runs.ofOk (v := false)
     (by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, mu]) (Runs.pure ?_)))
@@ -373,11 +384,42 @@ theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c 
     (eframe.2.2.2.2.2.1.trans readOutput) exEvents hm0 eEnd (dwalk.1 ▸ I.noSPE)).mono fun old t
       ⟨data, same, written⟩ => by
       rw [physical] at data
-      refine ⟨finishPlan member okay dwalk walkAccesses data, q', u, d, r, e, ad, _, read.1,
+      refine ⟨?_, q', u, d, r, e, ad, _, read.1,
         f, translation, good, fd.2.2.1, ?_, eframe.2.2.1, written⟩
+      · intro al
+        rw [al] at member walkAccesses
+        exact finishPlan member okay dwalk walkAccesses data
       rw [same]
       exact physicalRead
 
+
+theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
+    Nat}
+    (compare operand : BitVec (8 * n)) (I : InScope s va acc c)
+    (gpr : acc.acctype = .AccessType_GPR) (atomic : acc.atomicop = true)
+    (noMte : featureAt s.regs .FEAT_MTE2 = false)
+    (noStoreOnly : featureAt s.regs .FEAT_MTE_STORE_ONLY = false)
+    (littleEndian : LdstKit.bigEnd s.regs = false)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (aligned : IsAligned__1 va (n : Int) = true)
+    (chunks : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
+      ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
+        DataChunk (applyUpdate c.ee s.mem alt.update) pa n) :
+    Runs (MemAtomic va compare operand acc) s (fun v t =>
+      AtomicPost c va acc compare operand s v t ∧ AccessPath va acc compare operand s v t) := by
+  have chunks' : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+      ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
+        DataChunk (applyUpdate c.ee s.mem alt.update) pa n := by
+    rw [aligned]
+    exact chunks
+  refine (memAtomic_guarded compare operand I gpr atomic noMte noStoreOnly littleEndian size
+    ?_ chunks').mono fun v t h => ⟨h.1 aligned, ?_⟩
+  · intro q _
+    simp only [aligned, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    exact Runs.pure ⟨rfl, ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩⟩
+  · have path := h.2
+    rw [aligned] at path
+    exact path
 
 /-- The LSE atomic plan reads at the translated physical address and conditionally
 writes there. Both branches retain the single translation's leaf update. -/

@@ -28,11 +28,12 @@ variable [IsaWitness.ModelIface.Step.S3Straddle.Facts]
 variable [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
 
 
-theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n : Nat}
+theorem atomic_events_at {aligned : Bool} {W : Footprint} {sX s t : State} {va : BitVec 64} {n :
+  Nat}
     {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}
     (back : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX)
     (host : runVal (TranslationRegime EL0) sX = some .Regime_EL20)
-    (ax : Access va n acc true) (path : Atomic.AccessPath va acc cmp operand s old t) :
+    (ax : Access va n acc true) (path : Atomic.PathAt aligned va acc cmp operand s old t) :
     EventsPrefix s t ∧
     dataVATraceV3 (eventDelta s t) = (some va.toNat, n, false) ::
       (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
@@ -43,8 +44,8 @@ theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n 
   obtain ⟨q,u,d,r,e,ad,request,status,fr,translation,good,de,read,er,write⟩ := path
   have ctrl := Recovered.readFacts.controls back inv host
   obtain ⟨pref,quiet,_,mm⟩ :=
-    ax.walkRequestV3 back inv wb ctrl request true q u ad fr.1 fr.2.1 translation good
-  have hv := translateAddress_vaddress va acc true request q u ad translation
+    ax.walkRequestV3 back inv wb ctrl request aligned q u ad fr.1 fr.2.1 translation good
+  have hv := translateAddress_vaddress va acc aligned request q u ad translation
   obtain ⟨hG,hU⟩ := Atomic.dataPage mm
   have pr : EventsPrefix s d :=
     ((EventsPrefix.of_eq fr.2.2.1).trans pref).trans (EventsPrefix.of_eq de)
@@ -68,6 +69,19 @@ theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n 
         simp only [hf, Bool.false_eq_true, ↓reduceIte]
         exact ⟨v, ev.trans er, wr⟩)
     simpa only [hf] using h
+
+theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n : Nat}
+    {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}
+    (back : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX)
+    (host : runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (ax : Access va n acc true) (path : Atomic.AccessPath va acc cmp operand s old t) :
+    EventsPrefix s t ∧
+    dataVATraceV3 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    dataVATraceV2 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    Cycle.Proof.NoSveDataEventsV2 (eventDelta s t) ∧ runBytesV3 s t = runBytes s t :=
+  atomic_events_at back inv wb host ax path
 
 end TypedMem
 end IsaWitness.Std.Leak

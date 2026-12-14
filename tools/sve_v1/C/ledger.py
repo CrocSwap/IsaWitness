@@ -18,7 +18,10 @@ observer = "IsaWitness/Release/Export/L6SveObserver.lean"
 body = "IsaWitness/Cycle/Proof/SveV1/C/Body.lean"
 retire = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Retire.lean"
 top = "IsaWitness/Release/Export/L6SveTop.lean"
+preempt = "IsaWitness/Release/Export/L6SvePreempt.lean"
 entries = {
+ "SV764": (preempt,"preempted","","Exact preemption entry receipt, absence and top-level result hypotheses."),
+ "SV852": (preempt,"interruptReturn","","Same saved return PC, vector and status, type, target and FAR policy."),
  "SV710": (retire, "retiredUser", "", "Uses only DecoderOutcome.2.2 with arbitrary epilogue predicate. PMU and userEnd preserve EL0."),
  "SV720": (retire, "retiredPc", "", "Same A64 latch, clear branch, ready phase and PMU then end. Direct PC+4."),
  "SV573": (top, "reachTop", "", "Exact decoded body inline. reachTopEq in Cycle.Proof.SveV1.C.Body supplies the equality. NoME and AvoidsSErrorAt are the original local suffix premises."),
@@ -64,6 +67,10 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             if i=="SV681":
                 reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
 
+        elif module==preempt:
+            sha = "b39d7ddd4e"
+            status, deps = "PROVED","none"
+            probe = "ReviewPreempt.lean.txt std axioms, 1.200 A725-s"
         elif module in (retire,top):
             sha = "aedc607538" if module==retire else "ea8ed82ea4"
             status, deps = "PROVED","none beyond original row"

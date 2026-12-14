@@ -25,7 +25,7 @@ private theorem tagOff [IsaWitness.ModelIface.Step.StepFacts] {s : State} (acc :
   rfl
 
 /-- Invert the byte path to the returned value in post-walk RAM and the sole V3 row. -/
-theorem loadSingleResult [IsaWitness.ModelIface.Step.StepFacts]
+theorem loadSingleResultFrame [IsaWitness.ModelIface.Step.StepFacts]
     (ctrl : ∀ (va : BitVec 64) (acc : AccessDescriptor) (al : Bool) (k : Int)
       {s t : State} {ad : AddressDescriptor},
       AArch64_TranslateAddress va acc al k s = .ok ad t →
@@ -44,7 +44,8 @@ theorem loadSingleResult [IsaWitness.ModelIface.Step.StepFacts]
     (h1 : AArch64_MemSingle_read__1 va 1 acc aligned ispair s = .ok v t) :
     EventsPrefix s t ∧ dataVATraceV3 (eventDelta s t) = [(some va.toNat, 1, false)] ∧
     ∃ u m ad, AArch64_TranslateAddress va acc aligned 1 u = .ok ad m ∧
-      IsFault ad = false ∧ t.mem = m.mem ∧ t.mem.get? ad.paddress.address.toNat = some v := by
+      IsFault ad = false ∧ t.mem = m.mem ∧ t.mem.get? ad.paddress.address.toNat = some v ∧
+      Frame s u ∧ t.regs = m.regs := by
   unfold AArch64_MemSingle_read__1 at h1
   have sizeOk : ArmFull.assert
       ((1 == 1) || ((1 == 2) || ((1 == 4) || ((1 == 8) || (1 == 16)))))
@@ -115,16 +116,41 @@ theorem loadSingleResult [IsaWitness.ModelIface.Step.StepFacts]
   | ok rv last =>
     rw [run] at phys
     cases phys
-    obtain ⟨ret, post, v3, mem, _, byte⟩ := loadPhysicalTrace
+    obtain ⟨ret, post, v3, mem, regs, byte⟩ := loadPhysicalTrace
       (ret := rv.1) (v := rv.2) kind off run
     dsimp +zeta only at h
     rw [ret, show IsFault__2 (CreatePhysMemRetStatus .Fault_None) = false from rfl] at h
     simp only [Bool.false_eq_true, ↓reduceIte] at h
     obtain ⟨value, rfl⟩ := pure_ok_elim h
-    refine ⟨ep.trans post, ?_, u, m, ad, trans, nf, mem.trans (fz.2.1.trans fw.2.1), ?_⟩
+    refine ⟨ep.trans post, ?_, u, m, ad, trans, nf, mem.trans (fz.2.1.trans fw.2.1),
+      ?_, frame, regs.trans (fz.1.trans fw.1)⟩
     · rw [ep.eventDelta_append post, dataVATraceV3_append, eq, quiet, List.nil_append, ← hv]
       exact v3
     · rw [value]
       exact byte
+
+theorem loadSingleResult [IsaWitness.ModelIface.Step.StepFacts]
+    (ctrl : ∀ (va : BitVec 64) (acc : AccessDescriptor) (al : Bool) (k : Int)
+      {s t : State} {ad : AddressDescriptor},
+      AArch64_TranslateAddress va acc al k s = .ok ad t →
+      t.regs.FeatureImpl = s.regs.FeatureImpl ∧
+      Register.SPESampleInFlight.get t.regs = Register.SPESampleInFlight.get s.regs)
+    (va : BitVec 64) (acc : AccessDescriptor)
+    (aligned ispair : Bool) (s t : State) (v : BitVec 8)
+    (kind : acc.acctype = .AccessType_SVE)
+    (mte2Off : featureAt s.regs .FEAT_MTE2 = false)
+    (tmeOff : featureAt s.regs .FEAT_TME = false)
+    (speOff : Register.SPESampleInFlight.get s.regs = false)
+    (walk : ∀ (u m : State) (ad : AddressDescriptor), u.regs = s.regs → u.mem = s.mem →
+      AArch64_TranslateAddress va acc aligned 1 u = .ok ad m → IsFault ad = false →
+      EventsPrefix u m ∧ dataVATraceV3 (eventDelta u m) = [] ∧
+      NormalWB ad.memattrs ∧ Translate.isMMIO ad.paddress.address.toNat = false)
+    (h1 : AArch64_MemSingle_read__1 va 1 acc aligned ispair s = .ok v t) :
+    EventsPrefix s t ∧ dataVATraceV3 (eventDelta s t) = [(some va.toNat, 1, false)] ∧
+    ∃ u m ad, AArch64_TranslateAddress va acc aligned 1 u = .ok ad m ∧
+      IsFault ad = false ∧ t.mem = m.mem ∧ t.mem.get? ad.paddress.address.toNat = some v := by
+  obtain ⟨p, e, u, m, ad, tr, nf, mem, byte, _⟩ :=
+    loadSingleResultFrame ctrl va acc aligned ispair s t v kind mte2Off tmeOff speOff walk h1
+  exact ⟨p, e, u, m, ad, tr, nf, mem, byte⟩
 
 end IsaWitness.Std.SveV1

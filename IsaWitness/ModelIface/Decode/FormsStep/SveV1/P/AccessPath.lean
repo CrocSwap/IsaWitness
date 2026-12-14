@@ -52,8 +52,45 @@ theorem AccessPath.transfer {s t : State} {next : Prog}
   | vector u h level possible ran => exact .vector u (h.trans same) level possible (eq.trans ran)
   | fp u h level possible ran => exact .fp u (h.trans same) level possible (eq.trans ran)
 
+/-- The guard only advances the nondeterministic draw cursor before the selected arm. -/
+def GateFrame (s t : State) : Prop :=
+  t.regs = s.regs ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events
+
+theorem GateFrame.refl (s : State) : GateFrame s s := ⟨rfl, rfl, rfl, rfl⟩
+
+theorem GateFrame.trans {s t u : State} (a : GateFrame s t) (b : GateFrame t u) :
+    GateFrame s u :=
+  ⟨b.1.trans a.1, b.2.1.trans a.2.1, b.2.2.1.trans a.2.2.1, b.2.2.2.trans a.2.2.2⟩
+
+theorem GateFrame.bumps (ks : List Nat) (s : State) :
+    GateFrame s (BtiStep.bumpsState ks s) := by
+  induction ks generalizing s with
+  | nil => exact .refl s
+  | cons k ks ih =>
+    exact trans (t := bumpState k s) ⟨rfl, rfl, rfl, rfl⟩ (ih _)
+
+inductive FramedAccessPath (s : State) (next : Prog)
+    (result : EStateM.Result (Sail.Error exception) State Unit) : Prop where
+  | normal (t : State) (same : GateFrame s t) (ran : result = next.run t)
+  | undef (t : State) (same : GateFrame s t) (ran : result = .error (.User
+      (.Error_Undefined ())) t)
+  | vector (t : State) (same : GateFrame s t) (level : BitVec 2)
+      (supported : SupportsEl t level) (ran : result = (sveTrap level).run t)
+  | fp (t : State) (same : GateFrame s t) (level : BitVec 2)
+      (supported : SupportsEl t level) (ran : result = (fpTrap level).run t)
+
+theorem FramedAccessPath.transfer {s t : State} {next : Prog}
+    {before after : EStateM.Result (Sail.Error exception) State Unit}
+    (same : GateFrame s t) (eq : before = after)
+    (path : FramedAccessPath t next after) : FramedAccessPath s next before := by
+  cases path with
+  | normal u h ran => exact .normal u (same.trans h) (eq.trans ran)
+  | undef u h ran => exact .undef u (same.trans h) (eq.trans ran)
+  | vector u h level possible ran => exact .vector u (same.trans h) level possible (eq.trans ran)
+  | fp u h level possible ran => exact .fp u (same.trans h) level possible (eq.trans ran)
+
 private theorem sve_prog_el3_path (x : Prog) (s : State)
-    : AccessPath s x
+    : FramedAccessPath s x
       ((checkVectorEL3 false x).run s) := by
   let action := checkVectorEL3 false x
   have terminal : action.run s =
@@ -67,23 +104,23 @@ private theorem sve_prog_el3_path (x : Prog) (s : State)
     simp only [action, checkVectorEL3, checkEL3, testRegs, hProg.run_test, vectorTrap,
         hProg.run_raise,
       Bool.false_eq_true, ite_false]
-  change AccessPath s x (action.run s)
+  change FramedAccessPath s x (action.run s)
   split at terminal
   · split at terminal
-    · exact .undef s rfl terminal
-    · exact .vector s rfl EL3 (.inr (.inr rfl)) terminal
+    · exact .undef s (.refl s) terminal
+    · exact .vector s (.refl s) EL3 (.inr (.inr rfl)) terminal
   · split at terminal
     · split at terminal
-      · exact .undef s rfl terminal
-      · exact .fp s rfl EL3 (.inr (.inr rfl)) terminal
-    · exact .normal s rfl terminal
+      · exact .undef s (.refl s) terminal
+      · exact .fp s (.refl s) EL3 (.inr (.inr rfl)) terminal
+    · exact .normal s (.refl s) terminal
 
 private theorem sve_prog_el2_path (x : Prog) (s : State)
-    : AccessPath s x
+    : FramedAccessPath s x
       ((checkVectorEL2 false x).run s) := by
   let action := checkVectorEL2 false x
   let t := BtiStep.bumpsState (el2Sites s.regs) s
-  have same : t.regs = s.regs := hBti.bumpsState_regs _ _
+  have same : GateFrame s t := .bumps _ _
   have tail := sve_prog_el3_path x t
   have terminal : action.run s =
       if active : el2At t.regs = true then
@@ -98,7 +135,7 @@ private theorem sve_prog_el2_path (x : Prog) (s : State)
     by_cases e : el2At s.regs = true <;> simp only [e, ite_eq_left, testRegs,
         hProg.run_test, vectorTrap,
       Bool.false_eq_true, ite_false, hBti.bumpsState_regs]
-  change AccessPath s x (action.run s)
+  change FramedAccessPath s x (action.run s)
   split at terminal
   · rename_i enabled
     have possible : SupportsEl t EL2 := .inr (.inl ⟨rfl, enabled⟩)
@@ -111,13 +148,14 @@ private theorem sve_prog_el2_path (x : Prog) (s : State)
       · exact tail.transfer same terminal
   · exact tail.transfer same terminal
 
-theorem sve_prog_access_path (x : Prog) (s : State)
-    (noSme : featureAt s.regs .FEAT_SME = false) : AccessPath s x
+theorem framedAccessPath (x : Prog) (s : State)
+    (noSme : featureAt s.regs .FEAT_SME = false) : FramedAccessPath s x
       ((checkSVE x).run s) := by
   let action := checkSVE x
   let before := bumpState 1710 s
   let t := BtiStep.bumpsState (hostSites s.regs) before
-  have same : t.regs = s.regs := hBti.bumpsState_regs _ _
+  have same : GateFrame s t :=
+    GateFrame.trans (t := before) ⟨rfl, rfl, rfl, rfl⟩ (.bumps _ _)
   have tail := sve_prog_el2_path x t
   have terminal : action.run s =
       if hostAt t.regs then (checkVectorEL2 false x).run t
@@ -131,7 +169,7 @@ theorem sve_prog_access_path (x : Prog) (s : State)
     by_cases h : hostAt s.regs = true <;>
       simp only [h, ite_true, Bool.false_eq_true, ite_false, hProg.run_test,
           hBti.bumpsState_regs, hReg.bump_regs]
-  change AccessPath s x (action.run s)
+  change FramedAccessPath s x (action.run s)
   split at terminal
   · exact tail.transfer same terminal
   · split at terminal
@@ -139,5 +177,14 @@ theorem sve_prog_access_path (x : Prog) (s : State)
     · split at terminal
       · exact .fp t same EL1 (.inl rfl) terminal
       · exact tail.transfer same terminal
+
+theorem sve_prog_access_path (x : Prog) (s : State)
+    (noSme : featureAt s.regs .FEAT_SME = false) : AccessPath s x
+      ((checkSVE x).run s) := by
+  cases framedAccessPath x s noSme with
+  | normal t same eq => exact .normal t same.1 eq
+  | undef t same eq => exact .undef t same.1 eq
+  | vector t same el pos eq => exact .vector t same.1 el pos eq
+  | fp t same el pos eq => exact .fp t same.1 el pos eq
 
 end IsaWitness.Std.SveV1

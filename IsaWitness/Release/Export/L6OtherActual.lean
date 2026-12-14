@@ -18,8 +18,20 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 16384
 
-/-- Non-SVC projection from the actual cycle, with per-form register proofs. -/
-theorem otherCycle_actual
+/-- An actual direct or retried execution with its path to the final state. -/
+@[expose] def ReachedError (real : Type) [SailReal real] (inv : InventoryWitnesses)
+    (s t : State) : Prop :=
+  ∃ f x drawn w r, ∃ (d : DecodedForm inv) (cs : Case d.witness.spec.Fields) (u : State),
+    ReachExec s f x drawn w ∧ ExecForm real inv w x r d cs ∧
+    (cs.prog real d.fields).CallArgs @LandScopeQ357S (fun _ => True) ∧
+    projRegs r = projRegs s ∧
+    ((∃ e, (cs.prog real d.fields).run r = .error (.User e) u ∧
+      (IsUNDEFINED e || IsUNPREDICTABLE e) = true ∧ ExecW x u ∧ projRegs t = projRegs u) ∨
+    ((cs.prog real d.fields).run r = .error (.User (.Error_ExceptionTaken ())) u ∧
+      u.regs.PSTATE.EL ≠ 0#2 ∧ SyncEnd u t))
+
+/-- Interrupts, fetch failures and targetless retries preserve the projection. -/
+theorem cycleCases
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
@@ -70,8 +82,8 @@ theorem otherCycle_actual
     (start : L1CycleStartPremises357S fullInventory inv s c acc) (hCfg : CfgScope s)
     (wr : WitnessedRetry inv s c acc) (hS : S3RunScope real @LandScopeQ357S inv s)
     (hc : (__TopLevel (real := real) () : SailM Unit) s = .ok () result)
-    (nz : result.regs.PSTATE.EL ≠ 0#2) (localRegs : OtherFormRegs real inv s) :
-    projRegs result = projRegs s := by
+    (nz : result.regs.PSTATE.EL ≠ 0#2) :
+    projRegs result = projRegs s ∨ ReachedError real inv s result := by
   have H := l1CycleStart357S_toS3HypFullG start
   have hoff := H.ready.cfg.debugOff
   have hP : PrimNoSee := ⟨IsaWitness.Export.CallNoSee.primNoSee_call
@@ -88,7 +100,8 @@ theorem otherCycle_actual
       result = t := (EStateM.Result.ok.inj (hc.symm.trans h)).2
   obtain ⟨req, s0, hdraws, _⟩ := facts.s3_partInterrupt inv s c acc H
   rcases interrupt_regs H hdraws with ⟨t, caught, eq⟩ | ⟨s1, htpi⟩
-  · refine (congrArg projRegs (same (t := t) ?_)).trans eq
+  · left
+    refine (congrArg projRegs (same (t := t) ?_)).trans eq
     rw [leaves.topLevel_eq real s hoff]
     simp only [bind, EStateM.bind, hdraws]
     exact caught _
@@ -155,6 +168,7 @@ theorem otherCycle_actual
                   (userBody_err real hpre hbody (execHandler_taken drawn tE) hend)
             subst t
             apply hbad
+            left
             exact noTargetRetry_projection (real := real) hCL hS4 hP hClean hDraws H
               ⟨sF,sX,drawn,w,d0,c0,e,s1,e',tE,hexec,hclass0,hc0,hctx0,hrun0,
                 hisSee,hn,halt1,tail,hd,he,hr⟩ nz
@@ -194,7 +208,6 @@ theorem otherCycle_actual
       have args := hS sF sX sExec drawn w d cs hexec hForm
       have ho := IsaWitness.Export.S3V2.runScoped real inv s c acc H hCfg
         sF sX sExec drawn w d cs hexec hForm args
-      have reg := localRegs sF sX drawn w sExec d cs hexec hForm args
       have pre := projRegs_of_execForm hCL hS4 hP hClean hDraws H hexec hForm
       have aux : (∃ t, (cs.prog real d.fields).run sExec = .ok () t ∧ ExecW sX t) ∨
           (∃ e t, (cs.prog real d.fields).run sExec = .error (.User e) t ∧ AllowedExc e ∧
@@ -232,7 +245,8 @@ theorem otherCycle_actual
           obtain ⟨t,hh,_,eq⟩ := undefined_projection hW drawn.1 drawn.2 e hu
           have et := same (topLevel_of_body_taken real s hoff hdraws htpi hreset
             (userBody_err_err real hpre hbody hh))
-          exact (congrArg projRegs et).trans (eq.trans (((reg tE).1 e hrun hu hW).trans pre))
+          exact .inr ⟨sF, sX, drawn, w, sExec, d, cs, tE, hexec, hForm, args, pre,
+            .inl ⟨e, hrun, hu, hW, (congrArg projRegs et).trans eq⟩⟩
         · have htk : e = .Error_ExceptionTaken () := taken_of_kind e hkind hnoSee hu
           subst htk
           by_cases hel0 : tE.regs.PSTATE.EL = 0#2
@@ -248,9 +262,9 @@ theorem otherCycle_actual
                 hexec hForm args tE hrun hel0
             have et := same (topLevel_of_body real s hoff hdraws htpi hreset
               (userBody_err real hpre hbody (execHandler_taken drawn tE) hend.1))
-            obtain ⟨ready, eq⟩ := (reg tE).2 hrun hel0
-            exact (congrArg projRegs et).trans
-              ((entryEnd_regs hend ready hel0).1.trans (eq.trans pre))
+            subst t
+            exact .inr ⟨sF, sX, drawn, w, sExec, d, cs, tE, hexec, hForm, args, pre,
+              .inr ⟨hrun, hel0, hend⟩⟩
     · -- the fetch takes an exception
       have hbody : (do
           let pc ← userFetchAddr
@@ -263,6 +277,70 @@ theorem otherCycle_actual
       have et := same (topLevel_of_body real s hoff hdraws htpi hreset
         (userBody_err real hpre hbody (execHandler_taken drawn tE) hend.1))
       subst t
+      left
       exact fetch_regs H hreach hF hend nz
+
+/-- Non-SVC projection from the actual cycle, with per-form register proofs. -/
+theorem otherCycle_actual
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MpamIFetch.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    [IsaWitness.ModelIface.Step.L6SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [IsaWitness.ModelIface.Arch.S3Interrupt.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts]
+    [IsaWitness.ModelIface.Step.L6Bti.Facts]
+    [IsaWitness.ModelIface.Step.S3Undef.Facts]
+    [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [facts : IsaWitness.Cycle.Proof.S3V2Top.Facts fullInventory]
+    {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitnesses}
+    {s result : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (hCL : ArchFacts.CfgAtControlLocal) (hS4 : s4_fetchInstr_stmt)
+    (start : L1CycleStartPremises357S fullInventory inv s c acc) (hCfg : CfgScope s)
+    (wr : WitnessedRetry inv s c acc) (hS : S3RunScope real @LandScopeQ357S inv s)
+    (hc : (__TopLevel (real := real) () : SailM Unit) s = .ok () result)
+    (nz : result.regs.PSTATE.EL ≠ 0#2) (localRegs : OtherFormRegs real inv s) :
+    projRegs result = projRegs s := by
+  rcases cycleCases hCL hS4 start hCfg wr hS hc nz with eq |
+    ⟨f, x, dr, w, r, d, cs, u, reach, form, args, pre, err⟩
+  · exact eq
+  have reg := localRegs f x dr w r d cs reach form args u
+  rcases err with ⟨e, run, kind, hw, eq⟩ | ⟨run, hel, finish⟩
+  · exact eq.trans ((reg.1 e run kind hw).trans pre)
+  obtain ⟨ready, eq⟩ := reg.2 run hel
+  exact (entryEnd_regs finish ready hel).1.trans (eq.trans pre)
 
 end IsaWitness.Release.Export.L6Faults

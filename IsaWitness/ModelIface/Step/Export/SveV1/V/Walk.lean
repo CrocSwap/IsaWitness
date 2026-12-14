@@ -19,6 +19,29 @@ set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1800000
 set_option linter.unusedSectionVars false
+private def atomNotSEE : Atom → Bool
+  | .sysInt .SEE _ => false
+  | _ => true
+
+private theorem kmcAtoms_notSEE :
+    kernelMaintainedCfgAtoms.all atomNotSEE = true := by decide
+
+private def setSee (r : Regs) (v : Int) : Regs :=
+  { r with bank_Int := IsaWitness.ModelIface.Model.RegMap.set r.bank_Int .SEE v }
+
+private theorem atom_holds_setSee (a : Atom) (ha : atomNotSEE a = true) (r : Regs) (v : Int) :
+    a.holds (setSee r v) = a.holds r := by
+  cases a with
+  | sysInt k w =>
+    have hne : k ≠ .SEE := by intro e; subst e; simp [atomNotSEE] at ha
+    simp [Atom.holds, setSee, IsaWitness.ModelIface.Model.RegMap.set, hne]
+  | _ => rfl
+
+public theorem seeKernel (r : Regs) (v : Int) (h : KernelMaintainedCfg r) :
+    KernelMaintainedCfg (Register.SEE.set v r) := by
+  refine ⟨fun a ha => ?_, h.2, h.3, h.4⟩
+  exact (atom_holds_setSee a (List.all_eq_true.mp kmcAtoms_notSEE a ha) r v).trans (h.atoms a ha)
+
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
   [hBE : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]
   [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
@@ -69,24 +92,6 @@ private theorem descStep_refl_v2 (c : Translate.Cfg) (d : BitVec 64) : DescStep 
 
 private theorem takenInv_refl_v2 (s : State) : TakenInv s s :=
   ⟨rfl, fun _ h => (h rfl).elim, fun _ _ _ _ _ _ => descStep_refl_v2 _ _, fun _ h => h⟩
-
-private def atomNotSEE : Atom → Bool
-  | .sysInt .SEE _ => false
-  | _ => true
-
-private theorem kmcAtoms_notSEE :
-    kernelMaintainedCfgAtoms.all atomNotSEE = true := by decide
-
-private def setSee (r : Regs) (v : Int) : Regs :=
-  { r with bank_Int := IsaWitness.ModelIface.Model.RegMap.set r.bank_Int .SEE v }
-
-private theorem atom_holds_setSee (a : Atom) (ha : atomNotSEE a = true) (r : Regs) (v : Int) :
-    a.holds (setSee r v) = a.holds r := by
-  cases a with
-  | sysInt k w =>
-    have hne : k ≠ .SEE := by intro e; subst e; simp [atomNotSEE] at ha
-    simp [Atom.holds, setSee, IsaWitness.ModelIface.Model.RegMap.set, hne]
-  | _ => rfl
 
 /-- The decoder may change SEE and consume draws before the first byte.
 All memory premises for an SVE walk transfer from the entry state. -/

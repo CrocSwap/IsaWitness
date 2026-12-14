@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Chip.Interface.SveV1.LV2
 public import IsaWitness.Cycle.Proof.SveV1.M.Fold
 public import IsaWitness.Chip.Interface.SveV1.MTransfer
 
@@ -67,13 +68,30 @@ theorem fullTraceRetires (cy : CycleTraceFacts trace) (ld : LoadTraceFacts trace
   have user := Classical.byContradiction fun h => (Nat.ne_of_lt (strict h)) full
   exact ⟨user, cy.retire real start run user⟩
 
-theorem loadCount (ld : LoadFacts trace) (imm : Bool)
+/-- Whole-bank preservation also implies the GB10 low-128 guarantee. The converse
+is not required for either count or row shape. -/
+theorem LoadFacts.toV2 (ld : LoadFacts trace) : LoadFactsV2 trace where
+  retired := ld.retired
+  failed := by
+    intro real inst imm s t w start run above j
+    rw [ld.failed real imm start run above]
+    exact ⟨rfl, .inl rfl⟩
+
+theorem loadCountV2 (ld : LoadFactsV2 trace) (imm : Bool)
     (start : TransferStart (loadKey imm) s w)
     (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t)
     (user : t.regs.PSTATE.EL = EL0) :
     (trace (t.events.extract s.events.size t.events.size).toList).length =
       (planOf s w false imm).lanes.length :=
   (ld.retired real imm start run user).2.1.rowCount
+
+theorem loadCount (ld : LoadFacts trace) (imm : Bool)
+    (start : TransferStart (loadKey imm) s w)
+    (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t)
+    (user : t.regs.PSTATE.EL = EL0) :
+    (trace (t.events.extract s.events.size t.events.size).toList).length =
+      (planOf s w false imm).lanes.length :=
+  loadCountV2 ld.toV2 imm start run user
 
 theorem storeCount (st : StoreFacts trace) (imm : Bool)
     (start : TransferStart (storeKey imm) s w)
@@ -124,7 +142,7 @@ private theorem byteRowsOfObservation (start : TransferStart k s w) (vl : p.vlBi
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp mem
   exact ⟨_, _, rfl, dir⟩
 
-theorem byteRows (cy : CycleTraceFacts trace) (ld : LoadFacts trace)
+theorem byteRowsV2 (cy : CycleTraceFacts trace) (ld : LoadFactsV2 trace)
     (lf : LoadTraceFacts trace) (st : StoreFacts trace) (sf : StoreTraceFacts trace)
     (start : TransferStart k s w)
     (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t) :
@@ -157,6 +175,15 @@ theorem byteRows (cy : CycleTraceFacts trace) (ld : LoadFacts trace)
   · exact byteRowsOfObservation start rfl (load true start) (Or.inr rfl)
   · exact byteRowsOfObservation start rfl (write false start) (Or.inl rfl)
   · exact byteRowsOfObservation start rfl (write true start) (Or.inr rfl)
+
+theorem byteRows (cy : CycleTraceFacts trace) (ld : LoadFacts trace)
+    (lf : LoadTraceFacts trace) (st : StoreFacts trace) (sf : StoreTraceFacts trace)
+    (start : TransferStart k s w)
+    (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t) :
+    let tr := trace (t.events.extract s.events.size t.events.size).toList
+    tr.length ≤ 16 ∧ ∀ row ∈ tr, ∃ va wr, row = (some va, 1, wr) ∧
+      (if wr then k = .st1bBr ∨ k = .st1bBi else k = .ld1bBr ∨ k = .ld1bBi) := by
+  exact byteRowsV2 cy ld.toV2 lf st sf start run
 
 /-- A nonempty trace rules out both the preemption and the register-only keys. -/
 theorem dataObserved (cy : CycleTraceFacts trace) {inv : Inventory} (cycle : CycleFacts inv)

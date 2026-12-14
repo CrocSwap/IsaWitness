@@ -54,6 +54,36 @@ variable
   [hWP : IsaWitness.ModelIface.Step.S3WriteP.Facts]
   [hSL : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts]
 
+theorem atomic_mismatch_frame {n : Nat} {va : BitVec 64} {acc : AccessDescriptor}
+    {s t sX : State} {cmp op old : BitVec (8*n)} {c : Cfg} {W : Footprint}
+    (inv : ExecInvW W sX s) (cfg : cfgAt s va = some c) (atom : Atomic.AtomicAcc acc)
+    (sepX : ReadDescDisjoint sX)
+    (post : Atomic.AtomicPost c va acc cmp op s old t)
+    (e : (Atomic.result acc.modop old cmp op).1 = true) :
+    ∀ q : BitVec 64, q.toNat < 2^55 → ∀ b, el0ReadByte? t q = some b →
+      el0ReadByte? s q = some b := by
+  have sep := (IsaWitness.Cycle.Proof.L6.L3A.read_map_call inv).1 sepX
+  intro q _ b seen
+  obtain ⟨alt, ha, pa, attrs, ng, gp, ok, _, mem, regs, _⟩ := post
+  simp only [e, ↓reduceIte] at mem
+  have base : TakenInv s s :=
+    ⟨rfl, fun _ h => (h rfl).elim, fun _ _ _ _ _ _ =>
+      ⟨fun _ _ _ => rfl, id, fun _ => rfl, .inr rfl⟩, fun _ h => h⟩
+  have ht : TakenInv s { t with tags := s.tags } := by
+    cases hu : alt.update with
+    | none => exact takenInv_congr' (e := s) (by simp [mem, hu, applyUpdate]) rfl base
+    | some u => exact takenInv_update_at' base cfg ha hu rfl (by simp [mem, hu])
+  obtain ⟨x, hx, val, orig⟩ :=
+    visible_after_taken ht sep (hFetchFetchTransport.cfgAt_regs_only s t q regs) seen
+  have away : OutsideLeafWrite alt.update x := by
+    intro u hu i hi
+    obtain ⟨_, rd, _⟩ := hAS.walkUpdateIsFlags c (memOf s) (accessOf acc true) va alt u ha hu
+    have nf : (accessOf acc true).fetch = false := by unfold accessOf; rw [atom.gpr]; rfl
+    rw [hSL.reads_acc_irrel c (memOf s) (accessOf acc true) Release.readAccess va nf] at rd
+    exact Ne.symm (sep q va c x cfg hx u.addr rd i hi)
+  rw [mem, Std.ExtHashMap.get?_eq_getElem?, applyUpdate_get?_outside _ _ _ _ away] at val
+  rw [orig, Std.ExtHashMap.get?_eq_getElem?]
+  exact val
 theorem atomic_aligned_frame {n : Nat} {va : BitVec 64} {acc : AccessDescriptor}
     {s t sX : State} {cmp op old : BitVec (8*n)} {c : Cfg} {W : Footprint}
     (inv : ExecInvW W sX s) (cfg : cfgAt s va = some c) (atom : Atomic.AtomicAcc acc)
@@ -91,25 +121,6 @@ theorem atomic_aligned_frame {n : Nat} {va : BitVec 64} {acc : AccessDescriptor}
         atomicSuccess_frame cfg atom ram sep (inj _ injX) low lanes post e q hq b seen
     | true =>
       simp only [Bool.true_eq_false, false_and, ↓reduceIte]
-      obtain ⟨alt, ha, pa, attrs, ng, gp, ok, _, mem, regs, _⟩ := post
-      simp only [e, ↓reduceIte] at mem
-      have base : TakenInv s s :=
-        ⟨rfl, fun _ h => (h rfl).elim, fun _ _ _ _ _ _ =>
-          ⟨fun _ _ _ => rfl, id, fun _ => rfl, .inr rfl⟩, fun _ h => h⟩
-      have ht : TakenInv s { t with tags := s.tags } := by
-        cases hu : alt.update with
-        | none => exact takenInv_congr' (e := s) (by simp [mem, hu, applyUpdate]) rfl base
-        | some u => exact takenInv_update_at' base cfg ha hu rfl (by simp [mem, hu])
-      obtain ⟨x, hx, val, orig⟩ :=
-        visible_after_taken ht sep (hFetchFetchTransport.cfgAt_regs_only s t q regs) seen
-      have away : OutsideLeafWrite alt.update x := by
-        intro u hu i hi
-        obtain ⟨_, rd, _⟩ := hAS.walkUpdateIsFlags c (memOf s) (accessOf acc true) va alt u ha hu
-        have nf : (accessOf acc true).fetch = false := by unfold accessOf; rw [atom.gpr]; rfl
-        rw [hSL.reads_acc_irrel c (memOf s) (accessOf acc true) Release.readAccess va nf] at rd
-        exact Ne.symm (sep q va c x cfg hx u.addr rd i hi)
-      rw [mem, Std.ExtHashMap.get?_eq_getElem?, applyUpdate_get?_outside _ _ _ _ away] at val
-      rw [orig, Std.ExtHashMap.get?_eq_getElem?]
-      exact val
+      exact atomic_mismatch_frame inv cfg atom sepX post (by rw [e]) q hq b seen
 
 end IsaWitness.Release.L6.L4B
