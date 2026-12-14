@@ -32,7 +32,7 @@ private theorem hasEL3_of_execInvW {W : Footprint} {sX t : State} (h : ExecInvW 
 
 private theorem wfxEl3_err (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
-    (hDone12 : WfxEl12Done W sX E) (hEl3 : WfxEl3Callback W sX Iw E)
+    (hDone12 : WaitEntryDone W sX E) (hEl3 : WfxEl3Callback W sX Iw E)
     (event : Bool) (hI : ExecInvW W sX u) (h3 : hasEL3 u.regs = true)
     (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
            else _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get u.regs) = 1#1) :
@@ -44,7 +44,7 @@ private theorem wfxEl3_err (hEd : EdscrPreserved12)
   have hNo := wfxTrapPlain_noOk event EL3 u hCER.1.user.el0 hCER.1.user.aarch64
     hCER.1.user.noAArch32Above hCER.1.user.aa64el0 (by decide)
   have hR := stepOK_is_mono (fun _ h => h.1.1)
-    (wfxTrapPlain_el3_step hEd hI hDone12 hEl3 event h3 htw)
+    (wfxTrap3_entry hEd hI hDone12 hEl3 event h3 htw)
   generalize AArch64_WFxTrap (if event then .WFxType_WFE else .WFxType_WFI) EL3 u = r at hR hNo
   cases r with
   | ok v f => exact absurd rfl (hNo v f)
@@ -60,7 +60,7 @@ private theorem stepOK_bind_err_eq {α β : Type} {Is Iw E : State → Prop}
 private theorem wfeFinishP_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     {sX u : State}
     (hI : ExecInvW W sX u) (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int)
     (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true) ∨
@@ -99,9 +99,9 @@ private theorem wfeFinishP_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Di
           (bumpState 8 q1) = .error e final ∧ StepOK (ExecW sX) Iw E
             (.error e final : EStateM.Result (Sail.Error exception) State Unit) := by
         rcases hTel rfl with h1 | h2 | ⟨rfl, hTwe⟩
-        · obtain ⟨f, h, hd⟩ := wfxTrapPlain_el12_done hEd hIq2 hDone12 true (Or.inl h1)
+        · obtain ⟨f, h, hd⟩ := wfxTrap12_entry hEd hIq2 hDone12 true (Or.inl h1)
           exact ⟨_, f, h, ⟨by decide, by simpa [IsExceptionTaken] using hd⟩⟩
-        · obtain ⟨f, h, hd⟩ := wfxTrapPlain_el12_done hEd hIq2 hDone12 true
+        · obtain ⟨f, h, hd⟩ := wfxTrap12_entry hEd hIq2 hDone12 true
             (Or.inr ⟨h2.1, by rw [hQ]; exact h2.2⟩)
           exact ⟨_, f, h, ⟨by decide, by simpa [IsExceptionTaken] using hd⟩⟩
         · exact wfxEl3_err hEd hDone12 hEl3 true hIq2 (hasEL3_of_execInvW hIq2)
@@ -115,7 +115,7 @@ private theorem wfeStepEl3P_stepOK {W : Footprint} (hWd : W.Pairwise Exception.D
     {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
@@ -245,7 +245,7 @@ private theorem wfeStepEl2P_stepOK {W : Footprint} (hWd : W.Pairwise Exception.D
     {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
@@ -329,7 +329,7 @@ private theorem wfeStepEl2P_stepOK {W : Footprint} (hWd : W.Pairwise Exception.D
               exact ⟨hs.1.trans hS3.1, hs.2.1.trans hS3.2.1, hs.2.2.1.trans hS3.2.2.1,
                 hs.2.2.2.trans hS3.2.2.2⟩
             have hI4 := execInvW_of_same hI hS4.1 hS4.2.1 hS4.2.2.1
-            obtain ⟨final, hTrap, hDone⟩ := wfxTrapPlain_el12_done hEd hI4 hDone12 true (.inr ⟨rfl,
+            obtain ⟨final, hTrap, hDone⟩ := wfxTrap12_entry hEd hI4 hDone12 true (.inr ⟨rfl,
               hS4.1.symm ▸ hEn⟩)
             have hC2e : AArch64_CheckForWFxTrap EL2 .WFxType_WFE q3 =
                 .error (.User (.Error_ExceptionTaken ())) final := by
@@ -374,7 +374,7 @@ private theorem wfeTailPlain_stepOK {W : Footprint} (hWd : W.Pairwise Exception.
     {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (seed : BitVec 2) :
     StepOK (ExecW sX) Iw E (wfeTailPlain timeout seed u) := by
@@ -405,7 +405,7 @@ private theorem wfeTailPlain_stepOK {W : Footprint} (hWd : W.Pairwise Exception.
       exact wfeStepEl2P_stepOK hWd (execInvW_of_same hI hS1.1 hS1.2.1 hS1.2.2.1)
         hEd hE hDone12 hEl3 timeout seed false (fun h => by cases h)
     · have hI1 := execInvW_of_same hI hS1.1 hS1.2.1 hS1.2.2.1
-      obtain ⟨final, hTrap, hDone⟩ := wfxTrapPlain_el12_done hEd hI1 hDone12 true (.inl rfl)
+      obtain ⟨final, hTrap, hDone⟩ := wfxTrap12_entry hEd hI1 hDone12 true (.inl rfl)
       have hC1e : AArch64_CheckForWFxTrap EL1 .WFxType_WFE u =
           .error (.User (.Error_ExceptionTaken ())) final := by
         simp only [ite_true] at hTrap; simpa [wfxTypePlain, hT1, hTrap] using hC1
@@ -441,11 +441,11 @@ private theorem wfeTailPlain_stepOK {W : Footprint} (hWd : W.Pairwise Exception.
       hEd hE hDone12 hEl3 timeout EL1 (_get_SCTLRType_nTWE (LdstKit.sctlr0 u.regs) == 0#1) (fun _ =>
         .inl rfl)
 
-theorem hintWfePlainE3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+theorem hintWfePlainE3_stepOK_entry {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int) :
     StepOK (ExecW sX) Iw E
       (Hint_WFE timeout .WFxType_WFE u) := by
@@ -509,5 +509,15 @@ theorem hintWfePlainE3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
         exact endOfInstruction_stepOK_w (execInvW_of_same hId rfl rfl rfl) hE
   · simp only [↓reduceIte, ClearEventRegister, PreSail.writeReg_apply]
     exact (execW_set_eventReg 0#1 hId.1.1)
+
+theorem hintWfePlainE3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
+    {sX u : State}
+    (hI : ExecInvW W sX u)
+    (hEd : EdscrPreserved12) {Iw E : State → Prop}
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int) :
+    StepOK (ExecW sX) Iw E
+      (Hint_WFE timeout .WFxType_WFE u) :=
+  hintWfePlainE3_stepOK_entry hWd hI hEd hE (waitEntry_of_receipt hDone12) hEl3 timeout
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

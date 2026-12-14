@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Interface.L6WaitEntry
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.Base
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Receipts
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
@@ -301,9 +302,9 @@ theorem wfxTrapPlain_handoff (event : Bool) (target : BitVec 2) (s : State)
       Bool.false_eq_true, Bool.true_and, Bool.false_and, ↓reduceIte, pure, EStateM.pure,
       reported, r0, el, before, route] <;> rfl
 
-theorem wfxTrapPlain_el12_done (hEd : EdscrPreserved12)
+theorem wfxTrap12_entry (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {E : State → Prop}
-    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (hI : ExecInvW W sX u) (hDone12 : WaitEntryDone W sX E)
     (event : Bool) {target : BitVec 2}
     (hTarget : target = EL1 ∨ (target = EL2 ∧ el2At u.regs = true)) :
     ∃ final, AArch64_WFxTrap (if event then .WFxType_WFE else .WFxType_WFI) target u =
@@ -344,11 +345,12 @@ theorem wfxTrapPlain_el12_done (hEd : EdscrPreserved12)
     have h1 := hEd el rec u.regs._PC 0 before final hel12 hCtx hQuiet (same.1 ▸ hNoBrbe) hTaken
     rwa [same.1] at h1
   exact ⟨final, hEq.trans hTaken,
-    hDone12 hI hKind same.1 same.2.1 same.2.2.1 hel12 hEL hEl2 hObs.2 hEdF⟩
+    hDone12 hI hKind same.1 same.2.1 same.2.2.1 hel12 hEL hEl2 hObs.2 hEdF
+          same hNoPa hTaken⟩
 
-theorem wfxTrapPlain_el3_step (hEd : EdscrPreserved12)
+theorem wfxTrap3_entry (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
-    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (hI : ExecInvW W sX u) (hDone12 : WaitEntryDone W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (event : Bool) (h3 : hasEL3 u.regs = true)
     (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
@@ -387,7 +389,8 @@ theorem wfxTrapPlain_el3_step (hEd : EdscrPreserved12)
     rw [hTaken]
     exact ⟨by decide, by
       simpa [IsExceptionTaken] using
-        hDone12 hI hKind same.1 same.2.1 same.2.2.1 (.inr rfl) hEL (fun _ => hen) hObs.2 hEdF⟩
+        hDone12 hI hKind same.1 same.2.1 same.2.2.1 (.inr rfl) hEL (fun _ => hen) hObs.2 hEdF
+          same hNoPa hTaken⟩
   · have hIb : ExecInvW W sX before := execInvW_of_same hI same.1 same.2.1 same.2.2.1
     have hTwx : _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get before.regs) = 1#1 ∨
         _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get before.regs) = 1#1 := by
@@ -438,7 +441,31 @@ theorem checkWfxTrapPlain_run (event : Bool) (el : BitVec 2) (s : State)
       IsaWitness.Std.Regime.haveEL_run, available, ArmFull.assert, PreSail.assert,
       Bind.bind, EStateM.bind, pure, EStateM.pure, ↓reduceIte, occLabel_run, tDef, draw,
       wfxTypePlain, wfxTrapCheckState, wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;>
-    split <;> simp_all only [↓reduceIte, EStateM.pure]
+    split <;> simp_all only [EStateM.pure]
 
+
+theorem waitEntry_of_receipt {W : Footprint} {sX : State} {E : State → Prop}
+    (h : WfxEl12Done W sX E) : WaitEntryDone W sX E :=
+  fun hu kind hr hm ht el he en obs ed _ _ _ => h hu kind hr hm ht el he en obs ed
+
+theorem wfxTrapPlain_el12_done (hEd : EdscrPreserved12)
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (event : Bool) {target : BitVec 2}
+    (hTarget : target = EL1 ∨ (target = EL2 ∧ el2At u.regs = true)) :
+    ∃ final, AArch64_WFxTrap (if event then .WFxType_WFE else .WFxType_WFI) target u =
+      .error (.User (.Error_ExceptionTaken ())) final ∧ E final :=
+  wfxTrap12_entry hEd hI (waitEntry_of_receipt hDone12) event hTarget
+
+theorem wfxTrapPlain_el3_step (hEd : EdscrPreserved12)
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
+    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (hEl3 : WfxEl3Callback W sX Iw E)
+    (event : Bool) (h3 : hasEL3 u.regs = true)
+    (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
+           else _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get u.regs) = 1#1) :
+    StepOK (ExecInvW W sX) Iw E
+      (AArch64_WFxTrap (if event then .WFxType_WFE else .WFxType_WFI) EL3 u) :=
+  wfxTrap3_entry hEd hI (waitEntry_of_receipt hDone12) hEl3 event h3 htw
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

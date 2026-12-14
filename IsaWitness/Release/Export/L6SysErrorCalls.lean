@@ -471,4 +471,12 @@ theorem projectedSysStep
     | User eu => exact h
     | _ => exact h
 
+/-- Terminal system operations need only preserve the projection on errors. -/
+theorem projectedTerminal {W : Footprint} {r u : State} (hi : ExecInvP W r u)
+    {m : SailM Unit}
+    (h : ExecInvW [] u u →
+      StepOK (ExecW u) (fun v => projRegs v = projRegs r) (TakenRegs r) (m u)) :
+    RunOK2 (fun _ => True) (fun v => projRegs v = projRegs r) (TakenRegs r) (m u) :=
+  stepOK_to_runOK2_true (h (execInvW_nil_self hi))
+
 end IsaWitness.Release.Export.L6SysErrorCalls
