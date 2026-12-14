@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.L6FaultConfig
 public import IsaWitness.Release.Export.SveV1.P.AccessPath
 public import IsaWitness.ModelIface.Step.Export.SveV1.V.Access
 public import IsaWitness.Chip.Export.SveV1.V.Entry
@@ -64,8 +65,9 @@ theorem chipLive (s : State) (phase : CycleExecReady s) (matched : MatchesChipFu
     unfold core
     split <;> rfl
 
-theorem spSaved (s : State) (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs) :
+theorem spSavedLog (s : State) (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs) :
     ∃ z, AArch64_SPAlignmentFault () s = .error (.User (.Error_ExceptionTaken ())) z ∧
+    z.events = s.events ∧
     z.regs.gpr = s.regs.gpr ∧ z.regs.SP_EL0 = s.regs.SP_EL0 ∧
     z.regs.bank_BitVec_64 (elrOf z.regs.PSTATE.EL) = s.regs._PC ∧
     z.regs.PSTATE.N = s.regs.PSTATE.N ∧ z.regs.PSTATE.Z = s.regs.PSTATE.Z ∧
@@ -106,9 +108,19 @@ theorem spSaved (s : State) (phase : CycleExecReady s) (matched : MatchesChipFul
   have banks := entryBanks receipt
   have flags := entryFlags receipt
   rw [same.1] at banks flags
-  refine ⟨z, lead.trans ran, banks.1, banks.2, ?_⟩
+  refine ⟨z, lead.trans ran, ?_, banks.1, banks.2, ?_⟩
+  · exact (takeException_events el rec _ _ u z ctx quiet _ ran).trans same.2.2.2
   rw [ht]
   exact flags
+
+theorem spSaved (s : State) (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs) :
+    ∃ z, AArch64_SPAlignmentFault () s = .error (.User (.Error_ExceptionTaken ())) z ∧
+    z.regs.gpr = s.regs.gpr ∧ z.regs.SP_EL0 = s.regs.SP_EL0 ∧
+    z.regs.bank_BitVec_64 (elrOf z.regs.PSTATE.EL) = s.regs._PC ∧
+    z.regs.PSTATE.N = s.regs.PSTATE.N ∧ z.regs.PSTATE.Z = s.regs.PSTATE.Z ∧
+    z.regs.PSTATE.C = s.regs.PSTATE.C ∧ z.regs.PSTATE.V = s.regs.PSTATE.V := by
+  obtain ⟨z, run, _, kept⟩ := spSavedLog s phase matched
+  exact ⟨z, run, kept⟩
 
 private theorem skipSame (ks : List Nat) (s : State) : Drive.Same s (skipState ks s) := by
   induction ks generalizing s with

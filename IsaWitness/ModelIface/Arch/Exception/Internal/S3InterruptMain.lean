@@ -721,12 +721,15 @@ private theorem selectedInterrupt_cut
     (hCtx : Iesb.EntryCtx el entry) (hQuiet : CatchQuiet entry)
     {t : State} {ex : exception}
     (hr : TakePendingInterrupts req s = .error (.User ex) t)
-    (pc : before.regs._PC = s.regs._PC) (z : entry.regs._Z = s.regs._Z)
+    (pc : before.regs._PC = s.regs._PC)
+    (frame : entry.regs = s.regs ∨
+      ∃ hcr, entry.regs = Register.HCR_EL2.set hcr s.regs)
     (events : entry.events = s.events) :
     ∃ (entry : IsaWitness.Std.State) (el : BitVec 2) (rec : ExceptionRecord) (off : Int),
       Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
       AArch64_TakeException el rec s.regs._PC off entry = .error (.User ex) t ∧
-      entry.regs._Z = s.regs._Z ∧ entry.events = s.events := by
+      (entry.regs = s.regs ∨ ∃ hcr, entry.regs = Register.HCR_EL2.set hcr s.regs) ∧
+      entry.events = s.events := by
   have hOrd : ordinaryInterruptCaller kind virtual req.iesb_req before =
       AArch64_TakeException el rec before.regs._PC off entry := by
     rw [← ordinaryInterruptRoute_agrees' kind virtual req.iesb_req supported]
@@ -738,10 +741,10 @@ private theorem selectedInterrupt_cut
     rw [hx] at hr
     cases hr
     rw [pc] at hx
-    exact ⟨entry, el, rec, off, hCtx, hQuiet, hx, z, events⟩
+    exact ⟨entry, el, rec, off, hCtx, hQuiet, hx, frame, events⟩
 
 /-- Expose the actual exception entry, including the virtual SError HCR write. -/
-public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
+public theorem takePending_frame {s t : IsaWitness.Std.State} {req : InterruptReq}
     {ex : exception}
     (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
     (entryConfig : EntryLivenessConfig s.regs)
@@ -752,7 +755,8 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     ∃ (entry : IsaWitness.Std.State) (el : BitVec 2) (rec : ExceptionRecord) (off : Int),
       Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
       AArch64_TakeException el rec s.regs._PC off entry = .error (.User ex) t ∧
-      entry.regs._Z = s.regs._Z ∧ entry.events = s.events := by
+      (entry.regs = s.regs ∨ ∃ hcr, entry.regs = Register.HCR_EL2.set hcr s.regs) ∧
+      entry.events = s.events := by
   have noRme : featureAt s.regs .FEAT_RME = false := entryConfig.2.2.2.2.1
   obtain ⟨action, before, arm, same, result⟩ :=
     guardedInterruptHook s req user0 noNmi noTme
@@ -786,7 +790,7 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     exact selectedInterrupt_cut s before entry req .Exception_IRQ false el rec 0x80
         (.inl rfl)
       result route hCtx (plainQuiet frame) hr (by rw [same.1])
-      (by rw [frame.1, same.1]) (frame.2.2.2.trans same.2.2.2)
+      (.inl (frame.1.trans same.1)) (frame.2.2.2.trans same.2.2.2)
   | physicalFiq =>
     obtain ⟨entry, el, rec, _, frame, target, route⟩ := physicalFIQCut before user.el0
         user.noAArch32Above.2.2
@@ -794,7 +798,7 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     exact selectedInterrupt_cut s before entry req .Exception_FIQ false el rec 0x100
         (.inr (.inl rfl))
       result route hCtx (plainQuiet frame) hr (by rw [same.1])
-      (by rw [frame.1, same.1]) (frame.2.2.2.trans same.2.2.2)
+      (.inl (frame.1.trans same.1)) (frame.2.2.2.trans same.2.2.2)
   | virtualIrq enabled =>
     obtain ⟨e2, tge, routed⟩ := guard enabled
     obtain ⟨entry, rec, _, frame, route⟩ := virtualIRQCut before user.el0 e2 tge routed
@@ -802,7 +806,7 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     exact selectedInterrupt_cut s before entry req .Exception_IRQ true EL1 rec 0x80
         (.inl rfl)
       result route hCtx (plainQuiet frame) hr (by rw [same.1])
-      (by rw [frame.1, same.1]) (frame.2.2.2.trans same.2.2.2)
+      (.inl (frame.1.trans same.1)) (frame.2.2.2.trans same.2.2.2)
   | virtualFiq enabled =>
     obtain ⟨e2, tge, routed⟩ := guard enabled
     obtain ⟨entry, rec, _, frame, route⟩ := virtualFIQCut before user.el0 e2 tge routed
@@ -810,7 +814,7 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     exact selectedInterrupt_cut s before entry req .Exception_FIQ true EL1 rec 0x100
         (.inr (.inl rfl))
       result route hCtx (plainQuiet frame) hr (by rw [same.1])
-      (by rw [frame.1, same.1]) (frame.2.2.2.trans same.2.2.2)
+      (.inl (frame.1.trans same.1)) (frame.2.2.2.trans same.2.2.2)
   | virtualSError enabled =>
     obtain ⟨e2, tge, routed⟩ := guard enabled
     obtain ⟨entry, rec, _, regs, _, _, logged, route⟩ :=
@@ -831,8 +835,25 @@ public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
     exact selectedInterrupt_cut s before entry req .Exception_SError true EL1 rec 0x180
         (.inr (.inr rfl))
       result route hCtx entryQuiet hr (by rw [same.1])
-      (by rw [regs, same.1]; rfl) (logged.trans same.2.2.2)
+      (.inr ⟨_, by rw [regs, same.1]⟩) (logged.trans same.2.2.2)
 
+
+public theorem takePending_cut {s t : IsaWitness.Std.State} {req : InterruptReq}
+    {ex : exception}
+    (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
+    (entryConfig : EntryLivenessConfig s.regs)
+    (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (ras : featureAt s.regs .FEAT_RAS = true)
+    (hr : TakePendingInterrupts req s = .error (.User ex) t) :
+    ∃ (entry : IsaWitness.Std.State) (el : BitVec 2) (rec : ExceptionRecord) (off : Int),
+      Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+      AArch64_TakeException el rec s.regs._PC off entry = .error (.User ex) t ∧
+      entry.regs._Z = s.regs._Z ∧ entry.events = s.events := by
+  obtain ⟨entry, el, rec, off, ctx, quiet, take, frame, log⟩ :=
+    takePending_frame user0 off0 entryConfig noNmi noTme ras hr
+  refine ⟨entry, el, rec, off, ctx, quiet, take, ?_, log⟩
+  rcases frame with same | ⟨_, same⟩ <;> rw [same] <;> rfl
 
 /-- Every taken interrupt preserves the event log, including the HCR update on virtual SError. -/
 public theorem takePending_events {s t : IsaWitness.Std.State} {req : InterruptReq}
