@@ -13,6 +13,8 @@ public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.Cycle.Export.S3
 public import IsaWitness.Forms.Export
 public import IsaWitness.Forms.Export.Inventory
+public import IsaWitness.Forms.Export.ViewQuiet
+public import IsaWitness.Forms.Export.CallArgs
 public import IsaWitness.Release.MissingSysStep
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
@@ -56,11 +58,28 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
   (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm)
 
+/-- Remaining open `Forms.Open` fields after wiring `ViewQuiet` and `CallArgs` (D934). -/
+class FormsOpenRemaining : Prop where
+  reads_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
+    d.AllProgs (·.Reads d.reads)
+  step : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d → d.Step
+  choices_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
+    d.AllProgs (·.ChoiceSites d.choices)
+
+private theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
+    IsaWitness.Forms.Open @CensusEncQV2 S3FormV where
+  reads_ok := h.reads_ok
+  step := h.step
+  choices_ok := h.choices_ok
+  callArgs_ok := IsaWitness.Forms.Export.CallArgs.callArgs_ok
+  viewQuiet_ok := IsaWitness.Forms.Export.ViewQuiet.viewQuiet_ok
+
 /-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
 noncomputable def s3Canon
-    [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
+    [FormsOpenRemaining]
     : InventoryWitnesses :=
   haveI := missingSysStep_inst
+  haveI := formsOpen_of_remaining
   IsaWitness.Forms.Export.Inventory.canon
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
 
@@ -68,10 +87,11 @@ noncomputable def s3Canon
 (no export yet). -/
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
-    [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
+    [FormsOpenRemaining]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
   haveI := missingSysStep_inst
+  haveI := formsOpen_of_remaining
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
