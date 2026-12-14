@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.TagsChoice.S3
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.TagsChoice.S4c
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -14,4 +14,4 @@ set_option Elab.async false
 
 #prop_gen_stage ArmFull.Functions.AArch64_TranslateAddress
   IsaWitness.Std.UserView.S4Proofs.TcKeep
-  IsaWitness.Std.UserView.S4Proofs.TcAuto 120 15 4 0 by tc_free
+  IsaWitness.Std.UserView.S4Proofs.TcAuto 20 120 16 0 by tc_free

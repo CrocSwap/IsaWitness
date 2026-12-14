@@ -505,3 +505,12 @@ IsaWitness.Std.Kit.Closure.RL.ndrecG	IsaWitness.Std.Model.Closure.RL	Arch	1
 IsaWitness.Std.Kit.Closure.RL.realG	IsaWitness.Std.Model.Closure.RL	Arch	1
 IsaWitness.Std.ae_bte	IsaWitness.Std.Model.AlwaysErr	Arch	2
 IsaWitness.Std.LdstKit.ae_spAlign	IsaWitness.Std.Kit.LoadStore.Align	Arch	2
+IsaWitness.Std.Mem.createAccDescASIMD_run	IsaWitness.Std.Kit.Memory.Internal.AccDescASIMD	Step	1
+IsaWitness.Std.Regs.sp_set_el0	IsaWitness.Std.Base.Regs.SP	Step	1
+IsaWitness.Std.LdstKit.speSIMDFPTail_run	IsaWitness.Std.Kit.LoadStore.SIMDFP	Step	1
+IsaWitness.Std.SimdReg.writeV_run	IsaWitness.Std.Kit.SimdVectorStore	Step	1
+IsaWitness.Std.Mem.genMpamASIMD_run	IsaWitness.Std.Kit.Memory.Internal.MpamASIMD	Step	1
+IsaWitness.Std.LdstKit.StructureSize.inBounds	IsaWitness.Std.Kit.LoadStore.SIMDStructureLane	Step	1
+IsaWitness.Std.LdstKit.structureElemRead_model	IsaWitness.Std.Kit.LoadStore.SIMDStructureLane	Step	1
+IsaWitness.Std.LdstKit.structureElemPut_model	IsaWitness.Std.Kit.LoadStore.SIMDStructureLane	Step	1
+IsaWitness.Std.LdstKit.loadStructureLane_run	IsaWitness.Std.Kit.LoadStore.SIMDStructureLane	Step	1

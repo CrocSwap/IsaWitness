@@ -5,6 +5,8 @@ public import IsaWitness.Forms.Table.Draws
 public import IsaWitness.Forms.Table.Calls
 public import IsaWitness.Forms.Table.Writes
 public import IsaWitness.Forms.Table.Frames
+public import IsaWitness.Forms.Table.BasicFields
+public import IsaWitness.Forms.Table.Encode
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
@@ -25,24 +27,10 @@ variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
 
 /-- The `FormValid` fields not yet proved per form (D852), over the Forms table. -/
 class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
-  encode_mask : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ x, d.encode x &&& f.mask = f.value
-  encode_inj : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    Function.Injective d.encode
-  encode_onto : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, d.encode x = w
-  sat : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ c ∈ d.cases, ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs
-  covers : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ s : State, UserReady f s → ∃ c ∈ d.cases, c.ctx.Holds s.regs
   reads_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.Reads d.reads)
-  lawful_fp : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    d.lawful = true → f.isFP = true
   step : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.Step
   choices_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.ChoiceSites d.choices)
-  invisible_sub : ∀ (f : Form) (d : FormData f), Export.data f = some d →
-    ∀ i ∈ d.invisible, i ∈ d.choices
   callArgs_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs V
@@ -51,20 +39,20 @@ class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
 def Export.instance [h : Open Q V] : Api.Instance Q V where
   data := Export.data
   valid f d hd :=
-    { encode_mask := h.encode_mask f d hd
-      encode_inj := h.encode_inj f d hd
-      encode_onto := h.encode_onto f d hd
-      sat := h.sat f d hd
-      covers := h.covers f d hd
+    { encode_mask := Export.encode_mask f d hd
+      encode_inj := Export.encode_inj f d hd
+      encode_onto := Export.encode_onto f d hd
+      sat := Export.sat f d hd
+      covers := Export.covers f d hd
       reads_ok := h.reads_ok f d hd
-      lawful_fp := h.lawful_fp f d hd
+      lawful_fp := Export.lawful_fp f d hd
       step := h.step f d hd
       writes_ok := Export.writes_ok f d hd
       calls_ok := Export.calls_ok f d hd
       choices_ok := h.choices_ok f d hd
       raises_ok := Export.raises_ok f d hd
       raiseKinds_ok := Export.raiseKinds_ok f d hd
-      invisible_sub := h.invisible_sub f d hd
+      invisible_sub := Export.invisible_sub f d hd
       drawsSafe_ok := Export.drawsSafe_ok f d hd
       callArgs_ok := h.callArgs_ok f d hd
       viewQuiet_ok := h.viewQuiet_ok f d hd

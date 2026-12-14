@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Kit.Raises.Rules
 
 /-!
@@ -47,6 +48,39 @@ theorem xFp_sub {ws : List Loc}
   split
   · exact sub_cons (gpr_mem_of_all h _) sub_nil
   · exact sub_nil
+
+
+theorem allZ_userLocs :
+    (List.finRange 32).all
+      (fun i => decide (Loc.z i ∈ IsaWitness.Forms.Impl.UserView.userLocs)) = true := by
+  decide
+
+theorem allGpr_userLocs :
+    (List.finRange 31).all
+      (fun i => decide (Loc.gpr i ∈ IsaWitness.Forms.Impl.UserView.userLocs)) = true := by
+  decide
+
+theorem z_mem_userLocs (i : Fin 32) : Loc.z i ∈ IsaWitness.Forms.Impl.UserView.userLocs :=
+  z_mem_of_all allZ_userLocs i
+
+theorem gpr_mem_userLocs (i : Fin 31) : Loc.gpr i ∈ IsaWitness.Forms.Impl.UserView.userLocs :=
+  gpr_mem_of_all allGpr_userLocs i
+
+theorem z_mem_userLocs_append (tail : List Loc) (i : Fin 32) :
+    Loc.z i ∈ IsaWitness.Forms.Impl.UserView.userLocs ++ tail :=
+  List.mem_append_left tail (z_mem_userLocs i)
+
+theorem gpr_mem_userLocs_append (tail : List Loc) (i : Fin 31) :
+    Loc.gpr i ∈ IsaWitness.Forms.Impl.UserView.userLocs ++ tail :=
+  List.mem_append_left tail (gpr_mem_userLocs i)
+
+theorem xFp_sub_userLocs (d : BitVec 5) :
+    ∀ l ∈ LdstKit.xFp d, l ∈ IsaWitness.Forms.Impl.UserView.userLocs :=
+  xFp_sub allGpr_userLocs d
+
+theorem xFp_sub_userLocs_append (tail : List Loc) (d : BitVec 5) :
+    ∀ l ∈ LdstKit.xFp d, l ∈ IsaWitness.Forms.Impl.UserView.userLocs ++ tail := fun l hl =>
+  List.mem_append_left tail (xFp_sub_userLocs d l hl)
 
 theorem see_sub {ws : List Loc} (h : Loc.bInt Model.Bank_Int.SEE ∈ ws) :
     ∀ l ∈ BtiStep.seeFootprint, l ∈ ws :=
