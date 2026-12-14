@@ -26,7 +26,7 @@ set_option maxHeartbeats 2000000
 
 attribute [local instance] stepSupplier
 
-private theorem completedCalls {α : Type} {call : Nat → SailM α} {s t : State}
+theorem completedCalls {α : Type} {call : Nat → SailM α} {s t : State}
     {ids : List Nat} (fold : ByteFold (fun i u v => ∃ b, call i u = .ok b v)
       (fun _ _ _ => False) ids s t ids none) : Completed call ids s t := by
   induction ids generalizing s with
@@ -37,9 +37,10 @@ private theorem completedCalls {α : Type} {call : Nat → SailM α} {s t : Stat
       obtain ⟨v, eq⟩ := run
       exact .cons eq (ih rest)
 
-theorem storeLane {s : State} {vl : Nat}
+theorem storeLaneValid {s : State} {vl : Nat}
     (mask : BitVec (Sail.Int.toNatChecked (Int.ediv vl 8))) (src : BitVec vl)
-    (width : Nat) (byte : width = 8) (addr : Int → BitVec 64) (tag : Bool)
+    (width : Nat) (valid : width ∈ [8,16,32,64])
+    (addr : Int → BitVec 64) (tag : Bool)
     (seed : AccessDescriptor) (ram : DataMemoryBacked s) (inv : ExecInvW [] s s)
     (memory : Mem.Store.MemPremises s) :
     let acc := accSVEV2 .MemOp_STORE false true tag seed s.regs
@@ -63,7 +64,7 @@ theorem storeLane {s : State} {vl : Nat}
     cases h : Mask.anyActive mask width with
     | true => rfl
     | false =>
-      have empty := sve_inactive_store mask src width addr acc (by rw [byte]; simp) h
+      have empty := sve_inactive_store mask src width addr acc valid h
       rw [empty, IsaWitness.ModelIface.ModelFacts.Model.Run.Facts.Part1.run_done] at err
       cases err
   obtain ⟨rest, cut⟩ := fold.cut
@@ -79,5 +80,18 @@ theorem storeLane {s : State} {vl : Nat}
   rw [regs] at trace
   refine .inr ⟨_, err, active, done, i, rest, u, cut, ?_, regs, iu, abort, trace⟩
   exact completedCalls pre
+
+theorem storeLane {s : State} {vl : Nat}
+    (mask : BitVec (Sail.Int.toNatChecked (Int.ediv vl 8))) (src : BitVec vl)
+    (width : Nat) (byte : width = 8) (addr : Int → BitVec 64) (tag : Bool)
+    (seed : AccessDescriptor) (ram : DataMemoryBacked s) (inv : ExecInvW [] s s)
+    (memory : Mem.Store.MemPremises s) :
+    let acc := accSVEV2 .MemOp_STORE false true tag seed s.regs
+    let n := Sail.Int.toNatChecked (Int.ediv vl width)
+    let res := (store mask src width n addr acc).run s
+    (∃ t, res = .ok () t ∧ t.regs = s.regs) ∨
+    ∃ t, res = .error (.User (.Error_ExceptionTaken ())) t ∧
+      Mask.anyActive mask width = true ∧ St1bWalkTrace mask src width n addr acc s t :=
+  storeLaneValid mask src width (by rw [byte]; simp) addr tag seed ram inv memory
 
 end IsaWitness.Std.SveV1

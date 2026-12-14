@@ -51,19 +51,24 @@ theorem loadSite (x : Ld1bBi.Fields) (vl : Nat) (baseReg : x.rn.toNat ≠ 31)
   · exact .inl ⟨t, val, run.trans ok, effect⟩
   · exact .inr ⟨t, run.trans bad, v, seed, data, init, hr, congrArg (·.mem) same, bad, fault⟩
 
-theorem storeSite (x : St1bBi.Fields) (vl : Nat) (baseReg : x.rn.toNat ≠ 31)
-    (width : St1bBi.width x = 8)
+theorem storeSafe (x : St1bBi.Fields) (vl : Nat)
+    (safe : x.rn.toNat ≠ 31 ∨ LdstKit.spBad s.regs = false)
     (ram : DataMemoryBacked s) (mem : Mem.Store.MemPremises s) (inv : ExecInvW [] s s)
     (seen : u.regs = Register.SEE.set idx s.regs) (hm : u.mem = s.mem) :
     let res := (St1bBi.finish x vl).run u
     (∃ t, res = .ok () t ∧ t.regs = u.regs) ∨
     ∃ t, res = .error (.User (.Error_ExceptionTaken ())) t ∧ St1bBi.St1bBiFault x vl u t := by
   obtain ⟨v, seed, same, cut⟩ := St1bBi.finishCut x vl u
-  rcases cut with run | ⟨rn, _⟩
-  case inr => exact (baseReg rn).elim
+  rcases cut with run | ⟨rn, bad, _⟩
+  case inr =>
+    rw [seen] at bad
+    exact Bool.noConfusion ((safe.resolve_left (fun h => h rn)).symm.trans bad)
+  have width : St1bBi.width x ∈ [8,16,32,64] :=
+    (by decide : ∀ q : BitVec 2,
+      Sail.Int.toNatChecked (Int.shiftl 8 q.toNat) ∈ [8,16,32,64]) x.size
   obtain ⟨rv, mv, iv⟩ := transferStart ram mem inv seen hm same
   have hr : v.regs = u.regs := congrArg (·.regs) same
-  have h := storeLane (pValue (St1bBi.pg x) _ u.regs) (zValue (St1bBi.zt x) vl u.regs)
+  have h := storeLaneValid (pValue (St1bBi.pg x) _ u.regs) (zValue (St1bBi.zt x) vl u.regs)
     _ width (St1bBi.address x.imm4.toInt (St1bBi.lanes x vl) (base x.rn u.regs))
     (x.rn.toNat != 31) seed rv iv mv
   dsimp only at h
@@ -72,5 +77,16 @@ theorem storeSite (x : St1bBi.Fields) (vl : Nat) (baseReg : x.rn.toNat ≠ 31)
   · exact .inl ⟨t, run.trans ok, effect⟩
   · exact .inr ⟨t, run.trans bad, active, v, seed, hr, congrArg (·.mem) same,
       congrArg (·.events) same, bad, fault⟩
+
+theorem storeSite (x : St1bBi.Fields) (vl : Nat) (baseReg : x.rn.toNat ≠ 31)
+    (width : St1bBi.width x = 8)
+    (ram : DataMemoryBacked s) (mem : Mem.Store.MemPremises s) (inv : ExecInvW [] s s)
+    (seen : u.regs = Register.SEE.set idx s.regs) (hm : u.mem = s.mem) :
+    let res := (St1bBi.finish x vl).run u
+    (∃ t, res = .ok () t ∧ t.regs = u.regs) ∨
+    ∃ t, res = .error (.User (.Error_ExceptionTaken ())) t ∧ St1bBi.St1bBiFault x vl u t :=
+  by
+    clear width
+    exact storeSafe x vl (.inl baseReg) ram mem inv seen hm
 
 end IsaWitness.Std.SveV1

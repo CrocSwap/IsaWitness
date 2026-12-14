@@ -49,7 +49,7 @@ open Leak.TypedMem IsaWitness.Std.Cycle.Proof.S3V2Surge IsaWitness.Std.SimdLengt
 
 namespace St1bBi
 
-def AbortMemory (x : Fields) (s z : State) : Prop :=
+@[expose] def AbortMemory (x : Fields) (s z : State) : Prop :=
   let vl := (lengthAt s.regs).toNat
   let m := pValue (pg x) (Sail.Int.toNatChecked (Int.ediv vl 8)) s.regs
   let src := zValue (zt x) vl s.regs

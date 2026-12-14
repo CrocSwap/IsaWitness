@@ -46,4 +46,30 @@ theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
   IsaWitness.Cycle.Proof.S3V2.SysRegDispatch.sysRegDispatchClosedPt357_proved
     canon hCL hSA hS4
 
+open IsaWitness.ModelIface.Step.S3SysRegDispatch
+open IsaWitness.Std.Regime ArmFull ArmFull.Functions
+
+theorem dispatchAtGap (canon : InventoryWitnesses)
+    (hCL : ArchFacts.CfgAtControlLocal)
+    (hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
+      (Translate.translate c mem acc va).alts.length = 1)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    {W : Footprint} {sX : State} (hGap : GapCtx canon W sX)
+    (hSpm : SysGen.SpmOffAt W sX) (hPmuSw : PmuSwOffAt W sX)
+    (hNoPie : featureAt sX.regs .FEAT_S1PIE = false)
+    (hNoPoe : featureAt sX.regs .FEAT_S1POE = false)
+    (hTdcc : tdccAtom.holds sX.regs = true) :
+    haveEL sX.regs EL3 = true ∧ DispatchInvs W sX :=
+  IsaWitness.Cycle.Proof.S3V2.SysRegDispatch.dispatchAtGap canon hCL hSA hS4
+    hGap hSpm hPmuSw hNoPie hNoPoe hTdcc
+
 end IsaWitness.Export.S3SysRegDispatch

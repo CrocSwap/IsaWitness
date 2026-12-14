@@ -262,8 +262,7 @@ private theorem trapAllOK_of_facts
     exact ⟨final, hrun,
       excTakenDone_of_receipt3 ha64 hu hFp.2.1 hFp.2.2 hW3 hNoFarB hRecU hEdF⟩
 
-/-- D1058: discharges `S3V2Top.Facts.sysRegDispatchClosedPt357_proved` (C9-clean). -/
-theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
+theorem dispatchAtGap (canon : InventoryWitnesses)
     (hCL : ArchFacts.CfgAtControlLocal)
     (hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
       (Translate.translate c mem acc va).alts.length = 1)
@@ -275,13 +274,14 @@ theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
     [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
     [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [hSR : IsaWitness.ModelIface.Step.S3SysRegDispatch.Facts]
-    [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
     [hSFetch : IsaWitness.ModelIface.Arch.S3Fetch.Facts]
     [hEC : IsaWitness.ModelIface.Step.S3ExecChain.Facts]
-    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
-    SysRegDispatchClosedPt357 canon := by
-  intro W sX hGap hFp _hDisj ha64 hSpm hPmuSw hNoPie hNoPoe hTdcc
+    {W : Footprint} {sX : State} (hGap : GapCtx canon W sX)
+    (hSpm : SysGen.SpmOffAt W sX) (hPmuSw : PmuSwOffAt W sX)
+    (hNoPie : featureAt sX.regs .FEAT_S1PIE = false)
+    (hNoPoe : featureAt sX.regs .FEAT_S1POE = false)
+    (hTdcc : tdccAtom.holds sX.regs = true) :
+    haveEL sX.regs EL3 = true ∧ DispatchInvs W sX := by
   obtain ⟨inv, s, c, acc0, sF, drawn, w, H, hReach⟩ := hGap.reach
   obtain ⟨ws, cs, hWeq, hws⟩ := hGap.foot
   have hReachAg := reachExec_watch_eq hCL hSA hS4 H hReach
@@ -320,8 +320,6 @@ theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
     H.el3SysTrapRes0.1 H.syncCfg.1.2.2.2.1
   have hPmuOffS : Register.PMUSERENR_EL0.get s.regs &&& 61#64 = 0#64 := H.pmuUserOff
   have hDbgS : DebugResourcesWellFormed s.regs := H.ready.census.debugResources
-  have hTrap : TrapAllOK W sX (ExcTakenDone W sX) :=
-    trapAllOK_of_facts hGap.foot hFp ha64 h3SX
   have hInvs : DispatchInvs W sX := {
     spmOff := fun u hu => hSpm u hu
     pmuSwOff := fun u hu => hPmuSw u hu
@@ -373,6 +371,32 @@ theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
         eq_of_agree_feat (hAgSX _ (by simp [sysRegWatchLocs]) u hu)
       unfold featureAt at hNoPoe ⊢; rw [hF]; exact hNoPoe
   }
+  exact ⟨h3SX, hInvs⟩
+
+/-- D1058: discharges `S3V2Top.Facts.sysRegDispatchClosedPt357_proved` (C9-clean). -/
+theorem sysRegDispatchClosedPt357_proved (canon : InventoryWitnesses)
+    (hCL : ArchFacts.CfgAtControlLocal)
+    (hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
+      (Translate.translate c mem acc va).alts.length = 1)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    [hSR : IsaWitness.ModelIface.Step.S3SysRegDispatch.Facts]
+    [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    [hSFetch : IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [hEC : IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
+    SysRegDispatchClosedPt357 canon := by
+  intro W sX hGap hFp _hDisj ha64 hSpm hPmuSw hNoPie hNoPoe hTdcc
+  obtain ⟨h3SX, hInvs⟩ :=
+    dispatchAtGap canon hCL hSA hS4 hGap hSpm hPmuSw hNoPie hNoPoe hTdcc
+  have hTrap : TrapAllOK W sX (ExcTakenDone W sX) :=
+    trapAllOK_of_facts hGap.foot hFp ha64 h3SX
   refine ⟨?_, ?_⟩
   · intro op0 op1 crn crm op2 t ht hRange hNotImp hNotPmxev u hu
     exact stepOK_to_runOK2 (hSR.sysRegRead_step hTrap hInvs op0 op1 crn crm op2 t
