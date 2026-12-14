@@ -25,9 +25,7 @@ set_option linter.unusedSectionVars false
 set_option maxRecDepth 30000
 set_option maxHeartbeats 2000000
 
-variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-  [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-  [hSF : IsaWitness.ModelIface.Step.StepFacts]
+variable [hSF : IsaWitness.ModelIface.Step.StepFacts]
   [hCfg : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
   [hRA : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
 
