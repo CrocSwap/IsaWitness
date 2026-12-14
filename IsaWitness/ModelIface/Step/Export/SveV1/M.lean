@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Arch.Interface.SveV1.M
+public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Prefix
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Ends
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Descriptor
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Physical
