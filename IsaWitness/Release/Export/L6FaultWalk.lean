@@ -21,8 +21,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
   [sl : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts]
   [db : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
 
-theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
-    {acc : AccessDescriptor} {c : Cfg} (inv : ExecInvW W sX s)
+theorem fault_walk_readyV3 {s x u : State} {va : BitVec 64}
+    {acc : AccessDescriptor} {c : Cfg} (inv : CycleExecReady s ∧ ExecFrame s.regs)
     (scope : InScope s va acc c) (host : c.regime = .Regime_EL20)
     (data : (acc.acctype == .AccessType_IFETCH) = false)
     (fr : Frame s x) {al : Bool} {n : Nat} {ad : AddressDescriptor}
@@ -33,7 +33,7 @@ theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
         t.mem = applyUpdate c.ee s.mem alt.update := by
   have hx := inScope_same_regs_mem scope fr.1 fr.2.1
   obtain ⟨_, f⟩ := cfgAt_facts hx.cfg
-  have step := inv.1.1.1.1
+  have step := inv.1.1
   obtain ⟨w, ans, hde, -, -⟩ := step.off.noHalt.edscr
   have hde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1 := by
     obtain ⟨u, before, _⟩ := ans s ⟨rfl, rfl, rfl, rfl⟩
@@ -55,7 +55,7 @@ theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
     · rfl
   rw [base] at frame
   have ⟨p, events⟩ := translateAddress_walkEventV3 va acc al n scope.el0 x u ad f.tlb
-    (by rw [fr.1]; exact inv.1.1.1.2.1) (by rw [← host]; exact f.regime)
+    (by rw [fr.1]; exact inv.1.2.1) (by rw [← host]; exact f.regime)
     (by rw [fr.1]; exact step.off.mdscr.2) (by rw [fr.1]; exact hde) tr
   have z : dataVATraceV3 (eventDelta x u) = [] := by
     refine Sve.quiet events ?_
@@ -65,7 +65,7 @@ theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
     rw [sl.reads_acc_irrel c (memOf x) (accessOf acc al) (accessOf acc true) va rfl] at rd
     exact (hx.descMem pa rd 0 (by decide)).2.1
   obtain ⟨hs, ha⟩ := shape fault
-  obtain ⟨t, ab, log, mt, cfg⟩ := AtEL.dataAbort_frame inv.1.1 scope host data
+  obtain ⟨t, ab, log, mt, cfg⟩ := AtEL.dataAbort_ready inv scope host data
     (frame.1.trans fr.1) hs ha
   refine ⟨t, ab, cfg, ?_⟩
   have tail : t.events.toList = u.events.toList ++ [.takeException (some ad.fault)] := by rw [log,
@@ -81,12 +81,26 @@ theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
   · have eq : memOf x = memOf s := by unfold memOf; rw [fr.2.1]
     rwa [eq] at hm
   · rw [mt, frame.2.1, fr.2.1]
+
+theorem fault_walkV3 {W : Footprint} {sX s x u : State} {va : BitVec 64}
+    {acc : AccessDescriptor} {c : Cfg} (inv : ExecInvW W sX s)
+    (scope : InScope s va acc c) (host : c.regime = .Regime_EL20)
+    (data : (acc.acctype == .AccessType_IFETCH) = false)
+    (fr : Frame s x) {al : Bool} {n : Nat} {ad : AddressDescriptor}
+    (tr : AArch64_TranslateAddress va acc al n x = .ok ad u) (fault : IsFault ad = true) :
+    ∃ t, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) t ∧
+      (∀ q, cfgAt t q = cfgAt s q) ∧ EventsPrefix s t ∧ dataVATraceV3 (eventDelta s t) = [] ∧
+      ∃ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts,
+        t.mem = applyUpdate c.ee s.mem alt.update :=
+  fault_walk_readyV3 ⟨inv.1.1.1,inv.1.1.2.1⟩ scope host data fr tr fault
+
 variable {W : Footprint} {sX s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c :
   Cfg}
 
 /-- The error continuation shared by loads and stores. -/
-theorem abort_terminal_cfgV3
-    (inv : ExecInvW W sX s) (scope : InScope s va acc c) (host : c.regime = .Regime_EL20)
+theorem abort_terminal_readyV3
+    (inv : CycleExecReady s ∧ ExecFrame s.regs) (scope : InScope s va acc c) (host : c.regime =
+      .Regime_EL20)
     (kind : acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) (al : Bool)
     (faults : ∀ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts,
       ∃ k l, alt.outcome = .fault k l) :
@@ -110,6 +124,19 @@ theorem abort_terminal_cfgV3
   have bad : IsFault ad = true := by
     rw [IsFault, agrees.2.1]
     cases k <;> rfl
-  exact ⟨ad, u, tr, bad, fault_walkV3 inv scope host data fr tr bad⟩
+  exact ⟨ad, u, tr, bad, fault_walk_readyV3 inv scope host data fr tr bad⟩
+
+theorem abort_terminal_cfgV3
+    (inv : ExecInvW W sX s) (scope : InScope s va acc c) (host : c.regime = .Regime_EL20)
+    (kind : acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) (al : Bool)
+    (faults : ∀ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts,
+      ∃ k l, alt.outcome = .fault k l) :
+    ∀ x, Frame s x → ∃ ad u,
+      AArch64_TranslateAddress va acc al n x = .ok ad u ∧ IsFault ad = true ∧
+      ∃ t, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) t ∧
+        (∀ q, cfgAt t q = cfgAt s q) ∧ EventsPrefix s t ∧ dataVATraceV3 (eventDelta s t) = [] ∧
+        ∃ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts, t.mem = applyUpdate c.ee s.mem
+          alt.update :=
+  abort_terminal_readyV3 ⟨inv.1.1.1,inv.1.1.2.1⟩ scope host kind al faults
 
 end IsaWitness.Std.Leak

@@ -66,15 +66,20 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
 
-theorem monitorErrorCalls {W : Footprint} {r : State} (term : ∀ {α : Type}, Call α → Prop)
+private theorem monitorSubset {ks : List CallKind} {W : Footprint} {r : State}
+    (term : ∀ {α : Type}, Call α → Prop)
     (dis : W.Pairwise Exception.Disj) (back : DataMemoryBacked r) (mem : Mem.Store.MemPremises r)
-    (mon : Loc.bBool .__ExclusiveMonitorSet ∈ W) :
-    ErrorCalls @ErrorCallQ W [.setExclusive, .exclusivePass] r @term := by
+    (sub : ∀ k ∈ ks, k ∈ [CallKind.setExclusive, .exclusivePass])
+    (mon : CallKind.setExclusive ∈ ks → Loc.bBool .__ExclusiveMonitorSet ∈ W) :
+    ErrorCalls @ErrorCallQ W ks r @term := by
   intro α a u hk hi hq
+  have member := hk
+  replace hk := sub _ hk
   cases a with
   | mem op =>
     cases op with
     | setExclusive va size =>
+      have mon := mon member
       obtain ⟨_, n, c, rfl, bound, scope, memory, sec⟩ :=
         (leaves.memExclusiveArgs_gap va size dis back mem hi.1).1 mon hq.scope
       have start := monitorStart dis mon hi
@@ -131,6 +136,17 @@ theorem monitorErrorCalls {W : Footprint} {r : State} (term : ∀ {α : Type}, C
   | userSys op => cases op <;> simp [Call.kind] at hk
   | exc e => cases e <;> simp [Call.kind, Exc.kind] at hk
   | _ => simp [Call.kind] at hk
+
+theorem monitorErrorCalls {W : Footprint} {r : State} (term : ∀ {α : Type}, Call α → Prop)
+    (dis : W.Pairwise Exception.Disj) (back : DataMemoryBacked r) (mem : Mem.Store.MemPremises r)
+    (mon : Loc.bBool .__ExclusiveMonitorSet ∈ W) :
+    ErrorCalls @ErrorCallQ W [.setExclusive, .exclusivePass] r @term := by
+  exact monitorSubset @term dis back mem (fun _ h => h) (fun _ => mon)
+
+theorem passErrorCalls {W : Footprint} {r : State} (term : ∀ {α : Type}, Call α → Prop)
+    (dis : W.Pairwise Exception.Disj) (back : DataMemoryBacked r) (mem : Mem.Store.MemPremises r) :
+    ErrorCalls @ErrorCallQ W [.exclusivePass] r @term :=
+  monitorSubset @term dis back mem (by simp) (by simp)
 
 theorem monitorErrorCalls_of_census {f : Form} {w : FormWitness f} {r : State}
     (term : ∀ {α : Type}, Call α → Prop) (fp : CensusFpOK w)

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Cycle.Interface.SveV1.MExit
 public import IsaWitness.Release.Export.SveV1.S.Mapped
 public import IsaWitness.Release.Export.L6SveByteFrame
 import IsaWitness.ModelIface.Step.Export.S3DataAbort
@@ -32,16 +33,21 @@ open IsaWitness.Chip IsaWitness.Chip.GB10
 open IsaWitness.ModelIface.Decode.FormsStep.SveAccessCheck
 open Exception.SvcDecode
 
-def StoreEffect (s x : State) (w : BitVec 32) (p : BytePlan)
+def StoreEffectWith (failed : State → Prop) (s x : State) (w : BitVec 32) (p : BytePlan)
     (res : EStateM.Result (Sail.Error exception) State Unit) : Prop :=
   (∃ t, res = .ok () t ∧ Observed dataVATraceV3 x t p true p.lanes ∧
     (DescDisjoint s → El0PAInjOn s (fun a => a ∈ p.lanes.map p.va) →
       ∀ i ∈ p.lanes, ∀ pa, el0WritePA? s (p.va i) = some pa →
         t.mem.get? pa = some (sourceByte s w p i))) ∨
   ∃ t, res = .error (.User (.Error_ExceptionTaken ())) t ∧
-    ∃ n ≤ p.lanes.length, Observed dataVATraceV3 x t p true (p.lanes.take n)
+    failed t
 
-theorem storeEntry {s f x u : State} {c : Cfg} {acc : AccessDescriptor}
+def StoreEffect (s x : State) (w : BitVec 32) (p : BytePlan)
+    (res : EStateM.Result (Sail.Error exception) State Unit) : Prop :=
+  StoreEffectWith (fun t => ∃ n ≤ p.lanes.length,
+    Observed dataVATraceV3 x t p true (p.lanes.take n)) s x w p res
+
+theorem storeEntryExact {s f x u : State} {c : Cfg} {acc : AccessDescriptor}
     {drawn : __InstrEnc × BitVec 32} {w : BitVec 32} {see : Int}
     (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w)
     (matched : MatchesChipFull gb10 x.regs) (ram : DataMemoryBacked x)
@@ -49,8 +55,10 @@ theorem storeEntry {s f x u : State} {c : Cfg} {acc : AccessDescriptor}
     (same : GateFrame {x with regs := Register.SEE.set see x.regs} u)
     (imm : Bool) (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
     (wb : WBMap s) (host : runVal (TranslationRegime EL0) s = some .Regime_EL20) :
-    StoreEffect s x w (planOf s w true imm)
+    let p := planOf s w true imm
+    StoreEffectWith (fun t => TransferFault dataVATraceV3 x t p true) s x w p
       ((storeFinish w imm (SimdLength.lengthAt u.regs).toNat).run u) := by
+  dsimp only
   have seen := IsaWitness.ModelIface.Step.S3Undef.Facts.see_ready see inv.1.1.1
   have live := IsaWitness.ModelIface.Step.S3DataAbort.Facts.cycleExecReady_sameRegs same.1 seen
   obtain ⟨backed, memory, state⟩ := sveWalkFrame (see := see) ram mem inv same.1 same.2.1 live
@@ -79,11 +87,32 @@ theorem storeEntry {s f x u : State} {c : Cfg} {acc : AccessDescriptor}
       rw [eq, data, src]
     · rw [eventDelta_of_append pre] at log
       rw [events] at pre
-      refine .inr ⟨t, err, done.length, by rw [split, List.length_append]; omega, δ, pre, ?_⟩
-      rw [split, List.take_left, log]
+      exact .inr ⟨t, err, .inr ⟨done, i, rest, split, δ, pre, log⟩⟩
   · have chip : MatchesChipFull gb10 v.regs := by rw [regs, same.1]; exact matched
     obtain ⟨z, bad, kept⟩ := spFaultEvents v iv.1.1.1 chip
-    exact .inr ⟨z, fault.trans bad, 0, Nat.zero_le _, [],
-      by rw [kept, events, List.append_nil], rfl⟩
+    exact .inr ⟨z, fault.trans bad, .inl ⟨[],
+      by rw [kept, events, List.append_nil], rfl⟩⟩
+
+theorem storeFaultTake {x t : State} {p : BytePlan} (h : TransferFault dataVATraceV3 x t p true) :
+    ∃ n ≤ p.lanes.length, Observed dataVATraceV3 x t p true (p.lanes.take n) := by
+  rcases h with quiet | ⟨done, i, rest, split, obs⟩
+  · exact ⟨0, Nat.zero_le _, quiet⟩
+  · exact ⟨done.length, by rw [split, List.length_append]; omega,
+      by rw [split, List.take_left]; exact obs⟩
+
+theorem storeEntry {s f x u : State} {c : Cfg} {acc : AccessDescriptor}
+    {drawn : __InstrEnc × BitVec 32} {w : BitVec 32} {see : Int}
+    (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w)
+    (matched : MatchesChipFull gb10 x.regs) (ram : DataMemoryBacked x)
+    (mem : Mem.Store.MemPremises x) (inv : ExecInvW [] x x)
+    (same : GateFrame {x with regs := Register.SEE.set see x.regs} u)
+    (imm : Bool) (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
+    (wb : WBMap s) (host : runVal (TranslationRegime EL0) s = some .Regime_EL20) :
+    StoreEffect s x w (planOf s w true imm)
+      ((storeFinish w imm (SimdLength.lengthAt u.regs).toNat).run u) := by
+  rcases storeEntryExact H reach matched ram mem inv same imm valid wb host with
+    ok | ⟨t, err, fault⟩
+  · exact .inl ok
+  · exact .inr ⟨t, err, storeFaultTake fault⟩
 
 end IsaWitness.Std.SveV1

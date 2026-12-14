@@ -419,7 +419,7 @@ theorem checkedSimdPairFault :
 def extraForms : List Form :=
   [Forms.SimdFpLiteral.form, Forms.SimdFpOrdered.Ldapur.form, Forms.SimdFpOrdered.Stlur.form]
 
-private theorem extraCons {f : Form} (d : FormData f) {fs : List Form}
+theorem extraCons {f : Form} (d : FormData f) {fs : List Form}
     (eq : fullInstance.data f = some d)
     (hOrd : ∀ cs ∈ d.cases, ∀ (real : Type) [SailReal real] x, FaultOrder (cs.prog real x))
     (rest : ∀ g ∈ fs, ∀ w : FormWitness g, fullInventory g = some w →

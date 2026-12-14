@@ -65,8 +65,8 @@ open IsaWitness.Std.Cycle.Proof IsaWitness.Std.Translate.Proof
 namespace IsaWitness.Std.Leak.AtEL
 set_option autoImplicit false
 
-theorem dataAbort_frame [IsaWitness.ModelIface.Step.StepFacts]
-    {x s before : State} (h : ExecW x s)
+theorem dataAbort_ready [IsaWitness.ModelIface.Step.StepFacts]
+    {s before : State} (h : CycleExecReady s ∧ ExecFrame s.regs)
     {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (host : c.regime = .Regime_EL20) (data : (acc.acctype == .AccessType_IFETCH) = false)
     (rb : before.regs = s.regs) {fault : FaultRecord}
@@ -74,7 +74,7 @@ theorem dataAbort_frame [IsaWitness.ModelIface.Step.StepFacts]
     ∃ t, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) t ∧
       t.events = before.events.push (.takeException (some fault)) ∧ t.mem = before.mem ∧
       ∀ q, cfgAt t q = cfgAt s q := by
-  have frame := h.2.1
+  have frame := h.2
   have not16 : s.regs.«__ThisInstrEnc» ≠ .__T16 := by rw [frame.2]; intro e; cases e
   obtain ⟨el, rec, entry, t, lvl, _, same, hm, _, ev, ctx, quiet, take, run, _, hr, _⟩ :=
     IsaWitness.ModelIface.Step.S3DataAbort.dataAbort_take_log s before va fault h.1
@@ -88,5 +88,16 @@ theorem dataAbort_frame [IsaWitness.ModelIface.Step.StepFacts]
   exact (cfgAt_receipt (by rw [same]; exact scope.execEL0)
     (by rw [same]; exact scope.aarch64) (by rw [same]; exact h.1.2.1)
     (by rw [← host]; exact fact.regime) lvl hr q).trans (cfgAt_regs_only s entry q same)
+
+theorem dataAbort_frame [IsaWitness.ModelIface.Step.StepFacts]
+    {x s before : State} (h : ExecW x s)
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
+    (host : c.regime = .Regime_EL20) (data : (acc.acctype == .AccessType_IFETCH) = false)
+    (rb : before.regs = s.regs) {fault : FaultRecord}
+    (shape : TranslationFaultShape fault) (access : fault.access = acc) :
+    ∃ t, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) t ∧
+      t.events = before.events.push (.takeException (some fault)) ∧ t.mem = before.mem ∧
+      ∀ q, cfgAt t q = cfgAt s q :=
+  dataAbort_ready ⟨h.1,h.2.1⟩ scope host data rb shape access
 
 end IsaWitness.Std.Leak.AtEL

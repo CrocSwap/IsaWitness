@@ -11,7 +11,7 @@ def git(*args):
     return subprocess.run(["git", *args], text=True, capture_output=True, check=True).stdout.strip()
 def statements(src):
     return {k:" ".join(("theorem "+k+" "+v).split()) for k,v in
-            re.findall(r"^(?:public )?theorem ([\w.']+)(.*?)(?= :=(?: by|\n))", src, re.S|re.M)}
+            re.findall(r"^(?:public )?theorem ([\w.']+)(.*?)(?= :=(?: by|\n(?! +\()))", src, re.S|re.M)}
 poll = "IsaWitness/Cycle/Proof/SveV1/C/Poll.lean"
 fetch = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Fetch.lean"
 observer = "IsaWitness/Release/Export/L6SveObserver.lean"
@@ -51,6 +51,7 @@ entries = {
  "SV681": (fetch, "reachObserved", "StepFacts", "Use the debug-off, non-reset A64 entry and actual execution prefix."),
 }
 reviews = {a:c for a,b,c in csv.reader((out.parent/"verdicts.tsv").open(),delimiter="\t") if b=="REVIEWED"}
+consumers = {r["id"]:r for r in csv.DictReader((root/"sve-d1166/d1217/consumers.tsv").open(),delimiter="\t")}
 rows = []
 for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
     if row["lane"] != "C": continue
@@ -117,6 +118,9 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             status, deps = "PROVED","none"
             probe = "std axioms, observer 1.200 A725-s" if module==observer else "std axioms, body 1.100 A725-s"
             if module==body: reason=reason.split(". ",1)[1]
+    if consumers[i]["group"]=="b":
+        status="NONCLAIM-UNCONSUMED"
+        reason="D1221. "+consumers[i]["reason"]+". No V1 consumer, reopen only when consumed."
     rows.append([i,path," ".join(old)," | ".join(old.values()) or row["task"],module,decl,new,reason,deps,status,sha,probe,reviews.get(i,"")])
 assert len(rows)==len({r[0] for r in rows})==127
 with out.with_suffix(".tmp").open("w") as f:

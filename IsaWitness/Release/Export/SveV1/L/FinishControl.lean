@@ -15,15 +15,17 @@ set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2000000
 
-theorem loadFinishControl {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
+open Leak
+
+theorem loadFinishPrefix {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
     (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
     (memory : Mem.Store.MemPremises sX) :
     let res := (loadFinish w imm (lengthAt s.regs).toNat).run s
     let zt : Fin 32 := ⟨(w.extractLsb' 0 5).toNat, (w.extractLsb' 0 5).isLt⟩
-    (∃ t m v, res = .ok () t ∧ ExecInvW W sX m ∧ m.regs = s.regs ∧
+    (∃ t m v, res = .ok () t ∧ EventsPrefix s t ∧ ExecInvW W sX m ∧ m.regs = s.regs ∧
       t.regs = SimdReg.updateZ zt v s.regs ∧ t.mem = m.mem ∧ t.tags = m.tags) ∨
     (∃ t va, ∃ a : AccessDescriptor, res = .error (.User (.Error_ExceptionTaken ())) t ∧
-      a.acctype = AccessType.AccessType_SVE ∧ SveAbortTrace va a s.regs t ∧
+      EventsPrefix s t ∧ a.acctype = AccessType.AccessType_SVE ∧ SveAbortTrace va a s.regs t ∧
       Register.SPESampleInFlight.get t.regs = false) ∨
     ∃ u, u = { s with choiceOcc := u.choiceOcc } ∧ (w.extractLsb' 5 5).toNat = 31 ∧
       res = AArch64_SPAlignmentFault () u := by
@@ -36,7 +38,7 @@ theorem loadFinishControl {W : Footprint} {sX s : State} (w : BitVec 32) (imm : 
     rcases cut with pass | ⟨rn, _, fault⟩
     · dsimp only [loadFinish, Bool.false_eq_true, ite_false, ite_true]
       erw [pass]
-      exact Or.imp_right Or.inl (loadFoldControl (pValue (Ld1bBr.pg x) p s.regs)
+      exact Or.imp_right Or.inl (loadFoldPrefix (pValue (Ld1bBr.pg x) p s.regs)
         (Ld1bBr.zt x) p (Ld1bBr.address (base x.rn s.regs, Ld1bBr.offset x.rm s.regs))
         data init true seed fr ram inv memory)
     · exact .inr (.inr ⟨u, fr, rn, fault⟩)
@@ -46,9 +48,27 @@ theorem loadFinishControl {W : Footprint} {sX s : State} (w : BitVec 32) (imm : 
     rcases cut with pass | ⟨rn, _, fault⟩
     · dsimp only [loadFinish, Bool.false_eq_true, ite_false, ite_true]
       erw [pass]
-      exact Or.imp_right Or.inl (loadFoldControl (pValue (Ld1bBi.pg x) p s.regs)
+      exact Or.imp_right Or.inl (loadFoldPrefix (pValue (Ld1bBi.pg x) p s.regs)
         (Ld1bBi.zt x) p (Ld1bBi.address x.imm4.toInt p (base x.rn s.regs))
         data init (x.rn.toNat != 31) seed fr ram inv memory)
     · exact .inr (.inr ⟨u, fr, rn, fault⟩)
+
+theorem loadFinishControl {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX) :
+    let res := (loadFinish w imm (lengthAt s.regs).toNat).run s
+    let zt : Fin 32 := ⟨(w.extractLsb' 0 5).toNat, (w.extractLsb' 0 5).isLt⟩
+    (∃ t m v, res = .ok () t ∧ ExecInvW W sX m ∧ m.regs = s.regs ∧
+      t.regs = SimdReg.updateZ zt v s.regs ∧ t.mem = m.mem ∧ t.tags = m.tags) ∨
+    (∃ t va, ∃ a : AccessDescriptor, res = .error (.User (.Error_ExceptionTaken ())) t ∧
+      a.acctype = AccessType.AccessType_SVE ∧ SveAbortTrace va a s.regs t ∧
+      Register.SPESampleInFlight.get t.regs = false) ∨
+    ∃ u, u = { s with choiceOcc := u.choiceOcc } ∧ (w.extractLsb' 5 5).toNat = 31 ∧
+      res = AArch64_SPAlignmentFault () u := by
+  rcases loadFinishPrefix w imm ram inv memory with
+    ⟨t, m, v, run, _, rest⟩ | ⟨t, va, a, run, _, rest⟩ | sp
+  · exact .inl ⟨t, m, v, run, rest⟩
+  · exact .inr (.inl ⟨t, va, a, run, rest⟩)
+  · exact .inr (.inr sp)
 
 end IsaWitness.Std.SveV1
