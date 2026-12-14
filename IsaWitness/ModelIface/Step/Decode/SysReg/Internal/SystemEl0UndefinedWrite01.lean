@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegWrite_60f29686bdc4ef5f
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegWrite_3ca439f034b85455
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegWrite_ce3f5174c2a18c3b
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegWrite_88b3b2552632aea7
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegWrite_8e2173d5288ec9f6
+#system_el0_undefined ArmFull.Functions.MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96
+#system_el0_undefined ArmFull.Functions.POR_EL2_SysRegWrite_18f30a52eaaac96f
+#system_el0_undefined ArmFull.Functions.POR_EL2_SysRegWrite_d9d23429c1d08a8f
+#system_el0_undefined ArmFull.Functions.APIBKeyHi_EL1_SysRegWrite_0d10c61af3148541
+#system_el0_undefined ArmFull.Functions.SP_EL2_SysRegWrite_ff905d2134243823
+#system_el0_undefined ArmFull.Functions.TCR2_EL2_SysRegWrite_61260f52329ef360
+#system_el0_undefined ArmFull.Functions.TCR2_EL2_SysRegWrite_c04bf19f053d56ef
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegWrite_2d18d2815288c81b
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegWrite_c81bcd0055a15f7e
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegWrite_2e8be6fdfdb29f96
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

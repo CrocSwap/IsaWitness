@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegRead_0503f2c5949dd1a4
+#system_el0_undefined ArmFull.Functions.TCR_EL3_SysRegRead_0d04522059172f43
+#system_el0_undefined ArmFull.Functions.ALLINT_SysRegRead_ee53c92ec04c7280
+#system_el0_undefined ArmFull.Functions.PMECR_EL1_SysRegRead_701363aef834edcc
+#system_el0_undefined ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f
+#system_el0_undefined ArmFull.Functions.ELR_EL2_SysRegRead_cdeb265f6e920d74
+#system_el0_undefined ArmFull.Functions.SPMROOTCR_EL3_SysRegRead_cc1acadd5685fbb1
+#system_el0_undefined ArmFull.Functions.CNTHPS_CTL_EL2_SysRegRead_9ed12a041f4d5569
+#system_el0_undefined ArmFull.Functions.VMECID_A_EL2_SysRegRead_aa29d8316696b535
+#system_el0_undefined ArmFull.Functions.MECID_RL_A_EL3_SysRegRead_50a71cb28bab1988
+#system_el0_undefined ArmFull.Functions.HSTR_EL2_SysRegRead_4e780f9f195cb950
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end
