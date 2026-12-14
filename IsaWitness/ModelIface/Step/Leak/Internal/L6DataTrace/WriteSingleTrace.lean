@@ -15,7 +15,8 @@ set_option maxHeartbeats 1800000
 set_option maxRecDepth 8192
 
 open IsaWitness.Std.Regime
-private theorem writeTagOff [IsaWitness.ModelIface.Step.StepFacts] {s : State} (acc : AccessDescriptor)
+private theorem writeTagOff [IsaWitness.ModelIface.Step.StepFacts] {s : State}
+    (acc : AccessDescriptor)
     (h : featureAt s.regs .FEAT_MTE2 = false) :
     (do pure ((← HaveMTE2Ext ()) && acc.tagchecked) : SailM Bool) s = .ok false s := by
   rw [bind_okS (show HaveMTE2Ext () s = .ok false s by rw [HaveMTE2Ext, feature_run, h])]
