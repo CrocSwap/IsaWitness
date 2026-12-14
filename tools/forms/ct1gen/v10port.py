@@ -40,6 +40,7 @@ def mech_port_body(body):
     )
     reps = [
         ("RangeFold.runIndexed", "hRF.runIndexed"),
+        ("RangeFold.mem_bounds", "hRF.mem_bounds"),
         ("RangeFold.runFrom", "v10RangeFoldFrom"),
         ("RangeFold.run ", "v10RangeFoldRun "),
         ("RangeFold.run\n", "v10RangeFoldRun\n"),
