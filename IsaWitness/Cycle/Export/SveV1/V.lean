@@ -416,4 +416,37 @@ theorem fetchFrame
         hok0 va2 c2 hc2 a2 d hd
     littleEndian := hLittleX }
 
+theorem fetchTaken
+    {s sF sX : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (H : FetchHyp s c acc) (hReach : ReachExec s sF sX drawn w) :
+    TakenInv s sX ∧ (∀ va, Translate.cfgAt sX va = Translate.cfgAt s va) ∧
+    ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
+        s.regs._PC).alts, sX.mem = Translate.applyUpdate c.ee s.mem alt.update := by
+  obtain ⟨s4, hRF, hF, hMid⟩ := hReach
+  obtain ⟨hRegsF, hCF, htagsF, hregs4, hmem4, htags4, hCfg4,
+    alt, haltMem, pa, a, nG, gp, haltOk, hmemF, _⟩ :=
+    fetchInstrOk fa.singleAlt hS4 H hRF hF
+  obtain ⟨sX', hmid', hCX', hmemX', htagsX', hEncX', hItX', hrestX'⟩ :=
+    hEC.userMid_step sF .__A64 w hCF
+  have hsXEq : sX' = sX := (EStateM.Result.ok.inj (hmid'.symm.trans hMid)).2
+  subst sX'
+  have hCfgX : ∀ va, Translate.cfgAt sX va = Translate.cfgAt s va := fun va => by
+    have h1 : Translate.cfgAt sX va = Translate.cfgAt sF va :=
+      hCL sF sX va (fun k hk => agreeAt_of_restore_v2 hrestX' (userMidFp_transCtl_disj k hk))
+    have h2 : Translate.cfgAt sF va = Translate.cfgAt s4 va :=
+      hCL s4 sF va (by rw [hRegsF]; exact fetchRegs_transCtl_agree s4)
+    exact h1.trans (h2.trans (hCfg4 va))
+  have hMemX_eq : sX.mem = Translate.applyUpdate c.ee s.mem alt.update := hmemX'.trans hmemF
+  have hIn0 : Translate.InScope s s.regs._PC acc c := by cases H.tr <;> assumption
+  refine ⟨?_, hCfgX, alt, haltMem, hMemX_eq⟩
+  have ht := htagsX'.trans htagsF
+  cases hu : alt.update with
+  | none =>
+    rw [hu] at hMemX_eq
+    exact takenInv_congr' hMemX_eq ht (takenInv_refl_v2 s)
+  | some u =>
+    rw [hu] at hMemX_eq
+    exact takenInv_update_at' (takenInv_refl_v2 s) hIn0.cfg haltMem hu ht hMemX_eq
+
 end IsaWitness.Std.SveV1

@@ -64,4 +64,8 @@ out=out.replace("⟨hExecX, ?_, hCX'.1.user.aarch64, hFIX⟩","⟨hCX', ?_, hm, 
 out=out.replace('  [hRun : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts]\n','')
 out=out.replace('  [hBE : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]\n','')
 out=out.replace('  [hReg : IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts]\n','')
+# Keep the update and the initial-to-execute configuration equality for ST1B readback.
+out += 'theorem fetchTaken' + args + ' :\n'
+transport = cut('    TakenInv s sX ∧', 'end IsaWitness.Cycle.Proof.L6.L3A', upd)
+out += transport.replace('fetchInstr_ok_facts_v2 hCL hf.singleAlt', 'fetchInstrOk fa.singleAlt')
 (root/'Export/SveV1/V.lean').write_text(out+'end IsaWitness.Std.SveV1\n')
