@@ -27,7 +27,7 @@ private theorem agreeOn_cons {a : Nat} {as : List Nat} {m m' : PhysMem}
   ⟨h a List.mem_cons_self, fun b hb => h b (List.mem_cons_of_mem _ hb)⟩
 
 /-- **Walk locality**: the walk depends on memory only through the descriptors it reads. -/
-private theorem walkFrom_congr (c : Cfg) (va : BitVec 64) :
+theorem walkFrom_congr (c : Cfg) (va : BitVec 64) :
     ∀ (fuel level base : Nat) (t : TablePerms) (m m' : PhysMem),
       AgreeOn (c.walkFrom m va fuel level base t).1 m m' →
         c.walkFrom m' va fuel level base t = c.walkFrom m va fuel level base t
