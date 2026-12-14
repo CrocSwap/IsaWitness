@@ -76,7 +76,7 @@ namespace imports it, whatever it is called, or if it is named <namespace prefix
 (<namespace prefix>.Export[.*]) are never foundational.
 The rewrite lands on a branch of IsaWitness (TARGET); `ROOT` as base is valid only while that branch does not exist.
 """
-import argparse, collections, hashlib, heapq, json, os, re, shutil, subprocess, sys, tempfile, time
+import argparse, collections, hashlib, heapq, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
@@ -1249,7 +1249,7 @@ def pin_and_watch(proc, parts, placed, root):
         time.sleep(0.05)
 
 
-def land_build(worktree, sha, v):
+def land_build(worktree, sha, v, tree=None):
     """D5: land runs the build itself and records only the times in the log it wrote, converted to A725-seconds
     (D579): as measured if the module's Lean process was pinned to an A725 core, else x X925_TO_A725_WORST."""
     parts = core_parts()
@@ -1280,7 +1280,7 @@ def land_build(worktree, sha, v):
                 break
     retimed = []
     if not v["C4 module-time"]:
-        retimed = retime_converted(worktree, log, parts, placed)
+        retimed = retime_converted(worktree, log, parts, placed, tree)
     keys, times = trace_keys(worktree), log_times([log])
     on_a725 = 0
     if v["C4 module-time"]:                # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
@@ -1352,35 +1352,101 @@ def idle_a725_core(parts, sample=1.0):
     return min(load, key=lambda c: (round(load[c], 2), c)), load
 
 
-def retime_converted(worktree, log, parts, placed):
-    """D740 + D796: a module whose land time exceeds the C4 cap (converted from X925, or measured on an A725 core
-    under the full land load) is rebuilt alone, after the build, on the idler of the reserved A725 cores 0-1 (D797),
-    and that measurement is its C4 value. The rebuild appends to the same land log (a later Built line for a
-    module is its later build), so the stored row cites the solo run."""
-    out = []
-    for module, t in sorted(log_times([log]).items()):
-        if a725_seconds(t, parts.get(placed.get(module, -1)) == A725_PART) <= MODULE_MAX_S:
-            continue
-        for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
-            trace = lake / "build/lib/lean" / (module.replace(".", "/") + ".trace")
-            if trace.is_file():
-                trace.unlink()
-        for _ in range(30):                     # wait up to ~30 s for an A725 core under 20% busy
-            core, load = idle_a725_core(parts)
-            if load[core] < 0.2:
-                break
-        t0, was = time.monotonic(), placed.get(module)
-        with log.open("a") as w:
-            w.write(f"$ lake build {module}   # D740/D796 solo re-time on idle A725 core {core} (busy {load[core]:.0%};"
-                    f" was {t:.1f} s on core {was})\n")
-            w.flush()
-            env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
-            proc = subprocess.Popen(["lake", "build", module], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
-            pin_and_watch(proc, {core: A725_PART}, placed, os.path.realpath(worktree))
-        new = log_times([log]).get(module)
-        out.append(f"{module} {a725_seconds(t, parts.get(was) == A725_PART):.1f} -> "
-                   f"{new if new is None else f'{new:.1f}'} A725-s on core {core} ({time.monotonic() - t0:.1f} s)")
-    return out
+def core_busy(core, sample=1.0):
+    """Busy fraction [0, 1] of one CPU core over `sample` seconds (from /proc/stat)."""
+    def read():
+        tag = f"cpu{core}"
+        for line in Path("/proc/stat").read_text().splitlines():
+            f = line.split()
+            if f and f[0] == tag:
+                v = list(map(int, f[1:]))
+                return sum(v) - v[3] - v[4], sum(v)
+        return 0, 1
+    a, _ = read(), time.sleep(sample)
+    b = read()
+    return (b[0] - a[0]) / max(b[1] - a[1], 1)
+
+
+def retime_converted(worktree, log, parts, placed, tree=None):
+    """D740 + D796 + D993: a module whose land time exceeds the C4 cap (converted from X925, or measured on an A725
+    core under the full land load) is rebuilt solo on the reserved A725 cores 0-1 (D797) in parallel (one worker per
+    core, respecting import order so concurrent lake builds never race on a shared dependency). Each rebuild appends
+    atomically to the same land log so the stored row cites the solo run."""
+    to_retime = [(m, t) for m, t in sorted(log_times([log]).items())
+                 if a725_seconds(t, parts.get(placed.get(m, -1)) == A725_PART) > MODULE_MAX_S]
+    if not to_retime:
+        return []
+    retime_set = {m for m, _ in to_retime}
+    deps = {m: set() for m in retime_set}
+    if tree is not None:
+        # Transitive closure of retime_set dependencies via tree.imports so dependent modules never run together.
+        memo = {}
+        def anc(m):
+            if m in memo:
+                return memo[m]
+            memo[m] = set()
+            seen = set()
+            for d, _ in tree.imports.get(m, ()):
+                if d in retime_set:
+                    seen.add(d)
+                seen |= anc(d)
+            memo[m] = seen
+            return seen
+        for m in retime_set:
+            deps[m] = anc(m) - {m}
+    avail = [c for c in RETIME_CORES if parts.get(c) == A725_PART] or [RETIME_CORES[0]]
+    lake_dirs = [Path(worktree) / ".lake"] + [d / ".lake" for d in Path(worktree).iterdir() if d.is_dir()]
+    pending = collections.OrderedDict(to_retime)
+    done, results = set(), {}
+    cond, log_lock = threading.Condition(), threading.Lock()
+    env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
+
+    def worker(core):
+        while True:
+            with cond:
+                while pending:
+                    ready = next((m for m in pending if deps[m] <= done), None)
+                    if ready is not None:
+                        t = pending.pop(ready)
+                        break
+                    cond.wait()
+                else:
+                    return
+            busy = 0.0
+            for _ in range(30):
+                busy = core_busy(core)
+                if busy < 0.2:
+                    break
+            for lake in lake_dirs:
+                trace = lake / "build/lib/lean" / (ready.replace(".", "/") + ".trace")
+                if trace.is_file():
+                    trace.unlink()
+            t0 = time.monotonic()
+            with log_lock:
+                was = placed.get(ready)
+            run = subprocess.run(
+                ["lake", "build", ready], cwd=worktree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, env=env, preexec_fn=lambda c=core: os.sched_setaffinity(0, {c}))
+            dt = time.monotonic() - t0
+            with log_lock:
+                with log.open("a") as w:
+                    w.write(f"$ lake build {ready}   # D740/D796/D993 solo re-time on idle A725 core {core} "
+                            f"(busy {busy:.0%}; was {t:.1f} s on core {was})\n")
+                    w.write(run.stdout)
+                placed[ready] = core
+                new = log_times([log]).get(ready)
+                results[ready] = (f"{ready} {a725_seconds(t, parts.get(was) == A725_PART):.1f} -> "
+                                  f"{new if new is None else f'{new:.1f}'} A725-s on core {core} ({dt:.1f} s)")
+            with cond:
+                done.add(ready)
+                cond.notify_all()
+
+    threads = [threading.Thread(target=worker, args=(c,)) for c in avail]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    return [results[m] for m, _ in to_retime if m in results]
 
 
 def a725_seconds(t, on_a725):
@@ -1574,7 +1640,7 @@ def main():
     runs = generated_land(a.worktree, v)
     facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s ({runs} distinct command(s))"
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
-    facts.update(land_build(a.worktree, sha, v))
+    facts.update(land_build(a.worktree, sha, v, tree))
     if not v["C4 module-time"]:
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
