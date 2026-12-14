@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.TypedBytesDefs
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadOpen
+public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadContract
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.FaultCutCompose
 
 @[expose] public noncomputable section
@@ -112,7 +112,8 @@ theorem vb_forIn {β : Type} (range : IntRange) (init : β) (body : Int → β �
     simp [Membership.mem, hstep]
     omega
 
-variable (o : ReadOpen)
+namespace ReadContract
+variable {D : State → Prop} (o : ReadContract D)
 include o
 theorem vb_before {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
     {Q : α → Prop} (hx : ∀ s, ExecInvW W sX s → Runs x s (fun a t => Q a ∧ Frame s t))
@@ -137,5 +138,23 @@ theorem vb_false {α : Type} {P : VByte → Prop} {x : SailM Bool} {k : Bool →
     (hx : ∀ s, ExecInvW W sX s → Runs x s (fun b t => b = false ∧ Frame s t))
     (hk : Bytes W sX P (k false)) : Bytes W sX P (x >>= k) :=
   vb_before o (Q := fun b => b = false) hx (fun _ h => h.symm ▸ hk)
+
+end ReadContract
+
+variable (o : ReadOpen)
+include o
+theorem vb_before {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
+    {Q : α → Prop} (hx : ∀ s, ExecInvW W sX s → Runs x s (fun a t => Q a ∧ Frame s t))
+    (hk : ∀ a, Q a → Bytes W sX P (k a)) : Bytes W sX P (x >>= k) :=
+  ReadContract.vb_before o.asContract hx hk
+
+theorem vb_draw {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
+    (hx : FrameOk x) (hk : ∀ a, Bytes W sX P (k a)) : Bytes W sX P (x >>= k) :=
+  ReadContract.vb_draw o.asContract hx hk
+
+theorem vb_false {α : Type} {P : VByte → Prop} {x : SailM Bool} {k : Bool → SailM α}
+    (hx : ∀ s, ExecInvW W sX s → Runs x s (fun b t => b = false ∧ Frame s t))
+    (hk : Bytes W sX P (k false)) : Bytes W sX P (x >>= k) :=
+  ReadContract.vb_false o.asContract hx hk
 
 end IsaWitness.Std.Leak.TypedMem
