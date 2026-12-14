@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 public import IsaWitness.ModelIface.Step.Shims
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+import IsaWitness.ModelIface.Step.Decode.Forms.Internal.PacEntry
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapClasses
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 import IsaWitness.ModelIface.Step.Agreement.Internal.FlagQueryAgreement
@@ -78,7 +79,8 @@ private theorem restore_controls (fp : Footprint) (s t : Regs)
     rw [ih _ (fun k hk => disjoint k (List.mem_cons_of_mem _ hk)),
       copy_controls _ _ _ (disjoint _ List.mem_cons_self)]
 
-private theorem modelControls_restore {el : BitVec 2} (target : el = EL1 ∨ el = EL2) (r t : Regs) :
+private theorem modelControls_restore {el : BitVec 2} (target : el = EL1 ∨ el = EL2 ∨ el = EL3) (r t
+  : Regs) :
     savedControls
       ((entryFootprint el
         (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe)).restore r t) =
@@ -88,7 +90,7 @@ private theorem modelControls_restore {el : BitVec 2} (target : el = EL1 ∨ el 
   have hAll : ((entryFootprint el
       (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe)).all
       fun l => !changesControls l) = true := by
-    rcases target with rfl | rfl <;> decide
+    rcases target with rfl | rfl | rfl <;> decide
   have valid := List.all_eq_true.mp hAll loc member
   cases h : changesControls loc <;> simp_all
 
@@ -132,17 +134,18 @@ private theorem el2Enabled_haveEL (s : State) (h : (el2Enabled s).1 = true) :
 
 private theorem entryCtx_of_ready (s before : State) (same : Drive.Same s before)
     (phase : CycleExecReady s) (noTme : featureAt s.regs .FEAT_TME = false)
-    (target : BitVec 2) (levels : target = EL1 ∨ target = EL2)
+    (target : BitVec 2) (levels : target = EL1 ∨ target = EL2 ∨ target = EL3)
     (targetEnabled : target = EL2 → (el2Enabled s).1 = true) :
     Iesb.EntryCtx target before := by
   have user := phase.1.user
   have off := phase.1.off
   have noRme := phase.2.1
-  have levelNotZero : target ≠ EL0 := by rcases levels with rfl | rfl <;> decide
+  have levelNotZero : target ≠ EL0 := by rcases levels with rfl | rfl | rfl <;> decide
   have available : haveEL s.regs target = true := by
-    rcases levels with rfl | rfl
+    rcases levels with rfl | rfl | rfl
     · rfl
     · exact el2Enabled_haveEL s (targetEnabled rfl)
+    · exact phase.2.2.1
   have enabled (targetIs2 : target = EL2) : (el2Enabled before).1 = true :=
     (el2Enabled_congr s before same.1 user.noAArch32Above.2.2).trans (targetEnabled targetIs2)
   have no32 : noAArch32Above before.regs := same.1 ▸ user.noAArch32Above
@@ -168,7 +171,7 @@ private theorem entryCtx_of_ready (s before : State) (same : Drive.Same s before
 private theorem entry_post_controls {s entry t : State} {el : BitVec 2}
     {rec : ExceptionRecord} {ret : BitVec 64} {off : Int}
     (same : Drive.Same s entry) (phase : CycleExecReady s)
-    (levels : el = EL1 ∨ el = EL2) (hEl2 : el = EL2 → (el2Enabled s).1 = true)
+    (levels : el = EL1 ∨ el = EL2 ∨ el = EL3) (hEl2 : el = EL2 → (el2Enabled s).1 = true)
     (receipt : Iesb.Receipt Iesb.entrySub el rec ret off entry t) :
     t.regs.PSTATE.EL = el ∧
     Register.ShouldAdvanceIT.get t.regs = Register.ShouldAdvanceIT.get s.regs ∧
@@ -289,7 +292,7 @@ theorem undef_take_pf (s : State) (phase : CycleExecReady s)
   have levels : target = EL1 ∨ target = EL2 := by
     unfold target; rw [undefTarget_eq]; split <;> simp
   have hEl2 : target = EL2 → (el2Enabled s).1 = true := undefTarget_el2 _ _
-  have ctx := entryCtx_of_ready s entry same phase hNoTme target levels hEl2
+  have ctx := entryCtx_of_ready s entry same phase hNoTme target (levels.imp_right Or.inl) hEl2
   have quiet := catchQuiet_of_off s entry phase.1.off same
   have hRec : EntryLivenessRecord entry.regs rec := by
     refine ⟨?_, ?_, hpa⟩
@@ -300,7 +303,8 @@ theorem undef_take_pf (s : State) (phase : CycleExecReady s)
     (same.1 ▸ hLive) hRec
   have receipt := ((Iesb.takeException_observed target rec s.regs._PC 0 entry ctx quiet).2
     (.Error_ExceptionTaken ()) t ht).2
-  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase (levels.imp_right Or.inl) hEl2
+    receipt
   exact ⟨target, rec, entry, t, levels, hty, same, ctx, quiet, ht, hEq.trans ht, hEL,
     receipt, hSpe, hSS⟩
 
@@ -328,7 +332,7 @@ theorem sys_take_pf [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
         (t.regs.PSTATE.EL = EL2 → el2At t.regs = true) ∧
         _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) := by
   have levels : el = EL1 ∨ el = EL2 := route.imp_right And.left
-  have upper : el ≠ EL0 := by rcases levels with rfl | rfl <;> decide
+  have upper : el ≠ EL0 := by rcases levels with rfl | rfl | rfl <;> decide
   have avail : haveEL s.regs el = true := by
     rcases route with rfl | ⟨rfl, enabled⟩
     · rfl
@@ -341,7 +345,7 @@ theorem sys_take_pf [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
   obtain ⟨next, entry, ⟨rec, hty, hpa, rfl⟩, same, lead⟩ :=
     Decode.systemTrapClasses_handoff el ec s user.el0 upper avail user.aarch64 user.aa64el0
       supported
-  have ctx := entryCtx_of_ready s entry same phase hNoTme el levels hEl2
+  have ctx := entryCtx_of_ready s entry same phase hNoTme el (levels.imp_right Or.inl) hEl2
   have quiet := catchQuiet_of_off s entry phase.1.off same
   have hRec : EntryLivenessRecord entry.regs rec := by
     refine ⟨?_, ?_, hpa⟩
@@ -352,8 +356,61 @@ theorem sys_take_pf [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     (same.1 ▸ hLive) hRec
   have receipt := ((Iesb.takeException_observed el rec s.regs._PC 0 entry ctx quiet).2
     (.Error_ExceptionTaken ()) t ht).2
-  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase (levels.imp_right Or.inl) hEl2
+    receipt
   exact ⟨rec, entry, t, levels, same, ctx, quiet, ht, lead.trans ht, hEL,
+    receipt, hSpe, hSS⟩
+
+theorem pac_take_pf
+    (s : State) (phase : CycleExecReady s)
+    (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
+    (enc : s.regs.«__ThisInstrEnc» = .__A64) (el : BitVec 2)
+    (route : (el = EL2 ∧ el2At s.regs = true) ∨ (el = EL3 ∧ hasEL3 s.regs = true)) :
+    ∃ (rec : ExceptionRecord) (entry t : State),
+      Drive.Same s entry ∧
+      Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+      AArch64_TakeException el rec s.regs._PC 0 entry =
+        .error (.User (.Error_ExceptionTaken ())) t ∧
+      TrapPACUse el s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt Iesb.entrySub el rec s.regs._PC 0 entry t ∧
+      Register.SPESampleInFlight.get t.regs = false ∧
+      (t.regs.ShouldAdvanceSS = true →
+        featureAt t.regs .FEAT_RME = false ∧
+        haveEL t.regs EL3 = true ∧
+        _get_SCR_EL3_Type_NS (Register.SCR_EL3.get t.regs) = 1#1 ∧
+        noAArch32Above t.regs ∧ featureAt t.regs .FEAT_AA64EL0 = true ∧
+        (t.regs.PSTATE.EL = EL2 → el2At t.regs = true) ∧
+        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) := by
+  have user := phase.1.user
+  have levels : el = EL1 ∨ el = EL2 ∨ el = EL3 := .inr (route.imp And.left And.left)
+  have upper : el ≠ EL0 := by rcases levels with rfl | rfl | rfl <;> decide
+  have hEl2 : el = EL2 → (el2Enabled s).1 = true := by
+    rcases route with ⟨rfl, h⟩ | ⟨rfl, _⟩
+    · intro _
+      rw [SimdAccess.el2EnabledSites s user.noAArch32Above user.aa64el0]
+      exact h
+    · intro h; cases h
+  have avail : haveEL s.regs el = true := by
+    rcases levels with rfl | rfl | rfl
+    · rfl
+    · exact el2Enabled_haveEL s (hEl2 rfl)
+    · exact phase.2.2.1
+  obtain ⟨next, entry, ⟨rec, hty, hpa, rfl⟩, same, lead⟩ :=
+    Decode.pacTrap_handoff el s user.el0 upper avail
+  have ctx := entryCtx_of_ready s entry same phase hNoTme el levels hEl2
+  have quiet := catchQuiet_of_off s entry phase.1.off same
+  have hRec : EntryLivenessRecord entry.regs rec := by
+    refine ⟨?_, ?_, hpa⟩
+    · rw [hty]; exact .inl (by simp [EntryReportKind])
+    · intro _; rw [same.1, enc]; intro h; cases h
+  obtain ⟨t, ht⟩ := takeException_el0_taken el rec s.regs._PC 0 entry ctx quiet
+    ((congrArg (fun r : Regs => r.PSTATE.EL) same.1).trans phase.1.user.el0)
+    (same.1 ▸ hLive) hRec
+  have receipt := ((Iesb.takeException_observed el rec s.regs._PC 0 entry ctx quiet).2
+    (.Error_ExceptionTaken ()) t ht).2
+  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  exact ⟨rec, entry, t, same, ctx, quiet, ht, lead.trans ht, hEL,
     receipt, hSpe, hSS⟩
 
 theorem bti_take_at_pf (va : BitVec 52) (s : State) (phase : CycleExecReady s)
@@ -387,7 +444,7 @@ theorem bti_take_at_pf (va : BitVec 52) (s : State) (phase : CycleExecReady s)
   have levels : target = EL1 ∨ target = EL2 := by
     unfold target; rw [undefTarget_eq]; split <;> simp
   have hEl2 : target = EL2 → (el2Enabled s).1 = true := undefTarget_el2 _ _
-  have ctx := entryCtx_of_ready s entry same phase hNoTme target levels hEl2
+  have ctx := entryCtx_of_ready s entry same phase hNoTme target (levels.imp_right Or.inl) hEl2
   have quiet := catchQuiet_of_off s entry phase.1.off same
   have hRec : EntryLivenessRecord entry.regs rec := by
     refine ⟨?_, ?_, hpa⟩
@@ -401,7 +458,8 @@ theorem bti_take_at_pf (va : BitVec 52) (s : State) (phase : CycleExecReady s)
     rw [hLead, hNext]; exact ht
   have receipt := ((Iesb.takeException_observed target rec s.regs._PC 0 entry ctx quiet).2
     (.Error_ExceptionTaken ()) t ht).2
-  have ⟨hEL, hIt, hEnc, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  have ⟨hEL, hIt, hEnc, hSpe, hSS⟩ := entry_post_controls same phase (levels.imp_right Or.inl) hEl2
+    receipt
   exact ⟨target, rec, entry, t, levels, hty, same, ctx, quiet, ht, hRun, hEL, receipt,
     hIt.trans hNoIT, hEnc.trans hA64, hSpe, hSS⟩
 
