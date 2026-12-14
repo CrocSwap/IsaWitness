@@ -13,10 +13,12 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
+public import IsaWitness.ModelIface.Step.Interface.S3Prefix
 import IsaWitness.Cycle.Proof.S3V2.Card
 import IsaWitness.Cycle.Proof.S3V2.FormsBridge
 import IsaWitness.Cycle.Proof.S3V2.RunOK
 import IsaWitness.Cycle.Proof.S3V2.ExecSet
+import IsaWitness.Cycle.Proof.S3V2.PartPrefix
 import IsaWitness.Cycle.Proof.S3WitnessedFull
 
 public section
@@ -86,5 +88,11 @@ theorem prog_runOK_execInvTS_sets [IsaWitness.ModelIface.ModelFacts.ForArch]
     (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal) :
     S3V2F.prog_runOK_execInvTS_sets :=
   IsaWitness.Std.Cycle.Proof.S3V2.prog_runOK_execInvTS_sets hCL
+
+/-- Discharged `S3V2Top.Facts.s3_partPrefix` (D903 3/11). -/
+theorem s3_partPrefix (canon : InventoryWitnesses)
+    [IsaWitness.ModelIface.Step.S3Prefix.Facts] :
+    S3V2F.s3_partPrefix canon :=
+  IsaWitness.Std.Cycle.Proof.S3V2.s3_partPrefix canon
 
 end IsaWitness.Export.S3
