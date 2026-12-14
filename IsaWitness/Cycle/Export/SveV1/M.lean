@@ -97,4 +97,87 @@ theorem wideStoreCount (st : StoreFacts trace) (imm : Bool)
     rw [obs.rowCount, List.length_take, Nat.min_eq_left hn]
     exact Nat.le_trans hn bound
 
+
+private theorem transferRows (start : TransferStart k s w) (vl : p.vlBits =
+    (SimdLength.lengthAt s.regs).toNat)
+    (obs : Observed trace s t p store p.lanes ∨ TransferFault trace s t p store) :
+    ∃ js, (∃ tail, p.lanes = js ++ tail) ∧ js.length ≤ 16 ∧
+      trace (t.events.extract s.events.size t.events.size).toList = p.rows store js := by
+  have h := (p.laneBound (vl.trans (congrArg Int.toNat (matchedLength start.matched)))).1
+  rcases obs with ⟨δ, eq, rows⟩ | ⟨δ, eq, rows⟩ | ⟨js, i, tail, lanes, δ, eq, rows⟩
+  · exact ⟨p.lanes, ⟨[], (List.append_nil _).symm⟩, h, by rw [suffixOfAppend eq, rows]⟩
+  · exact ⟨[], ⟨p.lanes, rfl⟩, Nat.zero_le _, by rw [suffixOfAppend eq, rows]⟩
+  · rw [lanes, List.length_append] at h
+    exact ⟨js, ⟨i :: tail, lanes⟩, by omega, by rw [suffixOfAppend eq, rows]⟩
+
+private theorem byteRowsOfObservation (start : TransferStart k s w) (vl : p.vlBits =
+    (SimdLength.lengthAt s.regs).toNat)
+    (obs : Observed trace s t p store p.lanes ∨ TransferFault trace s t p store)
+    (dir : if store then k = .st1bBr ∨ k = .st1bBi else k = .ld1bBr ∨ k = .ld1bBi) :
+    let tr := trace (t.events.extract s.events.size t.events.size).toList
+    tr.length ≤ 16 ∧ ∀ row ∈ tr, ∃ va wr, row = (some va, 1, wr) ∧
+      (if wr then k = .st1bBr ∨ k = .st1bBi else k = .ld1bBr ∨ k = .ld1bBi) := by
+  obtain ⟨js, _, le, eq⟩ := transferRows start vl obs
+  dsimp only
+  rw [eq, BytePlan.rows, List.length_map]
+  refine ⟨le, fun row mem => ?_⟩
+  obtain ⟨i, _, rfl⟩ := List.mem_map.mp mem
+  exact ⟨_, _, rfl, dir⟩
+
+theorem byteRows (cy : CycleTraceFacts trace) (ld : LoadFacts trace)
+    (lf : LoadTraceFacts trace) (st : StoreFacts trace) (sf : StoreTraceFacts trace)
+    (start : TransferStart k s w)
+    (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t) :
+    let tr := trace (t.events.extract s.events.size t.events.size).toList
+    tr.length ≤ 16 ∧ ∀ row ∈ tr, ∃ va wr, row = (some va, 1, wr) ∧
+      (if wr then k = .st1bBr ∨ k = .st1bBi else k = .ld1bBr ∨ k = .ld1bBi) := by
+  have load (imm : Bool) (h : TransferStart (loadKey imm) s w) :
+      Observed trace s t (planOf s w false imm) false (planOf s w false imm).lanes ∨
+        TransferFault trace s t (planOf s w false imm) false := by
+    by_cases user : t.regs.PSTATE.EL = EL0
+    · exact .inl (ld.retired real imm h run user).2.1
+    · exact .inr (lf.failed real imm h run user)
+  have write (imm : Bool) (h : TransferStart (storeKey imm) s w) :
+      Observed trace s t (planOf s w true imm) true (planOf s w true imm).lanes ∨
+        TransferFault trace s t (planOf s w true imm) true := by
+    by_cases user : t.regs.PSTATE.EL = EL0
+    · exact .inl (st.retired real imm h run user).2.1
+    · exact .inr (sf.failed real imm h run user)
+  by_cases reg : RegisterKey k
+  · obtain ⟨_, eq, quiet⟩ := cy.register real reg start run
+    dsimp only
+    rw [suffixOfAppend eq, quiet]
+    simp
+  cases k
+  · exact (reg trivial).elim
+  · exact (reg trivial).elim
+  · exact (reg trivial).elim
+  · exact (reg trivial).elim
+  · exact byteRowsOfObservation start rfl (load false start) (Or.inl rfl)
+  · exact byteRowsOfObservation start rfl (load true start) (Or.inr rfl)
+  · exact byteRowsOfObservation start rfl (write false start) (Or.inl rfl)
+  · exact byteRowsOfObservation start rfl (write true start) (Or.inr rfl)
+
+/-- A nonempty trace rules out both the preemption and the register-only keys. -/
+theorem dataObserved (cy : CycleTraceFacts trace) {inv : Inventory} (cycle : CycleFacts inv)
+    (start : TransferStart k s w)
+    (run : (__TopLevel (real := real) () : SailM Unit) s = .ok () t)
+    (data : trace (t.events.extract s.events.size t.events.size).toList ≠ []) :
+    cycleA64Word s = some w ∧ (k = .ld1bBr ∨ k = .ld1bBi ∨ k = .st1bBr ∨ k = .st1bBi) ∧
+      ∃ drawn f x, ReachExec s f x drawn w ∧ WordResult (inv k) w x ∧
+        RetireOrTaken (__DecodeExecute (real := real) .__A64 w) drawn x t := by
+  have active (q : Quiet trace s t) : False := by
+    obtain ⟨_, eq, quiet⟩ := q
+    exact data (by rw [suffixOfAppend eq, quiet])
+  obtain ⟨_, _, fetch⟩ := start.fetch
+  obtain ⟨u, ok, _, path⟩ :=
+    cycle real fetch start.matched start.aligned start.view k start.hit
+  rw [run] at ok
+  cases ok
+  rcases path with ⟨pre, _⟩ | ⟨seen, drawn, f, x, reach, _, word, outcome⟩
+  · exact (active (cy.preempt real start run pre)).elim
+  refine ⟨seen, ?_, drawn, f, x, reach, word, outcome⟩
+  have mem (reg : RegisterKey k) := active (cy.register real reg start run)
+  cases k <;> simp [RegisterKey] at mem ⊢
+
 end IsaWitness.Std.SveV1
