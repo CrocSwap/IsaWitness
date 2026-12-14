@@ -40,7 +40,7 @@ def Prefix (ts : List (Fin 32)) (p : Prog) : Prop :=
     ∀ G, p.CallArgs @ErrorCallQ G → ∀ s, G s.regs → ExecInvP W x s →
       ∀ e u, p.run s = .error (.User e) u →
         (if IsExceptionTaken e then TakenRegs x u else projRegs u = projRegs x) ∨
-        Stopped ts false (projRegs x) (.User e) u
+        Traced ts false (projRegs x) (.User e) u p s
 
 namespace Prefix
 variable {ts : List (Fin 32)}
@@ -64,13 +64,16 @@ theorem closed (ts : List (Fin 32)) : ControlClosed (Prefix ts) where
         rw [run_test_l2] at err
         split at err
         · rename_i h
+          apply Or.imp_right (Traced.lift (ReadPath.yes h))
           exact ha back mem hd calls sa fa safe.1 _ args.1 s ⟨hg,s,rfl,h⟩ hi e u err
         · rename_i h
+          apply Or.imp_right (Traced.lift (ReadPath.no h))
           exact hb back mem hd calls sb fb safe.2 _ args.2 s ⟨hg,s,rfl,by simpa using h⟩ hi e u err
   bump {site p} h := by
     intro W x back mem hd calls sets frames safe G args s hg hi e u err
     cases sets with | bump sk =>
       cases frames with | bump fr =>
+        apply Or.imp_right (Traced.lift ReadPath.bump)
         exact h back mem hd calls sk fr safe G args (bumpState site s) hg
           (same hi rfl rfl rfl) e u err
 
@@ -82,6 +85,7 @@ theorem choice {α : Type} {site : Nat} {d : Undef α} {k : α → Prog}
       obtain ⟨v,hv⟩ := undef_pure_l2 d safe.1 (nextLabel site s) (bumpState site s)
       rw [run_choose_l2] at err
       simp only [EStateM.bind, hv] at err
+      apply Or.imp_right (Traced.lift (ReadPath.choice hv))
       exact h v back mem hd calls (sk v) (fr v) (safe.2 v) G (args v) (bumpState site s) hg
         (same hi rfl rfl rfl) e u err
 
@@ -90,6 +94,7 @@ theorem peek {α : Type} {f : Regs → α} {k : α → Prog} (h : ∀ v, Prefix 
   intro W x back mem hd calls sets frames safe G args s hg hi e u err
   cases sets with | peek sk =>
     cases frames with | peek fr =>
+      apply Or.imp_right (Traced.lift ReadPath.peek)
       exact h _ back mem hd calls (sk _) (fr _) (safe _) _ (args _) s ⟨hg,rfl⟩ hi e u err
 
 private theorem skipState_preserves (ks : List Nat) (s : State) :
@@ -106,6 +111,7 @@ theorem skip {ks : Regs → List Nat} {p : Prog} (h : Prefix ts p) :
     cases frames with | skip fr =>
       rw [run_skip_l2] at err
       obtain ⟨hr,hm,ht⟩ := skipState_preserves (ks s.regs) s
+      apply Or.imp_right (Traced.lift ReadPath.skip)
       exact h back mem hd calls sk fr safe G args _ (by rw [hr]; exact hg)
         (same hi hr hm ht) e u err
 
@@ -122,6 +128,7 @@ theorem call {α : Type} {c : State → Call α} {k : α → Prog}
       | ok v t =>
         rw [hc] at res
         simp only [EStateM.bind,hc] at err
+        apply Or.imp_right (Traced.lift (ReadPath.call (kind s) hc))
         exact h v back mem hd calls (sk v) (fr v) (safe v) _ (args.2 v) t
           ⟨s,t,hg,hc,rfl⟩ res e u err
       | error z t =>

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.L6StructureRead
+public import IsaWitness.Release.L6.L5A.ReadPath
 public import IsaWitness.Release.Export.L6EffectsTerminal
 public import IsaWitness.Cycle.Export.L6SimdStructL5AP3
 public import IsaWitness.Cycle.Export.L6SimdStructL5BP2
@@ -44,12 +44,24 @@ def Stopped (ts : List (Fin 32)) (pending : Bool) (a : UserRegs)
     ((Boundary.entryEsr u).toNat >>> 26) % 64 = 0x24 ∧
     (pending = false → projRegs u ≠ a → PriorRead a)
 
+def Traced (ts : List (Fin 32)) (b : Bool) (a : UserRegs)
+    (e : Sail.Error exception) (u : State) (p : Prog) (s : State) : Prop :=
+  Stopped ts b a e u ∧ ∃ ok, ReadPath u p s ok ∧
+    (b = false → projRegs u ≠ a → ok = true)
+
+theorem Traced.lift {ts : List (Fin 32)} {b : Bool} {a : UserRegs}
+    {e : Sail.Error exception} {s t u : State} {p q : Prog}
+    (step : ∀ {ok}, ReadPath u q t ok → ReadPath u p s ok)
+    (h : Traced ts b a e u q t) : Traced ts b a e u p s := by
+  obtain ⟨post,ok,trace,pos⟩ := h
+  exact ⟨post,ok,step trace,pos⟩
+
 /-- A pending read has succeeded and its writeback has not finished yet. -/
 def Transfer (ts : List (Fin 32)) (pending : Bool) (p : Prog) : Prop :=
   ∀ {W : Footprint} {x : State}, DataMemoryBacked x → Mem.Store.MemPremises x →
     W.Pairwise Exception.Disj → ProgSetsSat (CensusSet W) p → p.FramesOK → p.DrawsSafe →
     ∀ G, p.CallArgs @ErrorCallQ G → ∀ s, G s.regs → ExecInvW W x s →
-      ∀ e u, p.run s = .error e u → Stopped ts pending (projRegs s) e u
+      ∀ e u, p.run s = .error e u → Traced ts pending (projRegs s) e u p s
 
 namespace Transfer
 variable {ts : List (Fin 32)} {b : Bool}
@@ -64,6 +76,7 @@ theorem peek {α : Type} {f : Regs → α} {k : α → Prog} (h : ∀ v, Transfe
   intro W x back mem hd sets frames safe G args s hg hi e u err
   cases sets with | peek sk =>
     cases frames with | peek fr =>
+      apply Traced.lift ReadPath.peek
       exact h _ back mem hd (sk _) (fr _) (safe _) _ (args _) s ⟨hg,rfl⟩ hi e u err
 
 theorem read (i : Fin 32) (addr : BitVec 64) (n : Nat) (acc : AccessDescriptor)
@@ -79,15 +92,17 @@ theorem read (i : Fin 32) (addr : BitVec 64) (n : Nat) (acc : AccessDescriptor)
       rcases read_result hi hp with ⟨v,z,ok,inv,regs⟩ | ⟨z,bad,ep,pr,ec⟩
       · simp only [EStateM.bind, ok] at err
         have call : (Call.mem (.read addr n acc)).run s = .ok v z := ok
-        obtain ⟨he, fault, ec, _⟩ := h v back mem hd (sk v) (fr v) (safe v) _
+        obtain ⟨⟨he, fault, ec, _⟩,b,path,_⟩ := h v back mem hd (sk v) (fr v) (safe v) _
           (args.2 v) z ⟨s,z,hg,call,rfl⟩ inv e u err
         have eq : projRegs z = projRegs s := by unfold projRegs; rw [regs]
         rw [eq] at fault
-        exact ⟨he, fault, ec, fun _ _ => ⟨s,addr,n,acc,v,z,rfl,ok,regs⟩⟩
+        exact ⟨⟨he, fault, ec, fun _ _ => ⟨s,addr,n,acc,v,z,rfl,ok,regs⟩⟩,
+          true,.read ok path,fun _ _ => rfl⟩
       · simp only [EStateM.bind, bad] at err
         cases err
-        exact ⟨rfl, ⟨[],i,ts,rfl,by rw [pr]; exact ⟨rfl, fun _ _ => rfl⟩,
-          ep,s,addr,n,acc,bad,pr⟩,ec,fun _ hne => (hne pr).elim⟩
+        exact ⟨⟨rfl, ⟨[],i,ts,rfl,by rw [pr]; exact ⟨rfl, fun _ _ => rfl⟩,
+          ep,s,addr,n,acc,bad,pr⟩,ec,fun _ hne => (hne pr).elim⟩,
+          false,.fault bad,fun _ hne => (hne pr).elim⟩
 
 end Transfer
 end IsaWitness.Release.L6.L5A

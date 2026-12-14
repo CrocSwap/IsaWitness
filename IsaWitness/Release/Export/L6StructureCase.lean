@@ -40,12 +40,12 @@ variable {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitn
     {f x r : State} {dr : __InstrEnc × BitVec 32} {w : BitVec 32}
     {d : DecodedForm inv} {cs : Case d.witness.spec.Fields}
 
-theorem structureRun (start : L1CycleStartPremises357S fullInventory inv s c acc)
+theorem structureTrace (start : L1CycleStartPremises357S fullInventory inv s c acc)
     (reach : ReachExec s f x dr w) (form : ExecForm real inv w x r d cs)
     (h : d.form ∈ formsStructureLoads) {e : exception} {u : State}
     (run : (cs.prog real d.fields).run r = .error (.User e) u) :
     (if IsExceptionTaken e then TakenRegs r u else projRegs u = projRegs r) ∨
-      Stopped (structureTargets w) false (projRegs r) (.User e) u := by
+      Traced (structureTargets w) false (projRegs r) (.User e) u (cs.prog real d.fields) r := by
   have H := l1CycleStart357S_toS3HypFullG start
   have facts : IsaWitness.Cycle.Proof.S3V2Top.Facts fullInventory := inferInstance
   have cen := facts.census_enc_v2 inv s c acc H _ _ d.inInv
@@ -70,6 +70,14 @@ theorem structureRun (start : L1CycleStartPremises357S fullInventory inv s c acc
     back mem cen.1.2.2.2.1 ok sets frames safe _ scope r trivial init e u run
   rw [enc] at res
   simpa only [TakenRegs, projRegs_of_execInvP init] using res
+
+theorem structureRun (start : L1CycleStartPremises357S fullInventory inv s c acc)
+    (reach : ReachExec s f x dr w) (form : ExecForm real inv w x r d cs)
+    (h : d.form ∈ formsStructureLoads) {e : exception} {u : State}
+    (run : (cs.prog real d.fields).run r = .error (.User e) u) :
+    (if IsExceptionTaken e then TakenRegs r u else projRegs u = projRegs r) ∨
+      Stopped (structureTargets w) false (projRegs r) (.User e) u := by
+  exact (structureTrace start reach form h run).imp_right And.left
 
 theorem structureCase (start : L1CycleStartPremises357S fullInventory inv s c acc)
     (reach : ReachExec s f x dr w) (form : ExecForm real inv w x r d cs)

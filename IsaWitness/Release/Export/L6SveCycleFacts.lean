@@ -128,14 +128,6 @@ theorem activeRelease {real : Type} [SailReal real] {s : State}
     case ptrue => exact ptrueHitRelease w s hit ready phase enc matched
     case whilelo => exact whileloHitRelease w s hit ready phase enc matched
   obtain ⟨ram, mem, inv⟩ := byte reg
-  cases k <;> try exact False.elim (reg trivial)
-  case ld1bBi =>
-    exact (loadDecode (imm := true) matched ram mem inv ready hit (loadControlResult w true)).1
-  case ld1bBr =>
-    exact (loadDecode (imm := false) matched ram mem inv ready hit (loadControlResult w false)).1
-  case st1bBi =>
-    exact (storeDecode (imm := true) matched ram mem inv ready hit (storeControlResult w true)).1
-  case st1bBr =>
-    exact (storeDecode (imm := false) matched ram mem inv ready hit (storeControlResult w false)).1
+  exact (byteAtStart reg matched ram mem inv ready hit).1
 
 end IsaWitness.Std.SveV1

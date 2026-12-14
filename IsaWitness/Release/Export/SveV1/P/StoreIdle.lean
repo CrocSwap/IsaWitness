@@ -34,9 +34,9 @@ theorem storeIdleSafe (x : Fields) (vl : Nat) (s : State) (phase : CycleExecRead
     · rw [h] at bad
       cases bad
 
-theorem storeBiIdle {real : Type} [SailReal real] (a : Fields) (x : State)
+theorem storeBiGuard {real : Type} [SailReal real] (a : Fields) (x : State)
     (ready : Ready .st1bBi x) (phase : CycleExecReady x) (enc : ThisInstrA64 x.regs)
-    (matched : MatchesChipFull gb10 x.regs) (idle : idleMask a (lengthAt x.regs).toNat x.regs) :
+    (matched : MatchesChipFull gb10 x.regs) (idle : guarded a (lengthAt x.regs).toNat x.regs) :
     RegisterRelease x DeltaKey.st1bBi.desc.see
       (__DecodeExecute (real := real) .__A64 (encode a)) := by
   let key := DeltaKey.st1bBi
@@ -63,8 +63,8 @@ theorem storeBiIdle {real : Type} [SailReal real] (a : Fields) (x : State)
   have post : RegisterExit ((body b a).run s) ∧ TerminalExit x key.desc.see ((body b a).run s) := by
     apply byteExit (s := s) (idx := key.desc.see) (finish a) false b phase frame rfl matched
     intro _ u same
-    have off : idleMask a (lengthAt s.regs).toNat u.regs := by rw [same.1]; exact idle
-    obtain ⟨v, eq, cut⟩ := idleCut a _ u off
+    have off : guarded a (lengthAt s.regs).toNat u.regs := by rw [same.1]; exact idle
+    obtain ⟨v, eq, cut⟩ := guardedCut a _ u off
     have regs : v.regs = s.regs := (congrArg (·.regs) eq).trans same.1
     have live := IsaWitness.ModelIface.Step.S3DataAbort.Facts.cycleExecReady_sameRegs
       (t := v) regs seen
@@ -85,6 +85,22 @@ theorem storeBiIdle {real : Type} [SailReal real] (a : Fields) (x : State)
   obtain ⟨⟨safe, retry⟩, kept⟩ := TerminalExit.release
     (m := __DecodeExecute (real := real) .__A64 (encode a)) term
   exact ⟨actual.symm ▸ post.1, term, safe, retry, kept⟩
+
+theorem storeBiGuardSelected {real : Type} [SailReal real] {w : BitVec 32} {floor : Option Int}
+    (a : Fields) (eq : encode a = w) (sel : select w floor = some (.extra .st1bBi))
+    (x : State) (ready : Ready .st1bBi x) (phase : CycleExecReady x) (enc : ThisInstrA64 x.regs)
+    (matched : MatchesChipFull gb10 x.regs) (idle : guarded a (lengthAt x.regs).toNat x.regs) :
+    SelectedRelease .st1bBi floor w x (__DecodeExecute (real := real) .__A64 w) := by
+  subst w
+  obtain ⟨mask, rank⟩ := selectIff.mp sel
+  exact ⟨storeBiGuard a x ready phase enc matched idle, mask, rank, selectedWord sel ready⟩
+
+theorem storeBiIdle {real : Type} [SailReal real] (a : Fields) (x : State)
+    (ready : Ready .st1bBi x) (phase : CycleExecReady x) (enc : ThisInstrA64 x.regs)
+    (matched : MatchesChipFull gb10 x.regs) (idle : idleMask a (lengthAt x.regs).toNat x.regs) :
+    RegisterRelease x DeltaKey.st1bBi.desc.see
+      (__DecodeExecute (real := real) .__A64 (encode a)) :=
+  storeBiGuard a x ready phase enc matched (.inl idle)
 
 theorem storeBiIdleSelected {real : Type} [SailReal real] {w : BitVec 32} {floor : Option Int}
     (a : Fields) (eq : encode a = w) (sel : select w floor = some (.extra .st1bBi))

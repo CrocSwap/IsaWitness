@@ -1,0 +1,19 @@
+module
+import IsaWitness.Release.Export.SveV1.V.Writes
+import IsaWitness.Release.Export.SveV1.V.Exception
+import IsaWitness.Release.Export.SveV1.Step
+import IsaWitness.ModelIface.Arch.Export.S4
+import IsaWitness.ModelIface.Arch.Export.ArchFacts
+import IsaWitness.ModelIface.Core.Export.ModelFacts
+import IsaWitness.Release.Export.L6SveHandler
+import IsaWitness.Release.Export.L6SveCycleFacts
+open IsaWitness.Std.SveV1
+#print axioms activeRelease
+#print axioms releaseOutcome
+#print axioms handlerReady
+#print axioms cycleNoME
+#print axioms siteWrites
+#print axioms siteException
+attribute [local instance] stepSupplier
+#synth IsaWitness.ModelIface.Step.StepFacts
+#synth IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open

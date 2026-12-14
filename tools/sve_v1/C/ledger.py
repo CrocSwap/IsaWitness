@@ -50,6 +50,56 @@ entries = {
  "SV611": (fetch, "fetchSuccess fetchMapped", "StepFacts S3Fetch Run S3ExecChain", "Transport scope and mapped bytes over prefixFrame. Unique nonresidual alternative yields readWordLE."),
  "SV681": (fetch, "reachObserved", "StepFacts", "Use the debug-off, non-reset A64 entry and actual execution prefix."),
 }
+# Each group becomes eligible only once all its actual modules are on rewrite.
+def credit(sha, records):
+    for n, (name, names, note) in records.items():
+        module="IsaWitness/Release/Export/"+("SveV1/" if name.startswith("V/") else "L6Sve")+name+".lean"
+        if name=="StepHandler": module="IsaWitness/ModelIface/Step/Proof/SveV1/C/Handler.lean"
+        if not subprocess.run(["git","merge-base","--is-ancestor",sha,"rewrite"]).returncode:
+            entries["SV"+str(n)]=(module,names,"",note)
+            landed["SV"+str(n)]=sha
+landed={}
+credit("971597d96e",{
+ 694: ("CycleFacts","sveCycleFacts","CycleResult retains draw, actual poll, BTT and selection. DeltaKey covers all eight masks and inventory is total."),
+ 705: ("CycleTrace","selectedRetire","Stronger retirement arm only. Site hit via maskOfSelection (Libc.selectedAt site)."),
+ 709: ("CycleTrace","selectedRetire","Use maskOfSelection (Libc.selectedAt site). WordResult indexed directly. retireEvent is the exact PMU retirement."),
+ 725: ("CycleTrace","selectedRetire","Second conjunct gives PC+4. Apply maskOfSelection (Libc.selectedAt site)."),
+ 957: ("CycleTrace","selectedRetire","All eight masks. PC+4 on EL0 exit, no site constraint.")
+})
+credit("10792121fc",{
+ 577: ("SelectedSafe","reachedSafe","For any active floor use activeHit and fetchQuery. Produces both safety predicates without a handler premise."),
+ 602: ("Undefined","selectedHandler","Discharges the handler config for undefined and unpredictable. L6SveSelectedSafe.reachedSafe supplies the exact top NoME with WordResult. Active query via fetchQuery."),
+ 612: ("SelectedSafe","selectedAfterPoll","Use activeHit on the admitted query, fetchQuery for selection. Actual poll unlike assumed execution."),
+ 620: ("SelectedSafe","reachedSafe","Every admitted floor selects the same k by fetchQuery. Total inventory and both safety predicates."),
+ 622: ("SelectedSafe","reachedSafe","KeepsBtt on actual top. Any admitted query supplies a hit via activeHit."),
+ 623: ("SelectedSafe","selectedAfterPoll","Same draw and poll, WordResult indexed directly, NoME and AvoidsSErrorAt."),
+ 643: ("SelectedSafe","selectedAfterPoll libcHit","Specialize to exact libc site via libcHit. Includes NoME and AvoidsSErrorAt."),
+ 656: ("SelectedOutcome","reachedOutcome","Actual final and RetireOrTaken at any admitted query via activeHit. L6SveSelectedSafe.selectedAfterPoll with libcHit for the draw/poll statement."),
+ 682: ("Physical","observedPhysical","Physical and view from observation alone. observedReach then reachedOutcome, reachedSafe and fetchQuery, with libcHit, give selection, actual exit and all three safety facts."),
+ 690: ("SelectedSafe","pollAndCycle","Actual poll with no site hypotheses. CycleResult at exact Libc.sites incl selection and BTT."),
+ 700: ("Undefined","selectedUndefined","Use activeHit for arbitrary admitted query. Explicit EL0 exclusion on supplied entry."),
+ 711: ("SelectedOutcome","selectedIff","Apply L6SveSelectedSafe.libcHit. Both directions for retirement and exception, and disjointness."),
+ 853: ("Undefined","selectedUndefined","Use libcHit. Both permitted levels, ELR at initial PC, original before registers, record type and receipt."),
+ 930: ("SelectedOutcome","selectedIff","All eight masks. Both equivalences and disjointness, same actual final. Total indexed inventory."),
+ 988: ("Undefined","selectedHandler selectedUndefined","Undefined instantiates kind by rfl. SEE witness is the descriptor index. Second result yields both levels, ELR, before state, class and receipt.")
+})
+credit("f8f276a7fb",{
+ 551: ("CycleFacts","activeRelease","Unpack original active row and instantiate its floor. The complement of RegisterKey is exactly the four byte keys. SelectedRelease gives the total indexed word, NoME and KeepsBtt. L6SveHandler.releaseOutcome projects DecoderOutcome."),
+ 570: ("SelectedSafe","fetchReleaseAt","All admitted queries, total inventory. SelectedRelease and L6SveHandler.releaseOutcome give DecoderOutcome, NoME and KeepsBtt."),
+ 571: ("StepHandler","cycleNoME","Only the CycleOutcomeReady projection of DecoderOutcome required. Arbitrary action instantiated with decode, actual PMU retirement. ReviewHandler.lean.txt checks stepSupplier and S4.fetchCongrOpen."),
+ 574: ("Handler","handlerReady","Generic action. Takes only the no-SError and no-SEE projections of DecoderOutcome plus original frame, ran, nt and phase. S3V2 undefined_entryV2 supplies entry."),
+ 1010: ("V/Frame","selectedFrame","Preserves the actual decode, retire and end intermediates and all requested banks, memory and tags. Total inventory for each mask."),
+ 790: ("V/Writes","siteWrites","Contrapose bank and index equalities to recover each destination."),
+ 821: ("V/Exception","siteException","The last disjunction is the original one. SiteFault includes actual gate receipts or byte paths and completed lane prefix. No initial view or alignment needed.")
+})
+credit("108ee99772",{
+ 189: ("CheckTerminal","checkTerminal","Exact CntdTerminal expanded as (NoME and NoSee) and KeepsBtt for arbitrary continuation."),
+ 750: ("ReadOnly","stageEntry","Removed unused PC alignment and memory view. Entry banks and translation update unchanged."),
+ 757: ("ReadOnly","registerReadOnly","All register masks; 0x0420e3e6 is cntb and 0x25221fe0/0x25221cc1 are whilelo per Libc.selectedAt, register key trivial. No host or write-back constraint."),
+ 823: ("GateEnd","exceptionEnd","Same input entry context and run, epilogue, actual userEnd. Receipt, PC, both levels and saved ELR."),
+ 831: ("GateEnd","gateReturn","Both gate arms, exact saved PC, class alternatives, before state and receipt."),
+ 840: ("GateEnd","gateBranch gateReceiptEnd","gateBranch covers both ordinary and withVL, deriving branch and receipt for each. Apply gateReceiptEnd to either with ep and done for both end claims.")
+})
 reviews = {a:c for a,b,c in csv.reader((out.parent/"verdicts.tsv").open(),delimiter="\t") if b=="REVIEWED"}
 consumers = {r["id"]:r for r in csv.DictReader((root/"sve-d1166/d1217/consumers.tsv").open(),delimiter="\t")}
 rows = []
@@ -72,7 +122,12 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
         probe = "Poll 0.19 user-s" if module == poll else "Fetch + M.Prefix source 1.47 user-s"
         reason = "FetchHyp has the same ten fields as SveFetchHyp. "+reason
         status = "CONDITIONAL"
-        if module == poll:
+        if i in landed:
+            sha=landed[i]
+            status,deps="PROVED","none beyond original row"
+            timing=next((l.split("\t")[2] for l in reversed((Path("../land-store/times.tsv")).read_text().splitlines()) if l.startswith(module[:-5].replace("/",".")+"\t")),None)
+            probe="standard axioms, "+(timing+" A725-s" if timing else "combined scratch checked")
+        elif module == poll:
             sha = "8ddcb4cd5a"
             deps = "none. Classes discharged using stepSupplier and release exports."
             status = "PROVED"

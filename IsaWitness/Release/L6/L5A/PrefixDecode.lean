@@ -42,6 +42,7 @@ theorem decode {p : Prog} (see : Int) (ks : List Nat) (h : Prefix ts p) :
   cases sets with | setRegs sub sk =>
     cases frames with | setRegs fr fk =>
       rw [Impl.BtiStep.decodePrefix, run_setRegs_l2] at err
+      apply Or.imp_right (Traced.lift ReadPath.write)
       exact (closed ts).bumps ks h back mem hd calls sk fk safe _ args _
         ⟨s,hg,rfl⟩ (set_census hd _ _ sub (by decide +kernel) fr s hi) e u err
 

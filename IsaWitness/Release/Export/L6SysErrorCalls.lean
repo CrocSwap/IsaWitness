@@ -448,4 +448,27 @@ theorem sysErrorCalls
   | exc e => cases e <;> simp [Call.kind, Exc.kind] at hk
   | _ => simp [Call.kind] at hk
 
+/-- Apply the same dispatcher at the original footprint for its frame and at the
+empty footprint for register agreement. Determinism identifies the two results. -/
+theorem projectedSysStep
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    [IsaWitness.ModelIface.Step.L6Sys.Facts]
+    {W : Footprint} {r u : State} (hi : ExecInvP W r u) {m : SailM Unit}
+    (frame : StepOK (ExecInvW W r) (fun _ => True) (fun _ => True) (m u))
+    (localRun : Trap024OK [] u (TakenRegs r) →
+      Ps [] u (fun v => projRegs v = projRegs r) (TakenRegs r) m) :
+    RunOK2 (ExecInvP W r) (fun v => projRegs v = projRegs r) (TakenRegs r) (m u) := by
+  have h := localRun (trap024_takenRegs hi) u (execInvW_nil_self hi)
+  generalize m u = res at frame h ⊢
+  cases res with
+  | ok _ v =>
+    have eq : v.regs = u.regs := regs_eq_of_execInvW_nil h
+    exact ⟨frame, by rw [eq]; exact hi.2⟩
+  | error e v =>
+    cases e with
+    | User eu => exact h
+    | _ => exact h
+
 end IsaWitness.Release.Export.L6SysErrorCalls

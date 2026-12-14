@@ -273,7 +273,7 @@ theorem lengthGateTrace (b : Bool) (phase : CycleExecReady s)
 
 open Leak IsaWitness.ModelIface.Step.Cycle.L3A
 
-theorem checkErrorFrame (p : Prog) (returns : ∀ t, Finish.Returns p t)
+theorem checkErrorSafe (p : Prog) (safe : ∀ t, GateFrame s t → p.run t ≠ .error (.User exc) z)
     (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
     (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
         (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
@@ -285,9 +285,7 @@ theorem checkErrorFrame (p : Prog) (returns : ∀ t, Finish.Returns p t)
     split <;> rfl)
   cases framedAccessPath p s off with
   | normal t same eq =>
-    obtain ⟨_, okay, _⟩ := returns t
-    rw [eq, okay] at ran
-    cases ran
+    exact (safe t same (eq.symm.trans ran)).elim
   | undef t same eq =>
     rw [eq] at ran
     cases ran
@@ -301,7 +299,18 @@ theorem checkErrorFrame (p : Prog) (returns : ∀ t, Finish.Returns p t)
       (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1
     exact ⟨events.trans same.2.2.2, mem.trans same.2.1, fun _ => branch⟩
 
-theorem gateErrorFrame (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
+theorem checkErrorFrame (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
+  refine checkErrorSafe p ?_ phase matched ran
+  intro u _ err
+  obtain ⟨_, ok, _⟩ := returns u
+  rw [ok] at err
+  cases err
+
+theorem gateErrorSafe (b : Bool) (p : Prog)
+    (safe : ∀ t, GateFrame s t → p.run t ≠ .error (.User exc) z)
     (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
     (ran : (gate b (EodCases.eodW b (checkSVE p))).run s =
       .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
@@ -324,8 +333,37 @@ theorem gateErrorFrame (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p 
         split <;> rfl)
       obtain ⟨events, mem, branch⟩ := (branchReceipt phase tm eq).1
       exact ⟨events, mem, fun _ => branch⟩
-    · exact checkErrorFrame p returns phase matched ran
-  · exact checkErrorFrame p returns phase matched ran
+    · exact checkErrorSafe p safe phase matched ran
+  · exact checkErrorSafe p safe phase matched ran
+
+theorem gateErrorFrame (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (gate b (EodCases.eodW b (checkSVE p))).run s =
+      .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
+  refine gateErrorSafe b p ?_ phase matched ran
+  intro u _ err
+  obtain ⟨_, ok, _⟩ := returns u
+  rw [ok] at err
+  cases err
+
+theorem lengthGateErrorSafe (b : Bool) (k : Nat → Prog)
+    (safe : ∀ t, GateFrame s t →
+      (k (lengthAt s.regs).toNat).run t ≠ .error (.User exc) z)
+    (phase : CycleExecReady s)
+    (matched : MatchesChipFull gb10 s.regs)
+    (ran : (withVL fun vl => gate b (EodCases.eodW b (checkSVE (k vl)))).run s =
+      .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
+        (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
+  have frame := GateFrame.bumps (lengthSites (streaming s.regs) s.regs) s
+  rw [← frame.2.2.2, ← frame.2.1]
+  apply gateErrorSafe (exc := exc) b (k (lengthAt s.regs).toNat)
+    (fun u h => safe u (frame.trans h))
+    (da.cycleExecReady_sameRegs frame.1 phase)
+    (by rw [frame.1]; exact matched)
+  cases hs : streaming s.regs <;>
+    simpa only [withVL, testRegs, hProg.run_test, hs, Bool.false_eq_true, ite_false, ite_true,
+      hLen.lengthSetup_run, hProg.run_peek, bti.bumpsState_regs] using ran
 
 theorem lengthGateErrorFrame (b : Bool) (k : Nat → Prog)
     (returns : ∀ vl t, Finish.Returns (k vl) t) (phase : CycleExecReady s)
@@ -333,14 +371,11 @@ theorem lengthGateErrorFrame (b : Bool) (k : Nat → Prog)
     (ran : (withVL fun vl => gate b (EodCases.eodW b (checkSVE (k vl)))).run s =
       .error (.User exc) z) : z.events = s.events ∧ z.mem = s.mem ∧
         (exc = .Error_ExceptionTaken () → z.regs.__BranchTaken = true) := by
-  have frame := GateFrame.bumps (lengthSites (streaming s.regs) s.regs) s
-  rw [← frame.2.2.2, ← frame.2.1]
-  apply gateErrorFrame (exc := exc) b (k (lengthAt s.regs).toNat) (returns _)
-    (da.cycleExecReady_sameRegs frame.1 phase)
-    (by rw [frame.1]; exact matched)
-  cases hs : streaming s.regs <;>
-    simpa only [withVL, testRegs, hProg.run_test, hs, Bool.false_eq_true, ite_false, ite_true,
-      hLen.lengthSetup_run, hProg.run_peek, bti.bumpsState_regs] using ran
+  refine lengthGateErrorSafe b k ?_ phase matched ran
+  intro u _ err
+  obtain ⟨_, ok, _⟩ := returns (lengthAt s.regs).toNat u
+  rw [ok] at err
+  cases err
 
 theorem checkErrorLog (p : Prog) (returns : ∀ t, Finish.Returns p t)
     (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)

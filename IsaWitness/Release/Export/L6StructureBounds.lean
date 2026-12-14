@@ -123,4 +123,26 @@ theorem reachedChange (start : L1CycleStartPremises357S fullInventory inv s c ac
     omega
   · rw [← kept]; exact changed
 
+/-- The path starts at the actual decoded case, follows the chosen branches and each
+writeback, and ends in the same abort. Only ReadPath.read can set the flag to true. -/
+theorem orderedChange (start : L1CycleStartPremises357S fullInventory inv s c acc)
+    (reach : ReachExec s f x dr w) (form : ExecForm real inv w x r d cs)
+    (h : d.form ∈ formsStructureLoads) {u : State}
+    (run : (cs.prog real d.fields).run r = .error (.User (.Error_ExceptionTaken ())) u)
+    (nz : u.regs.PSTATE.EL ≠ 0#2) {j : Fin 32}
+    (changed : (projRegs u).vlow j ≠ (projRegs r).vlow j) :
+    ReadPath u (cs.prog real d.fields) r true ∧
+    ∃ prior i rest, structureTargets w = prior ++ i :: rest ∧
+      j ∈ prior ∧ prior ≠ [] ∧ 2 ≤ (structureTargets w).length ∧
+      ∃ (v : State) (va : BitVec 64) (n : Nat) (a : AccessDescriptor),
+        Mem_read va n a v = .error (.User (.Error_ExceptionTaken ())) u ∧
+        projRegs u = projRegs v ∧ (projRegs v).vlow j ≠ (projRegs r).vlow j := by
+  have ne : projRegs u ≠ projRegs r := fun eq => changed (by rw [eq])
+  rcases structureTrace start reach form h run with reg | ⟨_,b,path,pos⟩
+  · exact (ne (((show TakenRegs r u from reg) nz).2)).elim
+  obtain ⟨pre,i,rest,eq,mem,nonempty,len,_,bad⟩ :=
+    reachedChange start reach form h run nz changed
+  rw [pos rfl ne] at path
+  exact ⟨path,pre,i,rest,eq,mem,nonempty,len,bad⟩
+
 end IsaWitness.Release.L6.L5A

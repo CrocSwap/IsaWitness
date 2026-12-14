@@ -118,7 +118,8 @@ theorem branchExit (start : L1CycleStartPremises357S fullInventory inv s c acc)
   let W := censusWritesFp d.witness
   have hd : W.Pairwise Exception.Disj := cen.1.2.2.2.1
   have calls := d.witness.effects.calls_ok cs form.1 real d.fields
-  have result := order hd (branchCalls H reach form h) calls sets frames _ scope r init trivial
+  have result := order trivial hd (branchCalls H reach form h) calls
+    sets frames _ scope r init trivial
   have eq : TakenRegs r = TakenRegs x := by
     funext t
     simp only [TakenRegs, projRegs_of_execInvP init]
