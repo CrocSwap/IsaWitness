@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Decode.Raise.Ctx
-public import IsaWitness.ModelIface.Decode.Interface.SimdSegments.S06
+public import IsaWitness.ModelIface.Decode.Internal.SimdSegments.S06
 public import IsaWitness.ModelIface.Decode.Raise.R23
 public import IsaWitness.ModelIface.Decode.Raise.R24
 public import IsaWitness.ModelIface.Decode.Raise.Special

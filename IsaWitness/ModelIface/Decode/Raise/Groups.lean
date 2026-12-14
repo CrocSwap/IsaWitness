@@ -198,7 +198,8 @@ public theorem ldst_ends {real : Type} [SailReal real] (pc : Int) (w : BitVec 32
     Ctx w s) : Ends (__DecodeA64_LoadStore pc w : SailM Unit) s := by
   rw [LdstSegments.catalogModel]
   refine segments_ends _ w s (LdstSegments.blocks pc w) ?_ (fallback_ends c)
-  simp only [LdstSegments.blocks]
+  simp only [LdstSegments.blocks, LdstSegments.LdstSegmentsData.blocks,
+    LdstSegments.instLdstSegmentsData, LdstSegments.blocksData]
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
   exact ⟨Arms.Ldst.S00.good (real := real) pc w s c, Arms.Ldst.S01.good (real := real) pc w s c,
       Arms.Ldst.S02.good (real := real) pc w s c, Arms.Ldst.S03.good (real := real) pc w s c,
@@ -211,7 +212,8 @@ public theorem simd_ends {real : Type} [SailReal real] (pc : Int) (w : BitVec 32
     Ctx w s) : Ends (__DecodeA64_DataProcFPSIMD (real := real) pc w : SailM Unit) s := by
   rw [SimdSegments.catalogModel]
   refine segments_ends _ w s (SimdSegments.blocks (real := real) pc w) ?_ (fallback_ends c)
-  simp only [SimdSegments.blocks]
+  simp only [SimdSegments.blocks, SimdSegments.SimdSegmentsData.blocks,
+    SimdSegments.instSimdSegmentsData, SimdSegments.blocksData]
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
   exact ⟨Arms.Simd.S00.good (real := real) pc w s c, Arms.Simd.S01.good (real := real) pc w s c,
       Arms.Simd.S02.good (real := real) pc w s c, Arms.Simd.S03.good (real := real) pc w s c,
