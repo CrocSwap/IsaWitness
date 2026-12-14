@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Interface.S3Zva
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # D369/A26/D1046: the virtual DC ZVA block lies in one page (M7 L3B) -/
 
@@ -96,5 +97,25 @@ theorem zva_block (r : Regs) (hw : ZeroBlockWellFormed r) (x : BitVec 64) :
   refine ⟨?_, hpg⟩
   rw [BitVec.toNat_add, ha, BitVec.toNat_ofNat,
     Nat.mod_eq_of_lt (show i < 2 ^ 64 by omega), Nat.mod_eq_of_lt hno]
+
+
+/-- **D1174 `ZeroVirtualBlock` (Row 170)**: from the actual register read `X_read t 64 s`,
+returns `x` with state `s` unchanged and gives all block/page properties of `zva_block`. -/
+theorem zva_block_xread [IsaWitness.ModelIface.Step.StepFacts] (r : Regs)
+    (hw : ZeroBlockWellFormed r) (t : Int)
+    (ht : 0 ≤ t ∧ t ≤ 31) (s : State) :
+    ∃ x, X_read t 64 s = .ok x s ∧
+      (Align_bits x (zvaSizeS r : Int)).toNat = x.toNat / zvaSizeS r * zvaSizeS r ∧
+      4 ≤ zvaSizeS r ∧ zvaSizeS r ≤ 2048 ∧ zvaSizeS r ∣ 4096 ∧
+      ∀ i < zvaSizeS r,
+        (Align_bits x (zvaSizeS r : Int) + BitVec.ofNat 64 i).toNat =
+          (Align_bits x (zvaSizeS r : Int)).toNat + i ∧
+        ((Align_bits x (zvaSizeS r : Int)).toNat + i) / 4096 =
+          (Align_bits x (zvaSizeS r : Int)).toNat / 4096 := by
+  have hcast : (t.toNat : Int) = t := Int.toNat_of_nonneg ht.1
+  have hlt : t.toNat < 32 := by omega
+  have hread := IsaWitness.Std.Regs.x_read64_total_spec t.toNat s hlt
+  rw [hcast] at hread
+  exact ⟨_, hread, zva_block r hw _⟩
 
 end IsaWitness.Std.Cycle.Proof.DcVa
