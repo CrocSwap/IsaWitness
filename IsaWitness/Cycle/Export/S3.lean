@@ -6,13 +6,17 @@ public import IsaWitness.Cycle.Interface.S3.V2
 public import IsaWitness.Forms.Api
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.Class
+public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
+public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 import IsaWitness.Cycle.Proof.S3V2.Card
 import IsaWitness.Cycle.Proof.S3V2.FormsBridge
 import IsaWitness.Cycle.Proof.S3V2.RunOK
+import IsaWitness.Cycle.Proof.S3V2.ExecSet
 import IsaWitness.Cycle.Proof.S3WitnessedFull
 
 public section
@@ -73,5 +77,14 @@ theorem witnessedRetry (canon : InventoryWitnesses)
 /-- Discharged `S3V2Top.Leaves.execInvW_featureAt_eq` (`ExecInvW` preserves `featureAt`). -/
 theorem execInvW_featureAt_eq : S3V2F.execInvW_featureAt_eq :=
   IsaWitness.Std.Cycle.Proof.S3V2.execInvW_featureAt_eq
+
+/-- Discharged `S3V2Top.Leaves.prog_runOK_execInvTS_sets` (D882/D903). -/
+theorem prog_runOK_execInvTS_sets [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal) :
+    S3V2F.prog_runOK_execInvTS_sets :=
+  IsaWitness.Std.Cycle.Proof.S3V2.prog_runOK_execInvTS_sets hCL
 
 end IsaWitness.Export.S3
