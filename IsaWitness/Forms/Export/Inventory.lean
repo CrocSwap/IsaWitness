@@ -5,6 +5,7 @@ public import IsaWitness.Forms.Table.Data
 public import IsaWitness.Forms.System.Missing11
 public import IsaWitness.Forms.System.Missing11Valid
 public import IsaWitness.Forms.System.Missing11Extra
+public import IsaWitness.Forms.System.Missing11S3
 public import IsaWitness.Base.Interface.Classify
 public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Cycle.Interface.Vocab
@@ -67,6 +68,44 @@ class MissingSysValid (Q : ∀ {α : Type}, State → Call α → Prop) (V : Pro
   callArgs_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d →
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.AllProgs V
+
+
+/-- OPEN (`Prop`-only): only the `step` theorem for the 11 System forms in `missingSysData`
+(all other 17 `FormValid` fields are proved for S3 V2). -/
+class MissingSysStep : Prop where
+  step : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.Step
+
+private theorem missingSys_s3 (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    S3Valid d :=
+  match f, d, hd with
+  | .dcps1_aarch64_instrs_system_exceptions_debug_exception, _, rfl => Dcps1.s3_ok
+  | .dcps2_aarch64_instrs_system_exceptions_debug_exception, _, rfl => Dcps2.s3_ok
+  | .dcps3_aarch64_instrs_system_exceptions_debug_exception, _, rfl => Dcps3.s3_ok
+  | .wfet_aarch64_instrs_system_sysinstwithreg_wfet, _, rfl => Wfet.s3_ok
+  | .wfit_aarch64_instrs_system_sysinstwithreg_wfit, _, rfl => Wfit.s3_ok
+  | .sys_aarch64_instrs_system_sysops, _, rfl => Sys.s3_ok
+  | .sysl_aarch64_instrs_system_sysops, _, rfl => Sysl.s3_ok
+  | .sysp_aarch64_instrs_system_sysops_128, _, rfl => Sysp.s3_ok
+  | .mrs_aarch64_instrs_system_register_system, _, rfl => Mrs.s3_ok
+  | .msr_reg_aarch64_instrs_system_register_system, _, rfl => Msr.s3_ok
+  | .msr_imm_aarch64_instrs_system_register_cpsr, _, rfl => MsrImmediate.s3_ok
+
+/-- `viewQuiet_ok` for S3 V2 across all 11 forms in `missingSysData`. -/
+theorem missingSys_viewQuiet_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs S3ViewQuiet :=
+  (missingSys_s3 f d hd).viewQuiet_ok
+
+/-- `callArgs_ok` for `@CensusEncQV2` across all 11 forms in `missingSysData`. -/
+theorem missingSys_callArgs_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs (·.CallArgs @IsaWitness.Std.Cycle.Proof.CensusEncQV2 (fun _ => True)) :=
+  (missingSys_s3 f d hd).callArgs_ok
+
+/-- At S3 V2 (`@CensusEncQV2`, `S3ViewQuiet`), `MissingSysValid` reduces to `MissingSysStep`. -/
+instance [h : MissingSysStep] :
+    MissingSysValid @IsaWitness.Std.Cycle.Proof.CensusEncQV2 S3ViewQuiet where
+  step := h.step
+  callArgs_ok := missingSys_callArgs_ok
+  viewQuiet_ok := missingSys_viewQuiet_ok
 
 private theorem missingSys_valid {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
     [hSys : MissingSysValid Q V] (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
