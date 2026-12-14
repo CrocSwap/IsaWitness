@@ -141,7 +141,7 @@ private theorem receipt_transport_dedup [hEl3 : IsaWitness.ModelIface.Arch.S3El3
     rw [entryFootprint_split]
     exact hEl3.restore_compose_dedup X el hX hXn hdisj hnodup s.regs e.regs t.regs hregs h6
 
-private theorem excTakenDone_of_receipt12 [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+theorem excTakenDone_of_receipt12 [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
     [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
     {W : Footprint} {sX u before mid tE : State} {el : BitVec 2}
     {rec : ExceptionRecord} {off : Int}

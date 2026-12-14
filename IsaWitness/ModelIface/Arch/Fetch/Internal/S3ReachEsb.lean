@@ -374,7 +374,7 @@ theorem reachExec_esb_eq_pf {s sF sX : State} {drawn : __InstrEnc × BitVec 32} 
     (congrArg (fun p => p.2.2.1) eAll).trans (congrArg (fun p => p.2.2.1) e4no),
     (congrArg (fun p => p.2.2.2.1) eAll).trans (congrArg (fun p => p.2.2.2.1) e4no), ?_⟩
   have hEd : sX.regs.bank_BitVec_32 ._EDSCR = s4.regs.bank_BitVec_32 ._EDSCR :=
-    congrArg (fun p => p.2.2.2.2) eAll
+    congrArg (fun p => p.2.2.2.2.1) eAll
   change _get_EDSCR_Type_INTdis (sX.regs.bank_BitVec_32 ._EDSCR) =
     _get_EDSCR_Type_INTdis (s.regs.bank_BitVec_32 ._EDSCR)
   rw [hEd, e4ed]
@@ -501,5 +501,18 @@ theorem reachFetch_s4_rel_pf {s s4 : State} {drawn : __InstrEnc × BitVec 32}
   refine ⟨?_, e3.2.1.trans h10m, e3.2.2.1.trans h10t, e3.2.2.2.trans h10e⟩
   change { { s3.regs with ShouldAdvanceIT := false } with ShouldAdvanceSS := true } = s4Regs s.regs
   rw [e3.1, h10r]; rfl
+
+theorem reachExec_dczid_eq_pf
+    {s sF sX : State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (hUser : Debug.UserCtx s) (hNoTme : featureAt s.regs .FEAT_TME = false)
+    (hEd0 : EdesrZero s.regs) (hBtt : BttNotReset s.regs)
+    (hReach : ReachExec s sF sX drawn w) :
+    Register.DCZID_EL0.get sX.regs = Register.DCZID_EL0.get s.regs := by
+  obtain ⟨s4, hRF, hFetch, hMid⟩ := hReach
+  have hr4 := (reachFetch_s4_rel_pf hUser hNoTme hEd0 hBtt hRF).1
+  have eAll : esbProj2 sX = esbProj2 s4 := (userMid_a64_esb hMid).trans (fetchInstr_a64_esb hFetch)
+  have h4 : Register.DCZID_EL0.get s4.regs = Register.DCZID_EL0.get s.regs := by
+    rw [hr4]; rfl
+  exact (congrArg (fun p => p.2.2.2.2.2) eAll).trans h4
 
 end IsaWitness.ModelIface.Arch.S3ReachEsb

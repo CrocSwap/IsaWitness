@@ -41,4 +41,11 @@ class Facts : Prop where
       (_ : ReachFetch s s4 drawn),
       s4.regs = s4Regs s.regs ∧ s4.mem = s.mem ∧ s4.tags = s.tags ∧ s4.events = s.events
 
+  reachExec_dczid_eq :
+    ∀ {s sF sX : State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+      (_ : Debug.UserCtx s) (_ : featureAt s.regs .FEAT_TME = false)
+      (_ : EdesrZero s.regs) (_ : BttNotReset s.regs)
+      (_ : ReachExec s sF sX drawn w),
+      Register.DCZID_EL0.get sX.regs = Register.DCZID_EL0.get s.regs
+
 end IsaWitness.ModelIface.Arch.S3ReachEsb

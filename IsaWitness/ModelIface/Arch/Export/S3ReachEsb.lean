@@ -18,5 +18,6 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 instance : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts where
   reachExec_esb_eq := IsaWitness.ModelIface.Arch.S3ReachEsb.reachExec_esb_eq_pf
   reachFetch_s4_rel := IsaWitness.ModelIface.Arch.S3ReachEsb.reachFetch_s4_rel_pf
+  reachExec_dczid_eq := IsaWitness.ModelIface.Arch.S3ReachEsb.reachExec_dczid_eq_pf
 
 end IsaWitness.Export.ArchS3ReachEsb

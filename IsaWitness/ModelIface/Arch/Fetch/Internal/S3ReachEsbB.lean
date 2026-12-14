@@ -18,7 +18,7 @@ set_option maxHeartbeats 1000000
 def esbProj2 (s : State) :=
   (s.regs.PSTATE.A, s.regs.FeatureImpl,
    s.regs.bank_BitVec_64 .SCR_EL3, s.regs.bank_BitVec_64 .HCR_EL2,
-   s.regs.bank_BitVec_32 ._EDSCR)
+   s.regs.bank_BitVec_32 ._EDSCR, s.regs.bank_BitVec_64 .DCZID_EL0)
 
 source_success_projection_frame pmu_esb :
   fun (ev : BitVec 16) => PMUEvent ev using esbProj2
