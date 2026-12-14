@@ -63,7 +63,8 @@ theorem mode (stream : Bool) {p : Prog} (h : FaultOrder p) :
   · exact rest
 
 theorem checkSVE {p : Prog} (h : FaultOrder p) : FaultOrder (Impl.SveAccess.checkSVE p) :=
-  closed.test (mode true h) (closed.test (mode true (route .Exception_SMEAccessTrap 2#25 EL1)) (mode false h))
+  closed.test (mode true h)
+    (closed.test (mode true (route .Exception_SMEAccessTrap 2#25 EL1)) (mode false h))
 
 theorem cntdFinish (imm4 : BitVec 4) (pattern rd : BitVec 5) :
     FaultOrder (SveCount.finish imm4 pattern rd) := by

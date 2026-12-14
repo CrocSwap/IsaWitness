@@ -11,7 +11,8 @@ set_option autoImplicit false
 
 namespace FaultOrder
 
-theorem featureWrap {F : Type} (f : Feature) (E : Impl.BtiStep.ExecSpec F) (h : ∀ a, FaultOrder (E.prog
+theorem featureWrap {F : Type} (f : Feature) (E : Impl.BtiStep.ExecSpec F)
+    (h : ∀ a, FaultOrder (E.prog
     a)) (a : F) :
     FaultOrder ((FeatureProgram.wrap f E).prog a) :=
   closed.test (h a) fail
