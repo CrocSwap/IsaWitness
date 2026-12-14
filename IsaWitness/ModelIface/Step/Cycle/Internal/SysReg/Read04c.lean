@@ -1,0 +1,32 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Cycle.Internal.SysReg.Tactic
+
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Step.SysReg
+
+namespace IsaWitness.ModelIface.Step.SysReg.Read04c
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+set_option Elab.async false
+
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+  [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_303aca4655281092
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_3420cbf7b2d038f8
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_49df7d27e017454d
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_4d7b8571d7d827fa
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_50be283a37e4fd31
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_59df350d04568b64
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_6096f129eb2ac985
+#sysreg_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_6f9a48444f4b276b
+
+end IsaWitness.ModelIface.Step.SysReg.Read04c
+end
