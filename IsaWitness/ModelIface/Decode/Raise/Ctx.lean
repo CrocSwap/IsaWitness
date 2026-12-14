@@ -4,7 +4,6 @@ public import IsaWitness.ModelIface.Decode.Raise.Pattern
 public import IsaWitness.ModelIface.Decode.Raise.Kit
 public import IsaWitness.Base.Interface.Classify
 public import IsaWitness.ModelIface.Decode.Interface.NonInventory
-public import IsaWitness.ModelIface.Decode.Defs.NonInventoryData
 
 /-! S7c: the context of a word outside the inventory and outside every enabled non-inventory root,
 and the facts every decode clause proof uses. -/
@@ -12,9 +11,6 @@ open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.ModelIface.Decode.SimdRouting
 
 namespace IsaWitness.ModelIface.Decode.Raise
-
-public instance instNonInventoryDataDecode : IsaWitness.Std.Cycle.NonInventoryData :=
-  IsaWitness.Std.Cycle.nonInventoryDataInst
 
 /-- The S7c hypotheses on a word and a state. -/
 public structure Ctx (w : BitVec 32) (s : State) : Prop where

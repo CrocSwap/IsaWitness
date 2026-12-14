@@ -20,7 +20,6 @@ tools/release/mk_s1.py); S3-S7 and C1-C3 are the owners' [F] statement Props
 namespace IsaWitness.Release
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.SummaryPhase0
 set_option autoImplicit false
-variable [IsaWitness.Std.Cycle.NonInventoryData]
 
 /-- S1 lattice laws (signed S1, Laws/Core). -/
 def S1Lattice : Prop :=
