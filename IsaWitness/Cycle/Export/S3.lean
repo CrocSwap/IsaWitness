@@ -12,6 +12,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 import IsaWitness.Cycle.Proof.S3V2.Card
 import IsaWitness.Cycle.Proof.S3V2.FormsBridge
+import IsaWitness.Cycle.Proof.S3V2.RunOK
 import IsaWitness.Cycle.Proof.S3WitnessedFull
 
 public section
@@ -68,5 +69,9 @@ theorem witnessedRetry (canon : InventoryWitnesses)
     (s : State) (c : Translate.Cfg) (acc : IsaWitness.ModelIface.Model.AccessDescriptor) :
     WitnessedRetry canon s c acc :=
   witnessedRetry_full canon htot s c acc
+
+/-- Discharged `S3V2Top.Leaves.execInvW_featureAt_eq` (`ExecInvW` preserves `featureAt`). -/
+theorem execInvW_featureAt_eq : S3V2F.execInvW_featureAt_eq :=
+  IsaWitness.Std.Cycle.Proof.S3V2.execInvW_featureAt_eq
 
 end IsaWitness.Export.S3
