@@ -55,8 +55,7 @@ theorem S1PostClass.walkErr {s : State} {va : BitVec 64} {acc : AccessDescriptor
   · simp only [leafBase, translate, hpre, hW, Bool.false_eq_true, ite_false]; exact g.upd_none
   · simp only [translate, hpre, hW, Bool.false_eq_true, ite_false, accessesOf, List.append_nil, hr]
 
-/-- Stage 1 of a data access or an instruction fetch: `AArch64_S1Translate` realises one of the spec's
-alternatives. -/
+/-- Stage 1 preserves the decoded class of the selected translation alternative. -/
 theorem s1translate_class {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTWParams}
     (F : CfgFacts s va c wp0) (hs0 : s.regs = s0.regs) {acc : AccessDescriptor} (I : InScope s va
         acc c)
