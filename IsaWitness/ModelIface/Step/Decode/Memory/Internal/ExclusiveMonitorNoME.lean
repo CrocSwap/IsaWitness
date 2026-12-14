@@ -45,7 +45,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.De
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.AtomicMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
-import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

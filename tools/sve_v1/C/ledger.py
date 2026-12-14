@@ -16,7 +16,14 @@ poll = "IsaWitness/Cycle/Proof/SveV1/C/Poll.lean"
 fetch = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Fetch.lean"
 observer = "IsaWitness/Release/Export/L6SveObserver.lean"
 body = "IsaWitness/Cycle/Proof/SveV1/C/Body.lean"
+retire = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Retire.lean"
+top = "IsaWitness/Release/Export/L6SveTop.lean"
 entries = {
+ "SV710": (retire, "retiredUser", "", "Uses only DecoderOutcome.2.2 with arbitrary epilogue predicate. PMU and userEnd preserve EL0."),
+ "SV720": (retire, "retiredPc", "", "Same A64 latch, clear branch, ready phase and PMU then end. Direct PC+4."),
+ "SV573": (top, "reachTop", "", "Exact decoded body inline. reachTopEq in Cycle.Proof.SveV1.C.Body supplies the equality. NoME and AvoidsSErrorAt are the original local suffix premises."),
+ "SV613": (top, "fetchQuery", "", "Initial query represented by none and some (-1). Every floor with an active row selects this key."),
+
  "SV572": (body, "reachBody", "", "Inline decoded body, retireEvent = PMUEvent PMU_EVENT_INST_RETIRED, drawn operands retained."),
  "SV680": (observer,"observedReach observedIff","","S4 success and real userMid from observation. No supplied alignment or view."),
  "SV684": (observer,"observedView","","Both directions from actual poll and backing, arbitrary w."),
@@ -57,6 +64,11 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             if i=="SV681":
                 reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
 
+        elif module in (retire,top):
+            sha = "aedc607538" if module==retire else "ea8ed82ea4"
+            status, deps = "PROVED","none beyond original row"
+            probe = "ReviewRetire.lean.txt std axioms, 2.600 A725-s" if module==retire else "std axioms, top 1.100 A725-s"
+            reason=reason.split(". ",1)[1]
         elif module in (observer,body):
             sha = "fa3cdab83e" if module==observer else "461736c004"
             status, deps = "PROVED","none"

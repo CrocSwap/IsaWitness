@@ -61,7 +61,7 @@ public theorem walkAddressWB [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     {u m : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
-    {aligned : Bool} {size : Nat} {ad : AddressDescriptor}
+    {aligned : Bool} {size : Int} {ad : AddressDescriptor}
     (hu : InScope u va acc c) (hnf : (acc.acctype == AccessType.AccessType_IFETCH) = false)
     (hrun : AArch64_TranslateAddress va acc aligned size u = .ok ad m) (hf : IsFault ad = false)
     (wb : ∀ alt ∈ (translate c (memOf u) (accessOf acc aligned) va).alts,

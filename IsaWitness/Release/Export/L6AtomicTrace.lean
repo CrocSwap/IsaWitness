@@ -1,0 +1,73 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.Export.L6PairAbortV3
+
+public import IsaWitness.ModelIface.Step.Export.L6DataAtomic
+public import IsaWitness.ModelIface.Step.Export.L6CasCut
+public import IsaWitness.Release.L6.L4B.AtomicCasAligned
+
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
+open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store
+open IsaWitness.Std.Cycle.Proof.S3V2Surge
+open IsaWitness.Cycle.Proof.L6.L3A (ReadDescDisjoint ReadPAInjOn)
+open IsaWitness.Release.L6.L4B IsaWitness.Std.Release
+namespace IsaWitness.Std.Leak
+open StoreLoop TypedMem
+open IsaWitness.Cycle.Proof.L6.L3A (data_backed_at_call)
+set_option autoImplicit false
+set_option maxHeartbeats 2000000
+namespace TypedMem
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+variable [IsaWitness.ModelIface.Step.StepFacts]
+variable [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+variable [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+variable [IsaWitness.ModelIface.Step.S3DcKit.Facts]
+variable [IsaWitness.ModelIface.Step.S3Straddle.Facts]
+variable [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+
+
+theorem atomic_path_events {W : Footprint} {sX s t : State} {va : BitVec 64} {n : Nat}
+    {acc : AccessDescriptor} {cmp operand old : BitVec (8*n)}
+    (back : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX)
+    (host : runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (ax : Access va n acc true) (path : Atomic.AccessPath va acc cmp operand s old t) :
+    EventsPrefix s t ∧
+    dataVATraceV3 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    dataVATraceV2 (eventDelta s t) = (some va.toNat, n, false) ::
+      (if atomicCmpFail acc.modop cmp old then [] else [(some va.toNat, n, true)]) ∧
+    Cycle.Proof.NoSveDataEventsV2 (eventDelta s t) ∧ runBytesV3 s t = runBytes s t := by
+
+  obtain ⟨q,u,d,r,e,ad,request,status,fr,translation,good,de,read,er,write⟩ := path
+  have ctrl := Recovered.readFacts.controls back inv host
+  obtain ⟨pref,quiet,_,mm⟩ :=
+    ax.walkRequestV3 back inv wb ctrl request true q u ad fr.1 fr.2.1 translation good
+  have hv := translateAddress_vaddress va acc true request q u ad translation
+  obtain ⟨hG,hU⟩ := Atomic.dataPage mm
+  have pr : EventsPrefix s d :=
+    ((EventsPrefix.of_eq fr.2.2.1).trans pref).trans (EventsPrefix.of_eq de)
+  have empty : dataVATraceV3 (eventDelta s d) = [] := by
+    simpa only [eventDelta,de,fr.2.2.1] using quiet
+  unfold Atomic.WritePath at write
+  rw [← atomicCmpFail_eq_result] at write
+  cases hf : atomicCmpFail acc.modop cmp old with
+  | true =>
+    simp only [hf, ↓reduceIte] at write
+    have eq := write.trans er
+    have h := atomic_write_path_traceV3 (t := t) (cmp := cmp) (newv := operand)
+      (retW := status) ax.release.1 hv pr empty hG hU read (by simp [hf, eq])
+    simpa only [hf] using h
+  | false =>
+    simp only [hf, Bool.false_eq_true, ↓reduceIte] at write
+    obtain ⟨v, st, ev, wr⟩ := write
+    have h := atomic_write_path_traceV3 (t := t) (cmp := cmp)
+      (newv := (Atomic.result acc.modop old cmp operand).2) (retW := st)
+      ax.release.1 hv pr empty hG hU read (by
+        simp only [hf, Bool.false_eq_true, ↓reduceIte]
+        exact ⟨v, ev.trans er, wr⟩)
+    simpa only [hf] using h
+
+end TypedMem
+end IsaWitness.Std.Leak

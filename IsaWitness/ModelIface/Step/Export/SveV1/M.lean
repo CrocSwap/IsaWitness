@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Far
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Syndrome
 public import IsaWitness.Arch.Interface.SveV1.M
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Undefined

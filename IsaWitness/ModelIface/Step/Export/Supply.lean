@@ -11,7 +11,6 @@ import IsaWitness.ModelIface.Step.Supply.Base.Decode.SimdRouting
 import IsaWitness.ModelIface.Step.Supply.Base.Regs.SP
 import IsaWitness.ModelIface.Step.Supply.Forms.ScalarFP.Exception.Defs
 import IsaWitness.ModelIface.Step.Supply.Kit.BtiEffects
-import IsaWitness.ModelIface.Step.Supply.Kit.FeatureGate
 import IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.Ordered
 import IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDFP
 import IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDSingleStructure.Defs

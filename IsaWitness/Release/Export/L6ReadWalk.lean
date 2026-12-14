@@ -23,16 +23,18 @@ variable [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
 
 /-- The descriptor reads, including the optional update read, are backed.
 The actual successful translation is WB and its base PA is ordinary RAM. -/
-theorem Access.walkTraceV3 {W : Footprint} {sX s : State} {va : BitVec 64}
+theorem Access.walkRequestV3 {W : Footprint} {sX s : State} {va : BitVec 64}
     {size : Nat} {acc : AccessDescriptor} {write : Bool} (ha : Access va size acc write)
     (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX) (ctrl :
       (Register.__tlb_enabled.get s.regs = false ∧ featureAt s.regs .FEAT_RME = false) ∧
       Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
       _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
       _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
-    (aligned : Bool) (u m : State) (ad : AddressDescriptor) (hr : u.regs = s.regs) (hm : u.mem =
+    (request : Int) (aligned : Bool) (u m : State) (ad : AddressDescriptor) (hr : u.regs = s.regs)
+      (hm : u.mem =
         s.mem)
-    (hrun : AArch64_TranslateAddress va acc aligned size u = .ok ad m) (hf : IsFault ad = false) :
+    (hrun : AArch64_TranslateAddress va acc aligned request u = .ok ad m) (hf : IsFault ad = false)
+      :
     EventsPrefix u m ∧ dataVATraceV3 (eventDelta u m) = [] ∧
     NormalWB ad.memattrs ∧ Translate.isMMIO ad.paddress.address.toNat = false := by
   obtain ⟨c, hs⟩ := inScope_of_execInvW' ram inv va acc ha.el0 ha.release.2.1 ha.release.1
@@ -50,7 +52,7 @@ theorem Access.walkTraceV3 {W : Footprint} {sX s : State} {va : BitVec 64}
   rw [← hmem] at mapped
   obtain ⟨alt, halt, evs, frame, hlog, normal, a, ng, gp, ok⟩ :=
     Translate.Proof.L6.walkAddressWB hu nf hrun hf mapped
-  obtain ⟨hp, hng⟩ := walkEventsOfRegs (s := s) ctrl hr ha.el0 (size := size) hrun
+  obtain ⟨hp, hng⟩ := walkEventsOfRegs (s := s) ctrl hr ha.el0 (size := request) hrun
   rw [hmem] at halt hlog
   refine ⟨hp, Sve.quiet hng ?_, normal, ?_⟩
   · rw [eventDelta_of_append frame]
@@ -62,6 +64,20 @@ theorem Access.walkTraceV3 {W : Footprint} {sX s : State} {va : BitVec 64}
   · have hb := takenInv_pageBacked' ram inv.1.1.2.2.2.2.2 hs.cfg
       (inv.1.1.2.2.2.2.1 va) nf halt ok (n := 1) (by omega)
     exact hb.1 0 (by decide)
+
+theorem Access.walkTraceV3 {W : Footprint} {sX s : State} {va : BitVec 64}
+    {size : Nat} {acc : AccessDescriptor} {write : Bool} (ha : Access va size acc write)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s) (wb : WBMap sX) (ctrl :
+      (Register.__tlb_enabled.get s.regs = false ∧ featureAt s.regs .FEAT_RME = false) ∧
+      Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
+      _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
+      _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
+    (aligned : Bool) (u m : State) (ad : AddressDescriptor) (hr : u.regs = s.regs) (hm : u.mem =
+        s.mem)
+    (hrun : AArch64_TranslateAddress va acc aligned size u = .ok ad m) (hf : IsFault ad = false) :
+    EventsPrefix u m ∧ dataVATraceV3 (eventDelta u m) = [] ∧
+    NormalWB ad.memattrs ∧ Translate.isMMIO ad.paddress.address.toNat = false :=
+  ha.walkRequestV3 ram inv wb ctrl size aligned u m ad hr hm hrun hf
 
 /-- Both walk traces follow from the same successful descriptor log. -/
 theorem readWalkFacts : ReadWalkOpen where

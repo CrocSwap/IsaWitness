@@ -29,7 +29,7 @@ theorem quietV2_of_quietV3 {es : List Event} (h : dataVATraceV3 es = []) :
 
 theorem walkEventsOfRegs [IsaWitness.ModelIface.Step.StepFacts]
     {s u m : State} (ctrl : V3Scope.TScope s) (hr : u.regs = s.regs)
-    {va : BitVec 64} {acc : AccessDescriptor} {aligned : Bool} {size : Nat}
+    {va : BitVec 64} {acc : AccessDescriptor} {aligned : Bool} {size : Int}
     {ad : AddressDescriptor} (el : acc.el = EL0)
     (run : AArch64_TranslateAddress va acc aligned size u = .ok ad m) :
     EventsPrefix u m ∧ ∀ e ∈ eventDelta u m, WalkEventV3 e := by
