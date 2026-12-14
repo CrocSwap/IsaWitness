@@ -80,7 +80,8 @@ theorem spmaccessrEl2Bind {β : Type} (rest : BitVec 2 → SailM β) (s : State)
 
 theorem isHighestELBind {β : Type} (e : BitVec 2) (rest : Bool → SailM β) (s : State) :
     (IsHighestEL e >>= rest) s =
-      rest ((if haveEL s.regs EL3 then EL3 else if haveEL s.regs EL2 then EL2 else EL1) == e) s := by
+      rest ((if haveEL s.regs EL3 then EL3
+        else if haveEL s.regs EL2 then EL2 else EL1) == e) s := by
   unfold IsHighestEL HighestEL
   simp only [bind_assoc_at, pure_bind_at, ite_bind_at,
     Regime.bind_okS (Regime.haveEL_run EL3 s), Regime.bind_okS (Regime.haveEL_run EL2 s)]
