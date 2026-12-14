@@ -32,7 +32,7 @@ private theorem hasEL3_of_execInvW {W : Footprint} {sX t : State} (h : ExecInvW 
 
 private theorem wfxEl3_err (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
-    (hDone12 : WfxEl12Done W sX E) (hEl3 : WfxEl3Callback W sX Iw E)
+    (hDone12 : WfxEl12Trace W sX E) (hEl3 : WfxEl3Callback W sX Iw E)
     (event : Bool) (hI : ExecInvW W sX u) (h3 : hasEL3 u.regs = true)
     (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
            else _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get u.regs) = 1#1) :
@@ -59,7 +59,7 @@ private theorem stepOK_bind_err_eq {α β : Type} {Is Iw E : State → Prop}
 private theorem wfeFinish_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
     (hI : ExecInvW W sX u) (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int)
     (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true) ∨
@@ -114,7 +114,7 @@ private theorem wfeStepEl3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Di
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
@@ -244,7 +244,7 @@ private theorem wfeStepEl2_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Di
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (tel : BitVec 2) (tr : Bool)
     (hTel : tr = true → tel = EL1 ∨ (tel = EL2 ∧ el2At u.regs = true)) :
@@ -373,7 +373,7 @@ private theorem wfeTailTimed_stepOK {W : Footprint} (hWd : W.Pairwise Exception.
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (timeout : Int) (seed : BitVec 2) :
     StepOK (ExecInvW W sX) Iw E (wfeTailTimed timeout seed u) := by
@@ -444,7 +444,7 @@ theorem hintWfeTimedE3_stepOK {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State}
     (hI : ExecInvW W sX u)
     (hEd : EdscrPreserved12) {Iw E : State → Prop}
-    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Done W sX E)
+    (hE : ∀ t, ExecInvW W sX t → E t) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E) (timeout : Int) :
     StepOK (ExecInvW W sX) Iw E
       (Hint_WFE timeout .WFxType_WFET u) := by

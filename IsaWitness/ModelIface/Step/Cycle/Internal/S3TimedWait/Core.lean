@@ -562,9 +562,23 @@ theorem wfxTrapTimed_handoff (event : Bool) (target : BitVec 2) (s : State)
       Bool.false_eq_true, Bool.true_and, Bool.false_and, ↓reduceIte, pure, EStateM.pure,
       reported, r2, r1, r0, el, before, route] <;> rfl
 
+def WfxEl12Trace (W : Footprint) (sX : State) (E : State → Prop) : Prop :=
+  ∀ {u mid tE : State} {el : BitVec 2} {rec : ExceptionRecord},
+    ExecInvW W sX u →
+    rec.exceptype = .Exception_WFxTrap →
+    mid.regs = u.regs → mid.mem = u.mem → mid.tags = u.tags →
+    (el = 1#2 ∨ el = 2#2) →
+    tE.regs.PSTATE.EL = el →
+    (el = EL2 → SimdAccess.el2At u.regs = true) →
+    Receipt entrySub el rec u.regs._PC 0 mid tE →
+    tE.regs.bank_BitVec_32 ._EDSCR = u.regs.bank_BitVec_32 ._EDSCR →
+    rec.pavalid = false →
+    AArch64_TakeException el rec u.regs._PC 0 mid = .error (.User (.Error_ExceptionTaken ())) tE →
+    E tE
+
 theorem wfxTrapTimed_el12_done (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {E : State → Prop}
-    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Trace W sX E)
     (event : Bool) {target : BitVec 2}
     (hTarget : target = EL1 ∨ (target = EL2 ∧ el2At u.regs = true)) :
     ∃ final, AArch64_WFxTrap (if event then .WFxType_WFET else .WFxType_WFIT) target u =
@@ -605,11 +619,12 @@ theorem wfxTrapTimed_el12_done (hEd : EdscrPreserved12)
     have h1 := hEd el rec u.regs._PC 0 before final hel12 hCtx hQuiet (same.1 ▸ hNoBrbe) hTaken
     rwa [same.1] at h1
   exact ⟨final, hEq.trans hTaken,
-    hDone12 hI hKind same.1 same.2.1 same.2.2.1 hel12 hEL hEl2 hObs.2 hEdF⟩
+    hDone12 hI hKind same.1 same.2.1 same.2.2.1 hel12 hEL hEl2 hObs.2 hEdF
+          hNoPa hTaken⟩
 
 theorem wfxTrapTimed_el3_step (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
-    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Done W sX E)
+    (hI : ExecInvW W sX u) (hDone12 : WfxEl12Trace W sX E)
     (hEl3 : WfxEl3Callback W sX Iw E)
     (event : Bool) (h3 : hasEL3 u.regs = true)
     (htw : if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get u.regs) = 1#1
@@ -648,7 +663,8 @@ theorem wfxTrapTimed_el3_step (hEd : EdscrPreserved12)
     rw [hTaken]
     exact ⟨by decide, by
       simpa [IsExceptionTaken] using
-        hDone12 hI hKind same.1 same.2.1 same.2.2.1 (.inr rfl) hEL (fun _ => hen) hObs.2 hEdF⟩
+        hDone12 hI hKind same.1 same.2.1 same.2.2.1 (.inr rfl) hEL (fun _ => hen) hObs.2 hEdF
+          hNoPa hTaken⟩
   · have hIb : ExecInvW W sX before := execInvW_of_same hI same.1 same.2.1 same.2.2.1
     have hTwx : _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get before.regs) = 1#1 ∨
         _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get before.regs) = 1#1 := by
