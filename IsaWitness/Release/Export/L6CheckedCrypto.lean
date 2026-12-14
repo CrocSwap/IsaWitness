@@ -25,7 +25,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 theorem CheckedAccess.btiCons [RestoreComposeMono.Facts] [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     (tr : TrapProjection) {f : Form} (d : FormData f) {fs : List Form}
     (eq : fullInstance.data f = some d) (D : Impl.BtiStep.ExecSpec d.Fields)
-    (casesEq : d.cases = Impl.BtiStep.cases D f.seeIndex [])
+    {ks : List Nat} (casesEq : d.cases = Impl.BtiStep.cases D f.seeIndex ks)
     (body : ∀ {W : Footprint} {x : State} a,
       AccessExit W x (D.prog a)) (rest : CheckedAccess fs) : CheckedAccess (f :: fs) := by
   intro g hg w hw
@@ -46,8 +46,9 @@ theorem CheckedAccess.btiCons [RestoreComposeMono.Facts] [IsaWitness.Cycle.Proof
     rw [casesEq] at hc
     simp only [Impl.BtiStep.cases, List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl
-    · exact AccessExit.decodePrefix hd hs _ (body a)
-    · exact AccessExit.decodePrefix hd hs _ (AccessExit.eodW tr true (body a))
+    · exact AccessExit.decodePrefix hd hs _ (AccessExit.closed.bumps ks (body a))
+    · exact AccessExit.decodePrefix hd hs _
+        (AccessExit.closed.bumps ks (AccessExit.eodW tr true (body a)))
   · exact rest _ tail _ hw
 
 theorem AccessExit.cryptoVec {W : Footprint} {x : State} (tr : TrapProjection)

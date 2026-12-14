@@ -1,0 +1,43 @@
+module
+import IsaWitness.Cycle.Export.SveV1.C
+import IsaWitness.Release.Export.SveV1.Step
+import IsaWitness.Release.S3V2Wiring
+import IsaWitness.ModelIface.Core.Export.ModelFacts
+import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
+import IsaWitness.ModelIface.Arch.Export.ArchFacts
+import IsaWitness.ModelIface.Arch.Export.S6
+import IsaWitness.ModelIface.Arch.Export.SpePre
+import IsaWitness.ModelIface.Arch.Export.Pmu
+import IsaWitness.ModelIface.Arch.Export.NoUserFrames
+import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
+open IsaWitness.Std.SveV1
+attribute [local instance] stepSupplier
+#check @reachFetch
+#check @pollReceipt
+#print axioms reachFetch
+#print axioms pollReceipt
+#synth IsaWitness.ModelIface.Step.S3Prefix.Facts
+#synth IsaWitness.ModelIface.Arch.S3Interrupt.Facts
+#synth IsaWitness.ModelIface.Step.S3SyncEnd.Facts
+open IsaWitness.Std IsaWitness.ModelIface.Model
+theorem checked610 {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {req : InterruptReq} (H : FetchHyp s c acc) {s0 : State}
+    (draw : UserView.cycleDraws s = .ok req s0)
+    (poll : TakePendingInterrupts req s0 = .ok false t) :
+    ∃ f drawn, Cycle.ReachFetch s f drawn := reachFetch H draw poll
+open IsaWitness.Chip IsaWitness.Chip.GB10 IsaWitness.Std.Cycle IsaWitness.Std.Exception
+theorem checked691 {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {req : InterruptReq} (H : FetchHyp s c acc) (m : MatchesChipFull gb10 s.regs)
+    (taken : TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t) :
+    ∃ (el : BitVec 2) (rec : ExceptionRecord) (off : Int) (cls : ExceptionClass),
+      (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧
+      cls = ExceptionClass.ofException rec.exceptype ∧
+      (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
+      t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec s.regs._PC off s t ∧
+      Exception.reportsFar rec.exceptype = false ∧
+      (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6)) :=
+  pollReceipt H m taken
+#print axioms checked610
+#print axioms checked691

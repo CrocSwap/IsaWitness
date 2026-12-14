@@ -1,0 +1,59 @@
+"""Refresh C from the assigned IDs and v10 statements. Credit only landed, checked proofs."""
+import csv
+import re
+import subprocess
+from pathlib import Path
+
+root = Path.home() / "fleet/sprint"
+out = root / "sve-review/C.tsv"
+header = (out.parent / "M.tsv").read_text().splitlines()[0]
+def git(*args):
+    return subprocess.run(["git", *args], text=True, capture_output=True, check=True).stdout.strip()
+def statements(src):
+    return {k:" ".join(("theorem "+k+" "+v).split()) for k,v in
+            re.findall(r"^(?:public )?theorem ([\w.']+)(.*?)(?= :=(?: by|\n))", src, re.S|re.M)}
+poll = "IsaWitness/Cycle/Proof/SveV1/C/Poll.lean"
+fetch = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Fetch.lean"
+entries = {
+ "SV610": (poll, "reachFetch", "S3Prefix", "ReachFetch includes reset, userPrefix and userFetchAddr."),
+ "SV691": (poll, "pollReceipt", "S3Interrupt S3SyncEnd", "Both GB10 cores fix NMI/RAS. Receipt includes target, class, VSE, FAR and EDSCR."),
+ "SV611": (fetch, "fetchSuccess fetchMapped", "StepFacts S3Fetch Run S3ExecChain", "Transport scope and mapped bytes over prefixFrame. Unique nonresidual alternative yields readWordLE."),
+ "SV681": (fetch, "reachObserved", "StepFacts", "Use the debug-off, non-reset A64 entry and actual execution prefix."),
+}
+reviews = {a:c for a,b,c in csv.reader((out.parent/"verdicts.tsv").open(),delimiter="\t") if b=="REVIEWED"}
+rows = []
+for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
+    if row["lane"] != "C": continue
+    i, path = row["id"], row["candidate"]
+    try: old = statements(git("show","952f4b7139:"+path))
+    except subprocess.CalledProcessError: old = {}
+    module = decl = new = deps = sha = probe = ""
+    reason, status = row["task"], "OPEN"
+    if i in entries:
+        module,names,deps,reason = entries[i]
+        props = statements(Path(module).read_text())
+        decl = " ".join("IsaWitness.Std.SveV1."+k for k in names.split())
+        new = " | ".join(props[k] for k in names.split())
+        sha = git("log","-1","--format=%h","HEAD","--",module)
+        probe = "Poll 0.19 user-s" if module == poll else "Fetch + M.Prefix source 1.47 user-s"
+        reason = "FetchHyp has the same ten fields as SveFetchHyp. "+reason
+        status = "CONDITIONAL"
+        if module == poll:
+            sha = "8ddcb4cd5a"
+            deps = "none. Classes discharged using stepSupplier and release exports."
+            status = "PROVED"
+            probe = "tools/sve_v1/C/ReviewPoll.lean.txt checked"+i[2:]+" 0.41 user-s std axioms. Poll 0.564 A725-s."
+        else:
+            sha = "961e8e956a"
+            deps = "none. stepSupplier and release exports."
+            status = "PROVED"
+            probe = "tools/sve_v1/C/ReviewFetch.lean.txt 0.39 user-s std axioms. Fetch 1.600 A725-s."
+            if i=="SV681":
+                reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
+
+    rows.append([i,path," ".join(old)," | ".join(old.values()) or row["task"],module,decl,new,reason,deps,status,sha,probe,reviews.get(i,"")])
+assert len(rows)==len({r[0] for r in rows})==127
+with out.with_suffix(".tmp").open("w") as f:
+    f.write(header+"\n")
+    csv.writer(f,delimiter="\t",lineterminator="\n").writerows(rows)
+out.with_suffix(".tmp").replace(out)

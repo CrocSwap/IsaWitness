@@ -1,0 +1,33 @@
+module
+import IsaWitness.ModelIface.Step.Export.SveV1.C
+import IsaWitness.Cycle.Export.SveV1.C
+import IsaWitness.Release.Export.SveV1.Step
+import IsaWitness.Release.S3V2Wiring
+import IsaWitness.ModelIface.Core.Export.ModelFacts
+import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
+import IsaWitness.ModelIface.Arch.Export.ArchFacts
+import IsaWitness.ModelIface.Arch.Export.S6
+import IsaWitness.ModelIface.Arch.Export.SpePre
+import IsaWitness.ModelIface.Arch.Export.Pmu
+import IsaWitness.ModelIface.Arch.Export.NoUserFrames
+import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
+open IsaWitness.Std.SveV1
+attribute [local instance] stepSupplier
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model IsaWitness.Std.Exception.SvcDecode
+variable {s m f x : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+  {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+theorem checked681 (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w) :
+    cycleA64Word s = some w := reachObserved H reach
+#print axioms checked681
+theorem checked611 (H : FetchHyp s c acc) (rf : ReachFetch s m drawn)
+    (aligned : s.regs._PC.toNat % 4 = 0) (view : fetchWord? s s.regs._PC = some w) :
+    ∃ f x, ReachExec s f x drawn w := fetchSuccess H rf aligned view
+#print axioms checked611
+open IsaWitness.Std.Translate in
+theorem checked611m (H : FetchHyp s c acc) (rf : ReachFetch s m drawn)
+    (aligned : s.regs._PC.toNat % 4 = 0) {alt : Translate.Alt}
+    (ha : alt ∈ (translate c (memOf s) (accessOf acc true) s.regs._PC).alts)
+    {pa a g p} (ok : alt.outcome = .ok pa a g p) :
+    ∃ f x, ReachExec s f x drawn (Cycle.readWordLE (applyUpdate c.ee s.mem alt.update) pa) := fetchMapped H rf aligned ha ok
+#print axioms checked611m

@@ -65,7 +65,7 @@ private theorem el2At_of_entryCtx {s entry : State} (hCER : CycleExecReady s)
   · left; right; exact beq_iff_eq.2 hCER.2.2.2
   · left; left; exact Bool.eq_false_iff.2 h3
 
-private theorem el2Enabled_eq_el2At' (s : State) (h32 : noAArch32Above s.regs)
+theorem el2Enabled_eq_el2At' (s : State) (h32 : noAArch32Above s.regs)
     (h64 : featureAt s.regs .FEAT_AA64EL0 = true) :
     (el2Enabled s).1 = el2At s.regs := by
   have h1 := IsaWitness.Std.Mem.el2_run s.regs h32 h64 s rfl
@@ -189,7 +189,7 @@ theorem spAlign_handoff (s : State)
       ↓reduceIte, Bool.false_eq_true, hLow, tg, he, hTgeDef, ht,
       Bool.false_and, Bool.true_and, show (↑(0#4).toNat : Int) = 0 from rfl] <;> rfl
 
-private theorem fpTrap_handoff (target : BitVec 2) (s : State)
+theorem fpTrap_handoff (target : BitVec 2) (s : State)
     (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
     (a64 : s.regs.PSTATE.nRW = 0#1) :
     Lead (AArch64_AdvSIMDFPAccessTrap target) s (fun next =>

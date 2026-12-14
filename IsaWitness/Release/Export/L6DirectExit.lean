@@ -16,7 +16,7 @@ namespace IsaWitness.Release.Export.L6Faults
 set_option autoImplicit false
 public section
 
-private theorem availableEL2 {r : Regs} (h : SimdAccess.el2At r = true) :
+theorem availableEL2 {r : Regs} (h : SimdAccess.el2At r = true) :
     haveEL r EL2 = true := by
   unfold SimdAccess.el2At SimdAccess.hasEL2 at h
   unfold haveEL
@@ -29,20 +29,16 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
   [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
 
-theorem directEntry : DirectEntryProjection := by
-  intro s el rec ready frame premise
+theorem entryAt (s : State) (el : BitVec 2) (rec : ExceptionRecord)
+    (ready : CycleExecReady s) (frame : ExecFrame s.regs)
+    (cuts : (el = EL1 ∨ el = EL2 ∨ el = EL3) ∧ haveEL s.regs el = true ∧
+      (el = EL2 → SimdAccess.el2At s.regs = true) ∧ EntryLivenessKindExt rec.exceptype ∧
+      rec.pavalid = false) :
+    ∃ t, AArch64_TakeException el rec s.regs._PC 0 s =
+      .error (.User (.Error_ExceptionTaken ())) t ∧
+      CycleEpilogueReady t ∧ projRegs t = projRegs s := by
   have user := ready.1.user
   have sync := frame.1
-  have cuts : (el = EL1 ∨ el = EL2 ∨ el = EL3) ∧ haveEL s.regs el = true ∧
-      (el = EL2 → SimdAccess.el2At s.regs = true) ∧ EntryLivenessKindExt rec.exceptype ∧
-      rec.pavalid = false := by
-    rcases premise with normal | extra
-    · obtain ⟨target, kind, pa, _⟩ := normal
-      rcases target with rfl | ⟨rfl, en⟩
-      · exact ⟨.inl rfl, rfl, fun h => absurd h (by decide), kind, pa⟩
-      · exact ⟨.inr (.inl rfl), availableEL2 en, fun _ => en, kind, pa⟩
-    · rcases extra with ⟨rfl, _, kind, pa, _⟩ | ⟨rfl, _, kind, pa, _⟩ <;>
-        exact ⟨.inr (.inr rfl), ready.2.2.1, fun h => absurd h (by decide), kind, pa⟩
   obtain ⟨he, avail, enabled, kind, pa⟩ := cuts
   have nz : el ≠ EL0 := by rcases he with rfl | rfl | rfl <;> decide
   have same : Drive.Same s s := ⟨rfl, rfl, rfl, rfl⟩
@@ -81,6 +77,18 @@ theorem directEntry : DirectEntryProjection := by
     (off := 0) (s := s) (M := fun a b => b.mem = a.mem ∧ b.tags = a.tags)
     user.el0 user.aarch64 he ht receipt kept low
   rw [eq, IsaWitness.Cycle.Proof.L6.projRegs_pc_el0 user.el0]
+
+theorem directEntry : DirectEntryProjection := by
+  intro s el rec ready frame premise
+  apply entryAt s el rec ready frame
+  rcases premise with normal | extra
+  · obtain ⟨target, kind, pa, _⟩ := normal
+    rcases target with rfl | ⟨rfl, en⟩
+    · exact ⟨.inl rfl, rfl, fun h => absurd h (by decide), kind, pa⟩
+    · exact ⟨.inr (.inl rfl), availableEL2 en, fun _ => en, kind, pa⟩
+  · rcases extra with ⟨rfl, _, kind, pa, _⟩ | ⟨rfl, _, kind, pa, _⟩ <;>
+      exact ⟨.inr (.inr rfl), ready.2.2.1, fun h => absurd h (by decide), kind, pa⟩
+
 variable {inv : InventoryWitnesses}
 variable {real : Type} [SailReal real] [SailReal.Laws real]
     {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
