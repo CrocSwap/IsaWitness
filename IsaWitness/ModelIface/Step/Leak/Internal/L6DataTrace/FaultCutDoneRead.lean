@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.FlatDefs
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadOpen
+public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadContract
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -12,11 +12,12 @@ theorem writeVAs_accBytes_read (va : BitVec 64) (k : Nat) : writeVAs (accBytes [
   [] := by
   simp [writeVAs, accBytes, List.filterMap_map, Function.comp_def]
 
-variable (o : TypedMem.ReadOpen)
+namespace TypedMem.ReadContract
+variable {D : State → Prop} (o : TypedMem.ReadContract D)
 include o
 theorem memRead_doneCut_of_events {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
   {pair : Bool}
-    {v : BitVec (n * 8)} (hR : ReadReady s va acc n pair) (hdis : DescDisjoint s)
+    {v : BitVec (n * 8)} (hR : ReadReady s va acc n pair) (hdis : D s)
     (hrun : (Mem.Call.readP va n acc pair).run s = .ok v t ∨
       (pair = false ∧ (Mem.Call.read va n acc).run s = .ok (cast (by rfl) v) t))
     (ev : EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes [(false, va, n)]) :
@@ -31,5 +32,19 @@ theorem memRead_doneCut_of_events {s t : State} {va : BitVec 64} {n : Nat} {acc 
     have bit : q.getLsbD 55 = false := by
       rw [BitVec.getLsbD, Nat.testBit_lt_two_pow (by omega)]
     rw [← same q bit]; exact hz
+
+end TypedMem.ReadContract
+
+variable (o : TypedMem.ReadOpen)
+include o
+theorem memRead_doneCut_of_events {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+  {pair : Bool}
+    {v : BitVec (n * 8)} (hR : ReadReady s va acc n pair) (hdis : DescDisjoint s)
+    (hrun : (Mem.Call.readP va n acc pair).run s = .ok v t ∨
+      (pair = false ∧ (Mem.Call.read va n acc).run s = .ok (cast (by rfl) v) t))
+    (ev : EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes [(false, va, n)]) :
+    MemDoneCut s t [(false, va, n)] [] ∧
+      ∀ i < n, el0ReadByte? s (va + BitVec.ofNat 64 i) = some (v.extractLsb' (8 * i) 8) :=
+  TypedMem.ReadContract.memRead_doneCut_of_events o.asContract hR hdis hrun ev
 
 end IsaWitness.Std.Leak

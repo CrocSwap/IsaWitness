@@ -10,7 +10,8 @@ namespace IsaWitness.Std.Leak.TypedMem
 set_option autoImplicit false
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-variable (o : ReadOpen)
+namespace ReadContract
+variable {D : State → Prop} (o : ReadContract D)
 include o
 variable {W : Footprint} {sX : State} {acc : AccessDescriptor}
     (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1)
@@ -42,5 +43,25 @@ theorem memRead_bytes {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDesc
   · refine finish ?_ ok
     simp only [Mem.Call.run, Mem_read]
     exact vb_assert_bind _ _ fun _ => vb_map _ base
+
+end ReadContract
+
+variable (o : ReadOpen)
+include o
+variable {W : Footprint} {sX : State} {acc : AccessDescriptor}
+    (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1)
+    (ram : DataMemoryBacked sX) (mem : MemPremises sX)
+    (host : Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (wb : WBMap sX)
+include hw ha ram mem host wb
+
+theorem memRead_bytes {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {pair :
+  Bool}
+    {v : BitVec (n * 8)} (hR : ReadReady s va acc n pair)
+    (hrun : (Mem.Call.readP va n acc pair).run s = .ok v t ∨
+      (pair = false ∧ (Mem.Call.read va n acc).run s = .ok (cast (by rfl) v) t))
+    (inv : ExecInvW W sX s) :
+    ExecInvW W sX t ∧ EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes [(false, va, n)] :=
+  ReadContract.memRead_bytes o.asContract hw ha ram mem host wb hR hrun inv
 
 end IsaWitness.Std.Leak.TypedMem
