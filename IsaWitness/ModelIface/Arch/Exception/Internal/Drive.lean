@@ -10,6 +10,11 @@ public import ArmFull
 public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
 public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
 public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P1
+public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P2
+public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P3
+public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P4
+public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P5
 public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive.P6
 
 @[expose] public noncomputable section
