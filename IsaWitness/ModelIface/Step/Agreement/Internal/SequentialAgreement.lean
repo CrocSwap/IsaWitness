@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Core.Interface.Agreement
 
 /-! Agreement for Sail actions with equal non-register state and an extensible register view. -/
 
@@ -23,7 +24,7 @@ set_option maxHeartbeats 900000
 
 @[expose] public section
 
-@[expose] def SameNonRegs (s t : State) : Prop := { s with regs := t.regs } = t
+@[expose] abbrev SameNonRegs : State → State → Prop := IsaWitness.ModelIface.SameNonRegs
 
 theorem sameNonRegs_regs (s t : State) (r r' : Regs) (h : SameNonRegs s t) :
     SameNonRegs { s with regs := r } { t with regs := r' } := by
@@ -53,9 +54,6 @@ private theorem logEvent_congr {V : List Loc} (event : Sail.ConcurrencyInterface
     (fun u => { u with events := u.events.push event }) hm
   exact eq
 
-@[expose] def ActionAgreement {α : Type} (V : List Loc) (M : State → State → Prop)
-    (action : SailM α) : Prop :=
-  ∀ s t, Agree V s.regs t.regs → M s t → ResRel V M (action s) (action t)
 
 theorem ActionAgreement.pure {α : Type} {V : List Loc} {M : State → State → Prop} (a : α) :
     ActionAgreement V M (pure a) :=
@@ -135,8 +133,6 @@ theorem agreeClosed (V : List Loc) :
   writeByte := writeByte_agreement
   tryCatch := fun _ _ => ActionAgreement.tryCatch
 
-@[expose, irreducible] def ActionRequires {α : Type} (reads : List Loc) (p : SailM α) : Prop :=
-  ∀ V, (∀ l ∈ reads, l ∈ V) → ActionAgreement V SameNonRegs p
 
 theorem actionRequires_run {α : Type} {reads V : List Loc} {p : SailM α}
     (h : ActionRequires reads p) (mem : ∀ l ∈ reads, l ∈ V) : ActionAgreement V SameNonRegs p :=

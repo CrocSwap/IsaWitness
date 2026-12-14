@@ -23,6 +23,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Cop
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Step.Kit.UserView.Liftable
 public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Core.Interface.Agreement
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
@@ -78,14 +79,6 @@ def Prog.runWith (H : Handler) : Prog → State → EStateM.Result (Sail.Error e
     | .error e s' => .error e s'
   | .raise e, s => .error (.User (e s)) s
 
-/-- Related results: equal values (or equal errors), registers agreeing on `V`, non-register state
-    `M`-related. -/
-def ResRel {α : Type} (V : List Loc) (M : State → State → Prop) :
-    EStateM.Result (Sail.Error exception) State α → EStateM.Result (Sail.Error exception) State α →
-        Prop
-  | .ok v t, .ok v' t' => v = v' ∧ Agree V t.regs t'.regs ∧ M t t'
-  | .error e t, .error e' t' => e = e' ∧ Agree V t.regs t'.regs ∧ M t t'
-  | _, _ => False
 
 /-- An interpretation with its congruence facts: `M` relates the non-register state (memory under
     the view, draw
