@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Interface.Outcome
 public import IsaWitness.Arch.Interface.Debug
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
