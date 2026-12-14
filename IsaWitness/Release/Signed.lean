@@ -19,6 +19,7 @@ public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.Forms.Export.ViewQuiet
 public import IsaWitness.Forms.Export.CallArgs
 public import IsaWitness.Release.MissingSysStep
+public import IsaWitness.Release.S3V2Wiring
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Core.Export.MemCallAcc
@@ -218,11 +219,17 @@ theorem stepFacts_of_pmu :
 (no export yet). -/
 theorem card_of_exports
     [FormsOpenRemaining]
-    [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
+    [S3V2LeavesRemaining]
+    [hF : S3V2FactsRemaining s3Canon] : L1Card :=
   haveI := stepFacts_of_pmu
   haveI := missingSysStep_inst
   haveI := formsOpen_of_remaining
+  haveI := s3V2Leaves_of_remaining
+  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon :=
+    s3V2Facts_of_remaining
+      (IsaWitness.Forms.Export.Inventory.fullInstance
+        (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl)
+      rfl (h := hF)
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
