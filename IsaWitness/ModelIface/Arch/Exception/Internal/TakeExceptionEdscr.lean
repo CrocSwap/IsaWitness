@@ -17,7 +17,8 @@ variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 include hMF
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.UserView IsaWitness.Std.Exception IsaWitness.Std.Exception.Iesb
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.UserView
+open IsaWitness.Std.Exception IsaWitness.Std.Exception.Iesb
 open IsaWitness.Std.Kit.Core.ObservationFrame
 
 namespace IsaWitness.Std.Exception.TakeExceptionEdscr
