@@ -21,10 +21,14 @@ set_option autoImplicit false
 
 /-- D393 GB10 `LD2 {v0.d, v1.d}[0], [x1]` fields. -/
 def ld2SplitFields : Forms.SimdStructure.Ld2Lane.Fields :=
-  { q := 1#1, scale := 3#2, s := 0#1, size := 0#2, rn := 1#5, rt := 0#5 }
+  { q := 0#1, scale := 2#2, s := 0#1, size := 1#2, rn := 1#5, rt := 0#5 }
 
 /-- D393 GB10 `LD2 {v0.d, v1.d}[0], [x1]` instruction word. -/
 def ld2SplitWord : BitVec 32 := Forms.SimdStructure.Ld2Lane.encode ld2SplitFields
+
+theorem ld2Split_operands :
+    Forms.SimdStructure.Ld2Lane.operands ld2SplitFields =
+      some (.lane .double ⟨0, by decide⟩) := rfl
 
 theorem ld2SplitWord_classify :
     classifyForm ld2SplitWord = some Forms.SimdStructure.Ld2Lane.form := by
@@ -47,10 +51,14 @@ theorem ld2SplitWord_entry_bound {real : Type} [SailReal real] {inv : InventoryW
 
 /-- D393 GB10 `LD3 {v0.d, v1.d, v2.d}[0], [x1]` fields (`LaneTriple` target). -/
 def ld3SplitFields : Forms.SimdStructure.Ld3Lane.Fields :=
-  { q := 1#1, scale := 3#2, s := 0#1, size := 0#2, rn := 1#5, rt := 0#5 }
+  { q := 0#1, scale := 2#2, s := 0#1, size := 1#2, rn := 1#5, rt := 0#5 }
 
 /-- D393 GB10 `LD3 {v0.d, v1.d, v2.d}[0], [x1]` instruction word. -/
 def ld3SplitWord : BitVec 32 := Forms.SimdStructure.Ld3Lane.encode ld3SplitFields
+
+theorem ld3Split_operands :
+    Forms.SimdStructure.Ld3Lane.operands ld3SplitFields =
+      some (.lane .double ⟨0, by decide⟩) := rfl
 
 theorem ld3SplitWord_classify :
     classifyForm ld3SplitWord = some Forms.SimdStructure.Ld3Lane.form := by
@@ -73,10 +81,14 @@ theorem ld3SplitWord_entry_bound {real : Type} [SailReal real] {inv : InventoryW
 
 /-- D393 GB10 `LD4 {v0.d, v1.d, v2.d, v3.d}[0], [x1]` fields. -/
 def ld4SplitFields : Forms.SimdStructure.Ld4Lane.Fields :=
-  { q := 1#1, scale := 3#2, s := 0#1, size := 0#2, rn := 1#5, rt := 0#5 }
+  { q := 0#1, scale := 2#2, s := 0#1, size := 1#2, rn := 1#5, rt := 0#5 }
 
 /-- D393 GB10 `LD4 {v0.d, v1.d, v2.d, v3.d}[0], [x1]` instruction word. -/
 def ld4SplitWord : BitVec 32 := Forms.SimdStructure.Ld4Lane.encode ld4SplitFields
+
+theorem ld4Split_operands :
+    Forms.SimdStructure.Ld4Lane.operands ld4SplitFields =
+      some (.lane .double ⟨0, by decide⟩) := rfl
 
 theorem ld4SplitWord_classify :
     classifyForm ld4SplitWord = some Forms.SimdStructure.Ld4Lane.form := by

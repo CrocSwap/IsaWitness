@@ -25,10 +25,10 @@ open IsaWitness.Cycle.Proof.L6.L5A
 namespace IsaWitness.Cycle.Proof.L6.L5D
 set_option autoImplicit false
 
-/-- Concrete `LD3 {v0.d, v1.d, v2.d}[0], [x1]` encoding (`q=1, scale=3, s=0, size=0, rn=1, rt=0`).
+/-- Concrete `LD3 {v0.d, v1.d, v2.d}[0], [x1]` encoding (`q=0, scale=2, s=0, size=1, rn=1, rt=0`).
     Matches `Forms.SimdStructure.Ld3Lane.encode ld3SplitFields`. -/
 def tripleWord : BitVec 32 :=
-  0#1 +++ 1#1 +++ 3392#14 +++ 3#2 +++ 1#1 +++ 0#1 +++ 0#2 +++ 1#5 +++ 0#5
+  0#1 +++ 0#1 +++ 3392#14 +++ 2#2 +++ 1#1 +++ 0#1 +++ 1#2 +++ 1#5 +++ 0#5
 
 theorem tripleWord_clearTop : tripleWord.getLsbD 31 = false := by decide
 

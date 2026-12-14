@@ -631,6 +631,7 @@ def static_checks(repo, ref, base, ns_text=None):
     duplicate_names(tree, code, locals().get("old"), v, facts)
     reachability(repo, ref, tree, code, locals().get("old"), v, facts)
     banned_tactics(tree, code, v, facts)
+    vacuity_lint(tree, code, v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -1031,6 +1032,107 @@ def banned_tactics(tree, code, v, facts):
                 hits.append(f"{m}:{k}: {x.group(0)}")
     v["C15 banned-tactic"] += hits[:50] + ([f"... {len(hits) - 50} more"] if len(hits) > 50 else [])
     facts["banned tactics (C15)"] = f"{len(hits)} use(s) in {len(code)} modules; {time.monotonic() - t0:.2f} s"
+
+
+C16_ALLOW = frozenset({
+    "IsaWitness.Cycle.Interface.L6DataTrace: NoSveDataEvents (all-True Prop)",
+    "IsaWitness.Cycle.Interface.L6DataTrace: L6DataTraceFacts.orderedCut_noSve (P->P field)",
+    "IsaWitness.Cycle.Interface.L6Routes: L6RoutesFacts.zeroWalk_kept (P->P field)",
+})
+C16_DECL_SPLIT = re.compile(
+    r"(?m)^(?=(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|scoped|local)\s+)*"
+    r"(?:def|abbrev|theorem|lemma|structure|inductive|class|instance|axiom|opaque|example|end|namespace)\b)"
+)
+
+
+def _c16_all_true(expr):
+    e = expr.strip()
+    if not e:
+        return False
+    while e.startswith("(") and e.endswith(")"):
+        e = e[1:-1].strip()
+    if e == "True":
+        return True
+    m = re.match(r"^(?:∀|forall\b)[^,]*,(.*)$", e, flags=re.S)
+    if m:
+        return _c16_all_true(m.group(1))
+    if re.match(r"^match\b", e) and "with" in e:
+        after = e.split("with", 1)[1]
+        branches = re.split(r"(?m)^\s*\|\s*", after)
+        arms = [b.split("=>", 1)[1] for b in branches if "=>" in b]
+        if arms and all(_c16_all_true(a) for a in arms):
+            return True
+    m = re.match(r"^if\b.*?\bthen\b(.*?)\belse\b(.*)$", e, flags=re.S)
+    if m:
+        return _c16_all_true(m.group(1)) and _c16_all_true(m.group(2))
+    if "∧" in e:
+        parts = [x.strip() for x in e.split("∧")]
+        if parts and all(_c16_all_true(x) for x in parts):
+            return True
+    return False
+
+
+def _c16_p_to_p(ty):
+    t = re.sub(r"\s+", " ", ty.strip())
+    segs = [x.strip() for x in re.split(r"→|->", t)]
+    if len(segs) < 2:
+        return False
+    concl = segs[-1].strip("() ")
+    for hyp in segs[:-1]:
+        h = hyp
+        while True:
+            m = re.match(r"^(?:∀|forall\b)[^,]*,(.*)$", h)
+            if not m:
+                break
+            h = m.group(1).strip()
+        hm = re.match(r"^\(\s*[A-Za-z0-9_']+\s*:\s*(.*)\)$", h)
+        hb = hm.group(1).strip("() ") if hm else h.strip("() ")
+        if hb and hb == concl:
+            return True
+    return False
+
+
+def vacuity_lint(tree, code, v, facts):
+    """C16 vacuity (D1243/D1250): reject new all-True Prop defs and P->P class fields in
+    Release.Export.* and *.Interface* modules (shrink-only allowlist of 3 legacy hits)."""
+    t0 = time.monotonic()
+    hits, scanned = [], 0
+    for m in sorted(code):
+        parts = m.split(".")
+        if not (m.startswith("IsaWitness.Release.Export.") or "Interface" in parts):
+            continue
+        scanned += 1
+        body = strip_comments_strings(tree.source(m))
+        for ch in C16_DECL_SPLIT.split(body):
+            cs = ch.strip()
+            if not cs:
+                continue
+            dm = re.match(
+                r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|scoped|local)\s+)*"
+                r"(?:def|abbrev)\s+([A-Za-z0-9_.']+)(.*?):=(.*)$",
+                cs,
+                flags=re.S,
+            )
+            if dm and re.search(r":\s*Prop\b", dm.group(2)) and _c16_all_true(dm.group(3)):
+                hits.append(f"{m}: {dm.group(1)} (all-True Prop)")
+            cm = re.match(
+                r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|scoped|local)\s+)*"
+                r"class\s+([A-Za-z0-9_.']+).*?\bwhere\b(.*)$",
+                cs,
+                flags=re.S,
+            )
+            if cm:
+                cname, cbody = cm.group(1), cm.group(2)
+                for fc in re.split(r"(?m)^  (?=[A-Za-z_][A-Za-z0-9_']*)", cbody):
+                    fm = re.match(r"^([A-Za-z_][A-Za-z0-9_']*)\s*(.*?):\s*(.*)$", fc.strip(), flags=re.S)
+                    if fm and _c16_p_to_p(fm.group(3).split(":=", 1)[0]):
+                        hits.append(f"{m}: {cname}.{fm.group(1)} (P->P field)")
+    new_hits = [h for h in hits if h not in C16_ALLOW]
+    allow_hits = [h for h in hits if h in C16_ALLOW]
+    v["C16 vacuity"] += new_hits
+    facts["vacuity lint (C16)"] = (
+        f"{len(new_hits)} new, {len(allow_hits)} allowlisted in {scanned} modules; {time.monotonic() - t0:.2f} s"
+    )
 
 
 def instance_check(tree, ns, found, v, facts):

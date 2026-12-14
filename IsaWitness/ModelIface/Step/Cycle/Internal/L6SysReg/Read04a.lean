@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.PmuReadFamily
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.Tactic
 
 @[expose] public noncomputable section
@@ -27,7 +28,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 #sysreg_proj_gt ArmFull.Functions.ID_AA64PFR2_EL1_SysRegRead_c98524f93c119d97
 #sysreg_proj_gt ArmFull.Functions.ID_MMFR0_EL1_SysRegRead_911dfac1545c3c44
 #sysreg_proj_gt ArmFull.Functions.PMCNTENSET_EL0_SysRegRead_4d90af887d9c8c94
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_073a4fe6d2f5a921
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_073a4fe6d2f5a921 pmuTypeRead 13
 
 end IsaWitness.ModelIface.Step.SysReg.Projected.Read04a
 end

@@ -20,19 +20,33 @@ theorem Known.ArmFull.Functions.write_gpr (n : Nat) (v : BitVec 64) : Body
   | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 => exact fun _ => trivial
   | _ + 30 => exact fun _ => trivial
 
-#tag_gen ArmFull.Functions.X_set
+-- Handle the frequent pure, register and bind cases before the general tag solver.
+local macro "#post_tags " fn:ident : command => `(command|
+  #prop_gen $fn IsaWitness.Std.UserView.Decode.MsrTags.Body
+    IsaWitness.Std.UserView.Decode.MsrTags.Known by
+      repeat' (first
+        | (ev_head Bind.bind; refine bind_keeps ?_ (fun _ => ?_))
+        | (ev_head Pure.pure; exact pure_keeps _)
+        | (ev_head ArmFull.readReg; exact fun _ => trivial)
+        | (ev_head ArmFull.writeReg; exact fun _ => trivial)
+        | (ev_head ite; refine msr_ite (fun _ => ?_) (fun _ => ?_))
+        | ev_known IsaWitness.Std.UserView.Decode.MsrTags.Known
+        | tag_step
+        | ev_unfold_head))
 
-#tag_gen ArmFull.Functions.DBGDSCRint_read
-#tag_gen ArmFull.Functions.DBGDSCRint_write
-#tag_gen ArmFull.Functions.DBGDSCRext_read
-#tag_gen ArmFull.Functions.DBGDSCRext_write
-#tag_gen ArmFull.Functions.EDSCR_read
-#tag_gen ArmFull.Functions.EDSCR_write
-#tag_gen ArmFull.Functions.DBGDTR_EL0_read__1
-#tag_gen ArmFull.Functions.DBGOSLSR_read
-#tag_gen ArmFull.Functions.DBGOSLSR_write
-#tag_gen ArmFull.Functions.AArch64_ClearEventCounters
-#tag_gen ArmFull.Functions.AArch64_PMUSwIncrement
+#post_tags ArmFull.Functions.X_set
+
+#post_tags ArmFull.Functions.DBGDSCRint_read
+#post_tags ArmFull.Functions.DBGDSCRint_write
+#post_tags ArmFull.Functions.DBGDSCRext_read
+#post_tags ArmFull.Functions.DBGDSCRext_write
+#post_tags ArmFull.Functions.EDSCR_read
+#post_tags ArmFull.Functions.EDSCR_write
+#post_tags ArmFull.Functions.DBGDTR_EL0_read__1
+#post_tags ArmFull.Functions.DBGOSLSR_read
+#post_tags ArmFull.Functions.DBGOSLSR_write
+#post_tags ArmFull.Functions.AArch64_ClearEventCounters
+#post_tags ArmFull.Functions.AArch64_PMUSwIncrement
 
 
 

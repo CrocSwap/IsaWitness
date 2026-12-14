@@ -217,28 +217,31 @@ theorem KAAuto.ArmFull.Functions.AArch64_SysRegWrite
     (op0 op1 crn crm op2 t : Int) :
     KeepsA64EL0 (_root_.ArmFull.Functions.AArch64_SysRegWrite op0 op1 crn crm op2 t) := by
   by_cases hreset : op0 = 3 ∧ crn = 12 ∧ crm = 0 ∧ op2 = 2 ∧ (op1 = 0 ∨ op1 = 4 ∨ op1 = 6)
-  · rcases hreset with ⟨rfl, rfl, rfl, rfl, rfl | rfl | rfl⟩
-    · unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
-      repeat' (first
-        | ka_rmr_bind (fun s h0 => autoGen_rmr1_err _ _ s h0)
-        | ka_step_no_unfold)
-    · unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
-      repeat' (first
-        | ka_rmr_bind (fun s h0 => autoGen_rmr2_err _ _ s h0)
-        | ka_step_no_unfold)
-    · unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
-      repeat' (first
-        | ka_rmr_bind (fun s h0 => autoGen_rmr3_err _ _ s h0)
-        | ka_step_no_unfold)
+  · obtain ⟨rfl, rfl, rfl, rfl, hop⟩ := hreset
+    have denied (el : BitVec 2) (s : State) (h : s.regs.PSTATE.EL = 0#2) :
+        _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite el (integer_subrange 3 1 0)
+          (integer_subrange op1 2 0) (integer_subrange 12 3 0) (integer_subrange 2 2 0)
+          (integer_subrange 0 3 0) t s =
+          .error (.User (.Error_Undefined ())) s := by
+      rcases hop with rfl | rfl | rfl
+      · exact autoGen_rmr1_err el t s h
+      · exact autoGen_rmr2_err el t s h
+      · exact autoGen_rmr3_err el t s h
+    unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
+    apply ka_runSME
+    repeat' (first
+      | ka_rmr_bind (fun s h0 => denied _ s h0)
+      | ka_step_no_unfold)
   · have hnotreset : ∀ b : Bool,
         ((((((op0 == 3) && ((crn == (BitVec.toNat 0xC#4)) : Bool)) &&
           (((op1 == 6) || (op1 == 4)) || (op1 == 0))) && (op2 ==
               2)) && (crm == 0)) && b) = false := by
       intro b
-      by_cases h1 : op0 = 3 <;> by_cases h2 : crn = 12 <;> by_cases h3 : crm = 0 <;>
-        by_cases h4 : op2 = 2 <;> by_cases h5 : op1 = 0 <;> by_cases h6 : op1 = 4 <;>
-        by_cases h7 : op1 = 6
-      all_goals simp_all
+      apply Bool.eq_false_iff.mpr
+      intro yes
+      simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at yes
+      obtain ⟨⟨⟨⟨⟨ha, hn⟩, hb⟩, hd⟩, hm⟩, _⟩ := yes
+      exact hreset ⟨ha, hn, hm, hd, hb.elim (Or.inr ∘ Or.symm) Or.inl⟩
     unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
     apply ka_runSME
     ka_steps_no_unfold

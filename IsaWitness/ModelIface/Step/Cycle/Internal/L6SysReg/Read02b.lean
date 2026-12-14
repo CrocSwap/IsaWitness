@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.PmuReadFamily
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.Tactic
 
 @[expose] public noncomputable section
@@ -19,16 +20,16 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
   [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
 
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c
-#sysreg_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 pmuCounterRead 1
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 pmuCounterRead 9
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc pmuCounterRead 24
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 pmuCounterRead 14
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 pmuCounterRead 11
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 pmuCounterRead 21
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 pmuCounterRead 30
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d pmuCounterRead 0
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c pmuCounterRead 17
+#pmu_proj_gt ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a pmuCounterRead 25
 #sysreg_proj_gt ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61
 #sysreg_proj_gt ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44
 #sysreg_proj_gt ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3

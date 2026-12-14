@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.PmuReadFamily
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.Tactic
 
 @[expose] public noncomputable section
@@ -19,14 +20,14 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
   [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
 
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_74117943f83c7293
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_82c0bc230c1e3204
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_953a504769c668b0
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_a6915f5d07275c6c
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b06bc5007c474af3
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b0eea7edf1a1fecf
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b63b7d8fea5e18df
-#sysreg_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b777b07a1ab3a531
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_74117943f83c7293 pmuTypeRead 24
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_82c0bc230c1e3204 pmuTypeRead 30
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_953a504769c668b0 pmuTypeRead 27
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_a6915f5d07275c6c pmuTypeRead 9
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b06bc5007c474af3 pmuTypeRead 22
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b0eea7edf1a1fecf pmuTypeRead 1
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b63b7d8fea5e18df pmuTypeRead 20
+#pmu_proj_gt ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b777b07a1ab3a531 pmuTypeRead 17
 
 end IsaWitness.ModelIface.Step.SysReg.Projected.Read04d
 end
