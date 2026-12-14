@@ -42,6 +42,7 @@ namespace IsaWitness.ModelIface.Decode.FormsStep.LoadStorePairB
 
 variable
   [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts]
   [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts]

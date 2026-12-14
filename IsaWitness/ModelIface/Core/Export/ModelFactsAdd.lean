@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.AccDescAtomicOp
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreKits
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreFrames
 import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Reads
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
@@ -43,6 +44,8 @@ instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts where
   speSetDataVATail_run := @IsaWitness.Std.LdstKit.speSetDataVATail_run
   exclLoadSingle_run := @IsaWitness.Std.LdstKit.exclLoadSingle_run
   exclBaseProg_run := @IsaWitness.Std.LdstKit.exclBaseProg_run
+
+instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts where
   authDA_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDA_ok_readCfg
   authDB_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDB_ok_readCfg
 

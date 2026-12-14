@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedKit
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreFrames
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDecode.Defs
@@ -23,6 +24,7 @@ open IsaWitness.Std.Mem (accLDAcqPCProg accAcqRelProg accGPRProg accSites accGPR
   accAcqRel0 accLDAcqPC0)
 open IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedKit
 open IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts
+open IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts
@@ -51,6 +53,7 @@ namespace IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedWBKit
 
 variable
   [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts]

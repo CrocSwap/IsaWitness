@@ -11,6 +11,7 @@ open IsaWitness.ModelIface.Decode.LdstSegments IsaWitness.ModelIface.Decode.Ldst
 open IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedKit
 open IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedWBKit
 open IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts
+open IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts
 open IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts
@@ -39,6 +40,7 @@ namespace IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedWB
 
 variable
   [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.GPR.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Facts]
   [IsaWitness.ModelIface.ModelFacts.Base.Regs.SP.Add1.Facts]
