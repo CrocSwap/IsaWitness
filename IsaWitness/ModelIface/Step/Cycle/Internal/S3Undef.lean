@@ -303,6 +303,55 @@ theorem undef_take_pf (s : State) (phase : CycleExecReady s)
   exact ⟨target, rec, entry, t, levels, hty, same, ctx, quiet, ht, hEq.trans ht, hEL,
     receipt, hSpe, hSS⟩
 
+theorem bti_take_at_pf (va : BitVec 52) (s : State) (phase : CycleExecReady s)
+    (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
+    (hA64 : s.regs.«__ThisInstrEnc» = .__A64)
+    (hNoIT : Register.ShouldAdvanceIT.get s.regs = false) :
+    ∃ (el : BitVec 2) (rec : ExceptionRecord) (entry t : State),
+      (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_BranchTarget ∧
+      Drive.Same s entry ∧
+      Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+      AArch64_TakeException el rec s.regs._PC 0 entry =
+        .error (.User (.Error_ExceptionTaken ())) t ∧
+      AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt Iesb.entrySub el rec s.regs._PC 0 entry t ∧
+      Register.ShouldAdvanceIT.get t.regs = false ∧
+      Register.__ThisInstrEnc.get t.regs = .__A64 ∧
+      Register.SPESampleInFlight.get t.regs = false ∧
+      (t.regs.ShouldAdvanceSS = true →
+        featureAt t.regs .FEAT_RME = false ∧
+        haveEL t.regs EL3 = true ∧
+        _get_SCR_EL3_Type_NS (Register.SCR_EL3.get t.regs) = 1#1 ∧
+        noAArch32Above t.regs ∧ featureAt t.regs .FEAT_AA64EL0 = true ∧
+        (t.regs.PSTATE.EL = EL2 → el2At t.regs = true) ∧
+        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) := by
+  obtain ⟨next, entry, ⟨rec, hty, _, hpa, hNext⟩, same, hLead⟩ :=
+    branchTargetException_handoff_with_record va s phase.1.user.el0
+      phase.1.user.noAArch32Above.2.2
+  let target := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
+  have levels : target = EL1 ∨ target = EL2 := by
+    unfold target; rw [undefTarget_eq]; split <;> simp
+  have hEl2 : target = EL2 → (el2Enabled s).1 = true := undefTarget_el2 _ _
+  have ctx := entryCtx_of_ready s entry same phase hNoTme target levels hEl2
+  have quiet := catchQuiet_of_off s entry phase.1.off same
+  have hRec : EntryLivenessRecord entry.regs rec := by
+    refine ⟨?_, ?_, hpa⟩
+    · rw [hty]; exact .inl (by simp [EntryReportKind])
+    · intro _; rw [same.1, hA64]; intro h; cases h
+  obtain ⟨t, ht⟩ := takeException_el0_taken target rec s.regs._PC 0 entry ctx quiet
+    ((congrArg (fun r : Regs => r.PSTATE.EL) same.1).trans phase.1.user.el0)
+    (same.1 ▸ hLive) hRec
+  have hRun : AArch64_BranchTargetException va s =
+      .error (.User (.Error_ExceptionTaken ())) t := by
+    rw [hLead, hNext]; exact ht
+  have receipt := ((Iesb.takeException_observed target rec s.regs._PC 0 entry ctx quiet).2
+    (.Error_ExceptionTaken ()) t ht).2
+  have ⟨hEL, hIt, hEnc, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  exact ⟨target, rec, entry, t, levels, hty, same, ctx, quiet, ht, hRun, hEL, receipt,
+    hIt.trans hNoIT, hEnc.trans hA64, hSpe, hSS⟩
+
 theorem bti_take_pf (s : State) (phase : CycleExecReady s)
     (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
     (hA64 : s.regs.«__ThisInstrEnc» = .__A64)
@@ -326,31 +375,8 @@ theorem bti_take_pf (s : State) (phase : CycleExecReady s)
         _get_SCR_EL3_Type_NS (Register.SCR_EL3.get t.regs) = 1#1 ∧
         noAArch32Above t.regs ∧ featureAt t.regs .FEAT_AA64EL0 = true ∧
         (t.regs.PSTATE.EL = EL2 → el2At t.regs = true) ∧
-        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) := by
-  obtain ⟨next, entry, ⟨rec, hty, _, hpa, hNext⟩, same, hLead⟩ :=
-    branchTargetException_handoff_with_record (pcBits s) s phase.1.user.el0
-      phase.1.user.noAArch32Above.2.2
-  let target := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
-  have levels : target = EL1 ∨ target = EL2 := by
-    unfold target; rw [undefTarget_eq]; split <;> simp
-  have hEl2 : target = EL2 → (el2Enabled s).1 = true := undefTarget_el2 _ _
-  have ctx := entryCtx_of_ready s entry same phase hNoTme target levels hEl2
-  have quiet := catchQuiet_of_off s entry phase.1.off same
-  have hRec : EntryLivenessRecord entry.regs rec := by
-    refine ⟨?_, ?_, hpa⟩
-    · rw [hty]; exact .inl (by simp [EntryReportKind])
-    · intro _; rw [same.1, hA64]; intro h; cases h
-  obtain ⟨t, ht⟩ := takeException_el0_taken target rec s.regs._PC 0 entry ctx quiet
-    ((congrArg (fun r : Regs => r.PSTATE.EL) same.1).trans phase.1.user.el0)
-    (same.1 ▸ hLive) hRec
-  have hRun : AArch64_BranchTargetException (pcBits s) s =
-      .error (.User (.Error_ExceptionTaken ())) t := by
-    rw [hLead, hNext]; exact ht
-  have receipt := ((Iesb.takeException_observed target rec s.regs._PC 0 entry ctx quiet).2
-    (.Error_ExceptionTaken ()) t ht).2
-  have ⟨hEL, hIt, hEnc, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
-  exact ⟨target, rec, entry, t, levels, hty, same, ctx, quiet, ht, hRun, hEL, receipt,
-    hIt.trans hNoIT, hEnc.trans hA64, hSpe, hSS⟩
+        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) :=
+  bti_take_at_pf (pcBits s) s phase hLive hNoTme hA64 hNoIT
 
 private theorem see_frames (v : Int) :
     Footprint.Frames [Loc.bInt .SEE] (Register.SEE.set v) := by

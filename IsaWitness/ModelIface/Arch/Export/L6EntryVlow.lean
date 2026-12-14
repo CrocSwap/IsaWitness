@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.L6EntryVlow
 public import IsaWitness.ModelIface.Arch.Exception.Internal.S3El3TrapHandoffs
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbAssembly
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
@@ -148,3 +149,10 @@ public theorem routedEntry [IsaWitness.ModelIface.ModelFacts.ForArch]
   exact ⟨taken, receipt, takeException_vlow_iesb el rec _ _ s ctx quiet e t run⟩
 
 end IsaWitness.Std.Exception
+
+public noncomputable section
+namespace IsaWitness.Export.L6EntryVlow
+instance facts [IsaWitness.ModelIface.ModelFacts.ForArch] :
+    IsaWitness.ModelIface.Arch.L6EntryVlow.Facts :=
+  ⟨IsaWitness.Std.Exception.takeException_vlow_iesb⟩
+end IsaWitness.Export.L6EntryVlow
