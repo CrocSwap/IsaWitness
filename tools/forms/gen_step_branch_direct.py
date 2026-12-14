@@ -300,7 +300,8 @@ private theorem execute_cmp_run (iszero : Bool) (sf : BitVec 1) (rt : BitVec 5) 
         (sign_extend (imm +++ 0#2) 64) rt.toNat s =
       (cmpProg iszero sf rt imm).run s := by
   have hop := cmpOperand_run sf rt s
-  simp only [execute_aarch64_instrs_branch_conditional_compare, bind, EStateM.bind, Functor.map, EStateM.map, Sail.BitVec.castWidth_eq, hop,
+  simp only [execute_aarch64_instrs_branch_conditional_compare, bind, EStateM.bind, Functor.map, EStateM.map,
+    Sail.BitVec.castWidth_eq, hop,
     cmpProg, testRegs, prog_test_run, prog_peek_run, notTaken_run]
   cases hc : IsZero (cmpOperand sf rt.toNat s.regs) == iszero <;>
     simp [hc, PC_read, EStateM.bind, PreSail.readReg_apply, branchProg_run _ _ _ _ cfg]
@@ -358,7 +359,8 @@ private theorem execute_bittest_run (value b5 : BitVec 1) (b40 rt : BitVec 5) (i
       (bitTestProg value b5 b40 rt imm).run s := by
   have hop := cmpOperand_run b5 rt s
   have checked : (bitPos b5 b40 <b cmpSize b5) = true := by simp [bitPos_lt]
-  simp only [execute_aarch64_instrs_branch_conditional_test, bind, EStateM.bind, Functor.map, EStateM.map, Sail.BitVec.castWidth_eq, hop,
+  simp only [execute_aarch64_instrs_branch_conditional_test, bind, EStateM.bind, Functor.map, EStateM.map,
+    Sail.BitVec.castWidth_eq, hop,
     ArmFull.assert, PreSail.assert, checked, ite_true, pure, EStateM.pure, bitTestProg, testRegs,
     prog_test_run, prog_peek_run, notTaken_run]
   change ((if bitMatches value b5 b40 (cmpOperand b5 rt.toNat s.regs) then _ else _) :
