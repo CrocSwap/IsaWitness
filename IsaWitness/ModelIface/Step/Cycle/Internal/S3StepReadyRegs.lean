@@ -17,7 +17,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [hRun : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Run.Facts]
 
 noncomputable section
-public section
+@[expose] public section
 
 /-! [P] (D903): Clean register-only agreement for `StatisticalProfilingEnabled` and
 `BranchRecordAllowed` (excluding `SPESampleAddress*`/`SPESamplePreviousBranchAddressValid`,

@@ -48,7 +48,7 @@ private theorem cycleExecReady_of_s3Hyp {canon inv : InventoryWitnesses} {s : St
 private def prefixFp : Footprint :=
   [.bBitVec_32 ._EDSCR, .field .ShouldAdvanceIT, .field .ShouldAdvanceSS]
 
-def prefixRegFn (r : Regs) : Regs :=
+@[expose] def prefixRegFn (r : Regs) : Regs :=
   { Register._EDSCR.set
       (_update_EDSCR_Type_PipeAdv (IsaWitness.Std.Exception.edscrB r) 1#1) r with
     ShouldAdvanceIT := false, ShouldAdvanceSS := true }
@@ -120,9 +120,10 @@ private theorem edscr_status_pipe (r : Regs) :
   ext i hi
   match i, hi with
   | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ =>
-    simp (config := {decide := true}) [_update_EDSCR_Type_PipeAdv,
-      IsaWitness.Std.Exception.edscrB, Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange',
-      BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft]
+    unfold _update_EDSCR_Type_PipeAdv IsaWitness.Std.Exception.edscrB
+      Sail.BitVec.updateSubrange Sail.BitVec.updateSubrange'
+    simp (config := {decide := true}) [BitVec.getElem_or, BitVec.getElem_and,
+      BitVec.getElem_shiftLeft]
 
 private theorem userReadyCycle_of_prefix {s s4 : State} (hU : UserReadyCycle s)
     (hC4 : CycleExecReady s4) (hregs4 : s4.regs = prefixRegFn s.regs) :
@@ -140,9 +141,9 @@ private theorem userReadyCycle_of_prefix {s s4 : State} (hU : UserReadyCycle s)
             1#1).extractLsb' 14 1 = (s.regs.bank_BitVec_32 ._EDSCR).extractLsb' 14 1 := by
           ext i hi; match i, hi with
           | 0, _ =>
-            simp (config := {decide := true}) [_update_EDSCR_Type_PipeAdv,
-              IsaWitness.Std.Exception.edscrB, Sail.BitVec.updateSubrange,
-              Sail.BitVec.updateSubrange', BitVec.getElem_or, BitVec.getElem_and,
+            unfold _update_EDSCR_Type_PipeAdv IsaWitness.Std.Exception.edscrB
+              Sail.BitVec.updateSubrange Sail.BitVec.updateSubrange'
+            simp (config := {decide := true}) [BitVec.getElem_or, BitVec.getElem_and,
               BitVec.getElem_shiftLeft]
         simpa only [Atom.holds, prefixRegFn, Register._EDSCR, Regs.ref_BitVec_32, RegMap.set,
           ↓reduceIte, hhde] using h0
@@ -150,9 +151,9 @@ private theorem userReadyCycle_of_prefix {s s4 : State} (hU : UserReadyCycle s)
             1#1).extractLsb' 21 1 = (s.regs.bank_BitVec_32 ._EDSCR).extractLsb' 21 1 := by
           ext i hi; match i, hi with
           | 0, _ =>
-            simp (config := {decide := true}) [_update_EDSCR_Type_PipeAdv,
-              IsaWitness.Std.Exception.edscrB, Sail.BitVec.updateSubrange,
-              Sail.BitVec.updateSubrange', BitVec.getElem_or, BitVec.getElem_and,
+            unfold _update_EDSCR_Type_PipeAdv IsaWitness.Std.Exception.edscrB
+              Sail.BitVec.updateSubrange Sail.BitVec.updateSubrange'
+            simp (config := {decide := true}) [BitVec.getElem_or, BitVec.getElem_and,
               BitVec.getElem_shiftLeft]
         simpa only [Atom.holds, prefixRegFn, Register._EDSCR, Regs.ref_BitVec_32, RegMap.set,
           ↓reduceIte, htda] using h0

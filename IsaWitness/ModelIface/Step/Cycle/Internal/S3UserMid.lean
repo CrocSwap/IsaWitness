@@ -14,8 +14,8 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePmuFrame
-import all IsaWitness.ModelIface.Step.Cycle.Internal.S3SpePreFrame
-import all IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3SpePreFrame
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecSet
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame

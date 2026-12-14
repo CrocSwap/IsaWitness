@@ -17,7 +17,7 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePending
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
-import all IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecSet
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
 import IsaWitness.ModelIface.Step.CyclePrefixDefs

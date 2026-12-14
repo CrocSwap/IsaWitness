@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
-public section
+@[expose] public section
 
 open Sail ArmFull ArmFull.Functions IsaWitness.Std
 

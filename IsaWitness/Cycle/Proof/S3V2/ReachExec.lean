@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Interface.S4
 public import IsaWitness.Cycle.Proof.S3V2.Defs
-import all IsaWitness.Cycle.Proof.S3V2.PartMid
+public import IsaWitness.Cycle.Proof.S3V2.PartMid
 public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
