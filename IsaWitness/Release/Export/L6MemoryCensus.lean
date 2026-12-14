@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.Export.L6PairCalls
 public import IsaWitness.Release.Export.L6ProfileCalls
 public import IsaWitness.Release.Export.L6ReadCalls
 public import IsaWitness.Release.Export.L6WriteCalls
@@ -34,7 +35,7 @@ open IsaWitness.Release.Export.L6Profile
 open IsaWitness.Release.Export.L6FaultOrderProfile
 
 def memoryKinds : List CallKind :=
-  [.read, .readP, .write, .setExclusive, .profile] ++ simpleKinds
+  [.read, .readP, .write, .writeP, .setExclusive, .profile] ++ simpleKinds
 
 def orderedExclusive := formsOrdered ++ formsExclusive.take 6
 
@@ -61,10 +62,11 @@ theorem memoryCalls (H : S3HypFullG fullInventory inv s c acc)
   have member := (List.mem_filter.mp hk).1
   have h := kinds _ member
   simp only [memoryKinds, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with (hr | hp | hw | he | hprof) | simple
+  rcases h with (hr | hp | hw | hwp | he | hprof) | simple
   · exact L6ReadCalls.readErrorCalls back mem _ a u (List.mem_singleton.mpr hr)
   · exact L6ReadCalls.readPairErrorCalls back mem _ a u (List.mem_singleton.mpr hp)
   · exact L6WriteCalls.writeErrorCalls back mem _ a u (List.mem_singleton.mpr hw)
+  · exact L6PairCalls.writePairErrorCalls back mem _ a u (List.mem_singleton.mpr hwp)
   · exact L6Monitor.monitorErrorCalls_of_census _ fp back mem (he ▸ member) a u (by simp [he])
   · exact profileErrorCalls_of_census _ fp (hprof ▸ member) a u (List.mem_singleton.mpr hprof)
   exact L6Primitive.simpleCalls _ _ a u simple

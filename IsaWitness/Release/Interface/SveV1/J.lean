@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Decode.Interface.SveV1.R
 namespace IsaWitness.Std.SveV1
 set_option autoImplicit false
 
+/- Historical only. LoadFacts.failed is SUSPECT-FALSE (D1213). Use SuppliersV2. -/
 /-- Supplier types for the phase-zero joins. No inhabitant or release is assumed. -/
 structure Suppliers (inv : Inventory) (trace : VATrace) : Prop where
   routes : ∀ k, IsaWitness.ModelIface.Decode.SveV1.Routes k

@@ -236,16 +236,20 @@ theorem lengthGateTrace (b : Bool) (phase : CycleExecReady s)
 
 open Leak IsaWitness.ModelIface.Step.Cycle.L3A
 
-theorem checkEvents (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
-    (ran : (checkSVE .done).run s = .error (.User exc) z) : z.events = s.events := by
+theorem checkErrorLog (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (checkSVE p).run s = .error (.User exc) z) : z.events = s.events := by
   obtain ⟨_, off⟩ := gateFeatures matched
   obtain ⟨i, m, _⟩ := matched
   have tm := m.2.2 .FEAT_TME false (by
     change (core i).implemented _ = _
     unfold core
     split <;> rfl)
-  cases framedAccessPath .done s off with
-  | normal t same eq => rw [eq] at ran; cases ran
+  cases framedAccessPath p s off with
+  | normal t same eq =>
+    obtain ⟨_, okay, _⟩ := returns t
+    rw [eq, okay] at ran
+    cases ran
   | undef t same eq =>
     rw [eq] at ran
     cases ran
@@ -257,8 +261,9 @@ theorem checkEvents (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s
     exact (fpAccessEntry (da.cycleExecReady_sameRegs same.1 phase)
       (by rw [same.1]; exact tm) supported (eq.symm.trans ran)).1.trans same.2.2.2
 
-theorem gateLog (b : Bool) (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
-    (ran : (gate b (EodCases.eodW b (checkSVE .done))).run s =
+theorem gateErrorLog (b : Bool) (p : Prog) (returns : ∀ t, Finish.Returns p t)
+    (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (gate b (EodCases.eodW b (checkSVE p))).run s =
       .error (.User exc) z) : z.events = s.events := by
   have on : enabled s.regs = true := by simp [enabled, (gateFeatures matched).1]
   simp only [gate, testRegs, hProg.run_test, on, ite_true, EodCases.eodW] at ran
@@ -277,20 +282,40 @@ theorem gateLog (b : Bool) (phase : CycleExecReady s) (matched : MatchesChipFull
         unfold core
         split <;> rfl)
       exact (branchReceipt phase tm eq).1
-    · exact checkEvents phase matched ran
-  · exact checkEvents phase matched ran
+    · exact checkErrorLog p returns phase matched ran
+  · exact checkErrorLog p returns phase matched ran
+
+theorem lengthGateErrorLog (b : Bool) (k : Nat → Prog)
+    (returns : ∀ vl t, Finish.Returns (k vl) t) (phase : CycleExecReady s)
+    (matched : MatchesChipFull gb10 s.regs)
+    (ran : (withVL fun vl => gate b (EodCases.eodW b (checkSVE (k vl)))).run s =
+      .error (.User exc) z) : z.events = s.events := by
+  have frame := GateFrame.bumps (lengthSites (streaming s.regs) s.regs) s
+  refine Eq.trans ?_ frame.2.2.2
+  apply gateErrorLog (exc := exc) b (k (lengthAt s.regs).toNat) (returns _)
+    (da.cycleExecReady_sameRegs frame.1 phase)
+    (by rw [frame.1]; exact matched)
+  cases hs : streaming s.regs <;>
+    simpa only [withVL, testRegs, hProg.run_test, hs, Bool.false_eq_true, ite_false, ite_true,
+      hLen.lengthSetup_run, hProg.run_peek, bti.bumpsState_regs] using ran
+
+theorem checkEvents (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (checkSVE .done).run s = .error (.User exc) z) : z.events = s.events :=
+  checkErrorLog .done (fun t => ⟨t, rfl, rfl, rfl, id⟩)
+    phase matched ran
+
+theorem gateLog (b : Bool) (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (ran : (gate b (EodCases.eodW b (checkSVE .done))).run s =
+      .error (.User exc) z) : z.events = s.events :=
+  gateErrorLog b .done (fun t => ⟨t, rfl, rfl, rfl, id⟩)
+    phase matched ran
 
 theorem lengthGateLog (b : Bool) (phase : CycleExecReady s)
     (matched : MatchesChipFull gb10 s.regs)
     (ran : (withVL fun _ => gate b (EodCases.eodW b (checkSVE .done))).run s =
-      .error (.User exc) z) : z.events = s.events := by
-  have frame := GateFrame.bumps (lengthSites (streaming s.regs) s.regs) s
-  refine Eq.trans ?_ frame.2.2.2
-  apply gateLog (exc := exc) b (da.cycleExecReady_sameRegs frame.1 phase)
-    (by rw [frame.1]; exact matched)
-  cases hs : streaming s.regs <;>
-    simpa only [withVL, testRegs, hProg.run_test, hs, Bool.false_eq_true, ite_false, ite_true,
-      hLen.lengthSetup_run, hProg.run_peek] using ran
+      .error (.User exc) z) : z.events = s.events :=
+  lengthGateErrorLog b (fun _ => .done) (fun _ t => ⟨t, rfl, rfl, rfl, id⟩)
+    phase matched ran
 
 theorem gateEndEvents [u : IsaWitness.ModelIface.Step.S3Undef.Facts]
     {final : State} {see : Int} {b : Bool}

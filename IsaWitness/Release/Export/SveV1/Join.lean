@@ -13,6 +13,7 @@ open IsaWitness.ModelIface.Decode.SveV1
 open IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception.SvcDecode
 set_option autoImplicit false
 
+/- Historical only. LoadFacts.failed is SUSPECT-FALSE (D1213). Use TransferSuppliersV2. -/
 /-- Trace obligations additional to the phase-zero supplier types. -/
 structure TransferSuppliers (bytes : BytePrograms) : Prop
     extends Suppliers (inventory bytes) dataVATraceV3 where
