@@ -1,0 +1,10 @@
+module
+import IsaWitness.Release.Export.L6SveBtiSyndrome
+import IsaWitness.Release.Export.L6SveChangedFar
+import IsaWitness.Release.Export.L6SveLiveDirection
+import IsaWitness.Release.Export.L6SveLiveRows
+#print axioms IsaWitness.Std.SveV1.btiSyndrome
+#print axioms IsaWitness.Std.SveV1.changedFar
+#print axioms IsaWitness.Std.SveV1.liveDirection
+#print axioms IsaWitness.Std.SveV1.liveFootprint
+#print axioms IsaWitness.Std.SveV1.liveUnique

@@ -53,7 +53,7 @@ entries = {
 # Each group becomes eligible only once all its actual modules are on rewrite.
 def credit(sha, records):
     for n, (name, names, note) in records.items():
-        module="IsaWitness/Release/Export/"+("SveV1/" if name.startswith("V/") else "L6Sve")+name+".lean"
+        module="IsaWitness/Release/Export/"+("SveV1/" if name.startswith(("V/","C/Pattern/","P/")) else "L6Sve")+name+".lean"
         if name=="StepHandler": module="IsaWitness/ModelIface/Step/Proof/SveV1/C/Handler.lean"
         if not subprocess.run(["git","merge-base","--is-ancestor",sha,"rewrite"]).returncode:
             entries["SV"+str(n)]=(module,names,"",note)
@@ -100,6 +100,58 @@ credit("108ee99772",{
  831: ("GateEnd","gateReturn","Both gate arms, exact saved PC, class alternatives, before state and receipt."),
  840: ("GateEnd","gateBranch gateReceiptEnd","gateBranch covers both ordinary and withVL, deriving branch and receipt for each. Apply gateReceiptEnd to either with ep and done for both end claims.")
 })
+credit("8aeaaa77ab",{
+770: ("SiteRelease","siteRelease","Interrupt receipt or selected retirement and exception outcomes, including both equivalences and exclusion."),
+884: ("SiteRelease","singleDestination","All six same-bank and cross-bank pairs."),
+833: ("SiteReturn","takenReady siteReturn","Active query via activeHit. Entry, trace and epilogue for the matching SiteFault."),
+850: ("SiteReturn","siteReturn","Exact saved return and exception receipt."),
+882: ("SiteReturn","siteElr","ELR points to the faulting word."),
+880: ("SiteBranch","siteBranch","Taken branch preserved through end."),
+})
+credit("8aeaaa77ab",{
+1077: ('C/Pattern/Syndrome', 'syndrome', 'SV1077 Composes actual byte abort with saved PC and syndrome in EL1 or EL2.'),
+1075: ('C/Pattern/Fault', 'undefinedMemory', 'SV1075 Undefined entry preserves decode and translated fetch memory.'),
+1069: ('C/Pattern/Memory', 'preempt exceptionFrame footprint', 'SV1069 First conjunct of preempt, final existential of exceptionFrame, and footprint respectively.'),
+1070: ('C/Pattern/Fault', 'abortOfChange', 'SV1070 Changed memory rules out register paths and forces the byte abort trace.'),
+1034: ('C/Pattern/Memory', 'preempt exceptionFrame', 'SV1034 Use GPR conjuncts for absent and observed cases in CycleFacts.'),
+1016: ('C/Pattern/Memory', 'footprint', 'SV1016 selectedFrame gives observation on EL0 return. Apply footprint.'),
+995: ('C/Pattern/Memory', 'preempt exceptionFrame', 'SV995 If absent use preempt. On observation use the ELR and NZCV conjuncts of exceptionFrame. CycleFacts exhausts both cases.'),
+958: ('C/Pattern/Fault', 'takenAt', 'SV958 First conjunct of Taken gives branch on the actual decode error.'),
+})
+credit("53eaa014f5",{
+1107: ("ObservedData","lateAbove","Reached late error plus successful userEnd excludes EL0."),
+1160: ("ObservedData","observedData","A nonempty data suffix identifies the fetched word and agrees with actual decode."),
+1177: ("PrefixBounds","dataSizeEq dataSize","Sum equals count under one-byte rows."),
+1174: ("PrefixBounds","partialUnique faultPrefixUnique","Actual address offsets and uniqueness for fault prefixes."),
+1180: ("PrefixBounds","gb10Lanes strictPrefix faultBound","Matched VL and a remaining failed lane imply a strict bound."),
+})
+credit("53eaa014f5",{
+1060: ('C/Pattern/Control', 'bytes', 'SV1060 Physical bytes imply Pattern.Control. Decoder uses fetch floor -1 and all active queries. Old Query.admitted requires an active pattern (ced7a3ee4d RegistryV2 Sve Query). Covers all such floors plus exact iff for every floor.'),
+1035: ('C/Pattern/Control', 'control', 'SV1035 Unfold Pattern.Control for the full normal and exception alternatives.'),
+1011: ('C/Pattern/Control', 'retired', 'SV1011 Project the WHILELO or NZCV conjunct.'),
+976: ('C/Pattern/Control', 'retired', 'SV976 Project the three destination implications for all eight raw masks.'),
+})
+credit("4288f9dcc9",{
+923: ("BtiSyndrome","btiSyndrome","All continuations, saved PC, entry receipt, readiness and EC=13."),
+})
+credit("4288f9dcc9",{
+1186: ("LiveRows","liveUnique","Row and VA uniqueness, with both count bounds."),
+1192: ("LiveRows","liveFootprint","Length, sum, fault bound, full trace and PC."),
+1194: ("LiveDirection","liveDirection","Read selects LD1B BI. GPR preserved, PC advances when EL0."),
+1195: ("LiveDirection","liveDirection","Write selects ST1B BI. GPR preserved across success and exception."),
+})
+credit("4288f9dcc9",{
+1136: ("ChangedFar","changedFar","All eight keys. Changed memory forces SVE access and both FAR banks equal the VA."),
+})
+credit("d5a5a2bc50",{
+41: ("StoreTaken","storeReceipt receiptHigher","SveByteWriteQ s 1 acc supplies kind, write, EL, security, transactional and the five plain flags by projection. No ordering or exclusive premise needed. The prefix preserves ExecInvW through all completed writes before the fault."),
+})
+credit("0b2d91632a",{
+40: ("LoadTaken","loadReceipt","SveByteReadQ s 1 acc supplies kind, EL, security, transactional and the five plain flags by projection. No ordering or exclusive premise needed. Completed reads preserve ExecInvW. The first failing read returns the actual ExcTakenDone."),
+})
+credit("0b2d91632a",{
+621: ("P/Suffix","suffixBtt suffixBttAtReach","retireEvent unfolds to PMUEvent PMU_EVENT_INST_RETIRED. The unrestricted suffix theorem uses only the original decoder KeepsBtt. At reach even this is discharged."),
+})
 reviews = {a:c for a,b,c in csv.reader((out.parent/"verdicts.tsv").open(),delimiter="\t") if b=="REVIEWED"}
 consumers = {r["id"]:r for r in csv.DictReader((root/"sve-d1166/d1217/consumers.tsv").open(),delimiter="\t")}
 rows = []
@@ -108,6 +160,9 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
     i, path = row["id"], row["candidate"]
     try: old = statements(git("show","952f4b7139:"+path))
     except subprocess.CalledProcessError: old = {}
+    if i in ("SV40", "SV41"):
+        name = "load_receipt" if i == "SV40" else "store_receipt"
+        old = {name:old[name]}
     module = decl = new = deps = sha = probe = ""
     reason, status = row["task"], "OPEN"
     if i in ("SV777","SV784"):
@@ -116,11 +171,15 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
     if i in entries:
         module,names,deps,reason = entries[i]
         props = statements(Path(module).read_text())
-        decl = " ".join("IsaWitness.Std.SveV1."+k for k in names.split())
+        decl = " ".join("IsaWitness.Std.SveV1."+("Pattern." if "/C/Pattern/" in module else "")+k for k in names.split())
         new = " | ".join(props[k] for k in names.split())
+        if i in {"SV1186","SV1192","SV1194","SV1195"}:
+            section = Path(module).read_text().split("variable ",1)[1].split("include start ok",1)[0]
+            new = "variable "+" ".join(section.split())+" include start ok "+new
         sha = git("log","-1","--format=%h","HEAD","--",module)
         probe = "Poll 0.19 user-s" if module == poll else "Fetch + M.Prefix source 1.47 user-s"
-        reason = "FetchHyp has the same ten fields as SveFetchHyp. "+reason
+        if "SveFetchHyp" in " ".join(old.values()):
+            reason = "FetchHyp has the same ten fields as SveFetchHyp. "+reason
         status = "CONDITIONAL"
         if i in landed:
             sha=landed[i]
@@ -148,17 +207,14 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             sha = "2a65ade373"
             status, deps = "PROVED","none beyond original row"
             probe = "ReviewProfile.lean.txt std axioms, 0.939 A725-s"
-            reason=reason.split(". ",1)[1]
         elif module in (level,see):
             sha = "e2105b4348"
             status, deps = "PROVED","none beyond original row"
             probe = "ReviewRegister.lean.txt std axioms, " + ("0.717" if module==see else "1.800") + " A725-s"
-            reason=reason.split(". ",1)[1]
         elif module in (safe,reached):
             sha = "34d81c89d3"
             status, deps = "PROVED","none beyond original row"
             probe = "ReviewTop.lean.txt std axioms, " + ("0.762" if module==reached else "1.100") + " A725-s"
-            if module==safe: reason=reason.split(". ",1)[1]
         elif module==preempt:
             sha = "b39d7ddd4e"
             status, deps = "PROVED","none"
@@ -167,12 +223,12 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             sha = "aedc607538" if module==retire else "ea8ed82ea4"
             status, deps = "PROVED","none beyond original row"
             probe = "ReviewRetire.lean.txt std axioms, 2.600 A725-s" if module==retire else "std axioms, top 1.100 A725-s"
-            reason=reason.split(". ",1)[1]
         elif module in (observer,body):
             sha = "fa3cdab83e" if module==observer else "461736c004"
             status, deps = "PROVED","none"
             probe = "std axioms, observer 1.200 A725-s" if module==observer else "std axioms, body 1.100 A725-s"
-            if module==body: reason=reason.split(". ",1)[1]
+    if i in {"SV1186","SV1192","SV1194","SV1195"}:
+        reason="D1229 V1 domain is Libc.liveKey (cntb, whilelo, ld1bBi, st1bBi) from d1217/sites.tsv. Remaining all-mask generality NONCLAIM-UNCONSUMED. TransferStart bundles original inputs. "+reason
     if consumers[i]["group"]=="b":
         status="NONCLAIM-UNCONSUMED"
         reason="D1221. "+consumers[i]["reason"]+". No V1 consumer, reopen only when consumed."

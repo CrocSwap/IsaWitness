@@ -1,0 +1,20 @@
+module
+import IsaWitness.Release.Export.L6SveSiteBranch
+import IsaWitness.Release.Export.L6SveSiteRelease
+import IsaWitness.Release.Export.L6SveSiteReturn
+import IsaWitness.Release.Export.SveV1.C.Pattern.Fault
+import IsaWitness.Release.Export.SveV1.C.Pattern.Memory
+import IsaWitness.Release.Export.SveV1.C.Pattern.Syndrome
+#print axioms IsaWitness.Std.SveV1.Pattern.abortOfChange
+#print axioms IsaWitness.Std.SveV1.Pattern.exceptionFrame
+#print axioms IsaWitness.Std.SveV1.Pattern.footprint
+#print axioms IsaWitness.Std.SveV1.Pattern.preempt
+#print axioms IsaWitness.Std.SveV1.Pattern.syndrome
+#print axioms IsaWitness.Std.SveV1.Pattern.takenAt
+#print axioms IsaWitness.Std.SveV1.Pattern.undefinedMemory
+#print axioms IsaWitness.Std.SveV1.singleDestination
+#print axioms IsaWitness.Std.SveV1.siteBranch
+#print axioms IsaWitness.Std.SveV1.siteElr
+#print axioms IsaWitness.Std.SveV1.siteRelease
+#print axioms IsaWitness.Std.SveV1.siteReturn
+#print axioms IsaWitness.Std.SveV1.takenReady
