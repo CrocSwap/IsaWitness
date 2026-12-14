@@ -10,6 +10,7 @@ public import IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 public import IsaWitness.Cycle.Proof.S3V2.EsbRunR
 public import IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
 public import IsaWitness.Cycle.Proof.S3V2.ZvaLeaf
+public import IsaWitness.Cycle.Proof.S3V2.TimedWait
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -31,6 +32,7 @@ open IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 open IsaWitness.Cycle.Proof.S3V2.EsbRunR
 open IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
 open IsaWitness.Cycle.Proof.S3V2.ZvaLeaf
+open IsaWitness.Cycle.Proof.S3V2.TimedWait
 
 public section
 
@@ -98,6 +100,12 @@ theorem zva_sysLeafOK [IsaWitness.ModelIface.Step.S3DcVa.Facts]
     (hReachInv : S3V2F.reachExec_execInv canon) :
     DcVa.S3V2F.zva_sysLeafOK canon :=
   zva_sysLeafOK_proved hS6 hReachInv
+
+theorem timedWait_runOK2_el3 [IsaWitness.ModelIface.Step.S3TimedWait.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3El3Traps.Facts] :
+    S3V2F.timedWait_runOK2_el3 :=
+  timedWait_runOK2_el3_proved
 
 end
 
