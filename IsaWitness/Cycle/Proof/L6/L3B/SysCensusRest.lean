@@ -1,10 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Cycle.Proof.L6.L5D.SysEsbScope
+public import IsaWitness.Cycle.Proof.L6.L5D.SysErrorCalls
+public import IsaWitness.Cycle.Proof.S3V2.TimedWait
+public import IsaWitness.Cycle.Proof.S3V2.HintEsb
 
 @[expose] public noncomputable section
 
-/-! # L6 Lane L3B (`M7`): `SysCensusRest` — EL0 UserSys calls excluding ESB & DC ZVA (Row 336) -/
+/-! # L6 Lane L3B (`M7`): `SysCensusRest` — all sys/userSys calls except ESB & DC ZVA (Row 336) -/
 
 open Sail ArmFull ArmFull.Functions
 open IsaWitness.ModelIface.Model
@@ -31,49 +33,82 @@ private theorem runOK2_taken_call_sc {Is Iw : State → Prop} {W : Footprint} {s
     | User eu =>
       refine ⟨h.1, ?_⟩
       have h2 := h.2
-      by_cases ht : IsExceptionTaken eu = true
-      · simp only [ht, ↓reduceIte] at h2 ⊢
-        exact Or.inl h2
-      · simp only [ht] at h2 ⊢
-        exact h2
+      by_cases ht : IsExceptionTaken eu = true <;> simp only [ht, ↓reduceIte] at h2 ⊢
+      · exact Or.inl h2
+      · exact h2
     | _ => exact h
 
-/-- Any `UserSysOp` excluding `ESB`, `DC ZVA`, and `timedWait` is terminal (`PartTakenTerm`) and
-discharged directly over arbitrary states `u` satisfying `ExecInvW W sX u` under existing S3V2
-premises (no `EsbCallFacts` or `DC_ZVA` leaf hypothesis needed). -/
-theorem sysCensusRest_userSys (canon : InventoryWitnesses)
+/-- **D1167 `SysCensusRest` (Row 336)**: per-call census discharge for ALL `Call.sys op` and ALL
+`Call.userSys op` (including `timedWait`) excluding only `ESB` and `DC ZVA`, split by
+`PartTakenTerm`. -/
+theorem sysCensusRest (canon : InventoryWitnesses)
     [IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts]
     [IsaWitness.ModelIface.Step.S3PStateWrite.Facts]
+    [IsaWitness.ModelIface.Step.S3TimedWait.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
     [IsaWitness.ModelIface.Arch.S3Esb.Facts]
+    (hSysSub : S3V2.SysCalls.SysCallsSubDispatchers canon)
+    (hClosed : SysRegDispatchClosedPt357 canon)
     (hUserSub : S3V2.UserSysCallsT.UserSysCallsTSubDispatchers)
-    {W : Footprint} {sX u : State} (op : UserSysOp)
-    (hNotEsb : op ≠ .hint .SystemHintOp_ESB)
-    (hNotZva : ∀ t, op ≠ .dcZva t)
-    (hNotTw : ∀ tw, op ≠ .timedWait tw)
+    {W : Footprint} {sX u : State}
     (hC : GapCtx canon W sX) (hW : WriteFpOK W) (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocs, l ∈ W)
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX)
     (hCfg : UserView.CycleInterruptEntryConfig u.regs) (hT : EL3TrapsAt W sX)
-    (hI : ExecInvW W sX u) (hQ : PartTakenQ u (.userSys op)) :
-    RunOK2 (fun _ => True) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u) := by
-  have hTerm : PartTakenTerm (Call.userSys op) := by
-    cases op with
-    | read _ _ => trivial
-    | write _ _ => trivial
-    | msrImm _ _ _ _ _ => trivial
-    | keyed _ _ => trivial
-    | hint _ => trivial
-    | dcZva t => exact absurd rfl (hNotZva t)
-    | timedWait tw => exact absurd rfl (hNotTw tw)
+    (hI : ExecInvW W sX u)
+    (hDcByVa : ∀ leaf ∈ dcByVaLeaves, SysLeafOK W sX leaf)
+    (hZva : SysLeafOK W sX DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc) :
+    (∀ op : SysOp, SysCallArgQ u (.sys op) →
+      (¬ PartTakenTerm (Call.sys op) →
+        RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u)) ∧
+      (PartTakenTerm (Call.sys op) →
+        RunOK2 (fun _ => True) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u))) ∧
+    (∀ op : UserSysOp, op ≠ .hint .SystemHintOp_ESB → (∀ t, op ≠ .dcZva t) →
+      PartTakenQ u (.userSys op) →
+      (¬ PartTakenTerm (Call.userSys op) →
+        RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u)) ∧
+      (PartTakenTerm (Call.userSys op) →
+        RunOK2 (fun _ => True) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u))) := by
+  refine ⟨fun op hQ => sys_call_runOK2 canon hSysSub hClosed op hC hW hWd ha64 hB hCfg hT hI hQ
+      hDcByVa hZva, ?_⟩
+  intro op hNotEsb hNotZva hQ
   have hWP : ∀ f o, PartTakenQ u (.sys (.writePState f o)) →
-      RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys (.writePState f o)).run u) := by
-    intro f o hPQ
-    exact runOK2_taken_call_sc (S3V2.WritePState.sys_writePState_runOK2_proved f o hI
+      RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys (.writePState f o)).run u) :=
+    fun f o hPQ => runOK2_taken_call_sc (S3V2.WritePState.sys_writePState_runOK2_proved f o hI
       (by simpa only [PartTakenQ] using hPQ))
-  have hEsb : op = .hint .SystemHintOp_ESB → EsbCallFacts u.regs :=
-    fun heq => absurd heq hNotEsb
-  exact runOK2_ok_true_sc
-    (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
-      S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub op hC hTerm
-      hW hWd ha64 hB hCfg hT hI hQ hWP hEsb)
+  cases op with
+  | timedWait tw =>
+    refine ⟨fun _ => S3V2.TimedWait.timedWait_runOK2_el3_proved hW hWd hWait ha64 hI hT tw,
+      fun hTerm => absurd hTerm (by simp [PartTakenTerm])⟩
+  | dcZva t => exact absurd rfl (hNotZva t)
+  | read a b =>
+    refine ⟨fun hNT => absurd (by trivial : PartTakenTerm (Call.userSys (.read a b))) hNT,
+      fun hTerm => runOK2_ok_true_sc (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
+        S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub (.read a b) hC hTerm
+        hW hWd ha64 hB hCfg hT hI hQ hWP (fun h => by cases h))⟩
+  | write a b =>
+    refine ⟨fun hNT => absurd (by trivial : PartTakenTerm (Call.userSys (.write a b))) hNT,
+      fun hTerm => runOK2_ok_true_sc (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
+        S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub (.write a b) hC hTerm
+        hW hWd ha64 hB hCfg hT hI hQ hWP (fun h => by cases h))⟩
+  | msrImm a b c d e =>
+    refine ⟨fun hNT => absurd (by trivial : PartTakenTerm (Call.userSys (.msrImm a b c d e))) hNT,
+      fun hTerm => runOK2_ok_true_sc (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
+        S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub (.msrImm a b c d e) hC hTerm
+        hW hWd ha64 hB hCfg hT hI hQ hWP (fun h => by cases h))⟩
+  | keyed a b =>
+    refine ⟨fun hNT => absurd (by trivial : PartTakenTerm (Call.userSys (.keyed a b))) hNT,
+      fun hTerm => runOK2_ok_true_sc (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
+        S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub (.keyed a b) hC hTerm
+        hW hWd ha64 hB hCfg hT hI hQ hWP (fun h => by cases h))⟩
+  | hint h =>
+    refine ⟨fun hNT => absurd (by trivial : PartTakenTerm (Call.userSys (.hint h))) hNT,
+      fun hTerm => runOK2_ok_true_sc (S3V2.UserSysCallsT.userSysCallsT_gap_proved canon
+        S3V2.HintEsb.hintEsbCall_runOK2_proved hUserSub (.hint h) hC hTerm
+        hW hWd ha64 hB hCfg hT hI hQ hWP (fun heq => absurd heq hNotEsb))⟩
+
+/-- Compatibility alias for `L6DcZvaGeneral` export. -/
+abbrev sysCensusRest_userSys := @sysCensusRest
 
 end IsaWitness.Cycle.Proof.L6.L3B
