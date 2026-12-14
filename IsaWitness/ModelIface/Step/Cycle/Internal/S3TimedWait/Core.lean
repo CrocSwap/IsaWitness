@@ -257,7 +257,8 @@ private theorem edeccr_read_run' (t : State) :
 private theorem execInvW_set_waitLoc {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     {sX u : State} {loc : Loc} (hlWait : loc ∈ waitStateLocsTW) (hlW : loc ∈ W)
     (g : Regs → Regs) (hfr : Footprint.Frames [loc] g)
-    (hImp : ImplementationParametersWellFormed u.regs → ImplementationParametersWellFormed (g u.regs))
+    (hImp : ImplementationParametersWellFormed u.regs → ImplementationParametersWellFormed (g
+      u.regs))
     (hPmu : PmuCountersWellFormed u.regs → PmuCountersWellFormed (g u.regs))
     (hRegsKeep : ∀ (r : Regs),
       (g r).PSTATE = r.PSTATE ∧ (g r).FeatureImpl = r.FeatureImpl ∧
@@ -291,7 +292,8 @@ private theorem execInvW_set_waitLoc {W : Footprint} (hWd : W.Pairwise Exception
     refine ⟨?_, ?_, hNo32, ?_, ?_, hPmu hCER.1.user.pmuCounters⟩
     · change v.regs.PSTATE.EL = 0#2; rw [hPstate]; exact hCER.1.user.el0
     · change v.regs.PSTATE.nRW = 0#1; rw [hPstate]; exact hCER.1.user.aarch64
-    · unfold SecurityEncodingValid effectiveSCR_EL3_NS rmeEL3 featureAt Register.SCR_EL3 Regs.ref_BitVec_64
+    · unfold SecurityEncodingValid effectiveSCR_EL3_NS rmeEL3 featureAt Register.SCR_EL3
+        Regs.ref_BitVec_64
       dsimp only; rw [hFeat, hB64]; exact hCER.1.user.securityEncoding
     · unfold featureAt; rw [hFeat]; exact hCER.1.user.aa64el0
   have hNsV : NonSecureCycle v.regs := by
@@ -854,7 +856,8 @@ theorem interruptPending_same (s : State)
     have qRun := elUsing_run EL2 q el2_ne
     rw [qEL] at qRun
     unfold IsVirtualSErrorPending
-    simp only [Bind.bind, EStateM.bind, qRun, Bool.false_eq_true, ↓reduceIte, BtiStep.bumpsState_regs,
+    simp only [Bind.bind, EStateM.bind, qRun, Bool.false_eq_true, ↓reduceIte,
+      BtiStep.bumpsState_regs,
       PreSail.readReg_apply, pure, EStateM.pure, same, sites]
   have sameChain (ks : List Nat) (q : State) (hq : Drive.Same s q) :
       Drive.Same s (BtiStep.bumpsState ks q) := by
@@ -881,7 +884,8 @@ theorem interruptPending_same (s : State)
     have e1 := sErr (bumpState 8 u) uRegs
     have e2 := sErr (bumpState 8 (bumpState 8 u)) uRegs
     cases pending : (_get_HCR_EL2_Type_VSE (Register.HCR_EL2.get s.regs) == 1#1) <;>
-      try simp only [e0, e1, e2, pending, ↓reduceIte, Bool.false_eq_true, EStateM.bind, EStateM.pure,
+      try simp only [e0, e1, e2, pending, ↓reduceIte, Bool.false_eq_true, EStateM.bind,
+        EStateM.pure,
         PreSail.readReg_apply, BtiStep.bumpsState_regs, regsStable, uRegs]
   all_goals refine ⟨_, _, rfl, ?_⟩
   all_goals first
