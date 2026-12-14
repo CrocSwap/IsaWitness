@@ -4,9 +4,13 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.AccDescAtomicOp
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreKits
 import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Reads
+import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
 public section
 
 /-! # IsaWitness.ModelIface.Core.Export.ModelFactsAdd
@@ -24,5 +28,19 @@ instance : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts where
 
 instance : IsaWitness.ModelIface.ModelFacts.Add.AccDescAtomicOp.Facts where
   createAccDescAtomicOp_run := @IsaWitness.Std.Mem.createAccDescAtomicOp_run
+
+instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts where
+  createAccDescAcqRel_run := @IsaWitness.Std.Mem.createAccDescAcqRel_run
+  createAccDescLOR_run := @IsaWitness.Std.Mem.createAccDescLOR_run
+  createAccDescLDAcqPC_run := @IsaWitness.Std.Mem.createAccDescLDAcqPC_run
+  speExtendedTail_run := @IsaWitness.Std.LdstKit.speExtendedTail_run
+  orderedLoad_run := @IsaWitness.Std.LdstKit.orderedLoad_run
+  orderedStore_run := @IsaWitness.Std.LdstKit.orderedStore_run
+  rcpcLoad_run := @IsaWitness.Std.LdstKit.rcpcLoad_run
+  casSingle_run := @IsaWitness.Std.LdstKit.casSingle_run
+  swpSingle_run := @IsaWitness.Std.LdstKit.swpSingle_run
+  speSetDataVATail_run := @IsaWitness.Std.LdstKit.speSetDataVATail_run
+  exclLoadSingle_run := @IsaWitness.Std.LdstKit.exclLoadSingle_run
+  exclBaseProg_run := @IsaWitness.Std.LdstKit.exclBaseProg_run
 
 end IsaWitness.Export.ModelFactsAdd
