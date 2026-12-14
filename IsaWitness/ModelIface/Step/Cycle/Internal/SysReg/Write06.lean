@@ -1,0 +1,44 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Cycle.Internal.SysReg.WriteKit
+
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Step.SysReg
+
+namespace IsaWitness.ModelIface.Step.SysReg.Write06
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+set_option Elab.async false
+
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+  [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+
+#sysreg_write_gt ArmFull.Functions.AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e
+#sysreg_write_gt ArmFull.Functions.AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21
+#sysreg_write_gt ArmFull.Functions.AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a
+#sysreg_write_gt ArmFull.Functions.AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e
+#sysreg_write_gt ArmFull.Functions.AMCR_EL0_SysRegWrite_6a9019dd97aa8af1
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_6269036dfbd59a24
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_7e132038a6af9b7c
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_85fbd4e6563d2700
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_8b9bd86620491fc7
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_a9e61442f4e1c8cd
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_bc02f6fe6d8b784f
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_be5c5b889ae5d0cb
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_c43b886db277fa04
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_e549f9ca48c70852
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_ed2615d4120abbd7
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_f55a7574a9b217fe
+#sysreg_write_gt ArmFull.Functions.AMEVTYPER1_EL0_SysRegWrite_f744e58350c3c492
+
+end IsaWitness.ModelIface.Step.SysReg.Write06
