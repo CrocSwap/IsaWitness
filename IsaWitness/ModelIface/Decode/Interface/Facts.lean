@@ -99,7 +99,7 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.ModelIface.Decode.SimdRouting
 
 /-- The facts other namespaces cite from Decode.SimdSegments, where they are proved. -/
-class SimdSegmentsFacts : Prop where
+class SimdSegmentsFacts [SimdSegmentsData] : Prop where
   decodeCertified : ∀ {real : Type} [Sail.SailReal real] (pc : Int) {word mask value : BitVec 32} (s
       : State) (index : Nat) (inside : index < (blocks (real :=
       real) pc word).length) (floor : Option Int) (target : Int) (arm : Arm) (pinned : word &&& mask
@@ -126,7 +126,7 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.ModelIface.Decode.SimdRouting
 
 /-- The facts other namespaces cite from Decode.LdstSegments, where they are proved. -/
-class LdstSegmentsFacts : Prop where
+class LdstSegmentsFacts [LdstSegmentsData] : Prop where
   decodeCertified : ∀ {real : Type} [Sail.SailReal real] (pc : Int) {word mask value : BitVec 32} (s
       : State) (index : Nat) (inside : index < (blocks pc
       word).length) (floor : Option Int) (target : Int) (arm : Arm) (pinned : word &&& mask =
@@ -149,7 +149,7 @@ end IsaWitness.ModelIface.Decode.LdstSegments
 namespace IsaWitness.ModelIface.Decode
 
 /-- Every decode fact other namespaces cite. -/
-class DecodeFacts : Prop where
+class DecodeFacts [SimdSegments.SimdSegmentsData] [LdstSegments.LdstSegmentsData] : Prop where
   fixedBits : IsaWitness.ModelIface.Decode.FixedBitsFacts
   binding : IsaWitness.ModelIface.Decode.BindingFacts
   simdRouting : IsaWitness.ModelIface.Decode.SimdRouting.SimdRoutingFacts
