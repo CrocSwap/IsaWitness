@@ -368,8 +368,7 @@ theorem s3V2Facts_of_remaining
     (I : IsaWitness.Forms.Api.Instance @CensusEncQV2
       (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm))
     (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData)
-    [IsaWitness.ModelIface.Step.StepFacts]
-    [h : S3V2FactsRemaining I.inventory] :
+    [IsaWitness.ModelIface.Step.StepFacts] :
     IsaWitness.Cycle.Proof.S3V2Top.Facts I.inventory := by
   haveI : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.SpePre.Facts := by
     let hO : IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts :=
@@ -409,7 +408,6 @@ theorem s3V2Facts_of_remaining
     IsaWitness.Export.S3SeeRetry.fetchRetryTarget I.inventory
       IsaWitness.Export.C2.cfgAtControlLocal hSA
       IsaWitness.Export.S4.s4_fetchInstr
-  have _ := h
   have hDSCanon : ∀ (real : Type) [IsaWitness.ModelIface.Model.SailReal real]
       [IsaWitness.ModelIface.Model.SailReal.Laws real]
       (f : Form) (W : FormWitness f), I.inventory f = some W →

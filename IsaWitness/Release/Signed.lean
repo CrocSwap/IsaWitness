@@ -219,7 +219,7 @@ theorem stepFacts_of_pmu :
 (no export yet). -/
 theorem card_of_exports
     [FormsOpenRemaining]
-    [hF : S3V2FactsRemaining s3Canon] : L1Card :=
+    : L1Card :=
   haveI := stepFacts_of_pmu
   haveI := missingSysStep_inst
   haveI := formsOpen_of_remaining
@@ -228,7 +228,7 @@ theorem card_of_exports
     s3V2Facts_of_remaining
       (IsaWitness.Forms.Export.Inventory.fullInstance
         (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl)
-      rfl (h := hF)
+      rfl
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
