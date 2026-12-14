@@ -23,4 +23,7 @@ structure LoadFacts (trace : VATrace) : Prop where
     TransferStart (loadKey imm) s w → (__TopLevel (real := real) () : SailM Unit) s = .ok () t →
     t.regs.PSTATE.EL ≠ EL0 → t.regs._Z = s.regs._Z
 
+/- D1213: LoadFacts.failed is SUSPECT-FALSE. See SveV1.UpperWitness.changed on GB10.
+Use LoadFacts.failedV2 for the exception-entry effect. -/
+
 end IsaWitness.Std.SveV1
