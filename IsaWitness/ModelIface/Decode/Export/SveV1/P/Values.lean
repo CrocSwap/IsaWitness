@@ -146,4 +146,38 @@ theorem whileloValue (pd : Fin 16) (vl w r : Nat) (rn rm : BitVec 5) (s z : Stat
   have wr := predicateWrite pd v {b with regs := IntKit.setNZCV nz b.regs} z ok
   exact ⟨wr.1.trans (GateFrame.bumps ks a).2.1, init, hi, wr.2⟩
 
+def CompareResult (pd : Fin 16) (vl w r : Nat) (rn rm : BitVec 5) (s z : State) : Prop :=
+  let n := Sail.Int.toNatChecked (Int.ediv vl 8)
+  let lanes := Sail.Int.toNatChecked (Int.ediv vl w)
+  let size := Sail.Int.toNatChecked (Int.ediv w 8)
+  ∃ (init : BitVec n) (zero : Bool),
+    let v := Whilelo.generate lanes size (Whilelo.operand r rn s.regs)
+      (Whilelo.operand r rm s.regs) init
+    let nz := Whilelo.flags (Sail.BitVec.castWidth (Ones (n := n))) v w
+    let ps := (IntKit.setNZCV nz s.regs).PSTATE
+    z.regs._P = s.regs._P.set pd (Write.predicateValue s.regs._P[pd] v zero) ∧
+      z.regs.PSTATE.N = ps.N ∧ z.regs.PSTATE.Z = ps.Z ∧
+      z.regs.PSTATE.C = ps.C ∧ z.regs.PSTATE.V = ps.V
+
+theorem compareResult [hBti : IsaWitness.ModelIface.ModelFacts.Model.BtiStep.Facts]
+    {pd : Fin 16} {vl w r : Nat} {rn rm : BitVec 5} {s z x u : State}
+    (write : CompareWrite pd vl w r rn rm x u)
+    (gp : x.regs.gpr = s.regs.gpr) (before : x.regs._P = s.regs._P)
+    (after : z.regs._P = u.regs._P)
+    (hn : z.regs.PSTATE.N = u.regs.PSTATE.N) (hz : z.regs.PSTATE.Z = u.regs.PSTATE.Z)
+    (hc : z.regs.PSTATE.C = u.regs.PSTATE.C) (hv : z.regs.PSTATE.V = u.regs.PSTATE.V) :
+    CompareResult pd vl w r rn rm s z := by
+  obtain ⟨init, _, zero, _, regs⟩ := write
+  let lanes := Sail.Int.toNatChecked (Int.ediv vl w)
+  let ks := List.replicate lanes 5233
+  have bump : (skipState ks (bumpState 5232 x)).regs = x.regs :=
+    hBti.bumpsState_regs ks (bumpState 5232 x)
+  have operand (i : BitVec 5) : Whilelo.operand r i x.regs = Whilelo.operand r i s.regs := by
+    unfold Whilelo.operand
+    rw [gp]
+  refine ⟨init, zero, ?_⟩
+  rw [after, hn, hz, hc, hv, regs]
+  dsimp only [ks, lanes] at bump
+  simp only [Write.updateP, IntKit.setNZCV, operand, bump, before, and_self]
+
 end IsaWitness.Std.SveV1.Finish

@@ -59,6 +59,26 @@ private theorem loadControlResult (w : BitVec 32) (imm : Bool) :
     · exact .inr (.inl ⟨z, va, acc, bad, kind, trace⟩)
     · exact .inr (.inr ⟨v, congrArg (·.regs) eq, sp⟩)
 
+theorem byteAtStart {real : Type} [SailReal real] {x : State}
+    {w : BitVec 32} {k : DeltaKey} (reg : ¬RegisterKey k)
+    (chip : MatchesChipFull gb10 x.regs) (ram : DataMemoryBacked x)
+    (memory : Mem.Store.MemPremises x) (inv : ExecInvW [] x x)
+    (ready : Ready k x) (hit : w &&& k.desc.mask = k.desc.value) :
+    let decode : SailM Unit := __DecodeExecute (real := real) .__A64 w
+    RegisterRelease x k.desc.see decode ∧
+      ∀ z, decode x = .ok () z →
+        z.regs._PC = x.regs._PC ∧ z.regs.__BranchTaken = x.regs.__BranchTaken ∧
+        z.regs.__ThisInstrEnc = x.regs.__ThisInstrEnc := by
+  cases k <;> try exact False.elim (reg trivial)
+  case st1bBi =>
+    exact storeDecode (imm := true) chip ram memory inv ready hit (storeControlResult w true)
+  case st1bBr =>
+    exact storeDecode (imm := false) chip ram memory inv ready hit (storeControlResult w false)
+  case ld1bBi =>
+    exact loadDecode (imm := true) chip ram memory inv ready hit (loadControlResult w true)
+  case ld1bBr =>
+    exact loadDecode (imm := false) chip ram memory inv ready hit (loadControlResult w false)
+
 theorem selectedAtReach {real : Type} [SailReal real]
     {s f x : State} {c : Translate.Cfg} {acc : AccessDescriptor}
     {drawn : __InstrEnc × BitVec 32} {w : BitVec 32} {k : DeltaKey}
@@ -76,15 +96,7 @@ theorem selectedAtReach {real : Type} [SailReal real]
   by_cases reg : RegisterKey k
   · exact ⟨(registerAtReach H matched reach reg hit).toRegisterRelease,
       fun _ ran => registerControls reg hit ready phase enc chip ran⟩
-  cases k <;> try exact False.elim (reg trivial)
-  case st1bBi =>
-    exact storeDecode (imm := true) chip ram memory inv ready hit (storeControlResult w true)
-  case st1bBr =>
-    exact storeDecode (imm := false) chip ram memory inv ready hit (storeControlResult w false)
-  case ld1bBi =>
-    exact loadDecode (imm := true) chip ram memory inv ready hit (loadControlResult w true)
-  case ld1bBr =>
-    exact loadDecode (imm := false) chip ram memory inv ready hit (loadControlResult w false)
+  exact byteAtStart reg chip ram memory inv ready hit
 
 theorem sveCycleFacts : CycleFacts (inventory bytePrograms) := by
   intro real inst s c acc w H matched aligned view k hit
@@ -94,5 +106,36 @@ theorem sveCycleFacts : CycleFacts (inventory bytePrograms) := by
   have post := (selectedAtReach (real := real) H matched reach hit).1
   obtain ⟨t, kept, result, _⟩ := releaseSuffix drawn phase cfg post
   exact ⟨t, kept, result⟩
+
+/-- An active row at an arbitrary decode floor. Byte memory hypotheses are
+needed only on the four byte rows. This version does not assume a fetch. -/
+theorem activeRelease {real : Type} [SailReal real] {s : State}
+    {k : DeltaKey} {floor : Option Int} {w : BitVec 32}
+    (adm : active w floor k = true) (ready : Ready k s)
+    (byte : ¬ RegisterKey k →
+      DataMemoryBacked s ∧ Mem.Store.MemPremises s ∧ ExecInvW [] s s)
+    (phase : CycleExecReady s) (enc : ThisInstrA64 s.regs)
+    (matched : MatchesChipFull gb10 s.regs) :
+    select w floor = some (.extra k) ∧
+      SelectedRelease k floor w s (__DecodeExecute (real := real) .__A64 w) := by
+  obtain ⟨hit, rank⟩ := activeHit adm
+  have sel := selectIff.mpr ⟨hit, rank⟩
+  refine ⟨sel, ?_, hit, rank, selectedWord sel ready⟩
+  by_cases reg : RegisterKey k
+  · cases k <;> try contradiction
+    case cntb => exact cntbHitRelease w s hit ready phase enc matched
+    case dup => exact dupHitRelease w s hit ready phase enc matched
+    case ptrue => exact ptrueHitRelease w s hit ready phase enc matched
+    case whilelo => exact whileloHitRelease w s hit ready phase enc matched
+  obtain ⟨ram, mem, inv⟩ := byte reg
+  cases k <;> try exact False.elim (reg trivial)
+  case ld1bBi =>
+    exact (loadDecode (imm := true) matched ram mem inv ready hit (loadControlResult w true)).1
+  case ld1bBr =>
+    exact (loadDecode (imm := false) matched ram mem inv ready hit (loadControlResult w false)).1
+  case st1bBi =>
+    exact (storeDecode (imm := true) matched ram mem inv ready hit (storeControlResult w true)).1
+  case st1bBr =>
+    exact (storeDecode (imm := false) matched ram mem inv ready hit (storeControlResult w false)).1
 
 end IsaWitness.Std.SveV1

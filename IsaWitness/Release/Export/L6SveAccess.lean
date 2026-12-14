@@ -222,6 +222,28 @@ theorem gateBodyReceipt (phase : CycleExecReady s) (matched : MatchesChipFull gb
     exact (branchReceipt (da.cycleExecReady_sameRegs same phase)
       (by rw [same]; exact tm) eq.symm).2
 
+omit runFacts bti hGpr hReg hAe hEnd hRdy hLen hGprRes hEod hProg in
+theorem gateBodyBranch (phase : CycleExecReady s) (matched : MatchesChipFull gb10 s.regs)
+    (path : BodyPath s (.error (.User (.Error_ExceptionTaken ())) z)) :
+    z.regs.__BranchTaken = true := by
+  obtain ⟨i, m, _⟩ := matched
+  have tm := m.2.2 .FEAT_TME false (by
+    change (core i).implemented _ = _
+    unfold core
+    split <;> rfl)
+  cases path with
+  | normal _ eq => cases eq
+  | undef _ _ eq => cases eq
+  | vector t same el supported eq =>
+    exact (vectorAccessEntry (da.cycleExecReady_sameRegs same phase)
+      (by rw [same]; exact tm) supported eq.symm).1.2.2
+  | fp t same el supported eq =>
+    exact (fpAccessEntry (da.cycleExecReady_sameRegs same phase)
+      (by rw [same]; exact tm) supported eq.symm).1.2.2
+  | bti t same _ eq =>
+    exact (branchReceipt (da.cycleExecReady_sameRegs same phase)
+      (by rw [same]; exact tm) eq.symm).1.2.2
+
 omit trap simd runFacts bti da hGpr hReg hAe hEnd hRdy hLen hGprRes hEod hProg
   [IsaWitness.ModelIface.ModelFacts.ForArch] [IsaWitness.ModelIface.Arch.S3TakeExcSveSme.Facts]
   [IsaWitness.ModelIface.Step.StepFacts]
