@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Cycle.Proof.L6.L3A.FlatStoreRanges
+public import IsaWitness.Cycle.Export.L6MemFetchP2
 public import IsaWitness.ModelIface.Step.Export.L6DataTrace
 
 @[expose] public noncomputable section
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Leak
-namespace IsaWitness.Cycle.Proof.L6.L3A
+open IsaWitness.Cycle.Proof.L6.L3A
+namespace IsaWitness.Release.L6.L3A
 set_option autoImplicit false
 
 theorem accBytes_eq_map_flatAccessBytes (L : List (Bool × BitVec 64 × Nat)) :
@@ -13,9 +14,8 @@ theorem accBytes_eq_map_flatAccessBytes (L : List (Bool × BitVec 64 × Nat)) :
   induction L with
   | nil => rfl
   | cons x xs ih =>
-    rcases x with ⟨w, va, n⟩
-    simp only [accBytes, flatAccessBytes, List.flatMap_cons, List.map_append, List.map_map, ih]
-    rfl
+    simp only [accBytes, flatAccessBytes, List.flatMap_cons, List.map_append, List.map_map]
+    exact congrArg (_ ++ ·) ih
 
 theorem accBytes_storeRanges_nodup (start : Nat) (ns : List Nat) (fit : start + ns.sum ≤ 2 ^ 64) :
     (accBytes (storeRanges start ns)).Nodup := by
@@ -35,4 +35,4 @@ theorem storeRanges_cut_unique {s t : State} {start : Nat} {ns : List Nat} {n m 
     n = m :=
   h1.cut_unique (accBytes_storeRanges_nodup start ns fit) h2
 
-end IsaWitness.Cycle.Proof.L6.L3A
+end IsaWitness.Release.L6.L3A
