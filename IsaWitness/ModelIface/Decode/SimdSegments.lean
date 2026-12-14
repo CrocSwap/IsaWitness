@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Decode.Interface.SimdSegments
+public import IsaWitness.ModelIface.Decode.Internal.SimdSegments
 public import IsaWitness.ModelIface.Decode.SimdSegments.S00
 public import IsaWitness.ModelIface.Decode.SimdSegments.S01
 public import IsaWitness.ModelIface.Decode.SimdSegments.S02
@@ -39,7 +39,8 @@ theorem catalogModel {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVe
   simp only [S00.exactSegment, S01.exactSegment, S02.exactSegment, S03.exactSegment,
       S04.exactSegment, S05.exactSegment, S06.exactSegment, S07.exactSegment, S08.exactSegment,
       S09.exactSegment, S10.exactSegment, S11.exactSegment, S12.exactSegment, S13.exactSegment,
-      S14.exactSegment, blocks, List.map_cons, List.map_nil, List.cons_append, List.nil_append]
+      S14.exactSegment, blocks, SimdSegmentsData.blocks, instSimdSegmentsData, blocksData,
+          List.map_cons, List.map_nil, List.cons_append, List.nil_append]
 
 theorem decodeCertifiedWith {real : Type} [Sail.SailReal real]
     (pc : Int) {word mask value : BitVec 32} (s : State)

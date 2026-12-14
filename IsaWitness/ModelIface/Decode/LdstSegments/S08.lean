@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Decode.Interface.LdstSegments.S08
+public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S08
 public import IsaWitness.ModelIface.Decode.LdstRouting
 
 @[expose] public section
