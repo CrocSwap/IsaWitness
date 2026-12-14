@@ -38,7 +38,7 @@ private theorem excSyndrome_keeps (e : Exception) (t : State) :
       r.exceptype = e ∧ r.syndrome = 0 :=
   ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
-theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
+theorem virtualSErrorCut_frame (s : State) (el0 : s.regs.PSTATE.EL = EL0)
     (no32 : noAArch32Above s.regs) (ras : featureAt s.regs .FEAT_RAS = true)
     (enabled : (el2Enabled s).1 = true)
     (tge : _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) = 0#1)
@@ -47,10 +47,10 @@ theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
       rec.exceptype = .Exception_SError ∧
       entry.regs = Register.HCR_EL2.set (Sail.BitVec.updateSubrange (Register.HCR_EL2.get s.regs) 8
         8 0#1) s.regs ∧
-      entry.mem = s.mem ∧ entry.tags = s.tags ∧
+      entry.mem = s.mem ∧ entry.tags = s.tags ∧ entry.events = s.events ∧
       ∀ next : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit,
         virtualSErrorRoute next () s = next EL1 rec s.regs._PC 0x180 entry := by
-  obtain ⟨_, drawn, hDraw, ds, dm, dt, _⟩ := Drive.keeps_occ_draw 2420
+  obtain ⟨_, drawn, hDraw, ds, dm, dt, de⟩ := Drive.keeps_occ_draw 2420
     (fun l => (undefined_bool_at l () : SailM Bool)) (fun _ t => ⟨_, rfl⟩) s
   simp only [bind, EStateM.bind] at hDraw
   let u := (el2Enabled drawn).2
@@ -62,7 +62,7 @@ theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have ut : u.tags = s.tags := uf.2.2.2.2.2.2.trans dt
   have pc := thisInstrAddr_run u
   rw [us] at pc
-  obtain ⟨rec, ⟨made, hRec, mr, mm, mt, _⟩, hKind, _⟩ := excSyndrome_keeps .Exception_SError u
+  obtain ⟨rec, ⟨made, hRec, mr, mm, mt, me⟩, hKind, _⟩ := excSyndrome_keeps .Exception_SError u
   have ms := mr.trans us
   have queryRas : HaveRASExt () made = .ok true made := by
     unfold HaveRASExt
@@ -92,7 +92,8 @@ theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have cleared : ClearPendingVirtualSError () made = .ok () entry := by
     simp only [ClearPendingVirtualSError, bind, EStateM.bind, hEl, Bool.false_eq_true, ite_false,
       rC, write]
-  refine ⟨entry, rec', hKind, rfl, cm, ct, ?_⟩
+  have ce := hElFrame.2.2.1.trans (me.trans (uf.2.2.1.trans de))
+  refine ⟨entry, rec', hKind, rfl, cm, ct, ce, ?_⟩
   intro next
   have rP : readReg Register.PSTATE drawn = .ok s.regs.PSTATE drawn := by rw [← ds]; rfl
   have rH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u := by rw [← us]; rfl
@@ -100,6 +101,22 @@ theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   simp only [virtualSErrorRoute, bind, EStateM.bind, hDraw, rP, el0, beq_self_eq_true, ite_true, en,
     assertOk, rH, tge, routed, pc, hRec, queryRas, rV, pure_apply, cleared]
   rfl
+
+theorem virtualSErrorCut_mem (s : State) (el0 : s.regs.PSTATE.EL = EL0)
+    (no32 : noAArch32Above s.regs) (ras : featureAt s.regs .FEAT_RAS = true)
+    (enabled : (el2Enabled s).1 = true)
+    (tge : _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) = 0#1)
+    (routed : _get_HCR_EL2_Type_AMO (Register.HCR_EL2.get s.regs) = 1#1) :
+    ∃ (entry : State) (rec : ExceptionRecord),
+      rec.exceptype = .Exception_SError ∧
+      entry.regs = Register.HCR_EL2.set (Sail.BitVec.updateSubrange (Register.HCR_EL2.get s.regs) 8
+        8 0#1) s.regs ∧
+      entry.mem = s.mem ∧ entry.tags = s.tags ∧
+      ∀ next : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit,
+        virtualSErrorRoute next () s = next EL1 rec s.regs._PC 0x180 entry := by
+  obtain ⟨entry, rec, kind, regs, mem, tags, _, route⟩ :=
+    virtualSErrorCut_frame s el0 no32 ras enabled tge routed
+  exact ⟨entry, rec, kind, regs, mem, tags, route⟩
 
 private def effTbiEl1Val (va : BitVec 64) (r : Regs) : BitVec 1 :=
   let tbi := if (BitVec.setWidth 1 (BitVec.join1 [BitVec.access va 55]) == 1#1)
