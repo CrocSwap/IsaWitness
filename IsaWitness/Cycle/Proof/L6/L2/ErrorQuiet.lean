@@ -2,8 +2,6 @@
 module
 public import IsaWitness.Cycle.Proof.S3V2.RunOK
 public import IsaWitness.Base.Interface.FormValid
-public import IsaWitness.ModelIface.Core.P.Model.Run
-public import IsaWitness.ModelIface.Core.P.Base.Draw
 
 /-!
 # L6 Lane L2 (M9 ErrorCallRoutes): `ErrorQuiet` (D1043, v10 `Cycle.Proof.ErrorQuiet`)
@@ -40,6 +38,50 @@ def Prog.ErrorQuiet (R : List Loc) (Term : ∀ {α : Type}, Call α → Prop) : 
       ((∀ s, ¬ Term (c s)) ∧ ∀ v, Prog.ErrorQuiet R Term (k v)) ∨
       ((∀ s, Term (c s)) ∧ ∀ v, Prog.Returns (k v))
   | .raise _ => True
+
+private theorem undef_pure_l2 {α : Type} (u : Undef α) (hu : u.Safe)
+    (l : ChoiceLabel) (s : State) : ∃ v, u.run l s = .ok v s := by
+  cases u with
+  | bits _ => exact ⟨_, rfl⟩
+  | bool => exact ⟨_, rfl⟩
+  | int => exact ⟨_, rfl⟩
+  | nat => exact ⟨_, rfl⟩
+  | range lo hi =>
+    change lo ≤ hi at hu
+    simp only [Undef.run, PreSail.undefined_range_at, hu, ↓reduceIte, bind, EStateM.bind, pure,
+      EStateM.pure, PreSail.chooseAt]
+    exact ⟨_, rfl⟩
+  | real => exact ⟨_, rfl⟩
+  | model _ => exact hu l s
+
+private theorem run_setRegs_l2 (g : State → Regs → Regs) (fp : Footprint) (k : Prog) (s : State) :
+    (Prog.setRegs g fp k).run s = k.run { s with regs := g s s.regs } := rfl
+
+private theorem run_bump_l2 (site : Nat) (k : Prog) (s : State) :
+    (Prog.bump site k).run s = k.run (bumpState site s) := rfl
+
+private theorem run_skip_l2 (ks : Regs → List Nat) (k : Prog) (s : State) :
+    (Prog.skip ks k).run s = k.run (skipState (ks s.regs) s) := by
+  change (EStateM.bind (skipSites (ks s.regs)) (fun _ => k.run) s) = _
+  suffices ∀ (sites : List Nat) (u : State),
+      EStateM.bind (skipSites sites) (fun _ => k.run) u = k.run (skipState sites u) from
+    this (ks s.regs) s
+  intro sites
+  induction sites with
+  | nil => intro u; rfl
+  | cons n ns ih => intro u; exact ih (bumpState n u)
+
+private theorem run_peek_l2 {α : Type} (f : Regs → α) (k : α → Prog) (s : State) :
+    (Prog.peek f k).run s = (k (f s.regs)).run s := rfl
+
+private theorem run_choose_l2 {α : Type} (site : Nat) (u : Undef α) (k : α → Prog) (s : State) :
+    (Prog.choose site u k).run s =
+      EStateM.bind (u.run (nextLabel site s)) (fun v => (k v).run) (bumpState site s) := rfl
+
+private theorem run_test_l2 (c : State → Bool) (t e : Prog) (s : State) :
+    (Prog.test c t e).run s = if c s then t.run s else e.run s := by
+  simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get]
+  cases c s <;> rfl
 
 private theorem after_return {Iw E : State → Prop} {p : Prog} (h : Prog.Returns p) (s : State) :
     RunOK2 (fun _ => True) Iw E (p.run s) := by
@@ -82,16 +124,16 @@ theorem prog_errorQuiet_args {Is Iw E : State → Prop} {R ws : List Loc} {cs : 
     simp only [Prog.ErrorQuiet] at hQ
     simp only [Prog.CallArgs] at hA
     rcases hQ with ⟨hd, hq⟩ | hl
-    · rw [Prog.run_setRegs]
+    · rw [run_setRegs_l2]
       exact ih hq hk hck hrk hCh hfrk _ hA _ (hSetS g fp hfp hd hfr s hs) ⟨s, hg, rfl⟩
-    · rw [Prog.run_setRegs]
+    · rw [run_setRegs_l2]
       exact after_return hl _
   | bump site k ih =>
     cases hW with | bump hk => ?_
     cases hC with | bump hck => ?_
     cases hR with | bump hrk => ?_
     cases hFr with | bump hfrk => ?_
-    rw [Prog.run_bump]
+    rw [run_bump_l2]
     exact ih hQ hk hck hrk hCh hfrk G hA (bumpState site s)
       (hSameS s _ rfl rfl rfl hs) hg
   | skip sites k ih =>
@@ -100,7 +142,7 @@ theorem prog_errorQuiet_args {Is Iw E : State → Prop} {R ws : List Loc} {cs : 
     cases hR with | skip hrk => ?_
     cases hFr with | skip hfrk => ?_
     have hs1 := skipState_preserves (sites s.regs) s
-    rw [Prog.run_skip]
+    rw [run_skip_l2]
     exact ih hQ hk hck hrk hCh hfrk G hA (skipState (sites s.regs) s)
       (hSameS s _ hs1.1 hs1.2.1 hs1.2.2 hs) (by rw [hs1.1]; exact hg)
   | peek f k ih =>
@@ -108,7 +150,7 @@ theorem prog_errorQuiet_args {Is Iw E : State → Prop} {R ws : List Loc} {cs : 
     cases hC with | peek hck => ?_
     cases hR with | peek hrk => ?_
     cases hFr with | peek hfrk => ?_
-    rw [Prog.run_peek]
+    rw [run_peek_l2]
     exact ih (f s.regs) (hQ _) (hk _) (hck _) (hrk _) (hCh _) (hfrk _) _ (hA _) s hs ⟨hg, rfl⟩
   | choose site u k ih =>
     cases hW with | choose hk => ?_
@@ -116,8 +158,8 @@ theorem prog_errorQuiet_args {Is Iw E : State → Prop} {R ws : List Loc} {cs : 
     cases hR with | choose hrk => ?_
     cases hFr with | choose hfrk => ?_
     obtain ⟨hsite, hsk⟩ := hCh
-    obtain ⟨v, hv⟩ := undef_pure u hsite (nextLabel site s) (bumpState site s)
-    rw [Prog.run_choose, hv]
+    obtain ⟨v, hv⟩ := undef_pure_l2 u hsite (nextLabel site s) (bumpState site s)
+    rw [run_choose_l2, EStateM.bind, hv]
     exact ih v (hQ v) (hk v) (hck v) (hrk v) (hsk v) (hfrk v) G (hA v) (bumpState site s)
       (hSameS s _ rfl rfl rfl hs) hg
   | test c t e iht ihe =>
@@ -128,7 +170,7 @@ theorem prog_errorQuiet_args {Is Iw E : State → Prop} {R ws : List Loc} {cs : 
     obtain ⟨hqt, hqe⟩ := hQ
     obtain ⟨hst, hse⟩ := hCh
     obtain ⟨hat, hae⟩ := hA
-    rw [Prog.run_test]
+    rw [run_test_l2]
     split
     · exact iht hqt hkt hct hrt hst hft _ hat s hs ⟨hg, s, rfl, by assumption⟩
     · exact ihe hqe hke hce hre hse hfe _ hae s hs ⟨hg, s, rfl, by simpa using ‹¬c s = true›⟩
