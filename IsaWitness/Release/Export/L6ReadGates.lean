@@ -27,7 +27,8 @@ theorem readAlign
     [su : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts]
     (ram : DataMemoryBacked sX) (mem : MemPremises sX)
     (hel : acc.el = EL0) (rel : Rel2.isReleaseAccType acc)
-    (data : DataLoadAcc acc ∨ ArchExport.Mem.Store.DataStoreAcc acc) (va : BitVec 64) (n : Nat) (al : Bool)
+    (data : DataLoadAcc acc ∨ ArchExport.Mem.Store.DataStoreAcc acc)
+    (va : BitVec 64) (n : Nat) (al : Bool)
     (ord : (acc.acqsc || acc.acqpc || acc.relsc) = true → al = true)
     (s : State) (inv : ExecInvW W sX s) :
     Runs (if !al then AArch64_UnalignedAccessFaults acc va n else pure false) s
