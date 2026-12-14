@@ -11,7 +11,7 @@ public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorOffsetFra
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
 public import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryFps
-import all IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
 
 @[expose] public noncomputable section
 
