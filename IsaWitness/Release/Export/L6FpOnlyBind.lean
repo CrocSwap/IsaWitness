@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.L6AccessDecode
+public import IsaWitness.Forms.Export.Inventory
 
 /-! # L6 L2 (M9) FP effects without explicit raises. -/
 
