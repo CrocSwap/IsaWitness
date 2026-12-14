@@ -1,0 +1,23 @@
+# Landed Core.Interface.Model.Add3 names
+ArmFull.Functions.HaveTME
+ArmFull.Functions.SecurityStateAtEL
+ArmFull.Functions._get_SCR_EL3_Type_API
+ArmFull.Functions._get_SCR_EL3_Type_TWE
+ArmFull.Functions._get_SCR_EL3_Type_TWI
+ArmFull.PSTATEField.PSTATEField_ALLINT
+ArmFull.PSTATEField.PSTATEField_DAIFClr
+ArmFull.PSTATEField.PSTATEField_DAIFSet
+ArmFull.PSTATEField.PSTATEField_DIT
+ArmFull.PSTATEField.PSTATEField_PAN
+ArmFull.PSTATEField.PSTATEField_PM
+ArmFull.PSTATEField.PSTATEField_SP
+ArmFull.PSTATEField.PSTATEField_SSBS
+ArmFull.PSTATEField.PSTATEField_SVCRSM
+ArmFull.PSTATEField.PSTATEField_SVCRSMZA
+ArmFull.PSTATEField.PSTATEField_SVCRZA
+ArmFull.PSTATEField.PSTATEField_TCO
+ArmFull.PSTATEField.PSTATEField_UAO
+ArmFull.PSTATEField.casesOn
+ArmFull.PSTATEField.ctorIdx
+ArmFull.PSTATEField.rec
+ArmFull.PSTATEField.recOn
