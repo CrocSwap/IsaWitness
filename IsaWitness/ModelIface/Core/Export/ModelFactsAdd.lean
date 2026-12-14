@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.AccDescAtomicOp
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreKits
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.LoadStoreFrames
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairBigEndCfg
 import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Reads
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
@@ -13,6 +14,8 @@ import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
 import IsaWitness.ModelIface.Core.P.MemCallAcc.authD_ok_readCfg
+import IsaWitness.ModelIface.Core.P.MemCallAcc.memAtomic128_bigEndCfg
+import IsaWitness.ModelIface.Core.P.MemCallAcc.setExcl_bigEndCfg
 public section
 
 /-! # IsaWitness.ModelIface.Core.Export.ModelFactsAdd
@@ -48,5 +51,9 @@ instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreKits.Facts where
 instance : IsaWitness.ModelIface.ModelFacts.Add.LoadStoreFrames.Facts where
   authDA_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDA_ok_readCfg
   authDB_ok_readCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.authDB_ok_readCfg
+
+instance : IsaWitness.ModelIface.ModelFacts.Add.PairBigEndCfg.Facts where
+  memAtomic128_bigEndCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.memAtomic128_bigEndCfg
+  setExcl_bigEndCfg := @IsaWitness.ModelIface.Core.P.MemCallAcc.setExcl_bigEndCfg
 
 end IsaWitness.Export.ModelFactsAdd
