@@ -7,6 +7,7 @@ public import IsaWitness.Forms.Table.Writes
 public import IsaWitness.Forms.Table.Frames
 public import IsaWitness.Forms.Table.BasicFields
 public import IsaWitness.Forms.Table.Encode
+public import IsaWitness.Forms.Table.Reads
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
@@ -27,7 +28,6 @@ variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
 
 /-- The `FormValid` fields not yet proved per form (D852), over the Forms table. -/
 class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
-  reads_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.Reads d.reads)
   step : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.Step
   choices_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.ChoiceSites d.choices)
@@ -44,7 +44,7 @@ def Export.instance [h : Open Q V] : Api.Instance Q V where
       encode_onto := Export.encode_onto f d hd
       sat := Export.sat f d hd
       covers := Export.covers f d hd
-      reads_ok := h.reads_ok f d hd
+      reads_ok := Export.reads_ok f d hd
       lawful_fp := Export.lawful_fp f d hd
       step := h.step f d hd
       writes_ok := Export.writes_ok f d hd
