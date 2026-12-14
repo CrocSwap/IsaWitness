@@ -346,7 +346,7 @@ private theorem userCtx_congr' {s t : State} (u : Debug.UserCtx s) (h : t.regs =
    h ▸ u.aa64el0, h ▸ u.pmuCounters⟩
 
 /-- Faulting fetch at `s` with both `ExceptionOutcomeFrom` and `FetchEntryPost`. -/
-theorem fetchFault_entry_post (s : State) (user : Debug.UserCtx s)
+theorem fetchFault_entry_cut (s : State) (user : Debug.UserCtx s)
     (hHalted : haltedAt s.regs = false)
     (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
     (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
@@ -362,7 +362,12 @@ theorem fetchFault_entry_post (s : State) (user : Debug.UserCtx s)
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         .error (.User (.Error_ExceptionTaken ())) tE ∧
       Cycle.ExceptionOutcomeFrom Cycle.fetchEntryFp .instrAbort s tE ∧
-      FetchEntryPost s tE := by
+      FetchEntryPost s tE ∧
+      ∃ (entry : State) (el : BitVec 2) (rec : ExceptionRecord),
+        Cycle.fetchEntryFp.restore s.regs entry.regs = s.regs ∧
+        Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+        AArch64_TakeException el rec s.regs._PC 0 entry =
+          .error (.User (.Error_ExceptionTaken ())) tE := by
   obtain ⟨ad, beforeAbort, tail, shape, access, ctxAbort, hAbortMem, hAbortTags, gp, hAbortRegs,
       hFetchEq⟩ :=
     fetchAbortCutM s scope c hcfg allFaults user hsync.2.2 noUpd
@@ -491,7 +496,30 @@ theorem fetchFault_entry_post (s : State) (user : Debug.UserCtx s)
       ctx entryQuiet hrunF hReceipt hCls.symm (by rw [reports, rKind]; rfl) (by rw [rKind]; rfl)
       user.aarch64 hEntryRegs hEntryMem hEntryTags,
     entry_post_from target targetLevels rec s.regs._PC 0 s entry final ctx entryQuiet hrunF
-      hEntryRegs hSpeIdle hMdscrSS hsec user.noAArch32Above user.aa64el0 entryEl2 hIT⟩
+      hEntryRegs hSpeIdle hMdscrSS hsec user.noAArch32Above user.aa64el0 entryEl2 hIT,
+    ⟨entry, target, rec, hEntryRegs, ctx, entryQuiet, hrunF⟩⟩
+
+theorem fetchFault_entry_post (s : State) (user : Debug.UserCtx s)
+    (hHalted : haltedAt s.regs = false)
+    (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
+    (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
+    (hQuiet : CatchQuiet s) (scope : FetchScopeNS s) (c : Translate.Cfg)
+    (hcfg : cfgAt s s.regs._PC = some c)
+    (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
+      ∃ kind level, alt.outcome = .fault kind level)
+    (noUpd : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
+      ∀ k l, alt.outcome = .fault k l → alt.update = none)
+    (hsync : CycleSynchronousEntryConfig s.regs) (hsec : NonSecureCycle s.regs)
+    (hIT : Register.ShouldAdvanceIT.get s.regs = false) :
+    ∃ tE : State,
+      (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      Cycle.ExceptionOutcomeFrom Cycle.fetchEntryFp .instrAbort s tE ∧
+      FetchEntryPost s tE := by
+  obtain ⟨t, run, outcome, post, _⟩ :=
+    fetchFault_entry_cut s user hHalted hMdscrSS hSpeIdle hQuiet
+      scope c hcfg allFaults noUpd hsync hsec hIT
+  exact ⟨t, run, outcome, post⟩
 
 private theorem syndrome_mt (u : State) :
     ((SimdAccess.syndrome u).2.mem, (SimdAccess.syndrome u).2.tags) = (u.mem, u.tags) := by
@@ -556,7 +584,7 @@ private theorem pcAlignmentFault_routeM' (u : State) (el0 : u.regs.PSTATE.EL = 0
       simp [tge']
 
 /-- Misaligned-PC fetch at `s` with both `ExceptionOutcomeFrom` and `FetchEntryPost`. -/
-theorem fetchAlign_entry_post (s : State) (user : Debug.UserCtx s)
+theorem fetchAlign_entry_cut (s : State) (user : Debug.UserCtx s)
     (hHalted : haltedAt s.regs = false)
     (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
     (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
@@ -567,7 +595,12 @@ theorem fetchAlign_entry_post (s : State) (user : Debug.UserCtx s)
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         .error (.User (.Error_ExceptionTaken ())) tE ∧
       Cycle.ExceptionOutcomeFrom Cycle.fetchEntryFp .alignment s tE ∧
-      FetchEntryPost s tE := by
+      FetchEntryPost s tE ∧
+      ∃ (entry : State) (el : BitVec 2) (rec : ExceptionRecord),
+        Cycle.fetchEntryFp.restore s.regs entry.regs = s.regs ∧
+        Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+        AArch64_TakeException el rec s.regs._PC 0 entry =
+          .error (.User (.Error_ExceptionTaken ())) tE := by
   obtain ⟨u, k, frame, hEq⟩ := S4Frames.Facts.fetchInstr_pcAlignment_cut s user.el0
     user.noAArch32Above user.aa64el0 user.aarch64 user.securityEncoding hMdscrSS hUnaligned
   have uRegs : u.regs = cutRegs s := frame.1
@@ -623,7 +656,27 @@ theorem fetchAlign_entry_post (s : State) (user : Debug.UserCtx s)
     Cycle.Proof.excFrom_of_entry .alignment target levels exc u.regs._PC 0 s entry final
       ctx quiet finished hObs.2 rfl rfl rfl user.aarch64 hEntryRegs hEntryMem hEntryTags,
     entry_post_from target levels exc u.regs._PC 0 s entry final ctx quiet finished
-      hEntryRegs hSpeIdle hMdscrSS hsec user.noAArch32Above user.aa64el0 enabled hIT⟩
+      hEntryRegs hSpeIdle hMdscrSS hsec user.noAArch32Above user.aa64el0 enabled hIT,
+    ⟨entry, target, exc, hEntryRegs, ctx, quiet, by
+        have pc : u.regs._PC = s.regs._PC := by rw [uRegs]; rfl
+        rwa [pc] at finished⟩⟩
+
+theorem fetchAlign_entry_post (s : State) (user : Debug.UserCtx s)
+    (hHalted : haltedAt s.regs = false)
+    (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
+    (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
+    (hQuiet : CatchQuiet s) (hUnaligned : s.regs._PC.toNat % 4 ≠ 0)
+    (hsync : CycleSynchronousEntryConfig s.regs) (hsec : NonSecureCycle s.regs)
+    (hIT : Register.ShouldAdvanceIT.get s.regs = false) :
+    ∃ tE : State,
+      (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      Cycle.ExceptionOutcomeFrom Cycle.fetchEntryFp .alignment s tE ∧
+      FetchEntryPost s tE := by
+  obtain ⟨t, run, outcome, post, _⟩ :=
+    fetchAlign_entry_cut s user hHalted hMdscrSS hSpeIdle hQuiet
+      hUnaligned hsync hsec hIT
+  exact ⟨t, run, outcome, post⟩
 
 theorem singleAlt_arch : SingleAlt := IsaWitness.Std.Translate.singleAlt
 
