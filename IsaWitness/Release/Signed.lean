@@ -16,6 +16,7 @@ public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.Release.MissingSysStep
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
+public import IsaWitness.ModelIface.Decode.Export.NonInventory
 public import IsaWitness.ModelIface.Decode.Export.S7c
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -70,7 +71,8 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] :
+    @L1Card IsaWitness.Export.NonInventory.instNonInventoryData :=
   haveI := missingSysStep_inst
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl

@@ -70,7 +70,7 @@ A64 decoder `__DecodeA64` to raise an unallocated/undefined/SEE exception (which
 `__InstructionExecute` converts to `AArch64_UndefinedFault ()`, giving S3 branch (b)
 `.undefined`). Amended by Doug 2026-12-09 (option A, `hscope`): without it the statement is
 false, e.g. BFCVTN on a state with FEAT_BF16 decodes and executes. -/
-def s7_decoder_coverage_stmt : Prop :=
+def s7_decoder_coverage_stmt [IsaWitness.Std.Cycle.NonInventoryData] : Prop :=
   ∀ (w : BitVec 32)
     (hnone : classifyForm w = none)
     (real : Type) [SailReal real] (pc : Int) (s : State) (hready : UserReadyCycle s)

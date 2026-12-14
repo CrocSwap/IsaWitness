@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Interface.S7
+public import IsaWitness.ModelIface.Decode.Defs.NonInventoryData
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
@@ -24,7 +25,9 @@ variable [hEod : IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
   [hRg : IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts]
 include hEod hAe hVl hBs hRg
 
-theorem decoderCoverage : IsaWitness.Std.Cycle.s7_decoder_coverage_stmt :=
+theorem decoderCoverage :
+    @IsaWitness.Std.Cycle.s7_decoder_coverage_stmt
+      IsaWitness.Std.Cycle.nonInventoryDataInst :=
   IsaWitness.ModelIface.Decode.Raise.s7_decoder_coverage
 
 end IsaWitness.Export.S7c
