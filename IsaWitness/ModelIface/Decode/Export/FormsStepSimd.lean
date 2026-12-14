@@ -22,22 +22,35 @@ public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithRbitAddp
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorTransferDupIns
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorTransferSmov
 public import IsaWitness.ModelIface.Decode.FormsStep.VectorTransferUmovTbl
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulVec
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongVec
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulElt
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongElt1
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongElt2
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftLeft
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftNarrow
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftLong
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithDotForms
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorArithMatRecipForms
+public import IsaWitness.ModelIface.Decode.FormsStep.VectorLogicalFmovUshl
 
 /-!
 # `IsaWitness.ModelIface.Decode.Export.FormsStepSimd` (D934 / D937 / D969)
 
 Exports `FormData.Step` equations for the SIMD/FP half of `Forms.Open.step` (`ct-1`).
-Current coverage (131/279):
-- `VectorLogical` (13/15): `And`, `BicReg`, `Orn`, `OrrReg`, `Bif`, `Bit`, `Bsl`, `Eor`, `Not`,
-  `BicImm`, `OrrImm`, `Mvni`, `Movi`.
-- `VectorPermute` (7/7): `Ext`, `Trn1`, `Trn2`, `Uzp1`, `Uzp2`, `Zip1`, `Zip2`.
-- `VectorTransfer` (9/9): `DupScalar`, `DupVector`, `DupGeneral`, `InsVector`, `InsGeneral`,
-  `Smov`, `Umov`, `Tbl`, `Tbx`.
-- `VectorArithmetic` (102/227):
-  - Wrapping unary/binary (8), register compare (12), zero compare (10), extrema/abs-diff (12),
+Current coverage (175/203 ct-1 share):
+- `VectorLogical` (15/15 COMPLETE): `And`, `BicReg`, `Orn`, `OrrReg`, `Bif`, `Bit`, `Bsl`, `Eor`,
+  `Not`, `BicImm`, `OrrImm`, `Mvni`, `Movi`, `FmovHalf`, `FmovImm`.
+- `VectorPermute` (7/7 COMPLETE): `Ext`, `Trn1`, `Trn2`, `Uzp1`, `Uzp2`, `Zip1`, `Zip2`.
+- `VectorTransfer` (9/9 COMPLETE): `DupScalar`, `DupVector`, `DupGeneral`, `InsVector`,
+  `InsGeneral`, `Smov`, `Umov`, `Tbl`, `Tbx`.
+- `VectorArithmetic` (144):
+  - Wrapping (8), register compare (12), zero compare (10), extrema/abs-diff (12),
     halving & pairwise add (7), disparate widening (12), immediate right shifts scalar+vector (16),
     rev16/32/64 (3), cls/clz/cnt (3), saddlv/uaddlv/saddlp/uaddlp/sadalp/uadalp (6),
-    shll/xtn/addhn/raddhn/subhn/rsubhn (6), smaxv/sminv/umaxv/uminv (4), rbit/addpScalar/addv (3).
+    shll/xtn/addhn/raddhn/subhn/rsubhn (6), smaxv/sminv/umaxv/uminv (4), rbit/addpScalar/addv (3),
+    non-saturating multiply vec+elt (19), shl/sli/sri scalar+vec (6), shrn/rshrn/sshll/ushll (4),
+    sdot/udot/sudot/usdot (7), smmla/ummla/usmmla/urecpe/ursqrte (5), ushl vec (1).
 -/
 
 @[expose] public noncomputable section
@@ -122,5 +135,40 @@ export IsaWitness.ModelIface.Decode.FormsStep.VectorTransferSmov.Smov (step_smov
 export IsaWitness.ModelIface.Decode.FormsStep.VectorTransferUmovTbl.Umov (step_umov)
 export IsaWitness.ModelIface.Decode.FormsStep.VectorTransferUmovTbl.Tbl (step_tbl)
 export IsaWitness.ModelIface.Decode.FormsStep.VectorTransferUmovTbl.Tbx (step_tbx)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulVec (
+  step_mul_vec step_pmul step_mla_vec step_mls_vec)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongVec (
+  step_smull_vec step_umull_vec step_smlal_vec step_smlsl_vec step_umlal_vec step_umlsl_vec)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulElt (
+  step_mul_elt step_mla_elt step_mls_elt)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongElt1 (
+  step_smull_elt step_umull_elt)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMulLongElt2 (
+  step_smlal_elt step_smlsl_elt step_umlal_elt step_umlsl_elt)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftLeft (
+  step_shl_scalar step_sli_scalar step_sri_scalar
+  step_shl_vec step_sli_vec step_sri_vec)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftNarrow (
+  step_shrn step_rshrn)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithShiftLong (
+  step_sshll step_ushll)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithDotForms (
+  step_sdot_vec step_udot_vec step_sdot_elt step_udot_elt
+  step_sudot_elt step_usdot_elt step_usdot_vec)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorArithMatRecipForms (
+  step_smmla step_ummla step_usmmla step_urecpe step_ursqrte)
+
+export IsaWitness.ModelIface.Decode.FormsStep.VectorLogicalFmovUshl (
+  step_fmov_half step_fmov_imm step_ushl_vec)
 
 end IsaWitness.Export.FormsStepSimd

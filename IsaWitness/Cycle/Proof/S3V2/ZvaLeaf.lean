@@ -84,7 +84,7 @@ private theorem dczid_noOverlap_gapCtx {canon : InventoryWitnesses} {W : Footpri
       | _ => unfold callKindWrites; decide
     exact hall k l' hk
 
-private theorem zeroBlock_of_gapCtx [hRA : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
+theorem zeroBlock_of_gapCtx [hRA : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
     {canon : InventoryWitnesses} (hReachInv : S3V2F.reachExec_execInv canon)
     {W : Footprint} {sX : State} (hC : GapCtx canon W sX) {u : State} (hu : ExecInvW W sX u) :
     ZeroBlockWellFormed u.regs := by

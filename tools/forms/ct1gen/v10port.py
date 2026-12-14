@@ -40,6 +40,7 @@ def mech_port_body(body):
     )
     reps = [
         ("RangeFold.runIndexed", "hRF.runIndexed"),
+        ("RangeFold.mem_bounds", "hRF.mem_bounds"),
         ("RangeFold.runFrom", "v10RangeFoldFrom"),
         ("RangeFold.run ", "v10RangeFoldRun "),
         ("RangeFold.run\n", "v10RangeFoldRun\n"),
@@ -76,7 +77,7 @@ def wrap_c6(text, limit=100):
                 if ch == '"' and (idx == 0 or cur[idx - 1] != '\\'):
                     in_str = not in_str
                 elif ch == ' ' and not in_str and idx > indent + 2:
-                    if not cur[:idx].endswith(" at"):
+                    if not cur[:idx].endswith(" at") and not cur[idx + 1:].lstrip().startswith("⊢"):
                         best = idx
             if best == -1:
                 # Fallback: split at first space after indent
