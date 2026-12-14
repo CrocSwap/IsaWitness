@@ -13,6 +13,8 @@ public import IsaWitness.Cycle.Export.S3Fetch
 public import IsaWitness.Cycle.Export.S3Interrupt
 public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.Forms.Export.SeeClean
+public import IsaWitness.Forms.Export.EsbFormOk
+public import IsaWitness.Forms.Export.CensusFull
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
@@ -48,14 +50,16 @@ public import IsaWitness.ModelIface.Step.Export.S3WriteP
 public import IsaWitness.ModelIface.Step.Export.S3Zva
 public import IsaWitness.ModelIface.Step.Export.SeeFramesDebugOff
 public import IsaWitness.ModelIface.Step.Export.CallNoSee
+public import IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
+public import IsaWitness.ModelIface.Step.Export.S3TimedWait
 
 /-!
 # Release.S3V2Wiring (D1005/D1009): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly
 
-Assembles `S3V2Top.Leaves` (20/22 closed + 1 narrowed to `CallSubDispatchers`) and
-`S3V2Top.Facts I.inventory` (16/25 closed + `seeRetryInv_of_link` down to D812 `ModelCallsNoSee`
-+ `esbRunR_callArgs` down to `EsbFormOk` + 3 narrowed to `*SubDispatchers`), exposing
-`S3V2LeavesRemaining` and `S3V2FactsRemaining` for `Release.Signed.card_of_exports`.
+Assembles `S3V2Top.Leaves` (21/22 closed + 1 narrowed to `CallSubDispatchers`) and
+`S3V2Top.Facts I.inventory` (19/25 closed + 3 narrowed to `*SubDispatchers` + 1 narrowed to
+`DcTranslate.Open`), exposing `S3V2LeavesRemaining` and `S3V2FactsRemaining` for
+`Release.Signed.card_of_exports`.
 -/
 
 @[expose] public section
@@ -106,7 +110,6 @@ private theorem translate_reads_aligned8
 20/22 fields already closed on `rewrite`). -/
 class S3V2LeavesRemaining : Prop where
   callSub : S3V2CallDispatch.CallSubDispatchers
-  timedWait_runOK2_el3 : S3V2F.timedWait_runOK2_el3
 
 /-- Assembles `S3V2Top.Leaves` from landed exports + `S3V2LeavesRemaining`. -/
 theorem s3V2Leaves_of_remaining
@@ -126,7 +129,7 @@ theorem s3V2Leaves_of_remaining
     hintEsbCall_runOK2 := IsaWitness.Export.S3StageB.hintEsbCall_runOK2
     esbFacts_of_runR := IsaWitness.Export.S3StageB.esbFacts_of_runR
     execInvW_featureAt_eq := IsaWitness.Export.S3.execInvW_featureAt_eq
-    timedWait_runOK2_el3 := h.timedWait_runOK2_el3
+    timedWait_runOK2_el3 := IsaWitness.Export.S3StageB.timedWait_runOK2_el3
     sys_writePState_runOK2 := IsaWitness.Export.S3StageB.sys_writePState_runOK2
     debugCalls_gap := IsaWitness.Export.S3StageB.debugCalls_gap
     memExclusiveArgs_gap := IsaWitness.Export.S3V2Surge.memExclusiveArgs_gap
@@ -143,16 +146,13 @@ theorem s3V2Leaves_of_remaining
     undefined_entryV2 := IsaWitness.Export.S3V2Surge.undefined_entryV2
   }
 
-/-- Remaining open `S3V2Top.Facts canon` obligations (4 raw fields + `esbFormOk` + `dcTranslate` +
-`ModelCallsNoSee` D812 + 3 sub-dispatcher bundles; 16/25 fields closed on `rewrite`). -/
+/-- Remaining open `S3V2Top.Facts canon` obligations (3 raw fields + `dcTranslate` +
+3 sub-dispatcher bundles; 19/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
-  census_enc_v2 : S3PartTakenCensusV2.S3V2F.census_enc_v2 canon
   dcLeavesResV2_proved : S3V2F.dcLeavesResV2_proved canon
-  esbFormOk : EsbRunR.EsbFormOk canon
   otherCallsSub : OtherCalls.OtherCallsSubDispatchers canon
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
   dcTranslate : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open
-  modelCallsNoSee : IsaWitness.Export.CallNoSee.ModelCallsNoSee
   sysCallsSub : SysCalls.SysCallsSubDispatchers canon
   userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
   s3_partSeeRetryV2_proved : SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon
@@ -213,9 +213,102 @@ theorem canonSeeClean_of_fullData {Q : ∀ {α : Type}, State → Call α → Pr
           (IsaWitness.Forms.Export.SeeClean.all_noQuery f d hdf) hR hC)
   · cases hW
 
-/-- Assembles `S3V2Top.Facts I.inventory` from landed exports + `S3V2FactsRemaining`. -/
-theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+private theorem callArgs_notEsb_to_cycle {p : Prog} {G : ArmFull.Regs → Prop}
+    (h : p.CallArgs IsaWitness.Forms.Export.EsbFormOk.NotEsbCallF G) :
+    p.CallArgs NotEsbCall G := by
+  induction p generalizing G with
+  | done => exact h
+  | setRegs _ _ _ ih => exact ih h
+  | bump _ _ ih => exact ih h
+  | skip _ _ ih => exact ih h
+  | peek _ _ ih => exact fun v => ih v (h v)
+  | choose _ _ _ ih => exact fun v => ih v (h v)
+  | test _ _ _ iht ihe => exact ⟨iht h.1, ihe h.2⟩
+  | call c _ ih =>
+    refine ⟨fun s hg => ?_, fun v => ih v (h.2 v)⟩
+    have hq := h.1 s hg
+    cases hc : c s with
+    | userSys op =>
+      cases op with
+      | hint hOp =>
+        cases hOp <;> try exact trivial
+        rw [hc] at hq; exact hq
+      | _ => exact trivial
+    | _ => exact trivial
+  | raise _ => exact h
+
+private def esbConcreteFp : Footprint :=
+  let cw := (IsaWitness.Forms.Impl.UserView.userLocs ++ [Loc.bInt .SEE]).filter
+    (fun l => decide (l ∈ censusLocs))
+  let calls := callWrites [.branchTargetException, .userSys]
+  let nc := cw.filter (fun l => decide (l ∉ calls))
+  execWritesFp (nc ++ calls)
+
+private theorem esbConcreteFp_avoid : EsbAvoid esbConcreteFp := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · exact fun l hl => (List.all_eq_true.1 (by decide +kernel :
+      esbConcreteFp.all (fun l => UserView.LocAlg.overlap (.pstate .A) l == false) = true) l hl |>
+      beq_iff_eq.1)
+  · exact fun l hl => (List.all_eq_true.1 (by decide +kernel :
+      esbConcreteFp.all (fun l => UserView.LocAlg.overlap (.field .FeatureImpl) l == false) = true)
+      l hl |> beq_iff_eq.1)
+  · exact fun l hl => (List.all_eq_true.1 (by decide +kernel :
+      esbConcreteFp.all (fun l => UserView.LocAlg.overlap (.bBitVec_64 .SCR_EL3) l == false) = true)
+      l hl |> beq_iff_eq.1)
+  · exact fun l hl => (List.all_eq_true.1 (by decide +kernel :
+      esbConcreteFp.all (fun l => UserView.LocAlg.overlap (.bBitVec_64 .HCR_EL2) l == false) = true)
+      l hl |> beq_iff_eq.1)
+  · exact fun l hl => (List.all_eq_true.1 (by decide +kernel :
+      esbConcreteFp.all (fun l => UserView.LocAlg.overlap (.bBitVec_32 ._EDSCR) l == false) = true)
+      l hl |> beq_iff_eq.1)
+
+/-- Unconditional `EsbRunR.EsbFormOk I.inventory` for all 785/785 forms when
+`I.data = Forms.Table.SeeCleanData.fullData`. -/
+theorem esbFormOk_of_fullData {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
     (I : IsaWitness.Forms.Api.Instance Q V)
+    (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData) :
+    EsbRunR.EsbFormOk I.inventory := by
+  intro f wf hW real _ cs hcs fields
+  unfold IsaWitness.Forms.Api.Instance.inventory at hW
+  split at hW
+  · rename_i d hd
+    cases hW
+    have hdf : IsaWitness.Forms.Table.SeeCleanData.fullData f = some d := by
+      rw [← hdata]; exact hd
+    by_cases hU : f ∈ IsaWitness.Forms.Export.EsbFormOk.userSysForms
+    · by_cases hEsb : f = .esb_aarch64_instrs_system_hints
+      · subst hEsb
+        right
+        have henc := IsaWitness.Forms.Export.EsbFormOk.esb_encode_eq d hdf fields
+        have ⟨hw, hc⟩ := IsaWitness.Forms.Export.EsbFormOk.esb_writes_calls d hdf
+        refine ⟨?_, ?_⟩
+        · change EsbWord (d.encode fields) = true
+          rw [henc]; decide
+        · change EsbAvoid (execWritesFp (censusWritesNC (I.valid _ d hd).toWitness ++
+            callWrites (I.valid _ d hd).toWitness.effects.calls))
+          have hfp : execWritesFp (censusWritesNC (I.valid _ d hd).toWitness ++
+              callWrites (I.valid _ d hd).toWitness.effects.calls) = esbConcreteFp := by
+            unfold censusWritesNC censusWrites esbConcreteFp
+            change execWritesFp ((d.writes.filter (fun l => decide (l ∈ censusLocs))).filter
+              (fun l => decide (l ∉ callWrites d.calls)) ++ callWrites d.calls) = _
+            rw [hw, hc]
+          rw [hfp]
+          exact esbConcreteFp_avoid
+      · left
+        exact callArgs_notEsb_to_cycle
+          (IsaWitness.Forms.Export.EsbFormOk.userSys_nonEsb_notEsbCall f d hdf hU hEsb
+            cs hcs real fields)
+    · left
+      have hNoU := IsaWitness.Forms.Export.EsbFormOk.nonUserSys_noUserSys f d hdf hU
+      exact callArgs_notEsb_to_cycle
+        (IsaWitness.Forms.Export.EsbFormOk.callArgs_notEsb_of_noUserSys hNoU
+          ((I.valid f d hd).calls_ok cs hcs real fields))
+  · cases hW
+
+/-- Assembles `S3V2Top.Facts I.inventory` from landed exports + `S3V2FactsRemaining`. -/
+theorem s3V2Facts_of_remaining
+    (I : IsaWitness.Forms.Api.Instance @CensusEncQV2
+      (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm))
     (hdata : I.data = IsaWitness.Forms.Table.SeeCleanData.fullData)
     [IsaWitness.ModelIface.Step.StepFacts]
     [h : S3V2FactsRemaining I.inventory] :
@@ -244,13 +337,19 @@ theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop}
   exact {
     zva_sysLeafOK := fun {W sX} => IsaWitness.Export.S3StageB.zva_sysLeafOK
       IsaWitness.Export.S6.s6_exceptionEntry hReachInv
-    census_enc_v2 := h.census_enc_v2
+    census_enc_v2 := IsaWitness.Export.S3.census_of_instance I
+      (fun f d hd => IsaWitness.Forms.Export.CensusFull.fullData_censusFpOK f d
+        (hdata ▸ hd) (I.valid f d hd))
+      (fun f d hd => IsaWitness.Forms.Export.CensusFull.fullData_raiseKinds_partTaken f d
+        (hdata ▸ hd))
+      (fun f d hd => IsaWitness.Forms.Export.CensusFull.fullData_ls64_calls_ok f d
+        (hdata ▸ hd))
     dcLeavesResV2_proved := h.dcLeavesResV2_proved
     drawsSafe_s3_free := IsaWitness.Export.S3.drawsSafe_of_instance I
     framesOk_s3_free := IsaWitness.Export.S3.framesOk_of_instance I
     failDsbTransaction_gap := IsaWitness.Export.S3StageB.failDsbTransaction_gap
     esbRunR_callArgs := IsaWitness.Export.S3StageB.esbRunR_callArgs
-      IsaWitness.Export.S4.s4_fetchInstr h.esbFormOk
+      IsaWitness.Export.S4.s4_fetchInstr (esbFormOk_of_fullData I hdata)
     cfgScope_sX := IsaWitness.Export.S3StageB.cfgScope_sX
     cfgScope_of_gap := IsaWitness.Export.S3StageB.cfgScope_of_gap
     reachExec_execInv := hReachInv
@@ -269,7 +368,8 @@ theorem s3V2Facts_of_remaining {Q : ∀ {α : Type}, State → Call α → Prop}
       IsaWitness.Export.S3SeeRetryInv.seeRetryInv_of_link I.inventory
         IsaWitness.Export.C2.cfgAtControlLocal
         ⟨IsaWitness.Export.SeeFramesDebugOff.see_frames_keeps_debugOff⟩
-        ⟨IsaWitness.Export.CallNoSee.primNoSee_call h.modelCallsNoSee⟩
+        ⟨IsaWitness.Export.CallNoSee.primNoSee_call
+          IsaWitness.ModelIface.Step.Export.ModelCallsNoSee.modelCallsNoSee⟩
         (canonSeeClean_of_fullData I hdata)
     sysCalls_gap := IsaWitness.Export.S3SysCalls.sysCalls_gap I.inventory h.sysCallsSub
     sysCallsT_of_writePState := IsaWitness.Export.S3StageB.sysCallsT_of_writePState
