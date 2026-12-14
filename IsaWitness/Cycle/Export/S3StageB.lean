@@ -4,6 +4,7 @@ public import IsaWitness.Cycle.Proof.S3V2.StageBQuick
 public import IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
 public import IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 public import IsaWitness.Cycle.Proof.S3V2.WritePState
+public import IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -19,6 +20,7 @@ open IsaWitness.Cycle.Proof.S3V2.StageBQuick
 open IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
 open IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 open IsaWitness.Cycle.Proof.S3V2.WritePState
+open IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 
 public section
 
@@ -51,6 +53,10 @@ theorem sysRegCallsT357_of_closedPt {canon : InventoryWitnesses} :
 theorem sys_writePState_runOK2 [IsaWitness.ModelIface.Step.S3PStateWrite.Facts] :
     SysGen.S3V2F.sys_writePState_runOK2 :=
   sys_writePState_runOK2_proved
+
+theorem cfgScope_sX [IsaWitness.ModelIface.Arch.S3ReachCfg.Facts] {canon : InventoryWitnesses} :
+    S3V2F.cfgScope_sX canon :=
+  cfgScope_sX_proved
 
 end
 
