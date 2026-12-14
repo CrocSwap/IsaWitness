@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadOpen
+public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadContract
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -8,15 +8,15 @@ open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle IsaWitness.Std.
 open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store
 namespace IsaWitness.Std.Leak.TypedMem
 set_option autoImplicit false
-variable (o : ReadOpen)
-include o
-
-variable {W : Footprint} {sX : State}
-omit o in
 private theorem runBytesV3_congr_left {s s' : State} (t : State) (h : s'.events = s.events) :
     runBytesV3 s' t = runBytesV3 s t := by
   simp only [runBytesV3, eventDelta, h]
 
+namespace ReadContract
+variable {D : State → Prop} (o : ReadContract D)
+include o
+
+variable {W : Footprint} {sX : State}
 theorem v3_before {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
     {Q : α → Prop} (hx : ∀ s, ExecInvW W sX s → Runs x s (fun a t => Q a ∧ Frame s t))
     (hk : ∀ a, Q a → BytesV3 W sX P (k a)) : BytesV3 W sX P (x >>= k) := by
@@ -41,5 +41,25 @@ theorem v3_false {α : Type} {P : VByte → Prop} {x : SailM Bool} {k : Bool →
     (hx : ∀ s, ExecInvW W sX s → Runs x s (fun b t => b = false ∧ Frame s t))
     (hk : BytesV3 W sX P (k false)) : BytesV3 W sX P (x >>= k) :=
   v3_before o (Q := fun b => b = false) hx (fun _ h => h.symm ▸ hk)
+
+end ReadContract
+
+variable (o : ReadOpen)
+include o
+
+variable {W : Footprint} {sX : State}
+theorem v3_before {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
+    {Q : α → Prop} (hx : ∀ s, ExecInvW W sX s → Runs x s (fun a t => Q a ∧ Frame s t))
+    (hk : ∀ a, Q a → BytesV3 W sX P (k a)) : BytesV3 W sX P (x >>= k) :=
+  ReadContract.v3_before o.asContract hx hk
+
+theorem v3_draw {α β : Type} {P : VByte → Prop} {x : SailM α} {k : α → SailM β}
+    (hx : FrameOk x) (hk : ∀ a, BytesV3 W sX P (k a)) : BytesV3 W sX P (x >>= k) :=
+  ReadContract.v3_draw o.asContract hx hk
+
+theorem v3_false {α : Type} {P : VByte → Prop} {x : SailM Bool} {k : Bool → SailM α}
+    (hx : ∀ s, ExecInvW W sX s → Runs x s (fun b t => b = false ∧ Frame s t))
+    (hk : BytesV3 W sX P (k false)) : BytesV3 W sX P (x >>= k) :=
+  ReadContract.v3_false o.asContract hx hk
 
 end IsaWitness.Std.Leak.TypedMem

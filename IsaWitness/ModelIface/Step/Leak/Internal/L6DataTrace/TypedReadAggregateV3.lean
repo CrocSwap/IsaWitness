@@ -24,7 +24,8 @@ private theorem orF {P : VByte → Prop} (b : VByte) : (P b ∨ False) ↔ P b :
 end Rel2
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-variable (o : ReadOpen)
+namespace ReadContract
+variable {D : State → Prop} (o : ReadContract D)
 include o
 set_option maxHeartbeats 1800000
 variable {W : Footprint} {sX : State} {acc : AccessDescriptor}
@@ -105,5 +106,24 @@ theorem read2_bytesV3 (data : DataLoadAcc acc) (va : BitVec 64) (size : Nat) (is
   rw [← vaRange_loop false va size hs1]
   simp only [e]
   exact Iff.rfl
+
+end ReadContract
+
+variable (o : ReadOpen)
+include o
+set_option maxHeartbeats 1800000
+variable {W : Footprint} {sX : State} {acc : AccessDescriptor}
+    (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1)
+    (ram : DataMemoryBacked sX) (mem : MemPremises sX)
+    (host : Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (wb : WBMap sX) (hel : acc.el = EL0) (rel : Rel2.isReleaseAccType acc)
+include hw ha ram mem host wb hel rel
+
+theorem read2_bytesV3 (data : DataLoadAcc acc) (va : BitVec 64) (size : Nat) (ispair : Bool)
+    (hsz : SizeOK size) (hp : ispair = true → size = 8 ∨ size = 16)
+    (ho : (acc.acqsc || acc.acqpc || acc.relsc) = true → isAligned va size = true) :
+    BytesV3 W sX (VaRange false va size) (Mem_read__2 va size acc ispair false) :=
+  ReadContract.read2_bytesV3 o.asContract hw ha ram mem host wb hel rel data va size ispair hsz hp
+    ho
 
 end IsaWitness.Std.Leak.TypedMem
