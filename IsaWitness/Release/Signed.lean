@@ -18,6 +18,7 @@ public import IsaWitness.Forms.Export.CallArgs
 public import IsaWitness.Release.MissingSysStep
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
+public import IsaWitness.ModelIface.Core.Export.MemCallAcc
 public import IsaWitness.ModelIface.Decode.Export.S7c
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -66,12 +67,14 @@ class FormsOpenRemaining : Prop where
   choices_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
     d.AllProgs (·.ChoiceSites d.choices)
 
-private theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
+theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
     IsaWitness.Forms.Open @CensusEncQV2 S3FormV where
   reads_ok := h.reads_ok
   step := h.step
   choices_ok := h.choices_ok
-  callArgs_ok := IsaWitness.Forms.Export.CallArgs.callArgs_ok
+  callArgs_ok := by
+    haveI := IsaWitness.ModelIface.Core.Export.memCallAccFacts
+    exact IsaWitness.Forms.Export.CallArgs.callArgs_ok
   viewQuiet_ok := IsaWitness.Forms.Export.ViewQuiet.viewQuiet_ok
 
 /-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
