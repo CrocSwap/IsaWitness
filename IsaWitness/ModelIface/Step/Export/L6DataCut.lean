@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.CycleNoSveJoi
 /-!
 # L4A read and cut results
 
-The full read chain from Mem_read__2 to memRead_doneCutV3 and ReadOpen.coupleReadP
-depends on TypedMem.ReadOpen. Its fields list the unresolved model facts with v10 locations.
-Pair composition and the call-level V3 lifts are independent of ReadOpen.
+ReadContract.memRead_doneCutV3 and ReadContract.coupleReadP share a separation predicate.
+Release supplies ReadOpenV2.corrected for the read-address version. The ReadOpen wrappers
+retain the legacy write-address premise for compatibility.
 -/
