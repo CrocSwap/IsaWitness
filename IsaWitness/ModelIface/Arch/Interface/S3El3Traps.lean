@@ -75,4 +75,11 @@ class Facts : Prop where
       ∀ (s e t : Regs), X.restore s e = s → efp.restore e t = e →
       (efp ++ X).restore s t = s
 
+  takeException_preserves_edscr :
+    ∀ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (s t : State),
+      (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) → Iesb.EntryCtx el s → CatchQuiet s →
+      featureAt s.regs .FEAT_BRBE = false →
+      AArch64_TakeException el rec ret off s = .error (.User (.Error_ExceptionTaken ())) t →
+      t.regs.bank_BitVec_32 ._EDSCR = s.regs.bank_BitVec_32 ._EDSCR
+
 end IsaWitness.ModelIface.Arch.S3El3Traps

@@ -101,10 +101,21 @@ private theorem pfarSet_edscr (el : BitVec 2) (v : BitVec 64) :
     refine ite_preserves _ _ _ _ (fun _ => rfl) ?_
     intro s; rfl
 
-private theorem report3_edscr (e : ExceptionRecord) : Preserves edscrP (reportAt3 e) := by
+private theorem esrSet_edscr (el : BitVec 2) (v : BitVec 64) : Preserves edscrP (ESR_set el v) := by
+  intro s; unfold ESR_set
+  repeat' (split <;> try rfl)
+  all_goals rfl
+
+private theorem farSet_edscr (el : BitVec 2) (v : BitVec 64) : Preserves edscrP (FAR_set el v) := by
+  intro s; unfold FAR_set
+  repeat' (split <;> try rfl)
+  all_goals rfl
+
+private theorem report_edscr (el : BitVec 2) (e : ExceptionRecord) :
+    Preserves edscrP (AArch64_ReportException e el) := by
   have hSec : Preserves edscrP (CurrentSecurityState ()) :=
     fun s => congrArg (fun r : Regs => r.bank_BitVec_32 ._EDSCR) (currentSecurity_regs s)
-  unfold reportAt3
+  unfold AArch64_ReportException
   simp only [Bind.bind]
   repeat' first
     | with_reducible refine bind_preserves _ _ _ ?_ ?_
@@ -113,6 +124,8 @@ private theorem report3_edscr (e : ExceptionRecord) : Preserves edscrP (reportAt
     | with_reducible exact isSecureEL2_edscr
     | with_reducible exact hSec
     | with_reducible exact pfarSet_edscr _ _
+    | with_reducible exact esrSet_edscr _ _
+    | with_reducible exact farSet_edscr _ _
     | with_reducible exact assert_edscr _ _
     | solve | intro s; with_reducible rfl
     | intro value
@@ -227,31 +240,54 @@ private theorem post5_edscr (el : BitVec 2) (r : ExceptionRecord) (ret : BitVec 
     bind_preserves edscrP _ _ (hp_p5P c) fun _ =>
     bind_preserves edscrP _ _ hp_tail fun _ => hp_vec
 
-/-- `_EDSCR` preservation across `AArch64_TakeException 3#2` when `FEAT_BRBE = false`. -/
-theorem takeException3_preserves_edscr
+private theorem reportFp_no_feat (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2 ∨ el = 3#2) :
+    Loc.field .FeatureImpl ∉ reportFootprint el := by
+  rcases hel with rfl | rfl | rfl <;> decide
+
+private theorem saveFp_no_edscr (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2 ∨ el = 3#2) :
+    Loc.bBitVec_32 ._EDSCR ∉ saveFootprint el := by
+  rcases hel with rfl | rfl | rfl <;> decide
+
+private theorem report_frame_el (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2 ∨ el = 3#2)
+    (rec : ExceptionRecord) :
+    Preserves (fun s : State => (reportFootprint el).restore default s.regs)
+      (AArch64_ReportException rec el) := by
+  rcases hel with rfl | rfl | rfl
+  · exact report_frame1 rec
+  · exact report_frame2 rec
+  · exact report_frame3 rec
+
+private theorem el_ne0_123 (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2 ∨ el = 3#2) :
+    el ≠ 0#2 := by
+  rcases hel with rfl | rfl | rfl <;> decide
+
+/-- `_EDSCR` preservation across `AArch64_TakeException el` (`el ∈ {1,2,3}`) when
+`FEAT_BRBE = false`. -/
+theorem takeException_preserves_edscr
+    (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2 ∨ el = 3#2)
     (rec : ExceptionRecord) (ret : BitVec 64) (off : Int)
-    (s t : State) (hc : Iesb.EntryCtx 3#2 s) (hq : CatchQuiet s)
+    (s t : State) (hc : Iesb.EntryCtx el s) (hq : CatchQuiet s)
     (hNoBrbe : featureAt s.regs .FEAT_BRBE = false)
-    (hrun : AArch64_TakeException 3#2 rec ret off s =
+    (hrun : AArch64_TakeException el rec ret off s =
       .error (.User (.Error_ExceptionTaken ())) t) :
     Register._EDSCR.get t.regs = Register._EDSCR.get s.regs := by
   obtain ⟨s2, u, w, hr, hm, hs, same⟩ :=
-    Iesb.takeException_segment 3#2 rec ret off s t hc hq (.Error_ExceptionTaken ()) hrun
-  have path : EntrySeg2 3#2 rec ret off s (.Error_ExceptionTaken ()) w := ⟨s2, u, hr, hm, hs⟩
+    Iesb.takeException_segment el rec ret off s t hc hq (.Error_ExceptionTaken ()) hrun
+  have path : EntrySeg2 el rec ret off s (.Error_ExceptionTaken ()) w := ⟨s2, u, hr, hm, hs⟩
   obtain ⟨s2', u', vo, u3, spsr, u3', rec', u4, u5, u6,
       hs2', hu', hu3, hu3', -, h4, h5, h6, hw6, -, -⟩ :=
-    takeException_cuts_of_segment 3#2 rec ret off s hc hq (.Error_ExceptionTaken ()) w path
-  have h1 : edscrP u' = edscrP s2' := edscr_of_restore (by decide) (mz_sve 3#2) hu'
+    takeException_cuts_of_segment el rec ret off s hc hq (.Error_ExceptionTaken ()) w path
+  have h1 : edscrP u' = edscrP s2' := edscr_of_restore (by decide) (mz_sve el) hu'
   have h2 : edscrP u3 = edscrP u' := by
-    have hvo := voBlock_regs 3#2 off u'; rw [hu3] at hvo
+    have hvo := voBlock_regs el off u'; rw [hu3] at hvo
     exact congrArg (fun r : Regs => r.bank_BitVec_32 ._EDSCR) hvo
   have h3 : edscrP u3' = edscrP u3 := by
-    have hsp := spsrBlock_regs 3#2 rec u3; rw [hu3'] at hsp
+    have hsp := spsrBlock_regs el rec u3; rw [hu3'] at hsp
     exact congrArg (fun r : Regs => r.bank_BitVec_32 ._EDSCR) hsp
   have hBrbe3 : featureAt u3'.regs .FEAT_BRBE = false := by
-    have hsve := sve_controls 3#2 s2' u' hu'
-    have hvo := voBlock_regs 3#2 off u'; rw [hu3] at hvo
-    have hsp := spsrBlock_regs 3#2 rec u3; rw [hu3'] at hsp
+    have hsve := sve_controls el s2' u' hu'
+    have hvo := voBlock_regs el off u'; rw [hu3] at hvo
+    have hsp := spsrBlock_regs el rec u3; rw [hu3'] at hsp
     have hcEq : elCtrls u3'.regs = elCtrls s.regs := by
       have h3u : u3'.regs = u'.regs := hsp.trans hvo
       rw [h3u, hsve, hs2']
@@ -259,18 +295,18 @@ theorem takeException3_preserves_edscr
       (Prod.mk.inj hcEq).1
     simpa only [featureAt, hF] using hNoBrbe
   have h4' : edscrP u4 = edscrP u3' := by
-    rw [seg4pre_at3] at h4; unfold seg4At3 at h4
+    unfold seg4pre at h4
     split at h4
-    · cases hrep : reportAt3 rec' u3' with
+    · cases hrep : AArch64_ReportException rec' el u3' with
       | error e st => simp [bind, EStateM.bind, hrep] at h4
       | ok v1 st1 =>
         simp only [bind, EStateM.bind, hrep] at h4
         have hrEd : edscrP st1 = edscrP u3' := by
-          have hp := report3_edscr rec' u3'; rw [hrep] at hp; exact hp
+          have hp := report_edscr el rec' u3'; rw [hrep] at hp; exact hp
         have hBrbe1 : featureAt st1.regs .FEAT_BRBE = false := by
           have hF : st1.regs.FeatureImpl = u3'.regs.FeatureImpl := by
-            have hr := report_frame3 rec' u3'; rw [hrep] at hr
-            have hnot : Loc.field .FeatureImpl ∉ reportFootprint 3#2 := by decide
+            have hr := report_frame_el el hel rec' u3'; rw [hrep] at hr
+            have hnot : Loc.field .FeatureImpl ∉ reportFootprint el := reportFp_no_feat el hel
             have hget := congrArg (fun r : Regs => r.FeatureImpl) hr
             dsimp only [stateOf] at hget
             have haux : ∀ (l : Footprint) (r1 r2 : Regs), Loc.field .FeatureImpl ∉ l →
@@ -299,14 +335,25 @@ theorem takeException3_preserves_edscr
       simp only [bind, EStateM.bind, hbrbeRun, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure,
         EStateM.Result.ok.injEq] at h4
       rw [← h4.2]
-  have hnot_save : Loc.bBitVec_32 ._EDSCR ∉ saveFootprint 3#2 := by decide
+  have hnot_save : Loc.bBitVec_32 ._EDSCR ∉ saveFootprint el := saveFp_no_edscr el hel
   have h5' : edscrP u5 = edscrP u4 :=
-    edscr_of_restore hnot_save (head5_save 3#2 (by decide) rec' ret off false vo spsr) h5
+    edscr_of_restore hnot_save
+      (head5_save el (el_ne0_123 el hel) rec' ret off false vo spsr) h5
   have h6' : edscrP u6 = edscrP u5 := by
-    have hp := post5_edscr 3#2 rec' ret off vo spsr u5; rw [h6] at hp; exact hp
+    have hp := post5_edscr el rec' ret off vo spsr u5; rw [h6] at hp; exact hp
   have htregs : t.regs = u6.regs := (congrArg Prod.fst same).trans hw6
   change edscrP t = edscrP s
   rw [show edscrP t = edscrP u6 by simp only [edscrP, htregs], h6', h5', h4', h3, h2, h1,
       show edscrP s2' = edscrP s by simp only [edscrP, hs2']]
+
+/-- `_EDSCR` preservation across `AArch64_TakeException 3#2` when `FEAT_BRBE = false`. -/
+theorem takeException3_preserves_edscr
+    (rec : ExceptionRecord) (ret : BitVec 64) (off : Int)
+    (s t : State) (hc : Iesb.EntryCtx 3#2 s) (hq : CatchQuiet s)
+    (hNoBrbe : featureAt s.regs .FEAT_BRBE = false)
+    (hrun : AArch64_TakeException 3#2 rec ret off s =
+      .error (.User (.Error_ExceptionTaken ())) t) :
+    Register._EDSCR.get t.regs = Register._EDSCR.get s.regs :=
+  takeException_preserves_edscr 3#2 (Or.inr (Or.inr rfl)) rec ret off s t hc hq hNoBrbe hrun
 
 end IsaWitness.ModelIface.Arch.S3El3Traps

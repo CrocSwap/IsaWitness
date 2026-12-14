@@ -63,5 +63,7 @@ instance facts [IsaWitness.ModelIface.ModelFacts.ForArch]
       (List.filter_append_perm _ X).symm
     rw [IsaWitness.Std.Exception.restore_perm hp hX, IsaWitness.Std.Exception.restore_append,
       hL, IsaWitness.Std.Exception.restore_self]
+  takeException_preserves_edscr el rec ret off s t hel hc hq hNoBrbe hrun :=
+    takeException_preserves_edscr el hel rec ret off s t hc hq hNoBrbe hrun
 
 end IsaWitness.Export.S3El3Traps

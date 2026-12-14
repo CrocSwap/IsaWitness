@@ -8,6 +8,7 @@ public import IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 public import IsaWitness.Cycle.Proof.S3V2.HintEsb
 public import IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 public import IsaWitness.Cycle.Proof.S3V2.EsbRunR
+public import IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -27,6 +28,7 @@ open IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 open IsaWitness.Cycle.Proof.S3V2.HintEsb
 open IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 open IsaWitness.Cycle.Proof.S3V2.EsbRunR
+open IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
 
 public section
 
@@ -77,6 +79,13 @@ theorem esbRunR_callArgs [IsaWitness.ModelIface.Step.S3ReachEsb.Facts]
     (hS4 : s4_fetchInstr_stmt) {canon : InventoryWitnesses} (hOk : EsbFormOk canon) :
     S3V2F.esbRunR_callArgs canon :=
   esbRunR_callArgs_proved hS4 hOk
+
+theorem dcByVa_sysLeafOK [IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    (hS6 : s6_exceptionEntry_stmt) :
+    DcVa.S3V2F.dcByVa_sysLeafOK :=
+  dcByVa_sysLeafOK_proved hS6
 
 end
 
