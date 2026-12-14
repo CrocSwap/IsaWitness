@@ -73,3 +73,19 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Facts.Part1 :
   width : ∀ (size : VectorTransferSize),
       SimdReg.Width size.bits
 end IsaWitness.Std.LdstKit.VectorTransferSize
+
+namespace IsaWitness.Std.LdstKit
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull
+open ArmFull.Functions
+open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime IsaWitness.Std.MemStep
+open IsaWitness.Std.Mem
+open IsaWitness.Std.Forms.AddSubShift
+set_option autoImplicit false in
+/-- Facts restated from `Core.P.Kit.LoadStore.SIMDFP` (verbatim statements). -/
+class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDFP.Add1.Facts : Prop where
+  speSIMDFPTail_run : ∀ (s : State),
+      (do
+        let active ← readReg Register.SPESampleInFlight
+        if active then SPESampleSIMDFPLoadStore () else
+            pure () : SailM Unit) s = speSIMDFPTail.run s
+end IsaWitness.Std.LdstKit
