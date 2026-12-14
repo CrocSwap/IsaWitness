@@ -1285,13 +1285,13 @@ def land_build(worktree, sha, v, tree=None):
     on_a725 = 0
     if v["C4 module-time"]:                # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
         times = {}                         # kill can leave partial or skewed times); the next land re-measures
-    with TIMES.open("a") as w:
-        for module, t in sorted(times.items()):
-            if module in keys:
-                core = placed.get(module, -1)
-                slow = parts.get(core) == A725_PART
-                on_a725 += slow
-                w.write(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
+    pending = LAND_RUN.setdefault("pending_rows", [])
+    for module, t in sorted(times.items()):
+        if module in keys:
+            core = placed.get(module, -1)
+            slow = parts.get(core) == A725_PART
+            on_a725 += slow
+            pending.append(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
     return {"build": f"{time.monotonic() - t0:.1f} s wall on 20 cores, {len(times)} module(s) built "
                      f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST})"
                      f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}",
@@ -1308,7 +1308,7 @@ def land_repair(worktree, tree):
     rebuild; the log gains the rebuild and the store rows cite it. A module still missing afterwards fails C4 as
     before. Returns the repaired modules."""
     log, parts, placed = LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"]
-    times, keys = stored_times(worktree)
+    times, _, keys = stored_times(worktree, LAND_RUN.get("pending_rows", ()))
     miss = sorted(m for m in tree.modules if m not in keys or m not in times)
     if not miss or len(miss) > 200:
         return []
@@ -1324,12 +1324,12 @@ def land_repair(worktree, tree):
         proc = subprocess.Popen(["lake", "build", *miss], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
         pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
     keys, built = trace_keys(worktree), log_times([log])
-    with TIMES.open("a") as w:
-        for m in miss:
-            if m in keys and m in built:
-                core = placed.get(m, -1)
-                w.write(f"{m}\t{keys[m]}\t{a725_seconds(built[m], parts.get(core) == A725_PART):.3f}\t{CORE_TAG}\t"
-                        f"{log.name}\t{core}\n")
+    pending = LAND_RUN.setdefault("pending_rows", [])
+    for m in miss:
+        if m in keys and m in built:
+            core = placed.get(m, -1)
+            pending.append(f"{m}\t{keys[m]}\t{a725_seconds(built[m], parts.get(core) == A725_PART):.3f}\t{CORE_TAG}\t"
+                           f"{log.name}\t{core}\n")
     return miss
 
 
@@ -1453,14 +1453,22 @@ def a725_seconds(t, on_a725):
     return t if on_a725 else t * X925_TO_A725_WORST
 
 
-def stored_times(worktree):
-    """module -> A725-seconds for the module's CURRENT build key. A row counts only if it is tagged (D579), names a
-    land log in the land-owned log dir, that log has this module's Built line, and the stored value is that time
-    converted for the recorded core (review #1: the store cannot be fed by hand)."""
-    keys, out = trace_keys(worktree), {}
+def c5_seconds(t, on_a725):
+    """D977(c): C5 uses each row's time as measured on its core (X925 rows enter the sim at X925_SPEEDUP_MIN,
+    not pre-multiplied by X925_TO_A725_WORST which stays for C4 only)."""
+    return t if on_a725 else t * X925_SPEEDUP_MIN
+
+
+def stored_times(worktree, extra_rows=()):
+    """(c4_times, c5_times, keys) for each module's CURRENT build key. A row counts only if it is tagged (D579),
+    names a land log in the land-owned log dir, that log has this module's Built line, and the stored value is that
+    time converted for the recorded core (review #1: the store cannot be fed by hand). D977(a): for C5, an unchanged
+    build key takes the best (lowest) recorded row across times.tsv + current land; C4 keeps the latest row."""
+    keys, out_c4, out_c5 = trace_keys(worktree), {}, {}
     parts = core_parts()
     logs = {}
-    for line in TIMES.read_text().splitlines() if TIMES.is_file() else ():
+    all_lines = (TIMES.read_text().splitlines() if TIMES.is_file() else []) + [r.rstrip("\n") for r in extra_rows]
+    for line in all_lines:
         f = line.split("\t")
         if len(f) != 6 or f[3] != CORE_TAG or keys.get(f[0]) != f[1]:
             continue
@@ -1468,9 +1476,14 @@ def stored_times(worktree):
         if f[4] not in logs:
             logs[f[4]] = log_times([path]) if path.is_file() and "/" not in f[4] else {}
         t = logs[f[4]].get(f[0])
-        if t is not None and abs(a725_seconds(t, parts.get(int(f[5])) == A725_PART) - float(f[2])) < 0.002:
-            out[f[0]] = float(f[2])
-    return out, keys
+        on_a725 = parts.get(int(f[5])) == A725_PART
+        if t is not None and abs(a725_seconds(t, on_a725) - float(f[2])) < 0.002:
+            out_c4[f[0]] = float(f[2])
+            v5 = c5_seconds(t, on_a725)
+            prev = out_c5.get(f[0])
+            if prev is None or v5 < prev:
+                out_c5[f[0]] = v5
+    return out_c4, out_c5, keys
 
 
 INST_TOOL = Path(__file__).resolve().parent / "inst_values.lean"
@@ -1499,12 +1512,12 @@ def instance_values(worktree, tree, v, facts):
                                        f"{time.monotonic() - t0:.1f} s")
 
 
-# D814 / D870 (Doug, rule 4 yes): C5 calibrated to measured wall. Source: the D870 cold re-measure of rewrite
-# 22ebdc6334 (23:08Z 2026-12-13, land log 22ebdc6334-1797203363.log, rows in land-store/times-cold-d870.tsv):
-# lake build wall 604.2 s minus 63.3 s (24.4 + 38.9 s) of solo re-times after the build = 540.9 s, against this
-# simulator's 503.75 s on the same cold times (model included) -> factor 540.9 / 503.75 = 1.0737. Re-calibrate
-# after every cold re-measure.
-COLD_WALL_S, COLD_SIM_S = 540.9, 503.75
+# D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
+# the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in
+# land-store/times-cold-d951.tsv): lake build wall 960.6 s minus 231.3 s of solo re-times = 729.3 s, against
+# this simulator's 605.49 s on the same cold times under R3.29 rules (model included) -> factor 729.3 / 605.49
+# = 1.2045 (was 1.0737 under old x2.3 rules). Re-calibrate after every cold re-measure.
+COLD_WALL_S, COLD_SIM_S = 729.3, 605.49
 COLD_CAL = COLD_WALL_S / COLD_SIM_S
 
 
@@ -1555,7 +1568,7 @@ def fifo_schedule(mods, deps, cost):
     return makespan
 
 
-def budget_checks(tree, times, v):
+def budget_checks(tree, times, v, c5_times=None):
     """C4 on every built module (code and vendored model). C5 (D814) on our code only: the vendored Sail model is a
     prebuilt dependency, so the schedule starts with its oleans built (its modules cost 0); the simulated schedule
     is scaled by COLD_CAL to predict real wall seconds. D870 (Doug): C5 schedules only the shipped cone (Release.Signed
@@ -1566,9 +1579,10 @@ def budget_checks(tree, times, v):
     v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in allmods if times.get(m, 0) > MODULE_MAX_S]
     shipped, _ = shipped_cone(tree)
     mods = sorted(shipped) if SHIPPED_ROOT in tree.modules else allmods
-    unshipped = sum(times.get(m, 0.0) for m in allmods if m not in shipped and tree.kind(m) != "vendored-model")
+    t5 = times if c5_times is None else c5_times
+    unshipped = sum(t5.get(m, 0.0) for m in allmods if m not in shipped and tree.kind(m) != "vendored-model")
     deps = {m: [d for d, _ in tree.imports[m] if d in tree.modules] for m in mods}
-    cost = {m: times.get(m, 0.0) for m in mods}
+    cost = {m: t5.get(m, 0.0) for m in mods}
     model = {m for m in mods if tree.kind(m) == "vendored-model"}
     cost5 = {m: 0.0 if m in model else cost[m] for m in mods}
     finish = longest_paths(mods, deps, cost5)
@@ -1645,10 +1659,14 @@ def main():
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
     instance_values(a.worktree, tree, v, facts)
-    times, keys = stored_times(a.worktree)
+    times, c5_times, keys = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
-    facts.update(budget_checks(tree, times, v))
-    return report(v, facts, t0, f"land {sha}")
+    facts.update(budget_checks(tree, times, v, c5_times))
+    rc = report(v, facts, t0, f"land {sha}")
+    if rc == 0 and LAND_RUN.get("pending_rows"):   # D977(b): a REJECTED land writes no rows to times.tsv
+        with TIMES.open("a") as w:
+            w.writelines(LAND_RUN["pending_rows"])
+    return rc
 
 
 if __name__ == "__main__":
