@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Export.L6StoreSteps
+public import IsaWitness.ModelIface.Step.Export.L6CasCut
 import IsaWitness.Release.Export.SveV1.Step
 import IsaWitness.Release.S3V2Wiring
 
@@ -55,5 +56,16 @@ theorem store_done_cut_sat_actual :
       (Mem.Call.writePO 0#64 8 acc false false 0).run s = .ok () t ∧
       MemDoneCut s t [(true, 0#64, 8)] (byteWrites 0#64 (0#64) 8) :=
   store_done_cut_sat bytes
+
+/-- The actual mapped GB10 store has the same complete cut under the SVE-aware projection. -/
+theorem store_done_cut_satV3 :
+    ∃ (s t : State) (acc : AccessDescriptor),
+      (Mem.Call.writePO 0#64 8 acc false false 0).run s = .ok () t ∧
+      MemFaultCutV3 s t [(true, 0#64, 8)] (accBytes [(true, 0#64, 8)]).length
+        (byteWrites 0#64 (0#64) 8) := by
+  obtain ⟨t, run, cut⟩ := mapped_store_done bytes
+  refine ⟨start,t,storeAcc,run,cut,?_⟩
+  rw [List.take_length]
+  exact (mapped_write_both steps t run).2
 
 end IsaWitness.Release.Export.L6Mapped

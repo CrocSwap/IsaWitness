@@ -39,9 +39,12 @@ def MappedWriteSteps : Prop :=
       ad.vaddress = 0#64 ∧ ad.paddress.address = 0x20000 ∧
       PhysMemWrite ad 8 storeAcc none 0 u = .ok ret t
 
-theorem mapped_write_bytes [IsaWitness.ModelIface.ModelFacts.ForArch]
+theorem mapped_write_both [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts]
-    (steps : MappedWriteSteps) : MappedWriteBytes := by
+    (steps : MappedWriteSteps) :
+    ∀ t, (Mem.Call.writePO 0#64 8 storeAcc false false 0).run start = .ok () t →
+      runBytesV3 start t = runBytes start t ∧
+      ∀ b, b ∈ runBytesV3 start t ↔ b ∈ accBytes [(true, 0#64, 8)] := by
   intro t run
   obtain ⟨t', run', post⟩ := mapped_run
   rw [run] at run'
@@ -60,6 +63,13 @@ theorem mapped_write_bytes [IsaWitness.ModelIface.ModelFacts.ForArch]
   rw [va] at h3 h2
   obtain ⟨e3, e2⟩ := TypedMem.quiet_before pref tail quiet
   obtain ⟨_, eq, bytes⟩ := TypedMem.single_noSve (e3.trans h3) (e2.trans h2)
+  exact ⟨eq,bytes⟩
+
+theorem mapped_write_bytes [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts]
+    (steps : MappedWriteSteps) : MappedWriteBytes := by
+  intro t run
+  obtain ⟨eq,bytes⟩ := mapped_write_both steps t run
   rw [← eq]
   exact bytes
 

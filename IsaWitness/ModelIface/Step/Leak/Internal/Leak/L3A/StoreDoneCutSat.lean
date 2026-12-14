@@ -22,16 +22,16 @@ def MappedWriteBytes : Prop :=
   ∀ t, (Mem.Call.writePO 0#64 8 storeAcc false false 0).run start = .ok () t →
     ∀ b, b ∈ runBytes start t ↔ b ∈ accBytes [(true, 0#64, 8)]
 
-theorem store_done_cut_sat [IsaWitness.ModelIface.ModelFacts.ForArch]
+theorem mapped_store_done [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts]
     [ft : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
     (typed : MappedWriteBytes) :
-    ∃ (s t : State) (acc : AccessDescriptor),
-      (Mem.Call.writePO 0#64 8 acc false false 0).run s = .ok () t ∧
-      MemDoneCut s t [(true, 0#64, 8)] (byteWrites 0#64 (0#64) 8) := by
+    ∃ t : State,
+      (Mem.Call.writePO 0#64 8 storeAcc false false 0).run start = .ok () t ∧
+      MemDoneCut start t [(true, 0#64, 8)] (byteWrites 0#64 (0#64) 8) := by
   obtain ⟨t, run, post⟩ := mapped_run
   obtain ⟨hr, hm, pref, _⟩ := mapped_frame post
-  refine ⟨start, t, storeAcc, run, pref, Nat.le_refl _, ?_, by decide, ?_⟩
+  refine ⟨t, run, pref, Nat.le_refl _, ?_, by decide, ?_⟩
   · rw [List.take_length]
     exact typed t run
   intro q _ b hb
@@ -51,5 +51,15 @@ theorem store_done_cut_sat [IsaWitness.ModelIface.ModelFacts.ForArch]
     simp only [BitVec.zero_add] at he
     rw [← he] at h
     simpa using read_zero (List.mem_range.mp hi) h
+
+theorem store_done_cut_sat [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreOrd.Facts]
+    [ft : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    (typed : MappedWriteBytes) :
+    ∃ (s t : State) (acc : AccessDescriptor),
+      (Mem.Call.writePO 0#64 8 acc false false 0).run s = .ok () t ∧
+      MemDoneCut s t [(true, 0#64, 8)] (byteWrites 0#64 (0#64) 8) := by
+  obtain ⟨t,run,cut⟩ := mapped_store_done typed
+  exact ⟨start,t,storeAcc,run,cut⟩
 
 end IsaWitness.ModelIface.Step.Leak.L3A.Mapped

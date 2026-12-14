@@ -110,7 +110,7 @@ private theorem catchQuiet_of_off (s t : State) (off : Debug.Off s) (same : Driv
       (Register.OSECCR_EL1.get t.regs).extractLsb' 0 32 := by
     apply BitVec.eq_of_getElem_eq; intro i hi
     simp [Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange', BitVec.slice,
-      BitVec.getElem_extractLsb', hi]
+      BitVec.getElem_extractLsb']
   change (t.regs.bank_BitVec_64 .OSECCR_EL1).extractLsb' 0 32 = 0#32
   simpa only [Register.OSECCR_EL1, Regs.ref_BitVec_64] using hsub.symm.trans hval
 
@@ -223,7 +223,7 @@ private theorem entry_post_controls {s entry t : State} {el : BitVec 2}
       Bool.and_true]
   · rw [mdscr]; exact phase.1.off.mdscr.1
 
-private theorem undef_handoff (s : State) (h0 : s.regs.PSTATE.EL = EL0) :
+theorem undef_handoff (s : State) (h0 : s.regs.PSTATE.EL = EL0) :
     ∃ (entry : State) (rec : ExceptionRecord),
       Drive.Same s entry ∧
       rec.exceptype = .Exception_Uncategorized ∧

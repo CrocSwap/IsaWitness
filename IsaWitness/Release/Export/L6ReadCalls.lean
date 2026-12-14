@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Export.S3CallSub
-public import IsaWitness.Release.Export.L6ReadAlignProjection
+public import IsaWitness.Release.L6.L5A.ReadTerminal
 public import IsaWitness.Release.Export.L6ErrorCallScope
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -11,6 +11,7 @@ open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic
 open IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
 open IsaWitness.Std.Cycle.Proof.S3V2Surge
 open IsaWitness.Cycle.Proof.L6.L5B IsaWitness.Cycle.Proof.L6.L2
+open IsaWitness.Release.L6.L5A (ReadTerminal read_terminal)
 open IsaWitness.Release.Export.L6Faults IsaWitness.Release.L6.L5C
 open IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal
 open IsaWitness.ModelIface.Step.S3CallSub
@@ -174,22 +175,21 @@ private theorem memRead_dispatch
             (∀ i < k, Translate.isMMIO (pa + i) = false) ∧ pa + k ≤ 2 ^ 56 ∧
             ∀ i < k, ((Translate.applyUpdate c'.ee t.mem alt.update).get? (pa + i)).isSome)) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u)
+      (ReadTerminal u)
       (if useRead0 then (if pair = false then Mem_read va n acc u else Mem_read__1 va n acc pair u)
        else Mem_read__1 va n acc pair u) := by
   have hNotFetch : (acc.acctype == .AccessType_IFETCH) = false := by
     rcases hTy with h | h <;> rw [h] <;> rfl
   have hAb := fun (addr : BitVec 64) (fault : FaultRecord) (before : State) (hIb : Inv before)
       (hsh : TranslationFaultShape fault) (hdata : (fault.access.acctype == .AccessType_IFETCH) =
-        false) => abort_projection_terminal hI.1.1 hdata before (hInvOut before hIb).1
+        false) => read_terminal hI.1.1 hdata before (hInvOut before hIb).1
           addr fault before hsh rfl rfl
   have hAlAb := fun (addr : BitVec 64) (before : State) (hIb : Inv before) =>
     alignmentAbort_taken_with_terminal acc addr hSc.plain.2.2.2.1
-      (abort_projection_terminal hI.1.1 hNotFetch before (hInvOut before hIb).1)
+      (read_terminal hI.1.1 hNotFetch before (hInvOut before hIb).1)
   cases useRead0
   · simp only [Bool.false_eq_true, ite_false]
-    rcases hCS.memRead1_normal_or_taken (Inv := Inv) (Done := fun t => CycleEpilogueReady t ∧
-        projRegs t = projRegs u) pair
+    rcases hCS.memRead1_normal_or_taken (Inv := Inv) (Done := ReadTerminal u) pair
         hInv0 hInvCongr (fun t ht => (hInvOut t ht).1) hSc hTy hRcw hSc.plain.2.2.2.1 hMem
         hI.1.1.2.1.1.2.1 hn hp8 hChunk hAb hAlAb with
       ⟨v, t, hok, hIt⟩ | ⟨tE, herr, hDone⟩
@@ -199,8 +199,7 @@ private theorem memRead_dispatch
   · simp only [ite_true]
     cases pair
     · simp only [ite_true]
-      rcases hCS.memRead_normal_or_taken (Inv := Inv) (Done := fun t => CycleEpilogueReady t ∧
-          projRegs t = projRegs u)
+      rcases hCS.memRead_normal_or_taken (Inv := Inv) (Done := ReadTerminal u)
           hInv0 hInvCongr (fun t ht => (hInvOut t ht).1) hSc hTy hRcw hSc.plain.2.2.2.1 hMem
           hI.1.1.2.1.1.2.1 hn hChunk hAb hAlAb with
         ⟨v, t, hok, hIt⟩ | ⟨tE, herr, hDone⟩
@@ -208,8 +207,7 @@ private theorem memRead_dispatch
           (hInvOut t hIt).1 (hInvOut t hIt).2, (hInvOut t hIt).1⟩
       · rw [herr]; exact ⟨by simp [AllowedExc, IsExceptionTaken], hDone⟩
     · simp only [Bool.true_eq_false, ite_false]
-      rcases hCS.memRead1_normal_or_taken (Inv := Inv) (Done := fun t => CycleEpilogueReady t ∧
-          projRegs t = projRegs u) true
+      rcases hCS.memRead1_normal_or_taken (Inv := Inv) (Done := ReadTerminal u) true
           hInv0 hInvCongr (fun t ht => (hInvOut t ht).1) hSc hTy hRcw hSc.plain.2.2.2.1 hMem
           hI.1.1.2.1.1.2.1 hn hp8 hChunk hAb hAlAb with
         ⟨v, t, hok, hIt⟩ | ⟨tE, herr, hDone⟩
@@ -275,7 +273,7 @@ private theorem memRead_byteCross_core
             Kit.Closure.UserOnly.ReadBacked 1 pa
               { t with mem := Translate.applyUpdate c.ee t.mem alt.update }) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u)
+      (ReadTerminal u)
       (if useRead0 then (if pair = false then Mem_read va n acc u else Mem_read__1 va n acc pair u)
        else Mem_read__1 va n acc pair u) := by
   have hn5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by rcases hn with h | h | h | h <;> omega
@@ -351,7 +349,7 @@ private theorem memRead_fault0_core
       IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else n) = false)
     (hNotQ : ¬ inQuantity16 va n) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u)
+      (ReadTerminal u)
       (if useRead0 then (if pair = false then Mem_read va n acc u else Mem_read__1 va n acc pair u)
        else Mem_read__1 va n acc pair u) := by
   let Inv (t : State) : Prop := t.regs = u.regs ∧ TakenInv sX t
@@ -419,7 +417,7 @@ private theorem memRead_simdHalves_core
               Kit.Closure.UserOnly.ReadBacked 8 pa
                 { t with mem := Translate.applyUpdate c.ee t.mem alt.update }) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u)
+      (ReadTerminal u)
       (if useRead0 then (if pair = false then Mem_read va 16 acc u else Mem_read__1 va 16 acc pair
         u)
        else Mem_read__1 va 16 acc pair u) := by
@@ -503,7 +501,7 @@ private theorem memRead_single_core
         (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
           ∀ i < n, ((Translate.applyUpdate c.ee u.mem alt.update).get? (pa + i)).isSome) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u)
+      (ReadTerminal u)
       (if useRead0 then (if pair = false then Mem_read va n acc u else Mem_read__1 va n acc pair u)
        else Mem_read__1 va n acc pair u) := by
   let Inv (t : State) : Prop := t.regs = u.regs ∧ TakenInv sX t
@@ -539,11 +537,11 @@ private theorem memRead_single_core
   | straddleI hnq => exact (hnq hInQ).elim
 
 
-private theorem readFrame {W : Footprint} {sX u : State}
+theorem readFrame {W : Footprint} {sX u : State}
     (hI : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (hP : MemReadPremise u va n acc) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u) (Mem_read va n acc u) := by
+      (ReadTerminal u) (Mem_read va n acc u) := by
     rcases hP with
       ⟨c, hSc, hNotSimd, hn, hLoad, _, hInQ, hMem, _, hOk⟩ |
       ⟨c, hSc, hScAll, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ, hLanes⟩ |
@@ -624,7 +622,7 @@ theorem readErrorCalls [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
         obtain ⟨allowed, outcome⟩ := res
         constructor <;> intro _ <;> refine ⟨allowed, ?_⟩ <;>
           split at outcome <;> first | contradiction | simp_all only [ite_true] <;>
-            exact fun _ => ⟨outcome.1, outcome.2.trans (projRegs_of_execInvP hi)⟩
+            exact fun _ => ⟨outcome.1, outcome.2.1.trans (projRegs_of_execInvP hi)⟩
     | _ => simp [Call.kind,Mem.Call.kind] at hk
   | sys op => cases op <;> simp [Call.kind] at hk
   | userSys op => cases op <;> simp [Call.kind] at hk
@@ -635,7 +633,7 @@ private theorem readPairFrame {W : Footprint} {sX u : State}
     (hI : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {pair : Bool} (hP : MemReadPPremise u va n acc pair) :
     RunOK2 (fun t => ExecInvW W sX t ∧ t.regs = u.regs) (fun _ => False)
-      (fun t => CycleEpilogueReady t ∧ projRegs t = projRegs u) (Mem_read__1 va n acc pair u) := by
+      (ReadTerminal u) (Mem_read__1 va n acc pair u) := by
     rcases hP with
       ⟨c, hSc, hNotSimd, hn, hPair8, hLoad, _, hInQ, hMem, _, hOk⟩ |
       ⟨c, hSc, hScAll, hNotSimd, hLoad, hMem, _, hn, hNotAl, hNotQ, hLanes⟩ |
@@ -824,7 +822,7 @@ theorem readPairErrorCalls [leaves : IsaWitness.Cycle.Proof.S3V2Top.Leaves]
         obtain ⟨allowed, outcome⟩ := res
         constructor <;> intro _ <;> refine ⟨allowed, ?_⟩ <;>
           split at outcome <;> first | contradiction | simp_all only [ite_true] <;>
-            exact fun _ => ⟨outcome.1, outcome.2.trans (projRegs_of_execInvP hi)⟩
+            exact fun _ => ⟨outcome.1, outcome.2.1.trans (projRegs_of_execInvP hi)⟩
     | _ => simp [Call.kind,Mem.Call.kind] at hk
   | sys op => cases op <;> simp [Call.kind] at hk
   | userSys op => cases op <;> simp [Call.kind] at hk

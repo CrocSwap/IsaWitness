@@ -51,7 +51,7 @@ theorem storePassControl {W : Footprint} {sX s t : State}
       · rw [bad] at run
         cases run
 
-theorem storeFinishControlKind {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
+theorem storeFinishControlFull {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
     (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
     (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
     (memory : Mem.Store.MemPremises sX) :
@@ -61,7 +61,9 @@ theorem storeFinishControlKind {W : Footprint} {sX s : State} (w : BitVec 32) (i
     (∃ t va acc, res = .error (.User (.Error_ExceptionTaken ())) t ∧
       acc.acctype = .AccessType_SVE ∧ SveAbortTrace va acc s.regs t ∧
       Register.SPESampleInFlight.get t.regs = false) ∨
-    ∃ u, u = { s with choiceOcc := u.choiceOcc } ∧ res = AArch64_SPAlignmentFault () u := by
+    ∃ u, u = { s with choiceOcc := u.choiceOcc } ∧
+      (w.extractLsb' 5 5).toNat = 31 ∧ LdstKit.spBad s.regs = true ∧
+      res = AArch64_SPAlignmentFault () u := by
   intro p res
   obtain ⟨u, seed, same, run⟩ := storeFinishRun s w imm valid
   have regs : u.regs = s.regs := congrArg (·.regs) same
@@ -73,7 +75,7 @@ theorem storeFinishControlKind {W : Footprint} {sX s : State} (w : BitVec 32) (i
   have plain : acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
       acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false :=
     ⟨tx, rfl, rfl, rfl, rfl, rfl⟩
-  rcases run with walk | ⟨_, _, fault⟩
+  rcases run with walk | fault
   · change StoreRun p (sourceByte s w p) acc u res at walk
     rcases walk with ⟨t, fold, ok⟩ | ⟨done, i, rest, m, e, t, eq, fold, last, bad⟩
     · obtain ⟨it, hr⟩ := storePassControl (p := p) (src := sourceByte s w p)
@@ -91,6 +93,23 @@ theorem storeFinishControlKind {W : Footprint} {sX s : State} (w : BitVec 32) (i
     rw [hr, regs] at trace
     exact .inr (.inl ⟨_, _, acc, bad, rfl, trace, idle⟩)
   · exact .inr (.inr ⟨u, same, fault⟩)
+
+theorem storeFinishControlKind {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
+    (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX) :
+    let p := planOf s w true imm
+    let res := (storeFinish w imm p.vlBits).run s
+    (∃ t, res = .ok () t ∧ ExecInvW W sX t ∧ t.regs = s.regs) ∨
+    (∃ t va acc, res = .error (.User (.Error_ExceptionTaken ())) t ∧
+      acc.acctype = .AccessType_SVE ∧ SveAbortTrace va acc s.regs t ∧
+      Register.SPESampleInFlight.get t.regs = false) ∨
+    ∃ u, u = { s with choiceOcc := u.choiceOcc } ∧ res = AArch64_SPAlignmentFault () u := by
+  rcases storeFinishControlFull w imm valid ram inv memory with
+    ok | bad | ⟨u, same, _, _, sp⟩
+  · exact .inl ok
+  · exact .inr (.inl bad)
+  · exact .inr (.inr ⟨u, same, sp⟩)
 
 theorem storeFinishControl {W : Footprint} {sX s : State} (w : BitVec 32) (imm : Bool)
     (valid : imm = false → (w.extractLsb' 16 5).toNat ≠ 31)
