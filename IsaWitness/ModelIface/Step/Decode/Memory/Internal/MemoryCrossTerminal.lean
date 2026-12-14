@@ -496,7 +496,7 @@ private theorem storeChunk_normal_or_fault_with_terminal {terminal : State → P
           quantity
       lse mte (translateData_fault_taken_with_terminal scope store.gpr aligned faults entry))
 
-theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
+theorem memSet2_byteCross_indexed {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {c : Cfg} (scope : InScope s va acc c)
         (dataEndian : BigEndian acc.acctype = BigEndian .AccessType_GPR)
@@ -510,15 +510,16 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
     (unaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
      = false) (crosses : ¬ inQuantity16 va n)
     (little : runVal (BigEndian acc.acctype) s = some false)
-    (Stable : Std.ExtHashMap Nat (BitVec 8) → Prop) (initial : Stable s.mem)
+    (Stable : Nat → State → Prop) (initial : Stable 0 s)
+    (stableFrame : ∀ a b i, Frame a b → Stable i a → Stable i b)
+    (stableBump : ∀ (k : Nat) a i, Stable i a → Stable i (bumpState k a))
     (lane : ∀ i < n, ∀ (aligned : Bool) (value : BitVec 8) (t : State), t.regs = s.regs →
-      Stable t.mem →
-      NormalOrTakenWith terminal
-          (AArch64_MemSingle_set (va + BitVec.ofNat 64 i) 1 acc aligned value) t
-        (fun _ u => u.regs = s.regs ∧ Stable u.mem)) :
-    NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s
-        (fun _ t => t.regs = s.regs ∧ Stable t.mem) :=
-      by
+      Stable i t → value.extractLsb' 0 8 = v.extractLsb' (8 * i) 8 →
+      NormalOrTakenWith terminal (AArch64_MemSingle_set (va + BitVec.ofNat 64 i) 1 acc aligned
+        value) t
+        (fun _ u => u.regs = s.regs ∧ Stable (i+1) u)) :
+    NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s (fun _ t => t.regs = s.regs ∧
+      Stable (1+(n-1)) t) := by
   have hbe : LdstKit.bigEnd s.regs = false := by
     rw [dataEndian] at little
     unfold runVal at little
@@ -611,7 +612,7 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
   subst state
   simp only [Bool.false_eq_true, ite_false]
   have first := lane 0 (by omega) false (Sail.BitVec.extractLsb v 7 0) ready readyFrame.1
-    (by rw [readyFrame.2.1]; exact initial)
+    (stableFrame _ _ 0 readyFrame initial) (byte_extract v 7 0 0 (by decide))
   simp only [BitVec.add_zero] at first
   try rw [bind_assoc]
   refine normalOrTakenWith_bind first fun _ u memoryPost => ?_
@@ -642,17 +643,47 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
   subst state
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
-    (normalOrTakenWith_forIn 1 (n - 1) _ (fun _ (_ : Unit) t => t.regs = s.regs ∧ Stable t.mem)
-      ?_ () (bumpState 1195 u) ⟨regs, stable⟩ ?_) fun _ final after => ?_
+    (normalOrTakenWith_forIn 1 (n - 1) _ (fun i (_ : Unit) t => t.regs = s.regs ∧ Stable i t)
+      ?_ () (bumpState 1195 u) ⟨regs, stableBump 1195 u 1 stable⟩ ?_) fun _ final after => ?_
   · intro i lower upper _ state post
     simp only [addInt_natCast]
     try rw [bind_assoc]
-    refine normalOrTakenWith_bind (lane i (by omega) _ _ state post.1 post.2) fun _ endState effect
-        => ?_
+    refine normalOrTakenWith_bind (lane i (by omega) _ _ state post.1 post.2
+      ((byte_eq v i).trans (extractLsb'_castWidth (Nat.mul_comm _ _) v _))) fun _ endState effect =>
+        ?_
     exact Or.inl ⟨_, _, rfl, (), rfl, effect⟩
   · simp [RangeFold.boundsFrom]
     omega
   · exact Or.inl ⟨(), final, rfl, after⟩
+
+theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+    {c : Cfg} (scope : InScope s va acc c)
+        (dataEndian : BigEndian acc.acctype = BigEndian .AccessType_GPR)
+    (memory : MemPremises s)
+    (guard : ∀ t, Frame s t → Runs (AArch64_UnalignedAccessFaults acc va n) t
+      (fun b u => b = false ∧ Frame t u))
+    (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
+        (v : BitVec (n * 8))
+    (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (pair : Bool)
+    (unaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false) (crosses : ¬ inQuantity16 va n)
+    (little : runVal (BigEndian acc.acctype) s = some false)
+    (Stable : Std.ExtHashMap Nat (BitVec 8) → Prop) (initial : Stable s.mem)
+    (lane : ∀ i < n, ∀ (aligned : Bool) (value : BitVec 8) (t : State), t.regs = s.regs →
+      Stable t.mem →
+      NormalOrTakenWith terminal
+          (AArch64_MemSingle_set (va + BitVec.ofNat 64 i) 1 acc aligned value) t
+        (fun _ u => u.regs = s.regs ∧ Stable u.mem)) :
+    NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s
+        (fun _ t => t.regs = s.regs ∧ Stable t.mem) :=
+      by
+  exact memSet2_byteCross_indexed scope dataEndian memory guard noHalves v width pair
+    unaligned crosses little (fun _ u => Stable u.mem) initial
+    (fun _ _ _ fr h => by rw [fr.2.1]; exact h)
+    (fun _ _ _ h => h)
+    (fun i hi flag val t regs stable _ => lane i hi flag val t regs stable)
 
 theorem memSet2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
