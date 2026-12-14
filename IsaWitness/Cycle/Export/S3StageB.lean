@@ -6,6 +6,7 @@ public import IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 public import IsaWitness.Cycle.Proof.S3V2.WritePState
 public import IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 public import IsaWitness.Cycle.Proof.S3V2.HintEsb
+public import IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -23,6 +24,7 @@ open IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 open IsaWitness.Cycle.Proof.S3V2.WritePState
 open IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 open IsaWitness.Cycle.Proof.S3V2.HintEsb
+open IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
 
 public section
 
@@ -63,6 +65,11 @@ theorem cfgScope_sX [IsaWitness.ModelIface.Arch.S3ReachCfg.Facts] {canon : Inven
 theorem hintEsbCall_runOK2 [IsaWitness.ModelIface.Arch.S3Esb.Facts] :
     S3V2F.hintEsbCall_runOK2 :=
   hintEsbCall_runOK2_proved
+
+theorem el3Traps_of_gapFp [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
+    S3V2F.el3Traps_of_gapFp :=
+  el3Traps_of_gapFp_proved
 
 end
 
