@@ -45,7 +45,8 @@ theorem checkedSimdToFixed [RestoreComposeMono.Facts] (tr : TrapProjection) :
 
 def formsFpFamilies : List Form :=
   formsFpScalar ++ formsFpWidth ++ formsFpMoves ++ formsGprFp ++ formsFpIntegral ++
-      formsFpSimdIntegral ++ L6Faults.formsFpImm ++ formsSimdScaled ++ formsSimdUnscaled ++ formsSimdToFixed
+      formsFpSimdIntegral ++ 
+      L6Faults.formsFpImm ++ formsSimdScaled ++ formsSimdUnscaled ++ formsSimdToFixed
 
 theorem checkedFpFamilies [RestoreComposeMono.Facts] (tr : TrapProjection) :
     CheckedAccess formsFpFamilies :=
