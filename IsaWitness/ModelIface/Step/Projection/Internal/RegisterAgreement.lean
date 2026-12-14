@@ -126,8 +126,10 @@ elab "raw_register_with" " pstate_subset " subset:term " resolving " membership:
       evalTactic (← `(tactic| exact pstateWrite _))
     else
       let loc ← regLoc ref
+      -- For the concrete field, bank and GPR locations from regLoc, overlap reduces to BEq.
+      -- Avoid splitting on every constructor of the other location at each raw write.
       evalTactic (← `(tactic| exact wholeWrite $loc _ _
-        (fun l h => by cases l <;> simp_all [overlap, beq_iff_eq])
+        (fun _ h => (eq_of_beq h).symm)
         (fun _ _ => by first | rfl | simp [Loc.copy, Regs.ref_gpr])))
   else throwError "not a raw register action"
 
