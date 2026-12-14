@@ -122,5 +122,29 @@ theorem a64PendingInterrupts_noSError (req : InterruptReq) (s : State)
   rw [failure] at classified
   cases classified.1
 
+/-- On a selected interrupt, the actual caller preserves the non-reset branch type,
+including the virtual SError route that clears the pending bit. -/
+theorem a64PendingInterrupts_btt {req : InterruptReq} {s t : State}
+    (user : Debug.UserCtx s) (nonReset : BttNotReset s.regs)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (taken : TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t) :
+    BttNotReset t.regs := by
+  obtain ⟨action, before, frame, result, alternatives⟩ :=
+    IntHookEl0.interruptHook_el0 req s user noTme
+  rw [result] at taken
+  rcases alternatives with simple | ⟨entry, member, branch⟩
+  · rw [simple] at taken
+    cases taken
+  · have post := interruptEntry_pe req.iesb_req entry member before
+      (frame.1 ▸ nonReset) (frame.1 ▸ user.aarch64)
+    rw [branch] at taken
+    cases h : entry before with
+    | ok v u => simp [bind, EStateM.bind, h, pure, EStateM.pure] at taken
+    | error e u =>
+      simp only [bind, EStateM.bind, h] at taken
+      cases taken
+      rw [h] at post
+      exact post.2
+
 end IsaWitness.Std.UserView
 end

@@ -14,7 +14,13 @@ def statements(src):
             re.findall(r"^(?:public )?theorem ([\w.']+)(.*?)(?= :=(?: by|\n))", src, re.S|re.M)}
 poll = "IsaWitness/Cycle/Proof/SveV1/C/Poll.lean"
 fetch = "IsaWitness/ModelIface/Step/Proof/SveV1/C/Fetch.lean"
+observer = "IsaWitness/Release/Export/L6SveObserver.lean"
+body = "IsaWitness/Cycle/Proof/SveV1/C/Body.lean"
 entries = {
+ "SV572": (body, "reachBody", "", "Inline decoded body, retireEvent = PMUEvent PMU_EVENT_INST_RETIRED, drawn operands retained."),
+ "SV680": (observer,"observedReach observedIff","","S4 success and real userMid from observation. No supplied alignment or view."),
+ "SV684": (observer,"observedView","","Both directions from actual poll and backing, arbitrary w."),
+ "SV692": (observer,"observedNone takenNoWord","","Both directions, actual final state, no pattern assumption."),
  "SV610": (poll, "reachFetch", "S3Prefix", "ReachFetch includes reset, userPrefix and userFetchAddr."),
  "SV691": (poll, "pollReceipt", "S3Interrupt S3SyncEnd", "Both GB10 cores fix NMI/RAS. Receipt includes target, class, VSE, FAR and EDSCR."),
  "SV611": (fetch, "fetchSuccess fetchMapped", "StepFacts S3Fetch Run S3ExecChain", "Transport scope and mapped bytes over prefixFrame. Unique nonresidual alternative yields readWordLE."),
@@ -43,7 +49,7 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             deps = "none. Classes discharged using stepSupplier and release exports."
             status = "PROVED"
             probe = "tools/sve_v1/C/ReviewPoll.lean.txt checked"+i[2:]+" 0.41 user-s std axioms. Poll 0.564 A725-s."
-        else:
+        elif module == fetch:
             sha = "961e8e956a"
             deps = "none. stepSupplier and release exports."
             status = "PROVED"
@@ -51,6 +57,11 @@ for row in csv.DictReader((root/"sve-d1166/rows.tsv").open(),delimiter="\t"):
             if i=="SV681":
                 reason += "Reverse implication only as tasked. Forward direction tracked separately in SV680."
 
+        elif module in (observer,body):
+            sha = "fa3cdab83e" if module==observer else "461736c004"
+            status, deps = "PROVED","none"
+            probe = "std axioms, observer 1.200 A725-s" if module==observer else "std axioms, body 1.100 A725-s"
+            if module==body: reason=reason.split(". ",1)[1]
     rows.append([i,path," ".join(old)," | ".join(old.values()) or row["task"],module,decl,new,reason,deps,status,sha,probe,reviews.get(i,"")])
 assert len(rows)==len({r[0] for r in rows})==127
 with out.with_suffix(".tmp").open("w") as f:

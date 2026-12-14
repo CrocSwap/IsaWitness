@@ -81,7 +81,7 @@ theorem modelResultMatcher {α : Type} (op : MemAtomicOp)
 
 
 /-- The two device windows are distinguished by the model's 64 KiB page-number slice. -/
-private theorem dataPage {pa : BitVec 56} (h : isMMIO pa.toNat = false) :
+theorem dataPage {pa : BitVec 56} (h : isMMIO pa.toNat = false) :
     ((Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb pa 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false) ∧
     ((Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb pa 55 16) ==
@@ -151,6 +151,78 @@ private theorem withoutSample {bits : Nat} {s : State} {old : BitVec bits}
       pure old) s P :=
   Runs.bind (Runs.ofOk (congrArg (fun b => EStateM.Result.ok b s) quiet) (Runs.pure finished))
 
+private theorem recorded {α : Type} {m : SailM α} {s : State} {P : α → State → Prop}
+    (h : Runs m s P) : Runs m s (fun v t => m s = .ok v t ∧ P v t) := by
+  obtain ⟨v, t, run, post⟩ := h
+  exact ⟨v, t, run, run, post⟩
+
+def WritePath {n : Nat} (op : MemAtomicOp) (ad : AddressDescriptor)
+    (acc : AccessDescriptor) (compare operand : BitVec (8*n)) (r : State)
+    (old : BitVec (8*n)) (t : State) : Prop :=
+  if (result op old compare operand).1 then t.events = r.events else
+    ∃ u status, u.events = r.events ∧
+      PhysMemWrite ad n acc none (result op old compare operand).2 u = .ok status t
+
+private theorem afterReadPath {s t : State} {ad : AddressDescriptor} {acc : AccessDescriptor}
+    {n : Nat} {op : MemAtomicOp} {compare operand old : BitVec (8 * n)}
+    (readBytes : ∀ i < n,
+      s.mem.get? (ad.paddress.address.toNat + i) = some (old.extractLsb' (8 * i) 8))
+    (readMem : t.mem = s.mem) (readRegs : t.regs = s.regs) (readChoice : t.choiceState =
+        s.choiceState)
+    (readCycles : t.cycleCount = s.cycleCount) (readOutput : t.sailOutput = s.sailOutput)
+    (readEvents : ∃ ev, t.events = s.events.push ev ∧
+      memAccesses [ev] = [(false, ad.paddress.address.toNat, n)])
+    (hmm : isMMIO ad.paddress.address.toNat = false)
+    (endian : BigEndian acc.acctype t = .ok false (LdstKit.bigEndState t))
+    (quiet : Register.SPESampleInFlight.get s.regs = false) :
+    Runs (let ret := (do
+        let sampled ← readReg Register.SPESampleInFlight
+        if sampled then SPESampleLoadStore false acc ad
+        pure old : SailM (BitVec (8 * n)))
+      if !(result op old compare operand).1 then do
+        let be ← BigEndian acc.acctype
+        let word := (result op old compare operand).2
+        let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
+        let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
+        ret
+      else ret) t (fun v u => DataPost op compare operand s ad.paddress.address.toNat v u ∧
+        v = old ∧ WritePath op ad acc compare operand t v u) := by
+  obtain ⟨readEvent, hevents, hread⟩ := readEvents
+  unfold DataPost
+  cases hfail : (result op old compare operand).1
+  · simp only [Bool.not_false, ↓reduceIte]
+    refine Runs.bind ⟨false, _, endian, ?_⟩
+    refine Runs.bind ((recorded (dataWrite (acc := acc) (n := n) (result op old compare operand).2
+      hmm)).mono
+      fun status u ⟨written, effect⟩ => ?_)
+    obtain ⟨statusOK, memory, regs, choice, cycles, output, writeEvent, events, hwrite⟩ := effect
+    simp only [statusOK, Bool.false_eq_true, ↓reduceIte, pure_bind]
+    have frame := frame_bigEndState t
+    refine withoutSample (old := old) (P := (fun v u => DataPost op compare operand s
+      ad.paddress.address.toNat v u ∧
+        v = old ∧ WritePath op ad acc compare operand t v u))
+      ((regs.trans (frame.1.trans readRegs)) ▸ quiet) ⟨⟨readBytes, ?_, regs.trans (frame.1.trans
+          readRegs),
+      choice.trans (frame.2.2.2.1.trans readChoice), cycles.trans (frame.2.2.2.2.1.trans
+          readCycles),
+      output.trans (frame.2.2.2.2.2.1.trans readOutput), [readEvent, writeEvent], ?_, ?_⟩, rfl, ?_⟩
+    · simp only [memory, frame.2.1, readMem, hfail, Bool.false_eq_true, ↓reduceIte]
+    · rw [events, Array.toList_push, frame.2.2.1, hevents, Array.toList_push, List.append_assoc]
+      rfl
+    · rw [show [readEvent, writeEvent] = [readEvent] ++ [writeEvent] by rfl,
+        memAccesses_append, hread, hwrite, hfail]
+      rfl
+    · rw [WritePath, hfail, ite_eq_right (by decide)]
+      exact ⟨_, status, frame.2.2.1, written⟩
+  · exact withoutSample (old := old) (P := (fun v u => DataPost op compare operand s
+    ad.paddress.address.toNat v u ∧
+        v = old ∧ WritePath op ad acc compare operand t v u)) (readRegs ▸
+      quiet) ⟨⟨readBytes, by simpa only [hfail, ↓reduceIte] using readMem,
+      readRegs, readChoice, readCycles, readOutput, [readEvent],
+      by simp only [hevents, Array.toList_push], by simpa only [hfail, ↓reduceIte] using hread⟩,
+        rfl, by simp [WritePath, hfail]⟩
+
+
 theorem dataAfterRead {s t : State} {ad : AddressDescriptor} {acc : AccessDescriptor}
     {n : Nat} {op : MemAtomicOp} {compare operand old : BitVec (8 * n)}
     (readBytes : ∀ i < n,
@@ -173,34 +245,10 @@ theorem dataAfterRead {s t : State} {ad : AddressDescriptor} {acc : AccessDescri
         let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
         let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
         ret
-      else ret) t (DataPost op compare operand s ad.paddress.address.toNat) := by
-  obtain ⟨readEvent, hevents, hread⟩ := readEvents
-  unfold DataPost
-  cases hfail : (result op old compare operand).1
-  · simp only [Bool.not_false, ↓reduceIte]
-    refine Runs.bind ⟨false, _, endian, ?_⟩
-    refine Runs.bind ((dataWrite (acc := acc) (n := n) (result op old compare operand).2 hmm).mono
-      fun status u effect => ?_)
-    obtain ⟨statusOK, memory, regs, choice, cycles, output, writeEvent, events, hwrite⟩ := effect
-    simp only [statusOK, Bool.false_eq_true, ↓reduceIte, pure_bind]
-    have frame := frame_bigEndState t
-    refine withoutSample (P := DataPost op compare operand s ad.paddress.address.toNat)
-      ((regs.trans (frame.1.trans readRegs)) ▸ quiet) ⟨readBytes, ?_, regs.trans (frame.1.trans
-          readRegs),
-      choice.trans (frame.2.2.2.1.trans readChoice), cycles.trans (frame.2.2.2.2.1.trans
-          readCycles),
-      output.trans (frame.2.2.2.2.2.1.trans readOutput), [readEvent, writeEvent], ?_, ?_⟩
-    · simp only [memory, frame.2.1, readMem, hfail, Bool.false_eq_true, ↓reduceIte]
-    · rw [events, Array.toList_push, frame.2.2.1, hevents, Array.toList_push, List.append_assoc]
-      rfl
-    · rw [show [readEvent, writeEvent] = [readEvent] ++ [writeEvent] by rfl,
-        memAccesses_append, hread, hwrite, hfail]
-      rfl
-  · exact withoutSample (P := DataPost op compare operand s ad.paddress.address.toNat) (readRegs ▸
-      quiet) ⟨readBytes, by simpa only [hfail, ↓reduceIte] using readMem,
-      readRegs, readChoice, readCycles, readOutput, [readEvent],
-      by simp only [hevents, Array.toList_push], by simpa only [hfail, ↓reduceIte] using hread⟩
-
+      else ret) t (DataPost op compare operand s ad.paddress.address.toNat) :=
+  (afterReadPath (op := op) (compare := compare) (operand := operand) readBytes readMem
+    readRegs readChoice readCycles readOutput readEvents hmm endian quiet).mono
+    fun _ _ post => post.1
 
 private theorem finishPlan {n : Nat} {s u t : State} {c : Cfg} {va : BitVec 64} {acc :
     AccessDescriptor}
@@ -224,7 +272,15 @@ private theorem finishPlan {n : Nat} {s u t : State} {c : Cfg} {va : BitVec 64} 
 The specification preserves the chosen translation leaf update even when a compare suppresses the
 write. -/
 -- CORE: the atomic byte relation composes one translation, the data read, and the optional write.
-private theorem memAtomic_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
+def AccessPath {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
+    (cmp operand : BitVec (8*n)) (s : State) (old : BitVec (8*n)) (t : State) : Prop :=
+  ∃ q u d r e ad request status,
+    Frame s q ∧ AArch64_TranslateAddress va acc true request q = .ok ad u ∧
+    IsFault ad = false ∧ d.events = u.events ∧
+    PhysMemRead ad n acc none d = .ok (status, old) r ∧ e.events = r.events ∧
+    WritePath acc.modop ad acc cmp operand e old t
+
+theorem memAtomic_path {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
     Nat}
     (compare operand : BitVec (8 * n)) (I : InScope s va acc c)
     (gpr : acc.acctype = .AccessType_GPR) (atomic : acc.atomicop = true)
@@ -236,7 +292,8 @@ private theorem memAtomic_run {s : State} {va : BitVec 64} {acc : AccessDescript
     (chunks : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
       ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
         DataChunk (applyUpdate c.ee s.mem alt.update) pa n) :
-    Runs (MemAtomic va compare operand acc) s (AtomicPost c va acc compare operand s) := by
+    Runs (MemAtomic va compare operand acc) s (fun v t =>
+      AtomicPost c va acc compare operand s v t ∧ AccessPath va acc compare operand s v t) := by
   unfold MemAtomic
   simp only [narrowWord]
   refine Runs.bind (Runs.assert atomic ?_)
@@ -251,7 +308,8 @@ private theorem memAtomic_run {s : State} {va : BitVec 64} {acc : AccessDescript
   simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte, pure_bind]
   have J : InScope q' va acc c := inScope_same_regs_mem I f.1 f.2.1
   have hm : memOf q' = memOf s := by unfold memOf; rw [f.2.1]
-  refine Runs.bind ((translateAddress J (Or.inl gpr) true _).mono fun ad u h => ?_)
+  refine Runs.bind ((recorded (translateAddress J (Or.inl gpr) true _)).mono
+    fun ad u ⟨translation, h⟩ => ?_)
   obtain ⟨alt, member, walkEvents, agree, walk, walkAccesses⟩ := h
   simp only [hm] at member walkAccesses
   obtain ⟨pa, attrs, ng, gp, okay, chunk⟩ := chunks alt member
@@ -281,7 +339,8 @@ private theorem memAtomic_run {s : State} {va : BitVec 64} {acc : AccessDescript
   refine Runs.bind (Runs.assert (beq_iff_eq.mpr (by
       simp only [Sail.BitVec.length, Int.natCast_mul]; omega)) ?_)
   rw [narrowWord operand]
-  refine Runs.bind (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono fun read r info =>
+  refine Runs.bind (runs_map ((recorded (dataRead (acc := acc) sizePositive dchunk)).mono
+    fun read r ⟨physicalRead, info⟩ =>
       ?_))
   obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput, readEvents⟩ :=
       info
@@ -307,14 +366,17 @@ private theorem memAtomic_run {s : State} {va : BitVec 64} {acc : AccessDescript
   have intermediate : 8 * Sail.Int.toNatChecked (n : Int) = 8 * n := by
     rw [Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg n), Int.toNat_natCast]
   simp only [Sail.BitVec.castWidth_eq, castWord intermediate]
-  simpa only [result, modelResultMatcher, Sail.BitVec.length, bind_assoc] using (dataAfterRead (op
+  simpa only [result, modelResultMatcher, Sail.BitVec.length, bind_assoc] using (afterReadPath (op
       := acc.modop) (compare := compare) (operand := operand)
     readBytes (eframe.2.1.trans readMem) (eframe.1.trans readRegs)
     (eframe.2.2.2.1.trans readChoice) (eframe.2.2.2.2.1.trans readCycles)
     (eframe.2.2.2.2.2.1.trans readOutput) exEvents hm0 eEnd (dwalk.1 ▸ I.noSPE)).mono fun old t
-        data => by
+      ⟨data, same, written⟩ => by
       rw [physical] at data
-      exact finishPlan member okay dwalk walkAccesses data
+      refine ⟨finishPlan member okay dwalk walkAccesses data, q', u, d, r, e, ad, _, read.1,
+        f, translation, good, fd.2.2.1, ?_, eframe.2.2.1, written⟩
+      rw [same]
+      exact physicalRead
 
 
 /-- The LSE atomic plan reads at the translated physical address and conditionally
@@ -330,7 +392,8 @@ theorem memAtomic_plan {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c 
       ∃ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp ∧
         DataChunk (applyUpdate c.ee s.mem alt.update) pa n) :
     Runs (MemAtomic va compare operand acc) s (AtomicPost c va acc compare operand s) :=
-  memAtomic_run compare operand I A.gpr A.atomic noMte noStoreOnly littleEndian size aligned chunks
+  (memAtomic_path compare operand I A.gpr A.atomic noMte noStoreOnly littleEndian size aligned
+    chunks).mono fun _ _ post => post.1
 
 
 end IsaWitness.Std.Mem.Store.Atomic
