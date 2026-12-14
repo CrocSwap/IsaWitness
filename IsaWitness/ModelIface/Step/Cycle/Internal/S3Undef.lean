@@ -361,6 +361,47 @@ theorem sys_take_pf [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
   exact ⟨rec, entry, t, levels, same, ctx, quiet, ht, lead.trans ht, hEL,
     receipt, hSpe, hSS⟩
 
+theorem routed_take_pf
+    (s : State) (phase : CycleExecReady s)
+    (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
+    (enc : s.regs.«__ThisInstrEnc» = .__A64) (el : BitVec 2)
+    (levels : el = EL1 ∨ el = EL2 ∨ el = EL3)
+    (hEl2 : el = EL2 → (el2Enabled s).1 = true)
+    {m : SailM Unit} {kind : Exception} (hk : EntryReportKind kind)
+    (handoff : Lead m s (fun next => ∃ rec : ExceptionRecord, rec.exceptype = kind ∧
+      rec.pavalid = false ∧ next = AArch64_TakeException el rec s.regs._PC 0)) :
+    ∃ (rec : ExceptionRecord) (entry t : State),
+      Drive.Same s entry ∧
+      Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+      AArch64_TakeException el rec s.regs._PC 0 entry =
+        .error (.User (.Error_ExceptionTaken ())) t ∧
+      m s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt Iesb.entrySub el rec s.regs._PC 0 entry t ∧
+      Register.SPESampleInFlight.get t.regs = false ∧
+      (t.regs.ShouldAdvanceSS = true →
+        featureAt t.regs .FEAT_RME = false ∧
+        haveEL t.regs EL3 = true ∧
+        _get_SCR_EL3_Type_NS (Register.SCR_EL3.get t.regs) = 1#1 ∧
+        noAArch32Above t.regs ∧ featureAt t.regs .FEAT_AA64EL0 = true ∧
+        (t.regs.PSTATE.EL = EL2 → el2At t.regs = true) ∧
+        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get t.regs) = 0#1) := by
+  obtain ⟨next, entry, ⟨rec, hty, hpa, rfl⟩, same, lead⟩ := handoff
+  have ctx := entryCtx_of_ready s entry same phase hNoTme el levels hEl2
+  have quiet := catchQuiet_of_off s entry phase.1.off same
+  have hRec : EntryLivenessRecord entry.regs rec := by
+    refine ⟨?_, ?_, hpa⟩
+    · rw [hty]; exact .inl hk
+    · intro _; rw [same.1, enc]; intro h; cases h
+  obtain ⟨t, ht⟩ := takeException_el0_taken el rec s.regs._PC 0 entry ctx quiet
+    ((congrArg (fun r : Regs => r.PSTATE.EL) same.1).trans phase.1.user.el0)
+    (same.1 ▸ hLive) hRec
+  have receipt := ((Iesb.takeException_observed el rec s.regs._PC 0 entry ctx quiet).2
+    (.Error_ExceptionTaken ()) t ht).2
+  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
+  exact ⟨rec, entry, t, same, ctx, quiet, ht, lead.trans ht, hEL,
+    receipt, hSpe, hSS⟩
+
 theorem pac_take_pf
     (s : State) (phase : CycleExecReady s)
     (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
@@ -396,22 +437,8 @@ theorem pac_take_pf
     · rfl
     · exact el2Enabled_haveEL s (hEl2 rfl)
     · exact phase.2.2.1
-  obtain ⟨next, entry, ⟨rec, hty, hpa, rfl⟩, same, lead⟩ :=
-    Decode.pacTrap_handoff el s user.el0 upper avail
-  have ctx := entryCtx_of_ready s entry same phase hNoTme el levels hEl2
-  have quiet := catchQuiet_of_off s entry phase.1.off same
-  have hRec : EntryLivenessRecord entry.regs rec := by
-    refine ⟨?_, ?_, hpa⟩
-    · rw [hty]; exact .inl (by simp [EntryReportKind])
-    · intro _; rw [same.1, enc]; intro h; cases h
-  obtain ⟨t, ht⟩ := takeException_el0_taken el rec s.regs._PC 0 entry ctx quiet
-    ((congrArg (fun r : Regs => r.PSTATE.EL) same.1).trans phase.1.user.el0)
-    (same.1 ▸ hLive) hRec
-  have receipt := ((Iesb.takeException_observed el rec s.regs._PC 0 entry ctx quiet).2
-    (.Error_ExceptionTaken ()) t ht).2
-  have ⟨hEL, _, _, hSpe, hSS⟩ := entry_post_controls same phase levels hEl2 receipt
-  exact ⟨rec, entry, t, same, ctx, quiet, ht, lead.trans ht, hEL,
-    receipt, hSpe, hSS⟩
+  exact routed_take_pf s phase hLive hNoTme enc el levels hEl2 (by simp [EntryReportKind])
+    (Decode.pacTrap_handoff el s user.el0 upper avail)
 
 theorem bti_take_at_pf (va : BitVec 52) (s : State) (phase : CycleExecReady s)
     (hLive : EntryLivenessConfig s.regs) (hNoTme : featureAt s.regs .FEAT_TME = false)
