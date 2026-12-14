@@ -219,7 +219,6 @@ theorem stepFacts_of_pmu :
 (no export yet). -/
 theorem card_of_exports
     [FormsOpenRemaining]
-    [S3V2LeavesRemaining]
     [hF : S3V2FactsRemaining s3Canon] : L1Card :=
   haveI := stepFacts_of_pmu
   haveI := missingSysStep_inst

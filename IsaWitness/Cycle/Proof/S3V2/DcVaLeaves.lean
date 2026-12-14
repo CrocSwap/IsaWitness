@@ -141,6 +141,106 @@ private theorem receipt_transport_dedup [hEl3 : IsaWitness.ModelIface.Arch.S3El3
     rw [entryFootprint_split]
     exact hEl3.restore_compose_dedup X el hX hXn hdisj hnodup s.regs e.regs t.regs hregs h6
 
+theorem excTakenDone_of_receipt12_ret [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    {W : Footprint} {sX u before mid tE : State} {el : BitVec 2}
+    {rec : ExceptionRecord} {ret : BitVec 64} {off : Int}
+    (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
+    (hI : ExecInvW W sX u) (hbr : before.regs = u.regs) (_hbt : before.tags = u.tags)
+    (hInvB : Cycle.TakenInv sX before)
+    (hmr : mid.regs = before.regs) (hmm : mid.mem = before.mem) (hmt : mid.tags = before.tags)
+    (hel : el = 1#2 ∨ el = 2#2)
+    (hEL : tE.regs.PSTATE.EL = el)
+    (hEl2 : el = EL2 → SimdAccess.el2At u.regs = true)
+    (hFar : reportsFar rec.exceptype = true →
+      tE.regs.bank_BitVec_64 (Cycle.farOf el) = rec.vaddress)
+    (hRec : Receipt entrySub el rec ret off mid tE)
+    (hEdscr : tE.regs.bank_BitVec_32 ._EDSCR = before.regs.bank_BitVec_32 ._EDSCR) :
+    ExcTakenDone W sX tE := by
+  obtain ⟨⟨hEW, hAgree⟩, hres⟩ := hI
+  obtain ⟨hCER, ⟨_, a64enc⟩, kernel, hIT, _, _⟩ := hEW
+  have hmu : mid.regs = u.regs := hmr.trans hbr
+  have hRestore : (entryFootprint el (entrySub.sve ++ entrySub.brbe ++ entrySub.spe)).restore
+      mid.regs tE.regs = mid.regs := by
+    obtain ⟨_, _, _, _, _, _, _, _, h6, _, _⟩ := hRec
+    exact h6
+  have hRestoreU : (entryFootprint el (entrySub.sve ++ entrySub.brbe ++ entrySub.spe)).restore
+      u.regs tE.regs = u.regs := by rw [← hmu]; exact hRestore
+  have hNoIT : Register.ShouldAdvanceIT.get tE.regs = false := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.field .ShouldAdvanceIT) (by simp)) hRestoreU
+    have hf : tE.regs.ShouldAdvanceIT = u.regs.ShouldAdvanceIT := by
+      simpa [Loc.copy] using congrArg (fun r : Regs => r.ShouldAdvanceIT) hc
+    change tE.regs.ShouldAdvanceIT = false
+    rw [hf]; exact hIT
+  have hA64 : Register.__ThisInstrEnc.get tE.regs = .__A64 := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.field .__ThisInstrEnc) (by simp)) hRestoreU
+    have hf : tE.regs.__ThisInstrEnc = u.regs.__ThisInstrEnc := by
+      simpa [Loc.copy] using congrArg (fun r : Regs => r.__ThisInstrEnc) hc
+    change tE.regs.__ThisInstrEnc = .__A64
+    rw [hf]; exact a64enc
+  have hReady := (cycleExecReady_iff u).1 hCER
+  have hSpe : Register.SPESampleInFlight.get tE.regs = false := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.bBool .SPESampleInFlight) (by simp)) hRestoreU
+    have hf : tE.regs.bank_Bool .SPESampleInFlight = u.regs.bank_Bool .SPESampleInFlight := by
+      simpa [Loc.copy] using congrArg (fun r : Regs => r.bank_Bool .SPESampleInFlight) hc
+    change tE.regs.bank_Bool .SPESampleInFlight = false
+    rw [hf]; exact hReady.1.off.speIdle
+  have hFeat : tE.regs.FeatureImpl = u.regs.FeatureImpl := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.field .FeatureImpl) (by simp)) hRestoreU
+    simpa [Loc.copy] using congrArg (fun r : Regs => r.FeatureImpl) hc
+  have hScr : Register.SCR_EL3.get tE.regs = Register.SCR_EL3.get u.regs := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.bBitVec_64 .SCR_EL3) (by simp)) hRestoreU
+    simpa [Loc.copy, Register.SCR_EL3] using
+      congrArg (fun r : Regs => r.bank_BitVec_64 .SCR_EL3) hc
+  have hMdscr : Register.MDSCR_EL1.get tE.regs = Register.MDSCR_EL1.get u.regs := by
+    have hc := copy_eq_of_restore_disj
+      (entryFp12_disj_field hel (.bBitVec_64 .MDSCR_EL1) (by simp)) hRestoreU
+    simpa [Loc.copy, Register.MDSCR_EL1] using
+      congrArg (fun r : Regs => r.bank_BitVec_64 .MDSCR_EL1) hc
+  have hEndRoute : tE.regs.ShouldAdvanceSS = true → CycleEndRouting tE := by
+    intro _
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · unfold featureAt; rw [hFeat]; exact hReady.2.1
+    · unfold Regime.haveEL featureAt; rw [hFeat]; exact hReady.2.2.1
+    · rw [hScr]; exact hReady.2.2.2
+    · unfold Regime.noAArch32Above featureAt; rw [hFeat]; exact hReady.1.user.noAArch32Above
+    · unfold featureAt; rw [hFeat]; exact hReady.1.user.aa64el0
+    · intro h2
+      have hEl2At : SimdAccess.el2At tE.regs = SimdAccess.el2At u.regs := by
+        unfold SimdAccess.el2At SimdAccess.hasEL2 SimdAccess.hasEL3 SimdAccess.nonSecure
+          SimdAccess.secureEL2 SimdAccess.secureEL2Allowed featureAt
+        simp only [hFeat, Register.SCR_EL3, Regs.ref_BitVec_64] at hScr ⊢
+        rw [hScr]
+      rw [hEl2At]; exact hEl2 (hEL.symm.trans h2)
+    · rw [hMdscr]; exact hReady.1.off.mdscr.1
+  obtain ⟨t, hSyncEnd, hEdT⟩ := hSE.syncEnd_of_epilogueReady tE hSpe hEndRoute hNoIT (Or.inl hA64)
+  have hEdU : EdscrOk u := by
+    unfold EdscrOk
+    rcases kernel.edscrNonDebug with h1 | h1 <;> simp only [Atom.holds, beq_iff_eq] at h1
+    · show (u.regs.bank_BitVec_32 ._EDSCR).extractLsb' 0 6 ∈ _; rw [h1]; decide
+    · show (u.regs.bank_BitVec_32 ._EDSCR).extractLsb' 0 6 ∈ _; rw [h1]; decide
+  have hEdFinal : EdscrOk t := by
+    unfold EdscrOk at hEdU ⊢
+    rw [hEdT]
+    change (tE.regs.bank_BitVec_32 ._EDSCR).extractLsb' 0 6 ∈ _
+    rw [hEdscr, hbr]; exact hEdU
+  have hNe0 : el ≠ 0#2 := by rcases hel with rfl | rfl <;> decide
+  obtain ⟨hd, hn⟩ := hW.1 el hel
+  have hAgreeM : Agree Iesb.entryReadLocs sX.regs mid.regs := by rw [hmu]; exact hAgree
+  have hResM : W.restore sX.regs mid.regs = sX.regs := by rw [hmu]; exact hres
+  have hTMem : Cycle.TakenMem sX mid := takenMem_congr hmm hmt (takenMem_of_inv hInvB)
+  refine ⟨Cycle.ExceptionClass.ofException rec.exceptype, ?_, t, hSyncEnd, hEdFinal⟩
+  refine ⟨el, rec, ret, off, hel.elim Or.inl (fun h2 => Or.inr (Or.inl h2)), rfl, hEL,
+    ?_, hFar⟩
+  exact receipt_transport_dedup W el rec ret off hNe0 sX mid tE hW.2.1 hW.2.2 hd hn
+    ha64 hAgreeM hResM hTMem hRec
+
+/-- D899: discharges `S3V2Top.Leaves.dcByVa_sysLeafOK`. -/
 theorem excTakenDone_of_receipt12 [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
     [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
     {W : Footprint} {sX u before mid tE : State} {el : BitVec 2}

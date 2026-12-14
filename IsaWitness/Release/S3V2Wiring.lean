@@ -6,6 +6,7 @@ public import IsaWitness.Cycle.Export.S3V2Surge
 public import IsaWitness.Cycle.Export.S3AtomicArgs
 public import IsaWitness.Cycle.Export.S3Dc
 public import IsaWitness.Cycle.Export.S3CallDispatch
+public import IsaWitness.Cycle.Export.S3CallSub
 public import IsaWitness.Cycle.Export.S3SeeRetryInv
 public import IsaWitness.Cycle.Export.S3OtherCalls
 public import IsaWitness.Cycle.Export.S3SysCalls
@@ -32,6 +33,7 @@ public import IsaWitness.ModelIface.Arch.Export.S3Interrupt
 public import IsaWitness.ModelIface.Arch.Export.S3ReachCfg
 public import IsaWitness.ModelIface.Arch.Export.S3ReachEsb
 public import IsaWitness.ModelIface.Arch.Export.S3Straddle
+public import IsaWitness.ModelIface.Arch.Export.S3TakeExcSveSme
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.SpePre
@@ -55,14 +57,13 @@ public import IsaWitness.ModelIface.Step.Export.SeeFramesDebugOff
 public import IsaWitness.ModelIface.Step.Export.CallNoSee
 public import IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
 public import IsaWitness.ModelIface.Step.Export.S3TimedWait
+public import IsaWitness.ModelIface.Step.Export.S3CallSub
 
 /-!
 # Release.S3V2Wiring (D1005/D1009): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly
 
-Assembles `S3V2Top.Leaves` (21/22 closed + 1 narrowed to `CallSubDispatchers`) and
-`S3V2Top.Facts I.inventory` (19/25 closed + 3 narrowed to `*SubDispatchers` + 1 narrowed to
-`DcTranslate.Open`), exposing `S3V2LeavesRemaining` and `S3V2FactsRemaining` for
-`Release.Signed.card_of_exports`.
+Assembles `S3V2Top.Leaves` (22/22 CLOSED!) and `S3V2Top.Facts I.inventory`
+(20/25 closed + 5 remaining), exposing `S3V2FactsRemaining` for `Release.Signed.card_of_exports`.
 -/
 
 @[expose] public section
@@ -109,15 +110,9 @@ private theorem translate_reads_aligned8
   · rw [hPW.translate_reads c m acc va hc]
     exact walkFrom_reads_aligned8 c m va 4 _ _ _ (hAS.tableBase0_aligned c)
 
-/-- Remaining open `S3V2Top.Leaves` obligations (1 raw field + `CallSubDispatchers`;
-20/22 fields already closed on `rewrite`). -/
-class S3V2LeavesRemaining : Prop where
-  callSub : S3V2CallDispatch.CallSubDispatchers
-
-/-- Assembles `S3V2Top.Leaves` from landed exports + `S3V2LeavesRemaining`. -/
+/-- Assembles `S3V2Top.Leaves` unconditionally from landed exports (22/22 closed, D1029). -/
 theorem s3V2Leaves_of_remaining
-    [IsaWitness.ModelIface.Step.StepFacts]
-    [h : S3V2LeavesRemaining] :
+    [IsaWitness.ModelIface.Step.StepFacts] :
     IsaWitness.Cycle.Proof.S3V2Top.Leaves := by
   haveI := IsaWitness.Export.S6.spePostFacts
   haveI := IsaWitness.ModelIface.Step.Export.S3DcVa.facts
@@ -125,7 +120,8 @@ theorem s3V2Leaves_of_remaining
     dcByVa_sysLeafOK := IsaWitness.Export.S3StageB.dcByVa_sysLeafOK
       IsaWitness.Export.S6.s6_exceptionEntry
     call_runOK2_of_gaps_writeV2 :=
-      IsaWitness.Export.S3CallDispatch.call_runOK2_of_gaps_writeV2 h.callSub
+      IsaWitness.Export.S3CallDispatch.call_runOK2_of_gaps_writeV2
+        IsaWitness.Cycle.Export.S3CallSub.callSub
     prog_runOK_execInvTS_sets :=
       IsaWitness.Export.S3.prog_runOK_execInvTS_sets IsaWitness.Export.C2.cfgAtControlLocal
     el3Traps_of_gapFp := IsaWitness.Export.S3StageB.el3Traps_of_gapFp
