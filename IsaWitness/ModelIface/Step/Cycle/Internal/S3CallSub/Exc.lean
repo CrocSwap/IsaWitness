@@ -159,7 +159,7 @@ private theorem swBrk_handoff (imm : BitVec 16) (s : State)
       show (↑(0#4).toNat : Int) = 0 from rfl] <;> (try rfl)
   · cases (_get_MDCR_EL2_Type_TDE (Register.MDCR_EL2.get s.regs) == 1#1) <;> rfl
 
-private theorem spAlign_handoff (s : State)
+theorem spAlign_handoff (s : State)
     (el0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs)
     (h64 : featureAt s.regs .FEAT_AA64EL0 = true) :
     let tg := if el2At s.regs && hcrTge s.regs then EL2 else EL1
