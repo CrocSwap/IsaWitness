@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdHalves
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdHalves
-import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryCrossTerminal
+public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryCrossTerminal
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadPair
@@ -286,7 +286,13 @@ private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State
   obtain ⟨rfl, rfl⟩ := result
   exact Or.inl ⟨_, _, rfl, (frame_bigEndState after).1.trans finalRegs⟩
 
-private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State}
+private theorem low_casts {a b d : Nat} {x : BitVec a} {j : Nat} {y : BitVec 8}
+    (h : a = b) (e : b = d) (eq : x.extractLsb' j 8 = y) :
+    (Sail.BitVec.castWidth (m := d) (Sail.BitVec.castWidth (m := b) x)).extractLsb' j 8 = y := by
+  rw [extractLsb'_castWidth e, extractLsb'_castWidth h, eq]
+
+
+theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (store : StoreAcc acc)
     (memory : MemPremises s) (pair : Bool) (eightAligned : va.toNat % 8 = 0)
@@ -294,6 +300,7 @@ private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State 
         (little : runVal (BigEndian acc.acctype) s = some false)
     (v : BitVec 128) (Stable : State → Prop)
     (first : ∀ (value : BitVec 64) t, Frame s t →
+      (∀ j < 8, value.extractLsb' (8 * j) 8 = v.extractLsb' (8 * j) 8) →
       NormalOrTakenWith terminal
           (AArch64_MemSingle_set__1 va 8 acc (IsAligned__1 va (if pair then 8 else 16)) pair value)
               t
@@ -362,8 +369,12 @@ private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State 
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.frameOk (FrameOk.map _ (FrameOk.undefBV label _)) (fun _ _ f => f))) fun _ ready f4 => ?_
   have readyFrame := ((total.trans f1).trans f2).trans (f3.trans f4)
-  refine normalOrTakenWith_bind (first _ ready readyFrame) fun _ middle firstPost => ?_
-  exact second _ middle firstPost.1 firstPost.2
+  refine normalOrTakenWith_bind (first _ ready readyFrame ?_) fun _ middle firstPost => ?_
+  case refine_2 => exact second _ middle firstPost.1 firstPost.2
+  · intro j hj
+    refine low_casts (by decide) (by decide) ?_
+    simpa only [Nat.zero_add] using byte_extract v 63 0 j (by omega)
+
 
 
 private theorem readSimdHalf_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
@@ -535,7 +546,7 @@ theorem memSet2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State 
     (fun t => ∃ low, PairPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_
         ?_
   case refine_1 =>
-    intro low t frame
+    intro low t frame _
     have here := inScope_same_regs_mem scope frame.1 frame.2.1
     have sameMem : memOf t = memOf s := by unfold memOf; rw [frame.2.1]
     rcases storeSimdHalf_normal_or_fault_with_terminal here store
