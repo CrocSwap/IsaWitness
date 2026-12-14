@@ -246,9 +246,9 @@ macro "adv_tac " pfx:ident : tactic =>
     | (ev_unfold_head)
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
 
-#prop_gen ArmFull.Functions.CurrentSecurityState AdvKeep AdvAuto by adv_tac AdvAuto
-#prop_gen ArmFull.Functions.AArch64_GenerateDebugExceptions AdvKeep AdvAuto by adv_tac AdvAuto
-#prop_gen ArmFull.Functions.HaltOnBreakpointOrWatchpoint AdvKeep AdvAuto by adv_tac AdvAuto
+#prop_gen ArmFull.Functions.CurrentSecurityState AdvKeep AdvA by adv_tac AdvA
+#prop_gen ArmFull.Functions.AArch64_GenerateDebugExceptions AdvKeep AdvA by adv_tac AdvA
+#prop_gen ArmFull.Functions.HaltOnBreakpointOrWatchpoint AdvKeep AdvA by adv_tac AdvA
 
 private theorem runVal_write' {α τ : Type} {r : RegisterRef Regs τ} {f : SailM α} (h : WKeep r f)
     (v : τ) (s : State) : runVal f (W r v s) = runVal f s := by
@@ -307,13 +307,13 @@ theorem fetchScopeNS_it (s : State) (b : Bool) (sc : FetchScopeNS s) :
        aa64el0 := hs.aa64el0
        noA32 := hs.noA32
        curSS := (runVal_write' ((AdvKeep.iff _).1
-         (AdvAuto.ArmFull.Functions.CurrentSecurityState ())).1 b s).trans hs.curSS
+         (AdvA.ArmFull.Functions.CurrentSecurityState ())).1 b s).trans hs.curSS
        noSPE := hs.noSPE
        debugQuiet := by
          simpa only [runVal_write' ((AdvKeep.iff _).1
-           (AdvAuto.ArmFull.Functions.AArch64_GenerateDebugExceptions ())).1 b s,
+           (AdvA.ArmFull.Functions.AArch64_GenerateDebugExceptions ())).1 b s,
            runVal_write' ((AdvKeep.iff _).1
-           (AdvAuto.ArmFull.Functions.HaltOnBreakpointOrWatchpoint ())).1 b s,
+           (AdvA.ArmFull.Functions.HaltOnBreakpointOrWatchpoint ())).1 b s,
            show Register.MDSCR_EL1.get (W Register.ShouldAdvanceIT b s).regs =
              Register.MDSCR_EL1.get s.regs from rfl] using hs.debugQuiet
        descMem := hs.descMem }⟩⟩
@@ -335,13 +335,13 @@ theorem fetchScopeNS_ss (s : State) (b : Bool) (sc : FetchScopeNS s) :
        aa64el0 := hs.aa64el0
        noA32 := hs.noA32
        curSS := (runVal_write' ((AdvKeep.iff _).1
-         (AdvAuto.ArmFull.Functions.CurrentSecurityState ())).2 b s).trans hs.curSS
+         (AdvA.ArmFull.Functions.CurrentSecurityState ())).2 b s).trans hs.curSS
        noSPE := hs.noSPE
        debugQuiet := by
          simpa only [runVal_write' ((AdvKeep.iff _).1
-           (AdvAuto.ArmFull.Functions.AArch64_GenerateDebugExceptions ())).2 b s,
+           (AdvA.ArmFull.Functions.AArch64_GenerateDebugExceptions ())).2 b s,
            runVal_write' ((AdvKeep.iff _).1
-           (AdvAuto.ArmFull.Functions.HaltOnBreakpointOrWatchpoint ())).2 b s,
+           (AdvA.ArmFull.Functions.HaltOnBreakpointOrWatchpoint ())).2 b s,
            show Register.MDSCR_EL1.get (W Register.ShouldAdvanceSS b s).regs =
              Register.MDSCR_EL1.get s.regs from rfl] using hs.debugQuiet
        descMem := hs.descMem }⟩⟩

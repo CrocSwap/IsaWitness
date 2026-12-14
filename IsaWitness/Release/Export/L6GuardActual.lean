@@ -26,7 +26,7 @@ set_option autoImplicit false
 local instance : IsaWitness.ModelIface.Step.StepFacts := SveV1.stepSupplier
 local instance : IsaWitness.Cycle.Proof.S3V2Top.Leaves := s3V2Leaves_of_remaining
 
-private theorem guardEntry {s mid : State} (ready : CycleExecReady s)
+theorem guardEntry {s mid : State} (ready : CycleExecReady s)
     (frame : ExecFrame s.regs) (same : Drive.Same s mid)
     {el : BitVec 2} {rec : ExceptionRecord}
     (target : el = EL1 ∨ (el = EL2 ∧ SimdAccess.el2At s.regs = true) ∨ el = EL3)

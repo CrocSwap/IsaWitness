@@ -282,7 +282,7 @@ theorem fpTrap_handoff (target : BitVec 2) (s : State)
         pure, EStateM.pure]
       simp only [Bind.bind, EStateM.bind, t, h1, ite_false] at hStep; exact hStep
 
-private theorem sysTrap0724_handoff (target : BitVec 2) (ec : Int) (s : State)
+theorem sysTrap0724_handoff (target : BitVec 2) (ec : Int) (s : State)
     (el0 : s.regs.PSTATE.EL = EL0) (upper : target ≠ EL0) (avail : haveEL s.regs target = true)
     (a64 : s.regs.PSTATE.nRW = 0#1) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
     (hEc : ec = 0 ∨ ec = 7 ∨ ec = 24) :
