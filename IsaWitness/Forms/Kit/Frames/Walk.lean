@@ -1,0 +1,221 @@
+module
+public import IsaWitness.Forms.Kit.Frames.Heads
+public import IsaWitness.Forms.Kit.Raises.Rules
+public meta import Lean
+
+/-!
+# `fk_walk`: the frame-preservation walk (cycle-design S3 V2, per-form `framesOk`)
+
+The `rk_walk` / `ds_walk` / `ck_walk` / `wk_walk` design at the goal `Prog.FramesOK p`: the head of
+the program decides each step. The one side goal kind is `Footprint.Frames fp f`, closed by a
+registered `fk_frame` lemma (directly or pointwise after `intro r`), or by `intro r; rfl`.
+-/
+
+open Lean Meta Elab Tactic Command
+
+namespace IsaWitness.Forms.Kit.Frames.Walk
+public section
+
+/-- A table entry: the head constant and its rule lemma (`none` = unfold one step). -/
+meta initialize fkExt :
+    SimplePersistentEnvExtension (Name × Option Name) (NameMap (Option Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun m (h, r) => m.insert h r
+    addImportedFn := fun ess =>
+        ess.foldl (fun m es => es.foldl (fun m (h, r) => m.insert h r) m) {} }
+
+/-- Registered frame lemmas: `fk_frame lemma` with `lemma : ... → fp.Frames f`. -/
+meta initialize fkFrameExt : SimplePersistentEnvExtension Name (Array Name) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun a n => a.push n
+    addImportedFn := fun ess => ess.foldl (fun a es => a ++ es) #[] }
+
+syntax (name := fkFrame) "fk_frame " ident : command
+@[command_elab fkFrame] meta def elabFkFrame : CommandElab := fun stx => do
+  let n ← liftCoreM (realizeGlobalConstNoOverload stx[1])
+  modifyEnv (fkFrameExt.addEntry · n)
+
+/-- `fk_rule head lemma`: at a `FramesOK` goal whose program head is `head`, apply `lemma`. -/
+syntax (name := fkRule) "fk_rule " ident ident : command
+/-- `fk_unfold head`: at a `FramesOK` goal whose program head is `head`, unfold it one step. -/
+syntax (name := fkUnfold) "fk_unfold " ident : command
+
+meta def addEntry (h : Name) (r : Option Name) (stx : Syntax) : CommandElabM Unit := do
+  let env ← getEnv
+  unless env.contains h do throwErrorAt stx "fk_rule: unknown head {h}"
+  if let some l := r then
+    unless env.contains l do throwErrorAt stx "fk_rule: unknown lemma {l}"
+  if (fkExt.getState env).contains h then throwErrorAt stx "fk_rule: {h} registered twice"
+  modifyEnv (fkExt.addEntry · (h, r))
+
+@[command_elab fkRule] meta def elabFkRule : CommandElab := fun stx => do
+  let h ← liftCoreM (realizeGlobalConstNoOverload stx[1])
+  let l ← liftCoreM (realizeGlobalConstNoOverload stx[2])
+  addEntry h (some l) stx
+@[command_elab fkUnfold] meta def elabFkUnfold : CommandElab := fun stx => do
+  let h ← liftCoreM (realizeGlobalConstNoOverload stx[1])
+  addEntry h none stx
+
+meta def framesName : Name := `IsaWitness.Std.Prog.FramesOK
+meta def progName : Name := `IsaWitness.Std.Prog
+meta def formsNs : Name := `IsaWitness.Forms.Impl.Forms
+
+/-- The `Prog.FramesOK` rule for a `Prog` constructor. -/
+meta def ctorRule (c : Name) : Option Name :=
+  match c with
+  | `IsaWitness.Std.Prog.done => some `IsaWitness.Forms.Kit.Frames.Rules.done
+  | `IsaWitness.Std.Prog.setRegs => some `IsaWitness.Forms.Kit.Frames.Rules.setRegs
+  | `IsaWitness.Std.Prog.bump => some `IsaWitness.Forms.Kit.Frames.Rules.bump
+  | `IsaWitness.Std.Prog.skip => some `IsaWitness.Forms.Kit.Frames.Rules.skip
+  | `IsaWitness.Std.Prog.peek => some `IsaWitness.Forms.Kit.Frames.Rules.peek
+  | `IsaWitness.Std.Prog.choose => some `IsaWitness.Forms.Kit.Frames.Rules.choose
+  | `IsaWitness.Std.Prog.test => some `IsaWitness.Forms.Kit.Frames.Rules.test
+  | `IsaWitness.Std.Prog.call => some `IsaWitness.Forms.Kit.Frames.Rules.call
+  | `IsaWitness.Std.Prog.raise => some `IsaWitness.Forms.Kit.Frames.Rules.raise
+  | _ => none
+
+meta def applyConst (g : MVarId) (n : Name) : MetaM (List MVarId) := do
+  g.apply (← mkConstWithFreshMVarLevels n) { synthAssignedInstances := false }
+
+/-- Where exposure stops: a registered head, a `Prog` constructor, or a split point. -/
+meta def isStop (h : Name) : MetaM Bool := do
+  if (ctorRule h).isSome || (fkExt.getState (← getEnv)).contains h then return true
+  return h == ``ite || h == ``dite || h == ``cond || (← isMatcher h)
+
+/-- Unfolds plumbing at the head of `e` until a stop head or a local appears. -/
+meta partial def expose (e : Expr) (fuel : Nat := 200) : MetaM Expr := do
+  if fuel = 0 then throwError "fk_walk: exposing the head ran out of fuel{indentExpr e}"
+  let e ← whnfCore e
+  if let .proj n i v := e.getAppFn then
+    let v' ← expose v (fuel - 1)
+    if v' == v then return e
+    return ← expose (mkAppN (.proj n i v') e.getAppArgs) (fuel - 1)
+  let some h := e.getAppFn.constName? | return e
+  if ← isStop h then return e
+  if (← getEnv).isConstructor h then return e
+  if (← whnfR (← inferType e)).isConstOf progName && (← getProjectionFnInfo? h).isNone &&
+      !(formsNs.isPrefixOf h) then
+    return e
+  match ← withTransparency .all (unfoldDefinition? e) with
+  | some e' => expose e' (fuel - 1)
+  | none => return e
+
+/-- Unfolds a case list to its `::` / `[]` literal. -/
+meta partial def exposeList (e : Expr) (fuel : Nat := 200) : MetaM Expr := do
+  if fuel = 0 then throwError "fk_walk: exposing the case list ran out of fuel{indentExpr e}"
+  let e ← whnfCore e
+  if e.isAppOf ``List.cons || e.isAppOf ``List.nil then return e
+  if let .proj n i v := e.getAppFn then
+    let v' ← exposeList v (fuel - 1)
+    if v' == v then return e
+    return ← exposeList (mkAppN (.proj n i v') e.getAppArgs) (fuel - 1)
+  match ← withTransparency .all (unfoldDefinition? e) with
+  | some e' => exposeList e' (fuel - 1)
+  | none => return e
+
+/-- Prunes split branches with a contradictory hypothesis. -/
+meta def pruneDead (gs : List MVarId) : TacticM (List MVarId) := do
+  let mut live : Array MVarId := #[]
+  for g in gs do
+    if let some [] ← observing? (evalTacticAt (← `(tactic| contradiction)) g) then
+      continue
+    live := live.push g
+  return live.toList
+
+/-- The case goal `∀ c ∈ L, ∀ real [_] (x), P (c.prog real x)`. -/
+meta def caseStep? (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
+  let .forallE cn cty b bi := t | return none
+  let .forallE hn hc rest hbi := b | return none
+  unless hc.isAppOfArity ``Membership.mem 5 && hc.hasLooseBVar 0 do return none
+  let args := hc.getAppArgs
+  let l := args[3]!
+  if l.hasLooseBVars then return none
+  let l' ← exposeList l
+  let some h :=
+      l'.getAppFn.constName? | throwError "fk_walk: case list has no literal head{indentExpr l'}"
+  let laws := match rest with
+    | .forallE _ _ (.forallE _ _ (.forallE _ _ _ .instImplicit) .instImplicit) _ => true
+    | _ => false
+  let lem ← match h with
+    | ``List.cons => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesConsLaws else
+                       ``IsaWitness.Forms.Kit.Raises.Rules.casesCons)
+    | ``List.nil => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesNilLaws else
+                      ``IsaWitness.Forms.Kit.Raises.Rules.casesNil)
+    | _ => throwError "fk_walk: case list head {h} is not a list literal"
+  let hc' := mkAppN hc.getAppFn (args.set! 3 l')
+  let g ← g.replaceTargetDefEq (.forallE cn cty (.forallE hn hc' rest hbi) bi)
+  return some (← g.apply (← mkConstWithFreshMVarLevels lem) { synthAssignedInstances := false })
+
+/-- Closes a `Footprint.Frames fp f` goal using registered `fk_frame` lemmas. -/
+meta def closeFrame (g : MVarId) (t : Expr) : TacticM Unit := do
+  let t' := mkAppN t.getAppFn (t.getAppArgs.map Expr.headBeta)
+  let g ← g.replaceTargetDefEq t'
+  let env ← getEnv
+  let lems := fkFrameExt.getState env
+  for l in lems do
+    if let some [] ← observing? (withTransparency .reducible (applyConst g l)) then return
+  if let some () ← observing? (do
+      let (_, g') ← g.intro1
+      for l in lems do
+        if let some [] ← observing? (withTransparency .reducible (applyConst g' l)) then return ()
+      throwError "") then return
+  for l in lems do
+    if let some [] ← observing? (applyConst g l) then return
+  throwError "fk_walk: no fk_frame lemma for{indentExpr t'}"
+
+/-- One step at `g`, chosen by the goal's shape. -/
+meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
+  let t ← whnfR (← instantiateMVars (← g.getType))
+  if let some gs ← caseStep? g t then return gs
+  if t.isAppOf `IsaWitness.Std.Footprint.Frames then
+    closeFrame g t
+    return []
+  if t.isForall then
+    let (_, g') ← g.intro1
+    return [g']
+  if t.isConstOf ``True then
+    g.assign (mkConst ``True.intro)
+    return []
+  if t.isAppOfArity ``Eq 3 then
+    unless ← isDefEq t.appFn!.appArg! t.appArg! do
+      throwError "fk_walk: equation is not rfl{indentExpr t}"
+    g.assign (← mkEqRefl t.appArg!)
+    return []
+  unless t.isAppOf framesName do
+    throwError "fk_walk: no rule for the goal{indentExpr t}"
+  let args := t.getAppArgs
+  let p ← expose args.back!.consumeMData.headBeta
+  let g ← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p))
+  let fn := p.getAppFn
+  if fn.isFVar then
+    for d in ← getLCtx do
+      if d.isImplementationDetail then continue
+      unless (← whnfR d.type).isForall do continue
+      if let some gs ← observing? (g.apply (mkFVar d.fvarId)) then
+        if gs.isEmpty then return []
+    throwError "fk_walk: no continuation hypothesis for{indentExpr p}"
+  let some h := fn.constName? | throwError "fk_walk: program head is not a constant{indentExpr p}"
+  if let some r := ctorRule h then return ← applyConst g r
+  match (fkExt.getState (← getEnv)).find? h with
+  | some (some l) => return ← applyConst g l
+  | some none =>
+    let some p' ← withTransparency .all (unfoldDefinition?
+        p) | throwError "fk_walk: cannot unfold {h}"
+    return [← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p'.headBeta))]
+  | none =>
+    if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
+      let some gs ← splitTarget? g | throwError "fk_walk: split failed at {h}"
+      return ← pruneDead gs
+    throwError "fk_walk: no fk_rule/fk_unfold row for head {h}{indentExpr p}"
+
+meta partial def walk (g : MVarId) : TacticM Unit := do
+  if ← g.isAssigned then return
+  for g' in ← step g do walk g'
+
+/-- `fk_walk`: proves every open goal by the walk, or fails naming the first head without a rule. -/
+elab "fk_walk" : tactic => do
+  for g in ← getUnsolvedGoals do walk g
+  setGoals []
+
+end
+end IsaWitness.Forms.Kit.Frames.Walk
