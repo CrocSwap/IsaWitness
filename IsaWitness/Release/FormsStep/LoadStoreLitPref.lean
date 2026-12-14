@@ -90,7 +90,8 @@ public theorem step_PrfmImm : Forms.LoadStore.PrfmImm.data.Step :=
 
 public theorem step_PrfmReg : Forms.LoadStore.PrfmReg.data.Step :=
   eod_step (D2 := Forms.LoadStore.PrfmReg.D)
-    (fun x : Forms.LoadStore.PrfmReg.Fields => (⟨x.Rm, x.optHi, x.optLo, x.S, x.Rn, x.rtHi, x.rtLo, x.allowed⟩
+    (fun x : Forms.LoadStore.PrfmReg.Fields =>
+      (⟨x.Rm, x.optHi, x.optLo, x.S, x.Rn, x.rtHi, x.rtLo, x.allowed⟩
         : IsaWitness.ModelIface.Decode.FormsStep.LoadStoreLitPref.PrfmReg.Fields))
     (fun _ => rfl)
     (fun b _ => by cases b <;> rfl)

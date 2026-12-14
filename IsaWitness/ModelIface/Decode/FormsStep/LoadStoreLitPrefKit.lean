@@ -91,14 +91,16 @@ private theorem toNatChecked_mul8 (n : Nat) : Sail.Int.toNatChecked ((n : Int) *
   rw [ite_eq_left (by omega)]
   omega
 
-private theorem xset32_w (w : Nat) (hw : w = 32) (n : Nat) (v : BitVec w) (s : State) (hn : n < 32) :
+private theorem xset32_w (w : Nat) (hw : w = 32) (n : Nat) (v : BitVec w) (s : State)
+    (hn : n < 32) :
     X_set (n : Int) w v s = .ok () (if n = 31 then s else
       let g := s.regs.gpr.setIfInBounds n (Sail.BitVec.zeroExtend v 64)
       {s with regs := {s.regs with gpr := g}}) := by
   subst hw
   exact x_write32_total_spec n v s hn
 
-private theorem xset64_w (w : Nat) (hw : w = 64) (n : Nat) (v : BitVec w) (s : State) (hn : n < 32) :
+private theorem xset64_w (w : Nat) (hw : w = 64) (n : Nat) (v : BitVec w) (s : State)
+    (hn : n < 32) :
     X_set (n : Int) w v s = .ok () (if n = 31 then s else
       let g := s.regs.gpr.setIfInBounds n (Sail.BitVec.castWidth v)
       {s with regs := {s.regs with gpr := g}}) := by
