@@ -13,26 +13,35 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 1800000
 set_option linter.unusedSimpArgs false
 
-private theorem cntb_cert :
-    certifiedSegment Groups.SVE.catalog 7 0xfff0fc00#32 0x0420e000#32 none 1346 [] = true := by
-  decide +kernel
+private def segment : DeltaKey → Nat
+  | .whilelo => 4
+  | .cntb => 7
+  | .dup | .ptrue => 9
+  | .ld1bBr => 21
+  | .ld1bBi => 22
+  | .st1bBr => 26
+  | .st1bBi => 27
 
-/-- All CNTB field values, at any PC and any SEE below the selected branch. -/
-theorem cntb_route : Routes .cntb := by
+private theorem certified (k : DeltaKey) :
+    certifiedSegment Groups.SVE.catalog (segment k) k.desc.mask k.desc.value
+      none k.desc.see [] = true := by
+  cases k <;> decide +kernel
+
+/-- All eight source handlers, before field simplification. The certified search skips
+earlier segments and binds the exact winning action, including the SEE update. -/
+theorem routes (k : DeltaKey) : Routes k := by
   intro w pinned
-  change w &&& 0xfff0fc00#32 = 0x0420e000#32 at pinned
   constructor
   intro real inst pc s ready
-  change (Register.SEE.get s.regs <b 1346) = true at ready
-  have below : Register.SEE.get s.regs < 1346 := of_decide_eq_true ready
+  have below : Register.SEE.get s.regs < k.desc.see := of_decide_eq_true ready
   have top : (__DecodeA64 (real := real) pc w : SailM Unit) =
       __DecodeA64_SVE (real := real) pc w := by
     have z : (w.extractLsb' 25 4 == 0#4) = false :=
-      Guard.determine_sound (.slice 25 4 0#4) pinned (by decide +kernel)
+      Guard.determine_sound (.slice 25 4 0#4) pinned (by cases k <;> decide +kernel)
     have one : (w.extractLsb' 25 4 == 1#4) = false :=
-      Guard.determine_sound (.slice 25 4 1#4) pinned (by decide +kernel)
+      Guard.determine_sound (.slice 25 4 1#4) pinned (by cases k <;> decide +kernel)
     have two : (w.extractLsb' 25 4 == 2#4) = true :=
-      Guard.determine_sound (.slice 25 4 2#4) pinned (by decide +kernel)
+      Guard.determine_sound (.slice 25 4 2#4) pinned (by cases k <;> decide +kernel)
     simp only [__DecodeA64, Sail.BitVec.extractLsb, BitVec.extractLsb, Sail.BitVec.castWidth_eq,
       Nat.reduceSub, Nat.reduceAdd, z, one, two, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
   rw [top, Groups.SVE.decodeSegments]
@@ -46,20 +55,19 @@ theorem cntb_route : Routes .cntb := by
     Groups.SVE.S20.exactSegment, Groups.SVE.S21.exactSegment, Groups.SVE.S22.exactSegment,
     Groups.SVE.S23.exactSegment, Groups.SVE.S24.exactSegment, Groups.SVE.S25.exactSegment,
     Groups.SVE.S26.exactSegment, Groups.SVE.S27.exactSegment]
-  let arm : Arm :=
-    ⟨⟨.both (.slice 20 12 66#12) (.slice 10 6 56#6), 1346⟩,
-      decode_CNTB_R_S__ (fld w 22 2) (fld w 16 4) (fld w 5 5) (fld w 0 5)⟩
-  have hseg :
-      runSegments (__DecodeA64_SVE__seg28 pc w)
-        ((Groups.SVE.blocks (real := real) pc w).map (runSegment w)) s =
-        arm.execute { s with regs := Register.SEE.set arm.route.see s.regs } :=
-    findCertifiedSegment (Groups.SVE.blocks (real := real) pc w) 7 (by simp [Groups.SVE.blocks])
-      (__DecodeA64_SVE__seg28 pc w) s none 1346 arm pinned (fun _ h => by cases h) below
-      [] (fun _ h => by cases h)
-      (by rw [Groups.SVE.blocks_routes]; exact cntb_cert)
-      (by rfl)
-  change runSegments (__DecodeA64_SVE__seg28 pc w)
-    ((Groups.SVE.blocks (real := real) pc w).map (runSegment w)) s = _
-  exact hseg
+  have inside : segment k < (Groups.SVE.blocks (real := real) pc w).length := by
+    cases k <;> simp [segment, Groups.SVE.blocks]
+  have winner : ∃ guard : Guard,
+      (Groups.SVE.blocks (real := real) pc w)[segment k].find?
+        (fun row => row.route.see == k.desc.see) =
+        some ⟨⟨guard, k.desc.see⟩, handler w k⟩ := by
+    cases k <;> exact ⟨_, rfl⟩
+  obtain ⟨guard, hit⟩ := winner
+  exact findCertifiedSegment (Groups.SVE.blocks (real := real) pc w) (segment k) inside
+    (__DecodeA64_SVE__seg28 pc w) s none k.desc.see
+    ⟨⟨guard, k.desc.see⟩, handler w k⟩ pinned (fun _ h => by cases h) below
+    [] (fun _ h => by cases h) (by rw [Groups.SVE.blocks_routes]; exact certified k) hit
+
+theorem cntb_route : Routes .cntb := routes .cntb
 
 end IsaWitness.ModelIface.Decode.SveV1

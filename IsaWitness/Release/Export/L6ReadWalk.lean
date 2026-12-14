@@ -16,7 +16,7 @@ set_option autoImplicit false
 open IsaWitness.Std.Cycle.Proof.S3V2Surge IsaWitness.Cycle.Proof.L6.L3A
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [asf : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-private theorem read_in_walk {c : Cfg} {m : PhysMem} {ac : Translate.Access} {va : BitVec 64}
+theorem read_in_walk {c : Cfg} {m : PhysMem} {ac : Translate.Access} {va : BitVec 64}
     {alt : Alt} (ha : alt ∈ (translate c m ac va).alts)
     {events : List Event} (hlog : memAccesses events = accessesOf (translate c m ac va) alt.update)
     {pa n : Nat} {v k tag} (h : Event.memRead pa n v k tag ∈ events) :
