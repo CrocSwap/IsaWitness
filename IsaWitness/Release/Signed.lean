@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Arch.Export.SpePre
+public import IsaWitness.ModelIface.Arch.Export.Pmu
 public import IsaWitness.ModelIface.Arch.Export.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Step.Export.S5
@@ -90,8 +91,7 @@ noncomputable def s3Canon
 
 /-- D970: discharges `StepFacts` (100/101 fields closed on tip) down to the single open Arch
 obligation `Open.Debug.Internal.Off.Pmu.Facts`. -/
-theorem stepFacts_of_pmu
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts] :
+theorem stepFacts_of_pmu :
     IsaWitness.ModelIface.Step.StepFacts := by
   haveI : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.SpePre.Facts := by
     let hO : IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts :=
@@ -223,7 +223,6 @@ theorem stepFacts_of_pmu
 /-- The L1 card from the exports; each remaining hypothesis is an open obligation
 (no export yet). -/
 theorem card_of_exports
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [FormsOpenRemaining]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
