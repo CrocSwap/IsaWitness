@@ -709,5 +709,118 @@ public theorem takePendingInterrupts_transported_arch (s : IsaWitness.Std.State)
     exact Or.inr ⟨t, EL1, rec, 0x180, hTaken, .inr (.inr hKind),
       .inl rfl, hElT, hRecS, by rw [hKind]; rfl, hEdscrT⟩
 
+private theorem selectedInterrupt_log
+    (logEntry : ∀ el rec ret off u v, Iesb.EntryCtx el u → CatchQuiet u → ∀ e,
+      AArch64_TakeException el rec ret off u = .error (.User e) v → v.events = u.events)
+    (s before entry : State) (req : InterruptReq) (kind : Exception) (virtual : Bool)
+    (el : BitVec 2) (rec : ExceptionRecord) (off : Int)
+    (supported : kind = .Exception_IRQ ∨ kind = .Exception_FIQ ∨ kind = .Exception_SError)
+    (hChosen : TakePendingInterrupts req s =
+      (ordinaryInterruptCaller kind virtual req.iesb_req >>= fun _ => pure true) before)
+    (hRoute : ∀ next : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit,
+      ordinaryInterruptRoute kind virtual req.iesb_req next before = next el rec before.regs._PC
+          off entry)
+    (hCtx : Iesb.EntryCtx el entry) (hQuiet : CatchQuiet entry)
+    {t : State} {ex : exception}
+    (hr : TakePendingInterrupts req s = .error (.User ex) t) : t.events = entry.events := by
+  have hOrd : ordinaryInterruptCaller kind virtual req.iesb_req before =
+      AArch64_TakeException el rec before.regs._PC off entry := by
+    rw [← ordinaryInterruptRoute_agrees' kind virtual req.iesb_req supported]
+    exact hRoute AArch64_TakeException
+  simp only [hChosen, bind, EStateM.bind, hOrd] at hr
+  cases hx : AArch64_TakeException el rec before.regs._PC off entry with
+  | ok => rw [hx] at hr; cases hr
+  | error e u =>
+    rw [hx] at hr
+    cases hr
+    exact logEntry _ _ _ _ _ _ hCtx hQuiet _ hx
+
+/-- Every taken interrupt preserves the event log, including the HCR update on virtual SError. -/
+public theorem takePending_events {s t : IsaWitness.Std.State} {req : InterruptReq}
+    {ex : exception}
+    (logEntry : ∀ el rec ret off u v, Iesb.EntryCtx el u → CatchQuiet u → ∀ e,
+      AArch64_TakeException el rec ret off u = .error (.User e) v → v.events = u.events)
+    (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
+    (entryConfig : EntryLivenessConfig s.regs)
+    (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (ras : featureAt s.regs .FEAT_RAS = true)
+    (hr : TakePendingInterrupts req s = .error (.User ex) t) : t.events = s.events := by
+  have noRme : featureAt s.regs .FEAT_RME = false := entryConfig.2.2.2.2.1
+  obtain ⟨action, before, arm, same, result⟩ :=
+    guardedInterruptHook s req user0 noNmi noTme
+  have user := userCtx_congr' user0 same.1
+  have halted : haltedAt before.regs = false := same.1 ▸ haltedAt_of_off' off0
+  have ns : featureAt before.regs .FEAT_RME = false := same.1 ▸ noRme
+  have tme : featureAt before.regs .FEAT_TME = false := same.1 ▸ noTme
+  have beforeQuiet := catchQuiet_of_off' s before off0 same
+  have guard {route : BitVec 64 → BitVec 1} (h : VirtualGuard s route) :
+      VirtualGuard before route := by
+    unfold VirtualGuard at *
+    have e2 := hAH.el2Enabled_congr s before same.1 user0.noAArch32Above.2.2
+    exact ⟨e2.trans h.1, by simpa only [same.1] using h.2.1, by simpa only [same.1] using h.2.2⟩
+  have plainCtx {entry : State} {el : BitVec 2} (frame : Drive.Same before entry)
+      (target : InterruptTarget entry el) : Iesb.EntryCtx el entry := by
+    rcases target with ⟨higher, available, enabled⟩
+    exact exceptionEntry_ctx_of_available' entry entry (same_refl' entry)
+      (userCtx_congr' user frame.1) (frame.1 ▸ halted) (frame.1 ▸ ns) (frame.1 ▸ tme)
+      el higher available enabled
+  have plainQuiet {entry : State} (frame : Drive.Same before entry) : CatchQuiet entry := by
+    unfold CatchQuiet at *; simpa only [frame.1] using beforeQuiet
+  have firstLevel (entry : State) : InterruptTarget entry EL1 :=
+    ⟨by decide, rfl, fun equal => by cases equal⟩
+  cases arm with
+  | quiet =>
+    rw [result] at hr; cases hr
+  | physicalIrq =>
+    obtain ⟨entry, el, rec, _, frame, target, route⟩ := physicalIRQCut before user.el0
+        user.noAArch32Above.2.2
+    have hCtx := plainCtx frame target
+    exact (selectedInterrupt_log logEntry s before entry req .Exception_IRQ false el rec 0x80
+        (.inl rfl)
+      result route hCtx (plainQuiet frame) hr).trans (frame.2.2.2.trans same.2.2.2)
+  | physicalFiq =>
+    obtain ⟨entry, el, rec, _, frame, target, route⟩ := physicalFIQCut before user.el0
+        user.noAArch32Above.2.2
+    have hCtx := plainCtx frame target
+    exact (selectedInterrupt_log logEntry s before entry req .Exception_FIQ false el rec 0x100
+        (.inr (.inl rfl))
+      result route hCtx (plainQuiet frame) hr).trans (frame.2.2.2.trans same.2.2.2)
+  | virtualIrq enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, _, frame, route⟩ := virtualIRQCut before user.el0 e2 tge routed
+    have hCtx := plainCtx frame (firstLevel entry)
+    exact (selectedInterrupt_log logEntry s before entry req .Exception_IRQ true EL1 rec 0x80
+        (.inl rfl)
+      result route hCtx (plainQuiet frame) hr).trans (frame.2.2.2.trans same.2.2.2)
+  | virtualFiq enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, _, frame, route⟩ := virtualFIQCut before user.el0 e2 tge routed
+    have hCtx := plainCtx frame (firstLevel entry)
+    exact (selectedInterrupt_log logEntry s before entry req .Exception_FIQ true EL1 rec 0x100
+        (.inr (.inl rfl))
+      result route hCtx (plainQuiet frame) hr).trans (frame.2.2.2.trans same.2.2.2)
+  | virtualSError enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, _, regs, _, _, logged, route⟩ :=
+      virtualSErrorCut_frame before user.el0 user.noAArch32Above (same.1 ▸ ras) e2 tge routed
+    have entryUser : Debug.UserCtx entry := by
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [regs]
+      · exact user.el0
+      · exact user.aarch64
+      · exact user.noAArch32Above
+      · exact user.securityEncoding
+      · exact user.aa64el0
+      · exact user.pmuCounters
+    have entryQuiet : CatchQuiet entry := by
+      unfold CatchQuiet at *; rw [regs]; exact beforeQuiet
+    have hCtx := exceptionEntry_ctx_of_halted' entry entry (same_refl' entry) entryUser
+      (by rw [regs]; exact halted) (by rw [regs]; exact ns) (by rw [regs]; exact tme)
+      EL1 (.inl rfl) (fun equal => by cases equal)
+    exact (selectedInterrupt_log logEntry s before entry req .Exception_SError true EL1 rec 0x180
+        (.inr (.inr rfl))
+      result route hCtx entryQuiet hr).trans (logged.trans same.2.2.2)
+
+
 end IsaWitness.ModelIface.Arch.S3Interrupt
 end
