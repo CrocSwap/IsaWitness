@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Proof.L6.L2.FaultRun
+public import IsaWitness.Cycle.Proof.S3V2.Class
 
 @[expose] public noncomputable section
 
@@ -36,38 +37,47 @@ private theorem feat_of_execInvP {W : Footprint} {r u : State} (hi : ExecInvP W 
   unfold featureAt
   rw [h]
 
-/-- **D1167 `WideErrorCalls` (Row 248)**: projected `L2.ErrorCalls` (with `ExecInvP`,
-`projRegs`, and `TakenRegs`) for `[.load64B, .store64B, .store64BRet]` under `PartTakenQ`
-when `FEAT_LS64`, `FEAT_LS64_V`, and `FEAT_LS64_ACCDATA` are off at `r` (no assumed
-`RunOK2` handlers). -/
-theorem wideErrorCalls {W : Footprint} {r : State}
-    (hLs64 : featureAt r.regs .FEAT_LS64 = false)
-    (hLs64V : featureAt r.regs .FEAT_LS64_V = false)
-    (hLs64Acc : featureAt r.regs .FEAT_LS64_ACCDATA = false) :
-    L2.ErrorCalls @PartTakenQ W wideCallKinds r @PartTakenTerm := by
+/-- **D1167/D1184 `WideErrorCalls` (Row 248)**: LS64 calls in the actual form census are
+incompatible with their dynamic scope (`PartTakenQ`). Feature bits agree through fetch, any SEE
+retry (`ReachExec`), and earlier form steps (`ExecInvP`), so `H.ls64Out` + `H.ls64Dep` + census
+membership rule out all `[.load64B, .store64B, .store64BRet]` calls without assuming
+features off. -/
+theorem wideErrorCalls {canon inv : InventoryWitnesses} {s sF r : State} {c : Translate.Cfg}
+    {acc : AccessDescriptor} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    {W : Footprint} {ks : List CallKind}
+    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+    (d : DecodedForm inv) (H : S3HypFullG canon inv s c acc)
+    (reach : ReachExec s sF r drawn w)
+    (term : ∀ {α : Type}, Call α → Prop)
+    (wide : ∀ k ∈ ks, k ∈ wideCallKinds)
+    (sub : ∀ k ∈ ks, k ∈ d.witness.effects.calls) :
+    L2.ErrorCalls @PartTakenQ W ks r @term := by
   intro α a u hk hi hq
-  have hf : featureAt u.regs .FEAT_LS64 = false :=
-    (feat_of_execInvP hi .FEAT_LS64).trans hLs64
-  have hfV : featureAt u.regs .FEAT_LS64_V = false :=
-    (feat_of_execInvP hi .FEAT_LS64_V).trans hLs64V
-  have hfA : featureAt u.regs .FEAT_LS64_ACCDATA = false :=
-    (feat_of_execInvP hi .FEAT_LS64_ACCDATA).trans hLs64Acc
+  have cen := hF.census_enc_v2 inv s c acc H _ _ d.inInv
+  have hw := wide _ hk
+  have hm := cen.2.2.2.2 _ hw (sub _ hk)
+  have fix := (hF.reachExec_execInv H reach).2.2.2
+  have feat : ∀ f, featureAt u.regs f = featureAt s.regs f := fun f =>
+    (feat_of_execInvP hi f).trans (by simp only [featureAt, fix])
+  suffices ls : featureAt s.regs .FEAT_LS64 = true by
+    have out := H.ls64Out ls d.form hm
+    rw [d.inInv] at out
+    cases out
   cases a with
   | mem op =>
     cases op with
     | load64B _ _ =>
-      change featureAt u.regs .FEAT_LS64 = true at hq
-      rw [hf] at hq; cases hq
+      rw [← feat]; exact hq
     | store64B _ _ _ =>
-      change featureAt u.regs .FEAT_LS64 = true at hq
-      rw [hf] at hq; cases hq
+      rw [← feat]; exact hq
     | store64BRet _ _ _ =>
-      change featureAt u.regs .FEAT_LS64_V = true ∨ featureAt u.regs .FEAT_LS64_ACCDATA = true at hq
-      rw [hfV, hfA] at hq; simp at hq
-    | _ => simp [Call.kind, Mem.Call.kind, wideCallKinds] at hk
-  | sys op => cases op <;> simp [Call.kind, wideCallKinds] at hk
-  | userSys op => cases op <;> simp [Call.kind, wideCallKinds] at hk
-  | exc e => cases e <;> simp [Call.kind, Exc.kind, wideCallKinds] at hk
-  | _ => simp [Call.kind, wideCallKinds] at hk
+      apply H.ls64Dep
+      rw [← feat, ← feat .FEAT_LS64_ACCDATA]
+      exact hq
+    | _ => simp [Call.kind, Mem.Call.kind, wideCallKinds] at hw
+  | sys op => cases op <;> simp [Call.kind, wideCallKinds] at hw
+  | userSys op => cases op <;> simp [Call.kind, wideCallKinds] at hw
+  | exc e => cases e <;> simp [Call.kind, Exc.kind, wideCallKinds] at hw
+  | _ => simp [Call.kind, wideCallKinds] at hw
 
 end IsaWitness.Cycle.Proof.L6.L5B
