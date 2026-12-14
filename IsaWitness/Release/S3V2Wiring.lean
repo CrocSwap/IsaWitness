@@ -12,6 +12,7 @@ public import IsaWitness.Cycle.Export.S3SeeRetry
 public import IsaWitness.Cycle.Export.S3OtherCalls
 public import IsaWitness.Cycle.Export.S3SysCalls
 public import IsaWitness.Cycle.Export.S3UserSysCallsT
+public import IsaWitness.Cycle.Export.S3UserSysCallsTSub
 public import IsaWitness.Cycle.Export.S3Fetch
 public import IsaWitness.Cycle.Export.S3Interrupt
 public import IsaWitness.Forms.Export.Inventory
@@ -60,6 +61,7 @@ public import IsaWitness.ModelIface.Step.Export.CallNoSee
 public import IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
 public import IsaWitness.ModelIface.Step.Export.S3TimedWait
 public import IsaWitness.ModelIface.Step.Export.S3CallSub
+public import IsaWitness.ModelIface.Step.Export.S3UserSysCallsTSub
 public import IsaWitness.ModelIface.Decode.Export.SimdFallthrough
 public import IsaWitness.ModelIface.Step.Export.SeeRetryDecode
 public import IsaWitness.ModelIface.Arch.Export.S3ProfileOff
@@ -160,7 +162,6 @@ theorem s3V2Leaves_of_remaining
 3 sub-dispatcher bundles; 19/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
-  userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
 
 private theorem formsNoSee_to_cycle {p : Prog}
     (h : IsaWitness.Forms.Export.SeeClean.ProgNoSee p) :
@@ -375,6 +376,7 @@ theorem s3V2Facts_of_remaining
   haveI := IsaWitness.ModelIface.Step.Export.S3DcVa.facts
   haveI := IsaWitness.ModelIface.Step.Export.S3Zva.facts
   haveI := IsaWitness.ModelIface.Step.Export.S3SysCallsSub.facts
+  haveI := IsaWitness.ModelIface.Step.Export.S3UserSysCallsTSub.facts
   let hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
       (Translate.translate c mem acc va).alts.length = 1 :=
     IsaWitness.ModelIface.Arch.S3Fetch.Facts.singleAlt
@@ -456,7 +458,8 @@ theorem s3V2Facts_of_remaining
     sysCallsT_of_writePState := IsaWitness.Export.S3StageB.sysCallsT_of_writePState
     userSysCallsT_gap :=
       IsaWitness.Export.S3UserSysCallsT.userSysCallsT_gap I.inventory
-        IsaWitness.Export.S3StageB.hintEsbCall_runOK2 h.userSysCallsTSub
+        IsaWitness.Export.S3StageB.hintEsbCall_runOK2
+        IsaWitness.Export.S3UserSysCallsTSub.userSysCallsTSub
     s3_partInterrupt := IsaWitness.Export.S3Interrupt.s3_partInterrupt
     s3_partMid :=
       IsaWitness.Export.S3.s3_partMid I.inventory
