@@ -239,8 +239,10 @@ theorem haltQuery
     | ev_known_i IsaWitness.Std.UserView.ExceptionDebugAgreement.EnableAuto
     | (ev_head ArmFull.writeReg; debug_write)
     | (ev_head PreSail.writeReg; debug_write)
-    | rl_prims enableAgreementClosed resolving enable_read
+    | (ev_head ArmFull.assert;
+        exact IsaWitness.Std.Kit.Closure.RL.assertG enableAgreementClosed _ _)
     | ev_unfold_head
+    | rl_prims enableAgreementClosed resolving enable_read
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])
 
 theorem checkExceptionCatchQuery (onEntry : Bool)
@@ -254,8 +256,10 @@ theorem checkExceptionCatchQuery (onEntry : Bool)
     | ev_known_i IsaWitness.Std.UserView.ExceptionDebugAgreement.EnableAuto
     | (ev_head ArmFull.writeReg; debug_write)
     | (ev_head PreSail.writeReg; debug_write)
-    | rl_prims enableAgreementClosed resolving enable_read
+    | (ev_head ArmFull.assert;
+        exact IsaWitness.Std.Kit.Closure.RL.assertG enableAgreementClosed _ _)
     | ev_unfold_head
+    | rl_prims enableAgreementClosed resolving enable_read
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])
 
 theorem debugEntryQuery (el : BitVec 2) (e : ExceptionRecord)
@@ -276,8 +280,10 @@ theorem debugEntryQuery (el : BitVec 2) (e : ExceptionRecord)
     | ev_known_i IsaWitness.Std.UserView.ExceptionDebugAgreement.EnableAuto
     | (ev_head ArmFull.writeReg; debug_write)
     | (ev_head PreSail.writeReg; debug_write)
-    | rl_prims enableAgreementClosed resolving enable_read
+    | (ev_head ArmFull.assert;
+        exact IsaWitness.Std.Kit.Closure.RL.assertG enableAgreementClosed _ _)
     | ev_unfold_head
+    | rl_prims enableAgreementClosed resolving enable_read
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])
 
 

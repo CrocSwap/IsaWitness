@@ -203,8 +203,9 @@ macro "memory_call_step" : tactic => `(tactic| repeat'
   | rl_heads closed resolving (intro _ _ _; rfl)
   | ev_known_i IsaWitness.Std.UserView.ConcreteMemoryCallGlue.Leaf
   | use_translation_leaf
-  | rl_prims closed resolving (intro _ _ _; rfl)
+  | (ev_head ArmFull.assert; exact IsaWitness.Std.Kit.Closure.RL.assertG closed _ _)
   | ev_unfold_head
+  | rl_prims closed resolving (intro _ _ _; rfl)
   | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
 
 end

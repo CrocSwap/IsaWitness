@@ -89,6 +89,7 @@ theorem physicalRead_noUser (desc : AddressDescriptor) (sz : Nat) (acc : AccessD
   cacheWalkPhysicalSource physReadSource
 
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem physicalWrite_noUser (desc : AddressDescriptor) (sz : Nat) (acc : AccessDescriptor)
     (info : Option TranslationInfo) (val : BitVec (8 * sz)) :
     NoUserBut noUserTag (PhysMemWrite desc sz acc info val) := by
@@ -96,6 +97,7 @@ theorem physicalWrite_noUser (desc : AddressDescriptor) (sz : Nat) (acc : Access
   cacheWalkPhysicalSource physWriteSource
 
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem fetchDescriptor_noUser (ee : BitVec 1) (walk : AddressDescriptor) (acc : AccessDescriptor)
     (fault : FaultRecord) (sz : Nat) (info : TranslationInfo) :
     NoUserBut noUserTag (FetchDescriptor ee walk acc fault sz info) := by
