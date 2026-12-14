@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
-public import IsaWitness.Cycle.Proof.S3V2.Class
+public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
+public import IsaWitness.Cycle.Proof.S3V2.Defs
 
 /-!
 # S3 V2 `dcLeavesResV2_proved` (`DcLeavesResV2 canon`, D879 CP2)
@@ -68,15 +68,15 @@ private theorem exec_el0_facts {W : Footprint} {sX u : State} (hu : ExecInvW W s
    hu.1.1.1.1.user.securityEncoding, hu.1.1.1.1.user.aarch64, hu.1.1.2.1.1.2.1⟩
 
 private theorem dataMemoryBacked_of_gapCtx {canon : InventoryWitnesses}
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+    (hReachInv : S3V2F.reachExec_execInv canon)
     {W : Footprint} {sX : State} (hC : GapCtx canon W sX) : DataMemoryBacked sX := by
   obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
-  exact (hF.reachExec_execInv H hReach).2.1
+  exact (hReachInv H hReach).2.1
 
 /-- `DcScope` from `GapCtx`, `ExecInvW`, and plain cache descriptor fields. -/
 theorem dcScope_of_fields {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon]
     {W : Footprint} {sX u : State}
     (hC : GapCtx canon W sX) (hu : ExecInvW W sX u) (va : BitVec 64) (a : AccessDescriptor)
     (hel : a.el = EL0) (hns : a.ss = SecurityState.SS_NonSecure) (hk : DcKind a)
@@ -84,7 +84,7 @@ theorem dcScope_of_fields {canon : InventoryWitnesses}
       a.ls64 = false ∧ a.tagaccess = false ∧ a.a32lsmd = false) :
     ∃ c, DcScope u va a c := by
   let g : AccessDescriptor := { a with acctype := AccessType.AccessType_GPR }
-  obtain ⟨c, I, hv1⟩ := hK.inScope_of_execInvW (dataMemoryBacked_of_gapCtx hC) hu va g
+  obtain ⟨c, I, hv1⟩ := hK.inScope_of_execInvW (dataMemoryBacked_of_gapCtx hReachInv hC) hu va g
     hel hns rfl hp
   have same : Translate.accessOf a true = Translate.accessOf g true := by
     unfold Translate.accessOf
@@ -111,7 +111,7 @@ private theorem cacheFrame {canon : InventoryWitnesses} [hK : DcKit canon]
 
 /-- Every outcome of an aligned cache translation satisfies `DcTranslateOutcome`. -/
 theorem dcTranslateOutcome_cache {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts] [hK : DcKit canon]
     {W : Footprint} {sX s : State} {va : BitVec 64}
     {acc : AccessDescriptor} {c : Cfg}
     (hs : ExecInvW W sX s) (I : DcScope s va acc c) (size : Int) :
@@ -146,7 +146,7 @@ theorem dcTranslateOutcome_cache {canon : InventoryWitnesses}
 
 /-- Bind a clean cache descriptor constructor with `dcTranslateOutcome_cache`. -/
 theorem dcTranslateOutcome_bind {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts] [hK : DcKit canon]
     {W : Footprint} {sX u t : State} {va : BitVec 64}
     {acc : AccessDescriptor} {c : Cfg} {x : SailM AccessDescriptor}
     (hu : ExecInvW W sX u) (size : Int)
@@ -167,30 +167,30 @@ theorem dcTranslateOutcome_bind {canon : InventoryWitnesses}
 
 /-- The DC / IC translation contract from `GapCtx`. -/
 theorem dcTranslate_contract {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon]
     {W : Footprint} {sX : State} (hC : GapCtx canon W sX) :
     DcTranslateContract W sX := by
   constructor
   · intro cr va size u hu
     obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩, _⟩ :=
-      hDc.dcConstruct_run cr h0 h32 h64 hv hn
+      hDc.dcConstruct_run cr h0 h32 h64 hv hn hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
     have htInv := hK.execInvW_same hr hm ht hu
-    obtain ⟨c, hI⟩ := dcScope_of_fields hC htInv va acc hel hns hk hp
+    obtain ⟨c, hI⟩ := dcScope_of_fields hReachInv hC htInv va acc hel hns hk hp
     exact dcTranslateOutcome_bind (canon := canon) hu size hrun hr hm ht hI
   · intro cr va size u hu
     obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨_, ⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩⟩ :=
-      hDc.dcConstruct_run cr h0 h32 h64 hv hn
+      hDc.dcConstruct_run cr h0 h32 h64 hv hn hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
     have htInv := hK.execInvW_same hr hm ht hu
-    obtain ⟨c, hI⟩ := dcScope_of_fields hC htInv va acc hel hns hk hp
+    obtain ⟨c, hI⟩ := dcScope_of_fields hReachInv hC htInv va acc hel hns hk hp
     exact dcTranslateOutcome_bind (canon := canon) hu size hrun hr hm ht hI
 
 /-- `DcScope` for any `DcZeroDesc` descriptor. -/
 theorem dcZero_scope {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon]
     {W : Footprint} {sX u : State}
     (hC : GapCtx canon W sX) (hu : ExecInvW W sX u) (va : BitVec 64)
     (acc : AccessDescriptor) (hd : DcZeroDesc u.regs acc) :
@@ -198,17 +198,18 @@ theorem dcZero_scope {canon : InventoryWitnesses}
   obtain ⟨s0, t0, hs0, hrun⟩ := hd
   obtain ⟨h0, h32, h64, hv, hn, htme⟩ := exec_el0_facts hu
   obtain ⟨hel, hns, hk, hz, hp⟩ := hDc.dcZero_fields hs0 hrun h0 h32 h64 hv hn htme
-  obtain ⟨c, hI⟩ := dcScope_of_fields hC hu va acc hel hns hk hp
+    hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
+  obtain ⟨c, hI⟩ := dcScope_of_fields hReachInv hC hu va acc hel hns hk hp
   exact ⟨c, hI, hz⟩
 
 /-- The DCZero translation contract from `GapCtx`. -/
 theorem dcZeroTranslate_contract {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon]
     {W : Footprint} {sX : State} (hC : GapCtx canon W sX) :
     DcZeroTranslateContract W sX := by
   intro acc va size u hu hd
-  obtain ⟨_, hI, _⟩ := dcZero_scope hC hu va acc hd
+  obtain ⟨_, hI, _⟩ := dcZero_scope hReachInv hC hu va acc hd
   exact dcTranslateOutcome_cache (canon := canon) hu hI size
 
 private theorem block_dvd
@@ -233,7 +234,7 @@ private theorem granuleBits_ge (t : TGx) : 12 ≤ granuleBits t := by
   cases t <;> decide
 
 private theorem zva_byte
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
     {sX : State} (hb : DataMemoryBacked sX) {r : Regs}
     (hz : ZeroBlockWellFormed r) {x : BitVec 64} {c : Cfg} {a : Access}
     (cfg : cfgAt sX (Align_bits x (zvaSize r)) = some c) (hf : a.fetch = false)
@@ -269,13 +270,13 @@ private theorem zva_byte
 
 /-- The DC ZVA store frame from `GapCtx`. -/
 theorem zvaStoreFrame_of_gapCtx {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon]
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon]
     {W : Footprint} {sX : State} (hC : GapCtx canon W sX) :
     ZvaStoreFrame W sX := by
   intro acc x u md t hu hd hr hnf i hi
   let va := Align_bits x (zvaSize u.regs)
-  obtain ⟨c, sc, hz⟩ := dcZero_scope hC hu va acc hd
+  obtain ⟨c, sc, hz⟩ := dcZero_scope hReachInv hC hu va acc hd
   obtain ⟨ad, v, hres, o, up, hag, _, _, _, hev, _⟩ :=
     hDc.translateAddress_cache sc (zvaSize u.regs)
   rw [hr] at hres
@@ -302,16 +303,17 @@ theorem zvaStoreFrame_of_gapCtx {canon : InventoryWitnesses}
       · cases h.1.symm.trans hz
       · cases h.1.symm.trans hz
       · exact h.2
-    exact zva_byte (dataMemoryBacked_of_gapCtx hC)
+    exact zva_byte (dataMemoryBacked_of_gapCtx hReachInv hC)
       (hK.zeroBlock_of_gapCtx hC hu) (x := x) cfgX hf hw mem ok i hi
 
 /-- **S3 V2 `dcLeavesResV2_proved`**: cache translation contracts + DC ZVA store frame. -/
 theorem dcLeavesResV2_proved {canon : InventoryWitnesses}
-    [hDc : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [hK : DcKit canon] :
+    [hDc : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    (hReachInv : S3V2F.reachExec_execInv canon) [hK : DcKit canon] :
     S3V2F.dcLeavesResV2_proved canon := by
   intro W sX hC
-  exact ⟨dcTranslate_contract hC, dcZeroTranslate_contract hC, zvaStoreFrame_of_gapCtx hC⟩
+  exact ⟨dcTranslate_contract hReachInv hC, dcZeroTranslate_contract hReachInv hC,
+    zvaStoreFrame_of_gapCtx hReachInv hC⟩
 
 end
 

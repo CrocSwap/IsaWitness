@@ -12,7 +12,7 @@ public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
+public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 import IsaWitness.Cycle.Proof.S3V2.AtomicArgs
 
 public section
@@ -32,7 +32,7 @@ theorem memAtomicArgs_of_gapCtx
     [IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.LoadStore.Pair.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
     {canon : InventoryWitnesses}
     (hMR : S3V2F.memPremises_reachExec canon)
     (hRE : S3V2F.reachExec_execInv canon) :
