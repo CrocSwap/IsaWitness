@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Arch.Export.SpePre
+public import IsaWitness.ModelIface.Arch.Export.Pmu
 public import IsaWitness.ModelIface.Arch.Export.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Step.Export.S5
@@ -18,6 +19,7 @@ public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.Forms.Export.ViewQuiet
 public import IsaWitness.Forms.Export.CallArgs
 public import IsaWitness.Release.MissingSysStep
+public import IsaWitness.Release.S3V2Wiring
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Core.Export.MemCallAcc
@@ -63,17 +65,11 @@ abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
 
 /-- Remaining open `Forms.Open` fields after wiring `ViewQuiet` and `CallArgs` (D934). -/
 class FormsOpenRemaining : Prop where
-  reads_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
-    d.AllProgs (·.Reads d.reads)
   step : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d → d.Step
-  choices_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
-    d.AllProgs (·.ChoiceSites d.choices)
 
 theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
     IsaWitness.Forms.Open @CensusEncQV2 S3FormV where
-  reads_ok := h.reads_ok
   step := h.step
-  choices_ok := h.choices_ok
   callArgs_ok := by
     haveI := IsaWitness.ModelIface.Core.Export.memCallAccFacts
     exact IsaWitness.Forms.Export.CallArgs.callArgs_ok
@@ -90,8 +86,7 @@ noncomputable def s3Canon
 
 /-- D970: discharges `StepFacts` (100/101 fields closed on tip) down to the single open Arch
 obligation `Open.Debug.Internal.Off.Pmu.Facts`. -/
-theorem stepFacts_of_pmu
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts] :
+theorem stepFacts_of_pmu :
     IsaWitness.ModelIface.Step.StepFacts := by
   haveI : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.SpePre.Facts := by
     let hO : IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts :=
@@ -223,13 +218,18 @@ theorem stepFacts_of_pmu
 /-- The L1 card from the exports; each remaining hypothesis is an open obligation
 (no export yet). -/
 theorem card_of_exports
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [FormsOpenRemaining]
-    [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
+    [S3V2LeavesRemaining]
+    [hF : S3V2FactsRemaining s3Canon] : L1Card :=
   haveI := stepFacts_of_pmu
   haveI := missingSysStep_inst
   haveI := formsOpen_of_remaining
+  haveI := s3V2Leaves_of_remaining
+  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon :=
+    s3V2Facts_of_remaining
+      (IsaWitness.Forms.Export.Inventory.fullInstance
+        (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl)
+      rfl (h := hF)
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
