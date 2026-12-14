@@ -56,7 +56,7 @@ private theorem dataTranslation_cases (c : Cfg) (mem : PhysMem) (acc : Access) (
     · simp only [alignment, noIFetch, Bool.false_eq_true, ite_false, denied]
       exact Or.inl ⟨_, _, _, _, _, rfl, rfl⟩
 
-private theorem before_data {s t : State} (inv : TakenInv s t)
+theorem before_data {s t : State} (inv : TakenInv s t)
     (ac : Translate.Access) (nf : ac.fetch = false) {q : BitVec 64} {c : Cfg}
     (cfg : cfgAt s q = some c) {pa : Nat} {u : Option LeafUpdate}
     (ok : okResult (translate c (memOf t) ac q) = some (pa, u)) :
