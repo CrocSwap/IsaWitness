@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegFp
 public import IsaWitness.ModelIface.Step.Interface.S3UserSysCallsTSub
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegNonFp
@@ -24,7 +25,7 @@ open IsaWitness.ModelIface.Step.S3DcVa
 open IsaWitness.ModelIface.Step.S3TimedWait
 open IsaWitness.ModelIface.Step.S3SysCallsSub
 open IsaWitness.ModelIface.Step.S3UserSysCallsTSub
-open IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT
+open IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT hiding Trap07OK FpEl3OK
 open IsaWitness.ModelIface.Step.S3Undef
 
 set_option autoImplicit false
@@ -145,17 +146,7 @@ private theorem bind_currentELTail_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     (hBody : StepOK (ExecW sX) Iw E (body u)) :
     StepOK (ExecW sX) Iw E
       ((body >>= fun _ => SailME.run (currentELTail op0 op1 n m op2 t)) u) := by
-  cases hR : body u with
-  | ok a v =>
-    rw [hR] at hBody
-    have hel0 : v.regs.PSTATE.EL = EL0 := hBody.1.1.user.el0
-    simp only [Bind.bind, EStateM.bind, hR,
-      IsaWitness.Std.SysTable.currentELTail_el0 op0 op1 n m op2 t v hel0]
-    exact hBody
-  | error e v =>
-    rw [hR] at hBody
-    simp only [Bind.bind, EStateM.bind, hR]
-    exact hBody
+  exact FpSteps.bind_currentELTail_stepOK op0 op1 n m op2 t body hBody
 
 private theorem bind_dczidTail_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} {Iw E : State → Prop}
@@ -344,27 +335,23 @@ private theorem userSysWrite_tpidr_step [IsaWitness.ModelIface.Step.StepFacts]
     IsaWitness.Std.Regs.x_read64_total_spec t.toNat w t.isLt, PreSail.writeReg_apply]
   exact execW_set_tpidr_el0 _ hIw.1.1
 
-
 private theorem halted_false_of_execInvW [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
     Halted () u = .ok false u := by
-  rw [IsaWitness.Std.halted_run u, IsaWitness.Std.UserView.haltedAt_of_off hI.1.1.1.1.off]
+  exact FpSteps.halted_false_of_execInvW hI
 
 private theorem trap07_stepOK {W : Footprint} {sX v : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hIv : ExecInvW W sX v) (target : BitVec 2) (ec : Int)
     (hec : ec = 0 ∨ ec = 7)
     (hT : target = 1#2 ∨ (target = 2#2 ∧ SimdAccess.el2At sX.regs = true)) :
     StepOK (ExecW sX) Iw E (AArch64_SystemAccessTrap target ec v) := by
-  obtain ⟨final, hRun, hE⟩ := hTrap07 v target ec hIv hec hT
-  rw [hRun]; exact ⟨by decide, by simpa [IsExceptionTaken] using hE⟩
+  exact FpSteps.trap07_stepOK hTrap07 hIv target ec hec hT
 
 private theorem el2_step_same [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
     ∃ s', EL2Enabled () u = .ok (SimdAccess.el2At u.regs) s' ∧
       ExecInvW W sX s' ∧ s'.regs = u.regs := by
-  have hRun := el2Enabled_run_u u hI.1.1.1.1.user.noAArch32Above hI.1.1.1.1.user.aa64el0
-  have hSame := bumpsState_same (el2Sites u.regs) u
-  exact ⟨_, hRun, execInvW_of_same hI hSame.1 hSame.2.1 hSame.2.2.1, hSame.1⟩
+  exact FpSteps.el2_step_same hI
 
 private theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -382,21 +369,7 @@ private theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
             if w__36 then sailThrow (exception.Error_Undefined ())
             else AArch64_SystemAccessTrap EL3 (BitVec.toNat 0x07#8))
         else pass) u) := by
-  simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, Regime.haveEL_run]
-  cases h3El : haveEL u.regs EL3
-  · simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte]
-    exact hPass u hI
-  · simp only [Bool.true_and]
-    cases hTfp : (_get_CPTR_EL3_Type_TFP (Register.CPTR_EL3.get u.regs) == 1#1)
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact hPass u hI
-    · simp only [↓reduceIte, Bind.bind, EStateM.bind, pure, EStateM.pure,
-        halted_false_of_execInvW hI, Bool.false_and, Bool.false_eq_true]
-      obtain ⟨final, hRun, hE⟩ := hEl3 u hI h3El (beq_iff_eq.1 hTfp)
-      have h7 : ((BitVec.toNat 0x07#8 : Nat) : Int) = 7 := rfl
-      have hE3 : (EL3 : BitVec 2) = 3#2 := rfl
-      rw [hE3, h7, hRun]
-      exact ⟨by decide, by simpa [IsExceptionTaken] using hE⟩
+  exact FpSteps.fpStep5_stepOK hEl3 hI sdd pass hPass
 
 private theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -407,21 +380,7 @@ private theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
       ((do
         let w ← ((do pure ((← do pure ((← EL2Enabled ()) && c1)) && c2)) : SailM Bool)
         if w then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8) else k) u) := by
-  obtain ⟨s', hE, hI', hr'⟩ := el2_step_same hI
-  simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, hE]
-  cases hEl : SimdAccess.el2At u.regs
-  · simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte]
-    exact hk s' hI' hr'
-  · simp only [Bool.true_and]
-    cases (c1 && c2)
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact hk s' hI' hr'
-    · simp only [↓reduceIte]
-      have hEl2S : SimdAccess.el2At sX.regs = true :=
-        (el2At_eq_of_execInvW hI).symm.trans hEl
-      have h7 : ((BitVec.toNat 0x07#8 : Nat) : Int) = 7 := rfl
-      rw [h7]
-      exact trap07_stepOK hTrap07 hI' EL2 7 (Or.inr rfl) (Or.inr ⟨rfl, hEl2S⟩)
+  exact FpSteps.fpStepEl2Cond_stepOK hTrap07 hI c1 c2 k hk
 
 private theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -440,22 +399,7 @@ private theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
                   Bool))
             else pure false) && c2)) : SailM Bool)
         if w__26 then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8) else k) u) := by
-  obtain ⟨s', hE, hI', hr'⟩ := el2_step_same hI
-  simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, hE]
-  cases hEl : SimdAccess.el2At u.regs
-  · simp only [Bool.false_eq_true, ↓reduceIte, Bool.false_and]
-    exact hk s' hI' hr'
-  · simp only [↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure]
-    cases (((_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get s'.regs) +++
-        _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s'.regs)) == 0b11#2) && c2)
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact hk s' hI' hr'
-    · simp only [↓reduceIte]
-      have hEl2S : SimdAccess.el2At sX.regs = true :=
-        (el2At_eq_of_execInvW hI).symm.trans hEl
-      have h7 : ((BitVec.toNat 0x07#8 : Nat) : Int) = 7 := rfl
-      rw [h7]
-      exact trap07_stepOK hTrap07 hI' EL2 7 (Or.inr rfl) (Or.inr ⟨rfl, hEl2S⟩)
+  exact FpSteps.fpStep2_stepOK hTrap07 hI c2 k hk
 
 private theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -465,25 +409,7 @@ private theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
         let w__21 ← ((do pure ((← EL2Enabled ()) && (tge == 1#1))) : SailM Bool)
         if w__21 then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x00#8)
         else AArch64_SystemAccessTrap EL1 (BitVec.toNat 0x07#8)) u) := by
-  obtain ⟨s', hE, hI', _⟩ := el2_step_same hI
-  simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, hE]
-  cases hEl : SimdAccess.el2At u.regs
-  · simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte]
-    have h7 : ((BitVec.toNat 0x07#8 : Nat) : Int) = 7 := rfl
-    rw [h7]
-    exact trap07_stepOK hTrap07 hI' EL1 7 (Or.inr rfl) (Or.inl rfl)
-  · simp only [Bool.true_and]
-    cases (tge == 1#1)
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      have h7 : ((BitVec.toNat 0x07#8 : Nat) : Int) = 7 := rfl
-      rw [h7]
-      exact trap07_stepOK hTrap07 hI' EL1 7 (Or.inr rfl) (Or.inl rfl)
-    · simp only [↓reduceIte]
-      have hEl2S : SimdAccess.el2At sX.regs = true :=
-        (el2At_eq_of_execInvW hI).symm.trans hEl
-      have h0 : ((BitVec.toNat 0x00#8 : Nat) : Int) = 0 := rfl
-      rw [h0]
-      exact trap07_stepOK hTrap07 hI' EL2 0 (Or.inl rfl) (Or.inr ⟨rfl, hEl2S⟩)
+  exact FpSteps.fpStep1Trap_stepOK hTrap07 hI tge
 
 private theorem fpGateRaw_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -491,229 +417,57 @@ private theorem fpGateRaw_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     (hI : ExecInvW W sX u) (pass : SailM Unit)
     (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) Iw E (pass v)) :
     StepOK (ExecW sX) Iw E (fpGateRaw pass u) := by
-  have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
-  obtain ⟨s1, hE1, hI1, hr1⟩ := el2_step_same hI
-  unfold fpGateRaw
-  refine stepOK_bind_ok (show readReg Register.PSTATE u = .ok u.regs.PSTATE u from rfl) ?_
-  refine stepOK_bind_ok (Exception.edscr_read_run u) ?_
-  refine stepOK_bind_ok (show readReg Register.CPTR_EL3 u = .ok _ u from rfl) ?_
-  refine stepOK_bind_ok (show readReg Register.CPACR_EL1 u = .ok _ u from rfl) ?_
-  refine stepOK_bind_ok (show readReg Register.HCR_EL2 u = .ok _ u from rfl) ?_
-  refine stepOK_bind_ok (show readReg Register.CPTR_EL2 u = .ok _ u from rfl) ?_
-  refine stepOK_bind_ok (show readReg Register.HCR_EL2 u = .ok _ u from rfl) ?_
-  refine stepOK_bind_ok (show readReg Register.CPTR_EL2 u = .ok _ u from rfl) ?_
-  simp only [hel0, beq_self_eq_true, ↓reduceIte]
-  have hW14 : ((do
-      pure ((← do
-        if ((← do
-          pure ((← do
-            if (← Halted ()) then HaveEL EL3 else pure false) &&
-            (_get_EDSCR_Type_SDD (Exception.edscrB u.regs) == 1#1))) : Bool) then
-          __IMPDEF_boolean "EL3 trap priority when SDD == '1'"
-        else pure false) && (_get_CPTR_EL3_Type_TFP (Register.CPTR_EL3.get u.regs) == 1#1))) :
-      SailM Bool) u = .ok false u := by
-    simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, halted_false_of_execInvW hI,
-      Bool.false_eq_true, ↓reduceIte, Bool.false_and]
-  refine stepOK_bind_ok hW14 ?_
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  have hC1 : ∃ b, ((do
-      pure ((← do
-        let w__18 ← ((do
-          if (← EL2Enabled ()) then
-            (do
-              let w__16 ← readReg Register.HCR_EL2
-              let w__17 ← readReg Register.HCR_EL2
-              pure (((_get_HCR_EL2_Type_E2H w__16 +++ _get_HCR_EL2_Type_TGE w__17) == 0b11#2) :
-                Bool))
-          else pure false) : SailM Bool)
-        pure (!w__18)) && (_get_CPACR_EL1_Type_FPEN (Register.CPACR_EL1.get u.regs) != 0b11#2))) :
-      SailM Bool) u = .ok b s1 := by
-    simp only [Bind.bind, EStateM.bind, pure, EStateM.pure, hE1]
-    cases SimdAccess.el2At u.regs <;>
-      simp only [Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind,
-        PreSail.readReg_apply, pure, EStateM.pure]
-    · exact ⟨_, rfl⟩
-    · exact ⟨_, rfl⟩
-  obtain ⟨b1, hb1⟩ := hC1
-  refine stepOK_bind_ok hb1 ?_
-  cases b1
-  · simp only [Bool.false_eq_true, ↓reduceIte]
-    refine fpStep2_stepOK hTrap07 hI1 _ _ fun s2 hI2 hr2 => ?_
-    refine fpStepEl2Cond_stepOK hTrap07 hI2 _ _ _ fun s3 hI3 hr3 => ?_
-    refine fpStepEl2Cond_stepOK hTrap07 hI3 _ _ _ fun s4 hI4 hr4 => ?_
-    have hEq4 : s4.regs = u.regs := hr4.trans (hr3.trans (hr2.trans hr1))
-    rw [← hEq4]
-    exact fpStep5_stepOK hEl3 hI4 _ pass hPass
-  · simp only [↓reduceIte]
-    exact fpStep1Trap_stepOK hTrap07 hI1 _
-
+  exact FpSteps.fpGateRaw_stepOK hTrap07 hEl3 hI pass hPass
 
 private theorem get_fpcr_ok (v : BitVec 64) (s : State) :
     ∃ w, __get_FPCR v s = .ok w s := by
-  unfold __get_FPCR
-  simp only [fpRaz, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-    Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
-  exact ⟨_, rfl⟩
+  exact FpSteps.get_fpcr_ok v s
 
 private theorem write_fpcr_k [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (f : BitVec 64 → BitVec 64) (k : Unit → SailM Unit) (hI : ExecW sX u)
     (hk : ∀ u', ExecW sX u' → ∃ u2, k () u' = .ok () u2 ∧ ExecW sX u2) :
     ∃ u2, (readReg Register.FPCR >>= fun w => writeReg Register.FPCR (f w) >>= k) u = .ok () u2 ∧
       ExecW sX u2 := by
-  obtain ⟨u2, h2, hI2⟩ := hk
-    { u with regs := Register.FPCR.set (f (Register.FPCR.get u.regs)) u.regs }
-    (execW_set_fpcr _ hI)
-  refine ⟨u2, ?_, hI2⟩
-  simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply, PreSail.writeReg_apply, h2]
+  exact FpSteps.write_fpcr_k f k hI hk
 
 private theorem write_fpcr_last [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (f : BitVec 64 → BitVec 64) (hI : ExecW sX u) :
     ∃ u', (readReg Register.FPCR >>= fun w => writeReg Register.FPCR (f w)) u = .ok () u' ∧
       ExecW sX u' := by
-  refine ⟨{ u with regs := Register.FPCR.set (f (Register.FPCR.get u.regs)) u.regs }, ?_,
-    execW_set_fpcr _ hI⟩
-  simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply, PreSail.writeReg_apply]
+  exact FpSteps.write_fpcr_last f hI
 
 private theorem set_fpcr_execW [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (v : BitVec 64) (hI : ExecW sX u) :
     ∃ u', __set_FPCR v u = .ok () u' ∧ ExecW sX u' := by
-  unfold __set_FPCR
-  simp only [fpRaz, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-    Bool.not_true, Bool.not_false, ↓reduceIte, bind_assoc]
-  refine write_fpcr_k _ _ hI fun _ h1 => ?_
-  refine write_fpcr_k _ _ h1 fun _ h2 => ?_
-  refine write_fpcr_k _ _ h2 fun _ h3 => ?_
-  refine write_fpcr_k _ _ h3 fun _ h4 => ?_
-  refine write_fpcr_k _ _ h4 fun _ h5 => ?_
-  refine write_fpcr_k _ _ h5 fun _ h6 => ?_
-  refine write_fpcr_k _ _ h6 fun _ h7 => ?_
-  refine write_fpcr_k _ _ h7 fun _ h8 => ?_
-  refine write_fpcr_k _ _ h8 fun _ h9 => ?_
-  refine write_fpcr_k _ _ h9 fun _ h10 => ?_
-  refine write_fpcr_k _ _ h10 fun _ h11 => ?_
-  exact write_fpcr_last _ h11
-
-/-! ## 4 FP Operations: `FPCR` / `FPSR` read and write -/
+  exact FpSteps.set_fpcr_execW v hI
 
 private theorem userSysRead_fpcr_step [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
     (hI : ExecInvW W sX u) (t : BitVec 5) :
     StepOK (ExecW sX) Iw E ((Call.userSys (.read .fpcr t)).run u) := by
-  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
-  have hChk := IsaWitness.Std.SysTable.checkSystemAccess_off 3#2 3#3 4#4 4#4 0#3 t 1#1 u hNoTme
-  change StepOK (ExecW sX) Iw E
-    ((AArch64_CheckSystemAccess 3#2 3#3 4#4 4#4 0#3 t 1#1 >>= fun _ =>
-      AArch64_SysRegRead 3 3 4 4 0 t.toNat) u)
-  simp only [Bind.bind, EStateM.bind, hChk]
-  rw [IsaWitness.Std.SysTable.Wrappers.fpcr_read t, IsaWitness.Std.SysTable.rawRead_run]
-  let v := skipState [2895, 2896] u
-  have hIv : ExecInvW W sX v := execInvW_of_same hI (skipState_same _ u).1
-    (skipState_same _ u).2.1 (skipState_same _ u).2.2.1
-  have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
-  have hel0v : v.regs.PSTATE.EL = EL0 := hIv.1.1.1.1.user.el0
-  rw [hel0]
-  refine bind_currentELTail_stepOK 3 3 4 4 0 t _ ?_
-  change StepOK (ExecW sX) Iw E
-    (FPCR_SysRegRead_48b824e8174adfc0 EL0 3#2 3#3 4#4 0#3 4#4 t.toNat v)
-  rw [IsaWitness.Std.SysTable.fpcrRead_gate EL0 t v hel0v]
-  refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
-  simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply]
-  obtain ⟨fv, hGet⟩ := get_fpcr_ok (Register.FPCR.get w.regs) w
-  simp only [hGet]
-  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t fv hIw.1.1
-  rw [hSet]; exact hIw'
+  exact FpSteps.userSysRead_fpcr_step hTrap07 hEl3 hI t
 
 private theorem userSysRead_fpsr_step [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
     (hI : ExecInvW W sX u) (t : BitVec 5) :
     StepOK (ExecW sX) Iw E ((Call.userSys (.read .fpsr t)).run u) := by
-  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
-  have hChk := IsaWitness.Std.SysTable.checkSystemAccess_off 3#2 3#3 4#4 4#4 1#3 t 1#1 u hNoTme
-  change StepOK (ExecW sX) Iw E
-    ((AArch64_CheckSystemAccess 3#2 3#3 4#4 4#4 1#3 t 1#1 >>= fun _ =>
-      AArch64_SysRegRead 3 3 4 4 1 t.toNat) u)
-  simp only [Bind.bind, EStateM.bind, hChk]
-  rw [IsaWitness.Std.SysTable.Wrappers.fpsr_read t, IsaWitness.Std.SysTable.rawRead_run]
-  let v := skipState [2895, 2896] u
-  have hIv : ExecInvW W sX v := execInvW_of_same hI (skipState_same _ u).1
-    (skipState_same _ u).2.1 (skipState_same _ u).2.2.1
-  have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
-  have hel0v : v.regs.PSTATE.EL = EL0 := hIv.1.1.1.1.user.el0
-  rw [hel0]
-  refine bind_currentELTail_stepOK 3 3 4 4 1 t _ ?_
-  change StepOK (ExecW sX) Iw E
-    (FPSR_SysRegRead_f0c8f9b942affbc0 EL0 3#2 3#3 4#4 1#3 4#4 t.toNat v)
-  rw [IsaWitness.Std.SysTable.fpsrRead_gate EL0 t v hel0v]
-  refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
-  simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply]
-  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t _ hIw.1.1
-  rw [hSet]; exact hIw'
+  exact FpSteps.userSysRead_fpsr_step hTrap07 hEl3 hI t
 
 private theorem userSysWrite_fpcr_step [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
     (hI : ExecInvW W sX u) (t : BitVec 5) :
     StepOK (ExecW sX) Iw E ((Call.userSys (.write .fpcr t)).run u) := by
-  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
-  have hChk := IsaWitness.Std.SysTable.checkSystemAccess_off 3#2 3#3 4#4 4#4 0#3 t 0#1 u hNoTme
-  change StepOK (ExecW sX) Iw E
-    ((AArch64_CheckSystemAccess 3#2 3#3 4#4 4#4 0#3 t 0#1 >>= fun _ =>
-      AArch64_SysRegWrite 3 3 4 4 0 t.toNat) u)
-  simp only [Bind.bind, EStateM.bind, hChk]
-  rw [IsaWitness.Std.SysTable.Wrappers.fpcr_write t]
-  have hUserB : Debug.UserCtx (bumpState 2897 u) :=
-    (execInvW_of_same (v := bumpState 2897 u) hI rfl rfl rfl).1.1.1.1.user
-  obtain ⟨mask, hMask⟩ := IsaWitness.Std.SysTable.pmuMask_run (bumpState 2897 u)
-    hUserB.el0 hUserB.aarch64 hUserB.noAArch32Above hUserB.aa64el0 hUserB.pmuCounters
-  rw [IsaWitness.Std.SysTable.rawWrite_run t _ u _ mask hMask]
-  let v := skipState ([2897] ++ SysTable.pmuMaskSites (bumpState 2897 u).regs ++ [2898, 2899]) u
-  have hIv : ExecInvW W sX v := execInvW_of_same hI (skipState_same _ u).1
-    (skipState_same _ u).2.1 (skipState_same _ u).2.2.1
-  have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
-  have hel0v : v.regs.PSTATE.EL = EL0 := hIv.1.1.1.1.user.el0
-  rw [hel0]
-  change StepOK (ExecW sX) Iw E
-    (FPCR_SysRegWrite_b4b7f4f4f63e39e4 EL0 3#2 3#3 4#4 0#3 4#4 t.toNat v)
-  rw [IsaWitness.Std.SysTable.fpcrWrite_gate EL0 t v hel0v]
-  refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
-  simp only [Bind.bind, EStateM.bind, IsaWitness.Std.Regs.x_read64_total_spec t.toNat w t.isLt]
-  obtain ⟨w', hSet, hIw'⟩ := set_fpcr_execW _ hIw.1.1
-  rw [hSet]; exact hIw'
+  exact FpSteps.userSysWrite_fpcr_step hTrap07 hEl3 hI t
 
 private theorem userSysWrite_fpsr_step [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
     (hI : ExecInvW W sX u) (t : BitVec 5) :
     StepOK (ExecW sX) Iw E ((Call.userSys (.write .fpsr t)).run u) := by
-  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
-  have hChk := IsaWitness.Std.SysTable.checkSystemAccess_off 3#2 3#3 4#4 4#4 1#3 t 0#1 u hNoTme
-  change StepOK (ExecW sX) Iw E
-    ((AArch64_CheckSystemAccess 3#2 3#3 4#4 4#4 1#3 t 0#1 >>= fun _ =>
-      AArch64_SysRegWrite 3 3 4 4 1 t.toNat) u)
-  simp only [Bind.bind, EStateM.bind, hChk]
-  rw [IsaWitness.Std.SysTable.Wrappers.fpsr_write t]
-  have hUserB : Debug.UserCtx (bumpState 2897 u) :=
-    (execInvW_of_same (v := bumpState 2897 u) hI rfl rfl rfl).1.1.1.1.user
-  obtain ⟨mask, hMask⟩ := IsaWitness.Std.SysTable.pmuMask_run (bumpState 2897 u)
-    hUserB.el0 hUserB.aarch64 hUserB.noAArch32Above hUserB.aa64el0 hUserB.pmuCounters
-  rw [IsaWitness.Std.SysTable.rawWrite_run t _ u _ mask hMask]
-  let v := skipState ([2897] ++ SysTable.pmuMaskSites (bumpState 2897 u).regs ++ [2898, 2899]) u
-  have hIv : ExecInvW W sX v := execInvW_of_same hI (skipState_same _ u).1
-    (skipState_same _ u).2.1 (skipState_same _ u).2.2.1
-  have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
-  have hel0v : v.regs.PSTATE.EL = EL0 := hIv.1.1.1.1.user.el0
-  rw [hel0]
-  change StepOK (ExecW sX) Iw E
-    (FPSR_SysRegWrite_d0a803d1b7d0c76d EL0 3#2 3#3 4#4 1#3 4#4 t.toNat v)
-  rw [IsaWitness.Std.SysTable.fpsrWrite_gate EL0 t v hel0v]
-  refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
-  simp only [Bind.bind, EStateM.bind, IsaWitness.Std.Regs.x_read64_total_spec t.toNat w t.isLt,
-    PreSail.writeReg_apply]
-  exact execW_set_fpsr _ hIw.1.1
-
-
+  exact FpSteps.userSysWrite_fpsr_step hTrap07 hEl3 hI t
 
 private def rmteP_el3 (s : State) := (s.regs, s.mem, s.tags, s.events)
 

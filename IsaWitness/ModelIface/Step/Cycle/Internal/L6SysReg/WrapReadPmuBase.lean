@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.Replay
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6SysReg.WrapWriteKit
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.UnallocatedSystemWrite
@@ -417,55 +418,70 @@ theorem noOk_bind_feature_cases {W : Footprint} {sX : State} {E : State → Prop
   | true => exact noOk_bind_feature f k (by rw [h]; exact ht h)
   | false => exact noOk_bind_feature f k (by rw [h]; exact hf h)
 
-macro "proj_pmev_read_noOk" ctx:ident hTrap:ident hfn:ident : tactic => `(tactic| (
+macro "proj_pmev_read_noOk" ctx:ident hTrap:ident hfn:ident : tactic => do
+  -- Counter reads and type/filter reads have different control flow.
+  -- Each path records the corresponding rec_repeat indices for the rule table below.
+  let counter := hfn.getId.eraseMacroScopes.getString!.startsWith "PMEVCNTR_"
+  let digits (xs : Array Nat) : Array (Lean.TSyntax `num) :=
+    xs.map fun i => Lean.Syntax.mkNumLit (toString i)
+  let path0 := digits (if counter then
+    #[2, 4, 6, 6, 6, 6, 6, 0, 5, 11, 0, 1, 0, 1, 12, 0, 1, 1, 9, 0, 13]
+    else #[2, 4, 6, 3, 6, 6, 6, 6, 0, 5, 11, 0, 1, 0, 1, 12, 0, 1, 1, 9, 0, 13])
+  let path1 := digits (if counter then
+    #[5, 0, 0, 2, 0, 2, 0, 2, 1, 5, 1, 4, 0, 3, 1, 6]
+    else #[5, 0, 0, 2, 0, 2, 1, 5, 1, 4, 0, 3, 1, 6])
+  let path2 := digits (if counter then
+    #[8, 0, 1, 8, 0, 2, 0, 1, 9, 0, 3, 0, 3, 1, 5, 0, 4, 1, 11]
+    else #[8, 0, 1, 8, 0, 2, 0, 1, 1, 10, 0, 4, 1, 11])
+  `(tactic| (
   refine gtNoOk_of_at fun s0 _ => ?_
   unfold $hfn
   have hEL0 : (EL0 == EL0) = true := by decide
   have h000 : (0#1 +++ (0#1 +++ 0#1) == 0b000#3) = true := by decide
   have h00 : (0#1 +++ 0#1 == 0b00#2) = true := by decide
   have h01 : (0#1 == 0#1) = true := by decide
-  repeat (first
-    | (with_reducible apply noOk_bind_assoc)
-    | (with_reducible apply noOk_bind_pure)
-    | ((with_reducible apply noOk_bind_readPSTATE); intro _ hEL; try simp only [hEL, hEL0,
-      ↓reduceIte])
-    | ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
-      [hen, her, huen, h000, h00, h01, ↓reduceIte])
-    | ((with_reducible apply noOk_bind_ps ps_edscr_read); intro _)
-    | (with_reducible apply noOk_bind_halted)
-    | ((with_reducible apply noOk_bind_ps (ps_readReg _)); intro _)
-    | (with_reducible apply noOk_ite_true rfl)
-    | (with_reducible apply noOk_ite_false rfl)
-    | (with_reducible apply noOk_ite_false (Bool.false_and _))
-    | (with_reducible apply noOk_bind_ite_true rfl)
-    | (with_reducible apply noOk_bind_ite_false rfl)
-    | (with_reducible apply noOk_bind_ite_false (Bool.false_and _)))
+  replay_first #[$path0,*] [
+    (with_reducible apply noOk_bind_assoc),
+    (with_reducible apply noOk_bind_pure),
+    ((with_reducible apply noOk_bind_readPSTATE); intro _ hEL; try simp only [hEL, hEL0,
+      ↓reduceIte]),
+    ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
+      [hen, her, huen, h000, h00, h01, ↓reduceIte]),
+    ((with_reducible apply noOk_bind_ps ps_edscr_read); intro _),
+    (with_reducible apply noOk_bind_halted),
+    ((with_reducible apply noOk_bind_ps (ps_readReg _)); intro _),
+    (with_reducible apply noOk_ite_true rfl),
+    (with_reducible apply noOk_ite_false rfl),
+    (with_reducible apply noOk_ite_false (Bool.false_and _)),
+    (with_reducible apply noOk_bind_ite_true rfl),
+    (with_reducible apply noOk_bind_ite_false rfl),
+    (with_reducible apply noOk_bind_ite_false (Bool.false_and _))]
   with_reducible apply noOk_bind_feature_cases
   · intro hft
-    repeat (first
-      | (with_reducible apply noOk_bind_assoc)
-      | (with_reducible apply noOk_bind_pure)
-      | ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
-        [hen, her, huen, h000, h00, h01, ↓reduceIte])
-      | ((with_reducible apply noOk_bind_el2Enabled); intro b hb)
-      | (with_reducible apply noOk_ite_true rfl)
-      | (with_reducible apply noOk_bind_ite_true rfl)
-      | exact noOk_trap_el2_or_el1 $hTrap _ ‹_› _)
+    replay_first #[$path1,*] [
+      (with_reducible apply noOk_bind_assoc),
+      (with_reducible apply noOk_bind_pure),
+      ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
+        [hen, her, huen, h000, h00, h01, ↓reduceIte]),
+      ((with_reducible apply noOk_bind_el2Enabled); intro b hb),
+      (with_reducible apply noOk_ite_true rfl),
+      (with_reducible apply noOk_bind_ite_true rfl),
+      exact noOk_trap_el2_or_el1 $hTrap _ ‹_› _]
   · intro hff
-    repeat (first
-      | (with_reducible apply noOk_bind_assoc)
-      | (with_reducible apply noOk_bind_pure)
-      | ((with_reducible apply noOk_bind_feature); rw [hff])
-      | ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
-        [hen, her, huen, h000, h00, h01, ↓reduceIte])
-      | ((with_reducible apply noOk_bind_el2Enabled); intro b hb)
-      | (with_reducible apply noOk_ite_true rfl)
-      | (with_reducible apply noOk_ite_false rfl)
-      | (with_reducible apply noOk_bind_ite_true rfl)
-      | (with_reducible apply noOk_bind_ite_false rfl)
-      | (with_reducible apply noOk_bind_ite_true Bool.not_false)
-      | (with_reducible apply noOk_ite_true (show (!false && true) = true by decide))
-      | exact noOk_trap_el2_or_el1 $hTrap _ ‹_› _)))
+    replay_first #[$path2,*] [
+      (with_reducible apply noOk_bind_assoc),
+      (with_reducible apply noOk_bind_pure),
+      ((with_reducible apply noOk_bind_feature); rw [hff]),
+      ((with_reducible apply noOk_bind_readPMUSERENR $ctx); intro _ hen her huen; try simp only
+        [hen, her, huen, h000, h00, h01, ↓reduceIte]),
+      ((with_reducible apply noOk_bind_el2Enabled); intro b hb),
+      (with_reducible apply noOk_ite_true rfl),
+      (with_reducible apply noOk_ite_false rfl),
+      (with_reducible apply noOk_bind_ite_true rfl),
+      (with_reducible apply noOk_bind_ite_false rfl),
+      (with_reducible apply noOk_bind_ite_true Bool.not_false),
+      (with_reducible apply noOk_ite_true (show (!false && true) = true by decide)),
+      exact noOk_trap_el2_or_el1 $hTrap _ ‹_› _]))
 
 theorem noOk_bind_readReg_at {W : Footprint} {sX : State} {E : State → Prop} {r0 : Regs}
     {α : Type} (r : RegisterRef Regs α) (k : α → SailM Unit)

@@ -17,7 +17,7 @@ namespace IsaWitness.Std.UserView
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.readCfg_occ" in
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.memRead2_readCfg" in
 source_success_projection_frame memReadP_readCfg :
   (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair : Bool) =>
       Mem_read__1 va size acc ispair)

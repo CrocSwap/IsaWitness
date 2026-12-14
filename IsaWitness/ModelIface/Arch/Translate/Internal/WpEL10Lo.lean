@@ -26,10 +26,7 @@ theorem WpEL10Lo_det (va : BitVec 64) (s0 : State) (tg : TGx)
     (hHas : EvalTo (AArch64_HaveS1TG tg) s0 true) :
     DetH (AArch64_GetS1TTWParams .Regime_EL10 .SS_NonSecure va)
       (AArch64_GetS1TTWParams .Regime_EL10 .SS_NonSecure va) s0 (fun a b => wpProj a = wpProj b) :=
-          by
-  unfold decodeTG0 at hdec
-  split at hdec <;> (try simp only [Option.some.injEq, reduceCtorEq] at hdec) <;> subst hdec
-  all_goals
+        by
     unfold AArch64_GetS1TTWParams
     refine DetH.bind (Q := fun _ _ => True) ?_ (fun _ _ _ => ?_)
     · det_tac
@@ -45,7 +42,11 @@ theorem WpEL10Lo_det (va : BitVec 64) (s0 : State) (tg : TGx)
       refine DetH.bind (Q := fun a b => a.d128 = b.d128 ∧ a.e0pd = b.e0pd ∧ a.hpd = b.hpd ∧
           a.mtx = b.mtx ∧ a.tbi = b.tbi ∧ a.tbid = b.tbid ∧ a.tgx = b.tgx ∧
           a.txsz = b.txsz) ?_ (fun v3 v3' h3 => ?_)
-      · (try simp only [← e2_d128]) <;> det_tac <;> (try simp only [← e2_d128, and_self])
+      · -- Only the granule selection depends on the concrete decode.
+        unfold decodeTG0 at hdec
+        split at hdec <;> (try simp only [Option.some.injEq, reduceCtorEq] at hdec) <;> subst hdec
+        all_goals
+          (try simp only [← e2_d128]) <;> det_tac <;> (try simp only [← e2_d128, and_self])
       obtain ⟨e3_d128, e3_e0pd, e3_hpd, e3_mtx, e3_tbi, e3_tbid, e3_tgx, e3_txsz⟩ := h3
       refine DetH.bind (Q := Eq) ?_ (fun v4 v4' h4 => ?_)
       · (try simp only [← e3_d128, ← e3_e0pd, ← e3_hpd, ← e3_mtx, ← e3_tbi, ← e3_tbid, ← e3_tgx,

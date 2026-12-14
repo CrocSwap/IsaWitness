@@ -16,7 +16,9 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000
 
 set_option isawitness.sourceFrame.projectionFacts
-  "IsaWitness.ModelIface.Core.P.MemCallAcc.bigEndCfg_occ" in
+  "IsaWitness.ModelIface.Core.P.MemCallAcc.bigEndCfg_occ,\
+  IsaWitness.ModelIface.Core.P.MemCallAcc.abort_bigEndCfg,\
+  IsaWitness.ModelIface.Core.P.MemCallAcc.translate_bigEndCfg" in
 source_success_projection_frame setExcl_bigEndCfg :
   (fun (va : BitVec 64) (size : Int) =>
     AArch64_SetExclusiveMonitors va size) using bigEndCfg

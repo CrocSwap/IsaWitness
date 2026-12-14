@@ -2,6 +2,10 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.FailTx
+import
+  IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException.Edscr
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared
@@ -37,7 +41,9 @@ set_option isawitness.sourceFrame.projectionFacts
     s.Std.Mem.CallFootprintCore.writeReg_SP_EL3,IsaWitness.Std.Mem.CallFootprintCore.writeReg_TSTA\
     TE,IsaWitness.Std.Mem.CallFootprintCore.writeReg_FFR,IsaWitness.Std.Mem.CallFootprintCore.writ\
     eReg_PC,IsaWitness.Std.Mem.CallFootprintCore.writeReg_ZA,IsaWitness.Std.Mem.CallFootprintCore.\
-    writeReg_BranchTaken" in
+    writeReg_BranchTaken,\
+    IsaWitness.Std.Mem.CallFootprintExtraFrames.failTransaction_outside,\
+    IsaWitness.Std.Mem.CallFootprintExtraFrames.updateEDSCRFields_outside" in
 source_projection_frame checkExceptionCatch_outside :
   (fun (b : Bool) => CheckExceptionCatch b) using memOutside
 

@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.SysReg.SegWriteKit
 import IsaWitness.ModelIface.Step.Cycle.Internal.SysReg.Tactic
 import Lean
+import IsaWitness.ModelIface.Core.Tools.Replay
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -511,82 +512,115 @@ theorem unalloc_sysReg_gt {W : Footprint} {sX : State} {E : State → Prop}
       (Sail.BitVec.castWidth (m := 4) (BitVec.slice crn 0 4) == 0b1011#4 ||
       Sail.BitVec.castWidth (m := 4) (BitVec.slice crn 0 4) == 0b1111#4)) = false := by
     simpa [BitVec.slice, Sail.BitVec.castWidth] using himp
-  repeat (first
-    | with_reducible exact gtme_throw_undef
-    | with_reducible exact gtme_pure
-    | with_reducible exact psOrGTME_pure
-    | with_reducible exact psOrGTME_throw_undef
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL1 _ (Or.inl rfl) hec24))
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL1 _ (Or.inl rfl) (hecIte _)))
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
-      assumption⟩)) hec24))
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
-      assumption⟩)) (hecIte _)))
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) hec24))
-    | (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) (hecIte
-      _)))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL1 _ (Or.inl rfl) hec24))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL1 _ (Or.inl rfl) (hecIte _)))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
-      assumption⟩)) hec24))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
-      assumption⟩)) (hecIte _)))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) hec24))
-    | (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) (hecIte
-      _)))
-    | (with_reducible apply gtme_bind_assoc)
-    | (with_reducible apply gtme_bind_pure)
-    | (guard_bind_have; with_reducible apply gtme_bind_have)
-    | (with_reducible apply psOrGTME_bind_assoc)
-    | (with_reducible apply psOrGTME_bind_pure)
-    | (guard_bind_have; with_reducible apply psOrGTME_bind_have)
-    | (guard_head_have; with_reducible apply psOrGTME_have)
-    | ((with_reducible apply gtme_bind_readPSTATE); intro _ hEL;
+  -- Replay the successful branches of the head-only search in depth-first order.
+  replay_first #[
+    16, 29, 30, 16, 23, 16, 17, 16, 17, 41, 16, 17, 41, 17, 41, 17, 16, 23, 16, 17, 41, 16,
+    16, 23, 16, 17, 41, 16, 23, 17, 17, 42, 32, 42, 16, 23, 16, 16, 25, 16, 16, 34, 17, 41,
+    16, 36, 17, 41, 13, 11, 17, 41, 11, 41, 16, 17, 41, 17, 41, 11, 16, 33, 41, 16, 16, 23,
+    17, 17, 42, 16, 16, 26, 16, 17, 41, 17, 41, 16, 16, 26, 16, 36, 17, 41, 12, 17, 16, 23,
+    16, 17, 41, 16, 17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16, 35, 16, 16, 23, 16,
+    17, 17, 41, 12, 17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 17, 41, 16,
+    17, 16, 17, 17, 42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42,
+    0, 41, 17, 41, 17, 16, 23, 16, 17, 41, 16, 17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17,
+    42, 16, 35, 16, 16, 23, 16, 17, 17, 41, 12, 17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17,
+    42, 42, 0, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41,
+    16, 17, 16, 17, 17, 42, 42, 0, 16, 17, 41, 16, 36, 17, 41, 16, 16, 16, 25, 16, 36, 17,
+    41, 12, 10, 41, 17, 41, 10, 16, 16, 26, 16, 36, 17, 41, 12, 17, 16, 23, 16, 17, 41, 16,
+    17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16, 35, 16, 16, 23, 16, 17, 17, 41, 12,
+    17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 17, 41, 16, 17, 16, 17, 17,
+    42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 41, 17, 41,
+    17, 16, 23, 16, 17, 41, 16, 17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16, 35, 16,
+    16, 23, 16, 17, 17, 41, 12, 17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16,
+    17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17, 16, 17,
+    17, 42, 42, 0, 17, 41, 16, 16, 26, 16, 36, 17, 41, 12, 17, 16, 23, 16, 17, 41, 16, 17,
+    41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16, 35, 16, 16, 23, 16, 17, 17, 41, 12, 17,
+    42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 17, 41, 16, 17, 16, 17, 17, 42,
+    42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 41, 17, 41, 17,
+    16, 23, 16, 17, 41, 16, 17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16, 35, 16, 16,
+    23, 16, 17, 17, 41, 12, 17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 17,
+    41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17, 16, 17, 17,
+    42, 42, 0, 16, 23, 16, 17, 41, 16, 17, 41, 16, 25, 16, 16, 36, 17, 16, 17, 17, 42, 16,
+    35, 16, 16, 23, 16, 17, 17, 41, 12, 17, 42, 0, 42, 0, 41, 16, 17, 16, 17, 17, 42, 42,
+    0, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 16, 23, 17, 41, 16, 17, 41, 16, 17,
+    16, 17, 17, 42, 42, 0, 16, 17, 17, 42, 16, 23, 16, 17, 41, 16, 17, 41, 16, 25, 16, 16,
+    36, 17, 16, 17, 17, 42, 16, 35, 16, 16, 23, 16, 17, 17, 41, 12, 17, 42, 0, 42, 0, 41,
+    16, 17, 16, 17, 17, 42, 42, 0, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0, 16, 16, 23,
+    17, 41, 16, 17, 41, 16, 17, 16, 17, 17, 42, 42, 0] [
+    with_reducible exact gtme_throw_undef,
+    with_reducible exact gtme_pure,
+    with_reducible exact psOrGTME_pure,
+    with_reducible exact psOrGTME_throw_undef,
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL1 _ (Or.inl rfl) hec24)),
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL1 _ (Or.inl rfl) (hecIte _))),
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
+      assumption⟩)) hec24)),
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
+      assumption⟩)) (hecIte _))),
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) hec24)),
+    (guard_trap; with_reducible exact (psOrGTME_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) (hecIte
+      _))),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL1 _ (Or.inl rfl) hec24)),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL1 _ (Or.inl rfl) (hecIte _))),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
+      assumption⟩)) hec24)),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL2 _ (Or.inr (Or.inl ⟨rfl, by
+      assumption⟩)) (hecIte _))),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) hec24)),
+    (guard_trap; with_reducible apply (gtme_bind_trap hTrap EL3 _ (Or.inr (Or.inr rfl)) (hecIte
+      _))),
+    (with_reducible apply gtme_bind_assoc),
+    (with_reducible apply gtme_bind_pure),
+    (guard_bind_have; with_reducible apply gtme_bind_have),
+    (with_reducible apply psOrGTME_bind_assoc),
+    (with_reducible apply psOrGTME_bind_pure),
+    (guard_bind_have; with_reducible apply psOrGTME_bind_have),
+    (guard_head_have; with_reducible apply psOrGTME_have),
+    ((with_reducible apply gtme_bind_readPSTATE); intro _ hEL;
         simp only [hEL, hel1, hel2, hel3,
           Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
-          Bool.false_eq_true, ↓reduceIte, beq_self_eq_true, Bool.true_and, Bool.and_true])
-    | ((with_reducible apply psOrGTME_bind_readPSTATE); intro _ hEL;
+          Bool.false_eq_true, ↓reduceIte, beq_self_eq_true, Bool.true_and, Bool.and_true]),
+    ((with_reducible apply psOrGTME_bind_readPSTATE); intro _ hEL;
         simp only [hEL, hel1, hel2, hel3,
           Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
-          Bool.false_eq_true, ↓reduceIte, beq_self_eq_true, Bool.true_and, Bool.and_true])
-    | ((with_reducible apply gtme_bind_el2Enabled); (intro _; try simp only [Bool.true_eq_true,
-      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte])
-    | ((with_reducible apply gtme_bind_isInHost); (intro _; try simp only [Bool.true_eq_true,
-      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte])
-    | ((with_reducible apply psOrGTME_bind_el2Enabled); (intro _; try simp only [Bool.true_eq_true,
-      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte])
-    | ((with_reducible apply psOrGTME_bind_isInHost); (intro _; try simp only [Bool.true_eq_true,
-      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte])
-    | (with_reducible refine gtme_bind_ps (psME_lift (ps_occLabel _)) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift (ps_undef_bool _)) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift ps_haveFGTExt) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift ps_haveIDSExt) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift ps_haveFeatTIDCP1) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift (ps_elUsingAArch32 EL2 (by decide))) fun _ =>
-      ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift ps_impdef_rcs) fun _ => ?_)
-    | (with_reducible refine gtme_bind_ps (psME_lift (ps_readReg _)) fun _ => ?_)
-    | (with_reducible refine psOrGTME_bind_ps (psME_lift (ps_elUsingAArch32 EL2 (by decide))) fun _
-      => ?_)
-    | (with_reducible refine psOrGTME_bind_ps (psME_lift ps_impdef_rcs) fun _ => ?_)
-    | (with_reducible refine psOrGTME_bind_ps (psME_lift (ps_readReg _)) fun _ => ?_)
-    | (guard_head_have; (with_reducible apply gtme_have_seq); intro _)
-    | (with_reducible apply gtme_bind_ite <;>
+          Bool.false_eq_true, ↓reduceIte, beq_self_eq_true, Bool.true_and, Bool.and_true]),
+    ((with_reducible apply gtme_bind_el2Enabled); (intro _; try simp only [Bool.true_eq_true,
+      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte]),
+    ((with_reducible apply gtme_bind_isInHost); (intro _; try simp only [Bool.true_eq_true,
+      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte]),
+    ((with_reducible apply psOrGTME_bind_el2Enabled); (intro _; try simp only [Bool.true_eq_true,
+      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte]),
+    ((with_reducible apply psOrGTME_bind_isInHost); (intro _; try simp only [Bool.true_eq_true,
+      Bool.not_true, ↓reduceIte]); try simp only [Bool.false_eq_true, Bool.not_false, ↓reduceIte]),
+    (with_reducible refine gtme_bind_ps (psME_lift (ps_occLabel _)) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift (ps_undef_bool _)) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift ps_haveFGTExt) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift ps_haveIDSExt) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift ps_haveFeatTIDCP1) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift (ps_elUsingAArch32 EL2 (by decide))) fun _ =>
+      ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift ps_impdef_rcs) fun _ => ?_),
+    (with_reducible refine gtme_bind_ps (psME_lift (ps_readReg _)) fun _ => ?_),
+    (with_reducible refine psOrGTME_bind_ps (psME_lift (ps_elUsingAArch32 EL2 (by decide))) fun _
+      => ?_),
+    (with_reducible refine psOrGTME_bind_ps (psME_lift ps_impdef_rcs) fun _ => ?_),
+    (with_reducible refine psOrGTME_bind_ps (psME_lift (ps_readReg _)) fun _ => ?_),
+    (guard_head_have; (with_reducible apply gtme_have_seq); intro _),
+    (with_reducible apply gtme_bind_ite <;>
         (intro hc; try (simp only [Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
           Bool.false_eq_true, Bool.not_true, hslice] at hc; done); try simp only [Bool.false_and,
-          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice]))
-    | (with_reducible apply gtme_ite_h <;>
+          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice])),
+    (with_reducible apply gtme_ite_h <;>
         (intro hc; try (simp only [Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
           Bool.false_eq_true, Bool.not_true, hslice] at hc; done); try simp only [Bool.false_and,
-          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice]))
-    | (with_reducible apply psOrGTME_bind_ite <;>
+          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice])),
+    (with_reducible apply psOrGTME_bind_ite <;>
         (intro hc; try (simp only [Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
           Bool.false_eq_true, Bool.not_true, hslice] at hc; done); try simp only [Bool.false_and,
-          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice]))
-    | (with_reducible apply psOrGTME_ite_h <;>
+          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice])),
+    (with_reducible apply psOrGTME_ite_h <;>
         (intro hc; try (simp only [Bool.false_and, Bool.and_false, Bool.false_or, Bool.or_false,
           Bool.false_eq_true, Bool.not_true, hslice] at hc; done); try simp only [Bool.false_and,
-          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice]))
-    | (simp only [Bool.false_eq_true, ↓reduceIte, hslice]))
+          Bool.and_false, Bool.false_eq_true, ↓reduceIte, hslice])),
+    (simp only [Bool.false_eq_true, ↓reduceIte, hslice])]
 
 end IsaWitness.ModelIface.Step.SysReg

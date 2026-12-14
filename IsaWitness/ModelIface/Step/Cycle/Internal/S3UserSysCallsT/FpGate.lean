@@ -39,20 +39,22 @@ abbrev FpEl3OK (W : Footprint) (sX : State) (E : State → Prop) : Prop :=
     ∃ final, AArch64_SystemAccessTrap 3#2 7 v =
       .error (.User (.Error_ExceptionTaken ())) final ∧ E final
 
-private theorem halted_false_of_execInvW [IsaWitness.ModelIface.Step.StepFacts]
+namespace FpSteps
+
+theorem halted_false_of_execInvW [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
     Halted () u = .ok false u := by
   rw [IsaWitness.Std.halted_run u, IsaWitness.Std.UserView.haltedAt_of_off hI.1.1.1.1.off]
 
-private theorem trap07_stepOK {W : Footprint} {sX v : State} {E : State → Prop}
+theorem trap07_stepOK {W : Footprint} {sX v : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hIv : ExecInvW W sX v) (target : BitVec 2) (ec : Int)
     (hec : ec = 0 ∨ ec = 7)
     (hT : target = 1#2 ∨ (target = 2#2 ∧ SimdAccess.el2At sX.regs = true)) :
-    StepOK (ExecW sX) (ExecW sX) E (AArch64_SystemAccessTrap target ec v) := by
+    StepOK (ExecW sX) Iw E (AArch64_SystemAccessTrap target ec v) := by
   obtain ⟨final, hRun, hE⟩ := hTrap07 v target ec hIv hec hT
   rw [hRun]; exact ⟨by decide, by simpa [IsExceptionTaken] using hE⟩
 
-private theorem el2_step_same [IsaWitness.ModelIface.Step.StepFacts]
+theorem el2_step_same [IsaWitness.ModelIface.Step.StepFacts]
     {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
     ∃ s', EL2Enabled () u = .ok (SimdAccess.el2At u.regs) s' ∧
       ExecInvW W sX s' ∧ s'.regs = u.regs := by
@@ -60,12 +62,12 @@ private theorem el2_step_same [IsaWitness.ModelIface.Step.StepFacts]
   have hSame := bumpsState_same (el2Sites u.regs) u
   exact ⟨_, hRun, execInvW_of_same hI hSame.1 hSame.2.1 hSame.2.2.1, hSame.1⟩
 
-private theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
-    {W : Footprint} {sX u : State} {E : State → Prop}
+theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hEl3 : FpEl3OK W sX E) (hI : ExecInvW W sX u)
     (sdd : BitVec 1) (pass : SailM Unit)
-    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) (ExecW sX) E (pass v)) :
-    StepOK (ExecW sX) (ExecW sX) E
+    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) Iw E (pass v)) :
+    StepOK (ExecW sX) Iw E
       ((do
         let w__34 ← ((do
           pure ((← HaveEL EL3) && (_get_CPTR_EL3_Type_TFP (Register.CPTR_EL3.get u.regs) == 1#1))) :
@@ -92,12 +94,12 @@ private theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
       rw [hE3, h7, hRun]
       exact ⟨by decide, by simpa [IsExceptionTaken] using hE⟩
 
-private theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
-    {W : Footprint} {sX u : State} {E : State → Prop}
+theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u)
     (c1 c2 : Bool) (k : SailM Unit)
-    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) (ExecW sX) E (k v)) :
-    StepOK (ExecW sX) (ExecW sX) E
+    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) Iw E (k v)) :
+    StepOK (ExecW sX) Iw E
       ((do
         let w ← ((do pure ((← do pure ((← EL2Enabled ()) && c1)) && c2)) : SailM Bool)
         if w then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8) else k) u) := by
@@ -117,12 +119,12 @@ private theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
       rw [h7]
       exact trap07_stepOK hTrap07 hI' EL2 7 (Or.inr rfl) (Or.inr ⟨rfl, hEl2S⟩)
 
-private theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
-    {W : Footprint} {sX u : State} {E : State → Prop}
+theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u)
     (c2 : Bool) (k : SailM Unit)
-    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) (ExecW sX) E (k v)) :
-    StepOK (ExecW sX) (ExecW sX) E
+    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) Iw E (k v)) :
+    StepOK (ExecW sX) Iw E
       ((do
         let w__26 ← ((do
           pure ((← do
@@ -151,10 +153,10 @@ private theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
       rw [h7]
       exact trap07_stepOK hTrap07 hI' EL2 7 (Or.inr rfl) (Or.inr ⟨rfl, hEl2S⟩)
 
-private theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
-    {W : Footprint} {sX u : State} {E : State → Prop}
+theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u) (tge : BitVec 1) :
-    StepOK (ExecW sX) (ExecW sX) E
+    StepOK (ExecW sX) Iw E
       ((do
         let w__21 ← ((do pure ((← EL2Enabled ()) && (tge == 1#1))) : SailM Bool)
         if w__21 then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x00#8)
@@ -180,11 +182,11 @@ private theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
       exact trap07_stepOK hTrap07 hI' EL2 0 (Or.inl rfl) (Or.inr ⟨rfl, hEl2S⟩)
 
 theorem fpGateRaw_stepOK [IsaWitness.ModelIface.Step.StepFacts]
-    {W : Footprint} {sX u : State} {E : State → Prop}
+    {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
     (hI : ExecInvW W sX u) (pass : SailM Unit)
-    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) (ExecW sX) E (pass v)) :
-    StepOK (ExecW sX) (ExecW sX) E (fpGateRaw pass u) := by
+    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) Iw E (pass v)) :
+    StepOK (ExecW sX) Iw E (fpGateRaw pass u) := by
   have hel0 : u.regs.PSTATE.EL = EL0 := hI.1.1.1.1.user.el0
   obtain ⟨s1, hE1, hI1, hr1⟩ := el2_step_same hI
   unfold fpGateRaw
@@ -240,5 +242,91 @@ theorem fpGateRaw_stepOK [IsaWitness.ModelIface.Step.StepFacts]
     exact fpStep5_stepOK hEl3 hI4 _ pass hPass
   · simp only [↓reduceIte]
     exact fpStep1Trap_stepOK hTrap07 hI1 _
+
+end FpSteps
+
+private theorem halted_false_of_execInvW [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
+    Halted () u = .ok false u := by
+  exact FpSteps.halted_false_of_execInvW hI
+
+private theorem trap07_stepOK {W : Footprint} {sX v : State} {E : State → Prop}
+    (hTrap07 : Trap07OK W sX E) (hIv : ExecInvW W sX v) (target : BitVec 2) (ec : Int)
+    (hec : ec = 0 ∨ ec = 7)
+    (hT : target = 1#2 ∨ (target = 2#2 ∧ SimdAccess.el2At sX.regs = true)) :
+    StepOK (ExecW sX) (ExecW sX) E (AArch64_SystemAccessTrap target ec v) := by
+  exact FpSteps.trap07_stepOK hTrap07 hIv target ec hec hT
+
+private theorem el2_step_same [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} (hI : ExecInvW W sX u) :
+    ∃ s', EL2Enabled () u = .ok (SimdAccess.el2At u.regs) s' ∧
+      ExecInvW W sX s' ∧ s'.regs = u.regs := by
+  exact FpSteps.el2_step_same hI
+
+private theorem fpStep5_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hEl3 : FpEl3OK W sX E) (hI : ExecInvW W sX u)
+    (sdd : BitVec 1) (pass : SailM Unit)
+    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) (ExecW sX) E (pass v)) :
+    StepOK (ExecW sX) (ExecW sX) E
+      ((do
+        let w__34 ← ((do
+          pure ((← HaveEL EL3) && (_get_CPTR_EL3_Type_TFP (Register.CPTR_EL3.get u.regs) == 1#1))) :
+          SailM Bool)
+        if w__34 then
+          (do
+            let w__36 ← ((do pure ((← Halted ()) && (sdd == 1#1))) : SailM Bool)
+            if w__36 then sailThrow (exception.Error_Undefined ())
+            else AArch64_SystemAccessTrap EL3 (BitVec.toNat 0x07#8))
+        else pass) u) := by
+  exact FpSteps.fpStep5_stepOK hEl3 hI sdd pass hPass
+
+private theorem fpStepEl2Cond_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u)
+    (c1 c2 : Bool) (k : SailM Unit)
+    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) (ExecW sX) E (k v)) :
+    StepOK (ExecW sX) (ExecW sX) E
+      ((do
+        let w ← ((do pure ((← do pure ((← EL2Enabled ()) && c1)) && c2)) : SailM Bool)
+        if w then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8) else k) u) := by
+  exact FpSteps.fpStepEl2Cond_stepOK hTrap07 hI c1 c2 k hk
+
+private theorem fpStep2_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u)
+    (c2 : Bool) (k : SailM Unit)
+    (hk : ∀ v, ExecInvW W sX v → v.regs = u.regs → StepOK (ExecW sX) (ExecW sX) E (k v)) :
+    StepOK (ExecW sX) (ExecW sX) E
+      ((do
+        let w__26 ← ((do
+          pure ((← do
+            if (← EL2Enabled ()) then
+              (do
+                let w__23 ← readReg Register.HCR_EL2
+                let w__24 ← readReg Register.HCR_EL2
+                pure (((_get_HCR_EL2_Type_E2H w__23 +++ _get_HCR_EL2_Type_TGE w__24) == 0b11#2) :
+                  Bool))
+            else pure false) && c2)) : SailM Bool)
+        if w__26 then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8) else k) u) := by
+  exact FpSteps.fpStep2_stepOK hTrap07 hI c2 k hk
+
+private theorem fpStep1Trap_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hTrap07 : Trap07OK W sX E) (hI : ExecInvW W sX u) (tge : BitVec 1) :
+    StepOK (ExecW sX) (ExecW sX) E
+      ((do
+        let w__21 ← ((do pure ((← EL2Enabled ()) && (tge == 1#1))) : SailM Bool)
+        if w__21 then AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x00#8)
+        else AArch64_SystemAccessTrap EL1 (BitVec.toNat 0x07#8)) u) := by
+  exact FpSteps.fpStep1Trap_stepOK hTrap07 hI tge
+
+theorem fpGateRaw_stepOK [IsaWitness.ModelIface.Step.StepFacts]
+    {W : Footprint} {sX u : State} {E : State → Prop}
+    (hTrap07 : Trap07OK W sX E) (hEl3 : FpEl3OK W sX E)
+    (hI : ExecInvW W sX u) (pass : SailM Unit)
+    (hPass : ∀ v, ExecInvW W sX v → StepOK (ExecW sX) (ExecW sX) E (pass v)) :
+    StepOK (ExecW sX) (ExecW sX) E (fpGateRaw pass u) := by
+  exact FpSteps.fpGateRaw_stepOK hTrap07 hEl3 hI pass hPass
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpde
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64L2Shard00
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64L2Shard01
 public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Projection.Internal.RowReplay
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
@@ -20,21 +21,44 @@ set_option maxHeartbeats 2200000
 set_option maxRecDepth 40000
 public section
 
+#replay_table system_write [
+  (ArmFull.Functions.SystemImpdefParts.part12Agreement,
+    #[10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 9]),
+  (ArmFull.Functions.SystemImpdefParts.part13Agreement,
+    #[10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 9]),
+  (ArmFull.Functions.SystemImpdefParts.part14Agreement,
+    #[10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 8, 6, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 49, 8, 6, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 9, 11, 10, 10, 5, 10, 5, 10, 5, 5, 9, 9, 44, 10, 10, 5, 5, 9]),
+  (ArmFull.Functions.SystemImpdefParts.part15Agreement,
+    #[10, 50, 8, 6, 10, 50, 8, 6, 10, 5, 10, 5, 10, 5, 10, 5, 10, 48, 10, 48, 10, 48, 10, 48, 10,
+      48, 10, 48, 10, 48, 10, 48, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5,
+      10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 5, 10, 49, 8, 10, 5, 10, 5, 10, 5, 10,
+      5, 10, 5, 10, 5, 10, 5, 9, 11, 10, 10, 5, 10, 5, 5, 9, 9, 11, 10, 10, 5, 5, 9, 9])]
+
+
 theorem part12Agreement (tail : SailM Unit) (ht : InScope tail) : InScope (part12 tail) := by
   rw [part12Source]
-  systemWriteStep
+  system_write_replay
 
 theorem part13Agreement (tail : SailM Unit) (ht : InScope tail) : InScope (part13 tail) := by
   rw [part13Source]
-  systemWriteStep
+  system_write_replay
 
 theorem part14Agreement (tail : SailM Unit) (ht : InScope tail) : InScope (part14 tail) := by
   rw [part14Source]
-  systemWriteStep
+  system_write_replay
 
 theorem part15Agreement (tail : SailM Unit) (ht : InScope tail) : InScope (part15 tail) := by
   rw [part15Source]
-  systemWriteStep
+  system_write_replay
 
 end
 end ArmFull.Functions.SystemImpdefParts

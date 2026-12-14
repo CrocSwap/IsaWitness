@@ -16,7 +16,8 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
 
 set_option isawitness.sourceFrame.projectionFacts
-  "IsaWitness.Std.UserView.readCfg_occ" in
+  "IsaWitness.Std.UserView.readCfg_occ,IsaWitness.Std.UserView.abort_readCfg,\
+  IsaWitness.Std.UserView.translate_readCfg" in
 source_success_projection_frame memLoad64B_readCfg :
   (fun (va : BitVec 64) (acc : AccessDescriptor) => MemLoad64B va acc) using readCfg
 
