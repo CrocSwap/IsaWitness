@@ -5,6 +5,7 @@ public import IsaWitness.Forms.Table.Data
 public import IsaWitness.Forms.System.Missing11
 public import IsaWitness.Forms.System.Missing11Valid
 public import IsaWitness.Forms.System.Missing11Extra
+public import IsaWitness.Forms.System.Missing11S3
 public import IsaWitness.Base.Interface.Classify
 public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Cycle.Interface.Vocab
@@ -68,52 +69,67 @@ class MissingSysValid (Q : ∀ {α : Type}, State → Call α → Prop) (V : Pro
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.AllProgs V
 
+
+/-- OPEN (`Prop`-only): only the `step` theorem for the 11 System forms in `missingSysData`
+(all other 17 `FormValid` fields are proved for S3 V2). -/
+class MissingSysStep : Prop where
+  step : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.Step
+
+private theorem missingSys_all (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    StructuralValid d ∧ ExtraValid d ∧ S3Valid d := by
+  unfold missingSysData at hd
+  split at hd <;> cases hd
+  · exact ⟨Dcps1.structural_ok, Dcps1.extra_ok, Dcps1.s3_ok⟩
+  · exact ⟨Dcps2.structural_ok, Dcps2.extra_ok, Dcps2.s3_ok⟩
+  · exact ⟨Dcps3.structural_ok, Dcps3.extra_ok, Dcps3.s3_ok⟩
+  · exact ⟨Wfet.structural_ok, Wfet.extra_ok, Wfet.s3_ok⟩
+  · exact ⟨Wfit.structural_ok, Wfit.extra_ok, Wfit.s3_ok⟩
+  · exact ⟨Sys.structural_ok, Sys.extra_ok, Sys.s3_ok⟩
+  · exact ⟨Sysl.structural_ok, Sysl.extra_ok, Sysl.s3_ok⟩
+  · exact ⟨Sysp.structural_ok, Sysp.extra_ok, Sysp.s3_ok⟩
+  · exact ⟨Mrs.structural_ok, Mrs.extra_ok, Mrs.s3_ok⟩
+  · exact ⟨Msr.structural_ok, Msr.extra_ok, Msr.s3_ok⟩
+  · exact ⟨MsrImmediate.structural_ok, MsrImmediate.extra_ok, MsrImmediate.s3_ok⟩
+
+/-- `viewQuiet_ok` for S3 V2 across all 11 forms in `missingSysData`. -/
+theorem missingSys_viewQuiet_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs S3ViewQuiet :=
+  (missingSys_all f d hd).2.2.viewQuiet_ok
+
+/-- `callArgs_ok` for `@CensusEncQV2` across all 11 forms in `missingSysData`. -/
+theorem missingSys_callArgs_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs (·.CallArgs @IsaWitness.Std.Cycle.Proof.CensusEncQV2 (fun _ => True)) :=
+  (missingSys_all f d hd).2.2.callArgs_ok
+
+/-- At S3 V2 (`@CensusEncQV2`, `S3ViewQuiet`), `MissingSysValid` reduces to `MissingSysStep`. -/
+instance [h : MissingSysStep] :
+    MissingSysValid @IsaWitness.Std.Cycle.Proof.CensusEncQV2 S3ViewQuiet where
+  step := h.step
+  callArgs_ok := missingSys_callArgs_ok
+  viewQuiet_ok := missingSys_viewQuiet_ok
+
 private theorem missingSys_valid {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
     [hSys : MissingSysValid Q V] (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
     FormValid d Q V :=
-  let mk {f : Form} {d : FormData f} (hs : StructuralValid d) (he : ExtraValid d)
-      (hd : missingSysData f = some d) : FormValid d Q V :=
-    { encode_mask := he.encode_mask
-      encode_inj := he.encode_inj
-      encode_onto := he.encode_onto
-      sat := he.sat
-      covers := hs.covers
-      reads_ok := he.reads_ok
-      lawful_fp := hs.lawful_fp
-      step := hSys.step f d hd
-      writes_ok := hs.writes_ok
-      calls_ok := hs.calls_ok
-      choices_ok := hs.choices_ok
-      raises_ok := hs.raises_ok
-      raiseKinds_ok := hs.raiseKinds_ok
-      invisible_sub := hs.invisible_sub
-      drawsSafe_ok := hs.drawsSafe_ok
-      callArgs_ok := hSys.callArgs_ok f d hd
-      viewQuiet_ok := hSys.viewQuiet_ok f d hd
-      framesOk := hs.framesOk }
-  match f, d, hd with
-  | .dcps1_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
-    mk Dcps1.structural_ok Dcps1.extra_ok rfl
-  | .dcps2_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
-    mk Dcps2.structural_ok Dcps2.extra_ok rfl
-  | .dcps3_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
-    mk Dcps3.structural_ok Dcps3.extra_ok rfl
-  | .wfet_aarch64_instrs_system_sysinstwithreg_wfet, _, rfl =>
-    mk Wfet.structural_ok Wfet.extra_ok rfl
-  | .wfit_aarch64_instrs_system_sysinstwithreg_wfit, _, rfl =>
-    mk Wfit.structural_ok Wfit.extra_ok rfl
-  | .sys_aarch64_instrs_system_sysops, _, rfl =>
-    mk Sys.structural_ok Sys.extra_ok rfl
-  | .sysl_aarch64_instrs_system_sysops, _, rfl =>
-    mk Sysl.structural_ok Sysl.extra_ok rfl
-  | .sysp_aarch64_instrs_system_sysops_128, _, rfl =>
-    mk Sysp.structural_ok Sysp.extra_ok rfl
-  | .mrs_aarch64_instrs_system_register_system, _, rfl =>
-    mk Mrs.structural_ok Mrs.extra_ok rfl
-  | .msr_reg_aarch64_instrs_system_register_system, _, rfl =>
-    mk Msr.structural_ok Msr.extra_ok rfl
-  | .msr_imm_aarch64_instrs_system_register_cpsr, _, rfl =>
-    mk MsrImmediate.structural_ok MsrImmediate.extra_ok rfl
+  let ⟨hs, he, _⟩ := missingSys_all f d hd
+  { encode_mask := he.encode_mask
+    encode_inj := he.encode_inj
+    encode_onto := he.encode_onto
+    sat := he.sat
+    covers := hs.covers
+    reads_ok := he.reads_ok
+    lawful_fp := hs.lawful_fp
+    step := hSys.step f d hd
+    writes_ok := hs.writes_ok
+    calls_ok := hs.calls_ok
+    choices_ok := hs.choices_ok
+    raises_ok := hs.raises_ok
+    raiseKinds_ok := hs.raiseKinds_ok
+    invisible_sub := hs.invisible_sub
+    drawsSafe_ok := hs.drawsSafe_ok
+    callArgs_ok := hSys.callArgs_ok f d hd
+    viewQuiet_ok := hSys.viewQuiet_ok f d hd
+    framesOk := hs.framesOk }
 
 private noncomputable def checkFullTotal (f : Form) : Bool :=
   decide (f ∈ excludedForms) || (fullData f).isSome
