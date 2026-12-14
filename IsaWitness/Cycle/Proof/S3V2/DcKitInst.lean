@@ -7,7 +7,7 @@ public import IsaWitness.Cycle.Proof.S3V2.ZvaLeaf
 public import IsaWitness.Cycle.Proof.S3V2.MemState
 public import IsaWitness.Cycle.Proof.S3V2.MemArgs
 public import IsaWitness.Cycle.Proof.S3V2.TakenInv
-public import IsaWitness.ModelIface.Step.Interface.S3DcVa
+public import IsaWitness.ModelIface.Step.Interface.S3DcKit
 public import IsaWitness.ModelIface.Arch.Interface.S3ReachEsb
 
 /-! # S3V2 `DcKit canon` instance (D1009)
@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 theorem dcKit_proved {canon : InventoryWitnesses}
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hDC : IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [hDC : IsaWitness.ModelIface.Step.S3DcKit.Facts]
     [hRA : IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
     [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
@@ -37,7 +37,7 @@ theorem dcKit_proved {canon : InventoryWitnesses}
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     [hSec : IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
     [hMH : IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon] :
+    (hReachInv : S3V2F.reachExec_execInv canon) :
     DcKit canon where
   execInvW_same := fun hr hm ht h =>
     hDC.execInvW_same_regs hr (takenInv_congr' hm ht h.1.1.2.2.2.2.2) h
@@ -52,6 +52,6 @@ theorem dcKit_proved {canon : InventoryWitnesses}
   takenInv_translate := fun a hTI hcfg alt halt pa attrs ng gp hok =>
     (takenInv_translate' hTI hcfg a).2 alt halt pa attrs ng gp hok
   zeroBlock_of_gapCtx := fun hC hu =>
-    zeroBlock_of_gapCtx hF.reachExec_execInv hC hu
+    zeroBlock_of_gapCtx hReachInv hC hu
 
 end IsaWitness.Cycle.Proof.S3V2.DcKitInst

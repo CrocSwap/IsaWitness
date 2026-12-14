@@ -19,7 +19,7 @@ public section
 
 theorem dcKit {canon : InventoryWitnesses}
     [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [IsaWitness.ModelIface.Step.S3DcKit.Facts]
     [IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
@@ -27,20 +27,20 @@ theorem dcKit {canon : InventoryWitnesses}
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
     [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon] :
+    (hReachInv : S3V2F.reachExec_execInv canon) :
     DcKit canon :=
-  dcKit_proved
+  dcKit_proved hReachInv
 
 theorem dcLeavesResV2 {canon : InventoryWitnesses}
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon] [DcKit canon] :
+    [IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    [DcKit canon] (hReachInv : S3V2F.reachExec_execInv canon) :
     S3V2F.dcLeavesResV2_proved canon :=
-  dcLeavesResV2_proved
+  dcLeavesResV2_proved hReachInv
 
 theorem dcLeavesResV2_closed {canon : InventoryWitnesses}
     [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
-    [IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
+    [IsaWitness.ModelIface.Step.S3DcKit.Facts]
     [IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
@@ -48,10 +48,10 @@ theorem dcLeavesResV2_closed {canon : InventoryWitnesses}
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
     [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon] :
+    (hReachInv : S3V2F.reachExec_execInv canon) :
     S3V2F.dcLeavesResV2_proved canon :=
-  haveI : DcKit canon := dcKit_proved
-  dcLeavesResV2_proved
+  haveI : DcKit canon := dcKit_proved hReachInv
+  dcLeavesResV2_proved hReachInv
 
 end
 

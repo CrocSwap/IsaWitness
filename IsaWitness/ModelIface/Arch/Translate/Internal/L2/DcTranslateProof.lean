@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
+public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
@@ -278,7 +278,7 @@ private theorem slice_ne_dc (x : BitVec 56) (K : BitVec 40) (h : x.toNat >>> 16 
   exact (Nat.mod_eq_of_lt hlt).symm
 
 theorem dcTranslate_open_pf :
-    IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open where
+    IsaWitness.ModelIface.Arch.S3DcTranslate.Facts where
   translateAddress_cache := fun I size => translateAddress_cache_pf I size
   s1Enabled_cache_eq := fun hv1 hk => s1Enabled_cache_eq_pf hv1 hk
   dcConstruct_run := fun cr h0 h32 h64 hv hn hNoRme hEl3 hNs =>

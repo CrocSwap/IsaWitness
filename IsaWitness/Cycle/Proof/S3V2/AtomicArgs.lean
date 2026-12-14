@@ -12,7 +12,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
+public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
@@ -66,7 +66,7 @@ private theorem granuleBits_ge' (g : TGx) : 12 ≤ Translate.granuleBits g := by
   cases g <;> decide
 
 private theorem page_of_quantity'
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hDC : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
     {c : Translate.Cfg} {m : Translate.PhysMem} {acc : Translate.Access}
     {va : BitVec 64} {n : Nat} (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (quantity : inQuantity16 va n)
@@ -118,7 +118,7 @@ private theorem atomicChunks_of_execInvW'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hDC : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
     {W : Footprint} {sX u : State}
     (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) {va : BitVec 64} {c : Translate.Cfg}
     (hcfg : Translate.cfgAt u va = some c) {a : Translate.Access} (hf : a.fetch = false) {n : Nat}
@@ -202,7 +202,7 @@ theorem memAtomicArgs_of_gapCtx
     [hBE : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]
     [hPair : IsaWitness.ModelIface.Arch.ArchFacts.LoadStore.Pair.Facts]
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hDC : IsaWitness.ModelIface.Arch.S3DcTranslate.Facts]
     {canon : InventoryWitnesses}
     (hMR : S3V2F.memPremises_reachExec canon)
     (hRE : S3V2F.reachExec_execInv canon) :
