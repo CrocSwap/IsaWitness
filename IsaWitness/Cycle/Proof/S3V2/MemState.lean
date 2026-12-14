@@ -6,7 +6,6 @@ public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Cycle.Proof.S3V2.MemArgs
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
 public import IsaWitness.ModelIface.Step.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
@@ -50,21 +49,10 @@ theorem accFixed_of_execInvW' {W : Footprint} {sX u : State} (hI : ExecInvW W sX
 
 theorem inQuantity16_toNat'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     {va : BitVec 64} {n : Nat} (h : inQuantity16 va n) (hn : 1 ≤ n) (hn16 : n ≤ 16) :
-    va.toNat % 16 + n ≤ 16 := by
-  unfold inQuantity16 at h
-  have h' := congrArg BitVec.toNat (beq_iff_eq.mp h)
-  change (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) (16 : Nat)).toNat =
-    (Align_bits va (16 : Nat)).toNat at h'
-  rw [hDC.alignBits_toNat_n _ 16 (by decide), hDC.alignBits_toNat_n _ 16 (by decide)] at h'
-  have hA : (BitVec.subInt (BitVec.addInt va (n : Int)) 1).toNat =
-      (va.toNat + n + (2 ^ 64 - 1)) % 2 ^ 64 := by
-    unfold Sail.BitVec.subInt Sail.BitVec.addInt
-    simp [BitVec.toNat_add, BitVec.toNat_sub]; omega
-  rw [hA] at h'
-  have := va.isLt
-  omega
+    va.toNat % 16 + n ≤ 16 :=
+  hAS.inQuantity16_toNat h hn hn16
 
 private theorem granuleBits_ge_ms (g : TGx) : 12 ≤ granuleBits g := by
   cases g <;> decide
@@ -72,7 +60,6 @@ private theorem granuleBits_ge_ms (g : TGx) : 12 ≤ granuleBits g := by
 theorem page_of_quantity'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     {c : Translate.Cfg} {m : Translate.PhysMem} {acc : Translate.Access}
     {va : BitVec 64} {n : Nat} (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (quantity : inQuantity16 va n)
@@ -142,7 +129,7 @@ theorem width_bounds' {n : Nat} (hW : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n 
 
 theorem noStraddle_of_inQuantity'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
+    [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     {va : BitVec 64} {n : Nat} (h : inQuantity16 va n) (hn : 1 ≤ n) (hn16 : n ≤ 16) :
     NoVaRangeStraddle' va n := by
   have hq := inQuantity16_toNat' h hn hn16
@@ -446,7 +433,6 @@ theorem inScope_of_sameRegs_takenInv'
 theorem quantityBacked_of_sameRegs_takenInv'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [hFT : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
@@ -470,7 +456,6 @@ theorem quantityBacked_of_sameRegs_takenInv'
 theorem quantityBacked_of_execInvW'
     [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-    [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [hFT : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]

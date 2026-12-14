@@ -36,6 +36,8 @@ class Facts [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   applyUpdate_get?_outside : ∀ (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8))
     (update : Option LeafUpdate) (pa : Nat) (outside : OutsideLeafWrite update pa),
     (applyUpdate ee m update)[pa]? = m[pa]?
+  inQuantity16_toNat : ∀ {va : BitVec 64} {n : Nat},
+    inQuantity16 va n → 1 ≤ n → n ≤ 16 → va.toNat % 16 + n ≤ 16
   offsetKept : ∀ (c : Cfg) (m : PhysMem) (a : Access) (va : BitVec 64)
     (alt : Alt) (pa : Nat) (attrs : Attrs) (ng gp : Bool),
     alt ∈ (translate c m a va).alts → alt.outcome = .ok pa attrs ng gp →

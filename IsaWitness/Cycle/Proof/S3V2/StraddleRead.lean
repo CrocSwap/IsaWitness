@@ -7,7 +7,6 @@ public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Cycle.Proof.S3V2.MemArgs
 public import IsaWitness.Cycle.Proof.S3V2.MemState
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
 public import IsaWitness.ModelIface.Step.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
@@ -32,7 +31,6 @@ section ReadProofs
 variable
   [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
   [hAS : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-  [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
   [hPW : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
   [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
   [hFT : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]

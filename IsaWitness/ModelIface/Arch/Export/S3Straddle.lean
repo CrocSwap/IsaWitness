@@ -25,6 +25,7 @@ instance : IsaWitness.ModelIface.Arch.S3Straddle.Facts where
   txsz_ge_12 := IsaWitness.Std.ArchFacts.S3Straddle.txsz_ge_12_pf
   e0pd_upper_tcr := IsaWitness.Std.ArchFacts.S3Straddle.e0pd_upper_tcr_pf
   applyUpdate_get?_outside := IsaWitness.Std.UserView.applyUpdate_get?_outside
+  inQuantity16_toNat := IsaWitness.Std.ArchFacts.S3Straddle.inQuantity16_toNat_pf
   offsetKept := IsaWitness.Std.Translate.offsetKept
   readDesc_writeDesc := IsaWitness.Std.Translate.readDesc_writeDesc
   readDesc_writeDesc_other := IsaWitness.Std.Translate.readDesc_writeDesc_other

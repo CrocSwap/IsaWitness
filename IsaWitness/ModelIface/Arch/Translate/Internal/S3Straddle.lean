@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.S3StraddleEl10
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.ModelIface.Arch.Translate.Internal.S3StraddleEl20
 public import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
 
@@ -100,5 +101,30 @@ theorem e0pd_upper_tcr_pf {s : State} {va : BitVec 64} {c : Translate.Cfg}
   rcases hrr with h2 | h1
   · simp only [tcrE0pd1, h2, h20 h2, beq_self_eq_true]
   · simp only [tcrE0pd1, h1, h10 h1, beq_self_eq_true]
+
+
+private theorem alignBits16_toNat_s3 (x : BitVec 64) :
+    (Align_bits x (16 : Int)).toNat = x.toNat / 16 * 16 := by
+  unfold Align_bits Align_int Slice_int get_slice_int fdiv_int
+  simp [Sail.BitVec.toNatInt]
+  have hlt := x.isLt
+  rw [ite_eq_right (fun h => by
+      have : ¬ ((x.toNat : Int) < 0) := by omega
+      simp_all)]
+  simp only [BitVec.length]
+  omega
+
+theorem inQuantity16_toNat_pf {va : BitVec 64} {n : Nat}
+    (h : IsaWitness.Std.Mem.Store.inQuantity16 va n) (hn : 1 ≤ n) (hn16 : n ≤ 16) :
+    va.toNat % 16 + n ≤ 16 := by
+  unfold IsaWitness.Std.Mem.Store.inQuantity16 at h
+  have h' := congrArg BitVec.toNat (beq_iff_eq.mp h)
+  rw [alignBits16_toNat_s3, alignBits16_toNat_s3] at h'
+  have hA : (Sail.BitVec.subInt (Sail.BitVec.addInt va (n : Int)) 1).toNat =
+      (va.toNat + n + (2 ^ 64 - 1)) % 2 ^ 64 := by
+    unfold Sail.BitVec.subInt Sail.BitVec.addInt
+    simp [BitVec.toNat_add, BitVec.toNat_sub]; omega
+  rw [hA] at h'
+  have := va.isLt; omega
 
 end IsaWitness.Std.ArchFacts.S3Straddle

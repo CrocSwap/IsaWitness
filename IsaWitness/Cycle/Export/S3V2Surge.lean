@@ -6,7 +6,6 @@ public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
-public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
@@ -86,7 +85,6 @@ theorem retryRun
 theorem memReadPremise_of_readQ_any
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
@@ -102,7 +100,6 @@ theorem memReadPremise_of_readQ_any
 theorem memReadPPremise_of_readPQ_any
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
