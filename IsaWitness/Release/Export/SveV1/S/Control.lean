@@ -25,7 +25,13 @@ set_option maxHeartbeats 2000000
 
 attribute [local instance] stepSupplier
 
-theorem storeBytePrefix {W : Footprint} {sX s : State}
+def St1bFaultMemory (va : BitVec 64) (acc : AccessDescriptor) (u t : State) : Prop :=
+  ∃ c, cfgAt u va = some c ∧
+    ∃ alt ∈ (translate c (memOf u) (accessOf acc true) va).alts,
+      (∃ kind level, alt.outcome = .fault kind level) ∧
+      t.mem = applyUpdate c.ee u.mem alt.update ∧ t.tags = u.tags
+
+theorem storeByteMemory {W : Footprint} {sX s : State}
     {va : BitVec 64} {acc : AccessDescriptor} (v : BitVec 8)
     (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
     (el : acc.el = EL0) (ns : acc.ss = .SS_NonSecure)
@@ -37,7 +43,7 @@ theorem storeBytePrefix {W : Footprint} {sX s : State}
       ExecInvW W sX t ∧ t.regs = s.regs) ∨
     ∃ t, Mem_set va 1 acc v s = .error (.User (.Error_ExceptionTaken ())) t ∧
       EventsPrefix s t ∧ SveAbortTrace va acc s.regs t ∧
-        Register.SPESampleInFlight.get t.regs = false := by
+        Register.SPESampleInFlight.get t.regs = false ∧ St1bFaultMemory va acc s t := by
   have user := inv.1.1.1.1.user
   have nv : (acc.acctype == AccessType.AccessType_NV2) = false := by rw [kind]; rfl
   obtain ⟨u, fr, eq⟩ := storeCall s va acc v kind
@@ -97,9 +103,38 @@ theorem storeBytePrefix {W : Footprint} {sX s : State}
       rw [show i = 0 by omega, Nat.add_zero]
     · simp [put, addr, Mem.Store.storeBytes, List.ofFn_succ]
   · obtain ⟨hs, ha⟩ := shape fail
-    obtain ⟨t, ab, log, _, trace, idle⟩ :=
+    obtain ⟨t, ab, log, mt, trace, idle⟩ :=
       byteAbortEntry inv.1.1 (va := va) kind (frame.1.trans fr.1) hs ha
-    exact .inr ⟨t, forward _ _ ab, push log, trace, idle⟩
+    refine .inr ⟨t, forward _ _ ab, push log, trace, idle, c,
+      (inv.1.1.2.2.2.2.1 va).trans cfg, alt, ?_, ?_, ?_, rfl⟩
+    · rwa [show memOf s = memOf u by unfold memOf; rw [fr.2.1]]
+    · cases out : alt.outcome with
+      | fault k lvl => exact ⟨k, lvl, rfl⟩
+      | ok pa a g p =>
+        have result := agree.2
+        rw [out] at result
+        unfold IsFault at fail
+        rw [result.1] at fail
+        cases fail
+    · rw [mt, frame.2.1, fr.2.1]
+
+theorem storeBytePrefix {W : Footprint} {sX s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} (v : BitVec 8)
+    (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
+    (el : acc.el = EL0) (ns : acc.ss = .SS_NonSecure)
+    (plain : acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
+      acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX) :
+    (∃ t, Mem_set va 1 acc v s = .ok () t ∧ EventsPrefix s t ∧
+      ExecInvW W sX t ∧ t.regs = s.regs) ∨
+    ∃ t, Mem_set va 1 acc v s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      EventsPrefix s t ∧ SveAbortTrace va acc s.regs t ∧
+        Register.SPESampleInFlight.get t.regs = false := by
+  rcases storeByteMemory (va := va) v kind wr el ns plain ram inv memory with
+    ok | ⟨t, err, pre, trace, idle, _⟩
+  · exact .inl ok
+  · exact .inr ⟨t, err, pre, trace, idle⟩
 
 theorem storeByteControl {W : Footprint} {sX s : State}
     {va : BitVec 64} {acc : AccessDescriptor} (v : BitVec 8)

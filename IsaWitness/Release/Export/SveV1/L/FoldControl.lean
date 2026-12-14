@@ -200,4 +200,31 @@ theorem loadLane {s : State} {p vl : Nat} (mask : BitVec p) (zt : Fin 32)
     exact .inr ⟨t, bad, i, u, Nat.zero_le _, by simpa using List.mem_range.mp bound,
       active, hr.1, last, trace⟩
 
+
+theorem loadRawFold {W : Footprint} {sX s : State} {p vl : Nat}
+    (mask : BitVec p) (zt : Fin 32) (lanes : Nat) (addr : Int → BitVec 64)
+    (data : BitVec 8) (init : BitVec vl) (acc : AccessDescriptor)
+    (kind : acc.acctype = .AccessType_SVE)
+    (el : acc.el = s.regs.PSTATE.EL ∨ acc.el = EL0)
+    (ss : acc.ss = Mem.security0 s.regs ∨ acc.ss = .SS_NonSecure)
+    (tx : acc.transactional = Mem.tmeFlag s.regs ∨ acc.transactional = false)
+    (plain : acc.nonfault = false ∧ acc.firstfault = false ∧ acc.ls64 = false ∧
+      acc.tagaccess = false ∧ acc.a32lsmd = false)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX) :
+    let res := (load mask zt lanes addr acc data init).run s
+    (∃ t v, res = .ok () t ∧ t.regs = SimdReg.updateZ zt v s.regs) ∨
+    ∃ t va, res = .error (.User (.Error_ExceptionTaken ())) t ∧
+      SveAbortTrace va acc s.regs t := by
+  obtain ⟨level, ns, nt⟩ := accFixed_of_execInvW' inv el ss tx
+  rcases loadFold mask zt lanes addr acc data init s with
+    ⟨m, v, fold, ok⟩ | ⟨done, i, e, t, fold, bad⟩
+  · obtain ⟨_, hr, _⟩ := loadPass (addr := addr) kind level ns ⟨nt, plain⟩ ram inv memory fold
+    obtain ⟨t, val, wr, effect, _⟩ := writeControl zt v m
+    rw [hr] at effect
+    exact .inl ⟨t, val, ok.trans wr, effect⟩
+  · obtain ⟨eq, trace, _⟩ := loadFail (addr := addr) kind level ns ⟨nt, plain⟩ ram inv memory fold
+    rw [eq] at bad
+    exact .inr ⟨t, addr i, bad, trace⟩
+
 end IsaWitness.Std.SveV1
