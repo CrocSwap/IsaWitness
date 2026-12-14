@@ -17,5 +17,6 @@ public theorem facts [IsaWitness.ModelIface.Step.StepFacts] :
   dataAbort_receipt := IsaWitness.ModelIface.Step.S3DcVa.dataAbort_receipt_pf
   sysTrap24_receipt := IsaWitness.ModelIface.Step.S3DcVa.sysTrap24_receipt_pf
   dcByVa_leaves := IsaWitness.ModelIface.Step.S3DcVa.dcByVa_leaves_pf
+  execInvW_same_regs := fun hr hti h => IsaWitness.ModelIface.Step.S3DcVa.sI_same_regs _ _ hr hti h
 
 end IsaWitness.ModelIface.Step.Export.S3DcVa

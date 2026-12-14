@@ -82,6 +82,8 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open : P
     u.regs.PSTATE.EL = EL0 → noAArch32Above u.regs →
     featureAt u.regs .FEAT_AA64EL0 = true → SecurityEncodingValid u.regs →
     u.regs.PSTATE.nRW = 0#1 →
+    featureAt u.regs .FEAT_RME = false → haveEL u.regs EL3 = true →
+    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get u.regs) = 1#1 →
       (∃ acc t, CreateAccDescDC cr u = .ok acc t ∧
         t.regs = u.regs ∧ t.mem = u.mem ∧ t.tags = u.tags ∧
         acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧ DcKind acc ∧
@@ -98,6 +100,8 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Translate.DcTranslate.Open : P
     r.PSTATE.EL = EL0 → noAArch32Above r →
     featureAt r .FEAT_AA64EL0 = true → SecurityEncodingValid r →
     r.PSTATE.nRW = 0#1 → featureAt r .FEAT_TME = false →
+    featureAt r .FEAT_RME = false → haveEL r EL3 = true →
+    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get r) = 1#1 →
       acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧ DcKind acc ∧
       acc.acctype = .AccessType_DCZero ∧
       acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧

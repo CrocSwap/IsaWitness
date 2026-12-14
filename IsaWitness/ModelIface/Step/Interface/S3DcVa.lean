@@ -113,4 +113,8 @@ class Facts : Prop where
       (t : Int) (_ : 0 ≤ t ∧ t ≤ 31) (u : State) (_ : ExecInvW W sX u),
       StepOK (ExecInvW W sX) Iw E (leaf el op0 op1 crn op2 crm t u)
 
+  execInvW_same_regs :
+    ∀ {W : Footprint} {sX s u : State},
+      u.regs = s.regs → Cycle.TakenInv sX u → ExecInvW W sX s → ExecInvW W sX u
+
 end IsaWitness.ModelIface.Step.S3DcVa

@@ -175,14 +175,14 @@ theorem dcTranslate_contract {canon : InventoryWitnesses}
   · intro cr va size u hu
     obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩, _⟩ :=
-      hDc.dcConstruct_run cr h0 h32 h64 hv hn
+      hDc.dcConstruct_run cr h0 h32 h64 hv hn hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
     have htInv := hK.execInvW_same hr hm ht hu
     obtain ⟨c, hI⟩ := dcScope_of_fields hC htInv va acc hel hns hk hp
     exact dcTranslateOutcome_bind (canon := canon) hu size hrun hr hm ht hI
   · intro cr va size u hu
     obtain ⟨h0, h32, h64, hv, hn, _⟩ := exec_el0_facts hu
     obtain ⟨_, ⟨acc, t, hrun, hr, hm, ht, hel, hns, hk, hp⟩⟩ :=
-      hDc.dcConstruct_run cr h0 h32 h64 hv hn
+      hDc.dcConstruct_run cr h0 h32 h64 hv hn hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
     have htInv := hK.execInvW_same hr hm ht hu
     obtain ⟨c, hI⟩ := dcScope_of_fields hC htInv va acc hel hns hk hp
     exact dcTranslateOutcome_bind (canon := canon) hu size hrun hr hm ht hI
@@ -198,6 +198,7 @@ theorem dcZero_scope {canon : InventoryWitnesses}
   obtain ⟨s0, t0, hs0, hrun⟩ := hd
   obtain ⟨h0, h32, h64, hv, hn, htme⟩ := exec_el0_facts hu
   obtain ⟨hel, hns, hk, hz, hp⟩ := hDc.dcZero_fields hs0 hrun h0 h32 h64 hv hn htme
+    hu.1.1.1.2.1 hu.1.1.1.2.2.1 hu.1.1.1.2.2.2
   obtain ⟨c, hI⟩ := dcScope_of_fields hC hu va acc hel hns hk hp
   exact ⟨c, hI, hz⟩
 
