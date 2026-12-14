@@ -25,7 +25,7 @@ set_option maxHeartbeats 2000000
 
 attribute [local instance] stepSupplier
 
-theorem storeByteControl {W : Footprint} {sX s : State}
+theorem storeBytePrefix {W : Footprint} {sX s : State}
     {va : BitVec 64} {acc : AccessDescriptor} (v : BitVec 8)
     (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
     (el : acc.el = EL0) (ns : acc.ss = .SS_NonSecure)
@@ -33,9 +33,11 @@ theorem storeByteControl {W : Footprint} {sX s : State}
       acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false)
     (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
     (memory : Mem.Store.MemPremises sX) :
-    (∃ t, Mem_set va 1 acc v s = .ok () t ∧ ExecInvW W sX t ∧ t.regs = s.regs) ∨
+    (∃ t, Mem_set va 1 acc v s = .ok () t ∧ EventsPrefix s t ∧
+      ExecInvW W sX t ∧ t.regs = s.regs) ∨
     ∃ t, Mem_set va 1 acc v s = .error (.User (.Error_ExceptionTaken ())) t ∧
-      SveAbortTrace va acc s.regs t ∧ Register.SPESampleInFlight.get t.regs = false := by
+      EventsPrefix s t ∧ SveAbortTrace va acc s.regs t ∧
+        Register.SPESampleInFlight.get t.regs = false := by
   have user := inv.1.1.1.1.user
   have nv : (acc.acctype == AccessType.AccessType_NV2) = false := by rw [kind]; rfl
   obtain ⟨u, fr, eq⟩ := storeCall s va acc v kind
@@ -72,8 +74,14 @@ theorem storeByteControl {W : Footprint} {sX s : State}
     rw [addr]
     exact (takenInv_pageBacked' ram ti scope.cfg (iu.1.1.2.2.2.2.1 va)
       data halt ok (n := 1) (by omega)).1 0 (by decide)
-  rcases storeAlignedOutcome v kind mem.lse2 mem.noMTE2 iu.1.1.2.1.1.2.1 scope.noSPE
-      tr frame.1 off with ⟨t, run, good, regs, tags, put⟩ | ⟨fail, forward⟩
+  have pre : EventsPrefix s m := by
+    refine ⟨evs, ?_⟩
+    rw [frame.2.2.1, fr.2.2.1]
+  have push {t : State} {ev : Event} (log : t.events = m.events.push ev) :
+      EventsPrefix s t :=
+    pre.trans (EventsPrefix.of_append (δ := [ev]) (by simp [log]))
+  rcases storeAlignedLog v kind mem.lse2 mem.noMTE2 iu.1.1.2.1.1.2.1 scope.noSPE
+      tr frame.1 off with ⟨t, run, good, regs, tags, put, log⟩ | ⟨fail, forward⟩
   · have hr := regs.trans (frame.1.trans fr.1)
     have mid : TakenInv sX m := by
       cases h : alt.update with
@@ -82,15 +90,31 @@ theorem storeByteControl {W : Footprint} {sX s : State}
         exact takenInv_update_at' ti cfg halt h frame.2.2.2.2.2.2 (by rw [frame.2.1, h])
     obtain ⟨pa, a, g, p, ok, addr⟩ := success good
     obtain ⟨b, hb, orig⟩ := (takenInv_translate' ti cfg _).2 alt halt pa a g p ok
-    refine .inl ⟨t, run, IsaWitness.ModelIface.Step.S3DcKit.Facts.execInvW_same_regs
+    refine .inl ⟨t, run, push log, IsaWitness.ModelIface.Step.S3DcKit.Facts.execInvW_same_regs
       hr ?_ inv, hr⟩
     refine takenInv_store' ram mid cfg data wr hb orig (n := 1) v ?_ tags ?_
     · intro i hi
       rw [show i = 0 by omega, Nat.add_zero]
     · simp [put, addr, Mem.Store.storeBytes, List.ofFn_succ]
   · obtain ⟨hs, ha⟩ := shape fail
-    obtain ⟨t, ab, _, _, trace, idle⟩ :=
+    obtain ⟨t, ab, log, _, trace, idle⟩ :=
       byteAbortEntry inv.1.1 (va := va) kind (frame.1.trans fr.1) hs ha
-    exact .inr ⟨t, forward _ _ ab, trace, idle⟩
+    exact .inr ⟨t, forward _ _ ab, push log, trace, idle⟩
+
+theorem storeByteControl {W : Footprint} {sX s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} (v : BitVec 8)
+    (kind : acc.acctype = .AccessType_SVE) (wr : acc.write = true)
+    (el : acc.el = EL0) (ns : acc.ss = .SS_NonSecure)
+    (plain : acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
+      acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false)
+    (ram : DataMemoryBacked sX) (inv : ExecInvW W sX s)
+    (memory : Mem.Store.MemPremises sX) :
+    (∃ t, Mem_set va 1 acc v s = .ok () t ∧ ExecInvW W sX t ∧ t.regs = s.regs) ∨
+    ∃ t, Mem_set va 1 acc v s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      SveAbortTrace va acc s.regs t ∧ Register.SPESampleInFlight.get t.regs = false := by
+  rcases storeBytePrefix (va := va) v kind wr el ns plain ram inv memory with
+    ⟨t, ok, _, kept⟩ | ⟨t, bad, _, rest⟩
+  · exact .inl ⟨t, ok, kept⟩
+  · exact .inr ⟨t, bad, rest⟩
 
 end IsaWitness.Std.SveV1

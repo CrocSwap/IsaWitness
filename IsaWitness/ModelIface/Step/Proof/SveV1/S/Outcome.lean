@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 8192
 
-theorem storeAlignedOutcome [IsaWitness.ModelIface.Step.StepFacts]
+theorem storeAlignedLog [IsaWitness.ModelIface.Step.StepFacts]
     {s m : State} {ad : AddressDescriptor} {va : BitVec 64} {acc : AccessDescriptor}
     (v : BitVec 8) (kind : acc.acctype = .AccessType_SVE)
     (lse : featureAt s.regs .FEAT_LSE2 = true) (mte : featureAt s.regs .FEAT_MTE2 = false)
@@ -24,7 +24,8 @@ theorem storeAlignedOutcome [IsaWitness.ModelIface.Step.StepFacts]
       Translate.isMMIO ad.paddress.address.toNat = false) :
     let run := AArch64_MemSingle_set__1 va 1 acc true false v s
     (∃ t, run = .ok () t ∧ IsFault ad = false ∧ t.regs = m.regs ∧ t.tags = m.tags ∧
-      t.mem = m.mem.insert ad.paddress.address.toNat v) ∨
+      t.mem = m.mem.insert ad.paddress.address.toNat v ∧
+      t.events = m.events.push (byteAt ad acc v true).logged) ∨
       (IsFault ad = true ∧ ∀ e t,
       AArch64_Abort va ad.fault m = .error e t → run = .error e t) := by
   dsimp only
@@ -71,11 +72,31 @@ theorem storeAlignedOutcome [IsaWitness.ModelIface.Step.StepFacts]
     erw [bind_okS (physicalStore ad acc none z v kind off)]
     have fr := fw.trans fz
     exact ⟨_, rfl, trivial, fr.1, trivial, congrArg
-      (fun mem => mem.insert ad.paddress.address.toNat v) fr.2.1⟩
+      (fun mem => mem.insert ad.paddress.address.toNat v) fr.2.1,
+      congrArg (fun ev => ev.push (byteAt ad acc v true).logged) fr.2.2.1⟩
   · right
     refine ⟨rfl, ?_⟩
     intro e t abort
     simp only [ite_true, bind, EStateM.bind, abort]
+
+theorem storeAlignedOutcome [IsaWitness.ModelIface.Step.StepFacts]
+    {s m : State} {ad : AddressDescriptor} {va : BitVec 64} {acc : AccessDescriptor}
+    (v : BitVec 8) (kind : acc.acctype = .AccessType_SVE)
+    (lse : featureAt s.regs .FEAT_LSE2 = true) (mte : featureAt s.regs .FEAT_MTE2 = false)
+    (tme : featureAt s.regs .FEAT_TME = false)
+    (spe : Register.SPESampleInFlight.get s.regs = false)
+    (tr : AArch64_TranslateAddress va acc true 1 s = .ok ad m) (regs : m.regs = s.regs)
+    (good : IsFault ad = false →
+      Translate.isMMIO ad.paddress.address.toNat = false) :
+    let run := AArch64_MemSingle_set__1 va 1 acc true false v s
+    (∃ t, run = .ok () t ∧ IsFault ad = false ∧ t.regs = m.regs ∧ t.tags = m.tags ∧
+      t.mem = m.mem.insert ad.paddress.address.toNat v) ∨
+      (IsFault ad = true ∧ ∀ e t,
+      AArch64_Abort va ad.fault m = .error e t → run = .error e t) := by
+  rcases storeAlignedLog v kind lse mte tme spe tr regs good with
+    ⟨t, run, ok, hr, ht, hm, _⟩ | fail
+  · exact .inl ⟨t, run, ok, hr, ht, hm⟩
+  · exact .inr fail
 
 theorem storeSingleOutcome [IsaWitness.ModelIface.Step.StepFacts]
     {s m : State} {ad : AddressDescriptor} {va : BitVec 64} {acc : AccessDescriptor}
