@@ -3,17 +3,23 @@ module
 public import IsaWitness.Forms.Api
 public import IsaWitness.Forms.Table.Data
 public import IsaWitness.Forms.System.Missing11
+public import IsaWitness.Forms.System.Missing11Valid
+public import IsaWitness.Forms.System.Missing11Extra
+public import IsaWitness.Forms.System.Missing11S3
 public import IsaWitness.Base.Interface.Classify
 public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Cycle.Interface.Vocab
 
 /-!
-# [X] Forms canonical S3 inventory & totality export (D886)
+# [X] Forms canonical S3 inventory & totality export (D886/D899)
 
 Combines `Forms.Export.data` (774 forms) with `Forms.System.Missing11` (the remaining 11 System
 forms: `dcps1/2/3`, `wfet`, `wfit`, `sys`, `sysl`, `sysp`, `mrs`, `msr_reg`, `msr_imm`) into
 a data-complete 785/785 `Forms.Api.Instance Q V`, providing concrete `canon : InventoryWitnesses`
 and proved `canon_total` (`s3Total`) with ZERO `Type`-level OPEN hypotheses.
+
+15 of 18 `FormValid` fields for the 11 forms are proved in `Missing11Valid` + `Missing11Extra`;
+`MissingSysValid Q V` carries only the remaining 3 (`step`, `callArgs_ok`, `viewQuiet_ok`).
 -/
 
 set_option autoImplicit false
@@ -55,9 +61,75 @@ noncomputable def fullData (f : Form) : Option (FormData f) :=
   | some d => some d
   | none => missingSysData f
 
-/-- OPEN (`Prop`-only): `FormValid` for the 11 System forms in `missingSysData`. -/
+/-- OPEN (`Prop`-only): remaining 3 `FormValid` fields for the 11 System forms in
+`missingSysData` (`step`, `callArgs_ok`, `viewQuiet_ok`); the other 15 fields are proved. -/
 class MissingSysValid (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
-  valid : ∀ (f : Form) (d : FormData f), missingSysData f = some d → FormValid d Q V
+  step : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.Step
+  callArgs_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d →
+    d.AllProgs (·.CallArgs Q (fun _ => True))
+  viewQuiet_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.AllProgs V
+
+
+/-- OPEN (`Prop`-only): only the `step` theorem for the 11 System forms in `missingSysData`
+(all other 17 `FormValid` fields are proved for S3 V2). -/
+class MissingSysStep : Prop where
+  step : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.Step
+
+private theorem missingSys_all (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    StructuralValid d ∧ ExtraValid d ∧ S3Valid d := by
+  unfold missingSysData at hd
+  split at hd <;> cases hd
+  · exact ⟨Dcps1.structural_ok, Dcps1.extra_ok, Dcps1.s3_ok⟩
+  · exact ⟨Dcps2.structural_ok, Dcps2.extra_ok, Dcps2.s3_ok⟩
+  · exact ⟨Dcps3.structural_ok, Dcps3.extra_ok, Dcps3.s3_ok⟩
+  · exact ⟨Wfet.structural_ok, Wfet.extra_ok, Wfet.s3_ok⟩
+  · exact ⟨Wfit.structural_ok, Wfit.extra_ok, Wfit.s3_ok⟩
+  · exact ⟨Sys.structural_ok, Sys.extra_ok, Sys.s3_ok⟩
+  · exact ⟨Sysl.structural_ok, Sysl.extra_ok, Sysl.s3_ok⟩
+  · exact ⟨Sysp.structural_ok, Sysp.extra_ok, Sysp.s3_ok⟩
+  · exact ⟨Mrs.structural_ok, Mrs.extra_ok, Mrs.s3_ok⟩
+  · exact ⟨Msr.structural_ok, Msr.extra_ok, Msr.s3_ok⟩
+  · exact ⟨MsrImmediate.structural_ok, MsrImmediate.extra_ok, MsrImmediate.s3_ok⟩
+
+/-- `viewQuiet_ok` for S3 V2 across all 11 forms in `missingSysData`. -/
+theorem missingSys_viewQuiet_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs S3ViewQuiet :=
+  (missingSys_all f d hd).2.2.viewQuiet_ok
+
+/-- `callArgs_ok` for `@CensusEncQV2` across all 11 forms in `missingSysData`. -/
+theorem missingSys_callArgs_ok (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    d.AllProgs (·.CallArgs @IsaWitness.Std.Cycle.Proof.CensusEncQV2 (fun _ => True)) :=
+  (missingSys_all f d hd).2.2.callArgs_ok
+
+/-- At S3 V2 (`@CensusEncQV2`, `S3ViewQuiet`), `MissingSysValid` reduces to `MissingSysStep`. -/
+instance [h : MissingSysStep] :
+    MissingSysValid @IsaWitness.Std.Cycle.Proof.CensusEncQV2 S3ViewQuiet where
+  step := h.step
+  callArgs_ok := missingSys_callArgs_ok
+  viewQuiet_ok := missingSys_viewQuiet_ok
+
+private theorem missingSys_valid {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+    [hSys : MissingSysValid Q V] (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    FormValid d Q V :=
+  let ⟨hs, he, _⟩ := missingSys_all f d hd
+  { encode_mask := he.encode_mask
+    encode_inj := he.encode_inj
+    encode_onto := he.encode_onto
+    sat := he.sat
+    covers := hs.covers
+    reads_ok := he.reads_ok
+    lawful_fp := hs.lawful_fp
+    step := hSys.step f d hd
+    writes_ok := hs.writes_ok
+    calls_ok := hs.calls_ok
+    choices_ok := hs.choices_ok
+    raises_ok := hs.raises_ok
+    raiseKinds_ok := hs.raiseKinds_ok
+    invisible_sub := hs.invisible_sub
+    drawsSafe_ok := hs.drawsSafe_ok
+    callArgs_ok := hSys.callArgs_ok f d hd
+    viewQuiet_ok := hSys.viewQuiet_ok f d hd
+    framesOk := hs.framesOk }
 
 private noncomputable def checkFullTotal (f : Form) : Bool :=
   decide (f ∈ excludedForms) || (fullData f).isSome
@@ -75,7 +147,7 @@ theorem fullData_total (f : Form) (hex : f ∉ excludedForms) : (fullData f).isS
 /-- The complete 785/785 `Forms.Api.Instance Q V` from `I` (`I.data = Export.data`) +
 `MissingSysValid Q V`. -/
 noncomputable def fullInstance {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
-    (I : Api.Instance Q V) (hdata : I.data = Export.data) [hSys : MissingSysValid Q V] :
+    (I : Api.Instance Q V) (hdata : I.data = Export.data) [MissingSysValid Q V] :
     Api.Instance Q V where
   data := fullData
   valid f d hd := by
@@ -84,7 +156,7 @@ noncomputable def fullInstance {Q : ∀ {α : Type}, State → Call α → Prop}
     · rename_i d0 hd0
       cases hd
       exact I.valid f d (by rw [hdata]; exact hd0)
-    · exact hSys.valid f d hd
+    · exact missingSys_valid f d hd
 
 /-- The canonical S3 inventory (`canon`, 785/785 concrete `FormData`, zero `Type`-level OPEN). -/
 noncomputable def canon {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}

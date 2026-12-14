@@ -87,6 +87,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -464,7 +465,6 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
       _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWritePPremise_of_writePQ_any
   memWrite_runOK2_of_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWrite_runOK2_of_writeV2
   userSysOtherCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userSysOtherCalls_gap
-  exceptionOutcomeTaken_mono : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exceptionOutcomeTaken_mono
   earlyEndDone_of_execW : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.earlyEndDone_of_execW
   topLevel_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.topLevel_eq
   retire_of_ready : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.retire_of_ready

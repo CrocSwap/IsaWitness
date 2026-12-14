@@ -6,7 +6,9 @@ public import IsaWitness.Cycle.Export.S7
 public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
+public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Step.Export.S5
+public import IsaWitness.ModelIface.Step.Export.C1
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.Cycle.Export.S3
 public import IsaWitness.Forms.Export
@@ -56,7 +58,7 @@ abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
 /-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
 noncomputable def s3Canon
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
-    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV] :
+    [IsaWitness.Forms.Export.Inventory.MissingSysStep] :
     InventoryWitnesses :=
   IsaWitness.Forms.Export.Inventory.canon
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
@@ -65,15 +67,10 @@ noncomputable def s3Canon
 (no export yet). -/
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
-    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV]
+    [IsaWitness.Forms.Export.Inventory.MissingSysStep]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon]
-    (c1 : ArchFacts.IdRegMrsTrap) : L1Card :=
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon] : L1Card :=
   let hTot := IsaWitness.Forms.Export.Inventory.canon_total
     (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
@@ -83,7 +80,8 @@ theorem card_of_exports
     (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
     IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
-    IsaWitness.Export.S7.classifyDecodeAgrees, IsaWitness.Export.S7c.decoderCoverage, c1,
+    IsaWitness.Export.S7.classifyDecodeAgrees, IsaWitness.Export.S7c.decoderCoverage,
+    IsaWitness.Export.C1.idRegMrsTrap,
     IsaWitness.Export.C2.cfgAtControlLocal, IsaWitness.Export.C2.translationStable,
     IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
     IsaWitness.Export.C3.cfgAtSharedWalkControls,

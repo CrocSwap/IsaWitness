@@ -1,0 +1,18 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph3
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+open IsaWitness.Std.UserView.ConcreteMemoryCallGlue
+public section
+#scoped_call_slice ArmFull.Functions.AArch32_Abort using Agreement as
+    IsaWitness.Std.UserView.ConcreteMemoryCallGlue.Leaf
+  reusing [IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf] inlining
+  [ArmFull.Functions.ImpDefBool, ArmFull.Functions.ImpDefInt, ArmFull.Functions.ImpDefBits,
+    ArmFull.Functions.__IMPDEF_boolean, ArmFull.Functions.__IMPDEF_integer,
+        ArmFull.Functions.__IMPDEF_bits]
+  take 12 by memory_call_step
+end
