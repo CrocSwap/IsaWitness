@@ -319,4 +319,21 @@ theorem pmuAcc_pwW {sX : State} : PwW sX (AArch64_GetNumEventCountersAccessible 
   exact ⟨n, skipState (IsaWitness.Std.SysTable.pmuAccessibleSites s.regs) s, hrun,
     hrmt.1, hrmt.2.1, hrmt.2.2⟩
 
+/-- Retain the actual exception entry for both vector access and scalar system traps. -/
+theorem trap_entry (target : BitVec 2) (ec : Int) (s : State)
+    (hec : ec = 0 ∨ ec = 7 ∨ ec = 24 ∨ ec = 25 ∨ ec = 29)
+    (ready : CycleExecReady s) (upper : target ≠ EL0)
+    (available : Regime.haveEL s.regs target = true) :
+    ∃ mid rec, Drive.Same s mid ∧ rec.pavalid = false ∧
+      (EntryLivenessKind rec.exceptype ∨ rec.exceptype = .Exception_SVEAccessTrap ∨
+        rec.exceptype = .Exception_SMEAccessTrap) ∧
+      AArch64_SystemAccessTrap target ec s =
+        AArch64_TakeException target rec s.regs._PC 0 mid := by
+  have user := ready.1.user
+  obtain ⟨_, mid, ⟨rec, kind, pa, rfl⟩, same, run⟩ :=
+    trap_lead_pa target ec s hec user.el0 user.aarch64 user.aa64el0 upper available
+  refine ⟨mid, rec, same, pa, ?_, run⟩
+  rw [kind, entryLivenessKind_iff]
+  rcases hec with rfl | rfl | rfl | rfl | rfl <;> simp [excKindOfEc]
+
 end IsaWitness.ModelIface.Step.SysReg.TrapReceipt

@@ -84,4 +84,14 @@ theorem instrR_errorOK {W : Footprint} {r u : State} (hi : ExecInvP W r u)
     (fun tr => sc.instrR_step (weakProj hi) tr
       (fun _ hv ne => absurd hv.1.1.1.1.user.el0 ne) (eq ▸ hg) a b c d e t ho.2.2)
 
+/-- The outer execution supplies the frame and the local execution supplies
+the projection, including the system access trap path. -/
+theorem sysStepOfRuns {W : Footprint} {r u : State} (hi : ExecInvP W r u)
+    (m : SailM Unit)
+    (outer : Trap024OK W r (fun _ => True) → Ps W r (fun _ => True) (fun _ => True) m)
+    (inner : Trap024OK [] u (TakenRegs r) →
+      Ps [] u (fun v => projRegs v = projRegs r) (TakenRegs r) m) :
+    RunOK2 (ExecInvP W r) (fun v => projRegs v = projRegs r) (TakenRegs r) (m u) :=
+  projectedSysStep hi (outer (anyTrap W r) u hi.1) inner
+
 end IsaWitness.Release.Export.L6SysErrorCalls
