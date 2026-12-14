@@ -58,6 +58,13 @@ public import IsaWitness.ModelIface.Step.Export.CallNoSee
 public import IsaWitness.ModelIface.Step.Export.ModelCallsNoSee
 public import IsaWitness.ModelIface.Step.Export.S3TimedWait
 public import IsaWitness.ModelIface.Step.Export.S3CallSub
+public import IsaWitness.ModelIface.Arch.Export.S3ProfileOff
+public import IsaWitness.ModelIface.Arch.Export.S3PacWpDet
+public import IsaWitness.ModelIface.Step.Export.S3SysCallsSub
+public import IsaWitness.ModelIface.Step.Export.S3Profile
+public import IsaWitness.ModelIface.Step.Export.S3Pac
+public import IsaWitness.Cycle.Export.S3SysCallsSub
+public import IsaWitness.Cycle.Export.S3OtherCallsSub
 
 /-!
 # Release.S3V2Wiring (D1005/D1009): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly
@@ -148,9 +155,7 @@ theorem s3V2Leaves_of_remaining
 /-- Remaining open `S3V2Top.Facts canon` obligations (3 raw fields + `dcTranslate` +
 3 sub-dispatcher bundles; 19/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
-  otherCallsSub : OtherCalls.OtherCallsSubDispatchers canon
   sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
-  sysCallsSub : SysCalls.SysCallsSubDispatchers canon
   userSysCallsTSub : UserSysCallsT.UserSysCallsTSubDispatchers
   s3_partSeeRetryV2_proved : SeeRetryV2F.S3V2F.s3_partSeeRetryV2_proved canon
 
@@ -317,6 +322,7 @@ theorem s3V2Facts_of_remaining
   haveI := IsaWitness.Export.S6.spePostFacts
   haveI := IsaWitness.ModelIface.Step.Export.S3DcVa.facts
   haveI := IsaWitness.ModelIface.Step.Export.S3Zva.facts
+  haveI := IsaWitness.ModelIface.Step.Export.S3SysCallsSub.facts
   let hSA : ∀ c mem acc va, (Translate.translate c mem acc va).residuals = [] →
       (Translate.translate c mem acc va).alts.length = 1 :=
     IsaWitness.ModelIface.Arch.S3Fetch.Facts.singleAlt
@@ -356,7 +362,9 @@ theorem s3V2Facts_of_remaining
         IsaWitness.Export.S4.s4_fetchInstr
     memAtomicArgs_of_gapCtx :=
       IsaWitness.Export.S3AtomicArgs.memAtomicArgs_of_gapCtx hMemPrem hReachInv
-    otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory h.otherCallsSub
+    otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory
+      (IsaWitness.Export.S3OtherCallsSub.otherCallsSub I.inventory
+        IsaWitness.Export.C2.cfgAtControlLocal IsaWitness.Export.S6.s6_exceptionEntry hReachInv)
     sysRegDispatchClosedPt357_proved := h.sysRegDispatchClosedPt357_proved
     sysRegCallsT357_of_closedPt := IsaWitness.Export.S3StageB.sysRegCallsT357_of_closedPt
     memPremises_reachExec := hMemPrem
@@ -367,7 +375,8 @@ theorem s3V2Facts_of_remaining
         ⟨IsaWitness.Export.CallNoSee.primNoSee_call
           IsaWitness.ModelIface.Step.Export.ModelCallsNoSee.modelCallsNoSee⟩
         (canonSeeClean_of_fullData I hdata)
-    sysCalls_gap := IsaWitness.Export.S3SysCalls.sysCalls_gap I.inventory h.sysCallsSub
+    sysCalls_gap := IsaWitness.Export.S3SysCalls.sysCalls_gap I.inventory
+      (IsaWitness.Export.S3SysCallsSub.sysCallsSub I.inventory IsaWitness.Export.S4.s4_fetchInstr)
     sysCallsT_of_writePState := IsaWitness.Export.S3StageB.sysCallsT_of_writePState
     userSysCallsT_gap :=
       IsaWitness.Export.S3UserSysCallsT.userSysCallsT_gap I.inventory
