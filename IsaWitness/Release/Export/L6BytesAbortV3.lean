@@ -89,7 +89,6 @@ theorem memBytes_store_abortCutV3 {sX s z : State} {W : Footprint} {c : Cfg} {va
       rcases store.gpr with e | e <;> unfold accessOf <;> rw [e] <;> rfl
     have quantity : inQuantity16 x 1 := sp.inQuantity16_of (by omega) (by omega)
     unfold AArch64_MemSingle_set
-    simp only [Sail.BitVec.castWidth_eq]
     rcases dataTranslation_cases d (memOf t) _ x nf with ⟨a, pa, attrs, ng, gp, singleton, ok⟩ | bad
     · obtain ⟨⟨⟩, u, step, post⟩ :=
         pr.storeSingle_run (n := 1) flag val here store mt.lse2 mt.noMTE2
