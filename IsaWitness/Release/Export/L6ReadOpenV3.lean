@@ -80,7 +80,9 @@ structure ReadExecOpen : Prop where
       ExecInvW W sX t ∧ t.tags = s.tags
 
 structure ReadLegacyMapOpen : Prop where
-  /-- OPEN UserView/Leak/Internal/Leak/Flat/FlatRead.lean:57-108 -/
+  /-- OPEN UserView/Leak/Internal/Leak/Flat/FlatRead.lean:57-108
+  SUSPECT-FALSE (D1172, Alias.lean). A read-only mapping can expose another leaf's AF byte.
+  See ReadOpenV2.flatRead for the version with read-address separation. -/
   flat : ∀ {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {pair : Bool}
       {v : BitVec (n * 8)} (_ : ReadReady s va acc n pair) (_ : DescDisjoint s)
       (_ : (Mem.Call.readP va n acc pair).run s = .ok v t ∨

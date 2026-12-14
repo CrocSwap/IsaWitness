@@ -2,11 +2,12 @@
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L6DcZva.CacheQuietWalk
 
-/-! # D378/A26/D1161: `CacheMaintenanceTyped` — DC/IC by-VA call V3-empty & SVE-free (Row 165) -/
+/-! # D378/A26/D1167: `CacheMaintenanceTyped` — DC/IC by-VA call V3-empty & SVE-free (Row 165) -/
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Translate
+open IsaWitness.ModelIface.Step.Leak.L3A IsaWitness.ModelIface.Step.Cycle.L3A
 
 namespace IsaWitness.Std.Leak
 set_option autoImplicit false
@@ -29,31 +30,33 @@ private theorem bind_ok_cm {α β : Type} {x : SailM α} {k : α → SailM β} {
   | ok a u => simp [EStateM.bind, ox] at h; exact ⟨a, u, rfl, h⟩
 
 /-- A returning DC/IC by-VA maintenance operation (`cacheTranslate` followed by an event-free
-suffix `tail`) produces an append-only event log with empty `dataVATraceV3` and `NoSveDataZva`. -/
+suffix `tail`) derives `EventsPrefix s t`, `NoSveData s t`, and empty `dataVATraceV3` from
+`cache_quiet_walk` (using `DataMemoryBacked`, `WalkEventV3`, and abstract walk reads). -/
 theorem cacheMaint_typed {s t : State} {k : AccessType} {cr : CacheRecord} {va : BitVec 64}
-    {size : Int} {tail : AddressDescriptor → SailM Unit}
-    (_hk : k = .AccessType_DC ∨ k = .AccessType_IC)
+    {size : Int} {c : Cfg} {tail : AddressDescriptor → SailM Unit}
+    (hk : k = .AccessType_DC ∨ k = .AccessType_IC)
     (hDesc : ∀ a u, NewAccDesc k s = .ok a u →
-      a.acctype = k ∧ u.regs = s.regs ∧ u.events = s.events)
+      a.acctype = k ∧ Cycle.DataMemoryBacked u ∧ cfgAt u va = some c ∧ u.events = s.events)
     (hWalk : ∀ acc u (ad : AddressDescriptor) (m : State),
-      acc.acctype = k → u.regs = s.regs → u.events = s.events →
+      acc.acctype = k →
       AArch64_TranslateAddress va acc true size u = .ok ad m →
-      ∃ δ : List Event, m.regs = u.regs ∧ m.events.toList = u.events.toList ++ δ ∧
-        dataVATraceV3 δ = [] ∧ ∀ e ∈ δ, sveDataEvent e = false)
+      EventsPrefix u m ∧ (∀ ev ∈ eventDelta u m, WalkEventV3 ev) ∧
+        ∀ pa len v ak tag, Event.memRead pa len v ak tag ∈ eventDelta u m →
+          pa ∈ (translate c (memOf u) (accessOf acc true) va).reads)
     (hTail : ∀ ad m, tail ad m = .ok () t → t.events = m.events)
     (hr : (cacheTranslate k cr va size >>= tail) s = .ok () t) :
-    EventsPrefixZva s t ∧ dataVATraceV3 (eventDelta s t) = [] ∧ NoSveDataZva s t := by
+    EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = [] := by
   obtain ⟨ad, m, htr, htl⟩ := bind_ok_cm hr
   obtain ⟨acc, u1, hnew, hta⟩ := bind_ok_cm htr
   obtain ⟨a, u0, hn0, hp0⟩ := bind_ok_cm hnew
   simp only [Pure.pure, EStateM.pure] at hp0
   cases hp0
-  obtain ⟨hacc, hregs, hev⟩ := hDesc a u1 hn0
-  obtain ⟨δ, _, happ, hv3, hsve⟩ :=
-    hWalk { a with cacheop := cr.cacheop, cachetype := cr.cachetype, opscope := cr.opscope }
-      u1 ad m hacc hregs hev hta
-  have hte : t.events = m.events := hTail ad m htl
-  have happ' : t.events.toList = s.events.toList ++ δ := by rw [hte, happ, hev]
-  exact walk_v3_empty_of_append happ' hv3 hsve
+  obtain ⟨hacc, hram, hcfg, hev⟩ := hDesc a u1 hn0
+  have hacc2 : ({ a with cacheop := cr.cacheop, cachetype := cr.cachetype, opscope := cr.opscope } :
+      AccessDescriptor).acctype = k := hacc
+  obtain ⟨pref, walk, reads⟩ := hWalk _ u1 ad m hacc2 hta
+  have hq := cache_quiet_walk (by rw [hacc2]; exact hk) hram hcfg pref walk reads
+  have h1 := noDataV3_trans (noDataV3_of_events_eq hev) hq
+  exact noDataV3_trans h1 (noDataV3_of_events_eq (hTail ad m htl))
 
 end IsaWitness.Std.Leak
