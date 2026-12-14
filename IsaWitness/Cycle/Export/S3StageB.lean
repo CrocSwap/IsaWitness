@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Cycle.Proof.S3V2.StageBQuick
 public import IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
+public import IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -15,6 +16,7 @@ namespace IsaWitness.Export.S3StageB
 open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 open IsaWitness.Cycle.Proof.S3V2.StageBQuick
 open IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
+open IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 
 public section
 
@@ -35,6 +37,14 @@ theorem sysCallsT_of_writePState {canon : InventoryWitnesses} :
 theorem userSysOtherCalls_gap [IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts] :
     S3V2F.userSysOtherCalls_gap :=
   userSysOtherCalls_gap_proved
+
+theorem cfgScope_of_gap {canon : InventoryWitnesses} :
+    S3V2F.cfgScope_of_gap canon :=
+  cfgScope_of_gap_proved
+
+theorem sysRegCallsT357_of_closedPt {canon : InventoryWitnesses} :
+    S3V2F.sysRegCallsT357_of_closedPt canon :=
+  sysRegCallsT357_of_closedPt_proved
 
 end
 
