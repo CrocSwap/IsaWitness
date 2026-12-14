@@ -16,7 +16,8 @@ theorem savedFlags_update (x : BitVec 64) (i n : Nat) (y : BitVec n)
   apply BitVec.eq_of_getLsbD_eq
   intro j hj
   have small : 28 + j < 64 := by omega
-  simp only [savedFlags, Sail.BitVec.updateSubrange', BitVec.getLsbD_extractLsb', hj,
+  unfold Sail.BitVec.updateSubrange'
+  simp only [savedFlags, BitVec.getLsbD_extractLsb', hj,
     decide_true, Bool.true_and, BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_not,
     BitVec.getLsbD_shiftLeft, BitVec.getLsbD_setWidth, BitVec.getLsbD_allOnes, small]
   by_cases he : 28 + j < i
@@ -37,7 +38,8 @@ theorem savedFlags_set (x : BitVec 64) (y : BitVec 4) :
   intro j hj
   have he : ¬28 + j < 28 := by omega
   have small : 28 + j < 64 := by omega
-  simp only [savedFlags, Sail.BitVec.updateSubrange', BitVec.getLsbD_extractLsb', hj,
+  unfold Sail.BitVec.updateSubrange'
+  simp only [savedFlags, BitVec.getLsbD_extractLsb', hj,
     decide_true, Bool.true_and, BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_not,
     BitVec.getLsbD_shiftLeft, BitVec.getLsbD_setWidth, BitVec.getLsbD_allOnes, small,
     Nat.add_sub_cancel_left, he]
