@@ -101,7 +101,7 @@ private theorem receipt_transport_dedup [hEl3 : IsaWitness.ModelIface.Arch.S3El3
     rw [entryFootprint_split]
     exact hEl3.restore_compose_dedup X el hX hXn hdisj hnodup s.regs e.regs t.regs hregs h6
 
-private theorem excTakenDone_of_receipt3
+theorem excTakenDone_of_receipt3
     [hEl3 : IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
     [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
     {W : Footprint} {sX u tE : State}
@@ -206,7 +206,7 @@ private theorem four_disj :
         Disj a b ∧ a ≠ b := by
   unfold IsaWitness.Std.Exception.Disj; decide +kernel
 
-private theorem mem_gapFp {ws : List Loc} {cs : List CallKind}
+theorem mem_gapFp {ws : List Loc} {cs : List CallKind}
     (hws : ∀ l ∈ ws, l ∈ Cycle.takenLocs) {b : Loc}
     (hb : b ∈ execWritesFp (ws ++ callWrites cs)) :
     b ∈ Cycle.takenLocs ++ CycleAmbient.tail ++
@@ -227,7 +227,7 @@ private theorem gap_e1_e3 :
       b ∈ S3CensusFpCore.entryFp 1#2 → b ∈ S3CensusFpCore.entryFp 3#2 := by
   decide +kernel
 
-private theorem writeFpOK3_of_gapFp {W : Footprint}
+theorem writeFpOK3_of_gapFp {W : Footprint}
     (hF : ∃ (ws : List Loc) (cs : List CallKind),
       W = execWritesFp (ws ++ callWrites cs) ∧ ∀ l ∈ ws, l ∈ Cycle.takenLocs)
     (hW : WriteFpOK W) :

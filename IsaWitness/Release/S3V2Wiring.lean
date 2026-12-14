@@ -71,12 +71,16 @@ public import IsaWitness.ModelIface.Step.Export.S3Profile
 public import IsaWitness.ModelIface.Step.Export.S3Pac
 public import IsaWitness.Cycle.Export.S3SysCallsSub
 public import IsaWitness.Cycle.Export.S3OtherCallsSub
+public import IsaWitness.ModelIface.Step.Export.S3SysRegW03A
+public import IsaWitness.ModelIface.Step.Export.S3SysRegW03B
+public import IsaWitness.ModelIface.Step.Export.S3SysRegDispatch
+public import IsaWitness.Cycle.Export.S3SysRegDispatch
 
 /-!
 # Release.S3V2Wiring (D1005/D1009): `S3V2Top.Leaves` and `S3V2Top.Facts` assembly
 
 Assembles `S3V2Top.Leaves` (22/22 CLOSED!) and `S3V2Top.Facts I.inventory`
-(20/25 closed + 5 remaining), exposing `S3V2FactsRemaining` for `Release.Signed.card_of_exports`.
+(25/25 CLOSED!), keeping `S3V2FactsRemaining` empty for `Release.Signed.card_of_exports`.
 -/
 
 @[expose] public section
@@ -161,7 +165,6 @@ theorem s3V2Leaves_of_remaining
 /-- Remaining open `S3V2Top.Facts canon` obligations (3 raw fields + `dcTranslate` +
 3 sub-dispatcher bundles; 19/25 fields closed on `rewrite`). -/
 class S3V2FactsRemaining (canon : InventoryWitnesses) : Prop where
-  sysRegDispatchClosedPt357_proved : S3V2F.sysRegDispatchClosedPt357_proved canon
 
 private theorem formsNoSee_to_cycle {p : Prog}
     (h : IsaWitness.Forms.Export.SeeClean.ProgNoSee p) :
@@ -406,6 +409,7 @@ theorem s3V2Facts_of_remaining
     IsaWitness.Export.S3SeeRetry.fetchRetryTarget I.inventory
       IsaWitness.Export.C2.cfgAtControlLocal hSA
       IsaWitness.Export.S4.s4_fetchInstr
+  have _ := h
   have hDSCanon : ∀ (real : Type) [IsaWitness.ModelIface.Model.SailReal real]
       [IsaWitness.ModelIface.Model.SailReal.Laws real]
       (f : Form) (W : FormWitness f), I.inventory f = some W →
@@ -443,7 +447,10 @@ theorem s3V2Facts_of_remaining
     otherCalls_gap := IsaWitness.Export.S3OtherCalls.otherCalls_gap I.inventory
       (IsaWitness.Export.S3OtherCallsSub.otherCallsSub I.inventory
         IsaWitness.Export.C2.cfgAtControlLocal IsaWitness.Export.S6.s6_exceptionEntry hReachInv)
-    sysRegDispatchClosedPt357_proved := h.sysRegDispatchClosedPt357_proved
+    sysRegDispatchClosedPt357_proved :=
+      IsaWitness.Export.S3SysRegDispatch.sysRegDispatchClosedPt357_proved I.inventory
+        IsaWitness.Export.C2.cfgAtControlLocal hSA
+        IsaWitness.Export.S4.s4_fetchInstr
     sysRegCallsT357_of_closedPt := IsaWitness.Export.S3StageB.sysRegCallsT357_of_closedPt
     memPremises_reachExec := hMemPrem
     seeRetryInv_of_link :=
