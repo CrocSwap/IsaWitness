@@ -88,4 +88,17 @@ theorem exclusivePass_noSve_ready {W : Footprint} {sX s t : State} {va : BitVec 
   exclusivePass_noSve (monitorWalkV3_ready ram host) hw ha ram mem inv width hr
 
 
+theorem monitors_noSve {W : Footprint} {sX s : State} {va : BitVec 64} {n : Nat}
+    (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1)
+    (ram : DataMemoryBacked sX) (mem : Mem.Store.MemPremises sX) (inv : ExecInvW W sX s)
+    (host : Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    (width : SizeOK n) :
+    (∀ t, Loc.bBool .__ExclusiveMonitorSet ∈ W →
+      AArch64_SetExclusiveMonitors va (n : Int) s = .ok () t →
+      ExecInvW W sX t ∧ EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = []) ∧
+    (∀ b t, AArch64_ExclusiveMonitorsPass va (n : Int) s = .ok b t →
+      ExecInvW W sX t ∧ EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = []) :=
+  ⟨fun _ mon => setExclusive_noSve_ready hw hw.2.1 mon ha ram mem inv host width,
+   fun _ _ => exclusivePass_noSve_ready hw ha ram mem inv host width⟩
+
 end IsaWitness.Std.Leak.TypedMem

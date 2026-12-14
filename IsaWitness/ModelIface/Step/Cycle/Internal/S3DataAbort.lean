@@ -207,7 +207,7 @@ private theorem entry_post_controls_da {s entry t : State} {el : BitVec 2}
       Bool.and_true]
   · rw [mdscr]; exact phase.1.off.mdscr.1
 
-theorem dataAbort_take_pf (s before : State) (va : BitVec 64) (fault : FaultRecord)
+theorem dataAbort_take_log (s before : State) (va : BitVec 64) (fault : FaultRecord)
     (phase : CycleExecReady s) (lcfg : EntryLivenessConfig s.regs)
     (noTme : featureAt s.regs .FEAT_TME = false) (noNv2 : featureAt s.regs .FEAT_NV2 = false)
     (notT16 : s.regs.«__ThisInstrEnc» ≠ .__T16) (hregs : before.regs = s.regs)
@@ -217,6 +217,7 @@ theorem dataAbort_take_pf (s before : State) (va : BitVec 64) (fault : FaultReco
       (el = 1#2 ∨ el = 2#2) ∧
       rec.exceptype = .Exception_DataAbort ∧
       entry.regs = s.regs ∧ entry.mem = before.mem ∧ entry.tags = before.tags ∧
+      entry.events = before.events.push (.takeException (some fault)) ∧
       Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
       AArch64_TakeException el rec before.regs._PC 0 entry =
         .error (.User (.Error_ExceptionTaken ())) tE ∧
@@ -270,8 +271,38 @@ theorem dataAbort_take_pf (s before : State) (va : BitVec 64) (fault : FaultReco
       (.Error_ExceptionTaken ()) tE hTake).2
   obtain ⟨hEL, hIT, hEnc, hSpe, hSS⟩ :=
     entry_post_controls_da hregsE phase hlevels hel2 hReceipt
-  exact ⟨tel, rec, entry, tE, hlevels, htype, hregsE, hmemE, htagsE, hctx, hquiet,
+  exact ⟨tel, rec, entry, tE, hlevels, htype, hregsE, hmemE, htagsE,
+    congrArg (fun es => es.push (.takeException (some fault))) same.2.2.2, hctx, hquiet,
     hTake, hAbort, hEL, hReceipt, hIT, hEnc, hSpe, hSS⟩
+
+theorem dataAbort_take_pf (s before : State) (va : BitVec 64) (fault : FaultRecord)
+    (phase : CycleExecReady s) (lcfg : EntryLivenessConfig s.regs)
+    (noTme : featureAt s.regs .FEAT_TME = false) (noNv2 : featureAt s.regs .FEAT_NV2 = false)
+    (notT16 : s.regs.«__ThisInstrEnc» ≠ .__T16) (hregs : before.regs = s.regs)
+    (shape : TranslationFaultShape fault)
+    (data : (fault.access.acctype == .AccessType_IFETCH) = false) :
+    ∃ (el : BitVec 2) (rec : ExceptionRecord) (entry tE : State),
+      (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_DataAbort ∧
+      entry.regs = s.regs ∧ entry.mem = before.mem ∧ entry.tags = before.tags ∧
+      Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+      AArch64_TakeException el rec before.regs._PC 0 entry =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) tE ∧
+      tE.regs.PSTATE.EL = el ∧
+      Iesb.Receipt Iesb.entrySub el rec before.regs._PC 0 entry tE ∧
+      Register.ShouldAdvanceIT.get tE.regs = Register.ShouldAdvanceIT.get s.regs ∧
+      tE.regs.«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» ∧
+      Register.SPESampleInFlight.get tE.regs = false ∧
+      (tE.regs.ShouldAdvanceSS = true →
+        featureAt tE.regs .FEAT_RME = false ∧ haveEL tE.regs EL3 = true ∧
+        _get_SCR_EL3_Type_NS (Register.SCR_EL3.get tE.regs) = 1#1 ∧
+        noAArch32Above tE.regs ∧ featureAt tE.regs .FEAT_AA64EL0 = true ∧
+        (tE.regs.PSTATE.EL = EL2 → el2At tE.regs = true) ∧
+        _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get tE.regs) = 0#1) := by
+  obtain ⟨el, rec, entry, t, levels, ty, regs, mem, tags, _, rest⟩ :=
+    dataAbort_take_log s before va fault phase lcfg noTme noNv2 notT16 hregs shape data
+  exact ⟨el, rec, entry, t, levels, ty, regs, mem, tags, rest⟩
 
 theorem alignmentAbort_take_pf (s before : State) (va : BitVec 64) (acc : AccessDescriptor)
     (phase : CycleExecReady s) (lcfg : EntryLivenessConfig s.regs)
