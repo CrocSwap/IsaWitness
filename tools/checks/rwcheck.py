@@ -1256,7 +1256,7 @@ def land_build(worktree, sha, v, tree=None):
     LAND_LOGS.mkdir(parents=True, exist_ok=True)
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
-    times_now, keys = stored_times(worktree)
+    times_now, _, keys = stored_times(worktree)
     # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
     # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
     # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
