@@ -64,15 +64,12 @@ abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
 
 /-- Remaining open `Forms.Open` fields after wiring `ViewQuiet` and `CallArgs` (D934). -/
 class FormsOpenRemaining : Prop where
-  reads_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
-    d.AllProgs (·.Reads d.reads)
   step : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d → d.Step
   choices_ok : ∀ (f : Form) (d : FormData f), IsaWitness.Forms.Export.data f = some d →
     d.AllProgs (·.ChoiceSites d.choices)
 
 theorem formsOpen_of_remaining [h : FormsOpenRemaining] :
     IsaWitness.Forms.Open @CensusEncQV2 S3FormV where
-  reads_ok := h.reads_ok
   step := h.step
   choices_ok := h.choices_ok
   callArgs_ok := by
