@@ -17,6 +17,11 @@ public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpBulkP
 public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpBulkZ
 public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpScaledToFixed
 public import IsaWitness.ModelIface.Decode.FormsStep.ScalarFpToFixed
+public import IsaWitness.ModelIface.Decode.FormsStep.ScalarFpFromInt
+public import IsaWitness.ModelIface.Decode.FormsStep.SimdFpFromFixed
+public import IsaWitness.ModelIface.Decode.FormsStep.ScalarFpPrecision
+public import IsaWitness.ModelIface.Decode.FormsStep.ScalarFpJsCvt
+public import IsaWitness.ModelIface.Decode.FormsStep.ScalarFpFmovGen
 
 /-!
 # `IsaWitness.ModelIface.Decode.Export.FormsStepFp` (D963)
@@ -105,5 +110,22 @@ export IsaWitness.ModelIface.Decode.FormsStep.SimdFpScaledToFixed (
 export IsaWitness.ModelIface.Decode.FormsStep.ScalarFpToFixed (
   step_fcvtas step_fcvtau step_fcvtms step_fcvtmu step_fcvtns step_fcvtnu step_fcvtps step_fcvtpu
   step_fcvtzs step_fcvtzu step_fcvtzsFix step_fcvtzuFix)
+
+export IsaWitness.ModelIface.Decode.FormsStep.ScalarFpFromInt (
+  step_scvtf step_ucvtf step_scvtfFix step_ucvtfFix)
+
+export IsaWitness.ModelIface.Decode.FormsStep.SimdFpFromFixed (
+  step_scvtf_sisd_half step_scvtf_sisd_float step_scvtf_simd_half step_scvtf_simd_float
+  step_ucvtf_sisd_half step_ucvtf_sisd_float step_ucvtf_simd_half step_ucvtf_simd_float
+  step_scvtf_fix_sisd step_scvtf_fix_simd step_ucvtf_fix_sisd step_ucvtf_fix_simd)
+
+export IsaWitness.ModelIface.Decode.FormsStep.ScalarFpPrecision (
+  step_fcvt step_fcvtl step_fcvtn step_fcvtxn_sisd step_fcvtxn_simd)
+
+export IsaWitness.ModelIface.Decode.FormsStep.ScalarFpJsCvt (
+  step_fjcvtzs)
+
+export IsaWitness.ModelIface.Decode.FormsStep.ScalarFpFmovGen (
+  step_fmovGen)
 
 end IsaWitness.Export.FormsStepFp
