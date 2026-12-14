@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.L6.L4B.AtomicOldBytes
+public import IsaWitness.Release.L6.L4B.ReadBytePA
 public import IsaWitness.Cycle.Export.L6AtomicStore
 
 @[expose] public noncomputable section
@@ -59,7 +59,7 @@ theorem visible_after_taken {s t : State} (inv : TakenInv s { t with tags := s.t
         unfold Release.readAccess at old
         simp [el0ReadPA?, cfg, old]
       refine ⟨pa, addr, ?_, ?_⟩
-      · exact (applyUpdate_get?_outside c.ee t.mem u pa (outside_read inv sep cfg addr
+      · exact (hAS.applyUpdate_get?_outside c.ee t.mem u pa (outside_read inv sep cfg addr
         ok)).symm.trans
           found
       · exact el0ReadByte_of_pa sep addr ram

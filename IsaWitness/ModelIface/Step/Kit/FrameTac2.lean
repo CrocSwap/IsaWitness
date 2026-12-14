@@ -12,7 +12,7 @@ public section
 
 namespace IsaWitness.Std.Translate.Proof
 
-macro "frame_tac2" : tactic => `(tactic| repeat (first
+macro "step_frame_tac2" : tactic => `(tactic| repeat (first
   | with_reducible exact FrameOk.occ _ | with_reducible exact FrameOk.undefTLBC _
   | with_reducible exact FrameOk.undefFR _ | with_reducible exact FrameOk.undefAD _
   | with_reducible exact FrameOk.undefBool _ | with_reducible exact FrameOk.undefBvAt _ _

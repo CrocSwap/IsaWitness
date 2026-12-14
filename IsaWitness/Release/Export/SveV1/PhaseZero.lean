@@ -21,17 +21,21 @@ theorem programFactsOfFamilies {inv : Inventory} (reg : RegFacts inv) (mem : Byt
   | .st1bBr => mem.stBr
   | .st1bBi => mem.stBi
 
-theorem wordOfFamilies {inv : Inventory} (reg : RegFacts inv) (mem : ByteFacts inv)
-    {k : DeltaKey} {w : BitVec 32} {s : State}
-    (hit : w &&& k.desc.mask = k.desc.value) (ready : Ready k s) :
-    WordResult (inv k) w s := by
-  have facts := programFactsOfFamilies reg mem k
+theorem ProgramFacts.word {k : DeltaKey} {p : Program k} (facts : ProgramFacts p)
+    {w : BitVec 32} {s : State} (hit : w &&& k.desc.mask = k.desc.value) (ready : Ready k s) :
+    WordResult p w s := by
   obtain ⟨x, hx⟩ := facts.onto w hit
   obtain ⟨c, hc, ctx⟩ := facts.covers s ready
   refine ⟨x, hx, fun y hy => facts.inj (hy.trans hx.symm), c, hc, ctx, ?_⟩
   intro real inst pc
   rw [← hx]
   exact facts.step c hc real x pc s ready ctx
+
+theorem wordOfFamilies {inv : Inventory} (reg : RegFacts inv) (mem : ByteFacts inv)
+    {k : DeltaKey} {w : BitVec 32} {s : State}
+    (hit : w &&& k.desc.mask = k.desc.value) (ready : Ready k s) :
+    WordResult (inv k) w s :=
+  (programFactsOfFamilies reg mem k).word hit ready
 
 theorem maskOfSelection {k : DeltaKey} {w : BitVec 32} {floor : Option Int}
     (h : select w floor = some (.extra k)) : w &&& k.desc.mask = k.desc.value := by
