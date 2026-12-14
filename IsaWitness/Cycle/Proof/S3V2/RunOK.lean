@@ -64,13 +64,15 @@ private theorem undef_pure {α : Type} (u : Undef α) (hu : u.Safe) (l : ChoiceL
   | model g => exact hu l s
 
 private theorem runOK2_label {Is Iw E : State → Prop}
-    (hI : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags → Is s → Is t)
+    (hI : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags →
+      t.events = s.events → Is s → Is t)
     (site : Nat) (s : State) (hs : Is s) :
     RunOK2 Is Iw E ((PreSail.occLabel site : SailM ChoiceLabel) s) :=
-  hI s _ rfl rfl rfl hs
+  hI s _ rfl rfl rfl rfl hs
 
 private theorem runOK2_skip {Is Iw E : State → Prop}
-    (hI : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags → Is s → Is t) :
+    (hI : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags →
+      t.events = s.events → Is s → Is t) :
     ∀ (sites : List Nat) (s : State), Is s → RunOK2 Is Iw E ((skipSites sites : SailM Unit) s)
   | [], _, hs => hs
   | k :: ks, s, hs =>
@@ -203,8 +205,10 @@ theorem prog_runOK_quietTS_args_sets {Is Iw E : State → Prop} {R : List Loc}
       ∀ s, Is s → Is {s with regs := g s s.regs})
     (hSetW : ∀ (g : State → Regs → Regs) (fp : Footprint), P g fp → (∀ s, fp.Frames (g s)) →
       ∀ s, Iw s → Iw {s with regs := g s s.regs})
-    (hSameS : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags → Is s → Is t)
-    (hSameW : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags → Iw s → Iw t)
+    (hSameS : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags →
+      t.events = s.events → Is s → Is t)
+    (hSameW : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → t.tags = s.tags →
+      t.events = s.events → Iw s → Iw t)
     (hCall : ∀ {α : Type} (c : Call α) s, c.kind ∈ cs → Is s → Q s c → ¬ Term c →
       RunOK2 Is Iw E ((c.run : SailM α) s))
     (hCallT : ∀ {α : Type} (c : Call α) s, c.kind ∈ cs → Is s → Q s c → Term c →
@@ -223,8 +227,8 @@ theorem prog_runOK_quietTS_args_sets {Is Iw E : State → Prop} {R : List Loc}
       RunOK Iw E ((u.run l : SailM α) s) :=
     fun u l s hu hs => (runOK2_self _).1 (runOK2_undef u hu l s hs)
   have hSameG : ∀ (G : Regs → Prop) (s t : State), t.regs = s.regs → t.mem = s.mem →
-      t.tags = s.tags → (Is s ∧ G s.regs) → (Is t ∧ G t.regs) :=
-    fun _ s t hr hm ht h => ⟨hSameS s t hr hm ht h.1, hr ▸ h.2⟩
+      t.tags = s.tags → t.events = s.events → (Is s ∧ G s.regs) → (Is t ∧ G t.regs) :=
+    fun _ s t hr hm ht he h => ⟨hSameS s t hr hm ht he h.1, hr ▸ h.2⟩
   intro s hs hg
   refine (runOK2_self _).1 ?_
   induction p generalizing G s with

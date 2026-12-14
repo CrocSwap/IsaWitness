@@ -6,6 +6,10 @@ public import IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 public import IsaWitness.Cycle.Proof.S3V2.WritePState
 public import IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 public import IsaWitness.Cycle.Proof.S3V2.HintEsb
+public import IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
+public import IsaWitness.Cycle.Proof.S3V2.EsbRunR
+public import IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
+public import IsaWitness.Cycle.Proof.S3V2.ZvaLeaf
 
 /-!
 # [X] S3 V2 stage-B slice export (D899)
@@ -23,6 +27,10 @@ open IsaWitness.Cycle.Proof.S3V2.StageBCfg357
 open IsaWitness.Cycle.Proof.S3V2.WritePState
 open IsaWitness.Cycle.Proof.S3V2.CfgScopeSX
 open IsaWitness.Cycle.Proof.S3V2.HintEsb
+open IsaWitness.Cycle.Proof.S3V2.El3TrapsGap
+open IsaWitness.Cycle.Proof.S3V2.EsbRunR
+open IsaWitness.Cycle.Proof.S3V2.DcVaLeaves
+open IsaWitness.Cycle.Proof.S3V2.ZvaLeaf
 
 public section
 
@@ -63,6 +71,33 @@ theorem cfgScope_sX [IsaWitness.ModelIface.Arch.S3ReachCfg.Facts] {canon : Inven
 theorem hintEsbCall_runOK2 [IsaWitness.ModelIface.Arch.S3Esb.Facts] :
     S3V2F.hintEsbCall_runOK2 :=
   hintEsbCall_runOK2_proved
+
+theorem el3Traps_of_gapFp [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
+    S3V2F.el3Traps_of_gapFp :=
+  el3Traps_of_gapFp_proved
+
+theorem esbRunR_callArgs [IsaWitness.ModelIface.Step.S3ReachEsb.Facts]
+    (hS4 : s4_fetchInstr_stmt) {canon : InventoryWitnesses} (hOk : EsbFormOk canon) :
+    S3V2F.esbRunR_callArgs canon :=
+  esbRunR_callArgs_proved hS4 hOk
+
+theorem dcByVa_sysLeafOK [IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    (hS6 : s6_exceptionEntry_stmt) :
+    DcVa.S3V2F.dcByVa_sysLeafOK :=
+  dcByVa_sysLeafOK_proved hS6
+
+theorem zva_sysLeafOK [IsaWitness.ModelIface.Step.S3DcVa.Facts]
+    [IsaWitness.ModelIface.Step.S3Zva.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+    [IsaWitness.ModelIface.Arch.S3ReachEsb.Facts]
+    (hS6 : s6_exceptionEntry_stmt) {canon : InventoryWitnesses}
+    (hReachInv : S3V2F.reachExec_execInv canon) :
+    DcVa.S3V2F.zva_sysLeafOK canon :=
+  zva_sysLeafOK_proved hS6 hReachInv
 
 end
 
