@@ -84,8 +84,17 @@ def brInv {n : Nat} (r : BRel n) : BRel n := BRel.ofFn (fun i j => r.get j i)
 def brOpt {n : Nat} (r : BRel n) : BRel n := brUnion r brId
 def brDom {n : Nat} (r : BRel n) : BSet n := BSet.ofFn (fun i => finAny (fun j => r.get i j))
 def brRan {n : Nat} (r : BRel n) : BSet n := BSet.ofFn (fun j => finAny (fun i => r.get i j))
+def brDomRestrict {n : Nat} (S : BSet n) (r : BRel n) : BRel n :=
+  BRel.ofFn (fun i j => S.get i && r.get i j)
+
+def brRanRestrict {n : Nat} (r : BRel n) (S : BSet n) : BRel n :=
+  BRel.ofFn (fun i j => r.get i j && S.get j)
+
+def brRestrict {n : Nat} (A : BSet n) (r : BRel n) (B : BSet n) : BRel n :=
+  BRel.ofFn (fun i j => A.get i && r.get i j && B.get j)
+
 def brIntervening {n : Nat} (S : BSet n) (r : BRel n) : BRel n :=
-  brComp (brComp r (brIdOn S)) r
+  brComp (brRanRestrict r S) r
 
 def brIrrefl {n : Nat} (r : BRel n) : Bool := finAll (fun i => !r.get i i)
 def brEmptyRel {n : Nat} (r : BRel n) : Bool := finAll (fun i => finAll (fun j => !r.get i j))
@@ -174,9 +183,33 @@ theorem brRan_eq {n : Nat} (r : BRel n) :
     toESet (brRan r) = rRan (toRel r) :=
   toESet_ext (fun j => by simp [brRan, BSet.get_ofFn, finAny_eq_true, rRan, toRel])
 
+theorem brDomRestrict_eq {n : Nat} (S : BSet n) (r : BRel n) :
+    toRel (brDomRestrict S r) = rComp (rIdOn (toESet S)) (toRel r) := by
+  apply toRel_ext; intro i j
+  simp only [brDomRestrict, BRel.get_ofFn, Bool.and_eq_true, rComp, rIdOn, toESet, toRel]
+  constructor
+  · intro ⟨hs, hr⟩; exact ⟨i, ⟨rfl, hs⟩, hr⟩
+  · intro ⟨k, ⟨hik, hs⟩, hr⟩; subst hik; exact ⟨hs, hr⟩
+
+theorem brRanRestrict_eq {n : Nat} (r : BRel n) (S : BSet n) :
+    toRel (brRanRestrict r S) = rComp (toRel r) (rIdOn (toESet S)) := by
+  apply toRel_ext; intro i j
+  simp only [brRanRestrict, BRel.get_ofFn, Bool.and_eq_true, rComp, rIdOn, toESet, toRel]
+  constructor
+  · intro ⟨hr, hs⟩; exact ⟨j, hr, ⟨rfl, hs⟩⟩
+  · intro ⟨k, hr, ⟨hkj, hs⟩⟩; subst hkj; exact ⟨hr, hs⟩
+
+theorem brRestrict_eq {n : Nat} (A : BSet n) (r : BRel n) (B : BSet n) :
+    toRel (brRestrict A r B) = rComp (rComp (rIdOn (toESet A)) (toRel r)) (rIdOn (toESet B)) := by
+  apply toRel_ext; intro i j
+  simp only [brRestrict, BRel.get_ofFn, Bool.and_eq_true, rComp, rIdOn, toESet, toRel]
+  constructor
+  · intro ⟨⟨ha, hr⟩, hb⟩; exact ⟨j, ⟨i, ⟨rfl, ha⟩, hr⟩, ⟨rfl, hb⟩⟩
+  · intro ⟨k, ⟨m, ⟨him, ha⟩, hr⟩, ⟨hkj, hb⟩⟩; subst him; subst hkj; exact ⟨⟨ha, hr⟩, hb⟩
+
 theorem brIntervening_eq {n : Nat} (S : BSet n) (r : BRel n) :
     toRel (brIntervening S r) = intervening (toESet S) (toRel r) := by
-  simp [brIntervening, intervening, brComp_eq, brIdOn_eq]
+  simp [brIntervening, intervening, brComp_eq, brRanRestrict_eq]
 
 theorem brIrrefl_iff {n : Nat} (r : BRel n) :
     brIrrefl r = true ↔ Irreflexive (toRel r) := by
@@ -477,7 +510,7 @@ def bCoi : BRel n := brInter ex.co ex.bIntRel
 def bCa : BRel n := brUnion ex.bFr ex.co
 def bScaClass : BRel n :=
   let me := bsInter ex.bM ex.bExp
-  brComp (brComp (brIdOn me) ex.sm) (brIdOn me)
+  brRestrict me ex.sm me
 
 theorem bIntRel_eq : toRel ex.bIntRel = ex.toCandidateExec.intRel :=
   toRel_ext (fun i j => by simp [bIntRel, BRel.get_ofFn, CandidateExec.intRel, toCandidateExec])
@@ -514,7 +547,7 @@ theorem bCa_eq : toRel ex.bCa = ex.toCandidateExec.ca := by
   simp [bCa, CandidateExec.ca, toCandidateExec, brUnion_eq, ex.bFr_eq]
 
 theorem bScaClass_eq : toRel ex.bScaClass = ex.toCandidateExec.scaClass := by
-  simp [bScaClass, CandidateExec.scaClass, toCandidateExec, brComp_eq, brIdOn_eq, bsInter_eq, bM, bExp, bSetOf_eq, CandidateExec.M, CandidateExec.Exp]
+  simp [bScaClass, CandidateExec.scaClass, toCandidateExec, brRestrict_eq, bsInter_eq, bM, bExp, bSetOf_eq, CandidateExec.M, CandidateExec.Exp]
 
 end FinExec
 
@@ -527,8 +560,8 @@ variable {n : Nat} (v : Variant) (ex : FinExec n)
 def bIicoDataPlus : BRel n := brPlus ex.iicoData
 def bIicoCtrlPlus : BRel n := brPlus ex.iicoCtrl
 def bIicoOrderPlus : BRel n := brPlus ex.iicoOrder
-def bIiAddr : BRel n := brComp (brIdOn ex.bADDR) (bIicoDataPlus ex)
-def bIiData : BRel n := brComp (brIdOn ex.bDATA) (brPlus (brUnion (bIicoDataPlus ex) (bIicoCtrlPlus ex)))
+def bIiAddr : BRel n := brDomRestrict ex.bADDR (bIicoDataPlus ex)
+def bIiData : BRel n := brDomRestrict ex.bDATA (brPlus (brUnion (bIicoDataPlus ex) (bIicoCtrlPlus ex)))
 
 def bEValidPA : BSet n := bsUnion (bsUnion ex.bM ex.bDcCvau) ex.bIc
 
@@ -536,23 +569,23 @@ def bSameLoc : BRel n :=
   let nonTag := bsDiff (bEValidPA ex) (bsInter ex.bTag ex.bM)
   let tagM := bsInter ex.bTag ex.bM
   brUnion
-    (brComp (brComp (brIdOn nonTag) (ex.bLocRel v)) (brIdOn nonTag))
-    (brComp (brComp (brIdOn tagM) (ex.bLocRel v)) (brIdOn tagM))
+    (brComp (brDomRestrict nonTag (ex.bLocRel v)) (brIdOn nonTag))
+    (brComp (brDomRestrict tagM (ex.bLocRel v)) (brIdOn tagM))
 
 def bScl : BRel n := ex.bLocRel v
 
 def bLrrs : BRel n :=
   let poGpr := brInter ex.po ex.bSameGpr
-  brComp (brComp (brIdOn ex.bWreg) (brDiff poGpr (brIntervening ex.bWreg poGpr))) (brIdOn ex.bRreg)
+  brComp (brDomRestrict ex.bWreg (brDiff poGpr (brIntervening ex.bWreg poGpr))) (brIdOn ex.bRreg)
 
 def bLmws : BRel n :=
   let src := bsUnion (bsInter ex.bExp ex.bM) (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
   let dst := bsInter ex.bExp ex.bW
-  brComp (brComp (brIdOn src) (brInter ex.po (bSameLoc v ex))) (brIdOn dst)
+  brComp (brDomRestrict src (brInter ex.po (bSameLoc v ex))) (brIdOn dst)
 
 def bLmrs : BRel n :=
   let poLoc := brInter ex.po (bSameLoc v ex)
-  brComp (brComp (brIdOn ex.bW) (brDiff poLoc (brIntervening ex.bW poLoc))) (brIdOn ex.bR)
+  brComp (brDomRestrict ex.bW (brDiff poLoc (brIntervening ex.bW poLoc))) (brIdOn ex.bR)
 
 def bDtrmStep : BRel n :=
   brUnion
@@ -658,7 +691,7 @@ def bDsbOb : BRel n :=
   let srcFull := bsUnion (bsUnion ex.bM ex.bDcCvau) ex.bIc
   brUnion
     (brUnion
-      (brComp (brComp (brComp (brIdOn srcFull) ex.po) (brIdOn ex.bDSBFull)) ex.po)
+      (brComp (brComp (brDomRestrict srcFull ex.po) (brIdOn ex.bDSBFull)) ex.po)
       (brComp (brComp (brComp (brIdOn (bExpRNonNoRet ex)) ex.po) (brIdOn ex.bDSBLd)) ex.po))
     (brComp (brComp (brComp (brIdOn (bsInter ex.bExp ex.bW)) ex.po) (brIdOn ex.bDSBSt)) ex.po)
 
@@ -674,14 +707,14 @@ def bIfbOb : BRel n :=
   brUnion
     (brUnion
       (brUnion
-        (brComp (brComp (brIdOn expR) (bCtrlDep v ex)) ifbPo)
-        (brComp (brComp (brIdOn expR) (bPickCtrlDep v ex)) ifbPo))
+        (brComp (brDomRestrict expR (bCtrlDep v ex)) ifbPo)
+        (brComp (brDomRestrict expR (bPickCtrlDep v ex)) ifbPo))
       (brUnion
-        (brComp (brComp (brComp (brComp (brIdOn expR) (bAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)
-        (brComp (brComp (brComp (brComp (brIdOn expR) (bPickAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)))
+        (brComp (brComp (brComp (brDomRestrict expR (bAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)
+        (brComp (brComp (brComp (brDomRestrict expR (bPickAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)))
     (brUnion
       (brUnion
-        (brComp (brComp (brComp (brIdOn expR) (bPickAddrDep v ex)) (bTcIb ex)) ifbPo)
+        (brComp (brComp (brDomRestrict expR (bPickAddrDep v ex)) (bTcIb ex)) ifbPo)
         (brComp (bDsbOb ex) ifbPo))
       (brUnion
         (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bTcIb ex)) ifbPo)
@@ -706,7 +739,7 @@ def bDob : BRel n :=
 
 def bIntrOb : BRel n :=
   let expM := bsInter ex.bExp ex.bM
-  brUnion (bTcIb ex) (brComp (brComp (brIdOn expM) (bIicoOrderPlus ex)) (brIdOn expM))
+  brUnion (bTcIb ex) (brComp (brDomRestrict expM (bIicoOrderPlus ex)) (brIdOn expM))
 
 def bPob : BRel n :=
   let expM := bsInter ex.bExp ex.bM
@@ -724,8 +757,8 @@ def bAob : BRel n :=
   let expM := bsInter ex.bExp ex.bM
   let expRAQ := bsUnion (bsInter (bsInter ex.bExp ex.bR) ex.bA) (bsInter (bsInter ex.bExp ex.bR) ex.bQ)
   brUnion
-    (brComp (brComp (brIdOn expM) ex.rmw) (brIdOn expM))
-    (brComp (brComp (brComp (brIdOn expM) ex.rmw) (bLmrs v ex)) (brIdOn expRAQ))
+    (brComp (brDomRestrict expM ex.rmw) (brIdOn expM))
+    (brComp (brComp (brDomRestrict expM ex.rmw) (bLmrs v ex)) (brIdOn expRAQ))
 
 def bBob : BRel n :=
   let expM := bsInter ex.bExp ex.bM
@@ -734,35 +767,35 @@ def bBob : BRel n :=
   let expRQ := bsInter (bsInter ex.bExp ex.bR) ex.bQ
   let expWL := bsInter expW ex.bL
   let expMOrTagR := bsUnion expM (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
-  let amoRan := brRan (brComp (brComp (brIdOn expRA) ex.amo) (brIdOn expWL))
+  let amoRan := brRan (brComp (brDomRestrict expRA ex.amo) (brIdOn expWL))
   brUnion
     (brUnion
       (brUnion
-        (brComp (brComp (brComp (brComp (brIdOn expMOrTagR) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expMOrTagR))
+        (brComp (brComp (brComp (brDomRestrict expMOrTagR ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expMOrTagR))
         (brUnion
-          (brComp (brComp (brComp (brComp (brIdOn expM) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau))
+          (brComp (brComp (brComp (brDomRestrict expM ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau))
           (brUnion
-            (brComp (brComp (brComp (brComp (brIdOn ex.bDcCvau) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expM))
-            (brComp (brComp (brComp (brComp (brIdOn ex.bDcCvau) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau)))))
+            (brComp (brComp (brComp (brDomRestrict ex.bDcCvau ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expM))
+            (brComp (brComp (brComp (brDomRestrict ex.bDcCvau ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau)))))
       (brUnion
         (brComp (brComp (brComp (brComp (brIdOn (bExpRNonNoRet ex)) ex.po) (brIdOn ex.bDMBLd)) ex.po) (brIdOn expMOrTagR))
-        (brComp (brComp (brComp (brComp (brIdOn expW) ex.po) (brIdOn ex.bDMBSt)) ex.po) (brIdOn expW))))
+        (brComp (brComp (brComp (brDomRestrict expW ex.po) (brIdOn ex.bDMBSt)) ex.po) (brIdOn expW))))
     (brUnion
       (brUnion
-        (brComp (brComp (brIdOn amoRan) ex.po) (brIdOn expMOrTagR))
-        (brComp (brComp (brIdOn expWL) ex.po) (brIdOn expRA)))
+        (brComp (brDomRestrict amoRan ex.po) (brIdOn expMOrTagR))
+        (brComp (brDomRestrict expWL ex.po) (brIdOn expRA)))
       (brUnion
         (brComp (brComp (brIdOn (bsUnion expRA expRQ)) ex.po) (brIdOn expMOrTagR))
-        (brComp (brComp (brIdOn expMOrTagR) ex.po) (brIdOn expWL))))
+        (brComp (brDomRestrict expMOrTagR ex.po) (brIdOn expWL))))
 
 def bPoSclOb : BRel n :=
   let expM := bsInter ex.bExp ex.bM
   let poScl := brInter ex.po (bScl v ex)
   brUnion
     (brUnion
-      (brComp (brComp (brIdOn expM) poScl) (brIdOn ex.bDcCvau))
-      (brComp (brComp (brIdOn ex.bDcCvau) poScl) (brIdOn expM)))
-    (brComp (brComp (brIdOn ex.bDcCvau) poScl) (brIdOn ex.bDcCvau))
+      (brComp (brDomRestrict expM poScl) (brIdOn ex.bDcCvau))
+      (brComp (brDomRestrict ex.bDcCvau poScl) (brIdOn expM)))
+    (brComp (brDomRestrict ex.bDcCvau poScl) (brIdOn ex.bDcCvau))
 
 def bLobStep : BRel n :=
   brUnion
@@ -793,7 +826,7 @@ def bExpHazOb : BRel n :=
           (brComp
             (brComp
               (brComp
-                (brComp (brIdOn expR) (brInter ex.po (bSameLoc v ex)))
+                (brDomRestrict expR (brInter ex.po (bSameLoc v ex)))
                 (brIdOn expR))
               scaOpt)
             (brIdOn expR))
@@ -807,15 +840,15 @@ def bHwReqs : BRel n := brUnion (bLocalHwReqs v ex) (bExpHazOb v ex)
 def bExpObs : BRel n :=
   let expM := bsInter ex.bExp ex.bM
   brUnion
-    (brComp (brComp (brIdOn expM) (brInter ex.rf ex.bExtRel)) (brIdOn expM))
-    (brComp (brComp (brIdOn expM) (brInter ex.bCa ex.bExtRel)) (brIdOn expM))
+    (brComp (brDomRestrict expM (brInter ex.rf ex.bExtRel)) (brIdOn expM))
+    (brComp (brDomRestrict expM (brInter ex.bCa ex.bExtRel)) (brIdOn expM))
 
 def bTagObs : BRel n :=
   let expW := bsInter ex.bExp ex.bW
   let impTagR := bsInter (bsInter ex.bImp ex.bTag) ex.bR
   brUnion
-    (brComp (brComp (brIdOn expW) (brInter ex.rf ex.bExtRel)) (brIdOn impTagR))
-    (brComp (brComp (brIdOn impTagR) (brInter ex.bCa ex.bExtRel)) (brIdOn expW))
+    (brComp (brDomRestrict expW (brInter ex.rf ex.bExtRel)) (brIdOn impTagR))
+    (brComp (brDomRestrict impTagR (brInter ex.bCa ex.bExtRel)) (brIdOn expW))
 
 def bObs : BRel n :=
   let scaOpt := brOpt ex.bScaClass
@@ -841,7 +874,7 @@ def bPoWM : BRel n :=
 
 def bAtomicViolations : BRel n :=
   let lhs := brInter ex.rmw (brComp ex.bFr ex.co)
-  let expRmw := brComp (brComp (brIdOn ex.bExp) ex.rmw) (brIdOn ex.bExp)
+  let expRmw := brComp (brDomRestrict ex.bExp ex.rmw) (brIdOn ex.bExp)
   let intBypass := brComp (brComp ex.bFri (brIdOn (bsInter ex.bExp ex.bW))) ex.bCoi
   brDiff lhs (brInter expRmw intBypass)
 
@@ -851,6 +884,8 @@ def checkConsistent : Bool :=
   brIrrefl (brComp (bPoRW v ex) ex.rf) &&
   brIrrefl (brComp (bPoWM v ex) ex.bCa) &&
   brEmptyRel (bAtomicViolations ex)
+
+attribute [local simp] brComp_eq brIdOn_eq brDomRestrict_eq brRanRestrict_eq brRestrict_eq
 
 /-! ## Soundness and completeness proofs (`Bool` = `Prop`) -/
 
@@ -864,13 +899,13 @@ private theorem bIicoOrderPlus_eq : toRel (bIicoOrderPlus ex) = Cat.iicoOrderPlu
   simp [bIicoOrderPlus, Cat.iicoOrderPlus, FinExec.toCandidateExec, brPlus_eq]
 
 private theorem bIiAddr_eq : toRel (bIiAddr ex) = Cat.iiAddr ex.toCandidateExec := by
-  simp [bIiAddr, Cat.iiAddr, brComp_eq, brIdOn_eq, bIicoDataPlus_eq, FinExec.bADDR, FinExec.bSetOf_eq, CandidateExec.ADDR]
+  simp [bIiAddr, Cat.iiAddr,  bIicoDataPlus_eq, FinExec.bADDR, FinExec.bSetOf_eq, CandidateExec.ADDR]
 
 private theorem bIiData_eq : toRel (bIiData ex) = Cat.iiData ex.toCandidateExec := by
-  simp [bIiData, Cat.iiData, brComp_eq, brIdOn_eq, brPlus_eq, brUnion_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, FinExec.bDATA, FinExec.bSetOf_eq, CandidateExec.DATA]
+  simp [bIiData, Cat.iiData,  brPlus_eq, brUnion_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, FinExec.bDATA, FinExec.bSetOf_eq, CandidateExec.DATA]
 
 private theorem bSameLoc_eq : toRel (bSameLoc v ex) = Cat.sameLoc v ex.toCandidateExec := by
-  simp [bSameLoc, Cat.sameLoc, bEValidPA, Cat.eValidPA, brUnion_eq, brComp_eq, brIdOn_eq,
+  simp [bSameLoc, Cat.sameLoc, bEValidPA, Cat.eValidPA, brUnion_eq, 
         bsDiff_eq, bsUnion_eq, bsInter_eq, ex.bLocRel_eq,
         FinExec.bM, FinExec.bDcCvau, FinExec.bIc, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.M, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.Tag]
@@ -879,24 +914,24 @@ private theorem bScl_eq : toRel (bScl v ex) = Cat.scl v ex.toCandidateExec :=
   ex.bLocRel_eq v
 
 private theorem bLrrs_eq : toRel (bLrrs ex) = Cat.lrrs ex.toCandidateExec := by
-  simp [bLrrs, Cat.lrrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, ex.bSameGpr_eq,
+  simp [bLrrs, Cat.lrrs,  brDiff_eq, brInter_eq, brIntervening_eq, ex.bSameGpr_eq,
         FinExec.bWreg, FinExec.bRreg, FinExec.bSetOf_eq, CandidateExec.Wreg, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bLmws_eq : toRel (bLmws v ex) = Cat.lmws v ex.toCandidateExec := by
-  simp [bLmws, Cat.lmws, brComp_eq, brIdOn_eq, brInter_eq, bsUnion_eq, bsInter_eq, bSameLoc_eq,
+  simp [bLmws, Cat.lmws,  brInter_eq, bsUnion_eq, bsInter_eq, bSameLoc_eq,
         FinExec.bExp, FinExec.bM, FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bW, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.W, FinExec.toCandidateExec]
 
 private theorem bLmrs_eq : toRel (bLmrs v ex) = Cat.lmrs v ex.toCandidateExec := by
-  simp [bLmrs, Cat.lmrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, bSameLoc_eq,
+  simp [bLmrs, Cat.lmrs,  brDiff_eq, brInter_eq, brIntervening_eq, bSameLoc_eq,
         FinExec.bW, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.W, CandidateExec.R, FinExec.toCandidateExec]
 
 private theorem bDtrm_eq : toRel (bDtrm v ex) = Cat.dtrm v ex.toCandidateExec := by
-  simp [bDtrm, Cat.dtrm, bDtrmStep, Cat.dtrmStep, brPlus_eq, brUnion_eq, brComp_eq, brIdOn_eq,
+  simp [bDtrm, Cat.dtrm, bDtrmStep, Cat.dtrmStep, brPlus_eq, brUnion_eq, 
         bsCompl_eq, brRan_eq, bLrrs_eq, bLmrs_eq, bIicoDataPlus_eq, FinExec.toCandidateExec]
 
 private theorem bDataDep_eq : toRel (bDataDep v ex) = Cat.dataDep v ex.toCandidateExec := by
-  simp [bDataDep, Cat.dataDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+  simp [bDataDep, Cat.dataDep,  brInter_eq, bsInter_eq,
         bDtrm_eq, bIicoDataPlus_eq, bIiData_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bRreg, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Rreg, FinExec.toCandidateExec]
@@ -907,13 +942,13 @@ private theorem bAddrDstEL0_eq : toESet (bAddrDstEL0 ex) = Cat.addrDstEL0 ex.toC
         CandidateExec.Exp, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.DcCvau, CandidateExec.Ic]
 
 private theorem bAddrDep_eq : toRel (bAddrDep v ex) = Cat.addrDep v ex.toCandidateExec := by
-  simp [bAddrDep, Cat.addrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+  simp [bAddrDep, Cat.addrDep,  brInter_eq, bsInter_eq,
         bDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq,
         FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bCtrlDep_eq : toRel (bCtrlDep v ex) = Cat.ctrlDep v ex.toCandidateExec := by
-  simp [bCtrlDep, Cat.ctrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+  simp [bCtrlDep, Cat.ctrlDep,  brInter_eq, bsInter_eq,
         bDtrm_eq, bIicoDataPlus_eq,
         FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bBCC, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, CandidateExec.BCC, FinExec.toCandidateExec]
@@ -922,23 +957,23 @@ private theorem bPickDtrm_eq : toRel (bPickDtrm v ex) = Cat.pickDtrm v ex.toCand
   simp [bPickDtrm, Cat.pickDtrm, brPlus_eq, brUnion_eq, bDtrm_eq, bIicoCtrlPlus_eq]
 
 private theorem bPickBasicDep_eq : toRel (bPickBasicDep v ex) = Cat.pickBasicDep v ex.toCandidateExec := by
-  simp [bPickBasicDep, Cat.pickBasicDep, brComp_eq, brIdOn_eq, bsInter_eq, bPickDtrm_eq,
+  simp [bPickBasicDep, Cat.pickBasicDep,  bsInter_eq, bPickDtrm_eq,
         FinExec.bExp, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.R]
 
 private theorem bPickAddrDep_eq : toRel (bPickAddrDep v ex) = Cat.pickAddrDep v ex.toCandidateExec := by
-  simp [bPickAddrDep, Cat.pickAddrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+  simp [bPickAddrDep, Cat.pickAddrDep,  brInter_eq, bsInter_eq,
         bPickDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq,
         FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bPickDataDep_eq : toRel (bPickDataDep v ex) = Cat.pickDataDep v ex.toCandidateExec := by
-  simp [bPickDataDep, Cat.pickDataDep, brComp_eq, brIdOn_eq, brInter_eq, brUnion_eq, bsInter_eq,
+  simp [bPickDataDep, Cat.pickDataDep,  brInter_eq, brUnion_eq, bsInter_eq,
         bPickDtrm_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, bIiData_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bRreg, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bPickCtrlDep_eq : toRel (bPickCtrlDep v ex) = Cat.pickCtrlDep v ex.toCandidateExec := by
-  simp [bPickCtrlDep, Cat.pickCtrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+  simp [bPickCtrlDep, Cat.pickCtrlDep,  brInter_eq, bsInter_eq,
         bPickDtrm_eq, bIicoDataPlus_eq,
         FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bBCC, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, CandidateExec.BCC, FinExec.toCandidateExec]
@@ -948,22 +983,22 @@ private theorem bPickDep_eq : toRel (bPickDep v ex) = Cat.pickDep v ex.toCandida
         bPickDataDep_eq, bPickCtrlDep_eq, ex.bSameInstance_eq]
 
 private theorem bTcBefore_eq : toRel (bTcBefore ex) = Cat.tcBefore ex.toCandidateExec := by
-  simp [bTcBefore, Cat.tcBefore, brComp_eq, brIdOn_eq, bsInter_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq,
+  simp [bTcBefore, Cat.tcBefore,  bsInter_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq,
         FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bB, FinExec.bExp, FinExec.bM, FinExec.bSetOf_eq,
         CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.B, CandidateExec.Exp, CandidateExec.M]
 
 private theorem bTcIb_eq : toRel (bTcIb ex) = Cat.tcIb ex.toCandidateExec := by
-  simp [bTcIb, Cat.tcIb, brComp_eq, brIdOn_eq, bsCompl_eq, bsInter_eq, bTcBefore_eq,
+  simp [bTcIb, Cat.tcIb,  bsCompl_eq, bsInter_eq, bTcBefore_eq,
         FinExec.bExp, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.R]
 
 private theorem bExpRNonNoRet_eq : toESet (bExpRNonNoRet ex) = Cat.expRNonNoRet ex.toCandidateExec := by
   simp [bExpRNonNoRet, Cat.expRNonNoRet, bsUnion_eq, bsDiff_eq, bsInter_eq, brDom_eq,
-        brComp_eq, brIdOn_eq, ex.bSameInstance_eq,
+         ex.bSameInstance_eq,
         FinExec.bExp, FinExec.bR, FinExec.bNoRet, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.NoRet, CandidateExec.Imp, CandidateExec.Tag]
 
 private theorem bDsbOb_eq : toRel (bDsbOb ex) = Cat.dsbOb ex.toCandidateExec := by
-  simp [bDsbOb, Cat.dsbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bExpRNonNoRet_eq,
+  simp [bDsbOb, Cat.dsbOb, brUnion_eq,  bsUnion_eq, bsInter_eq, bExpRNonNoRet_eq,
         FinExec.bM, FinExec.bDcCvau, FinExec.bIc, FinExec.bDSBFull, FinExec.bDSBLd, FinExec.bDSBSt,
         FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq,
         CandidateExec.M, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.DSBFull, CandidateExec.DSBLd,
@@ -976,35 +1011,35 @@ private theorem bIfbSet_eq : toESet (bIfbSet v ex) = Cat.ifbSet v ex.toCandidate
     CandidateExec.ISB, CandidateExec.ExcEntry, CandidateExec.ExcRet, CandidateExec.Svc]
 
 private theorem bIfbOb_eq : toRel (bIfbOb v ex) = Cat.ifbOb v ex.toCandidateExec := by
-  simp [bIfbOb, Cat.ifbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq,
+  simp [bIfbOb, Cat.ifbOb, brUnion_eq,  bsInter_eq,
         bIfbSet_eq, bCtrlDep_eq, bPickCtrlDep_eq, bAddrDep_eq, bPickAddrDep_eq,
         bTcIb_eq, bDsbOb_eq, bTcBefore_eq,
         FinExec.bExp, FinExec.bR, FinExec.bM, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 private theorem bDob_eq : toRel (bDob v ex) = Cat.dob v ex.toCandidateExec := by
-  simp [bDob, Cat.dob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+  simp [bDob, Cat.dob, brUnion_eq,  bsUnion_eq, bsInter_eq,
         bAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq,
         FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bR, FinExec.bDcCvau, FinExec.bIc, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.R, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 private theorem bIntrOb_eq : toRel (bIntrOb ex) = Cat.intrOb ex.toCandidateExec := by
-  simp [bIntrOb, Cat.intrOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq, bTcIb_eq, bIicoOrderPlus_eq,
+  simp [bIntrOb, Cat.intrOb, brUnion_eq,  bsInter_eq, bTcIb_eq, bIicoOrderPlus_eq,
         FinExec.bExp, FinExec.bM, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.M]
 
 private theorem bPob_eq : toRel (bPob v ex) = Cat.pob v ex.toCandidateExec := by
-  simp [bPob, Cat.pob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+  simp [bPob, Cat.pob, brUnion_eq,  bsUnion_eq, bsInter_eq,
         bPickAddrDep_eq, bPickDataDep_eq, bPickCtrlDep_eq,
         FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bDcCvau, FinExec.bIc, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.DcCvau, CandidateExec.Ic, FinExec.toCandidateExec]
 
 private theorem bAob_eq : toRel (bAob v ex) = Cat.aob v ex.toCandidateExec := by
-  simp [bAob, Cat.aob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bLmrs_eq,
+  simp [bAob, Cat.aob, brUnion_eq,  bsUnion_eq, bsInter_eq, bLmrs_eq,
         FinExec.bExp, FinExec.bM, FinExec.bR, FinExec.bA, FinExec.bQ, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.R, CandidateExec.A, CandidateExec.Q, FinExec.toCandidateExec]
 
 private theorem bBob_eq : toRel (bBob ex) = Cat.bob ex.toCandidateExec := by
-  simp [bBob, Cat.bob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+  simp [bBob, Cat.bob, brUnion_eq,  bsUnion_eq, bsInter_eq,
         brRan_eq, bExpRNonNoRet_eq,
         FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bR, FinExec.bA, FinExec.bQ, FinExec.bL,
         FinExec.bImp, FinExec.bTag, FinExec.bDcCvau, FinExec.bDMBFull, FinExec.bDMBLd, FinExec.bDMBSt, FinExec.bSetOf_eq,
@@ -1012,7 +1047,7 @@ private theorem bBob_eq : toRel (bBob ex) = Cat.bob ex.toCandidateExec := by
         CandidateExec.Imp, CandidateExec.Tag, CandidateExec.DcCvau, CandidateExec.DMBFull, CandidateExec.DMBLd, CandidateExec.DMBSt, FinExec.toCandidateExec]
 
 private theorem bPoSclOb_eq : toRel (bPoSclOb v ex) = Cat.poSclOb v ex.toCandidateExec := by
-  simp [bPoSclOb, Cat.poSclOb, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bScl_eq,
+  simp [bPoSclOb, Cat.poSclOb, brUnion_eq,  brInter_eq, bsInter_eq, bScl_eq,
         FinExec.bExp, FinExec.bM, FinExec.bDcCvau, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.DcCvau, FinExec.toCandidateExec]
 
@@ -1027,7 +1062,7 @@ private theorem bLocalHwReqs_eq : toRel (bLocalHwReqs v ex) = Cat.localHwReqs v 
         FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.W]
 
 private theorem bExpHazOb_eq : toRel (bExpHazOb v ex) = Cat.expHazOb v ex.toCandidateExec := by
-  simp [bExpHazOb, Cat.expHazOb, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
+  simp [bExpHazOb, Cat.expHazOb,  brInter_eq, brOpt_eq, bsInter_eq,
         bSameLoc_eq, ex.bScaClass_eq, ex.bCa_eq, ex.bExtRel_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, FinExec.toCandidateExec]
@@ -1037,7 +1072,7 @@ private theorem bHwReqs_eq : toRel (bHwReqs v ex) = Cat.hwReqs v ex.toCandidateE
 
 private theorem bObs_eq : toRel (bObs ex) = Cat.obs ex.toCandidateExec := by
   simp [bObs, Cat.obs, bExpObs, Cat.expObs, bTagObs, Cat.tagObs,
-        brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
+        brUnion_eq,  brInter_eq, brOpt_eq, bsInter_eq,
         ex.bCa_eq, ex.bExtRel_eq, ex.bScaClass_eq,
         FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, FinExec.toCandidateExec]
@@ -1046,17 +1081,17 @@ theorem bOb_eq : toRel (bOb v ex) = Cat.ob v ex.toCandidateExec := by
   simp [bOb, Cat.ob, brPlus_eq, brUnion_eq, bHwReqs_eq, bObs_eq]
 
 theorem bPoRW_eq : toRel (bPoRW v ex) = Cat.poRW v ex.toCandidateExec := by
-  simp [bPoRW, Cat.poRW, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq,
+  simp [bPoRW, Cat.poRW, brUnion_eq,  brInter_eq, bsInter_eq, bSameLoc_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 theorem bPoWM_eq : toRel (bPoWM v ex) = Cat.poWM v ex.toCandidateExec := by
-  simp [bPoWM, Cat.poWM, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq,
+  simp [bPoWM, Cat.poWM, brUnion_eq,  brInter_eq, bsInter_eq, bSameLoc_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 theorem bAtomicViolations_eq : toRel (bAtomicViolations ex) = Cat.atomicViolations ex.toCandidateExec := by
-  simp [bAtomicViolations, Cat.atomicViolations, brDiff_eq, brInter_eq, brComp_eq, brIdOn_eq,
+  simp [bAtomicViolations, Cat.atomicViolations, brDiff_eq, brInter_eq, 
         bsInter_eq, ex.bFr_eq, ex.bFri_eq, ex.bCoi_eq,
         FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.W, FinExec.toCandidateExec]
 

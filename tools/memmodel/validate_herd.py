@@ -13,7 +13,7 @@ For each .litmus test:
   4. Compares the set of Lean-allowed final states against herd7's allowed final
      states.
 """
-import argparse, os, re, subprocess, sys, tempfile, time
+import argparse, concurrent.futures as cf, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERD7 = "/home/doug/fleet/tools/herdtools7-7.59/bin/herd7"
@@ -118,7 +118,7 @@ def sign_extend_if_needed(val_s: str, ref_vals):
                 return sv
     return val_s
 
-def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None):
+def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None, mixed_mode=False):
     """Parse all `digraph G { ... }` blocks in a herd7 .dot file."""
     blocks = dot_text.split("digraph G {")[1:]
     candidates = []
@@ -211,10 +211,26 @@ def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None):
                 kind = "R" if head[0] == "R" else "W"
                 m_mem = re.match(r'^[RW]\[([^\]]+)\]([^=]*)=([^\s]+)', head)
                 if m_mem:
-                    loc_name = m_mem.group(1)
+                    raw_loc = m_mem.group(1)
                     ann = m_mem.group(2)
                     val_s = m_mem.group(3)
-                    loc = get_loc_id(loc_name)
+                    # Handle mixed-size offset like x+1, x+4
+                    if "+" in raw_loc:
+                        base_loc, off_s = raw_loc.split("+", 1)
+                        off = int(off_s)
+                    else:
+                        base_loc, off = raw_loc, 0
+                    loc_name = base_loc
+                    loc = get_loc_id(base_loc) + off
+                    # Parse mixed-size suffix at start/end of ann: b=1, h=2, w=4, q=8
+                    if ann.startswith("b") or ann.endswith("b"):
+                        sz = 1
+                    elif ann.startswith("h") or ann.endswith("h"):
+                        sz = 2
+                    elif ann.startswith("w") or ann.endswith("w"):
+                        sz = 4
+                    elif ann.startswith("q") or ann.endswith("q"):
+                        sz = 8
                     pv = parse_int_val(val_s)
                     if pv is not None:
                         val = pv & ((1 << 64) - 1)
@@ -237,7 +253,7 @@ def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None):
                     if "Tag" in ann:
                         tag = 1
                     if kind == "W":
-                        mem_writes_by_loc.setdefault(loc_name, []).append((i, val_s))
+                        mem_writes_by_loc.setdefault(loc_name, []).append((i, off, sz, val_s))
             elif re.match(r'^[RW]\d+:', head):
                 # Register read or write: e.g. R1:X5q=z (addr), W0:X2q=1
                 kind = "Rreg" if head[0] == "R" else "Wreg"
@@ -294,9 +310,21 @@ def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None):
             if k.startswith("[") and k.endswith("]"):
                 lname = k[1:-1]
                 ws = mem_writes_by_loc.get(lname, [])
-                # co-maximal write
-                max_ws = [(idx, vs) for idx, vs in ws if idx not in co_out]
-                val_s = max_ws[-1][1] if max_ws else "0"
+                max_ws = [(idx, off, wsz, vs) for idx, off, wsz, vs in ws if idx not in co_out]
+                if mixed_mode and max_ws:
+                    # Combine little-endian sub-location co-maximal writes
+                    acc = 0
+                    by_off = {}
+                    for idx, off, wsz, vs in max_ws:
+                        pv = parse_int_val(vs)
+                        if pv is not None:
+                            by_off[off] = (wsz, pv)
+                    for off, (wsz, pv) in by_off.items():
+                        mask = (1 << (8 * wsz)) - 1
+                        acc |= ((pv & mask) << (8 * off))
+                    val_s = str(acc)
+                else:
+                    val_s = max_ws[-1][3] if max_ws else "0"
                 if ref_vals_by_key and k in ref_vals_by_key:
                     val_s = sign_extend_if_needed(val_s, ref_vals_by_key[k])
                 st_items.append(f"{k}={val_s}")
@@ -323,6 +351,7 @@ def main():
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--filter", type=str, default="")
+    ap.add_argument("--mixed", action="store_true")
     args = ap.parse_args()
 
     tests = sorted(Path(args.tests_dir).glob("*.litmus"))
@@ -341,7 +370,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="herd_val_") as tmpdir:
         for test in tests:
             # 1. Official herd7 allowed final states
-            r_ref = subprocess.run([HERD7, str(test)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+            extra_v = ["-variant", "mixed"] if args.mixed else []
+            r_ref = subprocess.run([HERD7] + extra_v + [str(test)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
             if r_ref.returncode != 0:
                 skipped.append((test.name, f"herd7 rc={r_ref.returncode}"))
                 continue
@@ -351,7 +381,7 @@ def main():
             for f in Path(tmpdir).glob("*.dot"):
                 f.unlink()
             r_all = subprocess.run([
-                HERD7, "-through", "all", "-show", "all", "-showevents", "all",
+                HERD7, *extra_v, "-through", "all", "-show", "all", "-showevents", "all",
                 "-doshow", "po,rf,co,rmw,amo,lxsx,sm,iico_data,iico_ctrl,iico_order",
                 "-o", tmpdir, str(test)
             ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
@@ -368,34 +398,46 @@ def main():
                     if "=" in item:
                         rk, rv = item.split("=", 1)
                         ref_vals_by_key.setdefault(rk.strip(), set()).add(rv.strip())
-            cands = parse_dot_candidates(dot_text, obs_keys, ref_vals_by_key)
+            cands = parse_dot_candidates(dot_text, obs_keys, ref_vals_by_key, mixed_mode=args.mixed)
             if not cands:
                 skipped.append((test.name, "0 candidates parsed"))
                 continue
 
-            # 3. Feed all candidates to compiled Lean Runner
-            buf = []
-            for ci, (n, evs, rels, _st) in enumerate(cands):
-                buf.append(f"EXEC c{ci} {n} 0")
-                for e in evs:
-                    buf.append("EV " + " ".join(str(x) for x in e))
-                for rname, elist in rels.items():
-                    for u, v in elist:
-                        buf.append(f"REL {rname} {u} {v}")
-                buf.append("END")
-            payload = "\n".join(buf) + "\n"
+            # 3. Feed candidates to compiled Lean Runner (4-way shard for large tests)
+            def run_chunk(chunk):
+                buf = []
+                for ci, (n, evs, rels, _st) in chunk:
+                    buf.append(f"EXEC c{ci} {n} {1 if args.mixed else 0}")
+                    for e in evs:
+                        buf.append("EV " + " ".join(str(x) for x in e))
+                    for rname, elist in rels.items():
+                        for u, v in elist:
+                            buf.append(f"REL {rname} {u} {v}")
+                    buf.append("END")
+                r_l = subprocess.run([RUNNER], input="\n".join(buf) + "\n",
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
+                return r_l.returncode, r_l.stdout, r_l.stderr
 
-            r_lean = subprocess.run([RUNNER], input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=60)
-            if r_lean.returncode != 0:
-                mismatches.append((test.name, f"runner rc={r_lean.returncode}: {r_lean.stderr[:200]}", set(), set()))
+            indexed = list(enumerate(cands))
+            if len(indexed) > 40:
+                shards = [indexed[i::4] for i in range(4) if indexed[i::4]]
+                with cf.ThreadPoolExecutor(max_workers=4) as pool:
+                    results = list(pool.map(run_chunk, shards))
+            else:
+                results = [run_chunk(indexed)]
+
+            err = next((e for rc, _, e in results if rc != 0), None)
+            if err is not None:
+                mismatches.append((test.name, f"runner err: {err[:200]}", set(), set()))
                 continue
 
             lean_states = set()
-            for line in r_lean.stdout.splitlines():
-                ps = line.strip().split()
-                if len(ps) == 3 and ps[0] == "RES" and ps[2] == "true":
-                    ci = int(ps[1][1:])
-                    lean_states.add(cands[ci][3])
+            for _, out_s, _ in results:
+                for line in out_s.splitlines():
+                    ps = line.strip().split()
+                    if len(ps) == 3 and ps[0] == "RES" and ps[2] == "true":
+                        ci = int(ps[1][1:])
+                        lean_states.add(cands[ci][3])
 
             if lean_states == ref_states:
                 passed += 1
