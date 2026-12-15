@@ -79,7 +79,7 @@ The rewrite lands on a branch of IsaWitness (TARGET); `ROOT` as base is valid on
 import argparse, collections, hashlib, heapq, json, os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
-NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
+NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/main"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
 THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1200.0, 20, 100

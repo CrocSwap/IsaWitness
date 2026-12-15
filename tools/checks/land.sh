@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # tools/checks/land.sh CANDIDATE [NOTE]  (D578/D993: the land of the rewrite; local only, nothing pushed, rule 1)
 #
-# Lands CANDIDATE (a branch or commit of the IsaWitness repo) onto refs/heads/rewrite:
-#   1. one land at a time (flock); the permanent land worktree ($WT) must be on `rewrite` and clean;
+# Lands CANDIDATE (a branch or commit of the IsaWitness repo) onto refs/heads/main:
+#   1. one land at a time (flock); the permanent land worktree ($WT) must be on `main` and clean;
 #   2. D993: build & judge EVERY candidate in a separate scratch worktree ($SCRATCH) seeded from $WT's
 #      .lake (hard-linked read-only .olean/.ilean/.c/.hash; real copies for in-place .trace/.json).
 #      $WT and its build outputs are NEVER touched during a candidate build;
 #   3. rwcheck.py land runs on $SCRATCH, with base = the old tip, using the checker AS COMMITTED AT THE OLD TIP
 #      (a candidate cannot change the checks it is judged by; a change to tools/checks/ needs rule 4: Doug's yes,
 #      and is landed only by the check owner, launch-1);
-#   4. ADMITTED: refs/heads/rewrite moves (update-ref, old value checked), $SCRATCH/.lake/build is locked a-w,
+#   4. ADMITTED: refs/heads/main moves (update-ref, old value checked), $SCRATCH/.lake/build is locked a-w,
 #      and $SCRATCH is atomically swapped in as $WT. REJECTED: $SCRATCH is deleted; $WT is untouched.
 # Every land is logged in $LANDLOG. There is no flag that skips a check.
 set -uo pipefail
@@ -26,18 +26,18 @@ OWNER=launch-1-3b1d
 exec 9> /home/doug/fleet/rw/land.lock
 flock -w 1200 9 || { echo "land.sh: lock wait >20 min"; exit 3; }  # D783: lands queue on the lock, no windows
 cd "$WT" || exit 2
-[ "$(git branch --show-current)" = rewrite ] || { echo "land.sh: $WT is not on rewrite"; exit 2; }
+[ "$(git branch --show-current)" = main ] || { echo "land.sh: $WT is not on main"; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "land.sh: $WT has tracked changes"; exit 2; }
 NEW=$(git rev-parse --verify -q "$CAND^{commit}") || { echo "land.sh: no commit $CAND"; exit 2; }
 OLD=$(git rev-parse HEAD)
 t0=$(date +%s)
 verdict() { # result, detail
   local cur short
-  cur=$(git -C "$REPO" rev-parse refs/heads/rewrite)
-  short=$(git -C "$REPO" rev-parse --short refs/heads/rewrite)
+  cur=$(git -C "$REPO" rev-parse refs/heads/main)
+  short=$(git -C "$REPO" rev-parse --short refs/heads/main)
   printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" "$cur" "$1" \
     "$(( $(date +%s) - t0 ))" "$2" "$NOTE" >> "$LANDLOG"
-  echo "land.sh: $1 $CAND (rewrite $short) $2"
+  echo "land.sh: $1 $CAND (main $short) $2"
 }
 # D993: always clean up scratch tree on exit/reject; keep $WT/.lake/build read-only (D925).
 cleanup_scratch() {
@@ -79,7 +79,7 @@ if git merge-base --is-ancestor "$OLD" "$NEW"; then
   git merge -q --ff-only "$NEW" || { verdict REJECTED "fast-forward failed"; exit 1; }
 else
   git -c user.name=$OWNER -c user.email=launch-1@fleet.local merge -q --no-ff --no-edit \
-    -m "Land $CAND onto rewrite" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" "$NEW" \
+    -m "Land $CAND onto main" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" "$NEW" \
     || { git merge --abort 2>/dev/null || true; verdict REJECTED "merge conflict"; exit 1; }
 fi
 CAND_HEAD=$(git rev-parse HEAD)
@@ -130,14 +130,14 @@ python3 "$CHK/tools/checks/rwcheck.py" land "$REPO" "$SCRATCH" "$OLD" | tee /hom
 rc=${PIPESTATUS[0]}
 rm -rf "$CHK"
 if [ "$rc" -eq 0 ]; then
-  git -C "$REPO" update-ref -m "land $CAND" refs/heads/rewrite "$CAND_HEAD" "$OLD" || { verdict REJECTED "rewrite moved during the land"; exit 1; }
+  git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" || { verdict REJECTED "main moved during the land"; exit 1; }
   # Lock $SCRATCH build outputs read-only (D925), re-bind to permanent worktree admin dir, and swap into $WT.
   [ -d "$SCRATCH/.lake/build" ] && chmod -R a-w "$SCRATCH/.lake/build" 2>/dev/null || true
   [ -d "$SCRATCH/model/.lake/build" ] && chmod -R a-w "$SCRATCH/model/.lake/build" 2>/dev/null || true
   WT_ADMIN="$REPO/.git/worktrees/IsaWitness-rewrite"
   SCRATCH_ADMIN="$REPO/.git/worktrees/$(basename "$SCRATCH")"
   cp -f "$SCRATCH_ADMIN/index" "$WT_ADMIN/index"
-  printf 'ref: refs/heads/rewrite\n' > "$WT_ADMIN/HEAD"
+  printf 'ref: refs/heads/main\n' > "$WT_ADMIN/HEAD"
   cp -f "$WT/.git" "$SCRATCH/.git"
   cd /home/doug/fleet/rw
   OLD_WT="${WT}.old.$$"
