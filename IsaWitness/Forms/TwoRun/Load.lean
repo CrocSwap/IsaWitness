@@ -190,7 +190,8 @@ theorem loadU_decode_pair {f : Form} (d : FormData f) (hl : d.lawful = false) (h
   rw [hc]
   intro c hcm
   refine pair_btiCases (er := er) (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (xFp (Rt x))) E see ks (fun l hl => (see_or_misses l).imp id (fun h => ⟨hl, h⟩))
+    (L' := (aluLab pub pubMem).drop (xFp (Rt x))) E see ks
+    (fun l hl => (see_or_misses l).imp id (fun h => ⟨hl, h⟩))
     (fun _ h => noBti_frames (BtiStep.see_frames see) see_misses_bti h) (fun _ h => h) x ?_
     c hcm real
   obtain ⟨a, b, c, o, e⟩ := hE x

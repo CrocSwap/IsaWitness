@@ -52,7 +52,8 @@ theorem ldrImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pubM
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrImmU.data rfl step_LdrImmU
       Forms.LoadStore.LdrImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
@@ -70,7 +71,8 @@ theorem ldrbImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pub
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrbImmU.data rfl step_LdrbImmU
       Forms.LoadStore.LdrbImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
@@ -88,7 +90,8 @@ theorem ldrhImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pub
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrhImmU.data rfl step_LdrhImmU
       Forms.LoadStore.LdrhImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
@@ -106,7 +109,8 @@ theorem ldrsbImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pu
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrsbImmU.data rfl step_LdrsbImmU
       Forms.LoadStore.LdrsbImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
@@ -124,7 +128,8 @@ theorem ldrshImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pu
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrshImmU.data rfl step_LdrshImmU
       Forms.LoadStore.LdrshImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
@@ -142,7 +147,8 @@ theorem ldrswImmU_twoRunFull (hread : MemReadPair gradeEraseValue (aluLab pub pu
       pub pubMem ((aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)).pub pubMem
       (fun s => NoBti s.regs) :=
   twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
-    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _) hready
+    (L' := (aluLab pub pubMem).drop (Impl.LdstKit.xFp x.Rt)) (fun _ h => h) (pc_pub_xFp hpc _)
+    hready
     (fun _ _ hu hu' hs => loadU_decode_pair Forms.LoadStore.LdrswImmU.data rfl step_LdrswImmU
       Forms.LoadStore.LdrswImmU.execSpec _ _ rfl (fun x => x.Rn) (fun x => x.Rt)
       (fun _ => ⟨_, _, _, _, rfl⟩) hf hsys hread (fun s s' h => hcall _ (by decide) s s' h)
