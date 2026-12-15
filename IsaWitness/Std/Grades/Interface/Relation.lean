@@ -59,4 +59,41 @@ def TwoRunStepP (step : StepRel) (π π' : SecPolicy) (inv : State → Prop) : P
 def TwoRunStep (step : StepRel) (π : SecPolicy) (inv : State → Prop) : Prop :=
   TwoRunStepP step π π inv
 
+
+/-! ## D1 Fix Additions: Well-Formed Policies & Progress Equivalence (Additive)
+
+Closes Reviewer-2 HIGH-1 (progress equivalence) and HIGH-2 (well-formed
+location-based policies ruling out arbitrary `eqPolicy` / `False` relations)
+without modifying frozen lines above.
+-/
+
+/-- A `SecPolicy` is well-formed iff it is constructed by `SecPolicy.ofLocs`
+    from a finite list of public `Loc`s and a public physical-memory predicate
+    (ruling out arbitrary whole-state equality or `False` policies). -/
+def SecPolicy.WellFormed (π : SecPolicy) : Prop :=
+  ∃ (pub : List Loc) (pubMem : Nat → Prop), π = SecPolicy.ofLocs pub pubMem
+
+/-- Halt/return predicate is low-determined under policy `π` and invariant `inv`:
+    two low-equivalent valid states halt together or continue together. -/
+def HaltLowDet (π : SecPolicy) (inv halt : State → Prop) : Prop :=
+  ∀ s₁ s₂ : State, inv s₁ → inv s₂ → LowEq π s₁ s₂ → (halt s₁ ↔ halt s₂)
+
+/-- **Full policy-updating single-cycle two-run contract** (`TwoRunStepFullP`):
+    ranges strictly over `SecPolicy.ofLocs` policies (HIGH-2) and combines
+    `TwoRunStepP` with step-progress equivalence (HIGH-1: one state can step
+    iff the other can). -/
+def TwoRunStepFullP (step : StepRel)
+    (pub : List Loc) (pubMem : Nat → Prop)
+    (pub' : List Loc) (pubMem' : Nat → Prop)
+    (inv : State → Prop) : Prop :=
+  TwoRunStepP step (SecPolicy.ofLocs pub pubMem) (SecPolicy.ofLocs pub' pubMem') inv ∧
+  (∀ s₁ s₂ : State,
+    inv s₁ → inv s₂ → LowEq (SecPolicy.ofLocs pub pubMem) s₁ s₂ →
+    ((∃ t₁, step s₁ t₁) ↔ (∃ t₂, step s₂ t₂)))
+
+/-- Fixed-policy specialization of `TwoRunStepFullP`. -/
+def TwoRunStepFull (step : StepRel)
+    (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  TwoRunStepFullP step pub pubMem pub pubMem inv
+
 end IsaWitness.Std.Grades
