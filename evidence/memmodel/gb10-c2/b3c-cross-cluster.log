@@ -1,0 +1,3589 @@
+Wed Dec 16 06:29:16 AM JST 2026
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 2+2W+dmb.sy+po
+"DMB.SYdWW Wse PodWW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | MOV W2,#1   ;
+ MOV W2,#1   | STR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists ([x]=2 /\ [y]=2)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+Test 2+2W+dmb.sy+po Allowed
+Histogram (4 states)
+177636:>[x]=1; [y]=1;
+454434:>[x]=2; [y]=1;
+367903:>[x]=1; [y]=2;
+27    *>[x]=2; [y]=2;
+Ok
+Witnesses
+Positive: 27, Negative: 999973
+Condition exists ([x]=2 /\ [y]=2) is validated
+Hash=5dbeaed3a1aa88c4cdded063346ba075
+Cycle=Wse PodWW Wse DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Ws
+Orig=DMB.SYdWW Wse PodWW Wse
+Observation 2+2W+dmb.sy+po Sometimes 27 999973
+Time 2+2W+dmb.sy+po 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 2+2W+dmb.sys
+"DMB.SYdWW Wse DMB.SYdWW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | DMB SY      ;
+ MOV W2,#1   | MOV W2,#1   ;
+ STR W2,[X3] | STR W2,[X3] ;
+
+exists ([x]=2 /\ [y]=2)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+Test 2+2W+dmb.sys Allowed
+Histogram (3 states)
+249981:>[x]=1; [y]=1;
+424989:>[x]=2; [y]=1;
+325030:>[x]=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=2 /\ [y]=2) is NOT validated
+Hash=9495f1f810a4f034c732242a8a2c3eed
+Cycle=Wse DMB.SYdWW Wse DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Ws
+Orig=DMB.SYdWW Wse DMB.SYdWW Wse
+Observation 2+2W+dmb.sys Never 0 1000000
+Time 2+2W+dmb.sys 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 2+2W
+"PodWW Wse PodWW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ MOV W2,#1   | MOV W2,#1   ;
+ STR W2,[X3] | STR W2,[X3] ;
+
+exists ([x]=2 /\ [y]=2)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+Test 2+2W Allowed
+Histogram (4 states)
+5145  :>[x]=1; [y]=1;
+535368:>[x]=2; [y]=1;
+457296:>[x]=1; [y]=2;
+2191  *>[x]=2; [y]=2;
+Ok
+Witnesses
+Positive: 2191, Negative: 997809
+Condition exists ([x]=2 /\ [y]=2) is validated
+Hash=5112e7c862483914f9d4e140b60657b2
+Cycle=Wse PodWW Wse PodWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Ws
+Orig=PodWW Wse PodWW Wse
+Observation 2+2W Sometimes 2191 997809
+Time 2+2W 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CAS+data1.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CAS+data1
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ NOP          | LDR W0,[X1]    ;
+ NOP          | MOV W5,W0      ;
+ NOP          | MOV W6,#1      ;
+ MOV W0,#1    | CAS W0,W6,[X1] ;
+ STR W0,[X3]  | STR W4,[X3]    ;
+ STLR W0,[X1] | NOP            ;
+
+exists (1:X5=1 /\ [y]=1)
+Generated assembler
+#START _litmus_P1
+	ldr w9,[x0]
+	mov w5,w9
+	mov w8,#1
+	cas w9,w8,[x0]
+	str w1,[x2]
+	nop
+#START _litmus_P0
+	nop
+	nop
+	nop
+	mov w6,#1
+	str w6,[x2]
+	stlr w6,[x0]
+Test CAS+data1 Allowed
+Histogram (3 states)
+151551:>1:X5=0; [y]=0;
+497264:>1:X5=1; [y]=0;
+351185:>1:X5=0; [y]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ [y]=1) is NOT validated
+Hash=05184b0604bd7f5117155f377e75ae80
+Observation CAS+data1 Never 0 1000000
+Time CAS+data1 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CAS+data2.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CAS+data2
+{
+ [z]=1;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X8=z;
+}
+ P0           | P1                  ;
+ NOP          | LDR W0,[X1]         ;
+ NOP          | MOV W5,W0           ;
+ MOV W0,#1    | CAS W0,W6,[X8]      ;
+ STR W0,[X3]  | LDR W0,[X8]         ;
+ STLR W0,[X1] | EOR W0,W0,W0        ;
+ NOP          | LDR W4,[X3,W0,SXTW] ;
+
+exists (1:X5=1 /\ 1:X4=0)
+Generated assembler
+#START _litmus_P1
+	ldr w10,[x0]
+	mov w7,w10
+	cas w10,w5,[x3]
+	ldr w10,[x3]
+	eor w10,w10,w10
+	ldr w6,[x2,w10,sxtw]
+#START _litmus_P0
+	nop
+	nop
+	mov w6,#1
+	str w6,[x1]
+	stlr w6,[x0]
+	nop
+Test CAS+data2 Allowed
+Histogram (3 states)
+498842:>1:X4=0; 1:X5=0;
+1392  :>1:X4=1; 1:X5=0;
+499766:>1:X4=1; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 1:X4=0) is NOT validated
+Hash=3f41841e75c45ce0b85387f4cc458f44
+Observation CAS+data2 Never 0 1000000
+Time CAS+data2 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRR.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CoRR
+"Rfe PosRR Fre"
+{
+ 0:X1=x;
+ 1:X0=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W1,[X0] ;
+ STR W0,[X1] | LDR W2,[X0] ;
+
+exists (1:X1=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P1
+	ldr w1,[x0]
+	ldr w5,[x0]
+#START _litmus_P0
+	mov w1,#1
+	str w1,[x0]
+Test CoRR Allowed
+Histogram (3 states)
+579895:>1:X1=0; 1:X2=0;
+76    :>1:X1=0; 1:X2=1;
+420029:>1:X1=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X1=1 /\ 1:X2=0) is NOT validated
+Hash=58714bf58ff46be75de27369e727776e
+Cycle=Rfe PosRR Fre
+Generator=diycross7 (version 7.56+03)
+Com=Rf Fr
+Orig=Rfe PosRR Fre
+Observation CoRR Never 0 1000000
+Time CoRR 0.05
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRW1.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CoRW1
+"PosRW Rfe"
+{
+ 0:X0=x;
+}
+ P0          ;
+ LDR W1,[X0] ;
+ MOV W2,#1   ;
+ STR W2,[X0] ;
+
+exists (0:X1=1)
+Generated assembler
+#START _litmus_P0
+	ldr w2,[x0]
+	mov w6,#1
+	str w6,[x0]
+Test CoRW1 Allowed
+Histogram (1 states)
+2000000:>0:X1=0;
+No
+Witnesses
+Positive: 0, Negative: 2000000
+Condition exists (0:X1=1) is NOT validated
+Hash=6a19e09fb3f24bada1985dc15445199f
+Cycle=Rfe PosRW
+Generator=diycross7 (version 7.56+03)
+Com=Rf
+Orig=PosRW Rfe
+Observation CoRW1 Never 0 2000000
+Time CoRW1 0.01
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRW2.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CoRW2
+"Rfe PosRW Coe"
+{
+ 0:X1=x;
+ 1:X0=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W1,[X0] ;
+ STR W0,[X1] | MOV W2,#2   ;
+             | STR W2,[X0] ;
+
+exists ([x]=1 /\ 1:X1=1)
+Generated assembler
+#START _litmus_P1
+	ldr w1,[x0]
+	mov w2,#2
+	str w2,[x0]
+#START _litmus_P0
+	mov w2,#1
+	str w2,[x0]
+Test CoRW2 Allowed
+Histogram (3 states)
+481949:>1:X1=0; [x]=1;
+46396 :>1:X1=0; [x]=2;
+471655:>1:X1=1; [x]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=1 /\ 1:X1=1) is NOT validated
+Hash=53edb9ad1ca1ec4ea68b54b174d2602e
+Cycle=Rfe PosRW Coe
+Generator=diycross7 (version 7.56+03)
+Com=Rf Co
+Orig=Rfe PosRW Coe
+Observation CoRW2 Never 0 1000000
+Time CoRW2 0.05
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoWR.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CoWR
+"PosWR Fre"
+{
+ 0:X1=x;
+}
+ P0          ;
+ MOV W0,#1   ;
+ STR W0,[X1] ;
+ LDR W2,[X1] ;
+
+exists (0:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w6,#1
+	str w6,[x0]
+	ldr w2,[x0]
+Test CoWR Allowed
+Histogram (1 states)
+2000000:>0:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 2000000
+Condition exists (0:X2=0) is NOT validated
+Hash=4fda10c1cc7377ce0736114e9a11568b
+Cycle=Fre PosWR
+Generator=diycross7 (version 7.56+03)
+Com=Fr
+Orig=PosWR Fre
+Observation CoWR Never 0 2000000
+Time CoWR 0.01
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoWW.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 CoWW
+"PosWW Coe"
+{
+ 0:X1=x;
+}
+ P0          ;
+ MOV W0,#1   ;
+ STR W0,[X1] ;
+ MOV W2,#2   ;
+ STR W2,[X1] ;
+
+exists ([x]=1)
+Generated assembler
+#START _litmus_P0
+	mov w6,#1
+	str w6,[x0]
+	mov w2,#2
+	str w2,[x0]
+Test CoWW Allowed
+Histogram (1 states)
+2000000:>[x]=2;
+No
+Witnesses
+Positive: 0, Negative: 2000000
+Condition exists ([x]=1) is NOT validated
+Hash=88f44e31b2257e72cc73f3f3c72a2d38
+Cycle=Coe PosWW
+Generator=diycross7 (version 7.56+03)
+Com=Co
+Orig=PosWW Coe
+Observation CoWW Never 0 2000000
+Time CoWW 0.01
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8Int32.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 InitNegInt8Int32
+{
+ int8_t x=-1;
+ int8_t y=-1;
+ 0:X1=x; 0:X3=y;
+ uint32_t 1:X0=0; 1:X1=x; int32_t 1:X2=0; 1:X3=y;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDRB W0,[X3] ;
+ STRB W0,[X1] | LDRB W2,[X1] ;
+ MOV W2,#1    |              ;
+ STRB W2,[X3] |              ;
+
+exists (1:X0=1 /\ not (1:X2=1))
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	strb w7,[x0]
+	mov w6,#1
+	strb w6,[x2]
+#START _litmus_P1
+	ldrb w6,[x3]
+	ldrb w7,[x0]
+Test InitNegInt8Int32 Allowed
+Histogram (4 states)
+398497:>1:X0=1; 1:X2=1;
+36439 :>1:X0=255; 1:X2=1;
+36885 *>1:X0=1; 1:X2=255;
+528179:>1:X0=255; 1:X2=255;
+Ok
+Witnesses
+Positive: 36885, Negative: 963115
+Condition exists (1:X0=1 /\ not (1:X2=1)) is validated
+Hash=92b1a93d459474ec3d54eb55af2c1c86
+Observation InitNegInt8Int32 Sometimes 36885 963115
+Time InitNegInt8Int32 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8Int8.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 InitNegInt8Int8
+{
+ int8_t x=-1;
+ int8_t y=-1;
+ 0:X1=x; 0:X3=y;
+ int8_t 1:X0=0; 1:X1=x; int8_t 1:X2=0; 1:X3=y;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDRB W0,[X3] ;
+ STRB W0,[X1] | LDRB W2,[X1] ;
+ MOV W2,#1    |              ;
+ STRB W2,[X3] |              ;
+
+exists (1:X0=1 /\ not (1:X2=1))
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	strb w7,[x0]
+	mov w6,#1
+	strb w6,[x2]
+#START _litmus_P1
+	ldrb w5,[x3]
+	ldrb w6,[x0]
+Test InitNegInt8Int8 Allowed
+Histogram (4 states)
+526022:>1:X0=-1; 1:X2=-1;
+36270 *>1:X0=1; 1:X2=-1;
+35630 :>1:X0=-1; 1:X2=1;
+402078:>1:X0=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 36270, Negative: 963730
+Condition exists (1:X0=1 /\ not (1:X2=1)) is validated
+Hash=375c69e12ff1dc6d9bda9e15ad3fa655
+Observation InitNegInt8Int8 Sometimes 36270 963730
+Time InitNegInt8Int8 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8UInt8.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 InitNegInt8UInt8
+{
+ uint8_t x=-1;
+ uint8_t y=-1;
+ 0:X1=x; 0:X3=y;
+ uint8_t 1:X0=0; 1:X1=x; uint8_t 1:X2=0; 1:X3=y;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDRB W0,[X3] ;
+ STRB W0,[X1] | LDRB W2,[X1] ;
+ MOV W2,#1    |              ;
+ STRB W2,[X3] |              ;
+
+exists (1:X0=1 /\ not (1:X2=1))
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	strb w7,[x0]
+	mov w6,#1
+	strb w6,[x2]
+#START _litmus_P1
+	ldrb w5,[x3]
+	ldrb w6,[x0]
+Test InitNegInt8UInt8 Allowed
+Histogram (4 states)
+420077:>1:X0=1; 1:X2=1;
+31610 :>1:X0=255; 1:X2=1;
+32228 *>1:X0=1; 1:X2=255;
+516085:>1:X0=255; 1:X2=255;
+Ok
+Witnesses
+Positive: 32228, Negative: 967772
+Condition exists (1:X0=1 /\ not (1:X2=1)) is validated
+Hash=1780cdbeb962de8ba5762ebe2cbd89f3
+Observation InitNegInt8UInt8 Sometimes 32228 967772
+Time InitNegInt8UInt8 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/IntNegInt16.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 IntNegInt16
+{
+ int16_t x=1;
+ 0:X1=x; int16_t 0:X0=0;
+ 1:X1=x;
+}
+ P0           | P1           ;
+ LDRH W0,[X1] | LDRH W0,[X1] ;
+              | NEG W0,W0    ;
+              | STRH W0,[X1] ;
+
+exists (0:X0=-1)
+Generated assembler
+#START _litmus_P1
+	ldrh w5,[x0]
+	neg w5,w5
+	strh w5,[x0]
+#START _litmus_P0
+	ldrh w4,[x0]
+Test IntNegInt16 Allowed
+Histogram (2 states)
+499851*>0:X0=-1;
+500149:>0:X0=1;
+Ok
+Witnesses
+Positive: 499851, Negative: 500149
+Condition exists (0:X0=-1) is validated
+Hash=1e5e81ff59ea427786aaeee749e00842
+Observation IntNegInt16 Sometimes 499851 500149
+Time IntNegInt16 0.05
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/IntNegUInt16.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 IntNegUInt16
+{
+ uint16_t x=1;
+ 0:X1=x; uint16_t 0:X0=0;
+ 1:X1=x;
+}
+ P0           | P1           ;
+ LDRH W0,[X1] | LDRH W0,[X1] ;
+              | NEG W0,W0    ;
+              | STRH W0,[X1] ;
+
+exists (0:X0=-1)
+Generated assembler
+#START _litmus_P1
+	ldrh w5,[x0]
+	neg w5,w5
+	strh w5,[x0]
+#START _litmus_P0
+	ldrh w4,[x0]
+Test IntNegUInt16 Allowed
+Histogram (2 states)
+500016:>0:X0=1;
+499984*>0:X0=65535;
+Ok
+Witnesses
+Positive: 499984, Negative: 500016
+Condition exists (0:X0=-1) is validated
+Hash=e09f9899dc86e629ff188a4f59383ed7
+Observation IntNegUInt16 Sometimes 499984 500016
+Time IntNegUInt16 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+BEQ4.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+BEQ4
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1          ;
+ LDR W0,[X3]  | LDR W0,[X1] ;
+ MOV W2,#1    | CMP W0,#0   ;
+ STLR W2,[X1] | B.EQ over   ;
+              | over:       ;
+              | MOV W4,#1   ;
+              | STR W4,[X3] ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w3,[x1]
+	mov w4,#1
+	stlr w4,[x0]
+#START _litmus_P1
+	ldr w3,[x0]
+	cmp w3,#0
+	b.eq 0f
+0:
+	mov w4,#1
+	str w4,[x1]
+Test LB+BEQ4 Allowed
+Histogram (3 states)
+68971 :>0:X0=0; 1:X0=0;
+433041:>0:X0=1; 1:X0=0;
+497988:>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=35d7bf71ce0bc0fd5c8dbe98d370d0e7
+Observation LB+BEQ4 Never 0 1000000
+Time LB+BEQ4 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+CAS-rfi-ctrl+DMBSY.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+CAS-rfi-ctrl+DMBSY
+{
+ 0:X0=x; 0:X5=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0             | P1          ;
+ MOV W1,#1      | LDR W0,[X1] ;
+ MOV W2,#2      | DMB SY      ;
+ CAS W1,W2,[X0] | MOV W2,#1   ;
+ LDR W3,[X0]    | STR W2,[X3] ;
+ CBNZ W3,LC00   |             ;
+ LC00:          |             ;
+ MOV W4,#1      |             ;
+ STR W4,[X5]    |             ;
+
+exists ([x]=2 /\ 0:X1=1 /\ 0:X3=2 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w4,#1
+	mov w7,#2
+	cas w4,w7,[x0]
+	ldr w5,[x0]
+	cbnz w5,0f
+0:
+	mov w6,#1
+	str w6,[x1]
+#START _litmus_P1
+	ldr w3,[x1]
+	dmb sy
+	mov w4,#1
+	str w4,[x0]
+Test LB+CAS-rfi-ctrl+DMBSY Allowed
+Histogram (4 states)
+122375:>0:X1=0; 0:X3=0; 1:X0=0; [x]=1;
+1     :>0:X1=0; 0:X3=1; 1:X0=0; [x]=1;
+377695:>0:X1=0; 0:X3=0; 1:X0=1; [x]=1;
+499929:>0:X1=1; 0:X3=2; 1:X0=0; [x]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=2 /\ 0:X1=1 /\ 0:X3=2 /\ 1:X0=1) is NOT validated
+Hash=aa2c47906a3fac5b50edc3cb31ecd624
+Observation LB+CAS-rfi-ctrl+DMBSY Never 0 1000000
+Time LB+CAS-rfi-ctrl+DMBSY 0.09
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+CSEL4.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+CSEL4
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1               ;
+ LDR W0,[X3]  | LDR W0,[X1]      ;
+ MOV W2,#1    | CMP W0,#0        ;
+ STLR W2,[X1] | CSEL W0,W0,W0,EQ ;
+              | MOV W4,#1        ;
+              | STR W4,[X3]      ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P1
+	ldr w4,[x0]
+	cmp w4,#0
+	csel w4,w4,w4,eq
+	mov w7,#1
+	str w7,[x1]
+#START _litmus_P0
+	ldr w4,[x1]
+	mov w7,#1
+	stlr w7,[x0]
+Test LB+CSEL4 Allowed
+Histogram (3 states)
+75214 :>0:X0=0; 1:X0=0;
+425006:>0:X0=1; 1:X0=0;
+499780:>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=986f1c061029948edbc1143eed258556
+Observation LB+CSEL4 Never 0 1000000
+Time LB+CSEL4 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sy+data-amo.swp.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+dmb.sy+data-amo.swp
+{
+ 0:X0=x; 0:X3=y;
+ 1:X0=x; 1:X3=y;
+}
+ P0             | P1          ;
+ LDR W1,[X0]    | LDR W1,[X3] ;
+ EOR W2,W1,W1   | DMB SY      ;
+ ADD W4,W2,#1   | MOV W2,#1   ;
+ SWP W4,W5,[X3] | STR W2,[X0] ;
+
+exists (0:X1=1 /\ 1:X1=1)
+Generated assembler
+#START _litmus_P0
+	ldr w4,[x0]
+	eor w9,w4,w4
+	add w8,w9,#1
+	swp w8,w7,[x1]
+#START _litmus_P1
+	ldr w4,[x1]
+	dmb sy
+	mov w7,#1
+	str w7,[x0]
+Test LB+dmb.sy+data-amo.swp Allowed
+Histogram (3 states)
+137389:>0:X1=0; 1:X1=0;
+362612:>0:X1=1; 1:X1=0;
+499999:>0:X1=0; 1:X1=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X1=1 /\ 1:X1=1) is NOT validated
+Hash=f910157585c43f8390cee18d5b8d7326
+Observation LB+dmb.sy+data-amo.swp Never 0 1000000
+Time LB+dmb.sy+data-amo.swp 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+dmb.sy+po
+"DMB.SYdRW Rfe PodRW Rfe"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ LDR W0,[X1] | LDR W0,[X1] ;
+ DMB SY      | MOV W2,#1   ;
+ MOV W2,#1   | STR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w4,[x0]
+	dmb sy
+	mov w7,#1
+	str w7,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	mov w7,#1
+	str w7,[x1]
+Test LB+dmb.sy+po Allowed
+Histogram (3 states)
+561527:>0:X0=0; 1:X0=0;
+338562:>0:X0=1; 1:X0=0;
+99911 :>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=0ec74bfe39e34fff214b2ea74f1407c5
+Cycle=Rfe PodRW Rfe DMB.SYdRW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Rf
+Orig=DMB.SYdRW Rfe PodRW Rfe
+Observation LB+dmb.sy+po Never 0 1000000
+Time LB+dmb.sy+po 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+dmb.sys
+"DMB.SYdRW Rfe DMB.SYdRW Rfe"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ LDR W0,[X1] | LDR W0,[X1] ;
+ DMB SY      | DMB SY      ;
+ MOV W2,#1   | MOV W2,#1   ;
+ STR W2,[X3] | STR W2,[X3] ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w4,[x0]
+	dmb sy
+	mov w7,#1
+	str w7,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	dmb sy
+	mov w7,#1
+	str w7,[x1]
+Test LB+dmb.sys Allowed
+Histogram (3 states)
+748514:>0:X0=0; 1:X0=0;
+126184:>0:X0=1; 1:X0=0;
+125302:>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=016af9c5476352f228452a1de398c157
+Cycle=Rfe DMB.SYdRW Rfe DMB.SYdRW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Rf
+Orig=DMB.SYdRW Rfe DMB.SYdRW Rfe
+Observation LB+dmb.sys Never 0 1000000
+Time LB+dmb.sys 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB
+"PodRW Rfe PodRW Rfe"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ LDR W0,[X1] | LDR W0,[X1] ;
+ MOV W2,#1   | MOV W2,#1   ;
+ STR W2,[X3] | STR W2,[X3] ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w4,[x0]
+	mov w7,#1
+	str w7,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	mov w7,#1
+	str w7,[x1]
+Test LB Allowed
+Histogram (3 states)
+270445:>0:X0=0; 1:X0=0;
+353830:>0:X0=1; 1:X0=0;
+375725:>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=c913e27eb60f622be0f95306bf58afc1
+Cycle=Rfe PodRW Rfe PodRW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Rf
+Orig=PodRW Rfe PodRW Rfe
+Observation LB Never 0 1000000
+Time LB 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+popl+data-rmw.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+popl+data-rmw
+{
+ 0:X0=x; 0:X3=y;
+ 1:X0=x; 1:X3=y;
+}
+ P0           | P1              ;
+ LDR W1,[X0]  | LDR W1,[X3]     ;
+ MOV W2,#1    | MOV W4,#1       ;
+ STLR W2,[X3] | EOR W5,W1,W1    ;
+              | ADD W4,W4,W5    ;
+              | LDXR W2,[X0]    ;
+              | STXR W6,W4,[X0] ;
+
+exists (0:X1=1 /\ 1:X1=1)
+Generated assembler
+#START _litmus_P1
+	ldr w4,[x1]
+	mov w9,#1
+	eor w8,w4,w4
+	add w9,w9,w8
+	ldxr w10,[x0]
+	stxr w7,w9,[x0]
+#START _litmus_P0
+	ldr w4,[x0]
+	mov w7,#1
+	stlr w7,[x1]
+Test LB+popl+data-rmw Allowed
+Histogram (3 states)
+8696  :>0:X1=0; 1:X1=0;
+495983:>0:X1=1; 1:X1=0;
+495321:>0:X1=0; 1:X1=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X1=1 /\ 1:X1=1) is NOT validated
+Hash=4c2a9de9f98b5c501e7c846f5e2f8f9d
+Observation LB+popl+data-rmw Never 0 1000000
+Time LB+popl+data-rmw 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ2.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+BEQ2
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1          ;
+ LDR W0,[X5]  | LDR W3,[X4] ;
+ MOV W2,#1    | CMP W0,#1   ;
+ STLR W2,[X4] | MOV W1,#7   ;
+              | B.EQ over   ;
+              | MOV W1,W3   ;
+              | over:       ;
+              | MOV W8,#7   ;
+              | STR W1,[X5] ;
+
+exists (0:X0=1 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P0
+	ldr w3,[x0]
+	mov w4,#1
+	stlr w4,[x1]
+#START _litmus_P1
+	ldr w4,[x1]
+	cmp w3,#1
+	mov w6,#7
+	b.eq 0f
+	mov w6,w4
+0:
+	mov w5,#7
+	str w6,[x0]
+Test LB+rel+BEQ2 Allowed
+Histogram (2 states)
+501700:>0:X0=0; 1:X3=0;
+498300:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X3=1) is NOT validated
+Hash=0b905e9fdd2eed81d0a3ea708936a864
+Observation LB+rel+BEQ2 Never 0 1000000
+Time LB+rel+BEQ2 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ3.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+BEQ3
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1          ;
+ LDR W0,[X5]  | LDR W3,[X4] ;
+ MOV W2,#1    | CMP W0,#0   ;
+ STLR W2,[X4] | MOV W1,#7   ;
+              | B.EQ over   ;
+              | MOV W1,W3   ;
+              | over:       ;
+              | MOV W8,#7   ;
+              | STR W1,[X5] ;
+
+exists (0:X0=7 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P0
+	ldr w3,[x0]
+	mov w4,#1
+	stlr w4,[x1]
+#START _litmus_P1
+	ldr w4,[x1]
+	cmp w3,#0
+	mov w6,#7
+	b.eq 0f
+	mov w6,w4
+0:
+	mov w5,#7
+	str w6,[x0]
+Test LB+rel+BEQ3 Allowed
+Histogram (3 states)
+168323:>0:X0=0; 1:X3=0;
+332077:>0:X0=7; 1:X3=0;
+499600:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=7 /\ 1:X3=1) is NOT validated
+Hash=a938253394716534785262eb172a7d77
+Observation LB+rel+BEQ3 Never 0 1000000
+Time LB+rel+BEQ3 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+BEQ
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1          ;
+ LDR W0,[X5]  | LDR W3,[X4] ;
+ MOV W2,#1    | CMP W0,#1   ;
+ STLR W2,[X4] | MOV W1,W1   ;
+              | B.EQ over   ;
+              | MOV W1,W3   ;
+              | over:       ;
+              | MOV W8,#7   ;
+              | STR W8,[X5] ;
+
+exists (0:X0=7 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P0
+	ldr w3,[x0]
+	mov w4,#1
+	stlr w4,[x1]
+#START _litmus_P1
+	ldr w5,[x1]
+	cmp w3,#1
+	mov w4,w4
+	b.eq 0f
+	mov w4,w5
+0:
+	mov w6,#7
+	str w6,[x0]
+Test LB+rel+BEQ Allowed
+Histogram (3 states)
+172355:>0:X0=0; 1:X3=0;
+338839:>0:X0=7; 1:X3=0;
+488806:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=7 /\ 1:X3=1) is NOT validated
+Hash=618495059ab49023a6a1f99e15743bdd
+Observation LB+rel+BEQ Never 0 1000000
+Time LB+rel+BEQ 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS+BIS.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CAS+BIS
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1              ;
+ MOV W9,#1    | MOV W4,#0       ;
+ LDR W0,[X3]  | LDR W5,[X1]     ;
+ STLR W9,[X1] | ORR W10,W5,#1   ;
+              | CAS W4,W10,[X3] ;
+
+exists (1:X5=1 /\ 0:X0=1)
+Generated assembler
+#START _litmus_P1
+	mov w8,#0
+	ldr w4,[x0]
+	orr w7,w4,#1
+	cas w8,w7,[x1]
+#START _litmus_P0
+	mov w7,#1
+	ldr w4,[x1]
+	stlr w7,[x0]
+Test LB+rel+CAS+BIS Allowed
+Histogram (3 states)
+38370 :>0:X0=0; 1:X5=0;
+500000:>0:X0=1; 1:X5=0;
+461630:>0:X0=0; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 0:X0=1) is NOT validated
+Hash=5c12f034eb9a9e35a9e3e0c9996f59fd
+Observation LB+rel+CAS+BIS Never 0 1000000
+Time LB+rel+CAS+BIS 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CAS
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1              ;
+ MOV W9,#1    | MOV W4,#1       ;
+ LDR W0,[X3]  | LDR W5,[X1]     ;
+ STLR W9,[X1] | AND W10,W5,#2   ;
+              | CAS W10,W4,[X3] ;
+
+exists (1:X5=1 /\ 0:X0=1)
+Generated assembler
+#START _litmus_P1
+	mov w8,#1
+	ldr w4,[x0]
+	and w7,w4,#2
+	cas w7,w8,[x1]
+#START _litmus_P0
+	mov w7,#1
+	ldr w4,[x1]
+	stlr w7,[x0]
+Test LB+rel+CAS Allowed
+Histogram (3 states)
+4412  :>0:X0=0; 1:X5=0;
+499999:>0:X0=1; 1:X5=0;
+495589:>0:X0=0; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 0:X0=1) is NOT validated
+Hash=fad4ab33978ead489380857f368c181f
+Observation LB+rel+CAS Never 0 1000000
+Time LB+rel+CAS 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS-ok-MRs-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CAS-ok-MRs-addr
+{
+ [x]=0;
+ [y]=0;
+ 0:X0=x; 0:X1=y;
+ 1:X0=x; 1:X1=y;
+}
+ P0           | P1                  ;
+ LDR W3,[X0]  | MOV W3,#1           ;
+ MOV W4,#1    | CAS W3,WZR,[X1]     ;
+ STLR W4,[X1] | EOR W4,W3,W3        ;
+              | MOV W5,#1           ;
+              | STR W5,[X0,W4,SXTW] ;
+
+exists (0:X3=1 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P1
+	mov w4,#1
+	cas w4,wzr,[x1]
+	eor w8,w4,w4
+	mov w7,#1
+	str w7,[x0,w8,sxtw]
+#START _litmus_P0
+	ldr w4,[x0]
+	mov w7,#1
+	stlr w7,[x1]
+Test LB+rel+CAS-ok-MRs-addr Allowed
+Histogram (3 states)
+168282:>0:X3=0; 1:X3=0;
+332711:>0:X3=1; 1:X3=0;
+499007:>0:X3=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X3=1 /\ 1:X3=1) is NOT validated
+Hash=4e96b9df8003746bdb5536668d9d29ad
+Observation LB+rel+CAS-ok-MRs-addr Never 0 1000000
+Time LB+rel+CAS-ok-MRs-addr 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS-ok-RsRs-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CAS-ok-RsRs-addr
+{
+ [x]=0;
+ [y]=0;
+ [z]=1;
+ 0:X0=x; 0:X1=y; 0:X2=z;
+ 1:X0=x; 1:X1=y; 1:X2=z;
+}
+ P0           | P1                  ;
+ LDR W3,[X0]  | LDR W3,[X1]         ;
+ MOV W4,#1    | MOV W13,W3          ;
+ STLR W4,[X1] | CAS W3,WZR,[X2]     ;
+              | EOR W3,W3,W3        ;
+              | MOV W4,#1           ;
+              | STR W4,[X0,W3,SXTW] ;
+
+exists (0:X3=1 /\ 1:X13=1)
+Generated assembler
+#START _litmus_P1
+	ldr w9,[x2]
+	mov w5,w9
+	cas w9,wzr,[x3]
+	eor w9,w9,w9
+	mov w8,#1
+	str w8,[x0,w9,sxtw]
+#START _litmus_P0
+	ldr w4,[x0]
+	mov w7,#1
+	stlr w7,[x1]
+Test LB+rel+CAS-ok-RsRs-addr Allowed
+Histogram (3 states)
+86554 :>0:X3=0; 1:X13=0;
+414788:>0:X3=1; 1:X13=0;
+498658:>0:X3=0; 1:X13=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X3=1 /\ 1:X13=1) is NOT validated
+Hash=08c04dad5874b95d88224d8dba7eb39f
+Observation LB+rel+CAS-ok-RsRs-addr Never 0 1000000
+Time LB+rel+CAS-ok-RsRs-addr 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL2.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CSEL2
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1               ;
+ LDR W0,[X5]  | LDR W3,[X4]      ;
+ MOV W2,#1    | CMP W0,#1        ;
+ STLR W2,[X4] | CSEL W1,W1,W3,EQ ;
+              | MOV W8,#7        ;
+              | STR W8,[X5]      ;
+
+exists (0:X0=7 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x0]
+	cmp w5,#1
+	csel w3,w3,w6,eq
+	mov w9,#7
+	str w9,[x1]
+#START _litmus_P0
+	ldr w4,[x1]
+	mov w7,#1
+	stlr w7,[x0]
+Test LB+rel+CSEL2 Allowed
+Histogram (3 states)
+159849:>0:X0=0; 1:X3=0;
+347592:>0:X0=7; 1:X3=0;
+492559:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=7 /\ 1:X3=1) is NOT validated
+Hash=4b9bd1d2d55aaa29b006104a3fa144d1
+Observation LB+rel+CSEL2 Never 0 1000000
+Time LB+rel+CSEL2 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL3.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CSEL3
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1               ;
+ LDR W0,[X5]  | LDR W3,[X4]      ;
+ MOV W2,#1    | CMP W0,#0        ;
+ STLR W2,[X4] | CSEL W1,W1,W3,EQ ;
+              | MOV W8,#7        ;
+              | STR W8,[X5]      ;
+
+exists (0:X0=7 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x0]
+	cmp w5,#0
+	csel w3,w3,w6,eq
+	mov w9,#7
+	str w9,[x1]
+#START _litmus_P0
+	ldr w4,[x1]
+	mov w7,#1
+	stlr w7,[x0]
+Test LB+rel+CSEL3 Allowed
+Histogram (3 states)
+218330:>0:X0=0; 1:X3=0;
+332523:>0:X0=7; 1:X3=0;
+449147:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=7 /\ 1:X3=1) is NOT validated
+Hash=9d1e2a8a9d08cd36b0cbd9be28b02dd2
+Observation LB+rel+CSEL3 Never 0 1000000
+Time LB+rel+CSEL3 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+CSEL
+{
+ 0:X5=x; 0:X4=y;
+ 1:X4=y; 1:X5=x;
+}
+ P0           | P1               ;
+ LDR W0,[X5]  | LDR W3,[X4]      ;
+ MOV W2,#1    | CMP W0,#0        ;
+ STLR W2,[X4] | MOV W1,#7        ;
+              | CSEL W1,W1,W3,EQ ;
+              | STR W1,[X5]      ;
+
+exists (0:X0=7 /\ 1:X3=1)
+Generated assembler
+#START _litmus_P1
+	ldr w5,[x0]
+	cmp w4,#0
+	mov w8,#7
+	csel w8,w8,w5,eq
+	str w8,[x1]
+#START _litmus_P0
+	ldr w4,[x1]
+	mov w7,#1
+	stlr w7,[x0]
+Test LB+rel+CSEL Allowed
+Histogram (3 states)
+216311:>0:X0=0; 1:X3=0;
+307243:>0:X0=7; 1:X3=0;
+476446:>0:X0=0; 1:X3=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=7 /\ 1:X3=1) is NOT validated
+Hash=2a8aca0bbbb453b22f5359f2fafb3b69
+Observation LB+rel+CSEL Never 0 1000000
+Time LB+rel+CSEL 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+data-post.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+data-post
+{
+ 0:X0=x; 0:X3=y;
+ 1:X0=y; 1:X3=x;
+}
+ P0           | P1             ;
+ LDR W1,[X0]  | LDR W1,[X0]    ;
+ MOV W2,#1    | ORR W2,W1,#1   ;
+ STLR W2,[X3] | STR W2,[X3],#4 ;
+
+exists (0:X1=1 /\ 1:X1=1)
+Generated assembler
+#START _litmus_P0
+	ldr w4,[x0]
+	mov w7,#1
+	stlr w7,[x1]
+#START _litmus_P1
+	ldr w4,[x1]
+	orr w7,w4,#1
+	str w7,[x0],#4
+Test LB+rel+data-post Allowed
+Histogram (3 states)
+168966:>0:X1=0; 1:X1=0;
+333825:>0:X1=1; 1:X1=0;
+497209:>0:X1=0; 1:X1=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X1=1 /\ 1:X1=1) is NOT validated
+Hash=b01541f958dc7a3d291bf282a69bd656
+Observation LB+rel+data-post Never 0 1000000
+Time LB+rel+data-post 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+LDADD.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+LDADD
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1                ;
+ MOV W9,#1    | LDR W5,[X1]       ;
+ LDR W0,[X3]  | ORR W10,W5,#1     ;
+ STLR W9,[X1] | LDADD W10,W4,[X3] ;
+
+exists (1:X5=1 /\ 0:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	ldr w4,[x1]
+	stlr w7,[x0]
+#START _litmus_P1
+	ldr w4,[x0]
+	orr w7,w4,#1
+	ldadd w7,w8,[x1]
+Test LB+rel+LDADD Allowed
+Histogram (3 states)
+19795 :>0:X0=0; 1:X5=0;
+500000:>0:X0=1; 1:X5=0;
+480205:>0:X0=0; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 0:X0=1) is NOT validated
+Hash=5bd3efd64ac1216b3e801affb5f30552
+Observation LB+rel+LDADD Never 0 1000000
+Time LB+rel+LDADD 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+STADD.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+rel+STADD
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ MOV W9,#1    | LDR W5,[X1]    ;
+ LDR W0,[X3]  | ORR W10,W5,#1  ;
+ STLR W9,[X1] | STADD W10,[X3] ;
+
+exists (1:X5=1 /\ 0:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	ldr w4,[x1]
+	stlr w7,[x0]
+#START _litmus_P1
+	ldr w4,[x0]
+	orr w7,w4,#1
+	stadd w7,[x1]
+Test LB+rel+STADD Allowed
+Histogram (3 states)
+18172 :>0:X0=0; 1:X5=0;
+486143:>0:X0=1; 1:X5=0;
+495685:>0:X0=0; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 0:X0=1) is NOT validated
+Hash=f1082c0f6a3586fe052e24dd321d85b6
+Observation LB+rel+STADD Never 0 1000000
+Time LB+rel+STADD 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+SWP-RsRt-addr+rel.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 LB+SWP-RsRt-addr+rel
+{
+ 0:X1=x; 0:X3=y; 0:X10=z;
+ 1:X1=y; 1:X3=x;
+}
+ P0               | P1           ;
+ LDR W0,[X1]      | LDR W0,[X1]  ;
+ SWP W0,W12,[X10] |              ;
+ EOR W22,W12,W12  |              ;
+ ADD W2,W22,#1    | MOV W2,#1    ;
+ STR W2,[X3]      | STLR W2,[X3] ;
+
+exists (0:X0=1 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w5,[x0]
+	swp w5,w9,[x3]
+	eor w8,w9,w9
+	add w10,w8,#1
+	str w10,[x2]
+#START _litmus_P1
+	ldr w4,[x0]
+	mov w7,#1
+	stlr w7,[x1]
+Test LB+SWP-RsRt-addr+rel Allowed
+Histogram (3 states)
+178213:>0:X0=0; 1:X0=0;
+492986:>0:X0=1; 1:X0=0;
+328801:>0:X0=0; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X0=1 /\ 1:X0=1) is NOT validated
+Hash=db6acfa107d8d19cd52a5f5fdc6c2ccc
+Observation LB+SWP-RsRt-addr+rel Never 0 1000000
+Time LB+SWP-RsRt-addr+rel 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+CAS-rfi-ctrl+acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+CAS-rfi-ctrl+acq
+{
+ 0:X0=x; 0:X4=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0             | P1           ;
+ MOV W1,#0      | LDAR W0,[X1] ;
+ MOV W2,#1      | LDR W2,[X3]  ;
+ CAS W1,W2,[X0] |              ;
+ CBNZ W1,out    |              ;
+ MOV W3,#1      |              ;
+ STR W3,[X4]    |              ;
+ out:           |              ;
+
+exists ([x]=1 /\ 1:X0=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w4,#0
+	mov w3,#1
+	cas w4,w3,[x0]
+	cbnz w4,0f
+	mov w2,#1
+	str w2,[x1]
+0:
+#START _litmus_P1
+	ldar w4,[x1]
+	ldr w5,[x0]
+Test MP+CAS-rfi-ctrl+acq Allowed
+Histogram (3 states)
+500001:>1:X0=0; 1:X2=0; [x]=1;
+178089:>1:X0=0; 1:X2=1; [x]=1;
+321910:>1:X0=1; 1:X2=1; [x]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=1 /\ 1:X0=1 /\ 1:X2=0) is NOT validated
+Hash=62c8603fff543d64f663988ed4b06cd9
+Observation MP+CAS-rfi-ctrl+acq Never 0 1000000
+Time MP+CAS-rfi-ctrl+acq 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+dmb.sy+po
+"DMB.SYdWW Rfe PodRR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W0,[X1] ;
+ STR W0,[X1] | LDR W2,[X3] ;
+ DMB SY      |             ;
+ MOV W2,#1   |             ;
+ STR W2,[X3] |             ;
+
+exists (1:X0=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	ldr w5,[x2]
+Test MP+dmb.sy+po Allowed
+Histogram (3 states)
+500000:>1:X0=0; 1:X2=0;
+325094:>1:X0=0; 1:X2=1;
+174906:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X0=1 /\ 1:X2=0) is NOT validated
+Hash=d9d62612e298d213bc62ef2977f2c49c
+Cycle=Rfe PodRR Fre DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Fr
+Orig=DMB.SYdWW Rfe PodRR Fre
+Observation MP+dmb.sy+po Never 0 1000000
+Time MP+dmb.sy+po 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+dmb.sys
+"DMB.SYdWW Rfe DMB.SYdRR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W0,[X1] ;
+ STR W0,[X1] | DMB SY      ;
+ DMB SY      | LDR W2,[X3] ;
+ MOV W2,#1   |             ;
+ STR W2,[X3] |             ;
+
+exists (1:X0=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	dmb sy
+	ldr w5,[x2]
+Test MP+dmb.sys Allowed
+Histogram (3 states)
+499972:>1:X0=0; 1:X2=0;
+350232:>1:X0=0; 1:X2=1;
+149796:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X0=1 /\ 1:X2=0) is NOT validated
+Hash=592564b7f5bb278c1fc33861dd44472b
+Cycle=Rfe DMB.SYdRR Fre DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Fr
+Orig=DMB.SYdWW Rfe DMB.SYdRR Fre
+Observation MP+dmb.sys Never 0 1000000
+Time MP+dmb.sys 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP
+"PodWW Rfe PodRR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W0,[X1] ;
+ STR W0,[X1] | LDR W2,[X3] ;
+ MOV W2,#1   |             ;
+ STR W2,[X3] |             ;
+
+exists (1:X0=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x1]
+#START _litmus_P1
+	ldr w4,[x0]
+	ldr w5,[x2]
+Test MP Allowed
+Histogram (4 states)
+667757:>1:X0=0; 1:X2=0;
+4079  *>1:X0=1; 1:X2=0;
+7437  :>1:X0=0; 1:X2=1;
+320727:>1:X0=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 4079, Negative: 995921
+Condition exists (1:X0=1 /\ 1:X2=0) is validated
+Hash=211d5b298572012a0869d4ded6a40b7f
+Cycle=Rfe PodRR Fre PodWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Fr
+Orig=PodWW Rfe PodRR Fre
+Observation MP Sometimes 4079 995921
+Time MP 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+po+dmb.sy.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+po+dmb.sy
+"PodWW Rfe DMB.SYdRR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | LDR W0,[X1] ;
+ STR W0,[X1] | DMB SY      ;
+ MOV W2,#1   | LDR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists (1:X0=1 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P1
+	ldr w4,[x0]
+	dmb sy
+	ldr w5,[x2]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x1]
+Test MP+po+dmb.sy Allowed
+Histogram (4 states)
+558656:>1:X0=0; 1:X2=0;
+95    *>1:X0=1; 1:X2=0;
+106706:>1:X0=0; 1:X2=1;
+334543:>1:X0=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 95, Negative: 999905
+Condition exists (1:X0=1 /\ 1:X2=0) is validated
+Hash=f6d308977d905450cfe2dbe3b2b657ba
+Cycle=Rfe DMB.SYdRR Fre PodWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Fr
+Orig=PodWW Rfe DMB.SYdRR Fre
+Observation MP+po+dmb.sy Sometimes 95 999905
+Time MP+po+dmb.sy 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDAR W2,[X3] ;
+ STR W0,[X1]  | LDR W0,[X1]  ;
+ MOV W2,#1    |              ;
+ STLR W2,[X3] |              ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+#START _litmus_P1
+	ldar w5,[x2]
+	ldr w4,[x0]
+Test MP+rel+acq Allowed
+Histogram (3 states)
+500649:>1:X0=0; 1:X2=0;
+4056  :>1:X0=1; 1:X2=0;
+495295:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=495a52a1116ac63cc33ec0326b58baf2
+Observation MP+rel+acq Never 0 1000000
+Time MP+rel+acq 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+acqpc.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+acqpc
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1            ;
+ MOV W0,#1    | LDAPR W2,[X3] ;
+ STR W0,[X1]  | LDR W0,[X1]   ;
+ MOV W2,#1    |               ;
+ STLR W2,[X3] |               ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+#START _litmus_P1
+	ldapr w5,[x2]
+	ldr w4,[x0]
+Test MP+rel+acqpc Allowed
+Histogram (3 states)
+501677:>1:X0=0; 1:X2=0;
+9731  :>1:X0=1; 1:X2=0;
+488592:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=d6d86cf550511c467b404723f249e4b5
+Observation MP+rel+acqpc Never 0 1000000
+Time MP+rel+acqpc 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+addr-lrs-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+addr-lrs-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X5=z;
+}
+ P0           | P1                  ;
+ MOV W0,#1    | LDR W2,[X3]         ;
+ STR W0,[X1]  | EOR W4,W2,W2        ;
+ MOV W2,#1    | MOV W6,#1           ;
+ STLR W2,[X3] | STR W6,[X5,W4,SXTW] ;
+              | LDAR W7,[X5]        ;
+              | EOR W8,W7,W7        ;
+              | LDR W0,[X1]         ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x1]
+	eor w12,w6,w6
+	mov w11,#1
+	str w11,[x2,w12,sxtw]
+	ldar w10,[x2]
+	eor w9,w10,w10
+	ldr w5,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+addr-lrs-acq Allowed
+Histogram (3 states)
+502975:>1:X0=0; 1:X2=0;
+19736 :>1:X0=1; 1:X2=0;
+477289:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=b2ec163d304615f0cd2eba3b64d75ef9
+Observation MP+rel+addr-lrs-acq Never 0 1000000
+Time MP+rel+addr-lrs-acq 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+addr-po-loc-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+addr-po-loc-addr
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X5=z;
+}
+ P0           | P1                  ;
+ MOV W0,#1    | LDR W2,[X3]         ;
+ STR W0,[X1]  | EOR W4,W2,W2        ;
+ MOV W2,#1    | LDR W6,[X5,W4,SXTW] ;
+ STLR W2,[X3] | LDR W7,[X5]         ;
+              | EOR W8,W7,W7        ;
+              | LDR W0,[X1,W8,SXTW] ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x1]
+	eor w12,w6,w6
+	ldr w11,[x2,w12,sxtw]
+	ldr w10,[x2]
+	eor w9,w10,w10
+	ldr w5,[x0,w9,sxtw]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+addr-po-loc-addr Allowed
+Histogram (3 states)
+501978:>1:X0=0; 1:X2=0;
+8075  :>1:X0=1; 1:X2=0;
+489947:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=e54a3394b512195befc60b24e802f74e
+Observation MP+rel+addr-po-loc-addr Never 0 1000000
+Time MP+rel+addr-po-loc-addr 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASacq-noret-ok.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CASacq-noret-ok
+{
+ [y]=2;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1               ;
+ MOV W0,#1    | MOV W4,#1        ;
+ STR W0,[X1]  | CASA WZR,W4,[X3] ;
+ MOV W2,#0    | LDR W0,[X1]      ;
+ STLR W2,[X3] |                  ;
+
+exists ([y]=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#0
+	stlr w6,[x2]
+#START _litmus_P1
+	mov w7,#1
+	casa wzr,w7,[x2]
+	ldr w1,[x0]
+Test MP+rel+CASacq-noret-ok Allowed
+Histogram (3 states)
+500043:>1:X0=0; [y]=0;
+2291  :>1:X0=1; [y]=0;
+497666:>1:X0=1; [y]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=1 /\ 1:X0=0) is NOT validated
+Hash=7b3066bb312233afdcdc357d7eacb8dc
+Observation MP+rel+CASacq-noret-ok Never 0 1000000
+Time MP+rel+CASacq-noret-ok 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASacq-ok.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CASacq-ok
+{
+ [y]=2;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1              ;
+ MOV W0,#1    | MOV W4,#1       ;
+ STR W0,[X1]  | MOV W2,#0       ;
+ MOV W2,#0    | CASA W2,W4,[X3] ;
+ STLR W2,[X3] | LDR W0,[X1]     ;
+
+exists ([y]=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#1
+	mov w8,#0
+	casa w8,w7,[x2]
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#0
+	stlr w6,[x2]
+Test MP+rel+CASacq-ok Allowed
+Histogram (3 states)
+500051:>1:X0=0; [y]=0;
+4378  :>1:X0=1; [y]=0;
+495571:>1:X0=1; [y]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=1 /\ 1:X0=0) is NOT validated
+Hash=3230447407e2864158d2e66e01d6e11f
+Observation MP+rel+CASacq-ok Never 0 1000000
+Time MP+rel+CASacq-ok 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CAS-addr
+{
+ [z]=1;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X8=z;
+}
+ P0           | P1                  ;
+ MOV W0,#1    | LDR W0,[X1]         ;
+ STR W0,[X3]  | MOV W5,W0           ;
+ STLR W0,[X1] | CAS W0,W6,[X8]      ;
+              | LDR W0,[X8]         ;
+              | EOR W0,W0,W0        ;
+              | LDR W4,[X3,W0,SXTW] ;
+
+exists (1:X5=1 /\ 1:X4=0)
+Generated assembler
+#START _litmus_P1
+	ldr w10,[x0]
+	mov w7,w10
+	cas w10,w5,[x3]
+	ldr w10,[x3]
+	eor w10,w10,w10
+	ldr w6,[x2,w10,sxtw]
+#START _litmus_P0
+	mov w6,#1
+	str w6,[x1]
+	stlr w6,[x0]
+Test MP+rel+CAS-addr Allowed
+Histogram (3 states)
+500070:>1:X4=0; 1:X5=0;
+4636  :>1:X4=1; 1:X5=0;
+495294:>1:X4=1; 1:X5=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X5=1 /\ 1:X4=0) is NOT validated
+Hash=d3886c297e2df425d2185756b296b938
+Observation MP+rel+CAS-addr Never 0 1000000
+Time MP+rel+CAS-addr 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASnoret-ok-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CASnoret-ok-dmb.ld
+{
+ [y]=2;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1              ;
+ MOV W0,#1    | MOV W4,#1       ;
+ STR W0,[X1]  | CAS WZR,W4,[X3] ;
+ MOV W2,#0    | DMB LD          ;
+ STLR W2,[X3] | LDR W0,[X1]     ;
+
+exists ([y]=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#1
+	cas wzr,w7,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#0
+	stlr w6,[x2]
+Test MP+rel+CASnoret-ok-dmb.ld Allowed
+Histogram (3 states)
+511280:>1:X0=0; [y]=0;
+12419 :>1:X0=1; [y]=0;
+476301:>1:X0=1; [y]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=1 /\ 1:X0=0) is NOT validated
+Hash=872155d1d2b950b6503b503ffc43634b
+Observation MP+rel+CASnoret-ok-dmb.ld Never 0 1000000
+Time MP+rel+CASnoret-ok-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-bothRs-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CAS-ok-bothRs-addr
+{
+ int z=3;
+ 0:X0=x; 0:X2=y; 0:X4=z;
+ 1:X0=x; 1:X2=y; 1:X4=z; 1:X3=5;
+}
+ P0           | P1                  ;
+ MOV W1,#1    | LDR W1,[X2]         ;
+              | MOV W9,W1           ;
+ STR W1,[X0]  | CAS W1,W3,[X4]      ;
+ MOV W3,#1    | EOR W5,W1,W1        ;
+ STLR W3,[X4] | LDR W7,[X0,W5,SXTW] ;
+ STLR W3,[X2] |                     ;
+
+exists (1:X9=1 /\ 1:X7=0 /\ 1:X1=1 /\ [z]=5)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x3]
+	mov w8,w6
+	cas w6,w5,[x4]
+	eor w11,w6,w6
+	ldr w7,[x0,w11,sxtw]
+#START _litmus_P0
+	mov w8,#1
+	str w8,[x0]
+	mov w7,#1
+	stlr w7,[x4]
+	stlr w7,[x2]
+Test MP+rel+CAS-ok-bothRs-addr Allowed
+Histogram (4 states)
+500156:>1:X1=3; 1:X7=0; 1:X9=0; [z]=1;
+3073  :>1:X1=1; 1:X7=1; 1:X9=0; [z]=1;
+3928  :>1:X1=3; 1:X7=1; 1:X9=0; [z]=1;
+492843:>1:X1=1; 1:X7=1; 1:X9=1; [z]=5;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X9=1 /\ 1:X7=0 /\ 1:X1=1 /\ [z]=5) is NOT validated
+Hash=8192905d8cf908bbc75a42a3efd84288
+Observation MP+rel+CAS-ok-bothRs-addr Never 0 1000000
+Time MP+rel+CAS-ok-bothRs-addr 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CAS-ok-dmb.ld
+{
+ [y]=2;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ MOV W0,#1    | MOV W4,#1      ;
+ STR W0,[X1]  | MOV W2,#0      ;
+ MOV W2,#0    | CAS W2,W4,[X3] ;
+ STLR W2,[X3] | DMB LD         ;
+              | LDR W0,[X1]    ;
+
+exists ([y]=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#1
+	mov w8,#0
+	cas w8,w7,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#0
+	stlr w6,[x2]
+Test MP+rel+CAS-ok-dmb.ld Allowed
+Histogram (3 states)
+507432:>1:X0=0; [y]=0;
+84330 :>1:X0=1; [y]=0;
+408238:>1:X0=1; [y]=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=1 /\ 1:X0=0) is NOT validated
+Hash=e1321b02dbd4f68306480bc54e3e5f92
+Observation MP+rel+CAS-ok-dmb.ld Never 0 1000000
+Time MP+rel+CAS-ok-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-MRs-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CAS-ok-MRs-addr
+{
+ 0:X0=x; 0:X1=y;
+ 1:X0=x; 1:X1=y;
+}
+ P0           | P1                  ;
+ MOV W2,#1    | MOV W2,#1           ;
+ STR W2,[X1]  | CAS W2,WZR,[X0]     ;
+ STLR W2,[X0] | EOR W3,W2,W2        ;
+              | LDR W4,[X1,W3,SXTW] ;
+
+exists (1:X2=1 /\ 1:X4=0)
+Generated assembler
+#START _litmus_P1
+	mov w4,#1
+	cas w4,wzr,[x0]
+	eor w8,w4,w4
+	ldr w5,[x2,w8,sxtw]
+#START _litmus_P0
+	mov w6,#1
+	str w6,[x1]
+	stlr w6,[x0]
+Test MP+rel+CAS-ok-MRs-addr Allowed
+Histogram (3 states)
+500049:>1:X2=0; 1:X4=0;
+6506  :>1:X2=0; 1:X4=1;
+493445:>1:X2=1; 1:X4=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X4=0) is NOT validated
+Hash=772313ba5de1d45849f46a2eb42200a0
+Observation MP+rel+CAS-ok-MRs-addr Never 0 1000000
+Time MP+rel+CAS-ok-MRs-addr 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-RsRs-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CAS-ok-RsRs-addr
+{
+ int z=1;
+ 0:X0=x; 0:X2=y;
+ 1:X0=x; 1:X2=y; 1:X4=z;
+}
+ P0           | P1                  ;
+ MOV W1,#1    | LDR W1,[X2]         ;
+              | MOV W9,W1           ;
+ STR W1,[X0]  | CAS W1,W3,[X4]      ;
+ MOV W3,#1    | AND W5,W1,#2        ;
+ STLR W3,[X2] | LDR W7,[X0,W5,SXTW] ;
+
+exists (1:X9=1 /\ 1:X7=0)
+Generated assembler
+#START _litmus_P1
+	ldr w11,[x2]
+	mov w7,w11
+	cas w11,w5,[x3]
+	and w10,w11,#2
+	ldr w6,[x0,w10,sxtw]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+CAS-ok-RsRs-addr Allowed
+Histogram (3 states)
+500060:>1:X7=0; 1:X9=0;
+6798  :>1:X7=1; 1:X9=0;
+493142:>1:X7=1; 1:X9=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X9=1 /\ 1:X7=0) is NOT validated
+Hash=24c9c78c04f160d5d64fdcc5534305af
+Observation MP+rel+CAS-ok-RsRs-addr Never 0 1000000
+Time MP+rel+CAS-ok-RsRs-addr 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CSEL-addr.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CSEL-addr
+{
+ 0:X10=x; 0:X2=y;
+ 1:X10=x; 1:X2=y; 1:X6=z;
+}
+ P0            | P1                   ;
+ MOV W9,#1     | LDR W1,[X2]          ;
+ STR W9,[X10]  | CMP W1,#1            ;
+ MOV W11,#1    | CSEL W3,W4,W5,EQ     ;
+ STLR W11,[X2] | STR W3,[X6]          ;
+               | LDR W7,[X6]          ;
+               | EOR W8,W7,W7         ;
+               | LDR W9,[X10,W8,SXTW] ;
+
+exists (1:X1=1 /\ 1:X9=0)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x0]
+	cmp w6,#1
+	csel w12,w1,w1,eq
+	str w12,[x3]
+	ldr w11,[x3]
+	eor w10,w11,w11
+	ldr w7,[x4,w10,sxtw]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x1]
+	mov w6,#1
+	stlr w6,[x0]
+Test MP+rel+CSEL-addr Allowed
+Histogram (3 states)
+500139:>1:X1=0; 1:X9=0;
+11745 :>1:X1=0; 1:X9=1;
+488116:>1:X1=1; 1:X9=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X1=1 /\ 1:X9=0) is NOT validated
+Hash=66f9b602472494438fa10559ab3095f1
+Observation MP+rel+CSEL-addr Never 0 1000000
+Time MP+rel+CSEL-addr 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CSEL.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+CSEL
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1                  ;
+ MOV W0,#1    | LDR W0,[X3]         ;
+ STR W0,[X1]  | MOV W4,#4           ;
+ MOV W2,#1    | CMP W4,W0           ;
+ STLR W2,[X3] | MOV W5,#0           ;
+              | CSEL W2,WZR,W5,NE   ;
+              | LDR W6,[X1,W2,SXTW] ;
+              | LC00:               ;
+
+exists (1:X0=1 /\ 1:X6=0)
+Generated assembler
+#START _litmus_P0
+	mov w3,#1
+	str w3,[x0]
+	mov w2,#1
+	stlr w2,[x1]
+#START _litmus_P1
+	ldr w4,[x1]
+	mov w7,#4
+	cmp w7,w4
+	mov w6,#0
+	csel w8,wzr,w6,ne
+	ldr w5,[x0,w8,sxtw]
+0:
+Test MP+rel+CSEL Allowed
+Histogram (3 states)
+500028:>1:X0=0; 1:X6=0;
+122   :>1:X0=0; 1:X6=1;
+499850:>1:X0=1; 1:X6=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X0=1 /\ 1:X6=0) is NOT validated
+Hash=4c3d1f4e3714ada0cca7593bad7ff83c
+Observation MP+rel+CSEL Never 0 1000000
+Time MP+rel+CSEL 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+ctrl-lrs-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+ctrl-lrs-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X5=z;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDR W2,[X3]  ;
+ STR W0,[X1]  | CMP W2,#1    ;
+ MOV W2,#1    | B.EQ L0      ;
+ STLR W2,[X3] | L0:          ;
+              | MOV W6,#1    ;
+              | STR W6,[X5]  ;
+              | LDAR W7,[X5] ;
+              | LDR W0,[X1]  ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w3,#1
+	str w3,[x0]
+	mov w2,#1
+	stlr w2,[x1]
+#START _litmus_P1
+	ldr w6,[x1]
+	cmp w6,#1
+	b.eq 0f
+0:
+	mov w8,#1
+	str w8,[x2]
+	ldar w7,[x2]
+	ldr w5,[x0]
+Test MP+rel+ctrl-lrs-acq Allowed
+Histogram (3 states)
+520115:>1:X0=0; 1:X2=0;
+25299 :>1:X0=1; 1:X2=0;
+454586:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=082189751f4f03235b8eb7c5745821b1
+Observation MP+rel+ctrl-lrs-acq Never 0 1000000
+Time MP+rel+ctrl-lrs-acq 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+data-lrs-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+data-lrs-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X5=z;
+}
+ P0           | P1           ;
+ MOV W0,#1    | LDR W2,[X3]  ;
+ STR W0,[X1]  | EOR W4,W2,W2 ;
+ MOV W2,#1    | ADD W6,W4,#1 ;
+ STLR W2,[X3] | STR W6,[X5]  ;
+              | LDAR W7,[X5] ;
+              | LDR W0,[X1]  ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	ldr w6,[x2]
+	eor w11,w6,w6
+	add w10,w11,#1
+	str w10,[x3]
+	ldar w9,[x3]
+	ldr w5,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+data-lrs-acq Allowed
+Histogram (3 states)
+501869:>1:X0=0; 1:X2=0;
+19688 :>1:X0=1; 1:X2=0;
+478443:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=c8d3266424a61f06cd47f1dbd767d5cf
+Observation MP+rel+data-lrs-acq Never 0 1000000
+Time MP+rel+data-lrs-acq 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+LDADD-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+LDADD-dmb.ld
+{
+ [z]=0;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X6=z;
+}
+ P0           | P1               ;
+ MOV W0,#1    | MOV W4,#1        ;
+ STR W0,[X1]  | LDADD W4,W2,[X3] ;
+ MOV W2,#1    | DMB LD           ;
+ STLR W2,[X3] | LDR W0,[X1]      ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#1
+	ldadd w7,w8,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+Test MP+rel+LDADD-dmb.ld Allowed
+Histogram (3 states)
+501354:>1:X0=0; [y]=1;
+4066  :>1:X0=1; [y]=1;
+494580:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=130da9fc0b53d256d9f42108ffc89ba9
+Observation MP+rel+LDADD-dmb.ld Never 0 1000000
+Time MP+rel+LDADD-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+LDADDnoret-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+LDADDnoret-dmb.ld
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1            ;
+ MOV W0,#1    | MOV W4,#1     ;
+ STR W0,[X1]  | STADD W4,[X3] ;
+ MOV W2,#1    | DMB LD        ;
+ STLR W2,[X3] | LDR W0,[X1]   ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#1
+	stadd w7,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+Test MP+rel+LDADDnoret-dmb.ld Allowed
+Histogram (3 states)
+500114:>1:X0=0; [y]=1;
+2671  :>1:X0=1; [y]=1;
+497215:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=d4297214de52f5191d19e46d92c2dc9a
+Observation MP+rel+LDADDnoret-dmb.ld Never 0 1000000
+Time MP+rel+LDADDnoret-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+rmw-lrs-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+rmw-lrs-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ MOV W0,#1    | MOV W6,#2      ;
+ STR W0,[X1]  | SWP W6,W2,[X3] ;
+ MOV W2,#1    | LDAR W7,[X3]   ;
+ STLR W2,[X3] | EOR W8,W7,W7   ;
+              | LDR W0,[X1]    ;
+
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w10,#2
+	swp w10,w5,[x1]
+	ldar w9,[x1]
+	eor w8,w9,w9
+	ldr w4,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+rmw-lrs-acq Allowed
+Histogram (3 states)
+500935:>1:X0=0; 1:X2=0;
+5258  :>1:X0=1; 1:X2=0;
+493807:>1:X0=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=5c491247c7ff5be4e5ee5e0875fa38f7
+Observation MP+rel+rmw-lrs-acq Never 0 1000000
+Time MP+rel+rmw-lrs-acq 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+swp-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+swp-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ MOV W0,#1    | MOV W4,#2      ;
+ STR W0,[X1]  | SWP W4,W2,[X3] ;
+ MOV W2,#1    | LDAR W6,[X3]   ;
+ STLR W2,[X3] | LDR W0,[X1]    ;
+
+locations [1:X6;]
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w6,#2
+	swp w6,w5,[x2]
+	ldar w7,[x2]
+	ldr w4,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+swp-acq Allowed
+Histogram (3 states)
+500003:>1:X0=0; 1:X2=0; 1:X6=2;
+64    :>1:X0=1; 1:X2=0; 1:X6=2;
+499933:>1:X0=1; 1:X2=1; 1:X6=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=888df33148f87689cd7e94563e4ac353
+Observation MP+rel+swp-acq Never 0 1000000
+Time MP+rel+swp-acq 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPacq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+SWPacq
+{
+ [z]=0;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X6=z;
+}
+ P0           | P1              ;
+ MOV W0,#1    | MOV W4,#2       ;
+ STR W0,[X1]  | SWPA W4,W2,[X3] ;
+ MOV W2,#1    | LDR W0,[X1]     ;
+ STLR W2,[X3] |                 ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	swpa w7,w8,[x2]
+	ldr w1,[x0]
+Test MP+rel+SWPacq Allowed
+Histogram (3 states)
+500080:>1:X0=0; [y]=1;
+4927  :>1:X0=1; [y]=1;
+494993:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=986b49b9ca389acf6eafc608c9f9bae9
+Observation MP+rel+SWPacq Never 0 1000000
+Time MP+rel+SWPacq 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPacq-noret.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+SWPacq-noret
+{
+ [z]=0;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1               ;
+ MOV W0,#1    | MOV W4,#2        ;
+ STR W0,[X1]  | SWPA W4,WZR,[X3] ;
+ MOV W2,#1    | LDR W0,[X1]      ;
+ STLR W2,[X3] |                  ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	swpa w7,wzr,[x2]
+	ldr w1,[x0]
+Test MP+rel+SWPacq-noret Allowed
+Histogram (3 states)
+500002:>1:X0=0; [y]=1;
+75    :>1:X0=1; [y]=1;
+499923:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=6b182977a63b6025882000d27bb774a7
+Observation MP+rel+SWPacq-noret Never 0 1000000
+Time MP+rel+SWPacq-noret 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+swp-acqpc.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+swp-acqpc
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1             ;
+ MOV W0,#1    | MOV W4,#2      ;
+ STR W0,[X1]  | SWP W4,W2,[X3] ;
+ MOV W2,#1    | LDAPR W6,[X3]  ;
+ STLR W2,[X3] | LDR W0,[X1]    ;
+
+locations [1:X6;]
+exists (1:X2=1 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w6,#2
+	swp w6,w5,[x2]
+	ldapr w7,[x2]
+	ldr w4,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x1]
+Test MP+rel+swp-acqpc Allowed
+Histogram (3 states)
+499960:>1:X0=0; 1:X2=0; 1:X6=2;
+125   :>1:X0=1; 1:X2=0; 1:X6=2;
+499915:>1:X0=1; 1:X2=1; 1:X6=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (1:X2=1 /\ 1:X0=0) is NOT validated
+Hash=488776eb14009dc2c498c181e1ff7d3a
+Observation MP+rel+swp-acqpc Never 0 1000000
+Time MP+rel+swp-acqpc 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWP-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+SWP-dmb.ld
+{
+ [z]=0;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y; 1:X6=z;
+}
+ P0           | P1             ;
+ MOV W0,#1    | MOV W4,#2      ;
+ STR W0,[X1]  | SWP W4,W2,[X3] ;
+ MOV W2,#1    | DMB LD         ;
+ STLR W2,[X3] | LDR W0,[X1]    ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#2
+	swp w7,w8,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+Test MP+rel+SWP-dmb.ld Allowed
+Histogram (3 states)
+501026:>1:X0=0; [y]=1;
+1486  :>1:X0=1; [y]=1;
+497488:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=03964e57a88be8aec2237cd6a088de5c
+Observation MP+rel+SWP-dmb.ld Never 0 1000000
+Time MP+rel+SWP-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPnoret-dmb.ld.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 MP+rel+SWPnoret-dmb.ld
+{
+ [z]=0;
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0           | P1              ;
+ MOV W0,#1    | MOV W4,#2       ;
+ STR W0,[X1]  | SWP W4,WZR,[X3] ;
+ MOV W2,#1    | DMB LD          ;
+ STLR W2,[X3] | LDR W0,[X1]     ;
+
+exists ([y]=2 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#2
+	swp w7,wzr,[x2]
+	dmb ld
+	ldr w1,[x0]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	stlr w6,[x2]
+Test MP+rel+SWPnoret-dmb.ld Allowed
+Histogram (3 states)
+501783:>1:X0=0; [y]=1;
+2848  :>1:X0=1; [y]=1;
+495369:>1:X0=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X0=0) is NOT validated
+Hash=0f92c594a05856504699a4a0cf5ab22a
+Observation MP+rel+SWPnoret-dmb.ld Never 0 1000000
+Time MP+rel+SWPnoret-dmb.ld 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+CAS+DMBLD.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R+CAS+DMBLD
+"PodWR Amo.Cas Coe DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X2=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0             | P1          ;
+ MOV W0,#1      | MOV W0,#2   ;
+ STR W0,[X1]    | STR W0,[X1] ;
+ MOV W3,#0      | DMB SY      ;
+ MOV W4,#1      | LDR W2,[X3] ;
+ CAS W3,W4,[X2] |             ;
+
+exists ([y]=2 /\ 0:X3=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w8,#1
+	str w8,[x0]
+	mov w1,#0
+	mov w7,#1
+	cas w1,w7,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	ldr w1,[x2]
+Test R+CAS+DMBLD Allowed
+Histogram (4 states)
+236435*>0:X3=0; 1:X2=0; [y]=2;
+499985:>0:X3=2; 1:X2=0; [y]=2;
+263565:>0:X3=0; 1:X2=1; [y]=2;
+15    :>0:X3=2; 1:X2=1; [y]=2;
+Ok
+Witnesses
+Positive: 236435, Negative: 763565
+Condition exists ([y]=2 /\ 0:X3=0 /\ 1:X2=0) is validated
+Hash=c2fdbb17b685138c66e20ab8dc123937
+Observation R+CAS+DMBLD Sometimes 236435 763565
+Time R+CAS+DMBLD 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+CAS-rfi-ctrl+DMBST.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R+CAS-rfi-ctrl+DMBST
+"Amo.Cas Rfi DpCtrldW Coe DMB.STdWW Rfe"
+{
+ 0:X0=x; 0:X5=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0             | P1          ;
+ MOV W1,#1      | MOV W0,#2   ;
+ MOV W2,#2      | STR W0,[X1] ;
+ CAS W1,W2,[X0] | DMB ST      ;
+ LDR W3,[X0]    | MOV W2,#1   ;
+ CBNZ W3,LC00   | STR W2,[X3] ;
+ LC00:          |             ;
+ MOV W4,#1      |             ;
+ STR W4,[X5]    |             ;
+
+exists ([x]=2 /\ [y]=2 /\ 0:X1=1 /\ 0:X3=2)
+Generated assembler
+#START _litmus_P0
+	mov w4,#1
+	mov w7,#2
+	cas w4,w7,[x0]
+	ldr w5,[x0]
+	cbnz w5,0f
+0:
+	mov w6,#1
+	str w6,[x1]
+#START _litmus_P1
+	mov w3,#2
+	str w3,[x1]
+	dmb st
+	mov w2,#1
+	str w2,[x0]
+Test R+CAS-rfi-ctrl+DMBST Allowed
+Histogram (4 states)
+365108:>0:X1=0; 0:X3=0; [x]=1; [y]=1;
+1     :>0:X1=0; 0:X3=1; [x]=1; [y]=1;
+499924:>0:X1=1; 0:X3=2; [x]=2; [y]=1;
+134967:>0:X1=0; 0:X3=0; [x]=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=2 /\ [y]=2 /\ 0:X1=1 /\ 0:X3=2) is NOT validated
+Hash=b589428dc0b391a69fd4b31fe524a5d0
+Observation R+CAS-rfi-ctrl+DMBST Never 0 1000000
+Time R+CAS-rfi-ctrl+DMBST 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R+dmb.sy+po
+"DMB.SYdWW Wse PodWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | LDR W2,[X3] ;
+ MOV W2,#1   |             ;
+ STR W2,[X3] |             ;
+
+exists ([y]=2 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	ldr w1,[x2]
+Test R+dmb.sy+po Allowed
+Histogram (4 states)
+489868:>1:X2=0; [y]=1;
+334829:>1:X2=1; [y]=1;
+10132 *>1:X2=0; [y]=2;
+165171:>1:X2=1; [y]=2;
+Ok
+Witnesses
+Positive: 10132, Negative: 989868
+Condition exists ([y]=2 /\ 1:X2=0) is validated
+Hash=3814bb855fe3c41615f97f5306827907
+Cycle=Fre DMB.SYdWW Wse PodWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Fr
+Orig=DMB.SYdWW Wse PodWR Fre
+Observation R+dmb.sy+po Sometimes 10132 989868
+Time R+dmb.sy+po 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R+dmb.sys
+"DMB.SYdWW Wse DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | DMB SY      ;
+ MOV W2,#1   | LDR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists ([y]=2 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	ldr w1,[x2]
+Test R+dmb.sys Allowed
+Histogram (3 states)
+499962:>1:X2=0; [y]=1;
+324957:>1:X2=1; [y]=1;
+175081:>1:X2=1; [y]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([y]=2 /\ 1:X2=0) is NOT validated
+Hash=27b30cccf8f93d544bb1f886cf4cdf48
+Cycle=Fre DMB.SYdWW Wse DMB.SYdWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Fr
+Orig=DMB.SYdWW Wse DMB.SYdWR Fre
+Observation R+dmb.sys Never 0 1000000
+Time R+dmb.sys 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R
+"PodWW Wse PodWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ MOV W2,#1   | LDR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists ([y]=2 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	ldr w1,[x2]
+Test R Allowed
+Histogram (4 states)
+424774:>1:X2=0; [y]=1;
+1441  :>1:X2=1; [y]=1;
+251591*>1:X2=0; [y]=2;
+322194:>1:X2=1; [y]=2;
+Ok
+Witnesses
+Positive: 251591, Negative: 748409
+Condition exists ([y]=2 /\ 1:X2=0) is validated
+Hash=94bd088306941f8b078a424a46e25395
+Cycle=Fre PodWW Wse PodWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Fr
+Orig=PodWW Wse PodWR Fre
+Observation R Sometimes 251591 748409
+Time R 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+po+dmb.sy.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 R+po+dmb.sy
+"PodWW Wse DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#2   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ MOV W2,#1   | DMB SY      ;
+ STR W2,[X3] | LDR W2,[X3] ;
+
+exists ([y]=2 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P1
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	ldr w1,[x2]
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+Test R+po+dmb.sy Allowed
+Histogram (4 states)
+578890:>1:X2=0; [y]=1;
+104852:>1:X2=1; [y]=1;
+1208  *>1:X2=0; [y]=2;
+315050:>1:X2=1; [y]=2;
+Ok
+Witnesses
+Positive: 1208, Negative: 998792
+Condition exists ([y]=2 /\ 1:X2=0) is validated
+Hash=7e79fc9e18490d47d7cfa40151966790
+Cycle=Fre PodWW Wse DMB.SYdWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Ws Fr
+Orig=PodWW Wse DMB.SYdWR Fre
+Observation R+po+dmb.sy Sometimes 1208 998792
+Time R+po+dmb.sy 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+CAS-rfi-addr+DMBSY.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+CAS-rfi-addr+DMBSY
+"PodWR Amo.Cas Rfi DpAddrdR Fre DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X2=y; 0:X8=z;
+ 1:X1=z; 1:X3=x;
+}
+ P0                  | P1          ;
+ MOV W0,#1           | MOV W0,#1   ;
+ STR W0,[X1]         | STR W0,[X1] ;
+ MOV W3,#0           | DMB SY      ;
+ MOV W4,#1           | LDR W2,[X3] ;
+ CAS W3,W4,[X2]      |             ;
+ LDR W5,[X2]         |             ;
+ EOR W6,W5,W5        |             ;
+ LDR W7,[X8,W6,SXTW] |             ;
+
+exists (0:X3=0 /\ 0:X5=1 /\ 0:X7=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w12,#1
+	str w12,[x0]
+	mov w5,#0
+	mov w11,#1
+	cas w5,w11,[x2]
+	ldr w6,[x2]
+	eor w10,w6,w6
+	ldr w7,[x3,w10,sxtw]
+#START _litmus_P1
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+Test SB+CAS-rfi-addr+DMBSY Allowed
+Histogram (4 states)
+31410 *>0:X3=0; 0:X5=1; 0:X7=0; 1:X2=0;
+499945:>0:X3=0; 0:X5=1; 0:X7=1; 1:X2=0;
+468583:>0:X3=0; 0:X5=1; 0:X7=0; 1:X2=1;
+62    :>0:X3=0; 0:X5=1; 0:X7=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 31410, Negative: 968590
+Condition exists (0:X3=0 /\ 0:X5=1 /\ 0:X7=0 /\ 1:X2=0) is validated
+Hash=458e0037b7469f0798932c9fa5e6af42
+Observation SB+CAS-rfi-addr+DMBSY Sometimes 31410 968590
+Time SB+CAS-rfi-addr+DMBSY 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+dmb.sy+po
+"DMB.SYdWR Fre PodWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#1   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | LDR W2,[X3] ;
+ LDR W2,[X3] |             ;
+
+exists (0:X2=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+#START _litmus_P1
+	mov w7,#1
+	str w7,[x0]
+	ldr w4,[x1]
+Test SB+dmb.sy+po Allowed
+Histogram (4 states)
+31567 *>0:X2=0; 1:X2=0;
+468433:>0:X2=1; 1:X2=0;
+499972:>0:X2=0; 1:X2=1;
+28    :>0:X2=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 31567, Negative: 968433
+Condition exists (0:X2=0 /\ 1:X2=0) is validated
+Hash=a74f6bc90f49d58ec86c36ccc8a47a0a
+Cycle=Fre PodWR Fre DMB.SYdWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Fr Fr
+Orig=DMB.SYdWR Fre PodWR Fre
+Observation SB+dmb.sy+po Sometimes 31567 968433
+Time SB+dmb.sy+po 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+rel-acq.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+dmb.sy+rel-acq
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0          | P1           ;
+ MOV W0,#1   | MOV W2,#1    ;
+ STR W0,[X1] | STLR W2,[X3] ;
+ DMB SY      |              ;
+ LDR W2,[X3] | LDAR W0,[X1] ;
+
+exists (0:X2=0 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+#START _litmus_P1
+	mov w7,#1
+	stlr w7,[x1]
+	ldar w4,[x0]
+Test SB+dmb.sy+rel-acq Allowed
+Histogram (3 states)
+499796:>0:X2=1; 1:X0=0;
+500133:>0:X2=0; 1:X0=1;
+71    :>0:X2=1; 1:X0=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X2=0 /\ 1:X0=0) is NOT validated
+Hash=2b3370ed5486fa3f8ccd5b3583989571
+Observation SB+dmb.sy+rel-acq Never 0 1000000
+Time SB+dmb.sy+rel-acq 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+rel-acqpc.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+dmb.sy+rel-acqpc
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=x; 1:X3=y;
+}
+ P0          | P1            ;
+ MOV W0,#1   | MOV W2,#1     ;
+ STR W0,[X1] | STLR W2,[X3]  ;
+ DMB SY      |               ;
+ LDR W2,[X3] | LDAPR W0,[X1] ;
+
+exists (0:X2=0 /\ 1:X0=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+#START _litmus_P1
+	mov w7,#1
+	stlr w7,[x1]
+	ldapr w4,[x0]
+Test SB+dmb.sy+rel-acqpc Allowed
+Histogram (4 states)
+139   *>0:X2=0; 1:X0=0;
+499861:>0:X2=1; 1:X0=0;
+499972:>0:X2=0; 1:X0=1;
+28    :>0:X2=1; 1:X0=1;
+Ok
+Witnesses
+Positive: 139, Negative: 999861
+Condition exists (0:X2=0 /\ 1:X0=0) is validated
+Hash=5b3a6dbce76eccd468d8ca9cc613b045
+Observation SB+dmb.sy+rel-acqpc Sometimes 139 999861
+Time SB+dmb.sy+rel-acqpc 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+dmb.sys
+"DMB.SYdWR Fre DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#1   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ DMB SY      | DMB SY      ;
+ LDR W2,[X3] | LDR W2,[X3] ;
+
+exists (0:X2=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+#START _litmus_P1
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+Test SB+dmb.sys Allowed
+Histogram (3 states)
+499976:>0:X2=1; 1:X2=0;
+499971:>0:X2=0; 1:X2=1;
+53    :>0:X2=1; 1:X2=1;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists (0:X2=0 /\ 1:X2=0) is NOT validated
+Hash=38b65863d32068bb3325505c2570bcef
+Cycle=Fre DMB.SYdWR Fre DMB.SYdWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Fr Fr
+Orig=DMB.SYdWR Fre DMB.SYdWR Fre
+Observation SB+dmb.sys Never 0 1000000
+Time SB+dmb.sys 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB
+"PodWR Fre PodWR Fre"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#1   | MOV W0,#1   ;
+ STR W0,[X1] | STR W0,[X1] ;
+ LDR W2,[X3] | LDR W2,[X3] ;
+
+exists (0:X2=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w7,#1
+	str w7,[x0]
+	ldr w4,[x1]
+#START _litmus_P1
+	mov w7,#1
+	str w7,[x0]
+	ldr w4,[x1]
+Test SB Allowed
+Histogram (3 states)
+224385*>0:X2=0; 1:X2=0;
+423379:>0:X2=1; 1:X2=0;
+352236:>0:X2=0; 1:X2=1;
+Ok
+Witnesses
+Positive: 224385, Negative: 775615
+Condition exists (0:X2=0 /\ 1:X2=0) is validated
+Hash=dca0cdb9995839b737bab4e9b28561fa
+Cycle=Fre PodWR Fre PodWR
+Generator=diycross7 (version 7.54+01(dev))
+Com=Fr Fr
+Orig=PodWR Fre PodWR Fre
+Observation SB Sometimes 224385 775615
+Time SB 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+SWP-rfi-addr+DMBSY.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 SB+SWP-rfi-addr+DMBSY
+"PodWR Amo.Swp Rfi DpAddrdR Fre DMB.SYdWR Fre"
+{
+ 0:X1=x; 0:X2=y; 0:X8=z;
+ 1:X1=z; 1:X3=x;
+}
+ P0                  | P1          ;
+ MOV W0,#1           | MOV W0,#1   ;
+ STR W0,[X1]         | STR W0,[X1] ;
+ MOV W4,#1           | DMB SY      ;
+ SWP W4,W3,[X2]      | LDR W2,[X3] ;
+ LDR W5,[X2]         |             ;
+ EOR W6,W5,W5        |             ;
+ LDR W7,[X8,W6,SXTW] |             ;
+
+exists (0:X3=0 /\ 0:X5=1 /\ 0:X7=0 /\ 1:X2=0)
+Generated assembler
+#START _litmus_P0
+	mov w12,#1
+	str w12,[x0]
+	mov w11,#1
+	swp w11,w5,[x2]
+	ldr w6,[x2]
+	eor w10,w6,w6
+	ldr w7,[x3,w10,sxtw]
+#START _litmus_P1
+	mov w7,#1
+	str w7,[x0]
+	dmb sy
+	ldr w4,[x1]
+Test SB+SWP-rfi-addr+DMBSY Allowed
+Histogram (4 states)
+28787 *>0:X3=0; 0:X5=1; 0:X7=0; 1:X2=0;
+499683:>0:X3=0; 0:X5=1; 0:X7=1; 1:X2=0;
+471207:>0:X3=0; 0:X5=1; 0:X7=0; 1:X2=1;
+323   :>0:X3=0; 0:X5=1; 0:X7=1; 1:X2=1;
+Ok
+Witnesses
+Positive: 28787, Negative: 971213
+Condition exists (0:X3=0 /\ 0:X5=1 /\ 0:X7=0 /\ 1:X2=0) is validated
+Hash=03c3e220ad99cdcf5abefc7c767a8c72
+Observation SB+SWP-rfi-addr+DMBSY Sometimes 28787 971213
+Time SB+SWP-rfi-addr+DMBSY 0.08
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+dmb.sy+po.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 S+dmb.sy+po
+"DMB.SYdWW Rfe PodRW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | LDR W0,[X1] ;
+ STR W0,[X1] | MOV W2,#1   ;
+ DMB SY      | STR W2,[X3] ;
+ MOV W2,#1   |             ;
+ STR W2,[X3] |             ;
+
+exists ([x]=2 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	ldr w1,[x0]
+	mov w7,#1
+	str w7,[x2]
+Test S+dmb.sy+po Allowed
+Histogram (3 states)
+536671:>1:X0=0; [x]=1;
+153956:>1:X0=1; [x]=1;
+309373:>1:X0=0; [x]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=2 /\ 1:X0=1) is NOT validated
+Hash=c2abe86986acac7dd650f566d671d7de
+Cycle=Rfe PodRW Wse DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Ws
+Orig=DMB.SYdWW Rfe PodRW Wse
+Observation S+dmb.sy+po Never 0 1000000
+Time S+dmb.sy+po 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+dmb.sys.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 S+dmb.sys
+"DMB.SYdWW Rfe DMB.SYdRW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | LDR W0,[X1] ;
+ STR W0,[X1] | DMB SY      ;
+ DMB SY      | MOV W2,#1   ;
+ MOV W2,#1   | STR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists ([x]=2 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	dmb sy
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	ldr w1,[x0]
+	dmb sy
+	mov w7,#1
+	str w7,[x2]
+Test S+dmb.sys Allowed
+Histogram (3 states)
+745991:>1:X0=0; [x]=1;
+203740:>1:X0=1; [x]=1;
+50269 :>1:X0=0; [x]=2;
+No
+Witnesses
+Positive: 0, Negative: 1000000
+Condition exists ([x]=2 /\ 1:X0=1) is NOT validated
+Hash=687f291fee293c61358dfb0225d8ceee
+Cycle=Rfe DMB.SYdRW Wse DMB.SYdWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Ws
+Orig=DMB.SYdWW Rfe DMB.SYdRW Wse
+Observation S+dmb.sys Never 0 1000000
+Time S+dmb.sys 0.07
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 S
+"PodWW Rfe PodRW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | LDR W0,[X1] ;
+ STR W0,[X1] | MOV W2,#1   ;
+ MOV W2,#1   | STR W2,[X3] ;
+ STR W2,[X3] |             ;
+
+exists ([x]=2 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+#START _litmus_P1
+	ldr w1,[x0]
+	mov w7,#1
+	str w7,[x2]
+Test S Allowed
+Histogram (4 states)
+233323:>1:X0=0; [x]=1;
+382667:>1:X0=1; [x]=1;
+377902:>1:X0=0; [x]=2;
+6108  *>1:X0=1; [x]=2;
+Ok
+Witnesses
+Positive: 6108, Negative: 993892
+Condition exists ([x]=2 /\ 1:X0=1) is validated
+Hash=360f3ba324aec9ecd26a677e3f33f112
+Cycle=Rfe PodRW Wse PodWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Ws
+Orig=PodWW Rfe PodRW Wse
+Observation S Sometimes 6108 993892
+Time S 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/Small.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 Small
+{
+ int x=1;
+ 0:X1=x;
+}
+ P0          ;
+ LDR W0,[X1] ;
+
+forall (0:X0=1)
+Generated assembler
+#START _litmus_P0
+	ldr w2,[x0]
+Test Small Required
+Histogram (1 states)
+2000000:>0:X0=1;
+Ok
+Witnesses
+Positive: 2000000, Negative: 0
+Condition forall (0:X0=1) is validated
+Hash=64feb72405036040a5ab3924aca0feb9
+Observation Small Always 2000000 0
+Time Small 0.01
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+po+dmb.sy.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 S+po+dmb.sy
+"PodWW Rfe DMB.SYdRW Wse"
+{
+ 0:X1=x; 0:X3=y;
+ 1:X1=y; 1:X3=x;
+}
+ P0          | P1          ;
+ MOV W0,#2   | LDR W0,[X1] ;
+ STR W0,[X1] | DMB SY      ;
+ MOV W2,#1   | MOV W2,#1   ;
+ STR W2,[X3] | STR W2,[X3] ;
+
+exists ([x]=2 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P1
+	ldr w1,[x0]
+	dmb sy
+	mov w7,#1
+	str w7,[x2]
+#START _litmus_P0
+	mov w7,#2
+	str w7,[x0]
+	mov w6,#1
+	str w6,[x2]
+Test S+po+dmb.sy Allowed
+Histogram (4 states)
+424703:>1:X0=0; [x]=1;
+391315:>1:X0=1; [x]=1;
+183896:>1:X0=0; [x]=2;
+86    *>1:X0=1; [x]=2;
+Ok
+Witnesses
+Positive: 86, Negative: 999914
+Condition exists ([x]=2 /\ 1:X0=1) is validated
+Hash=faf1e5ddc3da6ae2a5a9a4e5f73d1d71
+Cycle=Rfe DMB.SYdRW Wse PodWW
+Generator=diycross7 (version 7.54+01(dev))
+Com=Rf Ws
+Orig=PodWW Rfe DMB.SYdRW Wse
+Observation S+po+dmb.sy Sometimes 86 999914
+Time S+po+dmb.sy 0.06
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results for /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/STABLE.litmus %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+AArch64 STABLE
+Stable=X2
+{
+}
+ P0        | P1        ;
+ MOV W0,W2 | MOV W2,#1 ;
+           | MOV W0,W2 ;
+
+forall (0:X0=0 /\ 1:X0=1)
+Generated assembler
+#START _litmus_P1
+	mov w2,#1
+	mov w1,w2
+#START _litmus_P0
+	mov w1,w2
+Test STABLE Required
+Histogram (1 states)
+1000000:>0:X0=0; 1:X0=1;
+Ok
+Witnesses
+Positive: 1000000, Negative: 0
+Condition forall (0:X0=0 /\ 1:X0=1) is validated
+Hash=afcb5472201b9d28e4716a071a4e20f5
+Stable=X2
+Observation STABLE Always 1000000 0
+Time STABLE 0.05
+
+Revision 6a13e0317dd86e475fbda7ace20e49509e2060c3, version 7.59
+Command line: /home/doug/fleet/tools/herdtools7-7.59/bin/litmus7 -a 4 -s 50k -r 10 -affinity random -ccopts -O2 -march=armv8.4-a+rcpc+lse -o /tmp/litmus-b3/out /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/2+2W.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CAS+data1.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CAS+data2.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRR.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRW1.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoRW2.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoWR.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/CoWW.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8Int32.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8Int8.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/InitNegInt8UInt8.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/IntNegInt16.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/IntNegUInt16.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+BEQ4.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+CAS-rfi-ctrl+DMBSY.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+CSEL4.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sy+data-amo.swp.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+popl+data-rmw.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ2.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ3.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+BEQ.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS+BIS.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS-ok-MRs-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CAS-ok-RsRs-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL2.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL3.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+CSEL.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+data-post.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+LDADD.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+rel+STADD.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/LB+SWP-RsRt-addr+rel.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+CAS-rfi-ctrl+acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+po+dmb.sy.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+acqpc.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+addr-lrs-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+addr-po-loc-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASacq-noret-ok.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASacq-ok.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CASnoret-ok-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-bothRs-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-MRs-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CAS-ok-RsRs-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CSEL-addr.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+CSEL.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+ctrl-lrs-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+data-lrs-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+LDADD-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+LDADDnoret-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+rmw-lrs-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+swp-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPacq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPacq-noret.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+swp-acqpc.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWP-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/MP+rel+SWPnoret-dmb.ld.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+CAS+DMBLD.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+CAS-rfi-ctrl+DMBST.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/R+po+dmb.sy.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+CAS-rfi-addr+DMBSY.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+rel-acq.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sy+rel-acqpc.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/SB+SWP-rfi-addr+DMBSY.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+dmb.sy+po.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+dmb.sys.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/Small.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/S+po+dmb.sy.litmus /home/doug/fleet/src/herdtools7-7.59/catalogue/aarch64/tests/STABLE.litmus
+Parameters
+#define SIZE_OF_TEST 50000
+#define NUMBER_OF_RUN 10
+#define AVAIL 4
+#define STRIDE (-1)
+#define MAX_LOOP 0
+/* gcc options: -D_GNU_SOURCE -Wall -std=gnu99 -O2 -march=armv8.4-a+rcpc+lse -pthread */
+/* barrier: user */
+/* launch: changing */
+/* affinity: random */
+/* memory: direct */
+/* safer: write */
+/* preload: random */
+/* speedcheck: no */
+/* alloc: dynamic */
+/* proc used: 4 */
+GCC=gcc
+LITMUSOPTS=
+Wed Dec 16 06:29:21 AM JST 2026
