@@ -16,26 +16,26 @@ public import IsaWitness.Std.Grades.Witnesses.AllGrades
 /-!
 # Export Root for `IsaWitness.Std.Grades` (D1634/D1640, Deliverables 1 & 2)
 
-## Grade Validity Notice (HIGH-E..I, MED-3..9, LOW-3)
-- **Canonical Grade Contracts**: ONLY the pinned `*_G` / `CT0G` contracts below
-  count for a release security/fault grade:
-  * `CT0G` (`InvAdmissible` + `CT0Return`) + `TwoRunStepFullP` / `TwoRunStepFull`
-  * `CT1G` (`GradeConfig.Admissible` + `cfg.dit = true` + `CT0G` + `ImageBound`
-    + concrete `PSTATE.DIT = 1#1` + `isDitWordV2` + `isSveSmeWordV2` + two-run
-    operand agreement `insnOperandLocs`)
-  * `CT2_R0_G`..`CT2_R4_G` (`CT0G` + `ImageBound` + `ResiduePolicy.WellFormed`
-    + fixed architectural lists + run-computed FP/SIMD & SVE/SME checks)
-  * `CT_S0_G` (`GradeConfig.Admissible` + address-indexed `checkSlsAtAddr` for
-    `RET`/`BR`/`BLR`/`ERET` + `checkSpectreV1AtAddr` for `B.cond`/`CBZ`/`CBNZ`/
-    `TBZ`/`TBNZ` at fallthrough & target + `cfg.csv2 ∧ bhbMitigated` +
-    `cfg.ssbs ∧ PSTATE.SSBS = 0#1`)
-  * `FR0_G`, `FR1_G`, `FR2_G` (non-empty `inv`, program-location `checkPC` with
-    rejection-to-abort edge, corrupt-then-execute `faultThenStep`, non-empty
-    ABI register/memory outputs)
-  All earlier stubs (`CT0`, `CT0Full`, `CT0ToReturn`, `TwoRunStepP`, `CT1`,
-  `CT1Spec`, `CT2_R0`..`CT2_R4`, `CT2_R*_Spec`, `CT_S0`, `CT_S0_Spec`,
-  `FR0`..`FR2`, `FR*_Spec`) are DEPRECATED and retained solely for C2f additive
-  compatibility.
+## Grade Validity Notice (HIGH-E..M, MED-3..13, LOW-3..8)
+- **Canonical Grade Contracts**: ONLY the pinned `*_V2` / `CT0V2` contracts
+  below count for a release security/fault grade:
+  * `CT0V2` (`InvAdmissibleV2` memory-or-register secrets + `CT0Return`) +
+    `TwoRunStepFullP` / `TwoRunStepFull`
+  * `CT1V2` (`GradeConfig.Admissible` + `cfg.dit = true` + `CT0V2` +
+    `ImageBound` + concrete `PSTATE.DIT = 1#1` + `isDitWordV2` +
+    `isSveSmeWordV2` + `insnOperandLocsV2` covering GPR/FP/SIMD/SVE operands)
+  * `CT2_R0_V2`..`CT2_R4_V2` (`CT0V2` + `ImageBound` + bounded
+    `ResiduePolicy.WellFormedV2` capped at `maxDeclSecretMemBytes` + fixed
+    architectural lists + run-computed FP/SIMD & SVE/SME checks)
+  * `CT_S0_V2` (`GradeConfig.Admissible` + `ImageBound` + `checkCodeClosed` +
+    address-indexed `checkSlsAtAddrV2` incl. PAuth + `checkSpectreV1AtAddrV2`
+    incl. `BC.cond` + `checkBhbEntryV2` requiring `CLRBHB` + runtime
+    `PSTATE.SSBS = 0#1`)
+  * `FR0_V2`, `FR1_V2`, `FR2_V2` (fixed reference-output `OutputsMatch` over
+    non-empty ABI outputs, decided `checkVal` at `checkPC` with rejection-to-
+    abort edge, second agreeing check at `checkPC₂` in `FR1_V2`, corrupt-then-
+    execute `faultThenStep` compared at own halt `FaultedRunToHalt` in `FR2_V2`)
+  All earlier stubs are DEPRECATED and retained solely for C2f compatibility.
 - **Research / On-Demand Interfaces (MED-4)**: `CT_S1` (`SpecModel`) and `CT_P`
   (`PhysLeakModel`) are research/on-demand interfaces only and CANNOT appear in
   a release security-grade claim. `CT_T` (`TimingEvidence`) is empirical only.
