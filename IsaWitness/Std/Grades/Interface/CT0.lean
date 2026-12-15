@@ -24,4 +24,40 @@ def CT0 (step : StepRel) (π : SecPolicy) (inv : State → Prop) : Prop :=
     RunN step n s₁ t₁ obs₁ → RunN step n s₂ t₂ obs₂ →
     obs₁ = obs₂
 
+
+/-! ## D1 Fix Addition: Full-Run CT0 with Equal Length, Final PC & Well-Formed Policy
+
+`CT0` above is the bounded-step fragment retained for additive C2f compatibility
+only; `CT0Full` below is the canonical architectural constant-time contract
+closing Reviewer-2 HIGH-1 (equal length to return + halting/progress
+equivalence), HIGH-2 (constrained to `SecPolicy.ofLocs`), and LOW-3 (final PC
+observed).
+-/
+
+/-- **CT0Full (Canonical Architectural Constant-Time)**:
+    Under well-formed policy `SecPolicy.ofLocs pub pubMem`, invariant `inv`,
+    and return/halt predicate `halt`:
+    1. Any two full runs (`RunToHalt`) from low-equivalent valid states have
+       equal step count (`n₁ = n₂`), identical `TraceObs`, and equal final PC.
+    2. Halting equivalence: one valid low-equivalent state has a halting run
+       iff the other does.
+    3. Prefix step-progress equivalence: after any `n` steps from valid
+       low-equivalent states, one can take another step iff the other can. -/
+def CT0Full (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv halt : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  (∀ (n₁ n₂ : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step halt n₁ s₁ t₁ obs₁ →
+    RunToHalt step halt n₂ s₂ t₂ obs₂ →
+    n₁ = n₂ ∧ obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC) ∧
+  (∀ (s₁ s₂ : State),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    ((∃ n₁ t₁ obs₁, RunToHalt step halt n₁ s₁ t₁ obs₁) ↔
+     (∃ n₂ t₂ obs₂, RunToHalt step halt n₂ s₂ t₂ obs₂))) ∧
+  (∀ (n : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunN step n s₁ t₁ obs₁ → RunN step n s₂ t₂ obs₂ →
+    ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
+
 end IsaWitness.Std.Grades

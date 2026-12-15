@@ -70,4 +70,80 @@ inductive RunN (step : StepRel) : Nat → State → State → TraceObs → Prop 
   | succ {n : Nat} {s m t : State} {obs : TraceObs} :
       step s m → RunN step n m t obs → RunN step (n + 1) s t (gradeCycleObs s m :: obs)
 
+
+/-! ## D1 Fix Additions: Tag Erasure, TimingRec Mapping & Full Runs (Additive)
+
+* **LOW-1 (tag erasure)**: `gradeEraseValue` above preserves the MTE allocation
+  tag (`tag : Option Bool`); `gradeEraseFull` erases both `value` and `tag` to
+  `none`, and `GradeTimingRec.ofEvent` projects to a payload- and tag-free
+  timing record.
+* **LOW-2 (`GradeCovered`)**: because `gradeSlot` handles all 10 `Event`
+  constructors (unlike the narrower `IsaWitness.Std.CT.slot`), `GradeCovered`
+  is a tautology (`gradeCovered_all` in `Lift.lean`) acting as a completeness
+  guard if new `Event` constructors are added.
+* **MED-1 (`TimingRec` / `OrderedEventV2`)**: `GradeTimingRec` and
+  `gradeTimingObs` correspond to `TimingRec` over `OrderedEventV2` in
+  `security-grades-approved.md` (and `IsaWitness.Std.Leak.ObsItem` without
+  importing `Leak.Internal` per C8).
+* **HIGH-1 (`RunToHalt`)**: full execution to a named return/halt predicate.
+-/
+
+/-- Erase BOTH written payload (`value`) and allocation tag (`tag`) of any
+    memory-write event. -/
+def gradeEraseFull : Event → Event
+  | .memWrite pa n va k _ _ => .memWrite pa n va k none none
+  | e => e
+
+/-- Per-cycle observation with both write payload and allocation tag erased. -/
+def gradeCycleObsFull (s t : State) : CycleObs :=
+  (s.regs._PC, (gradeEventDelta s t).map gradeEraseFull)
+
+/-- Payload- and tag-free typed timing record (`TimingRec` over `OrderedEventV2`
+    in `security-grades-approved.md`; matches `IsaWitness.Std.Leak.ObsItem`). -/
+inductive GradeTimingRec where
+  | fetch (pa size : Nat)
+  | walkRead (pa size : Nat)
+  | flagUpdate (pa size : Nat)
+  | dataRead (va : Option Nat) (pa size : Nat)
+  | dataWrite (va : Option Nat) (pa size : Nat)
+  | archRead (pa size : Nat)
+  | archWrite (pa size : Nat)
+  | barrier (e : Event)
+  | cacheOp (e : Event)
+  | tlbi (e : Event)
+  | translation (e : Event)
+  | exception (e : Event)
+
+/-- Project a Sail `Event` to its payload- and tag-free `GradeTimingRec`. -/
+def GradeTimingRec.ofEvent : Event → GradeTimingRec
+  | .memRead pa n _ (.AK_ifetch _) _ => .fetch pa n
+  | .memRead pa n _ (.AK_ttw _) _ => .walkRead pa n
+  | .memRead pa n va (.AK_explicit _) _ => .dataRead va pa n
+  | .memRead pa n _ (.AK_arch _) _ => .archRead pa n
+  | .memWrite pa n _ (.AK_ttw _) _ _ => .flagUpdate pa n
+  | .memWrite pa n va (.AK_explicit _) _ _ => .dataWrite va pa n
+  | .memWrite pa n _ _ _ _ => .archWrite pa n
+  | e@(.barrier _) => .barrier e
+  | e@(.barrierExt _) => .barrier e
+  | e@(.cacheOp _) => .cacheOp e
+  | e@(.tlbi _) => .tlbi e
+  | e@(.translationStart _) => .translation e
+  | e@(.translationEnd _) => .translation e
+  | e@(.takeException _) => .exception e
+  | e@(.returnException _) => .exception e
+
+/-- Typed per-cycle timing observation (`TimingRec` over `OrderedEventV2`). -/
+def gradeTimingObs (s t : State) : BitVec 64 × List GradeTimingRec :=
+  (s.regs._PC, (gradeEventDelta s t).map GradeTimingRec.ofEvent)
+
+/-- Full run to a named halt/return predicate `halt`: stops at the first state
+    satisfying `halt`, recording step count `n`, final state `t`, and per-cycle
+    trace `obs`. -/
+inductive RunToHalt (step : StepRel) (halt : State → Prop) :
+    Nat → State → State → TraceObs → Prop where
+  | done {s : State} : halt s → RunToHalt step halt 0 s s []
+  | step {n : Nat} {s m t : State} {obs : TraceObs} :
+      ¬ halt s → step s m → RunToHalt step halt n m t obs →
+      RunToHalt step halt (n + 1) s t (gradeCycleObs s m :: obs)
+
 end IsaWitness.Std.Grades
