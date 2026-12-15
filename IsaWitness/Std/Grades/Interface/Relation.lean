@@ -96,4 +96,18 @@ def TwoRunStepFull (step : StepRel)
     (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
   TwoRunStepFullP step pub pubMem pub pubMem inv
 
+
+/-! ## HIGH-E / MED-6 Addition: Entry Invariant Admissibility (`InvAdmissible`) -/
+
+/-- **Entry Invariant Admissibility (G1c, HIGH-E + MED-6 closed)**:
+    1. Distinct-secret non-vacuity: there exist two `inv`-valid, `LowEq π`
+       states differing on at least one secret physical byte (`¬ π.pubMem pa`),
+       ruling out `inv := False`, singleton-secret `inv`, and `pubMem := True`.
+    2. Secret-independence of `inv`: `inv` is closed under `LowEq π` (so `inv`
+       cannot constrain any secret location). -/
+def InvAdmissible (π : SecPolicy) (inv : State → Prop) : Prop :=
+  (∃ s₁ s₂ : State, inv s₁ ∧ inv s₂ ∧ LowEq π s₁ s₂ ∧
+    ∃ pa : Nat, ¬ π.pubMem pa ∧ s₁.mem.get? pa ≠ s₂.mem.get? pa) ∧
+  (∀ s₁ s₂ : State, inv s₁ → LowEq π s₁ s₂ → inv s₂)
+
 end IsaWitness.Std.Grades
