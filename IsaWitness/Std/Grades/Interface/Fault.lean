@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.Grades.Interface.CT0
+public import IsaWitness.Std.Grades.Interface.CT2
 
 /-!
 # FR0 / FR1 Fault-Free Functional Templates & FR2 Single-Fault Model (D1640, [F])
@@ -164,5 +165,99 @@ def FR2_Spec (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
     inv s → RunToHalt step (ReturnTo retPC) n s t₀ obs →
     FaultedRunAt step sched.events 0 n s t →
     AbortAt abortPC t ∨ (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs)
+
+
+/-! ## HIGH-E / HIGH-H Addition: Corrupt-Then-Execute `faultThenStep`,
+    Program-Location `FR0_G`/`FR1_G`, & Non-Empty ABI-Output `FR2_G` -/
+
+/-- **HIGH-H (corrupt-then-execute fault semantics)**:
+    * `.skipInsn`: skips the instruction (advances PC by 4 without `step`).
+    * `.regBitFlip i b`: flips bit `b` of `gpr[i]`, THEN executes `step`.
+    * `.flagFlip f`: flips bit 0 of `PSTATE.f`, THEN executes `step`.
+    * `.memBitFlip pa b`: flips bit `b` of `mem[pa]`, THEN executes `step`.
+    * `.branchInvert`: executes `step s m`; if `m.regs._PC ≠ s.regs._PC + 4`,
+      redirects PC to fallthrough `s.regs._PC + 4`, else jumps by `+ 8`. -/
+def faultThenStep (step : StepRel) : FaultKind → StepRel
+  | .skipInsn, s, t =>
+      t = { s with regs := { s.regs with _PC := s.regs._PC + 4#64 } }
+  | .regBitFlip i b, s, t =>
+      step { s with regs := { s.regs with
+              gpr := s.regs.gpr.set i (s.regs.gpr[i] ^^^ (1#64 <<< b.val)) } } t
+  | .flagFlip f, s, t =>
+      step { s with regs := { s.regs with
+              PSTATE := f.set (f.get s.regs.PSTATE ^^^ BitVec.ofNat f.width 1)
+                s.regs.PSTATE } } t
+  | .memBitFlip pa b, s, t =>
+      step { s with mem := match s.mem.get? pa with
+              | some v => s.mem.insert pa (v ^^^ (1#8 <<< b.val))
+              | none => s.mem } t
+  | .branchInvert, s, t =>
+      ∃ m : State, step s m ∧
+        t = { m with regs := { m.regs with
+              _PC := if m.regs._PC = s.regs._PC + 4#64 then s.regs._PC + 8#64
+                     else s.regs._PC + 4#64 } }
+
+/-- Cycle-indexed faulted execution using corrupt-then-execute `faultThenStep`. -/
+inductive FaultedRunStep (step : StepRel) :
+    List FaultEvent → Nat → Nat → State → State → Prop where
+  | zero (cur : Nat) (s : State) : FaultedRunStep step [] cur 0 s s
+  | normal {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      step s m → FaultedRunStep step evs (cur + 1) n m t →
+      FaultedRunStep step evs cur (n + 1) s t
+  | fault {ev : FaultEvent} {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ev.cycle = cur → faultThenStep step ev.kind s m →
+      FaultedRunStep step evs (cur + 1) n m t →
+      FaultedRunStep step (ev :: evs) cur (n + 1) s t
+
+/-- **Canonical FR0_G (HIGH-E + HIGH-H closed, refutes PlantGr4 P13)**:
+    No caller-chosen `outputCheckRan`/`outputCheckAccepted` Props!
+    1. `inv` is non-empty (`∃ s, inv s`), and `retPC`, `abortPC`, `checkPC`
+       are pairwise distinct.
+    2. Every return run (`RunToHalt step (ReturnTo retPC)`) passes through
+       program location `checkPC` (`∃ c ∈ obs, c.1 = checkPC`) AND satisfies
+       the functional specification `spec s t`.
+    3. Rejection edge: if an execution reaches `checkPC` in a state `m` where
+       `¬ spec s m`, any subsequent run to `{ReturnTo retPC ∨ AbortAt abortPC}`
+       MUST abort (`AbortAt abortPC`), never return to `retPC`. -/
+def FR0_G (step : StepRel) (inv : State → Prop)
+    (checkPC retPC abortPC : BitVec 64) (spec : State → State → Prop) : Prop :=
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnTo retPC) n s t obs) ∧
+  retPC ≠ abortPC ∧ checkPC ≠ retPC ∧ checkPC ≠ abortPC ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    (∃ c ∈ obs, c.1 = checkPC) ∧ spec s t) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnTo retPC) k s m obs₁ →
+    m.regs._PC = checkPC → ¬ spec s m →
+    RunToHalt step (fun x => ReturnTo retPC x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **Canonical FR1_G (FR0_G + second redundant check location `checkPC₂`)**. -/
+def FR1_G (step : StepRel) (inv : State → Prop)
+    (checkPC₁ checkPC₂ retPC abortPC : BitVec 64)
+    (spec : State → State → Prop) : Prop :=
+  FR0_G step inv checkPC₁ retPC abortPC spec ∧
+  checkPC₁ ≠ checkPC₂ ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    ∃ c ∈ obs, c.1 = checkPC₂)
+
+/-- **Canonical FR2_G (HIGH-E + HIGH-H closed)**:
+    1. `inv` is non-empty, `retPC ≠ abortPC`, and ABI outputs are non-empty
+       (`outLocs ≠ [] ∨ outMem ≠ []`, ruling out `outLocs := []`).
+    2. Under corrupt-then-execute `FaultedRunStep`, every 1-fault schedule
+       either reaches `AbortAt abortPC` or returns to `ReturnTo retPC` with
+       both `Agree outLocs t.regs t₀.regs` AND equal memory on `outMem`. -/
+def FR2_G (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnTo retPC) n s t obs) ∧
+  retPC ≠ abortPC ∧
+  (outLocs ≠ [] ∨ outMem ≠ []) ∧
+  ∀ (sched : FaultSchedule 1) (n : Nat) (s t₀ t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t₀ obs →
+    FaultedRunStep step sched.events 0 n s t →
+    AbortAt abortPC t ∨
+    (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs ∧
+     ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
 
 end IsaWitness.Std.Grades

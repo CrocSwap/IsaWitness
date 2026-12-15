@@ -223,4 +223,90 @@ def CT2_R4_Spec (img : List (BitVec 64 × BitVec 32))
       RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
       Agree sveSmeLocs t₁.regs t₂.regs))
 
+
+/-! ## HIGH-E / HIGH-F / MED-5 Addition: Finite `MemRegion`, Constrained
+    `ResiduePolicy.WellFormed`, & Canonical `CT2_R0_G`..`CT2_R4_G` -/
+
+/-- Finite physical memory region `[base, base + size)` for declared secret
+    outputs (MED-5: rules out `declSecretOutMem := True`). -/
+structure MemRegion where
+  base : Nat
+  size : Nat
+  deriving DecidableEq, Repr
+
+/-- Membership in a finite list of declared `MemRegion`s. -/
+def inMemRegions (rs : List MemRegion) (pa : Nat) : Prop :=
+  ∃ r ∈ rs, r.base ≤ pa ∧ pa < r.base + r.size
+
+/-- AAPCS64 return + indirect result registers (`x0..x8`). -/
+def abiReturnRegLocs : List Loc :=
+  ((List.finRange 31).filter (fun i => i.val ≤ 8)).map Loc.gpr
+
+/-- AAPCS64 argument registers (`x0..x7`). -/
+def abiArgRegLocs : List Loc :=
+  ((List.finRange 31).filter (fun i => i.val ≤ 7)).map Loc.gpr
+
+/-- **MED-5**: `ResiduePolicy` is well-formed w.r.t. finite `outRegions`:
+    * `declSecretOutRegs ⊆ x0..x8` (cannot empty R0 with `allGprLocs`);
+    * `unchangedOutRegs ⊆ x0..x7`;
+    * `declSecretOutMem` equals the finite union `inMemRegions outRegions`
+      (cannot empty R2 with `True`). -/
+def ResiduePolicy.WellFormed (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  (∀ l ∈ pol.declSecretOutRegs, l ∈ abiReturnRegLocs) ∧
+  (∀ l ∈ pol.unchangedOutRegs, l ∈ abiArgRegLocs) ∧
+  (∀ pa : Nat, pol.declSecretOutMem pa ↔ inMemRegions outRegions pa)
+
+/-- Run-computed no-SVE/SME using `isSveSmeWordV2` (covers SME FMOPA). -/
+def runNoSveSmeV2 (img : List (BitVec 64 × BitVec 32)) (obs : TraceObs) : Prop :=
+  ∀ c ∈ obs, ∃ w, lookupWord img c.1 = some w ∧ isSveSmeWordV2 w = false
+
+/-- **Canonical CT2.R0 (HIGH-E/F + MED-2/5 closed)**. -/
+def CT2_R0_G (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0G step pub pubMem inv retPC ∧
+  ImageBound img pubMem inv step retPC ∧
+  ResiduePolicy.WellFormed pol outRegions ∧
+  CT2_R0_Spec step pub pubMem inv retPC pol
+
+/-- **Canonical CT2.R1**. -/
+def CT2_R1_G (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT2_R0_G img step pub pubMem inv retPC pol outRegions ∧
+  CT2_R1_Spec step pub pubMem inv retPC pol
+
+/-- **Canonical CT2.R2**. -/
+def CT2_R2_G (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT2_R1_G img step pub pubMem inv retPC pol outRegions ∧
+  CT2_R2_Spec step pub pubMem inv retPC pol
+
+/-- **Canonical CT2.R3** (FP/SIMD check over `ImageBound` `img`). -/
+def CT2_R3_G (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT2_R2_G img step pub pubMem inv retPC pol outRegions ∧
+  CT2_R3_Spec img step pub pubMem inv retPC pol
+
+/-- **Canonical CT2.R4** (SVE/SME check using `isSveSmeWordV2` over `ImageBound`). -/
+def CT2_R4_G (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R3_G img step pub pubMem inv retPC pol outRegions ∧
+  ((∀ n s t obs, inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+      runNoSveSmeV2 img obs) ∨
+   (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+      inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+      RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+      RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+      Agree sveSmeLocs t₁.regs t₂.regs))
+
 end IsaWitness.Std.Grades

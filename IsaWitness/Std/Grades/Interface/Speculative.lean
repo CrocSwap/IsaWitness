@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.Grades.Interface.CT0
+public import IsaWitness.Std.Grades.Interface.CT1
 public import IsaWitness.Std.Grades.Interface.Config
 
 /-!
@@ -100,5 +101,83 @@ def hwSpecBacked : SpecVariant → GradeConfig → Bool
 def CT_S0_Spec (cfg : GradeConfig) (img : CodeImage) : Prop :=
   GradeConfig.Admissible cfg ∧
   ∀ v : SpecVariant, pinnedSpecCheck v img = true ∨ hwSpecBacked v cfg = true
+
+
+/-! ## HIGH-I / HIGH-J / MED-8 Addition: Address-Indexed `CT_S0_G`
+
+Closes PlantGr4 P14 (`gb10_ctS0_badImg`):
+* Looks up instructions by **address `a + 4#64`** (and decoded branch target),
+  never by list adjacency.
+* **SLS**: checks ALL four indirect/return transfers (`RET`, `BR`, `BLR`,
+  `ERET`) for `SB` (`0xd50330ff#32`) at `a + 4#64`.
+* **Spectre-v1 (`v1_bcb`)**: checks ALL conditional branches (`B.cond`,
+  `CBZ`/`CBNZ`, `TBZ`/`TBNZ`) for `SB` (`0xd50330ff#32`) at BOTH fallthrough
+  `a + 4#64` AND the decoded branch target.
+* **Spectre-v2 (`v2_bhb`)**: requires `cfg.csv2 = true` AND explicit
+  `bhbMitigated : Prop` claim condition (MED-8: `cfg.csv2` alone is NOT enough).
+* **SSB (`v4_ssb`)**: requires `cfg.ssbs = true` AND concrete runtime
+  `∀ s, inv s → s.regs.PSTATE.SSBS = 0#1` (HIGH-J: `cfg.ssbs` alone is NOT
+  enough).
+-/
+
+/-- SLS-relevant control transfers: `RET`, `BR`, `BLR`, `ERET`. -/
+def isSlsTransfer (w : BitVec 32) : Bool :=
+  ((w &&& 0xfffffc1f#32) == 0xd65f0000#32) ||
+  ((w &&& 0xfffffc1f#32) == 0xd61f0000#32) ||
+  ((w &&& 0xfffffc1f#32) == 0xd63f0000#32) ||
+  (w == 0xd69f03e0#32)
+
+/-- Address-indexed SLS check: every `RET`/`BR`/`BLR`/`ERET` at address `a`
+    has `SB` (`0xd50330ff#32`) at address `a + 4#64`. -/
+def checkSlsAtAddr (img : CodeImage) : Bool :=
+  img.all fun (a, w) =>
+    !isSlsTransfer w || lookupWord img (a + 4#64) == some 0xd50330ff#32
+
+/-- Decode signed branch target for `B.cond`, `CBZ`/`CBNZ`, or `TBZ`/`TBNZ`. -/
+def condBranchTarget (a : BitVec 64) (w : BitVec 32) : Option (BitVec 64) :=
+  if (w &&& 0xff000010#32) == 0x54000000#32 || (w &&& 0x7e000000#32) == 0x34000000#32 then
+    -- imm19 at bits [23:5], sign-extended * 4
+    let imm19 : BitVec 19 := BitVec.extractLsb 23 5 w
+    some (a + (imm19.signExtend 64 <<< 2))
+  else if (w &&& 0x7e000000#32) == 0x36000000#32 then
+    -- imm14 at bits [18:5], sign-extended * 4
+    let imm14 : BitVec 14 := BitVec.extractLsb 18 5 w
+    some (a + (imm14.signExtend 64 <<< 2))
+  else none
+
+/-- Address-indexed Spectre-v1 check: every `B.cond`/`CBZ`/`CBNZ`/`TBZ`/`TBNZ`
+    at address `a` has `SB` (`0xd50330ff#32`) at BOTH fallthrough `a + 4#64`
+    and its decoded branch target. -/
+def checkSpectreV1AtAddr (img : CodeImage) : Bool :=
+  img.all fun (a, w) =>
+    match condBranchTarget a w with
+    | none => true
+    | some tgt =>
+      lookupWord img (a + 4#64) == some 0xd50330ff#32 &&
+      lookupWord img tgt == some 0xd50330ff#32
+
+/-- Entry BHB-barrier check: `entryPC` begins with `SB` (`0xd50330ff#32`) or
+    `CLRBHB` (`0xd50322df#32`), eliminating free `bhbMitigated : Prop`. -/
+def checkBhbEntry (img : CodeImage) (entryPC : BitVec 64) : Bool :=
+  lookupWord img entryPC == some 0xd50330ff#32 ||
+  lookupWord img entryPC == some 0xd50322df#32
+
+/-- **Canonical CT-S0 (HIGH-I + HIGH-J + MED-3 + MED-8 + self-attack closed)**:
+    Zero free `Prop` parameters; rules out `img := []` and `inv := False`:
+    1. `GradeConfig.Admissible cfg`, `img ≠ []`, and `∃ s, inv s`.
+    2. `checkSlsAtAddr img = true` (`RET`/`BR`/`BLR`/`ERET` all guarded at `a+4`).
+    3. `checkSpectreV1AtAddr img = true` (`B.cond`/`CBZ`/`CBNZ`/`TBZ`/`TBNZ`
+       guarded at both fallthrough `a+4` and target).
+    4. `cfg.csv2 = true ∧ checkBhbEntry img entryPC = true`.
+    5. `cfg.ssbs = true ∧ ∀ s, inv s → s.regs.PSTATE.SSBS = 0#1` (runtime SSBS=0). -/
+def CT_S0_G (cfg : GradeConfig) (img : CodeImage) (entryPC : BitVec 64)
+    (inv : State → Prop) : Prop :=
+  GradeConfig.Admissible cfg ∧
+  img ≠ [] ∧
+  (∃ s : State, inv s) ∧
+  checkSlsAtAddr img = true ∧
+  checkSpectreV1AtAddr img = true ∧
+  (cfg.csv2 = true ∧ checkBhbEntry img entryPC = true) ∧
+  (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
 
 end IsaWitness.Std.Grades

@@ -150,4 +150,16 @@ def CT0Return (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
     obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
     ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
 
+
+/-! ## HIGH-E Addition: Non-Vacuous Canonical `CT0G` (`InvAdmissible` Required) -/
+
+/-- **Canonical CT0G (HIGH-E + MED-1 + MED-6 closed)**:
+    `CT0Return` strengthened with `InvAdmissible (SecPolicy.ofLocs pub pubMem) inv`,
+    ruling out `inv := False`, singleton-secret invariants, and empty secret
+    sets (`pubMem := True`). -/
+def CT0G (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) : Prop :=
+  InvAdmissible (SecPolicy.ofLocs pub pubMem) inv ∧
+  CT0Return step pub pubMem inv retPC
+
 end IsaWitness.Std.Grades
