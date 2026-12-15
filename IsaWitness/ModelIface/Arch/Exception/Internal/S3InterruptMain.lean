@@ -872,3 +872,165 @@ public theorem takePending_events {s t : IsaWitness.Std.State} {req : InterruptR
 
 end IsaWitness.ModelIface.Arch.S3Interrupt
 end
+
+@[expose] public noncomputable section
+variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [hAH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
+variable [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+variable [hIH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts]
+variable [hIR : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts]
+variable [hEO : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
+variable [hEC : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts]
+variable [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+variable [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
+include hMF
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions ArmFull.Register
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Exception
+open IsaWitness.Std.Exception.Drive IsaWitness.Std.Exception.Iesb
+open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+set_option autoImplicit false
+set_option maxRecDepth 30000
+set_option maxHeartbeats 2500000
+set_option linter.unusedSimpArgs false
+set_option linter.unusedSectionVars false
+namespace IsaWitness.ModelIface.Arch.S3Interrupt
+
+/-- Preserve the vector offset for each interrupt class. -/
+public theorem takePendingVector81 (s : IsaWitness.Std.State)
+    (req : InterruptReq)
+    (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
+    (entryConfig : EntryLivenessConfig s.regs)
+    (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (ras : featureAt s.regs .FEAT_RAS = true)
+    (hEdscr : (Register._EDSCR.get s.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))) :
+    (∃ t, TakePendingInterrupts req s = .ok false t ∧ Drive.Same s t) ∨
+    (∃ (t : IsaWitness.Std.State) (el : BitVec 2) (rec : ExceptionRecord) (off : Int),
+      TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t ∧
+      ((rec.exceptype = .Exception_IRQ ∧ off = 0x80) ∨
+        (rec.exceptype = .Exception_FIQ ∧ off = 0x100) ∨
+        (rec.exceptype = .Exception_SError ∧ off = 0x180)) ∧
+      (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
+      t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec s.regs._PC off s t ∧
+      Exception.reportsFar rec.exceptype = false ∧
+      (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))) := by
+  have noRme : featureAt s.regs .FEAT_RME = false := entryConfig.2.2.2.2.1
+  obtain ⟨action, before, arm, same, result⟩ :=
+    guardedInterruptHook s req user0 noNmi noTme
+  have user := userCtx_congr' user0 same.1
+  have halted : haltedAt before.regs = false := same.1 ▸ haltedAt_of_off' off0
+  have ns : featureAt before.regs .FEAT_RME = false := same.1 ▸ noRme
+  have tme : featureAt before.regs .FEAT_TME = false := same.1 ▸ noTme
+  have beforeCfg : EntryLivenessConfig before.regs := same.1 ▸ entryConfig
+  have beforeQuiet := catchQuiet_of_off' s before off0 same
+  have guard {route : BitVec 64 → BitVec 1} (h : VirtualGuard s route) :
+      VirtualGuard before route := by
+    unfold VirtualGuard at *
+    have e2 := hAH.el2Enabled_congr s before same.1 user0.noAArch32Above.2.2
+    exact ⟨e2.trans h.1, by simpa only [same.1] using h.2.1, by simpa only [same.1] using h.2.2⟩
+  have plainCtx {entry : State} {el : BitVec 2} (frame : Drive.Same before entry)
+      (target : InterruptTarget entry el) : Iesb.EntryCtx el entry := by
+    rcases target with ⟨higher, available, enabled⟩
+    exact exceptionEntry_ctx_of_available' entry entry (same_refl' entry)
+      (userCtx_congr' user frame.1) (frame.1 ▸ halted) (frame.1 ▸ ns) (frame.1 ▸ tme)
+      el higher available enabled
+  have plainQuiet {entry : State} (frame : Drive.Same before entry) : CatchQuiet entry := by
+    unfold CatchQuiet at *; simpa only [frame.1] using beforeQuiet
+  have firstLevel (entry : State) : InterruptTarget entry EL1 :=
+    ⟨by decide, rfl, fun equal => by cases equal⟩
+  have transportSame {el : BitVec 2} (hel : el ≠ 0#2) {rec : ExceptionRecord} {off : Int}
+      {entry t : State} (hSameE : Drive.Same s entry)
+      (hRec : Iesb.Receipt Iesb.entrySub el rec s.regs._PC off entry t) :
+      Iesb.Receipt { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec s.regs._PC off s t :=
+    receipt_transport_same el hel rec s.regs._PC off s entry t user0.aarch64 hSameE hRec
+  cases arm with
+  | quiet =>
+    exact Or.inl ⟨before, by rw [result]; rfl, same⟩
+  | physicalIrq =>
+    obtain ⟨entry, el, rec, hKind, frame, target, route⟩ :=
+      physicalIRQCut before user.el0 user.noAArch32Above.2.2
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    have hCtx := plainCtx frame target
+    obtain ⟨t, hTaken, hElT, hRec, hEdscrT⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_IRQ false el rec 0x80 (.inl rfl)
+        beforeCfg user.el0 same result route hCtx (plainQuiet frame) (by rw [hSameE.1]; exact
+          hEdscr)
+    exact Or.inr ⟨t, el, rec, 0x80, hTaken, .inl ⟨hKind,rfl⟩,
+      el_cases' el target.1, hElT, transportSame target.1 hSameE hRec, by rw [hKind]; rfl, hEdscrT⟩
+  | physicalFiq =>
+    obtain ⟨entry, el, rec, hKind, frame, target, route⟩ :=
+      physicalFIQCut before user.el0 user.noAArch32Above.2.2
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    have hCtx := plainCtx frame target
+    obtain ⟨t, hTaken, hElT, hRec, hEdscrT⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_FIQ false el rec 0x100 (.inr (.inl
+        rfl))
+        beforeCfg user.el0 same result route hCtx (plainQuiet frame) (by rw [hSameE.1]; exact
+          hEdscr)
+    exact Or.inr ⟨t, el, rec, 0x100, hTaken, .inr (.inl ⟨hKind,rfl⟩),
+      el_cases' el target.1, hElT, transportSame target.1 hSameE hRec, by rw [hKind]; rfl, hEdscrT⟩
+  | virtualIrq enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, hKind, frame, route⟩ := virtualIRQCut before user.el0 e2 tge routed
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    have hCtx := plainCtx frame (firstLevel entry)
+    obtain ⟨t, hTaken, hElT, hRec, hEdscrT⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_IRQ true EL1 rec 0x80 (.inl rfl)
+        beforeCfg user.el0 same result route hCtx (plainQuiet frame) (by rw [hSameE.1]; exact
+          hEdscr)
+    exact Or.inr ⟨t, EL1, rec, 0x80, hTaken, .inl ⟨hKind,rfl⟩,
+      .inl rfl, hElT, transportSame (by decide) hSameE hRec, by rw [hKind]; rfl, hEdscrT⟩
+  | virtualFiq enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, hKind, frame, route⟩ := virtualFIQCut before user.el0 e2 tge routed
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    have hCtx := plainCtx frame (firstLevel entry)
+    obtain ⟨t, hTaken, hElT, hRec, hEdscrT⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_FIQ true EL1 rec 0x100 (.inr (.inl
+        rfl))
+        beforeCfg user.el0 same result route hCtx (plainQuiet frame) (by rw [hSameE.1]; exact
+          hEdscr)
+    exact Or.inr ⟨t, EL1, rec, 0x100, hTaken, .inr (.inl ⟨hKind,rfl⟩),
+      .inl rfl, hElT, transportSame (by decide) hSameE hRec, by rw [hKind]; rfl, hEdscrT⟩
+  | virtualSError enabled =>
+    obtain ⟨e2, tge, routed⟩ := guard enabled
+    obtain ⟨entry, rec, hKind, regs, hMemB, hTagsB, route⟩ :=
+      virtualSErrorCut_mem before user.el0 user.noAArch32Above (same.1 ▸ ras) e2 tge routed
+    have hRegsS : entry.regs =
+        Register.HCR_EL2.set (Sail.BitVec.updateSubrange (Register.HCR_EL2.get s.regs) 8 8 0#1)
+          s.regs := by
+      rw [regs, same.1]
+    have hMemS : entry.mem = s.mem := hMemB.trans same.2.1
+    have hTagsS : entry.tags = s.tags := hTagsB.trans same.2.2.1
+    have entryUser : Debug.UserCtx entry := by
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [regs]
+      · exact user.el0
+      · exact user.aarch64
+      · exact user.noAArch32Above
+      · exact user.securityEncoding
+      · exact user.aa64el0
+      · exact user.pmuCounters
+    have entryQuiet : CatchQuiet entry := by
+      unfold CatchQuiet at *; rw [regs]; exact beforeQuiet
+    have hCtx := exceptionEntry_ctx_of_halted' entry entry (same_refl' entry) entryUser
+      (by rw [regs]; exact halted) (by rw [regs]; exact ns) (by rw [regs]; exact tme)
+      EL1 (.inl rfl) (fun equal => by cases equal)
+    have hEdscrE : (Register._EDSCR.get entry.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
+      := by
+      rw [hRegsS]; exact hEdscr
+    obtain ⟨t, hTaken, hElT, hRec, hEdscrT⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_SError true EL1 rec 0x180 (.inr (.inr
+        rfl))
+        beforeCfg user.el0 same result route hCtx entryQuiet hEdscrE
+    have hRecS := receipt_transport_el1_hcr rec s.regs._PC 0x180 s entry t
+      user0.el0 user0.aarch64 user0.noAArch32Above entryConfig.2.1 noNmi user0.aa64el0
+      hRegsS hMemS hTagsS hRec
+    exact Or.inr ⟨t, EL1, rec, 0x180, hTaken, .inr (.inr ⟨hKind,rfl⟩),
+      .inl rfl, hElT, hRecS, by rw [hKind]; rfl, hEdscrT⟩
+
+end IsaWitness.ModelIface.Arch.S3Interrupt
+end
