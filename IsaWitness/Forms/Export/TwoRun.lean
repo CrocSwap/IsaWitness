@@ -4,6 +4,7 @@ public import IsaWitness.Forms.TwoRun.AddSubImm
 public import IsaWitness.Forms.TwoRun.PublicForm
 public import IsaWitness.Forms.TwoRun.Plain
 public import IsaWitness.Forms.TwoRun.Load
+public import IsaWitness.Forms.TwoRun.BranchQuiet
 
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
