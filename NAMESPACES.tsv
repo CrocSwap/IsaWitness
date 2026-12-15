@@ -24,3 +24,4 @@ IsaWitness.ModelIface.Decode	modeliface-decode	model-interface	.
 IsaWitness.Base.Tools	base-tools	tooling	.
 IsaWitness.Shim	shim	tooling	.
 IsaWitness.Std.MemModel	memmodel	code	.
+IsaWitness.Std.Grades	grades	code	.

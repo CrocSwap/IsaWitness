@@ -66,3 +66,8 @@ globs = ["IsaWitness.Shim.*"]
 name = "IsaWitness.Std.MemModel"
 roots = []
 globs = ["IsaWitness.Std.MemModel.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Std.Grades"
+roots = []
+globs = ["IsaWitness.Std.Grades.+"]
