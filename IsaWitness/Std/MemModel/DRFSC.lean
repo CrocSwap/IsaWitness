@@ -20,7 +20,16 @@ from `Cat.Consistent` (Armv8/v9 EL0 `aarch64.cat`, no Mathlib, zero `sorry`):
   free of data races (`DataRaceFreeAt v ex P`), every `rf`, `co`, and `fr` edge
   between `P`-events is contained in `hbInit ex`.
 - **Global DRF-SC (`drf_sc`)**: every `DataRaceFree` consistent multi-PE EL0
-  execution is `SequentiallyConsistent` (`Acyclic (poExpM | rf | co | fr)`).
+  execution is `SequentiallyConsistent` (`Acyclic (poExpM | rf | co | fr)` and
+  every read has an `rf` source).
+
+Scope notes (per Reviewer-2):
+- `DataRaceFree` treats synchronization accesses themselves as conflicting
+  (narrower than C11 / Arm competing-access DRF; sound, stronger hypothesis).
+- `drf_sc` is a **per-execution** theorem (`Cat.Consistent ∧ DataRaceFree →
+  SequentiallyConsistent`), not program-level DRF-SC.
+- `MultiPEExec.locRel_trans` excludes general mixed-size partial overlaps;
+  `no_tag` and `all_exp_m` restrict to non-MTE explicit EL0 accesses.
 -/
 namespace IsaWitness.Std.MemModel.DRFSC
 
@@ -73,8 +82,10 @@ def DataRaceFree : Prop := DataRaceFreeAt v ex (fun _ => True)
 def scStep : Rel E :=
   rUnion (poExpM ex) (rUnion ex.rf (rUnion ex.co ex.fr))
 
-/-- Sequential consistency: `poExpM | rf | co | fr` is acyclic. -/
-def SequentiallyConsistent : Prop := Acyclic (scStep ex)
+/-- Sequential consistency: `poExpM | rf | co | fr` is acyclic and every read
+    has a write source (`rf`-total). -/
+def SequentiallyConsistent : Prop :=
+  Acyclic (scStep ex) ∧ ∀ r, ex.R r → ∃ w, ex.rf w r
 
 /-- Structural characterization of a multi-PE EL0 execution. -/
 structure MultiPEExec where
@@ -89,6 +100,8 @@ structure MultiPEExec where
   all_exp_m : ∀ a, ex.M a → ex.Exp a
   no_tag : ∀ a, ¬ ex.Tag a
   locRel_trans : ∀ a b c, ex.locRel v a b → ex.locRel v b c → ex.locRel v a c
+  rf_total : ∀ r, ex.R r → ∃ w, ex.rf w r
+  rf_val : ∀ w r, ex.rf w r → (ex.ev w).val = (ex.ev r).val
 
 /-! ## Basic helpers -/
 
@@ -422,6 +435,7 @@ private theorem rPlus_hbInit_imp_hbInit {x y : E} (h : rPlus (hbInit ex) x y) :
 theorem drf_sc (hmp : MultiPEExec v ex) (hwf : ex.WellFormed v)
     (hc : Cat.Consistent v ex) (hdrf : DataRaceFree v ex) :
     SequentiallyConsistent ex := by
+  refine ⟨?_, hmp.rf_total⟩
   intro a hcyc
   have hsub := scStep_sub_hbInit v ex hmp hwf hc hdrf
   have htr : rPlus (hbInit ex) a a := TransGen.mono hsub hcyc

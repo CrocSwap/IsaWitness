@@ -2,13 +2,14 @@
 
 - **Target Lean statements**: `IsaWitness.Chip.GB10.MemModel.C2_GB10SiliconConforms` and
   `IsaWitness.Chip.GB10.MemModel.C2_GB10SiliconConformsMixed` (named `Prop` statements only; no
-  Lean `axiom`, per D1589).
+  Lean `axiom`, per D1589; C2 signature design options under Doug review in
+  `docs/memmodel/C2-DESIGN-PROPOSAL.md`).
 - **L1 specification**: `IsaWitness.Std.MemModel.Cat.Consistent` (EL0 hand port of `herdtools7`
   `7.59` commit `6a13e0317dd86e475fbda7ace20e49509e2060c3`; see `docs/memmodel/HERDTOOLS7-PIN.md`,
   validated 106/106 PASS against `herd7 7.59` in `VALIDATION-V2.md` and `VALIDATION-M3.md`).
 - **ID Register Measurement Status**: `COMPLETE` (measured via Linux EL0 MRS emulation on both
   Cortex-A725 and Cortex-X925 cores).
-- **Hardware `litmus7 7.59` Campaign Status**: `COMPLETE — 374 test-runs, 192,000,000 hardware
+- **Hardware `litmus7 7.59` Campaign Status**: `COMPLETE — 374 test-runs, 512,000,000 hardware
   executions on GB10 silicon, 0 forbidden observations`.
 
 ## 1. Hardware Platform Pin & Measured EL0 ID Registers (NVIDIA GB10)
@@ -24,24 +25,25 @@
 | Register | Cortex-A725 (CPUs 0, 10) | Cortex-X925 (CPUs 5, 15) | Decoded Field(s) | `gb10Variant` Flag |
 |---|---|---|---|---|
 | `MIDR_EL1` | `0x00000000410fd871` | `0x00000000410fd851` | `0xd87` r0p1 / `0xd85` r0p1 | — |
-| `CTR_EL0` | `0x000000009444c004` | `0x000000009444c004` | `DIC=0`, **`IDC=1`** | `dic=false`, **`idc=true`** |
+| `CTR_EL0` | `0x000000009444c004` | `0x000000009444c004` | `DIC=0`, **`IDC=1`** | `dic=false`, `idc=true` (inert in EL0 core) |
 | `ID_AA64PFR0_EL1` | `0x0001000100110011` | `0x0001000100110011` | EL0/EL1 AArch64 | — |
-| `ID_AA64PFR1_EL1` | `0x0000000000000101` | `0x0000000000000101` | **`MTE=1`** (`MTE_frac=0`, `BT=1`) | **`memtag=false`** (see note) |
-| `ID_AA64ISAR0_EL1` | `0x0021111110212120` | `0x0021111110212120` | `Atomic=2` (`FEAT_LSE`) | `lse=true` |
-| `ID_AA64ISAR1_EL1` | `0x0011101100211002` | `0x0011101100211002` | `LRCPC=2` (`FEAT_LRCPC2`) | `lrcpc=true`, `lrcpc2=true` |
+| `ID_AA64PFR1_EL1` | `0x0000000000000101` | `0x0000000000000101` | **`MTE=1`** (`MTE_frac=0`, `BT=1`) | `memtag=false` (see note) |
+| `ID_AA64ISAR0_EL1` | `0x0021111110212120` | `0x0021111110212120` | `Atomic=2` (`FEAT_LSE`) | `lse=true` (inert in EL0 core) |
+| `ID_AA64ISAR1_EL1` | `0x0011101100211002` | `0x0011101100211002` | `LRCPC=2` (`FEAT_LRCPC2`) | `lrcpc=true`, `lrcpc2=true` (inert in EL0 core) |
 | `ID_AA64ISAR2_EL1` | `0x0000000000005102` | `0x0000000000005102` | — | — |
-| `ID_AA64MMFR0_EL1` | `0x20000111ff000000` | `0x20000111ff000000` | `ExS=0` | `exs=false` |
-| `ID_AA64MMFR1_EL1` | `0x0000100000000000` | `0x0000100000000000` | `ETS=0` (EL0 view; EL1 ETS=1) | `ets2=false`, `ets3=false` |
-| `ID_AA64MMFR2_EL1` | `0x0000000100000000` | `0x0000000100000000` | `AT=1` (`FEAT_LSE2`) | `lse2=true` |
+| `ID_AA64MMFR0_EL1` | `0x20000111ff000000` | `0x20000111ff000000` | `ExS=0` (Linux EL0-masked view) | `exs=false` |
+| `ID_AA64MMFR1_EL1` | `0x0000100000000000` | `0x0000100000000000` | `ETS=0` (Linux EL0-masked; EL1 ETS=1) | `ets2=false`, `ets3=false` (inert in EL0 core) |
+| `ID_AA64MMFR2_EL1` | `0x0000000100000000` | `0x0000000100000000` | `AT=1` (`FEAT_LSE2`) | `lse2=true` (inert in EL0 core) |
 
-> **MTE note (`ID_AA64PFR1_EL1.MTE = 1`)**: Per Arm ARM, `MTE = 1` implements instruction-only
-> `FEAT_MTE` (`IRG`/`ADDG`/`SUBG`/`GMI` in registers), **not** `FEAT_MTE2` (`MTE >= 2`), which is
-> required for allocation tag storage (`STG`/`LDG`), `Tag & M` memory events, and EL0 tag-check
-> faults. `/proc/cpuinfo` does not advertise `mte`, and `aarch64.cat`'s `memtag` variant is `false`
-> at EL0 on GB10.
-
-> **IDC correction**: Measured `CTR_EL0` has bit 28 `IDC = 1` (`DIC = 0`) on both core types;
-> `gb10Variant` sets `idc := true`, `dic := false`.
+> **Flag-usage & EL0-masking notes (per Reviewer-2)**:
+> - In the current EL0 core `aarch64.cat` port (`Cat.Consistent`), only `mixed`, `exs`, `eis`, and
+>   `eos` are read by the model predicates. The remaining flags (`lse`, `lse2`, `lrcpc`, `lrcpc2`,
+>   `memtag`, `vmsa`, `ifetch`, `ets2`, `ets3`, `dic`, `idc`) are recorded profile metadata and
+>   currently inert in `Cat.Consistent`.
+> - `ID_AA64MMFR0_EL1.ExS` and `ID_AA64MMFR1_EL1.ETS` above reflect Linux's sanitized EL0 MRS view
+>   (which masks privileged fields; physical EL1 `MMFR1.ETS = 1` = original ETS, still `ets2=false`).
+> - `ID_AA64PFR1_EL1.MTE = 1` implements instruction-only `FEAT_MTE` (`IRG`/`ADDG`/`SUBG`/`GMI`),
+>   not `FEAT_MTE2` (`MTE >= 2`), so allocation tags and EL0 tag-check faults are absent (`memtag=false`).
 
 ## 2. P5 `litmus7 7.59` Hardware Campaign Results on GB10 Silicon
 
@@ -49,23 +51,25 @@ Every run was compiled and executed locally on GB10 with pinned `litmus7 7.59` (
 SHA-256 `3c2017bbd8441182ee58d9ea8bb2d381b7e8ce14a7a92290a0db59c495b05849`) and compared via
 `mcompare7 7.59` (`56426f51ff86c38a9920155bbd2330bb995de0e476f8a263bedca9ff7baf4368`) against
 `herd7 7.59` (`41daff741d0d8a5d78fc140262e4c5ecb9522b23b59b50438d65dbcee31e2615`).
+Total execution counts below are the exact `Positive + Negative` sums recorded in each `.log`
+(note: `-a 8` / `-a 4` runs multiple concurrent instances per `-s`/`-r` batch, yielding 2M–4M
+executions/test in B1/B2 and 1M–2M executions/test in B3/B4/B5).
 
-| Bucket | Corpus / Scope | Affinity / Cores | Tests | Runs / Test | Total Execs | Forbidden (`+`) | Status |
-|---|---|---|---|---|---|---|---|
-| B1: Standard EL0 | `catalogue/aarch64` | Full GB10 hetero (`-a 8 -affinity random`) | 86 | 500k | 43M | **0** | PASS |
-| B2: Mixed-size EL0 | `catalogue/aarch64-mixed` (`-variant mixed`) | Full GB10 hetero (`-a 8 -affinity random`) | 20 | 500k | 10M | **0** | PASS |
-| B3a: A725-only | `catalogue/aarch64` | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 86 | 500k | 43M | **0** | PASS |
-| B3b: X925-only | `catalogue/aarch64` | Cortex-X925 (`taskset -c 5-9,15`, `-a 4`) | 86 | 500k | 43M | **0** | PASS |
-| B3c: Cross-cluster | `catalogue/aarch64` | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 86 | 500k | 43M | **0** | PASS |
-| B4/B5a: Targeted A725 | LSE/LRCPC (`MP+stlr+ldapr`, `MP+swpl+ldadda`, `SB+stlr+ldapr`) + A725 erratum `3711914` (`MP+dsb.st+dmb.ld`, `SB+dsb.st+dmb.sy`) | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 5 | 1M | 5M | **0** | PASS |
-| B4/B5b: Targeted Cross | Same 5 LSE/LRCPC + `DSB ST` probes | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 5 | 1M | 5M | **0** | PASS |
-| **Total** | | | **374** | | **192M** | **0** | **PASS** |
+| Bucket | Corpus / Scope | Affinity / Cores | Tests | Execs / Test | Total Execs | Forbidden (`+`) | Status |
+|---|---|---|---|---|---:|---:|---|
+| B1: Standard EL0 | `catalogue/aarch64` | Full GB10 hetero (`-a 8 -affinity random`) | 86 | 2M–4M | 180,000,000 | **0** | PASS |
+| B2: Mixed-size EL0 | `catalogue/aarch64-mixed` (`-variant mixed`) | Full GB10 hetero (`-a 8 -affinity random`) | 20 | 2M–4M | 42,000,000 | **0** | PASS |
+| B3a: A725-only | `catalogue/aarch64` | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
+| B3b: X925-only | `catalogue/aarch64` | Cortex-X925 (`taskset -c 5-9,15`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
+| B3c: Cross-cluster | `catalogue/aarch64` | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
+| B4/B5a: Targeted A725 | LSE/LRCPC + A725 erratum `3711914` (`DSB ST`) | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 5 | 2M | 10,000,000 | **0** | PASS |
+| B4/B5b: Targeted Cross | Same 5 LSE/LRCPC + `DSB ST` probes | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 5 | 2M | 10,000,000 | **0** | PASS |
+| **Total** | | | **374** | | **512,000,000** | **0** | **PASS** |
 
-- **Erratum `3711914` note**: `SB+dsb.st+dmb.sy` and `MP+dsb.st+dmb.ld` executed 1M iterations each
-  pinned to Cortex-A725 CPUs `0-4,10` and 1M iterations cross-cluster with 0 forbidden observations.
+- **Erratum `3711914` note**: `SB+dsb.st+dmb.sy` and `MP+dsb.st+dmb.ld` executed 2M iterations each
+  pinned to Cortex-A725 CPUs `0-4,10` and 2M iterations cross-cluster with 0 forbidden observations.
 - **Weak-memory observation note**: `SB+stlr+ldapr` observed the architecturally allowed LRCPC weak
-  outcome `[0:X2=0; 1:X2=0]` on both A725 and cross-cluster runs, confirming hardware concurrency
-  stress was active.
+  outcome `[0:X2=0; 1:X2=0]` on both A725 and cross-cluster runs, confirming live hardware stress.
 
 ## 3. Evidence Artifacts & SHA-256 Manifest
 

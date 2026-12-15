@@ -10,12 +10,18 @@ Proves the full bi-directional equivalence on single-PE EL0 executions:
   `singlePE_consistent_iff_sequential : Cat.Consistent v ex ↔ Sequential v ex`
 
 - Direction 1 (`singlePE_consistent_implies_sequential`):
-  Every `Cat.Consistent` single-PE execution has `co` agreeing with `po` on
-  same-location explicit writes, and every explicit read reads from the latest
-  `po`-prior explicit write to that location (or `IW` if none precedes it).
+  Every `Cat.Consistent` single-PE execution satisfies `Sequential` (`co` agrees
+  with `po`, every explicit read has an `rf` source, and no future/self/stale
+  reads occur).
+- Corollary (`reads_latest`):
+  Under `SinglePEExec` (`rf_total`, `rf_val`, `po_total_m`) + `WellFormed` +
+  `Sequential`, every explicit read `r` reads from a unique write `w` with
+  matching value that is either the `po`-latest explicit write before `r` to the
+  same location, or `IW` if no explicit write precedes `r`.
 - Direction 2 (`singlePE_sequential_implies_consistent`):
   Every sequentially executed single-PE execution satisfies all four `aarch64.cat`
   EL0 axioms (`external`, `coRW`, `coWM`, `atomic`).
+- EL0 scope: `no_tag` and `all_exp_m` exclude MTE/Tag and implicit accesses.
 -/
 namespace IsaWitness.Std.MemModel.SinglePE
 
@@ -36,9 +42,11 @@ structure SinglePEExec where
   po_pe : ∀ a b, ex.po a b → isPE ex a ∧ isPE ex b
   po_irrefl : Irreflexive ex.po
   po_trans : Transitive ex.po
-  po_total_w : ∀ w₁ w₂, isPE ex w₁ → isPE ex w₂ →
-    ex.Exp w₁ → ex.W w₁ → ex.Exp w₂ → ex.W w₂ →
-    Cat.sameLoc v ex w₁ w₂ → w₁ ≠ w₂ → ex.po w₁ w₂ ∨ ex.po w₂ w₁
+  po_total_m : ∀ a b, isPE ex a → isPE ex b →
+    ex.Exp a → ex.M a → ex.Exp b → ex.M b →
+    a ≠ b → ex.po a b ∨ ex.po b a
+  rf_total : ∀ r, ex.R r → ∃ w, ex.rf w r
+  rf_val : ∀ w r, ex.rf w r → (ex.ev w).val = (ex.ev r).val
   init_co_min : ∀ a b, ex.co a b → isPE ex b
   init_co_lt_pe : ∀ iw w, isInit ex iw → isPE ex w → ex.W iw → ex.W w →
     ex.locRel v iw w → ex.co iw w
@@ -69,6 +77,7 @@ structure Sequential : Prop where
     ex.po r w → Cat.sameLoc v ex r w → ¬ ex.rf w r
   no_rmw_self_rf : ∀ r w, ex.Exp r → ex.R r → ex.Exp w → ex.W w →
     ex.rmw r w → ¬ ex.rf w r
+  exists_rf : ∀ r, ex.Exp r → ex.R r → ∃ w, ex.rf w r
   no_stale_rf : ∀ w₁ w₂ r, ex.Exp w₂ → ex.W w₂ → ex.Exp r → ex.R r →
     ex.po w₂ r → Cat.sameLoc v ex w₂ r → ex.rf w₁ r → ¬ ex.co w₁ w₂
 
@@ -97,7 +106,11 @@ theorem singlePE_consistent_implies_sequential
     intro w₁ w₂ hp₁ hp₂ he₁ hw₁ he₂ hw₂ hloc hlocRel hne
     constructor
     · intro hco
-      rcases hsp.po_total_w w₁ w₂ hp₁ hp₂ he₁ hw₁ he₂ hw₂ hloc hne with h12 | h21
+      have hm₁ : ex.M w₁ := by
+        simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hw₁
+      have hm₂ : ex.M w₂ := by
+        simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hw₂
+      rcases hsp.po_total_m w₁ w₂ hp₁ hp₂ he₁ hm₁ he₂ hm₂ hne with h12 | h21
       · exact h12
       · have hloc21 := sameLoc_symm v ex hsp hloc
         exact False.elim (Theorems.coherence_ww hc ⟨he₂, hw₂⟩ ⟨he₁, hw₁⟩ h21 hloc21 hco)
@@ -107,6 +120,7 @@ theorem singlePE_consistent_implies_sequential
     Theorems.coherence_rw hc ⟨hr1, hr2⟩ ⟨hw1, hw2⟩ hpo hloc
   no_rmw_self_rf := fun r w hr1 hr2 hw1 hw2 hrmw =>
     Theorems.coherence_rmw_no_rf_self hc ⟨hr1, hr2⟩ ⟨hw1, hw2⟩ hrmw
+  exists_rf := fun r _ hr2 => hsp.rf_total r hr2
   no_stale_rf := fun w₁ w₂ r hw1 hw2 hr1 hr2 hpo hloc hrf =>
     Theorems.coherence_wr hc ⟨hw1, hw2⟩ ⟨hr1, hr2⟩ hpo hloc hrf
 
@@ -484,6 +498,66 @@ theorem singlePE_consistent_iff_sequential
     Cat.Consistent v ex ↔ Sequential v ex :=
   ⟨singlePE_consistent_implies_sequential v ex hsp hwf,
    singlePE_sequential_implies_consistent v ex hsp hwf⟩
+
+
+/-- **Reads-Latest Corollary (T1)**: Under `SinglePEExec` (`rf_total`, `rf_val`,
+    `po_total_m`), `WellFormed`, and `Sequential`, every explicit read `r` has a
+    unique write source `w` with matching value `(ex.ev w).val = (ex.ev r).val`
+    which is either:
+    - a `po`-earlier explicit PE write with no intervening explicit write `w'`
+      to the same location `po`-between `w` and `r`, or
+    - an init write (`isInit ex w`) with no `po`-earlier explicit PE write to
+      the same location before `r`. -/
+theorem reads_latest (hsp : SinglePEExec v ex) (hwf : ex.WellFormed v)
+    (hseq : Sequential v ex) {r : E} (her : ex.Exp r) (hrr : ex.R r) :
+    ∃ w, ex.rf w r ∧ (ex.ev w).val = (ex.ev r).val ∧
+      (∀ w', ex.rf w' r → w' = w) ∧
+      ((isPE ex w ∧ ex.po w r ∧
+          ∀ w', isPE ex w' → ex.Exp w' → ex.W w' →
+            Cat.sameLoc v ex w' r → ex.locRel v w w' → ex.po w w' → ¬ ex.po w' r) ∨
+       (isInit ex w ∧
+          ∀ w', isPE ex w' → ex.Exp w' → ex.W w' →
+            Cat.sameLoc v ex w' r → ex.locRel v w w' → ¬ ex.po w' r)) := by
+  rcases hseq.exists_rf r her hrr with ⟨w, hrf⟩
+  have ⟨hwW, _, hlocWR⟩ := hwf.rf_type w r hrf
+  have hwM : ex.M w := by
+    simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hwW
+  have hrM : ex.M r := by
+    simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; left; exact hrr
+  have hwE : ex.Exp w := hsp.all_exp_m w hwM
+  have hrPE : isPE ex r := hsp.read_pe r hrr
+  refine ⟨w, hrf, hsp.rf_val w r hrf, fun w' hrf' => hwf.rf_func w' w r hrf' hrf, ?_⟩
+  cases ht : (ex.ev w).tid with
+  | none =>
+    right
+    refine ⟨ht, fun w' hpw' hew' hww' hsame' hlocWW' hpow'r => ?_⟩
+    have hco : ex.co w w' := hsp.init_co_lt_pe w w' ht hpw' hwW hww' hlocWW'
+    exact hseq.no_stale_rf w w' r hew' hww' her hrr hpow'r hsame' hrf hco
+  | some _ =>
+    left
+    have hwPE : isPE ex w := by unfold isPE; rw [ht]; rfl
+    have hneWR : w ≠ r := by
+      intro h; subst h
+      simp [CandidateExec.R, CandidateExec.W, CandidateExec.setOf, Event.isR, Event.isW] at hrr hwW
+      cases hk : (ex.ev w).kind <;> simp [hk] at hrr hwW
+    have hpoWR : ex.po w r := by
+      rcases hsp.po_total_m w r hwPE hrPE hwE hwM her hrM hneWR with h1 | h2
+      · exact h1
+      · have hsameRW : Cat.sameLoc v ex r w :=
+          Or.inl ⟨w, ⟨r, ⟨rfl, ⟨Or.inl (Or.inl hrM), fun h => hsp.no_tag r h.1⟩⟩,
+            locRel_symm v ex hlocWR⟩,
+            ⟨rfl, ⟨Or.inl (Or.inl hwM), fun h => hsp.no_tag w h.1⟩⟩⟩
+        exact False.elim (hseq.no_future_rf r w her hrr hwE hwW h2 hsameRW hrf)
+    refine ⟨hwPE, hpoWR, fun w' hpw' hew' hww' hsame' hlocWW' hpoww' hpow'r => ?_⟩
+    have hne : w ≠ w' := fun h => hsp.po_irrefl w (h ▸ hpoww')
+    have hw'M : ex.M w' := by
+      simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hww'
+    have hsameWW' : Cat.sameLoc v ex w w' :=
+      Or.inl ⟨w', ⟨w, ⟨rfl, ⟨Or.inl (Or.inl hwM), fun h => hsp.no_tag w h.1⟩⟩, hlocWW'⟩,
+        ⟨rfl, ⟨Or.inl (Or.inl hw'M), fun h => hsp.no_tag w' h.1⟩⟩⟩
+    have hco : ex.co w w' :=
+      (hseq.co_iff_po w w' hwPE hpw' hwE hwW hew' hww' hsameWW' hlocWW' hne).mpr hpoww'
+    exact hseq.no_stale_rf w w' r hew' hww' her hrr hpow'r hsame' hrf hco
 
 end
 end IsaWitness.Std.MemModel.SinglePE

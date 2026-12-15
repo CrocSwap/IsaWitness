@@ -54,7 +54,9 @@ private def checkMultiPE {n : Nat} (ex : FinExec n) : Bool :=
   (all.all fun a => all.all fun b => !(ex.co.get a b) || (ex.ev b).tid.isSome) &&
   (all.all fun r => !((ex.ev r).isR) || (ex.ev r).tid.isSome) &&
   (all.all fun a => !((ex.ev a).isM) || (ex.ev a).isExplicit) &&
-  (all.all fun a => !((ex.ev a).isTag))
+  (all.all fun a => !((ex.ev a).isTag)) &&
+  (all.all fun r => !((ex.ev r).isR) || all.any fun w => ex.rf.get w r) &&
+  (all.all fun w => all.all fun r => !(ex.rf.get w r) || ((ex.ev w).val == (ex.ev r).val))
 
 private def checkWellFormed {n : Nat} (v : Variant) (ex : FinExec n) : Bool :=
   let all := List.finRange n
@@ -119,7 +121,7 @@ private theorem multiPE_of_check {n : Nat} (v : Variant) (ex : FinExec n)
     (hm : v.mixed = false) (hc : checkMultiPE ex = true) :
     DRFSC.MultiPEExec v ex.toCandidateExec := by
   simp only [checkMultiPE, Bool.and_eq_true] at hc
-  rcases hc with ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩
+  rcases hc with ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩
   refine
     { po_int := fun a b hpo => ?_
     , po_irrefl := fun a hpo => ?_
@@ -129,7 +131,9 @@ private theorem multiPE_of_check {n : Nat} (v : Variant) (ex : FinExec n)
     , read_pe := fun r hr => ?_
     , all_exp_m := fun a hm' => ?_
     , no_tag := fun a ht => ?_
-    , locRel_trans := fun a b c h1' h2' => DRFSC.locRel_trans_nonMixed v _ hm h1' h2' }
+    , locRel_trans := fun a b c h1' h2' => DRFSC.locRel_trans_nonMixed v _ hm h1' h2'
+    , rf_total := fun r hr => ?_
+    , rf_val := fun w r hrf => ?_ }
   · have h := all_finRange_imp (all_finRange_imp h1 a) b
     have hpo' : ex.po.get a b = true := hpo
     simp only [hpo', Bool.not_true, Bool.false_or] at h
@@ -167,6 +171,15 @@ private theorem multiPE_of_check {n : Nat} (v : Variant) (ex : FinExec n)
   · have h := all_finRange_imp h8 a
     have ht' : (ex.ev a).isTag = true := ht
     simp [ht'] at h
+  · have h := all_finRange_imp h9 r
+    have hr' : (ex.ev r).isR = true := hr
+    simp only [hr', Bool.not_true, Bool.false_or, List.any_eq_true] at h
+    rcases h with ⟨w, _, hw⟩
+    exact ⟨w, hw⟩
+  · have h := all_finRange_imp (all_finRange_imp h10 w) r
+    have hrf' : ex.rf.get w r = true := hrf
+    simp only [hrf', Bool.not_true, Bool.false_or, beq_iff_eq] at h
+    exact h
 
 private theorem wellFormed_of_check {n : Nat} (v : Variant) (ex : FinExec n)
     (hc : checkWellFormed v ex = true) :
@@ -392,7 +405,7 @@ theorem mpNoBarrier_not_sc :
     Or.inl ⟨by rfl, by rfl, by rfl, by rfl, by rfl⟩
   have s41 : DRFSC.scStep mpNoBarrier.toCandidateExec ⟨4, by decide⟩ ⟨1, by decide⟩ :=
     Or.inr (Or.inr (Or.inr ⟨⟨0, by decide⟩, by rfl, by rfl⟩))
-  exact hsc ⟨1, by decide⟩ (TransGen.tail (TransGen.tail (TransGen.tail
+  exact hsc.1 ⟨1, by decide⟩ (TransGen.tail (TransGen.tail (TransGen.tail
     (TransGen.single s12) s23) s34) s41)
 
 /-! ## Witness 3: `local_drf` with nonempty `P` (where global `DataRaceFree` fails) -/

@@ -26,6 +26,12 @@ Grace: 10x Cortex-X925 `0xd85` r0p1 + 10x Cortex-A725 `0xd87` r0p1):
   * `ID_AA64MMFR0_EL1.ExS = 0`, `ID_AA64MMFR1_EL1.ETS = 0` -> `exs = false`,
     `ets2 = false`, `ets3 = false`
   * EL0 core scope -> `vmsa = false`, `ifetch = false`
+- **Flag-usage note (Reviewer-2 L2 MED-1)**: In the current EL0 core `aarch64.cat`
+  port (`Cat.Consistent`), only `mixed`, `exs`, `eis`, and `eos` are read by the
+  model predicates. The remaining measured flags (`lse`, `lse2`, `lrcpc`,
+  `lrcpc2`, `memtag`, `vmsa`, `ifetch`, `ets2`, `ets3`, `dic`, `idc`) are
+  recorded profile metadata and currently inert in `Cat.Consistent` (until
+  LSE2-`sm` / `ifetch` / VMSA extensions are wired in).
 - **C2 Conformance Premise (`C2_GB10SiliconConforms`,
   `C2_GB10SiliconConformsMixed`)**:
   Named `Prop` statements ONLY (no Lean `axiom`, D1589).
