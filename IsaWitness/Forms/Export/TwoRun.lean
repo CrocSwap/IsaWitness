@@ -1,0 +1,10 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Forms.TwoRun.AddSubImm
+
+/-!
+# [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
+
+The program-level two-run rules of the instruction classes and the decoder lift
+(`Forms.TwoRun.decode_pair`), for Release to state against the Grades interface.
+-/

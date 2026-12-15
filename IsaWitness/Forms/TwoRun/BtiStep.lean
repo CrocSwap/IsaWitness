@@ -20,7 +20,7 @@ open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
 
 /-- No branch-target fault is pending on these registers. -/
-def NoBti (r : Regs) : Prop := ∀ s : State, s.regs = r → btiFault s = false
+@[expose] def NoBti (r : Regs) : Prop := ∀ s : State, s.regs = r → btiFault s = false
 
 variable [A : Facts] {er : Event → Event}
 
