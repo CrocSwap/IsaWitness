@@ -43,16 +43,16 @@ theorem Lab.Le.trans {L M N : Lab} (h₁ : L.Le M) (h₂ : M.Le N) : L.Le N :=
   fun s s' h => h₂ s s' (h₁ s s' h)
 
 /-- Changing only the draw-occurrence counters, by the same function, keeps low equivalence. -/
-theorem Low.occ {L : Lab} {s s' : State} (h : Low L s s') (f : _ → _) :
-    Low L { s with choiceOcc := f s.choiceOcc } { s' with choiceOcc := f s'.choiceOcc } := by
-  obtain ⟨r, c, o, m⟩ := h
-  exact ⟨r, c, by rw [o], m⟩
+theorem Low.withOcc {L : Lab} {s s' : State} (h : Low L s s') (f : _ → _) :
+    Low L { s with choiceOcc := f s.choiceOcc } { s' with choiceOcc := f s'.choiceOcc } :=
+  ⟨h.regs, h.choice, by rw [h.occ], h.mem, h.inv, h.inv'⟩
 
 /-! ## Results -/
 
 theorem ResRel.prefix {ε α β : Type} {Le L' : Lab} {V : α → β → Prop} {s t s' t' : State}
     {r : EStateM.Result ε State α} {r' : EStateM.Result ε State β}
-    (h₁ : SameObs er s t s' t') (h₂ : ResRel er Le L' V t t' r r') : ResRel er Le L' V s s' r r' := by
+    (h₁ : SameObs er s t s' t') (h₂ : ResRel er Le L' V t t' r r') :
+    ResRel er Le L' V s s' r r' := by
   cases r with
   | ok a t₁ => cases r' with
     | ok b t₂ => exact ⟨h₂.1, h₁.trans h₂.2.1, h₂.2.2⟩
@@ -119,7 +119,7 @@ theorem PairAt.occLabel {Le L : Lab} {s s' : State} (n : Nat) (h : Low L s s') :
         { u with choiceOcc := u.choiceOcc.insert n (u.choiceOcc.getD n 0 + 1) } := fun _ => rfl
   unfold PairAt
   rw [e s, e s']
-  exact ⟨by rw [h.2.2.1], SameObs.nil rfl rfl, h.occ (fun o => o.insert n (o.getD n 0 + 1))⟩
+  exact ⟨by rw [h.occ], SameObs.nil rfl rfl, h.withOcc (fun o => o.insert n (o.getD n 0 + 1))⟩
 
 theorem PairAt.skipSites {Le L : Lab} (ks : List Nat) :
     ∀ {s s' : State}, Low L s s' →
@@ -187,6 +187,16 @@ theorem pair_test {L Le L' : Lab} {c c' : State → Bool} {t e t' e' : Prog}
   cases c' s'
   · exact he s s' hs
   · exact ht s s' hs
+
+/-- A test the label's invariant decides `false` in both runs (e.g. no branch-target fault). -/
+theorem pair_test_false {L Le L' : Lab} {c c' : State → Bool} {t e t' e' : Prog}
+    (hc : ∀ s : State, L.inv s.regs → c s = false) (hc' : ∀ s : State, L.inv s.regs → c' s = false)
+    (he : ProgPair er L Le L' e e') :
+    ProgPair er L Le L' (.test c t e) (.test c' t' e') := by
+  intro s s' hs
+  show PairAt er Le L' _ (if c s then t.run else e.run) (if c' s' then t'.run else e'.run) s s'
+  rw [hc s hs.inv, hc' s' hs.inv']
+  exact he s s' hs
 
 /-- A test on secret data: every pairing of branches is related (constant-time select). -/
 theorem pair_test_any {L Le L' : Lab} {c c' : State → Bool} {t e t' e' : Prog}

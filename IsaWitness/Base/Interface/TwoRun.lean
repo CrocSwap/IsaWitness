@@ -21,15 +21,26 @@ namespace IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std
 set_option autoImplicit false
 
-/-- A labelling: the public register locations and the public physical bytes. -/
+/-- A labelling: the public register locations, the public physical bytes, and a register
+invariant both runs satisfy at this program point (e.g. no pending branch-target fault). -/
 structure Lab where
   pub : List Loc
   pubMem : Nat → Prop
+  inv : Regs → Prop := fun _ => True
 
 /-- Low equivalence under `L`. The draw state is always public: the runs draw the same values. -/
-def Low (L : Lab) (s s' : State) : Prop :=
-  Agree L.pub s.regs s'.regs ∧ s.choiceState = s'.choiceState ∧ s.choiceOcc = s'.choiceOcc ∧
-    ∀ pa, L.pubMem pa → s.mem.get? pa = s'.mem.get? pa
+structure Low (L : Lab) (s s' : State) : Prop where
+  regs : Agree L.pub s.regs s'.regs
+  choice : s.choiceState = s'.choiceState
+  occ : s.choiceOcc = s'.choiceOcc
+  mem : ∀ pa, L.pubMem pa → s.mem.get? pa = s'.mem.get? pa
+  inv : L.inv s.regs
+  inv' : L.inv s'.regs
+
+/-- `L` with every public location that overlaps `ws` made secret (a write of possibly secret
+data to `ws`). -/
+def Lab.drop (L : Lab) (ws : List Loc) : Lab :=
+  { L with pub := L.pub.filter (fun l => ws.all (fun w => !w.overlaps l)) }
 
 /-- `L` is at least as strong as `L'`. -/
 def Lab.Le (L L' : Lab) : Prop := ∀ s s' : State, Low L s s' → Low L' s s'
