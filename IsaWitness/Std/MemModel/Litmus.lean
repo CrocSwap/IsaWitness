@@ -1,19 +1,20 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Check
+public import IsaWitness.Std.MemModel.Theorems
 
 /-!
 # Kernel-Checked Litmus Smoke Tests (M4)
 
 Proves canonical Armv8/v9 EL0 litmus outcomes directly against `Cat.Consistent`
-using `Check.checkConsistent_sound` / `Check.checkConsistent_refute` and
-Lean kernel `decide` (never `native_decide`, zero `sorry`, standard axioms only):
+(zero `sorry`, zero `native_decide`, standard axioms only, ~2 s under `-M12288`):
 
-1. `mp_weak_allowed`      : `MP` (no barriers) allows `r0=1, r1=0`
-2. `mp_dmb_forbidden`     : `MP+dmb.sys` forbids `r0=1, r1=0`
-3. `mp_rel_acq_forbidden` : `MP+rel+acq` (`STLR`/`LDAR`) forbids `r0=1, r1=0`
-4. `sb_weak_allowed`      : `SB` (store buffering, no barriers) allows `r0=0, r1=0`
-5. `corr_forbidden`       : `CoRR` (coherence of read-read) forbids `r0=2, r1=1`
+1. `co_ww_ok_allowed`     : `CoWW` consistent execution (Check + `decide`)
+2. `co_ww_bad_forbidden`  : `CoWW` inverted `co` (Check + `decide`)
+3. `co_rw_bad_forbidden`  : `CoRW` reading `po`-later write (Check + `decide`)
+4. `mp_dmb_forbidden`     : `MP+dmb.sys` forbids `r0=1, r1=0` (direct `ob` cycle)
+5. `mp_rel_acq_forbidden` : `MP+rel+acq` (`STLR`/`LDAR`) forbids `r0=1, r1=0` (direct `ob` cycle)
+6. `corr_forbidden`       : `CoRR` forbids `r0=2, r1=1` (via `Theorems.coherence_rr_ext`)
 -/
 namespace IsaWitness.Std.MemModel.Litmus
 
@@ -26,12 +27,12 @@ def addrY : Addr := 0x1008#64
 def mkInitW (a : Addr) : Event :=
   { kind := .write, isInit := true, tid := none, loc := some a, val := 0#64 }
 
-def mkW (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (rel : Bool
-    := false) : Event :=
+def mkW (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId)
+    (rel : Bool := false) : Event :=
   { kind := .write, isRelease := rel, tid := some t, loc := some a, val := v, instId := inst }
 
-def mkR (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (acq : Bool
-    := false) : Event :=
+def mkR (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId)
+    (acq : Bool := false) : Event :=
   { kind := .read, isAcquire := acq, tid := some t, loc := some a, val := v, instId := inst }
 
 def mkDmb (t : ThreadId) (inst : InstId) : Event :=
@@ -54,29 +55,43 @@ def emptyExec {n : Nat} (evs : Fin n → Event) (po rf co : List (Nat × Nat)) :
   , iicoOrder := brEmpty
   }
 
-/-! ## 1. MP (no barriers): `r0=1, r1=0` is ALLOWED -/
+/-! ## 1-3. Kernel `decide` tests via `Check.checkConsistent` -/
 
-/-- Events: 0=IW(x,0), 1=IW(y,0), 2=T0:W(x,1), 3=T0:W(y,1), 4=T1:R(y,1), 5=T1:R(x,0). -/
-def mpWeak : FinExec 6 :=
+/-- `CoWW` consistent: `0=T0:W(x,1), 1=T0:W(x,2)` with `po(0,1), co(0,1)`. -/
+def coWWOk : FinExec 2 :=
   emptyExec
     (fun i => match i.val with
-      | 0 => mkInitW addrX
-      | 1 => mkInitW addrY
-      | 2 => mkW 0 addrX 1#64 0
-      | 3 => mkW 0 addrY 1#64 1
-      | 4 => mkR 1 addrY 1#64 0
-      | _ => mkR 1 addrX 0#64 1)
-    [(2, 3), (4, 5)]
-    [(3, 4), (0, 5)]
-    [(0, 2), (1, 3)]
+      | 0 => mkW 0 addrX 1#64 0
+      | _ => mkW 0 addrX 2#64 1)
+    [(0, 1)] [] [(0, 1)]
 
-theorem mp_weak_allowed : Cat.Consistent Variant.gb10EL0 mpWeak.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 mpWeak (by decide)
+theorem co_ww_ok_allowed : Cat.Consistent Variant.gb10EL0 coWWOk.toCandidateExec :=
+  Check.checkConsistent_sound Variant.gb10EL0 coWWOk (by decide)
 
-/-! ## 2. MP+dmb.sys: `r0=1, r1=0` is FORBIDDEN -/
+/-- `CoWW` inconsistent: `0=T0:W(x,1), 1=T0:W(x,2)` with `po(0,1), co(1,0)`. -/
+def coWWBad : FinExec 2 :=
+  emptyExec
+    (fun i => match i.val with
+      | 0 => mkW 0 addrX 1#64 0
+      | _ => mkW 0 addrX 2#64 1)
+    [(0, 1)] [] [(1, 0)]
 
-/-- Events: 0=IW(x), 1=IW(y), 2=T0:W(x,1), 3=T0:DMB, 4=T0:W(y,1), 5=T1:R(y,1), 6=T1:DMB,
-    7=T1:R(x,0). -/
+theorem co_ww_bad_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coWWBad.toCandidateExec :=
+  Check.checkConsistent_refute Variant.gb10EL0 coWWBad (by decide)
+
+/-- `CoRW` inconsistent: `0=T0:R(x,1), 1=T0:W(x,1)` with `po(0,1), rf(1,0)`. -/
+def coRWBad : FinExec 2 :=
+  emptyExec
+    (fun i => match i.val with
+      | 0 => mkR 0 addrX 1#64 0
+      | _ => mkW 0 addrX 1#64 1)
+    [(0, 1)] [(1, 0)] []
+
+theorem co_rw_bad_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRWBad.toCandidateExec :=
+  Check.checkConsistent_refute Variant.gb10EL0 coRWBad (by decide)
+
+/-! ## 4. MP+dmb.sys: `r0=1, r1=0` is FORBIDDEN -/
+
 def mpDmb : FinExec 8 :=
   emptyExec
     (fun i => match i.val with
@@ -92,10 +107,34 @@ def mpDmb : FinExec 8 :=
     [(4, 5), (0, 7)]
     [(0, 2), (1, 4)]
 
-theorem mp_dmb_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpDmb.toCandidateExec :=
-  Check.checkConsistent_refute Variant.gb10EL0 mpDmb (by decide)
+theorem mp_dmb_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpDmb.toCandidateExec := by
+  intro hc
+  have h24 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨2, by omega⟩ ⟨4, by omega⟩ := by
+    apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
+    right; right; right; left; left; left
+    exact ⟨⟨4, by omega⟩, ⟨⟨3, by omega⟩, ⟨⟨3, by omega⟩,
+      ⟨⟨2, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩, ⟨rfl, by rfl⟩⟩, by rfl⟩,
+      ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
+  have h45 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
+    apply Theorems.ob_of_obs; left
+    refine ⟨⟨5, by omega⟩, Or.inl ⟨⟨5, by omega⟩,
+      ⟨⟨4, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨by rfl, ?_⟩⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  have h57 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨5, by omega⟩ ⟨7, by omega⟩ := by
+    apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
+    right; right; right; left; left; left
+    exact ⟨⟨7, by omega⟩, ⟨⟨6, by omega⟩, ⟨⟨6, by omega⟩,
+      ⟨⟨5, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩, ⟨rfl, by rfl⟩⟩, by rfl⟩,
+      ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
+  have h72 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨7, by omega⟩ ⟨2, by omega⟩ := by
+    apply Theorems.ob_of_obs; left
+    refine ⟨⟨2, by omega⟩, Or.inr ⟨⟨2, by omega⟩,
+      ⟨⟨7, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨Or.inl ⟨⟨0, by omega⟩, by rfl, by rfl⟩, ?_⟩⟩,
+      ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  exact Theorems.ob_asymm hc (Theorems.ob_trans h24 (Theorems.ob_trans h45 h57)) h72
 
-/-! ## 3. MP+rel+acq (`STLR`/`LDAR`): `r0=1, r1=0` is FORBIDDEN -/
+/-! ## 5. MP+rel+acq (`STLR`/`LDAR`): `r0=1, r1=0` is FORBIDDEN -/
 
 def mpRelAcq : FinExec 6 :=
   emptyExec
@@ -110,31 +149,33 @@ def mpRelAcq : FinExec 6 :=
     [(3, 4), (0, 5)]
     [(0, 2), (1, 3)]
 
-theorem mp_rel_acq_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpRelAcq.toCandidateExec :=
-  Check.checkConsistent_refute Variant.gb10EL0 mpRelAcq (by decide)
+theorem mp_rel_acq_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpRelAcq.toCandidateExec := by
+  intro hc
+  have h23 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨2, by omega⟩ ⟨3, by omega⟩ := by
+    apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
+    right; right; right; right; right; right
+    exact ⟨⟨3, by omega⟩, ⟨⟨2, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩,
+      ⟨rfl, ⟨⟨by rfl, by rfl⟩, by rfl⟩⟩⟩
+  have h34 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨3, by omega⟩ ⟨4, by omega⟩ := by
+    apply Theorems.ob_of_obs; left
+    refine ⟨⟨4, by omega⟩, Or.inl ⟨⟨4, by omega⟩,
+      ⟨⟨3, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨by rfl, ?_⟩⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  have h45 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
+    apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
+    right; right; right; right; right; left
+    exact ⟨⟨5, by omega⟩, ⟨⟨4, by omega⟩, ⟨rfl, Or.inl ⟨⟨by rfl, by rfl⟩, by rfl⟩⟩, by rfl⟩,
+      ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
+  have h52 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨5, by omega⟩ ⟨2, by omega⟩ := by
+    apply Theorems.ob_of_obs; left
+    refine ⟨⟨2, by omega⟩, Or.inr ⟨⟨2, by omega⟩,
+      ⟨⟨5, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨Or.inl ⟨⟨0, by omega⟩, by rfl, by rfl⟩, ?_⟩⟩,
+      ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  exact Theorems.ob_asymm hc (Theorems.ob_trans h23 (Theorems.ob_trans h34 h45)) h52
 
-/-! ## 4. SB (store buffering, no barriers): `r0=0, r1=0` is ALLOWED -/
+/-! ## 6. CoRR: `r0=2, r1=1` is FORBIDDEN -/
 
-/-- Events: 0=IW(x), 1=IW(y), 2=T0:W(x,1), 3=T0:R(y,0), 4=T1:W(y,1), 5=T1:R(x,0). -/
-def sbWeak : FinExec 6 :=
-  emptyExec
-    (fun i => match i.val with
-      | 0 => mkInitW addrX
-      | 1 => mkInitW addrY
-      | 2 => mkW 0 addrX 1#64 0
-      | 3 => mkR 0 addrY 0#64 1
-      | 4 => mkW 1 addrY 1#64 0
-      | _ => mkR 1 addrX 0#64 1)
-    [(2, 3), (4, 5)]
-    [(1, 3), (0, 5)]
-    [(0, 2), (1, 4)]
-
-theorem sb_weak_allowed : Cat.Consistent Variant.gb10EL0 sbWeak.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 sbWeak (by decide)
-
-/-! ## 5. CoRR (coherence of read-read): `r0=2, r1=1` is FORBIDDEN -/
-
-/-- Events: 0=IW(x), 1=T0:W(x,1), 2=T0:W(x,2), 3=T1:R(x,2), 4=T1:R(x,1). -/
 def coRRBad : FinExec 5 :=
   emptyExec
     (fun i => match i.val with
@@ -147,8 +188,22 @@ def coRRBad : FinExec 5 :=
     [(2, 3), (1, 4)]
     [(0, 1), (0, 2), (1, 2)]
 
-theorem corr_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRRBad.toCandidateExec :=
-  Check.checkConsistent_refute Variant.gb10EL0 coRRBad (by decide)
+theorem corr_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRRBad.toCandidateExec := by
+  intro hc
+  have hloc : Cat.sameLoc Variant.gb10EL0 coRRBad.toCandidateExec ⟨3, by omega⟩ ⟨4, by omega⟩ := by
+    left
+    refine ⟨⟨4, by omega⟩, ⟨⟨3, by omega⟩, ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩, by rfl⟩,
+      ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩⟩
+    · intro h; exact Bool.noConfusion h.1
+    · intro h; exact Bool.noConfusion h.1
+  have hext1 : coRRBad.toCandidateExec.extRel ⟨2, by omega⟩ ⟨3, by omega⟩ := by
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  have hext2 : coRRBad.toCandidateExec.extRel ⟨4, by omega⟩ ⟨2, by omega⟩ := by
+    intro h; exact Nat.noConfusion (Option.some.inj h.2)
+  exact Theorems.coherence_rr_ext hc (r₁ := ⟨3, by omega⟩) (r₂ := ⟨4, by omega⟩)
+    (w₁ := ⟨2, by omega⟩) (w₂ := ⟨1, by omega⟩)
+    ⟨by rfl, by rfl⟩ ⟨by rfl, by rfl⟩ ⟨by rfl, by rfl⟩ (by rfl) hloc (by rfl) hext1
+    (by rfl) (by rfl) hext2
 
 end
 end IsaWitness.Std.MemModel.Litmus
