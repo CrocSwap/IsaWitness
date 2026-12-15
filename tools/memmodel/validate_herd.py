@@ -332,7 +332,7 @@ def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None, mixed_mo
                 # Register key like 1:X0 or 0:W2
                 ws = reg_writes_by_key.get(k, [])
                 if not ws:
-                    st_items.append(f"{k}=0")
+                    val_s = "0"
                 else:
                     # po-maximal write to this register
                     w_idxs = {idx for idx, _ in ws}
