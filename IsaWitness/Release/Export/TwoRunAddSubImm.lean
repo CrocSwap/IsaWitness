@@ -69,4 +69,55 @@ theorem subs_twoRun :
     (addSubImm_pc_pub true x hpc)
     (fun _ _ hu hu' hs => subs_decode_pair hf real x pc hs step_subs_data hu hu')
 
+/-- `add_twoRun` with progress equivalence (`TwoRunStepFullP`), given that `UserReady` is decided
+by the public registers (`ReadyPub`, a named premise). -/
+theorem add_twoRunFull (hready : ReadyPub pub (UserReady Add.form)) :
+    TwoRunStepFullP (fun s t => UserReady Add.form s ∧
+        (__DecodeA64 (real := real) pc (Add.encode x) : SailM Unit) s = .ok () t)
+      pub pubMem ((aluLab pub pubMem).drop (resultFootprint false x)).pub pubMem
+      (fun s => NoBti s.regs) :=
+  twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
+    (L' := (aluLab pub pubMem).drop (resultFootprint false x)) (fun _ h => h)
+    (addSubImm_pc_pub false x hpc) hready
+    (fun _ _ hu hu' hs => add_decode_pair hf real x pc hs step_add_data hu hu')
+
+/-- `adds_twoRun` with progress equivalence (`TwoRunStepFullP`), given that `UserReady` is decided
+by the public registers (`ReadyPub`, a named premise). -/
+theorem adds_twoRunFull (hready : ReadyPub pub (UserReady Adds.form)) :
+    TwoRunStepFullP (fun s t => UserReady Adds.form s ∧
+        (__DecodeA64 (real := real) pc (Adds.encode x) : SailM Unit) s = .ok () t)
+      pub pubMem ((aluLab pub pubMem).drop (resultFootprint true x)).pub pubMem
+      (fun s => NoBti s.regs) :=
+  twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
+    (L' := (aluLab pub pubMem).drop (resultFootprint true x)) (fun _ h => h)
+    (addSubImm_pc_pub true x hpc) hready
+    (fun _ _ hu hu' hs => adds_decode_pair hf real x pc hs step_adds_data hu hu')
+
+/-- `sub_twoRun` with progress equivalence (`TwoRunStepFullP`), given that `UserReady` is decided
+by the public registers (`ReadyPub`, a named premise). -/
+theorem sub_twoRunFull (hready : ReadyPub pub (UserReady Sub.form)) :
+    TwoRunStepFullP (fun s t => UserReady Sub.form s ∧
+        (__DecodeA64 (real := real) pc (Sub.encode x) : SailM Unit) s = .ok () t)
+      pub pubMem ((aluLab pub pubMem).drop (resultFootprint false x)).pub pubMem
+      (fun s => NoBti s.regs) :=
+  twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
+    (L' := (aluLab pub pubMem).drop (resultFootprint false x)) (fun _ h => h)
+    (addSubImm_pc_pub false x hpc) hready
+    (fun _ _ hu hu' hs => sub_decode_pair hf real x pc hs step_sub_data hu hu')
+
+/-- `subs_twoRun` with progress equivalence (`TwoRunStepFullP`), given that `UserReady` is decided
+by the public registers (`ReadyPub`, a named premise). -/
+theorem subs_twoRunFull (hready : ReadyPub pub (UserReady Subs.form)) :
+    TwoRunStepFullP (fun s t => UserReady Subs.form s ∧
+        (__DecodeA64 (real := real) pc (Subs.encode x) : SailM Unit) s = .ok () t)
+      pub pubMem ((aluLab pub pubMem).drop (resultFootprint true x)).pub pubMem
+      (fun s => NoBti s.regs) :=
+  twoRunStepFullP_of_pair (L := aluLab pub pubMem) (Le := aluLab pub pubMem)
+    (L' := (aluLab pub pubMem).drop (resultFootprint true x)) (fun _ h => h)
+    (addSubImm_pc_pub true x hpc) hready
+    (fun _ _ hu hu' hs => subs_decode_pair hf real x pc hs step_subs_data hu hu')
+
+-- The decoder-level two-run facts (`PairAt`, error case included), finer than `TwoRunStepP`.
+export IsaWitness.Forms.TwoRun (add_decode_pair adds_decode_pair sub_decode_pair subs_decode_pair)
+
 end IsaWitness.Release.Export.TwoRunAddSubImm

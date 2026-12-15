@@ -82,4 +82,9 @@ def CallsPair (er : Event → Event) (cs : List CallKind) (L : Lab) : Prop :=
 def UndefPair (er : Event → Event) (L : Lab) : Prop :=
   ∀ {α : Type} (u : Undef α) (l : ChoiceLabel), PairM er L L L Eq (u.run l) (u.run l)
 
+/-- The precondition `P` of a step is decided by the public registers of `L` (a premise of the
+progress clause: whether a step happens must not depend on secrets). -/
+def ReadyPub (pub : List Loc) (P : State → Prop) : Prop :=
+  ∀ s s' : State, Agree pub s.regs s'.regs → (P s ↔ P s')
+
 end IsaWitness.Std.TwoRun
