@@ -1,0 +1,67 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Std.MemModel.Rel
+public import IsaWitness.Std.MemModel.Variant
+public import IsaWitness.Std.MemModel.Exec
+public import IsaWitness.Std.MemModel.Cat.Deps
+public import IsaWitness.Std.MemModel.Cat.HwReqs
+public import IsaWitness.Std.MemModel.Cat.AArch64
+
+/-!
+# L2 NVIDIA GB10 Axiomatic Memory Model Profile and C2 Conformance Premise
+
+Layer-2 (chip-specific) instantiation of the L1 Armv8/v9 EL0 axiomatic memory
+model (`IsaWitness.Std.MemModel.Cat.Consistent`) for NVIDIA GB10 (20-core
+Grace: 10x Cortex-X925 + 10x Cortex-A725):
+
+- **GB10 Variant Profile (`gb10Variant`, `gb10MixedVariant`)**:
+  From GB10 `/proc/cpuinfo` feature flags: `FEAT_LSE`, `FEAT_LSE2`,
+  `FEAT_LRCPC`, `FEAT_LRCPC2` enabled; `FEAT_MTE` disabled at EL0 (`memtag =
+  false`); EL0 core scope (`vmsa = false`, `ifetch = false`).
+- **C2 Conformance Premise (`C2_GB10SiliconConforms`,
+  `C2_GB10SiliconConformsMixed`)**:
+  Named `Prop` statements ONLY (no Lean `axiom`, D1589). Every EL0 execution
+  observed on GB10 silicon is permitted by `Cat.Consistent` under the GB10
+  variant profile. Evidence requirements are tracked in
+  `docs/memmodel/GB10-C2-LEDGER.md` (litmus7 campaign pending).
+-/
+namespace IsaWitness.Chip.GB10.MemModel
+
+set_option autoImplicit false
+@[expose] public section
+
+open IsaWitness.Std.MemModel
+
+/-! ## GB10 EL0 Variant Profile -/
+
+/-- NVIDIA GB10 EL0 architectural variant profile (single-copy atomic core). -/
+def gb10Variant : Variant := Variant.gb10EL0
+
+/-- NVIDIA GB10 EL0 architectural variant profile with mixed-size enabled. -/
+def gb10MixedVariant : Variant := Variant.gb10EL0Mixed
+
+theorem gb10Variant_lse : gb10Variant.lse = true := rfl
+theorem gb10Variant_lse2 : gb10Variant.lse2 = true := rfl
+theorem gb10Variant_lrcpc : gb10Variant.lrcpc = true := rfl
+theorem gb10Variant_lrcpc2 : gb10Variant.lrcpc2 = true := rfl
+theorem gb10Variant_no_memtag : gb10Variant.memtag = false := rfl
+theorem gb10Variant_no_vmsa : gb10Variant.vmsa = false := rfl
+theorem gb10Variant_no_ifetch : gb10Variant.ifetch = false := rfl
+theorem gb10Variant_nonMixed : gb10Variant.mixed = false := rfl
+theorem gb10MixedVariant_mixed : gb10MixedVariant.mixed = true := rfl
+
+/-! ## C2 Conformance Premise (Statement Only — No Axiom) -/
+
+/-- **C2 Conformance Premise (L2, statement only — no axiom)**:
+    Every EL0 candidate execution observed on NVIDIA GB10 silicon is permitted
+    by `Cat.Consistent gb10Variant`. Backed by the hardware `litmus7` evidence
+    ledger in `docs/memmodel/GB10-C2-LEDGER.md`. -/
+def C2_GB10SiliconConforms {E : Type} (observed : CandidateExec E → Prop) : Prop :=
+  ∀ ex : CandidateExec E, observed ex → Cat.Consistent gb10Variant ex
+
+/-- Mixed-size variant of the C2 hardware conformance premise (statement only). -/
+def C2_GB10SiliconConformsMixed {E : Type} (observed : CandidateExec E → Prop) : Prop :=
+  ∀ ex : CandidateExec E, observed ex → Cat.Consistent gb10MixedVariant ex
+
+end
+end IsaWitness.Chip.GB10.MemModel

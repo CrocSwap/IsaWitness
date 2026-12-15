@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Std.MemModel.RelLemmas
 public import IsaWitness.Std.MemModel.Cat.AArch64
 
 /-!
