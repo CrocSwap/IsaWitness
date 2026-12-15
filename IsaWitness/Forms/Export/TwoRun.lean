@@ -7,6 +7,8 @@ public import IsaWitness.Forms.TwoRun.Load
 public import IsaWitness.Forms.TwoRun.BranchQuiet
 public import IsaWitness.Forms.TwoRun.AddSubImmBr
 public import IsaWitness.Forms.TwoRun.Ready
+public import IsaWitness.Forms.TwoRun.BranchGcs
+public import IsaWitness.Forms.TwoRun.AddSubImmG
 
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
