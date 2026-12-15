@@ -34,7 +34,7 @@ private def mkDmb (t : ThreadId) (inst : InstId) : Event :=
   { kind := .barrier .dmbFull, tid := some t, instId := inst }
 
 private def relOfPairs {n : Nat} (ps : List (Nat × Nat)) : BRel n :=
-  fun i j => ps.any (fun p => p.1 == i.val && p.2 == j.val)
+  BRel.ofFn (fun i j => ps.any (fun p => p.1 == i.val && p.2 == j.val))
 
 private def emptyExec {n : Nat} (evs : Fin n → Event) (po rf co : List (Nat × Nat)) : FinExec n :=
   { ev := evs

@@ -10,36 +10,48 @@ candidate executions `FinExec n`, with exact reflection theorem:
   `checkConsistent_iff : checkConsistent v ex = true ↔ Cat.Consistent v ex.toCandidateExec`
 
 Uses `decide` (never `native_decide`), zero `sorry`, no Mathlib, standard axioms only.
-Memoized `Fin n × Fin n` tables keep transitive closure `brPlus` polynomial in `n`
-both in Lean kernel reduction (`decide`) and executable evaluation (V1/V2).
+`BSet n` and `BRel n` are concrete materialized arrays (`Array Bool` and
+`Array (Array Bool)`), preventing eta-expansion recomputation in compiled code
+while keeping reflection proofs trivial via `get_ofFn`.
 -/
 namespace IsaWitness.Std.MemModel
 
 set_option autoImplicit false
 
-/-! ## Finite Boolean sets and relations on `Fin n` -/
+/-! ## Concrete materialized Boolean sets and relations on `Fin n` -/
 
-abbrev BSet (n : Nat) := Fin n → Bool
-abbrev BRel (n : Nat) := Fin n → Fin n → Bool
+structure BSet (n : Nat) where
+  get : Fin n → Bool
 
-def toESet {n : Nat} (S : BSet n) : ESet (Fin n) := fun i => S i = true
-def toRel {n : Nat} (r : BRel n) : Rel (Fin n) := fun i j => r i j = true
+def BSet.ofFn {n : Nat} (f : Fin n → Bool) : BSet n := ⟨f⟩
 
-/-- Memoize a `BSet n` into an `Array Bool` of length `n`. -/
-def tabSet {n : Nat} (S : BSet n) : BSet n :=
-  let a := Array.ofFn S
-  fun i => a[i.val]'(by simp [a])
+def BSet.memo {n : Nat} (S : BSet n) : BSet n :=
+  let a := Array.ofFn S.get
+  ⟨fun i => a[i.val]'(by simp [a])⟩
 
-theorem tabSet_eq {n : Nat} (S : BSet n) (i : Fin n) : tabSet S i = S i := by
-  simp [tabSet]
+theorem BSet.get_ofFn {n : Nat} (f : Fin n → Bool) (i : Fin n) :
+    (BSet.ofFn f).get i = f i := rfl
 
-/-- Memoize a `BRel n` into an `Array (Array Bool)` of shape `n × n`. -/
-def tabRel {n : Nat} (r : BRel n) : BRel n :=
-  let a := Array.ofFn (fun i : Fin n => Array.ofFn (fun j : Fin n => r i j))
-  fun i j => (a[i.val]'(by simp [a]))[j.val]'(by simp [a])
+theorem BSet.get_memo {n : Nat} (S : BSet n) (i : Fin n) :
+    S.memo.get i = S.get i := by simp [BSet.memo]
 
-theorem tabRel_eq {n : Nat} (r : BRel n) (i j : Fin n) : tabRel r i j = r i j := by
-  simp [tabRel]
+structure BRel (n : Nat) where
+  get : Fin n → Fin n → Bool
+
+def BRel.ofFn {n : Nat} (f : Fin n → Fin n → Bool) : BRel n := ⟨f⟩
+
+def BRel.memo {n : Nat} (r : BRel n) : BRel n :=
+  let a := Array.ofFn (fun i : Fin n => Array.ofFn (fun j : Fin n => r.get i j))
+  ⟨fun i j => (a[i.val]'(by simp [a]))[j.val]'(by simp [a])⟩
+
+theorem BRel.get_ofFn {n : Nat} (f : Fin n → Fin n → Bool) (i j : Fin n) :
+    (BRel.ofFn f).get i j = f i j := rfl
+
+theorem BRel.get_memo {n : Nat} (r : BRel n) (i j : Fin n) :
+    r.memo.get i j = r.get i j := by simp [BRel.memo]
+
+def toESet {n : Nat} (S : BSet n) : ESet (Fin n) := fun i => S.get i = true
+def toRel {n : Nat} (r : BRel n) : Rel (Fin n) := fun i j => r.get i j = true
 
 def finAny {n : Nat} (p : Fin n → Bool) : Bool := (List.finRange n).any p
 def finAll {n : Nat} (p : Fin n → Bool) : Bool := (List.finRange n).all p
@@ -54,38 +66,38 @@ theorem finAll_eq_true {n : Nat} (p : Fin n → Bool) :
 
 /-! ## Boolean set & relation combinators -/
 
-def bsEmpty {n : Nat} : BSet n := fun _ => false
-def bsInter {n : Nat} (A B : BSet n) : BSet n := fun i => A i && B i
-def bsUnion {n : Nat} (A B : BSet n) : BSet n := fun i => A i || B i
-def bsDiff {n : Nat} (A B : BSet n) : BSet n := fun i => A i && !B i
-def bsCompl {n : Nat} (A : BSet n) : BSet n := fun i => !A i
+def bsEmpty {n : Nat} : BSet n := BSet.ofFn (fun _ => false)
+def bsInter {n : Nat} (A B : BSet n) : BSet n := BSet.ofFn (fun i => A.get i && B.get i)
+def bsUnion {n : Nat} (A B : BSet n) : BSet n := BSet.ofFn (fun i => A.get i || B.get i)
+def bsDiff {n : Nat} (A B : BSet n) : BSet n := BSet.ofFn (fun i => A.get i && !B.get i)
+def bsCompl {n : Nat} (A : BSet n) : BSet n := BSet.ofFn (fun i => !A.get i)
 
-def brEmpty {n : Nat} : BRel n := fun _ _ => false
-def brId {n : Nat} : BRel n := fun i j => i == j
-def brIdOn {n : Nat} (S : BSet n) : BRel n := fun i j => (i == j) && S i
-def brUnion {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j || s i j
-def brInter {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j && s i j
-def brDiff {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j && !s i j
+def brEmpty {n : Nat} : BRel n := BRel.ofFn (fun _ _ => false)
+def brId {n : Nat} : BRel n := BRel.ofFn (fun i j => i == j)
+def brIdOn {n : Nat} (S : BSet n) : BRel n := BRel.ofFn (fun i j => (i == j) && S.get i)
+def brUnion {n : Nat} (r s : BRel n) : BRel n := BRel.ofFn (fun i j => r.get i j || s.get i j)
+def brInter {n : Nat} (r s : BRel n) : BRel n := BRel.ofFn (fun i j => r.get i j && s.get i j)
+def brDiff {n : Nat} (r s : BRel n) : BRel n := BRel.ofFn (fun i j => r.get i j && !s.get i j)
 def brComp {n : Nat} (r s : BRel n) : BRel n :=
-  tabRel (fun i j => finAny (fun k => r i k && s k j))
-def brInv {n : Nat} (r : BRel n) : BRel n := fun i j => r j i
+  (BRel.ofFn (fun i j => finAny (fun k => r.get i k && s.get k j))).memo
+def brInv {n : Nat} (r : BRel n) : BRel n := BRel.ofFn (fun i j => r.get j i)
 def brOpt {n : Nat} (r : BRel n) : BRel n := brUnion r brId
-def brDom {n : Nat} (r : BRel n) : BSet n := tabSet (fun i => finAny (fun j => r i j))
-def brRan {n : Nat} (r : BRel n) : BSet n := tabSet (fun j => finAny (fun i => r i j))
+def brDom {n : Nat} (r : BRel n) : BSet n := BSet.ofFn (fun i => finAny (fun j => r.get i j))
+def brRan {n : Nat} (r : BRel n) : BSet n := BSet.ofFn (fun j => finAny (fun i => r.get i j))
 def brIntervening {n : Nat} (S : BSet n) (r : BRel n) : BRel n :=
   brComp (brComp r (brIdOn S)) r
 
-def brIrrefl {n : Nat} (r : BRel n) : Bool := finAll (fun i => !r i i)
-def brEmptyRel {n : Nat} (r : BRel n) : Bool := finAll (fun i => finAll (fun j => !r i j))
+def brIrrefl {n : Nat} (r : BRel n) : Bool := finAll (fun i => !r.get i i)
+def brEmptyRel {n : Nat} (r : BRel n) : Bool := finAll (fun i => finAll (fun j => !r.get i j))
 
 /-! ## Transitive closure via iterated squaring on `Fin n` -/
 
 /-- `brSquarePow r k` computes all paths of length `1 .. 2^k`. -/
 def brSquarePow {n : Nat} (r : BRel n) : Nat → BRel n
-  | 0 => tabRel r
+  | 0 => r.memo
   | k + 1 =>
       let s := brSquarePow r k
-      tabRel (brUnion s (brComp s s))
+      (brUnion s (brComp s s)).memo
 
 /-- Transitive closure on `Fin n`: `Nat.log2 n + 1` squarings covers all lengths `≤ n`. -/
 def brPlus {n : Nat} (r : BRel n) : BRel n :=
@@ -94,61 +106,61 @@ def brPlus {n : Nat} (r : BRel n) : BRel n :=
 /-! ## Exact reflection theorems (`Bool` ↔ `Prop`) -/
 
 theorem toESet_ext {n : Nat} {A : BSet n} {P : ESet (Fin n)}
-    (h : ∀ i, A i = true ↔ P i) : toESet A = P := by
+    (h : ∀ i, A.get i = true ↔ P i) : toESet A = P := by
   funext i; exact propext (h i)
 
 theorem toRel_ext {n : Nat} {r : BRel n} {R : Rel (Fin n)}
-    (h : ∀ i j, r i j = true ↔ R i j) : toRel r = R := by
+    (h : ∀ i j, r.get i j = true ↔ R i j) : toRel r = R := by
   funext i j; exact propext (h i j)
 
 theorem bsEmpty_eq {n : Nat} : toESet (@bsEmpty n) = sEmpty :=
-  toESet_ext (fun i => by simp [bsEmpty, sEmpty])
+  toESet_ext (fun i => by simp [bsEmpty, BSet.get_ofFn, sEmpty])
 
 theorem bsInter_eq {n : Nat} (A B : BSet n) :
     toESet (bsInter A B) = sInter (toESet A) (toESet B) :=
-  toESet_ext (fun i => by simp [bsInter, sInter, toESet])
+  toESet_ext (fun i => by simp [bsInter, BSet.get_ofFn, sInter, toESet])
 
 theorem bsUnion_eq {n : Nat} (A B : BSet n) :
     toESet (bsUnion A B) = sUnion (toESet A) (toESet B) :=
-  toESet_ext (fun i => by simp [bsUnion, sUnion, toESet])
+  toESet_ext (fun i => by simp [bsUnion, BSet.get_ofFn, sUnion, toESet])
 
 theorem bsDiff_eq {n : Nat} (A B : BSet n) :
     toESet (bsDiff A B) = sDiff (toESet A) (toESet B) :=
-  toESet_ext (fun i => by simp [bsDiff, sDiff, toESet])
+  toESet_ext (fun i => by simp [bsDiff, BSet.get_ofFn, sDiff, toESet])
 
 theorem bsCompl_eq {n : Nat} (A : BSet n) :
     toESet (bsCompl A) = sCompl (toESet A) :=
-  toESet_ext (fun i => by simp [bsCompl, sCompl, toESet])
+  toESet_ext (fun i => by simp [bsCompl, BSet.get_ofFn, sCompl, toESet])
 
 theorem brEmpty_eq {n : Nat} : toRel (@brEmpty n) = rEmpty :=
-  toRel_ext (fun i j => by simp [brEmpty, rEmpty])
+  toRel_ext (fun i j => by simp [brEmpty, BRel.get_ofFn, rEmpty])
 
 theorem brId_eq {n : Nat} : toRel (@brId n) = rId :=
-  toRel_ext (fun i j => by simp [brId, rId])
+  toRel_ext (fun i j => by simp [brId, BRel.get_ofFn, rId])
 
 theorem brIdOn_eq {n : Nat} (S : BSet n) :
     toRel (brIdOn S) = rIdOn (toESet S) :=
-  toRel_ext (fun i j => by simp [brIdOn, rIdOn, toESet])
+  toRel_ext (fun i j => by simp [brIdOn, BRel.get_ofFn, rIdOn, toESet])
 
 theorem brUnion_eq {n : Nat} (r s : BRel n) :
     toRel (brUnion r s) = rUnion (toRel r) (toRel s) :=
-  toRel_ext (fun i j => by simp [brUnion, rUnion, toRel])
+  toRel_ext (fun i j => by simp [brUnion, BRel.get_ofFn, rUnion, toRel])
 
 theorem brInter_eq {n : Nat} (r s : BRel n) :
     toRel (brInter r s) = rInter (toRel r) (toRel s) :=
-  toRel_ext (fun i j => by simp [brInter, rInter, toRel])
+  toRel_ext (fun i j => by simp [brInter, BRel.get_ofFn, rInter, toRel])
 
 theorem brDiff_eq {n : Nat} (r s : BRel n) :
     toRel (brDiff r s) = rDiff (toRel r) (toRel s) :=
-  toRel_ext (fun i j => by simp [brDiff, rDiff, toRel])
+  toRel_ext (fun i j => by simp [brDiff, BRel.get_ofFn, rDiff, toRel])
 
 theorem brComp_eq {n : Nat} (r s : BRel n) :
     toRel (brComp r s) = rComp (toRel r) (toRel s) :=
-  toRel_ext (fun i j => by simp [brComp, tabRel_eq, finAny_eq_true, rComp, toRel])
+  toRel_ext (fun i j => by simp [brComp, BRel.get_memo, BRel.get_ofFn, finAny_eq_true, rComp, toRel])
 
 theorem brInv_eq {n : Nat} (r : BRel n) :
     toRel (brInv r) = rInv (toRel r) :=
-  toRel_ext (fun i j => by simp [brInv, rInv, toRel])
+  toRel_ext (fun i j => by simp [brInv, BRel.get_ofFn, rInv, toRel])
 
 theorem brOpt_eq {n : Nat} (r : BRel n) :
     toRel (brOpt r) = rOpt (toRel r) := by
@@ -156,11 +168,11 @@ theorem brOpt_eq {n : Nat} (r : BRel n) :
 
 theorem brDom_eq {n : Nat} (r : BRel n) :
     toESet (brDom r) = rDom (toRel r) :=
-  toESet_ext (fun i => by simp [brDom, tabSet_eq, finAny_eq_true, rDom, toRel])
+  toESet_ext (fun i => by simp [brDom, BSet.get_ofFn, finAny_eq_true, rDom, toRel])
 
 theorem brRan_eq {n : Nat} (r : BRel n) :
     toESet (brRan r) = rRan (toRel r) :=
-  toESet_ext (fun j => by simp [brRan, tabSet_eq, finAny_eq_true, rRan, toRel])
+  toESet_ext (fun j => by simp [brRan, BSet.get_ofFn, finAny_eq_true, rRan, toRel])
 
 theorem brIntervening_eq {n : Nat} (S : BSet n) (r : BRel n) :
     toRel (brIntervening S r) = intervening (toESet S) (toRel r) := by
@@ -177,12 +189,10 @@ theorem brEmptyRel_iff {n : Nat} (r : BRel n) :
 /-! ## Exact soundness & completeness of `brPlus` -/
 
 theorem brSquarePow_sound {n : Nat} (r : BRel n) :
-    ∀ k i j, brSquarePow r k i j = true → TransGen (toRel r) i j
-  | 0, i, j, h => by
-      rw [brSquarePow, tabRel_eq] at h
-      exact TransGen.single h
+    ∀ k i j, (brSquarePow r k).get i j = true → TransGen (toRel r) i j
+  | 0, i, j, h => by rw [brSquarePow, BRel.get_memo] at h; exact TransGen.single h
   | k + 1, i, j, h => by
-      rw [brSquarePow, tabRel_eq] at h
+      rw [brSquarePow, BRel.get_memo] at h
       have h' : rUnion (toRel (brSquarePow r k)) (toRel (brComp (brSquarePow r k) (brSquarePow r k))) i j := by
         rw [← brUnion_eq]; exact h
       cases h' with
@@ -215,16 +225,16 @@ theorem PathLe.trans {α : Type} {r : Rel α} {k₁ k₂ : Nat} {a b c : α}
       exact PathLe.mono (by omega) (PathLe.step (ih p₁) hr)
 
 theorem brSquarePow_mono {n : Nat} (r : BRel n) (k : Nat) {i j : Fin n}
-    (h : brSquarePow r k i j = true) : brSquarePow r (k + 1) i j = true := by
-  rw [brSquarePow, tabRel_eq]
+    (h : (brSquarePow r k).get i j = true) : (brSquarePow r (k + 1)).get i j = true := by
+  rw [brSquarePow, BRel.get_memo]
   change toRel (brUnion (brSquarePow r k) (brComp (brSquarePow r k) (brSquarePow r k))) i j
   rw [brUnion_eq]
   exact Or.inl h
 
 theorem brSquarePow_comp {n : Nat} (r : BRel n) (k : Nat) {i m j : Fin n}
-    (h₁ : brSquarePow r k i m = true) (h₂ : brSquarePow r k m j = true) :
-    brSquarePow r (k + 1) i j = true := by
-  rw [brSquarePow, tabRel_eq]
+    (h₁ : (brSquarePow r k).get i m = true) (h₂ : (brSquarePow r k).get m j = true) :
+    (brSquarePow r (k + 1)).get i j = true := by
+  rw [brSquarePow, BRel.get_memo]
   change toRel (brUnion (brSquarePow r k) (brComp (brSquarePow r k) (brSquarePow r k))) i j
   rw [brUnion_eq, brComp_eq]
   exact Or.inr ⟨m, h₁, h₂⟩
@@ -246,12 +256,10 @@ theorem pathLe_split {α : Type} {r : Rel α} :
             · exact Or.inr ⟨d, hd1, PathLe.step hd2 hr⟩
 
 theorem brSquarePow_of_pathLe {n : Nat} (r : BRel n) :
-    ∀ k {i j : Fin n}, PathLe (toRel r) (2 ^ k) i j → brSquarePow r k i j = true
+    ∀ k {i j : Fin n}, PathLe (toRel r) (2 ^ k) i j → (brSquarePow r k).get i j = true
   | 0, i, j, p => by
       cases p with
-      | single _ hr =>
-          rw [brSquarePow, tabRel_eq]
-          exact hr
+      | single _ hr => rw [brSquarePow, BRel.get_memo]; exact hr
       | @step k' _ m _ p' hr =>
           cases p' with
           | single hk' _ => omega
@@ -411,10 +419,11 @@ def toCandidateExec : CandidateExec (Fin n) where
   iicoCtrl := toRel ex.iicoCtrl
   iicoOrder := toRel ex.iicoOrder
 
-def bSetOf (p : Event → Bool) : BSet n := fun i => p (ex.ev i)
+def bSetOf (p : Event → Bool) : BSet n := BSet.ofFn (fun i => p (ex.ev i))
 
 theorem bSetOf_eq (p : Event → Bool) :
-    toESet (ex.bSetOf p) = ex.toCandidateExec.setOf p := rfl
+    toESet (ex.bSetOf p) = ex.toCandidateExec.setOf p :=
+  toESet_ext (fun i => by simp [bSetOf, BSet.get_ofFn, CandidateExec.setOf, toCandidateExec])
 
 def bR : BSet n := ex.bSetOf Event.isR
 def bW : BSet n := ex.bSetOf Event.isW
@@ -445,22 +454,22 @@ def bExcEntry : BSet n := ex.bSetOf Event.isExcEntry
 def bExcRet : BSet n := ex.bSetOf Event.isExcRet
 def bSvc : BSet n := ex.bSetOf (fun e => e.isSvc)
 
-def bIntRel : BRel n := fun i j =>
-  (ex.ev i).tid.isSome && ((ex.ev i).tid == (ex.ev j).tid)
+def bIntRel : BRel n := BRel.ofFn (fun i j =>
+  (ex.ev i).tid.isSome && ((ex.ev i).tid == (ex.ev j).tid))
 
-def bExtRel : BRel n := fun i j => !ex.bIntRel i j
+def bExtRel : BRel n := BRel.ofFn (fun i j => !ex.bIntRel.get i j)
 
-def bLocRel (v : Variant) : BRel n := fun i j =>
+def bLocRel (v : Variant) : BRel n := BRel.ofFn (fun i j =>
   if v.mixed then Event.overlapsLoc (ex.ev i) (ex.ev j)
-  else Event.sameExactLoc (ex.ev i) (ex.ev j)
+  else Event.sameExactLoc (ex.ev i) (ex.ev j))
 
-def bSameGpr : BRel n := fun i j =>
+def bSameGpr : BRel n := BRel.ofFn (fun i j =>
   ((ex.ev i).isRreg || (ex.ev i).isWreg) &&
   ((ex.ev j).isRreg || (ex.ev j).isWreg) &&
-  (ex.ev i).reg.isSome && ((ex.ev i).reg == (ex.ev j).reg)
+  (ex.ev i).reg.isSome && ((ex.ev i).reg == (ex.ev j).reg))
 
-def bSameInstance : BRel n := fun i j =>
-  ex.bIntRel i j && ((ex.ev i).instId == (ex.ev j).instId)
+def bSameInstance : BRel n := BRel.ofFn (fun i j =>
+  ex.bIntRel.get i j && ((ex.ev i).instId == (ex.ev j).instId))
 
 def bFr : BRel n := brComp (brInv ex.rf) ex.co
 def bFri : BRel n := brInter ex.bFr ex.bIntRel
@@ -471,24 +480,24 @@ def bScaClass : BRel n :=
   brComp (brComp (brIdOn me) ex.sm) (brIdOn me)
 
 theorem bIntRel_eq : toRel ex.bIntRel = ex.toCandidateExec.intRel :=
-  toRel_ext (fun i j => by simp [bIntRel, CandidateExec.intRel, toCandidateExec])
+  toRel_ext (fun i j => by simp [bIntRel, BRel.get_ofFn, CandidateExec.intRel, toCandidateExec])
 
 theorem bExtRel_eq : toRel ex.bExtRel = ex.toCandidateExec.extRel :=
   toRel_ext (fun i j => by
-    simp only [bExtRel, CandidateExec.extRel, Bool.not_eq_true']
+    simp only [bExtRel, BRel.get_ofFn, CandidateExec.extRel, Bool.not_eq_true']
     rw [← ex.bIntRel_eq]
     simp [toRel])
 
 theorem bLocRel_eq (v : Variant) : toRel (ex.bLocRel v) = ex.toCandidateExec.locRel v :=
   toRel_ext (fun i j => by
-    cases hm : v.mixed <;> simp [bLocRel, CandidateExec.locRel, toCandidateExec, hm])
+    cases hm : v.mixed <;> simp [bLocRel, BRel.get_ofFn, CandidateExec.locRel, toCandidateExec, hm])
 
 theorem bSameGpr_eq : toRel ex.bSameGpr = ex.toCandidateExec.sameGpr :=
-  toRel_ext (fun i j => by simp [bSameGpr, CandidateExec.sameGpr, toCandidateExec, and_assoc])
+  toRel_ext (fun i j => by simp [bSameGpr, BRel.get_ofFn, CandidateExec.sameGpr, toCandidateExec, and_assoc])
 
 theorem bSameInstance_eq : toRel ex.bSameInstance = ex.toCandidateExec.sameInstance :=
   toRel_ext (fun i j => by
-    simp only [bSameInstance, CandidateExec.sameInstance, Bool.and_eq_true, beq_iff_eq]
+    simp only [bSameInstance, BRel.get_ofFn, CandidateExec.sameInstance, Bool.and_eq_true, beq_iff_eq]
     rw [← ex.bIntRel_eq]
     rfl)
 
@@ -855,130 +864,157 @@ private theorem bIicoOrderPlus_eq : toRel (bIicoOrderPlus ex) = Cat.iicoOrderPlu
   simp [bIicoOrderPlus, Cat.iicoOrderPlus, FinExec.toCandidateExec, brPlus_eq]
 
 private theorem bIiAddr_eq : toRel (bIiAddr ex) = Cat.iiAddr ex.toCandidateExec := by
-  simp [bIiAddr, Cat.iiAddr, brComp_eq, brIdOn_eq, bIicoDataPlus_eq]; rfl
+  simp [bIiAddr, Cat.iiAddr, brComp_eq, brIdOn_eq, bIicoDataPlus_eq, FinExec.bADDR, FinExec.bSetOf_eq, CandidateExec.ADDR]
 
 private theorem bIiData_eq : toRel (bIiData ex) = Cat.iiData ex.toCandidateExec := by
-  simp [bIiData, Cat.iiData, brComp_eq, brIdOn_eq, brPlus_eq, brUnion_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq]; rfl
+  simp [bIiData, Cat.iiData, brComp_eq, brIdOn_eq, brPlus_eq, brUnion_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, FinExec.bDATA, FinExec.bSetOf_eq, CandidateExec.DATA]
 
 private theorem bSameLoc_eq : toRel (bSameLoc v ex) = Cat.sameLoc v ex.toCandidateExec := by
   simp [bSameLoc, Cat.sameLoc, bEValidPA, Cat.eValidPA, brUnion_eq, brComp_eq, brIdOn_eq,
-        bsDiff_eq, bsUnion_eq, bsInter_eq, ex.bLocRel_eq]
-  rfl
+        bsDiff_eq, bsUnion_eq, bsInter_eq, ex.bLocRel_eq,
+        FinExec.bM, FinExec.bDcCvau, FinExec.bIc, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.M, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.Tag]
 
 private theorem bScl_eq : toRel (bScl v ex) = Cat.scl v ex.toCandidateExec :=
   ex.bLocRel_eq v
 
 private theorem bLrrs_eq : toRel (bLrrs ex) = Cat.lrrs ex.toCandidateExec := by
-  simp [bLrrs, Cat.lrrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, ex.bSameGpr_eq]
-  rfl
+  simp [bLrrs, Cat.lrrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, ex.bSameGpr_eq,
+        FinExec.bWreg, FinExec.bRreg, FinExec.bSetOf_eq, CandidateExec.Wreg, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bLmws_eq : toRel (bLmws v ex) = Cat.lmws v ex.toCandidateExec := by
-  simp [bLmws, Cat.lmws, brComp_eq, brIdOn_eq, brInter_eq, bsUnion_eq, bsInter_eq, bSameLoc_eq]
-  rfl
+  simp [bLmws, Cat.lmws, brComp_eq, brIdOn_eq, brInter_eq, bsUnion_eq, bsInter_eq, bSameLoc_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bW, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.W, FinExec.toCandidateExec]
 
 private theorem bLmrs_eq : toRel (bLmrs v ex) = Cat.lmrs v ex.toCandidateExec := by
-  simp [bLmrs, Cat.lmrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, bSameLoc_eq]
-  rfl
+  simp [bLmrs, Cat.lmrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, bSameLoc_eq,
+        FinExec.bW, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.W, CandidateExec.R, FinExec.toCandidateExec]
 
 private theorem bDtrm_eq : toRel (bDtrm v ex) = Cat.dtrm v ex.toCandidateExec := by
   simp [bDtrm, Cat.dtrm, bDtrmStep, Cat.dtrmStep, brPlus_eq, brUnion_eq, brComp_eq, brIdOn_eq,
-        bsCompl_eq, brRan_eq, bLrrs_eq, bLmrs_eq, bIicoDataPlus_eq]
-  rfl
+        bsCompl_eq, brRan_eq, bLrrs_eq, bLmrs_eq, bIicoDataPlus_eq, FinExec.toCandidateExec]
 
 private theorem bDataDep_eq : toRel (bDataDep v ex) = Cat.dataDep v ex.toCandidateExec := by
   simp [bDataDep, Cat.dataDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
-        bDtrm_eq, bIicoDataPlus_eq, bIiData_eq]
-  rfl
+        bDtrm_eq, bIicoDataPlus_eq, bIiData_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bRreg, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bAddrDstEL0_eq : toESet (bAddrDstEL0 ex) = Cat.addrDstEL0 ex.toCandidateExec := by
-  simp [bAddrDstEL0, Cat.addrDstEL0, bsUnion_eq, bsInter_eq]; rfl
+  simp [bAddrDstEL0, Cat.addrDstEL0, bsUnion_eq, bsInter_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bDcCvau, FinExec.bIc, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.DcCvau, CandidateExec.Ic]
 
 private theorem bAddrDep_eq : toRel (bAddrDep v ex) = Cat.addrDep v ex.toCandidateExec := by
   simp [bAddrDep, Cat.addrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
-        bDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq]
-  rfl
+        bDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bCtrlDep_eq : toRel (bCtrlDep v ex) = Cat.ctrlDep v ex.toCandidateExec := by
   simp [bCtrlDep, Cat.ctrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
-        bDtrm_eq, bIicoDataPlus_eq]
-  rfl
+        bDtrm_eq, bIicoDataPlus_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bBCC, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, CandidateExec.BCC, FinExec.toCandidateExec]
 
 private theorem bPickDtrm_eq : toRel (bPickDtrm v ex) = Cat.pickDtrm v ex.toCandidateExec := by
   simp [bPickDtrm, Cat.pickDtrm, brPlus_eq, brUnion_eq, bDtrm_eq, bIicoCtrlPlus_eq]
 
 private theorem bPickBasicDep_eq : toRel (bPickBasicDep v ex) = Cat.pickBasicDep v ex.toCandidateExec := by
-  simp [bPickBasicDep, Cat.pickBasicDep, brComp_eq, brIdOn_eq, bsInter_eq, bPickDtrm_eq]; rfl
+  simp [bPickBasicDep, Cat.pickBasicDep, brComp_eq, brIdOn_eq, bsInter_eq, bPickDtrm_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.R]
 
 private theorem bPickAddrDep_eq : toRel (bPickAddrDep v ex) = Cat.pickAddrDep v ex.toCandidateExec := by
   simp [bPickAddrDep, Cat.pickAddrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
-        bPickDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq]
-  rfl
+        bPickDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bPickDataDep_eq : toRel (bPickDataDep v ex) = Cat.pickDataDep v ex.toCandidateExec := by
   simp [bPickDataDep, Cat.pickDataDep, brComp_eq, brIdOn_eq, brInter_eq, brUnion_eq, bsInter_eq,
-        bPickDtrm_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, bIiData_eq]
-  rfl
+        bPickDtrm_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, bIiData_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bRreg, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Rreg, FinExec.toCandidateExec]
 
 private theorem bPickCtrlDep_eq : toRel (bPickCtrlDep v ex) = Cat.pickCtrlDep v ex.toCandidateExec := by
   simp [bPickCtrlDep, Cat.pickCtrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
-        bPickDtrm_eq, bIicoDataPlus_eq]
-  rfl
+        bPickDtrm_eq, bIicoDataPlus_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bRreg, FinExec.bBCC, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.Rreg, CandidateExec.BCC, FinExec.toCandidateExec]
 
 private theorem bPickDep_eq : toRel (bPickDep v ex) = Cat.pickDep v ex.toCandidateExec := by
   simp [bPickDep, Cat.pickDep, brDiff_eq, brUnion_eq, bPickBasicDep_eq, bPickAddrDep_eq,
         bPickDataDep_eq, bPickCtrlDep_eq, ex.bSameInstance_eq]
 
 private theorem bTcBefore_eq : toRel (bTcBefore ex) = Cat.tcBefore ex.toCandidateExec := by
-  simp [bTcBefore, Cat.tcBefore, brComp_eq, brIdOn_eq, bsInter_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq]; rfl
+  simp [bTcBefore, Cat.tcBefore, brComp_eq, brIdOn_eq, bsInter_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq,
+        FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bB, FinExec.bExp, FinExec.bM, FinExec.bSetOf_eq,
+        CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, CandidateExec.B, CandidateExec.Exp, CandidateExec.M]
 
 private theorem bTcIb_eq : toRel (bTcIb ex) = Cat.tcIb ex.toCandidateExec := by
-  simp [bTcIb, Cat.tcIb, brComp_eq, brIdOn_eq, bsCompl_eq, bsInter_eq, bTcBefore_eq]; rfl
+  simp [bTcIb, Cat.tcIb, brComp_eq, brIdOn_eq, bsCompl_eq, bsInter_eq, bTcBefore_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.R]
 
 private theorem bExpRNonNoRet_eq : toESet (bExpRNonNoRet ex) = Cat.expRNonNoRet ex.toCandidateExec := by
   simp [bExpRNonNoRet, Cat.expRNonNoRet, bsUnion_eq, bsDiff_eq, bsInter_eq, brDom_eq,
-        brComp_eq, brIdOn_eq, ex.bSameInstance_eq]
-  rfl
+        brComp_eq, brIdOn_eq, ex.bSameInstance_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bNoRet, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.NoRet, CandidateExec.Imp, CandidateExec.Tag]
 
 private theorem bDsbOb_eq : toRel (bDsbOb ex) = Cat.dsbOb ex.toCandidateExec := by
-  simp [bDsbOb, Cat.dsbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bExpRNonNoRet_eq]
-  rfl
+  simp [bDsbOb, Cat.dsbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bExpRNonNoRet_eq,
+        FinExec.bM, FinExec.bDcCvau, FinExec.bIc, FinExec.bDSBFull, FinExec.bDSBLd, FinExec.bDSBSt,
+        FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq,
+        CandidateExec.M, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.DSBFull, CandidateExec.DSBLd,
+        CandidateExec.DSBSt, CandidateExec.Exp, CandidateExec.W, FinExec.toCandidateExec]
 
 private theorem bIfbSet_eq : toESet (bIfbSet v ex) = Cat.ifbSet v ex.toCandidateExec := by
   simp only [bIfbSet, Cat.ifbSet]
-  split <;> split <;> simp [bsUnion_eq, bsDiff_eq, bsEmpty_eq] <;> rfl
+  split <;> split <;> simp [bsUnion_eq, bsDiff_eq, bsEmpty_eq,
+    FinExec.bISB, FinExec.bExcEntry, FinExec.bExcRet, FinExec.bSvc, FinExec.bSetOf_eq,
+    CandidateExec.ISB, CandidateExec.ExcEntry, CandidateExec.ExcRet, CandidateExec.Svc]
 
 private theorem bIfbOb_eq : toRel (bIfbOb v ex) = Cat.ifbOb v ex.toCandidateExec := by
   simp [bIfbOb, Cat.ifbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq,
         bIfbSet_eq, bCtrlDep_eq, bPickCtrlDep_eq, bAddrDep_eq, bPickAddrDep_eq,
-        bTcIb_eq, bDsbOb_eq, bTcBefore_eq]
-  rfl
+        bTcIb_eq, bDsbOb_eq, bTcBefore_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bM, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.M, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 private theorem bDob_eq : toRel (bDob v ex) = Cat.dob v ex.toCandidateExec := by
   simp [bDob, Cat.dob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
-        bAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq]
-  rfl
+        bAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bR, FinExec.bDcCvau, FinExec.bIc, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.R, CandidateExec.DcCvau, CandidateExec.Ic, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 private theorem bIntrOb_eq : toRel (bIntrOb ex) = Cat.intrOb ex.toCandidateExec := by
-  simp [bIntrOb, Cat.intrOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq, bTcIb_eq, bIicoOrderPlus_eq]
-  rfl
+  simp [bIntrOb, Cat.intrOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq, bTcIb_eq, bIicoOrderPlus_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.M]
 
 private theorem bPob_eq : toRel (bPob v ex) = Cat.pob v ex.toCandidateExec := by
   simp [bPob, Cat.pob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
-        bPickAddrDep_eq, bPickDataDep_eq, bPickCtrlDep_eq]
-  rfl
+        bPickAddrDep_eq, bPickDataDep_eq, bPickCtrlDep_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bDcCvau, FinExec.bIc, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.DcCvau, CandidateExec.Ic, FinExec.toCandidateExec]
 
 private theorem bAob_eq : toRel (bAob v ex) = Cat.aob v ex.toCandidateExec := by
-  simp [bAob, Cat.aob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bLmrs_eq]
-  rfl
+  simp [bAob, Cat.aob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bLmrs_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bR, FinExec.bA, FinExec.bQ, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.R, CandidateExec.A, CandidateExec.Q, FinExec.toCandidateExec]
 
 private theorem bBob_eq : toRel (bBob ex) = Cat.bob ex.toCandidateExec := by
   simp [bBob, Cat.bob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
-        brRan_eq, bExpRNonNoRet_eq]
-  rfl
+        brRan_eq, bExpRNonNoRet_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bR, FinExec.bA, FinExec.bQ, FinExec.bL,
+        FinExec.bImp, FinExec.bTag, FinExec.bDcCvau, FinExec.bDMBFull, FinExec.bDMBLd, FinExec.bDMBSt, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.R, CandidateExec.A, CandidateExec.Q, CandidateExec.L,
+        CandidateExec.Imp, CandidateExec.Tag, CandidateExec.DcCvau, CandidateExec.DMBFull, CandidateExec.DMBLd, CandidateExec.DMBSt, FinExec.toCandidateExec]
 
 private theorem bPoSclOb_eq : toRel (bPoSclOb v ex) = Cat.poSclOb v ex.toCandidateExec := by
-  simp [bPoSclOb, Cat.poSclOb, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bScl_eq]
-  rfl
+  simp [bPoSclOb, Cat.poSclOb, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bScl_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bDcCvau, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.DcCvau, FinExec.toCandidateExec]
 
 private theorem bLob_eq : toRel (bLob v ex) = Cat.lob v ex.toCandidateExec := by
   simp [bLob, Cat.lob, bLobStep, Cat.lobStep, brPlus_eq, brUnion_eq, brComp_eq,
@@ -987,13 +1023,14 @@ private theorem bLob_eq : toRel (bLob v ex) = Cat.lob v ex.toCandidateExec := by
 
 private theorem bLocalHwReqs_eq : toRel (bLocalHwReqs v ex) = Cat.localHwReqs v ex.toCandidateExec := by
   simp [bLocalHwReqs, Cat.localHwReqs, bPickLob, Cat.pickLob, brPlus_eq, brUnion_eq, brComp_eq,
-        brIdOn_eq, bsInter_eq, bLob_eq, bPickDep_eq]
-  rfl
+        brIdOn_eq, bsInter_eq, bLob_eq, bPickDep_eq,
+        FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.W]
 
 private theorem bExpHazOb_eq : toRel (bExpHazOb v ex) = Cat.expHazOb v ex.toCandidateExec := by
   simp [bExpHazOb, Cat.expHazOb, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
-        bSameLoc_eq, ex.bScaClass_eq, ex.bCa_eq, ex.bExtRel_eq]
-  rfl
+        bSameLoc_eq, ex.bScaClass_eq, ex.bCa_eq, ex.bExtRel_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.W, FinExec.toCandidateExec]
 
 private theorem bHwReqs_eq : toRel (bHwReqs v ex) = Cat.hwReqs v ex.toCandidateExec := by
   simp [bHwReqs, Cat.hwReqs, Cat.hazOb, brUnion_eq, bLocalHwReqs_eq, bExpHazOb_eq]
@@ -1001,30 +1038,33 @@ private theorem bHwReqs_eq : toRel (bHwReqs v ex) = Cat.hwReqs v ex.toCandidateE
 private theorem bObs_eq : toRel (bObs ex) = Cat.obs ex.toCandidateExec := by
   simp [bObs, Cat.obs, bExpObs, Cat.expObs, bTagObs, Cat.tagObs,
         brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
-        ex.bCa_eq, ex.bExtRel_eq, ex.bScaClass_eq]
-  rfl
+        ex.bCa_eq, ex.bExtRel_eq, ex.bScaClass_eq,
+        FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bR, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, CandidateExec.R, FinExec.toCandidateExec]
 
 theorem bOb_eq : toRel (bOb v ex) = Cat.ob v ex.toCandidateExec := by
   simp [bOb, Cat.ob, brPlus_eq, brUnion_eq, bHwReqs_eq, bObs_eq]
 
 theorem bPoRW_eq : toRel (bPoRW v ex) = Cat.poRW v ex.toCandidateExec := by
-  simp [bPoRW, Cat.poRW, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq]
-  rfl
+  simp [bPoRW, Cat.poRW, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 theorem bPoWM_eq : toRel (bPoWM v ex) = Cat.poWM v ex.toCandidateExec := by
-  simp [bPoWM, Cat.poWM, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq]
-  rfl
+  simp [bPoWM, Cat.poWM, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq,
+        FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
+        CandidateExec.Exp, CandidateExec.R, CandidateExec.W, CandidateExec.Imp, CandidateExec.Tag, FinExec.toCandidateExec]
 
 theorem bAtomicViolations_eq : toRel (bAtomicViolations ex) = Cat.atomicViolations ex.toCandidateExec := by
   simp [bAtomicViolations, Cat.atomicViolations, brDiff_eq, brInter_eq, brComp_eq, brIdOn_eq,
-        bsInter_eq, ex.bFr_eq, ex.bFri_eq, ex.bCoi_eq]
-  rfl
+        bsInter_eq, ex.bFr_eq, ex.bFri_eq, ex.bCoi_eq,
+        FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.W, FinExec.toCandidateExec]
 
 /-- Exact soundness and completeness of `checkConsistent` w.r.t. `Cat.Consistent`. -/
 theorem checkConsistent_iff :
     checkConsistent v ex = true ↔ Cat.Consistent v ex.toCandidateExec := by
   simp only [checkConsistent, Bool.and_eq_true, brIrrefl_iff, brEmptyRel_iff,
-             brComp_eq, bOb_eq, bPoRW_eq, bPoWM_eq, ex.bCa_eq, bAtomicViolations_eq]
+             brComp_eq, bOb_eq, bPoRW_eq, bPoWM_eq, ex.bCa_eq, bAtomicViolations_eq, FinExec.toCandidateExec]
   constructor
   · intro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
     exact ⟨h1, h2, h3, h4⟩
