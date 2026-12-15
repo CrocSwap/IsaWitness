@@ -472,4 +472,191 @@ theorem fr2Spec_refutes_P8_corrupt (s₀ : State) (abortPC : BitVec 64) :
     have hbit := congrArg (fun x : BitVec 64 => x.getLsbD 0) hgpr
     simp at hbit
 
+
+/-! ## 7. PlantGr4 Refutations (HIGH-E..J, MED-5..7) -/
+
+/-- **PlantGr4 P11 refutation (`inv := False`)**: `CT0G` is FALSE for `inv := False`
+    for ANY `step`, `pub`, `pubMem`, `retPC`. -/
+theorem ct0G_refutes_P11_invFalse (step : StepRel) (pub : List Loc)
+    (pubMem : Nat → Prop) (retPC : BitVec 64) :
+    ¬ CT0G step pub pubMem (fun _ => False) retPC := by
+  intro h
+  rcases h.1.1 with ⟨_, _, h1, _⟩
+  exact h1
+
+/-- **PlantGr4 P11 refutation (singleton secret `inv`)**: an invariant
+    collapsing the secret byte at `0x2000` to `0#8` fails `InvAdmissible`
+    (cannot be closed under `LowEq`). -/
+theorem ct0G_refutes_P11_singletonSecret (s₀ : State) (step : StepRel)
+    (retPC : BitVec 64) :
+    ¬ CT0G step [] pubAllExcept2000 (fun s => s.mem.get? 0x2000 = some 0#8) retPC := by
+  intro h
+  let s₁ : State := { s₀ with mem := s₀.mem.insert 0x2000 0#8 }
+  let s₂ : State := { s₀ with mem := s₀.mem.insert 0x2000 1#8 }
+  have hlow : LowEq ct0TestPolicy s₁ s₂ := by
+    refine ⟨rfl, ⟨(fun l hl => by cases hl), rfl, rfl⟩, fun pa hpa => ?_⟩
+    simp only [ct0TestPolicy, SecPolicy.ofLocs, pubAllExcept2000] at hpa
+    simp [s₁, s₂, Std.ExtHashMap.getElem?_insert, Ne.symm hpa]
+  have h2 : s₂.mem.get? 0x2000 = some 0#8 := h.1.2 s₁ s₂ (by simp [s₁]) hlow
+  simp [s₂] at h2
+
+/-- **PlantGr4 P12 refutation (`img := []`)**: empty `img` fails `ImageBound`
+    (and thus `CT2_R3_G` / `CT1G`) on any non-halted valid state. -/
+theorem ct2_r3_g_refutes_P12_emptyImg (step : StepRel) (pub : List Loc)
+    (pubMem : Nat → Prop) (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (regs : List MemRegion) :
+    ¬ CT2_R3_G [] step pub pubMem inv retPC pol regs := by
+  intro h
+  have hct0g := h.1.1.1.1
+  have himg := h.1.1.1.2.1
+  rcases hct0g.1.1 with ⟨s₁, _, hi₁, _⟩
+  have hnh : ¬ ReturnTo retPC s₁ := hct0g.2.1 s₁ hi₁
+  rcases (himg.2 0 s₁ s₁ [] hi₁ (RunNBeforeHalt.zero s₁)).1 hnh with ⟨_, hlu, _⟩
+  simp [lookupWord] at hlu
+
+/-- **PlantGr4 P13 refutation**: `FR0_G` has no free `outputCheckRan` Prop;
+    `stepAdv4` (which never visits `checkPC ≠ pc0`) fails `FR0_G`. -/
+theorem fr0G_refutes_P13_missingCheck (s₀ : State) :
+    ¬ FR0_G stepAdv4 (fun s => s.regs._PC = 0x1000#64)
+        0x2000#64 0x1004#64 0x1008#64 (fun _ _ => True) := by
+  intro hfr0
+  let s : State := { s₀ with regs := { s₀.regs with _PC := 0x1000#64 } }
+  let t : State := { s with regs := { s.regs with _PC := 0x1004#64 } }
+  have hr : RunToHalt stepAdv4 (ReturnTo 0x1004#64) 1 s t [gradeCycleObs s t] :=
+    RunToHalt.step (by simp [ReturnTo, s]) (by simp [stepAdv4, s, t]) (RunToHalt.done rfl)
+  rcases (hfr0.2.2.2.2.1 1 s t _ rfl hr).1 with ⟨c, hc, hpc⟩
+  rcases List.mem_singleton.mp hc with rfl
+  simp [gradeCycleObs, s] at hpc
+
+/-- **PlantGr4 P14 refutation (unguarded `BR x0`)**: `0xd61f0000#32` without
+    `SB` at `a + 4` fails `CT_S0_G` for EVERY `cfg`, `entryPC`, `inv`. -/
+theorem ctS0G_refutes_P14_unguarded_br (cfg : GradeConfig) (entryPC : BitVec 64)
+    (inv : State → Prop) :
+    ¬ CT_S0_G cfg [(0x1000#64, 0xd61f0000#32)] entryPC inv := by
+  intro h
+  have hsls := h.2.2.2.1
+  simp [checkSlsAtAddr, isSlsTransfer, lookupWord] at hsls
+
+/-- **PlantGr4 P14 refutation (unguarded `CBZ x0, +8`)**: `0xb4000040#32`
+    without `SB` at `a + 4` and target fails `CT_S0_G` for EVERY `cfg`. -/
+theorem ctS0G_refutes_P14_unguarded_cbz (cfg : GradeConfig) (entryPC : BitVec 64)
+    (inv : State → Prop) :
+    ¬ CT_S0_G cfg [(0x1000#64, 0xb4000040#32)] entryPC inv := by
+  intro h
+  have hv1 := h.2.2.2.2.1
+  simp [checkSpectreV1AtAddr, condBranchTarget, lookupWord] at hv1
+
+/-- **HIGH-J refutation (SSBS=1 at runtime)**: even with `cfg.ssbs = true`,
+    a valid state with `PSTATE.SSBS = 1#1` fails `CT_S0_G`. -/
+theorem ctS0G_refutes_P14_ssbs_on (s₀ : State) (cfg : GradeConfig)
+    (img : CodeImage) (entryPC : BitVec 64) :
+    let s : State := { s₀ with regs := { s₀.regs with
+        PSTATE := { s₀.regs.PSTATE with SSBS := 1#1 } } }
+    ¬ CT_S0_G cfg img entryPC (fun x => x = s) := by
+  intro s h
+  have hssbs := h.2.2.2.2.2.2.2 s rfl
+  simp [s] at hssbs
+
+/-- **Self-attack refutation**: `CT_S0_G` rejects `img := []` and `inv := False`. -/
+theorem ctS0G_refutes_emptyImg (cfg : GradeConfig) (entryPC : BitVec 64)
+    (inv : State → Prop) : ¬ CT_S0_G cfg [] entryPC inv :=
+  fun h => h.2.1 rfl
+
+theorem ctS0G_refutes_invFalse (cfg : GradeConfig) (img : CodeImage)
+    (entryPC : BitVec 64) : ¬ CT_S0_G cfg img entryPC (fun _ => False) := by
+  intro h; rcases h.2.2.1 with ⟨_, hf⟩; exact hf
+
+/-- **PlantGr4 P15 refutation (SME FMOPA `0x80800000`)**: `isSveSmeWordV2`
+    classifies SME data-processing `0x80800000#32` as `true`. -/
+theorem isSveSmeWordV2_catches_P15_fmopa :
+    isSveSmeWordV2 0x80800000#32 = true := by
+  simp [isSveSmeWordV2]
+
+/-- **MED-5 refutation**: `declSecretOutRegs := allGprLocs` violates
+    `ResiduePolicy.WellFormed` (e.g. `x19` is not in `abiReturnRegLocs`). -/
+theorem residuePolicy_refutes_allGpr_declSecret (regs : List MemRegion) :
+    ¬ ResiduePolicy.WellFormed
+        { pubArgRegs := [], unchangedOutRegs := []
+        , declSecretOutRegs := allGprLocs, declSecretOutMem := fun _ => False }
+        regs := by
+  intro h
+  have h19 : Loc.gpr ⟨19, by decide⟩ ∈ allGprLocs := by
+    simp [allGprLocs]
+  have hin := h.1 (Loc.gpr ⟨19, by decide⟩) h19
+  simp [abiReturnRegLocs] at hin; omega
+
+/-- **HIGH-H refutation**: empty outputs (`outLocs := []`, `outMem := []`)
+    violate `FR2_G`. -/
+theorem fr2G_refutes_empty_outputs (step : StepRel) (inv : State → Prop)
+    (retPC abortPC : BitVec 64) :
+    ¬ FR2_G step inv retPC abortPC [] [] := by
+  intro h
+  rcases h.2.2.1 with h1 | h2
+  · exact h1 rfl
+  · exact h2 rfl
+
+
+/-- **Self-attack refutation**: `pubMem := True` (empty secret set) fails `CT0G`. -/
+theorem ct0G_refutes_pubMemTrue (step : StepRel) (pub : List Loc)
+    (inv : State → Prop) (retPC : BitVec 64) :
+    ¬ CT0G step pub (fun _ => True) inv retPC := by
+  intro h
+  rcases h.1.1 with ⟨_, _, _, _, _, pa, hnp, _⟩
+  exact hnp trivial
+
+/-- **Self-attack refutation**: `step := False` (unreachable return) fails
+    `FR0_G` and `FR2_G` for ANY `inv`, `checkPC`, `retPC`, `abortPC`. -/
+theorem fr0G_refutes_stepFalse (inv : State → Prop)
+    (checkPC retPC abortPC : BitVec 64) (spec : State → State → Prop)
+    (hstart : ∀ s, inv s → ¬ ReturnTo retPC s) :
+    ¬ FR0_G (fun _ _ => False) inv checkPC retPC abortPC spec := by
+  intro h
+  rcases h.1 with ⟨n, s, t, obs, hi, hr⟩
+  cases hr with
+  | done hh => exact hstart s hi hh
+  | step _ hs _ => exact hs
+
+theorem fr2G_refutes_stepFalse (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion)
+    (hstart : ∀ s, inv s → ¬ ReturnTo retPC s) :
+    ¬ FR2_G (fun _ _ => False) inv retPC abortPC outLocs outMem := by
+  intro h
+  rcases h.1 with ⟨n, s, t, obs, hi, hr⟩
+  cases hr with
+  | done hh => exact hstart s hi hh
+  | step _ hs _ => exact hs
+
+/-- **Self-attack refutation**: `declSecretOutMem := True` violates
+    `ResiduePolicy.WellFormed` for ANY finite `outRegions : List MemRegion`. -/
+theorem residuePolicy_refutes_declSecretMemTrue (outRegions : List MemRegion) :
+    ¬ ResiduePolicy.WellFormed
+        { pubArgRegs := [], unchangedOutRegs := []
+        , declSecretOutRegs := [], declSecretOutMem := fun _ => True }
+        outRegions := by
+  intro h
+  let bound : Nat := outRegions.foldl (fun acc r => acc + r.base + r.size) 0 + 1
+  have hin : inMemRegions outRegions bound := (h.2.2 bound).mp trivial
+  rcases hin with ⟨r, hr, _, hlt⟩
+  have hle : ∀ (rs : List MemRegion) (acc : Nat),
+      r ∈ rs → r.base + r.size ≤ rs.foldl (fun a x => a + x.base + x.size) acc := by
+    intro rs
+    induction rs with
+    | nil => intro _ hm; cases hm
+    | cons x xs ih =>
+      intro acc hm
+      simp only [List.foldl_cons]
+      rcases List.mem_cons.mp hm with rfl | htl
+      · have hmono : ∀ (ys : List MemRegion) (a : Nat),
+            a ≤ ys.foldl (fun b y => b + y.base + y.size) a := by
+          intro ys
+          induction ys with
+          | nil => intro a; exact Nat.le_refl a
+          | cons y ys' ihy =>
+            intro a; simp only [List.foldl_cons]
+            exact Nat.le_trans (by omega) (ihy _)
+        exact Nat.le_trans (by omega) (hmono xs _)
+      · exact ih _ htl
+  have hb := hle outRegions 0 hr
+  omega
+
 end IsaWitness.Std.Grades.Witnesses

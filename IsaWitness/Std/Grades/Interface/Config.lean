@@ -29,4 +29,19 @@ def GradeConfig.Admissible (cfg : GradeConfig) : Prop :=
   (cfg.csv3 = true → cfg.csv2 = true) ∧
   IsaWitness.Std.MemModel.Variant.Admissible cfg.memConfig.variant
 
+
+/-! ## MED-9 Field Semantics Notice (Additive)
+
+Every boolean field in `GradeConfig` records **hardware feature implementation**
+in silicon (as evidenced in the chip's L2 ledger), NOT whether per-process OS
+opt-in or user-to-user software mitigations are active:
+* `dit`: `FEAT_DIT` implemented (runtime `PSTATE.DIT = 1` checked by `CT1G`).
+* `sb`: `FEAT_SB` implemented (`SB` barrier available).
+* `ssbs`: `FEAT_SSBS` implemented (does NOT alone discharge `v4_ssb`; runtime
+  `PSTATE.SSBS = 0#1` is required by `CT_S0_G`).
+* `csv2`: `FEAT_CSV2` implemented (does NOT alone discharge `v2_bhb`; explicit
+  BHB mitigation / `CLAIM_CONDITION` is required by `CT_S0_G`).
+* `csv3`, `bti`, `pac`: `FEAT_CSV3`, `FEAT_BTI`, `FEAT_PAuth` implemented.
+-/
+
 end IsaWitness.Std.Grades

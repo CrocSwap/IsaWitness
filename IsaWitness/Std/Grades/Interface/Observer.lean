@@ -146,4 +146,16 @@ inductive RunToHalt (step : StepRel) (halt : State → Prop) :
       ¬ halt s → step s m → RunToHalt step halt n m t obs →
       RunToHalt step halt (n + 1) s t (gradeCycleObs s m :: obs)
 
+
+/-! ## HIGH-F Addition: Memory-Bound Instruction Word Reader -/
+
+/-- Read a 32-bit little-endian instruction word from physical memory `mem`
+    at byte address `pa`. -/
+def readWord32 (mem : Std.ExtHashMap Nat (BitVec 8)) (pa : Nat) : Option (BitVec 32) :=
+  match mem.get? pa, mem.get? (pa + 1), mem.get? (pa + 2), mem.get? (pa + 3) with
+  | some b0, some b1, some b2, some b3 =>
+    some (b3.zeroExtend 32 <<< 24 ||| b2.zeroExtend 32 <<< 16 |||
+          b1.zeroExtend 32 <<< 8  ||| b0.zeroExtend 32)
+  | _, _, _, _ => none
+
 end IsaWitness.Std.Grades

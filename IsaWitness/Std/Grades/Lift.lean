@@ -445,4 +445,30 @@ theorem fr1_spec_implies_fr0 {step inv retPC abortPC ran acc ki rc sp}
     (h : FR1_Spec step inv retPC abortPC ran acc ki rc sp) :
     FR0_Spec step inv retPC abortPC ran acc sp := h.1
 
+
+/-- **Canonical policy-updating lift (HIGH-E + MED-1 + MED-4 + MED-6)**:
+    `InvAdmissible` + `∀ s, inv s → ¬ ReturnTo retPC s` + `TwoRunStepFullP`
+    sequence implies `CT0G`. -/
+theorem ct0G_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv : State → Prop} (retPC : BitVec 64)
+    (hinv : InvAdmissible (SecPolicy.ofLocs (pubs 0) (pubMems 0)) inv)
+    (hstart : ∀ s : State, inv s → ¬ ReturnTo retPC s)
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv) :
+    CT0G step (pubs 0) (pubMems 0) inv retPC :=
+  ⟨hinv, ct0Return_of_twoRunStepFullP_seq retPC hstart hstep⟩
+
+theorem ct1G_implies_ct0G {cfg img win step pub pubMem inv retPC}
+    (h : CT1G cfg img win step pub pubMem inv retPC) :
+    CT0G step pub pubMem inv retPC := h.2.2.1
+
+theorem ct2_r4_g_implies_r0 {img step pub pubMem inv retPC pol regs}
+    (h : CT2_R4_G img step pub pubMem inv retPC pol regs) :
+    CT2_R0_G img step pub pubMem inv retPC pol regs := h.1.1.1.1
+
+theorem fr1_g_implies_fr0 {step inv c1 c2 retPC abortPC sp}
+    (h : FR1_G step inv c1 c2 retPC abortPC sp) :
+    FR0_G step inv c1 retPC abortPC sp := h.1
+
 end IsaWitness.Std.Grades
