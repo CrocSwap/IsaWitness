@@ -289,4 +289,187 @@ theorem fr2_fail_witness (s₀ : State) :
   · exact hab
   · exact pc_ne_add4_all s₀.regs._PC heq
 
+
+/-! ## 6. Canonical Pinned-Spec Witnesses & PlantGr3 Refutations (LOW-3) -/
+
+/-- **PlantGr3 P10 / MED-1 refutation**: `stepLeaky` fails `CT0Return` for
+    EVERY `retPC : BitVec 64` (whether `s₀.regs._PC = retPC` or not). -/
+theorem ct0Return_leaky_fails_all_retPC (s₀ : State) (retPC : BitVec 64) :
+    ¬ CT0Return stepLeaky [] pubAllExcept2000 (fun _ => True) retPC := by
+  intro hct
+  by_cases hret : s₀.regs._PC = retPC
+  · exact hct.1 s₀ trivial hret
+  · let s₁ : State := { s₀ with mem := s₀.mem.insert 0x2000 0#8 }
+    let s₂ : State := { s₀ with mem := s₀.mem.insert 0x2000 1#8 }
+    let t₁ : State := { s₁ with regs := { s₁.regs with _PC := s₁.regs._PC + 4#64 } }
+    let t₂ : State := { s₂ with regs := { s₂.regs with _PC := s₂.regs._PC + 8#64 } }
+    have hlow : LowEq ct0TestPolicy s₁ s₂ := by
+      refine ⟨rfl, ⟨(fun l hl => by cases hl), rfl, rfl⟩, fun pa hpa => ?_⟩
+      simp only [ct0TestPolicy, SecPolicy.ofLocs, pubAllExcept2000] at hpa
+      simp [s₁, s₂, Std.ExtHashMap.getElem?_insert, Ne.symm hpa]
+    have hr₁ : RunNBeforeHalt stepLeaky (ReturnTo retPC) 1 s₁ t₁ [gradeCycleObs s₁ t₁] :=
+      RunNBeforeHalt.succ hret (by simp [stepLeaky, s₁, t₁]) (RunNBeforeHalt.zero t₁)
+    have hr₂ : RunNBeforeHalt stepLeaky (ReturnTo retPC) 1 s₂ t₂ [gradeCycleObs s₂ t₂] :=
+      RunNBeforeHalt.succ hret (by simp [stepLeaky, s₂, t₂]) (RunNBeforeHalt.zero t₂)
+    have hpc := (hct.2.2.2 1 s₁ s₂ t₁ t₂ _ _ trivial trivial hlow hr₁ hr₂).2.1
+    have h1 := congrArg BitVec.toNat hpc
+    simp [t₁, t₂, s₁, s₂, BitVec.toNat_add] at h1
+    omega
+
+/-- **PlantGr3 P5 refutation**: `stepLeaky` fails `CT2_R4_Spec` for EVERY
+    `img`, `retPC`, and `pol`. -/
+theorem ct2_r4_spec_refutes_P5_leaky (s₀ : State)
+    (img : List (BitVec 64 × BitVec 32)) (retPC : BitVec 64) (pol : ResiduePolicy) :
+    ¬ CT2_R4_Spec img stepLeaky [] pubAllExcept2000 (fun _ => True) retPC pol :=
+  fun h => ct0Return_leaky_fails_all_retPC s₀ retPC (ct2_r4_spec_implies_r0 h).1
+
+/-- **PlantGr3 P6 refutation**: `stepLeaky` fails `CT1Spec` for EVERY `cfg`,
+    `img`, `win`, and `retPC`. -/
+theorem ct1Spec_refutes_P6_leaky (s₀ : State) (cfg : GradeConfig)
+    (img : List (BitVec 64 × BitVec 32)) (win : PCWindow) (retPC : BitVec 64) :
+    ¬ CT1Spec cfg img win stepLeaky [] pubAllExcept2000 (fun _ => True) retPC :=
+  fun h => ct0Return_leaky_fails_all_retPC s₀ retPC (ct1Spec_implies_ct0Return h)
+
+/-- **PlantGr3 P6b refutation (DIT=0)**: a state with `PSTATE.DIT = 0#1`
+    inside `win` fails `CT1Spec` even on clean `stepAdv4`. -/
+theorem ct1Spec_refutes_P6b_dit_off (s₀ : State) (cfg : GradeConfig)
+    (img : List (BitVec 64 × BitVec 32)) :
+    let s : State := { s₀ with regs := { s₀.regs with
+        _PC := 0x1000#64, PSTATE := { s₀.regs.PSTATE with DIT := 0#1 } } }
+    ¬ CT1Spec cfg img (0x1000#64, 0x1008#64) stepAdv4 [] pubAllExcept2000
+        (fun x => x = s) 0x1004#64 := by
+  intro s hct1
+  have hnh : ¬ ReturnTo 0x1004#64 s := by
+    simp [ReturnTo, s]
+  rcases hct1.2.2.2 0 s s [] rfl (RunNBeforeHalt.zero s) hnh with
+    ⟨_, _, _, hwin, _⟩
+  have hin : inPCWindow (0x1000#64, 0x1008#64) s := by
+    simp [inPCWindow, s]
+  have hdit := (hwin hin).1
+  simp [ditActiveConcrete, s] at hdit
+
+/-- **PlantGr3 P6b refutation (UDIV in DIT window)**: `UDIV x0, x1, x2`
+    (`0x9ac20820#32`) at `0x1000` fails `CT1Spec` even with `PSTATE.DIT = 1#1`. -/
+theorem ct1Spec_refutes_P6b_udiv (s₀ : State) (cfg : GradeConfig) :
+    let s : State := { s₀ with regs := { s₀.regs with
+        _PC := 0x1000#64, PSTATE := { s₀.regs.PSTATE with DIT := 1#1 } } }
+    ¬ CT1Spec cfg [(0x1000#64, 0x9ac20820#32)] (0x1000#64, 0x1008#64)
+        stepAdv4 [] pubAllExcept2000 (fun x => x = s) 0x1004#64 := by
+  intro s hct1
+  have hnh : ¬ ReturnTo 0x1004#64 s := by
+    simp [ReturnTo, s]
+  rcases hct1.2.2.2 0 s s [] rfl (RunNBeforeHalt.zero s) hnh with
+    ⟨w, hlu, _, hwin, _⟩
+  have hw : w = 0x9ac20820#32 := by
+    simp [lookupWord, s] at hlu
+    exact hlu.symm
+  subst hw
+  have hin : inPCWindow (0x1000#64, 0x1008#64) s := by
+    simp [inPCWindow, s]
+  have hdit := (hwin hin).2
+  simp [isDitWord, isSveSmeWord] at hdit
+
+/-- **Canonical CT-S0 pass witness**: `RET; SB` under `sampleGradeCfg`
+    discharges ALL 4 `SpecVariant`s (`spectreV1`, `spectreV2`, `ssb`, `sls`). -/
+theorem ctS0Spec_pass_clean :
+    CT_S0_Spec sampleGradeCfg [(0x1000#64, 0xd65f03c0#32), (0x1004#64, 0xd50330ff#32)] := by
+  refine ⟨sampleGradeCfg_admissible, fun v => ?_⟩
+  cases v
+  · left; simp [pinnedSpecCheck, checkSpectreV1Pinned]
+  · right; rfl
+  · right; rfl
+  · left; simp [pinnedSpecCheck, checkSlsPinned]
+
+/-- **PlantGr3 P7 refutation (bare RET)**: fails `CT_S0_Spec` for EVERY
+    `cfg : GradeConfig` (empty check list is unexpressible). -/
+theorem ctS0Spec_refutes_P7_bare_ret (cfg : GradeConfig) :
+    ¬ CT_S0_Spec cfg [(0x1000#64, 0xd65f03c0#32)] := by
+  intro h
+  rcases h.2 .sls with h1 | h2
+  · simp [pinnedSpecCheck, checkSlsPinned] at h1
+  · simp [hwSpecBacked] at h2
+
+/-- **MED-3 / CT-S0 hardware backing refutation**: `csv2 = false` fails
+    `CT_S0_Spec` for EVERY `img`. -/
+theorem ctS0Spec_refutes_no_csv2 (cfg : GradeConfig) (hno : cfg.csv2 = false)
+    (img : CodeImage) : ¬ CT_S0_Spec cfg img := by
+  intro h
+  rcases h.2 .v2_bhb with h1 | h2
+  · simp [pinnedSpecCheck] at h1
+  · simp [hwSpecBacked, hno] at h2
+
+/-- **PlantGr3 P9 refutation**: `outputCheckAccepted := False` makes `FR0_Spec`
+    FALSE (not vacuous!) whenever a return run exists. -/
+theorem fr0Spec_refutes_P9_false_accept (s₀ : State) (abortPC : BitVec 64)
+    (spec : State → State → Prop) :
+    ¬ FR0_Spec stepAdv4 (fun _ => True) (s₀.regs._PC + 4#64) abortPC
+        (fun _ _ => True) (fun _ _ => False) spec := by
+  intro hfr0
+  let t₀ : State := { s₀ with regs := { s₀.regs with _PC := s₀.regs._PC + 4#64 } }
+  have hr : RunToHalt stepAdv4 (ReturnTo (s₀.regs._PC + 4#64)) 1 s₀ t₀
+      [gradeCycleObs s₀ t₀] :=
+    RunToHalt.step (pc_ne_add4_all s₀.regs._PC) rfl (RunToHalt.done rfl)
+  exact (hfr0.2 1 s₀ t₀ _ trivial hr).2.1
+
+/-- **Canonical FR2_Spec pass witness** (empty `outLocs`, `abortPC ≠ retPC`):
+    `stepAdv4` reaches `retPC` on any 1-fault schedule. -/
+theorem fr2Spec_pass_clean (pc0 : BitVec 64) :
+    FR2_Spec stepAdv4 (fun s => s.regs._PC = pc0) (pc0 + 4#64) (pc0 + 8#64) [] := by
+  refine ⟨by
+      intro h; have h1 := congrArg BitVec.toNat h
+      simp [BitVec.toNat_add] at h1; omega,
+    fun sched n s t₀ t obs hs hr₀ hfr => ?_⟩
+  right
+  refine ⟨?_, fun l hl => by cases hl⟩
+  rcases sched with ⟨evs, _⟩
+  cases hr₀ with
+  | done hh =>
+    exact False.elim (pc_ne_add4_all pc0 (hs.symm.trans hh))
+  | step _ hstep hr₁ =>
+    cases hstep
+    cases hr₁ with
+    | done _ =>
+      cases hfr with
+      | normal hs' hr' =>
+        cases hs'; cases hr'
+        simp [ReturnTo, hs]
+      | @fault ev _ _ _ _ _ _ _ hf hr' =>
+        cases hr'
+        cases ev with
+        | mk _ k =>
+          cases k with
+          | skipInsn => cases hf; simp [ReturnTo, hs]
+          | regBitFlip _ _ => cases hf; simp [ReturnTo, hs]
+          | flagFlip _ => cases hf; simp [ReturnTo, hs]
+          | memBitFlip _ _ => cases hf; simp [ReturnTo, hs]
+          | branchInvert => cases hf; simp [ReturnTo, hs]
+    | step hnh _ _ => exact False.elim (hnh (by simp [ReturnTo, hs]))
+
+/-- **PlantGr3 P8 refutation**: `aborted := True` is unexpressible in `FR2_Spec`,
+    and a single `FaultKind.corruptReg` on `x0` at cycle 0 refutes `FR2_Spec`
+    with `outLocs := [.gpr ⟨0, _⟩]` for EVERY `abortPC ≠ pc0 + 4`. -/
+theorem fr2Spec_refutes_P8_corrupt (s₀ : State) (abortPC : BitVec 64) :
+    ¬ FR2_Spec stepAdv4 (fun s => s.regs._PC = s₀.regs._PC)
+        (s₀.regs._PC + 4#64) abortPC [.gpr ⟨0, by decide⟩] := by
+  intro ⟨hne, hfr2⟩
+  let t₀ : State := { s₀ with regs := { s₀.regs with _PC := s₀.regs._PC + 4#64 } }
+  let badVal : BitVec 64 := s₀.regs.gpr[0] ^^^ (1#64 <<< 0)
+  let t : State := { s₀ with regs := { s₀.regs with
+      _PC := s₀.regs._PC + 4#64
+    , gpr := s₀.regs.gpr.set 0 badVal } }
+  have hr₀ : RunToHalt stepAdv4 (ReturnTo (s₀.regs._PC + 4#64)) 1 s₀ t₀
+      [gradeCycleObs s₀ t₀] :=
+    RunToHalt.step (pc_ne_add4_all s₀.regs._PC) rfl (RunToHalt.done rfl)
+  let sched : FaultSchedule 1 := ⟨[⟨0, .regBitFlip ⟨0, by decide⟩ ⟨0, by decide⟩⟩], Nat.le_refl 1⟩
+  have hf : faultKindStep (.regBitFlip ⟨0, by decide⟩ ⟨0, by decide⟩) s₀ t := rfl
+  have hfr : FaultedRunAt stepAdv4 sched.events 0 1 s₀ t :=
+    FaultedRunAt.fault rfl hf (FaultedRunAt.zero 1 t)
+  rcases hfr2 sched 1 s₀ t₀ t _ rfl hr₀ hfr with hab | ⟨_, hag⟩
+  · exact hne hab
+  · have h0 := hag (.gpr ⟨0, by decide⟩) (List.mem_singleton_self _)
+    have hgpr := congrArg (fun r => r.gpr[0]) h0
+    simp [Loc.copy, t, t₀, badVal] at hgpr
+    have hbit := congrArg (fun x : BitVec 64 => x.getLsbD 0) hgpr
+    simp at hbit
+
 end IsaWitness.Std.Grades.Witnesses

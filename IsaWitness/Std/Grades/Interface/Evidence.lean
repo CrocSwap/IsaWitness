@@ -44,4 +44,16 @@ def CT_P {Obs : Type} (M : PhysLeakModel Obs) (step : StepRel)
   ∀ s₁ s₂ t₁ t₂, inv s₁ → inv s₂ → LowEq (SecPolicy.ofLocs pub pubMem) s₁ s₂ →
     step s₁ t₁ → step s₂ t₂ → M.stepLeak s₁ t₁ = M.stepLeak s₂ t₂
 
+
+/-! ## MED-4 & LOW-1 Scope Notices (Additive)
+
+* **MED-4 (research/on-demand interface)**: `CT_P` / `PhysLeakModel` above is a
+  research / on-demand interface only (arbitrary `Obs` and `stepLeak` are
+  unconstrained) and CANNOT appear in a release security-grade claim.
+* **LOW-1 (`CT_T_Admissible`)**: `CT_T_Admissible` checks only sample count and
+  Welch `|t|` threshold (it does not validate `ditEnabled`, `cpuMask`, or
+  SHA-256 hash formats); per `security-grades-approved.md`, `CT-T` is empirical
+  evidence only and is never claimed as a Lean theorem.
+-/
+
 end IsaWitness.Std.Grades
