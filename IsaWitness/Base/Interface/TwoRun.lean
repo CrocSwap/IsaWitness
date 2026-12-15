@@ -1,0 +1,64 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Base.Interface.FormSchema
+
+@[expose] public noncomputable section
+
+/-!
+# `IsaWitness.Base.Interface.TwoRun`: two-run relations over effect programs (D1634)
+
+Definitions only. Two states are low-equivalent under a labelling `Lab` when they agree on its
+public register locations, on its public physical bytes and on the draw state (`choiceState`,
+`choiceOcc`). A pair of computations is related (`PairAt`, `PairM`) when, from low-equivalent
+states, both succeed or both fail with the same error, both append event lists that are equal after
+an event projection `er` (instantiated with the observer's write-value erasure), and the end states
+are low-equivalent under the output labelling. The two computations may differ: after a read of a
+secret value, the two runs continue with different values. Labels change along a program: a load
+of a secret value removes its destination from the public locations.
+-/
+
+namespace IsaWitness.Std.TwoRun
+open IsaWitness.ModelIface.Model IsaWitness.Std
+set_option autoImplicit false
+
+/-- A labelling: the public register locations and the public physical bytes. -/
+structure Lab where
+  pub : List Loc
+  pubMem : Nat → Prop
+
+/-- Low equivalence under `L`. The draw state is always public: the runs draw the same values. -/
+def Low (L : Lab) (s s' : State) : Prop :=
+  Agree L.pub s.regs s'.regs ∧ s.choiceState = s'.choiceState ∧ s.choiceOcc = s'.choiceOcc ∧
+    ∀ pa, L.pubMem pa → s.mem.get? pa = s'.mem.get? pa
+
+/-- `L` is at least as strong as `L'`. -/
+def Lab.Le (L L' : Lab) : Prop := ∀ s s' : State, Low L s s' → Low L' s s'
+
+/-- The runs `s → t` and `s' → t'` appended event lists that are equal after `er`. -/
+def SameObs (er : Event → Event) (s t s' t' : State) : Prop :=
+  ∃ es es', t.events.toList = s.events.toList ++ es ∧ t'.events.toList = s'.events.toList ++ es' ∧
+    es.map er = es'.map er
+
+/-- Related results: both normal with related values, or both the same error; the end states
+are low-equivalent (`L'` on a normal end, `Le` on an error). -/
+def ResRel {ε α β : Type} (er : Event → Event) (Le L' : Lab) (V : α → β → Prop) (s s' : State) :
+    EStateM.Result ε State α → EStateM.Result ε State β → Prop
+  | .ok a t, .ok b t' => V a b ∧ SameObs er s t s' t' ∧ Low L' t t'
+  | .error e t, .error e' t' => e = e' ∧ SameObs er s t s' t' ∧ Low Le t t'
+  | _, _ => False
+
+/-- The computations are related from the states `s` and `s'`. -/
+def PairAt {ε α β : Type} (er : Event → Event) (Le L' : Lab) (V : α → β → Prop)
+    (m : EStateM ε State α) (m' : EStateM ε State β) (s s' : State) : Prop :=
+  ResRel er Le L' V s s' (m s) (m' s')
+
+/-- The computations are related from every pair of `L`-low-equivalent states. -/
+def PairM {ε α β : Type} (er : Event → Event) (L Le L' : Lab) (V : α → β → Prop)
+    (m : EStateM ε State α) (m' : EStateM ε State β) : Prop :=
+  ∀ s s', Low L s s' → PairAt er Le L' V m m' s s'
+
+/-- Two effect programs are related (a two-run rule for a program). -/
+def ProgPair (er : Event → Event) (L Le L' : Lab) (p q : Prog) : Prop :=
+  PairM er L Le L' (fun _ _ => True) p.run q.run
+
+end IsaWitness.Std.TwoRun
