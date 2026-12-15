@@ -3,6 +3,7 @@ module
 public import IsaWitness.Std.MemModel.Litmus
 public import IsaWitness.Std.MemModel.Runner
 public import IsaWitness.Std.MemModel.Theorems
+public import IsaWitness.Std.MemModel.SinglePE
 
 /-!
 # Public Export Root for `IsaWitness.Std.MemModel` (D1589 AX-model)
