@@ -65,8 +65,10 @@ theorem b_twoRunBr (hR : ∀ l ∈ Forms.Branch.B.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.B.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_b_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (quiet_B (fun _ h => h))) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_b_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (quiet_B (fun _ h => h)))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 /-- BCond: `quietForm_twoRunFull` at `Forms.Branch.BCond`. -/
 theorem bcond_twoRunBr (hR : ∀ l ∈ Forms.Branch.BCond.data.reads, l ∈ pub)
@@ -76,8 +78,10 @@ theorem bcond_twoRunBr (hR : ∀ l ∈ Forms.Branch.BCond.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.BCond.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_bcond_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (quiet_BCond (fun _ h => h))) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_bcond_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (quiet_BCond (fun _ h => h)))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 /-- CBZ: `quietForm_twoRunFull` at `Forms.Branch.CBZ`. -/
 theorem cbz_twoRunBr (hR : ∀ l ∈ Forms.Branch.CBZ.data.reads, l ∈ pub)
@@ -87,8 +91,10 @@ theorem cbz_twoRunBr (hR : ∀ l ∈ Forms.Branch.CBZ.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.CBZ.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_cbz_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (fun x => quiet_Compare (fun _ h => h) _ _ _ _)) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_cbz_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (fun _ => quiet_Compare (fun _ h => h) _ _ _ _))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 /-- CBNZ: `quietForm_twoRunFull` at `Forms.Branch.CBNZ`. -/
 theorem cbnz_twoRunBr (hR : ∀ l ∈ Forms.Branch.CBNZ.data.reads, l ∈ pub)
@@ -98,8 +104,10 @@ theorem cbnz_twoRunBr (hR : ∀ l ∈ Forms.Branch.CBNZ.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.CBNZ.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_cbnz_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (fun x => quiet_Compare (fun _ h => h) _ _ _ _)) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_cbnz_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (fun _ => quiet_Compare (fun _ h => h) _ _ _ _))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 /-- TBZ: `quietForm_twoRunFull` at `Forms.Branch.TBZ`. -/
 theorem tbz_twoRunBr (hR : ∀ l ∈ Forms.Branch.TBZ.data.reads, l ∈ pub)
@@ -109,8 +117,10 @@ theorem tbz_twoRunBr (hR : ∀ l ∈ Forms.Branch.TBZ.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.TBZ.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_tbz_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (fun x => quiet_BitTest (fun _ h => h) _ _ _ _ _)) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_tbz_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (fun _ => quiet_BitTest (fun _ h => h) _ _ _ _ _))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 /-- TBNZ: `quietForm_twoRunFull` at `Forms.Branch.TBNZ`. -/
 theorem tbnz_twoRunBr (hR : ∀ l ∈ Forms.Branch.TBNZ.data.reads, l ∈ pub)
@@ -120,7 +130,9 @@ theorem tbnz_twoRunBr (hR : ∀ l ∈ Forms.Branch.TBNZ.data.reads, l ∈ pub)
         (__DecodeA64 (real := real) pc (Forms.Branch.TBNZ.data.encode x) : SailM Unit) s =
           .ok () t)
       pub pubMem pub pubMem (fun s => BrInv s.regs) :=
-  quietForm_twoRunFull _ _ rfl rfl step_tbnz_data (by decide) (by decide) pub pubMem hpc hvl hR
-    (quiet_btiCases (fun _ h => h) _ _ _ (fun x => quiet_BitTest (fun _ h => h) _ _ _ _ _)) (btiCases_ctx _ _ _ hf) hready real x pc
+  quietForm_twoRunFull _ _ rfl rfl
+    step_tbnz_data (by decide) (by decide) pub pubMem hpc hvl hR
+    (quiet_btiCases (fun _ h => h) _ _ _ (fun _ => quiet_BitTest (fun _ h => h) _ _ _ _ _))
+    (btiCases_ctx _ _ _ hf) hready real x pc
 
 end IsaWitness.Release.Export.TwoRunBranchBr
