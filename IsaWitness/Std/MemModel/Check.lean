@@ -1,0 +1,1049 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+import IsaWitness.Std.MemModel.Cat.AArch64
+
+/-!
+# Decidable Boolean Checker and Soundness/Completeness Proof (M4)
+
+Computable checker `checkConsistent : Variant -> FinExec n -> Bool` over finite
+candidate executions `FinExec n`, with exact reflection theorem:
+
+  `checkConsistent_iff : checkConsistent v ex = true ↔ Cat.Consistent v ex.toCandidateExec`
+
+Uses `decide` (never `native_decide`), zero `sorry`, no Mathlib, standard axioms only.
+Memoized `Fin n × Fin n` tables keep transitive closure `brPlus` polynomial in `n`
+both in Lean kernel reduction (`decide`) and executable evaluation (V1/V2).
+-/
+namespace IsaWitness.Std.MemModel
+
+set_option autoImplicit false
+
+/-! ## Finite Boolean sets and relations on `Fin n` -/
+
+abbrev BSet (n : Nat) := Fin n → Bool
+abbrev BRel (n : Nat) := Fin n → Fin n → Bool
+
+def toESet {n : Nat} (S : BSet n) : ESet (Fin n) := fun i => S i = true
+def toRel {n : Nat} (r : BRel n) : Rel (Fin n) := fun i j => r i j = true
+
+/-- Memoize a `BSet n` into an `Array Bool` of length `n`. -/
+def tabSet {n : Nat} (S : BSet n) : BSet n :=
+  let a := Array.ofFn S
+  fun i => a[i.val]'(by simp [a])
+
+theorem tabSet_eq {n : Nat} (S : BSet n) (i : Fin n) : tabSet S i = S i := by
+  simp [tabSet]
+
+/-- Memoize a `BRel n` into an `Array (Array Bool)` of shape `n × n`. -/
+def tabRel {n : Nat} (r : BRel n) : BRel n :=
+  let a := Array.ofFn (fun i : Fin n => Array.ofFn (fun j : Fin n => r i j))
+  fun i j => (a[i.val]'(by simp [a]))[j.val]'(by simp [a])
+
+theorem tabRel_eq {n : Nat} (r : BRel n) (i j : Fin n) : tabRel r i j = r i j := by
+  simp [tabRel]
+
+def finAny {n : Nat} (p : Fin n → Bool) : Bool := (List.finRange n).any p
+def finAll {n : Nat} (p : Fin n → Bool) : Bool := (List.finRange n).all p
+
+theorem finAny_eq_true {n : Nat} (p : Fin n → Bool) :
+    finAny p = true ↔ ∃ i : Fin n, p i = true := by
+  simp [finAny, List.mem_finRange]
+
+theorem finAll_eq_true {n : Nat} (p : Fin n → Bool) :
+    finAll p = true ↔ ∀ i : Fin n, p i = true := by
+  simp [finAll, List.mem_finRange]
+
+/-! ## Boolean set & relation combinators -/
+
+def bsEmpty {n : Nat} : BSet n := fun _ => false
+def bsInter {n : Nat} (A B : BSet n) : BSet n := fun i => A i && B i
+def bsUnion {n : Nat} (A B : BSet n) : BSet n := fun i => A i || B i
+def bsDiff {n : Nat} (A B : BSet n) : BSet n := fun i => A i && !B i
+def bsCompl {n : Nat} (A : BSet n) : BSet n := fun i => !A i
+
+def brEmpty {n : Nat} : BRel n := fun _ _ => false
+def brId {n : Nat} : BRel n := fun i j => i == j
+def brIdOn {n : Nat} (S : BSet n) : BRel n := fun i j => (i == j) && S i
+def brUnion {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j || s i j
+def brInter {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j && s i j
+def brDiff {n : Nat} (r s : BRel n) : BRel n := fun i j => r i j && !s i j
+def brComp {n : Nat} (r s : BRel n) : BRel n :=
+  tabRel (fun i j => finAny (fun k => r i k && s k j))
+def brInv {n : Nat} (r : BRel n) : BRel n := fun i j => r j i
+def brOpt {n : Nat} (r : BRel n) : BRel n := brUnion r brId
+def brDom {n : Nat} (r : BRel n) : BSet n := tabSet (fun i => finAny (fun j => r i j))
+def brRan {n : Nat} (r : BRel n) : BSet n := tabSet (fun j => finAny (fun i => r i j))
+def brIntervening {n : Nat} (S : BSet n) (r : BRel n) : BRel n :=
+  brComp (brComp r (brIdOn S)) r
+
+def brIrrefl {n : Nat} (r : BRel n) : Bool := finAll (fun i => !r i i)
+def brEmptyRel {n : Nat} (r : BRel n) : Bool := finAll (fun i => finAll (fun j => !r i j))
+
+/-! ## Transitive closure via iterated squaring on `Fin n` -/
+
+/-- `brSquarePow r k` computes all paths of length `1 .. 2^k`. -/
+def brSquarePow {n : Nat} (r : BRel n) : Nat → BRel n
+  | 0 => tabRel r
+  | k + 1 =>
+      let s := brSquarePow r k
+      tabRel (brUnion s (brComp s s))
+
+/-- Transitive closure on `Fin n`: `Nat.log2 n + 1` squarings covers all lengths `≤ n`. -/
+def brPlus {n : Nat} (r : BRel n) : BRel n :=
+  brSquarePow r (Nat.log2 n + 1)
+
+/-! ## Exact reflection theorems (`Bool` ↔ `Prop`) -/
+
+theorem toESet_ext {n : Nat} {A : BSet n} {P : ESet (Fin n)}
+    (h : ∀ i, A i = true ↔ P i) : toESet A = P := by
+  funext i; exact propext (h i)
+
+theorem toRel_ext {n : Nat} {r : BRel n} {R : Rel (Fin n)}
+    (h : ∀ i j, r i j = true ↔ R i j) : toRel r = R := by
+  funext i j; exact propext (h i j)
+
+theorem bsEmpty_eq {n : Nat} : toESet (@bsEmpty n) = sEmpty :=
+  toESet_ext (fun i => by simp [bsEmpty, sEmpty])
+
+theorem bsInter_eq {n : Nat} (A B : BSet n) :
+    toESet (bsInter A B) = sInter (toESet A) (toESet B) :=
+  toESet_ext (fun i => by simp [bsInter, sInter, toESet])
+
+theorem bsUnion_eq {n : Nat} (A B : BSet n) :
+    toESet (bsUnion A B) = sUnion (toESet A) (toESet B) :=
+  toESet_ext (fun i => by simp [bsUnion, sUnion, toESet])
+
+theorem bsDiff_eq {n : Nat} (A B : BSet n) :
+    toESet (bsDiff A B) = sDiff (toESet A) (toESet B) :=
+  toESet_ext (fun i => by simp [bsDiff, sDiff, toESet])
+
+theorem bsCompl_eq {n : Nat} (A : BSet n) :
+    toESet (bsCompl A) = sCompl (toESet A) :=
+  toESet_ext (fun i => by simp [bsCompl, sCompl, toESet])
+
+theorem brEmpty_eq {n : Nat} : toRel (@brEmpty n) = rEmpty :=
+  toRel_ext (fun i j => by simp [brEmpty, rEmpty])
+
+theorem brId_eq {n : Nat} : toRel (@brId n) = rId :=
+  toRel_ext (fun i j => by simp [brId, rId])
+
+theorem brIdOn_eq {n : Nat} (S : BSet n) :
+    toRel (brIdOn S) = rIdOn (toESet S) :=
+  toRel_ext (fun i j => by simp [brIdOn, rIdOn, toESet])
+
+theorem brUnion_eq {n : Nat} (r s : BRel n) :
+    toRel (brUnion r s) = rUnion (toRel r) (toRel s) :=
+  toRel_ext (fun i j => by simp [brUnion, rUnion, toRel])
+
+theorem brInter_eq {n : Nat} (r s : BRel n) :
+    toRel (brInter r s) = rInter (toRel r) (toRel s) :=
+  toRel_ext (fun i j => by simp [brInter, rInter, toRel])
+
+theorem brDiff_eq {n : Nat} (r s : BRel n) :
+    toRel (brDiff r s) = rDiff (toRel r) (toRel s) :=
+  toRel_ext (fun i j => by simp [brDiff, rDiff, toRel])
+
+theorem brComp_eq {n : Nat} (r s : BRel n) :
+    toRel (brComp r s) = rComp (toRel r) (toRel s) :=
+  toRel_ext (fun i j => by simp [brComp, tabRel_eq, finAny_eq_true, rComp, toRel])
+
+theorem brInv_eq {n : Nat} (r : BRel n) :
+    toRel (brInv r) = rInv (toRel r) :=
+  toRel_ext (fun i j => by simp [brInv, rInv, toRel])
+
+theorem brOpt_eq {n : Nat} (r : BRel n) :
+    toRel (brOpt r) = rOpt (toRel r) := by
+  simp [brOpt, rOpt, brUnion_eq, brId_eq]
+
+theorem brDom_eq {n : Nat} (r : BRel n) :
+    toESet (brDom r) = rDom (toRel r) :=
+  toESet_ext (fun i => by simp [brDom, tabSet_eq, finAny_eq_true, rDom, toRel])
+
+theorem brRan_eq {n : Nat} (r : BRel n) :
+    toESet (brRan r) = rRan (toRel r) :=
+  toESet_ext (fun j => by simp [brRan, tabSet_eq, finAny_eq_true, rRan, toRel])
+
+theorem brIntervening_eq {n : Nat} (S : BSet n) (r : BRel n) :
+    toRel (brIntervening S r) = intervening (toESet S) (toRel r) := by
+  simp [brIntervening, intervening, brComp_eq, brIdOn_eq]
+
+theorem brIrrefl_iff {n : Nat} (r : BRel n) :
+    brIrrefl r = true ↔ Irreflexive (toRel r) := by
+  simp [brIrrefl, finAll_eq_true, Irreflexive, toRel]
+
+theorem brEmptyRel_iff {n : Nat} (r : BRel n) :
+    brEmptyRel r = true ↔ EmptyRel (toRel r) := by
+  simp [brEmptyRel, finAll_eq_true, EmptyRel, toRel]
+
+/-! ## Exact soundness & completeness of `brPlus` -/
+
+theorem brSquarePow_sound {n : Nat} (r : BRel n) :
+    ∀ k i j, brSquarePow r k i j = true → TransGen (toRel r) i j
+  | 0, i, j, h => by
+      rw [brSquarePow, tabRel_eq] at h
+      exact TransGen.single h
+  | k + 1, i, j, h => by
+      rw [brSquarePow, tabRel_eq] at h
+      have h' : rUnion (toRel (brSquarePow r k)) (toRel (brComp (brSquarePow r k) (brSquarePow r k))) i j := by
+        rw [← brUnion_eq]; exact h
+      cases h' with
+      | inl h1 => exact brSquarePow_sound r k i j h1
+      | inr h2 =>
+          rw [brComp_eq] at h2
+          rcases h2 with ⟨m, hm1, hm2⟩
+          exact TransGen.trans (brSquarePow_sound r k i m hm1) (brSquarePow_sound r k m j hm2)
+
+/-- Bounded-length paths (`1 ≤ steps ≤ bound`). -/
+inductive PathLe {α : Type} (r : Rel α) : Nat → α → α → Prop where
+  | single {k : Nat} {a b : α} (hk : 1 ≤ k) : r a b → PathLe r k a b
+  | step {k : Nat} {a b c : α} : PathLe r k a b → r b c → PathLe r (k + 1) a c
+
+theorem PathLe.mono {α : Type} {r : Rel α} {k₁ k₂ : Nat} (h : k₁ ≤ k₂) {a b : α}
+    (p : PathLe r k₁ a b) : PathLe r k₂ a b := by
+  induction p generalizing k₂ with
+  | single hk hr => exact PathLe.single (Nat.le_trans hk h) hr
+  | @step k a b c _ hr ih =>
+      cases k₂ with
+      | zero => omega
+      | succ k₂' => exact PathLe.step (ih (Nat.le_of_succ_le_succ h)) hr
+
+theorem PathLe.trans {α : Type} {r : Rel α} {k₁ k₂ : Nat} {a b c : α}
+    (p₁ : PathLe r k₁ a b) (p₂ : PathLe r k₂ b c) : PathLe r (k₁ + k₂) a c := by
+  induction p₂ with
+  | single hk hr =>
+      exact PathLe.mono (by omega) (PathLe.step p₁ hr)
+  | @step k b m c _ hr ih =>
+      exact PathLe.mono (by omega) (PathLe.step (ih p₁) hr)
+
+theorem brSquarePow_mono {n : Nat} (r : BRel n) (k : Nat) {i j : Fin n}
+    (h : brSquarePow r k i j = true) : brSquarePow r (k + 1) i j = true := by
+  rw [brSquarePow, tabRel_eq]
+  change toRel (brUnion (brSquarePow r k) (brComp (brSquarePow r k) (brSquarePow r k))) i j
+  rw [brUnion_eq]
+  exact Or.inl h
+
+theorem brSquarePow_comp {n : Nat} (r : BRel n) (k : Nat) {i m j : Fin n}
+    (h₁ : brSquarePow r k i m = true) (h₂ : brSquarePow r k m j = true) :
+    brSquarePow r (k + 1) i j = true := by
+  rw [brSquarePow, tabRel_eq]
+  change toRel (brUnion (brSquarePow r k) (brComp (brSquarePow r k) (brSquarePow r k))) i j
+  rw [brUnion_eq, brComp_eq]
+  exact Or.inr ⟨m, h₁, h₂⟩
+
+theorem pathLe_split {α : Type} {r : Rel α} :
+    ∀ {k m : Nat} {a b : α}, PathLe r (k + m) a b → 1 ≤ k → 1 ≤ m →
+      PathLe r k a b ∨ ∃ c, PathLe r k a c ∧ PathLe r m c b
+  | k, 0, _, _, _, _, hm => by omega
+  | k, m + 1, a, b, p, hk, _ => by
+      cases p with
+      | single _ hr => exact Or.inl (PathLe.single hk hr)
+      | @step _ _ c _ p' hr =>
+          by_cases hm0 : m = 0
+          · subst hm0
+            exact Or.inr ⟨c, p', PathLe.single (by omega) hr⟩
+          · have hm1 : 1 ≤ m := by omega
+            rcases pathLe_split p' hk hm1 with hleft | ⟨d, hd1, hd2⟩
+            · exact Or.inr ⟨c, hleft, PathLe.single (by omega) hr⟩
+            · exact Or.inr ⟨d, hd1, PathLe.step hd2 hr⟩
+
+theorem brSquarePow_of_pathLe {n : Nat} (r : BRel n) :
+    ∀ k {i j : Fin n}, PathLe (toRel r) (2 ^ k) i j → brSquarePow r k i j = true
+  | 0, i, j, p => by
+      cases p with
+      | single _ hr =>
+          rw [brSquarePow, tabRel_eq]
+          exact hr
+      | @step k' _ m _ p' hr =>
+          cases p' with
+          | single hk' _ => omega
+  | k + 1, i, j, p => by
+      have hpow : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by
+        rw [Nat.pow_succ, Nat.mul_two]
+      rw [hpow] at p
+      have hpos : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+      rcases pathLe_split p hpos hpos with h1 | ⟨m, hm1, hm2⟩
+      · exact brSquarePow_mono r k (brSquarePow_of_pathLe r k h1)
+      · exact brSquarePow_comp r k (brSquarePow_of_pathLe r k hm1) (brSquarePow_of_pathLe r k hm2)
+
+/-- List-based intermediate vertex chain for pigeonhole shortening on `Fin n`. -/
+def IsChain {α : Type} (r : Rel α) : α → List α → α → Prop
+  | a, [], b => r a b
+  | a, x :: xs, b => r a x ∧ IsChain r x xs b
+
+theorem isChain_of_transGen {α : Type} {r : Rel α} {a b : α} (h : TransGen r a b) :
+    ∃ xs, IsChain r a xs b := by
+  induction h with
+  | single hr => exact ⟨[], hr⟩
+  | @tail u v w _ hbc ih =>
+      rcases ih with ⟨xs, hxs⟩
+      suffices ∀ {p q s : α} (l : List α), IsChain r p l q → r q s → IsChain r p (l ++ [q]) s by
+        exact ⟨xs ++ [v], this xs hxs hbc⟩
+      intro p q s l
+      induction l generalizing p with
+      | nil => intro h1 h2; exact ⟨h1, h2⟩
+      | cons x l' ihl => intro ⟨h1, h2⟩ h3; exact ⟨h1, ihl h2 h3⟩
+
+theorem pathLe_of_isChain {α : Type} {r : Rel α} :
+    ∀ {a b : α} (xs : List α), IsChain r a xs b → PathLe r (xs.length + 1) a b
+  | a, b, [], h => PathLe.single (by omega) h
+  | a, b, x :: xs, ⟨hax, hrest⟩ => by
+      have p1 : PathLe r 1 a x := PathLe.single (by omega) hax
+      have p2 : PathLe r (xs.length + 1) x b := pathLe_of_isChain xs hrest
+      exact PathLe.mono (by simp; omega) (PathLe.trans p1 p2)
+
+theorem isChain_drop_dup {α : Type} {r : Rel α} {a b : α} {xs : List α}
+    (hc : IsChain r a xs b) (x : α) (l₁ l₂ l₃ : List α)
+    (heq : xs = l₁ ++ x :: l₂ ++ x :: l₃) :
+    IsChain r a (l₁ ++ x :: l₃) b := by
+  subst heq
+  induction l₁ generalizing a with
+  | nil =>
+      simp only [List.nil_append] at hc ⊢
+      rcases hc with ⟨hax, hrest⟩
+      refine ⟨hax, ?_⟩
+      clear hax
+      suffices ∀ (u : α) (l : List α), IsChain r u (l ++ x :: l₃) b → IsChain r x l₃ b from
+        this x l₂ hrest
+      intro u l
+      induction l generalizing u with
+      | nil => intro h; exact h.2
+      | cons y l' ih => intro h; exact ih y h.2
+  | cons y l₁' ih =>
+      simp only [List.cons_append] at hc ⊢
+      exact ⟨hc.1, ih hc.2⟩
+
+theorem exists_nodup_chain {α : Type} [DecidableEq α] {r : Rel α} {a b : α}
+    (xs : List α) (hc : IsChain r a xs b) :
+    ∃ ys, ys.Nodup ∧ IsChain r a ys b := by
+  induction hn : xs.length using Nat.strongRecOn generalizing xs with
+  | ind m ih =>
+      by_cases hnd : xs.Nodup
+      · exact ⟨xs, hnd, hc⟩
+      · have hdup : ∃ x l₁ l₂ l₃, xs = l₁ ++ x :: l₂ ++ x :: l₃ := by
+          clear ih hn hc
+          induction xs with
+          | nil => exact absurd List.nodup_nil hnd
+          | cons y ys ihy =>
+              rw [List.nodup_cons] at hnd
+              by_cases hmem : y ∈ ys
+              · rcases List.append_of_mem hmem with ⟨l₂, l₃, hys⟩
+                exact ⟨y, [], l₂, l₃, by simp [hys]⟩
+              · have hnd_ys : ¬ ys.Nodup := fun h => hnd ⟨hmem, h⟩
+                rcases ihy hnd_ys with ⟨x, l₁, l₂, l₃, hys⟩
+                exact ⟨x, y :: l₁, l₂, l₃, by simp [hys]⟩
+        rcases hdup with ⟨x, l₁, l₂, l₃, heq⟩
+        have hc' := isChain_drop_dup hc x l₁ l₂ l₃ heq
+        have hlt : (l₁ ++ x :: l₃).length < m := by
+          rw [← hn, heq]
+          simp
+          omega
+        exact ih (l₁ ++ x :: l₃).length hlt (l₁ ++ x :: l₃) hc' rfl
+
+theorem nodup_length_le_of_subset {α : Type} [BEq α] [LawfulBEq α] :
+    ∀ {ys zs : List α}, ys.Nodup → (∀ x, x ∈ ys → x ∈ zs) → ys.length ≤ zs.length
+  | [], _, _, _ => Nat.zero_le _
+  | y :: ys, zs, hnd, hsub => by
+      rw [List.nodup_cons] at hnd
+      have hy : y ∈ zs := hsub y (by simp)
+      have hsub' : ∀ x, x ∈ ys → x ∈ zs.erase y := by
+        intro x hx
+        have hne : x ≠ y := fun h => hnd.1 (h ▸ hx)
+        exact List.mem_erase_of_ne hne |>.mpr (hsub x (by simp [hx]))
+      have ih := nodup_length_le_of_subset hnd.2 hsub'
+      have hlen : (zs.erase y).length + 1 = zs.length := by
+        rw [List.length_erase_of_mem hy]
+        have hpos : 0 < zs.length := List.length_pos_of_mem hy
+        omega
+      simp only [List.length_cons]
+      omega
+
+theorem succ_le_two_pow_log2_succ (n : Nat) : n + 1 ≤ 2 ^ (Nat.log2 n + 1) := by
+  by_cases h0 : n = 0
+  · subst h0; decide
+  · have hlt : n < 2 ^ (Nat.log2 n + 1) := Nat.lt_log2_self
+    omega
+
+theorem brPlus_eq {n : Nat} (r : BRel n) :
+    toRel (brPlus r) = rPlus (toRel r) := by
+  apply toRel_ext
+  intro i j
+  constructor
+  · exact brSquarePow_sound r (Nat.log2 n + 1) i j
+  · intro htg
+    rcases isChain_of_transGen htg with ⟨xs, hxs⟩
+    rcases exists_nodup_chain xs hxs with ⟨ys, hnd, hys⟩
+    have hlen : ys.length ≤ n := by
+      have h1 := nodup_length_le_of_subset hnd (fun x _ => List.mem_finRange x)
+      simpa using h1
+    have hpath : PathLe (toRel r) (2 ^ (Nat.log2 n + 1)) i j :=
+      PathLe.mono (Nat.le_trans (Nat.succ_le_succ hlen) (succ_le_two_pow_log2_succ n))
+        (pathLe_of_isChain ys hys)
+    exact brSquarePow_of_pathLe r (Nat.log2 n + 1) hpath
+
+/-! ## Finite concrete candidate execution `FinExec n` -/
+
+structure FinExec (n : Nat) where
+  ev : Fin n → Event
+  po : BRel n
+  rf : BRel n
+  co : BRel n
+  rmw : BRel n
+  amo : BRel n
+  lxsx : BRel n
+  sm : BRel n
+  iicoData : BRel n
+  iicoCtrl : BRel n
+  iicoOrder : BRel n
+
+namespace FinExec
+
+variable {n : Nat} (ex : FinExec n)
+
+def toCandidateExec : CandidateExec (Fin n) where
+  ev := ex.ev
+  po := toRel ex.po
+  rf := toRel ex.rf
+  co := toRel ex.co
+  rmw := toRel ex.rmw
+  amo := toRel ex.amo
+  lxsx := toRel ex.lxsx
+  sm := toRel ex.sm
+  iicoData := toRel ex.iicoData
+  iicoCtrl := toRel ex.iicoCtrl
+  iicoOrder := toRel ex.iicoOrder
+
+def bSetOf (p : Event → Bool) : BSet n := fun i => p (ex.ev i)
+
+theorem bSetOf_eq (p : Event → Bool) :
+    toESet (ex.bSetOf p) = ex.toCandidateExec.setOf p := rfl
+
+def bR : BSet n := ex.bSetOf Event.isR
+def bW : BSet n := ex.bSetOf Event.isW
+def bM : BSet n := ex.bSetOf Event.isM
+def bExp : BSet n := ex.bSetOf (fun e => e.isExplicit)
+def bImp : BSet n := ex.bSetOf (fun e => !e.isExplicit)
+def bA : BSet n := ex.bSetOf (fun e => e.isAcquire)
+def bQ : BSet n := ex.bSetOf (fun e => e.isAcquirePC)
+def bL : BSet n := ex.bSetOf (fun e => e.isRelease)
+def bNoRet : BSet n := ex.bSetOf (fun e => e.isNoRet)
+def bTag : BSet n := ex.bSetOf (fun e => e.isTag)
+def bRreg : BSet n := ex.bSetOf Event.isRreg
+def bWreg : BSet n := ex.bSetOf Event.isWreg
+def bB : BSet n := ex.bSetOf Event.isB
+def bBCC : BSet n := ex.bSetOf (fun e => e.isB && e.isBcc)
+def bADDR : BSet n := ex.bSetOf (fun e => e.isAddrSrc)
+def bDATA : BSet n := ex.bSetOf (fun e => e.isDataSrc)
+def bDMBFull : BSet n := ex.bSetOf Event.isDmbFull
+def bDMBLd : BSet n := ex.bSetOf Event.isDmbLd
+def bDMBSt : BSet n := ex.bSetOf Event.isDmbSt
+def bDSBFull : BSet n := ex.bSetOf Event.isDsbFull
+def bDSBLd : BSet n := ex.bSetOf Event.isDsbLd
+def bDSBSt : BSet n := ex.bSetOf Event.isDsbSt
+def bISB : BSet n := ex.bSetOf Event.isIsb
+def bDcCvau : BSet n := ex.bSetOf Event.isDcCvau
+def bIc : BSet n := ex.bSetOf Event.isIc
+def bExcEntry : BSet n := ex.bSetOf Event.isExcEntry
+def bExcRet : BSet n := ex.bSetOf Event.isExcRet
+def bSvc : BSet n := ex.bSetOf (fun e => e.isSvc)
+
+def bIntRel : BRel n := fun i j =>
+  (ex.ev i).tid.isSome && ((ex.ev i).tid == (ex.ev j).tid)
+
+def bExtRel : BRel n := fun i j => !ex.bIntRel i j
+
+def bLocRel (v : Variant) : BRel n := fun i j =>
+  if v.mixed then Event.overlapsLoc (ex.ev i) (ex.ev j)
+  else Event.sameExactLoc (ex.ev i) (ex.ev j)
+
+def bSameGpr : BRel n := fun i j =>
+  ((ex.ev i).isRreg || (ex.ev i).isWreg) &&
+  ((ex.ev j).isRreg || (ex.ev j).isWreg) &&
+  (ex.ev i).reg.isSome && ((ex.ev i).reg == (ex.ev j).reg)
+
+def bSameInstance : BRel n := fun i j =>
+  ex.bIntRel i j && ((ex.ev i).instId == (ex.ev j).instId)
+
+def bFr : BRel n := brComp (brInv ex.rf) ex.co
+def bFri : BRel n := brInter ex.bFr ex.bIntRel
+def bCoi : BRel n := brInter ex.co ex.bIntRel
+def bCa : BRel n := brUnion ex.bFr ex.co
+def bScaClass : BRel n :=
+  let me := bsInter ex.bM ex.bExp
+  brComp (brComp (brIdOn me) ex.sm) (brIdOn me)
+
+theorem bIntRel_eq : toRel ex.bIntRel = ex.toCandidateExec.intRel :=
+  toRel_ext (fun i j => by simp [bIntRel, CandidateExec.intRel, toCandidateExec])
+
+theorem bExtRel_eq : toRel ex.bExtRel = ex.toCandidateExec.extRel :=
+  toRel_ext (fun i j => by
+    simp only [bExtRel, CandidateExec.extRel, Bool.not_eq_true']
+    rw [← ex.bIntRel_eq]
+    simp [toRel])
+
+theorem bLocRel_eq (v : Variant) : toRel (ex.bLocRel v) = ex.toCandidateExec.locRel v :=
+  toRel_ext (fun i j => by
+    cases hm : v.mixed <;> simp [bLocRel, CandidateExec.locRel, toCandidateExec, hm])
+
+theorem bSameGpr_eq : toRel ex.bSameGpr = ex.toCandidateExec.sameGpr :=
+  toRel_ext (fun i j => by simp [bSameGpr, CandidateExec.sameGpr, toCandidateExec, and_assoc])
+
+theorem bSameInstance_eq : toRel ex.bSameInstance = ex.toCandidateExec.sameInstance :=
+  toRel_ext (fun i j => by
+    simp only [bSameInstance, CandidateExec.sameInstance, Bool.and_eq_true, beq_iff_eq]
+    rw [← ex.bIntRel_eq]
+    rfl)
+
+theorem bFr_eq : toRel ex.bFr = ex.toCandidateExec.fr := by
+  simp [bFr, CandidateExec.fr, toCandidateExec, brComp_eq, brInv_eq]
+
+theorem bFri_eq : toRel ex.bFri = ex.toCandidateExec.fri := by
+  simp [bFri, CandidateExec.fri, brInter_eq, ex.bFr_eq, ex.bIntRel_eq]
+
+theorem bCoi_eq : toRel ex.bCoi = ex.toCandidateExec.coi := by
+  simp [bCoi, CandidateExec.coi, toCandidateExec, brInter_eq, ex.bIntRel_eq]
+
+theorem bCa_eq : toRel ex.bCa = ex.toCandidateExec.ca := by
+  simp [bCa, CandidateExec.ca, toCandidateExec, brUnion_eq, ex.bFr_eq]
+
+theorem bScaClass_eq : toRel ex.bScaClass = ex.toCandidateExec.scaClass := by
+  simp [bScaClass, CandidateExec.scaClass, toCandidateExec, brComp_eq, brIdOn_eq, bsInter_eq, bM, bExp, bSetOf_eq, CandidateExec.M, CandidateExec.Exp]
+
+end FinExec
+
+/-! ## Computable Boolean mirror of `Cat.Deps`, `Cat.HwReqs`, `Cat.AArch64` -/
+
+namespace Check
+
+variable {n : Nat} (v : Variant) (ex : FinExec n)
+
+def bIicoDataPlus : BRel n := brPlus ex.iicoData
+def bIicoCtrlPlus : BRel n := brPlus ex.iicoCtrl
+def bIicoOrderPlus : BRel n := brPlus ex.iicoOrder
+def bIiAddr : BRel n := brComp (brIdOn ex.bADDR) (bIicoDataPlus ex)
+def bIiData : BRel n := brComp (brIdOn ex.bDATA) (brPlus (brUnion (bIicoDataPlus ex) (bIicoCtrlPlus ex)))
+
+def bEValidPA : BSet n := bsUnion (bsUnion ex.bM ex.bDcCvau) ex.bIc
+
+def bSameLoc : BRel n :=
+  let nonTag := bsDiff (bEValidPA ex) (bsInter ex.bTag ex.bM)
+  let tagM := bsInter ex.bTag ex.bM
+  brUnion
+    (brComp (brComp (brIdOn nonTag) (ex.bLocRel v)) (brIdOn nonTag))
+    (brComp (brComp (brIdOn tagM) (ex.bLocRel v)) (brIdOn tagM))
+
+def bScl : BRel n := ex.bLocRel v
+
+def bLrrs : BRel n :=
+  let poGpr := brInter ex.po ex.bSameGpr
+  brComp (brComp (brIdOn ex.bWreg) (brDiff poGpr (brIntervening ex.bWreg poGpr))) (brIdOn ex.bRreg)
+
+def bLmws : BRel n :=
+  let src := bsUnion (bsInter ex.bExp ex.bM) (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
+  let dst := bsInter ex.bExp ex.bW
+  brComp (brComp (brIdOn src) (brInter ex.po (bSameLoc v ex))) (brIdOn dst)
+
+def bLmrs : BRel n :=
+  let poLoc := brInter ex.po (bSameLoc v ex)
+  brComp (brComp (brIdOn ex.bW) (brDiff poLoc (brIntervening ex.bW poLoc))) (brIdOn ex.bR)
+
+def bDtrmStep : BRel n :=
+  brUnion
+    (brUnion
+      (brComp (brIdOn (bsCompl (brRan ex.lxsx))) (bLrrs ex))
+      (bLmrs v ex))
+    (bIicoDataPlus ex)
+
+def bDtrm : BRel n := brPlus (bDtrmStep v ex)
+
+def bDataDep : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bDtrm v ex) ex.po))
+        (brIdOn ex.bRreg))
+      (brInter (bIicoDataPlus ex) (bIiData ex)))
+    (brIdOn (bsInter ex.bExp ex.bW))
+
+def bAddrDstEL0 : BSet n :=
+  bsUnion
+    (bsUnion (bsInter ex.bExp ex.bM) (bsInter (bsInter ex.bImp ex.bTag) ex.bR))
+    (bsUnion ex.bDcCvau ex.bIc)
+
+def bAddrDep : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bDtrm v ex) ex.po))
+        (brIdOn ex.bRreg))
+      (brInter (bIicoDataPlus ex) (bIiAddr ex)))
+    (brIdOn (bAddrDstEL0 ex))
+
+def bCtrlDep : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp
+          (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bDtrm v ex) ex.po))
+          (brIdOn ex.bRreg))
+        (bIicoDataPlus ex))
+      (brIdOn ex.bBCC))
+    ex.po
+
+def bPickDtrm : BRel n := brPlus (brUnion (bDtrm v ex) (bIicoCtrlPlus ex))
+def bPickBasicDep : BRel n := brComp (brIdOn (bsInter ex.bExp ex.bR)) (bPickDtrm v ex)
+
+def bPickAddrDep : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bPickDtrm v ex) ex.po))
+        (brIdOn ex.bRreg))
+      (brInter (bIicoDataPlus ex) (bIiAddr ex)))
+    (brIdOn (bAddrDstEL0 ex))
+
+def bPickDataDep : BRel n :=
+  let iico := brUnion (bIicoDataPlus ex) (brComp (bIicoDataPlus ex) (bIicoCtrlPlus ex))
+  brComp
+    (brComp
+      (brComp
+        (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bPickDtrm v ex) ex.po))
+        (brIdOn ex.bRreg))
+      (brInter iico (bIiData ex)))
+    (brIdOn (bsInter ex.bExp ex.bW))
+
+def bPickCtrlDep : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp
+          (brComp (brIdOn (bsInter ex.bExp ex.bR)) (brInter (bPickDtrm v ex) ex.po))
+          (brIdOn ex.bRreg))
+        (bIicoDataPlus ex))
+      (brIdOn ex.bBCC))
+    ex.po
+
+def bPickDep : BRel n :=
+  brDiff
+    (brUnion
+      (brUnion (bPickBasicDep v ex) (bPickAddrDep v ex))
+      (brUnion (bPickDataDep v ex) (bPickCtrlDep v ex)))
+    ex.bSameInstance
+
+def bTcBefore : BRel n :=
+  brComp
+    (brComp
+      (brComp
+        (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bIicoDataPlus ex))
+        (brIdOn ex.bB))
+      (bIicoCtrlPlus ex))
+    (brIdOn (bsInter ex.bExp ex.bM))
+
+def bTcIb : BRel n :=
+  brComp (bTcBefore ex) (brIdOn (bsCompl (bsInter ex.bExp ex.bR)))
+
+def bExpRNonNoRet : BSet n :=
+  let base := bsDiff (bsInter ex.bExp ex.bR) ex.bNoRet
+  let tagDom := brDom (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) ex.bSameInstance) (brIdOn base))
+  bsUnion base tagDom
+
+def bDsbOb : BRel n :=
+  let srcFull := bsUnion (bsUnion ex.bM ex.bDcCvau) ex.bIc
+  brUnion
+    (brUnion
+      (brComp (brComp (brComp (brIdOn srcFull) ex.po) (brIdOn ex.bDSBFull)) ex.po)
+      (brComp (brComp (brComp (brIdOn (bExpRNonNoRet ex)) ex.po) (brIdOn ex.bDSBLd)) ex.po))
+    (brComp (brComp (brComp (brIdOn (bsInter ex.bExp ex.bW)) ex.po) (brIdOn ex.bDSBSt)) ex.po)
+
+def bIfbSet : BSet n :=
+  let excEntryIfb := if !v.exs || v.eis then ex.bExcEntry else bsDiff ex.bExcEntry ex.bSvc
+  let excRetIfb := if !v.exs || v.eos then ex.bExcRet else bsEmpty
+  bsUnion (bsUnion ex.bISB excEntryIfb) excRetIfb
+
+def bIfbOb : BRel n :=
+  let expR := bsInter ex.bExp ex.bR
+  let expM := bsInter ex.bExp ex.bM
+  let ifbPo := brComp (brIdOn (bIfbSet v ex)) ex.po
+  brUnion
+    (brUnion
+      (brUnion
+        (brComp (brComp (brIdOn expR) (bCtrlDep v ex)) ifbPo)
+        (brComp (brComp (brIdOn expR) (bPickCtrlDep v ex)) ifbPo))
+      (brUnion
+        (brComp (brComp (brComp (brComp (brIdOn expR) (bAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)
+        (brComp (brComp (brComp (brComp (brIdOn expR) (bPickAddrDep v ex)) (brIdOn expM)) ex.po) ifbPo)))
+    (brUnion
+      (brUnion
+        (brComp (brComp (brComp (brIdOn expR) (bPickAddrDep v ex)) (bTcIb ex)) ifbPo)
+        (brComp (bDsbOb ex) ifbPo))
+      (brUnion
+        (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bTcIb ex)) ifbPo)
+        (brComp (brComp (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bTcBefore ex)) (brIdOn expM)) ex.po) ifbPo)))
+
+def bDob : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  let expW := bsInter ex.bExp ex.bW
+  let ctrlDst := bsUnion (bsUnion expW ex.bDcCvau) ex.bIc
+  let rOrTagR := bsUnion (bsInter ex.bExp ex.bR) (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
+  brUnion
+    (brUnion
+      (brUnion (bAddrDep v ex) (bDataDep v ex))
+      (brUnion
+        (brComp (bCtrlDep v ex) (brIdOn ctrlDst))
+        (brComp (brComp (brComp (bAddrDep v ex) (brIdOn expM)) ex.po) (brIdOn expW))))
+    (brUnion
+      (brUnion
+        (brComp (brComp (brComp (bAddrDep v ex) (brIdOn expM)) (bLmrs v ex)) (brIdOn rOrTagR))
+        (brComp (brComp (brComp (bDataDep v ex) (brIdOn expM)) (bLmrs v ex)) (brIdOn rOrTagR)))
+      (brComp (brComp (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bTcBefore ex)) (brIdOn expM)) ex.po) (brIdOn expW)))
+
+def bIntrOb : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  brUnion (bTcIb ex) (brComp (brComp (brIdOn expM) (bIicoOrderPlus ex)) (brIdOn expM))
+
+def bPob : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  let expW := bsInter ex.bExp ex.bW
+  let dst := bsUnion (bsUnion expW ex.bDcCvau) ex.bIc
+  brUnion
+    (brUnion
+      (brComp (bPickAddrDep v ex) (brIdOn dst))
+      (bPickDataDep v ex))
+    (brUnion
+      (brComp (bPickCtrlDep v ex) (brIdOn dst))
+      (brComp (brComp (brComp (bPickAddrDep v ex) (brIdOn expM)) ex.po) (brIdOn expW)))
+
+def bAob : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  let expRAQ := bsUnion (bsInter (bsInter ex.bExp ex.bR) ex.bA) (bsInter (bsInter ex.bExp ex.bR) ex.bQ)
+  brUnion
+    (brComp (brComp (brIdOn expM) ex.rmw) (brIdOn expM))
+    (brComp (brComp (brComp (brIdOn expM) ex.rmw) (bLmrs v ex)) (brIdOn expRAQ))
+
+def bBob : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  let expW := bsInter ex.bExp ex.bW
+  let expRA := bsInter (bsInter ex.bExp ex.bR) ex.bA
+  let expRQ := bsInter (bsInter ex.bExp ex.bR) ex.bQ
+  let expWL := bsInter expW ex.bL
+  let expMOrTagR := bsUnion expM (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
+  let amoRan := brRan (brComp (brComp (brIdOn expRA) ex.amo) (brIdOn expWL))
+  brUnion
+    (brUnion
+      (brUnion
+        (brComp (brComp (brComp (brComp (brIdOn expMOrTagR) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expMOrTagR))
+        (brUnion
+          (brComp (brComp (brComp (brComp (brIdOn expM) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau))
+          (brUnion
+            (brComp (brComp (brComp (brComp (brIdOn ex.bDcCvau) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn expM))
+            (brComp (brComp (brComp (brComp (brIdOn ex.bDcCvau) ex.po) (brIdOn ex.bDMBFull)) ex.po) (brIdOn ex.bDcCvau)))))
+      (brUnion
+        (brComp (brComp (brComp (brComp (brIdOn (bExpRNonNoRet ex)) ex.po) (brIdOn ex.bDMBLd)) ex.po) (brIdOn expMOrTagR))
+        (brComp (brComp (brComp (brComp (brIdOn expW) ex.po) (brIdOn ex.bDMBSt)) ex.po) (brIdOn expW))))
+    (brUnion
+      (brUnion
+        (brComp (brComp (brIdOn amoRan) ex.po) (brIdOn expMOrTagR))
+        (brComp (brComp (brIdOn expWL) ex.po) (brIdOn expRA)))
+      (brUnion
+        (brComp (brComp (brIdOn (bsUnion expRA expRQ)) ex.po) (brIdOn expMOrTagR))
+        (brComp (brComp (brIdOn expMOrTagR) ex.po) (brIdOn expWL))))
+
+def bPoSclOb : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  let poScl := brInter ex.po (bScl v ex)
+  brUnion
+    (brUnion
+      (brComp (brComp (brIdOn expM) poScl) (brIdOn ex.bDcCvau))
+      (brComp (brComp (brIdOn ex.bDcCvau) poScl) (brIdOn expM)))
+    (brComp (brComp (brIdOn ex.bDcCvau) poScl) (brIdOn ex.bDcCvau))
+
+def bLobStep : BRel n :=
+  brUnion
+    (brUnion
+      (brUnion (bIntrOb ex) (bPoSclOb v ex))
+      (brUnion (bDsbOb ex) (bIfbOb v ex)))
+    (brUnion
+      (brUnion
+        (brUnion (bLmws v ex) (brComp (bLmws v ex) ex.bScaClass))
+        (brUnion (bDob v ex) (bPob v ex)))
+      (brUnion (bAob v ex) (bBob ex)))
+
+def bLob : BRel n := brPlus (bLobStep v ex)
+
+def bPickLob : BRel n :=
+  brComp (brComp (bPickDep v ex) (bLob v ex)) (brIdOn (bsInter ex.bExp ex.bW))
+
+def bLocalHwReqs : BRel n := brPlus (brUnion (bLob v ex) (bPickLob v ex))
+
+def bExpHazOb : BRel n :=
+  let expR := bsInter ex.bExp ex.bR
+  let expW := bsInter ex.bExp ex.bW
+  let scaOpt := brOpt ex.bScaClass
+  brComp
+    (brComp
+      (brComp
+        (brComp
+          (brComp
+            (brComp
+              (brComp
+                (brComp (brIdOn expR) (brInter ex.po (bSameLoc v ex)))
+                (brIdOn expR))
+              scaOpt)
+            (brIdOn expR))
+          (brInter ex.bCa ex.bExtRel))
+        (brIdOn expW))
+      scaOpt)
+    (brIdOn expW)
+
+def bHwReqs : BRel n := brUnion (bLocalHwReqs v ex) (bExpHazOb v ex)
+
+def bExpObs : BRel n :=
+  let expM := bsInter ex.bExp ex.bM
+  brUnion
+    (brComp (brComp (brIdOn expM) (brInter ex.rf ex.bExtRel)) (brIdOn expM))
+    (brComp (brComp (brIdOn expM) (brInter ex.bCa ex.bExtRel)) (brIdOn expM))
+
+def bTagObs : BRel n :=
+  let expW := bsInter ex.bExp ex.bW
+  let impTagR := bsInter (bsInter ex.bImp ex.bTag) ex.bR
+  brUnion
+    (brComp (brComp (brIdOn expW) (brInter ex.rf ex.bExtRel)) (brIdOn impTagR))
+    (brComp (brComp (brIdOn impTagR) (brInter ex.bCa ex.bExtRel)) (brIdOn expW))
+
+def bObs : BRel n :=
+  let scaOpt := brOpt ex.bScaClass
+  brUnion (brComp (bExpObs ex) scaOpt) (brComp (bTagObs ex) scaOpt)
+
+def bOb : BRel n := brPlus (brUnion (bHwReqs v ex) (bObs ex))
+
+def bPoRW : BRel n :=
+  let poLoc := brInter ex.po (bSameLoc v ex)
+  brUnion
+    (brUnion
+      (brComp (brComp (brIdOn (bsInter ex.bExp ex.bR)) poLoc) (brIdOn (bsInter ex.bExp ex.bW)))
+      (brComp (brComp (brIdOn (bsInter ex.bExp ex.bR)) ex.rmw) (brIdOn (bsInter ex.bExp ex.bW))))
+    (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) poLoc) (brIdOn (bsInter (bsInter ex.bExp ex.bTag) ex.bW)))
+
+def bPoWM : BRel n :=
+  let poLoc := brInter ex.po (bSameLoc v ex)
+  brUnion
+    (brUnion
+      (brComp (brComp (brIdOn (bsInter ex.bExp ex.bW)) poLoc) (brIdOn (bsInter ex.bExp ex.bR)))
+      (brComp (brComp (brIdOn (bsInter (bsInter ex.bExp ex.bTag) ex.bW)) poLoc) (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR))))
+    (brComp (brComp (brIdOn (bsInter ex.bExp ex.bW)) poLoc) (brIdOn (bsInter ex.bExp ex.bW)))
+
+def bAtomicViolations : BRel n :=
+  let lhs := brInter ex.rmw (brComp ex.bFr ex.co)
+  let expRmw := brComp (brComp (brIdOn ex.bExp) ex.rmw) (brIdOn ex.bExp)
+  let intBypass := brComp (brComp ex.bFri (brIdOn (bsInter ex.bExp ex.bW))) ex.bCoi
+  brDiff lhs (brInter expRmw intBypass)
+
+/-- Computable Boolean consistency checker for `aarch64.cat` EL0 core. -/
+def checkConsistent : Bool :=
+  brIrrefl (bOb v ex) &&
+  brIrrefl (brComp (bPoRW v ex) ex.rf) &&
+  brIrrefl (brComp (bPoWM v ex) ex.bCa) &&
+  brEmptyRel (bAtomicViolations ex)
+
+/-! ## Soundness and completeness proofs (`Bool` = `Prop`) -/
+
+private theorem bIicoDataPlus_eq : toRel (bIicoDataPlus ex) = Cat.iicoDataPlus ex.toCandidateExec := by
+  simp [bIicoDataPlus, Cat.iicoDataPlus, FinExec.toCandidateExec, brPlus_eq]
+
+private theorem bIicoCtrlPlus_eq : toRel (bIicoCtrlPlus ex) = Cat.iicoCtrlPlus ex.toCandidateExec := by
+  simp [bIicoCtrlPlus, Cat.iicoCtrlPlus, FinExec.toCandidateExec, brPlus_eq]
+
+private theorem bIicoOrderPlus_eq : toRel (bIicoOrderPlus ex) = Cat.iicoOrderPlus ex.toCandidateExec := by
+  simp [bIicoOrderPlus, Cat.iicoOrderPlus, FinExec.toCandidateExec, brPlus_eq]
+
+private theorem bIiAddr_eq : toRel (bIiAddr ex) = Cat.iiAddr ex.toCandidateExec := by
+  simp [bIiAddr, Cat.iiAddr, brComp_eq, brIdOn_eq, bIicoDataPlus_eq]; rfl
+
+private theorem bIiData_eq : toRel (bIiData ex) = Cat.iiData ex.toCandidateExec := by
+  simp [bIiData, Cat.iiData, brComp_eq, brIdOn_eq, brPlus_eq, brUnion_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq]; rfl
+
+private theorem bSameLoc_eq : toRel (bSameLoc v ex) = Cat.sameLoc v ex.toCandidateExec := by
+  simp [bSameLoc, Cat.sameLoc, bEValidPA, Cat.eValidPA, brUnion_eq, brComp_eq, brIdOn_eq,
+        bsDiff_eq, bsUnion_eq, bsInter_eq, ex.bLocRel_eq]
+  rfl
+
+private theorem bScl_eq : toRel (bScl v ex) = Cat.scl v ex.toCandidateExec :=
+  ex.bLocRel_eq v
+
+private theorem bLrrs_eq : toRel (bLrrs ex) = Cat.lrrs ex.toCandidateExec := by
+  simp [bLrrs, Cat.lrrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, ex.bSameGpr_eq]
+  rfl
+
+private theorem bLmws_eq : toRel (bLmws v ex) = Cat.lmws v ex.toCandidateExec := by
+  simp [bLmws, Cat.lmws, brComp_eq, brIdOn_eq, brInter_eq, bsUnion_eq, bsInter_eq, bSameLoc_eq]
+  rfl
+
+private theorem bLmrs_eq : toRel (bLmrs v ex) = Cat.lmrs v ex.toCandidateExec := by
+  simp [bLmrs, Cat.lmrs, brComp_eq, brIdOn_eq, brDiff_eq, brInter_eq, brIntervening_eq, bSameLoc_eq]
+  rfl
+
+private theorem bDtrm_eq : toRel (bDtrm v ex) = Cat.dtrm v ex.toCandidateExec := by
+  simp [bDtrm, Cat.dtrm, bDtrmStep, Cat.dtrmStep, brPlus_eq, brUnion_eq, brComp_eq, brIdOn_eq,
+        bsCompl_eq, brRan_eq, bLrrs_eq, bLmrs_eq, bIicoDataPlus_eq]
+  rfl
+
+private theorem bDataDep_eq : toRel (bDataDep v ex) = Cat.dataDep v ex.toCandidateExec := by
+  simp [bDataDep, Cat.dataDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+        bDtrm_eq, bIicoDataPlus_eq, bIiData_eq]
+  rfl
+
+private theorem bAddrDstEL0_eq : toESet (bAddrDstEL0 ex) = Cat.addrDstEL0 ex.toCandidateExec := by
+  simp [bAddrDstEL0, Cat.addrDstEL0, bsUnion_eq, bsInter_eq]; rfl
+
+private theorem bAddrDep_eq : toRel (bAddrDep v ex) = Cat.addrDep v ex.toCandidateExec := by
+  simp [bAddrDep, Cat.addrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+        bDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq]
+  rfl
+
+private theorem bCtrlDep_eq : toRel (bCtrlDep v ex) = Cat.ctrlDep v ex.toCandidateExec := by
+  simp [bCtrlDep, Cat.ctrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+        bDtrm_eq, bIicoDataPlus_eq]
+  rfl
+
+private theorem bPickDtrm_eq : toRel (bPickDtrm v ex) = Cat.pickDtrm v ex.toCandidateExec := by
+  simp [bPickDtrm, Cat.pickDtrm, brPlus_eq, brUnion_eq, bDtrm_eq, bIicoCtrlPlus_eq]
+
+private theorem bPickBasicDep_eq : toRel (bPickBasicDep v ex) = Cat.pickBasicDep v ex.toCandidateExec := by
+  simp [bPickBasicDep, Cat.pickBasicDep, brComp_eq, brIdOn_eq, bsInter_eq, bPickDtrm_eq]; rfl
+
+private theorem bPickAddrDep_eq : toRel (bPickAddrDep v ex) = Cat.pickAddrDep v ex.toCandidateExec := by
+  simp [bPickAddrDep, Cat.pickAddrDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+        bPickDtrm_eq, bIicoDataPlus_eq, bIiAddr_eq, bAddrDstEL0_eq]
+  rfl
+
+private theorem bPickDataDep_eq : toRel (bPickDataDep v ex) = Cat.pickDataDep v ex.toCandidateExec := by
+  simp [bPickDataDep, Cat.pickDataDep, brComp_eq, brIdOn_eq, brInter_eq, brUnion_eq, bsInter_eq,
+        bPickDtrm_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq, bIiData_eq]
+  rfl
+
+private theorem bPickCtrlDep_eq : toRel (bPickCtrlDep v ex) = Cat.pickCtrlDep v ex.toCandidateExec := by
+  simp [bPickCtrlDep, Cat.pickCtrlDep, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq,
+        bPickDtrm_eq, bIicoDataPlus_eq]
+  rfl
+
+private theorem bPickDep_eq : toRel (bPickDep v ex) = Cat.pickDep v ex.toCandidateExec := by
+  simp [bPickDep, Cat.pickDep, brDiff_eq, brUnion_eq, bPickBasicDep_eq, bPickAddrDep_eq,
+        bPickDataDep_eq, bPickCtrlDep_eq, ex.bSameInstance_eq]
+
+private theorem bTcBefore_eq : toRel (bTcBefore ex) = Cat.tcBefore ex.toCandidateExec := by
+  simp [bTcBefore, Cat.tcBefore, brComp_eq, brIdOn_eq, bsInter_eq, bIicoDataPlus_eq, bIicoCtrlPlus_eq]; rfl
+
+private theorem bTcIb_eq : toRel (bTcIb ex) = Cat.tcIb ex.toCandidateExec := by
+  simp [bTcIb, Cat.tcIb, brComp_eq, brIdOn_eq, bsCompl_eq, bsInter_eq, bTcBefore_eq]; rfl
+
+private theorem bExpRNonNoRet_eq : toESet (bExpRNonNoRet ex) = Cat.expRNonNoRet ex.toCandidateExec := by
+  simp [bExpRNonNoRet, Cat.expRNonNoRet, bsUnion_eq, bsDiff_eq, bsInter_eq, brDom_eq,
+        brComp_eq, brIdOn_eq, ex.bSameInstance_eq]
+  rfl
+
+private theorem bDsbOb_eq : toRel (bDsbOb ex) = Cat.dsbOb ex.toCandidateExec := by
+  simp [bDsbOb, Cat.dsbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bExpRNonNoRet_eq]
+  rfl
+
+private theorem bIfbSet_eq : toESet (bIfbSet v ex) = Cat.ifbSet v ex.toCandidateExec := by
+  simp only [bIfbSet, Cat.ifbSet]
+  split <;> split <;> simp [bsUnion_eq, bsDiff_eq, bsEmpty_eq] <;> rfl
+
+private theorem bIfbOb_eq : toRel (bIfbOb v ex) = Cat.ifbOb v ex.toCandidateExec := by
+  simp [bIfbOb, Cat.ifbOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq,
+        bIfbSet_eq, bCtrlDep_eq, bPickCtrlDep_eq, bAddrDep_eq, bPickAddrDep_eq,
+        bTcIb_eq, bDsbOb_eq, bTcBefore_eq]
+  rfl
+
+private theorem bDob_eq : toRel (bDob v ex) = Cat.dob v ex.toCandidateExec := by
+  simp [bDob, Cat.dob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+        bAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq]
+  rfl
+
+private theorem bIntrOb_eq : toRel (bIntrOb ex) = Cat.intrOb ex.toCandidateExec := by
+  simp [bIntrOb, Cat.intrOb, brUnion_eq, brComp_eq, brIdOn_eq, bsInter_eq, bTcIb_eq, bIicoOrderPlus_eq]
+  rfl
+
+private theorem bPob_eq : toRel (bPob v ex) = Cat.pob v ex.toCandidateExec := by
+  simp [bPob, Cat.pob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+        bPickAddrDep_eq, bPickDataDep_eq, bPickCtrlDep_eq]
+  rfl
+
+private theorem bAob_eq : toRel (bAob v ex) = Cat.aob v ex.toCandidateExec := by
+  simp [bAob, Cat.aob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq, bLmrs_eq]
+  rfl
+
+private theorem bBob_eq : toRel (bBob ex) = Cat.bob ex.toCandidateExec := by
+  simp [bBob, Cat.bob, brUnion_eq, brComp_eq, brIdOn_eq, bsUnion_eq, bsInter_eq,
+        brRan_eq, bExpRNonNoRet_eq]
+  rfl
+
+private theorem bPoSclOb_eq : toRel (bPoSclOb v ex) = Cat.poSclOb v ex.toCandidateExec := by
+  simp [bPoSclOb, Cat.poSclOb, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bScl_eq]
+  rfl
+
+private theorem bLob_eq : toRel (bLob v ex) = Cat.lob v ex.toCandidateExec := by
+  simp [bLob, Cat.lob, bLobStep, Cat.lobStep, brPlus_eq, brUnion_eq, brComp_eq,
+        bIntrOb_eq, bPoSclOb_eq, bDsbOb_eq, bIfbOb_eq, bLmws_eq, ex.bScaClass_eq,
+        bDob_eq, bPob_eq, bAob_eq, bBob_eq]
+
+private theorem bLocalHwReqs_eq : toRel (bLocalHwReqs v ex) = Cat.localHwReqs v ex.toCandidateExec := by
+  simp [bLocalHwReqs, Cat.localHwReqs, bPickLob, Cat.pickLob, brPlus_eq, brUnion_eq, brComp_eq,
+        brIdOn_eq, bsInter_eq, bLob_eq, bPickDep_eq]
+  rfl
+
+private theorem bExpHazOb_eq : toRel (bExpHazOb v ex) = Cat.expHazOb v ex.toCandidateExec := by
+  simp [bExpHazOb, Cat.expHazOb, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
+        bSameLoc_eq, ex.bScaClass_eq, ex.bCa_eq, ex.bExtRel_eq]
+  rfl
+
+private theorem bHwReqs_eq : toRel (bHwReqs v ex) = Cat.hwReqs v ex.toCandidateExec := by
+  simp [bHwReqs, Cat.hwReqs, Cat.hazOb, brUnion_eq, bLocalHwReqs_eq, bExpHazOb_eq]
+
+private theorem bObs_eq : toRel (bObs ex) = Cat.obs ex.toCandidateExec := by
+  simp [bObs, Cat.obs, bExpObs, Cat.expObs, bTagObs, Cat.tagObs,
+        brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, brOpt_eq, bsInter_eq,
+        ex.bCa_eq, ex.bExtRel_eq, ex.bScaClass_eq]
+  rfl
+
+theorem bOb_eq : toRel (bOb v ex) = Cat.ob v ex.toCandidateExec := by
+  simp [bOb, Cat.ob, brPlus_eq, brUnion_eq, bHwReqs_eq, bObs_eq]
+
+theorem bPoRW_eq : toRel (bPoRW v ex) = Cat.poRW v ex.toCandidateExec := by
+  simp [bPoRW, Cat.poRW, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq]
+  rfl
+
+theorem bPoWM_eq : toRel (bPoWM v ex) = Cat.poWM v ex.toCandidateExec := by
+  simp [bPoWM, Cat.poWM, brUnion_eq, brComp_eq, brIdOn_eq, brInter_eq, bsInter_eq, bSameLoc_eq]
+  rfl
+
+theorem bAtomicViolations_eq : toRel (bAtomicViolations ex) = Cat.atomicViolations ex.toCandidateExec := by
+  simp [bAtomicViolations, Cat.atomicViolations, brDiff_eq, brInter_eq, brComp_eq, brIdOn_eq,
+        bsInter_eq, ex.bFr_eq, ex.bFri_eq, ex.bCoi_eq]
+  rfl
+
+/-- Exact soundness and completeness of `checkConsistent` w.r.t. `Cat.Consistent`. -/
+theorem checkConsistent_iff :
+    checkConsistent v ex = true ↔ Cat.Consistent v ex.toCandidateExec := by
+  simp only [checkConsistent, Bool.and_eq_true, brIrrefl_iff, brEmptyRel_iff,
+             brComp_eq, bOb_eq, bPoRW_eq, bPoWM_eq, ex.bCa_eq, bAtomicViolations_eq]
+  constructor
+  · intro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
+    exact ⟨h1, h2, h3, h4⟩
+  · intro ⟨h1, h2, h3, h4⟩
+    exact ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
+
+/-- Soundness corollary: `checkConsistent v ex = true` implies `Cat.Consistent`. -/
+theorem checkConsistent_sound (h : checkConsistent v ex = true) :
+    Cat.Consistent v ex.toCandidateExec :=
+  (checkConsistent_iff v ex).mp h
+
+/-- Refutation corollary: `checkConsistent v ex = false` implies `¬ Cat.Consistent`. -/
+theorem checkConsistent_refute (h : checkConsistent v ex = false) :
+    ¬ Cat.Consistent v ex.toCandidateExec := by
+  intro hc
+  have ht := (checkConsistent_iff v ex).mpr hc
+  rw [h] at ht
+  contradiction
+
+end Check
+
+end IsaWitness.Std.MemModel
