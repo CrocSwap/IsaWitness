@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Forms.TwoRun.AddSubImm
+public import IsaWitness.Forms.TwoRun.PublicForm
+public import IsaWitness.Forms.TwoRun.Plain
 
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)

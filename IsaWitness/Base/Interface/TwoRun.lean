@@ -72,4 +72,14 @@ def PairM {ε α β : Type} (er : Event → Event) (L Le L' : Lab) (V : α → �
 def ProgPair (er : Event → Event) (L Le L' : Lab) (p q : Prog) : Prop :=
   PairM er L Le L' (fun _ _ => True) p.run q.run
 
+/-- Two-run fact for the model calls of kinds `cs`: the same call from `L`-low states gives the
+same result, the same erased events and `L`-low states (a model fact per call kind; a premise of
+the rules whose programs make such calls). -/
+def CallsPair (er : Event → Event) (cs : List CallKind) (L : Lab) : Prop :=
+  ∀ {α : Type} (c : Call α), c.kind ∈ cs → PairM er L L L Eq c.run c.run
+
+/-- Two-run fact for value draws: the same draw from `L`-low states gives the same value. -/
+def UndefPair (er : Event → Event) (L : Lab) : Prop :=
+  ∀ {α : Type} (u : Undef α) (l : ChoiceLabel), PairM er L L L Eq (u.run l) (u.run l)
+
 end IsaWitness.Std.TwoRun
