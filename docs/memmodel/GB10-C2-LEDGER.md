@@ -92,3 +92,11 @@ All raw logs, `mcompare7` reports, and full SHA-256 hashes are recorded under
 | Item | File | Action | Status |
 |---|---|---|---|
 | Delete deprecated chip presets from L1 | `IsaWitness/Std/MemModel/Variant.lean:52-65` | Remove `Variant.gb10EL0`, `Variant.gb10EL0Mixed`, and GB10 docstrings (0 remaining uses on `main`; file is C2f-frozen) | OPEN (next signed-diff batch, D1631) |
+
+## 4. Open Signed-Diff Cleanup Batch (C2f-Frozen Docstrings)
+
+- **`IsaWitness/Std/MemModel/Variant.lean` (C2f-frozen `[F]`)**: legacy GB10
+  docstring mentions on `Variant.el0Default` / `Variant.gb10` cannot be edited
+  without a Doug signed diff under C2f; tracked here for removal in the next
+  signed-diff cleanup batch (all callers already migrated to
+  `Variant.el0Default` / `Variant.el0Mixed` in `b7b6e4776b`).

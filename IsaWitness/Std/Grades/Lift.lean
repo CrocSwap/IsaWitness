@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.Grades.Interface.CT0
+public import IsaWitness.Std.Grades.Interface.CT1
+public import IsaWitness.Std.Grades.Interface.CT2
+public import IsaWitness.Std.Grades.Interface.Fault
 
 /-!
 # Observer Coverage, TimingRec Mapping & Multi-Step CT0 Lifting Lemmas (D1634)
@@ -244,5 +247,123 @@ theorem ct0Full_of_twoRunStepFull {step : StepRel}
     exact progress_of_twoRunStepFullP_seq
       (pubs := fun _ => pub) (pubMems := fun _ => pubMem)
       (fun _ => hstep) (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+
+
+/-- Every `RunToHalt` ends in a state satisfying `halt`. -/
+theorem runToHalt_halted {step : StepRel} {halt : State → Prop}
+    {n : Nat} {s t : State} {obs : TraceObs}
+    (h : RunToHalt step halt n s t obs) : halt t := by
+  induction h with
+  | done hh => exact hh
+  | step _ _ _ ih => exact ih
+
+/-- Every `RunToHalt` induces an underlying `RunN`. -/
+theorem runToHalt_to_runN {step : StepRel} {halt : State → Prop}
+    {n : Nat} {s t : State} {obs : TraceObs}
+    (h : RunToHalt step halt n s t obs) : RunN step n s t obs := by
+  induction h with
+  | done _ => exact RunN.zero _
+  | step _ hs _ ih => exact RunN.succ hs ih
+
+/-- Hierarchy: `CT1` implies `CT0Full`. -/
+theorem ct1_implies_ct0Full {cfg step pub pubMem inv halted inW ditA fet ditC noS noOut}
+    (h : CT1 cfg step pub pubMem inv halted inW ditA fet ditC noS noOut) :
+    CT0Full step pub pubMem inv halted := h.2.1
+
+/-- Hierarchy: `CT2_R4` implies `CT2_R0`. -/
+theorem ct2_r4_implies_r0 {step pub pubMem inv halted abi allG nzcv fp sve uFp noS}
+    (h : CT2_R4 step pub pubMem inv halted abi allG nzcv fp sve uFp noS) :
+    CT2_R0 step pub pubMem inv halted abi allG := h.1.1.1.1
+
+/-- Hierarchy: `FR1` implies `FR0`. -/
+theorem fr1_implies_fr0 {step inv halted acc ki rc sp}
+    (h : FR1 step inv halted acc ki rc sp) :
+    FR0 step inv halted acc sp := h.1
+
+
+/-- Policy-updating lift (MED-4): `TwoRunStepFullP` sequence implies prefix
+    trace equality, PC equality, and step-progress equivalence along `RunN`. -/
+theorem runN_obs_pc_progress_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv : State → Prop}
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv) :
+    ∀ {n k : Nat} {s₁ s₂ t₁ t₂ : State} {obs₁ obs₂ : TraceObs},
+      inv s₁ → inv s₂ → LowEq (SecPolicy.ofLocs (pubs k) (pubMems k)) s₁ s₂ →
+      RunN step n s₁ t₁ obs₁ → RunN step n s₂ t₂ obs₂ →
+      obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
+      ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)) := by
+  intro n
+  induction n with
+  | zero =>
+    intro k s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    cases hr₁; cases hr₂
+    exact ⟨rfl, hlow.1, (hstep k).2 s₁ s₂ hi₁ hi₂ hlow⟩
+  | succ n ih =>
+    intro k s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    cases hr₁ with
+    | succ hs₁ hr₁' =>
+      cases hr₂ with
+      | succ hs₂ hr₂' =>
+        have ⟨hobs, hlow', him₁, him₂⟩ := (hstep k).1 _ _ _ _ hi₁ hi₂ hlow hs₁ hs₂
+        have ⟨htail, hpc, hprog⟩ := ih him₁ him₂ hlow' hr₁' hr₂'
+        exact ⟨by rw [hobs, htail], hpc, hprog⟩
+
+/-- Policy-updating lift (MED-4): `TwoRunStepFullP` sequence plus `HaltLowDet`
+    implies `CT0Full` at step 0. -/
+theorem ct0Full_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv halt : State → Prop}
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv)
+    (hhalt : ∀ k, HaltLowDet (SecPolicy.ofLocs (pubs k) (pubMems k)) inv halt) :
+    CT0Full step (pubs 0) (pubMems 0) inv halt := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact runToHalt_eq_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+  · intro s₁ s₂ hi₁ hi₂ hlow
+    constructor
+    · rintro ⟨n₁, t₁, obs₁, hr₁⟩
+      exact runToHalt_exists_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁
+    · rintro ⟨n₂, t₂, obs₂, hr₂⟩
+      exact runToHalt_exists_rev_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₂
+  · intro n s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact progress_of_twoRunStepFullP_seq hstep (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+
+/-- `ReturnTo retPC` is automatically low-determined for every `SecPolicy`. -/
+theorem haltLowDet_returnTo (π : SecPolicy) (inv : State → Prop) (retPC : BitVec 64) :
+    HaltLowDet π inv (ReturnTo retPC) := by
+  intro s₁ s₂ _ _ hlow
+  simp [ReturnTo, hlow.1]
+
+/-- **Canonical policy-updating lift (HIGH-3 + MED-4)**: a sequence of
+    `TwoRunStepFullP` steps implies `CT0ToReturn` for ANY public `retPC`
+    (no external `HaltLowDet` hypothesis required). -/
+theorem ct0ToReturn_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv : State → Prop} (retPC : BitVec 64)
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv) :
+    CT0ToReturn step (pubs 0) (pubMems 0) inv retPC := by
+  have hhalt := fun k => haltLowDet_returnTo (SecPolicy.ofLocs (pubs k) (pubMems k)) inv retPC
+  refine ⟨?_, ?_, ?_⟩
+  · intro n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact runToHalt_eq_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+  · intro s₁ s₂ hi₁ hi₂ hlow
+    constructor
+    · rintro ⟨n₁, t₁, obs₁, hr₁⟩
+      exact runToHalt_exists_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁
+    · rintro ⟨n₂, t₂, obs₂, hr₂⟩
+      exact runToHalt_exists_rev_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₂
+  · intro n s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact runN_obs_pc_progress_of_twoRunStepFullP_seq hstep (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+
+/-- Fixed-policy specialization: `TwoRunStepFull` implies `CT0ToReturn`. -/
+theorem ct0ToReturn_of_twoRunStepFull {step : StepRel}
+    {pub : List Loc} {pubMem : Nat → Prop} {inv : State → Prop}
+    (retPC : BitVec 64) (hstep : TwoRunStepFull step pub pubMem inv) :
+    CT0ToReturn step pub pubMem inv retPC :=
+  ct0ToReturn_of_twoRunStepFullP_seq (pubs := fun _ => pub) (pubMems := fun _ => pubMem)
+    retPC (fun _ => hstep)
 
 end IsaWitness.Std.Grades

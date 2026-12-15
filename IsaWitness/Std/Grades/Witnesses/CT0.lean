@@ -21,7 +21,7 @@ zero `ArmFull` opens):
 5. **Policy well-formedness refutation (`not_wellFormed_eqPolicy`, HIGH-2)**:
    whole-state-equality `eqPolicy` fails `SecPolicy.WellFormed`.
 -/
-public noncomputable section
+@[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1
 open IsaWitness.Std
 namespace IsaWitness.Std.Grades.Witnesses
@@ -54,7 +54,7 @@ def haltAt4 (pc0 : BitVec 64) (s : State) : Prop :=
     `0x1000` carrying the secret byte from `pa = 0x2000`. -/
 def stepClean (s t : State) : Prop :=
   let ev : Event :=
-    .memWrite 0x1000 1 (some 0x1000) (.AK_ttw ()) (s.mem.get? 0x2000) none
+    .memWrite 0x1000 1 (some 0x1000) (.AK_explicit ⟨.AV_plain, .AS_normal⟩) (s.mem.get? 0x2000) none
   t = { s with
         regs := { s.regs with _PC := s.regs._PC + 4#64 }
       , events := s.events.push ev }
@@ -103,9 +103,11 @@ theorem ct0Full_clean_distinct_secrets (s₀ : State) :
   let s₁ : State := { s₀ with mem := s₀.mem.insert 0x2000 0#8 }
   let s₂ : State := { s₀ with mem := s₀.mem.insert 0x2000 1#8 }
   let ev₁ : Event :=
-    .memWrite 0x1000 1 (some 0x1000) (.AK_ttw ()) (s₁.mem.get? 0x2000) none
+    .memWrite 0x1000 1 (some 0x1000) (.AK_explicit ⟨.AV_plain, .AS_normal⟩)
+      (s₁.mem.get? 0x2000) none
   let ev₂ : Event :=
-    .memWrite 0x1000 1 (some 0x1000) (.AK_ttw ()) (s₂.mem.get? 0x2000) none
+    .memWrite 0x1000 1 (some 0x1000) (.AK_explicit ⟨.AV_plain, .AS_normal⟩)
+      (s₂.mem.get? 0x2000) none
   let t₁ : State :=
     { s₁ with regs := { s₁.regs with _PC := s₁.regs._PC + 4#64 }
             , events := s₁.events.push ev₁ }
@@ -235,5 +237,50 @@ theorem not_wellFormed_eqPolicy (s₀ : State) :
   have hs12 : s₁ = s₂ := hfun2.mpr hreg
   have hm := congrArg (fun s : State => s.mem.get? 0x2000) hs12
   simp [s₁, s₂] at hm
+
+
+/-- **Canonical CT0ToReturn clean witness (HIGH-3 + LOW-4)**: `stepClean`
+    (using explicit data store `AK_explicit`) satisfies `CT0ToReturn` for any
+    public return address `retPC`. -/
+theorem ct0ToReturn_clean_witness (retPC : BitVec 64) :
+    CT0ToReturn stepClean [] pubAllExcept2000 (fun _ => True) retPC :=
+  ct0ToReturn_of_twoRunStepFull retPC ct0Full_clean_twoRun
+
+/-- **Universal leaky refutation (HIGH-3, closes PlantGr2 P3 & P4)**:
+    `stepLeaky` fails `CT0ToReturn` for EVERY `retPC : BitVec 64` (even an
+    unreachable or immediate `retPC`) via prefix PC divergence at `n = 1`. -/
+theorem ct0ToReturn_leaky_fails_all_retPC (s₀ : State) (retPC : BitVec 64) :
+    ¬ CT0ToReturn stepLeaky [] pubAllExcept2000 (fun _ => True) retPC := by
+  intro hct
+  let s₁ : State := { s₀ with mem := s₀.mem.insert 0x2000 0#8 }
+  let s₂ : State := { s₀ with mem := s₀.mem.insert 0x2000 1#8 }
+  let t₁ : State := { s₁ with regs := { s₁.regs with _PC := s₁.regs._PC + 4#64 } }
+  let t₂ : State := { s₂ with regs := { s₂.regs with _PC := s₂.regs._PC + 8#64 } }
+  have hlow : LowEq ct0TestPolicy s₁ s₂ := by
+    refine ⟨rfl, ⟨(fun l hl => by cases hl), rfl, rfl⟩, fun pa hpa => ?_⟩
+    simp only [ct0TestPolicy, SecPolicy.ofLocs, pubAllExcept2000] at hpa
+    simp [s₁, s₂, Std.ExtHashMap.getElem?_insert, Ne.symm hpa]
+  have hr₁ : RunN stepLeaky 1 s₁ t₁ [gradeCycleObs s₁ t₁] :=
+    RunN.succ (by simp [stepLeaky, s₁, t₁]) (RunN.zero t₁)
+  have hr₂ : RunN stepLeaky 1 s₂ t₂ [gradeCycleObs s₂ t₂] :=
+    RunN.succ (by simp [stepLeaky, s₂, t₂]) (RunN.zero t₂)
+  have hpc := (hct.2.2 1 s₁ s₂ t₁ t₂ _ _ trivial trivial hlow hr₁ hr₂).2.1
+  exact add4_ne_add8 s₀.regs._PC hpc
+
+/-- **Stuck-machine refutation on CT0ToReturn**: `stepStuck` fails
+    `CT0ToReturn` for EVERY `retPC : BitVec 64`. -/
+theorem ct0ToReturn_stuck_fails (s₀ : State) (retPC : BitVec 64) :
+    ¬ CT0ToReturn stepStuck [] pubAllExcept2000 (fun _ => True) retPC := by
+  intro hct
+  let s₁ : State := { s₀ with mem := s₀.mem.insert 0x2000 0#8 }
+  let s₂ : State := { s₀ with mem := s₀.mem.insert 0x2000 1#8 }
+  have hlow : LowEq ct0TestPolicy s₁ s₂ := by
+    refine ⟨rfl, ⟨(fun l hl => by cases hl), rfl, rfl⟩, fun pa hpa => ?_⟩
+    simp only [ct0TestPolicy, SecPolicy.ofLocs, pubAllExcept2000] at hpa
+    simp [s₁, s₂, Std.ExtHashMap.getElem?_insert, Ne.symm hpa]
+  have hprog :=
+    (hct.2.2 0 s₁ s₂ s₁ s₂ [] [] trivial trivial hlow (RunN.zero s₁) (RunN.zero s₂)).2.2
+  obtain ⟨u₂, hu₂⟩ := hprog.mp ⟨s₁, by simp [stepStuck, s₁]⟩
+  simp [stepStuck, s₂] at hu₂
 
 end IsaWitness.Std.Grades.Witnesses
