@@ -345,6 +345,13 @@ def parse_dot_candidates(dot_text: str, obs_keys, ref_vals_by_key=None, mixed_mo
         candidates.append((n, evs, rels, state_str))
     return candidates
 
+def cand_sig(evs, rels, st):
+    # Canonical signature of a candidate execution (events + rf + co + state)
+    e_tuples = [tuple(e) for e in evs]
+    rf_s = tuple(sorted((e_tuples[u], e_tuples[v]) for u, v in rels.get("rf", [])))
+    co_s = tuple(sorted((e_tuples[u], e_tuples[v]) for u, v in rels.get("co", [])))
+    return (tuple(sorted(e_tuples)), rf_s, co_s, st)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tests_dir")
@@ -352,6 +359,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--filter", type=str, default="")
     ap.add_argument("--mixed", action="store_true")
+    ap.add_argument("--no-per-candidate", action="store_true")
     args = ap.parse_args()
 
     tests = sorted(Path(args.tests_dir).glob("*.litmus"))
@@ -432,21 +440,48 @@ def main():
                 continue
 
             lean_states = set()
+            lean_sigs = set()
+            lean_ok = 0
             for _, out_s, _ in results:
                 for line in out_s.splitlines():
                     ps = line.strip().split()
                     if len(ps) == 3 and ps[0] == "RES" and ps[2] == "true":
                         ci = int(ps[1][1:])
-                        lean_states.add(cands[ci][3])
+                        lean_ok += 1
+                        n_i, evs_i, rels_i, st_i = cands[ci]
+                        lean_states.add(st_i)
+                        lean_sigs.add(cand_sig(evs_i, rels_i, st_i))
 
-            if lean_states == ref_states:
+            cand_ok = True
+            herd_ok = -1
+            if not args.no_per_candidate:
+                for f in Path(tmpdir).glob("*.dot"):
+                    f.unlink()
+                subprocess.run([
+                    HERD7, *extra_v, "-show", "all", "-showevents", "all",
+                    "-doshow", "po,rf,co,rmw,amo,lxsx,sm,iico_data,iico_ctrl,iico_order",
+                    "-o", tmpdir, str(test)
+                ], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
+                ok_dots = list(Path(tmpdir).glob("*.dot"))
+                if ok_dots:
+                    ok_cands = parse_dot_candidates(ok_dots[0].read_text(), obs_keys, ref_vals_by_key, mixed_mode=args.mixed)
+                    herd_ok = len(ok_cands)
+                    herd_sigs = {cand_sig(e, r, st) for _, e, r, st in ok_cands}
+                    cand_ok = (lean_ok == herd_ok and lean_sigs == herd_sigs)
+                else:
+                    herd_ok = 0
+                    cand_ok = (lean_ok == 0)
+
+            if lean_states == ref_states and cand_ok:
                 passed += 1
-                print(f"  PASS {test.name} (cands={len(cands)}, states={len(ref_states)})", flush=True)
+                pc_s = f", allowed={lean_ok}/{len(cands)}" if herd_ok >= 0 else ""
+                print(f"  PASS {test.name} (cands={len(cands)}, states={len(ref_states)}{pc_s})", flush=True)
             else:
                 extra = lean_states - ref_states
                 missing = ref_states - lean_states
-                print(f"  MISMATCH {test.name} (cands={len(cands)}, ref={len(ref_states)}, lean={len(lean_states)})", flush=True)
-                mismatches.append((test.name, f"cands={len(cands)} ref={len(ref_states)} lean={len(lean_states)}", extra, missing))
+                pc_s = f" cand_ok={cand_ok} lean_ok={lean_ok} herd_ok={herd_ok}" if herd_ok >= 0 else ""
+                print(f"  MISMATCH {test.name} (cands={len(cands)}, ref={len(ref_states)}, lean={len(lean_states)}{pc_s})", flush=True)
+                mismatches.append((test.name, f"cands={len(cands)} ref={len(ref_states)} lean={len(lean_states)}{pc_s}", extra, missing))
 
     dt = time.monotonic() - t0
     print(f"SUMMARY: total={len(tests)} passed={passed} mismatches={len(mismatches)} skipped={len(skipped)} wall={dt:.1f}s")
