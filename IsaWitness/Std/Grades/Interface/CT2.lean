@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.Grades.Interface.CT0
+public import IsaWitness.Std.Grades.Interface.CT1
 
 /-!
 # CT2.R0 – CT2.R4 Architectural Residue Ladder (D1640, Approved Ladder, [F])
@@ -91,5 +92,135 @@ def CT2_R4 (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
       inv s₁ → inv s₂ → LowEq (SecPolicy.ofLocs pub pubMem) s₁ s₂ →
       RunToHalt step halted n₁ s₁ t₁ obs₁ → RunToHalt step halted n₂ s₂ t₂ obs₂ →
       Agree sveLocs t₁.regs t₂.regs)
+
+
+/-! ## HIGH-A / HIGH-C / MED-2 Fix Addition: Pinned `CT2_R0_Spec`..`CT2_R4_Spec`
+
+`CT2_R0`..`CT2_R4` above are DEPRECATED (free location lists, free flags, and
+deprecated `CT0Full`). The `CT2_R*_Spec` ladder below:
+* builds on `CT0Return step pub pubMem inv retPC` (HIGH-A);
+* fixes all architectural register sets as concrete `def`s (`allGprLocs`,
+  `calleeSavedLocs`, `nzcvLocs`, `fpSimdLocs`, `sveSmeLocs`) (HIGH-C);
+* computes `runUsesFpSimd` and `runNoSveSme` from the run's fetched words in
+  `img` (HIGH-C);
+* handles all three spec exceptions cleanly (MED-2):
+  (i) `calleeSavedLocs` equal entry AND are excluded from secret-independence
+      (so a caller's secret in callee-saved regs does not falsely fail R0);
+  (ii) `pubArgRegs` are checked secret-independent;
+  (iii) `unchangedOutRegs` (e.g. `x1` returned unchanged) equal entry.
+-/
+
+/-- All 31 architectural GPRs (`x0..x30`) plus `SP_EL0`. -/
+def allGprLocs : List Loc :=
+  (List.finRange 31).map Loc.gpr ++ [.field .SP_EL0]
+
+/-- AAPCS64 callee-saved registers: `x19..x28`, `x29` (FP), `x30` (LR), `SP_EL0`. -/
+def calleeSavedLocs : List Loc :=
+  ((List.finRange 31).filter (fun i => 19 ≤ i.val)).map Loc.gpr ++ [.field .SP_EL0]
+
+/-- Architectural NZCV condition flags. -/
+def nzcvLocs : List Loc := [.nzcv]
+
+/-- Architectural FP/AdvSIMD state: `V0..V31` (low 128 bits of `Z0..Z31`), `FPSR`, `FPCR`. -/
+def fpSimdLocs : List Loc :=
+  (List.finRange 32).map Loc.vlow ++ [.field .FPSR, .field .FPCR]
+
+/-- Architectural SVE/SME state: `Z0..Z31`, `P0..P15`, `FFR`, `ZA`, `ZT0`. -/
+def sveSmeLocs : List Loc :=
+  (List.finRange 32).map Loc.z ++ (List.finRange 16).map Loc.p ++
+  [.field ._FFR, .field ._ZA, .field ._ZT0]
+
+/-- Minimal ABI exception declaration (callee-saved list is FIXED by AAPCS64,
+    never caller-chosen). -/
+structure ResiduePolicy where
+  /-- Public input argument registers (spec exception ii). -/
+  pubArgRegs : List Loc
+  /-- Registers declared returned unchanged from entry, e.g. `x1` (spec iii). -/
+  unchangedOutRegs : List Loc
+  /-- Registers declared to carry secret output (excluded from scrub). -/
+  declSecretOutRegs : List Loc
+  /-- Physical addresses declared to carry secret output memory. -/
+  declSecretOutMem : Nat → Prop
+
+/-- GPRs subject to secret-independence at return: all 31 GPRs + SP minus
+    callee-saved (which must equal entry), unchanged outputs (equal entry), and
+    declared secret outputs. -/
+def residueGprSpec (pol : ResiduePolicy) : List Loc :=
+  allGprLocs.filter (fun l =>
+    l ∉ calleeSavedLocs ∧ l ∉ pol.unchangedOutRegs ∧ l ∉ pol.declSecretOutRegs)
+
+/-- Computed from the run: some executed instruction in `obs` is FP/AdvSIMD. -/
+def runUsesFpSimd (img : List (BitVec 64 × BitVec 32)) (obs : TraceObs) : Prop :=
+  ∃ c ∈ obs, ∃ w, lookupWord img c.1 = some w ∧ isFpSimdWord w = true
+
+/-- Computed from the run: every executed instruction in `obs` is non-SVE/SME. -/
+def runNoSveSme (img : List (BitVec 64 × BitVec 32)) (obs : TraceObs) : Prop :=
+  ∀ c ∈ obs, ∃ w, lookupWord img c.1 = some w ∧ isSveSmeWord w = false
+
+/-- **Canonical CT2.R0** (GPR residue, HIGH-A/C + MED-2 closed). -/
+def CT2_R0_Spec (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) (pol : ResiduePolicy) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT0Return step pub pubMem inv retPC ∧
+  (∀ n s t obs, inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    Agree calleeSavedLocs s.regs t.regs ∧
+    Agree pol.unchangedOutRegs s.regs t.regs) ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+    Agree (residueGprSpec pol ++ pol.pubArgRegs) t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R1** (R0 + NZCV condition flags). -/
+def CT2_R1_Spec (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) (pol : ResiduePolicy) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R0_Spec step pub pubMem inv retPC pol ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+    Agree nzcvLocs t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R2** (R1 + written-memory scrub/restore). -/
+def CT2_R2_Spec (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) (pol : ResiduePolicy) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R1_Spec step pub pubMem inv retPC pol ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+    ∀ pa : Nat, (writtenPA obs₁ pa ∨ writtenPA obs₂ pa) → ¬ pol.declSecretOutMem pa →
+      t₁.mem.get? pa = t₂.mem.get? pa ∨
+      (t₁.mem.get? pa = s₁.mem.get? pa ∧ t₂.mem.get? pa = s₂.mem.get? pa))
+
+/-- **Canonical CT2.R3** (R2 + FP/SIMD scrub whenever run executes FP/SIMD). -/
+def CT2_R3_Spec (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) (pol : ResiduePolicy) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R2_Spec step pub pubMem inv retPC pol ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+    (runUsesFpSimd img obs₁ ∨ runUsesFpSimd img obs₂) →
+    Agree fpSimdLocs t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R4** (R3 + proved no-SVE/SME from fetched words OR all
+    SVE/SME registers secret-independent at return). -/
+def CT2_R4_Spec (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) (pol : ResiduePolicy) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R3_Spec img step pub pubMem inv retPC pol ∧
+  ((∀ n s t obs, inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+      runNoSveSme img obs) ∨
+   (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+      inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+      RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+      RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+      Agree sveSmeLocs t₁.regs t₂.regs))
 
 end IsaWitness.Std.Grades

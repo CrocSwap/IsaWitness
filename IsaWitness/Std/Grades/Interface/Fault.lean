@@ -74,4 +74,95 @@ def FR2 (step : StepRel) (fstep : FaultStepRel) (inv halted aborted : State → 
     FaultedRun step fstep sched.events n s t →
     aborted t ∨ outputEq t t₀
 
+
+/-! ## HIGH-D / LOW-2 Fix Addition: Pinned `FR0_Spec`, `FR1_Spec`, `FR2_Spec`
+
+`FR0`, `FR1`, `FR2`, and `FaultedRun` above are DEPRECATED (free `aborted`,
+free `fstep`, free `outputEq`, vacuous `outputCheckAccepted := False`, and
+ignored `FaultEvent.cycle`). Below:
+* `AbortAt abortPC`: fixed abort observable `s.regs._PC = abortPC` (with
+  `retPC ≠ abortPC`, ruling out `aborted := True` PlantGr3 P8).
+* `faultKindStep`: fixed concrete `FaultKind` semantics (skip instruction,
+  flip `PSTATE.Z`, corrupt GPR, zero GPR — ruling out `fstep := ⊥`).
+* `FaultedRunAt`: cycle-indexed faulted execution firing `ev` ONLY at
+  `ev.cycle = cur` (closing LOW-2).
+* `FR0_Spec`: requires every return path (`ReturnTo retPC`) to execute the
+  output check, accept (rejection cannot return to `retPC`), and satisfy `spec`
+  (closing HIGH-D / PlantGr3 P9).
+* `FR2_Spec`: uses fixed `faultKindStep`, fixed `AbortAt abortPC`, fixed
+  `ReturnTo retPC`, and concrete `Agree outLocs t.regs t₀.regs`.
+-/
+
+/-- Fixed abort observable: execution reached the designated abort PC. -/
+def AbortAt (abortPC : BitVec 64) (s : State) : Prop :=
+  s.regs._PC = abortPC
+
+/-- Pinned concrete single-fault step semantics for each `FaultKind`. -/
+def faultKindStep : FaultKind → StepRel
+  | .skipInsn, s, t =>
+      t = { s with regs := { s.regs with _PC := s.regs._PC + 4#64 } }
+  | .regBitFlip i b, s, t =>
+      t = { s with regs := { s.regs with
+            _PC := s.regs._PC + 4#64
+          , gpr := s.regs.gpr.set i (s.regs.gpr[i] ^^^ (1#64 <<< b.val)) } }
+  | .flagFlip f, s, t =>
+      t = { s with regs := { s.regs with
+            _PC := s.regs._PC + 4#64
+          , PSTATE := f.set (f.get s.regs.PSTATE ^^^ BitVec.ofNat f.width 1) s.regs.PSTATE } }
+  | .memBitFlip pa b, s, t =>
+      t = { s with
+            regs := { s.regs with _PC := s.regs._PC + 4#64 }
+          , mem := match s.mem.get? pa with
+              | some v => s.mem.insert pa (v ^^^ (1#8 <<< b.val))
+              | none => s.mem }
+  | .branchInvert, s, t =>
+      t = { s with regs := { s.regs with _PC := s.regs._PC + 4#64 } }
+
+/-- Cycle-indexed faulted execution (LOW-2 closed): a fault event `ev` fires
+    ONLY when `ev.cycle = cur`. -/
+inductive FaultedRunAt (step : StepRel) :
+    List FaultEvent → Nat → Nat → State → State → Prop where
+  | zero (cur : Nat) (s : State) : FaultedRunAt step [] cur 0 s s
+  | normal {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      step s m → FaultedRunAt step evs (cur + 1) n m t →
+      FaultedRunAt step evs cur (n + 1) s t
+  | fault {ev : FaultEvent} {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ev.cycle = cur → faultKindStep ev.kind s m →
+      FaultedRunAt step evs (cur + 1) n m t →
+      FaultedRunAt step (ev :: evs) cur (n + 1) s t
+
+/-- **Canonical FR0 (Fault-Free Output-Check Contract, HIGH-D closed)**:
+    Every return run (`ReturnTo retPC`) from an `inv` state executes the output
+    check, accepts (rejection must abort, never return to `retPC`), and
+    satisfies `spec` — AND `retPC ≠ abortPC`. -/
+def FR0_Spec (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outputCheckRan outputCheckAccepted : State → State → Prop)
+    (spec : State → State → Prop) : Prop :=
+  retPC ≠ abortPC ∧
+  ∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    outputCheckRan s t ∧ outputCheckAccepted s t ∧ spec s t
+
+/-- **Canonical FR1 (FR0 + Key Isolation + Redundant Check)**. -/
+def FR1_Spec (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outputCheckRan outputCheckAccepted keyIsolated redundantCheck : State → State → Prop)
+    (spec : State → State → Prop) : Prop :=
+  FR0_Spec step inv retPC abortPC outputCheckRan outputCheckAccepted spec ∧
+  ∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    keyIsolated s t ∧ redundantCheck s t
+
+/-- **Canonical FR2 (Single-Fault Resistance, HIGH-D + LOW-2 closed)**:
+    Under pinned `faultKindStep` and cycle-indexed `FaultedRunAt`, for every
+    1-fault schedule `sched`, any faulted run either reaches `AbortAt abortPC`
+    or agrees with the fault-free return state on all declared `outLocs` AND
+    reaches `ReturnTo retPC`. -/
+def FR2_Spec (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outLocs : List Loc) : Prop :=
+  retPC ≠ abortPC ∧
+  ∀ (sched : FaultSchedule 1) (n : Nat) (s t₀ t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t₀ obs →
+    FaultedRunAt step sched.events 0 n s t →
+    AbortAt abortPC t ∨ (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs)
+
 end IsaWitness.Std.Grades

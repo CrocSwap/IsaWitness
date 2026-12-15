@@ -366,4 +366,83 @@ theorem ct0ToReturn_of_twoRunStepFull {step : StepRel}
   ct0ToReturn_of_twoRunStepFullP_seq (pubs := fun _ => pub) (pubMems := fun _ => pubMem)
     retPC (fun _ => hstep)
 
+
+/-- Policy-updating lift (MED-1): `TwoRunStepFullP` sequence implies prefix
+    trace, PC, and step-progress equivalence on `RunNBeforeHalt` prefixes. -/
+theorem runNBeforeHalt_obs_pc_progress_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv halt : State → Prop}
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv) :
+    ∀ {n k : Nat} {s₁ s₂ t₁ t₂ : State} {obs₁ obs₂ : TraceObs},
+      inv s₁ → inv s₂ → LowEq (SecPolicy.ofLocs (pubs k) (pubMems k)) s₁ s₂ →
+      RunNBeforeHalt step halt n s₁ t₁ obs₁ →
+      RunNBeforeHalt step halt n s₂ t₂ obs₂ →
+      obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
+      ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)) := by
+  intro n
+  induction n with
+  | zero =>
+    intro k s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    cases hr₁; cases hr₂
+    exact ⟨rfl, hlow.1, (hstep k).2 s₁ s₂ hi₁ hi₂ hlow⟩
+  | succ n ih =>
+    intro k s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    cases hr₁ with
+    | succ _ hs₁ hr₁' =>
+      cases hr₂ with
+      | succ _ hs₂ hr₂' =>
+        have ⟨hobs, hlow', him₁, him₂⟩ := (hstep k).1 _ _ _ _ hi₁ hi₂ hlow hs₁ hs₂
+        have ⟨htail, hpc, hprog⟩ := ih him₁ him₂ hlow' hr₁' hr₂'
+        exact ⟨by rw [hobs, htail], hpc, hprog⟩
+
+/-- **Canonical policy-updating lift (MED-1 + HIGH-3 + MED-4)**:
+    a `TwoRunStepFullP` sequence plus `∀ s, inv s → ¬ ReturnTo retPC s`
+    implies `CT0Return` (stops at return; never quantifies past `retPC`). -/
+theorem ct0Return_of_twoRunStepFullP_seq {step : StepRel}
+    {pubs : Nat → List Loc} {pubMems : Nat → Nat → Prop}
+    {inv : State → Prop} (retPC : BitVec 64)
+    (hstart : ∀ s : State, inv s → ¬ ReturnTo retPC s)
+    (hstep : ∀ k, TwoRunStepFullP step (pubs k) (pubMems k)
+      (pubs (k + 1)) (pubMems (k + 1)) inv) :
+    CT0Return step (pubs 0) (pubMems 0) inv retPC := by
+  have hhalt := fun k => haltLowDet_returnTo (SecPolicy.ofLocs (pubs k) (pubMems k)) inv retPC
+  refine ⟨hstart, ?_, ?_, ?_⟩
+  · intro n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact runToHalt_eq_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁ hr₂
+  · intro s₁ s₂ hi₁ hi₂ hlow
+    constructor
+    · rintro ⟨n₁, t₁, obs₁, hr₁⟩
+      exact runToHalt_exists_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₁
+    · rintro ⟨n₂, t₂, obs₂, hr₂⟩
+      exact runToHalt_exists_rev_of_twoRunStepFullP_seq hstep hhalt (k := 0) hi₁ hi₂ hlow hr₂
+  · intro n s₁ s₂ t₁ t₂ obs₁ obs₂ hi₁ hi₂ hlow hr₁ hr₂
+    exact runNBeforeHalt_obs_pc_progress_of_twoRunStepFullP_seq hstep (k := 0)
+      hi₁ hi₂ hlow hr₁ hr₂
+
+/-- Fixed-policy specialization: `TwoRunStepFull` implies `CT0Return`. -/
+theorem ct0Return_of_twoRunStepFull {step : StepRel}
+    {pub : List Loc} {pubMem : Nat → Prop} {inv : State → Prop}
+    (retPC : BitVec 64)
+    (hstart : ∀ s : State, inv s → ¬ ReturnTo retPC s)
+    (hstep : TwoRunStepFull step pub pubMem inv) :
+    CT0Return step pub pubMem inv retPC :=
+  ct0Return_of_twoRunStepFullP_seq (pubs := fun _ => pub) (pubMems := fun _ => pubMem)
+    retPC hstart (fun _ => hstep)
+
+/-- Hierarchy: canonical `CT1Spec` implies `CT0Return`. -/
+theorem ct1Spec_implies_ct0Return {cfg img win step pub pubMem inv retPC}
+    (h : CT1Spec cfg img win step pub pubMem inv retPC) :
+    CT0Return step pub pubMem inv retPC := h.2.2.1
+
+/-- Hierarchy: canonical `CT2_R4_Spec` implies `CT2_R0_Spec`. -/
+theorem ct2_r4_spec_implies_r0 {img step pub pubMem inv retPC pol}
+    (h : CT2_R4_Spec img step pub pubMem inv retPC pol) :
+    CT2_R0_Spec step pub pubMem inv retPC pol := h.1.1.1.1
+
+/-- Hierarchy: canonical `FR1_Spec` implies `FR0_Spec`. -/
+theorem fr1_spec_implies_fr0 {step inv retPC abortPC ran acc ki rc sp}
+    (h : FR1_Spec step inv retPC abortPC ran acc ki rc sp) :
+    FR0_Spec step inv retPC abortPC ran acc sp := h.1
+
 end IsaWitness.Std.Grades

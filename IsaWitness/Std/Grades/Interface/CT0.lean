@@ -105,4 +105,49 @@ def CT0ToReturn (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
     obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
     ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
 
+
+/-! ## MED-1 Fix Addition: `RunNBeforeHalt` & `CT0Return` (Stops at Return)
+
+Restricts prefix checks to states that have NOT yet reached `ReturnTo retPC`,
+so caller code executed after return is never included, while requiring entry
+to start before return (`∀ s, inv s → ¬ ReturnTo retPC s`) so trivial/already-
+halted starts cannot make a leaky machine vacuous.
+-/
+
+/-- Bounded `n`-step prefix that has not yet passed `halt`. -/
+inductive RunNBeforeHalt (step : StepRel) (halt : State → Prop) :
+    Nat → State → State → TraceObs → Prop where
+  | zero (s : State) : RunNBeforeHalt step halt 0 s s []
+  | succ {n : Nat} {s m t : State} {obs : TraceObs} :
+      ¬ halt s → step s m → RunNBeforeHalt step halt n m t obs →
+      RunNBeforeHalt step halt (n + 1) s t (gradeCycleObs s m :: obs)
+
+/-- **CT0Return (Canonical Architectural Constant-Time, MED-1 + HIGH-3 closed)**:
+    1. Every valid initial state starts before return (`¬ ReturnTo retPC s`).
+    2. Full runs to `ReturnTo retPC` have equal length, identical `TraceObs`,
+       and equal final PC.
+    3. Halting equivalence to `ReturnTo retPC`.
+    4. Non-vacuous prefix trace, PC, and step-progress equivalence on every
+       `RunNBeforeHalt step (ReturnTo retPC)` prefix (stops at return; never
+       quantifies over caller code after `retPC`). -/
+def CT0Return (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  (∀ s : State, inv s → ¬ ReturnTo retPC s) ∧
+  (∀ (n₁ n₂ : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+    n₁ = n₂ ∧ obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC) ∧
+  (∀ (s₁ s₂ : State),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    ((∃ n₁ t₁ obs₁, RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁) ↔
+     (∃ n₂ t₂ obs₂, RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂))) ∧
+  (∀ (n : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnTo retPC) n s₁ t₁ obs₁ →
+    RunNBeforeHalt step (ReturnTo retPC) n s₂ t₂ obs₂ →
+    obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
+    ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
+
 end IsaWitness.Std.Grades
