@@ -87,4 +87,22 @@ progress clause: whether a step happens must not depend on secrets). -/
 def ReadyPub (pub : List Loc) (P : State → Prop) : Prop :=
   ∀ s s' : State, Agree pub s.regs s'.regs → (P s ↔ P s')
 
+/-- Two-run fact for a memory read at a public address (OPEN model obligation; a premise of the
+load rules). From `L`-low states, `Mem_read va n acc` faults in both runs with the same error or
+succeeds in both; the read value is unconstrained (it may be secret); the erased events are equal;
+`L` is kept (a read writes no register, and a hardware access-flag update is the same in both
+runs). The release conditions (alignment, release walk controls, GCS) belong in `L.inv`. -/
+def MemReadPair (er : Event → Event) (L : Lab) : Prop :=
+  ∀ (va : BitVec 64) (n : Nat) (acc : AccessDescriptor),
+    PairM er L L L (fun _ _ => True) (Call.mem (Mem.Call.read va n acc)).run
+      (Call.mem (Mem.Call.read va n acc)).run
+
+/-- Two-run fact for a memory write of possibly different values at a public address (OPEN model
+obligation; a premise of the store rules). The output label `L'` says which memory stays public
+after the write (the caller chooses it, typically dropping the written region from `pubMem`). -/
+def MemWritePair (er : Event → Event) (L L' : Lab) : Prop :=
+  ∀ (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (v v' : BitVec (n * 8)),
+    PairM er L L L' (fun _ _ => True) (Call.mem (Mem.Call.write va n acc v)).run
+      (Call.mem (Mem.Call.write va n acc v')).run
+
 end IsaWitness.Std.TwoRun
