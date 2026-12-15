@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Base.Interface.TwoRun
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 
 /-!
 # `Forms.TwoRun.Ready`: `UserReady` is decided by its configuration registers (D1634)
@@ -27,6 +26,10 @@ set_option autoImplicit false
     .bInt .__num_ctx_breakpoints, .bInt .NUM_PMU_COUNTERS, .bInt .__supported_pa_size,
     .bBitVec_64 .DCZID_EL0, .bBitVec_64 .BRBIDR0_EL1, .bBitVec_64 .MAIR_EL1,
     .bBitVec_64 .MAIR_EL2, .bBitVec_64 .MAIR_EL3, .bBitVec_64 .GPCCR_EL3]
+
+theorem featureAt_eq {r r' : Regs} (h : r.FeatureImpl = r'.FeatureImpl) (f : Feature) :
+    featureAt r f = featureAt r' f := by
+  unfold featureAt; rw [h]
 
 /-- A register getter that copying `l` sets agrees on `l`-agreeing register files. -/
 theorem get_eq_of_agree {pub : List Loc} {r r' : Regs} (h : Agree pub r r') {l : Loc}
@@ -55,7 +58,7 @@ theorem userReady_transport {f : Form} {s t : State}
     (eM3 : Register.MAIR_EL3.get t.regs = Register.MAIR_EL3.get s.regs)
     (eGPC : Register.GPCCR_EL3.get t.regs = Register.GPCCR_EL3.get s.regs)
     (h : UserReady f s) : UserReady f t := by
-  have hf : featureAt t.regs = featureAt s.regs := funext (featureAt_congr eF)
+  have hf : featureAt t.regs = featureAt s.regs := funext (featureAt_eq eF)
   obtain ⟨el0, aarch64, aa64, seeLt, seeGe, noA32, impl, sec, census⟩ := h
   obtain ⟨dbg, pmu, pa, zb, brbe, rme, enc⟩ := census
   obtain ⟨res0, mair, gpt, realm⟩ := enc
