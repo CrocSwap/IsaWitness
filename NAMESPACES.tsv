@@ -25,3 +25,4 @@ IsaWitness.Base.Tools	base-tools	tooling	.
 IsaWitness.Shim	shim	tooling	.
 IsaWitness.Std.MemModel	memmodel	code	.
 IsaWitness.Std.Grades	grades	code	.
+IsaWitness.Std.MemModel.Bridge	memmodel-bridge	model-interface	.
