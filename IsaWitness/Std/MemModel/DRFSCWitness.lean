@@ -298,27 +298,27 @@ def mpRelAcqOk : FinExec 4 :=
     []
 
 theorem mpRelAcqOk_multiPE :
-    DRFSC.MultiPEExec Variant.gb10EL0 mpRelAcqOk.toCandidateExec :=
-  multiPE_of_check Variant.gb10EL0 mpRelAcqOk rfl (by decide)
+    DRFSC.MultiPEExec Variant.el0Default mpRelAcqOk.toCandidateExec :=
+  multiPE_of_check Variant.el0Default mpRelAcqOk rfl (by decide)
 
 theorem mpRelAcqOk_wellFormed :
-    mpRelAcqOk.toCandidateExec.WellFormed Variant.gb10EL0 :=
-  wellFormed_of_check Variant.gb10EL0 mpRelAcqOk (by decide)
+    mpRelAcqOk.toCandidateExec.WellFormed Variant.el0Default :=
+  wellFormed_of_check Variant.el0Default mpRelAcqOk (by decide)
 
 theorem mpRelAcqOk_consistent :
-    Cat.Consistent Variant.gb10EL0 mpRelAcqOk.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 mpRelAcqOk (by decide)
+    Cat.Consistent Variant.el0Default mpRelAcqOk.toCandidateExec :=
+  Check.checkConsistent_sound Variant.el0Default mpRelAcqOk (by decide)
 
 theorem mpRelAcqOk_drf :
-    DRFSC.DataRaceFree Variant.gb10EL0 mpRelAcqOk.toCandidateExec := by
-  have h := drfAt_of_check Variant.gb10EL0 mpRelAcqOk (fun _ => true)
+    DRFSC.DataRaceFree Variant.el0Default mpRelAcqOk.toCandidateExec := by
+  have h := drfAt_of_check Variant.el0Default mpRelAcqOk (fun _ => true)
     mpRelAcqOk_multiPE (by decide)
   exact fun a b _ _ hpa hpb hc he => h a b rfl rfl hpa hpb hc he
 
 /-- Witness 1 conclusion: `DRFSC.drf_sc` applies to `mpRelAcqOk`. -/
 theorem mpRelAcqOk_sc :
     DRFSC.SequentiallyConsistent mpRelAcqOk.toCandidateExec :=
-  DRFSC.drf_sc Variant.gb10EL0 mpRelAcqOk.toCandidateExec
+  DRFSC.drf_sc Variant.el0Default mpRelAcqOk.toCandidateExec
     mpRelAcqOk_multiPE mpRelAcqOk_wellFormed mpRelAcqOk_consistent mpRelAcqOk_drf
 
 /-! ## Witness 2: `MP` without barriers (DataRaceFree fails, NOT SC) -/
@@ -338,16 +338,16 @@ def mpNoBarrier : FinExec 5 :=
     [(0, 1)]
 
 theorem mpNoBarrier_multiPE :
-    DRFSC.MultiPEExec Variant.gb10EL0 mpNoBarrier.toCandidateExec :=
-  multiPE_of_check Variant.gb10EL0 mpNoBarrier rfl (by decide)
+    DRFSC.MultiPEExec Variant.el0Default mpNoBarrier.toCandidateExec :=
+  multiPE_of_check Variant.el0Default mpNoBarrier rfl (by decide)
 
 theorem mpNoBarrier_wellFormed :
-    mpNoBarrier.toCandidateExec.WellFormed Variant.gb10EL0 :=
-  wellFormed_of_check Variant.gb10EL0 mpNoBarrier (by decide)
+    mpNoBarrier.toCandidateExec.WellFormed Variant.el0Default :=
+  wellFormed_of_check Variant.el0Default mpNoBarrier (by decide)
 
 theorem mpNoBarrier_consistent :
-    Cat.Consistent Variant.gb10EL0 mpNoBarrier.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 mpNoBarrier (by decide)
+    Cat.Consistent Variant.el0Default mpNoBarrier.toCandidateExec :=
+  Check.checkConsistent_sound Variant.el0Default mpNoBarrier (by decide)
 
 private theorem mpNoBarrier_no_sync (w r : Fin 5) :
     ¬ DRFSC.syncEdge mpNoBarrier.toCandidateExec w r := by
@@ -374,16 +374,16 @@ private theorem mpNoBarrier_hb_int {a b : Fin 5}
 
 /-- Witness 2a: `mpNoBarrier` is NOT data-race-free (`W(y)` and `R(y)` race). -/
 theorem mpNoBarrier_not_drf :
-    ¬ DRFSC.DataRaceFree Variant.gb10EL0 mpNoBarrier.toCandidateExec := by
+    ¬ DRFSC.DataRaceFree Variant.el0Default mpNoBarrier.toCandidateExec := by
   intro hdrf
-  have hloc : Cat.sameLoc Variant.gb10EL0 mpNoBarrier.toCandidateExec
+  have hloc : Cat.sameLoc Variant.el0Default mpNoBarrier.toCandidateExec
       ⟨2, by decide⟩ ⟨3, by decide⟩ := by
     left
     refine ⟨⟨3, by decide⟩, ⟨⟨2, by decide⟩, ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩, by rfl⟩,
       ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩⟩
     · intro h; exact Bool.noConfusion h.1
     · intro h; exact Bool.noConfusion h.1
-  have hconf : DRFSC.Conflicting Variant.gb10EL0 mpNoBarrier.toCandidateExec
+  have hconf : DRFSC.Conflicting Variant.el0Default mpNoBarrier.toCandidateExec
       ⟨2, by decide⟩ ⟨3, by decide⟩ :=
     ⟨by rfl, by rfl, by rfl, by rfl, by decide, hloc, Or.inl (by rfl)⟩
   have hext : mpNoBarrier.toCandidateExec.extRel ⟨2, by decide⟩ ⟨3, by decide⟩ := by
@@ -433,20 +433,20 @@ def locX (e : Fin 6) : Prop := isLocX e = true
 theorem locX_nonempty : ∃ e : Fin 6, locX e := ⟨⟨0, by decide⟩, by rfl⟩
 
 theorem mpLocalDrf_multiPE :
-    DRFSC.MultiPEExec Variant.gb10EL0 mpLocalDrf.toCandidateExec :=
-  multiPE_of_check Variant.gb10EL0 mpLocalDrf rfl (by decide)
+    DRFSC.MultiPEExec Variant.el0Default mpLocalDrf.toCandidateExec :=
+  multiPE_of_check Variant.el0Default mpLocalDrf rfl (by decide)
 
 theorem mpLocalDrf_wellFormed :
-    mpLocalDrf.toCandidateExec.WellFormed Variant.gb10EL0 :=
-  wellFormed_of_check Variant.gb10EL0 mpLocalDrf (by decide)
+    mpLocalDrf.toCandidateExec.WellFormed Variant.el0Default :=
+  wellFormed_of_check Variant.el0Default mpLocalDrf (by decide)
 
 theorem mpLocalDrf_consistent :
-    Cat.Consistent Variant.gb10EL0 mpLocalDrf.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 mpLocalDrf (by decide)
+    Cat.Consistent Variant.el0Default mpLocalDrf.toCandidateExec :=
+  Check.checkConsistent_sound Variant.el0Default mpLocalDrf (by decide)
 
 theorem mpLocalDrf_drfAt_locX :
-    DRFSC.DataRaceFreeAt Variant.gb10EL0 mpLocalDrf.toCandidateExec locX :=
-  drfAt_of_check Variant.gb10EL0 mpLocalDrf isLocX mpLocalDrf_multiPE (by decide)
+    DRFSC.DataRaceFreeAt Variant.el0Default mpLocalDrf.toCandidateExec locX :=
+  drfAt_of_check Variant.el0Default mpLocalDrf isLocX mpLocalDrf_multiPE (by decide)
 
 /-- Witness 3 conclusion: `DRFSC.local_drf` applies on nonempty `locX`. -/
 theorem mpLocalDrf_local_drf :
@@ -456,7 +456,7 @@ theorem mpLocalDrf_local_drf :
       DRFSC.hbInit mpLocalDrf.toCandidateExec w₁ w₂) ∧
     (∀ r w, locX r → locX w → mpLocalDrf.toCandidateExec.fr r w →
       DRFSC.hbInit mpLocalDrf.toCandidateExec r w) :=
-  DRFSC.local_drf Variant.gb10EL0 mpLocalDrf.toCandidateExec
+  DRFSC.local_drf Variant.el0Default mpLocalDrf.toCandidateExec
     mpLocalDrf_multiPE mpLocalDrf_wellFormed mpLocalDrf_consistent mpLocalDrf_drfAt_locX
 
 end

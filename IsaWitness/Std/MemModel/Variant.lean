@@ -64,5 +64,26 @@ def Variant.gb10EL0 : Variant :=
 def Variant.gb10EL0Mixed : Variant :=
   { Variant.gb10EL0 with mixed := true }
 
+
+/-- Standard EL0 default configuration with mixed-size enabled. -/
+def Variant.el0Mixed : Variant :=
+  { Variant.el0Default with mixed := true }
+
+/-- L1 admissibility predicate for EL0 architectural variant configurations (D1629). -/
+def Variant.Admissible (v : Variant) : Prop :=
+  (v.lrcpc2 = true → v.lrcpc = true) ∧
+  (v.lse2 = true → v.lse = true) ∧
+  (v.ets3 = true → v.ets2 = true) ∧
+  v.vmsa = false ∧ v.ifetch = false
+
+/-- Generic L1 chip memory-model configuration record (D1629/D1631, chip-agnostic). -/
+structure ChipMemConfig where
+  variant : Variant
+  admissible : Variant.Admissible variant
+
+-- DEPRECATION NOTE (D1631): `Variant.gb10EL0` and `Variant.gb10EL0Mixed` above are
+-- deprecated with zero remaining uses on `main`, and scheduled for deletion in the next
+-- C2f signed-diff batch (tracked in `docs/memmodel/GB10-C2-LEDGER.md`).
+
 end
 end IsaWitness.Std.MemModel

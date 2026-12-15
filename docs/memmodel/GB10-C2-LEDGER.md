@@ -1,9 +1,9 @@
 # GB10 L2 Memory Model Conformance Evidence Ledger (C2)
 
-- **Target Lean statements**: `IsaWitness.Chip.GB10.MemModel.C2_GB10SiliconConforms` and
-  `IsaWitness.Chip.GB10.MemModel.C2_GB10SiliconConformsMixed` (named `Prop` statements only; no
-  Lean `axiom`, per D1589; C2 signature design options under Doug review in
-  `docs/memmodel/C2-DESIGN-PROPOSAL.md`).
+- **Target Lean statement (D1629/D1631)**: Generic L1
+  `IsaWitness.Std.MemModel.Conformance.Conforms` instantiated at L2 config
+  `IsaWitness.Chip.GB10.MemModel.gb10MemConfig` (and `gb10MixedMemConfig` for mixed-size; no
+  Lean `axiom`, no chip-specific statement definitions).
 - **L1 specification**: `IsaWitness.Std.MemModel.Cat.Consistent` (EL0 hand port of `herdtools7`
   `7.59` commit `6a13e0317dd86e475fbda7ace20e49509e2060c3`; see `docs/memmodel/HERDTOOLS7-PIN.md`,
   validated 106/106 PASS against `herd7 7.59` in `VALIDATION-V2.md` and `VALIDATION-M3.md`).
@@ -86,3 +86,9 @@ All raw logs, `mcompare7` reports, and full SHA-256 hashes are recorded under
 - Reference logs: `herd-b1-aarch64.log`, `herd-b2-mixed.log`, `herd-b45-targeted.log`
 - Comparison reports: `b1-mcompare.txt`, `b2-mcompare.txt`, `b3a-mcompare.txt`, `b3b-mcompare.txt`,
   `b3c-mcompare.txt`, `b45-a725-mcompare.txt`, `b45-cross-mcompare.txt`
+
+## 4. Open D1631 Signed-Diff Cleanup Item
+
+| Item | File | Action | Status |
+|---|---|---|---|
+| Delete deprecated chip presets from L1 | `IsaWitness/Std/MemModel/Variant.lean:52-65` | Remove `Variant.gb10EL0`, `Variant.gb10EL0Mixed`, and GB10 docstrings (0 remaining uses on `main`; file is C2f-frozen) | OPEN (next signed-diff batch, D1631) |

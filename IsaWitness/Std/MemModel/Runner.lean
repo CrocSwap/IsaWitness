@@ -78,7 +78,7 @@ private def evalCandidate (mixed : Bool) (n : Nat) (evs : Array Event)
     , iicoCtrl := mkMat n iicoCtrl
     , iicoOrder := mkMat n iicoOrder
     }
-  let v := if mixed then Variant.gb10EL0Mixed else Variant.gb10EL0
+  let v := if mixed then Variant.el0Mixed else Variant.el0Default
   Check.checkConsistent v ex
 
 end

@@ -6,6 +6,7 @@ public import IsaWitness.Std.MemModel.Theorems
 public import IsaWitness.Std.MemModel.SinglePE
 public import IsaWitness.Std.MemModel.DRFSC
 public import IsaWitness.Std.MemModel.DRFSCWitness
+public import IsaWitness.Std.MemModel.Conformance
 
 /-!
 # Public Export Root for `IsaWitness.Std.MemModel` (D1589 AX-model)

@@ -65,8 +65,8 @@ def coWWOk : FinExec 2 :=
       | _ => mkW 0 addrX 2#64 1)
     [(0, 1)] [] [(0, 1)]
 
-theorem co_ww_ok_allowed : Cat.Consistent Variant.gb10EL0 coWWOk.toCandidateExec :=
-  Check.checkConsistent_sound Variant.gb10EL0 coWWOk (by decide)
+theorem co_ww_ok_allowed : Cat.Consistent Variant.el0Default coWWOk.toCandidateExec :=
+  Check.checkConsistent_sound Variant.el0Default coWWOk (by decide)
 
 /-- `CoWW` inconsistent: `0=T0:W(x,1), 1=T0:W(x,2)` with `po(0,1), co(1,0)`. -/
 def coWWBad : FinExec 2 :=
@@ -76,8 +76,8 @@ def coWWBad : FinExec 2 :=
       | _ => mkW 0 addrX 2#64 1)
     [(0, 1)] [] [(1, 0)]
 
-theorem co_ww_bad_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coWWBad.toCandidateExec :=
-  Check.checkConsistent_refute Variant.gb10EL0 coWWBad (by decide)
+theorem co_ww_bad_forbidden : ¬ Cat.Consistent Variant.el0Default coWWBad.toCandidateExec :=
+  Check.checkConsistent_refute Variant.el0Default coWWBad (by decide)
 
 /-- `CoRW` inconsistent: `0=T0:R(x,1), 1=T0:W(x,1)` with `po(0,1), rf(1,0)`. -/
 def coRWBad : FinExec 2 :=
@@ -87,8 +87,8 @@ def coRWBad : FinExec 2 :=
       | _ => mkW 0 addrX 1#64 1)
     [(0, 1)] [(1, 0)] []
 
-theorem co_rw_bad_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRWBad.toCandidateExec :=
-  Check.checkConsistent_refute Variant.gb10EL0 coRWBad (by decide)
+theorem co_rw_bad_forbidden : ¬ Cat.Consistent Variant.el0Default coRWBad.toCandidateExec :=
+  Check.checkConsistent_refute Variant.el0Default coRWBad (by decide)
 
 /-! ## 4. MP+dmb.sys: `r0=1, r1=0` is FORBIDDEN -/
 
@@ -107,26 +107,26 @@ def mpDmb : FinExec 8 :=
     [(4, 5), (0, 7)]
     [(0, 2), (1, 4)]
 
-theorem mp_dmb_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpDmb.toCandidateExec := by
+theorem mp_dmb_forbidden : ¬ Cat.Consistent Variant.el0Default mpDmb.toCandidateExec := by
   intro hc
-  have h24 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨2, by omega⟩ ⟨4, by omega⟩ := by
+  have h24 : Cat.ob Variant.el0Default mpDmb.toCandidateExec ⟨2, by omega⟩ ⟨4, by omega⟩ := by
     apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
     right; right; right; left; left; left
     exact ⟨⟨4, by omega⟩, ⟨⟨3, by omega⟩, ⟨⟨3, by omega⟩,
       ⟨⟨2, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩, ⟨rfl, by rfl⟩⟩, by rfl⟩,
       ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
-  have h45 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
+  have h45 : Cat.ob Variant.el0Default mpDmb.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
     apply Theorems.ob_of_obs; left
     refine ⟨⟨5, by omega⟩, Or.inl ⟨⟨5, by omega⟩,
       ⟨⟨4, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨by rfl, ?_⟩⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
     intro h; exact Nat.noConfusion (Option.some.inj h.2)
-  have h57 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨5, by omega⟩ ⟨7, by omega⟩ := by
+  have h57 : Cat.ob Variant.el0Default mpDmb.toCandidateExec ⟨5, by omega⟩ ⟨7, by omega⟩ := by
     apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
     right; right; right; left; left; left
     exact ⟨⟨7, by omega⟩, ⟨⟨6, by omega⟩, ⟨⟨6, by omega⟩,
       ⟨⟨5, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩, ⟨rfl, by rfl⟩⟩, by rfl⟩,
       ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
-  have h72 : Cat.ob Variant.gb10EL0 mpDmb.toCandidateExec ⟨7, by omega⟩ ⟨2, by omega⟩ := by
+  have h72 : Cat.ob Variant.el0Default mpDmb.toCandidateExec ⟨7, by omega⟩ ⟨2, by omega⟩ := by
     apply Theorems.ob_of_obs; left
     refine ⟨⟨2, by omega⟩, Or.inr ⟨⟨2, by omega⟩,
       ⟨⟨7, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨Or.inl ⟨⟨0, by omega⟩, by rfl, by rfl⟩, ?_⟩⟩,
@@ -149,24 +149,24 @@ def mpRelAcq : FinExec 6 :=
     [(3, 4), (0, 5)]
     [(0, 2), (1, 3)]
 
-theorem mp_rel_acq_forbidden : ¬ Cat.Consistent Variant.gb10EL0 mpRelAcq.toCandidateExec := by
+theorem mp_rel_acq_forbidden : ¬ Cat.Consistent Variant.el0Default mpRelAcq.toCandidateExec := by
   intro hc
-  have h23 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨2, by omega⟩ ⟨3, by omega⟩ := by
+  have h23 : Cat.ob Variant.el0Default mpRelAcq.toCandidateExec ⟨2, by omega⟩ ⟨3, by omega⟩ := by
     apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
     right; right; right; right; right; right
     exact ⟨⟨3, by omega⟩, ⟨⟨2, by omega⟩, ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩, by rfl⟩,
       ⟨rfl, ⟨⟨by rfl, by rfl⟩, by rfl⟩⟩⟩
-  have h34 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨3, by omega⟩ ⟨4, by omega⟩ := by
+  have h34 : Cat.ob Variant.el0Default mpRelAcq.toCandidateExec ⟨3, by omega⟩ ⟨4, by omega⟩ := by
     apply Theorems.ob_of_obs; left
     refine ⟨⟨4, by omega⟩, Or.inl ⟨⟨4, by omega⟩,
       ⟨⟨3, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨by rfl, ?_⟩⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩⟩, Or.inr rfl⟩
     intro h; exact Nat.noConfusion (Option.some.inj h.2)
-  have h45 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
+  have h45 : Cat.ob Variant.el0Default mpRelAcq.toCandidateExec ⟨4, by omega⟩ ⟨5, by omega⟩ := by
     apply Theorems.ob_of_hwReqs; left; apply TransGen.single; left; apply TransGen.single
     right; right; right; right; right; left
     exact ⟨⟨5, by omega⟩, ⟨⟨4, by omega⟩, ⟨rfl, Or.inl ⟨⟨by rfl, by rfl⟩, by rfl⟩⟩, by rfl⟩,
       ⟨rfl, Or.inl ⟨by rfl, by rfl⟩⟩⟩
-  have h52 : Cat.ob Variant.gb10EL0 mpRelAcq.toCandidateExec ⟨5, by omega⟩ ⟨2, by omega⟩ := by
+  have h52 : Cat.ob Variant.el0Default mpRelAcq.toCandidateExec ⟨5, by omega⟩ ⟨2, by omega⟩ := by
     apply Theorems.ob_of_obs; left
     refine ⟨⟨2, by omega⟩, Or.inr ⟨⟨2, by omega⟩,
       ⟨⟨5, by omega⟩, ⟨rfl, ⟨by rfl, by rfl⟩⟩, ⟨Or.inl ⟨⟨0, by omega⟩, by rfl, by rfl⟩, ?_⟩⟩,
@@ -188,9 +188,10 @@ def coRRBad : FinExec 5 :=
     [(2, 3), (1, 4)]
     [(0, 1), (0, 2), (1, 2)]
 
-theorem corr_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRRBad.toCandidateExec := by
+theorem corr_forbidden : ¬ Cat.Consistent Variant.el0Default coRRBad.toCandidateExec := by
   intro hc
-  have hloc : Cat.sameLoc Variant.gb10EL0 coRRBad.toCandidateExec ⟨3, by omega⟩ ⟨4, by omega⟩ := by
+  have hloc : Cat.sameLoc Variant.el0Default coRRBad.toCandidateExec
+      ⟨3, by omega⟩ ⟨4, by omega⟩ := by
     left
     refine ⟨⟨4, by omega⟩, ⟨⟨3, by omega⟩, ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩, by rfl⟩,
       ⟨rfl, ⟨Or.inl (Or.inl (by rfl)), ?_⟩⟩⟩
