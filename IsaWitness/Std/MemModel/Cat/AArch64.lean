@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Cat.HwReqs
+module
+public import IsaWitness.Std.MemModel.Cat.HwReqs
 
 /-!
 # Armv8/v9 EL0 Axiomatic Memory Model (`aarch64.cat`) (M2)
@@ -12,18 +13,21 @@ the four EL0 architectural axioms:
 1. `external`: `irreflexive ob` (`aarch64.cat:161`)
 2. `coRW`: `irreflexive poRW; rf` (`aarch64.cat:168`)
 3. `coWM`: `irreflexive poWM; ca` (`aarch64.cat:174`)
-4. `atomic`: `empty (rmw & (fr; co)) \ (([Exp]; rmw; [Exp]) & (fri; [Exp & W]; coi))` (`aarch64.cat:177`)
+4. `atomic`: `empty (rmw & (fr; co)) \ (([Exp]; rmw; [Exp]) & (fri; [Exp & W]; coi))`
+    (`aarch64.cat:177`)
 -/
 namespace IsaWitness.Std.MemModel.Cat
 
 set_option autoImplicit false
+@[expose] public section
 
 variable {E : Type} (v : Variant) (ex : CandidateExec E)
 
 /-! ## Hazard-ordered-before (`aarch64.cat:60-96`, EL0) -/
 
 /-- `aarch64.cat:60-61` (EL0):
-`[Exp & R]; (po & same-loc); [Exp & R]; sca-class?; [Exp & R]; (ca & ext); [Exp & W]; sca-class?; [Exp & W]` -/
+`[Exp & R]; (po & same-loc); [Exp & R]; sca-class?; [Exp & R]; (ca & ext); [Exp & W]; sca-class?;
+    [Exp & W]` -/
 def expHazOb : Rel E :=
   let expR := sInter ex.Exp ex.R
   let expW := sInter ex.Exp ex.W
@@ -52,14 +56,16 @@ def hwReqs : Rel E := rUnion (localHwReqs v ex) (hazOb v ex)
 
 /-! ## Observed-by (`aarch64.cat:101-152`, EL0) -/
 
-/-- `aarch64.cat:101-103`: `Exp-obs = [Exp & M]; rf & ext; [Exp & M] | [Exp & M]; ca & ext; [Exp & M]` -/
+/-- `aarch64.cat:101-103`: `Exp-obs = [Exp & M]; rf & ext; [Exp & M] | [Exp & M]; ca & ext; [Exp &
+    M]` -/
 def expObs : Rel E :=
   let expM := sInter ex.Exp ex.M
   rUnion
     (rComp (rComp (rIdOn expM) (rInter ex.rf ex.extRel)) (rIdOn expM))
     (rComp (rComp (rIdOn expM) (rInter ex.ca ex.extRel)) (rIdOn expM))
 
-/-- `aarch64.cat:106-108`: `Tag-obs = [Exp & W]; rf & ext; [Imp & Tag & R] | [Imp & Tag & R]; ca & ext; [Exp & W]` -/
+/-- `aarch64.cat:106-108`: `Tag-obs = [Exp & W]; rf & ext; [Imp & Tag & R] | [Imp & Tag & R]; ca &
+    ext; [Exp & W]` -/
 def tagObs : Rel E :=
   let expW := sInter ex.Exp ex.W
   let impTagR := sInter (sInter ex.Imp ex.Tag) ex.R
@@ -89,7 +95,8 @@ def poRW : Rel E :=
     (rUnion
       (rComp (rComp (rIdOn (sInter ex.Exp ex.R)) poLoc) (rIdOn (sInter ex.Exp ex.W)))
       (rComp (rComp (rIdOn (sInter ex.Exp ex.R)) ex.rmw) (rIdOn (sInter ex.Exp ex.W))))
-    (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) poLoc) (rIdOn (sInter (sInter ex.Exp ex.Tag) ex.W)))
+    (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) poLoc) (rIdOn (sInter (sInter ex.Exp
+        ex.Tag) ex.W)))
 
 /-- `aarch64.cat:168`: `irreflexive poRW; rf as coRW` -/
 def coRWAxiom : Prop := Irreflexive (rComp (poRW v ex) ex.rf)
@@ -100,13 +107,15 @@ def poWM : Rel E :=
   rUnion
     (rUnion
       (rComp (rComp (rIdOn (sInter ex.Exp ex.W)) poLoc) (rIdOn (sInter ex.Exp ex.R)))
-      (rComp (rComp (rIdOn (sInter (sInter ex.Exp ex.Tag) ex.W)) poLoc) (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R))))
+      (rComp (rComp (rIdOn (sInter (sInter ex.Exp ex.Tag) ex.W)) poLoc) (rIdOn (sInter (sInter
+          ex.Imp ex.Tag) ex.R))))
     (rComp (rComp (rIdOn (sInter ex.Exp ex.W)) poLoc) (rIdOn (sInter ex.Exp ex.W)))
 
 /-- `aarch64.cat:174`: `irreflexive poWM; ca as coWM` -/
 def coWMAxiom : Prop := Irreflexive (rComp (poWM v ex) ex.ca)
 
-/-- `aarch64.cat:177`: `empty (rmw & (fr; co)) \ (([Exp]; rmw; [Exp]) & (fri; [Exp & W]; coi)) as atomic` -/
+/-- `aarch64.cat:177`: `empty (rmw & (fr; co)) \ (([Exp]; rmw; [Exp]) & (fri; [Exp & W]; coi)) as
+    atomic` -/
 def atomicViolations : Rel E :=
   let lhs := rInter ex.rmw (rComp ex.fr ex.co)
   let expRmw := rComp (rComp (rIdOn ex.Exp) ex.rmw) (rIdOn ex.Exp)
@@ -125,4 +134,5 @@ structure Consistent : Prop where
   coWM : coWMAxiom v ex
   atomic : atomicAxiom ex
 
+end
 end IsaWitness.Std.MemModel.Cat

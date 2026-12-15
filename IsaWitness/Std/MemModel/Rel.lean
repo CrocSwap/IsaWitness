@@ -1,4 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
+module
 /-!
 # Relation and Event-Set Algebra for Axiomatic Memory Models (M1)
 
@@ -8,6 +9,7 @@ operators used by Arm `aarch64.cat` (herdtools7 7.59, commit `6a13e0317d`).
 namespace IsaWitness.Std.MemModel
 
 set_option autoImplicit false
+@[expose] public section
 
 /-- Predicate representing a set of events. -/
 abbrev ESet (α : Type) := α → Prop
@@ -159,4 +161,5 @@ theorem empty_of_included {α : Type} {r s : Rel α}
     (h : Included r s) (hs : EmptyRel s) : EmptyRel r :=
   fun x y hxy => hs x y (h x y hxy)
 
+end
 end IsaWitness.Std.MemModel

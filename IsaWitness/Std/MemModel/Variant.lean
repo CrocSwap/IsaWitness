@@ -1,4 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
+module
 /-!
 # Architectural Variant Configuration for Armv8/v9 Axiomatic Memory Model (M1)
 
@@ -9,6 +10,7 @@ commit `6a13e0317d`), together with the EL0 default and GB10 EL0 presets.
 namespace IsaWitness.Std.MemModel
 
 set_option autoImplicit false
+@[expose] public section
 
 /-- Architectural and `herd7` variant flags parameterized by `Consistent`. -/
 structure Variant where
@@ -62,4 +64,5 @@ def Variant.gb10EL0 : Variant :=
 def Variant.gb10EL0Mixed : Variant :=
   { Variant.gb10EL0 with mixed := true }
 
+end
 end IsaWitness.Std.MemModel

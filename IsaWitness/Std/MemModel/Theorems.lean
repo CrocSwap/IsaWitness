@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Cat.AArch64
+module
+public import IsaWitness.Std.MemModel.Cat.AArch64
 
 /-!
 # L1 Axiomatic Memory Model Meta-Theorems (SC-per-location & Single-PE Coherence)
@@ -26,6 +27,7 @@ Proves foundational architectural properties directly from `Cat.Consistent`
 namespace IsaWitness.Std.MemModel.Theorems
 
 set_option autoImplicit false
+@[expose] public section
 
 variable {E : Type} {v : Variant} {ex : CandidateExec E}
 
@@ -147,9 +149,12 @@ theorem coherence_rr_ext (hc : Cat.Consistent v ex) {r₁ r₂ w₁ w₂ : E}
         Or.inr rfl⟩,
       ⟨rfl, hw₁⟩⟩
   have hobs : Cat.obs ex w₁ r₁ := by
-    have hm₁ : ex.Exp w₁ ∧ ex.M w₁ := ⟨hw₁.1, by simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hw₁.2⟩
-    have hm₂ : ex.Exp r₁ ∧ ex.M r₁ := ⟨hr₁.1, by simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; left; exact hr₁.2⟩
+    have hm₁ : ex.Exp w₁ ∧ ex.M w₁ :=
+      ⟨hw₁.1, by simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hw₁.2⟩
+    have hm₂ : ex.Exp r₁ ∧ ex.M r₁ :=
+      ⟨hr₁.1, by simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; left; exact hr₁.2⟩
     exact Or.inl ⟨r₁, Or.inl ⟨r₁, ⟨w₁, ⟨rfl, hm₁⟩, ⟨hrf₁, hext₁⟩⟩, ⟨rfl, hm₂⟩⟩, Or.inr rfl⟩
   exact ob_asymm hc (ob_of_hwReqs (Or.inr hhaz)) (ob_of_obs hobs)
 
+end
 end IsaWitness.Std.MemModel.Theorems

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Cat.Deps
+module
+public import IsaWitness.Std.MemModel.Cat.Deps
 
 /-!
 # EL0 Core Hardware Requirements (`aarch64hwreqs.cat`) (M2)
@@ -11,6 +12,7 @@ file `herd/libdir/aarch64hwreqs.cat` (lines 56-181), restricted to EL0 core
 namespace IsaWitness.Std.MemModel.Cat
 
 set_option autoImplicit false
+@[expose] public section
 
 variable {E : Type} (v : Variant) (ex : CandidateExec E)
 
@@ -32,10 +34,13 @@ def tcIb : Rel E :=
 
 /-! ## DSB-ordered-before (`aarch64hwreqs.cat:67-73`, EL0) -/
 
-/-- Helper: `[(Exp & R) \ NoRet | domain([Imp & Tag & R]; same-instance; [(Exp & R) \ NoRet])]` (`aarch64hwreqs.cat:70,133`). -/
+/-- Helper: `[(Exp & R) \ NoRet | domain([Imp & Tag & R]; same-instance; [(Exp & R) \ NoRet])]`
+    (`aarch64hwreqs.cat:70,133`). -/
 def expRNonNoRet : ESet E :=
   let base := sDiff (sInter ex.Exp ex.R) ex.NoRet
-  let tagDom := rDom (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) ex.sameInstance) (rIdOn base))
+  let tagDom
+      := rDom (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) ex.sameInstance) (rIdOn
+      base))
   sUnion base tagDom
 
 /-- `aarch64hwreqs.cat:67-73` (EL0: no `Imp & TTD` / `Imp & Instr`). -/
@@ -74,7 +79,8 @@ def ifbOb : Rel E :=
         (rComp (dsbOb ex) ifbPo))
       (rUnion
         (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcIb ex)) ifbPo)
-        (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex)) (rIdOn expM)) ex.po) ifbPo)))
+        (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex))
+            (rIdOn expM)) ex.po) ifbPo)))
 
 /-! ## Dependency-ordered-before (`aarch64hwreqs.cat:93-101`, EL0) -/
 
@@ -94,7 +100,8 @@ def dob : Rel E :=
       (rUnion
         (rComp (rComp (rComp (addrDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR))
         (rComp (rComp (rComp (dataDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR)))
-      (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex)) (rIdOn expM)) ex.po) (rIdOn expW)))
+      (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex))
+          (rIdOn expM)) ex.po) (rIdOn expW)))
 
 /-! ## Intrinsically-ordered-before (`aarch64hwreqs.cat:108-112`, EL0) -/
 
@@ -143,15 +150,20 @@ def bob : Rel E :=
     (rUnion
       (rUnion
         -- lines 129-132: dmb.full
-        (rComp (rComp (rComp (rComp (rIdOn expMOrTagR) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn expMOrTagR))
+        (rComp (rComp (rComp (rComp (rIdOn expMOrTagR) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn
+            expMOrTagR))
         (rUnion
-          (rComp (rComp (rComp (rComp (rIdOn expM) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn ex.DcCvau))
+          (rComp (rComp (rComp (rComp (rIdOn expM) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn
+              ex.DcCvau))
           (rUnion
-            (rComp (rComp (rComp (rComp (rIdOn ex.DcCvau) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn expM))
-            (rComp (rComp (rComp (rComp (rIdOn ex.DcCvau) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn ex.DcCvau)))))
+            (rComp (rComp (rComp (rComp (rIdOn ex.DcCvau) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn
+                expM))
+            (rComp (rComp (rComp (rComp (rIdOn ex.DcCvau) ex.po) (rIdOn ex.DMBFull)) ex.po) (rIdOn
+                ex.DcCvau)))))
       (rUnion
         -- line 133: dmb.ld
-        (rComp (rComp (rComp (rComp (rIdOn (expRNonNoRet ex)) ex.po) (rIdOn ex.DMBLd)) ex.po) (rIdOn expMOrTagR))
+        (rComp (rComp (rComp (rComp (rIdOn (expRNonNoRet ex)) ex.po) (rIdOn ex.DMBLd)) ex.po)
+            (rIdOn expMOrTagR))
         -- line 134: dmb.st
         (rComp (rComp (rComp (rComp (rIdOn expW) ex.po) (rIdOn ex.DMBSt)) ex.po) (rIdOn expW))))
     (rUnion
@@ -199,7 +211,9 @@ def lob : Rel E := rPlus (lobStep v ex)
 def pickLob : Rel E :=
   rComp (rComp (pickDep v ex) (lob v ex)) (rIdOn (sInter ex.Exp ex.W))
 
-/-- `aarch64hwreqs.cat:178-181`: `let rec local-hw-reqs = lob | pick-lob | local-hw-reqs; local-hw-reqs` -/
+/-- `aarch64hwreqs.cat:178-181`: `let rec local-hw-reqs = lob | pick-lob | local-hw-reqs;
+    local-hw-reqs` -/
 def localHwReqs : Rel E := rPlus (rUnion (lob v ex) (pickLob v ex))
 
+end
 end IsaWitness.Std.MemModel.Cat

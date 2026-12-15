@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Rel
-import IsaWitness.Std.MemModel.Variant
+module
+public import IsaWitness.Std.MemModel.Rel
+public import IsaWitness.Std.MemModel.Variant
 /-!
 # Candidate Execution Structure for Armv8/v9 Axiomatic Memory Model (M1)
 
@@ -17,6 +18,7 @@ and `aarch64loc.cat` in herdtools7 7.59 (`6a13e0317d`).
 namespace IsaWitness.Std.MemModel
 
 set_option autoImplicit false
+@[expose] public section
 
 /-- Thread (PE) identifier. -/
 abbrev ThreadId := Nat
@@ -243,7 +245,8 @@ def coi : Rel E := rInter ex.co ex.intRel
 /-- Coherence-after (`ca = fr | co`, `cos.cat:10`). -/
 def ca : Rel E := rUnion ex.fr ex.co
 
-/-- Single-copy atomic equivalence class (`sca-class = [M & Exp]; sm; [M & Exp]`, `aarch64util.cat:138`). -/
+/-- Single-copy atomic equivalence class (`sca-class = [M & Exp]; sm; [M & Exp]`,
+    `aarch64util.cat:138`). -/
 def scaClass : Rel E :=
   let me := sInter ex.M ex.Exp
   rComp (rComp (rIdOn me) ex.sm) (rIdOn me)
@@ -261,4 +264,5 @@ structure WellFormed (v : Variant) : Prop where
 
 end CandidateExec
 
+end
 end IsaWitness.Std.MemModel

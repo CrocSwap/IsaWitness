@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Check
+module
+public import IsaWitness.Std.MemModel.Check
 
 /-!
 # Executable Validation Runner for V1/V2 (`herd7` Differential Harness)
@@ -14,6 +15,7 @@ proved equivalent to `Cat.Consistent` by `Check.checkConsistent_iff`.
 namespace IsaWitness.Std.MemModel.Runner
 
 set_option autoImplicit false
+@[expose] public section
 
 private def parseKind (s : String) : EventKind :=
   match s with
@@ -79,12 +81,13 @@ private def evalCandidate (mixed : Bool) (n : Nat) (evs : Array Event)
   let v := if mixed then Variant.gb10EL0Mixed else Variant.gb10EL0
   Check.checkConsistent v ex
 
+end
 end IsaWitness.Std.MemModel.Runner
 
 open IsaWitness.Std.MemModel
 open IsaWitness.Std.MemModel.Runner
 
-def main : IO Unit := do
+public def main : IO Unit := do
   let stdin ← IO.getStdin
   let content ← stdin.readToEnd
   let lines := content.splitOn "\n"
@@ -114,7 +117,8 @@ def main : IO Unit := do
         evs := Array.replicate curN { kind := .branch, isExplicit := false }
         po := #[]; rf := #[]; co := #[]; rmw := #[]; amo := #[]
         lxsx := #[]; sm := #[]; iicoData := #[]; iicoCtrl := #[]; iicoOrder := #[]
-    | ["EV", idxS, kS, expS, acqS, qS, relS, xS, amoS, noretS, tagS, initS, svcS, bccS, addrS, dataS, tidS, locS, szS, regS, valS, instS] =>
+    | ["EV", idxS, kS, expS, acqS, qS, relS, xS, amoS, noretS, tagS, initS, svcS, bccS, addrS,
+        dataS, tidS, locS, szS, regS, valS, instS] =>
         let idx := idxS.toNat!
         let ev : Event :=
           { kind := parseKind kS
@@ -155,6 +159,7 @@ def main : IO Unit := do
         | "iico_order" => iicoOrder := iicoOrder.push p
         | _ => pure ()
     | ["END"] =>
-        let ok := evalCandidate curMixed curN evs po rf co rmw amo lxsx sm iicoData iicoCtrl iicoOrder
+        let ok := evalCandidate curMixed curN evs po rf co rmw amo lxsx sm iicoData iicoCtrl
+            iicoOrder
         IO.println s!"RES {curId} {ok}"
     | _ => pure ()

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Check
+module
+public import IsaWitness.Std.MemModel.Check
 
 /-!
 # Kernel-Checked Litmus Smoke Tests (M4)
@@ -17,26 +18,29 @@ Lean kernel `decide` (never `native_decide`, zero `sorry`, standard axioms only)
 namespace IsaWitness.Std.MemModel.Litmus
 
 set_option autoImplicit false
+@[expose] public section
 
-private def addrX : Addr := 0x1000#64
-private def addrY : Addr := 0x1008#64
+def addrX : Addr := 0x1000#64
+def addrY : Addr := 0x1008#64
 
-private def mkInitW (a : Addr) : Event :=
+def mkInitW (a : Addr) : Event :=
   { kind := .write, isInit := true, tid := none, loc := some a, val := 0#64 }
 
-private def mkW (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (rel : Bool := false) : Event :=
+def mkW (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (rel : Bool
+    := false) : Event :=
   { kind := .write, isRelease := rel, tid := some t, loc := some a, val := v, instId := inst }
 
-private def mkR (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (acq : Bool := false) : Event :=
+def mkR (t : ThreadId) (a : Addr) (v : BitVec 64) (inst : InstId) (acq : Bool
+    := false) : Event :=
   { kind := .read, isAcquire := acq, tid := some t, loc := some a, val := v, instId := inst }
 
-private def mkDmb (t : ThreadId) (inst : InstId) : Event :=
+def mkDmb (t : ThreadId) (inst : InstId) : Event :=
   { kind := .barrier .dmbFull, tid := some t, instId := inst }
 
-private def relOfPairs {n : Nat} (ps : List (Nat × Nat)) : BRel n :=
+def relOfPairs {n : Nat} (ps : List (Nat × Nat)) : BRel n :=
   BRel.ofFn (fun i j => ps.any (fun p => p.1 == i.val && p.2 == j.val))
 
-private def emptyExec {n : Nat} (evs : Fin n → Event) (po rf co : List (Nat × Nat)) : FinExec n :=
+def emptyExec {n : Nat} (evs : Fin n → Event) (po rf co : List (Nat × Nat)) : FinExec n :=
   { ev := evs
   , po := relOfPairs po
   , rf := relOfPairs rf
@@ -71,7 +75,8 @@ theorem mp_weak_allowed : Cat.Consistent Variant.gb10EL0 mpWeak.toCandidateExec 
 
 /-! ## 2. MP+dmb.sys: `r0=1, r1=0` is FORBIDDEN -/
 
-/-- Events: 0=IW(x), 1=IW(y), 2=T0:W(x,1), 3=T0:DMB, 4=T0:W(y,1), 5=T1:R(y,1), 6=T1:DMB, 7=T1:R(x,0). -/
+/-- Events: 0=IW(x), 1=IW(y), 2=T0:W(x,1), 3=T0:DMB, 4=T0:W(y,1), 5=T1:R(y,1), 6=T1:DMB,
+    7=T1:R(x,0). -/
 def mpDmb : FinExec 8 :=
   emptyExec
     (fun i => match i.val with
@@ -145,4 +150,5 @@ def coRRBad : FinExec 5 :=
 theorem corr_forbidden : ¬ Cat.Consistent Variant.gb10EL0 coRRBad.toCandidateExec :=
   Check.checkConsistent_refute Variant.gb10EL0 coRRBad (by decide)
 
+end
 end IsaWitness.Std.MemModel.Litmus

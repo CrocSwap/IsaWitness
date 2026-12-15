@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-import IsaWitness.Std.MemModel.Exec
+module
+public import IsaWitness.Std.MemModel.Exec
 
 /-!
 # EL0 Core Dependencies (`aarch64util.cat`, `aarch64loc.cat`, `aarch64deps.cat`) (M2)
@@ -17,6 +18,7 @@ keeping the exact EL0 structure for `Exp`, `Tag`, `DC.CVAU`, `IC`, `Rreg`, `Wreg
 namespace IsaWitness.Std.MemModel.Cat
 
 set_option autoImplicit false
+@[expose] public section
 
 variable {E : Type} (v : Variant) (ex : CandidateExec E)
 
@@ -51,23 +53,27 @@ def sameLoc : Rel E :=
     (rComp (rComp (rIdOn nonTag) (ex.locRel v)) (rIdOn nonTag))
     (rComp (rComp (rIdOn tagM) (ex.locRel v)) (rIdOn tagM))
 
-/-- `aarch64loc.cat:24`: EL0 `scl` (all locations on distinct cache lines; `IC.IALLU*` absent at EL0). -/
+/-- `aarch64loc.cat:24`: EL0 `scl` (all locations on distinct cache lines; `IC.IALLU*` absent at
+    EL0). -/
 def scl : Rel E := ex.locRel v
 
 /-! ## Local successors (`aarch64deps.cat:49-58`) -/
 
-/-- `aarch64deps.cat:49-50`: `let lrrs = [Wreg]; (po & same-gpr & ~(intervening(Wreg,(po & same-gpr)))); [Rreg]` -/
+/-- `aarch64deps.cat:49-50`: `let lrrs = [Wreg]; (po & same-gpr & ~(intervening(Wreg,(po &
+    same-gpr)))); [Rreg]` -/
 def lrrs : Rel E :=
   let poGpr := rInter ex.po ex.sameGpr
   rComp (rComp (rIdOn ex.Wreg) (rDiff poGpr (intervening ex.Wreg poGpr))) (rIdOn ex.Rreg)
 
-/-- `aarch64deps.cat:53-54` (EL0): `let lmws = [Exp & M | Imp & Tag & R]; (po & same-loc); [Exp & W]` -/
+/-- `aarch64deps.cat:53-54` (EL0): `let lmws = [Exp & M | Imp & Tag & R]; (po & same-loc); [Exp &
+    W]` -/
 def lmws : Rel E :=
   let src := sUnion (sInter ex.Exp ex.M) (sInter (sInter ex.Imp ex.Tag) ex.R)
   let dst := sInter ex.Exp ex.W
   rComp (rComp (rIdOn src) (rInter ex.po (sameLoc v ex))) (rIdOn dst)
 
-/-- `aarch64deps.cat:58`: `let lmrs = [W]; ((po & same-loc) & ~(intervening(W,(po & same-loc)))); [R]` -/
+/-- `aarch64deps.cat:58`: `let lmrs = [W]; ((po & same-loc) & ~(intervening(W,(po & same-loc))));
+    [R]` -/
 def lmrs : Rel E :=
   let poLoc := rInter ex.po (sameLoc v ex)
   rComp (rComp (rIdOn ex.W) (rDiff poLoc (intervening ex.W poLoc))) (rIdOn ex.R)
@@ -82,10 +88,12 @@ def dtrmStep : Rel E :=
       (lmrs v ex))
     (iicoDataPlus ex)
 
-/-- `aarch64deps.cat:61-65`: `let rec dtrm = [~range(lxsx)]; lrrs | lmrs | iico_data | dtrm; dtrm` -/
+/-- `aarch64deps.cat:61-65`: `let rec dtrm = [~range(lxsx)]; lrrs | lmrs | iico_data | dtrm; dtrm`
+    -/
 def dtrm : Rel E := rPlus (dtrmStep v ex)
 
-/-- `aarch64deps.cat:69`: `let data = [Exp & R]; dtrm & po; [Rreg]; iico_data & ii_data; [Exp & W]` -/
+/-- `aarch64deps.cat:69`: `let data = [Exp & R]; dtrm & po; [Rreg]; iico_data & ii_data; [Exp & W]`
+    -/
 def dataDep : Rel E :=
   rComp
     (rComp
@@ -101,7 +109,8 @@ def addrDstEL0 : ESet E :=
     (sUnion (sInter ex.Exp ex.M) (sInter (sInter ex.Imp ex.Tag) ex.R))
     (sUnion ex.DcCvau ex.Ic)
 
-/-- `aarch64deps.cat:70`: `let addr = [Exp & R]; dtrm & po; [Rreg]; iico_data & ii_addr; [Exp & M | ...]` -/
+/-- `aarch64deps.cat:70`: `let addr = [Exp & R]; dtrm & po; [Rreg]; iico_data & ii_addr; [Exp & M |
+    ...]` -/
 def addrDep : Rel E :=
   rComp
     (rComp
@@ -131,7 +140,8 @@ def pickDtrm : Rel E := rPlus (rUnion (dtrm v ex) (iicoCtrlPlus ex))
 /-- `aarch64deps.cat:79-80`: `let pick-basic-dep = [Exp & R]; pick-dtrm` -/
 def pickBasicDep : Rel E := rComp (rIdOn (sInter ex.Exp ex.R)) (pickDtrm v ex)
 
-/-- `aarch64deps.cat:82-83`: `let pick-addr-dep = [Exp & R]; pick-dtrm & po; [Rreg]; iico_data & ii_addr; [...]` -/
+/-- `aarch64deps.cat:82-83`: `let pick-addr-dep = [Exp & R]; pick-dtrm & po; [Rreg]; iico_data &
+    ii_addr; [...]` -/
 def pickAddrDep : Rel E :=
   rComp
     (rComp
@@ -141,7 +151,8 @@ def pickAddrDep : Rel E :=
       (rInter (iicoDataPlus ex) (iiAddr ex)))
     (rIdOn (addrDstEL0 ex))
 
-/-- `aarch64deps.cat:84-85`: `let pick-data-dep = [Exp & R]; pick-dtrm & po; [Rreg]; (iico_data | (iico_data; iico_ctrl)) & ii_data; [Exp & W]` -/
+/-- `aarch64deps.cat:84-85`: `let pick-data-dep = [Exp & R]; pick-dtrm & po; [Rreg]; (iico_data |
+    (iico_data; iico_ctrl)) & ii_data; [Exp & W]` -/
 def pickDataDep : Rel E :=
   let iico := rUnion (iicoDataPlus ex) (rComp (iicoDataPlus ex) (iicoCtrlPlus ex))
   rComp
@@ -152,7 +163,8 @@ def pickDataDep : Rel E :=
       (rInter iico (iiData ex)))
     (rIdOn (sInter ex.Exp ex.W))
 
-/-- `aarch64deps.cat:86-87`: `let pick-ctrl-dep = [Exp & R]; pick-dtrm & po; [Rreg]; iico_data; [BCC]; po` -/
+/-- `aarch64deps.cat:86-87`: `let pick-ctrl-dep = [Exp & R]; pick-dtrm & po; [Rreg]; iico_data;
+    [BCC]; po` -/
 def pickCtrlDep : Rel E :=
   rComp
     (rComp
@@ -164,7 +176,8 @@ def pickCtrlDep : Rel E :=
       (rIdOn ex.BCC))
     ex.po
 
-/-- `aarch64deps.cat:89-94`: `let pick-dep = (pick-basic-dep | pick-addr-dep | pick-data-dep | pick-ctrl-dep) & ~same-instance` -/
+/-- `aarch64deps.cat:89-94`: `let pick-dep = (pick-basic-dep | pick-addr-dep | pick-data-dep |
+    pick-ctrl-dep) & ~same-instance` -/
 def pickDep : Rel E :=
   rDiff
     (rUnion
@@ -172,4 +185,5 @@ def pickDep : Rel E :=
       (rUnion (pickDataDep v ex) (pickCtrlDep v ex)))
     ex.sameInstance
 
+end
 end IsaWitness.Std.MemModel.Cat
