@@ -23,13 +23,20 @@ timekeeping paths:
    `ldr`, `ldp`, `dmb ishld`, `mrs cntvctss_el0`, `eor`/`add`, `cmp`/`b.ne`/`tbnz`/`cbz`).
 2. **No discarded-pass register survives (`x4`–`x11` / `x4`–`x15` liveness)**: in every loop,
    every register written during a discarded pass is unconditionally overwritten by the final
-   succeeding pass before loop exit (`b.ne` not taken). In Loop 1 (`__kernel_clock_gettime` fast
-   path), `x1`–`x11` are additionally zeroed at `0x3e0`–`0x408` before `ret`. Hence `ScratchMod`
-   in `SeqlockPassEquiv` can be instantiated with exact equality on all live architectural state
-   at loop exit (no leaked scratch values from discarded passes).
-3. **Post-loop auxiliary `LDP`s (`0x4f0`, `0x848`)**: the two `LDP` instructions at `0x4f0`
-   (`ldp x3, x7, [x3, #32]`) and `0x848` (`ldp x2, x5, [x3, #32]`) sit *outside* the seqlock
-   retry loops (reading `timens_offset` / auxiliary vvar fields); `VdsoAnchor.seqlockRanges`
-   covers the 5 retry-loop ranges above, and any concurrent update to those auxiliary fields
-   outside the seqlock is excluded by single-timens deployment (no `setns` timens changes
-   mid-run).
+   succeeding pass before loop exit (`b.ne` not taken). In Loop 1 (`__kernel_clock_gettime` /
+   `__cvdso_gettimeofday` fast path), `x1`–`x11` are additionally zeroed at `0x3e0`–`0x408` before
+   `ret`. Hence `ScratchMod` in `SeqlockPassEquiv` can be instantiated with exact equality on all
+   live architectural state at loop exit (no leaked scratch values from discarded passes).
+3. **Post-loop `LDP`s at `0x4f0` and `0x848` (both on the `timens` path, outside `inSec`)**:
+   - `0x4f0` (`ldp x3, x7, [x3, #32]`, in `__cvdso_gettimeofday` timens slow path following
+     Loop 2 `0x494`–`0x4dc`, which reads host `vdso_data` from `[x3, #4096]` = `timens_page`):
+     reads `timens_data.basetime[CLOCK_REALTIME]` (`sec`, `nsec` namespace offset).
+   - `0x848` (`ldp x2, x5, [x3, #32]`, in `__cvdso_clock_gettime` `do_hres_timens` slow path
+     following Loop 5 `0x7f0`–`0x830`, which reads host `vdso_data` from `x4` = `timens_page` at
+     `vvar + 0x1000` / `0x10e0`): reads `timens_data.basetime[clock_id]` (`sec`, `nsec` namespace
+     offset).
+   - **Why neither can be split by an env write**: both paths are unreachable in the init time
+     namespace (entered only when the `timens` page is mapped with `seq == VDSO_SEQ_TIMENS`), AND
+     even in a non-init time namespace `timens_data.basetime` offsets are immutable once set at
+     namespace creation (never written by asynchronous timekeeping). Thus keeping `0x4f0` and
+     `0x848` outside `inSec` does not falsify `BlocksAtBoundariesOutside`.

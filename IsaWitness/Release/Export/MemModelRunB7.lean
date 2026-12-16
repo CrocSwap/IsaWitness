@@ -29,7 +29,13 @@ set_option autoImplicit false
 * every cycle step `i` with `¬ inSec R.toIface i` starts from `memAt R.toBridge i` (ending with
   `memAt R.toBridge (i + 1)`) and logs `x.log`;
 * every atomic step updates `memAt` via `applyWrites` and satisfies `StepOK R.toIface i`.
-Cycles inside `inSec` are covered separately by `Conformance.SeqlockPassEquiv`. -/
+
+Note (reviewer-2): `SeqRunMemBOutside` concludes NOTHING about cycles inside `inSec`; their
+correctness rests on `Conformance.SeqlockPassEquiv`, a separate named premise that
+`seqAArch64_memory_of_run_B_outside` does not take (so the ledger must list both
+`ConformsRunV2BOutside` and `SeqlockPassEquiv`). Likewise, `SideAt` for `¬ inSec` cycles remains
+an input hypothesis here (`SideFlagsOnly` / `envDescFlagsOnly_step_memFlagsOnlyAt` do not yet
+discharge `SideAt`; discharging walk AF/DBM invariance on `__TopLevel` is deferred to B7c). -/
 def SeqRunMemBOutside {real : Type} [Sail.SailReal real]
     (inSec : Conformance.HwRunTrace → Nat → Prop)
     (StepOK : Conformance.HwRunTrace → Nat → Prop) (R : SailRunB) : Prop :=
