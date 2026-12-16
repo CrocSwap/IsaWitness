@@ -3,6 +3,7 @@ module
 public import IsaWitness.Release.TwoRun.CyclePrologue
 public import IsaWitness.Release.TwoRun.CycleFrame
 public import IsaWitness.Release.TwoRun.CycleMid
+public import IsaWitness.Release.TwoRun.CyclePub
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -17,6 +18,9 @@ Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPref
 `userFetchAddr_spair`, `reachFetch_spair` (S3's `ReachFetch` in both runs), `userMid_spair` (via
 `quiet_spair`; OPEN premise `QuietChoicePair` for the PMU and SPE steps). Not yet: the cycle end,
 the fetch and the form step. Nothing here is a CT0 claim for the cycle.
+Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
+`Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
+(`cyclePub_joint`; `subclass_not_cyclePub`).
 
 Claim conditions: `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`: UNKNOWN values are chosen
 independently of the secret) and `CC-TR-IRQPUBLIC` (Doug D1698: the interrupt schedule, i.e. at
@@ -29,7 +33,8 @@ public section
 namespace IsaWitness.Release.Export.TwoRunCycle
 export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePair
   takePending_spair_instr userPrefix_spair userFetchAddr_spair reachFetch_spair
-  QuietChoicePair quiet_spair userMid_spair)
+  QuietChoicePair quiet_spair userMid_spair cyclePub cyclePub_edscr cyclePub_fetch cyclePub_amb
+  cyclePub_cond cyclePub_mid cyclePub_vlow subclass_not_cyclePub cyclePub_joint)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
