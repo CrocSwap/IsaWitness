@@ -72,7 +72,7 @@ def inWalkBankInt : Bank_Int → Bool
   | _ => false
 
 def inWalkBankBool : Bank_Bool → Bool
-  | .__tlb_enabled | .InGuardedPage | .SPESampleInFlight => true
+  | .__tlb_enabled | .InGuardedPage | .SPESampleInFlight | .__apply_effective_shareability => true
   | _ => false
 
 def inWalkBankVecBool32 : Bank_Vector_Bool_32 → Bool
