@@ -49,7 +49,10 @@ theorem topLevel_userCycleSCRun {real : Type} [Sail.SailReal real] (v : Variant)
 executed trace has a `Cat.Consistent` realizing execution with total `rf`), the bridge trace `x`
 is executed, its log is covered and in range, and `HwISA` holds (Doug D1684), then the Sail cycle
 from the hardware's initial state `s0` with `x`'s memory is the hardware's run (result and final
-state up to the memory replay) and logs `x`'s log (`UserCycleSCRun`). -/
+state up to the memory replay) and logs `x`'s log (`UserCycleSCRun`).
+Scope (reviewer-2): `SingleThread` is not a hypothesis here, but `ConformsTraceV2` over these
+single-agent Sail-format traces is only claimed for single-agent deployments: a write by another
+agent (thread, DMA) to a byte the trace reads is not in `x.log`, so no realization exists. -/
 theorem b3_userCycleSCRun {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
     (Executes : Conformance.HwTrace → Prop) (hconf : Conformance.ConformsTraceV2 C Executes)
     (x : HwTrace) (hx : Executes (toIface x))
