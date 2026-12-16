@@ -158,7 +158,8 @@ private theorem wx_pstate (d : BitVec 5) (y : BitVec 64) (q : Regs) :
   unfold IsaWitness.Forms.Impl.Forms.AddSubShift.writeX64
   split <;> rfl
 
-private theorem spe_pstate (q : Regs) : (IsaWitness.Forms.Impl.LdstKit.speGPR q).PSTATE = q.PSTATE :=
+private theorem spe_pstate (q : Regs) :
+    (IsaWitness.Forms.Impl.LdstKit.speGPR q).PSTATE = q.PSTATE :=
   rfl
 
 /-- `postRegs` keeps `PSTATE`. -/
@@ -177,7 +178,8 @@ private theorem wx_bank (d : BitVec 5) (y : BitVec 64) (q : Regs) :
   unfold IsaWitness.Forms.Impl.Forms.AddSubShift.writeX64
   split <;> rfl
 
-private theorem spe_bank (q : Regs) : (IsaWitness.Forms.Impl.LdstKit.speGPR q).bank_BitVec_64 = q.bank_BitVec_64 :=
+private theorem spe_bank (q : Regs) :
+    (IsaWitness.Forms.Impl.LdstKit.speGPR q).bank_BitVec_64 = q.bank_BitVec_64 :=
   rfl
 
 /-- `postRegs` keeps `bank_BitVec_64`. -/
