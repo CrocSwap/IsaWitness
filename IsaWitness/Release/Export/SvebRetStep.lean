@@ -12,6 +12,10 @@ off (`btiFault`), the control stack push off (`gcsPushAt`) and the profile calls
 memory-quiet (`hprof`) at the post-prefix state: the executing state has the start state's user
 registers, `sMid` has `retFinal Rn` of the post-prefix registers (`PC := address`,
 `__BranchTaken := true`) and `sExec`'s memory, and (`ret_step`) the next PC is that address.
+
+Hypothesis kinds: `hP`, `hClean`, `hDraws` are release facts (supplied argument-free by the release
+chain at `s3Canon`); `hend` and `hfw` are discharged by `SvebStepHyps.hend_of` / `hfw_of_fetch`;
+`hpure` is `pure_AccessDescriptor`; the rest are card facts.
 -/
 
 @[expose] public section

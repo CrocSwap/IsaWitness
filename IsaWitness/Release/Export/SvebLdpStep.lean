@@ -13,6 +13,10 @@ For a cycle `InstrCycle s t` whose fetched word `w` decodes to `ldp` (64-bit, si
 paired read runs from a state `st` with `sExec`'s post-prefix registers and memory and meets the
 read hypothesis `P`, `sMid` has `pairRegs` of the post-read registers, and the end of the
 instruction keeps every location outside `endFp` (`hend`, M1a P5-1 `endAgree`).
+
+Hypothesis kinds: `hP`, `hClean`, `hDraws` are release facts (supplied argument-free by the release
+chain at `s3Canon`); `hend` and `hfw` are discharged by `SvebStepHyps.hend_of` / `hfw_of_fetch`;
+`hpure` is `pure_AccessDescriptor`; the rest are card facts.
 -/
 
 @[expose] public section
@@ -209,11 +213,11 @@ theorem ldp_step
     ∃ (sExec st t1 : State) (v : BitVec (IsaWitness.Forms.Impl.LdstKit.pbytes2 64 * 8)),
       projRegs sExec = projRegs s ∧
       st.regs = Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex sExec.regs ∧
-      st.mem = sExec.mem ∧ P v st t1 ∧ t.regs._PC = s.regs._PC + 4#64 ∧
+      st.mem = sExec.mem ∧ P v st t1 ∧ t.mem = t1.mem ∧ t.regs._PC = s.regs._PC + 4#64 ∧
       ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) →
         Agree [l] (pairRegs x.Rt x.Rt2 v t1.regs) t.regs := by
   have hfinal := hcyc.2.2.2
-  obtain ⟨sExec, st, t1, sMid, v, hreach, hp, est, mst, hPv, _, hm, he, ha⟩ :=
+  obtain ⟨sExec, st, t1, sMid, v, hreach, hp, est, mst, hPv, hmm, hm, he, ha⟩ :=
     ldp_instr I hI hCL hS4 hP hClean hDraws H hcyc w hfw hcf x hx hsf hne hRn hpure P hreach endFp
       hend
   obtain ⟨hWpc, hWbt, hWel⟩ := pairRegs_frame x.Rt x.Rt2 v t1.regs
@@ -226,7 +230,8 @@ theorem ldp_step
   have hpc : sExec.regs._PC = s.regs._PC := by
     have h2 := congrArg UserRegs.pc hp
     simpa [projRegs, hEL, hs0] using h2
-  refine ⟨sExec, st, t1, v, hp, est, mst, hPv, ?_, fun l hl => hm ▸ ha l hl⟩
+  refine ⟨sExec, st, t1, v, hp, est, mst, hPv, he.memPreserved.trans hmm, ?_,
+    fun l hl => hm ▸ ha l hl⟩
   have h3 := he.pcAdvance
   rw [hm, hWbt, hWpc, hFbt, hFpc, est] at h3
   rw [h3]

@@ -12,6 +12,10 @@ For a cycle `InstrCycle s t` whose fetched word `w` decodes to a register form (
 the executing state `sExec` has the cycle start's user registers (L6 `projRegs_of_execForm`), the
 form's program ends at `Wr (SEE.set see sExec.regs)`, and the end of the instruction keeps every
 location outside `endFp` (hypothesis `hend`, M1a P5-1 `endAgree`) and advances the PC by 4.
+
+Hypothesis kinds: `hP`, `hClean`, `hDraws` are release facts (supplied argument-free by the release
+chain at `s3Canon`); `hend` and `hfw` are discharged by `SvebStepHyps.hend_of` / `hfw_of_fetch`;
+`hpure` is `pure_AccessDescriptor`; the rest are card facts.
 -/
 
 @[expose] public section
@@ -60,7 +64,7 @@ theorem regForm_instr
       ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) → Agree [l] sMid.regs t.regs) :
     ∃ sExec sMid : State, (∃ sF drawn, ReachExec s sF sExec drawn w) ∧
       projRegs sExec = projRegs s ∧ sMid.regs = Wr (Register.SEE.set see sExec.regs) ∧
-      EndOfInstructionPost sMid t ∧
+      sMid.mem = sExec.mem ∧ EndOfInstructionPost sMid t ∧
       ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) → Agree [l] sMid.regs t.regs := by
   obtain ⟨_, hout, hnexc, _⟩ := hcyc
   cases hout with
@@ -80,14 +84,14 @@ theorem regForm_instr
       regForm_case_run I hI (real := real) H.invCanon f D hdata w' hcf see ks sites Wr fp x hx hprog
         d' hd' c' hc' s0 hb
     rcases harm with ⟨hd, rfl⟩ | ⟨d0, c0, e, hd0, hc0, _, herr, _⟩
-    · obtain ⟨t0, hok, hregs⟩ := hrun d hd cs hcs sExec (hbti sExec hreach0)
+    · obtain ⟨t0, hok, hregs, hmem⟩ := hrun d hd cs hcs sExec (hbti sExec hreach0)
       have hmid' : (cs.prog real d.fields).run sExec = .ok () sMid := by
         rcases hmid with h | ⟨h, _⟩
         · exact h
         · rw [hok] at h; cases h
       rw [hok] at hmid'
       cases hmid'
-      exact ⟨sExec, _, hreach0, hproj, hregs, hendp, hend' hok⟩
+      exact ⟨sExec, _, hreach0, hproj, hregs, hmem, hendp, hend' hok⟩
     · obtain ⟨t0, hok, _⟩ := hrun d0 hd0 c0 hc0 sX (hbti sX hreach0)
       rw [hok] at herr
       cases herr
@@ -134,10 +138,11 @@ theorem regForm_step
       (cs.prog real d.fields).run sExec = .ok () sMid →
       ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) → Agree [l] sMid.regs t.regs) :
     ∃ sExec : State, projRegs sExec = projRegs s ∧ t.regs._PC = s.regs._PC + 4#64 ∧
-      ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) →
+      t.mem = sExec.mem ∧ ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) →
         Agree [l] (Wr (Register.SEE.set see sExec.regs)) t.regs := by
   have hfinal := hcyc.2.2.2
-  obtain ⟨sExec, sMid, hreach, hp, hm, he, ha⟩ := regForm_instr I hI hCL hS4 hP hClean hDraws H hcyc
+  obtain ⟨sExec, sMid, hreach, hp, hm, hmm, he, ha⟩ :=
+    regForm_instr I hI hCL hS4 hP hClean hDraws H hcyc
     w hfw f D hdata hcf see ks sites Wr fp x hx hprog hbti endFp hend
   obtain ⟨hWpc, hWbt, hWel⟩ := hW (Register.SEE.set see sExec.regs)
   have hEL : sExec.regs.PSTATE.EL = 0#2 := by
@@ -148,7 +153,7 @@ theorem regForm_step
   have hpc : sExec.regs._PC = s.regs._PC := by
     have h2 := congrArg UserRegs.pc hp
     simpa [projRegs, hEL, hs0] using h2
-  refine ⟨sExec, hp, ?_, fun l hl => hm ▸ ha l hl⟩
+  refine ⟨sExec, hp, ?_, he.memPreserved.trans hmm, fun l hl => hm ▸ ha l hl⟩
   have h3 := he.pcAdvance
   rw [hm, hWbt, hWpc] at h3
   rw [h3]

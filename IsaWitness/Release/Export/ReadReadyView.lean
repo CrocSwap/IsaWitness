@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.L6ReadFlat
 public import IsaWitness.ModelIface.Arch.Export.L6ReadPlanView
+public import IsaWitness.ModelIface.Arch.Export.S3Straddle
 
 /-!
 # `Release.Export.ReadReadyView`: the statement of `readReady_of_view` (M1b B1b-2)
@@ -89,118 +90,9 @@ theorem accScope_accGPR0 (D : AccessDescriptor) (r : Regs)
     AccScope (Mem.accGPR0 .MemOp_LOAD false false true D r) :=
   ⟨rfl, hss, Or.inl rfl, htme, rfl, rfl, rfl, rfl, rfl⟩
 
-/-! ## P2: the read plan from the view -/
-
-/-- A copy of `Mem.Store.translate_aligned_irrel` (a ModelIface internal): when the unaligned
-translation succeeds, the alignment flag does not change the translation. -/
-private theorem view_okResult_none_of {r : Result}
-    (h : ∀ a ∈ r.alts, ∀ pa x y z, a.outcome ≠ .ok pa x y z) : okResult r = none := by
-  unfold okResult
-  split
-  · next pa _ _ _ u heq =>
-    exact absurd rfl (h _ (by rw [heq]; exact List.mem_singleton_self _) pa _ _ _)
-  · rfl
-
-private theorem view_aligned_irrel (c : Translate.Cfg) (m : PhysMem) (f r w : Bool) (va : BitVec 64)
-    (x : Nat × Option LeafUpdate) (b : Bool)
-    (h : okResult (translate c m { fetch := f, read := r, write := w, aligned := false } va) = some
-        x) :
-    translate c m { fetch := f, read := r, write := w, aligned := b } va =
-      translate c m { fetch := f, read := r, write := w, aligned := false } va := by
-  have hv : c.vaOutOfRange { fetch := f, read := r, write := w, aligned := b } va =
-      c.vaOutOfRange { fetch := f, read := r, write := w, aligned := false } va := rfl
-  have ha : ∀ dn, c.attrs { fetch := f, read := r, write := w, aligned := b } dn =
-      c.attrs { fetch := f, read := r, write := w, aligned := false } dn := fun _ => rfl
-  unfold translate at h ⊢
-  rw [hv]
-  simp only [ha]
-  split
-  · rfl
-  · rename_i hif
-    rw [if_neg hif] at h
-    generalize c.walkFrom m va 4 c.startLevel c.tableBase0 {} = W at h ⊢
-    obtain ⟨reads, w'⟩ := W
-    cases w' with
-    | error e => rfl
-    | ok q =>
-      obtain ⟨level, a, d, t⟩ := q
-      dsimp only at h ⊢
-      by_cases hd : (!f && (c.attrs { fetch := f, read := r, write := w, aligned := false }
-          d.toNat).device) = true
-      · exfalso
-        have hd' : (!f && (c.attrs { fetch := f, read := r, write := w, aligned := false }
-            d.toNat).device &&
-            !false) = true := by simpa using hd
-        rw [if_pos hd', view_okResult_none_of] at h
-        · exact absurd h (by simp)
-        · intro al hal pa x y z he
-          simp only [List.mem_flatMap, List.mem_map] at hal
-          obtain ⟨af, -, db, -, rfl⟩ := hal
-          cases he
-      · have h1 : (!f && (c.attrs { fetch := f, read := r, write := w, aligned := false }
-          d.toNat).device &&
-            !false) = false := by simpa using hd
-        have h2 : (!f && (c.attrs { fetch := f, read := r, write := w, aligned := false }
-            d.toNat).device &&
-            !b) = false := by
-          revert hd; cases f <;> cases b <;> simp
-        rw [h1, h2]
-
-/-- One byte: an EL0-readable byte (plus, for an unaligned access, the unaligned translation)
-gives the plan entry `readAt?`, equal to the view's aligned translation, outside MMIO and present
-after its own leaf update. -/
-theorem readAt_of_view {s : State} {x : BitVec 64} {al : Bool}
-    (hb : (el0ReadByte? s x).isSome) (hu : al = false → UnalignedReadOk s x) :
-    ∃ (c : Translate.Cfg) (pa : Nat) (u : Option LeafUpdate), cfgAt s x = some c ∧
-      readAt? s x al = some (pa, u) ∧
-      okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) = some (pa, u) ∧
-      isMMIO pa = false ∧ ((applyUpdate c.ee s.mem u).get? pa).isSome := by
-  unfold el0ReadByte? at hb
-  cases hc : cfgAt s x with
-  | none => simp [hc] at hb
-  | some c =>
-    cases ho : okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) with
-    | none => simp [hc, ho] at hb
-    | some y =>
-      obtain ⟨pa, u⟩ := y
-      cases hm : isMMIO pa
-      · refine ⟨c, pa, u, rfl, ?_, ho, hm, ?_⟩
-        · unfold readAt?
-          cases al
-          · obtain ⟨z, hz⟩ := Option.isSome_iff_exists.mp (hu rfl c hc)
-            have e := view_aligned_irrel c (memOf s) false true false x z true hz
-            simp only [hc, Option.bind_eq_bind, Option.bind_some]
-            rw [← e]
-            exact ho
-          · simpa [hc] using ho
-        · simpa [hc, ho, hm, need] using hb
-      · simp [hc, ho, hm, need] at hb
-
 /-- The plan of an EL0-readable range: entry `i` is the byte's `readAt?`. -/
 def viewPlan (s : State) (va : BitVec 64) (n : Nat) : List (Nat × Option LeafUpdate) :=
   (List.range n).map fun i => (readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)).getD (0, none)
-
-/-- The read plan of an EL0-readable range: every entry is the byte's `readAt?`. -/
-theorem readPlan_of_view {s : State} {va : BitVec 64} {n : Nat}
-    (hb : ∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome)
-    (hu : isAligned va n = false → ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) :
-    readPlan s va n = some (viewPlan s va n) := by
-  have one (i : Nat) (hi : i < n) : readAt? s (va + BitVec.ofNat 64 i) (isAligned va n) =
-      some ((readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)).getD (0, none)) := by
-    obtain ⟨_, _, _, _, h, -⟩ := readAt_of_view (hb i hi) (fun h => hu h i hi)
-    rw [h]
-    rfl
-  have aux (xs : List Nat) (bound : ∀ i ∈ xs, i < n) :
-      xs.mapM (fun i => readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)) =
-        some (xs.map fun i =>
-          (readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)).getD (0, none)) := by
-    induction xs with
-    | nil => rfl
-    | cons i xs ih =>
-      rw [List.mapM_cons, one i (bound i List.mem_cons_self),
-        ih (fun j hj => bound j (List.mem_cons_of_mem _ hj))]
-      rfl
-  exact aux _ (fun _ h => List.mem_range.mp h)
 
 /-! ## P3: the plan's side conditions -/
 
@@ -236,6 +128,15 @@ private theorem readPA_of {s : State} {x : BitVec 64} {c : Translate.Cfg} {pa : 
     el0ReadPA? s x = some pa := by
   simp [el0ReadPA?, hc, ho]
 
+theorem bit55_of {x : BitVec 64} (h : x.toNat < 2 ^ 55) : x.getLsbD 55 = false := by
+  rw [← BitVec.testBit_toNat]
+  exact Nat.testBit_lt_two_pow h
+
+theorem byte_toNat {va : BitVec 64} {n i : Nat} (hn : va.toNat + n ≤ 2 ^ 55) (hi : i < n) :
+    (va + BitVec.ofNat 64 i).toNat = va.toNat + i := by
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show i < 2 ^ 64 by omega),
+    Nat.mod_eq_of_lt (show va.toNat + i < 2 ^ 64 by omega)]
+
 section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 include hMF
@@ -266,6 +167,62 @@ variable [hFetchFetchControl :
     IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
 variable [hFetchFetchWord :
     IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+
+/-! ## P2: the read plan from the view -/
+
+/-- One byte: an EL0-readable byte (plus, for an unaligned access, the unaligned translation)
+gives the plan entry `readAt?`, equal to the view's aligned translation, outside MMIO and present
+after its own leaf update. -/
+theorem readAt_of_view {s : State} {x : BitVec 64} {al : Bool}
+    (hb : (el0ReadByte? s x).isSome) (hu : al = false → UnalignedReadOk s x) :
+    ∃ (c : Translate.Cfg) (pa : Nat) (u : Option LeafUpdate), cfgAt s x = some c ∧
+      readAt? s x al = some (pa, u) ∧
+      okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) = some (pa, u) ∧
+      isMMIO pa = false ∧ ((applyUpdate c.ee s.mem u).get? pa).isSome := by
+  unfold el0ReadByte? at hb
+  cases hc : cfgAt s x with
+  | none => simp [hc] at hb
+  | some c =>
+    cases ho : okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) with
+    | none => simp [hc, ho] at hb
+    | some y =>
+      obtain ⟨pa, u⟩ := y
+      cases hm : isMMIO pa
+      · refine ⟨c, pa, u, rfl, ?_, ho, hm, ?_⟩
+        · unfold readAt?
+          cases al
+          · obtain ⟨z, hz⟩ := Option.isSome_iff_exists.mp (hu rfl c hc)
+            have e := readTranslate_aligned_irrel c (memOf s) false true false x z true hz
+            simp only [hc, Option.bind_eq_bind, Option.bind_some]
+            rw [← e]
+            exact ho
+          · simpa [hc] using ho
+        · simpa [hc, ho, hm, need] using hb
+      · simp [hc, ho, hm, need] at hb
+
+/-- The read plan of an EL0-readable range: every entry is the byte's `readAt?`. -/
+theorem readPlan_of_view {s : State} {va : BitVec 64} {n : Nat}
+    (hb : ∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome)
+    (hu : isAligned va n = false → ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) :
+    readPlan s va n = some (viewPlan s va n) := by
+  have one (i : Nat) (hi : i < n) : readAt? s (va + BitVec.ofNat 64 i) (isAligned va n) =
+      some ((readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)).getD (0, none)) := by
+    obtain ⟨_, _, _, _, h, -⟩ := readAt_of_view (hb i hi) (fun h => hu h i hi)
+    rw [h]
+    rfl
+  have aux (xs : List Nat) (bound : ∀ i ∈ xs, i < n) :
+      xs.mapM (fun i => readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)) =
+        some (xs.map fun i =>
+          (readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)).getD (0, none)) := by
+    induction xs with
+    | nil => rfl
+    | cons i xs ih =>
+      rw [List.mapM_cons, one i (bound i List.mem_cons_self),
+        ih (fun j hj => bound j (List.mem_cons_of_mem _ hj))]
+      rfl
+  exact aux _ (fun _ h => List.mem_range.mp h)
+
+/-! ## P3: PlanOk -/
 
 /-- No plan entry's leaf update writes an EL0-readable byte of the range. -/
 theorem viewPlan_outside {s : State} {va : BitVec 64} {n : Nat} (hdis : ReadDescDisjoint s)
@@ -327,6 +284,141 @@ theorem planOk_of_view {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n 
     rw [Std.ExtHashMap.get?_eq_getElem?, applyUpdate_get?_keep c.ee s.mem u pa own] at hpres
     exact hpres
 
+
+/-! ## P4: per-byte scope, and the assembly -/
+
+omit hPR hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
+    hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
+    hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
+    hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord in
+/-- **P4.** Every byte of the range is in scope with the configuration of its first byte. -/
+theorem inScope_of_view {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    {c : Translate.Cfg} (hb : DataMemoryBacked s) (hk : AccScope acc) (hm : MachineScope s acc)
+    (A : DataLoadAcc acc) (hc : cfgAt s va = some c) (hn : va.toNat + n ≤ 2 ^ 55) :
+    ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c := by
+  intro i hi
+  have hcfg : cfgAt s (va + BitVec.ofNat 64 i) = some c := by
+    rw [ModelIface.Arch.S3Straddle.Facts.cfgAt_sameVARange (hMF := inferInstance) s va _
+      (by rw [bit55_of (by rw [byte_toNat hn hi]; omega), bit55_of (by omega)])]
+    exact hc
+  refine ⟨hcfg, hk.el0, hk.nonsecure, hk.kind.imp id Or.inr, hk.plain, hm.s1on _ c hcfg,
+    hm.execEL0, hm.aarch64, hm.aa64el0, hm.noA32, hm.curSS, hm.noSPE, hm.debugQuiet, ?_⟩
+  intro a ha j hj
+  obtain ⟨hmem, hmm⟩ := hb.walkBacked _ c hcfg (accessOf acc true) (by rw [access_load A]) a ha
+    j hj
+  refine ⟨hmem, ?_, ?_⟩ <;> intro h <;> simp [isMMIO, h] at hmm
+
+/-- **`readReady_of_view`** (M1b B1b-2): `ReadReady` from view-level and configuration facts. -/
+theorem readReady_of_view : ReadReadyOfView := by
+  intro s va acc n pair hb M hdis A hk hm hr hu size pairSize ordered hn
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp (hb.cfg va)
+  have scope := inScope_of_view hb hk hm A hc hn
+  have scope0 : InScope s va acc c := by simpa using scope 0 (by omega)
+  obtain ⟨ok, pres⟩ := planOk_of_view hb hdis A hr hu
+  exact ⟨c, viewPlan s va n, scope0, A, M, size, pairSize, scope, readPlan_of_view hr hu, ok,
+    pres c.ee, hb.littleEndian _, ordered, by omega, bit55_of (by omega)⟩
+
 end
+
+/-! ## Transport: the same registers and memory -/
+
+section
+variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [hBE : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]
+variable [hSU : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts]
+variable [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+variable [hFT : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+
+omit hBE hSU hSP in
+/-- `ReadDescDisjoint` depends on the registers and memory only. -/
+theorem readDescDisjoint_congr {s t : State} (hr : t.regs = s.regs) (hm : t.mem = s.mem)
+    (h : ReadDescDisjoint s) : ReadDescDisjoint t := by
+  have hcfg : ∀ x, cfgAt t x = cfgAt s x := fun x => hFT.cfgAt_regs_only s t x hr
+  have hmem : memOf t = memOf s := by unfold memOf; rw [hm]
+  intro x y c pa hc hpa a ha i hi
+  rw [hcfg] at hc
+  have hpa' : el0ReadPA? s x = some pa := by simpa only [el0ReadPA?, hcfg, hmem] using hpa
+  rw [hmem] at ha
+  exact h x y c pa hc hpa' a ha i hi
+
+/-- **`readReady_congr`**: `ReadReady` depends on the registers and memory only (the decode
+prefix and the access-descriptor draw change only the oracle state). -/
+theorem readReady_congr {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    {pair : Bool} (hr : t.regs = s.regs) (hm : t.mem = s.mem)
+    (h : Leak.ReadReady s va acc n pair) : Leak.ReadReady t va acc n pair := by
+  obtain ⟨C, plan, I, A, M, size, pairSize, scope, planEq, ok, pres, little, ordered, wrap,
+    b55⟩ := h
+  have hcfg : ∀ x, cfgAt t x = cfgAt s x := fun x => hFT.cfgAt_regs_only s t x hr
+  have hmem : memOf t = memOf s := by unfold memOf; rw [hm]
+  have tr : ∀ {x : BitVec 64} {c : Translate.Cfg}, InScope s x acc c → InScope t x acc c :=
+    fun hs => hSP.inScope_transport hs hr (by rw [hmem]) (fun y hy => by rwa [hm])
+  have hplan : readPlan t va n = readPlan s va n := by
+    simp only [readPlan, readAt?, hcfg, hmem]
+  have endian (u : State) (hu : u.regs = s.regs) :
+      runVal (ArmFull.Functions.BigEndian acc.acctype) u =
+        some (LdstKit.BigEnd.bigEnd0 s.regs) := by
+    have hp : LdstKit.BigEnd.bigEndPre u.regs := by
+      rw [hu]; exact ⟨I.execEL0, I.aarch64, I.noA32, I.aa64el0⟩
+    unfold runVal
+    rw [hBE.bigEndian_run' _ (by rcases A.data with e | e <;> rw [e] <;> rfl) u hp, hu]
+  refine ⟨C, plan, tr I, A, ⟨by rw [hr]; exact M.lse2, by rw [hr]; exact M.noMTE2,
+    (hSP.runVal_regs (hSU.alignmentEnforced_det s I.execEL0) hr).trans M.noAlignCheck⟩,
+    size, pairSize, fun i hi => tr (scope i hi), hplan.trans planEq, ?_, ?_,
+    (endian t hr).trans ((endian s rfl).symm.trans little), ordered, wrap, b55⟩
+  · obtain ⟨o1, o2, o3⟩ := ok
+    refine ⟨o1, o2, fun i hi c' hc' => ?_⟩
+    rw [hmem]
+    exact o3 i hi c' (by rw [← hcfg]; exact hc')
+  · simpa only [hm] using pres
+
+end
+
+/-! ## The Normal-memory bridge for `UnalignedReadOk` -/
+
+/-- The leaf of the EL0 data read of `x` is not Device memory: its attributes (the MAIR entry the
+descriptor's AttrIndx selects, `Cfg.attrs`) are Normal. -/
+def NormalLeaf (s : State) (x : BitVec 64) : Prop :=
+  ∀ (c : Translate.Cfg), cfgAt s x = some c →
+    ∀ (level a : Nat) (d : BitVec 64) (t : TablePerms),
+      (translate c (memOf s) ⟨false, true, false, true⟩ x).leaf = some (level, a, d, t) →
+        (c.attrs ⟨false, true, false, true⟩ d.toNat).device = false
+
+/-- With a non-Device leaf the unaligned data read translates exactly as the aligned one: the
+alignment flag only enters the Device alignment check. -/
+theorem translate_unaligned_eq (c : Translate.Cfg) (m : PhysMem) (x : BitVec 64)
+    (hn : ∀ (level a : Nat) (d : BitVec 64) (t : TablePerms),
+      (translate c m ⟨false, true, false, true⟩ x).leaf = some (level, a, d, t) →
+        (c.attrs ⟨false, true, false, true⟩ d.toNat).device = false) :
+    translate c m ⟨false, true, false, false⟩ x = translate c m ⟨false, true, false, true⟩ x := by
+  have hv : c.vaOutOfRange ⟨false, true, false, false⟩ x =
+      c.vaOutOfRange ⟨false, true, false, true⟩ x := rfl
+  have ha : ∀ dn, c.attrs ⟨false, true, false, false⟩ dn = c.attrs ⟨false, true, false, true⟩ dn :=
+    fun _ => rfl
+  unfold translate at hn ⊢
+  rw [hv]
+  simp only [ha]
+  split
+  · rfl
+  · rename_i hif
+    rw [if_neg hif] at hn
+    generalize c.walkFrom m x 4 c.startLevel c.tableBase0 {} = W at hn ⊢
+    obtain ⟨reads, w⟩ := W
+    cases w with
+    | error e => rfl
+    | ok q =>
+      obtain ⟨level, a, d, t⟩ := q
+      have hd := hn level a d t rfl
+      simp only [hd, Bool.and_false, Bool.false_and]
+
+/-- **The bridge**: an EL0-readable byte on a non-Device (Normal) leaf meets `UnalignedReadOk`. -/
+theorem unalignedReadOk_of_normal {s : State} {x : BitVec 64}
+    (hb : (el0ReadByte? s x).isSome) (hn : NormalLeaf s x) : UnalignedReadOk s x := by
+  intro c hc
+  rw [translate_unaligned_eq c (memOf s) x (hn c hc)]
+  unfold el0ReadByte? at hb
+  rw [hc] at hb
+  cases ho : okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) with
+  | none => simp [ho] at hb
+  | some _ => rfl
 
 end IsaWitness.Release.Export.ReadReadyView
