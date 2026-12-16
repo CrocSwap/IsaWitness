@@ -57,5 +57,9 @@ set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_
 source_projection_frame WalkEvents.ArmFull.Functions.CheckSPAlignment :
   (fun (a0 : Unit) => CheckSPAlignment a0) using eventsObs
 
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
+source_projection_frame WalkEvents.ArmFull.Functions.SPESampleExtendedLoadStore :
+  (fun (a0 a1 a2 : BitVec 1) (a3 : Bool) => SPESampleExtendedLoadStore a0 a1 a2 a3) using eventsObs
+
 end IsaWitness.Std.Leak
 end

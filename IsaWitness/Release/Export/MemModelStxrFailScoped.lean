@@ -249,6 +249,43 @@ theorem stxrFailPathNoExplicitWriteCT : StxrFailPathNoExplicitWriteCT := by
   · intro s
     rfl
 
+open IsaWitness.ModelIface.Step.S3DcVa in
+/-- **Instruction-level scoped O-StxrFail (burn-5 r7 R7-1).** Let a successful run of the
+STORE form of `execute_aarch64_instrs_memory_exclusive_single` (STXR/STLXR/STXP/STLXP, data
+size 8..64) start from a CT-scope state. Then its monitor check runs from a state with the same
+registers, memory, tags and events, and returns some `b`. If `b = false` (failed
+store-exclusive), the run's events contain no bridge explicit write. Proved from the model code
+(`StxrFail.stxr_store_split`), not from a list of functions. -/
+theorem stxr_fail_noExplicitWrite {W : Footprint} {sX st fin : State}
+    (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1) (ram : DataMemoryBacked sX)
+    (mem : Mem.Store.MemPremises sX) (inv : ExecInvW W sX st)
+    (host : Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    {acqrel : Bool} {datasize elsize n : Nat} {pair : Bool} {regsize : Nat}
+    {rn_unknown rt_unknown : Bool} {rs rt rt2 : Nat} {tagchecked : Bool}
+    (hd : datasize = 8 ∨ datasize = 16 ∨ datasize = 32 ∨ datasize = 64)
+    (h : execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
+      regsize rn_unknown rt_unknown rs rt rt2 tagchecked st = .ok () fin) :
+    ∃ (addr : BitVec 64) (u : State) (b : Bool) (v : State),
+      AArch64_ExclusiveMonitorsPass addr (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
+        .ok b v ∧
+      (b = false → ∀ e ∈ eventDelta st fin, ¬ IsExplicitWrite e) := by
+  obtain ⟨addr, u, b, v, hu, hmon, htail⟩ := Leak.StxrFail.stxr_store_split h
+  have hr : u.regs = st.regs := congrArg (fun x => x.1) hu
+  have hm : u.mem = st.mem := congrArg (fun x => x.2.1) hu
+  have ht : u.tags = st.tags := congrArg (fun x => x.2.2.1) hu
+  have he : u.events = st.events := congrArg (fun x => x.2.2.2) hu
+  have invu : ExecInvW W sX u := sI_same st u hr hm ht inv
+  have width : SizeOK (Sail.Int.toNatChecked (Int.ediv datasize 8)) := by
+    unfold SizeOK
+    rcases hd with rfl | rfl | rfl | rfl <;> decide
+  refine ⟨addr, u, b, v, hmon, fun hb => ?_⟩
+  subst hb
+  have hno := exclusivePass_noExplicitWrite hw ha ram mem invu host width hmon
+  have hdelta : eventDelta st fin = eventDelta u v := by
+    unfold eventDelta; rw [htail rfl, he]
+  rw [hdelta]
+  exact hno
+
 end CTScope
 
 end IsaWitness.Release.Export.MemModelStxrFailScoped

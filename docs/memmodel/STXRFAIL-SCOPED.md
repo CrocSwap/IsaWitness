@@ -19,6 +19,24 @@ StxrFailPathNoExplicitWriteCT` (axioms std3).
 | monitor check | Release/Export/MemModelStxrFailScoped | `explicitWrite_cases`, `exclusivePass_noArchExtra`, `exclusivePass_noExplicitWrite` (with the CT lane's `exclusivePass_noSve_ready`) |
 | rest of the path | ModelIface/Step/Leak/Internal/StxrFail/Frames | event frames (`Preserves eventsObs`, every result) for X_read, X_set, SP_read, CheckSPAlignment, CreateAccDescExLDST, BigEndian, SPESetDataVirtualAddress, assert |
 
+**Instruction level (burn-5 r7 R7-1), proved:**
+`MemModelStxrFailScoped.stxr_fail_noExplicitWrite` (std3).
+- Statement: take a successful run of the STORE form of
+  `execute_aarch64_instrs_memory_exclusive_single` (STXR/STLXR/STXP/STLXP, data size 8..64)
+  from a CT-scope state. Its monitor check returns some `b`, and if `b = false` the run's events
+  contain no bridge explicit write.
+- Proof: it walks the model code (`StxrFail.Insn.stxr_store_split`). The prelude keeps registers,
+  memory, tags and events (success frames on `rmteObs`), so the CT scope carries to the monitor
+  check (`sI_same`). After a failed check, the tail keeps the event log.
+- This is the consumer form. A failed-STXR cycle log in scope has no explicit write, so the
+  condition on `lxsx_run_atomic` is now "conditional on the CT scope", not "conditional on O1".
+- Finding: the per-function lists are INCOMPLETE. The failure path also runs
+  `SPESampleExtendedLoadStore` (when an SPE sample is in flight, after `X_set`). It is missing from
+  my scoped `StxrFailPathNoExplicitWriteCT` and from the landed unconditional
+  `Bridge.StxrFailPathNoExplicitWrite`. Its event frame is proved (`StxrFail.Frames`). The
+  instruction-level theorem covers it, because it is derived from the code, not from the list.
+  Erratum: the landed definition's component list should also include `SPESampleExtendedLoadStore`.
+
 **Still OPEN:** the unconditional `StxrFailPathNoExplicitWrite` (route (b): a generator run over the
 cone), and monitor-check runs ending in `.error`. An abort inside the check is an exception exit,
 not a failed STXR.

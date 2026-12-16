@@ -7,6 +7,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.NoSveTraceEq
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.AbortNoOk
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6WalkX.Address
 public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Frames
+public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Insn
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
 
 /-!
 # Monitor address check: no SME/DCZero/GCS write (Lane CO, O-StxrFail scoped route)
