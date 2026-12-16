@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.CyclePrologue
+public import IsaWitness.Release.TwoRun.CycleFrame
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -11,7 +12,9 @@ from every `SLow S` pair, with equal requests and no events; claim condition `CC
 invariant) and `takePending_spair_instr` (the interrupt poll on `.instr` cycles, both polls
 `false`; Doug D1698; OPEN premise `TpiChoicePair`). Single-run forms:
 `ModelIface.Step.Export.TwoRunCycle.cycleDraws_run`, `resetCheck_run`, `takePending_false_same`.
-Not yet: the user body. Nothing here is a CT0 claim for the cycle.
+Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPrefix_spair`.
+Not yet: the fetch address, `userMid`, the cycle end, the fetch and the form step. Nothing here is
+a CT0 claim for the cycle.
 
 Claim conditions: `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`: UNKNOWN values are chosen
 independently of the secret) and `CC-TR-IRQPUBLIC` (Doug D1698: the interrupt schedule, i.e. at
@@ -23,7 +26,7 @@ outside the claim, the OS contract preserving the program view).
 public section
 namespace IsaWitness.Release.Export.TwoRunCycle
 export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePair
-  takePending_spair_instr)
+  takePending_spair_instr userPrefix_spair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
-  takePending_false_same)
+  takePending_false_same prefixDrawn userPrefix_run pipe_frames)
 end IsaWitness.Release.Export.TwoRunCycle
