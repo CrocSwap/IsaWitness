@@ -9,6 +9,12 @@ Mirrors `Base.Tools.TwoRun` for `SLab` / `SLow` / `SPairAt` / `SProgPair`,
 allowing `State → Prop` invariants (such as `TablesPublic`) to be carried
 through monadic sequencing, effect-program constructors, and lifted from
 existing register-only `PairAt`/`PairM` facts (`SPairAt.ofPairAt`).
+
+Convention (Reviewer-2 LOW-1): `S.lab.inv : Regs → Prop` carries the
+register-level invariant (e.g. `NoBti`), while `S.sinv : State → Prop`
+carries the state-level invariant (e.g. `TablesPublic` and memory/regime
+conditions). Keep the two roles disjoint rather than duplicating `Lab.inv`
+inside `sinv`.
 -/
 
 public section
@@ -98,6 +104,51 @@ theorem SPairM.ofPairM {ε α β : Type} {S Se S' : SLab} {V : α → β → Pro
     SPairAt.ofPairAt (hp s s' hs.1)
       (fun a t h => hok s a t hs.2.1 h) (fun b t' h => hok' s' b t' hs.2.2 h)
       (fun e t h => herr s e t hs.2.1 h) (fun e' t' h => herr' s' e' t' hs.2.2 h)
+
+/-- Lift a register-only `PairM` when `S.sinv` depends only on registers in `R` and `mem`,
+    and both `m` and `m'` preserve `Agree R` and `mem` on normal and error outcomes. -/
+theorem SPairM.ofPairM_local {ε α β : Type} {S : SLab} {V : α → β → Prop}
+    {m : EStateM ε State α} {m' : EStateM ε State β} {R : List Loc}
+    (hloc : ∀ s t : State, Agree R s.regs t.regs → s.mem = t.mem → S.sinv s → S.sinv t)
+    (hp : PairM er S.lab S.lab S.lab V m m')
+    (hok : ∀ s a t, S.sinv s → m s = .ok a t → Agree R s.regs t.regs ∧ s.mem = t.mem)
+    (hok' : ∀ s' b t', S.sinv s' → m' s' = .ok b t' → Agree R s'.regs t'.regs ∧ s'.mem = t'.mem)
+    (herr : ∀ s e t, S.sinv s → m s = .error e t → Agree R s.regs t.regs ∧ s.mem = t.mem)
+    (herr' : ∀ s' e' t', S.sinv s' → m' s' = .error e' t' →
+      Agree R s'.regs t'.regs ∧ s'.mem = t'.mem) :
+    SPairM er S S S V m m' :=
+  SPairM.ofPairM hp
+    (fun s a t hs h => let ⟨hr, hm⟩ := hok s a t hs h; hloc s t hr hm hs)
+    (fun s' b t' hs h => let ⟨hr, hm⟩ := hok' s' b t' hs h; hloc s' t' hr hm hs)
+    (fun s e t hs h => let ⟨hr, hm⟩ := herr s e t hs h; hloc s t hr hm hs)
+    (fun s' e' t' hs h => let ⟨hr, hm⟩ := herr' s' e' t' hs h; hloc s' t' hr hm hs)
+
+/-- Conservative-extension equivalence at a state pair: at `sinv = True`
+    (`SLab.ofLab`), `SPairAt` is equivalent to `PairAt`. -/
+theorem SPairAt.ofLab_iff {ε α β : Type} {Le L' : Lab} {V : α → β → Prop}
+    {m : EStateM ε State α} {m' : EStateM ε State β} {s s' : State} :
+    SPairAt er (SLab.ofLab Le) (SLab.ofLab L') V m m' s s' ↔
+      PairAt er Le L' V m m' s s' := by
+  unfold SPairAt PairAt
+  cases m s <;> cases m' s' <;>
+    simp [SResRel, ResRel, SLow, SLab.ofLab]
+
+/-- Conservative-extension equivalence for `SPairM` (Reviewer-2 WS1). -/
+theorem SPairM.ofLab_iff {ε α β : Type} {L Le L' : Lab} {V : α → β → Prop}
+    {m : EStateM ε State α} {m' : EStateM ε State β} :
+    SPairM er (SLab.ofLab L) (SLab.ofLab Le) (SLab.ofLab L') V m m' ↔
+      PairM er L Le L' V m m' := by
+  constructor
+  · intro h s s' hs
+    exact (SPairAt.ofLab_iff).mp (h s s' ((SLow.ofLab_iff L s s').mpr hs))
+  · intro h s s' hs
+    exact (SPairAt.ofLab_iff).mpr (h s s' ((SLow.ofLab_iff L s s').mp hs))
+
+/-- Conservative-extension equivalence for `SProgPair` (Reviewer-2 WS1). -/
+theorem SProgPair.ofLab_iff {L Le L' : Lab} {p q : Prog} :
+    SProgPair er (SLab.ofLab L) (SLab.ofLab Le) (SLab.ofLab L') p q ↔
+      ProgPair er L Le L' p q :=
+  SPairM.ofLab_iff
 
 /-! ## Sequencing -/
 
