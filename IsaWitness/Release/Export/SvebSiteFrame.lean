@@ -117,10 +117,12 @@ theorem ldp_value_of_view [IsaWitness.ModelIface.ModelFacts.ForArch]
     {acc : AccessDescriptor} {drawn : ArmFull.__InstrEnc × BitVec 32} {w : BitVec 32}
     (H : S3HypFullG canon inv s c acc) (reach : ReachExec s sF s0 drawn w)
     (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s) {va lo hi : BitVec 64}
-    (hb : ∀ i < 16, el0ReadByte? s (va + BitVec.ofNat 64 i) = some ((pair16 lo hi).extractLsb' (8 * i) 8))
+    (hb : ∀ i < 16,
+      el0ReadByte? s (va + BitVec.ofNat 64 i) = some ((pair16 lo hi).extractLsb' (8 * i) 8))
     {st t1 : State} {see : Int} {v : BitVec (16 * 8)}
     (hr : st.regs = Register.SEE.set see s0.regs) (hm : st.mem = s0.mem)
-    (hn : ∀ i < 16, IsaWitness.Release.Export.ReadReadyView.NormalLeaf st (va + BitVec.ofNat 64 i))
+    (hn : ∀ i < 16,
+      IsaWitness.Release.Export.ReadReadyView.NormalLeaf st (va + BitVec.ofNat 64 i))
     (hp : PlannedReadPost st va 16 v t1) :
     v.extractLsb' 0 64 = lo ∧ v.extractLsb' 64 64 = hi := by
   obtain ⟨rd, dis, -⟩ := site_view hCL hS4 H reach sep hr hm
