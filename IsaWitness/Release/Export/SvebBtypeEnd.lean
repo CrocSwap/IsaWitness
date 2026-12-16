@@ -10,6 +10,9 @@ A word whose program avoids `btLocs` (`BTypeNext`, `__ThisInstr`) leaves `BTypeN
 cycle start (the prefix does not write it), so the next cycle's `BTYPE` is the start's
 `BTypeNext` (`btype_end_splitPL`; at a rebuild `Start`: `next_btype`). With `btypeNextZero` of the
 previous cycle end this gives `BTYPE = 0`, hence no BTI fault (`SvebSiteMem.site_bti`).
+
+OPEN (named hypothesis): `hti`, the executing word in `__ThisInstr` after the prefix
+(`userMid`'s `__SetThisInstrDetails`), pending sve-c's `userMid_thisInstr`.
 -/
 
 @[expose] public section
