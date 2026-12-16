@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.L6ReadFlat
 public import IsaWitness.ModelIface.Arch.Export.L6ReadPlanView
+public import IsaWitness.ModelIface.Arch.Export.S3Straddle
 
 /-!
 # `Release.Export.ReadReadyView`: the statement of `readReady_of_view` (M1b B1b-2)
@@ -326,6 +327,45 @@ theorem planOk_of_view {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n 
     rw [Std.ExtHashMap.get?_eq_getElem?, planUpd_get?_outside ee _ s.mem (i + 1) pa out]
     rw [Std.ExtHashMap.get?_eq_getElem?, applyUpdate_get?_keep c.ee s.mem u pa own] at hpres
     exact hpres
+
+
+/-! ## P4: per-byte scope, and the assembly -/
+
+theorem bit55_of {x : BitVec 64} (h : x.toNat < 2 ^ 55) : x.getLsbD 55 = false := by
+  rw [← BitVec.testBit_toNat]
+  exact Nat.testBit_lt_two_pow h
+
+theorem byte_toNat {va : BitVec 64} {n i : Nat} (hn : va.toNat + n ≤ 2 ^ 55) (hi : i < n) :
+    (va + BitVec.ofNat 64 i).toNat = va.toNat + i := by
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show i < 2 ^ 64 by omega),
+    Nat.mod_eq_of_lt (show va.toNat + i < 2 ^ 64 by omega)]
+
+/-- **P4.** Every byte of the range is in scope with the configuration of its first byte. -/
+theorem inScope_of_view {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    {c : Translate.Cfg} (hb : DataMemoryBacked s) (hk : AccScope acc) (hm : MachineScope s acc)
+    (A : DataLoadAcc acc) (hc : cfgAt s va = some c) (hn : va.toNat + n ≤ 2 ^ 55) :
+    ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c := by
+  intro i hi
+  have hcfg : cfgAt s (va + BitVec.ofNat 64 i) = some c := by
+    rw [ModelIface.Arch.S3Straddle.Facts.cfgAt_sameVARange (hMF := inferInstance) s va _
+      (by rw [bit55_of (by rw [byte_toNat hn hi]; omega), bit55_of (by omega)])]
+    exact hc
+  refine ⟨hcfg, hk.el0, hk.nonsecure, hk.kind.imp id Or.inr, hk.plain, hm.s1on _ c hcfg,
+    hm.execEL0, hm.aarch64, hm.aa64el0, hm.noA32, hm.curSS, hm.noSPE, hm.debugQuiet, ?_⟩
+  intro a ha j hj
+  obtain ⟨hmem, hmm⟩ := hb.walkBacked _ c hcfg (accessOf acc true) (by rw [access_load A]) a ha
+    j hj
+  refine ⟨hmem, ?_, ?_⟩ <;> intro h <;> simp [isMMIO, h] at hmm
+
+/-- **`readReady_of_view`** (M1b B1b-2): `ReadReady` from view-level and configuration facts. -/
+theorem readReady_of_view : ReadReadyOfView := by
+  intro s va acc n pair hb M hdis A hk hm hr hu size pairSize ordered hn
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp (hb.cfg va)
+  have scope := inScope_of_view hb hk hm A hc hn
+  have scope0 : InScope s va acc c := by simpa using scope 0 (by omega)
+  obtain ⟨ok, pres⟩ := planOk_of_view hb hdis A hr hu
+  exact ⟨c, viewPlan s va n, scope0, A, M, size, pairSize, scope, readPlan_of_view hr hu, ok,
+    pres c.ee, hb.littleEndian _, ordered, by omega, bit55_of (by omega)⟩
 
 end
 
