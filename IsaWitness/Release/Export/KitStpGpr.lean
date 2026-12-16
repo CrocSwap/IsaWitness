@@ -36,18 +36,14 @@ theorem stpData_le (Rt Rt2 : BitVec 5) (r : Regs)
   rw [hbe]
 
 theorem stpLE_lo (d1 d2 : BitVec 64) : (stpLE d1 d2).extractLsb' 0 64 = d1 := by
-  show (Sail.BitVec.castWidth (m := 128) (Sail.BitVec.castWidth (m := 128) (d2 ++ d1))).extractLsb'
-    0 64 = d1
-  rw [Sail.BitVec.castWidth_eq, Sail.BitVec.castWidth_eq]
+  show (d2 ++ d1).extractLsb' 0 64 = d1
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
   split <;> first | omega | rfl | (congr 1; omega)
 
 theorem stpLE_hi (d1 d2 : BitVec 64) : (stpLE d1 d2).extractLsb' 64 64 = d2 := by
-  show (Sail.BitVec.castWidth (m := 128) (Sail.BitVec.castWidth (m := 128) (d2 ++ d1))).extractLsb'
-    64 64 = d2
-  rw [Sail.BitVec.castWidth_eq, Sail.BitVec.castWidth_eq]
+  show (d2 ++ d1).extractLsb' 64 64 = d2
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
