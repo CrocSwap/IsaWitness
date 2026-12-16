@@ -28,7 +28,8 @@ set_option maxRecDepth 24000
 set_option maxHeartbeats 2000000
 
 omit hMF in
-/-- Exact 15 non-architectural registers written on OK paths of `Mem_read` / `Mem_read__1`.
+/-- Exact 19 non-architectural / async-tag-fault registers
+written on OK paths of `Mem_read` / `Mem_read__1`.
 Disjoint from `cfgLocs`, `EDSCR`, `DLR_EL0`, `DSPSR_EL0`, `MDCCSR_EL0`, `PSTATE`, GPRs, etc. -/
 def memReadOkWrites15 : List Loc :=
   [ .field .RC, .field .SPESampleOpType,
