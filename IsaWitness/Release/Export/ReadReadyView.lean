@@ -373,4 +373,52 @@ theorem readReady_congr {s t : State} {va : BitVec 64} {acc : AccessDescriptor} 
 
 end
 
+/-! ## The Normal-memory bridge for `UnalignedReadOk` -/
+
+/-- The leaf of the EL0 data read of `x` is not Device memory: its attributes (the MAIR entry the
+descriptor's AttrIndx selects, `Cfg.attrs`) are Normal. -/
+def NormalLeaf (s : State) (x : BitVec 64) : Prop :=
+  ∀ (c : Translate.Cfg), cfgAt s x = some c →
+    ∀ (level a : Nat) (d : BitVec 64) (t : TablePerms),
+      (translate c (memOf s) ⟨false, true, false, true⟩ x).leaf = some (level, a, d, t) →
+        (c.attrs ⟨false, true, false, true⟩ d.toNat).device = false
+
+/-- With a non-Device leaf the unaligned data read translates exactly as the aligned one: the
+alignment flag only enters the Device alignment check. -/
+theorem translate_unaligned_eq (c : Translate.Cfg) (m : PhysMem) (x : BitVec 64)
+    (hn : ∀ (level a : Nat) (d : BitVec 64) (t : TablePerms),
+      (translate c m ⟨false, true, false, true⟩ x).leaf = some (level, a, d, t) →
+        (c.attrs ⟨false, true, false, true⟩ d.toNat).device = false) :
+    translate c m ⟨false, true, false, false⟩ x = translate c m ⟨false, true, false, true⟩ x := by
+  have hv : c.vaOutOfRange ⟨false, true, false, false⟩ x =
+      c.vaOutOfRange ⟨false, true, false, true⟩ x := rfl
+  have ha : ∀ dn, c.attrs ⟨false, true, false, false⟩ dn = c.attrs ⟨false, true, false, true⟩ dn :=
+    fun _ => rfl
+  unfold translate at hn ⊢
+  rw [hv]
+  simp only [ha]
+  split
+  · rfl
+  · rename_i hif
+    rw [if_neg hif] at hn
+    generalize c.walkFrom m x 4 c.startLevel c.tableBase0 {} = W at hn ⊢
+    obtain ⟨reads, w⟩ := W
+    cases w with
+    | error e => rfl
+    | ok q =>
+      obtain ⟨level, a, d, t⟩ := q
+      have hd := hn level a d t rfl
+      simp only [hd, Bool.and_false, Bool.false_and]
+
+/-- **The bridge**: an EL0-readable byte on a non-Device (Normal) leaf meets `UnalignedReadOk`. -/
+theorem unalignedReadOk_of_normal {s : State} {x : BitVec 64}
+    (hb : (el0ReadByte? s x).isSome) (hn : NormalLeaf s x) : UnalignedReadOk s x := by
+  intro c hc
+  rw [translate_unaligned_eq c (memOf s) x (hn c hc)]
+  unfold el0ReadByte? at hb
+  rw [hc] at hb
+  cases ho : okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) with
+  | none => simp [ho] at hb
+  | some _ => rfl
+
 end IsaWitness.Release.Export.ReadReadyView
