@@ -14,6 +14,7 @@ public import IsaWitness.Forms.TwoRun.BranchProfile
 public import IsaWitness.Forms.TwoRun.LoadG
 public import IsaWitness.Forms.TwoRun.SLoad
 public import IsaWitness.Forms.TwoRun.SLdp
+public import IsaWitness.Forms.TwoRun.SLoadExt
 public import IsaWitness.Forms.TwoRun.SAluShift
 public import IsaWitness.Forms.TwoRun.SAluImm
 public import IsaWitness.Forms.TwoRun.Store
