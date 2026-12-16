@@ -382,6 +382,7 @@ undecided.
 | GICR `0x06880000`–`0x06d7ffff` (5 MiB) | `⟨109576192, 5242880⟩` = `0x6880000`, length 5 MiB | MATCH |
 | ITS `0x06840000`–`0x0685ffff` | `⟨109314048, 131072⟩` = `0x6840000`–`0x685ffff` | MATCH |
 | Serial console base `0x16a00000` | `.mmioBase .serialConsole 379584512` = `0x16a00000` | MATCH |
+| Boot-log "SSBS not fully self-synchronizing" workaround (2026-12-16): an erratum that applies on GB10 | no matching row in `x925Errata` or `a725Errata` | **GAP**: the data is missing an erratum that applies |
 | TLB organization (cited to FEATURE-SOURCES.md) | `x925Tlb`, `a725Tlb` | no retained source (see Part 3) |
 | VHE witness, host registers, SCR_EL3, EDSCR, MDCR_EL3, MPAM defaults, EL0 mode | not in `GB10Data` (witness-side, from the CertiFFI-era tree) | not checkable on main |
 
@@ -426,8 +427,10 @@ Today's SSBS, DIT and RAS detections all MATCH. Other notes on the read:
   4193781.
 - "SSBS not fully self-synchronizing" is an erratum workaround. The data has no matching erratum
   row.
-- The read shows no MTE line. That agrees with `FEAT_MTE` true and `FEAT_MTE2` false, because the
-  Linux MTE capability requires MTE2.
+- The read shows no MTE line. The Linux MTE capability requires MTE2, so this agrees with
+  `FEAT_MTE2` false but says nothing about `FEAT_MTE`.
+- Erratum-workaround lines ("Broken broadcast TLBI completion", "SSBS not fully self-synchronizing")
+  fire if **any** CPU is affected. They do not show that every CPU is affected.
 - The CNTPOFF line has no separate feature row on main.
 
 ---
@@ -456,8 +459,9 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 | TME (false) | source-backed core table (R3, not retained) |
 | BRBE, BRBEv1p1 (false) | both core profiles (R3, not retained); MDCR_EL3.SBRBE RES0 argument in Part 1 |
 | SSBS, SSBS2, DIT, RAS, RASv1p1 (true) | root boot log 2026-12-16 |
-| PAuth, PACQARMA3, BTI, VHE, HCX, TTL, DPB, DPB2, CRC32, E0PD, ECV, PAN, PAN3, EVT, FGT, PMUv3, SB, TLBIRANGE, WFxT, XNX, AMUv1, HAFDBS, GICv3 (true) | root boot log 2026-12-16 (Linux-detected, so system-wide) |
-| MTE (true), MTE2 (false) | no retained source. The boot log has no MTE line, which agrees with MTE2 false |
+| PAuth, PACQARMA3, BTI, VHE, HCX, TTL, DPB, DPB2, CRC32, E0PD, ECV, PAN, PAN3, EVT, FGT, PMUv3, SB, TLBIRANGE, WFxT, XNX, GICv3 (true) | root boot log 2026-12-16. These are system-scope capabilities: Linux reports the sanitised minimum over all CPUs, so each holds on every CPU |
+| AMUv1, HAFDBS (true) | root boot log 2026-12-16. These are weak-local capabilities: their lines name a CPU list, and `on CPU0-19` is what makes them hold on all 20 CPUs |
+| MTE (true), MTE2 (false) | **no retained source**. The boot log cannot tell MTE apart from no MTE: Linux reports MTE only at MTE2, so the missing line agrees with both MTE true and MTE false |
 | Errata X925 4193781 | pinned Linux `arm64_repeat_tlbi_list` and `ARM64_ERRATUM_4118414` (Part 1); boot-log TLBI line |
 | Errata X925 3324334, A725 3456106 | **no retained source** (Part 2 MISMATCH) |
 | TLB organization, BBM level | **no retained source** (BBM conflicts with Part 1; see Part 2) |
