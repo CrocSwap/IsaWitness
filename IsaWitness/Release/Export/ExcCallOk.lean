@@ -150,8 +150,18 @@ theorem entryTakenAtRet {s t : State} {idx : Int} {el : BitVec 2} {rec : Excepti
 
 /-- The call-site context of the exception-shaped kinds: `entryTerminal`'s hypotheses without
 `haveEL EL3` (no EL3 target here; an EL3 route brings its own `hasEL3` from the call scope). -/
-def ExcCtx (s : State) : Prop :=
+@[expose] def ExcCtx (s : State) : Prop :=
   (Debug.Off s ∧ Debug.UserCtx s) ∧ ExecFrame s.regs
+
+/-- Introduction for `ExcCtx` (its body is not exposed to importing modules). -/
+theorem excCtx_of {s : State} (hOff : Debug.Off s) (hU : Debug.UserCtx s) (hE : ExecFrame s.regs) :
+    ExcCtx s :=
+  ⟨⟨hOff, hU⟩, hE⟩
+
+/-- `ExcCtx` unfolded, for importing modules. -/
+theorem excCtx_iff {s : State} :
+    ExcCtx s ↔ (Debug.Off s ∧ Debug.UserCtx s) ∧ ExecFrame s.regs :=
+  Iff.rfl
 
 theorem excCallOk_bti (S : ∀ {α : Type}, State → Call α → Prop) (P : State → Prop)
     (hP : ∀ s, P s → ExcCtx s) : IsaWitness.Std.Cycle.ExcCallOk S P .branchTargetException := by
