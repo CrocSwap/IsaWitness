@@ -14,8 +14,8 @@ the SCOPED form `StxrFailPathNoExplicitWriteCT` (`stxrFailPathNoExplicitWriteCT`
   `AArch64_ExclusiveMonitorsPass` logs no bridge explicit write. Composition of
   - the CT lane's `exclusivePass_noSve_ready` (no `isExplicitV3` access), and
   - `exclusivePass_noArchExtra` (no SME/DCZero/GCS write: the `armCls` vs `isExplicitV3` gap,
-    `explicitWrite_cases`). It goes through `L6WalkX`, a copy of the CT walk closure `L6WalkV3`
-    with the event predicate strengthened to `WalkEventX`.
+    `explicitWrite_cases`). It instantiates the CT lane's generic walk closure
+    (`translateAddress_walkEventP`) with `WalkEventX` (`StxrFail.WalkEventX`).
 * Register-only rest of the failure path: an event frame for each function
   (`StxrFail.Frames`, `source_projection_frame ... using eventsObs`), from every state and for
   every result, hence `NoExplicitWrite`.

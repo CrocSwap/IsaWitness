@@ -14,7 +14,7 @@ StxrFailPathNoExplicitWriteCT` (axioms std3).
 
 | Piece | Module | What |
 |---|---|---|
-| walk closure | ModelIface/Step/Leak/Internal/L6WalkX/{Facts,Stages,Translate,Address} | copy of the CT lane's `L6WalkV3`, with event predicate `WalkEventX` = `WalkEventV3` and not an SME/DCZero/GCS write; gives `translateAddress_walkEventX` |
+| walk closure | ModelIface/Step/Leak/Internal/StxrFail/WalkEventX | instance of the CT lane's generic closure (`WalkEventPred`, `translateAddress_walkEventP`, main e8797c45d) with `WalkEventX` = `WalkEventV3` and not an SME/DCZero/GCS write; gives `translateAddress_walkEventX`. The earlier `L6WalkX` copy is deleted (D821, boss option b) |
 | address check | ModelIface/Step/Export/StxrFailWalkX | `walkEventsXOfRegs`, `monitorAddress_walkX` |
 | monitor check | Release/Export/MemModelStxrFailScoped | `explicitWrite_cases`, `exclusivePass_noArchExtra`, `exclusivePass_noExplicitWrite` (with the CT lane's `exclusivePass_noSve_ready`) |
 | rest of the path | ModelIface/Step/Leak/Internal/StxrFail/Frames | event frames (`Preserves eventsObs`, every result) for X_read, X_set, SP_read, CheckSPAlignment, CreateAccDescExLDST, BigEndian, SPESetDataVirtualAddress, assert |

@@ -5,7 +5,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.TypedMonitorT
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.TypedMemDefs
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.NoSveTraceEq
 public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.AbortNoOk
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6WalkX.Address
+public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.WalkEventX
 public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Frames
 public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Insn
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
@@ -15,8 +15,8 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
 
 `monitorAddress_traceV3` (`L6MonitorWalk`) with the walk property strengthened from
 `dataVATraceV3 = []` to `WalkEventX` (`WalkEventV3` and no SME/DCZero/GCS write). The walk
-property comes from `translateAddress_walkEventX` (`L6WalkX`, a copy of the CT lane's `L6WalkV3`
-closure with the stronger event predicate).
+property comes from `translateAddress_walkEventX` (`StxrFail.WalkEventX`, an instance of the CT
+lane's generic walk closure `translateAddress_walkEventP`).
 -/
 
 @[expose] public noncomputable section
