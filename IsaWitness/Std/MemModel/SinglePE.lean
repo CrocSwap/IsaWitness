@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Theorems
+public import IsaWitness.Std.MemModel.Interface.Thread
 
 /-!
 # T1: Single-PE Axiomatic Consistency = Sequential Semantics (L1 Theorem)
@@ -29,57 +30,6 @@ set_option autoImplicit false
 @[expose] public section
 
 variable {E : Type} (v : Variant) (ex : CandidateExec E)
-
-/-- Non-init events belong to the single PE (`tid.isSome`). -/
-def isPE (e : E) : Prop := (ex.ev e).tid.isSome = true
-
-/-- Init events have `tid = none` (`IW`). -/
-def isInit (e : E) : Prop := (ex.ev e).tid = none
-
-/-- Structural characterization of a single-PE EL0 execution. -/
-structure SinglePEExec where
-  one_thread : ∀ a b, isPE ex a → isPE ex b → (ex.ev a).tid = (ex.ev b).tid
-  po_pe : ∀ a b, ex.po a b → isPE ex a ∧ isPE ex b
-  po_irrefl : Irreflexive ex.po
-  po_trans : Transitive ex.po
-  po_total_m : ∀ a b, isPE ex a → isPE ex b →
-    ex.Exp a → ex.M a → ex.Exp b → ex.M b →
-    a ≠ b → ex.po a b ∨ ex.po b a
-  rf_total : ∀ r, ex.R r → ∃ w, ex.rf w r
-  rf_val : ∀ w r, ex.rf w r → (ex.ev w).val = (ex.ev r).val
-  init_co_min : ∀ a b, ex.co a b → isPE ex b
-  init_co_lt_pe : ∀ iw w, isInit ex iw → isPE ex w → ex.W iw → ex.W w →
-    ex.locRel v iw w → ex.co iw w
-  read_pe : ∀ r, ex.R r → isPE ex r
-  init_is_w : ∀ a, isInit ex a → ex.W a
-  no_tag : ∀ a, ¬ ex.Tag a
-  all_exp_m : ∀ a, ex.M a → ex.Exp a
-  sm_pe : ∀ a b, ex.sm a b → (isPE ex a ↔ isPE ex b)
-  /-- Strict execution order on PE events extending `po`, `iico*`, `rmw`, and `sm`-closed. -/
-  ord : Rel E
-  ord_irrefl : Irreflexive ord
-  ord_trans : Transitive ord
-  ord_pe : ∀ a b, ord a b → isPE ex a ∧ isPE ex b
-  po_sub_ord : Included ex.po ord
-  iicoData_sub_ord : Included ex.iicoData ord
-  iicoCtrl_sub_ord : Included ex.iicoCtrl ord
-  iicoOrder_sub_ord : Included ex.iicoOrder ord
-  rmw_sub_ord : Included ex.rmw ord
-  sm_comp_ord : ∀ a b c, ord a b → ex.sm b c → ord a c
-
-/-- Sequential memory semantics for a single-PE execution along `po`. -/
-structure Sequential : Prop where
-  co_iff_po : ∀ w₁ w₂, isPE ex w₁ → isPE ex w₂ →
-    ex.Exp w₁ → ex.W w₁ → ex.Exp w₂ → ex.W w₂ →
-    Cat.sameLoc v ex w₁ w₂ → ex.locRel v w₁ w₂ → w₁ ≠ w₂ →
-    (ex.co w₁ w₂ ↔ ex.po w₁ w₂)
-  no_future_rf : ∀ r w, ex.Exp r → ex.R r → ex.Exp w → ex.W w →
-    ex.po r w → Cat.sameLoc v ex r w → ¬ ex.rf w r
-  no_rmw_self_rf : ∀ r w, ex.Exp r → ex.R r → ex.Exp w → ex.W w →
-    ex.rmw r w → ¬ ex.rf w r
-  exists_rf : ∀ r, ex.Exp r → ex.R r → ∃ w, ex.rf w r
-  no_stale_rf : ∀ w₁ w₂ r, ex.Exp w₂ → ex.W w₂ → ex.Exp r → ex.R r →
-    ex.po w₂ r → Cat.sameLoc v ex w₂ r → ex.rf w₁ r → ¬ ex.co w₁ w₂
 
 /-! ## Symmetry of `locRel` and `sameLoc` -/
 

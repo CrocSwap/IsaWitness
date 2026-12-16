@@ -3,6 +3,7 @@ module
 public import IsaWitness.Std.MemModel.Litmus
 public import IsaWitness.Std.MemModel.Runner
 public import IsaWitness.Std.MemModel.Theorems
+public import IsaWitness.Std.MemModel.Interface.Thread
 public import IsaWitness.Std.MemModel.SinglePE
 public import IsaWitness.Std.MemModel.DRFSC
 public import IsaWitness.Std.MemModel.DRFSCWitness
