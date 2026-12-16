@@ -17,6 +17,9 @@ bytes read. Linking access kinds (explicit/implicit, acquire/release, ifetch) an
 the Cat event set is P1's work, not stated here.
 -/
 
+/- The cone is complete: each of its 11,725 monadic functions has its `RLDirect` lemma. -/
+#rl_direct_check ArmFull.Functions.__TopLevel 11725
+
 namespace IsaWitness.Std.MemModel.Bridge
 
 theorem topLevel_readLogged {real : Type} [Sail.SailReal real] (x : Unit) :

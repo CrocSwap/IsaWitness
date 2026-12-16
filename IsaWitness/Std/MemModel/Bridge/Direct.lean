@@ -52,9 +52,8 @@ meta def leafLemmas : List (Name × Name) :=
    (``ArmFull.SailME.run, ``IsaWitness.Std.MemModel.Bridge.runSME),
    (``Eq.ndrec_symm, ``IsaWitness.Std.MemModel.Bridge.ndrecG)]
 
-/-- Where callee lemmas are looked up, in order. -/
-meta def calleePfx : List Name :=
-  [`IsaWitness.Std.MemModel.Bridge.RLDirect, `IsaWitness.Std.MemModel.Bridge.RLCone]
+/-- Where callee lemmas are looked up. -/
+meta def calleePfx : List Name := [`IsaWitness.Std.MemModel.Bridge.RLDirect]
 
 /-- `t` unfolded step by step to `EStateM ε σ α`. -/
 meta partial def toEStateM (t : Expr) : MetaM Expr := do
@@ -502,5 +501,24 @@ elab "#rl_direct_range " root:ident a:num b:num skip:num* : command => do
   let fs := (order.extract a.getNat b.getNat).zipIdx.map fun (f, i) =>
     if sk.contains (a.getNat + i) then Name.anonymous else f
   runDirect fs a.getNat
+
+/-- `#rl_direct_check root n`: every monadic function of the call order of `root` has its
+`RLDirect` lemma, and there are `n` of them; an error otherwise. -/
+elab "#rl_direct_check " root:ident n:num : command => do
+  let order := IsaWitness.Std.Kit.Closure.callOrder (← getEnv) root.getId
+  let mut count : Nat := 0; let mut missing : Array Name := #[]
+  for f in order do
+    let monadic ← liftTermElabM do
+      forallTelescope (← getConstInfo f).type fun _ rty => do
+        try discard (toEStateM rty); pure true catch _ => pure false
+    unless monadic do continue
+    count := count + 1
+    unless (← getEnv).contains (`IsaWitness.Std.MemModel.Bridge.RLDirect ++ f) do
+      missing := missing.push f
+  unless missing.isEmpty do
+    throwError "rl_direct_check: {missing.size} without a lemma: {missing.toList.take 10}"
+  unless count == n.getNat do
+    throwError "rl_direct_check: {count} monadic functions, expected {n.getNat}"
+  logInfo m!"rl_direct_check: all {count} monadic functions of {root.getId} proved"
 
 end IsaWitness.Std.MemModel.Bridge.Direct
