@@ -18,6 +18,10 @@ PA `0x20008` (`a`'s) and `0x20048` (`b`'s): `stK true` has `a = 1, b = 0`, `stK 
 
 The register facts of CT0's deployment scope hold at both (they read only the shared registers):
 `Debug.UserCtx`, `Debug.Off`, no FEAT_NMI, no FEAT_TME, `QuietPend`, `BttNotReset`, `EdesrZero`.
+
+Model-level witness (burn-3 20:55Z): the limbs sit on the code page, which is not Linux-realistic
+(the label is PA-granular, so this is legal); it shows CT0's entry relation non-vacuous, not that a
+scope state runs the card's 35 cycles (a separate run-existence fact).
 -/
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model
