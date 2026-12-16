@@ -56,13 +56,20 @@ user thread's own po-earlier writes. So the premises are split:
     ConformsRunV2 C ExecutesRun := ∀ R, ExecutesRun R →
       ∃ ex, RealizesRunV2 C.variant R ex ∧ Cat.Consistent C.variant ex
 
-    -- (b)+(c): every external write sits at a cycle boundary, stated in the execution's own
-    -- relations: there is k(w) (the boundary of the atomic step that carries w) such that
-    --   co: w is co-after the user's writes to its byte in cycles < k(w), and co-before those
-    --       in cycles ≥ k(w);
-    --   rf/fr: no user read in a cycle < k(w) reads from w or a co-successor of w, and no user
-    --       read in a cycle ≥ k(w) reads from a co-predecessor of w
+    -- (b)+(c): every external write sits at a cycle boundary. This says only WHERE w sits, as
+    -- ORDERING edges against user events, never what a user read returns (reviewer-2):
+    -- there is k(w) (the boundary of the atomic step that carries w) such that
+    --   every user event of a cycle < k(w) is ordered before w   (e →ob w), and
+    --   w is ordered before every user event of a cycle ≥ k(w)   (w →ob e)
+    -- (on hardware: the exception entry and ERET context synchronization, and the kernel's DSB,
+    -- for kernel writes; the seqlock barriers for environment writes)
     BlocksAtBoundaries R ex : Prop
+
+`linearize` must then genuinely use the cat axioms of the multi-agent `ex`: `external`
+(acyclic `ob`), `coRW`/`coWM` and `co_total_same_loc`. These give that a user read after k(w)
+cannot read a co-predecessor of w, and that w is co-placed between the cycles' writes. If
+`linearize` only unfolded `BlocksAtBoundaries`, the premise would have re-absorbed the
+linearization (reviewer-2's guard, checked at B2).
 
 `RealizesRunV2` is `RealizesTraceV2` for a carrier with the user's byte events (tid 0) and the
 blocks' byte writes (tid of their agent). It goes in launch-1's interface and replaces the
@@ -141,9 +148,10 @@ The OSWitness side (SCRun / SeqRunK from this) is in `TRUST-LINK-COST.md`.
    (MP, CoRR, CoWR, …), so the hardware campaign does exercise cross-instruction coherence, but
    only over litmus-sized windows; whole-program runs are an extrapolation. The ledger row must
    say so.
-4. **`linearize` is the new real proof (B3/B4).** The coherence argument across agents uses
-   `co_total_same_loc` and the cat coherence axioms (not `SinglePE`, which needs one thread).
-   If the AArch64 cat's `external` axiom is needed for some case, it may add a piece.
+4. **`linearize` is the new real proof (B3/B4).** The argument across agents uses the
+   `external` axiom (acyclic `ob`) on the `BlocksAtBoundaries` edges, plus `coRW`/`coWM` and
+   `co_total_same_loc`, not `SinglePE` (which needs one thread). Reasoning about `ob` (a
+   composite relation in the cat port) is new for this lane and may add a piece (+60 min).
 5. **(c) linearization.** If any environment effect is NOT one block (for example, a multi-word
    AF/DBM update interleaved with user reads), option B's named premise is false for it, and
    that effect needs option C.
