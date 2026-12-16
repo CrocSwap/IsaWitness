@@ -33,7 +33,10 @@ theorem walkScopedUntilE {ε σ : Type} {scope : IsaWitness.Std.State → Prop}
   induction fuel generalizing init with
   | zero =>
     unfold sailUntilFuelM
-    refine ⟨⟨fun _ _ _ _ _ _ hr => ?_⟩, fun _ hr => ?_⟩
+    refine ⟨⟨fun _ _ _ _ hr => ?_, fun _ _ _ _ _ _ _ hr _ => ?_⟩, fun _ hr => ?_⟩
+    · simp only [ExceptT.run, ExceptT.mk, monadLift, MonadLift.monadLift, ExceptT.lift,
+        Functor.map, EStateM.map, loopFuelExhausted, throw] at hr
+      cases hr
     · simp only [ExceptT.run, ExceptT.mk, monadLift, MonadLift.monadLift, ExceptT.lift,
         Functor.map, EStateM.map, loopFuelExhausted, throw] at hr
       cases hr
