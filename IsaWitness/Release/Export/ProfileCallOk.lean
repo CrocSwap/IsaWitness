@@ -12,6 +12,10 @@ on a taken branch, the SPE load/store sample, the data-address record, PMU event
 returns normally (`S3ProfileOff.Facts.profileOff`: `Quiet`, changing no register outside
 `CycleAmbient`) and keeps `EDSCR` (`call_profile_readinessDebug_of_off`). So its write footprint
 is `CycleAmbient` without `EDSCR` (`profileWs`), for any call scope.
+
+`profileWs ≠ []`: the PMU accumulator, SPE sample scratch state and BRBE/last-branch flags really
+are written, so a card's "unchanged" claim over a profiling call excludes that ambient. It is
+invisible at EL0 under the observation model (`PerfUserHidden`; `pmuUserOff` in `userPcall`).
 -/
 @[expose] public section
 namespace IsaWitness.Release.Export.ProfileCallOk
