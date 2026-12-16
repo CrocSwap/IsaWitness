@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
@@ -96,6 +97,9 @@ theorem userEndCore_run' (s : State) :
 /-- What `userEndCore` writes. -/
 @[expose] def endFp : Footprint :=
   [.bBool .InGuardedPage, .pstate .BTYPE, .pstate .IT, .field .BTypeNext, .field ._PC]
+
+/-- `endFp` is l6-prove's single-run `UserEndFrame.userEndFp`. -/
+theorem endFp_eq : endFp = IsaWitness.ModelIface.Step.UserEndFrame.userEndFp := rfl
 
 theorem endCore_frames : endFp.Frames endCoreFn := by
   intro r
