@@ -2,6 +2,8 @@
 module
 public import IsaWitness.Release.TwoRun.RetOff
 public import IsaWitness.Release.TwoRun.RetOffLtb
+public import IsaWitness.Release.TwoRun.CycleChoiceRetired
+public import IsaWitness.Release.TwoRun.CycleTopNSR
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -18,6 +20,12 @@ CT0 O10 (`RetOffLtb`): the same step at a scope label with invariant `True`
 (`ret_decodeExecute_spair_offS`), the public-set conditions for GPR filters of `cyclePubP`
 (`cyclePubP_filter`), and `BrbeOffR` kept by every card form's write set
 (`brbeOffR_frames`, `card_writes_avoid_brbe`).
+
+CT0 O6 (`CycleChoiceRetired`): `hpmuR` discharged by
+`pmuInstRetired_quietChoicePair_discharged` (extra premise: `FEAT_PMUv3_ICNTR` not implemented).
+
+CT0 O5 (`CycleTopNSR`): `topLevel_spair_nsR` asks the no-SError premise only after the draws and
+the poll (`hnsR`), which `hnsR_of_cycleResult` discharges from the card's `SveV1.CycleResult`.
 -/
 
 public section
@@ -30,7 +38,8 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   ret_decodeExecute_spair_offS isGprLoc cyclePubP_filter brbeLocs brbeOffR_agreeB brbeOffR_frames
   addWritesB subWritesB andWritesB bicWritesB ornWritesB orrWritesB ubfmWritesB addWritesB_ok
   subWritesB_ok andWritesB_ok bicWritesB_ok ornWritesB_ok orrWritesB_ok ubfmWritesB_ok
-  card_writes_avoid_brbe)
+  card_writes_avoid_brbe pmuInstRetired_quietChoicePair_discharged innerNS_of_reach
+  hnsR_of_cycleResult topLevel_spair_nsR)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
