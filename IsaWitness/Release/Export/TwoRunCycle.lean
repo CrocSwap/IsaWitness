@@ -29,8 +29,8 @@ and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (sin
 `QuietChoicePair` for `userEnd` discharged by `userEnd_quietChoicePair_discharged`, giving
 `userEnd_spair_discharged`; `SSAdvance` reads `ssReads`, no `NZCV`; public set `cyclePubE`,
 `cyclePubE_joint`). Fetch (b1, so far): `fetchWord_pair`, the fetched word is equal in both
-runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Decode (b2): `decodeBody_spair_of_form`
-(the per-form decoder rules at a public `_PC`). Not yet: the SEE retry, the end-of-instruction
+runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`).
+Decode (b2): `decodeBody_spair_of_form` (the per-form decoder rules at a public `_PC`). Not yet: the SEE retry, the end-of-instruction
 PMU step, and the assembly.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
