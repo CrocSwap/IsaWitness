@@ -15,6 +15,9 @@ configuration facts, every one a function of `(s.regs, s.mem)` only:
   page-table invariant every L6 read/store export already takes);
 * `DataMemoryBacked s`, `MemPremises s`, `DataLoadAcc acc`;
 * the bytes are EL0-readable: `∀ i < n, (el0ReadByte? s (va + i)).isSome`;
+* an unaligned access also needs `UnalignedReadOk` per byte: the EL0 unaligned data read
+  translates (Normal memory; an unaligned access to a Device page takes an alignment fault, so
+  `readPlan` fails there although `el0ReadByte?`, an aligned translation, succeeds);
 * size, pair size, ordered ⇒ aligned, and `va.toNat + n ≤ 2 ^ 55` (no wrap, and every byte in
   the lower VA range, so one configuration covers all of them).
 
@@ -54,12 +57,19 @@ structure MachineScope (s : State) (acc : AccessDescriptor) : Prop where
         ArmFull.Functions._get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)) ∧
     runVal (ArmFull.Functions.HaltOnBreakpointOrWatchpoint ()) s = some false
 
+/-- The EL0 unaligned data read of `x` translates (true on Normal memory; an unaligned Device
+access takes an alignment fault, `Release.L6.L5C.deviceAlignment_alts`). -/
+def UnalignedReadOk (s : State) (x : BitVec 64) : Prop :=
+  ∀ c : Translate.Cfg, cfgAt s x = some c →
+    (okResult (translate c (memOf s) ⟨false, true, false, false⟩ x)).isSome
+
 /-- **The statement of `readReady_of_view`.** -/
 def ReadReadyOfView : Prop :=
   ∀ (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (pair : Bool),
     DataMemoryBacked s → MemPremises s → ReadDescDisjoint s →
     DataLoadAcc acc → AccScope acc → MachineScope s acc →
     (∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome) →
+    (isAligned va n = false → ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) →
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) → (pair = true → n = 8 ∨ n = 16) →
     ((acc.acqsc || acc.acqpc || acc.relsc) = true → isAligned va n = true) →
     va.toNat + n ≤ 2 ^ 55 →

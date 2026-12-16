@@ -244,7 +244,10 @@ theorem memRead2_regs (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n :
           A M ha quantity noHalves hplan ok present little)
 
 /-- **A planned read keeps the registers.** Under the `ReadCallPlan` premises, every successful
-`readP` run ends with the start registers (`ReadPlanPost.regs`, exported). -/
+`readP` run ends with the start registers (`ReadPlanPost.regs`, exported).
+
+Not for exclusive loads: `DataLoadAcc.plain` requires `acc.exclusive = false` (and `atomicop`,
+`rcw` false), so `LDXR` / `LDAXR` (which set the exclusive monitor) are outside these premises. -/
 theorem readCallPlan_regs {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
     {pair : Bool} {c : Cfg} {plan : List (Nat × Option LeafUpdate)} {v : BitVec (n * 8)}
     (I : InScope s va acc c) (A : DataLoadAcc acc) (M : MemPremises s)
