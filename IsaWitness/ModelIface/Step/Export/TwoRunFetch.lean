@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Devices
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TranslateQueries2
 
 /-!
 # [X] `ModelIface.Step.Export.TwoRunFetch`: A64 EL0 `__FetchInstr` two-run pairing (D1678 b1)
