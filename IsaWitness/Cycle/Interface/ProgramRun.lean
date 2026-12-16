@@ -25,10 +25,11 @@ namespace IsaWitness.Std.Cycle
 open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model IsaWitness.Std.Cycle.Proof
 
-/-- A form's declared effects avoid `ls`: no declared write overlaps a location of `ls`, and every
+/-- The declared effects of every form that may execute for `w` (the decoded form, and any SEE
+retry target `classifyAbove`) avoid `ls`: no declared write overlaps a location of `ls`, and every
 declared call kind writes only within the declared writes. -/
 def FormAvoids (inv : InventoryWitnesses) (ls : List Loc) (w : BitVec 32) : Prop :=
-  ∀ d : DecodedForm inv, classify inv w = some d →
+  ∀ d : DecodedForm inv, (classify inv w = some d ∨ ∃ see, classifyAbove inv see w = some d) →
     (∀ x ∈ d.witness.effects.writes, ∀ l ∈ ls, x.overlaps l = false) ∧
     ∀ k ∈ d.witness.effects.calls, CallFrames k d.witness.effects.writes
 
