@@ -918,4 +918,27 @@ theorem ct0V5_refutes_P25_nonRetReturnFrom (s₀ : State) :
     subst hs
     exact hnm ⟨by simp [s], rfl⟩
 
+
+/-! ## 12. PlantGr12 Refutation (`MED-U''`: Public Pointer to Secret Key Buffer) -/
+
+/-- **PlantGr12 `r2_key_public` refutation (MED-U'')**: a prototype with a
+    public pointer to a 16-byte secret key buffer at `0x2000` puts `x0` in
+    `pubInRegs` AND excludes `0x2000..0x200f` from `pubInMem` EVEN WHEN
+    `basePubMem := fun _ => True`. -/
+theorem ofProtoV2_refutes_P12_keyPublic :
+    let p : AbiProtoV2 :=
+      { args := [.ptr .pub .sec 0x2000 16]
+      , basePubMem := fun _ => True
+      , ret := .void
+      , unchangedArgIndices := [] }
+    Loc.gpr ⟨0, by decide⟩ ∈ (AbiSignature.ofProtoV2 p).pubInRegs ∧
+    ¬ (AbiSignature.ofProtoV2 p).pubInMem 0x2000 := by
+  intro p
+  constructor
+  · simp [AbiSignature.ofProtoV2, AbiProtoV2.pubArgLocsAux, p]
+  · intro h
+    apply h.1
+    refine ⟨⟨0x2000, 16⟩, ?_, by decide, by decide⟩
+    simp [AbiProtoV2.secretDataRegions, AbiProtoV2.argSecretRegions, p]
+
 end IsaWitness.Std.Grades.Witnesses
