@@ -3,11 +3,11 @@ module
 public import IsaWitness.Std.MemModel.Interface.Run
 
 /-!
-# Thin Foundational Interface for Option B Stage 2 (B7: vvar Seqlock Carve-Out & Flag-Only Env Writes)
+# Thin Foundational Interface for Option B Stage 2 (B7: vvar Seqlock & Flag-Only Env Writes)
 
 Definitions ONLY (zero proofs, zero tactics, 100% chip-agnostic per D1629; Rule 7).
 
-Two refinements of Stage 1 (`Interface/Run.lean`) motivated by hardware measurements (`GB10-C2-LEDGER` §5):
+Two refinements of Stage 1 (`Interface/Run.lean`) from hardware measurements (`GB10-C2-LEDGER` §5):
 1. **D1738(a) vvar seqlock carve-out**: the pinned vDSO reads `[vvar]` time data with `LDP` inside
    seqlock read sections, so an environment write can land between an `LDP`'s two single-copy
    accesses and `BlocksAtBoundaries` is FALSE for cycles inside those sections.

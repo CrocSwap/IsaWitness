@@ -165,7 +165,8 @@ private theorem isSome_foldl_insert (ps : List (Nat × BitVec 8)) (m : Mem) (a :
     apply ih
     by_cases heq : a = p.1
     · subst heq; simp
-    · simp [Std.ExtHashMap.getElem?_insert, beq_iff_eq, Ne.symm heq]; exact Std.ExtHashMap.isSome_getElem?_iff_mem.1 ha
+    · simp [Std.ExtHashMap.getElem?_insert, beq_iff_eq, Ne.symm heq]
+      exact Std.ExtHashMap.isSome_getElem?_iff_mem.1 ha
 
 private theorem isSome_applyEvent (m : Mem) (e : Sail.ConcurrencyInterfaceV1.Event) (a : Nat)
     (ha : (m.get? a).isSome = true) :
@@ -178,7 +179,8 @@ private theorem isSome_applyEvent (m : Mem) (e : Sail.ConcurrencyInterfaceV1.Eve
   | _ => exact ha
 
 /-- Whole-memory `MemFlagsOnlyAt` + `ReadDescDisjoint`-style disjointness of `AK_ifetch` and
-non-TTW unclassified reads from `descAddrs` + backing on classified reads implies `SideFlagsOnly`. -/
+non-TTW unclassified reads from `descAddrs` + backing on classified reads implies
+`SideFlagsOnly`. -/
 theorem sideFlagsOnly_of_memFlagsOnlyAt (cls : AccCls) (descAddrs : Nat → Prop)
     {m1 m2 : Mem} (es : List Sail.ConcurrencyInterfaceV1.Event)
     (hm : MemFlagsOnlyAt descAddrs m1 m2)
