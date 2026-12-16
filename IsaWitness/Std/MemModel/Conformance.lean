@@ -19,6 +19,27 @@ public import IsaWitness.Std.MemModel.SinglePE
   + explicit named OPEN obligations (`O-B3a`, `O-B3b`, `O-B3c`, `O-Linux`) imply
   sequential single-PE memory semantics and the memory portion of `SeqAArch64`.
 
+## C2 Premise List (Observed-Trace Bridge, D1631 / D1684)
+
+* `SingleThread` (`tr.singleThreaded` / `SinglePE.SinglePEExec`): single-PE execution
+  with no concurrent threads or DMA agents. `ConformsTraceV2` over Sail-format
+  single-agent traces is claimed only for single-agent deployments (another thread
+  or DMA writing a read byte is not in `x.log` and makes the premise false).
+* `HwISA` (Doug D1684; `Bridge.HwISA p x s0 m'`,
+  `IsaWitness.Std.MemModel.Bridge.ExecRun`): the hardware ran the Sail cycle `p`
+  from its initial architectural state `s0` with some memory `m'`. That run logged
+  the trace's log, its explicit read bytes (replayed from `m'`) are the trace's
+  observations, and its other reads agree with the trace's memory (`Side`).
+  `Side`'s scope: instruction fetches and translation-table walks are not events of
+  the cat port, so no consistency axiom constrains them. `Side` therefore excludes
+  self- or cross-modifying code without the `IC` + `ISB` protocol, stale-TLB or
+  walk-incoherence effects, and concurrent DMA / IOMMU masters (per D1629, these
+  premises are chip-agnostic here and discharged at L2 for GB10). With
+  `Cat.Consistent` and `ReadLogged`, it gives
+  `UserCycleSCRun` (`Bridge.topLevel_userCycleSCRun`): the Sail cycle from `s0`
+  with the trace's memory is the hardware's run (result and final state up to the
+  memory replay) and logs the trace's log.
+
 > **Consumer-site note (Reviewer-2 C2 MED)**: `UserCycleSCRun` and
 > `SeqAArch64Memory` are caller-chosen predicates at L1 until `OSWitness`
 > instantiates them to the concrete EL0 user-cycle and `SeqAArch64` memory

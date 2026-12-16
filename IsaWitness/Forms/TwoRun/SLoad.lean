@@ -1,15 +1,21 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Base.Tools.STwoRun
+public import IsaWitness.Forms.Interface.STwoRunE
 public import IsaWitness.Forms.TwoRun.Load
 
 /-!
 # `Forms.TwoRun.SLoad`: state-invariant two-run rule for aligned GPR loads (D1678)
 
 State-invariant counterpart of `Forms.TwoRun.Load`: lifts `loadUProg` and its `BtiStep` decoder
-rule to `SLab` / `SPairAt` / `SProgPair` carrying `SMemReadPair` and a `State → Prop` invariant
-`S.sinv` (such as `TablesPublic`), preserved across `choiceOcc` updates and register updates (`SEE`,
-`writeX64 Rt v`, `speGPR`).
+rule to `SLab` / `SPairAt` / `SProgPair` carrying `SMemReadPair` (or a call-scoped read premise in
+`spair_loadU_at` / `sloadU_decode_pair_at`) and a `State → Prop` invariant `S.sinv` (such as
+`TablesPublic`), preserved across `choiceOcc` updates and register updates (`SEE`, `writeX64 Rt v`,
+`speGPR`).
+
+Non-vacuity note (Reviewer-2 WS2 LOW-2): standalone S-level load rules over an arbitrary `sinv`
+are vacuous without a non-vacuity witness; only the `twoRunStepFullP_of_spair_cardInv` lift
+(which ties `cardInv → S.lab.inv ∧ S.sinv` to an admissible ClaimCard invariant) is a claim.
 -/
 
 public section
@@ -251,5 +257,379 @@ theorem sloadU_decode_pair {f : Form} (d : FormData f) (hl : d.lawful = false) (
   exact spair_loadU a b c (Rn x) (Rt x) o hocc hsys (rd64_low hRn)
     (fun v _ h => noBti_frames (x_frames _ v) hxb h) (fun _ h => noBti_frames spe_frames hsb h)
     hsinvX hsinvS hread hexc hundef
+
+/-! ## Error-relation state-invariant two-run combinators (D1678 WS4, MED-1a)
+
+`SResRelE` / `SPairAtE` / `SProgPairE` mirror `SResRel` / `SPairAt` / `SProgPair` on `.ok`, while
+parameterizing `.error` by an arbitrary post-state relation `E : State → State → Prop` (in
+addition to `e = e'` and `SameObs er s t s' t'`). This allows the Data Abort fault branch of
+`Mem_read` to assert equal error `.User (.Error_ExceptionTaken ())`, equal erased events, equal
+`pubMem`, and preserved `TablesPublic` without requiring post-exception `choiceOcc` equality
+(which `Exception*Agreement` proves only under `SameNonRegs`). -/
+
+omit A in
+theorem SResRelE.prefix {ε α β : Type} {E : State → State → Prop} {S' : SLab} {V : α → β → Prop}
+    {s t s' t' : State} {r : EStateM.Result ε State α} {r' : EStateM.Result ε State β}
+    (h₁ : SameObs er s t s' t') (h₂ : SResRelE er E S' V t t' r r') :
+    SResRelE er E S' V s s' r r' := by
+  cases r with
+  | ok a t₁ => cases r' with
+    | ok b t₂ => exact ⟨h₂.1, h₁.trans h₂.2.1, h₂.2.2⟩
+    | error e t₂ => exact h₂.elim
+  | error e t₁ => cases r' with
+    | ok b t₂ => exact h₂.elim
+    | error e' t₂ => exact ⟨h₂.1, h₁.trans h₂.2.1, h₂.2.2⟩
+
+omit A in
+theorem SPairAtE.ofSPairAt {ε α β : Type} {Se S' : SLab} {E : State → State → Prop}
+    {V : α → β → Prop} {m : EStateM ε State α} {m' : EStateM ε State β} {s s' : State}
+    (hE : ∀ t t', SLow Se t t' → E t t')
+    (h : SPairAt er Se S' V m m' s s') : SPairAtE er E S' V m m' s s' := by
+  unfold SPairAtE SPairAt at *
+  cases hm : m s with
+  | ok a t => cases hm' : m' s' with
+    | ok b t' => rw [hm, hm'] at h; exact h
+    | error e t' => rw [hm, hm'] at h; exact h.elim
+  | error e t => cases hm' : m' s' with
+    | ok b t' => rw [hm, hm'] at h; exact h.elim
+    | error e' t' => rw [hm, hm'] at h; exact ⟨h.1, h.2.1, hE _ _ h.2.2⟩
+
+omit A in
+theorem SPairAtE.bind {ε α α' β β' : Type} {E : State → State → Prop} {M S' : SLab}
+    {V : α → α' → Prop} {W : β → β' → Prop}
+    {m : EStateM ε State α} {m' : EStateM ε State α'}
+    {k : α → EStateM ε State β} {k' : α' → EStateM ε State β'} {s s' : State}
+    (hm : SPairAtE er E M V m m' s s')
+    (hk : ∀ a b t t', V a b → SLow M t t' → SPairAtE er E S' W (k a) (k' b) t t') :
+    SPairAtE er E S' W (m >>= k) (m' >>= k') s s' := by
+  unfold SPairAtE at *
+  show SResRelE er E S' W s s' (EStateM.bind m k s) (EStateM.bind m' k' s')
+  simp only [EStateM.bind]
+  cases h₁ : m s with
+  | ok a t => cases h₂ : m' s' with
+    | ok b t' =>
+      rw [h₁, h₂] at hm
+      exact SResRelE.prefix hm.2.1 (hk a b t t' hm.1 hm.2.2)
+    | error e t' => rw [h₁, h₂] at hm; exact hm.elim
+  | error e t => cases h₂ : m' s' with
+    | ok b t' => rw [h₁, h₂] at hm; exact hm.elim
+    | error e' t' => rw [h₁, h₂] at hm; exact hm
+
+omit A in
+private theorem spairE_bump {S S' : SLab} {E : State → State → Prop}
+    (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
+    {site : Nat} {k k' : Prog} (hk : SProgPairE er S E S' k k') :
+    SProgPairE er S E S' (.bump site k) (.bump site k') :=
+  fun _ _ hs => SPairAtE.bind (SPairAtE.ofSPairAt hE (SPairAt.occLabel hocc site hs))
+    (fun _ _ _ _ _ ht => hk _ _ ht)
+
+omit A in
+private theorem spairE_bumps {S S' : SLab} {E : State → State → Prop}
+    (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
+    (ks : List Nat) {p q : Prog} (hp : SProgPairE er S E S' p q) :
+    SProgPairE er S E S' (BtiStep.bumps ks p) (BtiStep.bumps ks q) := by
+  induction ks with
+  | nil => exact hp
+  | cons k ks ih => exact spairE_bump hocc hE ih
+
+omit A in
+private theorem spairE_skip {S S' : SLab} {E : State → State → Prop}
+    (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
+    {ks ks' : Regs → List Nat}
+    (hks : ∀ s s', SLow S s s' → ks s.regs = ks' s'.regs) {k k' : Prog}
+    (hk : SProgPairE er S E S' k k') :
+    SProgPairE er S E S' (.skip ks k) (.skip ks' k') := by
+  intro s s' hs
+  show SPairAtE er E S' _ (skipSites (ks s.regs) >>= fun _ => k.run)
+    (skipSites (ks' s'.regs) >>= fun _ => k'.run) s s'
+  rw [hks s s' hs]
+  exact SPairAtE.bind (SPairAtE.ofSPairAt hE (SPairAt.skipSites hocc _ hs))
+    (fun _ _ _ _ _ ht => hk _ _ ht)
+
+omit A in
+private theorem spairE_choose {S S' : SLab} {E : State → State → Prop}
+    (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
+    {α : Type} {site : Nat} {u : Undef α} {k k' : α → Prog}
+    (hu : ∀ l s s', SLow S s s' → SPairAt er S S Eq (u.run l) (u.run l) s s')
+    (hk : ∀ v, SProgPairE er S E S' (k v) (k' v)) :
+    SProgPairE er S E S' (.choose site u k) (.choose site u k') := by
+  intro s s' hs
+  refine SPairAtE.bind (SPairAtE.ofSPairAt hE (SPairAt.occLabel hocc site hs))
+    (fun l l' t t' hl ht => ?_)
+  subst hl
+  refine SPairAtE.bind (SPairAtE.ofSPairAt hE (hu l t t' ht)) (fun v v' w w' hv hw => ?_)
+  subst hv
+  exact hk v w w' hw
+
+omit A in
+private theorem spairE_peek {S S' : SLab} {E : State → State → Prop} {α β : Type}
+    {f : Regs → α} {g : Regs → β} {V : α → β → Prop} {k : α → Prog} {l : β → Prog}
+    (hv : ∀ s s', SLow S s s' → V (f s.regs) (g s'.regs))
+    (hk : ∀ a b, V a b → SProgPairE er S E S' (k a) (l b)) :
+    SProgPairE er S E S' (.peek f k) (.peek g l) :=
+  fun s s' hs => hk _ _ (hv s s' hs) s s' hs
+
+omit A in
+private theorem spairE_peek_eq {S S' : SLab} {E : State → State → Prop} {α : Type}
+    {f : Regs → α} {k : α → Prog}
+    (hf : ∀ s s', SLow S s s' → f s.regs = f s'.regs)
+    (hk : ∀ s s', SLow S s s' →
+      SPairAtE er E S' (fun _ _ => True) (k (f s.regs)).run (k (f s.regs)).run s s') :
+    SProgPairE er S E S' (.peek f k) (.peek f k) := by
+  intro s s' hs
+  show SPairAtE er E S' _ (k (f s.regs)).run (k (f s'.regs)).run s s'
+  rw [← hf s s' hs]
+  exact hk s s' hs
+
+omit A in
+private theorem spairE_test {S S' : SLab} {E : State → State → Prop} {c c' : State → Bool}
+    {t e t' e' : Prog}
+    (hc : ∀ s s', SLow S s s' → c s = c' s')
+    (ht : SProgPairE er S E S' t t') (he : SProgPairE er S E S' e e') :
+    SProgPairE er S E S' (.test c t e) (.test c' t' e') := by
+  intro s s' hs
+  show SPairAtE er E S' _ (if c s then t.run else e.run) (if c' s' then t'.run else e'.run) s s'
+  rw [hc s s' hs]
+  cases c' s'
+  · exact he s s' hs
+  · exact ht s s' hs
+
+omit A in
+private theorem spairE_call {S M S' : SLab} {E : State → State → Prop} {α β : Type}
+    {V : α → β → Prop} {c : State → Std.Call α} {c' : State → Std.Call β}
+    {k : α → Prog} {l : β → Prog}
+    (hc : ∀ s s', SLow S s s' → SPairAtE er E M V (c s).run (c' s').run s s')
+    (hk : ∀ a b, V a b → SProgPairE er M E S' (k a) (l b)) :
+    SProgPairE er S E S' (.call c k) (.call c' l) := by
+  intro s s' hs
+  show SPairAtE er E S' _ ((c s).run >>= fun a => (k a).run)
+    ((c' s').run >>= fun b => (l b).run) s s'
+  exact SPairAtE.bind (hc s s' hs) (fun a b t t' hab ht => hk a b hab t t' ht)
+
+omit A in
+private theorem spairE_setRegs {S M S' : SLab} {E : State → State → Prop}
+    {g g' : State → Regs → Regs} {fp fp' : Footprint} {k k' : Prog}
+    (h : ∀ s s', SLow S s s' →
+      SLow M { s with regs := g s s.regs } { s' with regs := g' s' s'.regs })
+    (hp : SProgPairE er M E S' k k') :
+    SProgPairE er S E S' (.setRegs g fp k) (.setRegs g' fp' k') := by
+  intro s s' hs
+  show SResRelE er E S' _ s s' (k.run { s with regs := g s s.regs })
+    (k'.run { s' with regs := g' s' s'.regs })
+  exact SResRelE.prefix (SameObs.nil rfl rfl) (hp _ _ (h s s' hs))
+
+private theorem spairE_speTail {M : SLab} {E : State → State → Prop}
+    (hsys : ∀ l ∈ sysReads, l ∈ M.lab.pub)
+    (hinv : ∀ r, M.lab.inv r → M.lab.inv (speGPR r))
+    (hsinv : ∀ s : State, M.sinv s → Register.SPESampleInFlight.get s.regs = true →
+      M.sinv { s with regs := speGPR s.regs }) :
+    SProgPairE er M E M speTail speTail := by
+  intro s s' hs
+  have hS : SysEq s.regs s'.regs := sysEq_of_sys (fun l hl => hs.1.regs l (hsys l hl))
+  unfold speTail
+  show SPairAtE er E M _
+    (if Register.SPESampleInFlight.get s.regs then (Prog.setRegs (fun _ => speGPR) speFp .done).run
+     else Prog.done.run)
+    (if Register.SPESampleInFlight.get s'.regs then (Prog.setRegs (fun _ => speGPR) speFp .done).run
+     else Prog.done.run) s s'
+  have hflEq : Register.SPESampleInFlight.get s.regs = Register.SPESampleInFlight.get s'.regs :=
+    hS.inflight
+  rw [← hflEq]
+  cases hfl : Register.SPESampleInFlight.get s.regs
+  · exact ⟨trivial, SameObs.nil rfl rfl, hs⟩
+  · have hfl' : Register.SPESampleInFlight.get s'.regs = true := hflEq.symm.trans hfl
+    have hupd : SLow M { s with regs := speGPR s.regs } { s' with regs := speGPR s'.regs } :=
+      ⟨(slow_setRegs_pub (S := SLab.ofLab M.lab) (M := SLab.ofLab M.lab)
+        (fun _ => spe_frames) (fun _ => spe_frames)
+        (fun a b h => speGPR_agree (sysEq_of_sys (fun l hl => h.1.regs l (hsys l hl))).subclass)
+        (fun l hl => by
+          by_cases ho : ∃ w ∈ speFp, w.overlaps l = true
+          · obtain ⟨w, hw, hov⟩ := ho
+            left
+            rcases overlaps_eq hov with e | ⟨_, e, _⟩ | ⟨_, e, _⟩
+            · exact e ▸ hw
+            · subst e; simp [speFp] at hw
+            · subst e; simp [speFp] at hw
+          · right
+            refine ⟨hl, fun w hw => ?_⟩
+            cases h : w.overlaps l
+            · rfl
+            · exact absurd ⟨w, hw, h⟩ ho)
+        (fun _ h => h) (fun _ h => hinv _ h) (fun _ h => hinv _ h)
+        (fun _ _ => trivial) (fun _ _ => trivial) s s' ⟨hs.1, trivial, trivial⟩).1,
+        hsinv s hs.2.1 hfl, hsinv s' hs.2.2 hfl'⟩
+    exact SResRelE.prefix (SameObs.nil rfl rfl) ⟨trivial, SameObs.nil rfl rfl, hupd⟩
+
+/-- Call-scoped state-invariant aligned-GPR load rule with parameterized error relation `E`:
+requires the memory-read pairing only at the load's actual width `dbytes dsz`, descriptor
+`accGPR0 .MemOp_LOAD false false (Rn != 31#5)`, and effective address. -/
+theorem spair_loadU_at {S : SLab} {E : State → State → Prop} (dsz regsize : Nat) (signed : Bool)
+    (Rn Rt : BitVec 5) (offset : BitVec 64)
+    (hocc : SInvOccIndep S.sinv)
+    (hE : ∀ t t', SLow S t t' → E t t')
+    (hsys : ∀ l ∈ sysReads, l ∈ S.lab.pub)
+    (hRn : ∀ s s' : State, Low S.lab s s' → rd64 Rn s.regs = rd64 Rn s'.regs)
+    (hinvX : ∀ v r, S.lab.inv r → S.lab.inv (writeX64 Rt v r))
+    (hinvS : ∀ r, S.lab.inv r → S.lab.inv (speGPR r))
+    (hsinvX : ∀ v s, S.sinv s → S.sinv { s with regs := writeX64 Rt v s.regs })
+    (hsinvS : ∀ s, S.sinv s → Register.SPESampleInFlight.get s.regs = true →
+      S.sinv { s with regs := speGPR s.regs })
+    (hread : ∀ (va : BitVec 64) (acc : AccessDescriptor),
+      (∃ D r, acc = accGPR0 .MemOp_LOAD false false (Rn != 31#5) D r) →
+      ∀ s s' : State, SLow S s s' →
+        va = (if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs) + offset →
+        SPairAtE er E S (fun _ _ => True)
+          (Std.Call.mem (Mem.Call.read va (dbytes dsz) acc)).run
+          (Std.Call.mem (Mem.Call.read va (dbytes dsz) acc)).run s s')
+    (hexc : SPairM er S S S Eq (Std.Call.exc Exc.spAlignmentFault).run
+      (Std.Call.exc Exc.spAlignmentFault).run)
+    (hundef : SUndefPair er S) :
+    SProgPairE er S E (S.drop (xFp Rt)) (loadUProg dsz regsize signed Rn Rt offset)
+      (loadUProg dsz regsize signed Rn Rt offset) := by
+  have hS : ∀ {s s' : State}, SLow S s s' → SysEq s.regs s'.regs :=
+    fun h => sysEq_of_sys (fun l hl => h.1.regs l (hsys l hl))
+  have hsysM : ∀ l ∈ sysReads, l ∈ (S.drop (xFp Rt)).lab.pub := by
+    intro l hl
+    simp only [SLab.drop, Lab.drop, List.mem_filter, List.all_eq_true, Bool.not_eq_eq_eq_not,
+      Bool.not_true]
+    refine ⟨hsys l hl, xFp_misses (fun i e => ?_)⟩
+    subst e
+    exact absurd hl (by revert i; decide)
+  have hcont : ∀ d d' : BitVec (dbytes dsz * 8),
+      SProgPairE er S E (S.drop (xFp Rt))
+        (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail)
+        (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d')) speTail) := by
+    intro d d'
+    unfold setX
+    refine spairE_setRegs (M := S.drop (xFp Rt))
+      (slow_setRegs (fun _ => x_frames _ _) (fun _ => x_frames _ _)
+      (fun l hl => mem_drop hl) (fun _ h => h) (fun _ h => hinvX _ _ h)
+      (fun _ h => hinvX _ _ h) (fun s h => hsinvX _ s h) (fun s h => hsinvX _ s h)) ?_
+    exact spairE_speTail hsysM hinvS hsinvS
+  have tail : ∀ (base : BitVec 64) (acc : AccessDescriptor),
+      (∃ D r, acc = accGPR0 .MemOp_LOAD false false (Rn != 31#5) D r) →
+      ∀ s s' : State, SLow S s s' →
+        base = (if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs) →
+        SPairAtE er E (S.drop (xFp Rt)) (fun _ _ => True)
+          (Prog.call (fun _ => Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc))
+            fun d => setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail).run
+          (Prog.call (fun _ => Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc))
+            fun d => setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail).run
+          s s' := by
+    intro base acc hacc s s' hs hbase
+    show SPairAtE er E (S.drop (xFp Rt)) _
+      ((Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc)).run >>= fun d =>
+        (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail).run)
+      ((Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc)).run >>= fun d =>
+        (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail).run) s s'
+    exact SPairAtE.bind (hread (base + offset) acc hacc s s' hs (by rw [hbase]))
+      (fun d d' u u' _ hu => hcont d d' u u' hu)
+  unfold loadUProg accGPRProg
+  refine spairE_bump hocc hE (spairE_bump hocc hE (spairE_choose hocc hE
+    (fun l s s' h => hundef _ l s s' h) fun D =>
+    spairE_skip hocc hE (fun s s' h => accSites_agree (hS h))
+      (spairE_peek
+        (V := fun a b => a = b ∧ ∃ r, a = accGPR0 .MemOp_LOAD false false (Rn != 31#5) D r)
+        (fun s s' h => ⟨accGPR0_agree (hS h) _ _ _ D, s.regs, rfl⟩)
+        (fun acc _ ⟨e, r, hacc⟩ => ?_))))
+  subst e
+  unfold baseProg
+  split
+  · rename_i hsp
+    unfold spCheckProg
+    have hp : SProgPairE er S E (S.drop (xFp Rt)) (.peek (fun r => r.SP_EL0) fun base =>
+        .call (fun _ => Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc))
+          fun d => setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail)
+        (.peek (fun r => r.SP_EL0) fun base =>
+        .call (fun _ => Std.Call.mem (Mem.Call.read (base + offset) (dbytes dsz) acc))
+          fun d => setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d)) speTail) :=
+      spairE_peek_eq (fun s s' h => (hS h).sp)
+        (fun s s' hs => tail s.regs.SP_EL0 acc ⟨D, r, hacc⟩ s s' hs (by simp [hsp]))
+    exact spairE_bump hocc hE (spairE_skip hocc hE (fun s s' h => by rw [regime0Sites_agree (hS h)])
+      (spairE_test (fun s s' h => spBad_agree (hS h))
+        (spairE_call (V := Eq)
+          (fun s s' h => SPairAtE.ofSPairAt hE (hexc s s' h)) fun _ _ _ => hp) hp))
+  · rename_i hsp
+    exact spairE_peek_eq (fun s s' h => hRn s s' h.1)
+      (fun s s' hs => tail (rd64 Rn s.regs) acc ⟨D, r, hacc⟩ s s' hs (by simp [hsp]))
+
+/-- Call-scoped state-invariant decoder rule for an unsigned-offset load form (`loadUProg`),
+with parameterized error relation `E`. -/
+theorem sloadU_decode_pair_at {f : Form} (d : FormData f) (hl : d.lawful = false) (hstep : d.Step)
+    (Ex : BtiStep.ExecSpec d.Fields) (see : Int) (ks : List Nat)
+    (hc : d.cases = BtiStep.cases Ex see ks) (Rn Rt : d.Fields → BitVec 5)
+    (dsz : d.Fields → Nat) (offset : d.Fields → BitVec 64)
+    (hE : ∀ x, ∃ b c, Ex.prog x = loadUProg (dsz x) b c (Rn x) (Rt x) (offset x))
+    {pub : List Loc} {pubMem : Nat → Prop} {sinv : State → Prop}
+    {Err : State → State → Prop}
+    (hErr : ∀ t t', SLow ⟨aluLab pub pubMem, sinv⟩ t t' → Err t t')
+    (hf : Loc.field .FeatureImpl ∈ pub)
+    (hsys : ∀ l ∈ sysReads, l ∈ pub)
+    (hocc : SInvOccIndep sinv)
+    (hsinvSee : ∀ s, sinv s → sinv { s with regs := Register.SEE.set see s.regs })
+    (hsinvS : ∀ s, sinv s → Register.SPESampleInFlight.get s.regs = true →
+      sinv { s with regs := speGPR s.regs })
+    (real : Type) [SailReal real] (x : d.Fields)
+    (hread : ∀ (va : BitVec 64) (acc : AccessDescriptor),
+      (∃ D r, acc = accGPR0 .MemOp_LOAD false false (Rn x != 31#5) D r) →
+      ∀ s s' : State, SLow ⟨aluLab pub pubMem, sinv⟩ s s' →
+        va = (if (Rn x).toNat = 31 then s.regs.SP_EL0 else rd64 (Rn x) s.regs) + offset x →
+        SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
+          (Std.Call.mem (Mem.Call.read va (dbytes (dsz x)) acc)).run
+          (Std.Call.mem (Mem.Call.read va (dbytes (dsz x)) acc)).run s s')
+    (hexc : SPairM er ⟨aluLab pub pubMem, sinv⟩ ⟨aluLab pub pubMem, sinv⟩
+      ⟨aluLab pub pubMem, sinv⟩ Eq
+      (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
+    (hundef : SUndefPair er ⟨aluLab pub pubMem, sinv⟩)
+    (hRn : ∀ hn : (Rn x).toNat < 31, Loc.gpr ⟨(Rn x).toNat, hn⟩ ∈ pub)
+    (hsinvX : ∀ v s, sinv s → sinv { s with regs := writeX64 (Rt x) v s.regs })
+    (pc : Int) {s s' : State} (hu : UserReady f s) (hu' : UserReady f s')
+    (hs : SLow ⟨aluLab pub pubMem, sinv⟩ s s') :
+    SPairAtE er Err
+      ((⟨aluLab pub pubMem, sinv⟩ : SLab).drop (xFp (Rt x))) (fun _ _ => True)
+      (__DecodeA64 (real := real) pc (d.encode x) : SailM Unit)
+      (__DecodeA64 (real := real) pc (d.encode x)) s s' := by
+  have hxb : ∀ w ∈ xFp (Rt x), ∀ l ∈ BtiStep.btiReads, w.overlaps l = false :=
+    fun w hw l hl => xFp_misses (by intro i e; subst e; simp [BtiStep.btiReads] at hl) w hw
+  have hsb : ∀ w ∈ speFp, ∀ l ∈ BtiStep.btiReads, w.overlaps l = false := by decide
+  obtain ⟨c, hcm, hctx⟩ := (hc ▸ BtiStep.covers f Ex see ks s hu)
+  have hctx' : c.ctx.Holds s'.regs := (hc ▸ btiCases_ctx Ex see ks hf) c hcm s s' hs.1 hctx
+  have hst : ∀ c ∈ d.cases, ∀ (real : Type) [SailReal real] (x : d.Fields) (pc : Int)
+      (s : State), UserReady f s → c.ctx.Holds s.regs →
+        (__DecodeA64 (real := real) pc (d.encode x) : SailM Unit) s = (c.prog real x).run s := by
+    simpa only [FormData.Step, hl, Bool.false_eq_true, ↓reduceIte] using hstep
+  have hr₁ := hst c hcm real x pc s hu hctx
+  have hr₂ := hst c hcm real x pc s' hu' hctx'
+  unfold SPairAtE
+  rw [hr₁, hr₂]
+  rw [hc] at hcm
+  simp only [BtiStep.cases, List.mem_cons, List.not_mem_nil, or_false] at hcm
+  have hS : SProgPairE er ⟨aluLab pub pubMem, sinv⟩ Err
+      ((⟨aluLab pub pubMem, sinv⟩ : SLab).drop (xFp (Rt x)))
+      (Ex.prog x) (Ex.prog x) := by
+    obtain ⟨b, cg, e⟩ := hE x
+    rw [e]
+    exact spair_loadU_at (dsz x) b cg (Rn x) (Rt x) (offset x) hocc hErr hsys (rd64_low hRn)
+      (fun v _ h => noBti_frames (x_frames _ v) hxb h) (fun _ h => noBti_frames spe_frames hsb h)
+      hsinvX hsinvS hread hexc hundef
+  have hsee : ∀ a b, SLow ⟨aluLab pub pubMem, sinv⟩ a b →
+      SLow ⟨aluLab pub pubMem, sinv⟩
+        { a with regs := Register.SEE.set see a.regs }
+        { b with regs := Register.SEE.set see b.regs } :=
+    slow_setRegs_pub (fun _ => BtiStep.see_frames see) (fun _ => BtiStep.see_frames see)
+      (fun a b _ => BtiStep.see_agree see a.regs b.regs)
+      (fun l hl => (see_or_misses l).imp id (fun h => ⟨hl, h⟩))
+      (fun _ h => h)
+      (fun _ h => noBti_frames (BtiStep.see_frames see) see_misses_bti h)
+      (fun _ h => noBti_frames (BtiStep.see_frames see) see_misses_bti h)
+      hsinvSee hsinvSee
+  rcases hcm with rfl | rfl
+  · exact spairE_setRegs hsee (spairE_bumps hocc hErr ks hS) s s' hs
+  · refine spairE_setRegs hsee (spairE_bumps hocc hErr ks ?_) s s' hs
+    intro a b hab
+    show SPairAtE er Err _ _ (if btiFault a then _ else (Ex.prog x).run)
+      (if btiFault b then _ else (Ex.prog x).run) a b
+    rw [hab.1.inv a rfl, hab.1.inv' b rfl]
+    exact hS a b hab
 
 end IsaWitness.Forms.TwoRun
