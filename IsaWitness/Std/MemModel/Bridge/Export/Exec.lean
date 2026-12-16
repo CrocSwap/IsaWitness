@@ -28,6 +28,18 @@ real memory only if no other agent writes those bytes during the run.
   every read byte, the replay value (the byte `bytesOfLog` carries, i.e. what Sail's read
   returns there, `Thread.read_after`). Uses the internal axioms `coRW` and `coWM` of
   `Cat.Consistent` directly.
+* `userCycleSCRun` (`Bridge.ExecRun`; `topLevel_userCycleSCRun` in `Export.Core`): with the
+  deployment premise `HwISA` (the hardware ran the cycle from some state whose explicit reads
+  gave its observations, other reads agreeing with the trace's memory) and `ReadLogged`, the Sail
+  run from the trace's memory logs the trace's log (`UserCycleSCRun`, derived, not assumed).
+
+OPEN (named, oracle form; raised with Doug): "the hardware, answering each read with its
+observation, executes exactly Sail's run". A read's value is not observable in a Sail run, so
+this needs a read-oracle (or value-carrying log) semantics of the model. Estimate: a model-side
+hook in the vendored runtime (`readBytes` consulting an oracle), then a closure property over the
+`__TopLevel` cone with the R0 builder (11.7k functions, about 40 s): 3 to 5 pieces after the hook.
+OPEN (multi-thread step): `sm` single-copy atomicity of multi-byte accesses; LRCPC3 strength
+(reviewer-2 MED-B3f).
 * `exec_val`: every event's value is the byte Sail wrote or read (read values are the replay of
   the earlier logged writes on `m`, which is the memory Sail reads, `MemReify`), when every logged
   write with a value is classified and every access lies below `2 ^ 64`. (A run with a hardware
