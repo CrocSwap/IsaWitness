@@ -1,0 +1,13 @@
+# Superseded M1 statements (D1746, D306 SEE reset)
+
+The SEE decode latch is never reset by the model, and every form sets `SEE := seeIndex ≥ 0`
+(sve-byte, reviewer-2 HIGH 2026-12-16). The statements below, still on main and frozen, chain
+`.instr` cycles without the D306 reset. No card or claim may cite them.
+
+| superseded (frozen) | why | use instead (`Cycle/Interface/ProgramRunUser`) |
+|---|---|---|
+| `Cycle.CycleKeeps` (ProgramRun) | no S3 hypotheses; no SEE reset | `CycleKeepsUser` |
+| `Cycle.CycleKeepsS3` (ProgramRunS3) | false if `SEE ∉ cfgLocs`, vacuous if `SEE ∈ cfgLocs` | `CycleKeepsUser` + `CycleKeepsUserWitness` |
+| `Cycle.InstrRun`, `StepFacts`, `EntryToReturn` (ProgramRun) | consecutive cycles without the reset | `RunG`, `StepFactsG`, `EntryToReturnG` with `UserCycle` |
+| `Cycle.StepSafe`, `StepProg`, `OracleKept`, `StepSplitGivesFacts` (ProgramRunS3) | over `InstrCycle` without the reset | `StepSafeG`, `StepProgG`, `OracleKeptG`, `StepSplitG` |
+| theorems `entryToReturn`, `stepSplitGivesFacts` | over the superseded statements | `entryToReturnG`, `stepSplitG` |
