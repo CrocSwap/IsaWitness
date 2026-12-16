@@ -42,6 +42,24 @@ theorem realizesB_po (hr : RealizesRunMTBar v R thr bars ex) : ex.po = runPoMTB 
 theorem realizesB_wf (hr : RealizesRunMTBar v R thr bars ex) : ex.WellFormed v :=
   hr.2.2.2.2.2.2.2.2.2.2.2.2.2
 
+/-- Events of atomic (kernel/environment) steps are explicit. -/
+theorem exp_of_atomic (hr : RealizesRunMTBar v R thr bars ex) {e : RunEvB R bars}
+    (hu : ¬ e.IsUser) (hs : e.stepIdx ≠ none) : ex.Exp e := by
+  rcases e with (a | ⟨i, x⟩) | ⟨i, k⟩
+  · exact absurd rfl hs
+  · show (ex.ev _).isExplicit = true
+    rw [realizesB_ev hr]
+    simp only [RunEvB.IsUser, RunEv.IsUser] at hu
+    simp only [runBaseEvB, runBaseEvMT, runBaseEv]
+    clear hs
+    revert x hu
+    generalize R.steps[i] = st
+    intro x hu
+    cases st with
+    | cycle tr => exact absurd trivial hu
+    | atomic who ws => rfl
+  · exact absurd trivial hu
+
 private theorem po_to_bar (hr : RealizesRunMTBar v R thr bars ex) {a : RunEvB R bars}
     {i ib : Fin R.steps.length} (k : Fin (bars ib.val).length) (ha : a.stepIdx = some i.val)
     (h1 : i.val < ib.val) (hs : sameThreadCycles R thr i ib) : ex.po a (.bar ib k) := by

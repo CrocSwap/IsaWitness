@@ -27,6 +27,8 @@ through `Bridge.runBars`. The candidate execution `ex` over `RunEvB` has `rf` 2�
 * `pass`: `MemModelSeqlockRun.seqlock_run_pass_sail` applied (barriers from the Sail logs).
   The reader's ordering is DERIVED from the two
   `DMB ISHLD` cycles, and every hypothesis is discharged.
+* `snapshot`: `MemModelSeqlockRun.vdso_seqlock_snapshot` applied; the kernel writer protocol
+  is discharged for this run (the data store precedes the even counter write).
 * `reader_sees_data`: the instance's content. The data read's source is not `co`-before the
   kernel's data store (step 1), the store that precedes the even counter write it saw.
 -/
@@ -356,5 +358,35 @@ theorem pass (v : Variant) :
 (step 1), which precedes the even counter write (step 2) both counter reads saw. -/
 theorem reader_sees_data (v : Variant) : ∀ w', ex.rf w' m5 → ¬ ex.co w' m1 :=
   fun w' hrf => (pass v).1 m1 w' rfl ⟨1, 2, rfl, rfl, by decide, nofun, nofun⟩ hrf
+
+theorem proto (v : Variant) : MemModelSeqlockRun.WriterProtocol v ex m2 m5 := by
+  refine ⟨fun w hw hl => ?_, fun d hw hl hu i j hi hj hle => ?_⟩
+  · rcases ev_cases w with
+      ⟨_, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      first
+      | exact .inl rfl
+      | exact (Bool.false_ne_true hw).elim
+      | exact .inr nofun
+  · rcases ev_cases d with
+      ⟨_, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      first
+      | exact (Bool.false_ne_true hw).elim
+      | exact absurd ((locRel_iff v _ _ (.inl hw) (.inr rfl)).1 hl) (by decide)
+      | (cases hi; cases hj; exact absurd hle (by decide))
+      | exact absurd hj (by simp [Conformance.RunEvB.stepIdx, Conformance.RunEv.stepIdx])
+
+/-- **The vDSO snapshot theorem applies** (writer protocol discharged): the data read's source
+`m1` is `co`-after every kernel data store before the counter write, and is before it. -/
+theorem snapshot (v : Variant) :
+    (∀ d, ex.Exp d → ex.W d → Conformance.atomicStepOrderB T B d m2 → ex.locRel v d m1 →
+      d = m1 ∨ ex.co d m1) ∧
+    (∀ i j, m2.stepIdx = some i → m1.stepIdx = some j → j < i) :=
+  MemModelSeqlockRun.vdso_seqlock_snapshot run (realizes v) (blocks v)
+    (i1 := ⟨3, by decide⟩) (ib1 := ⟨4, by decide⟩) (id := ⟨5, by decide⟩) (ib2 := ⟨6, by decide⟩)
+    (i2 := ⟨7, by decide⟩) (rs1 := m3) (rd := m5) (rs2 := m7) (ws := m2)
+    ⟨0, by decide⟩ ⟨0, by decide⟩ rfl rfl rfl (by decide) ⟨rfl, rfl, rfl, rfl⟩ rfl rfl
+    ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩ ⟨Bool.false_ne_true, Bool.false_ne_true⟩
+    ⟨ext_read (.inl rfl), ext_read (.inr (.inl rfl)), ext_read (.inr (.inr rfl))⟩
+    ⟨rfl, rfl⟩ (.inl ⟨rfl, .inl rfl⟩) (.inl ⟨rfl, .inr rfl⟩) (proto v) (.inr ⟨rfl, rfl⟩)
 
 end IsaWitness.Release.Export.MemModelSeqlockRunWitness
