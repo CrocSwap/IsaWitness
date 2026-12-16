@@ -15,9 +15,12 @@ the kernel ages AF on resident pages mid-run (`docs/memmodel/O-LINUX-B-PATH.md` 
   both memories, and translation-table walk reads (`AK_ttw`) at `descAddrs` are backed in both
   memories and agree modulo AF (bit 10 = byte 1 bit 2) and AP[2]/DBM (bit 7 = byte 0 bit 7)
   (`Conformance.FlagsOnlyByte`, matching `IsaWitness.Std.Translate.FlagsOnly`).
-* `MemFlagsOnlyAt descAddrs m1 m2`: whole-memory counterpart (`ReadDescDisjoint` + `FlagsOnly`
-  style), preserved by `applyEvent` (`memFlagsOnlyAt_applyEvent`), implying `SideFlagsOnly`
-  (`sideFlagsOnly_of_memFlagsOnlyAt`).
+* `MemFlagsOnlyAt descAddrs m1 m2`: whole-memory relation giving exact byte equality outside
+  `descAddrs` and `FlagsOnlyByte` (little-endian `SCTLR_EL1.EE = 0`) on `descAddrs`, preserved by
+  `applyEvent` (`memFlagsOnlyAt_applyEvent`). Combined with a separate `ReadDescDisjoint`-style
+  disjointness hypothesis `hdisj` on `AK_ifetch` and non-TTW unclassified reads (classified
+  explicit reads obtain their values from `obs_chain`, so `hdisj` is `True` for them), it implies
+  `SideFlagsOnly` (`sideFlagsOnly_of_memFlagsOnlyAt`).
 * `eq_of_flagsOnlyByte_flagEq`: when AF/DBM bits also agree on walked descriptor bytes,
   `FlagsOnlyByte` collapses to exact byte equality.
 -/
@@ -115,7 +118,7 @@ def SideFlagsOnly (cls : AccCls) (descAddrs : Nat → Prop) :
             ∀ i, i < n → m1.get? (pa + i) = m2.get? (pa + i)
       | _ => True) ∧ SideFlagsOnly cls descAddrs (applyEvent m1 e) (applyEvent m2 e) es
 
-/-- Two memories agree everywhere outside `descAddrs` (`ReadDescDisjoint` style) and differ at
+/-- Two memories agree byte-for-byte outside `descAddrs` and differ at
 most in AF/DBM flag bits on `descAddrs` (`FlagsOnlyByte` style). -/
 def MemFlagsOnlyAt (descAddrs : Nat → Prop) (m1 m2 : Mem) : Prop :=
   (∀ pa, ¬ descAddrs pa → m1.get? pa = m2.get? pa) ∧
