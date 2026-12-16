@@ -23,9 +23,13 @@ interleave. Generic form: an abstraction `α : B → A` that forgets what the ca
 * `hwrites`, `hpost`: the inner footprint is in the outer one, and the inner post gives the outer
   post.
 Then `SatisfiesSafeW` lifts (`satisfiesSafe_lift`; an outer run of `n` steps gives an inner run of
-at most `n`). With `own`-step analogues (`hownB`, `hprog`, `hownSim`, `henvSim`; a non-own step is
-an inner non-own step or a stutter), `SatisfiesLiveW` lifts too (`satisfiesLive_lift`), with the
-rank `rankA ∘ α` (`0` at terminal states).
+at most `n`). Contracts are partial correctness (no liveness to lift; reviewer-3 R5 (iv)).
+
+Instance obligation (reviewer-3 V1): at OSWitness's own step, a resume can also MOVE the pc: an rseq
+abort (rseq_cs nonzero and pc in its range) or a signal delivered to a handler. Neither is a
+`UserCycle` step nor a stutter, so a card's lift instance must exclude both before the call's first
+stop: rseq_cs = 0 (only the kernel writes it, and only 0: `RseqCsOnlyZero`) and no handler runs
+(delivery is terminal).
 -/
 
 set_option autoImplicit false
@@ -186,55 +190,6 @@ theorem satisfiesSafe_lift
     · exact Or.inl (H.hterm t hT)
     · exact Or.inr (Or.inl fun hR => hnR ((returned_iff H.hproj s t ret).mp hR))
     · exact Or.inr (Or.inr (returnFacts_lift H s t g hRF))
-
-/-- The lift's extra hypotheses for liveness: `ownB ⊆ stepB`; an inner own successor gives an outer
-one; outer own steps are inner own steps (or end terminal); other outer steps are inner non-own
-steps (or end terminal). -/
-structure LiftLive {A B σ : Type} (stepA : A → A → Prop) (stepB : B → B → Prop)
-    (projB : B → CallViewW) (Resv : CallViewW → Nat → Prop) (TB : B → Prop) (entry : VA)
-    (C : CallContractW σ) (α : B → A) (ownA : A → A → Prop) (ownB : B → B → Prop) : Prop where
-  hownB : ∀ u u', ownB u u' → stepB u u'
-  hprog : ∀ s ret g, CallEntryW projB Resv entry C s ret g → ∀ u,
-    ReachedBeforeW stepB projB TB s ret u → (∃ a', ownA (α u) a') → ∃ u', ownB u u'
-  hownSim : ∀ s ret g, CallEntryW projB Resv entry C s ret g → ∀ u,
-    ReachedBeforeW stepB projB TB s ret u → ∀ u', ownB u u' → ownA (α u) (α u') ∨ TB u'
-  henvSim : ∀ s ret g, CallEntryW projB Resv entry C s ret g → ∀ u,
-    ReachedBeforeW stepB projB TB s ret u → ∀ u', stepB u u' → ¬ ownB u u' → ¬ TB u' →
-      α u' = α u ∨ (stepA (α u) (α u') ∧ ¬ ownA (α u) (α u'))
-
-/-- **Lift, liveness** (N3): the rank is the inner rank of the abstraction, `0` at terminal
-states. -/
-theorem satisfiesLive_lift {ownA : A → A → Prop} {ownB : B → B → Prop}
-    (H : LiftSafe stepA stepB projA projB contA contB KW Resv TA TB entry C α)
-    (HL : LiftLive stepA stepB projB Resv TB entry C α ownA ownB)
-    (hL : SatisfiesLiveW stepA ownA projA Resv TA entry C) :
-    SatisfiesLiveW stepB ownB projB Resv TB entry C := by
-  classical
-  obtain ⟨_, rankA, hrA⟩ := hL
-  refine ⟨HL.hownB, fun b => if TB b then 0 else rankA (α b), ?_⟩
-  intro s ret g u hE hR
-  obtain ⟨n, hrun, hns⟩ := hR
-  have hnTu : ¬ TB u := fun h => hns (Or.inr h)
-  have hRA : ReachedBeforeW stepA projA TA (α s) ret (α u) := by
-    rcases run_lift H hE n u hrun with hT | ⟨m, _, hrA⟩
-    · exact absurd hT hnTu
-    · exact ⟨m, hrA, fun h => hns (callStop_of_inner H.hproj H.hterm h)⟩
-  obtain ⟨hexA, hdecA, henvA⟩ := hrA (α s) ret g (α u) (H.hentry s ret g hE) hRA
-  refine ⟨HL.hprog s ret g hE u ⟨n, hrun, hns⟩ hexA, ?_, ?_⟩
-  · intro u' hu'
-    by_cases hT' : TB u'
-    · exact Or.inl (Or.inr hT')
-    · rcases HL.hownSim s ret g hE u ⟨n, hrun, hns⟩ u' hu' with hoA | hT
-      · rcases hdecA (α u') hoA with hst | hlt
-        · exact Or.inl (callStop_of_inner H.hproj H.hterm hst)
-        · right; simp only [hT', hnTu, ite_false]; exact hlt
-      · exact absurd hT hT'
-  · intro u' hs hno
-    by_cases hT' : TB u'
-    · simp only [hT', ite_true]; exact Nat.zero_le _
-    · rcases HL.henvSim s ret g hE u ⟨n, hrun, hns⟩ u' hs hno hT' with heq | ⟨hsA, hnoA⟩
-      · simp only [hT', hnTu, ite_false, heq]; exact Nat.le_refl _
-      · simp only [hT', hnTu, ite_false]; exact henvA (α u') hsA hnoA
 
 end
 

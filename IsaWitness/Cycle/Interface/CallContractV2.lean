@@ -19,6 +19,12 @@ only. `CallContract` (v1) is frozen, so the changes are a new version beside it:
   every other step from `s` is an ordinary macro step. `CallEntry` is then owed only for
   BL-executing steps.
 
+* **Partial correctness (Doug, reviewer-3 R5 option (iv)).** A v2 contract is SAFETY only: if the
+  call returns, the post, `Preserved`, `tpidr`, the frame and the permission confinement hold.
+  v1's liveness half (`SatisfiesLive`) has no v2 counterpart: at an OS-level step relation an
+  interrupt that resumes the same state is a step no rank can decrease. Termination is a later
+  whole-program layer with one fairness premise, not a per-contract obligation.
+
 Everything else keeps v1's shape and reuses v1 where it is view-agnostic (`RunS`, `RunUntil`,
 `InStackBelow`, `ContentFrame`, `blTarget`).
 -/
@@ -93,7 +99,9 @@ def CallEntryW {St σ : Type} (proj : St → CallViewW) (Resv : CallViewW → Na
   (proj s).pc = entry ∧ (proj s).gpr 30 = ret ∧ SpAligned (proj s).toView ∧
     Resv (proj s) C.stack ∧ C.pre (proj s) g
 
-/-- SAFETY (v1 `SatisfiesSafe` over `CallViewW`). `Terminal` must be absorbing. -/
+/-- A v2 contract holds for the code at `entry` (v1 `SatisfiesSafe` over `CallViewW`): every run
+from an entry that reaches its first return gives the `ReturnFactsW`. `Terminal` must be
+absorbing. -/
 def SatisfiesSafeW {St σ : Type} (step : St → St → Prop) (proj : St → CallViewW)
     (content : St → VA → Option (BitVec 8)) (KW : VA → Prop) (Resv : CallViewW → Nat → Prop)
     (Terminal : St → Prop) (entry : VA) (C : CallContractW σ) : Prop :=
@@ -105,23 +113,5 @@ def SatisfiesSafeW {St σ : Type} (step : St → St → Prop) (proj : St → Cal
 def ReachedBeforeW {St : Type} (step : St → St → Prop) (proj : St → CallViewW)
     (Terminal : St → Prop) (s : St) (ret : VA) (u : St) : Prop :=
   ∃ n, RunUntil step (CallStopW proj Terminal s ret) n s u ∧ ¬ CallStopW proj Terminal s ret u
-
-/-- LIVENESS (v1 `SatisfiesLive` over `CallViewW`). -/
-def SatisfiesLiveW {St σ : Type} (step own : St → St → Prop) (proj : St → CallViewW)
-    (Resv : CallViewW → Nat → Prop) (Terminal : St → Prop) (entry : VA) (C : CallContractW σ) :
-    Prop :=
-  (∀ u u', own u u' → step u u') ∧
-  ∃ rank : St → Nat, ∀ s ret g u, CallEntryW proj Resv entry C s ret g →
-    ReachedBeforeW step proj Terminal s ret u →
-      (∃ u', own u u') ∧
-      (∀ u', own u u' → CallStopW proj Terminal s ret u' ∨ rank u' < rank u) ∧
-      (∀ u', step u u' → ¬ own u u' → rank u' ≤ rank u)
-
-/-- A v2 contract holds for the code at `entry`: safety and liveness. -/
-def SatisfiesW {St σ : Type} (step own : St → St → Prop) (proj : St → CallViewW)
-    (content : St → VA → Option (BitVec 8)) (KW : VA → Prop) (Resv : CallViewW → Nat → Prop)
-    (Terminal : St → Prop) (entry : VA) (C : CallContractW σ) : Prop :=
-  SatisfiesSafeW step proj content KW Resv Terminal entry C ∧
-    SatisfiesLiveW step own proj Resv Terminal entry C
 
 end IsaWitness.Std.Cycle.Call
