@@ -3,6 +3,7 @@ module
 public import IsaWitness.Release.Export.CardExit
 public import IsaWitness.ModelIface.Arch.Export.S3InterruptRoute
 public import IsaWitness.ModelIface.Arch.Export.QuietPoll
+public import IsaWitness.ModelIface.Arch.Export.Vector81
 /-!
 # IsaWitness.Release.Export.CardExitHcr
 
@@ -154,6 +155,77 @@ theorem el_ne0_interrupt_hcr
     have hr0 : RouteQuiet s0.regs := hsame.1 ▸ hroute
     rw [IsaWitness.Export.S3InterruptRoute.takePending_hcr_of_route s0 req hUser0 hOff0
       (hsame.1 ▸ entryCfg) (hsame.1 ▸ noNmi) (hsame.1 ▸ noTme) hEdscr0 hr0 htpi, hsame.1]
+
+/-- **Kit lemma (l6-prove `hlow`, `hNoEmu`, `hNoSvc`).** Under `RouteQuiet`, a card cycle ending
+above EL0 is a physical IRQ entry at vector offset `0x80`: the entry PC's bits [8:7] are `1`
+(`entryKindOf = .irq`, never `.sync`), and with `SCR_EL3.IRQ = 0` the target is not EL3.
+
+Dependency: the model's physical survey never reports a FIQ or an SError (`FIQPending () =
+(false, false)`, `IsPhysicalSErrorPending () = false`). The model's GIC abstraction has no FIQ
+source; secure FIQs to EL3 are assumed transparent to the thread (return to the same EL0 state). -/
+theorem el_ne0_irq
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u) (w0 : BitVec 32)
+    (hw : fetchWord? u u.regs._PC = some w0) (sc : FetchScopeF u)
+    (hok : FormRunOkAt real inv u w0) (hnr : NonRaiserWord w0 = true)
+    (hroute : RouteQuiet u.regs)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), rec.exceptype = .Exception_IRQ ∧
+      (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧ s'.regs.PSTATE.EL = el ∧
+      Iesb.Receipt { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec u.regs._PC 0x80 u s' ∧
+      (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get u.regs) = 0#1 → el ≠ 3#2) ∧
+      s'.regs._PC.extractLsb' 7 2 = 1#2 := by
+  obtain ⟨req, s0, hd, -⟩ := IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
+  have hsame : Drive.Same u s0 := cycleDraws_same H.ready.cfg.debugOff hd
+  have hUser0 : Debug.UserCtx s0 :=
+    { el0 := hsame.1 ▸ H.ready.el0
+      aarch64 := hsame.1 ▸ H.ready.aarch64
+      aa64el0 := hsame.1 ▸ H.ready.aa64el0
+      noAArch32Above := hsame.1 ▸ H.ready.noAArch32Above
+      securityEncoding := hsame.1 ▸ H.ready.securityEncoding
+      pmuCounters := hsame.1 ▸ H.ready.census.pmuCounters }
+  have hOff0 : Debug.Off s0 := off_same H.ready.cfg.debugOff hsame
+  obtain ⟨entryCfg, noNmi, noTme, ras⟩ := H.intCfg
+  have hEdscr0 : (Register._EDSCR.get s0.regs).extractLsb' 0 6 ∈
+      ([1#6, 2#6] : List (BitVec 6)) := by
+    rw [hsame.1]
+    exact hSync.edscrOk_of_off u H.ready.cfg.debugOff
+  rcases hInt.takePendingInterrupts_transported_arch s0 req hUser0 hOff0
+      (hsame.1 ▸ entryCfg) (hsame.1 ▸ noNmi) (hsame.1 ▸ noTme) (hsame.1 ▸ ras) hEdscr0 with
+    ⟨s1, htpi, -⟩ | ⟨t, -, -, -, htpi, -⟩
+  · obtain ⟨t, htop, -, h0⟩ := body_of_poll I hI H hCfg wr hS w0 hw sc hok hnr hd htpi
+    rw [htop] at hrun
+    cases hrun
+    exact absurd h0 hel
+  · have hcatch :=
+      interruptCatch_taken req (do resetCheck; (userBody (real := real) : SailM Unit)) htpi
+    have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
+    rw [htop] at hrun
+    simp only [bind, EStateM.bind, hd] at hrun
+    simp only [bind, EStateM.bind] at hcatch
+    rw [hcatch] at hrun
+    cases hrun
+    have hr0 : RouteQuiet s0.regs := hsame.1 ▸ hroute
+    obtain ⟨el, rec, hK, hel', hElT, hrec0, hlow⟩ :=
+      IsaWitness.Export.S3InterruptRoute.takePending_irq_of_route s0 req hUser0 hOff0
+        (hsame.1 ▸ entryCfg) (hsame.1 ▸ noNmi) (hsame.1 ▸ noTme) hEdscr0 hr0 htpi
+    have helNe : el ≠ 0#2 := by
+      rcases hel' with rfl | rfl | rfl <;> decide
+    have hrecU : Iesb.Receipt
+        { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec u.regs._PC 0x80 u s' := by
+      obtain ⟨q, d, hq, h1, h2, h3, h4, h5, h6, h7, h8⟩ := hrec0
+      refine ⟨q, d, ?_, ?_, h2, ?_, h4, h5, ?_, h7.trans hsame.2.1, h8.trans hsame.2.2.1⟩
+      · exact hInt.reads_transport_same q el rec 0x80 helNe s0 u H.ready.aarch64 hsame.1 hq
+      · rwa [hsame.1] at h1
+      · rwa [hsame.1] at h3
+      · rwa [hsame.1] at h6
+    refine ⟨el, rec, hK, hel', hElT, hrecU, fun h => hlow (by rw [hsame.1]; exact h), ?_⟩
+    rw [IsaWitness.Std.Exception.receiptBits81 hrecU (.inl rfl)]
+    decide
 
 end IsaWitness.Release.Export.CardExitHcr
 end

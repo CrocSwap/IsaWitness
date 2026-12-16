@@ -1173,3 +1173,274 @@ public theorem takePending_hcr_of_route (s : IsaWitness.Std.State) (req : Interr
 
 end IsaWitness.ModelIface.Arch.S3Interrupt
 end
+
+/-! ### Route-quiet taken poll is a physical IRQ (surge kit lemmas, boss 11:32Z, D1486 append)
+
+Under the routing half of QuietPend no virtual arm is selectable, and the model's physical survey
+never reports a FIQ (`FIQPending () = (false, false)`) or an SError (`IsPhysicalSErrorPending () =
+false`). So a taken poll is a physical IRQ at vector offset `0x80`, and with `SCR_EL3.IRQ = 0` its
+target is not EL3. -/
+
+@[expose] public noncomputable section
+variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [hAH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
+variable [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+variable [hIH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts]
+variable [hIR : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts]
+variable [hEO : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
+variable [hEC : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts]
+variable [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+variable [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
+include hMF
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions ArmFull.Register
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Exception
+open IsaWitness.Std.Exception.Drive IsaWitness.Std.Exception.Iesb
+open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+
+namespace IsaWitness.ModelIface.Arch.S3Interrupt
+
+omit hMF in
+private def ThirdZero {α : Type} (m : SailM (α × Bool × Bool)) : Prop :=
+  ∀ state value final, m state = .ok value final → value.2.2 = false
+
+omit hMF in
+private theorem thirdZero_bind {α β : Type} (m : SailM α) (tail : α → SailM (β × Bool × Bool))
+    (safe : ∀ value, ThirdZero (tail value)) : ThirdZero (m >>= tail) := by
+  intro state value final result
+  cases step : m state with
+  | ok a next =>
+    simp only [bind, EStateM.bind, step] at result
+    exact safe a next value final result
+  | error e next =>
+    simp only [bind, EStateM.bind, step] at result
+    cases result
+
+omit hMF in
+private theorem thirdZero_pure {α : Type} (value : α × Bool × Bool) (third : value.2.2 = false) :
+    ThirdZero (pure value) := by
+  intro state out final result
+  change EStateM.Result.ok value state = .ok out final at result
+  cases result
+  exact third
+
+omit hMF in
+private theorem physicalBitFIQ (se irq : BitVec 1) (mask : BitVec 3) :
+    (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (((se +++ irq) +++ 0#1) &&& ~~~mask) 0]) ==
+      1#1) = false := by
+  revert se irq mask
+  decide +kernel
+
+omit hMF in
+/-- The frozen physical survey reports no pending physical FIQ (`FIQPending` is constant). -/
+private theorem physicalSurveyNoFIQ (mask : BitVec 3) :
+    ThirdZero (AArch64_PendingUnmaskedPhysicalInterrupts mask) := by
+  unfold AArch64_PendingUnmaskedPhysicalInterrupts
+  repeat (refine thirdZero_bind _ _ fun _ => ?_)
+  exact thirdZero_pure _ (physicalBitFIQ _ _ _)
+
+private inductive PendingArmNF (s : State) : SailM Bool → Prop where
+  | quiet : PendingArmNF s (pure false)
+  | physicalIrq : PendingArmNF s (AArch64_TakePhysicalIRQException () >>= fun _ => pure true)
+  | virtualIrq : VirtualGuard s _get_HCR_EL2_Type_IMO →
+      PendingArmNF s (AArch64_TakeVirtualIRQException () >>= fun _ => pure true)
+  | virtualFiq : VirtualGuard s _get_HCR_EL2_Type_FMO →
+      PendingArmNF s (AArch64_TakeVirtualFIQException () >>= fun _ => pure true)
+  | virtualSError : VirtualGuard s _get_HCR_EL2_Type_AMO →
+      PendingArmNF s (AArch64_TakeVirtualSErrorException () >>= fun _ => pure true)
+
+
+private theorem guardedInterruptHookNF (s : State) (req : InterruptReq)
+    (user : Debug.UserCtx s) (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false) :
+    ∃ (selected : SailM Bool) (before : State),
+      PendingArmNF s selected ∧ Same s before ∧ TakePendingInterrupts req s = selected before := by
+  have a64 : ∀ t, Same s t → Keeps (UsingAArch32 ()) t false := by
+    intro t same
+    have query := usingAArch32_false t (same.1 ▸ user.aarch64)
+      (by rw [same.1, user.aa64el0]; rfl)
+    exact ⟨t, query, rfl, rfl, rfl, rfl⟩
+  have tme : ∀ t, Same s t → Keeps (HaveTME ()) t false := by
+    intro t same
+    have query := isFeatureImplemented_query .FEAT_TME t
+    rw [show featureAt t.regs .FEAT_TME = false from same.1 ▸ noTme] at query
+    exact ⟨t, query, rfl, rfl, rfl, rfl⟩
+  have virtual : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedVirtualInterrupts mask) t v
+    ∧
+      ((v.1 = true → VirtualGuard s _get_HCR_EL2_Type_AMO) ∧
+       (v.2.1 = true → VirtualGuard s _get_HCR_EL2_Type_IMO) ∧
+       (v.2.2 = true → VirtualGuard s _get_HCR_EL2_Type_FMO)) := by
+    intro t mask same
+    obtain ⟨v, out, result, frame, se, irq, fiq⟩ :=
+      virtualSurveyGuards t mask (same.1 ▸ user.el0) (same.1 ▸ user.noAArch32Above.2.2) (same.1 ▸
+        noNmi)
+    have el2 := hAH.el2Enabled_congr s t same.1 user.noAArch32Above.2.2
+    exact ⟨v, ⟨out, result, frame.1, frame.2.1, frame.2.2.1, frame.2.2.2⟩,
+      fun h => by unfold VirtualGuard; simpa only [same.1, el2] using se h,
+      fun h => by unfold VirtualGuard; simpa only [same.1, el2] using irq h,
+      fun h => by unfold VirtualGuard; simpa only [same.1, el2] using fiq h⟩
+  have physical : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedPhysicalInterrupts mask) t
+    v ∧
+      v.1 = false ∧ v.2.2 = false := by
+    intro t mask same
+    obtain ⟨v, kept⟩ := hIH.keeps_of_rframe
+      (hIH.pendPhys_rframe s user.el0 user.noAArch32Above user.aa64el0 mask) t same
+    have surveyRun := kept
+    obtain ⟨out, result, _⟩ := surveyRun
+    exact ⟨v, kept, physicalSurveyNoSError mask t v out result,
+      physicalSurveyNoFIQ mask t v out result⟩
+  suffices H : LeadFrom s (TakePendingInterrupts req) s (PendingArmNF s) from H (same_refl' s)
+  unfold TakePendingInterrupts
+  repeat (refine leadFrom_bind (fun _ => draw_keeps _ _) fun _ _ => ?_)
+  refine leadFrom_bindv (fun e => a64 _ e) fun _ => ?_
+  simp only [Bool.false_eq_true, ite_false]
+  repeat (refine leadFrom_bind (fun _ => ⟨_, _, rfl, rfl, rfl, rfl, rfl⟩) fun _ _ => ?_)
+  refine leadFrom_bindGuard (fun e => virtual _ _ e) fun v _ ⟨se, irq, fiq⟩ => ?_
+  repeat (refine leadFrom_bind (fun _ => ⟨_, _, rfl, rfl, rfl, rfl, rfl⟩) fun _ _ => ?_)
+  refine leadFrom_bindGuard (fun e => physical _ _ e) fun p _ ⟨noSE, noFIQ⟩ => ?_
+  have vse := fun h => se (filter_true req.take_vSE v.1 h)
+  have virq := fun h => irq (filter_true req.take_vIRQ v.2.1 h)
+  have vfiq := fun h => fiq (filter_true req.take_vFIQ v.2.2 h)
+  simp only [noSE, noFIQ, ite_self, Bool.false_or, Bool.or_false]
+  generalize (if (!req.take_IRQ) = true then false else p.2.fst) = IRQ
+  generalize (if (!req.take_vSE) = true then false else v.fst) = vSE at vse ⊢
+  generalize (if (!req.take_vFIQ) = true then false else v.2.snd) = vFIQ at vfiq ⊢
+  generalize (if (!req.take_vIRQ) = true then false else v.2.fst) = vIRQ at virq ⊢
+  cases IRQ <;> cases vSE <;> cases vFIQ <;> cases vIRQ <;>
+    simp only [Bool.or_true, Bool.true_or, Bool.or_false, Bool.false_or, ite_true, ite_false,
+      Bool.false_eq_true, pure_bind, bind_assoc]
+  all_goals first
+    | exact leadFrom_refl .quiet
+    | (refine leadFrom_bindv (fun e => tme _ e) fun _ => ?_
+       simp only [ite_true, ite_false, Bool.false_eq_true, pure_bind, bind_assoc]
+       exact leadFrom_refl (by first
+         | exact .physicalIrq
+         | exact .virtualIrq (virq rfl)
+         | exact .virtualFiq (vfiq rfl)
+         | exact .virtualSError (vse rfl)))
+
+private theorem physicalIRQCutL (s : State) (el0 : s.regs.PSTATE.EL = EL0)
+    (no32el3 : featureAt s.regs .FEAT_AA32EL3 = false) :
+    ∃ (entry : State) (el : BitVec 2) (rec : ExceptionRecord),
+      rec.exceptype = .Exception_IRQ ∧ Same s entry ∧ InterruptTarget entry el ∧
+      (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) = 0#1 → el ≠ EL3) ∧
+      ∀ next : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit,
+        physicalIRQRoute next () s = next el rec s.regs._PC 0x80 entry := by
+  let u := (el2Enabled s).2
+  have en : EL2Enabled () s = .ok (el2Enabled s).1 u := el2Enabled_run s
+  have us := el2Frame s
+  have pc := thisInstrAddr_run u
+  rw [us.1] at pc
+  obtain ⟨rec, ⟨entry, hRec, er, em, et, ee⟩, hKind, _⟩ := excSyndrome_keeps .Exception_IRQ u
+  have se : Same s entry := same_trans' us ⟨er, em, et, ee⟩
+  let to3 := haveEL s.regs EL3 && (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) == 1#1)
+  let to2 := (el2Enabled s).1 && ((_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) == 1#1) ||
+    (_get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) == 1#1))
+  let target := if to3 then EL3 else if to2 then EL2 else EL1
+  have route : InterruptTarget s target :=
+    physicalTarget s to3 to2 (fun h => (Bool.and_eq_true_iff.mp h).1) (fun h =>
+      (Bool.and_eq_true_iff.mp h).1)
+  have dest : InterruptTarget entry target := by
+    unfold InterruptTarget at *
+    exact ⟨route.1, by rw [se.1]; exact route.2.1, fun is2 => by
+      have eq := hAH.el2Enabled_congr entry s se.1.symm (by rwa [se.1])
+      exact eq.symm.trans (route.2.2 is2)⟩
+  have low : _get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) = 0#1 → target ≠ EL3 := by
+    intro h
+    have h3 : to3 = false := by
+      simp only [to3, h, show ((0#1 : BitVec 1) == 1#1) = false from rfl, Bool.and_false]
+    show (if to3 then EL3 else if to2 then EL2 else EL1) ≠ EL3
+    simp only [h3, Bool.false_eq_true, ite_false]
+    split <;> decide
+  refine ⟨entry, target, rec, hKind, se, dest, low, ?_⟩
+  intro next
+  have query3 : HaveEL EL3 s = .ok (haveEL s.regs EL3) s := IsaWitness.Std.Regime.haveEL_run EL3 s
+  have rP : readReg Register.PSTATE s = .ok s.regs.PSTATE s := rfl
+  have rE : readReg Register.PSTATE entry = .ok s.regs.PSTATE entry := by rw [← se.1]; rfl
+  have rS : readReg Register.SCR_EL3 s = .ok (Register.SCR_EL3.get s.regs) s := rfl
+  have rH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u := by rw [← us.1]; rfl
+  have eq2 : (EL0 == EL2) = false := rfl
+  have ne3 : (EL0 != EL3) = true := rfl
+  have assertOk (msg : String) : (ArmFull.assert true msg : SailM Unit) entry = .ok () entry := rfl
+  unfold target to3 to2
+  cases is3 : haveEL s.regs EL3 <;> cases is2 : (el2Enabled s).1 <;>
+    by_cases tge : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
+    by_cases route2 : (_get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
+    by_cases route3 : (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) == 1#1) = true <;>
+    simp only [physicalIRQRoute, bind, EStateM.bind, query3, is3, is2, en, tge, route2, route3, rP,
+      rE, rS, rH,
+      pc, hRec, el0, eq2, ne3, beq_self_eq_true, ite_true, ite_false, pure_apply,
+      Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.or_true,
+        Bool.or_false,
+      assertOk] <;> rfl
+
+/-- **Route-quiet taken poll is a physical IRQ.** Under `TGE = 1 ∨ AMO = IMO = FMO = 0` at an EL0
+user state, a poll that takes an interrupt takes a physical IRQ at vector offset `0x80`; with
+`SCR_EL3.IRQ = 0` its target is not EL3. -/
+public theorem takePending_irq_of_route (s : IsaWitness.Std.State) (req : InterruptReq)
+    (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
+    (entryConfig : EntryLivenessConfig s.regs)
+    (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (hEdscr : (Register._EDSCR.get s.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6)))
+    (hroute : _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) = 1#1 ∨
+      (_get_HCR_EL2_Type_AMO (Register.HCR_EL2.get s.regs) = 0#1 ∧
+        _get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) = 0#1 ∧
+        _get_HCR_EL2_Type_FMO (Register.HCR_EL2.get s.regs) = 0#1))
+    {t : IsaWitness.Std.State}
+    (hr : TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t) :
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), rec.exceptype = .Exception_IRQ ∧
+      (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧ t.regs.PSTATE.EL = el ∧
+      Iesb.Receipt { Iesb.entrySub with spe := Iesb.entrySub.spe ++ [.bBitVec_64 .HCR_EL2] }
+        el rec s.regs._PC 0x80 s t ∧
+      (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) = 0#1 → el ≠ 3#2) := by
+  have noRme : featureAt s.regs .FEAT_RME = false := entryConfig.2.2.2.2.1
+  obtain ⟨action, before, arm, same, result⟩ :=
+    guardedInterruptHookNF s req user0 noNmi noTme
+  have user := userCtx_congr' user0 same.1
+  have halted : haltedAt before.regs = false := same.1 ▸ haltedAt_of_off' off0
+  have ns : featureAt before.regs .FEAT_RME = false := same.1 ▸ noRme
+  have tme : featureAt before.regs .FEAT_TME = false := same.1 ▸ noTme
+  have beforeCfg : EntryLivenessConfig before.regs := same.1 ▸ entryConfig
+  have beforeQuiet := catchQuiet_of_off' s before off0 same
+  have plainCtx {entry : State} {el : BitVec 2} (frame : Drive.Same before entry)
+      (target : InterruptTarget entry el) : Iesb.EntryCtx el entry := by
+    rcases target with ⟨higher, available, enabled⟩
+    exact exceptionEntry_ctx_of_available' entry entry (same_refl' entry)
+      (userCtx_congr' user frame.1) (frame.1 ▸ halted) (frame.1 ▸ ns) (frame.1 ▸ tme)
+      el higher available enabled
+  have plainQuiet {entry : State} (frame : Drive.Same before entry) : CatchQuiet entry := by
+    unfold CatchQuiet at *; simpa only [frame.1] using beforeQuiet
+  cases arm with
+  | quiet =>
+    rw [result] at hr; cases hr
+  | physicalIrq =>
+    obtain ⟨entry, el, rec, hKind, frame, target, low, route⟩ :=
+      physicalIRQCutL before user.el0 user.noAArch32Above.2.2
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    obtain ⟨t', hTaken, hElT, hRec, -⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_IRQ false el rec 0x80 (.inl rfl)
+        beforeCfg user.el0 same result route (plainCtx frame target) (plainQuiet frame)
+        (by rw [hSameE.1]; exact hEdscr)
+    rw [hTaken] at hr; cases hr
+    exact ⟨el, rec, hKind, el_cases' el target.1, hElT,
+      receipt_transport_same el target.1 rec s.regs._PC 0x80 s entry t user0.aarch64 hSameE hRec,
+      fun h => low (by rw [same.1]; exact h)⟩
+  | virtualIrq enabled =>
+    exfalso
+    rcases hroute with h | ⟨-, h, -⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+  | virtualFiq enabled =>
+    exfalso
+    rcases hroute with h | ⟨-, -, h⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+  | virtualSError enabled =>
+    exfalso
+    rcases hroute with h | ⟨h, -, -⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+
+end IsaWitness.ModelIface.Arch.S3Interrupt
+end
