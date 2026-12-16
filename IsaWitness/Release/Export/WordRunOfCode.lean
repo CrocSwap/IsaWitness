@@ -19,8 +19,8 @@ the card's `CodeAt (abiView u)` via `codeAtPC_of_codeAt`), the per-pc cycle-star
 
 Register and configuration facts at `u` (`ifetchAcc`, `InScope`, `MemPremises`, PC alignment) and
 the fetch PA bound are hypotheses: S3Rebuild R1 supplies them from the cycle frame. The bound
-`hpa` (fetch PA + 4 < 2^56) is a named OPEN until S3Rebuild R3 lands `okLeaf_pa_lt_oa` (an ok walk
-leaf has `pa < 2^c.oaBits`), which derives it from `c.oaBits < 56`. `CodeAtPC` asks the code bytes
+`hpa` (fetch PA + 4 < 2^56) follows from the configuration's `c.oaBits < 56` (`hpa_of_oa`, via
+`okLeaf_pa_lt_oa`: an ok walk leaf has `pa < 2^c.oaBits`). `CodeAtPC` asks the code bytes
 to be EL0-readable as well as executable: execute-only code pages are out of scope. `_full` asks
 `FEAT_LS64 = false`, a chip feature for the card's ledger (with `FEAT_LSE2`, `FEAT_MTE2`).
 -/
@@ -60,6 +60,72 @@ theorem notMMIO_of_fetchByte {u : State} {x : BitVec 64} {c : Cfg} {p : Nat}
   cases hm : isMMIO p
   · rfl
   · simp [hm, need] at hb
+
+/-- A walk leaf passed the output-address-size check for its output address. -/
+theorem walkFrom_ok_oa (c : Cfg) (m : PhysMem) (va : BitVec 64) :
+    ∀ (fuel level base : Nat) (t : TablePerms) (l a : Nat) (d : BitVec 64) (t' : TablePerms),
+      (c.walkFrom m va fuel level base t).2 = .ok (l, a, d, t') →
+        c.oaOutOfRange (c.outputAddr l (c.leafBase l d.toNat) d.toNat va) = false
+  | 0, level, base, t, l, a, d, t', h => by simp only [Cfg.walkFrom, reduceCtorEq] at h
+  | fuel + 1, level, base, t, l, a, d, t', h => by
+    simp only [Cfg.walkFrom] at h
+    split at h
+    · simp only [reduceCtorEq] at h
+    · revert h
+      generalize readDesc m c.ee (c.descAddr level base va) = d0
+      intro h
+      by_cases e1 : (!d0.toNat.testBit 0) = true
+      · simp only [e1, ↓reduceIte, reduceCtorEq] at h
+      · by_cases e2 : (d0.toNat.testBit 1 && level != 3) = true
+        · simp only [e1, e2, ↓reduceIte, Bool.false_eq_true] at h
+          exact walkFrom_ok_oa c m va fuel _ _ _ l a d t' h
+        · simp only [e1, e2, ↓reduceIte, Bool.false_eq_true] at h
+          by_cases e3 : (d0.toNat.testBit 1 || c.blockOK level) = true
+          · simp only [e3, ↓reduceIte] at h
+            split at h
+            · simp only [reduceCtorEq] at h
+            split at h
+            · simp only [reduceCtorEq] at h
+            split at h
+            · simp only [reduceCtorEq] at h
+            rename_i hoor
+            split at h <;> simp only [reduceCtorEq, Except.ok.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, -, rfl, -⟩ := h
+            simpa using hoor
+          · simp only [e3, ↓reduceIte, Bool.false_eq_true, reduceCtorEq] at h
+
+/-- **`okLeaf_pa_lt_oa`.** A successful EL0 fetch translation's PA is below `2 ^ c.oaBits`
+(when `c.oaBits < 56`, the walk's output-address-size check is live). -/
+theorem okLeaf_pa_lt_oa (c : Cfg) (m : PhysMem) (va : BitVec 64) {pa : Nat}
+    {up : Option LeafUpdate} (hoa : c.oaBits < 56)
+    (h : okResult (translate c m fetchAccess va) = some (pa, up)) : pa < 2 ^ c.oaBits := by
+  unfold translate at h
+  split at h
+  · simp [okResult] at h
+  rcases hw : c.walkFrom m va 4 c.startLevel c.tableBase0 {} with
+      ⟨reads, _ | ⟨level, a, d, t⟩⟩ <;> simp only [hw] at h
+  · simp [okResult] at h
+  have hno := walkFrom_ok_oa c m va 4 c.startLevel c.tableBase0 {} level a d t (by rw [hw])
+  have hpa : pa = c.outputAddr level (c.leafBase level d.toNat) d.toNat va := by
+    cases hx : (c.el0Perms t d.toNat).x <;>
+      cases hdev : (c.attrs fetchAccess d.toNat).device <;>
+      cases hha : c.ha <;> cases hb : d.toNat.testBit 10 <;>
+      simp_all [okResult, fetchAccess]
+  subst hpa
+  unfold Cfg.oaOutOfRange at hno
+  simp only [hoa, decide_true, Bool.true_and, bne_eq_false_iff_eq] at hno
+  rw [Nat.shiftRight_eq_div_pow] at hno
+  exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos _)).mp hno
+
+/-- R4's fetch PA bound `hpa` from the configuration's output address size. -/
+theorem hpa_of_oa {c : Cfg} {u : State} (hoa : c.oaBits < 56) :
+    ∀ pa up, okResult (translate c (memOf u) fetchAccess u.regs._PC) = some (pa, up) →
+      pa + 4 < 2 ^ 56 := by
+  intro pa up h
+  have h1 := okLeaf_pa_lt_oa c (memOf u) u.regs._PC hoa h
+  have h2 : 2 ^ c.oaBits ≤ 2 ^ 55 := Nat.pow_le_pow_right (by decide) (by omega)
+  have h3 : (2 : Nat) ^ 56 = 2 * 2 ^ 55 := by rw [Nat.pow_succ, Nat.mul_comm]
+  omega
 
 section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
