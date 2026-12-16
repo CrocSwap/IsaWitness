@@ -20,10 +20,22 @@ Read from the OLD tip (a candidate cannot change the rules it is judged by):
                          prefixes); a path no row matches falls back to its creator lane.
 SHA256SUMS, SIGNED-REFSET.tsv and the owners table must exist at OLD; otherwise every update is refused.
 
+  tools/isaw-approvals.tsv  (Doug option (a), boss 19:03Z) commit<TAB>file<TAB>old_sha256<TAB>new_sha256<TAB>doug<TAB>reason
+                         one row per signed file a commit may change: the exact commit (40 hex), the signed
+                         path, the file's sha256 before and after (new `-` = deleted), the Doug D-number that
+                         approved it (D<digits>), and a reason. Boss appends a row only after Doug's explicit
+                         yes. Rows are read at OLD, so an approval lands before the change it approves.
+
 Rules on OLD..NEW:
   R0  NEW is a descendant of OLD (no history rewrite), and main is not deleted.
   R1  every file that exists at OLD and is modified, retyped or deleted (renames count as deletions):
-      - a signed file: refused;
+      - a signed file: refused, unless APPROVED: a row of OLD's approvals table names it with a commit C
+        in OLD..NEW such that the file's sha256 is old_sha256 at OLD and at C's first parent and is
+        new_sha256 at C and at NEW (deleted at both, for `-`); and the same land updates the manifests:
+        every signed manifest naming the file (a SHA256SUMS, PINNED.txt for pinned/, the REFSET row)
+        names it with new_sha256 at NEW (or no longer names it, for `-`). check-signed still runs;
+      - tools/isaw-approvals.tsv: append-only. Modified only by a pure tail append whose new rows are
+        well formed, by commits of boss or the integrator only; deleted, retyped or rewritten: refused;
       - else a pure tail append (OLD's bytes are a prefix of NEW's, D1486): allowed;
       - else every author of a commit in OLD..NEW that changed the file (each non-merge commit touching
         it, and each merge whose version of the file differs from every parent's) must be an owner:
@@ -49,6 +61,9 @@ ZERO = "0" * 40
 REF = "refs/heads/main"
 INTEGRATOR = "launch-1"
 SUMS_T, REFSET_T, OWNERS_T = "docs/statements/SHA256SUMS", "docs/statements/SIGNED-REFSET.tsv", "tools/isaw-owners.tsv"
+APPROVALS_T = "tools/isaw-approvals.tsv"
+APPROVALS_HDR = "commit\tfile\told_sha256\tnew_sha256\tdoug\treason"
+APPROVERS = {"boss", "launch-1"}   # lanes whose commits may append approval rows
 TOKEN_RE = re.compile(r"\b(sorry|sorryAx|admit|axiom|opaque|implemented_by|extern|native_decide|unsafe)\b")
 CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)|[^\\'\n])'")
 IDENT_CH = re.compile(r"[\w'.!?\u0080-\uffff]")
@@ -116,6 +131,110 @@ def signed_set(repo, rev):
         if ln.strip() and not ln.startswith("#"):
             out.add(ln.split("\t")[0].strip())
     return out
+
+
+def blob_sha(repo, rev, path):
+    """sha256 of path's bytes at rev, or None when path does not exist there."""
+    import hashlib
+    r = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"], capture_output=True)
+    return hashlib.sha256(r.stdout).hexdigest() if r.returncode == 0 else None
+
+
+def manifest_names(repo, rev):
+    """{signed path: sha256} as the manifests at rev name them: every SHA256SUMS outside pinned/ (a named
+    X.lean is the committed X.lean.txt), PINNED.txt's pinned/<path>.txt, and SIGNED-REFSET.tsv's rows."""
+    out = {}
+    for man in git(repo, "ls-tree", "-r", "--name-only", rev, "--", STMT).splitlines():
+        if man.endswith("/SHA256SUMS") and not man.startswith(STMT + "pinned/"):
+            d = man[: -len("SHA256SUMS")]
+            for ln in git(repo, "show", f"{rev}:{man}").splitlines():
+                parts = ln.split(None, 1)
+                if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+                    name = d + parts[1].strip().lstrip("*")
+                    out[name + ".txt" if name.endswith(".lean") else name] = parts[0]
+    for path, col in ((PINNED, None), (REFSET_T, None)):
+        try:
+            txt = git(repo, "show", f"{rev}:{path}")
+        except RuntimeError:
+            continue
+        for ln in txt.splitlines():
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            if path == PINNED:
+                parts = ln.split()
+                if len(parts) >= 3 and re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+                    out[f"{STMT}pinned/{parts[2]}.txt"] = parts[0]
+            else:
+                c = ln.split("\t")
+                if len(c) >= 2 and re.fullmatch(r"[0-9a-f]{64}", c[1].strip()):
+                    out[c[0].strip()] = c[1].strip()
+    return out
+
+
+APPROVAL_ROW = re.compile(r"[0-9a-f]{40}\t[^\t]+\t[0-9a-f]{64}\t([0-9a-f]{64}|-)\tD\d+\t\S.*")
+
+
+def read_approvals(repo, rev):
+    """Rows of the approvals table at rev ([] when absent). A malformed table approves nothing."""
+    try:
+        txt = git(repo, "show", f"{rev}:{APPROVALS_T}")
+    except RuntimeError:
+        return []
+    lines = txt.splitlines()
+    if not lines or lines[0] != APPROVALS_HDR:
+        raise ValueError(f"{APPROVALS_T}: first line must be the header {APPROVALS_HDR!r}")
+    rows = []
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        if not APPROVAL_ROW.fullmatch(ln):
+            raise ValueError(f"{APPROVALS_T}: bad row {ln!r}")
+        rows.append(ln.split("\t"))
+    return rows
+
+
+def approved(repo, old, new, path, rows, names_old, names_new):
+    """'' when a row of the approvals table admits OLD..NEW's change of the signed path, else the reason."""
+    cand = [r for r in rows if r[1] == path]
+    if not cand:
+        return "no row in " + APPROVALS_T
+    s_old, s_new = blob_sha(repo, old, path), blob_sha(repo, new, path)
+    why = []
+    for c, _, o_sha, n_sha, dnum, _ in cand:
+        n_want = None if n_sha == "-" else n_sha
+        inside = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", c, new]).returncode == 0 and \
+            subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", c, old]).returncode != 0
+        if not inside:
+            why.append(f"{dnum}: commit {c[:11]} is not in {old[:11]}..{new[:11]}"); continue
+        parent = subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify", f"{c}^1"],
+                                capture_output=True, text=True).stdout.strip()
+        if s_old != o_sha or (parent and blob_sha(repo, parent, path) != o_sha):
+            why.append(f"{dnum}: old sha256 differs"); continue
+        if s_new != n_want or blob_sha(repo, c, path) != n_want:
+            why.append(f"{dnum}: new sha256 differs (the change is not exactly {c[:11]}'s approved content)"); continue
+        if path in names_old and names_new.get(path) != n_want:
+            why.append(f"{dnum}: the same land does not update the signed manifest entry for it to the new sha256"); continue
+        return ""
+    return "; ".join(why)
+
+
+def approvals_edit(repo, old, new, st):
+    """R1 for the approvals table itself: append-only, well-formed rows, by boss or the integrator."""
+    if st[0] != "M":
+        return [f"R1: {APPROVALS_T}: {'deleted' if st[0] == 'D' else 'retyped'} (append-only)"]
+    ob = git(repo, "cat-file", "blob", f"{old}:{APPROVALS_T}", text=False)
+    nb = git(repo, "cat-file", "blob", f"{new}:{APPROVALS_T}", text=False)
+    v = []
+    if not nb.startswith(ob) or (ob and not ob.endswith(b"\n")):
+        v.append(f"R1: {APPROVALS_T}: rewritten (append-only: rows may only be added at the end)")
+    else:
+        for ln in nb[len(ob):].decode("utf-8", "replace").splitlines():
+            if ln.strip() and not APPROVAL_ROW.fullmatch(ln):
+                v.append(f"R1: {APPROVALS_T}: appended row is malformed: {ln[:120]!r}")
+    authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", APPROVALS_T).splitlines() if a}
+    if authors - APPROVERS:
+        v.append(f"R1: {APPROVALS_T}: appended by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
+    return v
 
 
 def check_signed(repo, old, new):
@@ -226,12 +345,35 @@ def admit(repo, old, new):
     changes = git(repo, "diff", "--name-status", "--no-renames", "-z", old, new).split("\0")
     pairs = list(zip(changes[0::2], changes[1::2]))
     creators = {}
+    try:
+        rows = read_approvals(repo, old)
+    except ValueError as e:
+        rows = []
+        v.append(f"R1: {e} (at {old[:11]}: no change of a signed file is approved)")
+    names = None
     for st, path in pairs:
+        if path == APPROVALS_T:
+            if st[0] in "MDT":
+                v += approvals_edit(repo, old, new, st)
+            else:   # created: header and rows checked as an append to an empty table
+                nb = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines()
+                if not nb or nb[0] != APPROVALS_HDR:
+                    v.append(f"R1: {APPROVALS_T}: created without the header {APPROVALS_HDR!r}")
+                v += [f"R1: {APPROVALS_T}: row is malformed: {ln[:120]!r}" for ln in nb[1:] if ln.strip() and not APPROVAL_ROW.fullmatch(ln)]
+                authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", path).splitlines() if a}
+                if authors - APPROVERS:
+                    v.append(f"R1: {APPROVALS_T}: created by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
+            continue
         if st[0] in "MDT":
             if path in signed:
-                v.append(f"R1: {path}: signed file {'deleted' if st[0] == 'D' else 'modified'}")
-                continue
-            if st[0] == "M":
+                if names is None:
+                    names = (manifest_names(repo, old), manifest_names(repo, new))
+                why = approved(repo, old, new, path, rows, *names)
+                if why:
+                    v.append(f"R1: {path}: signed file {'deleted' if st[0] == 'D' else 'modified'} ({why})")
+                # no owner check for a signed file (the approval decides), but an added .lean line still
+                # faces R2 below: Doug approves a sha, not a token-free text (burn-3 MED 19:30Z)
+            elif st[0] == "M":
                 ob = git(repo, "cat-file", "blob", f"{old}:{path}", text=False)
                 nb = git(repo, "cat-file", "blob", f"{new}:{path}", text=False)
                 if nb.startswith(ob):
