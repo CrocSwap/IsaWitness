@@ -26,6 +26,9 @@ Named premises, all hypotheses (none is an axiom):
 * `hready : ReadyPub` (UserReady is decided by public registers);
 * public: `FeatureImpl`, PC, the system access controls (`LdstKit.sysReads`, SP included) and the
   base register `Rn`.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

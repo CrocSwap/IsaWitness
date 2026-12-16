@@ -22,6 +22,9 @@ Named premises, all hypotheses (none is an axiom):
 * `hundef`: two-run fact for value draws (`UndefPair`);
 * `hvl`: no `vlow` location is public (writes then never partially overwrite a public location).
 The label is kept: the output policy is the input policy.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

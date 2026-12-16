@@ -13,6 +13,9 @@ public import IsaWitness.Release.Export.FormsStepDataProcImm
 branch rules in `TwoRunBranchGcs`, so ALU and branch steps chain in any order. The output policy
 drops the written footprint (`Rd`, and NZCV for the flag-setting forms). Decoder level, not the
 cycle. Premises: `hready` (`ReadyPub`, discharged by `readyPub`), `FeatureImpl` and PC public.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

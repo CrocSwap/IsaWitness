@@ -17,6 +17,9 @@ premise `hprof : ProfilePair gradeEraseValue ⟨pub, pubMem, ProfInv⟩` (the pr
 Discharge path and estimate for `ProfilePair`: see `Forms.TwoRun.BranchProfile`. For
 configurations without SPE and BRBE, `TwoRunBranchGcs` gives the same rules with no premise.
 The level is the decoder (`__DecodeA64` on one encoding), not the cycle (D1634).
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

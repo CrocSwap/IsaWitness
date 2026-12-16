@@ -12,6 +12,9 @@ locations B reads; it contains no general-purpose register (`witnessPubB_no_gpr`
 and every memory byte outside `pubMem`, may hold a secret. `b_twoRunBr_witness` is the full Grades
 contract for B at that policy with no hypothesis left. `ReadyPub` is discharged for every form by
 `Forms.TwoRun.readyPub`.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

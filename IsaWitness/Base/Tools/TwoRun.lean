@@ -229,4 +229,8 @@ theorem pair_raise {L Le L' : Lab} {e e' : State → exception}
     (.error (Sail.Error.User (e' s')) s')
   exact ⟨by rw [he s s' hs], SameObs.nil rfl rfl, hl s s' hs⟩
 
+/-- Every `Low` relation makes the oracle public (`CC-TR-UNKNOWN`): the claim condition is built
+into the two-run rules, never discharged by them. -/
+theorem oraclePublic (L : Lab) : OraclePublic L := fun _ _ h => ⟨h.choice, h.occ⟩
+
 end IsaWitness.Std.TwoRun

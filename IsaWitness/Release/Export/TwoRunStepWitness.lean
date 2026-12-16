@@ -16,6 +16,9 @@ ADD, ADDS, SUB, SUBS, every encoding and every PC there is a state that is `User
 and satisfies `GcsInv` (hence `BrInv`), from which `__DecodeA64` returns `.ok`.
 The state is `wState`: EL0 AArch64, the inventory's ready configuration with SPE, BRBE and GCS not
 implemented (the configuration premise the invariant names).
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

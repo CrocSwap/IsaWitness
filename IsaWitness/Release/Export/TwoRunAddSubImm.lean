@@ -15,6 +15,9 @@ carrier, from any public register set `pub` that contains the feature field and 
 public byte set. The output policy makes the written footprint secret (`Lab.drop`); the
 observation (`gradeCycleObs`) is equal whatever the secret registers and bytes hold. Scope: the
 normal retirement; the invariant is "no pending branch-target fault" (`NoBti`).
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

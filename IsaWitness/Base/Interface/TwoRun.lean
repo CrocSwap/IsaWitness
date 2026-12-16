@@ -28,7 +28,8 @@ structure Lab where
   pubMem : Nat → Prop
   inv : Regs → Prop := fun _ => True
 
-/-- Low equivalence under `L`. The draw state is always public: the runs draw the same values. -/
+/-- Low equivalence under `L`. The draw state is always public: the runs draw the same values
+(claim condition `CC-TR-UNKNOWN`, `OraclePublic`). -/
 structure Low (L : Lab) (s s' : State) : Prop where
   regs : Agree L.pub s.regs s'.regs
   choice : s.choiceState = s'.choiceState
@@ -104,5 +105,17 @@ def MemWritePair (er : Event → Event) (L L' : Lab) : Prop :=
   ∀ (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (v v' : BitVec (n * 8)),
     PairM er L L L' (fun _ _ => True) (Call.mem (Mem.Call.write va n acc v)).run
       (Call.mem (Mem.Call.write va n acc v')).run
+
+/-- CLAIM CONDITION `CC-TR-UNKNOWN` (a modeling assumption of every two-run rule; it cannot be
+proved inside the model, and it is not an axiom): UNKNOWN and IMPLEMENTATION DEFINED values the
+hardware chooses are chosen independently of secret data. In the model those values are oracle
+draws from the choice state, and `Low` makes the choice state and its counters PUBLIC (equal in
+both runs), so both runs draw the same values. Architecturally an UNKNOWN value must not reveal
+data inaccessible at the current exception level, but within EL0 a choice could still correlate
+with an EL0 secret; a claim built on these rules holds only where that does not happen.
+`OraclePublic L` states the assumption as it enters the rules; `Std.TwoRun.oraclePublic` shows that
+every `Low` relation builds it in. -/
+def OraclePublic (L : Lab) : Prop :=
+  ∀ s s' : State, Low L s s' → s.choiceState = s'.choiceState ∧ s.choiceOcc = s'.choiceOcc
 
 end IsaWitness.Std.TwoRun

@@ -19,6 +19,9 @@ Premises (hypotheses): `hR` (every location the form reads is public: the flags 
 tested register for CB*/TB*, PC, the feature and branch-control registers), `hready`
 (`ReadyPub`: UserReady is decided by the public registers), `FeatureImpl` and PC public, and no
 public `vlow` location (`hvl`; public SIMD low halves are out of scope).
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

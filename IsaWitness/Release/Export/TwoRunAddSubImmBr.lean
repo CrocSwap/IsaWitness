@@ -14,6 +14,9 @@ public import IsaWitness.Release.Export.FormsStepDataProcImm
 steps chain in either order. The output policy drops the written footprint (`Rd`, and NZCV for the
 flag-setting forms). The level is the decoder (`__DecodeA64` on one encoding), not the cycle.
 Premises: `hready` (`ReadyPub`), `FeatureImpl` and PC public.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section

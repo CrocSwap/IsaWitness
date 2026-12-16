@@ -18,6 +18,9 @@ pop of RET are unreachable. BL writes the public return address to X30; RET read
 a public register. The level is the decoder (`__DecodeA64` on one encoding), not the cycle.
 Premises: `hR` (reads public), `hready` (`ReadyPub`, discharged by `readyPub`), `FeatureImpl` and
 PC public, no public `vlow` location.
+
+Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`): UNKNOWN values are chosen
+independently of secret data (both runs draw from the same public choice state).
 -/
 
 public section
