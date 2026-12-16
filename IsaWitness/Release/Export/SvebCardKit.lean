@@ -20,6 +20,8 @@ Generic machinery for straight-line EL0 function cards (D1743: no program names)
   `normAddr_id`).
 * Value lemmas: `awc64` (`AddWithCarry` is `x + y + c`), `logical_wr`, `addSub_wr`, `lsr63`,
   `pairRegs_gpr`, `writeX64_gpr`, `rd64_of`, `gpr_of_endAgree`, `gpr_of_projRegs`.
+* Re-exports for cards (`kit_*`): `hfw_of_fetch`, `hend_of`, the case-shape lemmas and the
+  per-kind program equations, so a card cites only this module.
 * Straight-line runs: `InLine`, `LineI`, `lineRank`, `stepSafe_line`, `line_entryToReturn`
   (`stepSafe_line` composed with `stepSplitG` and `entryToReturnG`).
 -/
@@ -614,5 +616,87 @@ theorem line_entryToReturn (step : State → State → Prop) (base ret : BitVec 
   · exact absurd ⟨k, hk, hret ▸ hpk⟩ hout
   · exact hf
 
+
+
+/-! ## Re-exports for cards (G2: a card cites only card-interface modules) -/
+
+/-- `hfw_of_fetch`, re-exported for cards. -/
+theorem kit_hfw_of_fetch {s sF0 : State} {w : BitVec 32}
+    (hf : __FetchInstr s.regs._PC s = .ok (.__A64, w) sF0) :
+    ∀ w' sF, __FetchInstr s.regs._PC s = .ok (.__A64, w') sF → w' = w :=
+  hfw_of_fetch hf
+
+section KitHend
+variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+  [IsaWitness.Cycle.Proof.S3V2Top.Leaves] [IsaWitness.ModelIface.ModelFacts.ForArch]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts]
+  [IsaWitness.ModelIface.Step.UserEndFrame.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
+
+/-- `hend_of`, re-exported for cards. -/
+theorem kit_hend_of {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitnesses}
+    {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor} {w : BitVec 32}
+    (H : S3HypFullG canon inv s c acc) (hcs : CfgScope s) (hWR : WitnessedRetry inv s c acc)
+    (hRS : S3RunScope real @LandScopeQ357S inv s)
+    (hrun : (__TopLevel (real := real) () : SailM Unit) s = .ok () t) :
+    ∀ (sX sExec sMid : State) (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
+      ExecForm real inv w sX sExec d cs → (∃ sF drawn, ReachExec s sF sX drawn w) →
+      (cs.prog real d.fields).run sExec = .ok () sMid →
+      ∀ l : Loc, (∀ y ∈ InstrFrame.endFp, y.overlaps l = false) → Agree [l] sMid.regs t.regs :=
+  hend_of H hcs hWR hRS hrun
+
+end KitHend
+
+/-- `btiCases_shape`, re-exported for cards. -/
+theorem kit_btiCases_shape {F : Type} (E : IsaWitness.Forms.Impl.BtiStep.ExecSpec F) (see : Int)
+    (ks : List Nat) (x : F) (sites : List Nat) (Wr : Regs → Regs) (fp : Footprint)
+    (he : E.prog x = regProg sites Wr fp) (real : Type) [SailReal real] :
+    ∀ c ∈ IsaWitness.Forms.Impl.BtiStep.cases E see ks,
+      RegShape see ks sites Wr fp (c.prog real x) :=
+  btiCases_shape E see ks x sites Wr fp he real
+
+/-- `guardedCases_shape`, re-exported for cards. -/
+theorem kit_guardedCases_shape {F : Type} (E : IsaWitness.Forms.Impl.BtiStep.ExecSpec F)
+    (reject : F → Bool) (see : Int) (ks : List Nat) (x : F) (hr : reject x = false)
+    (sites : List Nat) (Wr : Regs → Regs) (fp : Footprint)
+    (he : E.prog x = regProg sites Wr fp) (real : Type) [SailReal real] :
+    ∀ c ∈ IsaWitness.Forms.Impl.GuardedBtiStep.cases E reject see ks,
+      RegShape see ks sites Wr fp (c.prog real x) :=
+  guardedCases_shape E reject see ks x hr sites Wr fp he real
+
+/-- `logical_prog`, re-exported for cards. -/
+theorem kit_logical_prog {F : Type} (op : LogicalOp) (invert flags : Bool)
+    (operands : F → IsaWitness.Forms.Impl.Forms.LogicalShift.Operands) (x : F)
+    (hbad : IsaWitness.Forms.Impl.Forms.LogicalShift.bad (operands x) = false) :
+    (IsaWitness.Forms.Impl.Forms.LogicalShift.execSpec op invert flags operands).prog x =
+      regProg [3957]
+        (IsaWitness.Forms.Impl.Forms.LogicalShift.writeResult op invert flags (operands x))
+        (IsaWitness.Forms.Impl.Forms.LogicalShift.footprint flags (operands x)) :=
+  logical_prog op invert flags operands x hbad
+
+/-- `addSub_prog`, re-exported for cards. -/
+theorem kit_addSub_prog (S op : Bool) (x : IsaWitness.Forms.Impl.Forms.AddSubShift.Fields)
+    (hbad : IsaWitness.Forms.Impl.Forms.AddSubShift.bad x = false) :
+    (IsaWitness.Forms.Impl.Forms.AddSubShift.execSpec S op).prog x =
+      regProg [3918, 3919, 3920] (IsaWitness.Forms.Impl.Forms.AddSubShift.writeResult S op x)
+        (IsaWitness.Forms.Impl.Forms.AddSubShift.resultFootprint S x) :=
+  addSub_prog S op x hbad
+
+/-- `bitfield_prog`, re-exported for cards. -/
+theorem kit_bitfield_prog (extend inzero : Bool)
+    (x : IsaWitness.Forms.Impl.Forms.MaskImmediate.Fields)
+    (hw : IsaWitness.Forms.Impl.Forms.Bitfield.wrongFields x = false)
+    (hm : (IsaWitness.Forms.Impl.Forms.Bitfield.masks x).isSome = true) :
+    (IsaWitness.Forms.Impl.Forms.Bitfield.execSpec extend inzero).prog x =
+      regProg []
+        (IsaWitness.Forms.Impl.Forms.Bitfield.writeResult extend inzero x
+          ((IsaWitness.Forms.Impl.Forms.Bitfield.masks x).get hm).1
+          ((IsaWitness.Forms.Impl.Forms.Bitfield.masks x).get hm).2)
+        (IsaWitness.Forms.Impl.Forms.Bitfield.footprint x) :=
+  bitfield_prog extend inzero x hw hm
 
 end IsaWitness.Release.Export.SvebM1b
