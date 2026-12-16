@@ -60,11 +60,11 @@ private theorem stepCtl : IsaWitness.Std.ArchFacts.translationControlLocs.all
 
 end Ctl
 
-private theorem ctl_regsK (l : Loc) (hl : l ∈ IsaWitness.Std.ArchFacts.translationControlLocs) :
+theorem ctl_regsK (l : Loc) (hl : l ∈ IsaWitness.Std.ArchFacts.translationControlLocs) :
     l.copy stC.regs regsK = regsK :=
   ctlFrame (Loc.gpr 1) gprCtl regsK stC.regs (by simp [Loc.copy, regsK]) l hl
 
-private theorem ctl_fetch (l : Loc) (hl : l ∈ IsaWitness.Std.ArchFacts.translationControlLocs) :
+theorem ctl_fetch (l : Loc) (hl : l ∈ IsaWitness.Std.ArchFacts.translationControlLocs) :
     l.copy stC.regs (fetchInstrRegs regsK none) = fetchInstrRegs regsK none := by
   have h1 := ctl_regsK l hl
   have h2 := ctlFrame (Loc.field .BTypeCompatible) btcCtl
