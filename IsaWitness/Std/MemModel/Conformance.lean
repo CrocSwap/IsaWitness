@@ -32,8 +32,10 @@ public import IsaWitness.Std.MemModel.SinglePE
   observations, and its other reads agree with the trace's memory (`Side`).
   `Side`'s scope: instruction fetches and translation-table walks are not events of
   the cat port, so no consistency axiom constrains them. `Side` therefore excludes
-  self- or cross-modifying code without the `IC` + `ISB` protocol, and stale-TLB or
-  walk-incoherence effects. With `Cat.Consistent` and `ReadLogged`, it gives
+  self- or cross-modifying code without the `IC` + `ISB` protocol, stale-TLB or
+  walk-incoherence effects, and concurrent DMA / IOMMU masters (per D1629, these
+  premises are chip-agnostic here and discharged at L2 for GB10). With
+  `Cat.Consistent` and `ReadLogged`, it gives
   `UserCycleSCRun` (`Bridge.topLevel_userCycleSCRun`): the Sail cycle from `s0`
   with the trace's memory is the hardware's run (result and final state up to the
   memory replay) and logs the trace's log.
