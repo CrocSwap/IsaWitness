@@ -62,7 +62,7 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.Translate.Proof
 
 /-- **Aligned single store with its registers** (`StoreGPRAligned`'s hypotheses): `Mem_set__2`
-succeeds, keeps every register, and memory is the plan fold. -/
+succeeds, keeps every register, memory is the plan fold, and the plan's PAs are distinct. -/
 theorem storeAligned_regs (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat)
     (hi : Bool) (v : BitVec (n * 8)) (c : Cfg) (plan : List (Nat × Option LeafUpdate))
     (I : InScope s va acc c) (A : StoreAcc acc) (M : MemPremises s)
@@ -77,8 +77,8 @@ theorem storeAligned_regs (s : State) (va : BitVec 64) (acc : AccessDescriptor) 
     ∃ s', Mem_set__2 va n acc false hi v s = .ok () s' ∧ s'.regs = s.regs ∧
       s'.mem = (plan.zipIdx).foldl (fun m (p, i) =>
         let m := applyUpdate c.ee m p.2
-        m.insert p.1 ((BitVec.cast (by omega) v : BitVec (8 * n)).extractLsb' (8 * i) 8)) s.mem
-        := by
+        m.insert p.1 ((BitVec.cast (by omega) v : BitVec (8 * n)).extractLsb' (8 * i) 8)) s.mem ∧
+      ∀ i < plan.length, ∀ k < plan.length, plan[i]!.1 = plan[k]!.1 → i = k := by
   obtain ⟨s', hok, -, -, -, hmem, -⟩ :=
     storeGPRAligned_holds s va acc n hi v c plan I A M hn hal hq hplan hmmio hwrapP hdesc hle hv
   have hacc : accessOf acc true = { fetch := false, read := false, write := true, aligned := true }
@@ -133,6 +133,15 @@ theorem storeAligned_regs (s : State) (va : BitVec 64) (acc : AccessDescriptor) 
   injection hrun with _ hs
   subst hs
   obtain ⟨alt, -, pa, a, g, p, -, hregs, -⟩ := post
-  exact ⟨s', hok, hregs, hmem⟩
+  have g : ∀ i < n, plan[i]!.1 = pa0 + i := fun i hi => by
+    have h := hget i hi
+    simp only [List.getD_eq_getElem?_getD] at h
+    simp only [List.getElem!_eq_getElem?_getD]
+    exact congrArg Prod.fst h
+  refine ⟨s', hok, hregs, hmem, fun i hi k hk e => ?_⟩
+  rw [hlen] at hi hk
+  have := g i hi
+  have := g k hk
+  omega
 
 end IsaWitness.Std.Mem.Store
