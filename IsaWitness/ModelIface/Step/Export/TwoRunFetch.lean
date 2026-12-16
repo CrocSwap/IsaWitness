@@ -6,6 +6,8 @@ public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TranslateQueries2
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1Loops
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1Translate
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Translate
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.WeakPair
 
 /-!
 # [X] `ModelIface.Step.Export.TwoRunFetch`: A64 EL0 `__FetchInstr` two-run pairing (D1678 b1)
