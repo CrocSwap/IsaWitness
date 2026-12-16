@@ -4,15 +4,15 @@ public import IsaWitness.Forms.TwoRun.RunOk
 public import IsaWitness.Forms.TwoRun.BranchGcs
 public import IsaWitness.Forms.Branch.Data
 public import IsaWitness.Forms.TwoRun.Ready
-public import IsaWitness.ModelIface.Core.P.Model.BtiStep
+public import IsaWitness.Forms.TwoRun.ReadyState
 
 /-!
 # `Forms.TwoRun.Witness`: a concrete state satisfying the branch rules' precondition (D1634)
 
-`wState`: the inventory's ready state (`Std.BtiStep.readyState false`: EL0, AArch64, every
-non-AArch32 feature implemented except BTI) with SPE, BRBE and GCS cleared. It is `UserReady` for every form
-whose decode latch admits the initial `SEE` (`wState_ready`) and satisfies `GcsInv`
-(`wState_gcsInv`). With `run_ok`, this gives the step non-vacuity witness in Release.
+`wState`: the inventory's ready state (`BtiStep.readyState false`: EL0, AArch64, every
+non-AArch32 feature implemented except BTI) with SPE, BRBE and GCS cleared. It is `UserReady`
+for every form whose decode latch admits the initial `SEE` (`wState_ready`) and satisfies
+`GcsInv` (`wState_gcsInv`). With `run_ok` this gives the step non-vacuity witness in Release.
 -/
 
 public section
@@ -30,22 +30,22 @@ open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 
 /-- The ready feature vector with SPE, BRBE and GCS cleared. -/
 @[expose] noncomputable def wFeat : Vector Bool 259 :=
-  Vector.ofFn fun i => if i.val ∈ offIdx then false else (Std.BtiStep.featVec false)[i]
+  Vector.ofFn fun i => if i.val ∈ offIdx then false else (Impl.BtiStep.featVec false)[i]
 
 /-- The witness state. -/
 @[expose] noncomputable def wState : State :=
-  { Std.BtiStep.readyState false with
-    regs := { (Std.BtiStep.readyState false).regs with FeatureImpl := wFeat } }
+  { Impl.BtiStep.readyState false with
+    regs := { (Impl.BtiStep.readyState false).regs with FeatureImpl := wFeat } }
 
 theorem wState_feat (F : Feature) (h : Sail.Int.toNatChecked (num_of_Feature F) ∉ offIdx) :
-    featureAt wState.regs F = featureAt (Std.BtiStep.readyState false).regs F := by
+    featureAt wState.regs F = featureAt (Impl.BtiStep.readyState false).regs F := by
   show wFeat[Sail.Int.toNatChecked (num_of_Feature F)]! =
-    (Std.BtiStep.featVec false)[Sail.Int.toNatChecked (num_of_Feature F)]!
+    (Impl.BtiStep.featVec false)[Sail.Int.toNatChecked (num_of_Feature F)]!
   by_cases hn : Sail.Int.toNatChecked (num_of_Feature F) < 259
-  · rw [getElem!_pos wFeat _ hn, getElem!_pos (Std.BtiStep.featVec false) _ hn]
+  · rw [getElem!_pos wFeat _ hn, getElem!_pos (Impl.BtiStep.featVec false) _ hn]
     simp only [wFeat, Vector.getElem_ofFn, h, ite_false]
     rfl
-  · rw [getElem!_neg wFeat _ hn, getElem!_neg (Std.BtiStep.featVec false) _ hn]
+  · rw [getElem!_neg wFeat _ hn, getElem!_neg (Impl.BtiStep.featVec false) _ hn]
 
 theorem wState_off (F : Feature) (h : Sail.Int.toNatChecked (num_of_Feature F) ∈ offIdx) :
     featureAt wState.regs F = false := by
@@ -112,7 +112,7 @@ theorem ready_feat (f : Form) (s0 : State) (v : Vector Bool 259) (h : UserReady 
 set_option maxRecDepth 8192 in
 theorem wState_ready (f : Form) (hidx : -1 < f.seeIndex) (hfl : f.seeFloor = none) :
     UserReady f wState :=
-  ready_feat f _ wFeat (Std.BtiStep.readyState_ready f hidx hfl false) wState_feat
+  ready_feat f _ wFeat (ReadyState.readyState_ready f hidx hfl false) wState_feat
     (wState_off _ (by decide))
 
 section quietOk
