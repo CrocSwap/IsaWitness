@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.TwoRun.RetOffLtb
 public import IsaWitness.Release.TwoRun.CycleForm
+public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 
 /-!
 # `Release.TwoRun.RetOffR`: satisfiable cycle decode rules for RET (vacuity fix)
@@ -11,10 +12,9 @@ after the decode (`hok`), where the decode has set `SEE := RET.form.seeIndex`. S
 `SEE < seeIndex`, only an empty `sinv` meets both: those rules are sound but unusable. Here, as in
 `CycleDecAluShiftR` (tworun), the start label is `⟨L, I ∧ R⟩`, where `R` gives `UserReady` and
 need not survive the decode, the end label is `⟨L, I⟩`, and `hnoerr` (the word's decode does not
-fail from a start state) moves errors to the start label. The lift is carried here
-(`decodeExecute_spair_of_sruleReady`, the same statement as tworun's
-`decodeExecute_spair_of_srule_R`) so this module does not wait on `CycleDecAluShiftR`.
-Not a CT0 claim.
+fail from a start state) moves errors to the start label. `decodeExecute_spair_of_sruleReady`
+and `SPairAt.relabelNoErr` are aliases of tworun's `decodeExecute_spair_of_srule_R` and
+`SPairAt.reErr` (`CycleDecAluShiftR`). Non-vacuity: `RetOffRWitness`. Not a CT0 claim.
 -/
 
 public section
@@ -34,13 +34,8 @@ variable {er : Event → Event} {real : Type} [SailReal real]
 theorem SPairAt.relabelNoErr {ε α β : Type} {Se Se₁ S' : SLab} {V : α → β → Prop}
     {m : EStateM ε State α} {m' : EStateM ε State β} {s s' : State}
     (h : SPairAt er Se S' V m m' s s') (hno : ∀ e t, m s = .error e t → False) :
-    SPairAt er Se₁ S' V m m' s s' := by
-  unfold SPairAt at *
-  cases h₁ : m s with
-  | ok a t => cases h₂ : m' s' with
-    | ok b t' => rw [h₁, h₂] at h; exact h
-    | error e t' => rw [h₁, h₂] at h; exact h.elim
-  | error e t => exact (hno e t h₁).elim
+    SPairAt er Se₁ S' V m m' s s' :=
+  SPairAt.reErr h hno
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 
@@ -60,14 +55,7 @@ theorem decodeExecute_spair_of_sruleReady {L : Lab} {I R : State → Prop} {S' :
     SPairM er ⟨L, fun s => I s ∧ R s⟩ ⟨L, fun s => I s ∧ R s⟩ S' Eq
       (__DecodeExecute (real := real) .__A64 (encode x))
       (__DecodeExecute (real := real) .__A64 (encode x)) :=
-  have hbody : SPairM er ⟨L, fun s => I s ∧ R s⟩ ⟨L, fun s => I s ∧ R s⟩ S' Eq
-      (decodeBody (real := real) (encode x)) (decodeBody (real := real) (encode x)) :=
-    decodeBody_spair (encode x) hpc fun s s' hs =>
-      SPairAt.relabelNoErr (hrule _ s s' (hready s hs.2.1.1 hs.2.1.2)
-        (hready s' hs.2.2.1 hs.2.2.2) ⟨hs.1, hs.2.1.1, hs.2.2.1⟩)
-        (fun e t h => hnoerr _ s e t hs.2.1.1 hs.2.1.2 h)
-  decodeExecute_spair' (encode x) (SLab.Le.refl _) (fun s h => hhalt s h.1)
-    (fun s h => hhalt s h.1) hbody hbody
+  decodeExecute_spair_of_srule_R encode x hpc hready hhalt hnoerr hrule
 
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 variable [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg.Facts]
