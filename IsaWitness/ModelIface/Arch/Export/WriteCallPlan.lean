@@ -1,0 +1,68 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.L6StorePlan
+public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.FlatDefs
+public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreAlignedRegs
+public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
+
+@[expose] public noncomputable section
+/-! (card-kit lane L3, Doug D1999; reviewer-3 W2) An aligned plain GPR store call under
+`WriteReady` succeeds, keeps every register, and writes the plan's bytes (with the plan's
+descriptor updates). -/
+open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
+namespace IsaWitness.Std.Mem.Store
+variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+include hMF
+variable [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+variable [hTranslateInternalL2TopAddr :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+variable [hTranslateInternalL2TopFull :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+variable [hTranslateInternalL2TopFrame :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+variable [hTranslateInternalWpDet :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+variable [hTranslateInternalL2Loop :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+variable [hTranslateInternalL2Pre :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+variable [hTranslateInternalL2AFDB :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+variable [hTranslateInternalL2Igp :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+variable [hTranslateInternalL2S1Top :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+variable [hTranslateInternalL2Tail :
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+variable [hFetchFetchTransport :
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+variable [hFetchFetchControl :
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+variable [hFetchFetchWord :
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+
+/-- **The aligned store call** (`Mem.Call.write`, non-pair): under `WriteReady`, with a GPR plain
+(non-ordered) access and `va` aligned to `n`, the call succeeds, keeps every register, and memory is
+the plan fold (the bytes of `w`, little-endian, after each entry's descriptor update). -/
+theorem writeCallPlan {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    (hW : IsaWitness.Std.Leak.WriteReady s va acc n false false)
+    (hgpr : acc.acctype = AccessType.AccessType_GPR)
+    (hplain : (acc.acqsc || acc.acqpc || acc.relsc) = false) (hal : isAligned va n = true)
+    (w : BitVec (n * 8)) :
+    ∃ (t : State) (C : Cfg) (plan : List (Nat × Option LeafUpdate)),
+      (Mem.Call.write va n acc w).run s = .ok () t ∧ t.regs = s.regs ∧
+      InScope s va acc C ∧ ArchExport.Mem.Store.writePlan s va n = some plan ∧
+      t.mem = plan.zipIdx.foldl (fun m (p, i) =>
+        (applyUpdate C.ee m p.2).insert p.1
+          ((w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i) 8)) s.mem := by
+  obtain ⟨C, plan, I, A, M, size, -, -, planEq, planOk, little, -, -, -⟩ := hW
+  obtain ⟨hmmio, hwrapP, hdesc⟩ := planOk
+  have hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false
+      := by rw [hgpr]; rfl
+  obtain ⟨t, hok, hregs, hmem⟩ := storeAligned_regs s va acc n false w C plan I
+    (storeAcc_of_data ⟨A.data, A.write, A.read, A.plain⟩ hplain) M size hal
+    (inQuantity16_of_aligned size hal) planEq hmmio hwrapP hdesc little hv
+  refine ⟨t, C, plan, ?_, hregs, I, planEq, hmem⟩
+  simpa only [Mem.Call.run, Mem_set, Sail.BitVec.castWidth_eq] using hok
+
+end IsaWitness.Std.Mem.Store
