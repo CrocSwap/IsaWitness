@@ -5,15 +5,22 @@ public section
 /-!
 # B3: the observed run is a Sail run (`UserCycleSCRun`, derived)
 
-The hardware's ISA fidelity is a deployment premise, stated in observable form (reviewer-2):
-`HwISA p x` says the hardware ran the Sail program `p` from SOME state `s` whose run logged
-`x.log`, whose explicit read bytes (replayed from `s.mem`) are the observations `x.obs`, and
-whose other reads (instruction fetches, unclassified kinds) read the bytes `x.mem` has there, all
-read bytes being present in both memories (`Side`). It does not say which memory `s` had.
+The hardware's ISA fidelity is a deployment premise (PREMISE PENDING DOUG; a named hypothesis of
+the theorems below, no axiom), stated in observable form (reviewer-2): `HwISA p x s0 m'` says the
+hardware ran the Sail program `p` from its initial architectural state `s0` (registers etc.) with
+SOME memory `m'`, the run logging `x.log`, its explicit read bytes (replayed from `m'`) being the
+observations `x.obs`, and its other reads reading the bytes `x.mem` has there, all read bytes
+being present in both memories (`Side`). It does not assume `m' = x.mem`.
+
+`Side`'s scope (reviewer-2 MED-2): instruction fetches and translation-table walks are not events
+of the cat port, so no consistency axiom constrains them; `Side` assumes they read the trace's
+memory. That excludes self- or cross-modifying code without the IC + ISB protocol, and stale-TLB
+or walk-incoherence effects.
 
 `userCycleSCRun`: from `HwISA`, a `Cat.Consistent` execution realizing `x` (B3c:
-`obs_eq_replay`) and `ReadLogged p`, the Sail run of `p` from `x.mem` itself logs `x.log`: the
-observed run is the sequential Sail run from the trace's memory (`UserCycleSCRun`).
+`obs_eq_replay`) and `ReadLogged p`, the Sail run of `p` from `s0` with the trace's memory is
+that run: the same result and final state up to the memory replay, and it logs `x.log`
+(`UserCycleSCRun`, the full run equality; reviewer-2 MED-1).
 
 OPEN (oracle form, raised with Doug): "the hardware, answering each read with its observation,
 executes exactly Sail's run" needs a read-oracle (or value-carrying log) semantics of the model,
@@ -49,15 +56,18 @@ present in both, and other reads (instruction fetches, unclassified kinds) read 
         else ∀ i, i < n → m1.get? (pa + i) = m2.get? (pa + i)
       | _ => True) ∧ Side cls (applyEvent m1 e) (applyEvent m2 e) es
 
-/-- **HwISA** (deployment premise): the hardware ran `p` from some state `s` that logged `x.log`,
-whose explicit read bytes are the observations, and whose other reads agree with `x.mem`. -/
-@[expose] def HwISA {α : Type} (p : M α) (x : HwTrace) : Prop :=
-  ∃ s : St, newEvents s (p s) = x.log ∧
-    (bytesOfLog armCls x.log s.mem 0 0).map rv = obsList x ∧ Side armCls s.mem x.mem x.log
+/-- **HwISA** (deployment premise, pending Doug): the hardware ran `p` from its initial state `s0`
+with memory `m'`, logging `x.log`, its explicit read bytes being the observations, and its other
+reads agreeing with `x.mem` (`Side`; scope in the module doc). -/
+@[expose] def HwISA {α : Type} (p : M α) (x : HwTrace) (s0 : St) (m' : Mem) : Prop :=
+  newEvents {s0 with mem := m'} (p {s0 with mem := m'}) = x.log ∧
+    (bytesOfLog armCls x.log m' 0 0).map rv = obsList x ∧ Side armCls m' x.mem x.log
 
-/-- **UserCycleSCRun**: the Sail run of `p` from the trace's memory logs the trace's log. -/
-@[expose] def UserCycleSCRun {α : Type} (p : M α) (x : HwTrace) : Prop :=
-  ∃ s : St, s.mem = x.mem ∧ newEvents s (p s) = x.log
+/-- **UserCycleSCRun**: the Sail run of `p` from `s0` with the trace's memory is the hardware's
+run (same result and final state, memory replayed from `x.mem`), and it logs the trace's log. -/
+@[expose] def UserCycleSCRun {α : Type} (p : M α) (x : HwTrace) (s0 : St) (m' : Mem) : Prop :=
+  p {s0 with mem := x.mem} = withMem (replayWrites x.log x.mem) (p {s0 with mem := m'}) ∧
+    newEvents {s0 with mem := x.mem} (p {s0 with mem := x.mem}) = x.log
 
 theorem rv_reads (m : Mem) (pa n : Nat) (k : Explicit_access_kind) (acc inst : Nat) :
     (bytesOfAccess false (readList m pa n) k acc inst).map rv =
@@ -159,19 +169,25 @@ theorem rv_eq_obs (v : Variant) (x : HwTrace) (ex : CandidateExec (BEv x.bs))
     simp only [Fin.getElem_fin] at this
     simp [hr, this]
 
-/-- **The observed run is a Sail run.** Under `HwISA p x`, a `Cat.Consistent` execution realizing
-`x`, and `ReadLogged p`, the Sail run of `p` from `x.mem` logs `x.log`. -/
+/-- **The observed run is a Sail run.** Under `HwISA p x s0 m'`, a `Cat.Consistent` execution
+realizing `x`, and `ReadLogged p`, the Sail run of `p` from `s0` with `x.mem` is the hardware's
+run (`UserCycleSCRun`). -/
 theorem userCycleSCRun {α : Type} (p : M α) (hp : ReadLogged p) (v : Variant) (x : HwTrace)
     (ex : CandidateExec (BEv x.bs)) (hR : RealizesTrace x ex) (hc : Cat.Consistent v ex)
     (hcov : ∀ e ∈ x.log, Covered armCls e) (hrange : ∀ e ∈ x.log, InRange e)
-    (hisa : HwISA p x) : UserCycleSCRun p x := by
-  obtain ⟨s, hlog, hobs, hside⟩ := hisa
+    (s0 : St) (m' : Mem) (hisa : HwISA p x s0 m') : UserCycleSCRun p x s0 m' := by
+  obtain ⟨hlog, hobs, hside⟩ := hisa
+  let s : St := {s0 with mem := m'}
   have hagree : ReadsAgree s.mem x.mem (newEvents s (p s)) := by
     rw [hlog]
-    exact readsAgree_of_rv armCls x.log s.mem x.mem 0 0
+    exact readsAgree_of_rv armCls x.log m' x.mem 0 0
       (hobs.trans (rv_eq_obs v x ex hR hc hcov hrange).symm) hside
-  refine ⟨{s with mem := x.mem}, rfl, ?_⟩
-  rw [hp.2 s x.mem hagree]
+  have hrun := hp.2 s x.mem hagree
+  rw [hlog] at hrun
+  have hs : ({s with mem := x.mem} : St) = {s0 with mem := x.mem} := rfl
+  rw [hs] at hrun
+  refine ⟨hrun, ?_⟩
+  rw [hrun]
   unfold newEvents
   rw [finSt_withMem]
   exact hlog

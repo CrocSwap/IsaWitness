@@ -31,16 +31,18 @@ theorem topLevel_memReify {real : Type} [Sail.SailReal real] (x : Unit) :
     MemReify (ArmFull.Functions.__TopLevel (real := real) x) :=
   (topLevel_readLogged (real := real) x).1
 
-/-- **B3c for one cycle.** Under the deployment premise `HwISA` (the hardware ran the cycle from
-some state whose explicit reads gave its observations), a `Cat.Consistent` execution realizing the
-hardware run `t` gives `UserCycleSCRun`: the sequential Sail cycle from `t`'s memory logs `t`'s
-log. -/
+/-- **B3c for one cycle.** Under the deployment premise `HwISA` (pending Doug: the hardware ran the
+cycle from its initial state `s0` with some memory `m'` whose explicit reads gave its
+observations), a `Cat.Consistent` execution realizing the hardware run `t` gives
+`UserCycleSCRun`: the sequential Sail cycle from `s0` with `t`'s memory is the hardware's run
+(result and final state up to the memory replay) and logs `t`'s log. -/
 theorem topLevel_userCycleSCRun {real : Type} [Sail.SailReal real] (v : Variant) (t : HwTrace)
     (ex : CandidateExec (Thread.BEv t.bs)) (hR : RealizesTrace t ex) (hc : Cat.Consistent v ex)
     (hcov : ∀ e ∈ t.log, Thread.Covered Thread.armCls e)
     (hrange : ∀ e ∈ t.log, Thread.InRange e)
-    (hisa : HwISA (ArmFull.Functions.__TopLevel (real := real) ()) t) :
-    UserCycleSCRun (ArmFull.Functions.__TopLevel (real := real) ()) t :=
-  userCycleSCRun _ (topLevel_readLogged ()) v t ex hR hc hcov hrange hisa
+    (s0 : IsaWitness.Std.Kit.Closure.St) (m' : Mem)
+    (hisa : HwISA (ArmFull.Functions.__TopLevel (real := real) ()) t s0 m') :
+    UserCycleSCRun (ArmFull.Functions.__TopLevel (real := real) ()) t s0 m' :=
+  userCycleSCRun _ (topLevel_readLogged ()) v t ex hR hc hcov hrange s0 m' hisa
 
 end IsaWitness.Std.MemModel.Bridge

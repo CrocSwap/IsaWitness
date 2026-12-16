@@ -30,9 +30,13 @@ real memory only if no other agent writes those bytes during the run.
   returns there, `Thread.read_after`). Uses the internal axioms `coRW` and `coWM` of
   `Cat.Consistent` directly.
 * `userCycleSCRun` (`Bridge.ExecRun`; `topLevel_userCycleSCRun` in `Export.Core`): with the
-  deployment premise `HwISA` (the hardware ran the cycle from some state whose explicit reads
-  gave its observations, other reads agreeing with the trace's memory) and `ReadLogged`, the Sail
-  run from the trace's memory logs the trace's log (`UserCycleSCRun`, derived, not assumed).
+  deployment premise `HwISA` (PENDING DOUG; a hypothesis, no axiom: the hardware ran the cycle
+  from its initial state `s0` with some memory whose explicit reads gave its observations, other
+  reads agreeing with the trace's memory, `Side`) and `ReadLogged`, the Sail run from `s0` with
+  the trace's memory is the hardware's run (result and final state up to the memory replay) and
+  logs the trace's log (`UserCycleSCRun`, derived). `Side`'s scope: instruction fetches and
+  translation-table walks are not cat events; it excludes self- or cross-modifying code without
+  IC + ISB, and stale-TLB or walk-incoherence effects.
 
 * C2 interface (`Bridge.ExecIface`, launch-1's `Conformance.HwTrace`): `toIface`;
   `realizesV2_bridge` (every `RealizesTraceV2` execution of `toIface x` is a bridge realization);
