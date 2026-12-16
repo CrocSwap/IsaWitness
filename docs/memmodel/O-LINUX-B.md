@@ -27,22 +27,43 @@ named, the pieces, the dependencies and the risks.
     asTrace R : HwTrace := ⟨runLog R, R.init, obs of the cycles in order, True⟩
     memAt R i : Mem := replayWrites (runLog ⟨R.init, R.steps.take i⟩) R.init
 
-`asTrace R` is single-agent by construction, because kernel and environment writes are placed in
-the log as blocks between cycles. That placement IS the atomicity being named (below).
+`asTrace R` is the LINEARIZED single-thread view: kernel and environment writes appear as the
+thread's own writes between cycles. It is a proof device, NOT what C2 is stated over.
 
-The generic C2 premise at run level goes in launch-1's interface (Conformance), stated over the
-`HwTrace` the bridge produces:
+**Revised after reviewer-2's MED-1.** C2 over `asTrace R` would already say that memory evolves
+exactly by the linearized blocks, so it would contain (b), (c) and the chaining, and "proving"
+the chaining from it would prove nothing. Its evidence would not fit either: the litmus7 campaign
+measures real multi-agent executions, not a serialization in which another CPU's writes are the
+user thread's own po-earlier writes. So the premises are split:
 
+    -- C2 at run level, over the user thread's OWN events (thread 0) plus the external writes
+    -- as events of other agents (thread ≠ 0), i.e. what the hardware execution really is
     ConformsRunV2 C ExecutesRun := ∀ R, ExecutesRun R →
-      ∃ ex, RealizesTraceV2 C.variant (toIface (asTrace R)) ex ∧ Cat.Consistent C.variant ex
+      ∃ ex, RealizesRunV2 C.variant R ex ∧ Cat.Consistent C.variant ex
 
-It replaces the per-trace `LinuxTraceStepAtomicityObligation`, whose per-cycle shape cannot carry
-`SeqAArch64Memory` (reviewer-2, `O-LINUX.md`).
+    -- (b)+(c): every external write sits at a cycle boundary, stated in the execution's own
+    -- relations: there is k(w) (the boundary of the atomic step that carries w) such that
+    --   co: w is co-after the user's writes to its byte in cycles < k(w), and co-before those
+    --       in cycles ≥ k(w);
+    --   rf/fr: no user read in a cycle < k(w) reads from w or a co-successor of w, and no user
+    --       read in a cycle ≥ k(w) reads from a co-predecessor of w
+    BlocksAtBoundaries R ex : Prop
+
+`RealizesRunV2` is `RealizesTraceV2` for a carrier with the user's byte events (tid 0) and the
+blocks' byte writes (tid of their agent). It goes in launch-1's interface and replaces the
+per-trace `LinuxTraceStepAtomicityObligation`, whose per-cycle shape cannot carry
+`SeqAArch64Memory` (`O-LINUX.md`).
 
 ## Theorems (proved)
 
+    -- B-lin: the real execution and the block premise give a consistent linearized execution
+    theorem linearize : RealizesRunV2 v R ex → Cat.Consistent v ex → BlocksAtBoundaries R ex →
+        ∃ ex', RealizesTrace (asTrace R) ex' ∧ (coRW and coWM of ex')
+    -- (the user's own coherence comes from Consistent via coRW/coWM/co_total, as in B3c;
+    --  the external writes' positions come from BlocksAtBoundaries)
+
     -- B-chain: each cycle observes the sequential memory at its position
-    theorem obs_chain : RealizesTrace (asTrace R) ex → Cat.Consistent v ex →
+    theorem obs_chain : RealizesTrace (asTrace R) ex → (coRW and coWM of ex) →
         Covered/InRange (runLog R) → R.steps[i]? = some (.cycle log obs) →
         (bytesOfLog armCls log (memAt R i) 0 0).map rv = obs
 
@@ -60,16 +81,17 @@ It replaces the per-trace `LinuxTraceStepAtomicityObligation`, whose per-cycle s
         Covered/InRange → ∀ R, ExecutesRun R → (∀ i, cycle-step i is RunSC at memAt R i)
 
 Proved here: SCRun's memory threading (`b.pre.mem = a.post.mem`) across cycles and atomic steps,
-and that each cycle's reads see the sequential memory. Neither needs a new premise; both come from
-C2 at run level.
+and that each cycle's reads see the sequential memory. They follow from the multi-agent C2 (the
+user's own coherence) plus `BlocksAtBoundaries` (where the external writes sit). Only the latter
+is named; the user-side coherence across cycles is proved, which is what B buys over A.
 
 ## What stays named, and its evidence class
 
 | Named part | Statement | Evidence class |
 |---|---|---|
-| (b) kernel events | An exception entry up to the next `ERET` acts on user memory as ONE block of byte writes, placed between two user cycles (it is `HwStep.atomic .kernel`) | **source**: the user thread is suspended for the whole step (the SeqAArch64 row's evidence (2): `entry-common.c` el0_svc/el0_da, `fault.c`, signal frame). EL1 is outside the EL0 cat port under every option. |
-| (c) environment writes | vvar/time page, rseq fields, AF/DBM and re-homing act as blocks of one aligned 8-byte word (or one content-preserving or zeroing step), placed between two user cycles | **source + measurement**: kernel seqlock writes with `smp_wmb`, vDSO reads with `dmb ishld`, probes 5a/5b; Arm ARM single-copy atomicity of aligned 64-bit accesses. A multi-word seqlock read whose order relies on the barrier protocol is named here, not proved (proving it is option C). |
-| C2 at run level | `ConformsRunV2`: the run, linearized as above, is `Cat.Consistent` | **measurement**: hardware litmus campaign (`GB10-C2-LEDGER.md`: `litmus7` 7.59 on GB10, 374 tests, 512M executions, 0 forbidden), plus the cat port's 106/106 agreement with `herd7` (`VALIDATION-V2/M3.md`, port fidelity, not hardware). It is a stronger claim than per-cycle C2, because it spans cycles. |
+| (b) kernel events | An exception entry up to the next `ERET` acts on user memory as ONE block of byte writes at a cycle boundary (`BlocksAtBoundaries` for agent `kernel`) | **source**: the user thread is suspended for the whole step (the SeqAArch64 row's evidence (2): `entry-common.c` el0_svc/el0_da, `fault.c`, signal frame). EL1 is outside the EL0 cat port under every option. |
+| (c) environment writes | vvar/time page, rseq fields, AF/DBM and re-homing act as blocks of one aligned 8-byte word (or one content-preserving or zeroing step) at a cycle boundary (`BlocksAtBoundaries` for agent `env`) | **source + measurement**: kernel seqlock writes with `smp_wmb`, vDSO reads with `dmb ishld`, probes 5a/5b; Arm ARM single-copy atomicity of aligned 64-bit accesses. A multi-word seqlock read whose order relies on the barrier protocol is named here, not proved (proving it is option C). |
+| C2 at run level | `ConformsRunV2`: the real multi-agent execution (user events + external writes as other agents' events) is `Cat.Consistent` | **measurement**: hardware litmus campaign (`GB10-C2-LEDGER.md`: `litmus7` 7.59 on GB10, 374 tests, 512M executions, 0 forbidden), plus the cat port's 106/106 agreement with `herd7` (`VALIDATION-V2/M3.md`, port fidelity, not hardware). It is a stronger claim than per-cycle C2, because it spans cycles. |
 | `HwISA` + `Side` | as in D1684 | as in D1684 |
 
 ## Pieces (≤60 min each; IsaWitness)
@@ -77,10 +99,12 @@ C2 at run level.
 | # | Piece | Est. | Owner |
 |---|---|---|---|
 | B1 | `HwStep`, `HwRunTrace`, `runLog`, `asTrace`, `memAt`; prefix lemmas from `bytesOfLog_append` | 45 min | l6-prove (Bridge) |
-| B2 | `ConformsRunV2`; retire or deprecate the per-trace O-Linux slot | 30 min | launch-1 (Interface), coordinated |
-| B3 | `obs_chain`: B3c on `runLog`, restricted to cycle `i` (`Fin` offsets of a concatenation) | 60 min | l6-prove |
-| B4 | `run_userCycleSCRun` + Release `seqAArch64_memory_of_run` | 45 min | l6-prove |
-| | **Total** | **~3 h, 4 pieces** | reviewer-2 reviews B1, B3, B4 |
+| B2 | `RealizesRunV2`, `ConformsRunV2` (multi-agent carrier), `BlocksAtBoundaries`; retire the per-trace O-Linux slot | 45 min | launch-1 (Interface), coordinated |
+| B3 | `linearize` (part 1): the carrier map to `asTrace R`; `rf`/`co` transport | 60 min | l6-prove |
+| B4 | `linearize` (part 2): `coRW`/`coWM` of the linearized execution from `Consistent` + `BlocksAtBoundaries` | 60 min | l6-prove |
+| B5 | `obs_chain`: B3c on `runLog`, restricted to cycle `i` (`Fin` offsets of a concatenation) | 60 min | l6-prove |
+| B6 | `run_userCycleSCRun` + Release `seqAArch64_memory_of_run` | 45 min | l6-prove |
+| | **Total** | **~4.5 h, 6 pieces** | reviewer-2 reviews B2–B6 |
 
 The OSWitness side (SCRun / SeqRunK from this) is in `TRUST-LINK-COST.md`.
 
@@ -92,7 +116,7 @@ The OSWitness side (SCRun / SeqRunK from this) is in `TRUST-LINK-COST.md`.
   named parts (b) and (c) are checked against on the OSWitness side.
 
 ## Risks
-1. **B3 index arithmetic.** Restricting `obs_eq_replay` to one cycle's slice of a concatenated
+1. **B5 index arithmetic.** Restricting `obs_eq_replay` to one cycle's slice of a concatenated
    `bs` is the only real new proof. If `Fin` offsets fight back it splits into two pieces
    (+45 min). Mitigation: the existing `bReplay_take` / `bytesOfLog_append`.
 2. **The `inst` counter.** `bytesOfLog` threads an instruction counter (`inst`), so cycle `i`'s
@@ -102,6 +126,9 @@ The OSWitness side (SCRun / SeqRunK from this) is in `TRUST-LINK-COST.md`.
    (MP, CoRR, CoWR, …), so the hardware campaign does exercise cross-instruction coherence, but
    only over litmus-sized windows; whole-program runs are an extrapolation. The ledger row must
    say so.
-4. **(c) linearization.** If any environment effect is NOT one block (for example, a multi-word
+4. **`linearize` is the new real proof (B3/B4).** The coherence argument across agents uses
+   `co_total_same_loc` and the cat coherence axioms (not `SinglePE`, which needs one thread).
+   If the AArch64 cat's `external` axiom is needed for some case, it may add a piece.
+5. **(c) linearization.** If any environment effect is NOT one block (for example, a multi-word
    AF/DBM update interleaved with user reads), option B's named premise is false for it, and
    that effect needs option C.
