@@ -23,9 +23,10 @@ address is the same (configuration, walk result, read/write PA), from the proved
 `ArchFacts.TranslationStable` (taken as the parameter `hTS`; it is
 `IsaWitness.Export.C2.translationStable`). `tablesPublic_low`: the class condition transfers
 across low pairs. So the PA, fault and hardware update of a load at a public address agree; what
-remains OPEN in `MemReadPair` (stated, until discharged, for an arbitrary policy; its discharge
-will take `memReadLocs ⊆ pub` and `TablesPublic` as hypotheses, reviewer-2 M9) is that the
-model's read of that PA (and its access-flag update, events and draws) is two-run related, the C2 obligation (3-5 h, deferred).
+remains OPEN in `MemReadPair` (stated, until discharged, for an arbitrary policy; its discharge will
+take `memReadLocs ⊆ pub` and `TablesPublic` as hypotheses, reviewer-2 M9) is that the model's read
+of that PA (and its access-flag update, events and draws) is two-run related, the C2 obligation (3-5
+h, deferred).
 
 Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`) applies, as to every two-run rule.
 -/
