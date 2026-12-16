@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.LtbIrqWitness
+public import IsaWitness.Release.Export.LtbIrqBase
 public import IsaWitness.Release.Export.L6SveObserver
 public import IsaWitness.ModelIface.Step.Export.InterruptCfg
 import IsaWitness.Release.Export.SveV1.Step
