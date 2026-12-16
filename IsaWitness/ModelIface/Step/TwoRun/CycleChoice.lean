@@ -639,3 +639,83 @@ theorem takePending_false_choice_agree (req : InterruptReq) {s₁ s₂ t₁ t₂
   exact ⟨hcs', hocc'⟩
 
 end IsaWitness.ModelIface.Step.TwoRun
+
+/-! ## `pmuShape ev` (lane ct-m3, CT0 O6)
+
+`PMUEvent ev` without the `FEAT_PMUv3_ICNTR` instruction-counter tail, any event; the reads-frame
+copy of `pmuInstSpec_choice_agree`. `PMUEvent INST_RETIRED` runs as it without
+`FEAT_PMUv3_ICNTR` (`ModelIface.Arch.PmuRetired`). -/
+
+namespace IsaWitness.ModelIface.Step.TwoRun
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
+open IsaWitness.Std.UserView.CycleReads
+open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+variable [IsaWitness.ModelIface.Step.StepFacts]
+
+local macro "q_step" : tactic =>
+  `(tactic| repeat' (first
+    | rl_heads queryClosed resolving (intros; subst_vars; rfl)
+    | (apply query_writeReg)
+    | (apply query_feature)
+    | exact query_getNumEventCounters
+    | ev_known_inst IsaWitness.Std.UserView.CycleReads.QueryAuto
+    | ev_known_inst IsaWitness.ModelIface.Step.TwoRun.QAuto
+    | rl_prims queryClosed resolving (intros; subst_vars; rfl)
+    | ev_unfold_head
+    | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
+
+/-- `PMUEvent ev` without the `FEAT_PMUv3_ICNTR` instruction-counter tail (the INST_SPEC shape
+of `pmuInstSpec_eq`, any event). -/
+@[expose] noncomputable def pmuShape (ev : BitVec 16) : SailM Unit := do
+  let _ ← (do
+    if ← readReg Register.SPESampleInFlight then SPEEvent ev
+    else pure () : SailM Unit)
+  let disabled ← (do
+    let pmcr ← readReg Register.PMCR_EL0
+    if _get_PMCR_EL0_Type_E pmcr == 0#1 then
+      let mdcr ← readReg Register.MDCR_EL2
+      pure (_get_MDCR_EL2_Type_HPME mdcr == 0#1)
+    else pure false : SailM Bool)
+  if disabled then pure () else
+    let counters ← GetNumEventCounters ()
+    if counters != 0 then
+      let mut u := ()
+      for i in [0:counters - 1:1]i do
+        let () := u
+        u ← PMUEvent__2 ev 1 i
+      pure u
+    else pure ()
+
+private theorem query_pmuShape (ev : BitVec 16) : RegisterQuery (pmuShape ev) := by
+  unfold pmuShape
+  q_step
+
+private theorem mid_pmuShape (ev : BitVec 16) : ActionRequires midLocs (pmuShape ev) := by
+  unfold pmuShape
+  refine midClosed.bind _ _ ?_ (fun _ => midClosed.bind _ _ ?_ (fun disabled =>
+    iteG midClosed _ _ _ (midClosed.pure _) ?_))
+  · exact midClosed.bind _ _ mid_read_speInFlight (fun b =>
+      iteG midClosed _ _ _ (mid_speEvent _) (midClosed.pure _))
+  · exact midClosed.bind _ _ mid_read_pmcr (fun pmcr =>
+      iteG midClosed _ _ _
+        (midClosed.bind _ _ mid_read_mdcr (fun _ => midClosed.pure _))
+        (midClosed.pure _))
+  · refine midClosed.bind _ _ mid_getNumEventCounters (fun counters =>
+      iteG midClosed _ _ _ ?_ (midClosed.pure _))
+    repeat' (first
+      | rl_heads midClosed resolving (intros; subst_vars; rfl)
+      | exact mid_pmuEvent2 _ _ _
+      | rl_prims midClosed resolving (intros; subst_vars; rfl))
+
+/-- `pmuShape ev`: equal `choiceState` and `choiceOcc` from `Agree midLocs`. -/
+theorem pmuShape_choice_agree (ev : BitVec 16) {s₁ s₂ t₁ t₂ : State}
+    (hreg : Agree midLocs s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (h₁ : pmuShape ev s₁ = .ok () t₁) (h₂ : pmuShape ev s₂ = .ok () t₂) :
+    t₁.choiceState = t₂.choiceState ∧ t₁.choiceOcc = t₂.choiceOcc := by
+  obtain ⟨_, _, hcs', hocc'⟩ := choiceAgree_of_query_requires (query_pmuShape ev)
+    (mid_pmuShape ev) hreg hcs hocc h₁ h₂
+  exact ⟨hcs', hocc'⟩
+
+end IsaWitness.ModelIface.Step.TwoRun
