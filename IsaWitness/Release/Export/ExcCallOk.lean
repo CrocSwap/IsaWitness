@@ -11,6 +11,7 @@ public import IsaWitness.ModelIface.Arch.Export.S3TakeExcSveSme
 public import IsaWitness.ModelIface.Step.Export.L6SpAlign
 public import IsaWitness.ModelIface.Step.Export.L6SvcObserver
 public import IsaWitness.ModelIface.Core.Export.InstrFrameFacts
+public import IsaWitness.ModelIface.Step.Export.HalfA4
 /-!
 # Exception-shaped call kinds on the cycle's own paths (`ExcCallOk`, D1746 option 2b)
 
@@ -32,8 +33,8 @@ Kinds: `branchTargetException` (784 inventory forms; every form's BTI check), `s
 must bound (`LandScopeQ357S` is `True` on `.exc` calls), for a call-site scope giving the census's
 `PartTakenQ` (`Scall := S ∧ PartTakenQ`, `CycleKeepsUserSplit`).
 Rare kinds: `softwareBreakpoint` and `checkSupervisorTrap` (no trap: registers unchanged) for any
-scope; `systemAccessTrap` under `PartTakenQ`. Not covered: `callSupervisor` (its handoff needs
-`NonSecure`, outside `ExcCtx`) and `alignmentAbort`.
+scope; `systemAccessTrap` under `PartTakenQ`; `callSupervisor` (SVC) at a call site that is also
+Non-secure (`ExcCtx ∧ NonSecureCycle`). Not covered: `alignmentAbort`.
 -/
 public section
 namespace IsaWitness.Release.Export.ExcCallOk
@@ -99,6 +100,53 @@ theorem entryTakenAt {s t : State} {idx : Int} {el : BitVec 2} {rec : ExceptionR
       simp only [ps, entryPState, apply_ite ProcState.EL, ite_self]
     rw [level]; exact nz
 
+
+/-- `entryTakenAt` for any preferred return address and vector offset. -/
+theorem entryTakenAtRet {s t : State} {idx : Int} {el : BitVec 2} {rec : ExceptionRecord}
+    {ret : BitVec 64} {off : Int}
+    (step : Debug.Off s ∧ Debug.UserCtx s) (frame : ExecFrame s.regs)
+    (same : t.regs = Register.SEE.set idx s.regs)
+    (pos : el = EL1 ∨ (el = EL2 ∧ IsaWitness.Std.SimdAccess.el2At t.regs = true) ∨ el = EL3)
+    (el3 : el = EL3 → haveEL s.regs EL3 = true)
+    (kind : EntryLivenessKindExt rec.exceptype) (pa : rec.pavalid = false) :
+    ∃ u, AArch64_TakeException el rec ret off t =
+      .error (.User (.Error_ExceptionTaken ())) u ∧
+      u.regs.PSTATE.EL ≠ EL0 := by
+  haveI := stepSupplier
+  obtain ⟨user, halt, quiet, btt⟩ := userAtSee step same
+  have cfg : ExecFrame t.regs := by rw [same]; exact frame
+  have nz : el ≠ EL0 := by rcases pos with rfl | ⟨rfl, _⟩ | rfl <;> decide
+  have avail : haveEL t.regs el = true := by
+    rcases pos with rfl | ⟨rfl, h⟩ | rfl
+    · rfl
+    · exact availableEL2 h
+    · rw [same]; exact el3 rfl
+  have enabled : el = EL2 → (el2Enabled t).1 = true := by
+    rw [IsaWitness.Std.SimdAccess.el2EnabledSites t user.noAArch32Above user.aa64el0]
+    rcases pos with rfl | ⟨rfl, h⟩ | rfl
+    · intro h; cases h
+    · exact fun _ => h
+    · intro h; cases h
+  have ctx := Decode.bti_exceptionEntry_ctx_of_available t t ⟨rfl, rfl, rfl, rfl⟩ user
+    halt cfg.1.1.2.2.2.2.1 cfg.1.2.1 el nz avail enabled
+  have enc : t.regs.__ThisInstrEnc ≠ .__T16 := by
+    rw [show t.regs.__ThisInstrEnc = .__A64 from cfg.2]
+    intro h; cases h
+  have taken : ∃ u, AArch64_TakeException el rec ret off t =
+      .error (.User (.Error_ExceptionTaken ())) u := by
+    rcases kind with hk | hk
+    · exact IsaWitness.Std.Exception.takeException_el0_taken
+        el rec _ _ t ctx quiet user.el0 cfg.1.1 ⟨hk, fun _ => enc, pa⟩
+    · exact IsaWitness.ModelIface.Arch.S3El3Traps.takeException_el0_taken_sveSme
+        el rec _ _ t ctx quiet user.el0 cfg.1.1 enc hk pa
+  obtain ⟨u, ran⟩ := taken
+  refine ⟨u, ran, ?_⟩
+  · have receipt := ((IsaWitness.Std.Exception.Iesb.takeException_observed
+      el rec _ _ t ctx quiet).2 _ _ ran).2
+    obtain ⟨_, _, _, _, _, ps, _⟩ := receipt
+    have level : u.regs.PSTATE.EL = el := by
+      simp only [ps, entryPState, apply_ite ProcState.EL, ite_self]
+    rw [level]; exact nz
 
 /-- The call-site context of the exception-shaped kinds: `entryTerminal`'s hypotheses without
 `haveEL EL3` (no EL3 target here; an EL3 route brings its own `hasEL3` from the call scope). -/
@@ -539,5 +587,55 @@ theorem excCallOk_sysTrap (S : ∀ {α : Type}, State → Call α → Prop) (P :
   | userSys op => cases op <;> cases hk
   | _ => cases hk
 
+/-- `callSupervisor imm` (SVC): an entry to EL1, or EL2 when EL2 is enabled with TGE, returning to
+`PC + 4`; for any scope, at a call site that is also Non-secure (`NonSecureCycle`, from S3's
+`CycleExecReady`). -/
+theorem excCallOk_svc (S : ∀ {α : Type}, State → Call α → Prop) (P : State → Prop)
+    (hP : ∀ s, P s → ExcCtx s ∧ NonSecureCycle s.regs) :
+    IsaWitness.Std.Cycle.ExcCallOk S P .callSupervisor := by
+  intro α c hk s _ hs
+  haveI := stepSupplier
+  obtain ⟨⟨step, frame⟩, ns⟩ := hP s hs
+  cases c with
+  | exc e =>
+    cases e with
+    | callSupervisor imm =>
+      have same : s.regs = Register.SEE.set (Register.SEE.get s.regs) s.regs :=
+        (seeSetGet s.regs).symm
+      have user := (userAtSee step same).1
+      obtain ⟨next, entry, ⟨rec, hty, hpa, hNext⟩, fr, lead⟩ :=
+        IsaWitness.Std.UserView.Decode.svc_handoff_with_record imm s step.2
+          ((IsaWitness.Std.UserView.StepInt.thisInstrA64_iff).2
+            (show s.regs.«__ThisInstrEnc» = .__A64 from frame.2)) ns step.1.mdscr.1
+      let target := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
+      have levels : target = EL1 ∨ target = EL2 := by
+        unfold target; rw [undefTarget_eq]; split <;> simp
+      have hEl2 : target = EL2 → (el2Enabled s).1 = true := undefTarget_el2 _ _
+      have pos : target = EL1 ∨ (target = EL2 ∧ SimdAccess.el2At s.regs = true) ∨
+          target = EL3 := by
+        rcases levels with h | h
+        · exact .inl h
+        · rw [IsaWitness.Std.SimdAccess.el2EnabledSites s user.noAArch32Above user.aa64el0] at hEl2
+          exact .inr (.inl ⟨h, hEl2 h⟩)
+      have pos' : target = EL1 ∨ (target = EL2 ∧ SimdAccess.el2At entry.regs = true) ∨
+          target = EL3 := by rw [fr.1]; exact pos
+      obtain ⟨u, hu, hel⟩ := entryTakenAtRet (ret := s.regs._PC + 4) (off := 0) (rec := rec)
+        step frame (fr.1.trans same) pos' (notEl3 levels)
+        (.inl (.inl (by simp [hty, EntryReportKind]))) hpa
+      have run : AArch64_CallSupervisor imm s = .error (.User (.Error_ExceptionTaken ())) u := by
+        rw [lead, hNext, hu]
+      refine ⟨fun v s' h => ?_, fun e s' h => ?_⟩
+      · change AArch64_CallSupervisor imm s = _ at h
+        rw [run] at h; cases h
+      · change AArch64_CallSupervisor imm s = _ at h
+        rw [run] at h; cases h
+        exact ⟨fun _ => .inl hel, fun x hx => by cases hx; rfl⟩
+    | _ => cases hk
+  | mem m => cases m <;> cases hk
+  | sys op => cases op <;> cases hk
+  | userSys op => cases op <;> cases hk
+  | _ => cases hk
+
 end IsaWitness.Release.Export.ExcCallOk
+
 
