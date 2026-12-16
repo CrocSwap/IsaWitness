@@ -56,6 +56,20 @@ theorem eraseValue_eq_gradeEraseValue (e : Event) : eraseValue e = gradeEraseVal
 @[expose] def FaultPostRel (pubMem : Nat → Prop) (t₁ t₂ : State) : Prop :=
   ∀ pa, pubMem pa → memOf t₁ pa = memOf t₂ pa
 
+
+/-- OPEN premise (WS4 MED-1 / O7): strengthening the Data Abort fault post-state from
+`FaultPostRel pubMem` (public memory agreement) to full `SLow S` (including post-exception
+`choiceOcc` equality across `AArch64_Abort`). Currently `Exception*Agreement` is proved over
+`SameNonRegs`, which does not track `choiceOcc` across differing secret memory. -/
+@[expose] def FaultSLowPair (S : SLab) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor)
+    (pair : Bool) : Prop :=
+  ∀ s₁ s₂ t₁ t₂ : State, SLow S s₁ s₂ →
+    (if pair then Mem_read__1 va n acc true s₁ else Mem_read va n acc s₁) =
+      .error (.User (.Error_ExceptionTaken ())) t₁ →
+    (if pair then Mem_read__1 va n acc true s₂ else Mem_read va n acc s₂) =
+      .error (.User (.Error_ExceptionTaken ())) t₂ →
+    SLow S t₁ t₂
+
 theorem faultPostRel_of_slow {pub : List Loc} {pubMem : Nat → Prop} {inv : Regs → Prop}
     {sinv : State → Prop} {t₁ t₂ : State}
     (h : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv }, sinv⟩ t₁ t₂) :

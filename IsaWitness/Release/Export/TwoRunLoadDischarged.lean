@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.MemReadProof
+public import IsaWitness.Release.TwoRun.LoadWitness
 import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.Release.Export.FormsStepLoadStoreSingle
 
@@ -38,8 +39,13 @@ Every premise is an explicit hypothesis (zero axioms, zero new trust premises):
   and base register `Rn`).
 * **Claim condition `CC-TR-UNKNOWN`** (`Std.TwoRun.OraclePublic`): UNKNOWN values are drawn from
   the same public choice state in both runs.
-* **Non-vacuity**: `loadTableInv_distinct_secret_witness` (re-exported below) witnesses a distinct
-  secret-register state pair (`X0` differing) satisfying `NoBti ∧ LoadTableInv`.
+* **Fault-branch `SLow` gap (WS4 MED-1 / O6)**: `FaultSLowPair` (re-exported below) names the
+  explicit `OPEN` obligation needed only for Phase C CT joins past a resolved Data Abort
+  (single-step `TwoRunStepFullP` is unaffected).
+* **Unconditional non-vacuity (WS4 MED-2 / O7)**: `el20State_distinct_secret_pair` (below)
+  constructs an unconditional concrete GB10 VHE EL20 state pair (`X0` differing)
+  satisfying `EdscrFixed ∧ NoBti ∧ LoadTableInv`; `loadTableInv_distinct_secret_witness` lifts any
+  arbitrary `NoBti ∧ LoadTableInv` witness.
 -/
 
 public section
@@ -50,7 +56,9 @@ open IsaWitness.Release.Export.FormsStepLoadStoreSingle
 set_option autoImplicit false
 
 export IsaWitness.Release.TwoRun (LoadTableInv SysBaseline AlignedInScopeAt FaultPostRel
-  memRead_spairAtE_discharged loadTableInv_distinct_secret_witness)
+  memRead_spairAtE_discharged loadTableInv_distinct_secret_witness FaultSLowPair
+  el20State_edscr_fixed
+  el20State_noBti_loadTableInv el20State_distinct_secret_pair)
 
 private theorem loadU_discharged {f : Form} (d : FormData f) (hl : d.lawful = false)
     (hstep : d.Step) (Ex : Impl.BtiStep.ExecSpec d.Fields) (see : Int) (ks : List Nat)
