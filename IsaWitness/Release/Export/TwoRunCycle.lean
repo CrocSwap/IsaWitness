@@ -28,8 +28,8 @@ and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (sin
 `QuietChoicePair` for `userEnd` discharged by `userEnd_quietChoicePair_discharged`, giving
 `userEnd_spair_discharged`; `SSAdvance` reads `ssReads`, no `NZCV`; public set `cyclePubE`,
 `cyclePubE_joint`). Fetch (b1, so far): `fetchWord_pair`, the fetched word is equal in both
-runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Not yet: the `__FetchInstr`
-pairing and the form step.
+runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Not yet:
+the `__FetchInstr` pairing and the form step.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
