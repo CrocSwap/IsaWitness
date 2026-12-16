@@ -15,12 +15,8 @@ Stage C1 (N user threads sharing one candidate execution, `Interface/RunMT`):
   `CrossAgentForward`.
 * `run_userCycleSCRun_at_memAt_MT`: the Sail-cycle form of the above.
 
-Stage C2 (run-level exclusives, `Interface/RunMTX`):
-* `runMTX_multiPE`, `lxsx_run_atomic`: a successful store-exclusive byte reads, through its
-  paired load-exclusive, from the immediate `co`-predecessor of its write.
-
-Stage C3 (data-race freedom):
-* `runMT_multiPE`: every N-thread realisation is a `DRFSC.MultiPEExec`.
-* `drf_sc_run`: DRF-SC per N-thread run execution.
-* `crossAgentForward_of_drf`: DRF plus an hb-compatible step order gives `CrossAgentForward`.
+Structure of N-thread realisations (`RunMTStruct`): `poMT_imp`, `poMT_of` (N-thread `po` is
+same-agent linear order), `mtxLift` / `mtxLift_realizes` (run-level exclusive pairs removed).
+The `MultiPEExec`, DRF-SC and exclusive-pair consumers are in
+`IsaWitness.Release.Export.MemModelConcurrency`.
 -/
