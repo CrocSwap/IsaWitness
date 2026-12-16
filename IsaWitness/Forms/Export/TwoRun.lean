@@ -12,6 +12,7 @@ public import IsaWitness.Forms.TwoRun.AddSubImmG
 public import IsaWitness.Forms.TwoRun.Witness
 public import IsaWitness.Forms.TwoRun.BranchProfile
 public import IsaWitness.Forms.TwoRun.LoadG
+public import IsaWitness.Forms.TwoRun.SLoad
 public import IsaWitness.Forms.TwoRun.Store
 
 /-!
