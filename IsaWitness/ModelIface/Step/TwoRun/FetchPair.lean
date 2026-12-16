@@ -5,6 +5,10 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1TranslateQueries2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Translate
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Devices
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TranslateQueries2
 
 /-!
 # `ModelIface.Step.TwoRun.FetchPair`: two-run pairing for `__FetchInstr` (D1678 b1)
@@ -687,9 +691,356 @@ private theorem checkSoftwareStep_off_occ {s₁ s₂ u₁ u₂ : State}
   rw [hv₁_occ, hv₂_occ]
   exact hwa.pair.occurrences
 
+/-! ## Weak (`WalkRegsEq`) congruence helpers for `CreateAccDescIFetch` & `CheckSoftwareStep` -/
+
+private theorem pair_of_walkCongr_checked {P : State → Prop} {α : Type} {m : SailM α}
+    (hw : WalkCongr.WalkCongrOn P m) (hc : Checked m)
+    {s₁ s₂ t₁ t₂ : State} {v₁ v₂ : α}
+    (hp : P s₁) (hwregs : WalkCongr.WalkRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hr₁ : m s₁ = .ok v₁ t₁) (hr₂ : m s₂ = .ok v₂ t₂)
+    (hev₁ : t₁.events = s₁.events) :
+    v₁ = v₂ ∧ t₁.choiceOcc = t₂.choiceOcc := by
+  let sMid : State := { s₁ with regs := s₂.regs }
+  have hsame : WalkCongr.SamePub (fun _ => True) s₁ sMid :=
+    WalkCongr.samePub_of_sameNonReg ⟨hwregs, rfl⟩
+  obtain ⟨tMid, hrMid, htSame⟩ := hw.run (fun _ => True) s₁ sMid t₁ v₁ hp hsame hr₁
+    (fun _ _ => trivial)
+  have hevMid : tMid.events = sMid.events := htSame.events.symm.trans hev₁
+  obtain ⟨e₂, he₂⟩ := hc.1 hr₂
+  have hwp : WalkPair sMid s₂ := ⟨userContentRegsEq_refl s₂.regs, hcs, hocc⟩
+  have hpair := hc.2 hwp hrMid hr₂ (noEventsAppends hevMid) he₂ (fun _ h => by simp at h)
+  exact ⟨hpair.1, htSame.choiceOcc.trans hpair.2.2.pair.occurrences⟩
+
+private theorem congrGenMpamIfetch_local (el : BitVec 2) :
+    WalkCongr.WalkCongr (_root_.ArmFull.Functions.GenMPAMatEL .AccessType_IFETCH el) := by
+  unfold _root_.ArmFull.Functions.GenMPAMatEL
+  refine WalkCongr.congrRunE (WalkCongr.congrBindE ?_ (fun _ => ?_))
+  · exact WalkCongr.congrBindE (WalkCongr.congrLiftE (WalkCongr.congrOccLabel 768))
+      (fun label => WalkCongr.congrLiftE (WalkCongr.congrUnknownVector label 2))
+  · refine WalkCongr.congrBindE
+      (WalkCongr.congrLiftE (WalkCongrLeaf.ArmFull.Functions.SecurityStateAtEL el)) ?_
+    intro security
+    dsimp only
+    walk_congr_step
+    · change WalkCongr.WalkCongrE (do
+        let p ← liftM (ArmFull.readReg Register.PSTATE)
+        liftM (_root_.ArmFull.Functions.ELFromM32 p.M) : SailME MPAMinfo (Bool × BitVec 2))
+      refine WalkCongr.congrPstateBindE (fun _ => rfl) fun p => ?_
+      exact WalkCongr.congrLiftE (WalkCongrLeaf.ArmFull.Functions.ELFromM32 p.M)
+    · exact WalkCongr.congrExceptCont _ _ (fun _ => WalkCongr.congrPureE _)
+    · exact WalkCongr.congrPureE _
+    · refine WalkCongr.congrExceptCont _ _ ?_
+      intro pair
+      walk_congr_step
+
+private theorem congrCreateAccDescIFetch_local :
+    WalkCongr.WalkCongr (CreateAccDescIFetch ()) :=
+  congrNewDescriptorFromQueries .AccessType_IFETCH
+    WalkCongrLeaf.ArmFull.Functions.SecurityStateAtEL
+    (congrCurrentMPAM .AccessType_IFETCH congrGenMpamIfetch_local)
+
+private theorem walkRegsEq_set_btype_local {r₁ r₂ : Regs}
+    (h : WalkCongr.WalkRegsEq r₁ r₂) (b : Bool) :
+    WalkCongr.WalkRegsEq
+      (Register.BTypeCompatible.set b r₁) (Register.BTypeCompatible.set b r₂) :=
+  ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2,
+   h.bInt, h.bBool, h.bVecBool32, h.bOptIrq, h.bSignal⟩
+
+private theorem walkRegsEq_set_step_local {r₁ r₂ : Regs}
+    (h : WalkCongr.WalkRegsEq r₁ r₂) (b : Bool) :
+    WalkCongr.WalkRegsEq
+      (Register.__InstructionStep.set b r₁) (Register.__InstructionStep.set b r₂) := by
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2,
+    h.bInt, ?_, h.bVecBool32, h.bOptIrq, h.bSignal⟩
+  intro reg hreg
+  have hne : reg ≠ .__InstructionStep := fun e => by subst e; cases hreg
+  simpa only [Register.__InstructionStep, Regs.ref_Bool, RegMap.set, hne, ite_false] using
+    h.bBool reg hreg
+
+private theorem elUsingAArch32_el2_false {s t : State} {b : Bool}
+    (h32 : featureAt s.regs .FEAT_AA32EL2 = false)
+    (hr : ELUsingAArch32 EL2 s = .ok b t) : b = false := by
+  have hrun := Regime.elUsing_run EL2 s Regime.el2_ne
+  rw [hr] at hrun
+  have hv : (Regime.elUsing EL2 s).1 = false := by
+    simp only [Regime.elUsing, Regime.elK, Regime.bump_regs, Regime.isSecureBelowEL3_regs]
+    simp (config := { decide := true }) [Regime.haveAArch32EL, h32]
+  have heq : b = (Regime.elUsing EL2 s).1 := by
+    cases hrun; rfl
+  exact heq.trans hv
+
+private theorem congrBindOn_local {P Q : State → Prop} {α β : Type} {m : SailM α} {k : α → SailM β}
+    (hm : WalkCongr.WalkCongrOn P m)
+    (hkeep : ∀ s t a, P s → m s = .ok a t → Q t)
+    (hk : ∀ a, WalkCongr.WalkCongrOn Q (k a)) :
+    WalkCongr.WalkCongrOn P (m >>= k) := by
+  refine ⟨fun s1 t1 b hp hr => ?_, fun pub s1 s2 t1 b hp hs hr hreads => ?_⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hp h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b (hkeep s1 u1 a hp h1) h2
+    exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hp h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b (hkeep s1 u1 a hp h1) h2
+    have hsp := WalkCongr.eventDelta_split he1 he2
+    have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+    have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+    obtain ⟨u2, hu2, hsu⟩ := hm.run pub s1 s2 u1 a hp hs h1 hr1
+    obtain ⟨t2, ht2, hst⟩ := (hk a).run pub u1 u2 t1 b (hkeep s1 u1 a hp h1) hsu h2 hr2
+    exact ⟨t2, by simp only [Bind.bind, EStateM.bind, hu2, ht2], hst⟩
+
+private theorem congrDebugTargetFrom (ss : SecurityState) :
+    WalkCongr.WalkCongrOn (fun s => featureAt s.regs .FEAT_AA32EL2 = false)
+      (DebugTargetFrom ss) := by
+  unfold DebugTargetFrom
+  refine congrBindOn_local (Q := fun s => featureAt s.regs .FEAT_AA32EL2 = false)
+    (WalkCongr.congrToScoped (WalkCongr.congrBind (WalkCongr.congrOccLabel 650)
+      fun l => WalkCongr.congrUnknownBool l))
+    (fun s t _ hp hr => by
+      obtain ⟨_, _, ra, rb⟩ := bind_success _ _ hr; cases ra; cases rb; exact hp) fun _ => ?_
+  refine congrBindOn_local (Q := fun s => featureAt s.regs .FEAT_AA32EL2 = false)
+    (WalkCongr.congrToScoped ?_) (fun s t _ hp r2 => ?_) fun w7 => ?_
+  · refine WalkCongr.congrBind (WalkCongrLeaf.ArmFull.Functions.HaveEL EL2) fun b => ?_
+    split
+    · split
+      · exact WalkCongr.congrPure _
+      · refine WalkCongr.congrBind
+          (WalkCongrLeaf.ArmFull.Functions.HaveSecureEL2Ext ()) fun b2 => ?_
+        split
+        · refine WalkCongr.congrBind
+            (WalkCongrLeaf.ArmFull.Functions.HaveEL EL3) fun b3 => ?_
+          refine WalkCongr.congrBind (WalkCongr.congrPure _) fun b4 => ?_
+          split
+          · exact WalkCongr.congrPure _
+          · exact WalkCongr.congrBind (WalkCongr.congrBank64 .SCR_EL3 (by decide))
+              fun _ => WalkCongr.congrPure _
+        · exact WalkCongr.congrPure _
+    · exact WalkCongr.congrPure _
+  · obtain ⟨b, s2a, r2a, r2b⟩ := bind_success _ _ r2
+    have h2a := haveEL_regs EL2 r2a
+    have hr2 : t.regs = s.regs := by
+      split at r2b
+      · split at r2b
+        · cases r2b; exact h2a
+        · obtain ⟨b2, s2b, r2c, r2d⟩ := bind_success _ _ r2b
+          have h2c : s2b.regs = s2a.regs := by
+            unfold HaveSecureEL2Ext at r2c; rw [feature_run] at r2c; cases r2c; rfl
+          split at r2d
+          · obtain ⟨b3, s2c, r2e, r2f⟩ := bind_success _ _ r2d
+            have h2e := haveEL_regs EL3 r2e
+            obtain ⟨b4, s2d, r2g, r2h⟩ := bind_success _ _ r2f
+            cases r2g
+            split at r2h
+            · cases r2h; exact h2e.trans (h2c.trans h2a)
+            · obtain ⟨_, _, r2i, r2j⟩ := bind_success _ _ r2h
+              cases r2i; cases r2j; exact h2e.trans (h2c.trans h2a)
+          · cases r2d; exact h2c.trans h2a
+      · cases r2b; exact h2a
+    rw [hr2]; exact hp
+  · refine congrBindOn_local (Q := fun _ => True) ?_ (fun _ _ _ _ _ => trivial) fun r2 => ?_
+    · split
+      · refine ⟨fun s1 t1 r hp hr => ?_, fun pub s1 s2 t1 r hp hs hr hreads => ?_⟩
+        · obtain ⟨b, u1, hu1, hrest⟩ := bind_success _ _ hr
+          have hb : b = false := elUsingAArch32_el2_false hp hu1
+          subst hb
+          obtain ⟨es1, he1⟩ :=
+            (WalkCongrLeaf.ArmFull.Functions.ELUsingAArch32 EL2).appends s1 u1 false
+              trivial hu1
+          have hbr : WalkCongr.WalkCongr (do
+              let mdcr ← readReg Register.MDCR_EL2
+              let b2 ← pure (_get_MDCR_EL2_Type_TDE mdcr == 1#1)
+              if b2 = true then pure true
+              else do
+                let hcr ← readReg Register.HCR_EL2
+                pure (_get_HCR_EL2_Type_TGE hcr == 1#1) : SailM Bool) :=
+            WalkCongr.congrBind (WalkCongr.congrBank64 .MDCR_EL2 (by decide)) fun _ =>
+              WalkCongr.congrBind (WalkCongr.congrPure _) fun _ => by
+                split
+                · exact WalkCongr.congrPure _
+                · exact WalkCongr.congrBind (WalkCongr.congrBank64 .HCR_EL2 (by decide))
+                    fun _ => WalkCongr.congrPure _
+          simp only [Bool.false_eq_true, ↓reduceIte] at hrest
+          obtain ⟨es2, he2⟩ := hbr.appends u1 t1 r trivial hrest
+          exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+        · obtain ⟨b, u1, hu1, hrest⟩ := bind_success _ _ hr
+          have hb : b = false := elUsingAArch32_el2_false hp hu1
+          subst hb
+          obtain ⟨es1, he1⟩ :=
+            (WalkCongrLeaf.ArmFull.Functions.ELUsingAArch32 EL2).appends s1 u1 false
+              trivial hu1
+          have hbr : WalkCongr.WalkCongr (do
+              let mdcr ← readReg Register.MDCR_EL2
+              let b2 ← pure (_get_MDCR_EL2_Type_TDE mdcr == 1#1)
+              if b2 = true then pure true
+              else do
+                let hcr ← readReg Register.HCR_EL2
+                pure (_get_HCR_EL2_Type_TGE hcr == 1#1) : SailM Bool) :=
+            WalkCongr.congrBind (WalkCongr.congrBank64 .MDCR_EL2 (by decide)) fun _ =>
+              WalkCongr.congrBind (WalkCongr.congrPure _) fun _ => by
+                split
+                · exact WalkCongr.congrPure _
+                · exact WalkCongr.congrBind (WalkCongr.congrBank64 .HCR_EL2 (by decide))
+                    fun _ => WalkCongr.congrPure _
+          simp only [Bool.false_eq_true, ↓reduceIte] at hrest
+          obtain ⟨es2, he2⟩ := hbr.appends u1 t1 r trivial hrest
+          have hsp := WalkCongr.eventDelta_split he1 he2
+          have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+            hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+          have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+            hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+          obtain ⟨u2, hu2, hsu⟩ :=
+            (WalkCongrLeaf.ArmFull.Functions.ELUsingAArch32 EL2).run pub s1 s2 u1 false
+              trivial hs hu1 hr1
+          obtain ⟨t2, ht2, hst⟩ := hbr.run pub u1 u2 t1 r trivial hsu hrest hr2
+          exact ⟨t2, by rw [bind_okS hu2]; simpa only [Bool.false_eq_true, ↓reduceIte] using ht2,
+            hst⟩
+      · exact WalkCongr.congrToScoped (WalkCongr.congrPure _)
+    · refine WalkCongr.congrToScoped (WalkCongr.congrBind
+        (WalkCongr.congrBind (WalkCongr.congrOccLabel 651)
+          fun l => WalkCongr.congrUnknownVector l 2) fun _ => ?_)
+      split
+      · exact WalkCongr.congrPure _
+      · refine WalkCongr.congrBind ?_ fun _ => WalkCongr.congrPure _
+        refine WalkCongr.congrBind (WalkCongrLeaf.ArmFull.Functions.HaveEL EL3) fun b => ?_
+        split
+        · refine WalkCongr.congrBind (WalkCongr.congrBind
+            (WalkCongrLeaf.ArmFull.Functions.HaveAArch64 ())
+            fun _ => WalkCongr.congrPure _) fun _ => WalkCongr.congrPure _
+        · exact WalkCongr.congrBind (WalkCongr.congrPure _) fun _ => WalkCongr.congrPure _
+
+private theorem checkSoftwareStep_off_occ_weak {s₁ s₂ u₁ u₂ : State}
+    (hwregs : WalkCongr.WalkRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (h32₁ : featureAt s₁.regs .FEAT_AA32EL2 = false)
+    (hss₁ : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hr₁ : CheckSoftwareStep () s₁ = .ok () u₁)
+    (hr₂ : CheckSoftwareStep () s₂ = .ok () u₂)
+    (hev₁ : u₁.events = s₁.events) (hev₂ : u₂.events = s₂.events) :
+    u₁.choiceOcc = u₂.choiceOcc := by
+  have hjpC : ∀ b : Bool, Checked (if b = true then do
+      let w__4 ← readReg Register.MDSCR_EL1
+      pure (_get_MDSCR_EL1_Type_SS w__4 == 1#1)
+    else pure false : SailM Bool) := fun b => by
+    split
+    · exact checkedBind (checkedRegRead Register.MDSCR_EL1
+        (fun h => (congrArg Register.MDSCR_EL1.get h).symm)) fun _ => pairedPure _
+    · exact pairedPure false
+  have hcondC : Checked (do
+      let w__0 ← DebugTarget ()
+      let w__1 ← ELUsingAArch32 w__0
+      have __do_jp : Bool → SailM Bool := fun __do_lift =>
+        if __do_lift = true then do
+          let w__4 ← readReg Register.MDSCR_EL1
+          pure (_get_MDSCR_EL1_Type_SS w__4 == 1#1)
+        else pure false
+      if (!w__1) = true then do
+        let __do_lift ← AArch64_GenerateDebugExceptions ()
+        __do_jp __do_lift
+      else do
+        let __do_lift ← pure false
+        __do_jp __do_lift : SailM Bool) := by
+    refine checkedBind (by
+      unfold DebugTarget
+      exact checkedBind (C6WalkQueryLeaf.ArmFull.Functions.CurrentSecurityState ())
+        checkedDebugTargetFrom) fun el => ?_
+    refine checkedBind (C6WalkQueryLeaf.ArmFull.Functions.ELUsingAArch32 el) fun is32 => ?_
+    split
+    · exact checkedBind (C6WalkQueryLeaf.ArmFull.Functions.AArch64_GenerateDebugExceptions ()) hjpC
+    · exact checkedBind (pairedPure false) hjpC
+  have hjpW : ∀ b : Bool, WalkCongr.WalkCongr (if b = true then do
+      let w__4 ← readReg Register.MDSCR_EL1
+      pure (_get_MDSCR_EL1_Type_SS w__4 == 1#1)
+    else pure false : SailM Bool) := fun b => by
+    split
+    · exact WalkCongr.congrBind (WalkCongr.congrBank64 .MDSCR_EL1 (by decide))
+        fun _ => WalkCongr.congrPure _
+    · exact WalkCongr.congrPure false
+  have hcondW : WalkCongr.WalkCongrOn (fun s => featureAt s.regs .FEAT_AA32EL2 = false) (do
+      let w__0 ← DebugTarget ()
+      let w__1 ← ELUsingAArch32 w__0
+      have __do_jp : Bool → SailM Bool := fun __do_lift =>
+        if __do_lift = true then do
+          let w__4 ← readReg Register.MDSCR_EL1
+          pure (_get_MDSCR_EL1_Type_SS w__4 == 1#1)
+        else pure false
+      if (!w__1) = true then do
+        let __do_lift ← AArch64_GenerateDebugExceptions ()
+        __do_jp __do_lift
+      else do
+        let __do_lift ← pure false
+        __do_jp __do_lift : SailM Bool) := by
+    refine congrBindOn_local (Q := fun _ => True) (by
+      unfold DebugTarget
+      exact congrBindOn_local (Q := fun s => featureAt s.regs .FEAT_AA32EL2 = false)
+        (WalkCongr.congrToScoped (WalkCongrLeaf.ArmFull.Functions.CurrentSecurityState ()))
+        (fun s t _ hp hr => by
+          have h0 := IsaWitness.Std.Exception.Iesb.currentSecurity_regs s
+          rw [hr] at h0; change t.regs = s.regs at h0; rw [h0]; exact hp)
+        congrDebugTargetFrom)
+      (fun _ _ _ _ _ => trivial) fun el => ?_
+    refine WalkCongr.congrToScoped (WalkCongr.congrBind
+      (WalkCongrLeaf.ArmFull.Functions.ELUsingAArch32 el) fun is32 => ?_)
+    split
+    · exact WalkCongr.congrBind
+        (WalkCongrLeaf.ArmFull.Functions.AArch64_GenerateDebugExceptions ()) hjpW
+    · exact WalkCongr.congrBind (WalkCongr.congrPure false) hjpW
+  unfold CheckSoftwareStep at hr₁ hr₂
+  obtain ⟨b₁, v₁, rv₁, rest₁⟩ := bind_success _ _ hr₁
+  obtain ⟨b₂, v₂, rv₂, rest₂⟩ := bind_success _ _ hr₂
+  have hb₁ : b₁ = false := by
+    obtain ⟨el, s1, r1, rv1⟩ := bind_success _ _ rv₁
+    have h1 : s1.regs = s₁.regs := by
+      unfold DebugTarget at r1
+      obtain ⟨ss, s0, r0a, r0b⟩ := bind_success _ _ r1
+      have h0 := IsaWitness.Std.Exception.Iesb.currentSecurity_regs s₁
+      rw [r0a] at h0
+      exact (debugTargetFrom_regs ss r0b).trans h0
+    obtain ⟨is32, s2, r2, rv1⟩ := bind_success _ _ rv1
+    have h2 : s2.regs = s1.regs := by
+      have := IsaWitness.Std.Exception.Iesb.elUsingAArch32_regs el s1
+      rw [r2] at this; exact this
+    simp only [pure_bind] at rv1
+    split at rv1
+    · obtain ⟨gen, s4, r4, rv1⟩ := bind_success _ _ rv1
+      have h4 : Register.MDSCR_EL1.get s4.regs = Register.MDSCR_EL1.get s2.regs := by
+        have hw := S1WF.ArmFull.Functions.AArch64_GenerateDebugExceptions () s2
+        rw [r4] at hw
+        unfold Decode.CacheWalk.walkSnapshot at hw
+        have hg := congrArg Register.MDSCR_EL1.get hw
+        simpa [Decode.CacheWalk.walkWrites, Footprint.restore, Loc.copy, Register.MDSCR_EL1,
+          IsaWitness.Std.Kit.Core.ObservationFrame.stateOf] using hg
+      split at rv1
+      · obtain ⟨md, s5, r5, r6⟩ := bind_success _ _ rv1
+        cases r5; cases r6
+        rw [h4, h2, h1, hss₁]; rfl
+      · cases rv1; rfl
+    · simp only [Bool.false_eq_true, ↓reduceIte] at rv1
+      cases rv1; rfl
+  subst hb₁
+  have hv₁_ev : v₁.events = s₁.events := by
+    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, pure_bind] at rest₁
+    obtain ⟨_, _, rw1, rp1⟩ := bind_success _ _ rest₁
+    cases rw1; cases rp1; exact hev₁
+  obtain ⟨hbEq, hvOcc⟩ :=
+    pair_of_walkCongr_checked hcondW hcondC h32₁ hwregs hcs hocc rv₁ rv₂ hv₁_ev
+  subst hbEq
+  have hv₁_occ : u₁.choiceOcc = v₁.choiceOcc := by
+    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, pure_bind] at rest₁
+    obtain ⟨_, _, rw1, rp1⟩ := bind_success _ _ rest₁
+    cases rw1; cases rp1; rfl
+  have hv₂_occ : u₂.choiceOcc = v₂.choiceOcc := by
+    simp only [Bool.false_eq_true, ↓reduceIte, Bool.not_false, pure_bind] at rest₂
+    obtain ⟨_, _, rw2, rp2⟩ := bind_success _ _ rest₂
+    cases rw2; cases rp2; rfl
+  rw [hv₁_occ, hv₂_occ]
+  exact hvOcc
+
 /-! ## `AArch64_MemSingle_read` (IFETCH, aligned 4-byte) two-run pairing -/
 
-theorem ifetchSingleRead_pair
+theorem ifetchSingleRead_pair_weak
     {s₁ s₂ : State} {pc : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     {pubMem : Nat → Prop} {pa : Nat} {upd : Option LeafUpdate}
     (haligned : pc.toNat % 4 = 0)
@@ -698,7 +1049,7 @@ theorem ifetchSingleRead_pair
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
     (htlb : Register.__tlb_enabled.get s₁.regs = false)
     (hrme : featureAt s₁.regs .FEAT_RME = false)
-    (huregs : UserContentRegsEq s₁.regs s₂.regs)
+    (hwregs : WalkCongr.WalkRegsEq s₁.regs s₂.regs)
     (hcs : s₁.choiceState = s₂.choiceState)
     (hocc : s₁.choiceOcc = s₂.choiceOcc)
     (hmem : ∀ a, pubMem a → s₁.mem.get? a = s₂.mem.get? a)
@@ -780,8 +1131,8 @@ theorem ifetchSingleRead_pair
     rw [hmem₁, hmem₂]
     simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
     rw [hmem (b + i) (htab b hb i hi)]
-  -- Pair the two translations via walkLeak_of_releaseControls
-  have hWL := walkLeak_of_releaseControls (fun s =>
+  -- Pair the two translations via walkLeak_of_releaseControls_weak
+  have hWL := WalkCongr.walkLeak_of_releaseControls_weak (fun s =>
       runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
       _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
       _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
@@ -796,7 +1147,7 @@ theorem ifetchSingleRead_pair
     ⟨hcreg ▸ hFJ₁.regime, f₁.1 ▸ hmde, f₁.1 ▸ hhde⟩
   obtain ⟨hadEq, hevEq, _, hmcs, hmocc, _⟩ :=
     hWL p₁ p₂ pc acc true (4 : Int) ad₁ ad₂ m₁ m₂ hrelp₁ (f₁.1 ▸ htlb) (f₁.1 ▸ hrme) I₁.el0
-      (f₁.1.symm ▸ f₂.1.symm ▸ huregs) (f₁.2.2.2.1.trans (hcs.trans f₂.2.2.2.1.symm)) hpocc
+      (f₁.1.symm ▸ f₂.1.symm ▸ hwregs) (f₁.2.2.2.1.trans (hcs.trans f₂.2.2.2.1.symm)) hpocc
       htr₁ htr₂ hreadsAgree
   subst hadEq
   have hev1 : m₁.events.toList = p₁.events.toList ++ evs₁ := by rw [walk₁.2.2.1, hlb_ev]
@@ -942,6 +1293,47 @@ theorem ifetchSingleRead_pair
   · rw [hfr₂.1, walk₂.1, hmem₂, haccess, htrMemEq]
     exact hlb_regs_eq p₂ s₂ _ f₂.1
 
+/-- Compatibility wrapper for `ifetchSingleRead_pair_weak` under `UserContentRegsEq`. -/
+theorem ifetchSingleRead_pair
+    {s₁ s₂ : State} {pc : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop} {pa : Nat} {upd : Option LeafUpdate}
+    (haligned : pc.toNat % 4 = 0)
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (huregs : UserContentRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ a, pubMem a → s₁.mem.get? a = s₂.mem.get? a)
+    (htab : ∀ a ∈ (translate c (memOf s₁) fetchAccess pc).reads, ∀ i < 8, pubMem (a + i))
+    (hifetch : acc.acctype = .AccessType_IFETCH)
+    (haccess : accessOf acc true = fetchAccess)
+    (htag : acc.tagchecked = false)
+    (htx : acc.transactional = false)
+    (I₁ : InScope s₁ pc acc c) (I₂ : InScope s₂ pc acc c)
+    (hlse2₁ : featureAt s₁.regs .FEAT_LSE2 = true)
+    (hlse2₂ : featureAt s₂.regs .FEAT_LSE2 = true)
+    (hok : okResult (translate c (memOf s₁) fetchAccess pc) = some (pa, upd))
+    (hcode : ∀ i < 4, isMMIO (pa + i) = false ∧ pubMem (pa + i) ∧
+      ((applyUpdate c.ee s₁.mem upd).get? (pa + i)).isSome) :
+    ∃ (w : BitVec 32) (t₁ t₂ : State) (es₁ es₂ : List Event),
+      AArch64_MemSingle_read pc 4 acc true s₁ = .ok w t₁ ∧
+      AArch64_MemSingle_read pc 4 acc true s₂ = .ok w t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ es₁ ∧
+      t₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      t₁.regs = (leafBase acc (translate c (memOf s₁) fetchAccess pc) s₁).regs ∧
+      t₂.regs = (leafBase acc (translate c (memOf s₁) fetchAccess pc) s₂).regs ∧
+      t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
+      t₁.choiceOcc = t₂.choiceOcc ∧
+      t₁.mem = applyUpdate c.ee s₁.mem upd ∧
+      t₂.mem = applyUpdate c.ee s₂.mem upd :=
+  ifetchSingleRead_pair_weak haligned hreg hmde hhde htlb hrme
+    (WalkCongr.walkRegsEq_of_userContentRegsEq huregs) hcs hocc hmem htab hifetch haccess htag htx
+    I₁ I₂ hlse2₁ hlse2₂ hok hcode
+
 /-! ## Top-level two-run pairing for `__FetchInstr s.regs._PC` -/
 
 private theorem alignedPC_exact (s : State) (aligned : s.regs._PC.toNat % 4 = 0) :
@@ -1026,7 +1418,170 @@ theorem userContentRegsEq_fetchInstrRegs_none {r₁ r₂ : Regs} (h : UserConten
   userContentRegsEq_set_step (userContentRegsEq_set_btype h false) false
 
 /-- Top-level model-level two-run pairing for `__FetchInstr s.regs._PC` on backed public code
-memory under AArch64 EL0 with software step off. -/
+memory under AArch64 EL0 with software step off, requiring only `WalkRegsEq` (O11). -/
+theorem fetchInstr_pair_weak
+    {s₁ s₂ : State} {c : Cfg} {acc₁ acc₂ : AccessDescriptor}
+    {pubMem : Nat → Prop} {pa : Nat} {upd : Option LeafUpdate}
+    (hpcEq : s₁.regs._PC = s₂.regs._PC)
+    (haligned : s₁.regs._PC.toNat % 4 = 0)
+    (ha64₁ : s₁.regs.PSTATE.nRW = 0#1) (ha64₂ : s₂.regs.PSTATE.nRW = 0#1)
+    (hil₁ : s₁.regs.PSTATE.IL = 0#1) (hil₂ : s₂.regs.PSTATE.IL = 0#1)
+    (hel₁ : s₁.regs.PSTATE.EL = EL0) (hel₂ : s₂.regs.PSTATE.EL = EL0)
+    (ha₁ : noAArch32Above s₁.regs) (ha₂ : noAArch32Above s₂.regs)
+    (hv₁ : SecurityEncodingValid s₁.regs) (hv₂ : SecurityEncodingValid s₂.regs)
+    (hns₁ : security0 s₁.regs = .SS_NonSecure) (hns₂ : security0 s₂.regs = .SS_NonSecure)
+    (hss₁ : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hss₂ : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s₂.regs) = 0#1)
+    (hacc₁ : ifetchAcc s₁ = some acc₁) (hacc₂ : ifetchAcc s₂ = some acc₂)
+    (hc_el20 : c.regime = .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (hwregs : WalkCongr.WalkRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ a, pubMem a → s₁.mem.get? a = s₂.mem.get? a)
+    (htab : ∀ a ∈ (translate c (memOf s₁) fetchAccess s₁.regs._PC).reads,
+      ∀ i < 8, pubMem (a + i))
+    (hifetch : acc₁.acctype = .AccessType_IFETCH)
+    (I₁ : InScope ({ s₁ with regs := fetchInstrRegs s₁.regs none }) s₁.regs._PC acc₁ c)
+    (I₂ : InScope ({ s₂ with regs := fetchInstrRegs s₂.regs none }) s₁.regs._PC acc₂ c)
+    (hlse2₁ : featureAt s₁.regs .FEAT_LSE2 = true)
+    (hlse2₂ : featureAt s₂.regs .FEAT_LSE2 = true)
+    (hok : okResult (translate c (memOf s₁) fetchAccess s₁.regs._PC) = some (pa, upd))
+    (hcode : ∀ i < 4, isMMIO (pa + i) = false ∧ pubMem (pa + i) ∧
+      ((applyUpdate c.ee s₁.mem upd).get? (pa + i)).isSome) :
+    ∃ (w : BitVec 32) (t₁ t₂ : State) (es₁ es₂ : List Event),
+      (__FetchInstr s₁.regs._PC : SailM (__InstrEnc × BitVec 32)) s₁ = .ok (.__A64, w) t₁ ∧
+      (__FetchInstr s₂.regs._PC : SailM (__InstrEnc × BitVec 32)) s₂ = .ok (.__A64, w) t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ es₁ ∧
+      t₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      t₁.regs = fetchInstrRegs s₁.regs
+        (fetchInstrGp (translate c (memOf s₁) fetchAccess s₁.regs._PC)) ∧
+      t₂.regs = fetchInstrRegs s₂.regs
+        (fetchInstrGp (translate c (memOf s₁) fetchAccess s₁.regs._PC)) ∧
+      t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
+      t₁.choiceOcc = t₂.choiceOcc ∧
+      t₁.mem = applyUpdate c.ee s₁.mem upd ∧
+      t₂.mem = applyUpdate c.ee s₂.mem upd := by
+  -- Step 1: CreateAccDescIFetch () on both runs (Frame + Checked)
+  obtain ⟨a₁, cr₁, hcr₁, ha₁Eq, fcr₁, haccess, htag, htx⟩ := ifetchAcc_run hacc₁
+  rw [ha₁Eq] at hcr₁ haccess htag htx
+  obtain ⟨a₂, cr₂, hcr₂, ha₂Eq, fcr₂, _, _, _⟩ := ifetchAcc_run hacc₂
+  rw [ha₂Eq] at hcr₂
+  obtain ⟨haccEq, hcrocc⟩ := pair_of_walkCongr_checked congrCreateAccDescIFetch_local
+    checkedCreateAccDescIFetch trivial hwregs hcs hocc hcr₁ hcr₂ fcr₁.2.2.1
+  subst haccEq
+  -- Step 2: SetBTypeCompatible false + CheckSoftwareStep () on both runs
+  let b₁ : State := { cr₁ with regs := Register.BTypeCompatible.set false cr₁.regs }
+  let b₂ : State := { cr₂ with regs := Register.BTypeCompatible.set false cr₂.regs }
+  have hb₁_regs : b₁.regs = Register.BTypeCompatible.set false s₁.regs := by
+    simp only [b₁, fcr₁.1]
+  have hb₂_regs : b₂.regs = Register.BTypeCompatible.set false s₂.regs := by
+    simp only [b₂, fcr₂.1]
+  have hsetB_el : ∀ r, (Register.BTypeCompatible.set false r).PSTATE = r.PSTATE := fun _ => rfl
+  have hsetB_no32 : ∀ r, noAArch32Above r →
+      noAArch32Above (Register.BTypeCompatible.set false r) := fun _ h => h
+  have hsetB_secV : ∀ r, SecurityEncodingValid r →
+      SecurityEncodingValid (Register.BTypeCompatible.set false r) := fun _ h => h
+  have hsetB_sec0 : ∀ r, security0 (Register.BTypeCompatible.set false r) = security0 r :=
+    fun _ => rfl
+  have hsetB_mdscr : ∀ r, Register.MDSCR_EL1.get (Register.BTypeCompatible.set false r) =
+      Register.MDSCR_EL1.get r := fun _ => rfl
+  obtain ⟨⟨⟩, u₁, hstep₁, fu₁⟩ := checkSoftwareStep_off b₁ (by rw [hb₁_regs, hsetB_el]; exact hel₁)
+    (by rw [hb₁_regs]; exact hsetB_no32 _ ha₁) (by rw [hb₁_regs]; exact hsetB_secV _ hv₁)
+    (by rw [hb₁_regs, hsetB_sec0]; exact hns₁) (by rw [hb₁_regs, hsetB_mdscr]; exact hss₁)
+  obtain ⟨⟨⟩, u₂, hstep₂, fu₂⟩ := checkSoftwareStep_off b₂ (by rw [hb₂_regs, hsetB_el]; exact hel₂)
+    (by rw [hb₂_regs]; exact hsetB_no32 _ ha₂) (by rw [hb₂_regs]; exact hsetB_secV _ hv₂)
+    (by rw [hb₂_regs, hsetB_sec0]; exact hns₂) (by rw [hb₂_regs, hsetB_mdscr]; exact hss₂)
+  have huocc : u₁.choiceOcc = u₂.choiceOcc :=
+    checkSoftwareStep_off_occ_weak (s₁ := b₁) (s₂ := b₂) (u₁ := u₁) (u₂ := u₂)
+      (walkRegsEq_set_btype_local (fcr₁.1.symm ▸ fcr₂.1.symm ▸ hwregs) false)
+      (fcr₁.2.2.2.1.trans (hcs.trans fcr₂.2.2.2.1.symm)) hcrocc
+      (by rw [hb₁_regs]; exact (hsetB_no32 _ ha₁).2.1)
+      (by rw [hb₁_regs, hsetB_mdscr]; exact hss₁) hstep₁ hstep₂ fu₁.2.2.1 fu₂.2.2.1
+  have hu₁_regs : u₁.regs = fetchInstrRegs s₁.regs none := by rw [fu₁.1, hb₁_regs]; rfl
+  have hu₂_regs : u₂.regs = fetchInstrRegs s₂.regs none := by rw [fu₂.1, hb₂_regs]; rfl
+  have hu₁_mem : u₁.mem = s₁.mem := by rw [fu₁.2.1]; exact fcr₁.2.1
+  have hu₂_mem : u₂.mem = s₂.mem := by rw [fu₂.2.1]; exact fcr₂.2.1
+  have hu₁_ev : u₁.events = s₁.events := by rw [fu₁.2.2.1]; exact fcr₁.2.2.1
+  have hu₂_ev : u₂.events = s₂.events := by rw [fu₂.2.2.1]; exact fcr₂.2.2.1
+  have hu₁_cs : u₁.choiceState = s₁.choiceState := by rw [fu₁.2.2.2.1]; exact fcr₁.2.2.2.1
+  have hu₂_cs : u₂.choiceState = s₂.choiceState := by rw [fu₂.2.2.2.1]; exact fcr₂.2.2.2.1
+  -- Step 3: AArch64_MemSingle_read s₁.regs._PC 4 acc true on u₁, u₂
+  have hu_reg : runVal (TranslationRegime EL0) u₁ = some .Regime_EL20 := by
+    obtain ⟨_, hF⟩ := cfgAt_facts (inScope_same_regs_mem I₁ hu₁_regs hu₁_mem).cfg
+    exact hc_el20 ▸ hF.regime
+  have hrme_none : ∀ r : Regs,
+      featureAt (fetchInstrRegs r none) .FEAT_RME = featureAt r .FEAT_RME :=
+    fun _ => rfl
+  have hlse2_none : ∀ r : Regs,
+      featureAt (fetchInstrRegs r none) .FEAT_LSE2 = featureAt r .FEAT_LSE2 :=
+    fun _ => rfl
+  have hu_mde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get u₁.regs) = 0#1 := by
+    rw [hu₁_regs]; exact hmde
+  have hu_hde : _get_EDSCR_Type_HDE (Register._EDSCR.get u₁.regs) = 0#1 := by
+    rw [hu₁_regs]; exact hhde
+  have hu_tlb : Register.__tlb_enabled.get u₁.regs = false := by
+    rw [hu₁_regs]
+    simpa [fetchInstrRegs, Register.__tlb_enabled, Register.__InstructionStep,
+      Register.BTypeCompatible, Regs.ref_Bool] using htlb
+  have hu_rme : featureAt u₁.regs .FEAT_RME = false := by
+    rw [hu₁_regs, hrme_none]; exact hrme
+  have hu_wregs : WalkCongr.WalkRegsEq u₁.regs u₂.regs := by
+    rw [hu₁_regs, hu₂_regs]
+    exact walkRegsEq_set_step_local (walkRegsEq_set_btype_local hwregs false) false
+  have hu_mem : ∀ a, pubMem a → u₁.mem.get? a = u₂.mem.get? a := by
+    intro a ha; rw [hu₁_mem, hu₂_mem]; exact hmem a ha
+  have hu_memOf : memOf u₁ = memOf s₁ := by unfold memOf; rw [hu₁_mem]
+  have hI₁' : InScope u₁ s₁.regs._PC acc₁ c :=
+    inScope_same_regs_mem I₁ hu₁_regs hu₁_mem
+  have hI₂' : InScope u₂ s₁.regs._PC acc₁ c :=
+    inScope_same_regs_mem I₂ hu₂_regs hu₂_mem
+  have hu_lse2₁ : featureAt u₁.regs .FEAT_LSE2 = true := by
+    rw [hu₁_regs, hlse2_none]; exact hlse2₁
+  have hu_lse2₂ : featureAt u₂.regs .FEAT_LSE2 = true := by
+    rw [hu₂_regs, hlse2_none]; exact hlse2₂
+  obtain ⟨w, t₁, t₂, es₁, es₂, hread₁, hread₂, hev₁, hev₂, hevEq, htregs₁, htregs₂,
+      htcs₁, htcs₂, htocc, htmem₁, htmem₂⟩ :=
+    ifetchSingleRead_pair_weak haligned hu_reg hu_mde hu_hde hu_tlb hu_rme hu_wregs
+      (hu₁_cs.trans (hcs.trans hu₂_cs.symm)) huocc hu_mem (hu_memOf ▸ htab)
+      hifetch haccess htag htx hI₁' hI₂' hu_lse2₁ hu_lse2₂ (hu_memOf ▸ hok) (hu₁_mem ▸ hcode)
+  -- Identify the leaf's gp bit (same in both runs!)
+  let R := translate c (memOf s₁) fetchAccess s₁.regs._PC
+  let gp : Option Bool := fetchInstrGp R
+  have hleafRegs : ∀ (u s : State), u.regs = fetchInstrRegs s.regs none →
+      (leafBase acc₁ R u).regs = fetchInstrRegs s.regs gp := by
+    intro u s hu
+    unfold leafBase gp fetchInstrGp
+    cases hR : R.leaf with
+    | none => exact hu
+    | some q =>
+      rcases q with ⟨_, _, d, _⟩
+      simp only [regsAt, igp, hifetch, hu, fetchInstrRegs]; rfl
+  have ht₁_regs : t₁.regs = fetchInstrRegs s₁.regs gp := by
+    rw [htregs₁, hu_memOf]; exact hleafRegs u₁ s₁ hu₁_regs
+  have ht₂_regs : t₂.regs = fetchInstrRegs s₂.regs gp := by
+    rw [htregs₂, hu_memOf]; exact hleafRegs u₂ s₂ hu₂_regs
+  have hIL_fetch : ∀ r g, (fetchInstrRegs r g).PSTATE.IL = r.PSTATE.IL := by
+    intro r g; unfold fetchInstrRegs; cases g <;> rfl
+  -- Step 4: compose into exact __FetchInstr runs
+  have hfi₁ := fetchInstr_exact_of_parts s₁ haligned hcr₁ hstep₁
+    (by rw [hu₁_regs]; exact ha64₁) (by rw [hu₁_regs]; rfl) hread₁
+    (by rw [ht₁_regs, hIL_fetch]; exact hil₁)
+  have hfi₂ := fetchInstr_exact_of_parts s₂ (hpcEq ▸ haligned) hcr₂ hstep₂
+    (by rw [hu₂_regs]; exact ha64₂) (by rw [hu₂_regs]; rfl) (hpcEq ▸ hread₂)
+    (by rw [ht₂_regs, hIL_fetch]; exact hil₂)
+  refine ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, ?_, ?_, hevEq, ht₁_regs, ht₂_regs,
+    htcs₁.trans hu₁_cs, htcs₂.trans hu₂_cs, htocc, ?_, ?_⟩
+  · rw [hev₁, hu₁_ev]
+  · rw [hev₂, hu₂_ev]
+  · rw [htmem₁, hu₁_mem]
+  · rw [htmem₂, hu₂_mem]
+
+/-- Compatibility wrapper for `fetchInstr_pair_weak` under `UserContentRegsEq`. -/
 theorem fetchInstr_pair
     {s₁ s₂ : State} {c : Cfg} {acc₁ acc₂ : AccessDescriptor}
     {pubMem : Nat → Prop} {pa : Nat} {upd : Option LeafUpdate}
@@ -1073,121 +1628,10 @@ theorem fetchInstr_pair
       t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
       t₁.choiceOcc = t₂.choiceOcc ∧
       t₁.mem = applyUpdate c.ee s₁.mem upd ∧
-      t₂.mem = applyUpdate c.ee s₂.mem upd := by
-  -- Step 1: CreateAccDescIFetch () on both runs (Frame + Checked)
-  obtain ⟨a₁, cr₁, hcr₁, ha₁Eq, fcr₁, haccess, htag, htx⟩ := ifetchAcc_run hacc₁
-  rw [ha₁Eq] at hcr₁ haccess htag htx
-  obtain ⟨a₂, cr₂, hcr₂, ha₂Eq, fcr₂, _, _, _⟩ := ifetchAcc_run hacc₂
-  rw [ha₂Eq] at hcr₂
-  have hcrPair := checkedCreateAccDescIFetch.2 ⟨huregs, hcs, hocc⟩ hcr₁ hcr₂
-    (noEventsAppends fcr₁.2.2.1) (noEventsAppends fcr₂.2.2.1) (fun _ h => by simp at h)
-  have haccEq : acc₁ = acc₂ := hcrPair.1
-  subst haccEq
-  have hcrocc : cr₁.choiceOcc = cr₂.choiceOcc := hcrPair.2.2.pair.occurrences
-  -- Step 2: SetBTypeCompatible false + CheckSoftwareStep () on both runs
-  let b₁ : State := { cr₁ with regs := Register.BTypeCompatible.set false cr₁.regs }
-  let b₂ : State := { cr₂ with regs := Register.BTypeCompatible.set false cr₂.regs }
-  have hb₁_regs : b₁.regs = Register.BTypeCompatible.set false s₁.regs := by
-    simp only [b₁, fcr₁.1]
-  have hb₂_regs : b₂.regs = Register.BTypeCompatible.set false s₂.regs := by
-    simp only [b₂, fcr₂.1]
-  have hsetB_el : ∀ r, (Register.BTypeCompatible.set false r).PSTATE = r.PSTATE := fun _ => rfl
-  have hsetB_no32 : ∀ r, noAArch32Above r →
-      noAArch32Above (Register.BTypeCompatible.set false r) := fun _ h => h
-  have hsetB_secV : ∀ r, SecurityEncodingValid r →
-      SecurityEncodingValid (Register.BTypeCompatible.set false r) := fun _ h => h
-  have hsetB_sec0 : ∀ r, security0 (Register.BTypeCompatible.set false r) = security0 r :=
-    fun _ => rfl
-  have hsetB_mdscr : ∀ r, Register.MDSCR_EL1.get (Register.BTypeCompatible.set false r) =
-      Register.MDSCR_EL1.get r := fun _ => rfl
-  obtain ⟨⟨⟩, u₁, hstep₁, fu₁⟩ := checkSoftwareStep_off b₁ (by rw [hb₁_regs, hsetB_el]; exact hel₁)
-    (by rw [hb₁_regs]; exact hsetB_no32 _ ha₁) (by rw [hb₁_regs]; exact hsetB_secV _ hv₁)
-    (by rw [hb₁_regs, hsetB_sec0]; exact hns₁) (by rw [hb₁_regs, hsetB_mdscr]; exact hss₁)
-  obtain ⟨⟨⟩, u₂, hstep₂, fu₂⟩ := checkSoftwareStep_off b₂ (by rw [hb₂_regs, hsetB_el]; exact hel₂)
-    (by rw [hb₂_regs]; exact hsetB_no32 _ ha₂) (by rw [hb₂_regs]; exact hsetB_secV _ hv₂)
-    (by rw [hb₂_regs, hsetB_sec0]; exact hns₂) (by rw [hb₂_regs, hsetB_mdscr]; exact hss₂)
-  have huocc : u₁.choiceOcc = u₂.choiceOcc :=
-    checkSoftwareStep_off_occ (s₁ := b₁) (s₂ := b₂) (u₁ := u₁) (u₂ := u₂)
-      ⟨userContentRegsEq_set_btype (fcr₁.1.symm ▸ fcr₂.1.symm ▸ huregs) false,
-        fcr₁.2.2.2.1.trans (hcs.trans fcr₂.2.2.2.1.symm), hcrocc⟩
-      (by rw [hb₁_regs, hsetB_mdscr]; exact hss₁) hstep₁ hstep₂ fu₁.2.2.1 fu₂.2.2.1
-  have hu₁_regs : u₁.regs = fetchInstrRegs s₁.regs none := by rw [fu₁.1, hb₁_regs]; rfl
-  have hu₂_regs : u₂.regs = fetchInstrRegs s₂.regs none := by rw [fu₂.1, hb₂_regs]; rfl
-  have hu₁_mem : u₁.mem = s₁.mem := by rw [fu₁.2.1]; exact fcr₁.2.1
-  have hu₂_mem : u₂.mem = s₂.mem := by rw [fu₂.2.1]; exact fcr₂.2.1
-  have hu₁_ev : u₁.events = s₁.events := by rw [fu₁.2.2.1]; exact fcr₁.2.2.1
-  have hu₂_ev : u₂.events = s₂.events := by rw [fu₂.2.2.1]; exact fcr₂.2.2.1
-  have hu₁_cs : u₁.choiceState = s₁.choiceState := by rw [fu₁.2.2.2.1]; exact fcr₁.2.2.2.1
-  have hu₂_cs : u₂.choiceState = s₂.choiceState := by rw [fu₂.2.2.2.1]; exact fcr₂.2.2.2.1
-  -- Step 3: AArch64_MemSingle_read s₁.regs._PC 4 acc true on u₁, u₂
-  have hu_reg : runVal (TranslationRegime EL0) u₁ = some .Regime_EL20 := by
-    obtain ⟨_, hF⟩ := cfgAt_facts (inScope_same_regs_mem I₁ hu₁_regs hu₁_mem).cfg
-    exact hc_el20 ▸ hF.regime
-  have hrme_none : ∀ r : Regs,
-      featureAt (fetchInstrRegs r none) .FEAT_RME = featureAt r .FEAT_RME :=
-    fun _ => rfl
-  have hlse2_none : ∀ r : Regs,
-      featureAt (fetchInstrRegs r none) .FEAT_LSE2 = featureAt r .FEAT_LSE2 :=
-    fun _ => rfl
-  have hu_mde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get u₁.regs) = 0#1 := by
-    rw [hu₁_regs]; exact hmde
-  have hu_hde : _get_EDSCR_Type_HDE (Register._EDSCR.get u₁.regs) = 0#1 := by
-    rw [hu₁_regs]; exact hhde
-  have hu_tlb : Register.__tlb_enabled.get u₁.regs = false := by
-    rw [hu₁_regs]
-    simpa [fetchInstrRegs, Register.__tlb_enabled, Register.__InstructionStep,
-      Register.BTypeCompatible, Regs.ref_Bool] using htlb
-  have hu_rme : featureAt u₁.regs .FEAT_RME = false := by
-    rw [hu₁_regs, hrme_none]; exact hrme
-  have hu_uregs : UserContentRegsEq u₁.regs u₂.regs := by
-    rw [hu₁_regs, hu₂_regs]
-    exact userContentRegsEq_set_step (userContentRegsEq_set_btype huregs false) false
-  have hu_mem : ∀ a, pubMem a → u₁.mem.get? a = u₂.mem.get? a := by
-    intro a ha; rw [hu₁_mem, hu₂_mem]; exact hmem a ha
-  have hu_memOf : memOf u₁ = memOf s₁ := by unfold memOf; rw [hu₁_mem]
-  have hI₁' : InScope u₁ s₁.regs._PC acc₁ c :=
-    inScope_same_regs_mem I₁ hu₁_regs hu₁_mem
-  have hI₂' : InScope u₂ s₁.regs._PC acc₁ c :=
-    inScope_same_regs_mem I₂ hu₂_regs hu₂_mem
-  have hu_lse2₁ : featureAt u₁.regs .FEAT_LSE2 = true := by
-    rw [hu₁_regs, hlse2_none]; exact hlse2₁
-  have hu_lse2₂ : featureAt u₂.regs .FEAT_LSE2 = true := by
-    rw [hu₂_regs, hlse2_none]; exact hlse2₂
-  obtain ⟨w, t₁, t₂, es₁, es₂, hread₁, hread₂, hev₁, hev₂, hevEq, htregs₁, htregs₂,
-      htcs₁, htcs₂, htocc, htmem₁, htmem₂⟩ :=
-    ifetchSingleRead_pair haligned hu_reg hu_mde hu_hde hu_tlb hu_rme hu_uregs
-      (hu₁_cs.trans (hcs.trans hu₂_cs.symm)) huocc hu_mem (hu_memOf ▸ htab)
-      hifetch haccess htag htx hI₁' hI₂' hu_lse2₁ hu_lse2₂ (hu_memOf ▸ hok) (hu₁_mem ▸ hcode)
-  -- Identify the leaf's gp bit (same in both runs!)
-  let R := translate c (memOf s₁) fetchAccess s₁.regs._PC
-  let gp : Option Bool := fetchInstrGp R
-  have hleafRegs : ∀ (u s : State), u.regs = fetchInstrRegs s.regs none →
-      (leafBase acc₁ R u).regs = fetchInstrRegs s.regs gp := by
-    intro u s hu
-    unfold leafBase gp fetchInstrGp
-    cases hR : R.leaf with
-    | none => exact hu
-    | some q =>
-      rcases q with ⟨_, _, d, _⟩
-      simp only [regsAt, igp, hifetch, hu, fetchInstrRegs]; rfl
-  have ht₁_regs : t₁.regs = fetchInstrRegs s₁.regs gp := by
-    rw [htregs₁, hu_memOf]; exact hleafRegs u₁ s₁ hu₁_regs
-  have ht₂_regs : t₂.regs = fetchInstrRegs s₂.regs gp := by
-    rw [htregs₂, hu_memOf]; exact hleafRegs u₂ s₂ hu₂_regs
-  have hIL_fetch : ∀ r g, (fetchInstrRegs r g).PSTATE.IL = r.PSTATE.IL := by
-    intro r g; unfold fetchInstrRegs; cases g <;> rfl
-  -- Step 4: compose into exact __FetchInstr runs
-  have hfi₁ := fetchInstr_exact_of_parts s₁ haligned hcr₁ hstep₁
-    (by rw [hu₁_regs]; exact ha64₁) (by rw [hu₁_regs]; rfl) hread₁
-    (by rw [ht₁_regs, hIL_fetch]; exact hil₁)
-  have hfi₂ := fetchInstr_exact_of_parts s₂ (hpcEq ▸ haligned) hcr₂ hstep₂
-    (by rw [hu₂_regs]; exact ha64₂) (by rw [hu₂_regs]; rfl) (hpcEq ▸ hread₂)
-    (by rw [ht₂_regs, hIL_fetch]; exact hil₂)
-  refine ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, ?_, ?_, hevEq, ht₁_regs, ht₂_regs,
-    htcs₁.trans hu₁_cs, htcs₂.trans hu₂_cs, htocc, ?_, ?_⟩
-  · rw [hev₁, hu₁_ev]
-  · rw [hev₂, hu₂_ev]
-  · rw [htmem₁, hu₁_mem]
-  · rw [htmem₂, hu₂_mem]
+      t₂.mem = applyUpdate c.ee s₂.mem upd :=
+  fetchInstr_pair_weak hpcEq haligned ha64₁ ha64₂ hil₁ hil₂ hel₁ hel₂ ha₁ ha₂ hv₁ hv₂ hns₁ hns₂
+    hss₁ hss₂ hacc₁ hacc₂ hc_el20 hmde hhde htlb hrme
+    (WalkCongr.walkRegsEq_of_userContentRegsEq huregs) hcs hocc hmem htab hifetch I₁ I₂
+    hlse2₁ hlse2₂ hok hcode
 
 end IsaWitness.ModelIface.Step.TwoRun
