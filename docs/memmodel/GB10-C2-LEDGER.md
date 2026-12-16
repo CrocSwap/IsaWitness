@@ -100,3 +100,36 @@ All raw logs, `mcompare7` reports, and full SHA-256 hashes are recorded under
   without a Doug signed diff under C2f; tracked here for removal in the next
   signed-diff cleanup batch (all callers already migrated to
   `Variant.el0Default` / `Variant.el0Mixed` in `b7b6e4776b`).
+
+## 5. Run-level premises (Doug D1724, option A): O-RunChain and O-OSAtomic
+
+Lean: `Conformance.RunChainObligation`, `Conformance.OSAtomicObligation` (main 81bcee9fa2c), used
+by `Release.Export.MemModelRun.seqAArch64_memory_of_run` (main a8bbe66b88a) at the Sail
+instantiation (`initMem`, `endMemG`; `endMemG_toIface`: a cycle's end memory is its log's replay).
+
+**What the theorem proves and what it restates (reviewer-2 MED).**
+- PROVED per cycle, at run scope, from per-cycle C2 + `HwISA`: `UserCycleSCRun`, i.e. the Sail
+  cycle from the hardware's initial state with its start memory is the hardware's run, and a
+  cycle's end memory is the replay of its log.
+- RESTATED, not proved: the cycle's start memory is the sequential memory `memAt` (O-RunChain),
+  and each atomic step satisfies `StepOK` (O-OSAtomic).
+- Under option A, the cross-cycle memory evolution stays entirely named. C2 is used per cycle
+  only (`ConformsTraceV2` over `CycleOf`), which is exactly the measured claim (§2); there is no
+  run-level C2. Option B (`O-LINUX-B.md`) would prove O-RunChain from a multi-agent run-level C2
+  plus `BlocksAtBoundaries`.
+
+| Premise | Statement | Evidence class | Evidence | Verdict |
+|---|---|---|---|---|
+| O-RunChain | In every executed run, each cycle starts from the memory the previous steps left (cycles: the replay of their log; atomic steps: their writes). Equivalently: no external write lands inside a cycle, relative to that cycle's reads (reviewer-2 LOW-1). | source + measurement | Single-threaded deployment (OSWitness `ExecSingleThread`, D1585): no other user thread writes. Kernel writes happen only inside kernel events, which are atomic steps between cycles: the thread is suspended (entry-common.c el0_svc/el0_da; OSWitness SeqAArch64 row, evidence (2)). Environment writes: see the table below; every one is either outside EL0 reads, written at a kernel-event boundary, or read under a seqlock. | NAMED (D1724). FALSE for any location the program reads at EL0 that another agent writes during a cycle with no synchronizing barrier on the read side; such locations must be excluded or routed to option C. |
+| O-OSAtomic (Linux) | Every atomic step satisfies the OS contract's step relation: `StepOK := KernelStep ∨ EnvAtomicStep` (OSWitness `Deploy/Premise.lean`). | source + measurement | Kernel source for each kernel event (OSWitness ledgers calls/faults/signals/lifecycle); probes 5a (user-visible state after each step) and 5b (environment writes at word granularity). | NAMED (D1724). The Linux instance of the generic O-OSAtomic. |
+
+**Kernel- and environment-written memory the program reads at EL0** (LOW-1 / boss list). For each
+one: whether O-RunChain covers it, and why.
+
+| Location | Written by, and when | EL0 read side | Status |
+|---|---|---|---|
+| `[vvar]` / vDSO time data | Timekeeping on any CPU, asynchronously (environment) | vDSO `lib/vdso/gettimeofday.c` reads under the seqlock and retries while `seq` is odd or has changed (OSWitness `SeqOdd`, `include/vdso/helpers.h:51-83`); its barriers (`smp_rmb`) order the reads | COVERED by the seqlock protocol: a retried read pass sees one environment step. The data words are read unsynchronized only inside a pass the protocol discards. The protocol's correctness is named here (proving it is option C). |
+| rseq `cpu_id_start` / `cpu_id` / `node_id` / `mm_cid` | The kernel, on return to user (`rseq_handle_notify_resume`; OSWitness `linuxRseq`, `silentWith`) | Plain loads (e.g. glibc `sched_getcpu`), no barrier | COVERED as a KERNEL event (b), not an environment write: the write happens before the `ERET` that resumes the thread, so it lies at a cycle boundary (context synchronization). Only the registering thread writes these fields, and the deployment has one thread. |
+| Page-table AF/DBM bits | The hardware walker (environment) | None at EL0: page tables are not EL0-mapped; walks are `AK_ttw`, outside the cat port (`Side`) | EXCLUDED from O-RunChain (not an EL0 data read); covered by `Side`'s scope (no stale-TLB or walk-incoherence effects). |
+| Re-homed or lazily zeroed pages | The kernel | Any EL0 access to the page faults while the page is unmapped | COVERED as a kernel event (b): the access becomes a fault, and the new contents appear at the return boundary. |
+| Any other location written by another agent | — | — | NONE KNOWN for the v1 deployment (single thread, no shared mappings: OSWitness `ExecSingleThread`, MemoryPolicy). A new one must be added here, or routed to option C, before O-RunChain is claimed for it. |

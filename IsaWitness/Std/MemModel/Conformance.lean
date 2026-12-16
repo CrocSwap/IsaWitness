@@ -56,6 +56,15 @@ generic-over-OS rule:
 The trace format supplies a cycle's start and end memory (`startMem`, `endMem`); for Sail-format
 traces they are the trace memory and its replay (AX bridge).
 
+* `O-RunChain` (Doug D1724, option A; `RunChainObligation`): each cycle of an executed run starts
+  from the memory the previous steps left; equivalently, no external write lands inside a cycle
+  relative to its reads. Evidence and the list of kernel/environment-written locations read at
+  EL0: `docs/memmodel/GB10-C2-LEDGER.md` §5.
+* `O-OSAtomic` (Doug D1724; `OSAtomicObligation StepOK`): every atomic step of an executed run
+  satisfies the OS contract's `StepOK` (Linux: `KernelStep ∨ EnvAtomicStep`). Evidence: §5.
+  In `Release.Export.MemModelRun.seqAArch64_memory_of_run`, both are restated, not proved; only
+  the per-cycle `UserCycleSCRun` is proved.
+
 > **Consumer-site note (Reviewer-2 C2 MED)**: `UserCycleSCRun` and
 > `SeqAArch64Memory` are caller-chosen predicates at L1 until `OSWitness`
 > instantiates them to the concrete EL0 user-cycle and `SeqAArch64` memory

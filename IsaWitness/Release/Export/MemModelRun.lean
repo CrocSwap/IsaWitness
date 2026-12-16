@@ -143,7 +143,14 @@ def SeqRunMem {real : Type} [Sail.SailReal real] (StepOK : Conformance.HwRunTrac
         Conformance.applyWrites (Conformance.memAt endMemG R.toIface i) ws ∧
         StepOK R.toIface i
 
-/-- **The memory-model consumer theorem at run level** (D1724, option A). -/
+/-- **The memory-model consumer theorem at run level** (D1724, option A).
+What the conclusion is made of (reviewer-2): in a cycle clause, the start memory
+(`memFn x.mem = memAt … i`) is O-RunChain restated, through `initMem_toIface`; nothing proves it.
+The end memory (`memAt … (i+1)` = the replay of the log) is proved (`memAt_succ`,
+`endMemG_toIface`), and `UserCycleSCRun` is proved per cycle from C2 + `HwISA` via
+`b3_userCycleSCRun`. The atomic clause's `StepOK` is O-OSAtomic restated; its memory update is
+`memAt_succ`. So the new proved content is the per-cycle Sail run at run scope; the cross-cycle
+memory evolution stays named, as option A intends (`docs/memmodel/GB10-C2-LEDGER.md` §5). -/
 theorem seqAArch64_memory_of_run {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
     (ExecutesRun : SailRun → Prop) (StepOK : Conformance.HwRunTrace → Nat → Prop)
     (hC2 : Conformance.ConformsTraceV2 C (CycleOf ExecutesRun))
