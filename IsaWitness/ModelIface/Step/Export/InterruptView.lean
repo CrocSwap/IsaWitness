@@ -145,4 +145,15 @@ theorem rmeOff_of_cfgAt [IsaWitness.ModelIface.Step.StepFacts] {s : State} {va :
   rw [IsaWitness.Std.feature_run] at off
   exact Option.some.inj off
 
+/-- Agreement on the translation-control locations keeps the EL0 translation regime at a state
+whose EL0 configuration is defined somewhere (the regime is the configuration's, and `cfgAt` is
+translation-control local). -/
+theorem regime_of_tc [IsaWitness.ModelIface.Step.StepFacts] {s s' : State} {va : BitVec 64}
+    {c : Cfg} (h : cfgAt s va = some c) (hag : Agree translationControlLocs s.regs s'.regs) :
+    runVal (TranslationRegime EL0) s' = runVal (TranslationRegime EL0) s := by
+  have h' : cfgAt s' va = some c := (cfgAtControlLocal s s' va hag).trans h
+  obtain ⟨_, f⟩ := Translate.Proof.cfgAt_facts h
+  obtain ⟨_, f'⟩ := Translate.Proof.cfgAt_facts h'
+  rw [f.regime, f'.regime]
+
 end IsaWitness.Std.Leak.AtEL.Irq
