@@ -316,4 +316,12 @@ def CT_S0_V4 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
   (∀ s : State, inv s → lookupImgWord img s.regs.gpr[30] = none) ∧
   (∃ n s t obs, inv s ∧ s.regs._PC = entryPC ∧ RunToReturn step img s n s t obs)
 
+
+/-! ## HIGH-Q (V5) Addition: Canonical `CT_S0_V5` (`∀-liveness`) -/
+
+def CT_S0_V5 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC : BitVec 64) : Prop :=
+  CT_S0_V4 cfg img step pubMem inv entryPC ∧
+  (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
+
 end IsaWitness.Std.Grades

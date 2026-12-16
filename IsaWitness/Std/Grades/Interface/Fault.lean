@@ -509,4 +509,27 @@ def FR2_V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
     (ReturnFrom s t ∧ Agree outLocs t.regs t₀.regs ∧
      ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
 
+
+/-! ## HIGH-Q (V5) Addition: Canonical `FR0_V5`, `FR1_V5`, `FR2_V5` (`∀-liveness`) -/
+
+def FR0_V5 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (checkPC abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal : State → State → Bool) : Prop :=
+  FR0_V4 img step inv checkPC abortPC refState outLocs outMem checkVal ∧
+  (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
+
+def FR1_V5 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (checkPC₁ checkPC₂ abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal₁ checkVal₂ : State → State → Bool) : Prop :=
+  FR1_V4 img step inv checkPC₁ checkPC₂ abortPC refState outLocs outMem checkVal₁ checkVal₂ ∧
+  (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
+
+def FR2_V5 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  FR2_V4 img step inv abortPC outLocs outMem ∧
+  (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
+
 end IsaWitness.Std.Grades

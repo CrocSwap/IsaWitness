@@ -366,4 +366,14 @@ def CT1V4
       (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
       (¬ inPCWindow win m₁ → Agree (insnOperandLocsV3 w) m₁.regs m₂.regs))
 
+
+/-! ## HIGH-Q (V5) Addition: Canonical `CT1V5` (`∀-liveness` via `CT0V5`) -/
+
+def CT1V5
+    (cfg : GradeConfig) (img : List (BitVec 64 × BitVec 32)) (win : PCWindow)
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT1V4 cfg img win step pub pubMem inv
+
 end IsaWitness.Std.Grades

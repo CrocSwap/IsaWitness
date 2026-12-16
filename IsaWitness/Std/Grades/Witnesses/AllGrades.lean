@@ -883,4 +883,39 @@ theorem ct0V4_refutes_P24_x30Trunc :
     subst hs
     exact hnm ⟨by simp [hi.2], rfl⟩
 
+
+/-! ## 11. PlantGr9 P25 Refutation (HIGH-Q closed) -/
+
+/-- PlantGr9 P25 step: at `0x1000` advances PC to `0x1004` (non-RET reaching
+    `x30`), at `0x3000` executes a genuine RET to `x30`, elsewhere `stepLeaky`. -/
+def stepP25 (s t : State) : Prop :=
+  if s.regs._PC = 0x1000#64 then
+    t = { s with regs := { s.regs with _PC := 0x1004#64 } }
+  else if s.regs._PC = 0x3000#64 then
+    t = { s with regs := { s.regs with _PC := s.regs.gpr[30] } }
+  else stepLeaky s t
+
+/-- **PlantGr9 P25 refutation (HIGH-Q)**: `inv` admitting both `PC = 0x1000`
+    (non-RET reaching `x30 = 0x1004`) and `PC = 0x3000` (genuine RET) FAILS
+    `CT0V5` because `∀-liveness` fails at the `0x1000` entry state! -/
+theorem ct0V5_refutes_P25_nonRetReturnFrom (s₀ : State) :
+    let img : CodeImage := [(0x3000#64, 0xd65f03c0#32)]
+    let inv : State → Prop := fun s =>
+      (s.regs._PC = 0x1000#64 ∨ s.regs._PC = 0x3000#64) ∧
+      s.regs.gpr[30] = 0x1004#64
+    ¬ CT0V5 img stepP25 [.gpr ⟨30, by decide⟩, .field .SP_EL0]
+        pubAllExcept2000 inv := by
+  intro img inv hct5
+  let s : State := { s₀ with
+      regs := { s₀.regs with _PC := 0x1000#64, gpr := s₀.regs.gpr.set 30 0x1004#64 } }
+  have hi : inv s := ⟨Or.inl rfl, by simp [s]⟩
+  rcases hct5.2 s hi with ⟨n, t, obs, hr⟩
+  cases hr with
+  | @ret _ _ w _ hlu _ _ _ =>
+    simp [s, img, lookupImgWord] at hlu
+  | @step _ _ m _ _ _ hs hnm _ =>
+    simp only [stepP25, s, ↓reduceIte] at hs
+    subst hs
+    exact hnm ⟨by simp [s], rfl⟩
+
 end IsaWitness.Std.Grades.Witnesses

@@ -242,4 +242,17 @@ def CT0V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
     obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
     ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
 
+
+/-! ## HIGH-Q (V5) Addition: Canonical `CT0V5` (`∀-liveness` to `RunToReturn`) -/
+
+/-- **Canonical CT0V5 (HIGH-Q closed, refutes PlantGr9 P25)**:
+    Strengthens `CT0V4` with **`∀-liveness`**: EVERY `inv`-valid entry state
+    must have a genuine `RunToReturn` (exiting via a `RET*`/`ERET*` instruction
+    in `img` to `ReturnFrom s`), ruling out `inv` admitting non-RET fake-return
+    entries (PlantGr9 P25). -/
+def CT0V5 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  CT0V4 img step pub pubMem inv ∧
+  (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
+
 end IsaWitness.Std.Grades
