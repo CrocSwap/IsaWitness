@@ -1,4 +1,4 @@
-# Memory option B, full path: O-RunChain proved, O-OSAtomic transported (D1772(5), for Doug)
+# Memory option B, full path: O-RunChain provable, O-OSAtomic transported (D1772(5), for Doug)
 
 Docs only; no build. It builds on `O-LINUX.md` (the options), `O-LINUX-B.md` (the IsaWitness
 pieces B1–B6) and `TRUST-LINK-COST.md` (the OSWitness side). Status today: option A (Doug D1724).
@@ -8,7 +8,7 @@ O-RunChain and O-OSAtomic are both NAMED and restated in `Release.Export.MemMode
 
 | Obligation | Under B | Why |
 |---|---|---|
-| **O-RunChain** (`Conformance.RunChainObligation`): each cycle starts from `memAt R i` | **PROVED** (`linearize` + `obs_chain`, O-LINUX-B B3–B5) | It follows from the run-level C2 (`ConformsRunV2`, the user's own coherence across cycles via `coRW`/`coWM`/`co_total`) plus `BlocksAtBoundaries` (where external writes sit). |
+| **O-RunChain** (`Conformance.RunChainObligation`): each cycle starts from `memAt R i` | **PROVABLE** (planned: B3–B6; `linearize` + `obs_chain`) | Discharged FROM the run-level C2 (`ConformsRunV2`, the user's own coherence across cycles via `coRW`/`coWM`/`co_total`) plus `BlocksAtBoundaries` (where external writes sit). Both are NAMED premises, so O-RunChain is REPLACED by them, not removed from the premise set. |
 | **O-OSAtomic** (`Conformance.OSAtomicObligation StepOK`), Linux `StepOK := KernelStep ∨ EnvAtomicStep` | **NOT provable; it is transported.** It becomes the OSWitness premises `KernelSteps` / `EnvSteps` (TRUST-LINK-COST), with the same evidence. | It is a claim about the REAL run's atomic steps (what the kernel and the environment did). OSWitness's Linux contracts (`KernelStep`, `EnvAtomicStep`, `O.Event`) are the specification such a step is checked against, not evidence that it meets it. Deriving it from `SeqAArch64`/`Trust` would be circular, since `trust_of_memmodel` derives `Trust`. What IS proved: the `HwRunTrace`-level `StepOK R i` follows from `KernelSteps`/`EnvSteps` through the projection `RunTraceOf` (a transport lemma). |
 
 So "prove O-RunChain/O-OSAtomic from OSWitness's Linux contracts" is achievable for O-RunChain.
@@ -26,8 +26,8 @@ these two named facts must be ledgered together and not double-counted.
 | B3 | IsaWitness | `linearize` 1: carrier map, `rf`/`co` transport | 60 min | |
 | B4 | IsaWitness | `linearize` 2: `coRW`/`coWM` from `Consistent` + `BlocksAtBoundaries` (`ob` acyclicity) | 60 min (+60 risk) | new `ob` reasoning |
 | B5 | IsaWitness | `obs_chain`: B3c on `runLog`, restricted to cycle `i` | 60 min (+45 risk) | `Fin` offsets |
-| B6 | IsaWitness | `run_userCycleSCRun`; Release `seqAArch64_memory_of_run` with O-RunChain DISCHARGED | 45 min | replaces the restated `hchain` |
-| B7 | IsaWitness | vvar seqlock pass carve-out (D1738 (a)): `BlocksAtBoundaries` stated for cycles outside the vDSO seqlock read sections; the pass-level premise for inside them; liveness check of x4–x11 after the retry loop | 60–90 min | see risk 2 |
+| B6 | IsaWitness | `run_userCycleSCRun`; Release `seqAArch64_memory_of_run` with O-RunChain discharged FROM `ConformsRunV2` + `BlocksAtBoundaries` (named premises) | 45 min | replaces the restated `hchain` |
+| B7 | IsaWitness | vvar seqlock pass carve-out (D1738 (a)): `BlocksAtBoundaries` stated for cycles outside the vDSO seqlock read sections; the pass-level premise for inside them; liveness check of x4–x11 after the retry loop. Evidence anchor: the pinned vDSO (build-id/sha256 and the seqlock section offsets, GB10-C2-LEDGER §5) | 60–90 min | see risk 2 |
 | O1 | OSWitness | Repin IsaWitness (`lake-manifest.json` + `ISAWITNESS_PIN` in hash-locked `tools/gates.py`) and fix any breakage | 30 min + breakage | re-freeze: **Doug** (approved at D1722, parked at D1724) |
 | O2 | OSWitness | `Deploy/V1MemLink.lean`: `RunTraceOf`, `ProjectRun` (new premise) | 60 min | non-spine module |
 | O3 | OSWitness | transport: `KernelSteps`/`EnvSteps` ⇒ `OSAtomicObligation (KernelStep ∨ EnvAtomicStep)` at the projected run | 45 min | the "O-OSAtomic from Linux contracts" lemma |
@@ -65,7 +65,9 @@ B6 → O4 (~5.5 h).
    (O-LINUX-B risk 4).
 5. **B5 index arithmetic** (O-LINUX-B risk 1).
 6. **Environment effects that are not one block** (multi-word AF/DBM interleaved with user
-   reads): B's named premise is false for them; they go to option C (O-LINUX-B risk 5).
+   reads): B's named premise is false for them; they go to option C (O-LINUX-B risk 5). This is
+   live on GB10 if hardware AF/DBM updates are enabled: the claim assumes the deployment's
+   `TCR_EL1.HA`/`HD` state, which the ledger row must record.
 7. **Spine.** Everything new on the OSWitness side is non-spine (`Deploy/V1*`). `Trust` keeps its
    definition, and only its derivation changes. No spine file changes, so no spine re-lock beyond
    the repin's `gates.py`.
