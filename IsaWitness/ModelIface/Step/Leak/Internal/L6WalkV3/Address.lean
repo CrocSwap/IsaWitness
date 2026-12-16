@@ -141,6 +141,38 @@ public section
 namespace IsaWitness.Std.Leak
 
 /-- Under the release walk controls (`EL2&0`, `TLB off`, `RME off`, `MDE = HDE = 0`), every event
+emitted by `AArch64_TranslateAddress` for an EL0 access has one of the three `WalkEventShape`
+shapes (4-byte GIC MMIO read at `GIC_BASE`, TTW read, or TTW write). -/
+theorem translateAddress_walkEventShape (va : BitVec 64) (acc : AccessDescriptor)
+    (aligned : Bool) (size : Int) (el : acc.el = EL0)
+    (s u : State) (ad : AddressDescriptor)
+    (htlb : Register.__tlb_enabled.get s.regs = false)
+    (hrme : featureAt s.regs .FEAT_RME = false)
+    (hreg : IsaWitness.Std.Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
+    (hrun : AArch64_TranslateAddress va acc aligned size s = .ok ad u) :
+    EventsPrefix s u ∧ ∀ e ∈ eventDelta s u, WalkEventShape e :=
+  (translateAddress_wsk va acc aligned size el).wn s ad u ⟨⟨htlb, hrme⟩, hreg, hmde, hhde⟩ hrun
+
+/-- Generic event-predicate closure: for any `P : Event → Prop` satisfying `WalkEventPred P`,
+every event emitted by `AArch64_TranslateAddress` under release walk controls satisfies `P`. -/
+theorem translateAddress_walkEventP {P : Event → Prop} (hP : WalkEventPred P)
+    (va : BitVec 64) (acc : AccessDescriptor)
+    (aligned : Bool) (size : Int) (el : acc.el = EL0)
+    (s u : State) (ad : AddressDescriptor)
+    (htlb : Register.__tlb_enabled.get s.regs = false)
+    (hrme : featureAt s.regs .FEAT_RME = false)
+    (hreg : IsaWitness.Std.Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
+    (hrun : AArch64_TranslateAddress va acc aligned size s = .ok ad u) :
+    EventsPrefix s u ∧ ∀ e ∈ eventDelta s u, P e :=
+  let ⟨hp, hev⟩ :=
+    translateAddress_walkEventShape va acc aligned size el s u ad htlb hrme hreg hmde hhde hrun
+  ⟨hp, fun e he => hP.of_shape (hev e he)⟩
+
+/-- Under the release walk controls (`EL2&0`, `TLB off`, `RME off`, `MDE = HDE = 0`), every event
 emitted by `AArch64_TranslateAddress` for an EL0 access satisfies `WalkEventV3` (either a
 GIC MMIO read or a non-explicit event with empty `dataVATraceV3`). -/
 theorem translateAddress_walkEventV3 (va : BitVec 64) (acc : AccessDescriptor)
@@ -153,7 +185,8 @@ theorem translateAddress_walkEventV3 (va : BitVec 64) (acc : AccessDescriptor)
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
     (hrun : AArch64_TranslateAddress va acc aligned size s = .ok ad u) :
     EventsPrefix s u ∧ ∀ e ∈ eventDelta s u, WalkEventV3 e :=
-  (translateAddress_wsk va acc aligned size el).wn s ad u ⟨⟨htlb, hrme⟩, hreg, hmde, hhde⟩ hrun
+  translateAddress_walkEventP walkEventPred_V3 va acc aligned size el s u ad htlb hrme hreg hmde
+    hhde hrun
 
 
 end IsaWitness.Std.Leak
