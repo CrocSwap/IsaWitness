@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.ExecWitness
 public import IsaWitness.Std.MemModel.Bridge.ExecRead
-public import IsaWitness.Std.MemModel.Bridge.Trace
+public import IsaWitness.Std.MemModel.Bridge.ExecSC
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!
@@ -24,6 +24,10 @@ real memory only if no other agent writes those bytes during the run.
   discharge is restated over the observed-trace execution: `Bridge.Trace` (`HwTrace`,
   `RealizesTrace`, `realizesTrace_realizes`, `realizesTrace_singlePE`), whose read values are the
   hardware's observations and whose `rf` is existential.
+* `obs_eq_replay` (B3c): a `Cat.Consistent` execution realizing a hardware run observes, at
+  every read byte, the replay value (the byte `bytesOfLog` carries, i.e. what Sail's read
+  returns there, `Thread.read_after`). Uses the internal axioms `coRW` and `coWM` of
+  `Cat.Consistent` directly.
 * `exec_val`: every event's value is the byte Sail wrote or read (read values are the replay of
   the earlier logged writes on `m`, which is the memory Sail reads, `MemReify`), when every logged
   write with a value is classified and every access lies below `2 ^ 64`. (A run with a hardware

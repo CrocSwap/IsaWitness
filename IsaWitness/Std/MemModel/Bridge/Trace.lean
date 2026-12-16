@@ -5,8 +5,11 @@ public section
 /-!
 # B3: the observed-trace execution of a hardware run (O-B3a/O-B3b, reviewer-2 A1)
 
-A hardware run is recorded as an `HwTrace`: the Sail event log of the thread, the initial memory,
-and the byte value the hardware returned for each read byte (`obs`). Its candidate executions
+A hardware run is recorded as an `HwTrace`: the thread's event sequence in Sail's log format, the
+initial memory, and the byte value the hardware returned for each read byte (`obs`). The log is
+the HARDWARE's (its write values and later addresses depend on what earlier reads observed), not
+a Sail-generated one; relating it to a Sail run re-runs the program with the observations fed
+back (`ReadLogged`'s `ReadsAgree`; reviewer-2 LOW-1). Its candidate executions
 (`HwTrace.exec x srcf`) have the byte events of the log, `po` = log order, `co` = initial write
 then log order per byte, read values `obs`, and `rf` given by a source choice `srcf`: each read
 byte reads from `srcf i`. The source is existential (`RealizesTrace`): a realizing execution picks
