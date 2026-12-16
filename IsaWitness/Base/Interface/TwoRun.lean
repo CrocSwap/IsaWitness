@@ -117,4 +117,88 @@ every `Low` relation builds it in. -/
 def OraclePublic (L : Lab) : Prop :=
   ∀ s s' : State, Low L s s' → s.choiceState = s'.choiceState ∧ s.choiceOcc = s'.choiceOcc
 
+
+/-! ## State-Invariant Two-Run Layer (D1678, Additive)
+
+Extends `Lab` (`inv : Regs → Prop`) to `SLab` carrying a full `State → Prop`
+invariant `sinv` (such as `TablesPublic L.pubMem`, which depends on `s.mem`).
+Every existing `Lab` embeds via `SLab.ofLab`.
+-/
+
+/-- State-invariant labelling: `Lab` plus a full `State → Prop` invariant
+    `sinv` (e.g. `TablesPublic`, page-table/memory invariants). -/
+structure SLab where
+  lab : Lab
+  sinv : State → Prop := fun _ => True
+
+/-- Embed a register-only `Lab` into `SLab` with trivial `sinv`. -/
+def SLab.ofLab (L : Lab) : SLab :=
+  { lab := L, sinv := fun _ => True }
+
+/-- Drop public locations overlapping `ws` while preserving `sinv`. -/
+def SLab.drop (S : SLab) (ws : List Loc) : SLab :=
+  { S with lab := S.lab.drop ws }
+
+/-- State-invariant low equivalence: `Low S.lab s s'` plus `S.sinv s` and
+    `S.sinv s'`. -/
+def SLow (S : SLab) (s s' : State) : Prop :=
+  Low S.lab s s' ∧ S.sinv s ∧ S.sinv s'
+
+/-- `S` is at least as strong as `S'`. -/
+def SLab.Le (S S' : SLab) : Prop :=
+  ∀ s s' : State, SLow S s s' → SLow S' s s'
+
+/-- State-invariant related results. -/
+def SResRel {ε α β : Type} (er : Event → Event) (Se S' : SLab) (V : α → β → Prop)
+    (s s' : State) : EStateM.Result ε State α → EStateM.Result ε State β → Prop
+  | .ok a t, .ok b t' => V a b ∧ SameObs er s t s' t' ∧ SLow S' t t'
+  | .error e t, .error e' t' => e = e' ∧ SameObs er s t s' t' ∧ SLow Se t t'
+  | _, _ => False
+
+/-- State-invariant pairing at a specific state pair `(s, s')`. -/
+def SPairAt {ε α β : Type} (er : Event → Event) (Se S' : SLab) (V : α → β → Prop)
+    (m : EStateM ε State α) (m' : EStateM ε State β) (s s' : State) : Prop :=
+  SResRel er Se S' V s s' (m s) (m' s')
+
+/-- State-invariant pairing from every `SLow S` pair. -/
+def SPairM {ε α β : Type} (er : Event → Event) (S Se S' : SLab) (V : α → β → Prop)
+    (m : EStateM ε State α) (m' : EStateM ε State β) : Prop :=
+  ∀ s s', SLow S s s' → SPairAt er Se S' V m m' s s'
+
+/-- State-invariant two-run rule for effect programs. -/
+def SProgPair (er : Event → Event) (S Se S' : SLab) (p q : Prog) : Prop :=
+  SPairM er S Se S' (fun _ _ => True) p.run q.run
+
+/-- State-invariant model-call pairing for call kinds `cs`. -/
+def SCallsPair (er : Event → Event) (cs : List CallKind) (S : SLab) : Prop :=
+  ∀ {α : Type} (c : Call α), c.kind ∈ cs → SPairM er S S S Eq c.run c.run
+
+/-- State-invariant draw pairing for `Undef` draws. -/
+def SUndefPair (er : Event → Event) (S : SLab) : Prop :=
+  ∀ {α : Type} (u : Undef α) (l : ChoiceLabel), SPairM er S S S Eq (u.run l) (u.run l)
+
+/-- Precondition `P` is decided by `SLow S` (generalizing `ReadyPub` to
+    state-level invariants). -/
+def SReadyPub (S : SLab) (P : State → Prop) : Prop :=
+  ∀ s s' : State, SLow S s s' → (P s ↔ P s')
+
+/-- State-invariant memory-read pairing at a public address (D1678 target:
+    discharged when `memReadLocs ⊆ S.lab.pub` and `S.sinv` carries
+    `TablesPublic S.lab.pubMem`). -/
+def SMemReadPair (er : Event → Event) (S : SLab) : Prop :=
+  ∀ (va : BitVec 64) (n : Nat) (acc : AccessDescriptor),
+    SPairM er S S S (fun _ _ => True) (Call.mem (Mem.Call.read va n acc)).run
+      (Call.mem (Mem.Call.read va n acc)).run
+
+/-- State-invariant memory-write pairing at a public address. -/
+def SMemWritePair (er : Event → Event) (S S' : SLab) : Prop :=
+  ∀ (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (v v' : BitVec (n * 8)),
+    SPairM er S S S' (fun _ _ => True) (Call.mem (Mem.Call.write va n acc v)).run
+      (Call.mem (Mem.Call.write va n acc v')).run
+
+/-- State-invariant invariant `P` is insensitive to `choiceOcc` updates. -/
+def SInvOccIndep (P : State → Prop) : Prop :=
+  ∀ (s : State) (f : Std.ExtHashMap Nat Nat → Std.ExtHashMap Nat Nat),
+    P s → P { s with choiceOcc := f s.choiceOcc }
+
 end IsaWitness.Std.TwoRun
