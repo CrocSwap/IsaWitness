@@ -22,6 +22,8 @@ Hand-written interface (as `ModelIface.Arch.S3ProfileOff`, D1026) for the two-ru
   draw states when the `StatisticalProfilingEnabled` runs inside pair (`speBranch_occ`, the
   pairing hypothesis `hspe` supplied by the caller's reads-frame); under `BrbeOffR`, `BRBEBranch`
   is `brbeState` with `__last_branch_valid` cleared, and is quiet.
+
+Proved instance in `ModelIface.Arch.Export.BranchProfOff`; not a model assumption.
 -/
 
 @[expose] public noncomputable section

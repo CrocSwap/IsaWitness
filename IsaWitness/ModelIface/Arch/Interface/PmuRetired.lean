@@ -15,6 +15,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 counter). `pmuNoIcnt ev` is `PMUEvent ev` without that tail (for any other event the two are
 equal as programs). `Facts.pmuRetired_eq`: with `Debug.Off`, `Debug.UserCtx` and
 `FEAT_PMUv3_ICNTR` not implemented (GB10), `PMUEvent INST_RETIRED` runs as `pmuNoIcnt`.
+
+Proved instance in `ModelIface.Arch.Export.PmuRetired`; not a model assumption.
 -/
 
 @[expose] public noncomputable section
