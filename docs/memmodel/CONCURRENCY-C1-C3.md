@@ -9,7 +9,7 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 |---|---|---|---|
 | C1.1 | `crossAgentForward_of_blocks` | Bridge/LinearizeMT | `RealizesRunMT`, `BlocksAtBoundariesMT` |
 | C1.2 | `obs_chain_cycle_MT`, `run_userCycleSCRun_at_memAt_MT` | Bridge/ObsChainMT | `RealizesRunMT`, `Cat.Consistent`, `CrossAgentForward`, coverage/range, (`Side`) |
-| C1.3 | `seqAArch64_memory_of_run_MT` | Release/Export/MemModelRunMT | `ConformsRunMTB` + B6's `hlog`/`hobs`/`hside`/`hcov`/`hrange`/`OSAtomicObligation` |
+| C1.3 | `seqAArch64_memory_of_run_MT` (SC-interleaving premise, NOT weak memory) | Release/Export/MemModelRunMT | `ConformsRunMTB` + B6's `hlog`/`hobs`/`hside`/`hcov`/`hrange`/`OSAtomicObligation` |
 | C1 | `seqRunMemB_of_crossAgentForward` (generic) | Release/Export/MemModelRunMT | any consistent realisation with `CrossAgentForward` |
 | C2.1 | `Atomic.rmw_no_intervening` | Std/MemModel/Atomic | `MultiPEExec`, `WellFormed`, `Cat.Consistent`, `NoPoInterveningWrite` |
 | C2.2 | `Atomic.rmw_reads_co_pred` | Std/MemModel/Atomic | same |
@@ -17,7 +17,10 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 | C3.1 | `runMT_multiPE`, `runMTX_multiPE` | Release/Export/MemModelConcurrency | realisation only |
 | C3.2 | `drf_sc_run`, `local_drf_run` | Release/Export/MemModelConcurrency | `Cat.Consistent`, `DataRaceFree(At)` |
 | C3.3 | `crossAgentForward_of_drf` | Release/Export/MemModelConcurrency | `DataRaceFree`, `StepForward R (hb ex)` |
-| C3 | `seqAArch64_memory_of_run_DRF` | Release/Export/MemModelConcurrency | WEAK `ConformsRunMT` + program DRF + hb-compatible step order |
+| C1/C3 | `crossAgentForward_of_atomic_drf`, `seqAArch64_memory_of_run_weak` (the weak-memory claim) | Release/Export/MemModelConcurrency | `ConformsRunMTA` (atomic steps boundary-ordered, user threads not) + user-event DRF + hb-compatible step order |
+| C3 | `seqAArch64_memory_of_run_DRF` (global DRF; vacuous when OS writes race) | Release/Export/MemModelConcurrency | `ConformsRunMT` + global DRF + hb-compatible step order |
+| rule 13 | `MemModelConcurrencyWitness.witness`, `not_drf` | Release/Export/MemModelConcurrencyWitness | none: 2-thread lock handoff + MP + OS write, all hypotheses discharged |
+| rule 13 | `MemModelLLSCWitness.llsc_atomic`, `failed_attempt_unpaired` | Release/Export/MemModelLLSCWitness | none: LDXR/STXR with a failed attempt |
 | C3.4 | `Seqlock.seqlock_read_snapshot` | Std/MemModel/SeqlockReader | `WellFormed`, `ReadPass`, writer order `WO` acyclic with `ob` |
 
 ## Design
@@ -48,7 +51,12 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 3. **hb-compatible step order.** C3's consumer takes `StepForward R (hb ex)` for every consistent
    realisation. Existence of a thread-order-preserving reordering of a run with this property (topological
    sort of the step-level hb) is not yet stated or proved.
-4. **Vacuity witnesses** for the run-level statements (requested by burn-5): need `Cat.Consistent` of a
-   concrete `RunEv` execution; plan: decide it on a `Fin n` copy with the existing Bool checker and
-   transport along a bijection (same generic embedding lemma as item 2).
+4. **Atomic-step granularity** (burn-5 r2 N1): `BlocksAtAtomicMT` assumes other threads' accesses to the bytes
+   an atomic step writes are ordered by step order; it fails for racy concurrent observers. A run-level
+   seqlock consumer must use one atomic step per kernel store (seq-odd, data, seq-even).
+6. **Caller evidence** (burn-5 r2 N2): `ThreadRegContinuity` takes `caller : Nat → Option Nat` (the thread an
+   atomic step runs for); the register effect of a thread's own syscall is the OS contract (C4).
+
+Non-vacuity (rule 13) is discharged by the two witness modules above; `OrderConsistent.consistent_of_order`
+(multi-PE consistency from one global order) is the generic tool.
 5. Stage C4 (OSWitness scheduler/futex/thread contract) is out of scope without Doug.
