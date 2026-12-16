@@ -20,6 +20,7 @@ public import IsaWitness.Release.TwoRun.CycleFetchWitness
 public import IsaWitness.Release.TwoRun.CycleInstrFetched
 public import IsaWitness.Release.TwoRun.CycleDecAddSubImm
 public import IsaWitness.Release.TwoRun.CycleDecAluShift
+public import IsaWitness.Release.TwoRun.CycleDecRet
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -48,7 +49,8 @@ Narrowed fetch premise `SFetchPairAt` (own `_PC`): `instructionExecute_spair_fet
 `SFetchPairAt` is satisfiable: `sFetchPairAt_w11` (both runs at `W11.st`). With launch-1's
 discharge: `instructionExecute_spair_fetched` (fetch discharged under `FetchReady`, `huregs`).
 Decode step (`hdec`) per form: `decodeExecute_spair_of_rule`; ADD/ADDS/SUB/SUBS (immediate).
-From state-invariant rules (`decodeExecute_spair_of_srule`): the seven register ALU/shift forms.
+From state-invariant rules (`decodeExecute_spair_of_srule`): the seven register ALU/shift forms;
+RET at `ProfInv` (OPEN `ProfilePair`) or at `GcsInv` (no profiling premise).
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -93,7 +95,9 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   sub_decodeExecute_spair subs_decodeExecute_spair
   decodeExecute_spair_of_srule addShift_decodeExecute_spair subShift_decodeExecute_spair
   andShift_decodeExecute_spair bicShift_decodeExecute_spair ornShift_decodeExecute_spair
-  orrShift_decodeExecute_spair ubfmShift_decodeExecute_spair)
+  orrShift_decodeExecute_spair ubfmShift_decodeExecute_spair
+  SLab.le_invSwap prof_le_aluLab aluLab_le_prof gcs_le_aluLab aluLab_le_gcs
+  ret_decodeExecute_spair retG_decodeExecute_spair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
