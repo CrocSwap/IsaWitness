@@ -76,7 +76,11 @@ open Conformance in
 kernel-side obligation). (1) Every write to `rd`'s location is an initial write or a kernel
 (atomic-step) write. (2) Every kernel data write to `rd`'s location at or after `ws`'s step comes
 after a counter write `ws'` with `ws` `co`-before `ws'` (the kernel makes the counter odd before
-touching the data). -/
+touching the data).
+Discharge form (burn-5 r5 O5): clause (2) holds only for a counter write that CLOSES an update
+(even value); for an odd `ws` it is false and the theorem is vacuous. The C4 discharge is
+therefore "for every even-valued counter write `ws`, (2) holds", and the reader's parity check
+supplies "`ws` even". Clause (1) should come from vvar being read-only at EL0. -/
 @[expose] def WriterProtocol {R : HwRunTrace} {bars : Nat → List BarrierKind} (v : Variant)
     (ex : CandidateExec (RunEvB R bars)) (ws rd : RunEvB R bars) : Prop :=
   (∀ w, ex.W w → ex.locRel v w rd → w.stepIdx = none ∨ ¬ w.IsUser) ∧

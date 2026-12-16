@@ -44,6 +44,12 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 
 ## Open items (not hidden)
 
+burn-5 r5 numbering: O1 StxrFail, O3 hand-built witness logs (N-thread Sail-side hypotheses not
+exercised), O4 consumer rules (N1 granularity, caller continuity), O5 `WriterProtocol` (discharge
+for every EVEN counter write; parity from the reader's check; clause (1) from vvar read-only at
+EL0), O6 single-cycle multi-access reads (an `LDP` pair inside one cycle is not ordered by the
+derived reader ordering). `SeqlockPassEquiv` is not claimed. O2 (run barrier events) is CLOSED.
+
 1. **O-StxrFail** (named OPEN, `Bridge/StxrFail`): a failed store-exclusive logs no explicit write,
    stated per function on the failure path (`NoExplicitWrite`). The status register does NOT identify
    failure (`ExclusiveMonitorsStatus ()` is undefined on success), so it cannot be stated on status.
