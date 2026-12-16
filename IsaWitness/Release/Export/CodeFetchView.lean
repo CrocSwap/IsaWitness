@@ -145,7 +145,9 @@ theorem codeAtPC_of_codeAt {s : State} {v : View}
 
 open IsaWitness.Std.UserView.Abi in
 /-- **D4c, card form.** At a PC inside the image's code, every successful A64 fetch returns the
-word of the four code bytes there. -/
+word of the four code bytes there. `k` is any index with `k + 3 < len`: the PC's alignment comes
+from `FetchScopeF` (PC mod 4 = 0), not from `CodeAt`; at a misaligned PC the fetch faults and no
+card claim applies. -/
 theorem hfw_of_codeAt [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts] {s : State} {v : View}
     (hmem : ∀ va, v.mem va = el0ReadByte? s va)
     (hexec : ∀ va, v.exec va = (el0FetchPA? s va).isSome)
