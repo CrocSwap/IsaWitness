@@ -136,4 +136,13 @@ theorem view_of_interrupt_see [IsaWitness.ModelIface.Step.StepFacts] {cls : Exce
     rfl
   · simp only [el0FetchPA?, cfgAt_seeReset p x, hm]
 
+/-- A defined EL0 configuration implies FEAT_RME is off (`cfgAt` requires `HaveRME () = false`). -/
+theorem rmeOff_of_cfgAt [IsaWitness.ModelIface.Step.StepFacts] {s : State} {va : BitVec 64}
+    {c : Cfg} (h : cfgAt s va = some c) : featureAt s.regs .FEAT_RME = false := by
+  obtain ⟨_, f⟩ := Translate.Proof.cfgAt_facts h
+  have off := f.rme
+  unfold HaveRME runVal at off
+  rw [IsaWitness.Std.feature_run] at off
+  exact Option.some.inj off
+
 end IsaWitness.Std.Leak.AtEL.Irq
