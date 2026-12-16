@@ -4,6 +4,7 @@ public import IsaWitness.Std.MemModel.Bridge.ExecWitness
 public import IsaWitness.Std.MemModel.Bridge.ExecRead
 public import IsaWitness.Std.MemModel.Bridge.ExecSC
 public import IsaWitness.Std.MemModel.Bridge.ExecIface
+public import IsaWitness.Std.MemModel.Bridge.ExecEnd
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!

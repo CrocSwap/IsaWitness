@@ -1,14 +1,16 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.MemModelC2
+public import IsaWitness.Std.MemModel.Bridge.Export.Exec
 public section
 /-!
 # The memory-model consumer theorem at run level (D1724, option A)
 
 `seqAArch64_memory_of_run`: for every executed Sail-format run (a list of hardware cycles and
 atomic OS/environment steps), every cycle starts from the sequential memory the previous steps
-left, and is the Sail run of `__TopLevel` from the hardware's initial state with that memory
-(`UserCycleSCRun`: result and final state up to the memory replay, and the log). Every atomic
+left, ends with that memory updated by the replay of its log (`endMemG_toIface`), and is the Sail
+run of `__TopLevel` from the hardware's initial state with that memory (`UserCycleSCRun`: result
+and final state up to the memory replay, and the log). Every atomic
 step satisfies the OS contract's step relation `StepOK`. This is the concrete `SeqRunMem`; it
 replaces the caller-chosen `SeqAArch64Memory` of the per-trace theorems on this path.
 
@@ -49,7 +51,7 @@ theorem initMem_toIface (x : HwTrace) : initMem (toIface x) = Thread.memFn x.mem
       ((toIface x).base.ev e).loc = some a :=
     ⟨.inr a, by simp [toIface, Thread.toExec, Thread.evOf]⟩
   unfold initMem
-  rw [dite_cond_eq_true (eq_true hex)]
+  rw [dite_eq_left_of_eq_true (eq_true hex)]
   have hs := hex.choose_spec
   revert hs
   generalize hex.choose = e
@@ -60,6 +62,43 @@ theorem initMem_toIface (x : HwTrace) : initMem (toIface x) = Thread.memFn x.mem
     simp only [toIface, Thread.toExec, Thread.evOf, Option.some.injEq] at hs
     obtain ⟨_, rfl⟩ := hs
     simp [toIface, Thread.toExec, Thread.evOf]
+
+/-- **The end memory of a Sail cycle is the replay of its log** (reviewer-2 A1 MED-1/2): the
+generic end memory (`co`-last write per byte) of a covered, in-range bridge trace. -/
+theorem endMemG_toIface (x : HwTrace) (hcov : ∀ e ∈ x.log, Thread.Covered Thread.armCls e)
+    (hrange : ∀ e ∈ x.log, Thread.InRange e) :
+    endMemG (toIface x) = Thread.memFn (replayWrites x.log x.mem) := by
+  funext a
+  obtain ⟨w0, hw0, hl0, hm0⟩ := Thread.coMax_exists (bs := x.bs) a
+  have hex : ∃ w, ((toIface x).base.ev w).isW = true ∧ ((toIface x).base.ev w).loc = some a ∧
+      ∀ w', ¬ (toIface x).base.co w w' :=
+    ⟨w0, (Thread.W_iff (Thread.memFn x.mem) w0).2 hw0,
+      by cases w0 <;> simp_all [toIface, Thread.toExec, Thread.evOf, Thread.locOf], hm0⟩
+  unfold endMemG
+  rw [dite_eq_left_of_eq_true (eq_true hex)]
+  have hs := hex.choose_spec
+  revert hs
+  generalize hex.choose = w
+  rintro ⟨hw, hl, hm⟩
+  have hw' : Thread.isWr w = true := (Thread.W_iff (Thread.memFn x.mem) w).1 hw
+  have hl' : Thread.locOf w = a := by
+    cases w <;> simp_all [toIface, Thread.toExec, Thread.evOf, Thread.locOf]
+  have hv := Thread.coMax_val (Thread.memFn x.mem) a w hw' hl' hm
+  rw [Thread.bReplay_bytesOfLog Thread.armCls x.log x.mem 0 0 hcov hrange] at hv
+  rw [← hv]
+  cases w with
+  | inl i =>
+    have hi : x.bs[i.val].isWrite = true := hw'
+    simp [toIface, Thread.toExec, Thread.evOf, Thread.evVal, Thread.wVal, hi]
+  | inr b => simp [toIface, Thread.toExec, Thread.evOf, Thread.wVal]
+
+/-- The sequential memory after step `i` is computed from the memory before it. -/
+theorem memAt_succ (endMem : Conformance.HwTrace → Addr → BitVec 8)
+    (R : Conformance.HwRunTrace) (i : Nat) (st : Conformance.HwRunStep)
+    (h : R.steps[i]? = some st) :
+    Conformance.memAt endMem R (i + 1) =
+      Conformance.stepMem endMem (Conformance.memAt endMem R i) st := by
+  simp [Conformance.memAt, List.take_add_one, h, List.foldl_append]
 
 /-- One step of a Sail-format run: a hardware cycle (its bridge trace, and the hardware's initial
 state and memory for `HwISA`), or an atomic OS/environment step with its byte writes. -/
@@ -89,16 +128,20 @@ def CycleOf (ExecutesRun : SailRun → Prop) (tr : Conformance.HwTrace) : Prop :
 def RunOf (ExecutesRun : SailRun → Prop) (R' : Conformance.HwRunTrace) : Prop :=
   ∃ R, ExecutesRun R ∧ R' = R.toIface
 
-/-- **The concrete run-level conclusion**: each cycle starts from the sequential memory and is the
-Sail run of `__TopLevel` from its initial state with that memory (`UserCycleSCRun`); each atomic
-step satisfies `StepOK`. -/
+/-- **The concrete run-level conclusion**: each cycle starts from the sequential memory, ends with
+it updated by the replay of its log, and is the Sail run of `__TopLevel` from its initial state
+with that memory (`UserCycleSCRun`); each atomic step updates the sequential memory by its writes
+and satisfies `StepOK`. -/
 def SeqRunMem {real : Type} [Sail.SailReal real] (StepOK : Conformance.HwRunTrace → Nat → Prop)
     (R : SailRun) : Prop :=
   ∀ (i : Nat) (st : SailStep), R.steps[i]? = some st →
     match st with
     | .cycle x s0 m' => Thread.memFn x.mem = Conformance.memAt endMemG R.toIface i ∧
+        Conformance.memAt endMemG R.toIface (i + 1) = Thread.memFn (replayWrites x.log x.mem) ∧
         UserCycleSCRun (ArmFull.Functions.__TopLevel (real := real) ()) x s0 m'
-    | .atomic _ _ => StepOK R.toIface i
+    | .atomic _ ws => Conformance.memAt endMemG R.toIface (i + 1) =
+        Conformance.applyWrites (Conformance.memAt endMemG R.toIface i) ws ∧
+        StepOK R.toIface i
 
 /-- **The memory-model consumer theorem at run level** (D1724, option A). -/
 theorem seqAArch64_memory_of_run {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
@@ -122,11 +165,15 @@ theorem seqAArch64_memory_of_run {real : Type} [Sail.SailReal real] (C : ChipMem
     have hx : CycleOf ExecutesRun (toIface x) := ⟨R, i, x, s0, m', hR, hst, rfl⟩
     have hstep : R.toIface.steps[i]? = some (.cycle (toIface x)) := by
       simp [SailRun.toIface, hst, SailStep.toIface]
-    refine ⟨?_, b3_userCycleSCRun C _ hC2 x hx (hcov R hR i x s0 m' hst)
+    refine ⟨?_, ?_, b3_userCycleSCRun C _ hC2 x hx (hcov R hR i x s0 m' hst)
       (hrange R hR i x s0 m' hst) s0 m' (hisa R hR i x s0 m' hst)⟩
-    rw [← initMem_toIface]
-    exact hchain _ ⟨R, hR, rfl⟩ i _ hstep
+    · rw [← initMem_toIface]
+      exact hchain _ ⟨R, hR, rfl⟩ i _ hstep
+    · rw [memAt_succ _ _ i _ hstep]
+      exact endMemG_toIface x (hcov R hR i x s0 m' hst) (hrange R hR i x s0 m' hst)
   | atomic who ws =>
-    exact hos _ ⟨R, hR, rfl⟩ i who ws (by simp [SailRun.toIface, hst, SailStep.toIface])
+    have hstep : R.toIface.steps[i]? = some (.atomic who ws) := by
+      simp [SailRun.toIface, hst, SailStep.toIface]
+    exact ⟨memAt_succ _ _ i _ hstep, hos _ ⟨R, hR, rfl⟩ i who ws hstep⟩
 
 end IsaWitness.Release.Export.MemModelRun
