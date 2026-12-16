@@ -9,6 +9,7 @@ public import IsaWitness.Std.Grades.Interface.CT2
 public import IsaWitness.Std.Grades.Interface.Speculative
 public import IsaWitness.Std.Grades.Interface.Evidence
 public import IsaWitness.Std.Grades.Interface.Fault
+public import IsaWitness.Std.Grades.Interface.ClaimCard
 public import IsaWitness.Std.Grades.Lift
 public import IsaWitness.Std.Grades.Witnesses.CT0
 public import IsaWitness.Std.Grades.Witnesses.AllGrades

@@ -1,0 +1,120 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.Std.Grades.Interface.CT0
+public import IsaWitness.Std.Grades.Interface.CT1
+public import IsaWitness.Std.Grades.Interface.CT2
+public import IsaWitness.Std.Grades.Interface.Speculative
+public import IsaWitness.Std.Grades.Interface.Fault
+
+/-!
+# Canonical Model-Cycle `StepRel` & Release `ClaimCard` (D1640, MED-S)
+
+Closes Reviewer-2 `MED-S` and all `MED-inherent` claim-binding items:
+1. `modelCycleStep`: the canonical Sail AArch64 fetch-decode-execute cycle
+   relation (`IsaWitness.ModelIface.Model.__TopLevel`), zero `ArmFull` opens.
+2. `ClaimCard`: auditable release claim-card structure fixing `step :=
+   modelCycleStep real`, recording the L2 chip `GradeConfig` + admissibility
+   proof + L2 export name, the cited functional-spec theorem name + `refState`,
+   and the ABI-bound `pub`/`pubMem`/`pol`/`outRegions`/`outLocs`/`outMem`
+   printed by the release gate.
+-/
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1
+open IsaWitness.ModelIface.Model
+open IsaWitness.Std
+namespace IsaWitness.Std.Grades
+set_option autoImplicit false
+
+/-- **Canonical architectural cycle step relation (MED-S)**:
+    the Sail AArch64 fetch-decode-execute cycle `__TopLevel ()`. Every release
+    grade claim (`ClaimCard.Holds*`) fixes `step := modelCycleStep real`. -/
+def modelCycleStep (real : Type) [SailReal real] : StepRel :=
+  fun s t => (__TopLevel (real := real) () : SailM Unit) s = .ok () t
+
+/-- **Release Claim Card (MED-S + MED-inherent)**:
+    Packages every target-specific parameter of a V4 security/fault grade claim
+    so the release gate can audit and print the L2 chip config source, ABI
+    public/secret signature, output regions, and cited functional spec theorem,
+    while fixing `step := modelCycleStep real`. -/
+structure ClaimCard where
+  /-- Target binary / function identifier. -/
+  targetName : String
+  /-- SHA-256 of the pinned ELF / binary artifact. -/
+  binarySha256 : String
+  /-- Entry PC of the target function. -/
+  entryPC : BitVec 64
+  /-- Pinned reachable code closure image. -/
+  img : CodeImage
+  /-- L2 chip hardware configuration (e.g. `gb10GradeConfig`). -/
+  cfg : GradeConfig
+  /-- L1 admissibility proof for `cfg`. -/
+  cfgAdmissible : GradeConfig.Admissible cfg
+  /-- Fully qualified L2 export name supplying `cfg` (printed by gate). -/
+  cfgSource : String
+  /-- ABI-bound public register/field list (printed by gate). -/
+  pub : List Loc
+  /-- ABI-bound public physical memory predicate (printed by gate). -/
+  pubMem : Nat → Prop
+  /-- Entry invariant (constrained by `InvAdmissibleV4`). -/
+  inv : State → Prop
+  /-- Public DIT PC window `[lo, hi)`. -/
+  win : PCWindow
+  /-- ABI residue policy + finite bounded output memory regions. -/
+  pol : ResiduePolicy
+  outRegions : List MemRegion
+  /-- ABI return outputs for FR0/FR1/FR2 (`OutSpecWellFormed`). -/
+  outLocs : List Loc
+  outMem : List MemRegion
+  /-- Reference state function from the target's functional spec theorem. -/
+  refState : State → State
+  /-- Cited Lean name of the target's functional spec theorem (printed by gate). -/
+  specTheoremName : String
+  /-- Output-check PCs, abort PC, and decided check predicates for FR0/FR1. -/
+  checkPC₁ : BitVec 64
+  checkPC₂ : BitVec 64
+  abortPC : BitVec 64
+  checkVal₁ : State → State → Bool
+  checkVal₂ : State → State → Bool
+
+/-- Canonical CT0 claim over `modelCycleStep`. -/
+def ClaimCard.HoldsCT0 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT0V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv
+
+/-- Canonical CT1 claim over `modelCycleStep`. -/
+def ClaimCard.HoldsCT1 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT1V4 card.cfg card.img card.win (modelCycleStep real) card.pub card.pubMem card.inv
+
+/-- Canonical CT2.R0..R4 claims over `modelCycleStep`. -/
+def ClaimCard.HoldsCT2_R0 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT2_R0_V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv card.pol card.outRegions
+
+def ClaimCard.HoldsCT2_R1 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT2_R1_V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv card.pol card.outRegions
+
+def ClaimCard.HoldsCT2_R2 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT2_R2_V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv card.pol card.outRegions
+
+def ClaimCard.HoldsCT2_R3 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT2_R3_V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv card.pol card.outRegions
+
+def ClaimCard.HoldsCT2_R4 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT2_R4_V4 card.img (modelCycleStep real) card.pub card.pubMem card.inv card.pol card.outRegions
+
+/-- Canonical CT-S0 claim over `modelCycleStep`. -/
+def ClaimCard.HoldsCT_S0 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  CT_S0_V4 card.cfg card.img (modelCycleStep real) card.pubMem card.inv card.entryPC
+
+/-- Canonical FR0 / FR1 / FR2 claims over `modelCycleStep`. -/
+def ClaimCard.HoldsFR0 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  FR0_V4 card.img (modelCycleStep real) card.inv card.checkPC₁ card.abortPC
+    card.refState card.outLocs card.outMem card.checkVal₁
+
+def ClaimCard.HoldsFR1 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  FR1_V4 card.img (modelCycleStep real) card.inv card.checkPC₁ card.checkPC₂ card.abortPC
+    card.refState card.outLocs card.outMem card.checkVal₁ card.checkVal₂
+
+def ClaimCard.HoldsFR2 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
+  FR2_V4 card.img (modelCycleStep real) card.inv card.abortPC card.outLocs card.outMem
+
+end IsaWitness.Std.Grades
