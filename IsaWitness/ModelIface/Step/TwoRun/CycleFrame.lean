@@ -11,6 +11,9 @@ The steps of `userBody` around the fetched instruction, in closed form for one r
 * `userPrefix_run`: under `EdesrZero`, `userPrefix` returns the encoding and word drawn at the
   fixed labels 7637 / 7638 (`prefixDrawn` of the choice state) and only sets `EDSCR.PipeAdv`
   (`S3Fetch.pipeReg`); `pipe_frames` is its footprint, `[_EDSCR]`.
+* `userFetchAddr_run'`: in AArch64, `userFetchAddr` returns `_PC` and sets the constants
+  `ShouldAdvanceIT := false`, `ShouldAdvanceSS := true` (`fetchAddrSet`, footprint `fetchAddrFp`;
+  `fetchAddr_frames`, `fetchAddr_agree`: both runs write the same values).
 -/
 
 public section
@@ -53,5 +56,34 @@ theorem pipe_frames : Footprint.Frames [.bBitVec_32 ._EDSCR] (pipeReg.set ()) :=
       ._EDSCR (r.bank_BitVec_32 ._EDSCR) = r.bank_BitVec_32 := by
     funext k; simp only [RegMap.set]; by_cases hk : k = ._EDSCR <;> simp [hk]
   rw [h]
+
+/-- The register update of `userFetchAddr`. -/
+@[expose] def fetchAddrSet (r : Regs) : Regs :=
+  { r with ShouldAdvanceIT := false, ShouldAdvanceSS := true }
+
+/-- The footprint of `fetchAddrSet`. -/
+@[expose] def fetchAddrFp : Footprint := [.field .ShouldAdvanceIT, .field .ShouldAdvanceSS]
+
+/-- Single run: in AArch64, `userFetchAddr` returns `_PC` and applies `fetchAddrSet`. -/
+theorem userFetchAddr_run' [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts] (s : State)
+    (a64 : s.regs.PSTATE.nRW = 0#1) :
+    userFetchAddr s = .ok s.regs._PC { s with regs := fetchAddrSet s.regs } := by
+  unfold userFetchAddr
+  have hb : ((s.regs.PSTATE.nRW == 1#1) = true) = False := by simp [a64]
+  simp only [bind, EStateM.bind, PreSail.readReg_apply, readReg, Register.PSTATE,
+    pure, EStateM.pure, hb, ite_false, writeReg, PreSail.writeReg,
+    hF.thisInstrAddr64_run]
+  rfl
+
+theorem fetchAddr_frames : fetchAddrFp.Frames fetchAddrSet := by
+  intro r
+  cases r
+  rfl
+
+/-- Both runs write the same constants. -/
+theorem fetchAddr_agree (r r' : Regs) : Agree fetchAddrFp (fetchAddrSet r) (fetchAddrSet r') := by
+  intro l hl
+  simp only [fetchAddrFp, List.mem_cons, List.not_mem_nil, or_false] at hl
+  rcases hl with rfl | rfl <;> cases r' <;> rfl
 
 end IsaWitness.ModelIface.Step.TwoRun
