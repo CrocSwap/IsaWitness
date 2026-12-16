@@ -20,13 +20,46 @@ open IsaWitness.Std.Kit.Core.ObservationFrame
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 4096
+/-- Exact five event shapes emitted by `AArch64_TranslateAddress` under release walk controls:
+a 4-byte GIC MMIO read at `GIC_BASE`, a TTW read, a TTW write, `translationStart`, or
+`translationEnd`. -/
+def WalkEventShape (e : Event) : Prop :=
+  (∃ pa va ak tag, pa >>> 16 = GIC_BASE.toNat ∧ e = .memRead pa 4 va ak tag) ∨
+  (∃ pa n va tag, e = .memRead pa n va (.AK_ttw ()) tag) ∨
+  (∃ pa n va val tag, e = .memWrite pa n va (.AK_ttw ()) val tag) ∨
+  (∃ tsi, e = .translationStart tsi) ∨
+  (∃ ad, e = .translationEnd ad)
+
+/-- Closure condition for an arbitrary event predicate `P : Event → Prop` to hold on every event
+emitted by `AArch64_TranslateAddress` under release walk controls. -/
+structure WalkEventPred (P : Event → Prop) : Prop where
+  gicRead4 : ∀ pa va ak tag, pa >>> 16 = GIC_BASE.toNat → P (.memRead pa 4 va ak tag)
+  ttwRead : ∀ pa n va tag, P (.memRead pa n va (.AK_ttw ()) tag)
+  ttwWrite : ∀ pa n va val tag, P (.memWrite pa n va (.AK_ttw ()) val tag)
+  translationStart : ∀ tsi, P (.translationStart tsi)
+  translationEnd : ∀ ad, P (.translationEnd ad)
+
+theorem WalkEventPred.of_shape {P : Event → Prop} (hP : WalkEventPred P) {e : Event}
+    (he : WalkEventShape e) : P e := by
+  rcases he with ⟨pa, va, ak, tag, hpa, rfl⟩ | ⟨pa, n, va, tag, rfl⟩ |
+      ⟨pa, n, va, val, tag, rfl⟩ | ⟨tsi, rfl⟩ | ⟨ad, rfl⟩
+  · exact hP.gicRead4 pa va ak tag hpa
+  · exact hP.ttwRead pa n va tag
+  · exact hP.ttwWrite pa n va val tag
+  · exact hP.translationStart tsi
+  · exact hP.translationEnd ad
+
+theorem walkEventPred_V3 : WalkEventPred WalkEventV3 :=
+  ⟨fun _ _ _ _ hpa => Or.inl hpa, fun _ _ _ _ => Or.inr rfl, fun _ _ _ _ _ => Or.inr rfl,
+   fun _ => Or.inr rfl, fun _ => Or.inr rfl⟩
+
 def WalkQuietV3 {α : Type} (m : SailM α) : Prop :=
   ∀ s a t, m s = .ok a t →
-    EventsPrefix s t ∧ ∀ e ∈ eventDelta s t, WalkEventV3 e
+    EventsPrefix s t ∧ ∀ e ∈ eventDelta s t, WalkEventShape e
 
 def ScopedWalkQuietV3 {α : Type} (scope : State → Prop) (m : SailM α) : Prop :=
   ∀ s res u, scope s → m s = .ok res u →
-    EventsPrefix s u ∧ ∀ e ∈ eventDelta s u, WalkEventV3 e
+    EventsPrefix s u ∧ ∀ e ∈ eventDelta s u, WalkEventShape e
 
 def ScopedWalkQuietV3E {ε α : Type} (scope : State → Prop) (m : SailME ε α) : Prop :=
   ScopedWalkQuietV3 scope (ExceptT.run m) ∧
@@ -110,7 +143,7 @@ theorem WalkQuietV3.of_preserves_events {α : Type} {m : SailM α}
   refine ⟨EventsPrefix.of_append (δ := []) (by simp [hev]), ?_⟩
   simp [eventDelta, hev]
 
-theorem WalkQuietV3.logEvent (e : Event) (h : WalkEventV3 e) :
+theorem WalkQuietV3.logEvent (e : Event) (h : WalkEventShape e) :
     WalkQuietV3 (PreSail.logEvent e : SailM Unit) := by
   intro s a t hr
   simp only [PreSail.logEvent, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet,
@@ -167,7 +200,7 @@ theorem gic_read_ram_walkQuietV3 (offset : BitVec 16) :
         intro e he
         simp only [List.mem_singleton] at he
         subst he
-        exact Or.inl hpa
+        exact Or.inl ⟨_, _, _, _, hpa, rfl⟩
 
 theorem readGic_walkQuietV3 (offset : BitVec 16) :
     WalkQuietV3 (__ReadGIC offset) := by
@@ -206,7 +239,7 @@ theorem physMemRead_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : Ac
       intro e he
       simp only [List.mem_singleton] at he
       subst he
-      exact Or.inr rfl
+      exact Or.inr (Or.inl ⟨_, _, _, _, rfl⟩)
 
 
 theorem physMemWrite_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
@@ -238,7 +271,7 @@ theorem physMemWrite_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : A
       intro e he
       simp only [List.mem_singleton] at he
       subst he
-      exact Or.inr rfl
+      exact Or.inr (Or.inr (Or.inl ⟨_, _, _, _, _, rfl⟩))
 
 theorem ScopedWalkQuietV3.of_walk {α : Type} {scope : State → Prop} {m : SailM α}
     (h : WalkQuietV3 m) : ScopedWalkQuietV3 scope m :=
@@ -568,12 +601,14 @@ theorem wv3_unknownVec {scope : State → Prop} (label : ChoiceLabel) (n : Nat) 
 theorem wv3_startTranslation {scope : State → Prop} (tsi : TranslationStartInfo) :
     ScopedWalkQuietV3 scope (start_translation tsi) := by
   unfold start_translation
-  exact ScopedWalkQuietV3.of_walk (WalkQuietV3.logEvent _ (Or.inr rfl))
+  exact ScopedWalkQuietV3.of_walk
+    (WalkQuietV3.logEvent _ (Or.inr (Or.inr (Or.inr (Or.inl ⟨tsi, rfl⟩)))))
 
 theorem wv3_endTranslation {scope : State → Prop} (ad : AddressDescriptor) :
     ScopedWalkQuietV3 scope (end_translation ad) := by
   unfold end_translation
-  exact ScopedWalkQuietV3.of_walk (WalkQuietV3.logEvent _ (Or.inr rfl))
+  exact ScopedWalkQuietV3.of_walk
+    (WalkQuietV3.logEvent _ (Or.inr (Or.inr (Or.inr (Or.inr ⟨ad, rfl⟩)))))
 
 
 end IsaWitness.Std.Leak
