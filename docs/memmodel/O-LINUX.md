@@ -14,10 +14,27 @@ In `Release.Export.MemModelC2.seqAArch64_memory_of_sail` (D1710 (1)), `UserCycle
 run-level `RunSC hw`. For the executed trace `tr = toIface x` of one hardware cycle, that means:
 the Sail cycle `__TopLevel` from the hardware's initial state with `x.mem` is the hardware's run
 (same result and final state up to the memory replay) and logs `x.log`.
-`SeqAArch64Memory` is still the caller's predicate. Its intended instance is the memory part of
-OSWitness's `Deploy.SeqAArch64`: one sequential run `SeqRunK` reproduces the real run `x`. That
-run is made of whole Sail cycles, kernel events as atomic `KernelStep`s, and environment effects
-as atomic `EnvAtomicStep`s at word granularity.
+`SeqAArch64Memory` is still the caller's predicate. In the theorem, conjunct 2 is exactly
+`hLinux` at `RunSC`; nothing proves it from C2. Concretely, the intended instance is the memory
+part of OSWitness's `Deploy.SeqAArch64` for the real run `x` (`OSWitness/Deploy/Premise.lean`,
+`Machine/MultiCore.lean`):
+
+    SeqAArch64Memory x :=
+      ∃ k0 seq ks, LaunchK main x k0 ∧ SeqRunK main x k0 seq ks ∧
+        (threadStates seq main).map userSide = (x.states main).map userSide
+
+`SeqRunK` contains `SCRun real atomicOK x.init seq`. Its memory clauses are:
+- the first step starts from `x.init`;
+- `b.pre.mem = a.post.mem` for consecutive steps;
+- each `.cycle` step is `SailCycleV42 st.pre st.post`, which fixes its memory effect;
+- each `.atomic` step (`KernelStep` or `EnvAtomicStep`) changes only the bytes it declares as
+  written.
+
+The last line compares user-visible memory (and registers) after each of the thread's steps
+with `x`'s. This predicate is about a run `x : RealRun`, not about one cycle trace, which is the
+shape issue below. The current per-trace slot can carry at most its restriction to one cycle:
+the cycle's start memory is the sequential memory at that point, and its `post` is the
+`RunSC` result.
 
 ## Why it is needed
 
