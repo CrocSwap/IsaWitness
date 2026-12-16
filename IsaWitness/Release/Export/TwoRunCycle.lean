@@ -7,6 +7,8 @@ public import IsaWitness.Release.TwoRun.CyclePub
 public import IsaWitness.Release.TwoRun.CycleChoice
 public import IsaWitness.Release.TwoRun.CycleBaseline
 public import IsaWitness.Release.TwoRun.CycleEnd
+public import IsaWitness.Release.TwoRun.CycleEndOcc
+public import IsaWitness.Release.TwoRun.CyclePubEnd
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -22,7 +24,9 @@ Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPref
 `quiet_spair`; `QuietChoicePair` for PMU/SPE discharged by `pmuInstSpec_quietChoicePair_discharged`
 and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (single run
 `userEnd_run`: `userEndCore` is `endCoreFn`, footprint `endFp` = `UserEndFrame.userEndFp`;
-`QuietChoicePair` for `userEnd` still a premise). Not yet: the fetch and the form step.
+`QuietChoicePair` for `userEnd` discharged by `userEnd_quietChoicePair_discharged`, giving
+`userEnd_spair_discharged`; `SSAdvance` reads `ssReads`, no `NZCV`; public set `cyclePubE`,
+`cyclePubE_joint`). Not yet: the fetch and the form step.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -47,7 +51,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   pipeReg_id_of_edscr_fixed loadTableInv_pipeReg cycleFrameWrites CycleSysBaseline
   cycleSysBaseline_refl cycleSysBaseline_pipeReg cycleSysBaseline_fetchAddr
   cycleSysBaseline_midRest cycleSysBaseline_condSet cycleSysBaseline_see
-  cycleSysBaseline_writeX64 userEnd_spair)
+  cycleSysBaseline_writeX64 userEnd_spair userEnd_quietChoicePair_discharged
+  userEnd_spair_discharged cyclePubE cyclePub_sub_E cyclePubE_joint)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
@@ -55,5 +60,6 @@ export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   midRest_agree condSet condFp cond_frames midState midCond midState_events recordInstr_eq
   pollLocs midLocs choiceAgree_of_query_requires takePending_false_choice_agree
   pmuInstSpec_choice_agree spePre_choice_agree itAdv endCoreFn userEndCore_run' endFp endFp_eq
-  endCore_frames endReads endCore_agree nonOcc userEnd_run)
+  endCore_frames endReads endCore_agree nonOcc userEnd_run query_ssAdvance userEnd_occ
+  userEnd_choice_agree ssReads ssAdvance_requires)
 end IsaWitness.Release.Export.TwoRunCycle
