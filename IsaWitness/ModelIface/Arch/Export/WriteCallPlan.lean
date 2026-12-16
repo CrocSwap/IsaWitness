@@ -40,7 +40,8 @@ variable [hFetchFetchControl :
 variable [hFetchFetchWord :
     IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
 
-/-- **The aligned store call** (`Mem.Call.write`, non-pair): with `WriteReady`'s fields, with a GPR plain
+/-- **The aligned store call** (`Mem.Call.write`, non-pair): with `WriteReady`'s fields,
+with a GPR plain
 (non-ordered) access and `va` aligned to `n`, the call succeeds, keeps every register, and memory is
 the plan fold (the bytes of `w`, little-endian, after each entry's descriptor update). -/
 theorem writeCallPlan {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
