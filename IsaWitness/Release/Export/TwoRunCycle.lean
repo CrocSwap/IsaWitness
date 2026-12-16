@@ -22,6 +22,7 @@ public import IsaWitness.Release.TwoRun.CycleDecAddSubImm
 public import IsaWitness.Release.TwoRun.CycleDecAluShift
 public import IsaWitness.Release.TwoRun.CycleDecRet
 public import IsaWitness.Release.TwoRun.CycleDecLdp
+public import IsaWitness.Release.TwoRun.CycleInstrStep
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -52,7 +53,8 @@ discharge: `instructionExecute_spair_fetched` (fetch discharged under `FetchRead
 Decode step (`hdec`) per form: `decodeExecute_spair_of_rule`; ADD/ADDS/SUB/SUBS (immediate).
 From state-invariant rules (`decodeExecute_spair_of_srule`): the seven register ALU/shift forms;
 RET at `ProfInv` (OPEN `ProfilePair`) or at `GcsInv` (no profiling premise); LDP (signed offset,
-memory read discharged, fault branch excluded by a single-run no-error premise).
+memory read discharged, fault branch excluded by a single-run no-error premise). The
+label-changing step `instructionExecute_spair_step` (decode from `S` to `S'`) and its fetched form.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -100,7 +102,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   orrShift_decodeExecute_spair ubfmShift_decodeExecute_spair
   SLab.le_invSwap prof_le_aluLab aluLab_le_prof gcs_le_aluLab aluLab_le_gcs
   ret_decodeExecute_spair retG_decodeExecute_spair
-  SPairAtE.toSPairAt_noerr SPairAt.strengthen_ok ldp_decodeExecute_spair)
+  SPairAtE.toSPairAt_noerr SPairAt.strengthen_ok ldp_decodeExecute_spair
+  gradeEraseValue_eq instructionExecute_spair_step instructionExecute_spair_stepFetched)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
