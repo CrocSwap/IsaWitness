@@ -6,6 +6,7 @@ public import IsaWitness.Release.TwoRun.CycleChoiceRetired
 public import IsaWitness.Release.TwoRun.CycleTopNSR
 public import IsaWitness.Release.TwoRun.CT0VNS
 public import IsaWitness.Release.TwoRun.CycleInstrNoUndef
+public import IsaWitness.Release.TwoRun.CT0VL
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -32,6 +33,9 @@ the poll (`hnsR`), which `hnsR_of_cycleResult` discharges from the card's `SveV1
 
 CT0 O7 (`CycleInstrNoUndef`): the instruction step without `hexc`, from a single-run premise
 `hund` (no `UndefLike` error from the caught block), with launch-1's weak fetch.
+
+CT0 O4a (`CT0VL`): `LockstepV` from the cycle pairing and the single-run rest of the cycle
+(`lockstepV_of_top`); `ct0V_chain_RL`: the indexed chain with no lockstep premise.
 -/
 
 public section
@@ -47,7 +51,7 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   card_writes_avoid_brbe pmuInstRetired_quietChoicePair_discharged innerNS_of_reach
   hnsR_of_cycleResult topLevel_spair_nsR ct0V_chain_R ct0V_chain_CR
   execHandler_spair_nu instructionExecute_spairAt_nu instructionExecute_spair_fetchAt_nu
-  instructionExecute_spair_fetchedW_nu)
+  instructionExecute_spair_fetchedW_nu lockstepV_of_top ct0V_chain_RL)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
