@@ -15,7 +15,8 @@ context (ELR, SPSR) and every user register are `stC`'s (`projRegs`, SPSR's DIT/
 the EL0 configuration and the memory are `stC`'s (`InterruptCfg.cfgAt_of_interrupt` on the
 `S3Interrupt` receipt). This is the `EntryStep` of the TrustV witness's own step (D1960).
 -/
-open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView IsaWitness.ModelIface.Model
+open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std.Translate IsaWitness.Std.Cycle IsaWitness.Std.Release
 open IsaWitness.Release.Export.LtbWitness (stC)
 open IsaWitness.Release.Export.LtbIrqWitness
@@ -32,7 +33,8 @@ def projEq (a b : State) : Bool :=
   decide (∀ i : Fin 32, (projRegs a).vlow i = (projRegs b).vlow i) &&
   decide ((projRegs a).fpControl = (projRegs b).fpControl) &&
   decide ((projRegs a).fpStatus = (projRegs b).fpStatus) &&
-  decide ((projRegs a).tlsRW = (projRegs b).tlsRW) && decide ((projRegs a).tlsRO = (projRegs b).tlsRO) &&
+  decide ((projRegs a).tlsRW = (projRegs b).tlsRW) &&
+  decide ((projRegs a).tlsRO = (projRegs b).tlsRO) &&
   decide ((projRegs a).n = (projRegs b).n) && decide ((projRegs a).z = (projRegs b).z) &&
   decide ((projRegs a).c = (projRegs b).c) && decide ((projRegs a).v = (projRegs b).v)
 
@@ -102,7 +104,8 @@ theorem irqCycle : ∃ t, (∀ (real : Type) [SailReal real],
   have noTme : featureAt stP.regs .FEAT_TME = false := by decide +kernel
   have ras : featureAt stP.regs .FEAT_RAS = true := by decide +kernel
   have rme : featureAt stP.regs .FEAT_RME = false := by decide +kernel
-  have edscr : (Register._EDSCR.get stP.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6)) := by
+  have edscr :
+      (Register._EDSCR.get stP.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6)) := by
     decide +kernel
   have entryCfg : Exception.EntryLivenessConfig stP.regs := chip.intCfg.1
   rcases IsaWitness.ModelIface.Arch.S3Interrupt.Facts.takePendingInterrupts_transported_arch

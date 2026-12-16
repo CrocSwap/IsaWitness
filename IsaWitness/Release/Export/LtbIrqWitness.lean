@@ -15,7 +15,8 @@ takes the IRQ (`TGE = 1`, so the interrupt goes to EL2 and is not masked by `PST
 and lands at EL2 in the IRQ vector slot, with the saved user context `stC`'s user registers and
 `stC`'s EL0 configuration and memory.
 -/
-open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView IsaWitness.ModelIface.Model
+open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std.Translate IsaWitness.Std.Cycle IsaWitness.Std.Release
 open IsaWitness.Release.L6.L3A IsaWitness.ModelIface.Arch.L3A.Chain
 open IsaWitness.Release.Export.LtbWitness (stC)
@@ -239,7 +240,8 @@ theorem normalLeaf (i : Nat) (hi : i < 0x180) :
   exact IsaWitness.Release.Export.LtbWitness.normalLeaf i hi c hc
 
 theorem readByte (i : Nat) (hi : i < 0x180) :
-    el0ReadByte? stP (BitVec.ofNat 64 i) = some (IsaWitness.Release.Export.LtbWitness.pageByte i) ∧
+    el0ReadByte? stP (BitVec.ofNat 64 i) =
+      some (IsaWitness.Release.Export.LtbWitness.pageByte i) ∧
       (el0FetchPA? stP (BitVec.ofNat 64 i)).isSome := by
   rw [el0ReadByte_stP, el0FetchPA_stP]
   exact IsaWitness.Release.Export.LtbWitness.readByte i hi
@@ -266,8 +268,8 @@ private def isIFetch : AccessType → Bool
 private abbrev Conj (cc : Translate.Cfg) (aa : AccessDescriptor) : Prop :=
   ((translate cc IsaWitness.Release.Export.LtbWitness.byteC (accessOf aa true) 0x80#64).alts.all
       goodAlt = true) ∧
-  ((translate cc IsaWitness.Release.Export.LtbWitness.byteC (accessOf aa true) 0x80#64).residuals.isEmpty
-      = true) ∧
+  ((translate cc IsaWitness.Release.Export.LtbWitness.byteC (accessOf aa true)
+      0x80#64).residuals.isEmpty = true) ∧
   (isIFetch aa.acctype = true) ∧
   (runVal (AlignmentEnforced ()) stP = some false) ∧
   (runVal (AArch64_S1Enabled cc.regime aa.acctype) stP = some true) ∧
@@ -303,8 +305,8 @@ private theorem fetchScope {c : Translate.Cfg} {acc : AccessDescriptor}
     · exact ⟨false, g, .inr mde⟩
   · intro a ha i hi
     rw [memOf_stP] at ha
-    obtain ⟨l, hl, _, bound, _⟩ := chain_reads (IsaWitness.Release.Export.LtbWitness.layout _ c hcC)
-      _ _ a ha
+    obtain ⟨l, hl, _, bound, _⟩ :=
+      chain_reads (IsaWitness.Release.Export.LtbWitness.layout _ c hcC) _ _ a ha
     unfold W11.tbM at bound
     obtain ⟨present, mmio⟩ := backed (a + i) (by omega)
     simpa only [isMMIO, Bool.or_eq_false_iff, beq_eq_false_iff_ne] using And.intro present mmio
