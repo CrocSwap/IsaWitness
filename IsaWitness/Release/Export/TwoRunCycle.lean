@@ -14,6 +14,7 @@ public import IsaWitness.Release.TwoRun.CycleForm
 public import IsaWitness.Release.TwoRun.CycleRetired
 public import IsaWitness.Release.TwoRun.CycleHandler
 public import IsaWitness.Release.TwoRun.CycleBody
+public import IsaWitness.Release.TwoRun.CycleInstr
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -37,7 +38,8 @@ Decode (b2): `decodeBody_spair_of_form` (the per-form decoder rules at a public 
 `SEE` retry `decodeExecute_spair'`; retired-instruction PMU step `retired_spair`.
 Handler: `execHandler_spair` (OPEN `hexc`: `AArch64_UndefinedFault` pairs).
 Body (b3.1): `instructionExecute_spair` from the step pairings (OPEN `SFetchPair`).
-Not yet: the instantiation and the witness.
+At one label (b3.2): `instructionExecute_spair_at`, `instructionExecute_spair_pubE`.
+Not yet: the `SFetchPair` witness.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -65,7 +67,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   cycleSysBaseline_writeX64 userEnd_spair userEnd_quietChoicePair_discharged
   userEnd_spair_discharged cyclePubE cyclePub_sub_E cyclePubE_joint CodePublicAt
   el0FetchByte_pair fetchWord_pair decodeBody_run decodeBody_spair decodeBody_spair_of_form
-  retired_spair execHandler_spair SFetchPair body_spair instructionExecute_spair)
+  retired_spair execHandler_spair SFetchPair body_spair instructionExecute_spair
+  instructionExecute_spair_at instructionExecute_spair_pubE cyclePubE_pc)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
