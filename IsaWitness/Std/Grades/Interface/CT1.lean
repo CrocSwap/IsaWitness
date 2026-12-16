@@ -222,4 +222,63 @@ def CT1G
       (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
       (¬ inPCWindow win m₁ → Agree (insnOperandLocs w) m₁.regs m₂.regs))
 
+
+/-! ## HIGH-M / LOW-7 Addition: FP/SIMD/SVE Operand Decoding (`insnOperandLocsV2`)
+    & Canonical `CT1V2`
+
+* **HIGH-M (Plant P18 closed)**: `insnOperandLocsV2` decodes FP/AdvSIMD (`vlow`
+  + `FPCR`/`FPSR`) and SVE/SME (`z` + `p` + `FFR`) source operands for
+  FP/SIMD/SVE instructions (e.g. `FMUL d0, d1, d2` `0x1e620820`), so secret FP
+  operands outside the DIT window fail G5. Store data register `Rt` is excluded
+  under the spec's "load/store data latency excluded" rule.
+* **LOW-7 (`ImageBound`)**: `readWord32 m.mem m.regs._PC.toNat` assumes
+  identity-mapped code VA=PA; for translated EL0, the `AK_ifetch` PA clause
+  binds physical fetch addresses to `img`.
+-/
+
+/-- Helper: convert 5-bit SIMD/FP register index (`0..31`) to `Loc.vlow`. -/
+def vlowLocOf5 (r : Nat) : List Loc :=
+  if h : r < 32 then [.vlow ⟨r, h⟩] else []
+
+/-- Helper: convert 5-bit SVE register index (`0..31`) to `Loc.z`. -/
+def zLocOf5 (r : Nat) : List Loc :=
+  if h : r < 32 then [.z ⟨r, h⟩] else []
+
+/-- **HIGH-M**: concrete source-operand `Loc`s including GPRs, `nzcv`,
+    FP/AdvSIMD (`vlow`, `FPCR`, `FPSR`), and SVE (`z`, `FFR`).
+    Note: store data register `Rt` is excluded per "load/store data latency
+    excluded". -/
+def insnOperandLocsV2 (w : BitVec 32) : List Loc :=
+  let rn := ((w >>> 5) &&& 0x1f#32).toNat
+  let rm := ((w >>> 16) &&& 0x1f#32).toNat
+  let ra := ((w >>> 10) &&& 0x1f#32).toNat
+  if isSveSmeWordV2 w then
+    zLocOf5 rn ++ zLocOf5 rm ++ zLocOf5 ra ++ [.field ._FFR]
+  else if isFpSimdWord w then
+    vlowLocOf5 rn ++ vlowLocOf5 rm ++ vlowLocOf5 ra ++ [.field .FPCR, .field .FPSR]
+  else
+    insnOperandLocs w
+
+/-- **Canonical CT1V2 (HIGH-M + MED-13 closed)**: uses `CT0V2`, `ImageBound`,
+    and `insnOperandLocsV2` (covering FP/SIMD/SVE operands outside the window). -/
+def CT1V2
+    (cfg : GradeConfig) (img : List (BitVec 64 × BitVec 32)) (win : PCWindow)
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  GradeConfig.Admissible cfg ∧
+  cfg.dit = true ∧
+  CT0V2 step pub pubMem inv retPC ∧
+  ImageBound img pubMem inv step retPC ∧
+  (∀ (k : Nat) (s₁ s₂ m₁ m₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnTo retPC) k s₁ m₁ obs₁ →
+    RunNBeforeHalt step (ReturnTo retPC) k s₂ m₂ obs₂ →
+    ¬ ReturnTo retPC m₁ →
+    ∃ w : BitVec 32,
+      lookupWord img m₁.regs._PC = some w ∧
+      isSveSmeWordV2 w = false ∧
+      (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
+      (¬ inPCWindow win m₁ → Agree (insnOperandLocsV2 w) m₁.regs m₂.regs))
+
 end IsaWitness.Std.Grades

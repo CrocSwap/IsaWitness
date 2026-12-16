@@ -659,4 +659,86 @@ theorem residuePolicy_refutes_declSecretMemTrue (outRegions : List MemRegion) :
   have hb := hle outRegions 0 hr
   omega
 
+
+/-! ## 8. PlantGr5 Refutations (HIGH-K/L/M, MED-10..13, LOW-7..8) -/
+
+/-- **PlantGr5 P16 refutation (1-word fake image)**: `[(e, SB)]` fails
+    `CT_S0_V2` for ANY `cfg`, `step`, `pubMem`, `inv`, `retPC` (fails
+    `checkBhbEntryV2` since `SB` is not `CLRBHB`, AND fails `ImageBound` if
+    `step` executes past `e`). -/
+theorem ctS0V2_refutes_P16_oneWord_sb (cfg : GradeConfig) (e retPC : BitVec 64)
+    (step : StepRel) (pubMem : Nat → Prop) (inv : State → Prop) :
+    ¬ CT_S0_V2 cfg [(e, 0xd50330ff#32)] step pubMem inv e retPC := by
+  intro h
+  have hbhb := h.2.2.2.2.2.2.2.1.2
+  simp [checkBhbEntryV2, lookupWord] at hbhb
+
+/-- **PlantGr5 P17 refutation (unguarded PAuth `RETAA` `0xd65f0bff#32`)**:
+    fails `checkSlsAtAddrV2` (and thus `CT_S0_V2`) for EVERY `cfg`. -/
+theorem ctS0V2_refutes_P17_retaa (cfg : GradeConfig) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC retPC : BitVec 64) :
+    ¬ CT_S0_V2 cfg [(0x1000#64, 0xd65f0bff#32)] step pubMem inv entryPC retPC := by
+  intro h
+  have hsls := h.2.2.2.2.2.1
+  simp [checkSlsAtAddrV2, isSlsTransferV2, lookupWord] at hsls
+
+/-- **PlantGr5 P17 refutation (unguarded `BC.cond` `0x54000050#32`)**:
+    fails `checkSpectreV1AtAddrV2` (and thus `CT_S0_V2`) for EVERY `cfg`. -/
+theorem ctS0V2_refutes_P17_bccond (cfg : GradeConfig) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC retPC : BitVec 64) :
+    ¬ CT_S0_V2 cfg [(0x1000#64, 0x54000050#32)] step pubMem inv entryPC retPC := by
+  intro h
+  have hv1 := h.2.2.2.2.2.2.1
+  simp [checkSpectreV1AtAddrV2, condBranchTargetV2, lookupWord] at hv1
+
+/-- **PlantGr5 P18 refutation (`FMUL d0, d1, d2` `0x1e620820#32`)**:
+    `insnOperandLocsV2` includes `Loc.vlow ⟨1, _⟩` and `Loc.vlow ⟨2, _⟩`, so
+    secret FP operands outside the DIT window fail G5 in `CT1V2`. -/
+theorem insnOperandLocsV2_catches_P18_fmul :
+    Loc.vlow ⟨1, by decide⟩ ∈ insnOperandLocsV2 0x1e620820#32 ∧
+    Loc.vlow ⟨2, by decide⟩ ∈ insnOperandLocsV2 0x1e620820#32 := by
+  simp [insnOperandLocsV2, isSveSmeWordV2, isFpSimdWord, vlowLocOf5]
+
+/-- **PlantGr5 P19 refutation (`wf_allMem` `[0, 2^64)`)**: exceeds
+    `maxDeclSecretMemBytes`, failing `ResiduePolicy.WellFormedV2`. -/
+theorem residuePolicyV2_refutes_P19_allMem (pol : ResiduePolicy) :
+    ¬ ResiduePolicy.WellFormedV2 pol [⟨0, 2 ^ 64⟩] := by
+  intro h
+  have hcap := h.2
+  simp [totalMemRegionBytes, maxDeclSecretMemBytes] at hcap
+
+/-- **PlantGr5 P20 refutation**: in `FR0_V2`, a constant `checkVal := true`
+    fails soundness whenever an output location can differ from `refState`
+    (no free `spec := True` escape exists). -/
+theorem fr0V2_refutes_P20_constTrue (s₀ : State) (step : StepRel)
+    (inv : State → Prop) (checkPC retPC abortPC : BitVec 64)
+    (refState : State → State) :
+    ¬ FR0_V2 step inv checkPC retPC abortPC refState
+        [.gpr ⟨0, by decide⟩] [] (fun _ _ => true) := by
+  intro h
+  have hsound := h.2.2.2.2.2.1
+  let bad : State := { s₀ with regs := { s₀.regs with
+      gpr := s₀.regs.gpr.set 0 ((refState s₀).regs.gpr[0] ^^^ 1#64) } }
+  have hm := (hsound s₀ bad).mp rfl
+  have h0 := hm.1 (.gpr ⟨0, by decide⟩) (List.mem_singleton_self _)
+  have hgpr := congrArg (fun r => r.gpr[0]) h0
+  simp [Loc.copy, bad] at hgpr
+  have hbit := congrArg (fun x : BitVec 64 => x.getLsbD 0) hgpr
+  simp at hbit
+
+/-- **MED-13 non-vacuity**: register-only secrets (all memory public, secret
+    in `x0`) satisfy `InvAdmissibleV2`! -/
+theorem invAdmissibleV2_allows_regOnly_secret (s₀ : State) :
+    InvAdmissibleV2 [] (fun _ => True) (fun _ => True) := by
+  refine ⟨⟨s₀, { s₀ with regs := { s₀.regs with
+      gpr := s₀.regs.gpr.set 0 (s₀.regs.gpr[0] ^^^ 1#64) } },
+    trivial, trivial, ⟨rfl, ⟨(fun l hl => by cases hl), rfl, rfl⟩, fun _ _ => rfl⟩,
+    Or.inr ⟨.gpr ⟨0, by decide⟩, by simp, ?_⟩⟩,
+    fun _ _ _ _ => trivial⟩
+  intro h
+  have hgpr := congrArg (fun r => r.gpr[0]) h
+  simp [Loc.copy] at hgpr
+  have hbit := congrArg (fun x : BitVec 64 => x.getLsbD 0) hgpr
+  simp at hbit
+
 end IsaWitness.Std.Grades.Witnesses

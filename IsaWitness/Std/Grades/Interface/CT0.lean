@@ -162,4 +162,14 @@ def CT0G (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
   InvAdmissible (SecPolicy.ofLocs pub pubMem) inv ∧
   CT0Return step pub pubMem inv retPC
 
+
+/-! ## MED-13 Addition: `CT0V2` (Uses `InvAdmissibleV2`) -/
+
+/-- **Canonical CT0V2**: `InvAdmissibleV2` (memory OR register secrets) plus
+    `CT0Return` (stops at return, non-vacuous entry before return). -/
+def CT0V2 (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64) : Prop :=
+  InvAdmissibleV2 pub pubMem inv ∧
+  CT0Return step pub pubMem inv retPC
+
 end IsaWitness.Std.Grades

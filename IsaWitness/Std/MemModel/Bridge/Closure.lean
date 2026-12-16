@@ -1,0 +1,435 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Core.Interface.Roots
+public import IsaWitness.ModelIface.Core.Interface.S1
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import ArmFull
+public meta import Lean
+public noncomputable section
+/-!
+# Memory-reified closure (AX-bridge, D1589 P0)
+
+`ClosedOnMem P allowed` is `Closed` with the memory primitives as explicit rules: `sail_mem_read`
+and `sail_mem_write` are rules, `logEvent` is admitted only for `allowed` events, and there is NO
+standalone `writeByte` rule. A property closed this way can tie the memory to the logged memory
+events; a reachable `writeByte` outside `sail_mem_write` (e.g. a direct RAM write) makes
+generation fail at that function, which is the intended signal.
+
+The generic lemmas and the `mem_heads`/`mem_prims` tactics are the rewrite's `Closed` ones
+(`Core/P/Model/Closure/Core`, `Closure/Core/Tactic`), ported to this structure.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.Kit.Closure (M St)
+
+set_option Elab.async false
+
+namespace IsaWitness.Std.MemModel.Bridge
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+set_option linter.deprecated false
+
+/-- Closure for a property whose memory effects go only through the logged memory primitives. -/
+structure ClosedOnMem (P : ∀ {α : Type}, M α → Prop) (allowed : Event → Prop) : Prop where
+  pure : ∀ {α : Type} (a : α), P (pure a : M α)
+  bind : ∀ {α β : Type} (p : M α) (f : α → M β), P p → (∀ a, P (f a)) → P (p >>= f)
+  throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), P (EStateM.throw e : M α)
+  readReg : ∀ {α : Type} (r : RegisterRef ArmFull.Regs α), P (readReg r : M α)
+  writeReg : ∀ {α : Type} (r : RegisterRef ArmFull.Regs α) (v : α), P (writeReg r v : M PUnit)
+  logEvent : ∀ (e : Sail.ConcurrencyInterfaceV1.Event), allowed e →
+    P (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit)
+  occLabel : ∀ (n : Nat), P (occLabel n : M ChoiceLabel)
+  chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
+  choose : ∀ (q : Sail.Primitive), P (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect)
+  memRead : ∀ {n vasize pa_size : Nat} {ts : Type}
+    (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _)
+  memWrite : ∀ {n vasize pa_size : Nat} {ts : Type}
+    (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write req : M _)
+  tryCatch : ∀ {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α), P p → (∀ e, P (h e)) →
+    P (EStateM.tryCatch p h : M α)
+
+section Generic
+variable {P : ∀ {α : Type}, M α → Prop} {allowed : Event → Prop} (C : ClosedOnMem P allowed)
+include C
+
+theorem sailTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h
+    u)) :
+    P (Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch p h : M α) := by
+  unfold Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch
+  exact C.tryCatch _ _ hp (fun e => by cases e <;> first | exact hh _ | exact C.throw _)
+
+/-- Well-founded recursion on a `Nat` measure (`f._unary` of a Sail function with `termination_by`):
+the
+property holds for the fixpoint if each unfolding step keeps it given it for every recursive call.
+-/
+theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
+    (F : (x : α) → ((y : α) → InvImage (· < ·) h y x → M β) → M β)
+    (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) → P (F x rec))
+        (x : α) :
+    P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) := by
+  suffices H : ∀ n x, h x < n → P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) from
+    H _ x (Nat.lt_succ_self _)
+  intro n
+  induction n with
+  | zero => intro x hx; exact absurd hx (Nat.not_lt_zero _)
+  | succ n ih =>
+    intro x hx
+    rw [WellFounded.Nat.fix_eq]
+    exact hF x _ (fun y hy => ih y (Nat.lt_of_lt_of_le hy (Nat.le_of_lt_succ hx)))
+
+/-- `ArmFull.sailTryCatch` (the ArmFull specialisation the generated code calls). -/
+theorem armTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h
+    u)) :
+    P (ArmFull.sailTryCatch p h : M α) := by
+  unfold ArmFull.sailTryCatch
+  exact sailTryCatchG C p h hp hh
+
+theorem iteG {α : Type} (c : Prop) {inst : Decidable c} (p q : M α) (hp : P p) (hq : P q) :
+    P (@ite _ c inst p q) := by
+  by_cases hc : c
+  · rw [if_pos hc]; exact hp
+  · rw [if_neg hc]; exact hq
+
+theorem diteG {α : Type} (c : Prop) {inst : Decidable c} (p : c → M α) (q : ¬ c → M α)
+    (hp : ∀ h, P (p h)) (hq : ∀ h, P (q h)) : P (@dite _ c inst p q) := by
+  by_cases hc : c
+  · rw [dif_pos hc]; exact hp hc
+  · rw [dif_neg hc]; exact hq hc
+
+theorem mapG {α β : Type} (f : α → β) (p : M α) (hp : P p) : P (f <$> p) := by
+  have : (f <$> p) = (p >>= fun a => pure (f a)) := rfl
+  rw [this]
+  exact C.bind _ _ hp (fun _ => C.pure _)
+
+theorem ndrecG {γ β : Type} {a b : γ} (m : M β) (h : b = a) (hm : P m) :
+    P (@Eq.ndrec_symm γ a (fun _ => M β) m b h) := by
+  subst h; exact hm
+
+/-! ### ExceptT (Sail's early-return blocks), stated on `ExceptT.run` -/
+
+theorem bindE {ε α β : Type} (x : ExceptT ε M α) (f : α → ExceptT ε M β) (hx : P x.run)
+    (hf : ∀ a, P (f a).run) : P (x >>= f).run := by
+  show P (x.run >>= ExceptT.bindCont f)
+  refine C.bind _ _ hx (fun r => ?_)
+  cases r with
+  | error e => exact C.pure _
+  | ok a => exact hf a
+
+theorem pureE {ε α : Type} (a : α) : P (pure a : ExceptT ε M α).run := C.pure _
+
+theorem throwE {ε α : Type} (e : ε) : P (throw e : ExceptT ε M α).run := C.pure _
+
+theorem liftE {ε α : Type} (m : M α) (hm : P m) : P (ExceptT.lift m : ExceptT ε M α).run :=
+  mapG C _ _ hm
+
+theorem monadLiftE {ε α : Type} (m : M α) (hm : P m) : P (monadLift m : ExceptT ε M α).run :=
+  mapG C _ _ hm
+
+theorem iteE {ε α : Type} (c : Prop) {inst : Decidable c} (p q : ExceptT ε M α) (hp : P p.run) (hq :
+    P q.run) :
+    P (@ite _ c inst p q).run := by
+  by_cases hc : c
+  · rw [if_pos hc]; exact hp
+  · rw [if_neg hc]; exact hq
+
+theorem diteE {ε α : Type} (c : Prop) {inst : Decidable c} (p : c → ExceptT ε M α) (q : ¬ c →
+    ExceptT ε M α)
+    (hp : ∀ h, P (p h).run) (hq : ∀ h, P (q h).run) : P (@dite _ c inst p q).run := by
+  by_cases hc : c
+  · rw [dif_pos hc]; exact hp hc
+  · rw [dif_neg hc]; exact hq hc
+
+theorem mapE {ε α β : Type} (f : α → β) (x : ExceptT ε M α) (hx : P x.run) : P (f <$> x).run := by
+  show P (ExceptT.map f x).run
+  simp only [ExceptT.map, ExceptT.run_mk]
+  refine C.bind _ _ hx (fun r => ?_)
+  cases r <;> exact C.pure _
+
+theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α) (hm :
+    P m.run) :
+    P (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m) := by
+  unfold Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run
+  refine C.bind _ _ hm (fun r => ?_)
+  rcases r with (e | e) | e
+  · exact C.throw _
+  · exact C.pure _
+  · exact C.pure _
+
+theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P (ArmFull.SailME.run
+    m) := by
+  unfold ArmFull.SailME.run
+  exact runME C m hm
+
+theorem throwSME {ε α : Type} (e : ε) : P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε
+    α)) := by
+  unfold ArmFull.SailME.throw Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw
+  exact C.pure _
+
+/-! ### Library functions built from the primitives -/
+
+theorem assertG (b : Bool) (msg : String) : P (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M
+    Unit) := by
+  unfold Sail.ConcurrencyInterfaceV1.PreSail.assert
+  cases b
+  · exact C.throw _
+  · exact C.pure _
+
+theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) :
+    P (Sail.ConcurrencyInterfaceV1.PreSail.internal_pick_at l xs : M α) := by
+  cases xs with
+  | nil => exact C.throw _
+  | cons a rest =>
+    show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx =>
+        pure ((a :: rest).get idx))
+    exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
+
+theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
+    P (Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at l lo hi : M Int) := by
+  unfold Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at
+  refine iteG C _ _ _ ?_ (C.throw _)
+  exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
+
+theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) :=
+    by
+  induction l with
+  | nil => exact C.pure _
+  | cons b bs ih => exact C.bind _ _ (hf b) (fun _ => ih)
+
+theorem memWriteG {n vasize pa_size : Nat} {ts : Type}
+    (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak) :
+    P (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write req : M _) := C.memWrite req
+
+/-! ### Loops -/
+
+theorem forInListG {σ β : Type} (l : List σ) (b : β) (f : σ → β → M (ForInStep β))
+    (hf : ∀ a b, P (f a b)) : P (forIn l b f) := by
+  induction l generalizing b with
+  | nil => simp only [List.forIn_nil]; exact C.pure _
+  | cons a rest ih =>
+    rw [List.forIn_cons]
+    refine C.bind _ _ (hf a b) (fun r => ?_)
+    cases r with
+    | done b' => exact C.pure _
+    | yield b' => exact ih b'
+
+theorem forInListE {ε σ β : Type} (l : List σ) (b : β) (f : σ → β → ExceptT ε M (ForInStep β))
+    (hf : ∀ a b, P (f a b).run) : P (forIn l b f).run := by
+  induction l generalizing b with
+  | nil => simp only [List.forIn_nil]; exact pureE C _
+  | cons a rest ih =>
+    rw [List.forIn_cons]
+    refine bindE C _ _ (hf a b) (fun r => ?_)
+    cases r with
+    | done b' => exact pureE C _
+    | yield b' => exact ih b'
+
+theorem intLoopG {β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → M (ForInStep β))
+    (hf : ∀ i h b, P (f i h b)) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
+    P (IntRange.forIn'.loop range f b i hs) := by
+  induction b, i, hs using IntRange.forIn'.loop.induct range with
+  | case1 b i hs hmem ih =>
+    rw [IntRange.forIn'.loop.eq_1, dif_pos hmem]
+    refine C.bind _ _ (hf _ _ _) (fun r => ?_)
+    cases r with
+    | done b' => exact C.pure _
+    | yield b' => exact ih b'
+  | case2 b i hs hmem =>
+    rw [IntRange.forIn'.loop.eq_1, dif_neg hmem]; exact C.pure _
+
+theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M
+    (ForInStep β))
+    (hf : ∀ i h b, P (f i h b).run) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
+    P (IntRange.forIn'.loop range f b i hs).run := by
+  induction b, i, hs using IntRange.forIn'.loop.induct range with
+  | case1 b i hs hmem ih =>
+    rw [IntRange.forIn'.loop.eq_1, dif_pos hmem]
+    refine bindE C _ _ (hf _ _ _) (fun r => ?_)
+    cases r with
+    | done b' => exact pureE C _
+    | yield b' => exact ih b'
+  | case2 b i hs hmem =>
+    rw [IntRange.forIn'.loop.eq_1, dif_neg hmem]; exact pureE C _
+
+theorem forInIntG {β : Type} (r : IntRange) (b : β) (f : Int → β → M (ForInStep β))
+    (hf : ∀ a b, P (f a b)) : P (forIn r b f) := by
+  show P (IntRange.forIn' r b (fun a _ c => f a c))
+  unfold IntRange.forIn'
+  exact intLoopG C _ _ (fun i _ c => hf i c) _ _ _
+
+theorem forInIntE {ε β : Type} (r : IntRange) (b : β) (f : Int → β → ExceptT ε M (ForInStep β))
+    (hf : ∀ a b, P (f a b).run) : P (forIn r b f).run := by
+  show P (IntRange.forIn' r b (fun a _ c => f a c)).run
+  unfold IntRange.forIn'
+  exact intLoopE C _ _ (fun i _ c => hf i c) _ _ _
+
+theorem realG {R : Type} [SailReal R] (l : ChoiceLabel) : P (ArmFull.undefined_real_at (R := R) l ()
+    : M R) := by
+  unfold ArmFull.undefined_real_at Sail.ConcurrencyInterfaceV1.PreSail.undefined_int_at
+    Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat_at
+  exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _))
+
+theorem sqrtG {R : Type} [SailReal R] (x : R) : P (ArmFull.sqrt_real x : M R) := by
+  unfold ArmFull.sqrt_real
+  split
+  · exact C.pure _
+  · exact C.throw _
+
+theorem fuelOutG {α : Type} : P (ArmFull.loopFuelExhausted () : M α) := by
+  unfold ArmFull.loopFuelExhausted; exact C.throw _
+
+theorem untilG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
+    (hc : ∀ a, P (cond a)) (hf : ∀ a, P (f a)) : P (ArmFull.sailUntilFuelM fuel cond init f) := by
+  induction fuel generalizing init with
+  | zero => rw [ArmFull.sailUntilFuelM]; exact fuelOutG C
+  | succ n ih =>
+    rw [ArmFull.sailUntilFuelM]
+    exact C.bind _ _ (hf _) (fun x => C.bind _ _ (hc x) (fun _ => iteG C _ _ _ (C.pure _) (ih _)))
+
+theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
+    (hc : ∀ a, P (cond a).run) (hf : ∀ a, P (f a).run) :
+    P (ArmFull.sailUntilFuelM fuel cond init f).run := by
+  induction fuel generalizing init with
+  | zero => rw [ArmFull.sailUntilFuelM]; exact monadLiftE C _ (fuelOutG C)
+  | succ n ih =>
+    rw [ArmFull.sailUntilFuelM]
+    exact bindE C _ _ (hf _) (fun x =>
+        bindE C _ _ (hc x) (fun _ => iteE C _ _ _ (pureE C _) (ih _)))
+
+theorem whileG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
+    (hc : ∀ a, P (cond a)) (hf : ∀ a, P (f a)) : P (ArmFull.sailWhileFuelM fuel cond init f) := by
+  induction fuel generalizing init with
+  | zero => rw [ArmFull.sailWhileFuelM]; exact fuelOutG C
+  | succ n ih =>
+    rw [ArmFull.sailWhileFuelM]
+    exact C.bind _ _ (hc _) (fun _ => iteG C _ _ _ (C.bind _ _ (hf _) (fun y => ih y)) (C.pure _))
+
+theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
+    (hc : ∀ a, P (cond a).run) (hf : ∀ a, P (f a).run) :
+    P (ArmFull.sailWhileFuelM fuel cond init f).run := by
+  induction fuel generalizing init with
+  | zero => rw [ArmFull.sailWhileFuelM]; exact monadLiftE C _ (fuelOutG C)
+  | succ n ih =>
+    rw [ArmFull.sailWhileFuelM]
+    exact bindE C _ _ (hc _) (fun _ =>
+        iteE C _ _ _ (bindE C _ _ (hf _) (fun y => ih y)) (pureE C _))
+
+end Generic
+
+open Lean Elab Tactic Meta in
+/-- `pure x` closed by `C.pure` at the goal's own type argument (as `ev_pure`). -/
+elab "mem_pure " c:term:max : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let (_, p, isRun) ← IsaWitness.Std.Kit.Closure.goalProgram t
+  if isRun then throwError "run form"
+  unless p.isAppOfArity ``Pure.pure 4 do throwError "not pure"
+  let cE ← Term.elabTerm c none
+  let cTy ← whnf (← inferType cE)
+  unless cTy.isAppOfArity ``ClosedOnMem 2 do throwError "not a ClosedOnMem proof"
+  let pf := mkAppN (mkConst ``ClosedOnMem.pure)
+    #[cTy.getArg! 0, cTy.getArg! 1, cE, p.getArg! 2, p.getArg! 3]
+  g.assign pf
+  replaceMainGoal []
+
+set_option hygiene false in
+/-- One head-directed step for the property whose closure proof is `C`. -/
+syntax "mem_heads " term:max : tactic
+
+set_option hygiene false in
+macro_rules
+  | `(tactic| mem_heads $C) => `(tactic| first
+      | ev_beta
+      | mem_pure $C
+      | ev_jp
+      | ev_hyp
+      | (ev_head Bind.bind; refine ($C).bind _ _ ?_ (fun _ => ?_))
+      | (ev_head ite; refine IsaWitness.Std.MemModel.Bridge.iteG $C _ _ _ ?_ ?_)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch;
+         refine IsaWitness.Std.MemModel.Bridge.sailTryCatchG $C _ _ ?_
+           (fun _ => ?_))
+      | (ev_head ArmFull.sailTryCatch;
+         refine IsaWitness.Std.MemModel.Bridge.armTryCatchG $C _ _ ?_ (fun _ => ?_))
+      | (ev_head WellFounded.Nat.fix;
+         refine IsaWitness.Std.MemModel.Bridge.natFixG $C _ _ (fun _ _ _ => ?_) _)
+      | (ev_head dite;
+          refine IsaWitness.Std.MemModel.Bridge.diteG $C _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head Functor.map; refine IsaWitness.Std.MemModel.Bridge.mapG $C _ _ ?_)
+      | (ev_head Pure.pure; exact ($C).pure _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact ($C).readReg _)
+      | (ev_head ArmFull.writeReg; exact ($C).writeReg _ _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact ($C).writeReg _ _)
+      | (ev_head EStateM.throw; exact ($C).throw _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.logEvent; exact ($C).logEvent _ (by rfl))
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact ($C).occLabel _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.chooseAt; exact ($C).chooseAt _ _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.choose; exact ($C).choose _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read; exact ($C).memRead _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write; exact ($C).memWrite _)
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run;
+         refine IsaWitness.Std.MemModel.Bridge.runME $C _ ?_)
+      | (ev_head Eq.ndrec_symm; refine IsaWitness.Std.MemModel.Bridge.ndrecG $C _ _ ?_)
+      | (ev_head run Bind.bind; refine IsaWitness.Std.MemModel.Bridge.bindE $C _ _ ?_ (fun _ => ?_))
+      | (ev_head run ite; refine IsaWitness.Std.MemModel.Bridge.iteE $C _ _ _ ?_ ?_)
+      | (ev_head run dite;
+         refine IsaWitness.Std.MemModel.Bridge.diteE $C _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head run Pure.pure; exact IsaWitness.Std.MemModel.Bridge.pureE $C _)
+      | (ev_head run MonadExcept.throw; exact IsaWitness.Std.MemModel.Bridge.throwE $C _)
+      | (ev_head run MonadExceptOf.throw; exact IsaWitness.Std.MemModel.Bridge.throwE $C _)
+      | (ev_head run ExceptT.lift; refine IsaWitness.Std.MemModel.Bridge.liftE $C _ ?_)
+      | (ev_head run MonadLiftT.monadLift; refine IsaWitness.Std.MemModel.Bridge.monadLiftE $C _ ?_)
+      | (ev_head run MonadLift.monadLift; refine IsaWitness.Std.MemModel.Bridge.monadLiftE $C _ ?_)
+      | (ev_head run liftM; refine IsaWitness.Std.MemModel.Bridge.monadLiftE $C _ ?_)
+      | (ev_head run Functor.map; refine IsaWitness.Std.MemModel.Bridge.mapE $C _ _ ?_)
+      | (ev_head run ArmFull.sailUntilFuelM;
+         refine IsaWitness.Std.MemModel.Bridge.untilE $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head run ArmFull.sailWhileFuelM;
+         refine IsaWitness.Std.MemModel.Bridge.whileE $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head ArmFull.sailUntilFuelM;
+         refine IsaWitness.Std.MemModel.Bridge.untilG $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head ArmFull.sailWhileFuelM;
+         refine IsaWitness.Std.MemModel.Bridge.whileG $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
+      | (ev_head run ForIn.forIn;
+          first | refine IsaWitness.Std.MemModel.Bridge.forInIntE $C _ _ _ (fun _ _ => ?_)
+                | refine IsaWitness.Std.MemModel.Bridge.forInListE $C _ _ _
+                                                                (fun _ _ => ?_))
+      | (ev_head ForIn.forIn;
+          first | refine IsaWitness.Std.MemModel.Bridge.forInIntG $C _ _ _ (fun _ _ => ?_)
+                | refine IsaWitness.Std.MemModel.Bridge.forInListG $C _ _ _
+                                                                (fun _ _ => ?_))
+      | (ev_casesOn)
+      | (ev_cases)
+      | (ev_head ArmFull.SailME.run; refine IsaWitness.Std.MemModel.Bridge.runSME $C _ ?_)
+      | (ev_head run ArmFull.SailME.throw; exact IsaWitness.Std.MemModel.Bridge.throwSME $C _)
+      | ev_asrun)
+
+
+set_option hygiene false in
+/-- Primitive fallbacks. -/
+syntax "mem_prims " term:max : tactic
+
+set_option hygiene false in
+macro_rules
+  | `(tactic| mem_prims $C) => `(tactic| first
+      | exact ($C).readReg _
+      | exact ($C).writeReg _ _
+      | exact ($C).logEvent _ (by rfl)
+      | exact ($C).occLabel _
+      | exact ($C).chooseAt _ _
+      | exact ($C).choose _
+      | exact ($C).throw _
+      | exact ($C).pure _
+      | exact IsaWitness.Std.MemModel.Bridge.assertG $C _ _
+      | exact IsaWitness.Std.MemModel.Bridge.pickG $C _ _
+      | exact IsaWitness.Std.MemModel.Bridge.rangeG $C _ _ _
+      | exact IsaWitness.Std.MemModel.Bridge.realG $C _
+      | exact IsaWitness.Std.MemModel.Bridge.sqrtG $C _
+      | exact ($C).memRead _
+      | exact IsaWitness.Std.MemModel.Bridge.memWriteG $C _)
+
+end IsaWitness.Std.MemModel.Bridge

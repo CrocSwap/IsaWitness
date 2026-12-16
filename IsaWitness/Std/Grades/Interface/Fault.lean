@@ -260,4 +260,104 @@ def FR2_G (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
     (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs ∧
      ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
 
+
+/-! ## HIGH-L / LOW-8 Addition: Reference-Output `FR0_V2`/`FR1_V2` & Own-Halt `FR2_V2`
+
+* **HIGH-L (Plant P20 closed)**: no free `spec : State → State → Prop`!
+  The functional specification is fixed to `OutputsMatch refState outLocs outMem`
+  over non-empty ABI outputs (`outLocs ≠ [] ∨ outMem ≠ []`), decided at
+  `checkPC` by `checkVal : State → State → Bool` (`checkVal s m = true ↔
+  OutputsMatch refState outLocs outMem s m`), with `FR1_V2` adding a second
+  independent check `checkVal₂` at `checkPC₂ ≠ checkPC₁` that must agree with
+  `checkVal₁` and abort on rejection.
+* **LOW-8**: `FaultedRunToHalt` runs the faulted execution to its OWN halt
+  (`AbortAt abortPC t ∨ ReturnTo retPC t`), so `skipInsn` returning one step
+  early does not spill into caller code.
+-/
+
+/-- Fixed functional output-equality relation against reference state function
+    `refState` on declared ABI register and memory outputs. -/
+def OutputsMatch (refState : State → State) (outLocs : List Loc)
+    (outMem : List MemRegion) (s t : State) : Prop :=
+  Agree outLocs t.regs (refState s).regs ∧
+  ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = (refState s).mem.get? pa
+
+/-- **Canonical FR0_V2 (HIGH-L closed, refutes Plant P20 `spec := True`)**:
+    1. Non-empty ABI outputs (`outLocs ≠ [] ∨ outMem ≠ []`) and reachable return.
+    2. Pairwise distinct `checkPC`, `retPC`, `abortPC`.
+    3. Decided check soundness: `checkVal s m = true ↔ OutputsMatch refState outLocs outMem s m`.
+    4. Every return run passes through `checkPC` with `checkVal s m = true`
+       and satisfies `OutputsMatch refState outLocs outMem s t`.
+    5. Rejection edge: reaching `checkPC` with `checkVal s m = false` MUST
+       reach `AbortAt abortPC` (never `ReturnTo retPC`). -/
+def FR0_V2 (step : StepRel) (inv : State → Prop)
+    (checkPC retPC abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal : State → State → Bool) : Prop :=
+  (outLocs ≠ [] ∨ outMem ≠ []) ∧
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnTo retPC) n s t obs) ∧
+  retPC ≠ abortPC ∧ checkPC ≠ retPC ∧ checkPC ≠ abortPC ∧
+  (∀ s m : State, checkVal s m = true ↔ OutputsMatch refState outLocs outMem s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    (∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnTo retPC) k s m obs₁ ∧
+      m.regs._PC = checkPC ∧ checkVal s m = true) ∧
+    OutputsMatch refState outLocs outMem s t) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnTo retPC) k s m obs₁ →
+    m.regs._PC = checkPC → checkVal s m = false →
+    RunToHalt step (fun x => ReturnTo retPC x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **Canonical FR1_V2 (HIGH-L closed)**: `FR0_V2` plus a second independent
+    check at `checkPC₂ ≠ checkPC₁` with `checkVal₂` agreeing with `checkVal₁`
+    and also aborting on rejection. -/
+def FR1_V2 (step : StepRel) (inv : State → Prop)
+    (checkPC₁ checkPC₂ retPC abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal₁ checkVal₂ : State → State → Bool) : Prop :=
+  FR0_V2 step inv checkPC₁ retPC abortPC refState outLocs outMem checkVal₁ ∧
+  checkPC₁ ≠ checkPC₂ ∧ checkPC₂ ≠ retPC ∧ checkPC₂ ≠ abortPC ∧
+  (∀ s m : State, checkVal₂ s m = checkVal₁ s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+    ∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnTo retPC) k s m obs₁ ∧
+      m.regs._PC = checkPC₂ ∧ checkVal₂ s m = true) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnTo retPC) k s m obs₁ →
+    m.regs._PC = checkPC₂ → checkVal₂ s m = false →
+    RunToHalt step (fun x => ReturnTo retPC x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **LOW-8**: cycle-indexed faulted execution stopping at the faulted run's
+    OWN halt (`AbortAt abortPC t ∨ ReturnTo retPC t`). -/
+inductive FaultedRunToHalt (step : StepRel) (retPC abortPC : BitVec 64) :
+    List FaultEvent → Nat → Nat → State → State → Prop where
+  | done (cur : Nat) {s : State} :
+      (AbortAt abortPC s ∨ ReturnTo retPC s) →
+      FaultedRunToHalt step retPC abortPC [] cur 0 s s
+  | normal {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ¬ (AbortAt abortPC s ∨ ReturnTo retPC s) →
+      step s m → FaultedRunToHalt step retPC abortPC evs (cur + 1) n m t →
+      FaultedRunToHalt step retPC abortPC evs cur (n + 1) s t
+  | fault {ev : FaultEvent} {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ¬ (AbortAt abortPC s ∨ ReturnTo retPC s) →
+      ev.cycle = cur → faultThenStep step ev.kind s m →
+      FaultedRunToHalt step retPC abortPC evs (cur + 1) n m t →
+      FaultedRunToHalt step retPC abortPC (ev :: evs) cur (n + 1) s t
+
+/-- **Canonical FR2_V2 (HIGH-H + LOW-8 closed)**: compares the faulted run at
+    its OWN halt `k` (not forced to match fault-free step count `n`). -/
+def FR2_V2 (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnTo retPC) n s t obs) ∧
+  retPC ≠ abortPC ∧
+  (outLocs ≠ [] ∨ outMem ≠ []) ∧
+  ∀ (sched : FaultSchedule 1) (n k : Nat) (s t₀ t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnTo retPC) n s t₀ obs →
+    FaultedRunToHalt step retPC abortPC sched.events 0 k s t →
+    AbortAt abortPC t ∨
+    (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs ∧
+     ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
+
 end IsaWitness.Std.Grades

@@ -180,4 +180,93 @@ def CT_S0_G (cfg : GradeConfig) (img : CodeImage) (entryPC : BitVec 64)
   (cfg.csv2 = true ∧ checkBhbEntry img entryPC = true) ∧
   (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
 
+
+/-! ## HIGH-K / MED-10 / MED-11 Addition: Reachable-Closure `CT_S0_V2`
+
+* **HIGH-K (Plant P16 closed)**: binds `img` to `step` via `ImageBound` AND
+  requires `CodeClosed img entryPC` (every direct/conditional branch target in
+  `img` is in `img`'s domain, plus `entryPC` is in `img`).
+* **MED-10 (Plant P17 closed)**: `isSlsTransferV2` covers all PAuth indirect/
+  return forms (`RETAA`/`RETAB`, `BRAA*`/`BRAB*`, `BLRAA*`/`BLRAB*`,
+  `ERETAA`/`ERETAB`), and `condBranchTargetV2` covers `BC.cond` (`FEAT_HBC`).
+* **MED-11**: `checkBhbEntryV2` requires `CLRBHB` (`0xd50322df#32`), NOT `SB`.
+-/
+
+/-- **MED-10**: SLS-relevant control transfers including PAuth forms
+    (`RET`/`RETAA`/`RETAB`, `BR`/`BRAA*`/`BRAB*`, `BLR`/`BLRAA*`/`BLRAB*`,
+    `ERET`/`ERETAA`/`ERETAB`). -/
+def isSlsTransferV2 (w : BitVec 32) : Bool :=
+  ((w &&& 0xfffff000#32) == 0xd65f0000#32) ||
+  ((w &&& 0xfffff000#32) == 0xd61f0000#32) ||
+  ((w &&& 0xfefffc00#32) == 0xd71f0800#32) ||
+  ((w &&& 0xfffff000#32) == 0xd63f0000#32) ||
+  ((w &&& 0xfefffc00#32) == 0xd73f0800#32) ||
+  (w == 0xd69f03e0#32) || (w == 0xd69f0bff#32) || (w == 0xd69f0fff#32)
+
+/-- Address-indexed SLS check covering all PAuth and non-PAuth forms. -/
+def checkSlsAtAddrV2 (img : CodeImage) : Bool :=
+  img.all fun (a, w) =>
+    !isSlsTransferV2 w || lookupWord img (a + 4#64) == some 0xd50330ff#32
+
+/-- **MED-10**: conditional branch target decoder covering `B.cond`, `BC.cond`
+    (`FEAT_HBC`), `CBZ`/`CBNZ`, and `TBZ`/`TBNZ`. -/
+def condBranchTargetV2 (a : BitVec 64) (w : BitVec 32) : Option (BitVec 64) :=
+  if (w &&& 0xff000000#32) == 0x54000000#32 || (w &&& 0x7e000000#32) == 0x34000000#32 then
+    let imm19 : BitVec 19 := BitVec.extractLsb 23 5 w
+    some (a + (imm19.signExtend 64 <<< 2))
+  else if (w &&& 0x7e000000#32) == 0x36000000#32 then
+    let imm14 : BitVec 14 := BitVec.extractLsb 18 5 w
+    some (a + (imm14.signExtend 64 <<< 2))
+  else none
+
+/-- Direct unconditional branch (`B`/`BL`) target decoder for code closure. -/
+def directBranchTarget (a : BitVec 64) (w : BitVec 32) : Option (BitVec 64) :=
+  if (w &&& 0x7c000000#32) == 0x14000000#32 then
+    let imm26 : BitVec 26 := BitVec.extractLsb 25 0 w
+    some (a + (imm26.signExtend 64 <<< 2))
+  else none
+
+/-- Address-indexed Spectre-v1 check covering `B.cond`, `BC.cond`, `CBZ`/`CBNZ`,
+    `TBZ`/`TBNZ` at both fallthrough `a + 4#64` and decoded branch target. -/
+def checkSpectreV1AtAddrV2 (img : CodeImage) : Bool :=
+  img.all fun (a, w) =>
+    match condBranchTargetV2 a w with
+    | none => true
+    | some tgt =>
+      lookupWord img (a + 4#64) == some 0xd50330ff#32 &&
+      lookupWord img tgt == some 0xd50330ff#32
+
+/-- **HIGH-K**: code closure — `entryPC` is in `img`, and every conditional or
+    direct branch target in `img` resolves to an instruction in `img`. -/
+def checkCodeClosed (img : CodeImage) (entryPC : BitVec 64) : Bool :=
+  (lookupWord img entryPC).isSome &&
+  img.all fun (a, w) =>
+    (match condBranchTargetV2 a w with
+     | none => true
+     | some tgt => (lookupWord img tgt).isSome) &&
+    (match directBranchTarget a w with
+     | none => true
+     | some tgt => (lookupWord img tgt).isSome)
+
+/-- **MED-11**: BHB entry check requires `CLRBHB` (`0xd50322df#32`) at `entryPC`
+    (`SB` does not clear branch history). -/
+def checkBhbEntryV2 (img : CodeImage) (entryPC : BitVec 64) : Bool :=
+  lookupWord img entryPC == some 0xd50322df#32
+
+/-- **Canonical CT-S0 V2 (HIGH-K + MED-10 + MED-11 closed)**:
+    Ties `img` to `step`/`retPC` via `ImageBound` and `checkCodeClosed`,
+    covers PAuth SLS + `BC.cond`, requires `CLRBHB`, and requires runtime
+    `PSTATE.SSBS = 0#1`. -/
+def CT_S0_V2 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC retPC : BitVec 64) : Prop :=
+  GradeConfig.Admissible cfg ∧
+  img ≠ [] ∧
+  (∃ s : State, inv s ∧ s.regs._PC = entryPC) ∧
+  ImageBound img pubMem inv step retPC ∧
+  checkCodeClosed img entryPC = true ∧
+  checkSlsAtAddrV2 img = true ∧
+  checkSpectreV1AtAddrV2 img = true ∧
+  (cfg.csv2 = true ∧ checkBhbEntryV2 img entryPC = true) ∧
+  (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
+
 end IsaWitness.Std.Grades

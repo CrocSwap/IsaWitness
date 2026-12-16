@@ -309,4 +309,46 @@ def CT2_R4_G (img : List (BitVec 64 × BitVec 32))
       RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
       Agree sveSmeLocs t₁.regs t₂.regs))
 
+
+/-! ## MED-12 Addition: Bounded `MemRegion` Cap (`ResiduePolicy.WellFormedV2`) -/
+
+/-- Maximum total bytes allowed across declared secret output `MemRegion`s
+    (1 MiB; refutes Plant P19 `[0, 2^64)` unbounded-region escape). -/
+def maxDeclSecretMemBytes : Nat := 1048576
+
+/-- Total byte size of a finite list of `MemRegion`s. -/
+def totalMemRegionBytes (rs : List MemRegion) : Nat :=
+  rs.foldl (fun acc r => acc + r.size) 0
+
+/-- **MED-12**: well-formed `ResiduePolicy` with bounded total output region
+    size (`totalMemRegionBytes outRegions ≤ maxDeclSecretMemBytes`). -/
+def ResiduePolicy.WellFormedV2 (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  ResiduePolicy.WellFormed pol outRegions ∧
+  totalMemRegionBytes outRegions ≤ maxDeclSecretMemBytes
+
+/-- **Canonical CT2.R0..R4 V2** (uses `CT0V2` and bounded `WellFormedV2`). -/
+def CT2_R0_V2 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V2 step pub pubMem inv retPC ∧
+  ImageBound img pubMem inv step retPC ∧
+  ResiduePolicy.WellFormedV2 pol outRegions ∧
+  CT2_R0_Spec step pub pubMem inv retPC pol
+
+def CT2_R4_V2 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (retPC : BitVec 64)
+    (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R0_V2 img step pub pubMem inv retPC pol outRegions ∧
+  CT2_R3_Spec img step pub pubMem inv retPC pol ∧
+  ((∀ n s t obs, inv s → RunToHalt step (ReturnTo retPC) n s t obs →
+      runNoSveSmeV2 img obs) ∨
+   (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+      inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+      RunToHalt step (ReturnTo retPC) n₁ s₁ t₁ obs₁ →
+      RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
+      Agree sveSmeLocs t₁.regs t₂.regs))
+
 end IsaWitness.Std.Grades

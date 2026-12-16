@@ -110,4 +110,21 @@ def InvAdmissible (π : SecPolicy) (inv : State → Prop) : Prop :=
     ∃ pa : Nat, ¬ π.pubMem pa ∧ s₁.mem.get? pa ≠ s₂.mem.get? pa) ∧
   (∀ s₁ s₂ : State, inv s₁ → LowEq π s₁ s₂ → inv s₂)
 
+
+/-! ## MED-13 Addition: `InvAdmissibleV2` (Memory OR Register Secrets) -/
+
+/-- **Entry Invariant Admissibility V2 (G1c, MED-13 closed)**:
+    Supports BOTH memory secrets AND register-only secrets (e.g. keys passed in
+    `x0..x7` or `V` registers):
+    1. Distinct-secret non-vacuity: there exist two `inv`-valid, `LowEq π`
+       states differing on either a secret memory byte (`¬ π.pubMem pa`) OR a
+       secret register location (`l ∉ π.pubLocs ∧ l.copy s₁.regs s₂.regs ≠ s₂.regs`).
+    2. Secret-independence: `inv` is closed under `LowEq π`. -/
+def InvAdmissibleV2 (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  (∃ s₁ s₂ : State, inv s₁ ∧ inv s₂ ∧ LowEq π s₁ s₂ ∧
+    ((∃ pa : Nat, ¬ pubMem pa ∧ s₁.mem.get? pa ≠ s₂.mem.get? pa) ∨
+     (∃ l : Loc, l ∉ pub ∧ l.copy s₁.regs s₂.regs ≠ s₂.regs))) ∧
+  (∀ s₁ s₂ : State, inv s₁ → LowEq π s₁ s₂ → inv s₂)
+
 end IsaWitness.Std.Grades
