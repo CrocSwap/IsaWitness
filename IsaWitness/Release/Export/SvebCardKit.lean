@@ -6,6 +6,7 @@ public import IsaWitness.Release.Export.SvebRetStep
 public import IsaWitness.Release.Export.SvebStepHyps
 public import IsaWitness.Forms.Export
 public import IsaWitness.Cycle.Export.ProgramRunUser
+public import IsaWitness.ModelIface.Arch.Export.SvebCardVal
 /-!
 # IsaWitness.Release.Export.SvebCardKit
 
@@ -101,15 +102,8 @@ theorem castWidth_toNat {n m : Nat} (x : BitVec n) (h : n = m) :
   subst h; simp
 
 theorem awc64 (x y : BitVec 64) (c : BitVec 1) :
-    (AddWithCarry x y c).1 = x + y + c.setWidth 64 := by
-  simp only [AddWithCarry, ArmFull.Functions.AddWithCarry, ArmFull.Functions.integer_subrange,
-    Sail.get_slice_int, Sail.BitVec.length]
-  apply BitVec.eq_of_toNat_eq
-  rw [castWidth_toNat _ (by decide), castWidth_toNat _ (by decide)]
-  simp only [BitVec.extractLsb'_toNat, BitVec.toNat_ofInt, BitVec.toNat_add, BitVec.toNat_setWidth,
-    Int.toNatChecked]
-  simp (config := { decide := true })
-  omega
+    (AddWithCarry x y c).1 = x + y + c.setWidth 64 :=
+  IsaWitness.ModelIface.SvebCardVal.awc64 x y c
 
 theorem addSub_wr (op : Bool) (x : IsaWitness.Forms.Impl.Forms.AddSubShift.Fields) (h1 : x.sf =
     1#1) (r : Regs) :
@@ -272,13 +266,7 @@ theorem lsr63 (dst v : BitVec 64) :
     IsaWitness.Forms.Impl.Forms.Bitfield.result false true dst v 63 63 (BitVec.allOnes 64) 1#64 =
       v >>> 63 := by
   simp only [IsaWitness.Forms.Impl.Forms.Bitfield.result, Bool.false_eq_true, ite_false, ite_true]
-  simp only [ROR, ArmFull.Functions.ROR, Sail.BitVec.length, Sail.BitVec.castWidth_eq]
-  have h1 : (63 == 0) = false := rfl
-  have h2 : Nat.mod 63 64 = 63 := rfl
-  simp only [h1, h2, Bool.false_eq_true, ite_false]
-  have h4 : ∀ u : BitVec 64, u <<< ((↑(64 : Nat) : Int) - ↑(63 : Nat)) = u <<< (1 : Nat) :=
-    fun u => rfl
-  rw [h4]
+  rw [IsaWitness.ModelIface.SvebCardVal.ror63]
   ext i hi
   simp only [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_not, BitVec.getElem_allOnes,
     BitVec.getElem_ushiftRight, BitVec.getElem_shiftLeft, BitVec.getElem_one]
@@ -311,8 +299,8 @@ theorem lsr_wr_gen (n : Nat) (hn : n = 64) (wm tm : BitVec n) (hw : wm.toNat = 2
   have h63 : (63#6).toNat = 63 := rfl
   rw [h63, lsr63]
   have h0 : (0#5).toNat = 0 := rfl
-  have hz : ∀ y : BitVec 64, Sail.BitVec.zeroExtend y 64 = y := by
-    intro y; apply BitVec.eq_of_toNat_eq; simp [Sail.BitVec.zeroExtend]
+  have hz : ∀ y : BitVec 64, Sail.BitVec.zeroExtend y 64 = y :=
+    IsaWitness.ModelIface.SvebCardVal.zeroExtend64
   simp only [h0, hz]
   rfl
 
@@ -370,8 +358,7 @@ theorem pairRegs_gpr (Rt Rt2 : BitVec 5) (v : BitVec (IsaWitness.Forms.Impl.Ldst
   have hp : ∀ x : BitVec 64, IsaWitness.Forms.Impl.LdstKit.pval false x = x := by
     intro x
     simp only [IsaWitness.Forms.Impl.LdstKit.pval, Bool.false_eq_true, ite_false]
-    apply BitVec.eq_of_toNat_eq
-    simp [Sail.BitVec.zeroExtend]
+    exact IsaWitness.ModelIface.SvebCardVal.zeroExtend64 x
   have hc : ∀ i : Nat, (BitVec.castWidth (m := 2 * 64) v).extractLsb' i 64 = v.extractLsb' i 64 :=
       by
     intro i
@@ -493,20 +480,12 @@ theorem normAddr_id (r : Regs) (v : BitVec 64) (h : v.toNat < 2 ^ 55) :
     IsaWitness.Forms.Impl.Forms.Branch.normalizedAddress r v = v := by
   unfold IsaWitness.Forms.Impl.Forms.Branch.normalizedAddress
   have hb : IsaWitness.Std.Regime.bit55 v = false := by
-    have : v.getLsbD 55 = false := by rw [BitVec.getLsbD, Nat.testBit_lt_two_pow h]
     simp only [IsaWitness.Std.Regime.bit55]
-    have h55 : v[55]! = false := by
-      rw [getElem!_pos v 55 (by omega)]
-      simpa [BitVec.getElem_eq_testBit_toNat, BitVec.getLsbD] using this
-    have ha : BitVec.access v 55 = 0#1 := by
-      unfold BitVec.access; rw [h55]; rfl
-    rw [ha]
+    rw [IsaWitness.ModelIface.SvebCardVal.access55 v h]
     decide
   split
   · rw [hb]; simp only [Bool.false_eq_true, ite_false]
-    apply BitVec.eq_of_toNat_eq
-    simp [Sail.BitVec.zeroExtend, Sail.BitVec.extractLsb]
-    omega
+    exact IsaWitness.ModelIface.SvebCardVal.zeroExtend_low55 v h
   · rfl
 
 /-- `ret` (to X30, below 2^55): PC is X30, the GPR file and memory are unchanged. -/
