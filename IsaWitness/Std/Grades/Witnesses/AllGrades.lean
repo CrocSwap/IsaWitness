@@ -855,4 +855,32 @@ theorem checkCodeClosedV3_rejects_missing_fallthrough :
     checkCodeClosedV3 [(0x1000#64, 0xd503201f#32)] 0x1000#64 = false := by
   simp [checkCodeClosedV3, checkCodeClosed, isNoFallthrough, lookupWord]
 
+
+/-! ## 10. PlantGr8 P24 Refutation (HIGH-P closed) -/
+
+/-- **PlantGr8 P24 refutation (HIGH-P)**: `stepThenLeak e` with
+    `inv s := PC = e ∧ x30 = e + 4` and a non-RET instruction (`NOP`
+    `0xd503201f#32`) at `e` FAILS `CT0V4` because `RunToReturn` requires
+    the returning transition to execute a `RET*`/`ERET*` instruction! -/
+theorem ct0V4_refutes_P24_x30Trunc :
+    let e : BitVec 64 := 0x1000#64
+    let img : CodeImage := [(e, 0xd503201f#32)]
+    let inv : State → Prop := fun s => s.regs._PC = e ∧ s.regs.gpr[30] = e + 4#64
+    ¬ CT0V4 img (stepThenLeak e) [.gpr ⟨30, by decide⟩, .field .SP_EL0]
+        pubAllExcept2000 inv := by
+  intro e img inv hct
+  rcases hct.2.2.1 with ⟨n, s, t, obs, hi, hr⟩
+  cases hr with
+  | @ret _ _ w _ hlu hret _ _ =>
+    have hpc : s.regs._PC = e := hi.1
+    rw [hpc] at hlu
+    simp [img, lookupImgWord] at hlu
+    subst hlu
+    simp [isRetWord] at hret
+  | @step _ _ m _ _ _ hs hnm _ =>
+    have hpc : s.regs._PC = e := hi.1
+    simp only [stepThenLeak, hpc, ↓reduceIte] at hs
+    subst hs
+    exact hnm ⟨by simp [hi.2], rfl⟩
+
 end IsaWitness.Std.Grades.Witnesses

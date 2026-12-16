@@ -425,4 +425,72 @@ def CT2_R4_V3 (img : List (BitVec 64 × BitVec 32))
       RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
       Agree sveSmeLocs t₁.regs t₂.regs))
 
+
+/-! ## HIGH-P (V4) Addition: Complete `CT2_R0_V4`..`CT2_R4_V4` Ladder on `CT0V4` -/
+
+def CT2_R0_V4 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT0V4 img step pub pubMem inv ∧
+  ImageBoundV3 img pubMem inv step ∧
+  ResiduePolicy.WellFormedV2 pol outRegions ∧
+  (∀ n s t obs, inv s → RunToReturn step img s n s t obs →
+    Agree calleeSavedLocs s.regs t.regs ∧
+    Agree pol.unchangedOutRegs s.regs t.regs) ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+    RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+    Agree (residueGprSpec pol ++ pol.pubArgRegs) t₁.regs t₂.regs)
+
+def CT2_R1_V4 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R0_V4 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+    RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+    Agree nzcvLocs t₁.regs t₂.regs)
+
+def CT2_R2_V4 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R1_V4 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+    RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+    ∀ pa : Nat, (writtenPA obs₁ pa ∨ writtenPA obs₂ pa) → ¬ pol.declSecretOutMem pa →
+      t₁.mem.get? pa = t₂.mem.get? pa ∨
+      (t₁.mem.get? pa = s₁.mem.get? pa ∧ t₂.mem.get? pa = s₂.mem.get? pa))
+
+def CT2_R3_V4 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R2_V4 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+    RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+    (runUsesFpSimd img obs₁ ∨ runUsesFpSimd img obs₂) →
+    Agree fpSimdLocs t₁.regs t₂.regs)
+
+def CT2_R4_V4 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R3_V4 img step pub pubMem inv pol outRegions ∧
+  ((∀ n s t obs, inv s → RunToReturn step img s n s t obs →
+      runNoSveSmeV2 img obs) ∨
+   (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+      inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+      RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+      RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+      Agree sveSmeLocs t₁.regs t₂.regs))
+
 end IsaWitness.Std.Grades

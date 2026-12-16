@@ -447,4 +447,66 @@ def FR2_V3 (step : StepRel) (inv : State → Prop) (abortPC : BitVec 64)
     (ReturnFrom s t ∧ Agree outLocs t.regs t₀.regs ∧
      ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
 
+
+/-! ## HIGH-P (V4) Addition: Canonical `FR0_V4`, `FR1_V4`, `FR2_V4` (`RunToReturn`) -/
+
+/-- **Canonical FR0_V4 (HIGH-P + HIGH-N + HIGH-O closed)**:
+    Uses `RunToReturn` (`isRetWord` required) and `x30 ∉ img`. -/
+def FR0_V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (checkPC abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal : State → State → Bool) : Prop :=
+  OutSpecWellFormed outLocs outMem ∧
+  (∃ n s t obs, inv s ∧ RunToReturn step img s n s t obs) ∧
+  checkPC ≠ abortPC ∧
+  (∀ s : State, inv s →
+    ¬ ReturnFrom s s ∧ lookupImgWord img s.regs.gpr[30] = none ∧
+    s.regs.gpr[30] ≠ abortPC ∧ s.regs.gpr[30] ≠ checkPC) ∧
+  (∀ s m : State, checkVal s m = true ↔ OutputsMatch refState outLocs outMem s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToReturn step img s n s t obs →
+    (∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnFrom s) k s m obs₁ ∧
+      m.regs._PC = checkPC ∧ checkVal s m = true) ∧
+    OutputsMatch refState outLocs outMem s t) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnFrom s) k s m obs₁ →
+    m.regs._PC = checkPC → checkVal s m = false →
+    RunToHalt step (fun x => ReturnFrom s x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **Canonical FR1_V4 (HIGH-P + HIGH-N + HIGH-O closed)**. -/
+def FR1_V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (checkPC₁ checkPC₂ abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal₁ checkVal₂ : State → State → Bool) : Prop :=
+  FR0_V4 img step inv checkPC₁ abortPC refState outLocs outMem checkVal₁ ∧
+  checkPC₁ ≠ checkPC₂ ∧ checkPC₂ ≠ abortPC ∧
+  (∀ s : State, inv s → s.regs.gpr[30] ≠ checkPC₂) ∧
+  (∀ s m : State, checkVal₂ s m = checkVal₁ s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToReturn step img s n s t obs →
+    ∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnFrom s) k s m obs₁ ∧
+      m.regs._PC = checkPC₂ ∧ checkVal₂ s m = true) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnFrom s) k s m obs₁ →
+    m.regs._PC = checkPC₂ → checkVal₂ s m = false →
+    RunToHalt step (fun x => ReturnFrom s x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **Canonical FR2_V4 (HIGH-P + HIGH-N + HIGH-O + LOW-8 closed)**. -/
+def FR2_V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (inv : State → Prop) (abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  OutSpecWellFormed outLocs outMem ∧
+  (∃ n s t obs, inv s ∧ RunToReturn step img s n s t obs) ∧
+  (∀ s : State, inv s →
+    ¬ ReturnFrom s s ∧ lookupImgWord img s.regs.gpr[30] = none ∧
+    s.regs.gpr[30] ≠ abortPC) ∧
+  ∀ (sched : FaultSchedule 1) (n k : Nat) (s t₀ t : State) (obs : TraceObs),
+    inv s → RunToReturn step img s n s t₀ obs →
+    FaultedRunFrom step s abortPC sched.events 0 k s t →
+    AbortAt abortPC t ∨
+    (ReturnFrom s t ∧ Agree outLocs t.regs t₀.regs ∧
+     ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
+
 end IsaWitness.Std.Grades
