@@ -21,8 +21,10 @@ The configuration fields then move by transport lemmas from `Agree` on explicit 
   `SCTLR_EL1/EL2 ∈ translationControlLocs` (`noAlignCheck_of_agree`);
 - `PSTATE.SS`, `PSTATE.IL`: `pstate_SS_of_agree`, `pstate_IL_of_agree`.
 
-Non-vacuity of the card obligation: `formAvoidsOkPL_rebuild_W11` (the W11 word, by kernel decide
-and the census).
+Discharge per word: `formAvoidsOkPL_rebuild_of_check` (kernel-decided `writesOkR w` plus the
+calls half; `calls_of_bti` when every call is BTI). Non-vacuity: `formAvoidsOkPL_rebuild_W11`.
+Read-set evidence by name: `mdscr_mem_cfgLocs`, `hcr_mem_tc`, `sctlr1_mem_tc`, `sctlr2_mem_tc`,
+`el_mem_tc`.
 NOT covered here (separate OPEN items): `BttNotReset` (R2, from S3's end facts), and
 `DataMemoryBacked`'s walk/page/table clauses (R3, memory).
 -/
@@ -188,18 +190,20 @@ theorem cfgAt_of_agree [IsaWitness.ModelIface.Step.StepFacts] {a b : State}
     Translate.cfgAt b va = Translate.cfgAt a va :=
   IsaWitness.Export.C2.cfgAtControlLocal a b va (agree_sub tc_sub h)
 
-/-- `AlignmentEnforced` moves with `rebuildLocs` at EL0 (the regime of the common configuration,
-and `SCTLR_EL1`/`SCTLR_EL2` in `translationControlLocs`). -/
+/-- `AlignmentEnforced` moves with `rebuildLocs` at EL0 (the regime of the common configuration
+at any `va` with a configuration, e.g. the PC from `InScope`, and `SCTLR_EL1`/`SCTLR_EL2` in
+`translationControlLocs`). -/
 theorem noAlignCheck_of_agree
     [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
     [hMH : IsaWitness.ModelIface.Step.S3MemHelpers.Facts] [IsaWitness.ModelIface.Step.StepFacts]
     {a b : State}
     (h : Agree rebuildLocs a.regs b.regs) (hEL : a.regs.PSTATE.EL = 0#2)
-    (h32 : noAArch32Above a.regs) (hcfg : (Translate.cfgAt a 0#64).isSome)
+    (h32 : noAArch32Above a.regs) (hcfg : ∃ va, (Translate.cfgAt a va).isSome)
     (hal : Translate.runVal (AlignmentEnforced ()) a = some false) :
     Translate.runVal (AlignmentEnforced ()) b = some false := by
-  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hcfg
-  have hcb : Translate.cfgAt b 0#64 = some c := (cfgAt_of_agree h _).trans hc
+  obtain ⟨va, hva⟩ := hcfg
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 hva
+  have hcb : Translate.cfgAt b va = some c := (cfgAt_of_agree h _).trans hc
   obtain ⟨_, fa⟩ := hTF.cfgAt_facts hc
   obtain ⟨_, fb⟩ := hTF.cfgAt_facts hcb
   have eF := featureAt_of_agree h (rLocs_sub (.field .FeatureImpl) (by simp [rLocs, cfgLocs]))
@@ -218,7 +222,9 @@ section Main
 variable [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
 
 /-- **R1.** The rebuild frame across a user cycle, from the card's `FormAvoidsOkPL` at
-`rebuildAvoid`. -/
+`rebuildAvoid`. Card authors: `PSTATE.EL ∈ translationControlLocs` (`el_mem_tc`) and data forms'
+declared writes over-approximate with `PSTATE.EL`, so discharge per word with
+`formAvoidsOkPL_rebuild_of_check`, which covers EL by the census per step (the E1 route). -/
 theorem rebuild_agree {canon : InventoryWitnesses}
     [hF : IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     [IsaWitness.Cycle.Proof.S3V2Top.Leaves] [IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -252,26 +258,44 @@ theorem rebuild_agree {canon : InventoryWitnesses}
 
 end Main
 
-/-- The per-form check at the W11 word over `rebuildAvoid` (except `PSTATE.EL`, which the census
-covers), calls `branchTargetException` only. -/
-def okFormR {f : Form} (W : FormWitness f) : Bool :=
-  (W.effects.writes.all fun x => rebuildAvoid.all fun l => l == .pstate .EL || !x.overlaps l) &&
-    W.effects.calls.all fun k => decide (k = .branchTargetException)
+/-! ### Citable membership facts (the read-set evidence) -/
 
-theorem matching_okR :
-    ((allForms.filter (matchesForm · 0x91000000#32)).all fun f =>
-      match IsaWitness.Release.Export.L6Retry.fullInventory f with
-      | none => true
-      | some W => okFormR W) = true := by
-  decide +kernel
+theorem mdscr_mem_cfgLocs : Loc.bBitVec_64 .MDSCR_EL1 ∈ cfgLocs := by simp [cfgLocs]
+theorem hcr_mem_tc : Loc.bBitVec_64 .HCR_EL2 ∈ ArchFacts.translationControlLocs := by
+  simp [ArchFacts.translationControlLocs]
+theorem sctlr1_mem_tc : Loc.bBitVec_64 .SCTLR_EL1 ∈ ArchFacts.translationControlLocs := by
+  simp [ArchFacts.translationControlLocs]
+theorem sctlr2_mem_tc : Loc.bBitVec_64 .SCTLR_EL2 ∈ ArchFacts.translationControlLocs := by
+  simp [ArchFacts.translationControlLocs]
+/-- `PSTATE.EL` is translation control, so data forms' declared writes (which over-approximate
+with `PSTATE.EL`) meet `rebuildAvoid` only there; the census covers it (E1). -/
+theorem el_mem_tc : Loc.pstate .EL ∈ ArchFacts.translationControlLocs := by
+  simp [ArchFacts.translationControlLocs]
 
-/-- **Non-vacuity of the rebuild obligation**: the W11 word (`ADD X0, X0, #0`) meets
-`FormAvoidsOkPL @scallPT userPcall … rebuildAvoid`. -/
-theorem formAvoidsOkPL_rebuild_W11 :
+/-! ### Discharging the rebuild obligation per word -/
+
+/-- The per-word Bool check: every matching form's declared writes avoid `rebuildAvoid`, except
+at `PSTATE.EL` (which the census covers). -/
+def writesOkR (w : BitVec 32) : Bool :=
+  (allForms.filter (matchesForm · w)).all fun f =>
+    match IsaWitness.Release.Export.L6Retry.fullInventory f with
+    | none => true
+    | some W => W.effects.writes.all fun x =>
+        rebuildAvoid.all fun l => l == .pstate .EL || !x.overlaps l
+
+/-- The rebuild obligation from the per-word writes check (`decide +kernel` at a concrete word)
+and the calls half (per call kind: `bti` by `callOkUnder_scallPT`, `gcsPop`/`gcsPush` with
+`ws = []`, memory calls OPEN (b)). -/
+theorem formAvoidsOkPL_rebuild_of_check {w : BitVec 32} (hw : writesOkR w = true)
+    (hcalls : ∀ d : DecodedForm IsaWitness.Release.Export.L6Retry.fullInventory,
+      (classify IsaWitness.Release.Export.L6Retry.fullInventory w = some d ∨
+        ∃ see, classifyAbove IsaWitness.Release.Export.L6Retry.fullInventory see w = some d) →
+      ∀ k ∈ d.witness.effects.calls, ∃ ws, (CallFrames k ws ∨ CallOkUnder @scallPT userPcall k ws)
+        ∧ ∀ y ∈ ws, ∀ l ∈ rebuildAvoid, y.overlaps l = false) :
     FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      rebuildAvoid 0x91000000#32 := by
+      rebuildAvoid w := by
   intro d hd
-  have hf : d.form ∈ allForms.filter (matchesForm · 0x91000000#32) := by
+  have hf : d.form ∈ allForms.filter (matchesForm · w) := by
     rcases hd with hd | ⟨see, hd⟩
     · have h := IsaWitness.Cycle.Proof.L6.classify_form hd
       exact List.mem_filter.2 ⟨List.mem_of_find?_eq_some h, by simpa using List.find?_some h⟩
@@ -279,24 +303,53 @@ theorem formAvoidsOkPL_rebuild_W11 :
       have hm := List.find?_some h
       simp only [Bool.and_eq_true] at hm
       exact List.mem_filter.2 ⟨List.mem_of_find?_eq_some h, hm.2⟩
-  have hc := List.all_eq_true.1 matching_okR d.form hf
+  have hc := List.all_eq_true.1 hw d.form hf
   rw [d.inInv] at hc
-  simp only [okFormR, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, beq_iff_eq,
-    Bool.not_eq_true', decide_eq_true_eq] at hc
-  refine ⟨fun cs hcs real _ _ x => ?_, fun k hk => ⟨[], .inr ?_, by simp⟩⟩
-  · refine IsaWitness.Cycle.Proof.S3V2.CensusFp.ProgSetsSat.imp' ?_
-      (IsaWitness.Cycle.Proof.S3V2.CensusFp.ProgSetsSat.and
-        (IsaWitness.Cycle.Proof.S3V2.CensusFp.progSetsSat_of_writes
-          (d.witness.effects.writes_ok cs hcs real x))
-        (IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.census_steps d.inInv real cs hcs
-          x))
-    rintro _ fp ⟨hw, hcen⟩ y hy l hl
-    rcases hc.1 y (hw y hy) l hl with e | e
-    · subst e; exact IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.census_EL hcen y hy
-    · exact e
-  · rw [hc.2 k hk]
-    exact callOkUnder_scallPT (hk_exc rfl)
-      (IsaWitness.Release.Export.ExcCallOk.excCallOk_bti _ _
-        fun _ h => IsaWitness.Release.Export.ExcCallOk.excCtx_of h.2.2.1 h.2.2.2.1 h.2.2.2.2.1)
+  simp only [List.all_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hc
+  refine ⟨fun cs hcs real _ _ x => ?_, hcalls d hd⟩
+  refine IsaWitness.Cycle.Proof.S3V2.CensusFp.ProgSetsSat.imp' ?_
+    (IsaWitness.Cycle.Proof.S3V2.CensusFp.ProgSetsSat.and
+      (IsaWitness.Cycle.Proof.S3V2.CensusFp.progSetsSat_of_writes
+        (d.witness.effects.writes_ok cs hcs real x))
+      (IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.census_steps d.inInv real cs hcs x))
+  rintro _ fp ⟨hw, hcen⟩ y hy l hl
+  rcases hc y (hw y hy) l hl with e | e
+  · subst e; exact IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.census_EL hcen y hy
+  · exact e
+
+/-- The calls half when every call is `branchTargetException`. -/
+theorem calls_of_bti {w : BitVec 32}
+    (hb : ((allForms.filter (matchesForm · w)).all fun f =>
+      match IsaWitness.Release.Export.L6Retry.fullInventory f with
+      | none => true
+      | some W => W.effects.calls.all fun k => decide (k = .branchTargetException)) = true) :
+    ∀ d : DecodedForm IsaWitness.Release.Export.L6Retry.fullInventory,
+      (classify IsaWitness.Release.Export.L6Retry.fullInventory w = some d ∨
+        ∃ see, classifyAbove IsaWitness.Release.Export.L6Retry.fullInventory see w = some d) →
+      ∀ k ∈ d.witness.effects.calls, ∃ ws, (CallFrames k ws ∨ CallOkUnder @scallPT userPcall k ws)
+        ∧ ∀ y ∈ ws, ∀ l ∈ rebuildAvoid, y.overlaps l = false := by
+  intro d hd k hk
+  have hf : d.form ∈ allForms.filter (matchesForm · w) := by
+    rcases hd with hd | ⟨see, hd⟩
+    · have h := IsaWitness.Cycle.Proof.L6.classify_form hd
+      exact List.mem_filter.2 ⟨List.mem_of_find?_eq_some h, by simpa using List.find?_some h⟩
+    · have h := IsaWitness.Cycle.Proof.L6.classifyAbove_form hd
+      have hm := List.find?_some h
+      simp only [Bool.and_eq_true] at hm
+      exact List.mem_filter.2 ⟨List.mem_of_find?_eq_some h, hm.2⟩
+  have hc := List.all_eq_true.1 hb d.form hf
+  rw [d.inInv] at hc
+  simp only [List.all_eq_true, decide_eq_true_eq] at hc
+  rw [hc k hk]
+  exact ⟨[], .inr (callOkUnder_scallPT (hk_exc rfl)
+    (IsaWitness.Release.Export.ExcCallOk.excCallOk_bti _ _
+      fun _ h => IsaWitness.Release.Export.ExcCallOk.excCtx_of h.2.2.1 h.2.2.2.1 h.2.2.2.2.1)),
+    by simp⟩
+
+/-- **Non-vacuity**: the W11 word (`ADD X0, X0, #0`) meets the rebuild obligation. -/
+theorem formAvoidsOkPL_rebuild_W11 :
+    FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
+      rebuildAvoid 0x91000000#32 :=
+  formAvoidsOkPL_rebuild_of_check (by decide +kernel) (calls_of_bti (by decide +kernel))
 
 end IsaWitness.Release.Export.S3RebuildCfg
