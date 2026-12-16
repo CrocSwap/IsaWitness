@@ -28,8 +28,7 @@ structure Lab where
   pubMem : Nat → Prop
   inv : Regs → Prop := fun _ => True
 
-/-- Low equivalence under `L`. The draw state is always public: the runs draw the same values
-(claim condition `CC-TR-UNKNOWN`, `OraclePublic`). -/
+/-- Low equivalence under `L`. The draw state is always public: the runs draw the same values. -/
 structure Low (L : Lab) (s s' : State) : Prop where
   regs : Agree L.pub s.regs s'.regs
   choice : s.choiceState = s'.choiceState
