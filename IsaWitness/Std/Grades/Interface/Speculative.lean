@@ -305,4 +305,15 @@ def CT_S0_V3 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
   (cfg.csv2 = true ∧ checkBhbEntryV2 img entryPC = true) ∧
   (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
 
+
+/-! ## HIGH-P (V4) Addition: Canonical `CT_S0_V4` (`x30 ∉ img` + `RunToReturn`) -/
+
+/-- **Canonical CT-S0 V4 (HIGH-P closed)**: `CT_S0_V3` plus `x30 ∉ img` and
+    a reachable `RunToReturn` (so `inv` cannot truncate `img` via `x30 := e+4`). -/
+def CT_S0_V4 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC : BitVec 64) : Prop :=
+  CT_S0_V3 cfg img step pubMem inv entryPC ∧
+  (∀ s : State, inv s → lookupImgWord img s.regs.gpr[30] = none) ∧
+  (∃ n s t obs, inv s ∧ s.regs._PC = entryPC ∧ RunToReturn step img s n s t obs)
+
 end IsaWitness.Std.Grades

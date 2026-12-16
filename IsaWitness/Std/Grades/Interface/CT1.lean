@@ -342,4 +342,28 @@ def CT1V3
       (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
       (¬ inPCWindow win m₁ → Agree (insnOperandLocsV3 w) m₁.regs m₂.regs))
 
+
+/-! ## HIGH-P (V4) Addition: Canonical `CT1V4` (Built on `CT0V4`) -/
+
+/-- **Canonical CT1V4 (HIGH-P closed)**. -/
+def CT1V4
+    (cfg : GradeConfig) (img : List (BitVec 64 × BitVec 32)) (win : PCWindow)
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  GradeConfig.Admissible cfg ∧
+  cfg.dit = true ∧
+  CT0V4 img step pub pubMem inv ∧
+  ImageBoundV3 img pubMem inv step ∧
+  (∀ (k : Nat) (s₁ s₂ m₁ m₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnFrom s₁) k s₁ m₁ obs₁ →
+    RunNBeforeHalt step (ReturnFrom s₂) k s₂ m₂ obs₂ →
+    ¬ ReturnFrom s₁ m₁ →
+    ∃ w : BitVec 32,
+      lookupWord img m₁.regs._PC = some w ∧
+      isSveSmeWordV2 w = false ∧
+      (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
+      (¬ inPCWindow win m₁ → Agree (insnOperandLocsV3 w) m₁.regs m₂.regs))
+
 end IsaWitness.Std.Grades

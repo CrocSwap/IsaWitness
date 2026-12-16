@@ -158,4 +158,18 @@ def readWord32 (mem : Std.ExtHashMap Nat (BitVec 8)) (pa : Nat) : Option (BitVec
           b1.zeroExtend 32 <<< 8  ||| b0.zeroExtend 32)
   | _, _, _, _ => none
 
+
+/-! ## HIGH-P (V4) Addition: Return-Instruction Classifier & Word Lookup -/
+
+/-- Architectural return instructions: `RET`, `RETAA`, `RETAB`, `ERET`,
+    `ERETAA`, `ERETAB`. -/
+def isRetWord (w : BitVec 32) : Bool :=
+  ((w &&& 0xfffff000#32) == 0xd65f0000#32) ||
+  (w == 0xd69f03e0#32) || (w == 0xd69f0bff#32) || (w == 0xd69f0fff#32)
+
+/-- Deterministic lookup of the 32-bit instruction word at `pc` in `img`. -/
+def lookupImgWord : List (BitVec 64 × BitVec 32) → BitVec 64 → Option (BitVec 32)
+  | [], _ => none
+  | (a, w) :: rest, pc => if a == pc then some w else lookupImgWord rest pc
+
 end IsaWitness.Std.Grades
