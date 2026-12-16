@@ -10,6 +10,7 @@ public import IsaWitness.Release.TwoRun.CycleEnd
 public import IsaWitness.Release.TwoRun.CycleEndOcc
 public import IsaWitness.Release.TwoRun.CyclePubEnd
 public import IsaWitness.Release.TwoRun.CycleFetch
+public import IsaWitness.Release.TwoRun.CycleForm
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -28,8 +29,9 @@ and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (sin
 `QuietChoicePair` for `userEnd` discharged by `userEnd_quietChoicePair_discharged`, giving
 `userEnd_spair_discharged`; `SSAdvance` reads `ssReads`, no `NZCV`; public set `cyclePubE`,
 `cyclePubE_joint`). Fetch (b1, so far): `fetchWord_pair`, the fetched word is equal in both
-runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Not yet:
-the `__FetchInstr` pairing and the form step.
+runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Decode (b2): `decodeBody_spair_of_form`
+(the per-form decoder rules at a public `_PC`). Not yet: the SEE retry, the end-of-instruction
+PMU step, and the assembly.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -56,7 +58,7 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   cycleSysBaseline_midRest cycleSysBaseline_condSet cycleSysBaseline_see
   cycleSysBaseline_writeX64 userEnd_spair userEnd_quietChoicePair_discharged
   userEnd_spair_discharged cyclePubE cyclePub_sub_E cyclePubE_joint CodePublicAt
-  el0FetchByte_pair fetchWord_pair)
+  el0FetchByte_pair fetchWord_pair decodeBody_run decodeBody_spair decodeBody_spair_of_form)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
