@@ -27,10 +27,10 @@ theorem congrSpeStart : WalkCongr (SPEStartCounter SPECounterPosTranslationLaten
       (vectorUpdate (Register.SPESampleCounterPending.get r)
         SPECounterPosTranslationLatency true) r) (fun _ => rfl) ?_
   intro r1 r2 h
-  refine ⟨rfl, h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
+  refine ⟨rfl, h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
     ?_, h.bOptIrq, h.bSignal⟩
   intro reg hreg
-  have hp := h.bVecBool32 .SPESampleCounterPending (by decide)
+  have hp := h.bVecBool32 .SPESampleCounterPending rfl
   by_cases heq : reg = .SPESampleCounterPending
   · subst heq
     simp [Register.SPESampleCounterPending, Regs.ref_Vector_Bool_32, RegMap.set, hp]
@@ -46,11 +46,11 @@ theorem congrSpeStop : WalkCongr (SPEStopCounter SPECounterPosTranslationLatency
       (vectorUpdate (Register.SPESampleCounterPending.get r1)
         SPECounterPosTranslationLatency false) r1) (fun _ => rfl) ?_
   intro r1 r2 h
-  refine ⟨rfl, h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
+  refine ⟨rfl, h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
     ?_, h.bOptIrq, h.bSignal⟩
   intro reg hreg
-  have hv := h.bVecBool32 .SPESampleCounterValid (by decide)
-  have hp := h.bVecBool32 .SPESampleCounterPending (by decide)
+  have hv := h.bVecBool32 .SPESampleCounterValid rfl
+  have hp := h.bVecBool32 .SPESampleCounterPending rfl
   by_cases heq1 : reg = .SPESampleCounterPending
   · subst heq1
     simp [Register.SPESampleCounterPending, Register.SPESampleCounterValid,
@@ -66,7 +66,7 @@ theorem congrClearActiveInterrupt (id : BitVec 32) :
     WalkCongr (__GIC_ClearActiveInterrupt id) := by
   unfold __GIC_ClearActiveInterrupt
   refine congrBind (congrRegRead Register.__GIC_Active
-    (fun h => h.bOptIrq .__GIC_Active (by decide))) ?_
+    (fun h => h.bOptIrq .__GIC_Active rfl)) ?_
   intro active
   cases active with
   | none => exact congrPure ()
@@ -88,7 +88,7 @@ theorem congrWriteGic (offset : BitVec 16) (data : BitVec 32) :
 theorem congrAcknowledgeInterrupt : WalkCongr (__GIC_AcknowledgeInterrupt ()) := by
   unfold __GIC_AcknowledgeInterrupt
   refine congrBind (congrRegRead Register.__GIC_Pending
-    (fun h => h.bOptIrq .__GIC_Pending (by decide))) ?_
+    (fun h => h.bOptIrq .__GIC_Pending rfl)) ?_
   intro pending
   cases pending with
   | none => exact congrPure _
@@ -103,8 +103,8 @@ theorem congrReadGic (offset : BitVec 16) (ram : WalkCongr (gic_read_ram 0x1C04#
   | exact congrPure _
   | exact congrBind ram (fun _ => ram)
   | exact congrBind congrAcknowledgeInterrupt (fun _ => congrPure _)
-  | exact congrBind (congrBank32 .GICC_CTLR (by decide))
-      (fun _ => congrBank32 .GICC_CTLR (by decide))
+  | exact congrBind (congrBank32 .GICC_CTLR rfl)
+      (fun _ => congrBank32 .GICC_CTLR rfl)
 
 theorem congrGicReadRam (offset : BitVec 16)
     (descriptor : WalkCongr (CreateAccDescGPR .MemOp_LOAD false true false)) :

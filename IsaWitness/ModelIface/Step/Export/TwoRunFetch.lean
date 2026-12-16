@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Devices
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
 
 /-!
 # [X] `ModelIface.Step.Export.TwoRunFetch`: A64 EL0 `__FetchInstr` two-run pairing (D1678 b1)

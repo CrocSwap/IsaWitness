@@ -13,7 +13,7 @@ Single-run register congruence for `AArch64_TranslateAddress` through the `Walk`
   non-bank fields read by the EL0 walk (`walkBank64`, `walkBank128`, `walkBank32`, `walkBank2`,
   `walkBankInt`, `walkBankBool`, `walkBankVecBool32`, `walkBankOptIrq`, `walkBankSignal`,
   `publicPstate`, `FeatureImpl`, `VariantImplemented`). Every register in `WalkRegsEq` is
-  disjoint from EL0 user content (`walkRegsEq_userContentOf`).
+  disjoint from `userContentOf` fields (`walkRegsEq_userContentOf`).
 * `SameNonReg s1 s2`: `WalkRegsEq s1.regs s2.regs ∧ { s1 with regs := s2.regs } = s2` (identical
   `mem`, `events`, `choiceState`, `choiceOcc`, `sailOutput`, `cycleCount`).
 * `WalkCongrOn scope m` / `WalkCongr m` / `WalkCongrE m`: single-run register congruence
@@ -32,65 +32,78 @@ set_option autoImplicit false
 set_option maxHeartbeats 400000
 set_option linter.unusedSectionVars false
 
-/-! ## Explicit finite register lists for `WalkRegsEq` -/
+/-! ## Explicit finite register membership predicates for `WalkRegsEq` -/
 
-def walkBank64 : List Bank_BitVec_64 :=
-  [ .HCR_EL2, .SCR_EL3, .TCR_EL1, .TCR_EL2, .TCR2_EL1, .TCR2_EL2,
-    .SCTLR_EL1, .SCTLR_EL2, .SCTLR2_EL1, .SCTLR2_EL2,
-    .MAIR_EL1, .MAIR_EL2, .PIR_EL1, .PIRE0_EL1, .PIR_EL2, .PIRE0_EL2,
-    .ID_AA64MMFR0_EL1, .ID_AA64MMFR1_EL1, .ID_AA64MMFR2_EL1, .ID_AA64MMFR3_EL1,
-    .TTBR0_NS, .TTBR1_NS, .TTBR0_S, .TTBR1_S,
-    .HCRX_EL2, .MAIR2_EL1, .MAIR2_EL2,
-    .TCR_EL3, .SCTLR_EL3, .MAIR_EL3, .TTBR0_EL3, .HTTBR,
-    .MDSCR_EL1, .MDCCSR_EL0 ]
+def inWalkBank64 : Bank_BitVec_64 → Bool
+  | .HCR_EL2 | .SCR_EL3 | .TCR_EL1 | .TCR_EL2 | .TCR2_EL1 | .TCR2_EL2
+  | .SCTLR_EL1 | .SCTLR_EL2 | .SCTLR2_EL1 | .SCTLR2_EL2
+  | .MAIR_EL1 | .MAIR_EL2 | .PIR_EL1 | .PIRE0_EL1 | .PIR_EL2 | .PIRE0_EL2
+  | .ID_AA64MMFR0_EL1 | .ID_AA64MMFR1_EL1 | .ID_AA64MMFR2_EL1 | .ID_AA64MMFR3_EL1
+  | .TTBR0_NS | .TTBR1_NS | .TTBR0_S | .TTBR1_S
+  | .HCRX_EL2 | .MAIR2_EL1 | .MAIR2_EL2
+  | .TCR_EL3 | .SCTLR_EL3 | .MAIR_EL3 | .TTBR0_EL3 | .HTTBR
+  | .MDSCR_EL1 | .MDCCSR_EL0
+  | .MPAM0_EL1 | ._MPAM1_EL1 | .MPAM2_EL2 | ._MPAM3_EL3 | .MPAMHCR_EL2 | .MPAMIDR_EL1
+  | .MPAMSM_EL1 | .MPAMVPM0_EL2 | .MPAMVPM1_EL2 | .MPAMVPM2_EL2 | .MPAMVPM3_EL2
+  | .MPAMVPM4_EL2 | .MPAMVPM5_EL2 | .MPAMVPM6_EL2 | .MPAMVPM7_EL2
+  | .MPAMVPMV_EL2 => true
+  | _ => false
 
-def walkBank128 : List Bank_BitVec_128 :=
-  [ ._TTBR0_EL1, ._TTBR1_EL1, ._TTBR0_EL2, .TTBR1_EL2 ]
+def inWalkBank128 : Bank_BitVec_128 → Bool
+  | ._TTBR0_EL1 | ._TTBR1_EL1 | ._TTBR0_EL2 | .TTBR1_EL2 => true
+  | _ => false
 
-def walkBank32 : List Bank_BitVec_32 :=
-  [ .NSACR, ._HCR, .SCR, ._EDSCR, ._DBGPRCR, ._DBGOSDLR, .GICC_CTLR ]
+def inWalkBank32 : Bank_BitVec_32 → Bool
+  | .NSACR | ._HCR | .SCR | ._EDSCR | ._DBGPRCR | ._DBGOSDLR | .GICC_CTLR => true
+  | _ => false
 
-def walkBank2 : List Bank_BitVec_2 :=
-  [ .__impdef_TG0, .__impdef_TG1 ]
+def inWalkBank2 : Bank_BitVec_2 → Bool
+  | .__impdef_TG0 | .__impdef_TG1 => true
+  | _ => false
 
-def walkBankInt : List Bank_Int :=
-  [ .__supported_pa_size, .__block_bbm_implemented, .SEE ]
+def inWalkBankInt : Bank_Int → Bool
+  | .__supported_pa_size | .__block_bbm_implemented | .SEE => true
+  | _ => false
 
-def walkBankBool : List Bank_Bool :=
-  [ .__tlb_enabled, .InGuardedPage, .SPESampleInFlight ]
+def inWalkBankBool : Bank_Bool → Bool
+  | .__tlb_enabled | .InGuardedPage | .SPESampleInFlight => true
+  | _ => false
 
-def walkBankVecBool32 : List Bank_Vector_Bool_32 :=
-  [ .SPESampleCounterPending, .SPESampleCounterValid ]
+def inWalkBankVecBool32 : Bank_Vector_Bool_32 → Bool
+  | .SPESampleCounterPending | .SPESampleCounterValid => true
+  | _ => false
 
-def walkBankOptIrq : List Bank_Option_InterruptID :=
-  [ .__GIC_Active, .__GIC_Pending ]
+def inWalkBankOptIrq : Bank_Option_InterruptID → Bool
+  | .__GIC_Active | .__GIC_Pending => true
 
-def walkBankSignal : List Bank_Signal :=
-  [ .DBGEN, .SPIDEN, .RLPIDEN, .RTPIDEN ]
+def inWalkBankSignal : Bank_Signal → Bool
+  | .DBGEN | .SPIDEN | .RLPIDEN | .RTPIDEN => true
+  | _ => false
 
 /-- Finite register-agreement relation for `AArch64_TranslateAddress` single-run congruence. -/
 structure WalkRegsEq (r1 r2 : Regs) : Prop where
   pstate : publicPstate r1.PSTATE = publicPstate r2.PSTATE
   feat : r1.FeatureImpl = r2.FeatureImpl
   variant : r1.VariantImplemented = r2.VariantImplemented
-  b64 : ∀ reg ∈ walkBank64, r1.bank_BitVec_64 reg = r2.bank_BitVec_64 reg
-  b128 : ∀ reg ∈ walkBank128, r1.bank_BitVec_128 reg = r2.bank_BitVec_128 reg
-  b32 : ∀ reg ∈ walkBank32, r1.bank_BitVec_32 reg = r2.bank_BitVec_32 reg
-  b2 : ∀ reg ∈ walkBank2, r1.bank_BitVec_2 reg = r2.bank_BitVec_2 reg
-  bInt : ∀ reg ∈ walkBankInt, r1.bank_Int reg = r2.bank_Int reg
-  bBool : ∀ reg ∈ walkBankBool, r1.bank_Bool reg = r2.bank_Bool reg
-  bVecBool32 : ∀ reg ∈ walkBankVecBool32,
+  tstate : r1.TSTATE = r2.TSTATE
+  b64 : ∀ reg, inWalkBank64 reg = true → r1.bank_BitVec_64 reg = r2.bank_BitVec_64 reg
+  b128 : ∀ reg, inWalkBank128 reg = true → r1.bank_BitVec_128 reg = r2.bank_BitVec_128 reg
+  b32 : ∀ reg, inWalkBank32 reg = true → r1.bank_BitVec_32 reg = r2.bank_BitVec_32 reg
+  b2 : ∀ reg, inWalkBank2 reg = true → r1.bank_BitVec_2 reg = r2.bank_BitVec_2 reg
+  bInt : ∀ reg, inWalkBankInt reg = true → r1.bank_Int reg = r2.bank_Int reg
+  bBool : ∀ reg, inWalkBankBool reg = true → r1.bank_Bool reg = r2.bank_Bool reg
+  bVecBool32 : ∀ reg, inWalkBankVecBool32 reg = true →
     r1.bank_Vector_Bool_32 reg = r2.bank_Vector_Bool_32 reg
-  bOptIrq : ∀ reg ∈ walkBankOptIrq,
+  bOptIrq : ∀ reg, inWalkBankOptIrq reg = true →
     r1.bank_Option_InterruptID reg = r2.bank_Option_InterruptID reg
-  bSignal : ∀ reg ∈ walkBankSignal, r1.bank_Signal reg = r2.bank_Signal reg
+  bSignal : ∀ reg, inWalkBankSignal reg = true → r1.bank_Signal reg = r2.bank_Signal reg
 
 theorem walkRegsEq_refl (r : Regs) : WalkRegsEq r r :=
-  ⟨rfl, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
+  ⟨rfl, rfl, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
     fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
 
 theorem walkRegsEq_symm {r1 r2 : Regs} (h : WalkRegsEq r1 r2) : WalkRegsEq r2 r1 :=
-  ⟨h.pstate.symm, h.feat.symm, h.variant.symm,
+  ⟨h.pstate.symm, h.feat.symm, h.variant.symm, h.tstate.symm,
     fun r hr => (h.b64 r hr).symm, fun r hr => (h.b128 r hr).symm,
     fun r hr => (h.b32 r hr).symm, fun r hr => (h.b2 r hr).symm,
     fun r hr => (h.bInt r hr).symm, fun r hr => (h.bBool r hr).symm,
@@ -100,6 +113,7 @@ theorem walkRegsEq_symm {r1 r2 : Regs} (h : WalkRegsEq r1 r2) : WalkRegsEq r2 r1
 theorem walkRegsEq_trans {r1 r2 r3 : Regs} (h12 : WalkRegsEq r1 r2) (h23 : WalkRegsEq r2 r3) :
     WalkRegsEq r1 r3 :=
   ⟨h12.pstate.trans h23.pstate, h12.feat.trans h23.feat, h12.variant.trans h23.variant,
+    h12.tstate.trans h23.tstate,
     fun r hr => (h12.b64 r hr).trans (h23.b64 r hr),
     fun r hr => (h12.b128 r hr).trans (h23.b128 r hr),
     fun r hr => (h12.b32 r hr).trans (h23.b32 r hr),
@@ -110,16 +124,15 @@ theorem walkRegsEq_trans {r1 r2 r3 : Regs} (h12 : WalkRegsEq r1 r2) (h23 : WalkR
     fun r hr => (h12.bOptIrq r hr).trans (h23.bOptIrq r hr),
     fun r hr => (h12.bSignal r hr).trans (h23.bSignal r hr)⟩
 
-private theorem walkBank64_no_user (reg : Bank_BitVec_64) (h : reg ∈ walkBank64) :
+private theorem walkBank64_no_user (reg : Bank_BitVec_64) (h : inWalkBank64 reg = true) :
     reg ≠ .TPIDR_EL0 ∧ reg ≠ .TPIDR2_EL0 ∧ reg ≠ .SPSR_EL1 ∧ reg ≠ .SPSR_EL2 := by
-  revert reg h
-  decide
+  refine ⟨fun e => ?_, fun e => ?_, fun e => ?_, fun e => ?_⟩ <;> (subst e; cases h)
 
 /-- Bridge to `UserContentRegsEq`: if `WalkRegsEq r1 r2`, then `r2` also agrees on `WalkRegsEq`
 with `userContentOf r1 r2` (which has `UserContentRegsEq r1 (userContentOf r1 r2)` by `rfl`). -/
 theorem walkRegsEq_userContentOf {r1 r2 : Regs} (h : WalkRegsEq r1 r2) :
     WalkRegsEq r2 (userContentOf r1 r2) := by
-  refine ⟨?_, h.feat.symm, h.variant.symm, ?_,
+  refine ⟨?_, h.feat.symm, h.variant.symm, h.tstate.symm, ?_,
     fun r hr => (h.b128 r hr).symm, fun r hr => (h.b32 r hr).symm,
     fun r hr => (h.b2 r hr).symm, fun r hr => (h.bInt r hr).symm,
     fun r hr => (h.bBool r hr).symm, fun r hr => (h.bVecBool32 r hr).symm,
@@ -140,9 +153,10 @@ theorem walkRegsEq_userContentOf {r1 r2 : Regs} (h : WalkRegsEq r1 r2) :
 def SameNonReg (s1 s2 : State) : Prop :=
   WalkRegsEq s1.regs s2.regs ∧ { s1 with regs := s2.regs } = s2
 
-/-- Single-run register congruence of `m` under state invariant `scope`. -/
-def WalkCongrOn (scope : State → Prop) {α : Type} (m : SailM α) : Prop :=
-  ∀ (s1 s2 t1 : State) (a : α),
+/-- Single-run register congruence of `m` under state invariant `scope`.
+Wrapped as a `structure` (not a bare Pi-type) so `intro` in `walk_congr_step` never unfolds it. -/
+structure WalkCongrOn (scope : State → Prop) {α : Type} (m : SailM α) : Prop where
+  run : ∀ (s1 s2 t1 : State) (a : α),
     scope s1 → SameNonReg s1 s2 → m s1 = .ok a t1 →
     ∃ t2, m s2 = .ok a t2 ∧ SameNonReg t1 t2
 
@@ -160,15 +174,15 @@ def ScopedCongrE (scope : State → Prop) {ε α : Type} (m : SailME ε α) : Pr
 
 theorem congrToScoped {scope : State → Prop} {α : Type} {m : SailM α}
     (h : WalkCongr m) : WalkCongrOn scope m :=
-  fun s1 s2 t1 a _ hs hr => h s1 s2 t1 a trivial hs hr
+  ⟨fun s1 s2 t1 a _ hs hr => h.run s1 s2 t1 a trivial hs hr⟩
 
 theorem congrPure {α : Type} (a : α) : WalkCongr (pure a : SailM α) := by
-  intro s1 s2 t1 v _ hs hr
+  refine ⟨fun s1 s2 t1 v _ hs hr => ?_⟩
   cases hr
   exact ⟨s2, rfl, hs⟩
 
 theorem congrThrow {α : Type} (e : Sail.Error exception) : WalkCongr (throw e : SailM α) := by
-  intro _ _ _ _ _ _ hr
+  refine ⟨fun _ _ _ _ _ _ hr => ?_⟩
   cases hr
 
 theorem congrAssert (test : Bool) (msg : String) :
@@ -179,30 +193,30 @@ theorem congrAssert (test : Bool) (msg : String) :
 
 theorem congrBind {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : WalkCongr m) (hk : ∀ a, WalkCongr (k a)) : WalkCongr (m >>= k) := by
-  intro s1 s2 t1 b _ hs hr
+  refine ⟨fun s1 s2 t1 b _ hs hr => ?_⟩
   obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm s1 s2 u1 a trivial hs h1
-  obtain ⟨t2, ht2, hst⟩ := hk a u1 u2 t1 b trivial hsu h2
+  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a trivial hs h1
+  obtain ⟨t2, ht2, hst⟩ := (hk a).run u1 u2 t1 b trivial hsu h2
   refine ⟨t2, ?_, hst⟩
   simp only [Bind.bind, EStateM.bind, hu2, ht2]
 
 theorem congrBindWhen {α β : Type} {m : SailM α} {k : α → SailM β} {reachable : α → Prop}
     (proj : ∀ {s t : State} {a : α}, m s = .ok a t → reachable a)
     (hm : WalkCongr m) (hk : ∀ a, reachable a → WalkCongr (k a)) : WalkCongr (m >>= k) := by
-  intro s1 s2 t1 b _ hs hr
+  refine ⟨fun s1 s2 t1 b _ hs hr => ?_⟩
   obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm s1 s2 u1 a trivial hs h1
-  obtain ⟨t2, ht2, hst⟩ := hk a (proj h1) u1 u2 t1 b trivial hsu h2
+  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a trivial hs h1
+  obtain ⟨t2, ht2, hst⟩ := (hk a (proj h1)).run u1 u2 t1 b trivial hsu h2
   refine ⟨t2, ?_, hst⟩
   simp only [Bind.bind, EStateM.bind, hu2, ht2]
 
 theorem scopedCongrBind {scope : State → Prop} {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : WalkCongrOn scope m) (hkeep : KeepsScope scope m) (hk : ∀ a, WalkCongrOn scope (k a)) :
     WalkCongrOn scope (m >>= k) := by
-  intro s1 s2 t1 b hsc hs hr
+  refine ⟨fun s1 s2 t1 b hsc hs hr => ?_⟩
   obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm s1 s2 u1 a hsc hs h1
-  obtain ⟨t2, ht2, hst⟩ := hk a u1 u2 t1 b (hkeep hsc h1) hsu h2
+  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a hsc hs h1
+  obtain ⟨t2, ht2, hst⟩ := (hk a).run u1 u2 t1 b (hkeep hsc h1) hsu h2
   refine ⟨t2, ?_, hst⟩
   simp only [Bind.bind, EStateM.bind, hu2, ht2]
 
@@ -211,11 +225,11 @@ theorem scopedCongrBindWhen {scope : State → Prop} {α β : Type} {m : SailM �
     (proj : ∀ {s t : State} {a : α}, scope s → m s = .ok a t → reachable a ∧ scope t)
     (hm : WalkCongrOn scope m) (hk : ∀ a, reachable a → WalkCongrOn scope (k a)) :
     WalkCongrOn scope (m >>= k) := by
-  intro s1 s2 t1 b hsc hs hr
+  refine ⟨fun s1 s2 t1 b hsc hs hr => ?_⟩
   obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
   obtain ⟨hreach, hsc'⟩ := proj hsc h1
-  obtain ⟨u2, hu2, hsu⟩ := hm s1 s2 u1 a hsc hs h1
-  obtain ⟨t2, ht2, hst⟩ := hk a hreach u1 u2 t1 b hsc' hsu h2
+  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a hsc hs h1
+  obtain ⟨t2, ht2, hst⟩ := (hk a hreach).run u1 u2 t1 b hsc' hsu h2
   refine ⟨t2, ?_, hst⟩
   simp only [Bind.bind, EStateM.bind, hu2, ht2]
 
@@ -223,9 +237,9 @@ theorem scopedCongrEq {scope : State → Prop} {α : Type} {m n : SailM α}
     (heq : ∀ s, scope s → m s = n s)
     (hscope : ∀ {s1 s2}, scope s1 → SameNonReg s1 s2 → scope s2)
     (hn : WalkCongrOn scope n) : WalkCongrOn scope m := by
-  intro s1 s2 t1 a hsc hs hr
+  refine ⟨fun s1 s2 t1 a hsc hs hr => ?_⟩
   rw [heq s1 hsc] at hr
-  obtain ⟨t2, ht2, hst⟩ := hn s1 s2 t1 a hsc hs hr
+  obtain ⟨t2, ht2, hst⟩ := hn.run s1 s2 t1 a hsc hs hr
   exact ⟨t2, by rw [heq s2 (hscope hsc hs)]; exact ht2, hst⟩
 
 theorem congrPureE {ε α : Type} (v : α) : WalkCongrE (pure v : SailME ε α) :=
@@ -305,13 +319,13 @@ theorem congrNonRegStep {α : Type} {action : SailM α}
       | .ok a t1 => action s2 = .ok a { t1 with regs := s2.regs } ∧ t1.regs = s1.regs
       | .error _ _ => True) :
     WalkCongr action := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   have h1 := hstep s1 s2 hs.2
   rw [hr] at h1
   exact ⟨{ t1 with regs := s2.regs }, h1.1, ⟨h1.2.symm ▸ hs.1, rfl⟩⟩
 
 theorem congrLogEvent (event : Event) : WalkCongr (PreSail.logEvent event : SailM Unit) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   rw [PreSail.logEvent_apply] at hr
   cases hr
@@ -319,7 +333,7 @@ theorem congrLogEvent (event : Event) : WalkCongr (PreSail.logEvent event : Sail
   rw [← hrest]
 
 theorem congrChoose (p : Sail.Primitive) : WalkCongr (PreSail.choose p : SailM _) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   cases hr
   refine ⟨{ s2 with choiceState := oracleChoiceSource.nextState p s2.choiceState }, ?_, hreg, ?_⟩
@@ -328,14 +342,14 @@ theorem congrChoose (p : Sail.Primitive) : WalkCongr (PreSail.choose p : SailM _
 
 theorem congrChooseAt (p : Sail.Primitive) (label : ChoiceLabel) :
     WalkCongr (PreSail.chooseAt p label : SailM _) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   cases hr
   refine ⟨s2, ?_, hreg, hrest⟩
   rw [← hrest]; rfl
 
 theorem congrOccLabel (site : Nat) : WalkCongr (PreSail.occLabel site : SailM _) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   cases hr
   refine ⟨{ s2 with choiceOcc := s2.choiceOcc.insert site (s2.choiceOcc.getD site 0 + 1) },
@@ -359,7 +373,7 @@ theorem congrRange (label : ChoiceLabel) (low high : Int) :
 
 private theorem congrReadByte (addr : Nat) :
     WalkCongr (PreSail.readByte addr : SailM (BitVec 8)) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   rw [← hrest]
   simp only [PreSail.readByte, get, getThe, MonadStateOf.get, EStateM.get, Bind.bind,
@@ -388,7 +402,7 @@ theorem congrMemRead {n : Nat}
 
 private theorem congrWriteByte (addr : Nat) (b : BitVec 8) :
     WalkCongr (PreSail.writeByte addr b : SailM Unit) := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rcases hs with ⟨hreg, hrest⟩
   rw [← hrest]
   simp only [PreSail.writeByte, modify] at hr ⊢
@@ -423,7 +437,7 @@ theorem congrRegStep {α : Type} {action : SailM α} {result : Regs → α} {ste
     (hrun : ∀ s, action s = .ok (result s.regs) { s with regs := step s.regs })
     (hrel : ∀ {r1 r2}, WalkRegsEq r1 r2 → result r1 = result r2 ∧ WalkRegsEq (step r1) (step r2)) :
     WalkCongr action := by
-  intro s1 s2 t1 a _ hs hr
+  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
   rw [hrun] at hr
   cases hr
   have eq := hrel hs.1
@@ -482,31 +496,31 @@ theorem congrPstateBindE {ε α : Type} {next : ProcState → SailME ε α}
   rw [← eq]
   exact congrBindE hproj finish
 
-theorem congrBank64 (reg : Bank_BitVec_64) (h : reg ∈ walkBank64) :
+theorem congrBank64 (reg : Bank_BitVec_64) (h : inWalkBank64 reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_BitVec_64 reg) : SailM (BitVec 64)) :=
   congrRegRead (Regs.ref_BitVec_64 reg) (fun hr => hr.b64 reg h)
 
-theorem congrBank128 (reg : Bank_BitVec_128) (h : reg ∈ walkBank128) :
+theorem congrBank128 (reg : Bank_BitVec_128) (h : inWalkBank128 reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_BitVec_128 reg) : SailM (BitVec 128)) :=
   congrRegRead (Regs.ref_BitVec_128 reg) (fun hr => hr.b128 reg h)
 
-theorem congrBank32 (reg : Bank_BitVec_32) (h : reg ∈ walkBank32) :
+theorem congrBank32 (reg : Bank_BitVec_32) (h : inWalkBank32 reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_BitVec_32 reg) : SailM (BitVec 32)) :=
   congrRegRead (Regs.ref_BitVec_32 reg) (fun hr => hr.b32 reg h)
 
-theorem congrBank2 (reg : Bank_BitVec_2) (h : reg ∈ walkBank2) :
+theorem congrBank2 (reg : Bank_BitVec_2) (h : inWalkBank2 reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_BitVec_2 reg) : SailM (BitVec 2)) :=
   congrRegRead (Regs.ref_BitVec_2 reg) (fun hr => hr.b2 reg h)
 
-theorem congrBankInt (reg : Bank_Int) (h : reg ∈ walkBankInt) :
+theorem congrBankInt (reg : Bank_Int) (h : inWalkBankInt reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_Int reg) : SailM Int) :=
   congrRegRead (Regs.ref_Int reg) (fun hr => hr.bInt reg h)
 
-theorem congrBankBool (reg : Bank_Bool) (h : reg ∈ walkBankBool) :
+theorem congrBankBool (reg : Bank_Bool) (h : inWalkBankBool reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_Bool reg) : SailM Bool) :=
   congrRegRead (Regs.ref_Bool reg) (fun hr => hr.bBool reg h)
 
-theorem congrBankSignal (reg : Bank_Signal) (h : reg ∈ walkBankSignal) :
+theorem congrBankSignal (reg : Bank_Signal) (h : inWalkBankSignal reg = true) :
     WalkCongr (ArmFull.readReg (Regs.ref_Signal reg) : SailM Signal) :=
   congrRegRead (Regs.ref_Signal reg) (fun hr => hr.bSignal reg h)
 
@@ -514,7 +528,7 @@ theorem congrWriteInt (reg : Bank_Int) (x : Int) :
     WalkCongr (ArmFull.writeReg (Regs.ref_Int reg) x : SailM Unit) := by
   apply congrRegWrite
   intro a b h
-  refine ⟨h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, ?_, h.bBool,
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, ?_, h.bBool,
     h.bVecBool32, h.bOptIrq, h.bSignal⟩
   intro r hr
   by_cases heq : r = reg
@@ -525,7 +539,7 @@ theorem congrWriteBool (reg : Bank_Bool) (x : Bool) :
     WalkCongr (ArmFull.writeReg (Regs.ref_Bool reg) x : SailM Unit) := by
   apply congrRegWrite
   intro a b h
-  refine ⟨h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, h.bInt, ?_,
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, h.bInt, ?_,
     h.bVecBool32, h.bOptIrq, h.bSignal⟩
   intro r hr
   by_cases heq : r = reg
@@ -536,7 +550,7 @@ theorem congrWrite32 (reg : Bank_BitVec_32) (x : BitVec 32) :
     WalkCongr (ArmFull.writeReg (Regs.ref_BitVec_32 reg) x : SailM Unit) := by
   apply congrRegWrite
   intro a b h
-  refine ⟨h.pstate, h.feat, h.variant, h.b64, h.b128, ?_, h.b2, h.bInt, h.bBool,
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, ?_, h.b2, h.bInt, h.bBool,
     h.bVecBool32, h.bOptIrq, h.bSignal⟩
   intro r hr
   by_cases heq : r = reg
@@ -547,7 +561,7 @@ theorem congrWriteVecBool32 (reg : Bank_Vector_Bool_32) (x : Vector Bool 32) :
     WalkCongr (ArmFull.writeReg (Regs.ref_Vector_Bool_32 reg) x : SailM Unit) := by
   apply congrRegWrite
   intro a b h
-  refine ⟨h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool, ?_,
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool, ?_,
     h.bOptIrq, h.bSignal⟩
   intro r hr
   by_cases heq : r = reg
@@ -558,12 +572,59 @@ theorem congrWriteOptIrq (reg : Bank_Option_InterruptID) (x : Option InterruptID
     WalkCongr (ArmFull.writeReg (Regs.ref_Option_InterruptID reg) x : SailM Unit) := by
   apply congrRegWrite
   intro a b h
-  refine ⟨h.pstate, h.feat, h.variant, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
+  refine ⟨h.pstate, h.feat, h.variant, h.tstate, h.b64, h.b128, h.b32, h.b2, h.bInt, h.bBool,
     h.bVecBool32, ?_, h.bSignal⟩
   intro r hr
   by_cases heq : r = reg
   · subst heq; simp [Regs.ref_Option_InterruptID, RegMap.set]
   · simp [Regs.ref_Option_InterruptID, RegMap.set, heq, h.bOptIrq r hr]
+
+
+theorem congrPstateEl :
+    WalkCongr (do let p ← ArmFull.readReg Register.PSTATE; pure p.EL : SailM (BitVec 2)) :=
+  congrRegStep (result := fun r => r.PSTATE.EL) (step := id) (fun _ => rfl)
+    (fun h => ⟨by simpa [publicPstate] using congrArg ProcState.EL h.pstate, h⟩)
+
+theorem congrUnknownBit (label : ChoiceLabel) :
+    WalkCongr (PreSail.undefined_bit_at label () : SailM _) :=
+  congrChooseAt .bit label
+
+theorem congrUnknownBool (label : ChoiceLabel) :
+    WalkCongr (PreSail.undefined_bool_at label () : SailM _) :=
+  congrChooseAt .bool label
+
+theorem congrUnknownInt (label : ChoiceLabel) :
+    WalkCongr (PreSail.undefined_int_at label () : SailM _) :=
+  congrChooseAt .int label
+
+theorem congrUnknownNat (label : ChoiceLabel) :
+    WalkCongr (PreSail.undefined_nat_at label () : SailM _) :=
+  congrChooseAt .nat label
+
+theorem congrUnknownVector (label : ChoiceLabel) (n : Nat) :
+    WalkCongr (PreSail.undefined_bitvector_at label n : SailM _) :=
+  congrChooseAt (.bitvector n) label
+
+macro "walk_oracle_congr_step" : tactic => `(tactic| repeat'
+  first
+  | (ev_head Bind.bind; refine congrBind ?_ (fun _ => ?_))
+  | ev_known_i WalkCongrOracleLeaf
+  | exact congrPure _
+  | exact congrUnknownBit _
+  | exact congrUnknownBool _
+  | exact congrUnknownInt _
+  | exact congrUnknownNat _
+  | exact congrUnknownVector _ _
+  | exact congrOccLabel _
+  | exact congrChooseAt _ _
+  | exact congrChoose _
+  | exact congrPick _ _
+  | ev_casesOn
+  | ev_cases
+  | ev_beta
+  | ev_jp
+  | (split <;> try subst_vars)
+  | ev_unfold_head)
 
 /-! ## `walk_congr_step` tactic (mirroring `walk_query_step` for `WalkCongr`) -/
 
@@ -594,6 +655,11 @@ macro "walk_congr_step" : tactic => `(tactic| repeat'
   | exact congrPureE _
   | exact congrPure _
   | exact congrOccLabel _
+  | exact congrUnknownBit _
+  | exact congrUnknownBool _
+  | exact congrUnknownInt _
+  | exact congrUnknownNat _
+  | exact congrUnknownVector _ _
   | exact congrChooseAt _ _
   | exact congrChoose _
   | exact congrPick _ _
@@ -601,13 +667,13 @@ macro "walk_congr_step" : tactic => `(tactic| repeat'
   | exact congrAssert _ _
   | exact congrThrow _
   | exact congrFeature _
-  | exact congrBank64 _ (by decide)
-  | exact congrBank128 _ (by decide)
-  | exact congrBank32 _ (by decide)
-  | exact congrBank2 _ (by decide)
-  | exact congrBankInt _ (by decide)
-  | exact congrBankBool _ (by decide)
-  | exact congrBankSignal _ (by decide)
+  | exact congrBank64 _ rfl
+  | exact congrBank128 _ rfl
+  | exact congrBank32 _ rfl
+  | exact congrBank2 _ rfl
+  | exact congrBankInt _ rfl
+  | exact congrBankBool _ rfl
+  | exact congrBankSignal _ rfl
   | exact congrWriteInt _ _
   | exact congrWriteBool _ _
   | (split <;> try subst_vars)
