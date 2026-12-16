@@ -40,6 +40,22 @@ public import IsaWitness.Std.MemModel.SinglePE
   with the trace's memory is the hardware's run (result and final state up to the
   memory replay) and logs the trace's log.
 
+## Run level: O-RunChain and O-OSAtomic (Doug D1724, option A)
+
+The per-trace `LinuxTraceStepAtomicityObligation` (O-Linux) is quantified over ONE cycle trace,
+so it cannot carry a run-level `SeqAArch64Memory` (reviewer-2, `docs/memmodel/O-LINUX.md`). It is
+kept for compatibility. The run-level replacement is the generic carrier `HwRunTrace` (cycle traces
+and atomic OS/environment steps with their byte writes), with O-Linux split per the
+generic-over-OS rule:
+* `RunChainObligation` (O-RunChain, generic, no OS content): each cycle starts from the memory the
+  previous steps left (`memAt`). NAMED under option A; option B (`docs/memmodel/O-LINUX-B.md`)
+  would prove it from multi-agent C2 + `BlocksAtBoundaries`.
+* `OSAtomicObligation` (O-OSAtomic): every atomic step of an executed run satisfies the OS
+  contract's step relation `StepOK` (a parameter; Linux: OSWitness `KernelStep ∨ EnvAtomicStep`).
+  NAMED; the Linux instance's evidence is kernel source + probes 5a/5b.
+The trace format supplies a cycle's start and end memory (`startMem`, `endMem`); for Sail-format
+traces they are the trace memory and its replay (AX bridge).
+
 > **Consumer-site note (Reviewer-2 C2 MED)**: `UserCycleSCRun` and
 > `SeqAArch64Memory` are caller-chosen predicates at L1 until `OSWitness`
 > instantiates them to the concrete EL0 user-cycle and `SeqAArch64` memory
@@ -127,6 +143,54 @@ theorem seqAArch64_memory_of_conformsTraceV2
     SinglePE.singlePE_consistent_implies_sequential C.variant ex hsp hwf hcons
   have hsc : UserCycleSCRun tr := hB3c tr ex hreal hseq
   exact ⟨⟨ex, hreal, hseq⟩, hLinux tr htr hst hsc⟩
+
+/-- Who performs an atomic (non-cycle) step of a run: the OS on the thread's behalf (an exception
+entry up to its return), or the environment (another agent: timer page, page-table flags, …). -/
+inductive AtomicAgent where
+  | os
+  | env
+  deriving DecidableEq
+
+/-- One step of a run: a hardware cycle (its observed trace), or an atomic OS/environment step
+with the bytes it writes. -/
+inductive HwRunStep where
+  | cycle (tr : HwTrace)
+  | atomic (who : AtomicAgent) (writes : List (Addr × BitVec 8))
+
+/-- A run as observed: the initial memory and its steps in order. -/
+structure HwRunTrace where
+  init : Addr → BitVec 8
+  steps : List HwRunStep
+
+/-- Apply byte writes to a memory, in order (later writes win). -/
+def applyWrites (m : Addr → BitVec 8) (ws : List (Addr × BitVec 8)) : Addr → BitVec 8 :=
+  ws.foldl (fun m w => fun a => if a = w.1 then w.2 else m a) m
+
+/-- The memory after a step, given the memory before it; `endMem tr` is a cycle's end memory. -/
+def stepMem (endMem : HwTrace → Addr → BitVec 8) (m : Addr → BitVec 8) :
+    HwRunStep → Addr → BitVec 8
+  | .cycle tr => endMem tr
+  | .atomic _ ws => applyWrites m ws
+
+/-- The sequential memory before step `i` of `R`. -/
+def memAt (endMem : HwTrace → Addr → BitVec 8) (R : HwRunTrace) (i : Nat) : Addr → BitVec 8 :=
+  (R.steps.take i).foldl (stepMem endMem) R.init
+
+/-- **O-RunChain** (named under option A; generic, no OS content): in every executed run, each
+cycle starts from the sequential memory the previous steps left. `startMem tr` is the memory the
+trace `tr` starts from; `endMem tr` the memory it ends with. -/
+def RunChainObligation (ExecutesRun : HwRunTrace → Prop)
+    (startMem endMem : HwTrace → Addr → BitVec 8) : Prop :=
+  ∀ R : HwRunTrace, ExecutesRun R → ∀ (i : Nat) (tr : HwTrace),
+    R.steps[i]? = some (.cycle tr) → startMem tr = memAt endMem R i
+
+/-- **O-OSAtomic** (named): in every executed run, every atomic step satisfies the OS contract's
+step relation `StepOK R i` (Linux: OSWitness `KernelStep ∨ EnvAtomicStep`). -/
+def OSAtomicObligation (ExecutesRun : HwRunTrace → Prop) (StepOK : HwRunTrace → Nat → Prop) :
+    Prop :=
+  ∀ R : HwRunTrace, ExecutesRun R →
+    ∀ (i : Nat) (who : AtomicAgent) (ws : List (Addr × BitVec 8)),
+      R.steps[i]? = some (.atomic who ws) → StepOK R i
 
 end
 end IsaWitness.Std.MemModel.Conformance
