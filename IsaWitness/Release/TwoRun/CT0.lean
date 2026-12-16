@@ -8,11 +8,12 @@ public import IsaWitness.Release.TwoRun.CycleInstrStep
 
 **The statement** (`CT0Claim real inv er S`): from any two states related on public data
 (`SLow S s s'`: the label's public registers and memory agree, its choice/occurrence counters
-agree, and both states are in the deployment scope `S.sinv`), if the first run takes `n` user
-steps (`RunG (UserCycle real inv) n s t`: SEE reset, then one complete `.instr` cycle staying at
-EL0), then the second run takes `n` user steps to some `t'`, the two runs' observations agree
-under the observer `er` (`SameObs er s t s' t'`: the events each run appends are equal after
-`er`), and the end states are again related (`SLow S t t'`).
+agree (`Low.choice`: claim condition `CC-TR-UNKNOWN`, `Std.TwoRun.OraclePublic`), and both
+states are in the deployment scope `S.sinv`), if the first run takes `n` user steps
+(`RunG (UserCycle real inv) n s t`: SEE reset, then one complete `.instr` cycle at EL0), then
+the second run takes `n` user steps to some `t'`, the two runs' observations agree under the
+observer `er` (`SameObs er s t s' t'`: the events each run appends are equal after `er`), and
+the end states are again related (`SLow S t t'`).
 
 The deployment scope sits in `S.sinv` (to align with TrustV: after the seal, in the card window,
 no SPE/BRBE profiling session; here: `Debug.Off` (no self-hosted debug, PMU/SPE quiet),
@@ -29,7 +30,7 @@ piece is a named hypothesis:
 * `hns` — **B4**: no SError on the interrupt-caught block (`userBody_noSError_*`);
 * `hbody` — **B3** (+ **M3**, **B5**): the instruction step pairs from `S₀` to `S`; discharged by
   `instructionExecute_spair_stepFetched` (fetch: `CC-TR-SYSREGEQ` `huregs`, `CC-TR-CODEPUB`
-  `FetchReady`; `CC-TR-UNKNOWN` for unallocated words) with per-class decode rules `hdec` over the
+  `FetchReady`) with per-class decode rules `hdec` over the
   program's words (`CycleDecAddSubImm`, `CycleDecAluShift`, `CycleDecLdp`, `CycleDecRet`, whose
   `ProfilePair` is **M3**); `ct0_chain_fetched` states it with that instantiation.
 Nothing here is the CT0 claim until every hypothesis above is discharged and signed off.
