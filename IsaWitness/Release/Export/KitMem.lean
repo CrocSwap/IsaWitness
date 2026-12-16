@@ -11,7 +11,7 @@ card's invariant `OwnWritesView` (CardFrame rev 2's `CardOwnWrites = W ∪ Stack
 21:05Z): from the card's entry, every low EL0-readable byte outside the own-write set is
 unchanged. Loads, ALU and branches keep it (`ownWrites_flag`); stores whose footprint is inside the
 set keep it (`ownWrites_store`), under no aliasing and no descriptor self-hit (`WriteNoAlias`,
-reviewer-3 A1, A2); a later load reads the stored bytes (`store_readback`).
+reviewer-3 A1-A3); a later load reads the stored bytes (`store_readback`).
 -/
 
 @[expose] public noncomputable section
@@ -23,24 +23,23 @@ set_option autoImplicit false
 /-- The bytes `va + j`, `j < n` (wrapping `BitVec` addresses: reviewer-3 S2). -/
 def InFoot (va : BitVec 64) (n : Nat) (x : BitVec 64) : Prop := ∃ j < n, x = va + BitVec.ofNat 64 j
 
-/-- The PA an EL0 read of `x` translates to (the address half of `el0ReadByte?`). -/
-noncomputable def el0ReadPA? (s : State) (x : BitVec 64) : Option Nat := do
-  let c ← cfgAt s x
-  let (pa, _) ← okResult (translate c (memOf s)
-      { fetch := false, read := true, write := false, aligned := true } x)
-  pure pa
-
 /-- **No aliasing and no descriptor self-hit** for a write of `n` bytes at `va` (reviewer-3 A1,
-A2): (A1) a low VA that reads the same PA as a footprint byte is itself in the footprint (no
-double mapping of the written bytes); (A2) no footprint PA lies in a translation descriptor that
-any walk from `s` reads (the store does not rewrite page tables). The deployment discharges both
-(single thread, private anonymous mappings, page tables not EL0-mapped: D-LINUXMAP census). -/
+A2, and the write-walk point): (A1) a low VA that reads the same PA (`Translate.el0ReadPA?`) as a
+footprint byte is itself in the footprint (no double mapping of the written bytes); (A2) no
+footprint PA lies in a translation descriptor that any walk from `s` reads (the store does not
+rewrite page tables); (A3) no descriptor read by any walk OF A FOOTPRINT VA (in particular the
+store's own write walk, whose AF/DBM updates `ReadDescDisjoint`, stated for read walks, does not
+cover) holds a low EL0-readable byte. The deployment discharges all three (single thread, private
+anonymous mappings, page tables not EL0-mapped: D-LINUXMAP census). -/
 def WriteNoAlias (s : State) (va : BitVec 64) (n : Nat) : Prop :=
   (∀ x : BitVec 64, x.getLsbD 55 = false → ∀ j < n, ∀ pa : Nat,
     el0ReadPA? s (va + BitVec.ofNat 64 j) = some pa → el0ReadPA? s x = some pa → InFoot va n x) ∧
   (∀ j < n, ∀ pa : Nat, el0ReadPA? s (va + BitVec.ofNat 64 j) = some pa →
     ∀ (y : BitVec 64) (c : Cfg) (acc : Access), cfgAt s y = some c →
-      ∀ d ∈ (translate c (memOf s) acc y).reads, ¬ (d ≤ pa ∧ pa < d + 8))
+      ∀ d ∈ (translate c (memOf s) acc y).reads, ¬ (d ≤ pa ∧ pa < d + 8)) ∧
+  (∀ (x : BitVec 64) (pa : Nat), x.getLsbD 55 = false → el0ReadPA? s x = some pa →
+    ∀ j < n, ∀ (c : Cfg) (acc : Access), cfgAt s (va + BitVec.ofNat 64 j) = some c →
+      ∀ d ∈ (translate c (memOf s) acc (va + BitVec.ofNat 64 j)).reads, ∀ i < 8, pa ≠ d + i)
 
 /-- **Write twin of `PlannedReadPost`** (btypenext's store lemmas produce it): registers unchanged
 except as the caller's form says (here: unchanged by the call), and under `ReadDescDisjoint`
