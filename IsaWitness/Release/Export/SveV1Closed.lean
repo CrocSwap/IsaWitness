@@ -20,6 +20,10 @@ instances and the release suppliers (`missingSysStep_inst`, `L6Retry.formsOpen`,
 A card closes its statement by naming these terms (one export) instead of the ~70 instance
 constants the resolution would otherwise put into its proof term. Nothing here is a premise:
 every term is a closed proof (std3) or, for `I0`, a closed definition.
+
+Non-vacuity: `canon I0 = L6Retry.fullInventory` (`SvebCanon.canon_eq_full`, used by
+`s3V2Top_Facts`), the inventory `CycleKeepsUserSplitPLWitness.witness` (M1a non-vacuity) is
+stated at, so closing a card at `I0` keeps that witness.
 -/
 @[expose] public noncomputable section
 namespace IsaWitness.Release.Export.SveV1Closed
