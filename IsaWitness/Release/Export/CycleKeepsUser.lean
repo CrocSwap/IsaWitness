@@ -26,7 +26,11 @@ sources:
 - at the cycle start (`s0`), `CycleReadyKept s0` gives the census, `noTx`,
   `CatchQuiet`, `CfgScope` and the emulator opcode. They carry to `t` on `cfgLocs` by
   `cycle_agree`;
-- `Debug.Off` is rebuilt from registers (`speOff_of_regs`, `brbeOff_of_regs`, `edscr_answers`);
+- `Debug.Off` is rebuilt from registers (`speOff_of_regs`, `brbeOff_of_regs`, `edscr_answers`).
+  From `ExecW` at `sMid` come `Off sMid` (the EDSCR HDE/TDA/STATUS bits, via `Answers` uniqueness
+  against `edscr_answers sMid`; the EDECCR value likewise), `UserCtx`, `CycleReady`,
+  `NonSecureCycle` and `KernelMaintainedCfg`; the frame (`midLocs`, `EDSCR`) carries the registers
+  they read to the reset state;
 - the reset changes only `SEE` (`seeSet_restore`), and gives `seeClean`.
 -/
 @[expose] public noncomputable section
