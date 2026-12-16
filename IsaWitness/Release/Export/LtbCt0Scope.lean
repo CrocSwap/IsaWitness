@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.LtbCt0Ready
-public import IsaWitness.Forms.TwoRun.BranchProfile
 import IsaWitness.Release.Export.SveV1.Step
 /-!
 # [X] CT0's entry scope at the two witness states (CT0 non-vacuity, part 4)
@@ -11,7 +10,7 @@ For the card's CT0 label at entry (phasec `CT0LessThanBit`'s `ltbLab base pa pb 
 `[0x20048, 0x20068)`, the two objects' limb bytes): `scope_stK` gives the scope `LtbScope … 0`
 spelled out (PC at the card, `x0 = pa`, `x1 = pb`, the limb PAs in `sec`, `Debug.Off`,
 `Debug.UserCtx`, no FEAT_NMI, `QuietPend`, no FEAT_TME, `BttNotReset`, `EdesrZero`,
-`FetchReady` on `¬ sec`, `ProfInv`) at both states, and `mem_stK_low`: the two states' memories
+`FetchReady` on `¬ sec`, `ProfInv` unfolded) at both states, and `mem_stK_low`: the two states' memories
 agree off `sec`. The registers are equal (`regs_stK`) and the draw state too (`stK_choice`,
 `stK_occ`); the limbs differ (`limbA_stK`, `limbB_stK`).
 -/
@@ -70,7 +69,8 @@ theorem limbPAs (k : Bool) (p : BitVec 64) (o : Nat) (hp : p = BitVec.ofNat 64 o
 private theorem gcsB : featureAt regsK .FEAT_GCS = false := by decide +kernel
 private theorem btypeB : regsK.PSTATE.BTYPE = 0#2 := by decide +kernel
 
-theorem profInv : IsaWitness.Forms.TwoRun.ProfInv regsK := ⟨btypeB, gcsB⟩
+/-- `ProfInv` (phasec's scope conjunct, `Forms.TwoRun.ProfInv`) spelled out: BTYPE 0, no GCS. -/
+theorem profInv : regsK.PSTATE.BTYPE = 0#2 ∧ featureAt regsK .FEAT_GCS = false := ⟨btypeB, gcsB⟩
 
 /-- **CT0's entry scope at both witness states** (phasec `LtbScope 0x80 0 0x40 secK 0`, spelled
 out). -/
@@ -90,7 +90,7 @@ theorem scope_stK (k : Bool) :
     featureAt (stK k).regs .FEAT_TME = false ∧ BttNotReset (stK k).regs ∧
     IsaWitness.Std.EdesrZero (stK k).regs ∧
     IsaWitness.Release.TwoRun.FetchReady (fun p => ¬ secK p) (stK k) ∧
-    IsaWitness.Forms.TwoRun.ProfInv (stK k).regs :=
+    ((stK k).regs.PSTATE.BTYPE = 0#2 ∧ featureAt (stK k).regs .FEAT_GCS = false) :=
   ⟨by rw [regs_stK, pc]; rfl, fun _ => ⟨x0, x1⟩,
     limbPAs k 0#64 0 rfl (.inl rfl), limbPAs k 0x40#64 0x40 rfl (.inr rfl),
     off k, user k, noNmi, quiet, noTme, bttNotReset, edesr,
