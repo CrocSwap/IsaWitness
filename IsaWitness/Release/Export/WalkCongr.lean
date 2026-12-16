@@ -27,15 +27,25 @@ theorem translateAddress_walkCongr_closed (va : BitVec 64) (acc : AccessDescript
     WalkCongrOn TScope (AArch64_TranslateAddress va acc aligned size) :=
   translateAddress_walkCongr va acc aligned size el
 
-/-- Closed shape agreement for `AArch64_TranslateAddress` under `TScope` and `SameNonReg`
-    (identical non-register state including memory; differing-secret-memory shape agreement
-    remains open / tracked with `tworun` StepPair lockstep). -/
+/-- Closed O12: `AArch64_TranslateAddress` shape agreement under `pubMem`-only memory agreement
+    (tables public; secret memory outside `pubMem` may differ arbitrarily; 0 `[StepFacts]`). -/
+theorem translateAddress_ok_transfer_pubMem_closed
+    {pubMem : Nat → Prop} {s1 s2 t1 : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {aligned : Bool} {size : Int} {ad : AddressDescriptor}
+    (hs1 : TScope s1) (hel : acc.el = EL0) (hsame : SamePub pubMem s1 s2)
+    (hrun1 : AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1)
+    (hreads : ∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, pubMem pa) :
+    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧ SamePub pubMem t1 t2 :=
+  translateAddress_ok_transfer_pubMem hs1 hel hsame hrun1 hreads
+
+/-- Closed shape agreement for `AArch64_TranslateAddress` under `TScope` and `SameNonReg`. -/
 theorem translateAddress_ok_transfer_closed
     {s1 s2 t1 : State} {va : BitVec 64} {acc : AccessDescriptor} {aligned : Bool} {size : Int}
     {ad : AddressDescriptor}
     (hs1 : TScope s1) (hel : acc.el = EL0) (hsame : SameNonReg s1 s2)
     (hrun1 : AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1) :
-    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧ SameNonReg t1 t2 :=
+    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧
+      SamePub (fun _ => True) t1 t2 :=
   translateAddress_ok_transfer hs1 hel hsame hrun1
 
 /-- Closed weakened `WalkLeakDetermined`: requires only `WalkRegsEq`, not `UserContentRegsEq`. -/
