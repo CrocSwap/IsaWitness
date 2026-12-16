@@ -21,7 +21,8 @@ Generic machinery for straight-line EL0 function cards (D1743: no program names)
 * Value lemmas: `awc64` (`AddWithCarry` is `x + y + c`), `logical_wr`, `addSub_wr`, `lsr63`,
   `pairRegs_gpr`, `writeX64_gpr`, `rd64_of`, `gpr_of_endAgree`, `gpr_of_projRegs`.
 * Re-exports for cards (`kit_*`): `hfw_of_fetch`, `hend_of`, the case-shape lemmas and the
-  per-kind program equations, so a card cites only this module.
+  per-kind program equations, so a card cites only this module. They are aliases (each is proved
+  by the original): do not re-prove them.
 * Straight-line runs: `InLine`, `LineI`, `lineRank`, `stepSafe_line`, `line_entryToReturn`
   (`stepSafe_line` composed with `stepSplitG` and `entryToReturnG`).
 -/
