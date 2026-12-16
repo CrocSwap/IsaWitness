@@ -15,7 +15,8 @@ the ALU, branch and load rules). The stored value may be secret. The input memor
 `pubMem`; the output memory policy is any `pubMem'` for which the premise `hwrite` holds. With
 one output label for every address it must drop every byte any store could write: use
 `TwoRunStoreIn` (only a static region `W` dropped) or its public-value rules instead.
-The register policy is unchanged (a store writes no GPR). The level is the decoder (`__DecodeA64` on one encoding), not the cycle.
+The register policy is unchanged (a store writes no GPR). The level is the decoder
+(`__DecodeA64` on one encoding), not the cycle.
 
 Named premises, all hypotheses (none is an axiom):
 * `hwrite : MemWritePair` (OPEN model obligation): a write at a public address of possibly
