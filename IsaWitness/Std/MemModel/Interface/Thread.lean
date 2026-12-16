@@ -182,5 +182,32 @@ def LinuxTraceStepAtomicityObligation
     (Executes UserCycleSCRun SeqAArch64Memory : HwTrace → Prop) : Prop :=
   ∀ tr : HwTrace, Executes tr → tr.singleThreaded → UserCycleSCRun tr → SeqAArch64Memory tr
 
+/-- Realization of observed trace `tr` under variant `v`, adding `rf` totality
+    on reads (every read event has an `rf` source, matching herd candidate
+    executions and required for `SinglePE.SinglePEExec.rf_total` / O-B3b). -/
+def RealizesTraceV2 (v : Variant) (tr : HwTrace) (ex : CandidateExec tr.carrier) : Prop :=
+  RealizesTrace v tr ex ∧ (∀ r, ex.R r → ∃ w, ex.rf w r)
+
+/-- Generic L1 hardware conformance over observed traces with `rf`-total
+    realizing executions (`RealizesTraceV2`). -/
+def ConformsTraceV2 (C : ChipMemConfig) (Executes : HwTrace → Prop) : Prop :=
+  ∀ tr : HwTrace, Executes tr →
+    ∃ ex : CandidateExec tr.carrier,
+      RealizesTraceV2 C.variant tr ex ∧ Cat.Consistent C.variant ex
+
+/-- **OPEN Obligation O-B3b (observed trace, V2)**: any `rf`-total realizing
+    execution of a single-threaded executed trace satisfies
+    `SinglePE.SinglePEExec`. -/
+def BridgeTraceSinglePEObligationV2 (v : Variant) (Executes : HwTrace → Prop) : Prop :=
+  ∀ (tr : HwTrace) (ex : CandidateExec tr.carrier),
+    Executes tr → tr.singleThreaded → RealizesTraceV2 v tr ex →
+    Nonempty (SinglePE.SinglePEExec v ex)
+
+/-- **OPEN Obligation O-B3c (observed trace, V2)**: sequentiality of an
+    `rf`-total realizing execution implies `UserCycleSCRun tr`. -/
+def BridgeTraceUserSCRunObligationV2 (v : Variant) (UserCycleSCRun : HwTrace → Prop) : Prop :=
+  ∀ (tr : HwTrace) (ex : CandidateExec tr.carrier),
+    RealizesTraceV2 v tr ex → SinglePE.Sequential v ex → UserCycleSCRun tr
+
 end
 end IsaWitness.Std.MemModel.Conformance
