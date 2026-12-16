@@ -2,18 +2,29 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.MemReify
 public import IsaWitness.Std.MemModel.Exec
-public section
+@[expose] public section
 /-!
 # B3: the candidate execution of a Sail run (AX-bridge thread semantics)
 
-A run's logged explicit memory accesses become byte events (`BAcc`): one per byte, so a read
-whose bytes come from several writes reads each byte from one write (`rf` is functional), and
-`sm` groups the bytes of one access (its single-copy-atomic class). `toExec bs m0` is the
-candidate execution: `po` is log order, `co` is the initial write then log order per byte, and a
-read byte reads from the latest earlier write to its byte, else from the initial write, whose
-value is `m0`. Instruction fetches (`AK_ifetch`) only start a new instruction instance;
-translation-table walks are implicit and are not events (B3 design note, D1589).
-Chip-agnostic (D1629): the variant `v` is only a parameter.
+A run's logged memory accesses that an access classifier (`AccCls`) maps to explicit accesses
+become byte events (`BAcc`): one per byte, so a read whose bytes come from several writes reads
+each byte from one write (`rf` is functional), and `sm` groups the bytes of one access (its
+single-copy-atomic class). `toExec bs m0` is the candidate execution: `po` is log order, `co` is
+the initial write then log order per byte, and a read byte reads from the latest earlier write to
+its byte, else from the initial write, whose value is `m0` (`evVal_read`: the read value is the
+replay of the earlier byte writes). `rmw = lxsx ∪ amo`: `lxsx` pairs an exclusive read byte with
+the next exclusive write byte to it, `amo` the read and write bytes of one atomic instruction.
+
+`armCls` is the classifier of the Arm model: `AK_explicit` accesses, and the `AK_arch` accesses
+with a memory effect of the instruction (ASIMD, SVE, SME, DC ZVA, GCS). Excluded: instruction
+fetches (`AK_ifetch`, which only start a new instruction instance), translation-table walks
+(`AK_ttw`) and the `AK_arch` kinds IC, DC maintenance, AT, NV2, SPE and GPTW; a `memWrite` with
+no value (tag-only) has no memory effect (as in `MemReify.applyEvent`) and is no event.
+
+Scope (reviewer-2 MED-B3b): barriers, register events and dependencies (`iico*`) are not events,
+so `toExec` serves the single-thread internal axioms (O-B3a/b/c, `SinglePE`) only, not the
+multi-thread ordering axioms. Chip-agnostic (D1629): the variant `v` is only a parameter, and
+the classifier is a parameter of the generic part.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1
@@ -50,17 +61,34 @@ def bytesOfAccess (w : Bool) (pa : Nat) (vals : List (BitVec 8)) (k : Explicit_a
       rel := w && k.strength != .AS_normal, excl := k.variety == .AV_exclusive,
       atomic := k.variety == .AV_atomic_rmw }
 
-variable {A : Arch}
+/-- An access classifier: `some k` for an access that is an explicit access of kind `k`,
+`none` for one that is not an event. -/
+abbrev AccCls (A : Arch) := Access_kind A.arch_ak → Option Explicit_access_kind
+
+/-- The classifier of the Arm model (see the module doc). -/
+def armCls : Access_kind ArmFull.arm_acc_type → Option Explicit_access_kind
+  | .AK_explicit k => some k
+  | .AK_arch (.SAcc_ASIMD _) | .AK_arch (.SAcc_SVE _) | .AK_arch (.SAcc_SME _)
+  | .AK_arch (.SAcc_DCZero _) | .AK_arch (.SAcc_GCS _) => some ⟨.AV_plain, .AS_normal⟩
+  | _ => none
+
+variable {A : Arch} (cls : AccCls A)
 
 /-- Byte accesses of a log, with the next access index and the current instruction instance. -/
 def bytesOfLog : List (@Sail.ConcurrencyInterfaceV1.Event A) → Nat → Nat → List BAcc
   | [], _, _ => []
-  | .memRead pa size _ (.AK_explicit k) _ :: es, acc, inst =>
-    bytesOfAccess false pa (List.replicate size 0) k acc inst ++ bytesOfLog es (acc + 1) inst
-  | .memWrite pa size _ (.AK_explicit k) (some v) _ :: es, acc, inst =>
-    bytesOfAccess true pa ((writeList pa size v).map (·.2)) k acc inst ++
-      bytesOfLog es (acc + 1) inst
   | .memRead _ _ _ (.AK_ifetch _) _ :: es, acc, inst => bytesOfLog es acc (inst + 1)
+  | .memRead pa size _ kd _ :: es, acc, inst =>
+    match cls kd with
+    | some k =>
+      bytesOfAccess false pa (List.replicate size 0) k acc inst ++ bytesOfLog es (acc + 1) inst
+    | none => bytesOfLog es acc inst
+  | .memWrite pa size _ kd (some v) _ :: es, acc, inst =>
+    match cls kd with
+    | some k =>
+      bytesOfAccess true pa ((writeList pa size v).map (·.2)) k acc inst ++
+        bytesOfLog es (acc + 1) inst
+    | none => bytesOfLog es acc inst
   | _ :: es, acc, inst => bytesOfLog es acc inst
 
 /-! ## The candidate execution of byte accesses -/
@@ -136,6 +164,14 @@ def rmwB : Rel (BEv bs) := fun a b =>
     bs[j].isWrite = true ∧ bs[i].atomic = true ∧ bs[j].atomic = true ∧
     bs[i].inst = bs[j].inst ∧ bs[i].addr = bs[j].addr
 
+/-- A load-exclusive/store-exclusive pair of one byte: an exclusive read byte and a later
+exclusive write byte to it, with no other exclusive access between them. -/
+def lxsxB : Rel (BEv bs) := fun a b =>
+  ∃ i j : Fin bs.length, a = .inl i ∧ b = .inl j ∧ i < j ∧ bs[i].isWrite = false ∧
+    bs[j].isWrite = true ∧ bs[i].excl = true ∧ bs[j].excl = true ∧ bs[i].addr = bs[j].addr ∧
+    ∀ k : Fin bs.length, i < k → k < j → bs[k].excl = true →
+      bs[k].acc = bs[i].acc ∨ bs[k].acc = bs[j].acc
+
 variable (bs)
 
 /-- The candidate execution of byte accesses `bs` from initial memory `m0`. -/
@@ -144,9 +180,9 @@ def toExec (m0 : Addr → BitVec 8) : CandidateExec (BEv bs) where
   po := fun a b => ∃ i j : Fin bs.length, a = .inl i ∧ b = .inl j ∧ i < j
   rf := fun w r => ∃ i : Fin bs.length, r = .inl i ∧ bs[i].isWrite = false ∧ w = src bs i
   co := coB
-  rmw := rmwB
+  rmw := rUnion lxsxB rmwB
   amo := rmwB
-  lxsx := rEmpty
+  lxsx := lxsxB
   sm := fun a b => ∃ i j : Fin bs.length, a = .inl i ∧ b = .inl j ∧ bs[i].acc = bs[j].acc
   iicoData := rEmpty
   iicoCtrl := rEmpty
@@ -230,8 +266,43 @@ theorem toExec_wellFormed (v : Variant) (m0 : Addr → BitVec 8) :
     · exact Or.inl ⟨h1, h2, hl, trivial⟩
     · exact absurd (congrArg Sum.inr hl) hne
   rmw_type := by
-    rintro r w ⟨i, j, rfl, rfl, hij, hr, hw, _, _, _, ha⟩
-    exact ⟨(R_iff m0 _).2 hr, (W_iff m0 _).2 hw, ⟨i, j, rfl, rfl, hij⟩,
-      (locRel_iff v m0 _ _).2 ha⟩
+    rintro r w (⟨i, j, rfl, rfl, hij, hr, hw, _, _, ha, _⟩ |
+      ⟨i, j, rfl, rfl, hij, hr, hw, _, _, _, ha⟩)
+    · exact ⟨(R_iff m0 _).2 hr, (W_iff m0 _).2 hw, ⟨i, j, rfl, rfl, hij⟩,
+        (locRel_iff v m0 _ _).2 ha⟩
+    · exact ⟨(R_iff m0 _).2 hr, (W_iff m0 _).2 hw, ⟨i, j, rfl, rfl, hij⟩,
+        (locRel_iff v m0 _ _).2 ha⟩
+
+/-! ## Read values: the replay of the earlier byte writes -/
+
+/-- Memory after replaying the byte writes of `l` on `m0`. -/
+def bReplay (m0 : Addr → BitVec 8) (l : List BAcc) : Addr → BitVec 8 :=
+  l.foldl (fun m b => if b.isWrite then fun x => if x = b.addr then b.val else m x else m) m0
+
+theorem bReplay_take (m0 : Addr → BitVec 8) (a : Addr) :
+    ∀ n, n ≤ bs.length → bReplay m0 (bs.take n) a =
+      match lastW bs a n with
+      | some j => bs[j].val
+      | none => m0 a
+  | 0, _ => by simp [bReplay, lastW]
+  | n + 1, h => by
+    have ih := bReplay_take m0 a n (Nat.le_of_succ_le h)
+    have hn : n < bs.length := h
+    rw [List.take_add_one, List.getElem?_eq_getElem hn, Option.toList_some]
+    simp only [bReplay, List.foldl_append, List.foldl_cons, List.foldl_nil] at ih ⊢
+    simp only [lastW, hn, ↓reduceDIte]
+    by_cases hw : bs[n].isWrite = true <;> by_cases ha : bs[n].addr = a
+    · simp [hw, ha]
+    · have ha' : ¬ a = bs[n].addr := fun e => ha e.symm
+      simp [hw, ha, ha', ih]
+    · simp [hw, ih]
+    · simp [hw, ih]
+
+/-- A read byte reads the replay, on `m0`, of the byte writes before it. -/
+theorem evVal_read (m0 : Addr → BitVec 8) (i : Fin bs.length) (hr : bs[i].isWrite = false) :
+    evVal m0 (.inl i) = bReplay m0 (bs.take i) bs[i].addr := by
+  rw [bReplay_take m0 _ i (Nat.le_of_lt i.isLt)]
+  simp only [evVal, hr, src, Bool.false_eq_true, ite_false]
+  cases lastW bs bs[i].addr i <;> rfl
 
 end IsaWitness.Std.MemModel.Bridge.Thread
