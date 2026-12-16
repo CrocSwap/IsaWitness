@@ -11,6 +11,7 @@ public import IsaWitness.Forms.TwoRun.BranchGcs
 public import IsaWitness.Forms.TwoRun.AddSubImmG
 public import IsaWitness.Forms.TwoRun.Witness
 public import IsaWitness.Forms.TwoRun.BranchProfile
+public import IsaWitness.Forms.TwoRun.LoadG
 
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
