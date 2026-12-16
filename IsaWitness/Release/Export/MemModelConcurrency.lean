@@ -15,7 +15,7 @@ Combines the N-thread bridge (`Bridge.Export.Concurrency`) with the cat-level th
   `MultiPEExec` does not mention `rmw`).
 * `lxsx_run_atomic` (C2.3): a successful store-exclusive byte reads, through its paired
   load-exclusive, from the immediate `co`-predecessor of its write (no write intervenes).
-* `drf_sc_run` (C3.2): DRF-SC per N-thread run execution.
+* `drf_sc_run` (C3.2): DRF-SC per N-thread run execution; `local_drf_run`: local DRF.
 * `crossAgentForward_of_drf` (C3.3): DRF plus an hb-compatible step order gives
   `CrossAgentForward`, the ordering fact of the C1 trace bridge.
 * `seqAArch64_memory_of_run_DRF` (C3 Release consumer): from the WEAK N-thread premise
@@ -142,6 +142,17 @@ theorem crossAgentForward_of_drf {v : Variant} (ex : CandidateExec (Conformance.
     have := agentTid_step_isSome (thr := thr) i a
     simp_all [Conformance.runBaseEvMT]
   · exact hcompat i j a b hhb hne
+
+/-- **C3 local DRF on runs**: on any event set `P` free of data races, every `rf`, `co` and `fr`
+edge between `P`-events of an N-thread run execution is in happens-before (with initial writes
+first). Races outside `P` (e.g. a seqlock's data region) do not affect `P`. -/
+theorem local_drf_run {v : Variant} (ex : CandidateExec (Conformance.RunEv R.toIface))
+    (hr : Conformance.RealizesRunMT v R.toIface thr ex) (hc : Cat.Consistent v ex)
+    {P : Conformance.RunEv R.toIface → Prop} (hdrf : DRFSC.DataRaceFreeAt v ex P) :
+    (∀ w r, P w → P r → ex.rf w r → DRFSC.hbInit ex w r) ∧
+    (∀ w₁ w₂, P w₁ → P w₂ → ex.co w₁ w₂ → DRFSC.hbInit ex w₁ w₂) ∧
+    (∀ r w, P r → P w → ex.fr r w → DRFSC.hbInit ex r w) :=
+  DRFSC.local_drf v ex (runMT_multiPE ex hr) hr.2.2.2.2.2.2.2.2.2.2.2.2 hc hdrf
 
 end
 

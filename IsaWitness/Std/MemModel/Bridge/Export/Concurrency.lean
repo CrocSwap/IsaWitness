@@ -4,6 +4,7 @@ public import IsaWitness.Std.MemModel.Interface.RunMT
 public import IsaWitness.Std.MemModel.Bridge.LinearizeMT
 public import IsaWitness.Std.MemModel.Bridge.ObsChainMT
 public import IsaWitness.Std.MemModel.Bridge.RunMTStruct
+public import IsaWitness.Std.MemModel.Bridge.StxrFail
 public section
 /-!
 # AX-bridge export: concurrency (Lane CO)
@@ -19,4 +20,7 @@ Structure of N-thread realisations (`RunMTStruct`): `poMT_imp`, `poMT_of` (N-thr
 same-agent linear order), `mtxLift` / `mtxLift_realizes` (run-level exclusive pairs removed).
 The `MultiPEExec`, DRF-SC and exclusive-pair consumers are in
 `IsaWitness.Release.Export.MemModelConcurrency`.
+
+Named OPEN obligation (`StxrFail`): `StxrFailPathNoExplicitWrite`, a failed store-exclusive logs
+no explicit write (stated per function on the failure path as `NoExplicitWrite`).
 -/
