@@ -22,7 +22,8 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 | rule 13 | `MemModelConcurrencyWitness.witness`, `not_drf` | Release/Export/MemModelConcurrencyWitness | none: 2-thread lock handoff + MP + OS write, all hypotheses discharged |
 | rule 13 | `MemModelLLSCWitness.llsc_atomic`, `failed_attempt_unpaired` | Release/Export/MemModelLLSCWitness | none: LDXR/STXR with a failed attempt |
 | C3.4 | `Seqlock.seqlock_read_snapshot` | Std/MemModel/SeqlockReader | `WellFormed`, `ReadPass`, writer order `WO` acyclic with `ob` |
-| C3.4 run | `Seqlock.seqlock_run_pass`, `readOrdered_of_bar` | Std/MemModel/SeqlockRun | `RealizesRunMTBar`, `BlocksAtAtomicMTB`, reads `ExtToWrites`; reader ordering DERIVED from `DMB LD` barrier cycles; `WO` = atomic step order |
+| C3.4 run | `MemModelSeqlockRun.seqlock_run_pass_sail` (internal: `Seqlock.seqlock_run_pass`) | Release/Export/MemModelSeqlockRun | `RealizesRunMTBar`, `BlocksAtAtomicMTB` with `bars := runBars R` (burn-5 r4 B1), reads `ExtToWrites`; reader ordering DERIVED from the logs' `DMB LD`; `WO` = atomic step order |
+| C2 premise | `ConformsRunMTBarSail`, `conformsRunMTA_of_bar` | Release/Export/MemModelSeqlockRun | the barrier form implies `ConformsRunMTA` (`Conformance.restrict`, generic `CatEmbed.consistent_pull`): ONE C2 premise |
 | bridge | `runBars`, `barsOnCycles_runBars` | Std/MemModel/Bridge/RunBars | none (barrier kinds from Sail cycle logs; Nonshareable/speculation barriers dropped, conservative) |
 | rule 13 | `MemModelSeqlockRunWitness.pass`, `reader_sees_data` | Release/Export/MemModelSeqlockRunWitness | none: kernel seq=1,data,seq=2 as 3 atomic steps; reader `LDR; DMB ISHLD; LDR; DMB ISHLD; LDR` |
 
@@ -48,9 +49,8 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
    Discharge plan: closure generator for `NoExplicitWrite` over the `AArch64_ExclusiveMonitorsPass` cone.
 2. **Barrier events on runs** (partly closed). `Interface/RunMTBar` adds one event per barrier of a cycle
    (`RunEvB`, `runPoMTB`), `Bridge/RunBars` reads the kinds from the Sail logs, and `SeqlockRun` derives
-   `ReadPass`'s ordering from `DMB LD` cycles on runs. Still open: relating `ConformsRunMTBar` to
-   `ConformsRunMTA` (an embedding lemma: `Cat.ob` restricted to memory events), and the vDSO consumer
-   proper. That consumer needs the pass equivalence (`SeqlockPassEquiv`) to follow from `seqlock_run_pass`
+   `ReadPass`'s ordering from `DMB LD` cycles on runs. `ConformsRunMTBarSail` implies `ConformsRunMTA`
+   (`conformsRunMTA_of_bar`). Still open: the vDSO consumer proper. That consumer needs the pass equivalence (`SeqlockPassEquiv`) to follow from `seqlock_run_pass`
    plus parity (the counter is even and unchanged), with `inSec` pinned to the vDSO anchor.
 3. **hb-compatible step order.** C3's consumer takes `StepForward R (hb ex)` for every consistent
    realisation. Existence of a thread-order-preserving reordering of a run with this property (topological

@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Std.MemModel.Export.Concurrency
-public import IsaWitness.Std.MemModel.Bridge.Export.Concurrency
+public import IsaWitness.Release.Export.MemModelSeqlockRun
 @[expose] public section
 /-!
 # Non-vacuity witness for the run-level seqlock reader (Lane CO, O-RunBarriers)
@@ -25,7 +24,8 @@ through `Bridge.runBars`. The candidate execution `ex` over `RunEvB` has `rf` 2�
 
 * `realizes`, `consistent`, `blocks`: `RealizesRunMTBar`, `Cat.Consistent` and
   `BlocksAtAtomicMTB`, for every variant.
-* `pass`: `Seqlock.seqlock_run_pass` applied. The reader's ordering is DERIVED from the two
+* `pass`: `MemModelSeqlockRun.seqlock_run_pass_sail` applied (barriers from the Sail logs).
+  The reader's ordering is DERIVED from the two
   `DMB ISHLD` cycles, and every hypothesis is discharged.
 * `reader_sees_data`: the instance's content. The data read's source is not `co`-before the
   kernel's data store (step 1), the store that precedes the even counter write it saw.
@@ -344,7 +344,7 @@ theorem pass (v : Variant) :
       ¬ ex.co w' wd0) ∧
     (∀ ws' wd', ex.Exp ws' → ex.Exp wd' → ex.co m2 ws' → Conformance.atomicStepOrderB T B ws' wd' →
       ¬ ex.rf wd' m5) :=
-  Seqlock.seqlock_run_pass (realizes v) (blocks v)
+  MemModelSeqlockRun.seqlock_run_pass_sail run (realizes v) (blocks v)
     (i1 := ⟨3, by decide⟩) (ib1 := ⟨4, by decide⟩) (id := ⟨5, by decide⟩) (ib2 := ⟨6, by decide⟩)
     (i2 := ⟨7, by decide⟩) (rs1 := m3) (rd := m5) (rs2 := m7) (ws := m2)
     ⟨0, by decide⟩ ⟨0, by decide⟩ rfl rfl rfl (by decide) ⟨rfl, rfl, rfl, rfl⟩ rfl rfl

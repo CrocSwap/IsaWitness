@@ -1,0 +1,67 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.Export.MemModelRunMT
+public import IsaWitness.Std.MemModel.Export.Concurrency
+public section
+/-!
+# Run-level seqlock reader over Sail runs (Lane CO, O-RunBarriers; burn-5 r4 B1)
+
+Barrier events are fixed to the barriers of the cycles' Sail logs, `bars := Bridge.runBars R`. A
+consumer cannot supply its own.
+
+* `ConformsRunMTBarSail`: the N-thread C2 premise with barrier events. Every executed Sail run has
+  a `Cat.Consistent` realisation over `RunEvB` (bars from the logs) satisfying `BlocksAtAtomicMTB`.
+* `conformsRunMTA_of_bar`: this premise implies `ConformsRunMTA`, the memory-only premise of
+  `MemModelConcurrency.seqAArch64_memory_of_run_weak` (restriction to byte events,
+  `Conformance.restrict`). Consumers carry ONE C2 premise.
+* `seqlock_run_pass_sail`: `Seqlock.seqlock_run_pass` with `bars := runBars R`. The reader's
+  `DMB LD` must be in the Sail log of the barrier cycle.
+-/
+
+namespace IsaWitness.Release.Export.MemModelSeqlockRun
+set_option autoImplicit false
+open IsaWitness.Std.MemModel IsaWitness.Std.MemModel.Bridge
+open IsaWitness.Release.Export.MemModelRunB IsaWitness.Release.Export.MemModelRunMT
+
+/-- N-thread C2 conformance with barrier events read from the Sail logs (named premise). -/
+@[expose] def ConformsRunMTBarSail (C : ChipMemConfig)
+    (ExecutesRun : SailRunB → (Nat → Nat) → Prop) : Prop :=
+  ∀ R thr, ExecutesRun R thr →
+    ∃ ex : CandidateExec (Conformance.RunEvB R.toIface (runBars R.toBridge)),
+      Conformance.RealizesRunMTBar C.variant R.toIface thr (runBars R.toBridge) ex ∧
+        Cat.Consistent C.variant ex ∧
+        Conformance.BlocksAtAtomicMTB C.variant R.toIface (runBars R.toBridge) ex
+
+/-- **One C2 premise**: the barrier form implies the memory-only form. -/
+theorem conformsRunMTA_of_bar (C : ChipMemConfig) (ExecutesRun : SailRunB → (Nat → Nat) → Prop)
+    (h : ConformsRunMTBarSail C ExecutesRun) :
+    Conformance.ConformsRunMTA C (RunOfMT ExecutesRun) := by
+  rintro R' ⟨R, thr, hE, rfl⟩
+  obtain ⟨ex, hr, hc, hb⟩ := h R thr hE
+  exact ⟨CatEmbed.pull ex Conformance.RunEvB.mem, Conformance.restrict hr hc hb⟩
+
+open Conformance in
+/-- **Seqlock reader pass on a Sail run**: the barrier cycles' `DMB LD` come from their logs. -/
+theorem seqlock_run_pass_sail {v : Variant} (R : RunTrace) {thr : Nat → Nat}
+    {ex : CandidateExec (RunEvB R.toIface (runBars R))}
+    (hr : RealizesRunMTBar v R.toIface thr (runBars R) ex)
+    (hba : BlocksAtAtomicMTB v R.toIface (runBars R) ex)
+    {rs1 rd rs2 ws : RunEvB R.toIface (runBars R)} {i1 ib1 id ib2 i2 : Fin R.toIface.steps.length}
+    (k1 : Fin (runBars R ib1.val).length) (k2 : Fin (runBars R ib2.val).length)
+    (h1 : rs1.stepIdx = some i1.val) (hd : rd.stepIdx = some id.val)
+    (h2 : rs2.stepIdx = some i2.val)
+    (hlt : i1.val < ib1.val ∧ ib1.val < id.val ∧ id.val < ib2.val ∧ ib2.val < i2.val)
+    (hs : sameThreadCycles R.toIface thr i1 ib1 ∧ sameThreadCycles R.toIface thr ib1 id ∧
+      sameThreadCycles R.toIface thr id ib2 ∧ sameThreadCycles R.toIface thr ib2 i2)
+    (hk1 : (runBars R ib1.val)[k1] = .dmbLd) (hk2 : (runBars R ib2.val)[k2] = .dmbLd)
+    (hR : (ex.Exp rs1 ∧ ex.R rs1) ∧ (ex.Exp rd ∧ ex.R rd) ∧ (ex.Exp rs2 ∧ ex.R rs2))
+    (hret : ¬ ex.NoRet rs1 ∧ ¬ ex.NoRet rd)
+    (hext : Seqlock.ExtToWrites ex rs1 ∧ Seqlock.ExtToWrites ex rd ∧ Seqlock.ExtToWrites ex rs2)
+    (hw : ex.Exp ws ∧ ex.W ws) (hrf1 : ex.rf ws rs1) (hrf2 : ex.rf ws rs2) :
+    (∀ wd0 w', ex.Exp wd0 → atomicStepOrderB R.toIface (runBars R) wd0 ws → ex.rf w' rd →
+      ¬ ex.co w' wd0) ∧
+    (∀ ws' wd', ex.Exp ws' → ex.Exp wd' → ex.co ws ws' →
+      atomicStepOrderB R.toIface (runBars R) ws' wd' → ¬ ex.rf wd' rd) :=
+  Seqlock.seqlock_run_pass hr hba k1 k2 h1 hd h2 hlt hs hk1 hk2 hR hret hext hw hrf1 hrf2
+
+end IsaWitness.Release.Export.MemModelSeqlockRun

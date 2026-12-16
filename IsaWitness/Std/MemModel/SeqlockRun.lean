@@ -6,7 +6,9 @@ public section
 /-!
 # Lane CO stage C3 consumer on runs: the seqlock reader with barrier events (O-RunBarriers)
 
-Over an N-thread run with barrier events (`Interface/RunMTBar`):
+Over an N-thread run with barrier events (`Interface/RunMTBar`). Here `bars` is a parameter,
+so these are INTERNAL lemmas: barrier evidence must come from the Sail logs (burn-5 r4 B1). The
+consumer form, with `bars := Bridge.runBars R`, is `MemModelSeqlockRun.seqlock_run_pass_sail`.
 
 * `readOrdered_of_bar`: two events of cycles `i < j` of one user thread, with a `DMB LD` barrier
   event of a cycle `ib` of that thread strictly between, are `Seqlock.ReadOrderedBefore` (the
@@ -19,9 +21,8 @@ Over an N-thread run with barrier events (`Interface/RunMTBar`):
   reads in cycles `i1 < id < i2` of one thread with `DMB LD` cycles between (`ib1`, `ib2`).
 
 Remaining named hypotheses: the reads' `ExtToWrites` (the reader thread writes no seqlock
-location), and parity of the counter (see `SeqlockReader`'s scope note). The run-level premise
-`ConformsRunMTBar` is separate from `ConformsRunMTA` (relating the two needs an embedding lemma,
-open).
+location), and parity of the counter (see `SeqlockReader`'s scope note). The barrier-form C2
+premise implies the memory-only one (`Conformance.restrict`, `MemModelSeqlockRun.conformsRunMTA_of_bar`).
 -/
 
 namespace IsaWitness.Std.MemModel.Seqlock

@@ -11,8 +11,10 @@ The byte-level run carrier `RunEv R` has no barrier events, so a reader's `DMB L
 loads (the vDSO seqlock reader) is invisible to `aarch64.cat`'s `bob`. This interface adds the
 barriers of each cycle step as events:
 
-* `HwRunTraceMTB`: an N-thread run plus `bars i`, the barrier kinds of cycle step `i` in log
-  order (the bridge reads them from the cycle's Sail log; atomic steps carry none).
+* `bars i`: the barrier kinds of cycle step `i`, in log order. They are NOT free evidence
+  (burn-5 r4 B1). Every consumer takes `bars := Bridge.runBars R`, the barriers of the cycle's Sail
+  log, and the C2 premise with that choice built in is `MemModelSeqlockRun.ConformsRunMTBarSail`.
+  Statements here over arbitrary `bars` are internal lemmas.
 * `RunEvB R bars`: the byte events of `RunEv R` and one event per barrier.
 * `runBaseEvB`: byte events keep `runBaseEvMT`; a barrier event has kind `.barrier k`, the agent
   id of its cycle's thread, and no location.
@@ -21,22 +23,14 @@ barriers of each cycle step as events:
   log position. A barrier and a byte event of the SAME cycle are not `po`-related (conservative:
   fewer `po` edges make the realisation premise weaker; EL0 barrier instructions have no memory
   access).
-* `RealizesRunMTBar`, `BlocksAtAtomicMTB`, `ConformsRunMTBar`: as `RealizesRunMT`,
-  `BlocksAtAtomicMT`, `ConformsRunMTA` over `RunEvB` (barriers are user events of their cycle).
+* `RealizesRunMTBar`, `BlocksAtAtomicMTB`: as `RealizesRunMT`, `BlocksAtAtomicMT` over `RunEvB`
+  (barriers are user events of their cycle).
 -/
 
 namespace IsaWitness.Std.MemModel.Conformance
 
 set_option autoImplicit false
 @[expose] public section
-
-/-- An N-thread run with the barrier kinds of each cycle step. -/
-structure HwRunTraceMTB where
-  run : HwRunTrace
-  /-- User thread of cycle step `i`. -/
-  thr : Nat → Nat
-  /-- Barrier kinds of cycle step `i`, in log order (empty on atomic steps). -/
-  bars : Nat → List BarrierKind
 
 /-- Barrier events only on cycle steps. -/
 def BarsOnCycles (R : HwRunTrace) (bars : Nat → List BarrierKind) : Prop :=
@@ -114,13 +108,6 @@ def atomicBoundaryOrderMTB (R : HwRunTrace) (bars : Nat → List BarrierKind) :
 def BlocksAtAtomicMTB (v : Variant) (R : HwRunTrace) (bars : Nat → List BarrierKind)
     (ex : CandidateExec (RunEvB R bars)) : Prop :=
   Irreflexive (rPlus (rUnion (Cat.ob v ex) (atomicBoundaryOrderMTB R bars)))
-
-/-- N-thread conformance with barrier events (named premise). -/
-def ConformsRunMTBar (C : ChipMemConfig) (ExecutesRunMTB : HwRunTraceMTB → Prop) : Prop :=
-  ∀ R : HwRunTraceMTB, ExecutesRunMTB R →
-    ∃ ex : CandidateExec (RunEvB R.run R.bars),
-      RealizesRunMTBar C.variant R.run R.thr R.bars ex ∧ Cat.Consistent C.variant ex ∧
-        BlocksAtAtomicMTB C.variant R.run R.bars ex
 
 /-- The writer order on runs: step order between events of atomic steps (the kernel's
 per-store steps). -/

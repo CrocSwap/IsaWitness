@@ -7,12 +7,12 @@ public section
 # Bridge: barrier kinds of a Sail run (Lane CO, O-RunBarriers)
 
 `runBars R i` is the list of barrier kinds that cycle step `i`'s Sail log carries, in log order.
-Atomic steps carry none (`barsOnCycles_runBars`), and `toIfaceB` is the resulting
-`HwRunTraceMTB`.
+Atomic steps carry none (`barsOnCycles_runBars`). This is the only admissible choice of `bars`
+(burn-5 r4 B1).
 
 The mapping `barKindOf` is conservative. A `DMB`/`DSB` with Nonshareable domain, and
 `SSBB`/`PSSBB`/`SB`/`barrierExt` (speculation barriers, CSDB), give NO event. Dropping an event
-removes `bob` edges, so the conformance premise `ConformsRunMTBar` only gets weaker. Reads-only
+removes `bob` edges, so the premise `ConformsRunMTBarSail` only gets weaker. Reads-only
 types map to `dmbLd`/`dsbLd`, writes-only to `dmbSt`/`dsbSt`, and all to `dmbFull`/`dsbFull`.
 The other shareability domains (Inner, Outer, Full system) all count. On a single inner-shareable
 domain (one chip) Inner already covers every thread, as herd's `aarch64.cat` assumes.
@@ -64,10 +64,6 @@ theorem barsOnCycles_runBars (R : RunTrace) : Conformance.BarsOnCycles R.toIface
   simp only [runBars, List.getElem?_eq_getElem hi]
   revert h'
   cases R.steps[i.val] <;> simp [RunStep.toIface]
-
-/-- The barrier-carrying interface run of a Sail run with a thread map. -/
-@[expose] def toIfaceB (R : RunTrace) (thr : Nat → Nat) : Conformance.HwRunTraceMTB :=
-  ⟨R.toIface, thr, runBars R⟩
 
 /-- The pinned vDSO seqlock reader barrier: `DMB ISHLD` is `dmbLd`. -/
 theorem barKindOf_dmb_ishld :
