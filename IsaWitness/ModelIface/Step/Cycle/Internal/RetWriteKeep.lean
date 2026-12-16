@@ -88,4 +88,19 @@ theorem stepReady_ret (s : State) (see : Int) (h : StepReady s) :
   rw [retBook_eq]
   exact stepReady_retWrite s _ h (by simp [BttNotReset, retBook, Register.Branchtypetaken])
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- Setting `SEE` to its own value changes nothing. -/
+theorem see_set_get (r : Regs) : Register.SEE.set (Register.SEE.get r) r = r := by
+  have e : RegMap.set r.bank_Int .SEE (r.bank_Int .SEE) = r.bank_Int := by
+    funext k; simp only [RegMap.set]; split <;> simp_all
+  simp only [Register.SEE, Regs.ref_Int, e]
+
+/-- `BTypeNext := 0`, `Branchtypetaken := RET` alone (`SvebM1b.retRegs`) keep `StepReady`. -/
+theorem stepReady_retRegs (s : State) (h : StepReady s) :
+    StepReady { s with regs := (Register.Branchtypetaken.set .BranchType_RET
+      (Register.BTypeNext.set 0#2 s.regs)) } := by
+  have k := stepReady_ret s (Register.SEE.get s.regs) h
+  simp only [retBook, see_set_get] at k
+  exact k
+
 end IsaWitness.Std.UserView.RetWriteKeep
