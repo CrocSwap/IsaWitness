@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.ExecWitness
 public import IsaWitness.Std.MemModel.Bridge.ExecRead
+public import IsaWitness.Std.MemModel.Bridge.Trace
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!
@@ -20,7 +21,9 @@ real memory only if no other agent writes those bytes during the run.
   **not** discharges of C2's O-B3a/O-B3b: `SailRuns` assumes that every hardware run's execution
   is the replay execution, i.e. that the hardware's read values are the replay values, which for
   one thread is per-thread SC, the conclusion C2 is meant to deliver (reviewer-2 HIGH-B3h). The
-  discharge is restated over the observed-trace execution (`HwTrace`, B3c design).
+  discharge is restated over the observed-trace execution: `Bridge.Trace` (`HwTrace`,
+  `RealizesTrace`, `realizesTrace_realizes`, `realizesTrace_singlePE`), whose read values are the
+  hardware's observations and whose `rf` is existential.
 * `exec_val`: every event's value is the byte Sail wrote or read (read values are the replay of
   the earlier logged writes on `m`, which is the memory Sail reads, `MemReify`), when every logged
   write with a value is classified and every access lies below `2 ^ 64`. (A run with a hardware
