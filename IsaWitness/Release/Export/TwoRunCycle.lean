@@ -55,6 +55,14 @@ independently of the secret) and `CC-TR-IRQPUBLIC` (Doug D1698: the interrupt sc
 which program step an interrupt is taken, is the same in both runs, chosen by the environment
 independently of the secret; interrupt-taking cycles are kernel events, and the kernel handler is
 outside the claim, the OS contract preserving the program view).
+Cycle CT claim conditions from the fetch (boss 2026-12-16, for Doug as CT claim scope items):
+* `CC-TR-SYSREGEQ` (named OPEN, `huregs` of `instructionExecute_spair_fetched`): both runs'
+  registers are equal outside EL0 user content (`UserContentRegsEq`). Needed because the fetch's
+  walk and access checks (`CreateAccDescIFetch`, `AArch64_TranslateAddress` via `Leak.Walk`'s
+  `WalkLeakDetermined`) are proved equal only under it; agreement on the fetch's actual read set
+  would suffice in principle but is not proved.
+* `CC-TR-CODEPUB` (`CodePublicAt`, `FetchReady.inScope`): the fetched code bytes and the
+  translation tables are public memory (the program text is public).
 -/
 
 public section
