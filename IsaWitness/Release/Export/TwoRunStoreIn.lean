@@ -12,8 +12,9 @@ public import IsaWitness.Release.Export.FormsStepLoadStoreSingle
 `TwoRunStepFullP` for STR, STRB, STRH (unsigned offset) under `GcsInv`, in two forms:
 * `*_twoRunIn`: the stored value may be secret; the output memory policy is `pubMem` minus a
   static region `W` the caller names (the buffer or stack frame the store targets). Premise
-  `hwrite : MemWritePairIn` (OPEN). If the store writes outside `W` the premise is false and the
-  rule says nothing.
+  `hwrite : MemWritePairIn` (OPEN; DEGENERATE as stated: it quantifies over every virtual
+  address, so `W` must cover all EL0-writable memory. The targeted form comes with the port to the
+  state-invariant layer).
 * `*_twoRunPubVal`: `Rt` public; the memory policy is unchanged. Premise `hwrite :
   MemWritePairEq` (OPEN).
 Other premises as `TwoRunStore`: `CallsPair` (stack-alignment exception), `UndefPair`,

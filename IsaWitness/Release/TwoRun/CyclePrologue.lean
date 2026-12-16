@@ -6,7 +6,10 @@ public import IsaWitness.ModelIface.Step.Export.TwoRunCycle
 /-!
 # `Release.TwoRun.CyclePrologue`: pairing the cycle prologue (C6 piece 1, D1678)
 
-The cycle under `Debug.Off` is `cycleDraws; TakePendingInterrupts req; resetCheck; userBody`.
+The cycle under `Debug.Off` is `cycleDraws; TakePendingInterrupts req; resetCheck; userBody`: the
+split of `__TopLevel` is `Cycle.Proof.S3V2.Top.topLevel_of_body` (no interrupt taken) and
+`UserView.topLevel_userBody` (ModelIface `CycleUsable`), whose first step is the `cycleDraws` paired
+here.
 This module pairs the prologue, one step at a time, on the state-invariant layer (`SLab`):
 * `cycleDraws_spair`: from every `SLow S` pair both runs draw the same request (`Eq`), emit
   nothing and keep their states, so they end `SLow S`. It uses only the public choice state

@@ -10,8 +10,10 @@ byte any store could write (reviewer-2, stores MED-1). The output label of a sin
 is static, while a store's physical address depends on the base register's runtime value. The
 premises here instead name a static region:
 * `MemWritePairIn er L W` (OPEN): a write of possibly different values ends low at `L` with only
-  the caller's region `W` (the buffer or stack frame the store targets) dropped from `pubMem`. A
-  store that writes outside `W` makes the premise false: the rule then says nothing, unsound never.
+  the caller's region `W` dropped from `pubMem`. DEGENERATE as stated: like `MemWritePair` it
+  quantifies over every virtual address, so it holds only if `W` covers all memory an EL0 write can
+  reach. The targeted form (only the store's own translated range must lie in `W`) comes with the
+  port of the stores to the state-invariant layer (`TablesPublic`).
 * `MemWritePairEq er L` (OPEN): a write of the SAME value in both runs ends low at `L`, with
   `pubMem` unchanged. With `Rt` public (`pair_storeU_pubVal`), spilling a public register keeps
   memory public.
