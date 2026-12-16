@@ -250,12 +250,13 @@ theorem stxrFailPathNoExplicitWriteCT : StxrFailPathNoExplicitWriteCT := by
     rfl
 
 open IsaWitness.ModelIface.Step.S3DcVa in
-/-- **Instruction-level scoped O-StxrFail (burn-5 r7 R7-1).** Let a successful run of the
-STORE form of `execute_aarch64_instrs_memory_exclusive_single` (STXR/STLXR/STXP/STLXP, data
-size 8..64) start from a CT-scope state. Then its monitor check runs from a state with the same
-registers, memory, tags and events, and returns some `b`. If `b = false` (failed
-store-exclusive), the run's events contain no bridge explicit write. Proved from the model code
-(`StxrFail.stxr_store_split`), not from a list of functions. -/
+/-- **Instruction-level scoped O-StxrFail (burn-5 r7 R7-1, r8 R8-1).** A successful run of the
+STORE form of `execute_aarch64_instrs_memory_exclusive_single` (STXR/STLXR/STXP/STLXP, data size
+8..64) from a CT-scope state `st` IS its prelude `stxrPre` (to `u`, returning `p`), then the
+monitor check on `p.1` (returning `b`, to `v`), then `stxrTail` with `b`. These are deterministic,
+so `b` is THIS run's monitor outcome. If `b = false` (failed store-exclusive), the run's events
+contain no bridge explicit write. Derived from the model code (`StxrFail.stxr_store_split`), not
+from a list of functions. -/
 theorem stxr_fail_noExplicitWrite {W : Footprint} {sX st fin : State}
     (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1) (ram : DataMemoryBacked sX)
     (mem : Mem.Store.MemPremises sX) (inv : ExecInvW W sX st)
@@ -265,11 +266,14 @@ theorem stxr_fail_noExplicitWrite {W : Footprint} {sX st fin : State}
     (hd : datasize = 8 ∨ datasize = 16 ∨ datasize = 32 ∨ datasize = 64)
     (h : execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
       regsize rn_unknown rt_unknown rs rt rt2 tagchecked st = .ok () fin) :
-    ∃ (addr : BitVec 64) (u : State) (b : Bool) (v : State),
-      AArch64_ExclusiveMonitorsPass addr (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
+    ∃ (p : BitVec 64 × AccessDescriptor × BitVec datasize) (u : State) (b : Bool) (v : State),
+      Leak.StxrFail.stxrPre acqrel datasize n pair rn_unknown rt_unknown rt rt2 tagchecked st =
+        .ok p u ∧
+      AArch64_ExclusiveMonitorsPass p.1 (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
         .ok b v ∧
+      Leak.StxrFail.stxrTail acqrel datasize rs p.1 p.2.1 p.2.2 b v = .ok () fin ∧
       (b = false → ∀ e ∈ eventDelta st fin, ¬ IsExplicitWrite e) := by
-  obtain ⟨addr, u, b, v, hu, hmon, htail⟩ := Leak.StxrFail.stxr_store_split h
+  obtain ⟨p, u, b, v, h1, hmon, h3, hu, htail⟩ := Leak.StxrFail.stxr_store_split h
   have hr : u.regs = st.regs := congrArg (fun x => x.1) hu
   have hm : u.mem = st.mem := congrArg (fun x => x.2.1) hu
   have ht : u.tags = st.tags := congrArg (fun x => x.2.2.1) hu
@@ -278,13 +282,42 @@ theorem stxr_fail_noExplicitWrite {W : Footprint} {sX st fin : State}
   have width : SizeOK (Sail.Int.toNatChecked (Int.ediv datasize 8)) := by
     unfold SizeOK
     rcases hd with rfl | rfl | rfl | rfl <;> decide
-  refine ⟨addr, u, b, v, hmon, fun hb => ?_⟩
+  refine ⟨p, u, b, v, h1, hmon, h3, fun hb => ?_⟩
   subst hb
   have hno := exclusivePass_noExplicitWrite hw ha ram mem invu host width hmon
   have hdelta : eventDelta st fin = eventDelta u v := by
     unfold eventDelta; rw [htail rfl, he]
   rw [hdelta]
   exact hno
+
+open IsaWitness.ModelIface.Step.S3DcVa in
+/-- **A logged explicit write means THIS run's store-exclusive succeeded (burn-5 r8 R8-1(b)).**
+In the CT scope, if a successful STORE-form run logs any bridge explicit write, then its own
+prelude result `p` and state `u` give a monitor check on `p.1` that returns `true`. This is the
+form `runLxsxMT`'s soundness needs. -/
+theorem stxr_explicitWrite_monitorPassed {W : Footprint} {sX st fin : State}
+    (hw : WriteFpOK W) (ha : sX.regs.PSTATE.nRW = 0#1) (ram : DataMemoryBacked sX)
+    (mem : Mem.Store.MemPremises sX) (inv : ExecInvW W sX st)
+    (host : Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20)
+    {acqrel : Bool} {datasize elsize n : Nat} {pair : Bool} {regsize : Nat}
+    {rn_unknown rt_unknown : Bool} {rs rt rt2 : Nat} {tagchecked : Bool}
+    (hd : datasize = 8 ∨ datasize = 16 ∨ datasize = 32 ∨ datasize = 64)
+    (h : execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
+      regsize rn_unknown rt_unknown rs rt rt2 tagchecked st = .ok () fin)
+    (hx : ∃ e ∈ eventDelta st fin, IsExplicitWrite e) :
+    ∃ (p : BitVec 64 × AccessDescriptor × BitVec datasize) (u v : State),
+      Leak.StxrFail.stxrPre acqrel datasize n pair rn_unknown rt_unknown rt rt2 tagchecked st =
+        .ok p u ∧
+      AArch64_ExclusiveMonitorsPass p.1 (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
+        .ok true v ∧
+      Leak.StxrFail.stxrTail acqrel datasize rs p.1 p.2.1 p.2.2 true v = .ok () fin := by
+  obtain ⟨p, u, b, v, h1, h2, h3, hno⟩ :=
+    stxr_fail_noExplicitWrite hw ha ram mem inv host hd h
+  cases b with
+  | false =>
+    obtain ⟨e, he, hex⟩ := hx
+    exact absurd hex (hno rfl e he)
+  | true => exact ⟨p, u, v, h1, h2, h3⟩
 
 end CTScope
 

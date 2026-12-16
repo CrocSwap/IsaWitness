@@ -19,15 +19,19 @@ StxrFailPathNoExplicitWriteCT` (axioms std3).
 | monitor check | Release/Export/MemModelStxrFailScoped | `explicitWrite_cases`, `exclusivePass_noArchExtra`, `exclusivePass_noExplicitWrite` (with the CT lane's `exclusivePass_noSve_ready`) |
 | rest of the path | ModelIface/Step/Leak/Internal/StxrFail/Frames | event frames (`Preserves eventsObs`, every result) for X_read, X_set, SP_read, CheckSPAlignment, CreateAccDescExLDST, BigEndian, SPESetDataVirtualAddress, assert |
 
-**Instruction level (burn-5 r7 R7-1), proved:**
-`MemModelStxrFailScoped.stxr_fail_noExplicitWrite` (std3).
-- Statement: take a successful run of the STORE form of
-  `execute_aarch64_instrs_memory_exclusive_single` (STXR/STLXR/STXP/STLXP, data size 8..64)
-  from a CT-scope state. Its monitor check returns some `b`, and if `b = false` the run's events
-  contain no bridge explicit write.
-- Proof: it walks the model code (`StxrFail.Insn.stxr_store_split`). The prelude keeps registers,
-  memory, tags and events (success frames on `rmteObs`), so the CT scope carries to the monitor
-  check (`sI_same`). After a failed check, the tail keeps the event log.
+**Instruction level (burn-5 r7 R7-1, r8 R8-1), proved:**
+`MemModelStxrFailScoped.stxr_fail_noExplicitWrite` and `stxr_explicitWrite_monitorPassed` (std3).
+- Factorization: the STORE form of `execute_aarch64_instrs_memory_exclusive_single` equals
+  `stxrPre >>= monitor check >>= stxrTail`. `stxrPre` and `stxrTail` are verbatim copies of the
+  model source, and the equality is proved by `rfl` (`StxrFail.stxr_store_factor`).
+- Statement: a successful run from a CT-scope state `st` IS its own prelude run (`stxrPre st = .ok p
+  u`), then the monitor check on `p.1` from `u` (`= .ok b v`), then `stxrTail ... b v = .ok () fin`.
+  These are deterministic, so `b` is THIS run's outcome (R8-1). If `b = false`, there is no bridge
+  explicit write in `eventDelta st fin`.
+- Contrapositive `stxr_explicitWrite_monitorPassed`: a logged explicit write implies this run's
+  monitor check returned `true`. This is the form `runLxsxMT`'s soundness needs.
+- Proof: the prelude keeps registers, memory, tags and events (success frames on `rmteObs`), so
+  the CT scope carries to `u` (`sI_same`). After a failed check, the tail keeps the event log.
 - This is the consumer form. A failed-STXR cycle log in scope has no explicit write, so the
   condition on `lxsx_run_atomic` is now "conditional on the CT scope", not "conditional on O1".
 - Finding: the per-function lists are INCOMPLETE. The failure path also runs

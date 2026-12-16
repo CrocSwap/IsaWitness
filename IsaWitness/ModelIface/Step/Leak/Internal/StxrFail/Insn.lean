@@ -99,62 +99,123 @@ theorem sp_assert (b : Bool) (msg : String) : SP (ArmFull.assert b msg) := by
   · simp only [Pure.pure, EStateM.pure, EStateM.Result.ok.injEq] at h; rw [h.2]
   · cases h
 
-/-- **STXR split (burn-5 r7 R7-1).** Every successful run of the STORE form of
-`execute_aarch64_instrs_memory_exclusive_single` reaches its monitor check from a state with
-the same registers, memory, tags and events. When the check returns `false`, the rest of the
-run leaves the event log unchanged. -/
-theorem stxr_store_split {acqrel : Bool} {datasize elsize n : Nat} {pair : Bool} {regsize : Nat}
-    {rn_unknown rt_unknown : Bool} {rs rt rt2 : Nat} {tagchecked : Bool} {st fin : State}
-    (h : execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
-      regsize rn_unknown rt_unknown rs rt rt2 tagchecked st = .ok () fin) :
-    ∃ (addr : BitVec 64) (u : State) (b : Bool) (v : State), rmteObs u = rmteObs st ∧
-      AArch64_ExclusiveMonitorsPass addr (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
-        .ok b v ∧
-      (b = false → fin.events = v.events) := by
-  unfold execute_aarch64_instrs_memory_exclusive_single at h
-  simp only [bind_assoc] at h
+/-- The tail of the STORE form after the monitor check (verbatim from the model source). -/
+def stxrTail (acqrel : Bool) (datasize : Nat) (rs : Nat) (address : BitVec 64)
+    (accdesc : AccessDescriptor) (data : BitVec datasize) (w__7 : Bool) : SailM Unit := do
+  let status : (BitVec 1) := 1#1
+  let status ← (( do
+    if (w__7 : Bool)
+    then
+      (do
+        (Mem_set address (Sail.Int.toNatChecked ((Int.ediv datasize 8))) accdesc
+          (Sail.BitVec.castWidth data))
+        (ExclusiveMonitorsStatus ()))
+    else
+      (do
+        let w__9 ← (( do readReg Register.SPESampleInFlight ) : SailM Bool )
+        if (w__9 : Bool) then (do (SPESetDataVirtualAddress address)) else (pure (()))
+        (pure (status))) ) : SailM (BitVec 1) )
+  (X_set rs 32 (Sail.BitVec.zeroExtend status 32))
+  let w__15 ← readReg Register.SPESampleInFlight
+  if w__15 = true then
+    SPESampleExtendedLoadStore (if acqrel = true then 1#1 else 0#1) (1#1) (0#1)
+      (MemOp.MemOp_STORE == MemOp.MemOp_LOAD)
+  else pure ()
+
+/-- The prelude of the STORE form of `execute_aarch64_instrs_memory_exclusive_single`, up to the
+monitor check: it returns the address, the access descriptor and the data. Verbatim from the
+model source. -/
+def stxrPre (acqrel : Bool) (datasize n : Nat) (pair rn_unknown rt_unknown : Bool)
+    (rt rt2 : Nat) (tagchecked : Bool) :
+    SailM (BitVec 64 × AccessDescriptor × BitVec datasize) := do
+  let _ ← (( do (undefined_bitvector_at (← occLabel 4435) 64) ) : SailM (BitVec 64) )
+  let _ ← (( do
+    ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4436)
+      (Sail.Int.toNatChecked (datasize)))) ) : SailM (BitVec datasize) )
+  let accdesc ← (( do (CreateAccDescExLDST .MemOp_STORE acqrel tagchecked) ) :
+    SailM AccessDescriptor )
+  let address ← (( do
+    if ((n == 31) : Bool)
+    then (do (CheckSPAlignment ()); (SP_read ()))
+    else (do if (rn_unknown : Bool) then (do (__UNKNOWN_bits 64)) else (do (X_read n 64))) ) :
+    SailM (BitVec 64) )
+  let data ← (( do
+    if (rt_unknown : Bool)
+    then (do ((Sail.BitVec.castWidth ) <$> (__UNKNOWN_bits datasize)))
+    else
+      (do
+        if (pair : Bool)
+        then
+          (do
+            ArmFull.assert (((Int.ediv datasize 2) == 8) || (((Int.ediv datasize 2) == 16) ||
+              (((Int.ediv datasize 2) == 32) || ((Int.ediv datasize 2) == 64))))
+              "sail-inputs/15-instrs64.sail:29382.135-29382.136"
+            let el1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read rt
+              (Sail.Int.toNatChecked ((Int.ediv datasize 2))))) ) : SailM (BitVec (datasize / 2)) )
+            let el2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read rt2
+              (Sail.Int.toNatChecked ((Int.ediv datasize 2))))) ) : SailM (BitVec (datasize / 2)) )
+            let w__4 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
+            let w__5 : (BitVec datasize) :=
+              if (w__4 : Bool)
+              then (Sail.BitVec.castWidth (el1 +++ el2))
+              else (Sail.BitVec.castWidth (el2 +++ el1))
+            (pure ((w__5 : (BitVec datasize)))))
+        else
+          (do
+            ArmFull.assert ((((datasize == 8) || (datasize == 16)) || (datasize == 32)) ||
+              (datasize == 64)) "sail-inputs/15-instrs64.sail:29387.61-29387.62"
+            ((Sail.BitVec.castWidth ) <$> (X_read rt datasize)))) ) : SailM (BitVec datasize) )
+  pure (address, accdesc, data)
+
+/-- The STORE form factors through `stxrPre` and then the monitor check. -/
+theorem stxr_store_factor (acqrel : Bool) (datasize elsize n : Nat) (pair : Bool) (regsize : Nat)
+    (rn_unknown rt_unknown : Bool) (rs rt rt2 : Nat) (tagchecked : Bool) :
+    execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
+      regsize rn_unknown rt_unknown rs rt rt2 tagchecked =
+    (stxrPre acqrel datasize n pair rn_unknown rt_unknown rt rt2 tagchecked >>= fun p =>
+      AArch64_ExclusiveMonitorsPass p.1 (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) >>=
+        fun w => stxrTail acqrel datasize rs p.1 p.2.1 p.2.2 w) := by
+  unfold execute_aarch64_instrs_memory_exclusive_single stxrPre
+  simp only [bind_assoc, pure_bind]
+  rfl
+
+/-- The prelude keeps registers, memory, tags and events. -/
+theorem stxrPre_rmte (acqrel : Bool) (datasize n : Nat) (pair rn_unknown rt_unknown : Bool)
+    (rt rt2 : Nat) (tagchecked : Bool) :
+    SP (stxrPre acqrel datasize n pair rn_unknown rt_unknown rt rt2 tagchecked) := by
+  unfold stxrPre
+  refine sp_bind (sp_bind (occLabel_rmte _) fun _ => sp_undef _ _) fun _ => ?_
+  refine sp_bind (sp_bind (occLabel_rmte _) fun _ => sp_map _ (sp_undef _ _)) fun _ => ?_
+  refine sp_bind (RMTE.ArmFull.Functions.CreateAccDescExLDST _ _ _) fun acc => ?_
+  refine sp_bind ?_ fun _ => ?_
+  · split
+    · exact sp_bind (RMTE.ArmFull.Functions.CheckSPAlignment ()) fun _ =>
+        RMTE.ArmFull.Functions.SP_read ()
+    · split
+      · exact RMTE.ArmFull.Functions.__UNKNOWN_bits 64
+      · exact RMTE.ArmFull.Functions.X_read _ _
+  refine sp_bind ?_ fun _ => sp_pure _
+  split
+  · exact sp_map _ (RMTE.ArmFull.Functions.__UNKNOWN_bits _)
+  · split
+    · exact sp_bind (sp_assert _ _) fun _ =>
+        sp_bind (sp_map _ (RMTE.ArmFull.Functions.X_read _ _)) fun _ =>
+        sp_bind (sp_map _ (RMTE.ArmFull.Functions.X_read _ _)) fun _ =>
+        sp_bind (RMTE.ArmFull.Functions.BigEndian _) fun _ => sp_pure _
+    · exact sp_bind (sp_assert _ _) fun _ => sp_map _ (RMTE.ArmFull.Functions.X_read _ _)
+
+/-- After a failed monitor check, the tail keeps the event log. -/
+theorem stxrTail_false_events {acqrel : Bool} {datasize rs : Nat} {address : BitVec 64}
+    {accdesc : AccessDescriptor} {data : BitVec datasize} {v fin : State}
+    (h : stxrTail acqrel datasize rs address accdesc data false v = .ok () fin) :
+    fin.events = v.events := by
   have ev : ∀ {α : Type} {m : SailM α} {s t : State} {a : α}, Preserves eventsObs m →
       m s = .ok a t → t.events = s.events := by
     intro α m s t a hp hr
     have := hp s
     rw [hr] at this
     exact this
-  obtain ⟨_, u1, h1, h⟩ := bind_ok h
-  obtain ⟨_, u2, h2, h⟩ := bind_ok h
-  obtain ⟨_, u3, h3, h⟩ := bind_ok h
-  obtain ⟨_, u4, h4, h⟩ := bind_ok h
-  obtain ⟨acc, u5, h5, h⟩ := bind_ok h
-  obtain ⟨addr, u6, h6, h⟩ := bind_ok h
-  obtain ⟨_, u7, h7, h⟩ := bind_ok h
-  obtain ⟨b, v, h8, h⟩ := bind_ok h
-  have e1 := occLabel_rmte _ _ _ _ h1
-  have e2 := sp_undef _ _ _ _ _ h2
-  have e3 := occLabel_rmte _ _ _ _ h3
-  have e4 := sp_map _ (sp_undef _ _) _ _ _ h4
-  have e5 := RMTE.ArmFull.Functions.CreateAccDescExLDST _ _ _ _ _ _ h5
-  have spAddr : SP (if (n == 31) = true then (CheckSPAlignment () >>= fun _ => SP_read ())
-      else if rn_unknown = true then __UNKNOWN_bits 64 else X_read (↑n) 64) := by
-    split
-    · exact sp_bind (RMTE.ArmFull.Functions.CheckSPAlignment ()) fun _ =>
-        RMTE.ArmFull.Functions.SP_read ()
-    · split
-      · exact RMTE.ArmFull.Functions.__UNKNOWN_bits 64
-      · exact RMTE.ArmFull.Functions.X_read _ _
-  have e6 := spAddr _ _ _ h6
-  have e7 : rmteObs u7 = rmteObs u6 := by
-    revert h7
-    split
-    · exact fun h7 => sp_map _ (RMTE.ArmFull.Functions.__UNKNOWN_bits _) _ _ _ h7
-    · split
-      · exact fun h7 => (sp_bind (sp_assert _ _) fun _ =>
-          sp_bind (sp_map _ (RMTE.ArmFull.Functions.X_read _ _)) fun _ =>
-          sp_bind (sp_map _ (RMTE.ArmFull.Functions.X_read _ _)) fun _ =>
-          sp_bind (RMTE.ArmFull.Functions.BigEndian _) fun _ => sp_pure _) _ _ _ h7
-      · exact fun h7 => (sp_bind (sp_assert _ _) fun _ =>
-          sp_map _ (RMTE.ArmFull.Functions.X_read _ _)) _ _ _ h7
-  refine ⟨addr, u7, b, v, e7.trans (e6.trans (e5.trans (e4.trans (e3.trans (e2.trans e1))))),
-    h8, fun hb => ?_⟩
-  subst hb
+  unfold stxrTail at h
   simp only [Bool.false_eq_true, ↓reduceIte, bind_assoc] at h
   obtain ⟨w9, v1, g1, h⟩ := bind_ok h
   have f1 : v1.events = v.events := ev (fun _ => rfl) g1
@@ -182,6 +243,29 @@ theorem stxr_store_split {acqrel : Bool} {datasize elsize n : Nat} {pair : Bool}
       simp only [Pure.pure, EStateM.pure, EStateM.Result.ok.injEq] at h
       rw [h.2]
   rw [f5, f4, f3, f2, f1]
+
+/-- **STXR split, pinned to the run (burn-5 r7 R7-1, r8 R8-1).** A successful run of the STORE
+form of `execute_aarch64_instrs_memory_exclusive_single` IS: its prelude `stxrPre` run from `st` to
+`u` returning `p`, then the monitor check on `p.1` from `u` returning `b`, then `stxrTail` with `b`.
+All three are deterministic state transformers, so `p`, `u`, `b` and `v` are this run's own. The
+prelude keeps registers, memory, tags and events, and after `b = false` the tail keeps the
+event log. -/
+theorem stxr_store_split {acqrel : Bool} {datasize elsize n : Nat} {pair : Bool} {regsize : Nat}
+    {rn_unknown rt_unknown : Bool} {rs rt rt2 : Nat} {tagchecked : Bool} {st fin : State}
+    (h : execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize .MemOp_STORE n pair
+      regsize rn_unknown rt_unknown rs rt rt2 tagchecked st = .ok () fin) :
+    ∃ (p : BitVec 64 × AccessDescriptor × BitVec datasize) (u : State) (b : Bool) (v : State),
+      stxrPre acqrel datasize n pair rn_unknown rt_unknown rt rt2 tagchecked st = .ok p u ∧
+      AArch64_ExclusiveMonitorsPass p.1 (Sail.Int.toNatChecked (Int.ediv datasize 8) : Int) u =
+        .ok b v ∧
+      stxrTail acqrel datasize rs p.1 p.2.1 p.2.2 b v = .ok () fin ∧
+      rmteObs u = rmteObs st ∧ (b = false → fin.events = v.events) := by
+  rw [stxr_store_factor] at h
+  obtain ⟨p, u, h1, h⟩ := bind_ok h
+  obtain ⟨b, v, h2, h3⟩ := bind_ok h
+  refine ⟨p, u, b, v, h1, h2, h3, stxrPre_rmte _ _ _ _ _ _ _ _ _ _ _ _ h1, fun hb => ?_⟩
+  subst hb
+  exact stxrTail_false_events h3
 
 end IsaWitness.Std.Leak.StxrFail
 end
