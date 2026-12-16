@@ -11,7 +11,7 @@ public import IsaWitness.ModelIface.Arch.Export.S3Straddle
 the fetch configuration at the next PC of `seeReset t` is the same `c` (`cfgAt` is uniform on a
 VA half, `cfgAt_sameVARange`, and the rebuild frame keeps the translation controls), with an
 in-scope fetch access descriptor, given only that the next PC's fetch walk reads backed,
-non-MMIO memory (`hdesc`, carried by the caller's code image).
+non-MMIO memory (`hdesc`, with the model's `isMMIO`; carried by the caller's code image).
 -/
 
 @[expose] public section
@@ -47,8 +47,7 @@ theorem hcfg_next {real : Type} [SailReal real] [SailReal.Laws real] {inv : Inve
     (hrange : (seeReset t).regs._PC.getLsbD 55 = (seeReset s).regs._PC.getLsbD 55)
     (hdesc : ∀ a ∈ (Translate.translate c (Translate.memOf (seeReset t)) fetchAccess
         (seeReset t).regs._PC).reads, ∀ i < 8,
-      ((seeReset t).mem.get? (a + i)).isSome ∧ (a + i) >>> 16 ≠ GIC_BASE.toNat ∧
-        (a + i) >>> 16 ≠ UART_BASE.toNat) :
+      ((seeReset t).mem.get? (a + i)).isSome ∧ Translate.isMMIO (a + i) = false) :
     ∃ (c' : Translate.Cfg) (acc' : AccessDescriptor), ifetchAcc (seeReset t) = some acc' ∧
       Translate.InScope (seeReset t) (seeReset t).regs._PC acc' c' ∧ c'.oaBits < 56 := by
   haveI := IsaWitness.Std.SveV1.stepSupplier
@@ -84,7 +83,12 @@ theorem hcfg_next {real : Type} [SailReal real] [SailReal.Laws real] {inv : Inve
       exact IsaWitness.Std.Leak.FetchND.V3.currentSecurity _ hCE hSec0
     noSPE := hCE.1.off.speIdle
     debugQuiet := hMH.el0_scope_debug hCE.1.user hCE.1.off hCE.2.1 hSec0
-    descMem := by rw [hfa]; exact hdesc }
+    descMem := by
+      rw [hfa]
+      intro a h i hi
+      obtain ⟨h1, h2⟩ := hdesc a h i hi
+      simp only [Translate.isMMIO, Bool.or_eq_false_iff, beq_eq_false_iff_ne] at h2
+      exact ⟨h1, h2⟩ }
 
 end IsaWitness.Release.Export.SvebM1b
 
