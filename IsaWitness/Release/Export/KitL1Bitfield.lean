@@ -27,9 +27,10 @@ open IsaWitness.ModelIface.Model IsaWitness.Forms.Impl IsaWitness.Std.UserView
 open IsaWitness.Release.Export.SvebM1b
 set_option autoImplicit false
 
-/-- `LogicalImm.operand` from a GPR file: `Xn`/`Wn` (or the zero register) at width `n`. -/
+/-- `LogicalImm.operand` from a GPR file: `Xn`/`Wn` (or the zero register) at width `n`, over
+`onGpr`, the kit's one GPR-only view. -/
 def operandG (n : Nat) (src : BitVec 5) (g : Vector (BitVec 64) 31) : BitVec n :=
-  Forms.LogicalImm.operand n src { (default : Regs) with gpr := g }
+  Forms.LogicalImm.operand n src (onGpr g)
 
 theorem operand_G (n : Nat) (src : BitVec 5) (r : Regs) :
     Forms.LogicalImm.operand n src r = operandG n src r.gpr := rfl
