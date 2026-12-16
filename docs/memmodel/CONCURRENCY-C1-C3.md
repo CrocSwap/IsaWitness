@@ -46,7 +46,14 @@ Branch `conc/c1` (worktree gb10 `~/fleet/rw/isaw-conc`). All modules are new (ad
 1. **O-StxrFail** (named OPEN, `Bridge/StxrFail`): a failed store-exclusive logs no explicit write,
    stated per function on the failure path (`NoExplicitWrite`). The status register does NOT identify
    failure (`ExclusiveMonitorsStatus ()` is undefined on success), so it cannot be stated on status.
-   Discharge plan: closure generator for `NoExplicitWrite` over the `AArch64_ExclusiveMonitorsPass` cone.
+   Measured (2026-12-16): of the 614 functions in the `AArch64_ExclusiveMonitorsPass` cone, only 9 can
+   reach a memory write (S1/S2 walk to `AArch64_MemSwapTableDesc` to `PhysMemWrite`, the hardware
+   AF/DBM descriptor update). Two discharge routes:
+   (a) Scoped. The CT lane's `L6MonitorNoSve.exclusivePass_noSve` gives `dataVATraceV3 = []` for every
+   `.ok` run under the CT release scope. A further lemma must exclude SME/DCZero/GCS arch writes, which
+   `armCls` counts and `isExplicitV3` does not.
+   (b) Unconditional. A guarded `ClosedOnMem` copy (memWrite only for non-explicit requests), a generator
+   run over the cone, and manual lemmas for the 9 walk functions. Awaiting boss's choice.
 2. **Barrier events on runs** (partly closed). `Interface/RunMTBar` adds one event per barrier of a cycle
    (`RunEvB`, `runPoMTB`), `Bridge/RunBars` reads the kinds from the Sail logs, and `SeqlockRun` derives
    `ReadPass`'s ordering from `DMB LD` cycles on runs. `ConformsRunMTBarSail` implies `ConformsRunMTA`
