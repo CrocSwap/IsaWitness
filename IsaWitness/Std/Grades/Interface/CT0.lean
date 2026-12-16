@@ -255,4 +255,13 @@ def CT0V5 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
   CT0V4 img step pub pubMem inv ∧
   (∀ s : State, inv s → ∃ n t obs, RunToReturn step img s n s t obs)
 
+
+/-! ## MED-V1 Addition: Deterministic `CT0V5Det` -/
+
+/-- Deterministic `CT0V5`: rules out nondeterministic fake-return branches
+    even when `step` is not yet specialized to `modelCycleStep real`. -/
+def CT0V5Det (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  StepDet step ∧ CT0V5 img step pub pubMem inv
+
 end IsaWitness.Std.Grades

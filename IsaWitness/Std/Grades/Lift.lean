@@ -4,6 +4,7 @@ public import IsaWitness.Std.Grades.Interface.CT0
 public import IsaWitness.Std.Grades.Interface.CT1
 public import IsaWitness.Std.Grades.Interface.CT2
 public import IsaWitness.Std.Grades.Interface.Fault
+public import IsaWitness.Std.Grades.Interface.ClaimCard
 
 /-!
 # Observer Coverage, TimingRec Mapping & Multi-Step CT0 Lifting Lemmas (D1634)
@@ -470,5 +471,16 @@ theorem ct2_r4_g_implies_r0 {img step pub pubMem inv retPC pol regs}
 theorem fr1_g_implies_fr0 {step inv c1 c2 retPC abortPC sp}
     (h : FR1_G step inv c1 c2 retPC abortPC sp) :
     FR0_G step inv c1 retPC abortPC sp := h.1
+
+
+/-- **MED-V1**: the canonical Sail cycle relation `modelCycleStep real` is
+    deterministic. -/
+theorem modelCycleStep_det (real : Type) [SailReal real] :
+    StepDet (modelCycleStep real) := by
+  intro s t u h₁ h₂
+  unfold modelCycleStep at h₁ h₂
+  rw [h₁] at h₂
+  cases h₂
+  rfl
 
 end IsaWitness.Std.Grades

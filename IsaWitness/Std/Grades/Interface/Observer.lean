@@ -172,4 +172,12 @@ def lookupImgWord : List (BitVec 64 × BitVec 32) → BitVec 64 → Option (BitV
   | [], _ => none
   | (a, w) :: rest, pc => if a == pc then some w else lookupImgWord rest pc
 
+
+/-! ## MED-V1 Addition: Step Determinism (`StepDet`) -/
+
+/-- Determinism of a single-cycle transition relation (satisfied by
+    `modelCycleStep real`, closing MED-V1 nondeterministic-branch escape). -/
+def StepDet (step : StepRel) : Prop :=
+  ∀ s t u : State, step s t → step s u → t = u
+
 end IsaWitness.Std.Grades

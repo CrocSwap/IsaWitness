@@ -18,7 +18,10 @@ public import IsaWitness.Std.Grades.Witnesses.AllGrades
 # Export Root for `IsaWitness.Std.Grades` (D1634/D1640, Deliverables 1 & 2)
 
 ## Canonical V4 Grade Contracts (HIGH-E..P, MED-3..14, LOW-3..10)
-ONLY the pinned **V5** contracts (`CT0V5`, `CT1V5`, `CT2_R0_V5`..`CT2_R4_V5`,
+ONLY **`TypedClaimCard` / `ClaimCardV5.Holds*`** (fixing `step := modelCycleStep real`,
+proved deterministic by `modelCycleStep_det` per MED-V1) is a valid release claim;
+bare `CT*_V5` definitions are internal building blocks (or require `CT0V5Det`).
+Canonical V5 contracts (`CT0V5Det`, `CT0V5`, `CT1V5`, `CT2_R0_V5`..`CT2_R4_V5`,
 `CT_S0_V5`, `FR0_V5`..`FR2_V5`, instantiated via typed `ClaimCardV5`) count for
 a release security/fault grade (`∀-liveness` to `RunToReturn`, closing HIGH-Q
 and MED-T/U; gate MUST print ABI `pub`/`pubMem`/`pol`/`outRegions`/`outLocs`/

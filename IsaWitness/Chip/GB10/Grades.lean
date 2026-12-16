@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.Grades.Interface.Config
+public import IsaWitness.Std.Grades.Interface.ClaimCard
 public import IsaWitness.Chip.GB10.MemModel
 
 /-!
@@ -57,6 +58,13 @@ theorem gb10GradeConfig_admissible : GradeConfig.Admissible gb10GradeConfig :=
 
 theorem gb10MixedGradeConfig_admissible : GradeConfig.Admissible gb10MixedGradeConfig :=
   ⟨fun _ => rfl, gb10MixedVariant_admissible⟩
+
+
+/-- **MED-V2**: L2 GB10-bound release claim card pinning `chipCfg := gb10GradeConfig`
+    inside Lean's type system (no hand-built `cfg` possible). -/
+abbrev GB10ClaimCard (specRel : (IsaWitness.Std.State → IsaWitness.Std.State) → Prop)
+    (sig : AbiSignature) :=
+  TypedClaimCard gb10GradeConfig specRel sig
 
 end
 end IsaWitness.Chip.GB10.Grades
