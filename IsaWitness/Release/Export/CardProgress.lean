@@ -15,7 +15,9 @@ The cycle's interrupt request does not decide anything: `cycleDraws` forces its 
 true. `TakePendingInterrupts` decides from the state, and `QuietPend` is the condition there: no
 physical GIC interrupt pending (`__GIC_Pending = none`; the model's physical FIQ and SError lines
 are constant `false`), and no virtual interrupt routed to EL0's regime (`HCR_EL2.TGE = 1`, or
-`AMO = IMO = FMO = 0`).
+`AMO = IMO = FMO = 0`). The model has no FIQ or SError sources (`FIQPending` and
+`IsPhysicalSErrorPending` are `false`). Real FIQ and SError arrivals on the chip are the ¬Quiet
+branch of the environment (J5'/J6, and Doug's firmware item).
 
 `QuietPend` at the card's start and `QuietPendKept` are named OPEN environment hypotheses (boss,
 D2): an interrupt can become pending between cycles. The other branch (an interrupt is pending and
@@ -62,6 +64,12 @@ theorem quiet_cycleTakePending {s : State} (user : Debug.UserCtx s)
       Exception.Drive.Same s s1 := by
   obtain ⟨s1, h, same⟩ := takePending_quiet s _ user noNmi hq
   exact ⟨_, s1, IsaWitness.ModelIface.Step.TwoRun.cycleDraws_run s, h, same⟩
+
+/-- `FEAT_NMI = false` for D2b comes from the cycle's interrupt-entry configuration (`intCfg` of
+`S3HypFullG`). -/
+theorem noNmi_of_intCfg {r : Regs} (h : CycleInterruptEntryConfig r) :
+    featureAt r .FEAT_NMI = false :=
+  h.2.1
 
 open IsaWitness.Release.L6.L3A.W11 in
 /-- Non-vacuity: W11's start is quiet. -/
