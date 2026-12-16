@@ -5,7 +5,7 @@ public section
 /-!
 # B3: the observed run is a Sail run (`UserCycleSCRun`, derived)
 
-The hardware's ISA fidelity is a deployment premise (PREMISE PENDING DOUG; a named hypothesis of
+The hardware's ISA fidelity is a deployment premise (named premise, Doug D1684; a hypothesis of
 the theorems below, no axiom), stated in observable form (reviewer-2): `HwISA p x s0 m'` says the
 hardware ran the Sail program `p` from its initial architectural state `s0` (registers etc.) with
 SOME memory `m'`, the run logging `x.log`, its explicit read bytes (replayed from `m'`) being the
@@ -56,7 +56,7 @@ present in both, and other reads (instruction fetches, unclassified kinds) read 
         else ∀ i, i < n → m1.get? (pa + i) = m2.get? (pa + i)
       | _ => True) ∧ Side cls (applyEvent m1 e) (applyEvent m2 e) es
 
-/-- **HwISA** (deployment premise, pending Doug): the hardware ran `p` from its initial state `s0`
+/-- **HwISA** (deployment premise, Doug D1684): the hardware ran `p` from its initial state `s0`
 with memory `m'`, logging `x.log`, its explicit read bytes being the observations, and its other
 reads agreeing with `x.mem` (`Side`; scope in the module doc). -/
 @[expose] def HwISA {α : Type} (p : M α) (x : HwTrace) (s0 : St) (m' : Mem) : Prop :=

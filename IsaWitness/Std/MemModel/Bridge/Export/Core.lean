@@ -31,7 +31,7 @@ theorem topLevel_memReify {real : Type} [Sail.SailReal real] (x : Unit) :
     MemReify (ArmFull.Functions.__TopLevel (real := real) x) :=
   (topLevel_readLogged (real := real) x).1
 
-/-- **B3c for one cycle.** Under the deployment premise `HwISA` (pending Doug: the hardware ran the
+/-- **B3c for one cycle.** Under the deployment premise `HwISA` (Doug D1684: the hardware ran the
 cycle from its initial state `s0` with some memory `m'` whose explicit reads gave its
 observations), a `Cat.Consistent` execution realizing the hardware run `t` gives
 `UserCycleSCRun`: the sequential Sail cycle from `s0` with `t`'s memory is the hardware's run

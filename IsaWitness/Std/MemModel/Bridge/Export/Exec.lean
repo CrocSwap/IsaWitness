@@ -30,7 +30,7 @@ real memory only if no other agent writes those bytes during the run.
   returns there, `Thread.read_after`). Uses the internal axioms `coRW` and `coWM` of
   `Cat.Consistent` directly.
 * `userCycleSCRun` (`Bridge.ExecRun`; `topLevel_userCycleSCRun` in `Export.Core`): with the
-  deployment premise `HwISA` (PENDING DOUG; a hypothesis, no axiom: the hardware ran the cycle
+  deployment premise `HwISA` (named premise, Doug D1684; a hypothesis, no axiom: the hardware ran
   from its initial state `s0` with some memory whose explicit reads gave its observations, other
   reads agreeing with the trace's memory, `Side`) and `ReadLogged`, the Sail run from `s0` with
   the trace's memory is the hardware's run (result and final state up to the memory replay) and
