@@ -18,7 +18,11 @@ the card's `CodeAt (abiView u)` via `codeAtPC_of_codeAt`), the per-pc cycle-star
   so the word premises are the per-word facts of that word (kernel decides over the card's words).
 
 Register and configuration facts at `u` (`ifetchAcc`, `InScope`, `MemPremises`, PC alignment) and
-the fetch PA bound are hypotheses: S3Rebuild R1 supplies them from the cycle frame.
+the fetch PA bound are hypotheses: S3Rebuild R1 supplies them from the cycle frame. The bound
+`hpa` (fetch PA + 4 < 2^56) is a named OPEN until S3Rebuild R3 lands `okLeaf_pa_lt_oa` (an ok walk
+leaf has `pa < 2^c.oaBits`), which derives it from `c.oaBits < 56`. `CodeAtPC` asks the code bytes
+to be EL0-readable as well as executable: execute-only code pages are out of scope. `_full` asks
+`FEAT_LS64 = false`, a chip feature for the card's ledger (with `FEAT_LSE2`, `FEAT_MTE2`).
 -/
 
 @[expose] public noncomputable section
