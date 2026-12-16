@@ -36,7 +36,8 @@ runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`)
 Decode (b2): `decodeBody_spair_of_form` (the per-form decoder rules at a public `_PC`).
 `SEE` retry `decodeExecute_spair'`; retired-instruction PMU step `retired_spair`.
 Handler: `execHandler_spair` (OPEN `hexc`: `AArch64_UndefinedFault` pairs).
-Body (b3.1): `instructionExecute_spair` from the step pairings (OPEN `SFetchPair`). Not yet: the instantiation and the witness.
+Body (b3.1): `instructionExecute_spair` from the step pairings (OPEN `SFetchPair`).
+Not yet: the instantiation and the witness.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
