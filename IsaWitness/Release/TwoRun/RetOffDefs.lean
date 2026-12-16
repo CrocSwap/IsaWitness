@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Forms.TwoRun.BranchProfile
+public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.ModelIface.Step.Export.TwoRunProfileOff
 public import IsaWitness.Release.TwoRun.CyclePubEnd
-public import IsaWitness.Forms.Branch.Table0
+public import IsaWitness.Forms.Export
 
 /-!
 # `Release.TwoRun.RetOffDefs`: RET's two-run rule with profiling off (lane M3, D1960/D1967)

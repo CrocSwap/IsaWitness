@@ -5,9 +5,6 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.SpeQueryAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpeBranch
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.Brbe
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Config
 
 /-!
 # `ModelIface.Step.TwoRun.ProfileOff`: the branch profiling calls under `ProfOffR` (lane M3)
@@ -34,6 +31,8 @@ namespace IsaWitness.ModelIface.Step.TwoRun.ProfileOff
 set_option autoImplicit false
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [bp : IsaWitness.ModelIface.Arch.BranchProfOff.Facts]
 set_option linter.unusedSectionVars false
 
 theorem speOffR_of_answers {s0 : State}
@@ -94,82 +93,29 @@ theorem spe_rs {X X' : State} (h : SpeOffR X.regs) (h' : SpeOffR X'.regs)
   rw [e, e']
   exact ⟨hc, ho⟩
 
-set_option maxHeartbeats 2000000 in
 theorem speBranch_occ {s s' t t' : State} (h : SpeOffR s.regs) (h' : SpeOffR s'.regs)
     (hag : Agree speReads s.regs s'.regs)
     (hpm : Register.PMSIDR_EL1.get s.regs = Register.PMSIDR_EL1.get s'.regs)
     (hcs : s.choiceState = s'.choiceState) (hocc : s.choiceOcc = s'.choiceOcc)
     (tg : BitVec 64) (bt : BranchType) (c tk : Bool)
     (e : SPEBranch tg bt c tk s = .ok () t) (e' : SPEBranch tg bt c tk s' = .ok () t') :
-    t.choiceState = t'.choiceState ∧ t.choiceOcc = t'.choiceOcc := by
-  rw [IsaWitness.Std.Debug.Off.speBranch_spec s (h s (agreeL_refl _ _))] at e
-  rw [IsaWitness.Std.Debug.Off.speBranch_spec s' (h' s' (agreeL_refl _ _))] at e'
-  injection e with _ e
-  injection e' with _ e'
-  subst e e'
-  cases tk
-  · simp only [Bool.false_eq_true, ↓reduceDIte]
-    exact spe_rs h h' hag hcs (by rw [hocc])
-  · have hpm' : s.regs.bank_BitVec_64 .PMSIDR_EL1 = s'.regs.bank_BitVec_64 .PMSIDR_EL1 := hpm
-    simp only [↓reduceDIte, ← hpm']
-    split
-    · obtain ⟨hc1, ho1⟩ := spe_rs (X := bumpState 594 (bumpState 593 s))
-        (X' := bumpState 594 (bumpState 593 s')) h h' hag hcs (by simp only [bumpState, hocc])
-      exact spe_rs h h' hag (by dsimp only; exact hc1) (by dsimp only; exact ho1)
-    · exact spe_rs h h' hag hcs (by rw [hocc])
+    t.choiceState = t'.choiceState ∧ t.choiceOcc = t'.choiceOcc :=
+  bp.speBranch_occ s s' t t' (h s (agreeL_refl _ _)) (h' s' (agreeL_refl _ _)) hpm
+    (fun X X' hr hr' hc ho => spe_pair (X := X) (X' := X') (by rw [hr]; exact h)
+      (by rw [hr']; exact h') (by rw [hr, hr']; exact hag) hc ho) hcs hocc tg bt c tk e e'
 
+theorem speBranch_quietR (s : State) (h : SpeOffR s.regs) (tg : BitVec 64) (bt : BranchType)
+    (c tk : Bool) : Debug.Quiet (SPEBranch tg bt c tk) s () :=
+  bp.speBranch_quiet s (h s (agreeL_refl _ _)) tg bt c tk
 
-open IsaWitness.Std.Kit.Closure.CS in
-set_option maxHeartbeats 2000000 in
-theorem speBranch_quietR [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : State)
-    (h : SpeOffR s.regs) (tg : BitVec 64) (bt : BranchType) (c tk : Bool) :
-    Debug.Quiet (SPEBranch tg bt c tk) s () := by
-  have hr := IsaWitness.Std.Debug.Off.speBranch_spec s (h s (agreeL_refl _ _)) tg bt c tk
-  off_quiet hr keep CsAuto.ArmFull.Functions.SPEBranch tg bt c tk
+theorem brbeBranch_run (s : State) (h : BrbeOffR s.regs) (bt : BranchType) (c : Bool)
+    (tg : BitVec 64) : BRBEBranch bt c tg s =
+      .ok () { brbeState s with regs := Register.__last_branch_valid.set false s.regs } :=
+  bp.brbeBranch_run s h bt c tg
 
-private theorem elUsing_noAA32_run' [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    (s : State) (el : BitVec 2) (h32 : haveAArch32EL s.regs el = false) :
-    ELUsingAArch32 el s =
-      .ok false (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)) := by
-  have hr := isSecureBelowEL3_regs s
-  unfold ELUsingAArch32 ELStateUsingAArch32
-  simp [bind, EStateM.bind, isSecureBelowEL3_run, occLabel_run, PreSail.undefined_bool_at,
-    PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure,
-    elK_run, elK, bump_regs, hr, h32, ArmFull.assert, PreSail.assert]
-
-theorem branchRecordAllowed_run [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : State)
-    (h : BrbeOffR s.regs) :
-    BranchRecordAllowed s.regs.PSTATE.EL s = .ok false (brbeState s) := by
-  obtain ⟨h0, h32, h3, hoff⟩ := h
-  rw [h0]
-  have hrun := elUsing_noAA32_run' s EL0 (by simpa [haveAArch32EL] using h32)
-  have hb : (isSecureBelowEL3 s).2 = bumpState 490 s := by simp [isSecureBelowEL3, h3]
-  rw [hb] at hrun
-  have hne : (EL0 == EL3) = false := by decide
-  have hDisable : _get_MDCR_EL3_Type_SBRBE (s.regs.bank_BitVec_64 .MDCR_EL3) = 0#2 := hoff
-  unfold BranchRecordAllowed
-  simp [bind, EStateM.bind, hrun, PreSail.readReg_apply, haveEL_run, bump_regs, hne,
-    h3, hDisable, pure, EStateM.pure, IsaWitness.Std.sail_ite_apply, brbeState]
-
-
-theorem brbeBranch_run [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : State)
-    (h : BrbeOffR s.regs) (bt : BranchType) (c : Bool) (tg : BitVec 64) :
-    BRBEBranch bt c tg s =
-      .ok () { brbeState s with regs := Register.__last_branch_valid.set false s.regs } := by
-  have hrun := branchRecordAllowed_run s h
-  obtain ⟨h0, h32, h3, hoff⟩ := h
-  obtain ⟨u, e, hu, -, -, -, hb⟩ := IsaWitness.Std.Debug.Off.brbe_spec s
-    (IsaWitness.Std.Debug.branchRecordAllowed_el0 s h0 h32 h3 hoff) bt c tg
-  rw [hrun] at hb
-  cases hb
-  exact e
-
-theorem brbeBranch_quietR [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : State)
-    (h : BrbeOffR s.regs) (bt : BranchType) (c : Bool) (tg : BitVec 64) :
-    Debug.Quiet (BRBEBranch bt c tg) s () := by
-  refine ⟨_, brbeBranch_run s h bt c tg, rfl, rfl, rfl, rfl, ?_⟩
-  footprint_frame
-
+theorem brbeBranch_quietR (s : State) (h : BrbeOffR s.regs) (bt : BranchType) (c : Bool)
+    (tg : BitVec 64) : Debug.Quiet (BRBEBranch bt c tg) s () :=
+  bp.brbeBranch_quiet s h bt c tg
 
 theorem speOffR_agree {r r' : Regs} (h : SpeOffR r) (hag : Agree speReads r r') : SpeOffR r' :=
   fun s hs => h s (agreeL_trans hag hs)

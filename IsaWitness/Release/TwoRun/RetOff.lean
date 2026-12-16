@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.RetOffDefs
-public import IsaWitness.Forms.Kit.Writes.Table
+public import IsaWitness.ModelIface.Arch.Export.BranchProfOff
+public import IsaWitness.Forms.Export
 public import IsaWitness.Release.TwoRun.CycleDecRet
 public import IsaWitness.Release.TwoRun.CyclePubEnd
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
