@@ -42,45 +42,32 @@ def WalkScopedE {ε α : Type} (scope : IsaWitness.Std.State → Prop) (m : Sail
   WalkCongrOn scope (ExceptT.run m) ∧ KeepsScope scope (ExceptT.run m)
 
 theorem congrToOn {α : Type} {scope : IsaWitness.Std.State → Prop} {m : SailM α}
-    (h : WalkCongr m) : WalkCongrOn scope m :=
-  ⟨fun s1 s2 t1 a _ hs hr => h.run s1 s2 t1 a trivial hs hr⟩
+    (h : WalkCongr m) : WalkCongrOn scope m := congrToScoped h
 
 theorem walkCongrOn_congr {α : Type} {scope : IsaWitness.Std.State → Prop}
     {m n : SailM α}
     (htransfer : ∀ s1 s2, WalkRegsEq s1.regs s2.regs → scope s1 → scope s2)
     (heq : ∀ s, scope s → m s = n s)
     (hn : WalkCongrOn scope n) : WalkCongrOn scope m := by
-  refine ⟨fun s1 s2 t1 a hsc hs hr => ?_⟩
-  have hsc2 := htransfer s1 s2 hs.1 hsc
-  rw [heq s1 hsc] at hr
-  rcases hn.run s1 s2 t1 a hsc hs hr with ⟨t2, hr2, hsame⟩
-  rw [← heq s2 hsc2] at hr2
-  exact ⟨t2, hr2, hsame⟩
+  refine ⟨fun s1 t1 a hsc hr => ?_, fun pub s1 s2 t1 a hsc hs hr hreads => ?_⟩
+  · rw [heq s1 hsc] at hr; exact hn.appends s1 t1 a hsc hr
+  · have hsc2 := htransfer s1 s2 hs.regs hsc
+    rw [heq s1 hsc] at hr
+    rcases hn.run pub s1 s2 t1 a hsc hs hr hreads with ⟨t2, hr2, hsame⟩
+    rw [← heq s2 hsc2] at hr2
+    exact ⟨t2, hr2, hsame⟩
 
 theorem walkScopedBindE {ε α β : Type} {scope : IsaWitness.Std.State → Prop}
     {m : SailME ε α} {k : α → SailME ε β}
     (hm : WalkScopedE scope m) (hk : ∀ a, WalkScopedE scope (k a)) :
     WalkScopedE scope (m >>= k) := by
+  have heq : ExceptT.run (m >>= k) = (ExceptT.run m >>= ExceptT.bindCont k) := rfl
   constructor
-  · refine ⟨fun s1 s2 t1 r hsc hs hr => ?_⟩
-    change (ExceptT.run m >>= ExceptT.bindCont k) s1 = .ok r t1 at hr
-    simp only [Bind.bind, EStateM.bind] at hr
-    cases h1 : ExceptT.run m s1 with
-    | error e u1 => rw [h1] at hr; cases hr
-    | ok a1 u1 =>
-      rw [h1] at hr
-      rcases hm.1.run s1 s2 u1 a1 hsc hs h1 with ⟨u2, h2, hsame⟩
-      have hscu := hm.2 hsc h1
-      change ∃ t2, (ExceptT.run m >>= ExceptT.bindCont k) s2 = .ok r t2 ∧ SameNonReg t1 t2
-      simp only [Bind.bind, EStateM.bind, h2]
-      cases a1 with
-      | error err =>
-        simp only [ExceptT.bindCont, Pure.pure, EStateM.pure] at hr ⊢
-        cases hr
-        exact ⟨u2, rfl, hsame⟩
-      | ok val =>
-        simp only [ExceptT.bindCont] at hr ⊢
-        exact (hk val).1.run u1 u2 t1 r hscu hsame hr
+  · rw [heq]
+    refine scopedCongrBind hm.1 hm.2 fun r => ?_
+    cases r with
+    | error e => exact congrToOn (congrPure (Except.error e))
+    | ok val => exact (hk val).1
   · intro s t r hsc hr
     change (ExceptT.run m >>= ExceptT.bindCont k) s = .ok r t at hr
     simp only [Bind.bind, EStateM.bind] at hr
@@ -115,15 +102,8 @@ theorem walkScopedMapE {ε α β : Type} {scope : IsaWitness.Std.State → Prop}
     simp only [Functor.map, ExceptT.map, ExceptT.run, ExceptT.mk]
     congr 1; funext r; cases r <;> rfl
   constructor
-  · refine ⟨fun s1 s2 t1 r hsc hs hr => ?_⟩
-    rw [heq] at hr ⊢
-    simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at hr ⊢
-    cases h1 : ExceptT.run m s1 with
-    | error e u1 => rw [h1] at hr; cases hr
-    | ok a1 u1 =>
-      rw [h1] at hr; cases hr
-      rcases hm.1.run s1 s2 t1 a1 hsc hs h1 with ⟨u2, h2, hsame⟩
-      rw [h2]; exact ⟨u2, rfl, hsame⟩
+  · rw [heq]
+    exact scopedCongrBind hm.1 hm.2 (fun r => congrToOn (congrPure (r.map f)))
   · intro s t r hsc hr
     rw [heq] at hr
     simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at hr
@@ -139,15 +119,8 @@ theorem walkScopedLiftE {ε α : Type} {scope : IsaWitness.Std.State → Prop} {
     simp only [ExceptT.run, ExceptT.mk, liftM, monadLift, MonadLift.monadLift, ExceptT.lift,
       Functor.map, EStateM.map, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure]
   constructor
-  · refine ⟨fun s1 s2 t1 r hsc hs hr => ?_⟩
-    rw [heq] at hr ⊢
-    simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at hr ⊢
-    cases h1 : m s1 with
-    | error e u1 => rw [h1] at hr; cases hr
-    | ok a1 u1 =>
-      rw [h1] at hr; cases hr
-      rcases hm.run s1 s2 t1 a1 hsc hs h1 with ⟨u2, h2, hsame⟩
-      rw [h2]; exact ⟨u2, rfl, hsame⟩
+  · rw [heq]
+    exact scopedCongrBind hm hk (fun a => congrToOn (congrPure (Except.ok a)))
   · intro s t r hsc hr
     rw [heq] at hr
     simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at hr
@@ -197,24 +170,13 @@ theorem walkScopedTlbOffE {ε α : Type} (yes no : SailME ε α) (h : WalkScoped
 theorem walkScopedRunE {α : Type} {scope : IsaWitness.Std.State → Prop} {m : SailME α α}
     (hm : WalkScopedE scope m) : WalkCongrOn scope (ArmFull.SailME.run m) := by
   unfold ArmFull.SailME.run PreSail.PreSailME.run
-  refine ⟨fun s1 s2 t1 a hsc hs hr => ?_⟩
-  simp only [Bind.bind, EStateM.bind] at hr ⊢
-  cases h1 : ExceptT.run m s1 with
-  | error e u1 => rw [h1] at hr; cases hr
-  | ok r1 u1 =>
-    rw [h1] at hr
-    rcases hm.1.run s1 s2 u1 r1 hsc hs h1 with ⟨u2, h2, hsame⟩
-    rw [h2]
-    cases r1 with
-    | ok v =>
-      simp only [Pure.pure, EStateM.pure] at hr ⊢
-      cases hr; exact ⟨u2, rfl, hsame⟩
-    | error err =>
-      cases err with
-      | inl e => simp only [throw] at hr; cases hr
-      | inr v =>
-        simp only [Pure.pure, EStateM.pure] at hr ⊢
-        cases hr; exact ⟨u2, rfl, hsame⟩
+  refine scopedCongrBind hm.1 hm.2 fun r => ?_
+  cases r with
+  | ok v => exact congrToOn (congrPure v)
+  | error err =>
+    cases err with
+    | inl e => exact congrToOn (congrThrow e)
+    | inr v => exact congrToOn (congrPure v)
 
 theorem congrFetchDescriptor (ee : BitVec 1) (wa : AddressDescriptor) (acc : AccessDescriptor)
     (fault : FaultRecord) (n : Nat) (ti : TranslationInfo)

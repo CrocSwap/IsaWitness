@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
+public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -152,44 +153,81 @@ theorem walkRegsEq_userContentOf {r1 r2 : Regs} (h : WalkRegsEq r1 r2) :
       Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4, ite_false, dite_false] using
       (h.b64 reg hreg).symm
 
-/-! ## Single-run register congruence relation & combinators -/
+/-! ## Single-run register + `pubMem` congruence relation & combinators -/
+
+/-- Two states agree on `WalkRegsEq`, non-memory non-register fields (`choiceState`, `choiceOcc`,
+`tags`, `cycleCount`, `sailOutput`, `events`), and all memory bytes in `pubMem`. -/
+structure SamePub (pubMem : Nat → Prop) (s1 s2 : State) : Prop where
+  regs : WalkRegsEq s1.regs s2.regs
+  choiceState : s1.choiceState = s2.choiceState
+  choiceOcc : s1.choiceOcc = s2.choiceOcc
+  tags : s1.tags = s2.tags
+  cycleCount : s1.cycleCount = s2.cycleCount
+  sailOutput : s1.sailOutput = s2.sailOutput
+  events : s1.events = s2.events
+  mem : ∀ pa, pubMem pa → s1.mem.get? pa = s2.mem.get? pa
 
 /-- Two states have identical non-register state (`mem`, `events`, `choiceState`, `choiceOcc`,
 `sailOutput`, `cycleCount`) and registers related by `WalkRegsEq`. -/
 def SameNonReg (s1 s2 : State) : Prop :=
   WalkRegsEq s1.regs s2.regs ∧ { s1 with regs := s2.regs } = s2
 
-/-- Single-run register congruence of `m` under state invariant `scope`.
+theorem samePub_of_sameNonReg {pubMem : Nat → Prop} {s1 s2 : State} (h : SameNonReg s1 s2) :
+    SamePub pubMem s1 s2 := by
+  rcases h with ⟨hreg, hrest⟩
+  rw [← hrest]
+  exact ⟨hreg, rfl, rfl, rfl, rfl, rfl, rfl, fun _ _ => rfl⟩
+
+theorem eventDelta_of_append {s t : State} {es : List Event}
+    (h : t.events.toList = s.events.toList ++ es) : eventDelta s t = es := by
+  unfold eventDelta
+  rw [Array.toList_extract, h]
+  have hsz : s.events.size = s.events.toList.length := rfl
+  have htsz : t.events.size = t.events.toList.length := rfl
+  rw [hsz, htsz, h, List.length_append]
+  simp [List.take_length]
+
+theorem eventDelta_split {s u t : State} {es1 es2 : List Event}
+    (h1 : u.events.toList = s.events.toList ++ es1)
+    (h2 : t.events.toList = u.events.toList ++ es2) :
+    eventDelta s t = eventDelta s u ++ eventDelta u t := by
+  have h12 : t.events.toList = s.events.toList ++ (es1 ++ es2) := by
+    rw [h2, h1, List.append_assoc]
+  rw [eventDelta_of_append h12, eventDelta_of_append h1, eventDelta_of_append h2]
+
+/-- Single-run register + `pubMem` congruence of `m` under state invariant `scope`.
 Wrapped as a `structure` (not a bare Pi-type) so `intro` in `walk_congr_step` never unfolds it. -/
 structure WalkCongrOn (scope : State → Prop) {α : Type} (m : SailM α) : Prop where
-  run : ∀ (s1 s2 t1 : State) (a : α),
-    scope s1 → SameNonReg s1 s2 → m s1 = .ok a t1 →
-    ∃ t2, m s2 = .ok a t2 ∧ SameNonReg t1 t2
+  appends : ∀ (s1 t1 : State) (a : α), scope s1 → m s1 = .ok a t1 →
+    ∃ es, t1.events.toList = s1.events.toList ++ es
+  run : ∀ (pubMem : Nat → Prop) (s1 s2 t1 : State) (a : α),
+    scope s1 → SamePub pubMem s1 s2 → m s1 = .ok a t1 →
+    (∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, pubMem pa) →
+    ∃ t2, m s2 = .ok a t2 ∧ SamePub pubMem t1 t2
 
-/-- Unscoped single-run register congruence. -/
+/-- Unscoped single-run register + `pubMem` congruence. -/
 def WalkCongr {α : Type} (m : SailM α) : Prop :=
   WalkCongrOn (fun _ => True) m
 
-/-- Early-return (`SailME`) single-run register congruence. -/
+/-- Early-return (`SailME`) single-run congruence. -/
 def WalkCongrE {ε α : Type} (m : SailME ε α) : Prop :=
   WalkCongr (ExceptT.run m)
 
-/-- Scoped early-return (`SailME`) single-run register congruence. -/
+/-- Scoped early-return (`SailME`) single-run congruence. -/
 def ScopedCongrE (scope : State → Prop) {ε α : Type} (m : SailME ε α) : Prop :=
   WalkCongrOn scope (ExceptT.run m)
 
 theorem congrToScoped {scope : State → Prop} {α : Type} {m : SailM α}
     (h : WalkCongr m) : WalkCongrOn scope m :=
-  ⟨fun s1 s2 t1 a _ hs hr => h.run s1 s2 t1 a trivial hs hr⟩
+  ⟨fun s1 t1 a _ hr => h.appends s1 t1 a trivial hr,
+   fun pub s1 s2 t1 a _ hs hr hreads => h.run pub s1 s2 t1 a trivial hs hr hreads⟩
 
-theorem congrPure {α : Type} (a : α) : WalkCongr (pure a : SailM α) := by
-  refine ⟨fun s1 s2 t1 v _ hs hr => ?_⟩
-  cases hr
-  exact ⟨s2, rfl, hs⟩
+theorem congrPure {α : Type} (a : α) : WalkCongr (pure a : SailM α) :=
+  ⟨fun s1 _ _ _ hr => by cases hr; exact ⟨[], by simp⟩,
+   fun _ _ s2 _ _ _ hs hr _ => by cases hr; exact ⟨s2, rfl, hs⟩⟩
 
-theorem congrThrow {α : Type} (e : Sail.Error exception) : WalkCongr (throw e : SailM α) := by
-  refine ⟨fun _ _ _ _ _ _ hr => ?_⟩
-  cases hr
+theorem congrThrow {α : Type} (e : Sail.Error exception) : WalkCongr (throw e : SailM α) :=
+  ⟨(fun _ _ _ _ hr => by cases hr), (fun _ _ _ _ _ _ _ hr _ => by cases hr)⟩
 
 theorem congrAssert (test : Bool) (msg : String) :
     WalkCongr (ArmFull.assert test msg : SailM Unit) := by
@@ -199,54 +237,86 @@ theorem congrAssert (test : Bool) (msg : String) :
 
 theorem congrBind {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : WalkCongr m) (hk : ∀ a, WalkCongr (k a)) : WalkCongr (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b _ hs hr => ?_⟩
-  obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a trivial hs h1
-  obtain ⟨t2, ht2, hst⟩ := (hk a).run u1 u2 t1 b trivial hsu h2
-  refine ⟨t2, ?_, hst⟩
-  simp only [Bind.bind, EStateM.bind, hu2, ht2]
+  refine ⟨fun s1 t1 b _ hr => ?_, fun pub s1 s2 t1 b _ hs hr hreads => ?_⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a trivial h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b trivial h2
+    exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a trivial h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b trivial h2
+    have hsp := eventDelta_split he1 he2
+    have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+    have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+    obtain ⟨u2, hu2, hsu⟩ := hm.run pub s1 s2 u1 a trivial hs h1 hr1
+    obtain ⟨t2, ht2, hst⟩ := (hk a).run pub u1 u2 t1 b trivial hsu h2 hr2
+    exact ⟨t2, by simp only [Bind.bind, EStateM.bind, hu2, ht2], hst⟩
 
 theorem congrBindWhen {α β : Type} {m : SailM α} {k : α → SailM β} {reachable : α → Prop}
     (proj : ∀ {s t : State} {a : α}, m s = .ok a t → reachable a)
     (hm : WalkCongr m) (hk : ∀ a, reachable a → WalkCongr (k a)) : WalkCongr (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b _ hs hr => ?_⟩
-  obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a trivial hs h1
-  obtain ⟨t2, ht2, hst⟩ := (hk a (proj h1)).run u1 u2 t1 b trivial hsu h2
-  refine ⟨t2, ?_, hst⟩
-  simp only [Bind.bind, EStateM.bind, hu2, ht2]
+  refine ⟨fun s1 t1 b _ hr => ?_, fun pub s1 s2 t1 b _ hs hr hreads => ?_⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a trivial h1
+    obtain ⟨es2, he2⟩ := (hk a (proj h1)).appends u1 t1 b trivial h2
+    exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a trivial h1
+    obtain ⟨es2, he2⟩ := (hk a (proj h1)).appends u1 t1 b trivial h2
+    have hsp := eventDelta_split he1 he2
+    have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+    have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+    obtain ⟨u2, hu2, hsu⟩ := hm.run pub s1 s2 u1 a trivial hs h1 hr1
+    obtain ⟨t2, ht2, hst⟩ := (hk a (proj h1)).run pub u1 u2 t1 b trivial hsu h2 hr2
+    exact ⟨t2, by simp only [Bind.bind, EStateM.bind, hu2, ht2], hst⟩
 
 theorem scopedCongrBind {scope : State → Prop} {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : WalkCongrOn scope m) (hkeep : KeepsScope scope m) (hk : ∀ a, WalkCongrOn scope (k a)) :
     WalkCongrOn scope (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b hsc hs hr => ?_⟩
-  obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a hsc hs h1
-  obtain ⟨t2, ht2, hst⟩ := (hk a).run u1 u2 t1 b (hkeep hsc h1) hsu h2
-  refine ⟨t2, ?_, hst⟩
-  simp only [Bind.bind, EStateM.bind, hu2, ht2]
+  refine ⟨fun s1 t1 b hsc hr => ?_, fun pub s1 s2 t1 b hsc hs hr hreads => ?_⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hsc h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b (hkeep hsc h1) h2
+    exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hsc h1
+    obtain ⟨es2, he2⟩ := (hk a).appends u1 t1 b (hkeep hsc h1) h2
+    have hsp := eventDelta_split he1 he2
+    have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+    have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+    obtain ⟨u2, hu2, hsu⟩ := hm.run pub s1 s2 u1 a hsc hs h1 hr1
+    obtain ⟨t2, ht2, hst⟩ := (hk a).run pub u1 u2 t1 b (hkeep hsc h1) hsu h2 hr2
+    exact ⟨t2, by simp only [Bind.bind, EStateM.bind, hu2, ht2], hst⟩
 
 theorem scopedCongrBindWhen {scope : State → Prop} {α β : Type} {m : SailM α} {k : α → SailM β}
     {reachable : α → Prop}
     (proj : ∀ {s t : State} {a : α}, scope s → m s = .ok a t → reachable a ∧ scope t)
     (hm : WalkCongrOn scope m) (hk : ∀ a, reachable a → WalkCongrOn scope (k a)) :
     WalkCongrOn scope (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b hsc hs hr => ?_⟩
-  obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
-  obtain ⟨hreach, hsc'⟩ := proj hsc h1
-  obtain ⟨u2, hu2, hsu⟩ := hm.run s1 s2 u1 a hsc hs h1
-  obtain ⟨t2, ht2, hst⟩ := (hk a hreach).run u1 u2 t1 b hsc' hsu h2
-  refine ⟨t2, ?_, hst⟩
-  simp only [Bind.bind, EStateM.bind, hu2, ht2]
-
-theorem scopedCongrEq {scope : State → Prop} {α : Type} {m n : SailM α}
-    (heq : ∀ s, scope s → m s = n s)
-    (hscope : ∀ {s1 s2}, scope s1 → SameNonReg s1 s2 → scope s2)
-    (hn : WalkCongrOn scope n) : WalkCongrOn scope m := by
-  refine ⟨fun s1 s2 t1 a hsc hs hr => ?_⟩
-  rw [heq s1 hsc] at hr
-  obtain ⟨t2, ht2, hst⟩ := hn.run s1 s2 t1 a hsc hs hr
-  exact ⟨t2, by rw [heq s2 (hscope hsc hs)]; exact ht2, hst⟩
+  refine ⟨fun s1 t1 b hsc hr => ?_, fun pub s1 s2 t1 b hsc hs hr hreads => ?_⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨hreach, hsc'⟩ := proj hsc h1
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hsc h1
+    obtain ⟨es2, he2⟩ := (hk a hreach).appends u1 t1 b hsc' h2
+    exact ⟨es1 ++ es2, by rw [he2, he1, List.append_assoc]⟩
+  · obtain ⟨a, u1, h1, h2⟩ := bind_success m k hr
+    obtain ⟨hreach, hsc'⟩ := proj hsc h1
+    obtain ⟨es1, he1⟩ := hm.appends s1 u1 a hsc h1
+    obtain ⟨es2, he2⟩ := (hk a hreach).appends u1 t1 b hsc' h2
+    have hsp := eventDelta_split he1 he2
+    have hr1 : ∀ pa ∈ (eventDelta s1 u1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_left _ hpa)
+    have hr2 : ∀ pa ∈ (eventDelta u1 t1).flatMap readBytes, pub pa := fun pa hpa =>
+      hreads pa (by rw [hsp, List.flatMap_append]; exact List.mem_append_right _ hpa)
+    obtain ⟨u2, hu2, hsu⟩ := hm.run pub s1 s2 u1 a hsc hs h1 hr1
+    obtain ⟨t2, ht2, hst⟩ := (hk a hreach).run pub u1 u2 t1 b hsc' hsu h2 hr2
+    exact ⟨t2, by simp only [Bind.bind, EStateM.bind, hu2, ht2], hst⟩
 
 theorem congrPureE {ε α : Type} (v : α) : WalkCongrE (pure v : SailME ε α) :=
   congrPure (Except.ok v)
@@ -317,51 +387,42 @@ theorem congrIteE {ε α : Type} (p : Prop) [Decidable p] {yes no : SailME ε α
   · exact hy ‹_›
   · exact hn ‹_›
 
-/-! ## Non-register primitives (memory, events, oracle) — all trivial under `SameNonReg` -/
-
-theorem congrNonRegStep {α : Type} {action : SailM α}
-    (hstep : ∀ s1 s2, { s1 with regs := s2.regs } = s2 →
-      match action s1 with
-      | .ok a t1 => action s2 = .ok a { t1 with regs := s2.regs } ∧ t1.regs = s1.regs
-      | .error _ _ => True) :
-    WalkCongr action := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  have h1 := hstep s1 s2 hs.2
-  rw [hr] at h1
-  exact ⟨{ t1 with regs := s2.regs }, h1.1, ⟨h1.2.symm ▸ hs.1, rfl⟩⟩
+/-! ## Non-register primitives (memory, events, oracle) under `SamePub` -/
 
 theorem congrLogEvent (event : Event) : WalkCongr (PreSail.logEvent event : SailM Unit) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  rw [PreSail.logEvent_apply] at hr
-  cases hr
-  refine ⟨{ s2 with events := s2.events.push event }, PreSail.logEvent_apply event s2, hreg, ?_⟩
-  rw [← hrest]
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · rw [PreSail.logEvent_apply] at hr; cases hr
+    exact ⟨[event], Array.toList_push⟩
+  · rw [PreSail.logEvent_apply] at hr; cases hr
+    refine ⟨{ s2 with events := s2.events.push event }, PreSail.logEvent_apply event s2,
+      hs.regs, hs.choiceState, hs.choiceOcc, hs.tags, hs.cycleCount, hs.sailOutput,
+      congrArg (·.push event) hs.events, hs.mem⟩
 
 theorem congrChoose (p : Sail.Primitive) : WalkCongr (PreSail.choose p : SailM _) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  cases hr
-  refine ⟨{ s2 with choiceState := oracleChoiceSource.nextState p s2.choiceState }, ?_, hreg, ?_⟩
-  · rw [← hrest]; rfl
-  · rw [← hrest]
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · cases hr; exact ⟨[], by simp⟩
+  · cases hr
+    refine ⟨{ s2 with choiceState := oracleChoiceSource.nextState p s2.choiceState }, ?_,
+      hs.regs, congrArg (oracleChoiceSource.nextState p) hs.choiceState, hs.choiceOcc, hs.tags,
+      hs.cycleCount, hs.sailOutput, hs.events, hs.mem⟩
+    simp only [PreSail.choose, hs.choiceState]; rfl
 
 theorem congrChooseAt (p : Sail.Primitive) (label : ChoiceLabel) :
     WalkCongr (PreSail.chooseAt p label : SailM _) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  cases hr
-  refine ⟨s2, ?_, hreg, hrest⟩
-  rw [← hrest]; rfl
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · cases hr; exact ⟨[], by simp⟩
+  · cases hr
+    refine ⟨s2, ?_, hs⟩
+    simp only [PreSail.chooseAt, hs.choiceState]; rfl
 
 theorem congrOccLabel (site : Nat) : WalkCongr (PreSail.occLabel site : SailM _) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  cases hr
-  refine ⟨{ s2 with choiceOcc := s2.choiceOcc.insert site (s2.choiceOcc.getD site 0 + 1) },
-    ?_, hreg, ?_⟩
-  · rw [← hrest]; rfl
-  · rw [← hrest]
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · cases hr; exact ⟨[], by simp⟩
+  · cases hr
+    refine ⟨{ s2 with choiceOcc := s2.choiceOcc.insert site (s2.choiceOcc.getD site 0 + 1) }, ?_,
+      hs.regs, hs.choiceState, by rw [hs.choiceOcc], hs.tags, hs.cycleCount, hs.sailOutput,
+      hs.events, hs.mem⟩
+    simp only [PreSail.occLabel, hs.choiceOcc]; rfl
 
 theorem congrPick {α : Type} (label : ChoiceLabel) (choices : List α) :
     WalkCongr (PreSail.internal_pick_at label choices : SailM α) := by
@@ -377,43 +438,93 @@ theorem congrRange (label : ChoiceLabel) (low high : Int) :
   · refine congrBind (congrChooseAt (.fin (high - low).toNat) label) (fun _ => congrPure _)
   · exact congrThrow .Unreachable
 
-private theorem congrReadByte (addr : Nat) :
-    WalkCongr (PreSail.readByte addr : SailM (BitVec 8)) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  rw [← hrest]
+private theorem readByte_congr {addr : Nat} {s1 s2 t1 : State} {b : BitVec 8}
+    (hmem : s1.mem.get? addr = s2.mem.get? addr)
+    (hr : (PreSail.readByte addr : SailM (BitVec 8)) s1 = .ok b t1) :
+    (PreSail.readByte addr : SailM (BitVec 8)) s2 = .ok b s2 ∧ t1 = s1 := by
   simp only [PreSail.readByte, get, getThe, MonadStateOf.get, EStateM.get, Bind.bind,
     EStateM.bind] at hr ⊢
+  rw [← hmem]
   cases hm : s1.mem.get? addr with
   | none => simp only [hm, throw] at hr; cases hr
-  | some b => simp only [hm, Pure.pure, EStateM.pure] at hr ⊢; cases hr; exact ⟨_, rfl, hreg, rfl⟩
+  | some v => simp only [hm, Pure.pure, EStateM.pure] at hr ⊢; cases hr; exact ⟨rfl, rfl⟩
 
-private theorem congrReadBytes : ∀ (n addr : Nat),
-    WalkCongr (PreSail.readBytes n addr : SailM (BitVec (8 * n) × Option Bool))
-  | 0, _ => congrPure (0#0, none)
-  | 1, addr => by
-    unfold PreSail.readBytes
-    exact congrBind (congrReadByte addr) fun _ => congrPure _
-  | n + 2, addr => by
-    unfold PreSail.readBytes
-    refine congrBind (congrReadByte addr) fun _ => ?_
-    exact congrBind (congrReadBytes (n + 1) (addr + 1)) fun _ => congrPure _
+private theorem readBytes_congr : ∀ (n addr : Nat) {s1 s2 t1 : State}
+    {r : BitVec (8 * n) × Option Bool},
+    (∀ i < n, s1.mem.get? (addr + i) = s2.mem.get? (addr + i)) →
+    (PreSail.readBytes n addr : SailM (BitVec (8 * n) × Option Bool)) s1 = .ok r t1 →
+    (PreSail.readBytes n addr : SailM (BitVec (8 * n) × Option Bool)) s2 = .ok r s2 ∧ t1 = s1
+  | 0, _, _, _, _, _, _, hr => by cases hr; exact ⟨rfl, rfl⟩
+  | 1, addr, s1, s2, t1, r, hmem, hr => by
+    unfold PreSail.readBytes at hr ⊢
+    obtain ⟨b, u1, hb, hp⟩ := bind_success _ _ hr
+    obtain ⟨hb2, hu1⟩ := readByte_congr (by simpa using hmem 0 (by omega)) hb
+    subst hu1
+    cases hp
+    exact ⟨by simp only [Bind.bind, EStateM.bind, hb2, Pure.pure, EStateM.pure], rfl⟩
+  | n + 2, addr, s1, s2, t1, r, hmem, hr => by
+    unfold PreSail.readBytes at hr ⊢
+    obtain ⟨b, u1, hb, hr1⟩ := bind_success _ _ hr
+    obtain ⟨hb2, hu1⟩ := readByte_congr (by simpa using hmem 0 (by omega)) hb
+    subst hu1
+    obtain ⟨rest, u2, hrest, hp⟩ := bind_success _ _ hr1
+    have hmem' : ∀ i < n + 1, u1.mem.get? (addr + 1 + i) = s2.mem.get? (addr + 1 + i) :=
+      fun i hi => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using hmem (i + 1) (by omega)
+    obtain ⟨hrest2, hu2⟩ := readBytes_congr (n + 1) (addr + 1) hmem' hrest
+    subst hu2
+    cases hp
+    exact ⟨by simp only [Bind.bind, EStateM.bind, hb2, hrest2, Pure.pure, EStateM.pure], rfl⟩
 
 theorem congrMemRead {n : Nat}
     (req : Mem_read_request n 64 (BitVec 56) (Option TranslationInfo) ArmFull.arm_acc_type) :
     WalkCongr (PreSail.sail_mem_read req : SailM _) := by
-  unfold PreSail.sail_mem_read
-  refine congrBind (congrLogEvent _) fun _ => ?_
-  refine congrBind (congrReadBytes n req.pa.toNat) fun _ => congrPure _
+  let ev : Event := .memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr hreads => ?_⟩
+  · unfold PreSail.sail_mem_read at hr
+    obtain ⟨_, u1, hlog, hr1⟩ := bind_success _ _ hr
+    rw [PreSail.logEvent_apply] at hlog; cases hlog
+    obtain ⟨val, u2, hrb, hp⟩ := bind_success _ _ hr1
+    obtain ⟨_, hu2⟩ := readBytes_congr n req.pa.toNat (fun _ _ => rfl) hrb
+    subst hu2; cases hp
+    exact ⟨[ev], Array.toList_push⟩
+  · unfold PreSail.sail_mem_read at hr ⊢
+    obtain ⟨_, u1, hlog, hr1⟩ := bind_success _ _ hr
+    rw [PreSail.logEvent_apply] at hlog; cases hlog
+    obtain ⟨val, u2, hrb, hp⟩ := bind_success _ _ hr1
+    obtain ⟨_, hu2⟩ := readBytes_congr n req.pa.toNat (fun _ _ => rfl) hrb
+    subst hu2; cases hp
+    have hdelta : eventDelta s1 { s1 with events := s1.events.push ev } = [ev] :=
+      eventDelta_of_append Array.toList_push
+    have hmem : ∀ i < n, s1.mem.get? (req.pa.toNat + i) = s2.mem.get? (req.pa.toNat + i) := by
+      intro i hi
+      apply hs.mem
+      apply hreads
+      rw [hdelta]
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, ev, readBytes,
+        List.mem_range']
+      exact ⟨i, hi, by omega⟩
+    obtain ⟨hrb2, _⟩ := readBytes_congr n req.pa.toNat
+      (s1 := { s1 with events := s1.events.push ev })
+      (s2 := { s2 with events := s2.events.push ev }) hmem hrb
+    refine ⟨{ s2 with events := s2.events.push ev }, ?_,
+      hs.regs, hs.choiceState, hs.choiceOcc, hs.tags, hs.cycleCount, hs.sailOutput,
+      congrArg (·.push ev) hs.events, hs.mem⟩
+    simp only [Bind.bind, EStateM.bind, PreSail.logEvent_apply, Pure.pure, EStateM.pure]
+    dsimp only [ev] at hrb2 ⊢; rw [hrb2]
 
 private theorem congrWriteByte (addr : Nat) (b : BitVec 8) :
     WalkCongr (PreSail.writeByte addr b : SailM Unit) := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rcases hs with ⟨hreg, hrest⟩
-  rw [← hrest]
-  simp only [PreSail.writeByte, modify] at hr ⊢
-  cases hr
-  exact ⟨_, rfl, hreg, rfl⟩
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · simp only [PreSail.writeByte, modify] at hr; cases hr; exact ⟨[], by simp⟩
+  · simp only [PreSail.writeByte, modify] at hr ⊢; cases hr
+    refine ⟨{ s2 with mem := s2.mem.insert addr b }, rfl,
+      hs.regs, hs.choiceState, hs.choiceOcc, hs.tags, hs.cycleCount, hs.sailOutput,
+      hs.events, fun pa hpa => ?_⟩
+    by_cases h : addr = pa
+    · subst h; simp
+    · simp only [Std.ExtHashMap.get?_eq_getElem?, Std.ExtHashMap.getElem?_insert,
+        beq_iff_eq, h, ↓reduceIte]
+      exact hs.mem pa hpa
 
 private theorem congrListForM {α : Type} (xs : List α) (f : α → SailM Unit)
     (hf : ∀ x ∈ xs, WalkCongr (f x)) : WalkCongr (xs.forM f) := by
@@ -443,13 +554,12 @@ theorem congrRegStep {α : Type} {action : SailM α} {result : Regs → α} {ste
     (hrun : ∀ s, action s = .ok (result s.regs) { s with regs := step s.regs })
     (hrel : ∀ {r1 r2}, WalkRegsEq r1 r2 → result r1 = result r2 ∧ WalkRegsEq (step r1) (step r2)) :
     WalkCongr action := by
-  refine ⟨fun s1 s2 t1 a _ hs hr => ?_⟩
-  rw [hrun] at hr
-  cases hr
-  have eq := hrel hs.1
-  rcases hs with ⟨hreg, hrest⟩
-  refine ⟨{ s2 with regs := step s2.regs }, by rw [hrun, eq.1], eq.2, ?_⟩
-  rw [← hrest]
+  refine ⟨fun s1 t1 a _ hr => ?_, fun pub s1 s2 t1 a _ hs hr _ => ?_⟩
+  · rw [hrun] at hr; cases hr; exact ⟨[], by simp⟩
+  · rw [hrun] at hr; cases hr
+    have eq := hrel hs.regs
+    exact ⟨{ s2 with regs := step s2.regs }, by rw [hrun, eq.1],
+      eq.2, hs.choiceState, hs.choiceOcc, hs.tags, hs.cycleCount, hs.sailOutput, hs.events, hs.mem⟩
 
 theorem congrRegRead {α : Type} (reg : RegisterRef Regs α)
     (hsame : ∀ {a b}, WalkRegsEq a b → reg.get a = reg.get b) :
