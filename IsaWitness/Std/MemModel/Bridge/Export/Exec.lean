@@ -3,6 +3,7 @@ module
 public import IsaWitness.Std.MemModel.Bridge.ExecWitness
 public import IsaWitness.Std.MemModel.Bridge.ExecRead
 public import IsaWitness.Std.MemModel.Bridge.ExecSC
+public import IsaWitness.Std.MemModel.Bridge.ExecIface
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!
@@ -32,6 +33,11 @@ real memory only if no other agent writes those bytes during the run.
   deployment premise `HwISA` (the hardware ran the cycle from some state whose explicit reads
   gave its observations, other reads agreeing with the trace's memory) and `ReadLogged`, the Sail
   run from the trace's memory logs the trace's log (`UserCycleSCRun`, derived, not assumed).
+
+* C2 interface (`Bridge.ExecIface`, launch-1's `Conformance.HwTrace`): `toIface`;
+  `realizesV2_bridge` (every `RealizesTraceV2` execution of `toIface x` is a bridge realization);
+  `singlePE_obligationV2` (O-B3b V2, for `SailFormat` deployments) and `userSCRun_obligationV2`
+  (O-B3c V2 with `Sequential`: observations = replay values, `obs_eq_replay_seq`).
 
 OPEN (named, oracle form; raised with Doug): "the hardware, answering each read with its
 observation, executes exactly Sail's run". A read's value is not observable in a Sail run, so
