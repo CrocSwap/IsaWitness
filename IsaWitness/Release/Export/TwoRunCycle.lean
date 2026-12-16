@@ -32,6 +32,7 @@ public import IsaWitness.Release.TwoRun.CT0
 public import IsaWitness.Release.TwoRun.CT0V
 public import IsaWitness.Release.TwoRun.CT0VR
 public import IsaWitness.Release.TwoRun.StepUpgrade
+public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -77,6 +78,8 @@ Indexed CT0 (review-ct HIGH-2, MED-1): `CT0ClaimV` (one label per step, fixed le
 Carried pair relation (HIGH-B option B): `StepPairR`, `CT0ClaimVR`, `LockstepVR`, `PairKeeps`,
   `stepPairR_of`, `ct0VR_of_stepPairs`.
 Scope upgrade (O9a): `SLow.upgrade`, `StepPair.upgrade`, `StepPair.weaken`.
+Satisfiable ALU decode rules (A1 fix; `CycleDecAluShift`'s need an empty `sinv`):
+  `decodeExecute_spair_of_srule_R`, `SPairAt.reErr`, `*Shift_decodeExecute_spairR`.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -134,7 +137,10 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   CT0Claim Lockstep ct0_of_stepPair ct0_chain ct0_chain_fetched
   CT0ClaimV LockstepV ct0V_from ct0V_of_stepPairs ct0V_chain
   StepPairR StepKeeps PairKeeps stepPairR_of CT0ClaimVR LockstepVR ct0VR_from ct0VR_of_stepPairs
-  SLow.upgrade StepPair.upgrade StepPair.weaken)
+  SLow.upgrade StepPair.upgrade StepPair.weaken
+  SPairAt.reErr decodeExecute_spair_of_srule_R addShift_decodeExecute_spairR
+  subShift_decodeExecute_spairR andShift_decodeExecute_spairR bicShift_decodeExecute_spairR
+  ornShift_decodeExecute_spairR orrShift_decodeExecute_spairR ubfmShift_decodeExecute_spairR)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
