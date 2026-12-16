@@ -32,14 +32,17 @@ def EndKeep (s u : State) : Prop :=
   (∀ l : Loc, (∀ w ∈ userEndFp, w.overlaps l = false) → Agree [l] s.regs u.regs) ∧
   u.regs.ShouldAdvanceSS = s.regs.ShouldAdvanceSS ∧ (CycleEndRouting u ↔ CycleEndRouting s)
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem endKeep_refl (s : State) : EndKeep s s :=
   ⟨fun _ _ => agree_refl, rfl, Iff.rfl⟩
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem agree_of_copy {l0 l : Loc} {a b : Regs} (hr : l0.copy a b = a)
     (h : l0.overlaps l = false) : Agree [l] a b :=
   agree_of_restore (fp := [l0]) (by simpa only [Footprint.restore, List.foldl_cons,
     List.foldl_nil] using hr) (fun w hw => by rw [List.mem_singleton.1 hw]; exact h)
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 /-- One write to a `userEndFp` location keeps `EndKeep`. -/
 theorem endKeep_step {s u v : State} {l0 : Loc} (h0 : l0 ∈ userEndFp) (hk : EndKeep s u)
     (hr : l0.copy u.regs v.regs = u.regs) (hss : v.regs.ShouldAdvanceSS = u.regs.ShouldAdvanceSS)
@@ -47,6 +50,7 @@ theorem endKeep_step {s u v : State} {l0 : Loc} (h0 : l0 ∈ userEndFp) (hk : En
   ⟨fun l hl => agree_trans (hk.1 l hl) (agree_of_copy hr (hl l0 h0)),
     hss.trans hk.2.1, hrt.trans hk.2.2⟩
 
+omit lr in
 /-- Routing is read from locations `userEndFp` does not touch, so a write keeps it (by
 definitional unfolding through `cycleEndRouting_iff`). -/
 theorem routing_iff {u v : State}
@@ -125,6 +129,7 @@ private theorem corePC_keep {s : State} (u : State) (hk : EndKeep s u) :
   · intro _
     simpa only [pure_bind] using coreAdvance_keep start k1
 
+omit [IsaWitness.ModelIface.Step.StepFacts] lr in
 private theorem ig_copy (r : Regs) :
     (Loc.bBool .InGuardedPage).copy r (Register.InGuardedPage.set false r) = r := by
   obtain ⟨⟩ := r
