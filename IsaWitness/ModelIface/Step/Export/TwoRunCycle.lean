@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.CyclePending
 public import IsaWitness.ModelIface.Step.TwoRun.CycleFrame
 public import IsaWitness.ModelIface.Step.TwoRun.CycleMid
 public import IsaWitness.ModelIface.Step.TwoRun.CycleEnd
+public import IsaWitness.ModelIface.Step.TwoRun.CycleEndOcc
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 
 /-!
