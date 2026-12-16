@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.BtypeNext.EndFrame
+public import IsaWitness.ModelIface.Step.Export.BtypeNextEnd
 public import IsaWitness.Cycle.Export.S3V2Surge
 
 /-!
 # `Release.Export.BtypeNextCycle`: `BTypeNext = 0` after a normally completed cycle (D1960)
 
 No premises. `userEnd` writes `BTypeNext := 0` and nothing after the write touches `BTypeNext`
-(`BtypeNext.EndFrame`), and `userEnd` is the last action of `__InstructionExecute`. Hence:
+(`Step.Export.BtypeNextEnd`), and `userEnd` is the last action of `__InstructionExecute`. Hence:
 
 * `userEnd_ok_btypeNext`: `userEnd u = .ok () t → BTypeNext t = 0`.
 * `instructionExecute_ok_btypeNext`: `__InstructionExecute u = .ok () t → BTypeNext t = 0`. This
@@ -22,7 +22,6 @@ No premises. `userEnd` writes `BTypeNext := 0` and nothing after the write touch
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
-open IsaWitness.Std.Kit.Core.ObservationFrame IsaWitness.Release.BtypeNext
 namespace IsaWitness.Release.Export.BtypeNextCycle
 set_option autoImplicit false
 
@@ -39,21 +38,10 @@ private theorem bind_ok {α β : Type} {m : SailM α} {k : α → SailM β} {s t
   | ok a u => rw [hm] at h; exact ⟨a, u, rfl, h⟩
   | error e u => rw [hm] at h; cases h
 
-/-- **`userEnd` returns only with `BTypeNext = 0`.** -/
+/-- **`userEnd` returns only with `BTypeNext = 0`** (`Step.Export.BtypeNextEnd`). -/
 theorem userEnd_ok_btypeNext {u t : State} (h : userEnd u = .ok () t) :
-    Register.BTypeNext.get t.regs = 0#2 := by
-  rw [userEnd_split3] at h
-  obtain ⟨_, u1, -, h⟩ := bind_ok h
-  obtain ⟨_, u2, hw, h⟩ := bind_ok h
-  have hf := endPost_btn u2
-  rw [h] at hf
-  have hu2 : btnP u2 = 0#2 := by
-    simp only [writeReg, PreSail.writeReg, modify, modifyGet, MonadStateOf.modifyGet,
-      EStateM.modifyGet] at hw
-    injection hw with _ hw
-    subst hw
-    rfl
-  exact hf.trans hu2
+    Register.BTypeNext.get t.regs = 0#2 :=
+  IsaWitness.ModelIface.Step.Export.BtypeNextEnd.userEnd_ok_btypeNext h
 
 private theorem userStep_eq (real : Type) [SailReal real] :
     (__InstructionExecute (real := real) () : SailM Unit) = userBody := by
