@@ -102,7 +102,12 @@ def boundaryOrderMT (R : HwRunTrace) (thr : Nat → Nat) : Rel (RunEv R)
 
 /-- Instruction-granularity interleaving premise for N threads: `Cat.ob` is acyclic together with
 the cross-agent step-boundary order (the run's step order is a coarse interleaving that no
-hardware `ob` cycle contradicts). -/
+hardware `ob` cycle contradicts).
+
+NOT a weak-memory premise (burn-5 r1 H1): it orders the cycles of distinct USER threads too, so
+it forbids every non-SC outcome between user threads (e.g. SB, which GB10 shows). Kept for the
+SC-interleaving reading only; the weak premise is `BlocksAtAtomicMT` (atomic steps only) with
+data-race freedom of the user threads (`ConformsRunMTA` and its consumers). -/
 def BlocksAtBoundariesMT (v : Variant) (R : HwRunTrace) (thr : Nat → Nat)
     (ex : CandidateExec (RunEv R)) : Prop :=
   Irreflexive (rPlus (rUnion (Cat.ob v ex) (boundaryOrderMT R thr)))
@@ -114,6 +119,39 @@ def ConformsRunMTB (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) :
     ∃ ex : CandidateExec (RunEv R.run),
       RealizesRunMT C.variant R.run R.thr ex ∧ Cat.Consistent C.variant ex ∧
         BlocksAtBoundariesMT C.variant R.run R.thr ex
+
+/-- An event of a cycle step, i.e. a user-thread event (not an initial write, not an atomic
+OS/environment step's write). -/
+def RunEv.IsUser {R : HwRunTrace} : RunEv R → Prop
+  | .init _ => False
+  | .step i _ =>
+      match R.steps[i] with
+      | .cycle _ => True
+      | .atomic _ _ => False
+
+/-- Step-boundary order restricted to pairs with an atomic (OS/environment) step on at least one
+side: `e1` precedes `e2` whenever `step(e1) < step(e2)` and one of them is not a user event.
+Cycles of distinct user threads are NOT ordered. -/
+def atomicBoundaryOrderMT (R : HwRunTrace) : Rel (RunEv R)
+  | .step i1 e1, .step i2 e2 =>
+      i1.val < i2.val ∧ (¬ RunEv.IsUser (.step i1 e1) ∨ ¬ RunEv.IsUser (.step i2 e2))
+  | _, _ => False
+
+/-- Atomic-step boundary premise (the Option B justification, N user threads): `Cat.ob` is
+acyclic together with the step order between each atomic OS/environment step and every other
+step. An atomic step is kernel-serialised with respect to the run's other steps; user threads
+are not ordered with each other, so weak outcomes between user threads (SB, MP without
+barriers, IRIW) are not excluded by this premise. -/
+def BlocksAtAtomicMT (v : Variant) (R : HwRunTrace) (ex : CandidateExec (RunEv R)) : Prop :=
+  Irreflexive (rPlus (rUnion (Cat.ob v ex) (atomicBoundaryOrderMT R)))
+
+/-- N-thread C2 conformance with the atomic-step boundary premise only (existential over the
+hardware execution `ex`). -/
+def ConformsRunMTA (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
+  ∀ R : HwRunTraceMT, ExecutesRunMT R →
+    ∃ ex : CandidateExec (RunEv R.run),
+      RealizesRunMT C.variant R.run R.thr ex ∧ Cat.Consistent C.variant ex ∧
+        BlocksAtAtomicMT C.variant R.run ex
 
 /-- A relation on step events goes forward in step order across distinct steps. -/
 def StepForward (R : HwRunTrace) (rel : Rel (RunEv R)) : Prop :=

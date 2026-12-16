@@ -17,6 +17,14 @@ so `Cat.Consistent` is not needed). Then the datum load
 2. reads no data write the writer ordered after a `co`-later counter write `ws'` (no torn data:
    nothing from the next write section).
 
+Scope (burn-5 r1 M3): the conclusions are per data load and do not use the counter's parity.
+When `ws` is odd (the writer is mid-update), (2) does not exclude data writes `WO`-after `ws`
+itself; a consumer adds "the value of `ws` is even, so `ws` closes an update". With `WO := ∅`
+both conclusions are vacuous: the strength is in the consumer's `WO`. On runs `WO` is the step
+order of the kernel's atomic steps, and `ReadPass.ord1/ord2` need barrier events in the run
+carrier, which the bridge does not produce yet (named open piece O-RunBarriers,
+`docs/memmodel/CONCURRENCY-C1-C3.md`).
+
 Proof: each violation closes a cycle in `Cat.ob ∪ WO` through `rfe`/`fre` (`obs`) and the reader's
 `bob` edges.
 -/
@@ -76,7 +84,7 @@ theorem seqlock_read_snapshot (hwf : ex.WellFormed v) (WO : Rel E)
   have hEw : ex.Exp ws ∧ ex.M ws := ⟨hw.1, m_of_w'' hw.2⟩
   have hob_1d : Cat.ob v ex rs1 rd := ob_of_readOrdered hp.rs1_exp hp.rs1_ret hEd hp.ord1
   have hob_d2 : Cat.ob v ex rd rs2 := ob_of_readOrdered hp.rd_exp hp.rd_ret hE2 hp.ord2
-  have hob_w1 : Cat.ob v ex ws rs1 := ob_of_rfe' hEw hE1 hrf1 (hp.ext1 ws hw.2).1
+  have hob_w1 : Cat.ob v ex ws rs1 := ob_of_rfe' hEw hE1 hrf1 (hp.ext1.1 ws hrf1)
   have lift : ∀ {a b : E}, Cat.ob v ex a b → rPlus (rUnion (Cat.ob v ex) WO) a b :=
     fun h => .single (.inl h)
   have trans : ∀ {a b c : E}, rPlus (rUnion (Cat.ob v ex) WO) a b →
@@ -87,17 +95,17 @@ theorem seqlock_read_snapshot (hwf : ex.WellFormed v) (WO : Rel E)
     have hW0 : ex.W wd0 := (hwf.co_loc _ _ hco).2.1
     have hfr : ex.fr rd wd0 := ⟨w', hrf, hco⟩
     have hob_d0 : Cat.ob v ex rd wd0 :=
-      ob_of_fre' hEd ⟨hE0, m_of_w'' hW0⟩ hfr (hp.extd wd0 hW0).2
+      ob_of_fre' hEd ⟨hE0, m_of_w'' hW0⟩ hfr (hp.extd.2 wd0 hfr)
     exact hacyc wd0 (trans (.single (.inr hwo))
       (trans (lift hob_w1) (trans (lift hob_1d) (lift hob_d0))))
   · intro ws' wd' hEs' hEd' hco hwo hrf
     have hWs' : ex.W ws' := (hwf.co_loc _ _ hco).2.1
     have hWd' : ex.W wd' := (hwf.rf_type _ _ hrf).1
     have hob_dd : Cat.ob v ex wd' rd :=
-      ob_of_rfe' ⟨hEd', m_of_w'' hWd'⟩ hEd hrf (hp.extd wd' hWd').1
+      ob_of_rfe' ⟨hEd', m_of_w'' hWd'⟩ hEd hrf (hp.extd.1 wd' hrf)
     have hfr : ex.fr rs2 ws' := ⟨ws, hrf2, hco⟩
     have hob_2s : Cat.ob v ex rs2 ws' :=
-      ob_of_fre' hE2 ⟨hEs', m_of_w'' hWs'⟩ hfr (hp.ext2 ws' hWs').2
+      ob_of_fre' hE2 ⟨hEs', m_of_w'' hWs'⟩ hfr (hp.ext2.2 ws' hfr)
     exact hacyc ws' (trans (.single (.inr hwo))
       (trans (lift hob_dd) (trans (lift hob_d2) (lift hob_2s))))
 

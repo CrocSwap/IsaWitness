@@ -14,7 +14,9 @@ cycle of every thread runs Sail's `__TopLevel` from the chained sequential memor
 * `seqRunMemB_of_crossAgentForward`: the generic form, from ANY family of realising executions
   that are `Cat.Consistent` and satisfy `CrossAgentForward` (stage C3 supplies one from data-race
   freedom and an hb-compatible step order).
-* `seqAArch64_memory_of_run_MT`: from the N-thread boundary premise `ConformsRunMTB`.
+* `seqAArch64_memory_of_run_MT`: from the N-thread boundary premise `ConformsRunMTB` (an
+  SC-interleaving premise, not weak memory; see `MemModelConcurrency` for the weak claim).
+* `ThreadRegContinuity`: the named per-thread register-continuity obligation.
 
 Trust accounting as in B6: `SideAt` (walk-read agreement) and `OSAtomicObligation` stay explicit;
 `O-RunChain` for explicit accesses is discharged from the named N-thread premise.
@@ -106,10 +108,34 @@ theorem seqRunMemB_of_crossAgentForward {real : Type} [Sail.SailReal real] (v : 
     rw [Bridge.memAt_succ R.toBridge i _ hstB]
     exact memFn_replayWrites_atomicLog ws (Bridge.memAt R.toBridge i)
 
-/-- **C1.3 N-thread Release consumer**: from the N-thread boundary premise `ConformsRunMTB`
-(the run's step order is an instruction-granularity interleaving that no hardware `ob` cycle
-contradicts), every cycle of every user thread runs Sail's `__TopLevel` from the chained
-sequential memory. -/
+/-- `j` is the next cycle step of user thread `thr i` after cycle step `i`. -/
+@[expose] def NextThreadCycle (R : SailRunB) (thr : Nat → Nat) (i j : Nat) : Prop :=
+  i < j ∧ thr j = thr i ∧
+    ∀ k, i < k → k < j → ∀ y s m, R.steps[k]? = some (SailStepB.cycle y s m) → thr k ≠ thr i
+
+/-- **Named obligation (burn-5 r1 H5)**: per-thread register continuity. When `j` is the next
+cycle of `i`'s thread and no atomic step lies between them, cycle `j` starts from the registers
+cycle `i` ended with. `SeqRunMemB` does not imply this (it leaves each cycle's `s0` free); an
+`ExecutesRun` predicate must carry it for a per-thread reading of the consumers. Across an
+atomic (syscall) step the caller's registers change by the OS contract (stage C4, out of scope
+without Doug), so the obligation is stated only for gaps with no atomic step. -/
+@[expose] def ThreadRegContinuity {real : Type} [Sail.SailReal real] (R : SailRunB)
+    (thr : Nat → Nat) : Prop :=
+  ∀ i j x s0 m' y s1 m'',
+    R.steps[i]? = some (SailStepB.cycle x s0 m') →
+    R.steps[j]? = some (SailStepB.cycle y s1 m'') →
+    NextThreadCycle R thr i j →
+    (∀ k, i < k → k < j → ∀ a ws, R.steps[k]? ≠ some (SailStepB.atomic a ws)) →
+    s1.regs = (finSt (ArmFull.Functions.__TopLevel (real := real) () {s0 with mem := m'})).regs
+
+/-- **C1.3 N-thread Release consumer, SC-interleaving premise**: from the N-thread boundary
+premise `ConformsRunMTB` (the run's step order is an instruction-granularity interleaving that no
+hardware `ob` cycle contradicts), every cycle of every user thread runs Sail's `__TopLevel` from
+the chained sequential memory.
+
+NOT a weak-memory result (burn-5 r1 H1): `BlocksAtBoundariesMT` orders cycles of distinct user
+threads, so it forbids every non-SC user-thread outcome (SB, which GB10 shows). The weak-memory
+claim is `MemModelConcurrency.seqAArch64_memory_of_run_weak`. -/
 theorem seqAArch64_memory_of_run_MT {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
     (ExecutesRun : SailRunB → (Nat → Nat) → Prop)
     (StepOK : Conformance.HwRunTrace → Nat → Prop)

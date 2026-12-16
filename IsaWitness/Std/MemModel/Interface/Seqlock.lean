@@ -18,8 +18,9 @@ Cat-level vocabulary for reader-side seqlock consistency (vDSO `clock_gettime` s
   the kernel's write granularity: seq-odd, data, seq-even; falsifier 5b): the writer's order
   `WO` is ABSTRACT. A consumer supplies it with a proof that `Cat.ob ∪ WO` is acyclic; on runs,
   `WO` is the step order between atomic steps, which `BlocksAtBoundaries(Outside)` keeps.
-* `ExtToWrites ex x`: every write is external to the reader event `x` (the reader thread writes
-  none of the seqlock locations).
+* `ExtToWrites ex x`: every write that the reader event `x` reads from (`rf`) or reads before
+  (`fr`) is external to `x`, i.e. no write of the reader thread to the location `x` reads. The
+  reader's other writes (its stack, its result struct) are unconstrained.
 -/
 
 namespace IsaWitness.Std.MemModel.Seqlock
@@ -36,13 +37,14 @@ def ReadOrderedBefore (ex : CandidateExec E) (a b : E) : Prop :=
   (∃ d, ex.po a d ∧ ex.DMBFull d ∧ ex.po d b) ∨
   ((ex.A a ∨ ex.Q a) ∧ ex.po a b)
 
-/-- Every write is external to `x` in both directions. -/
+/-- The writes `x` reads from, and the writes `x` reads before, are external to `x` (only
+writes `rf`/`fr`-related to `x` are constrained, so writes elsewhere are allowed). -/
 def ExtToWrites (ex : CandidateExec E) (x : E) : Prop :=
-  ∀ w, ex.W w → ex.extRel w x ∧ ex.extRel x w
+  (∀ w, ex.rf w x → ex.extRel w x) ∧ (∀ w, ex.fr x w → ex.extRel x w)
 
 /-- One seqlock read pass: first sequence load `rs1`, a data load `rd`, second sequence load
-`rs2`, with reader ordering `rs1 → rd → rs2`, all explicit value-returning reads external to
-every write. -/
+`rs2`, with reader ordering `rs1 → rd → rs2`, all explicit value-returning reads, each external to
+the writes it is `rf`/`fr`-related to. -/
 structure ReadPass (ex : CandidateExec E) (rs1 rd rs2 : E) : Prop where
   rs1_exp : ex.Exp rs1 ∧ ex.R rs1
   rd_exp : ex.Exp rd ∧ ex.R rd
