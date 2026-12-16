@@ -18,6 +18,13 @@ register-dependent paths, so the choice counters after the call depend on the re
 read), then `ProfilePair` for a policy with the profiling control registers public. Measured
 estimate (tworun probe, 2026-12-16): 6-10 h of ModelIface work. The `GcsInv` rules
 (`BranchGcs`) are the instance for configurations without SPE and BRBE, with no premise.
+
+OPEN (reviewer-2 M7 LOW-1): no step witness yet in a `ProfInv` configuration with SPE/BRBE
+implemented. Measured (2026-12-16): BRBE recording off follows from register conditions
+(`Debug.branchRecordAllowed_el0`, generic and untouched by the branch's writes), so a BRBE-on
+witness is ~1.5-2 h. The only SPE-off fact (`Leak.Split.spe_disabled`) is for one exact register
+state, which the branch's writes leave before the call, so an SPE-on witness first needs a generic
+SPE-disabled fact (ModelIface, est 2-4 h).
 -/
 
 public section

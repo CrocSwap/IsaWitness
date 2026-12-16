@@ -14,14 +14,17 @@ translation of a public address cannot differ between the runs. This module name
   (`ArchFacts.translationControlLocs`), the system access controls of the load forms
   (`LdstKit.sysReads`, SP included) and `MDSCR_EL1` (debug exceptions: watchpoints are checked only
   when it enables them);
-* `TablesPublic pubMem s`: every byte of every EL0 translation-table walk in `s` is in `pubMem`.
+* `TablesPublic pubMem s`: every byte of every EL0 translation-table walk in `s` is in `pubMem`
+  (8 bytes per walk read, as `ArchFacts.TableBytesAgree`: the class assumes no 128-bit
+  descriptors, i.e. FEAT_D128 not in use; with D128 a walk reads 16 bytes per descriptor).
 
 `translation_low`: for two low states of a policy in the class, every EL0 translation of every
 address is the same (configuration, walk result, read/write PA), from the proved C2 fact
 `ArchFacts.TranslationStable` (taken as the parameter `hTS`; it is
 `IsaWitness.Export.C2.translationStable`). `tablesPublic_low`: the class condition transfers
 across low pairs. So the PA, fault and hardware update of a load at a public address agree; what
-remains OPEN in `MemReadPair` is that the model's read of that PA (and its access-flag update,
+remains OPEN in `MemReadPair` (stated, until discharged, for an arbitrary policy; its discharge
+will take `memReadLocs ⊆ pub` and `TablesPublic` as hypotheses, reviewer-2 M9) is that the model's read of that PA (and its access-flag update,
 events and draws) is two-run related, the C2 obligation (3-5 h, deferred).
 
 Claim condition `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`) applies, as to every two-run rule.
