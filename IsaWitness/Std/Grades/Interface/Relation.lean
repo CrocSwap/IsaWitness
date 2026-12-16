@@ -127,4 +127,26 @@ def InvAdmissibleV2 (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Pr
      (∃ l : Loc, l ∉ pub ∧ l.copy s₁.regs s₂.regs ≠ s₂.regs))) ∧
   (∀ s₁ s₂ : State, inv s₁ → LowEq π s₁ s₂ → inv s₂)
 
+
+/-! ## HIGH-N (V3) Addition: ABI Return (`ReturnFrom`) & `InvAdmissibleV3` -/
+
+/-- Architectural return predicate bound to the ABI entry state `entry`:
+    execution returns to the caller's link register `entry.regs.gpr[30]` at the
+    caller's stack pointer `entry.regs.SP_EL0` (no caller-chosen `retPC`, and
+    nested callees cannot stop the run early). -/
+def ReturnFrom (entry s : State) : Prop :=
+  s.regs._PC = entry.regs.gpr[30] ∧ s.regs.SP_EL0 = entry.regs.SP_EL0
+
+/-- **Entry Invariant Admissibility V3 (HIGH-N + HIGH-E + MED-13 closed)**:
+    1. `x30` (LR) and `SP_EL0` are public (`∈ pub`).
+    2. Every `inv`-valid entry starts before return (`¬ ReturnFrom s s`, i.e.
+       `s.regs._PC ≠ s.regs.gpr[30]`).
+    3. Distinct-secret non-vacuity (memory OR register secret) + `LowEq` closure
+       (`InvAdmissibleV2`). -/
+def InvAdmissibleV3 (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  Loc.gpr ⟨30, Nat.lt_succ_self 30⟩ ∈ pub ∧
+  Loc.field .SP_EL0 ∈ pub ∧
+  (∀ s : State, inv s → ¬ ReturnFrom s s) ∧
+  InvAdmissibleV2 pub pubMem inv
+
 end IsaWitness.Std.Grades

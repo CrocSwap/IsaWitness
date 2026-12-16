@@ -281,4 +281,65 @@ def CT1V2
       (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
       (¬ inPCWindow win m₁ → Agree (insnOperandLocsV2 w) m₁.regs m₂.regs))
 
+
+/-! ## HIGH-N / MED-14 (V3) Addition: `ImageBoundV3`, `insnOperandLocsV3`, `CT1V3` -/
+
+/-- **HIGH-N + HIGH-F (`ImageBoundV3`)**: ties `img` to `s.mem` and every
+    executed PC / `AK_ifetch` PA along `RunNBeforeHalt step (ReturnFrom s)`
+    (no caller-chosen `retPC`). -/
+def ImageBoundV3 (img : List (BitVec 64 × BitVec 32)) (pubMem : Nat → Prop)
+    (inv : State → Prop) (step : StepRel) : Prop :=
+  (∀ p ∈ img,
+    pubMem p.1.toNat ∧ pubMem (p.1.toNat + 1) ∧
+    pubMem (p.1.toNat + 2) ∧ pubMem (p.1.toNat + 3) ∧
+    ∀ s : State, inv s → readWord32 s.mem p.1.toNat = some p.2) ∧
+  (∀ (n : Nat) (s m : State) (obs : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnFrom s) n s m obs →
+    (¬ ReturnFrom s m → ∃ w, lookupWord img m.regs._PC = some w ∧
+      readWord32 m.mem m.regs._PC.toNat = some w) ∧
+    (∀ c ∈ obs, ∃ w, lookupWord img c.1 = some w) ∧
+    (∀ c ∈ obs, ∀ e ∈ c.2, ∀ pa sz va tg,
+      e = .memRead pa sz va (.AK_ifetch ()) tg →
+      ∃ w, lookupWord img (BitVec.ofNat 64 pa) = some w))
+
+/-- **MED-14**: FP/SIMD load/store base GPR (`Rn`/`Rm`/`SP_EL0`) and
+    `FMOV`-from-GPR source `Rn` decoded as GPRs in addition to `vlow`/`z`. -/
+def isFpSimdLdSt (w : BitVec 32) : Bool :=
+  (((w >>> 26) &&& 0x1#32) == 0x1#32) &&
+  (((w >>> 25) &&& 0x7#32) == 0x4#32 || ((w >>> 25) &&& 0x7#32) == 0x6#32)
+
+def isFmovFromGpr (w : BitVec 32) : Bool :=
+  (w &&& 0x5f3ffc00#32) == 0x1e270000#32
+
+def insnOperandLocsV3 (w : BitVec 32) : List Loc :=
+  let rn := ((w >>> 5) &&& 0x1f#32).toNat
+  let rm := ((w >>> 16) &&& 0x1f#32).toNat
+  if isFpSimdLdSt w then
+    gprLocOf5 rn ++ gprLocOf5 rm ++ [.field .SP_EL0] ++ insnOperandLocsV2 w
+  else if isFmovFromGpr w then
+    gprLocOf5 rn ++ insnOperandLocsV2 w
+  else
+    insnOperandLocsV2 w
+
+/-- **Canonical CT1V3 (HIGH-N + MED-14 closed, NO `retPC`)**. -/
+def CT1V3
+    (cfg : GradeConfig) (img : List (BitVec 64 × BitVec 32)) (win : PCWindow)
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  GradeConfig.Admissible cfg ∧
+  cfg.dit = true ∧
+  CT0V3 step pub pubMem inv ∧
+  ImageBoundV3 img pubMem inv step ∧
+  (∀ (k : Nat) (s₁ s₂ m₁ m₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnFrom s₁) k s₁ m₁ obs₁ →
+    RunNBeforeHalt step (ReturnFrom s₂) k s₂ m₂ obs₂ →
+    ¬ ReturnFrom s₁ m₁ →
+    ∃ w : BitVec 32,
+      lookupWord img m₁.regs._PC = some w ∧
+      isSveSmeWordV2 w = false ∧
+      (inPCWindow win m₁ → ditActiveConcrete m₁ ∧ isDitWordV2 w = true) ∧
+      (¬ inPCWindow win m₁ → Agree (insnOperandLocsV3 w) m₁.regs m₂.regs))
+
 end IsaWitness.Std.Grades

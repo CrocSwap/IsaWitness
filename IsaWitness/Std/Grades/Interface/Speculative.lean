@@ -269,4 +269,40 @@ def CT_S0_V2 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
   (cfg.csv2 = true ∧ checkBhbEntryV2 img entryPC = true) ∧
   (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
 
+
+/-! ## HIGH-N / LOW-9 (V3) Addition: Fallthrough-Closed `checkCodeClosedV3`
+    & Canonical `CT_S0_V3` (ABI `ReturnFrom`, NO `retPC`) -/
+
+/-- Unconditional control transfers that do NOT fall through to `a + 4#64`:
+    `RET*`, `BR*`, `ERET*`, and unconditional `B` (`0x14000000` mask `0xfc000000`). -/
+def isNoFallthrough (w : BitVec 32) : Bool :=
+  ((w &&& 0xfffff000#32) == 0xd65f0000#32) ||
+  ((w &&& 0xfffff000#32) == 0xd61f0000#32) ||
+  ((w &&& 0xfefffc00#32) == 0xd71f0800#32) ||
+  (w == 0xd69f03e0#32) || (w == 0xd69f0bff#32) || (w == 0xd69f0fff#32) ||
+  ((w &&& 0xfc000000#32) == 0x14000000#32)
+
+/-- **LOW-9**: full reachable code closure — `entryPC` is in `img`, every
+    conditional/direct branch target resolves in `img`, AND every non-terminal
+    instruction has its fallthrough `a + 4#64` in `img`. -/
+def checkCodeClosedV3 (img : CodeImage) (entryPC : BitVec 64) : Bool :=
+  checkCodeClosed img entryPC &&
+  img.all fun (a, w) =>
+    isNoFallthrough w || (lookupWord img (a + 4#64)).isSome
+
+/-- **Canonical CT-S0 V3 (HIGH-N + HIGH-K + LOW-9 closed, NO `retPC`)**:
+    Ties `img` to `step` via `ImageBoundV3` (stopping at ABI `ReturnFrom s`)
+    and `checkCodeClosedV3`. -/
+def CT_S0_V3 (cfg : GradeConfig) (img : CodeImage) (step : StepRel)
+    (pubMem : Nat → Prop) (inv : State → Prop) (entryPC : BitVec 64) : Prop :=
+  GradeConfig.Admissible cfg ∧
+  img ≠ [] ∧
+  (∃ s : State, inv s ∧ s.regs._PC = entryPC) ∧
+  ImageBoundV3 img pubMem inv step ∧
+  checkCodeClosedV3 img entryPC = true ∧
+  checkSlsAtAddrV2 img = true ∧
+  checkSpectreV1AtAddrV2 img = true ∧
+  (cfg.csv2 = true ∧ checkBhbEntryV2 img entryPC = true) ∧
+  (cfg.ssbs = true ∧ ∀ s : State, inv s → s.regs.PSTATE.SSBS = 0#1)
+
 end IsaWitness.Std.Grades
