@@ -101,4 +101,14 @@ theorem applyUpdate_get?_keep (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8))
     (applyUpdate ee m u)[p]? = m[p]? :=
   UserView.applyUpdate_get?_outside ee m u p h
 
+/-- `translate_aligned_irrel`, exported: when the unaligned translation succeeds, the alignment
+flag does not change the translation. -/
+theorem readTranslate_aligned_irrel (c : Cfg) (m : PhysMem) (f r w : Bool) (va : BitVec 64)
+    (x : Nat × Option LeafUpdate) (b : Bool)
+    (h : okResult (translate c m { fetch := f, read := r, write := w, aligned := false } va) =
+      some x) :
+    translate c m { fetch := f, read := r, write := w, aligned := b } va =
+      translate c m { fetch := f, read := r, write := w, aligned := false } va :=
+  translate_aligned_irrel c m f r w va x b h
+
 end IsaWitness.Std.Mem.Store
