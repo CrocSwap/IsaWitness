@@ -741,4 +741,118 @@ theorem invAdmissibleV2_allows_regOnly_secret (s₀ : State) :
   have hbit := congrArg (fun x : BitVec 64 => x.getLsbD 0) hgpr
   simp at hbit
 
+
+/-! ## 9. PlantGr6/7 & Parameter-Table Refutations (HIGH-N/O, MED-14, LOW-9/10) -/
+
+/-- **PlantGr6 P21 refutation**: zero-size `outMem := [⟨0, 0⟩]` fails
+    `OutSpecWellFormed` (and thus `FR2_V3`) for ANY `step`, `inv`, `abortPC`. -/
+theorem fr2V3_refutes_P21_zeroSizeMem (step : StepRel) (inv : State → Prop)
+    (abortPC : BitVec 64) :
+    ¬ FR2_V3 step inv abortPC [] [⟨0, 0⟩] := by
+  intro h
+  have hpos := h.1.2.2.1 ⟨0, 0⟩ (List.mem_singleton_self _)
+  simp at hpos
+
+/-- **PlantGr6 P22 refutation**: zero-size `outMem := [⟨0, 0⟩]` fails
+    `FR0_V3` (and `FR1_V3`) for ANY `step`, `inv`, `checkPC`, `abortPC`,
+    `refState`, `checkVal`. -/
+theorem fr0V3_refutes_P22_zeroSizeMem (step : StepRel) (inv : State → Prop)
+    (checkPC abortPC : BitVec 64) (refState : State → State)
+    (checkVal : State → State → Bool) :
+    ¬ FR0_V3 step inv checkPC abortPC refState [] [⟨0, 0⟩] checkVal := by
+  intro h
+  have hpos := h.1.2.2.1 ⟨0, 0⟩ (List.mem_singleton_self _)
+  simp at hpos
+
+/-- **HIGH-O callee-saved escape refutation**: `outLocs := [x28]` fails
+    `OutSpecWellFormed` (`x28 ∉ x0..x8`). -/
+theorem outSpec_refutes_calleeSaved_x28 (outMem : List MemRegion) :
+    ¬ OutSpecWellFormed [.gpr ⟨28, by decide⟩] outMem := by
+  intro h
+  have h28 := h.2.1 (.gpr ⟨28, by decide⟩) (List.mem_singleton_self _)
+  simp [abiReturnRegLocs] at h28
+  omega
+
+/-- PlantGr7 P23 step: takes one public step at `e` (`PC := e + 4`), then
+    branches on secret byte `0x2000` (`PC + 4` vs `PC + 8`). -/
+def stepThenLeak (e : BitVec 64) (s t : State) : Prop :=
+  if s.regs._PC = e then
+    t = { s with regs := { s.regs with _PC := e + 4#64 } }
+  else stepLeaky s t
+
+/-- **PlantGr7 P23 refutation (HIGH-N)**: with ABI `ReturnFrom` (`x30 = e + 16`),
+    `stepThenLeak e` CANNOT truncate at `e + 4` and FAILS `CT0V3` at step 2! -/
+theorem ct0V3_refutes_P23_leakAfterFirst (s₀ : State) :
+    let e : BitVec 64 := 0x1000#64
+    let lr : BitVec 64 := 0x1010#64
+    let inv : State → Prop := fun s => s.regs._PC = e ∧ s.regs.gpr[30] = lr
+    ¬ CT0V3 (stepThenLeak e) [.gpr ⟨30, by decide⟩, .field .SP_EL0]
+        pubAllExcept2000 inv := by
+  intro e lr inv hct
+  let s₁ : State := { s₀ with
+      regs := { s₀.regs with _PC := e, gpr := s₀.regs.gpr.set 30 lr }
+    , mem := s₀.mem.insert 0x2000 0#8 }
+  let s₂ : State := { s₀ with
+      regs := { s₀.regs with _PC := e, gpr := s₀.regs.gpr.set 30 lr }
+    , mem := s₀.mem.insert 0x2000 1#8 }
+  let m₁ : State := { s₁ with regs := { s₁.regs with _PC := e + 4#64 } }
+  let m₂ : State := { s₂ with regs := { s₂.regs with _PC := e + 4#64 } }
+  let t₁ : State := { m₁ with regs := { m₁.regs with _PC := m₁.regs._PC + 4#64 } }
+  let t₂ : State := { m₂ with regs := { m₂.regs with _PC := m₂.regs._PC + 8#64 } }
+  have hi₁ : inv s₁ := by simp [inv, s₁]
+  have hi₂ : inv s₂ := by simp [inv, s₂]
+  have hlow : LowEq (SecPolicy.ofLocs [.gpr ⟨30, by decide⟩, .field .SP_EL0] pubAllExcept2000)
+      s₁ s₂ := by
+    refine ⟨rfl, ⟨?_, rfl, rfl⟩, fun pa hpa => ?_⟩
+    · intro l hl
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl
+      · simp only [Loc.copy, s₁, s₂]; congr 1; exact Vector.set_getElem_self (by decide)
+      · rfl
+    · simp only [SecPolicy.ofLocs, pubAllExcept2000] at hpa
+      simp [s₁, s₂, Std.ExtHashMap.getElem?_insert, Ne.symm hpa]
+  have hne1 : ¬ ReturnFrom s₁ s₁ := fun h => by
+    have := h.1; simp [s₁, e, lr] at this
+  have hne1m : ¬ ReturnFrom s₁ m₁ := fun h => by
+    have := h.1; simp [s₁, m₁, e, lr] at this
+  have hne2 : ¬ ReturnFrom s₂ s₂ := fun h => by
+    have := h.1; simp [s₂, e, lr] at this
+  have hne2m : ¬ ReturnFrom s₂ m₂ := fun h => by
+    have := h.1; simp [s₂, m₂, e, lr] at this
+  have hr₁ : RunNBeforeHalt (stepThenLeak e) (ReturnFrom s₁) 2 s₁ t₁
+      [gradeCycleObs s₁ m₁, gradeCycleObs m₁ t₁] :=
+    RunNBeforeHalt.succ hne1 (by simp [stepThenLeak, s₁, m₁])
+      (RunNBeforeHalt.succ hne1m (by simp [stepThenLeak, stepLeaky, m₁, t₁, s₁, e])
+        (RunNBeforeHalt.zero t₁))
+  have hr₂ : RunNBeforeHalt (stepThenLeak e) (ReturnFrom s₂) 2 s₂ t₂
+      [gradeCycleObs s₂ m₂, gradeCycleObs m₂ t₂] :=
+    RunNBeforeHalt.succ hne2 (by simp [stepThenLeak, s₂, m₂])
+      (RunNBeforeHalt.succ hne2m (by simp [stepThenLeak, stepLeaky, m₂, t₂, s₂, e])
+        (RunNBeforeHalt.zero t₂))
+  have hpc := (hct.2.2.2.2 2 s₁ s₂ t₁ t₂ _ _ hi₁ hi₂ hlow hr₁ hr₂).2.1
+  simp [t₁, t₂, m₁, m₂, e] at hpc
+
+/-- **Parameter-table refutation (`step := False`)**: `CT0V3` rejects
+    `step := False` (liveness requires a reachable `ReturnFrom`). -/
+theorem ct0V3_refutes_stepFalse (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) :
+    ¬ CT0V3 (fun _ _ => False) pub pubMem inv := by
+  intro h
+  rcases h.2.1 with ⟨n, s, t, obs, hi, hr⟩
+  cases hr with
+  | done hh => exact h.1.2.2.1 s hi hh
+  | step _ hs _ => exact hs
+
+/-- **MED-14 witness**: `LDR q0, [x5]` (`0x3dc000a0#32`) includes GPR `x5`
+    in `insnOperandLocsV3`. -/
+theorem insnOperandLocsV3_catches_fpLdSt_baseGpr :
+    Loc.gpr ⟨5, by decide⟩ ∈ insnOperandLocsV3 0x3dc000a0#32 := by
+  simp [insnOperandLocsV3, isFpSimdLdSt, gprLocOf5]
+
+/-- **LOW-9 witness**: `checkCodeClosedV3` rejects a non-terminal `NOP`
+    (`0xd503201f#32`) whose fallthrough `a + 4` is missing from `img`. -/
+theorem checkCodeClosedV3_rejects_missing_fallthrough :
+    checkCodeClosedV3 [(0x1000#64, 0xd503201f#32)] 0x1000#64 = false := by
+  simp [checkCodeClosedV3, checkCodeClosed, isNoFallthrough, lookupWord]
+
 end IsaWitness.Std.Grades.Witnesses

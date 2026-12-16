@@ -360,4 +360,91 @@ def FR2_V2 (step : StepRel) (inv : State → Prop) (retPC abortPC : BitVec 64)
     (ReturnTo retPC t ∧ Agree outLocs t.regs t₀.regs ∧
      ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
 
+
+/-! ## HIGH-N / HIGH-O (V3) Addition: Positive-Size ABI `OutSpecWellFormed` &
+    Canonical `FR0_V3`, `FR1_V3`, `FR2_V3` (ABI `ReturnFrom`, NO `retPC`) -/
+
+/-- **HIGH-O (Plant P21/P22 closed)**: ABI output specification well-formedness:
+    1. Non-empty (`outLocs ≠ [] ∨ outMem ≠ []`).
+    2. `outLocs ⊆ abiReturnRegLocs` (`x0..x8`, ruling out callee-saved `[x28]`).
+    3. Every declared memory output region has POSITIVE size (`0 < r.size`,
+       ruling out `[⟨0, 0⟩]`).
+    4. Bounded total bytes (`≤ maxDeclSecretMemBytes`). -/
+def OutSpecWellFormed (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  (outLocs ≠ [] ∨ outMem ≠ []) ∧
+  (∀ l ∈ outLocs, l ∈ abiReturnRegLocs) ∧
+  (∀ r ∈ outMem, 0 < r.size) ∧
+  totalMemRegionBytes outMem ≤ maxDeclSecretMemBytes
+
+/-- **Canonical FR0_V3 (HIGH-N + HIGH-O closed, NO `retPC`)**. -/
+def FR0_V3 (step : StepRel) (inv : State → Prop)
+    (checkPC abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal : State → State → Bool) : Prop :=
+  OutSpecWellFormed outLocs outMem ∧
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnFrom s) n s t obs) ∧
+  checkPC ≠ abortPC ∧
+  (∀ s : State, inv s →
+    ¬ ReturnFrom s s ∧ s.regs.gpr[30] ≠ abortPC ∧ s.regs.gpr[30] ≠ checkPC) ∧
+  (∀ s m : State, checkVal s m = true ↔ OutputsMatch refState outLocs outMem s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnFrom s) n s t obs →
+    (∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnFrom s) k s m obs₁ ∧
+      m.regs._PC = checkPC ∧ checkVal s m = true) ∧
+    OutputsMatch refState outLocs outMem s t) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnFrom s) k s m obs₁ →
+    m.regs._PC = checkPC → checkVal s m = false →
+    RunToHalt step (fun x => ReturnFrom s x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- **Canonical FR1_V3 (HIGH-N + HIGH-O closed, NO `retPC`)**. -/
+def FR1_V3 (step : StepRel) (inv : State → Prop)
+    (checkPC₁ checkPC₂ abortPC : BitVec 64)
+    (refState : State → State) (outLocs : List Loc) (outMem : List MemRegion)
+    (checkVal₁ checkVal₂ : State → State → Bool) : Prop :=
+  FR0_V3 step inv checkPC₁ abortPC refState outLocs outMem checkVal₁ ∧
+  checkPC₁ ≠ checkPC₂ ∧ checkPC₂ ≠ abortPC ∧
+  (∀ s : State, inv s → s.regs.gpr[30] ≠ checkPC₂) ∧
+  (∀ s m : State, checkVal₂ s m = checkVal₁ s m) ∧
+  (∀ (n : Nat) (s t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnFrom s) n s t obs →
+    ∃ k m obs₁, k < n ∧ RunNBeforeHalt step (ReturnFrom s) k s m obs₁ ∧
+      m.regs._PC = checkPC₂ ∧ checkVal₂ s m = true) ∧
+  (∀ (k n : Nat) (s m t : State) (obs₁ obs₂ : TraceObs),
+    inv s → RunNBeforeHalt step (ReturnFrom s) k s m obs₁ →
+    m.regs._PC = checkPC₂ → checkVal₂ s m = false →
+    RunToHalt step (fun x => ReturnFrom s x ∨ AbortAt abortPC x) n m t obs₂ →
+    AbortAt abortPC t)
+
+/-- Cycle-indexed faulted execution stopping at `AbortAt abortPC` or
+    `ReturnFrom entry` (no `retPC`). -/
+inductive FaultedRunFrom (step : StepRel) (entry : State) (abortPC : BitVec 64) :
+    List FaultEvent → Nat → Nat → State → State → Prop where
+  | done (cur : Nat) {s : State} :
+      (AbortAt abortPC s ∨ ReturnFrom entry s) →
+      FaultedRunFrom step entry abortPC [] cur 0 s s
+  | normal {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ¬ (AbortAt abortPC s ∨ ReturnFrom entry s) →
+      step s m → FaultedRunFrom step entry abortPC evs (cur + 1) n m t →
+      FaultedRunFrom step entry abortPC evs cur (n + 1) s t
+  | fault {ev : FaultEvent} {evs : List FaultEvent} {cur n : Nat} {s m t : State} :
+      ¬ (AbortAt abortPC s ∨ ReturnFrom entry s) →
+      ev.cycle = cur → faultThenStep step ev.kind s m →
+      FaultedRunFrom step entry abortPC evs (cur + 1) n m t →
+      FaultedRunFrom step entry abortPC (ev :: evs) cur (n + 1) s t
+
+/-- **Canonical FR2_V3 (HIGH-N + HIGH-O + LOW-8 closed, NO `retPC`)**. -/
+def FR2_V3 (step : StepRel) (inv : State → Prop) (abortPC : BitVec 64)
+    (outLocs : List Loc) (outMem : List MemRegion) : Prop :=
+  OutSpecWellFormed outLocs outMem ∧
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnFrom s) n s t obs) ∧
+  (∀ s : State, inv s → ¬ ReturnFrom s s ∧ s.regs.gpr[30] ≠ abortPC) ∧
+  ∀ (sched : FaultSchedule 1) (n k : Nat) (s t₀ t : State) (obs : TraceObs),
+    inv s → RunToHalt step (ReturnFrom s) n s t₀ obs →
+    FaultedRunFrom step s abortPC sched.events 0 k s t →
+    AbortAt abortPC t ∨
+    (ReturnFrom s t ∧ Agree outLocs t.regs t₀.regs ∧
+     ∀ pa : Nat, inMemRegions outMem pa → t.mem.get? pa = t₀.mem.get? pa)
+
 end IsaWitness.Std.Grades
