@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.TwoRun.CyclePrologue
 public import IsaWitness.Release.TwoRun.CycleFrame
+public import IsaWitness.Release.TwoRun.CycleMid
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -13,8 +14,9 @@ invariant) and `takePending_spair_instr` (the interrupt poll on `.instr` cycles,
 `false`; Doug D1698; OPEN premise `TpiChoicePair`). Single-run forms:
 `ModelIface.Step.Export.TwoRunCycle.cycleDraws_run`, `resetCheck_run`, `takePending_false_same`.
 Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPrefix_spair`,
-`userFetchAddr_spair`, `reachFetch_spair` (S3's `ReachFetch` in both runs). Not yet: `userMid`,
-the cycle end, the fetch and the form step. Nothing here is a CT0 claim for the cycle.
+`userFetchAddr_spair`, `reachFetch_spair` (S3's `ReachFetch` in both runs), `userMid_spair` (via
+`quiet_spair`; OPEN premise `QuietChoicePair` for the PMU and SPE steps). Not yet: the cycle end,
+the fetch and the form step. Nothing here is a CT0 claim for the cycle.
 
 Claim conditions: `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`: UNKNOWN values are chosen
 independently of the secret) and `CC-TR-IRQPUBLIC` (Doug D1698: the interrupt schedule, i.e. at
@@ -26,8 +28,11 @@ outside the claim, the OS contract preserving the program view).
 public section
 namespace IsaWitness.Release.Export.TwoRunCycle
 export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePair
-  takePending_spair_instr userPrefix_spair userFetchAddr_spair reachFetch_spair)
+  takePending_spair_instr userPrefix_spair userFetchAddr_spair reachFetch_spair
+  QuietChoicePair quiet_spair userMid_spair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
-  fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree)
+  fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
+  condVal defaultCond_run emulator_run userMid_run userMid_run' midRest midRestFp midRest_frames
+  midRest_agree condSet condFp cond_frames midState midCond midState_events recordInstr_eq)
 end IsaWitness.Release.Export.TwoRunCycle
