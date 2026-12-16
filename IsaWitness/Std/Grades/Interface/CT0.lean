@@ -172,4 +172,40 @@ def CT0V2 (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
   InvAdmissibleV2 pub pubMem inv ∧
   CT0Return step pub pubMem inv retPC
 
+
+/-! ## HIGH-N (V3) Addition: Canonical `CT0V3` (ABI `ReturnFrom`, NO `retPC`) -/
+
+/-- **Canonical CT0V3 (HIGH-N + HIGH-E + MED-1/13 closed)**:
+    No `retPC` parameter! Full runs stop ONLY at `ReturnFrom s` (`PC = entry x30
+    ∧ SP_EL0 = entry SP_EL0`):
+    1. `InvAdmissibleV3 pub pubMem inv` (`x30, SP_EL0 ∈ pub`, entry ≠ LR,
+       distinct-secret pair, `LowEq`-closed).
+    2. Non-vacuous liveness: at least one `inv`-valid state has a full return
+       run (`RunToHalt step (ReturnFrom s)`), ruling out `step := False`.
+    3. Full runs from low-equivalent entries have equal length, identical
+       `TraceObs`, and equal final PC.
+    4. Halting equivalence to `ReturnFrom`.
+    5. Prefix trace, PC, and step-progress equivalence on every
+       `RunNBeforeHalt step (ReturnFrom s)` prefix (stops at return). -/
+def CT0V3 (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  InvAdmissibleV3 pub pubMem inv ∧
+  (∃ n s t obs, inv s ∧ RunToHalt step (ReturnFrom s) n s t obs) ∧
+  (∀ (n₁ n₂ : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+    n₁ = n₂ ∧ obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC) ∧
+  (∀ (s₁ s₂ : State),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    ((∃ n₁ t₁ obs₁, RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁) ↔
+     (∃ n₂ t₂ obs₂, RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂))) ∧
+  (∀ (n : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnFrom s₁) n s₁ t₁ obs₁ →
+    RunNBeforeHalt step (ReturnFrom s₂) n s₂ t₂ obs₂ →
+    obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
+    ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
+
 end IsaWitness.Std.Grades

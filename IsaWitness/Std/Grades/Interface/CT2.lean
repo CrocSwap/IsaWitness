@@ -351,4 +351,78 @@ def CT2_R4_V2 (img : List (BitVec 64 × BitVec 32))
       RunToHalt step (ReturnTo retPC) n₂ s₂ t₂ obs₂ →
       Agree sveSmeLocs t₁.regs t₂.regs))
 
+
+/-! ## HIGH-N / LOW-10 (V3) Addition: Complete `CT2_R0_V3`..`CT2_R4_V3` Ladder
+    (ABI `ReturnFrom`, NO `retPC`) -/
+
+/-- **Canonical CT2.R0 V3** (GPR residue, ABI `ReturnFrom`, bounded `WellFormedV2`). -/
+def CT2_R0_V3 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT0V3 step pub pubMem inv ∧
+  ImageBoundV3 img pubMem inv step ∧
+  ResiduePolicy.WellFormedV2 pol outRegions ∧
+  (∀ n s t obs, inv s → RunToHalt step (ReturnFrom s) n s t obs →
+    Agree calleeSavedLocs s.regs t.regs ∧
+    Agree pol.unchangedOutRegs s.regs t.regs) ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+    Agree (residueGprSpec pol ++ pol.pubArgRegs) t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R1 V3** (R0 + NZCV). -/
+def CT2_R1_V3 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R0_V3 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+    Agree nzcvLocs t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R2 V3** (R1 + written-memory scrub/restore). -/
+def CT2_R2_V3 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R1_V3 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+    ∀ pa : Nat, (writtenPA obs₁ pa ∨ writtenPA obs₂ pa) → ¬ pol.declSecretOutMem pa →
+      t₁.mem.get? pa = t₂.mem.get? pa ∨
+      (t₁.mem.get? pa = s₁.mem.get? pa ∧ t₂.mem.get? pa = s₂.mem.get? pa))
+
+/-- **Canonical CT2.R3 V3** (R2 + FP/SIMD scrub when run executes FP/SIMD). -/
+def CT2_R3_V3 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R2_V3 img step pub pubMem inv pol outRegions ∧
+  (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+    RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+    (runUsesFpSimd img obs₁ ∨ runUsesFpSimd img obs₂) →
+    Agree fpSimdLocs t₁.regs t₂.regs)
+
+/-- **Canonical CT2.R4 V3** (R3 + proved no-SVE/SME OR SVE/SME scrubbed). -/
+def CT2_R4_V3 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  CT2_R3_V3 img step pub pubMem inv pol outRegions ∧
+  ((∀ n s t obs, inv s → RunToHalt step (ReturnFrom s) n s t obs →
+      runNoSveSmeV2 img obs) ∨
+   (∀ n₁ n₂ s₁ s₂ t₁ t₂ obs₁ obs₂,
+      inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+      RunToHalt step (ReturnFrom s₁) n₁ s₁ t₁ obs₁ →
+      RunToHalt step (ReturnFrom s₂) n₂ s₂ t₂ obs₂ →
+      Agree sveSmeLocs t₁.regs t₂.regs))
+
 end IsaWitness.Std.Grades
