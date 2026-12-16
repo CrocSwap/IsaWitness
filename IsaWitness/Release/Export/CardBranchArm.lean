@@ -47,24 +47,26 @@ theorem bArm {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Pro
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
     {real : Type} [SailReal real] [SailReal.Laws real]
-    {inv : InventoryWitnesses} {s : State} {c0 : Translate.Cfg} {acc : AccessDescriptor}
+    {inv : InventoryWitnesses} {s : State} {canon : InventoryWitnesses} {c0 : Translate.Cfg}
+    {acc : AccessDescriptor}
+    (hcanon : ∀ f W, inv f = some W → (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W)
     (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
-    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv s c0 acc)
+    (H : S3HypFullG canon inv s c0 acc)
     (w : BitVec 32)
     (hcf : classifyForm w = some Impl.Forms.Branch.B.form)
     (x : BitVec 26) (hx : Impl.Forms.Branch.B.encode x = w)
-    (hbti : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.B.form.seeIndex s0.regs →
+    (hbti : ∀ sF sX drawn, ReachExec s sF sX drawn w →
+      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.B.form.seeIndex sX.regs →
         btiFault s' = false) :
     IsaWitness.Release.Export.CardCycle.FormRunOkAt real inv s w := by
   intro sF sX sExec drawn d cs hre hform
   have hshape := fun (d' : DecodedForm inv) (hd' : classify inv w = some d')
       (c' : Case d'.witness.spec.Fields) (hc' : c' ∈ d'.witness.spec.cases) =>
-    case_transfer I hI (real := real) H.invCanon _ Impl.Forms.Branch.B.data rfl w hcf x hx
+    case_transfer I hI (real := real) hcanon _ Impl.Forms.Branch.B.data rfl w hcf x hx
       (BtiShape Impl.Forms.Branch.B.form.seeIndex [] (Impl.Forms.Branch.B.program x))
       (btiCases_shapeG Impl.Forms.Branch.B.exec Impl.Forms.Branch.B.form.seeIndex [] x _
         rfl real) d' hd' c' hc'
-  have hb0 := hbti sX ⟨sF, drawn, hre⟩
+  have hb0 := hbti sF sX drawn hre
   have hR0 : StepReady sX :=
     (IsaWitness.Std.SveV1.sveFetchFrame (reachFetchHyp H) hre H.memCfg).1.1
   have hWK := IsaWitness.Export.BranchWriteKeep.stepReady_dir sX
@@ -121,25 +123,27 @@ theorem bcondArm {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog →
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
     {real : Type} [SailReal real] [SailReal.Laws real]
-    {inv : InventoryWitnesses} {s : State} {c0 : Translate.Cfg} {acc : AccessDescriptor}
+    {inv : InventoryWitnesses} {s : State} {canon : InventoryWitnesses} {c0 : Translate.Cfg}
+    {acc : AccessDescriptor}
+    (hcanon : ∀ f W, inv f = some W → (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W)
     (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
-    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv s c0 acc)
+    (H : S3HypFullG canon inv s c0 acc)
     (w : BitVec 32)
     (hcf : classifyForm w = some Impl.Forms.Branch.BCond.form)
     (x : Impl.Forms.Branch.BCond.Fields) (hx : Impl.Forms.Branch.BCond.encode x = w)
-    (hbti : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.BCond.form.seeIndex s0.regs →
+    (hbti : ∀ sF sX drawn, ReachExec s sF sX drawn w →
+      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.BCond.form.seeIndex sX.regs →
         btiFault s' = false) :
     IsaWitness.Release.Export.CardCycle.FormRunOkAt real inv s w := by
   intro sF sX sExec drawn d cs hre hform
   have hshape := fun (d' : DecodedForm inv) (hd' : classify inv w = some d')
       (c' : Case d'.witness.spec.Fields) (hc' : c' ∈ d'.witness.spec.cases) =>
-    case_transfer I hI (real := real) H.invCanon _ Impl.Forms.Branch.BCond.data rfl w hcf x hx
+    case_transfer I hI (real := real) hcanon _ Impl.Forms.Branch.BCond.data rfl w hcf x hx
       (BtiShape Impl.Forms.Branch.BCond.form.seeIndex []
         (Impl.Forms.Branch.Cond.program x.cond x.imm19))
       (btiCases_shapeG Impl.Forms.Branch.BCond.exec Impl.Forms.Branch.BCond.form.seeIndex [] x _
         rfl real) d' hd' c' hc'
-  have hb0 := hbti sX ⟨sF, drawn, hre⟩
+  have hb0 := hbti sF sX drawn hre
   have hR0 : StepReady sX :=
     (IsaWitness.Std.SveV1.sveFetchFrame (reachFetchHyp H) hre H.memCfg).1.1
   obtain ⟨-, -, eu, -, -⟩ := site_mem Impl.Forms.Branch.BCond.form.seeIndex H hre
@@ -207,25 +211,27 @@ theorem cbzArm {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → P
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
     {real : Type} [SailReal real] [SailReal.Laws real]
-    {inv : InventoryWitnesses} {s : State} {c0 : Translate.Cfg} {acc : AccessDescriptor}
+    {inv : InventoryWitnesses} {s : State} {canon : InventoryWitnesses} {c0 : Translate.Cfg}
+    {acc : AccessDescriptor}
+    (hcanon : ∀ f W, inv f = some W → (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W)
     (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
-    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv s c0 acc)
+    (H : S3HypFullG canon inv s c0 acc)
     (w : BitVec 32)
     (hcf : classifyForm w = some Impl.Forms.Branch.CBZ.form)
     (x : Impl.Forms.Branch.CBZ.Fields) (hx : Impl.Forms.Branch.CBZ.encode x = w)
-    (hbti : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.CBZ.form.seeIndex s0.regs →
+    (hbti : ∀ sF sX drawn, ReachExec s sF sX drawn w →
+      ∀ s' : State, s'.regs = Register.SEE.set Impl.Forms.Branch.CBZ.form.seeIndex sX.regs →
         btiFault s' = false) :
     IsaWitness.Release.Export.CardCycle.FormRunOkAt real inv s w := by
   intro sF sX sExec drawn d cs hre hform
   have hshape := fun (d' : DecodedForm inv) (hd' : classify inv w = some d')
       (c' : Case d'.witness.spec.Fields) (hc' : c' ∈ d'.witness.spec.cases) =>
-    case_transfer I hI (real := real) H.invCanon _ Impl.Forms.Branch.CBZ.data rfl w hcf x hx
+    case_transfer I hI (real := real) hcanon _ Impl.Forms.Branch.CBZ.data rfl w hcf x hx
       (BtiShape Impl.Forms.Branch.CBZ.form.seeIndex []
         (Impl.Forms.Branch.Compare.program true x.sf x.Rt x.imm19))
       (btiCases_shapeG Impl.Forms.Branch.CBZ.exec Impl.Forms.Branch.CBZ.form.seeIndex [] x _
         rfl real) d' hd' c' hc'
-  have hb0 := hbti sX ⟨sF, drawn, hre⟩
+  have hb0 := hbti sF sX drawn hre
   have hR0 : StepReady sX :=
     (IsaWitness.Std.SveV1.sveFetchFrame (reachFetchHyp H) hre H.memCfg).1.1
   obtain ⟨-, -, eu, -, -⟩ := site_mem Impl.Forms.Branch.CBZ.form.seeIndex H hre
