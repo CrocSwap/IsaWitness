@@ -1014,6 +1014,12 @@ def fetchInstrRegs (r : Regs) (gp : Option Bool) : Regs :=
   | none => r1
   | some b => Register.InGuardedPage.set b r1
 
+/-- Guarded-page bit written to `InGuardedPage` by a leaf fetch translation. -/
+def fetchInstrGp (R : Translate.Result) : Option Bool :=
+  match R.leaf with
+  | none => none
+  | some (_, _, d, _) => some d[50]
+
 /-- `fetchInstrRegs _ none` preserves `UserContentRegsEq`. -/
 theorem userContentRegsEq_fetchInstrRegs_none {r₁ r₂ : Regs} (h : UserContentRegsEq r₁ r₂) :
     UserContentRegsEq (fetchInstrRegs r₁ none) (fetchInstrRegs r₂ none) :=
@@ -1054,14 +1060,16 @@ theorem fetchInstr_pair
     (hok : okResult (translate c (memOf s₁) fetchAccess s₁.regs._PC) = some (pa, upd))
     (hcode : ∀ i < 4, isMMIO (pa + i) = false ∧ pubMem (pa + i) ∧
       ((applyUpdate c.ee s₁.mem upd).get? (pa + i)).isSome) :
-    ∃ (w : BitVec 32) (t₁ t₂ : State) (es₁ es₂ : List Event) (gp : Option Bool),
+    ∃ (w : BitVec 32) (t₁ t₂ : State) (es₁ es₂ : List Event),
       (__FetchInstr s₁.regs._PC : SailM (__InstrEnc × BitVec 32)) s₁ = .ok (.__A64, w) t₁ ∧
       (__FetchInstr s₂.regs._PC : SailM (__InstrEnc × BitVec 32)) s₂ = .ok (.__A64, w) t₂ ∧
       t₁.events.toList = s₁.events.toList ++ es₁ ∧
       t₂.events.toList = s₂.events.toList ++ es₂ ∧
       es₁.map eraseValue = es₂.map eraseValue ∧
-      t₁.regs = fetchInstrRegs s₁.regs gp ∧
-      t₂.regs = fetchInstrRegs s₂.regs gp ∧
+      t₁.regs = fetchInstrRegs s₁.regs
+        (fetchInstrGp (translate c (memOf s₁) fetchAccess s₁.regs._PC)) ∧
+      t₂.regs = fetchInstrRegs s₂.regs
+        (fetchInstrGp (translate c (memOf s₁) fetchAccess s₁.regs._PC)) ∧
       t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
       t₁.choiceOcc = t₂.choiceOcc ∧
       t₁.mem = applyUpdate c.ee s₁.mem upd ∧
@@ -1152,13 +1160,11 @@ theorem fetchInstr_pair
       hifetch haccess htag htx hI₁' hI₂' hu_lse2₁ hu_lse2₂ (hu_memOf ▸ hok) (hu₁_mem ▸ hcode)
   -- Identify the leaf's gp bit (same in both runs!)
   let R := translate c (memOf s₁) fetchAccess s₁.regs._PC
-  let gp : Option Bool := match R.leaf with
-    | none => none
-    | some (_, _, d, _) => some d[50]
+  let gp : Option Bool := fetchInstrGp R
   have hleafRegs : ∀ (u s : State), u.regs = fetchInstrRegs s.regs none →
       (leafBase acc₁ R u).regs = fetchInstrRegs s.regs gp := by
     intro u s hu
-    unfold leafBase gp
+    unfold leafBase gp fetchInstrGp
     cases hR : R.leaf with
     | none => exact hu
     | some q =>
@@ -1177,7 +1183,7 @@ theorem fetchInstr_pair
   have hfi₂ := fetchInstr_exact_of_parts s₂ (hpcEq ▸ haligned) hcr₂ hstep₂
     (by rw [hu₂_regs]; exact ha64₂) (by rw [hu₂_regs]; rfl) (hpcEq ▸ hread₂)
     (by rw [ht₂_regs, hIL_fetch]; exact hil₂)
-  refine ⟨w, t₁, t₂, es₁, es₂, gp, hfi₁, hfi₂, ?_, ?_, hevEq, ht₁_regs, ht₂_regs,
+  refine ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, ?_, ?_, hevEq, ht₁_regs, ht₂_regs,
     htcs₁.trans hu₁_cs, htcs₂.trans hu₂_cs, htocc, ?_, ?_⟩
   · rw [hev₁, hu₁_ev]
   · rw [hev₂, hu₂_ev]
