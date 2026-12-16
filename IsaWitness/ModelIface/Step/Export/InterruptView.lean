@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.Cycle.Interface.Outcome
+public import IsaWitness.Cycle.Interface.ProgramRunUser
 
 /-!
 # An interrupt entry keeps the EL0 view (Phase C X, entry frame E2)
@@ -101,5 +102,38 @@ theorem view_of_interrupt [IsaWitness.ModelIface.Step.StepFacts] {cls : Exceptio
   intro x
   exact ⟨by simp only [el0ReadByte?, hcfg x, hmemOf, hmem],
     by simp only [el0FetchPA?, hcfg x, hmemOf]⟩
+
+/-- `seeReset` writes only `SEE`, which is not a translation-control location. -/
+theorem cfgAt_seeReset [IsaWitness.ModelIface.Step.StepFacts] (p : State) (x : BitVec 64) :
+    cfgAt (seeReset p) x = cfgAt p x := by
+  refine cfgAtControlLocal p (seeReset p) x ?_
+  intro l hl
+  have hall : translationControlLocs.all (fun l => !(Loc.bInt .SEE).overlaps l) = true := by
+    decide +kernel
+  have hno : (Loc.bInt .SEE).overlaps l = false := by
+    simpa using List.all_eq_true.1 hall l hl
+  have h := Shim.IsaWitness.Std.Loc.copy_frame (.bInt .SEE) l hno (seeReset p).regs p.regs
+  have e : (Loc.bInt .SEE).copy (seeReset p).regs p.regs = (seeReset p).regs := by
+    simp [Loc.copy, seeReset, Register.SEE]
+  rw [e] at h
+  exact h l (by simp)
+
+/-- **E2 at a cycle start.** The same, for an interrupt measured from `seeReset p` (as the S3
+cycle outcomes are), compared with `p` itself. -/
+theorem view_of_interrupt_see [IsaWitness.ModelIface.Step.StepFacts] {cls : ExceptionClass}
+    {p t : State} (h : InterruptOutcome cls (seeReset p) t)
+    (user : (seeReset p).regs.PSTATE.EL = EL0) (a64 : (seeReset p).regs.PSTATE.nRW = 0#1)
+    (off : featureAt (seeReset p).regs .FEAT_RME = false)
+    (host : runVal (TranslationRegime EL0) (seeReset p) = some .Regime_EL20)
+    (low : t.regs.PSTATE.EL ≠ 3#2)
+    (hhcr : Register.HCR_EL2.get t.regs = Register.HCR_EL2.get (seeReset p).regs) :
+    ∀ x, el0ReadByte? t x = el0ReadByte? p x ∧ el0FetchPA? t x = el0FetchPA? p x := by
+  have hv := view_of_interrupt h user a64 off host low hhcr
+  have hm : memOf (seeReset p) = memOf p := rfl
+  intro x
+  refine ⟨(hv x).1.trans ?_, (hv x).2.trans ?_⟩
+  · simp only [el0ReadByte?, cfgAt_seeReset p x, hm]
+    rfl
+  · simp only [el0FetchPA?, cfgAt_seeReset p x, hm]
 
 end IsaWitness.Std.Leak.AtEL.Irq
