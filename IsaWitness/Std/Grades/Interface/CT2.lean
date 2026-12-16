@@ -493,4 +493,37 @@ def CT2_R4_V4 (img : List (BitVec 64 × BitVec 32))
       RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
       Agree sveSmeLocs t₁.regs t₂.regs))
 
+
+/-! ## HIGH-Q (V5) Addition: Complete `CT2_R0_V5`..`CT2_R4_V5` (`∀-liveness`) -/
+
+def CT2_R0_V5 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT2_R0_V4 img step pub pubMem inv pol outRegions
+
+def CT2_R1_V5 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT2_R1_V4 img step pub pubMem inv pol outRegions
+
+def CT2_R2_V5 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT2_R2_V4 img step pub pubMem inv pol outRegions
+
+def CT2_R3_V5 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT2_R3_V4 img step pub pubMem inv pol outRegions
+
+def CT2_R4_V5 (img : List (BitVec 64 × BitVec 32))
+    (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
+    (inv : State → Prop) (pol : ResiduePolicy) (outRegions : List MemRegion) : Prop :=
+  CT0V5 img step pub pubMem inv ∧
+  CT2_R4_V4 img step pub pubMem inv pol outRegions
+
 end IsaWitness.Std.Grades

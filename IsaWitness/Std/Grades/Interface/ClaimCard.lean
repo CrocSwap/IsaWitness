@@ -117,4 +117,117 @@ def ClaimCard.HoldsFR1 (card : ClaimCard) (real : Type) [SailReal real] : Prop :
 def ClaimCard.HoldsFR2 (card : ClaimCard) (real : Type) [SailReal real] : Prop :=
   FR2_V4 card.img (modelCycleStep real) card.inv card.abortPC card.outLocs card.outMem
 
+
+/-! ## MED-T / MED-U / HIGH-Q (V5) Addition: Typed `ClaimCardV5`
+
+* **MED-T**: `ClaimCardV5 chipCfg specRel` binds `cfg` to the L2 chip export
+  `chipCfg` by a typed equality proof (`cfgEq : card.cfg = chipCfg`) and binds
+  `card.refState` to `specRel` by a typed witness (`specHolds : specRel
+  card.refState`), rather than relying on unchecked `String`s.
+* **MED-U**: the release gate MUST print `card.pub`, `card.pubMem`, `card.pol`,
+  `card.outRegions`, `card.outLocs`, and `card.outMem` alongside the target
+  function's ELF/ABI signature.
+* **HIGH-Q**: all `ClaimCardV5.Holds*` predicates use the V5 (`∀-liveness`)
+  contracts over `modelCycleStep real`.
+-/
+
+structure ClaimCardV5 (chipCfg : GradeConfig) (specRel : (State → State) → Prop) where
+  card : ClaimCard
+  /-- Typed binding to the L2 chip export (e.g. `gb10GradeConfig`). -/
+  cfgEq : card.cfg = chipCfg
+  /-- Typed binding of `card.refState` to the target's functional spec. -/
+  specHolds : specRel card.refState
+
+def ClaimCardV5.HoldsCT0 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT0V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem c.card.inv
+
+def ClaimCardV5.HoldsCT1 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT1V5 c.card.cfg c.card.img c.card.win (modelCycleStep real)
+    c.card.pub c.card.pubMem c.card.inv
+
+def ClaimCardV5.HoldsCT2_R0 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT2_R0_V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem
+    c.card.inv c.card.pol c.card.outRegions
+
+def ClaimCardV5.HoldsCT2_R1 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT2_R1_V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem
+    c.card.inv c.card.pol c.card.outRegions
+
+def ClaimCardV5.HoldsCT2_R2 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT2_R2_V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem
+    c.card.inv c.card.pol c.card.outRegions
+
+def ClaimCardV5.HoldsCT2_R3 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT2_R3_V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem
+    c.card.inv c.card.pol c.card.outRegions
+
+def ClaimCardV5.HoldsCT2_R4 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT2_R4_V5 c.card.img (modelCycleStep real) c.card.pub c.card.pubMem
+    c.card.inv c.card.pol c.card.outRegions
+
+def ClaimCardV5.HoldsCT_S0 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  CT_S0_V5 c.card.cfg c.card.img (modelCycleStep real)
+    c.card.pubMem c.card.inv c.card.entryPC
+
+def ClaimCardV5.HoldsFR0 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  FR0_V5 c.card.img (modelCycleStep real) c.card.inv c.card.checkPC₁ c.card.abortPC
+    c.card.refState c.card.outLocs c.card.outMem c.card.checkVal₁
+
+def ClaimCardV5.HoldsFR1 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  FR1_V5 c.card.img (modelCycleStep real) c.card.inv c.card.checkPC₁ c.card.checkPC₂
+    c.card.abortPC c.card.refState c.card.outLocs c.card.outMem
+    c.card.checkVal₁ c.card.checkVal₂
+
+def ClaimCardV5.HoldsFR2 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
+    (real : Type) [SailReal real] : Prop :=
+  FR2_V5 c.card.img (modelCycleStep real) c.card.inv c.card.abortPC
+    c.card.outLocs c.card.outMem
+
+
+/-! ## MED-U (D527) Addition: Typed `AbiSignature` & `TypedClaimCard`
+
+Mechanically enforces the binding between a `ClaimCardV5`'s `pub`, `pubMem`,
+`outLocs`, `outMem`, `pol`, and `outRegions` and the target function's typed
+`AbiSignature` inside Lean (D527: enforced by type, no unbuilt external gate).
+-/
+
+/-- Typed ABI function signature for mechanical claim-card binding (MED-U). -/
+structure AbiSignature where
+  pubInRegs : List Loc
+  pubInMem : Nat → Prop
+  retOutRegs : List Loc
+  retOutMem : List MemRegion
+  unchangedRegs : List Loc
+  declSecretOutRegs : List Loc
+  declSecretOutMem : List MemRegion
+
+/-- Mechanical equality binding `ClaimCardV5` fields to `sig : AbiSignature`. -/
+def ClaimCardV5.MatchesAbi {chipCfg specRel}
+    (c : ClaimCardV5 chipCfg specRel) (sig : AbiSignature) : Prop :=
+  c.card.pub = sig.pubInRegs ∧
+  c.card.pubMem = sig.pubInMem ∧
+  c.card.outLocs = sig.retOutRegs ∧
+  c.card.outMem = sig.retOutMem ∧
+  c.card.pol.unchangedOutRegs = sig.unchangedRegs ∧
+  c.card.pol.declSecretOutRegs = sig.declSecretOutRegs ∧
+  c.card.outRegions = sig.declSecretOutMem
+
+/-- **Fully Typed Release Claim Card (MED-S + MED-T + MED-U closed)**:
+    Mechanically binds `step := modelCycleStep real`, `cfg = chipCfg`,
+    `specRel refState`, and `base.MatchesAbi sig` inside Lean's type system. -/
+structure TypedClaimCard (chipCfg : GradeConfig)
+    (specRel : (State → State) → Prop) (sig : AbiSignature) where
+  base : ClaimCardV5 chipCfg specRel
+  abiMatch : base.MatchesAbi sig
+
 end IsaWitness.Std.Grades

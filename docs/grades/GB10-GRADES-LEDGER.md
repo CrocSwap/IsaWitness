@@ -45,3 +45,13 @@ explicit `CLAIM_CONDITION` (never a Lean `axiom`):
 | `CC-GR-CTT` | **CT-T** | `P5` (Empirical Measurement) | `OPEN` | Awaits pinned `dudect` / Welch t-test runs on target binaries with `PSTATE.DIT = 1`, `>= 1,000,000` samples/class, `|t| < 4.5` (`maxAbsTStatMilli < 4500`), raw logs hashed in `evidence/grades/gb10/`. Never claimed as a Lean theorem. |
 | `CC-GR-CTP` | **CT-P** | `P5` (Physical Side-Channel) | `NOT_CLAIMED` | Power / EM / acoustic / cache-contention leakage outside model scope; research interface only (`CT_P` excluded from release claims). |
 | `CC-GR-FR2` | **FR2** | Model Fault-Injection | `OPEN` | Single-fault (`FaultKind`: `skipInsn`, `regBitFlip`, `flagFlip`, `memBitFlip`, `branchInvert`) corrupt-then-execute obligations are defined at L1 (`FR2_G` in `Interface/Fault.lean`); binary-level FR2 proofs are pending per-target proof campaigns. |
+| `CC-TR-UNKNOWN` | **CT0 (two-run rules, D1634)** | `P3` / Modeling Assumption | `CLAIM_CONDITION` | `UNKNOWN` / `IMPLEMENTATION DEFINED` values chosen by hardware are independent of secret data. Lean: `IsaWitness.Std.TwoRun.OraclePublic` (`Base/Interface/TwoRun`, `93d8de53861`); `Std.TwoRun.oraclePublic` shows every `Low` relation builds it in (`choiceState` and `choiceOcc` are public, so both runs draw identical values). Cited by every `Release/Export/TwoRun*` doc. |
+
+## 3. Open Release-Gate Items (MED-V2, D527)
+
+- **L2 `chipCfg` binding (CLOSED in Lean)**: `IsaWitness.Chip.GB10.Grades.GB10ClaimCard`
+  mechanically pins `chipCfg := gb10GradeConfig` via `TypedClaimCard`.
+- **`specRel` non-triviality check (OPEN for release gate)**: `specRel` is a
+  type parameter on `GB10ClaimCard`; the release gate must verify that each
+  claim instantiates `specRel` to a named functional-spec definition (not an
+  anonymous `fun _ => True` lambda).
