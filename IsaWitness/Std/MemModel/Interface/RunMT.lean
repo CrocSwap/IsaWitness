@@ -137,11 +137,18 @@ def atomicBoundaryOrderMT (R : HwRunTrace) : Rel (RunEv R)
       i1.val < i2.val ∧ (¬ RunEv.IsUser (.step i1 e1) ∨ ¬ RunEv.IsUser (.step i2 e2))
   | _, _ => False
 
-/-- Atomic-step boundary premise (the Option B justification, N user threads): `Cat.ob` is
-acyclic together with the step order between each atomic OS/environment step and every other
-step. An atomic step is kernel-serialised with respect to the run's other steps; user threads
-are not ordered with each other, so weak outcomes between user threads (SB, MP without
-barriers, IRIW) are not excluded by this premise. -/
+/-- Atomic-step boundary premise: `Cat.ob` is acyclic together with the step order between each
+atomic OS/environment step and every other step. User threads are not ordered with each other,
+so weak outcomes between user threads (SB, MP without barriers, IRIW) are not excluded.
+
+What it assumes (burn-5 r2 N1): every other thread's accesses to the bytes an atomic step
+writes are ordered consistently with the step order. The Option B justification (the issuing
+thread is blocked in the syscall) covers only the ISSUING thread; for N ≥ 2 the premise FAILS
+for a racy concurrent observer, e.g. a thread that reads a byte of a syscall buffer at a later
+step and still sees the old value (`fr` back plus the boundary edge is a cycle). Consumers must
+choose the atomic-step granularity accordingly: for the vDSO seqlock, one atomic step per
+kernel store (seq-odd, each data store, seq-even), never one step for the whole update, or the
+premise would exclude exactly the mid-update observations the seqlock tolerates. -/
 def BlocksAtAtomicMT (v : Variant) (R : HwRunTrace) (ex : CandidateExec (RunEv R)) : Prop :=
   Irreflexive (rPlus (rUnion (Cat.ob v ex) (atomicBoundaryOrderMT R)))
 

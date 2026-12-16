@@ -113,19 +113,22 @@ theorem seqRunMemB_of_crossAgentForward {real : Type} [Sail.SailReal real] (v : 
   i < j ∧ thr j = thr i ∧
     ∀ k, i < k → k < j → ∀ y s m, R.steps[k]? = some (SailStepB.cycle y s m) → thr k ≠ thr i
 
-/-- **Named obligation (burn-5 r1 H5)**: per-thread register continuity. When `j` is the next
-cycle of `i`'s thread and no atomic step lies between them, cycle `j` starts from the registers
-cycle `i` ended with. `SeqRunMemB` does not imply this (it leaves each cycle's `s0` free); an
-`ExecutesRun` predicate must carry it for a per-thread reading of the consumers. Across an
-atomic (syscall) step the caller's registers change by the OS contract (stage C4, out of scope
-without Doug), so the obligation is stated only for gaps with no atomic step. -/
+/-- **Named obligation (burn-5 r1 H5, r2 N2)**: per-thread register continuity. `caller k` is
+the user thread on whose behalf atomic step `k` runs (`none` for an environment step). When `j`
+is the next cycle of `i`'s thread and no atomic step on behalf of that thread lies between
+them, cycle `j` starts from the registers cycle `i` ended with. Environment steps and other
+threads' syscalls in between do not switch the obligation off. `SeqRunMemB` does not imply
+this (it leaves each cycle's `s0` free); an `ExecutesRun` predicate must carry it for a
+per-thread reading of the consumers. Across the thread's own syscall its registers change by
+the OS contract (stage C4, out of scope without Doug), so that case is excluded. -/
 @[expose] def ThreadRegContinuity {real : Type} [Sail.SailReal real] (R : SailRunB)
-    (thr : Nat → Nat) : Prop :=
+    (thr : Nat → Nat) (caller : Nat → Option Nat) : Prop :=
   ∀ i j x s0 m' y s1 m'',
     R.steps[i]? = some (SailStepB.cycle x s0 m') →
     R.steps[j]? = some (SailStepB.cycle y s1 m'') →
     NextThreadCycle R thr i j →
-    (∀ k, i < k → k < j → ∀ a ws, R.steps[k]? ≠ some (SailStepB.atomic a ws)) →
+    (∀ k, i < k → k < j → ∀ a ws, R.steps[k]? = some (SailStepB.atomic a ws) →
+      caller k ≠ some (thr i)) →
     s1.regs = (finSt (ArmFull.Functions.__TopLevel (real := real) () {s0 with mem := m'})).regs
 
 /-- **C1.3 N-thread Release consumer, SC-interleaving premise**: from the N-thread boundary
