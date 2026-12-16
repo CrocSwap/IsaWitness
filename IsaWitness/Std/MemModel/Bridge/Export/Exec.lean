@@ -10,6 +10,7 @@ public import IsaWitness.Std.MemModel.Bridge.LinearizeCarrier
 public import IsaWitness.Std.MemModel.Bridge.LinearizeOb
 public import IsaWitness.Std.MemModel.Bridge.ObsChain
 public import IsaWitness.Std.MemModel.Bridge.SideFlagsOnly
+public import IsaWitness.Std.MemModel.Bridge.ObsChainOutside
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!
