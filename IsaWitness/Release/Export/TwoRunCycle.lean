@@ -30,6 +30,7 @@ public import IsaWitness.Release.TwoRun.CycleTop
 public import IsaWitness.Release.TwoRun.CycleTopNS
 public import IsaWitness.Release.TwoRun.CT0
 public import IsaWitness.Release.TwoRun.CT0V
+public import IsaWitness.Release.TwoRun.CT0VR
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -72,6 +73,8 @@ CT0 statement (`CT0Claim`) and chain (`ct0_chain`, `ct0_chain_fetched`): every o
   (B4-LOCK `Lockstep`, SEE reset, no SError, B3/M3 decode rules) a named hypothesis.
 Indexed CT0 (review-ct HIGH-2, MED-1): `CT0ClaimV` (one label per step, fixed length `N`),
   `LockstepV`, `ct0V_of_stepPairs`, `ct0V_chain`.
+Carried pair relation (HIGH-B option B): `StepPairR`, `CT0ClaimVR`, `LockstepVR`, `PairKeeps`,
+  `stepPairR_of`, `ct0VR_of_stepPairs`.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -127,7 +130,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   userBody_eq SPairAt.bind_ok topHandler_spair topLevel_spair stepPair_instrCycle
   stepPair_userCycle SPairAt.tryCatch_ns topHandler_spair_ns topLevel_spair_ns hpoll_of_quiet
   CT0Claim Lockstep ct0_of_stepPair ct0_chain ct0_chain_fetched
-  CT0ClaimV LockstepV ct0V_from ct0V_of_stepPairs ct0V_chain)
+  CT0ClaimV LockstepV ct0V_from ct0V_of_stepPairs ct0V_chain
+  StepPairR StepKeeps PairKeeps stepPairR_of CT0ClaimVR LockstepVR ct0VR_from ct0VR_of_stepPairs)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
