@@ -25,7 +25,8 @@ open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.
 namespace IsaWitness.Release.Export.SvebM1b
 set_option autoImplicit false
 
-/-- S3 cycle-start hypotheses give the fetch hypotheses (`InstrFrame.fetchHyp_of_s3`, restated). -/
+/-- S3 cycle-start hypotheses give the fetch hypotheses: `InstrFrame.fetchHyp_of_s3` restated field
+for field, since C7 bars the proof-module import (ledger: dedupe if C7 relaxes). -/
 theorem reachFetchHyp {canon inv : InventoryWitnesses} {s : State} {c : Translate.Cfg}
     {acc : AccessDescriptor} (H : S3HypFullG canon inv s c acc) : SveV1.FetchHyp s c acc :=
   ⟨H.ready, H.hacc, H.tr, H.noResidual, H.noStep, H.hnoReset, H.hnoIllegal, H.syncCfg,
