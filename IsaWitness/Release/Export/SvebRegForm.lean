@@ -142,7 +142,7 @@ theorem regForm_case_run {real : Type} [SailReal real] {inv : InventoryWitnesses
     (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases) (s : State)
     (hbti : ∀ s' : State, s'.regs = Register.SEE.set see s.regs → btiFault s' = false) :
     ∃ t, (c.prog real d.fields).run s = .ok () t ∧
-      t.regs = Wr (Register.SEE.set see s.regs) := by
+      t.regs = Wr (Register.SEE.set see s.regs) ∧ t.mem = s.mem := by
   unfold classify at hd
   rw [hcf] at hd
   dsimp only at hd
@@ -155,14 +155,14 @@ theorem regForm_case_run {real : Type} [SailReal real] {inv : InventoryWitnesses
       refine canon_transfer I hI f D hdata W (hcanon _ W hinv)
         (fun F cs enc => Function.Injective enc →
           ∀ c ∈ cs, ∀ fl : F, enc fl = w → ∃ t, (Case.prog c real fl).run s = .ok () t ∧
-            t.regs = Wr (Register.SEE.set see s.regs)) ?_
+            t.regs = Wr (Register.SEE.set see s.regs) ∧ t.mem = s.mem) ?_
         W.spec.encode_inj c hc _ (Classical.choose_spec (W.spec.encode_onto _ hm.1 hm.2))
       intro hinj c0 hc0 fl hfl
       have e : fl = x := hinj (hfl.trans hx.symm)
       subst e
       obtain ⟨bti, hp⟩ := hprog c0 hc0
-      obtain ⟨t, ht, et, -⟩ := caseProg_run see ks sites Wr fp bti s hbti
-      exact ⟨t, by rw [hp]; exact ht, et⟩
+      obtain ⟨t, ht, et, mt⟩ := caseProg_run see ks sites Wr fp bti s hbti
+      exact ⟨t, by rw [hp]; exact ht, et, mt⟩
     · cases hd
 
 /-- The program shape of a BTI-split form's case at fields `x`, for any program `P0`: the decode

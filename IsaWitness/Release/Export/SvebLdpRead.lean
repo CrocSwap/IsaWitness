@@ -4,6 +4,7 @@ public import IsaWitness.Release.Export.SvebLdpStep
 public import IsaWitness.ModelIface.Arch.Export.SvebReadPlan
 public import IsaWitness.ModelIface.Arch.Export.L6ReadRegs
 public import IsaWitness.Release.Export.ReadReadyView
+public import IsaWitness.ModelIface.Arch.Export.L6ReadFrame
 
 /-!
 # `Release.Export.SvebLdpRead`: `ldp` with a planned read (Doug D1746; M1b B1b)
@@ -24,13 +25,16 @@ open IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness.Forms.Impl
 set_option autoImplicit false
 
 /-- After a planned read from `s` to `t` with value `v`: registers unchanged, bytes and memory
-from the plan. -/
+from the plan; under `ReadDescDisjoint`, every low-VA EL0-visible byte is unchanged
+(`readFrameOfPlan`: the walk's descriptor updates miss EL0-readable bytes). -/
 def PlannedReadPost (s : State) (va : BitVec 64) (n : Nat) (v : BitVec (n * 8)) (t : State) :
     Prop :=
   t.regs = s.regs ∧ ∃ (c : Cfg) (plan : List (Nat × Option LeafUpdate)),
     readPlan s va n = some plan ∧
     (∀ i < n, v.extractLsb' (8 * i) 8 = planByte c.ee plan s.mem i) ∧
-    t.mem = planUpd c.ee plan s.mem n
+    t.mem = planUpd c.ee plan s.mem n ∧
+    (IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s →
+      ∀ x : BitVec 64, x.getLsbD 55 = false → el0ReadByte? t x = el0ReadByte? s x)
 
 theorem plannedRead_run
     [IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -52,12 +56,13 @@ theorem plannedRead_run
     (h : IsaWitness.Std.Leak.ReadReady s va acc n pair) :
     ∃ v t, (Call.mem (Mem.Call.readP va n acc pair)).run s = .ok v t ∧
       PlannedReadPost s va n v t := by
-  obtain ⟨c, plan, hI, hA, hM, hsz, hps, hsc, hpe, hpo, hbk, hlt, hord, -, -⟩ := h
+  obtain ⟨c, plan, hI, hA, hM, hsz, hps, hsc, hpe, hpo, hbk, hlt, hord, -, hlow⟩ := h
   obtain ⟨v, t, hrun, -, -, -, -, hby, hmem, -⟩ :=
     IsaWitness.Std.Mem.Store.SvebM1b.readCallPlan s va acc n pair c plan hI hA hM hsz hps hsc
       hpe hpo hbk hlt hord
   exact ⟨v, t, hrun, readCallPlan_regs hI hA hM hsz hps hsc hpe hpo hbk hlt hord hrun,
-    c, plan, hpe, hby, hmem⟩
+    c, plan, hpe, hby, hmem, fun hdis =>
+      (readFrameOfPlan hI hA hM hsz hps hsc hpe hpo hbk hlt hord hlow hdis (Or.inl hrun)).2⟩
 
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
   (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
@@ -128,11 +133,11 @@ theorem ldp_step_planned
           sExec.mem ∧
       PlannedReadPost st (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn st.regs +
           Forms.LoadStore.LdpOffset.offset x)
-        (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) v t1 ∧
+        (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) v t1 ∧ t.mem = t1.mem ∧
       t.regs._PC = s.regs._PC + 4#64 ∧
       ∀ l : Loc, (∀ y ∈ endFp, y.overlaps l = false) →
         Agree [l] (pairRegs x.Rt x.Rt2 v st.regs) t.regs := by
-  obtain ⟨sExec, st, t1, v, hp, est, mst, hPv, hpc, ha⟩ :=
+  obtain ⟨sExec, st, t1, v, hp, est, mst, hPv, hmt, hpc, ha⟩ :=
     ldp_step I hI hCL hS4 hP hClean hDraws H hcyc hs0 w hfw hcf x hx hsf hne hRn hpure
       (fun v st t => PlannedReadPost st (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn st.regs
           + Forms.LoadStore.LdpOffset.offset x)
@@ -146,7 +151,7 @@ theorem ldp_step_planned
         exact plannedRead_run (hc st D e m |> fun h => by rw [← hva] at h; exact h))
       (fun v st t hpost => by rw [hpost.1]; exact ⟨rfl, rfl, rfl⟩)
       endFp hend
-  refine ⟨sExec, st, t1, v, hp, est, mst, hPv, hpc, fun l hl => ?_⟩
+  refine ⟨sExec, st, t1, v, hp, est, mst, hPv, hmt, hpc, fun l hl => ?_⟩
   have h := ha l hl
   rwa [hPv.1] at h
 
