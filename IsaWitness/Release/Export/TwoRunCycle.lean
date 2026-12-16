@@ -4,6 +4,7 @@ public import IsaWitness.Release.TwoRun.CyclePrologue
 public import IsaWitness.Release.TwoRun.CycleFrame
 public import IsaWitness.Release.TwoRun.CycleMid
 public import IsaWitness.Release.TwoRun.CyclePub
+public import IsaWitness.Release.TwoRun.CycleChoice
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -12,11 +13,12 @@ Piece 1 of the C6 cycle lift. Landed so far: `cycleDraws_spair` (the cycle's req
 from every `SLow S` pair, with equal requests and no events; claim condition `CC-TR-UNKNOWN`,
 `Std.TwoRun.OraclePublic`) and `resetCheck_spair` (off reset, from `BttNotReset` in the state
 invariant) and `takePending_spair_instr` (the interrupt poll on `.instr` cycles, both polls
-`false`; Doug D1698; OPEN premise `TpiChoicePair`). Single-run forms:
+`false`; Doug D1698; `TpiChoicePair` discharged by `tpiChoicePair_discharged`). Single-run forms:
 `ModelIface.Step.Export.TwoRunCycle.cycleDraws_run`, `resetCheck_run`, `takePending_false_same`.
 Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPrefix_spair`,
 `userFetchAddr_spair`, `reachFetch_spair` (S3's `ReachFetch` in both runs), `userMid_spair` (via
-`quiet_spair`; OPEN premise `QuietChoicePair` for the PMU and SPE steps). Not yet: the cycle end,
+`quiet_spair`; `QuietChoicePair` for PMU/SPE discharged by `pmuInstSpec_quietChoicePair_discharged`
+and `spePre_quietChoicePair_discharged`). Not yet: the cycle end,
 the fetch and the form step. Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -34,10 +36,14 @@ namespace IsaWitness.Release.Export.TwoRunCycle
 export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePair
   takePending_spair_instr userPrefix_spair userFetchAddr_spair reachFetch_spair
   QuietChoicePair quiet_spair userMid_spair cyclePub cyclePub_edscr cyclePub_fetch cyclePub_amb
-  cyclePub_cond cyclePub_mid cyclePub_vlow subclass_not_cyclePub cyclePub_joint)
+  cyclePub_cond cyclePub_mid cyclePub_vlow subclass_not_cyclePub cyclePub_joint
+  agree_of_sub_pub tpiChoicePair_discharged pmuInstSpec_quietChoicePair_discharged
+  spePre_quietChoicePair_discharged)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
   condVal defaultCond_run emulator_run userMid_run userMid_run' midRest midRestFp midRest_frames
-  midRest_agree condSet condFp cond_frames midState midCond midState_events recordInstr_eq)
+  midRest_agree condSet condFp cond_frames midState midCond midState_events recordInstr_eq
+  pollLocs midLocs choiceAgree_of_query_requires takePending_false_choice_agree
+  pmuInstSpec_choice_agree spePre_choice_agree)
 end IsaWitness.Release.Export.TwoRunCycle

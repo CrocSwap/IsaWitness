@@ -5,6 +5,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.CycleReset
 public import IsaWitness.ModelIface.Step.TwoRun.CyclePending
 public import IsaWitness.ModelIface.Step.TwoRun.CycleFrame
 public import IsaWitness.ModelIface.Step.TwoRun.CycleMid
+public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 
 /-!
 # [X] `ModelIface.Step.Export.TwoRunCycle`: single-run cycle-prologue facts (D1678, D1687)
