@@ -316,7 +316,7 @@ theorem SPairAtE.bind {ε α α' β β' : Type} {E : State → State → Prop} {
     | error e' t' => rw [h₁, h₂] at hm; exact hm
 
 omit A in
-private theorem spairE_bump {S S' : SLab} {E : State → State → Prop}
+theorem spairE_bump {S S' : SLab} {E : State → State → Prop}
     (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
     {site : Nat} {k k' : Prog} (hk : SProgPairE er S E S' k k') :
     SProgPairE er S E S' (.bump site k) (.bump site k') :=
@@ -324,7 +324,7 @@ private theorem spairE_bump {S S' : SLab} {E : State → State → Prop}
     (fun _ _ _ _ _ ht => hk _ _ ht)
 
 omit A in
-private theorem spairE_bumps {S S' : SLab} {E : State → State → Prop}
+theorem spairE_bumps {S S' : SLab} {E : State → State → Prop}
     (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
     (ks : List Nat) {p q : Prog} (hp : SProgPairE er S E S' p q) :
     SProgPairE er S E S' (BtiStep.bumps ks p) (BtiStep.bumps ks q) := by
@@ -333,7 +333,7 @@ private theorem spairE_bumps {S S' : SLab} {E : State → State → Prop}
   | cons k ks ih => exact spairE_bump hocc hE ih
 
 omit A in
-private theorem spairE_skip {S S' : SLab} {E : State → State → Prop}
+theorem spairE_skip {S S' : SLab} {E : State → State → Prop}
     (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
     {ks ks' : Regs → List Nat}
     (hks : ∀ s s', SLow S s s' → ks s.regs = ks' s'.regs) {k k' : Prog}
@@ -347,7 +347,7 @@ private theorem spairE_skip {S S' : SLab} {E : State → State → Prop}
     (fun _ _ _ _ _ ht => hk _ _ ht)
 
 omit A in
-private theorem spairE_choose {S S' : SLab} {E : State → State → Prop}
+theorem spairE_choose {S S' : SLab} {E : State → State → Prop}
     (hocc : SInvOccIndep S.sinv) (hE : ∀ t t', SLow S t t' → E t t')
     {α : Type} {site : Nat} {u : Undef α} {k k' : α → Prog}
     (hu : ∀ l s s', SLow S s s' → SPairAt er S S Eq (u.run l) (u.run l) s s')
@@ -362,7 +362,7 @@ private theorem spairE_choose {S S' : SLab} {E : State → State → Prop}
   exact hk v w w' hw
 
 omit A in
-private theorem spairE_peek {S S' : SLab} {E : State → State → Prop} {α β : Type}
+theorem spairE_peek {S S' : SLab} {E : State → State → Prop} {α β : Type}
     {f : Regs → α} {g : Regs → β} {V : α → β → Prop} {k : α → Prog} {l : β → Prog}
     (hv : ∀ s s', SLow S s s' → V (f s.regs) (g s'.regs))
     (hk : ∀ a b, V a b → SProgPairE er S E S' (k a) (l b)) :
@@ -370,7 +370,7 @@ private theorem spairE_peek {S S' : SLab} {E : State → State → Prop} {α β 
   fun s s' hs => hk _ _ (hv s s' hs) s s' hs
 
 omit A in
-private theorem spairE_peek_eq {S S' : SLab} {E : State → State → Prop} {α : Type}
+theorem spairE_peek_eq {S S' : SLab} {E : State → State → Prop} {α : Type}
     {f : Regs → α} {k : α → Prog}
     (hf : ∀ s s', SLow S s s' → f s.regs = f s'.regs)
     (hk : ∀ s s', SLow S s s' →
@@ -382,7 +382,7 @@ private theorem spairE_peek_eq {S S' : SLab} {E : State → State → Prop} {α 
   exact hk s s' hs
 
 omit A in
-private theorem spairE_test {S S' : SLab} {E : State → State → Prop} {c c' : State → Bool}
+theorem spairE_test {S S' : SLab} {E : State → State → Prop} {c c' : State → Bool}
     {t e t' e' : Prog}
     (hc : ∀ s s', SLow S s s' → c s = c' s')
     (ht : SProgPairE er S E S' t t') (he : SProgPairE er S E S' e e') :
@@ -395,7 +395,7 @@ private theorem spairE_test {S S' : SLab} {E : State → State → Prop} {c c' :
   · exact ht s s' hs
 
 omit A in
-private theorem spairE_call {S M S' : SLab} {E : State → State → Prop} {α β : Type}
+theorem spairE_call {S M S' : SLab} {E : State → State → Prop} {α β : Type}
     {V : α → β → Prop} {c : State → Std.Call α} {c' : State → Std.Call β}
     {k : α → Prog} {l : β → Prog}
     (hc : ∀ s s', SLow S s s' → SPairAtE er E M V (c s).run (c' s').run s s')
@@ -407,7 +407,7 @@ private theorem spairE_call {S M S' : SLab} {E : State → State → Prop} {α �
   exact SPairAtE.bind (hc s s' hs) (fun a b t t' hab ht => hk a b hab t t' ht)
 
 omit A in
-private theorem spairE_setRegs {S M S' : SLab} {E : State → State → Prop}
+theorem spairE_setRegs {S M S' : SLab} {E : State → State → Prop}
     {g g' : State → Regs → Regs} {fp fp' : Footprint} {k k' : Prog}
     (h : ∀ s s', SLow S s s' →
       SLow M { s with regs := g s s.regs } { s' with regs := g' s' s'.regs })
@@ -418,7 +418,7 @@ private theorem spairE_setRegs {S M S' : SLab} {E : State → State → Prop}
     (k'.run { s' with regs := g' s' s'.regs })
   exact SResRelE.prefix (SameObs.nil rfl rfl) (hp _ _ (h s s' hs))
 
-private theorem spairE_speTail {M : SLab} {E : State → State → Prop}
+theorem spairE_speTail {M : SLab} {E : State → State → Prop}
     (hsys : ∀ l ∈ sysReads, l ∈ M.lab.pub)
     (hinv : ∀ r, M.lab.inv r → M.lab.inv (speGPR r))
     (hsinv : ∀ s : State, M.sinv s → Register.SPESampleInFlight.get s.regs = true →
