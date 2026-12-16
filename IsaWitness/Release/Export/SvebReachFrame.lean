@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Export.SveV1.V.Prefix
-public import IsaWitness.Cycle.Proof.InstrFrame.CycleFrame
 public import IsaWitness.Cycle.Export.SveV1.V
 public import IsaWitness.Cycle.Export.L6ReadMap
 public import IsaWitness.ModelIface.Arch.Export.C3
@@ -26,6 +25,12 @@ open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.
 namespace IsaWitness.Release.Export.SvebM1b
 set_option autoImplicit false
 
+/-- S3 cycle-start hypotheses give the fetch hypotheses (`InstrFrame.fetchHyp_of_s3`, restated). -/
+theorem reachFetchHyp {canon inv : InventoryWitnesses} {s : State} {c : Translate.Cfg}
+    {acc : AccessDescriptor} (H : S3HypFullG canon inv s c acc) : SveV1.FetchHyp s c acc :=
+  ⟨H.ready, H.hacc, H.tr, H.noResidual, H.noStep, H.hnoReset, H.hnoIllegal, H.syncCfg,
+    H.nonSecure, H.hdataBacked⟩
+
 section Frame
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
@@ -45,7 +50,7 @@ theorem reach_regs {canon inv : InventoryWitnesses} {s sF s0 : State} {c : Trans
     s0.regs.gpr = s.regs.gpr ∧ s0.regs._PC = s.regs._PC ∧ s0.regs.PSTATE = s.regs.PSTATE := by
   obtain ⟨hP, hPC, hg, -⟩ :=
     IsaWitness.Std.SveV1.prefixView hS4
-      (IsaWitness.Std.Cycle.InstrFrame.fetchHyp_of_s3 H) reach
+      (reachFetchHyp H) reach
   exact ⟨hg, hPC, hP⟩
 
 open IsaWitness.Std.Translate in
@@ -55,13 +60,14 @@ theorem reach_el0ReadByte [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal) (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
     {canon inv : InventoryWitnesses} {s sF s0 : State} {c : Translate.Cfg}
     {acc : AccessDescriptor} {drawn : ArmFull.__InstrEnc × BitVec 32} {w : BitVec 32}
     (H : S3HypFullG canon inv s c acc) (reach : ReachExec s sF s0 drawn w)
     (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s) (x : BitVec 64) :
     el0ReadByte? s0 x = el0ReadByte? s x := by
-  have FH := IsaWitness.Std.Cycle.InstrFrame.fetchHyp_of_s3 H
+  have FH := reachFetchHyp H
   obtain ⟨-, cfg, alt, ha, hm⟩ := IsaWitness.Std.SveV1.fetchTaken hCL hS4 FH reach
   have scope : InScope s s.regs._PC acc c := by cases H.tr <;> assumption
   let s' : State := { s with mem := s0.mem }
