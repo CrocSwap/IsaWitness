@@ -491,7 +491,9 @@ theorem normAddr_id (r : Regs) (v : BitVec 64) (h : v.toNat < 2 ^ 55) :
     exact IsaWitness.ModelIface.SvebCardVal.zeroExtend_low55 v h
   · rfl
 
-/-- `ret` (to X30, below 2^55): PC is X30, the GPR file and memory are unchanged. -/
+/-- `ret` (to X30, below 2^55): PC is X30, the GPR file and memory are unchanged.
+DO NOT CITE: `RetReady` (profiling keeps every register) is likely unsatisfiable, since the PMU
+writes `CycleAmbient`. Use `SvebRetArm.ret_gpr_K`. -/
 theorem ret_gpr
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]

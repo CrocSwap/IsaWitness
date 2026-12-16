@@ -4,6 +4,7 @@ public import IsaWitness.Cycle.Export.L6CycleParts
 public import IsaWitness.Release.Export.CardCycle
 public import IsaWitness.Release.Export.CardProgress
 public import IsaWitness.Release.Export.CardNoRetry
+public import IsaWitness.Cycle.Export.S3Fetch
 import IsaWitness.Release.S3V2Wiring
 /-!
 # IsaWitness.Release.Export.CardCore
@@ -88,6 +89,42 @@ theorem progress_core [IsaWitness.ModelIface.ModelFacts.ForArch]
     · exact h
     · exact absurd h hnoRetry
   exact ⟨t, userCycle_of_el0 hrun hout' hel⟩
+
+/-- **D2 core, word side discharged.** The core with `hw0` and `hfetch` derived from the code word
+at the cycle start (`fetchWord? u u.PC = some w0`, as `fetchWord_of_code` gives from `CodeAtPC`)
+and `FetchScopeF u`. The fetch after the prefix returns `w0` (`fetch_ok_of_reach`, l6-prove), and
+by determinism every reached word is `w0`. -/
+theorem progress_of_code [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts] [IsaWitness.ModelIface.Arch.S3Interrupt.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+    {real : Type} [SailReal real] [SailReal.Laws real]
+    {inv : InventoryWitnesses} {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (H : S3HypFullG canon inv (seeReset s) c acc) (hCfg : CfgScope (seeReset s))
+    (wr : WitnessedRetry inv (seeReset s) c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv (seeReset s))
+    (hq : QuietPend (seeReset s).regs)
+    (w0 : BitVec 32)
+    (hw : fetchWord? (seeReset s) (seeReset s).regs._PC = some w0)
+    (sc : IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF (seeReset s))
+    (hok : FormRunOkAt real inv (seeReset s) w0)
+    (hnr : NonRaiserWord w0 = true)
+    (hinv : ∀ f W, inv f = some W → fullInventory f = some W) :
+    ∃ t, UserCycle real inv s t := by
+  have fetchOk := fun s4 drawn (hr : ReachFetch (seeReset s) s4 drawn) =>
+    IsaWitness.Cycle.Proof.S3V2.PartFetch.fetch_ok_of_reach H hr hw sc
+  refine progress_core H hCfg wr hS hq w0 ?_ hok hnr hinv
+    (fun s4 drawn hr => (fetchOk s4 drawn hr).elim fun sF h => ⟨_, sF, h⟩)
+  rintro sF sX drawn w ⟨s4, hRF, hF, -⟩
+  obtain ⟨sF', h⟩ := fetchOk s4 drawn hRF
+  rw [h] at hF
+  cases hF
+  rfl
 
 end IsaWitness.Release.Export.CardCore
 end
