@@ -3765,70 +3765,93 @@ theorem __DecodeA64_BranchExcSys
 
 theorem __DecodeA64_DataProcFPSIMD__seg3
     (h0 : gm_respF%
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_simd)
+      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_simd
+    )
     (h1 : gm_respF%
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
+      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
+    )
     (h2 : gm_respF%
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd)
+      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
+    )
     (h3 : gm_respF% decode_fcvtps_float_aarch64_instrs_float_convert_int)
     (h4 : gm_respF%
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd)
+      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
+    )
     (h5 : gm_respF%
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd)
+      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
+    )
     (h6 : gm_respF% decode_fcvtmu_float_aarch64_instrs_float_convert_int)
     (h7 : gm_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd)
     (h8 : gm_respF% decode_fcvt_float_aarch64_instrs_float_convert_fp)
     (h9 : gm_respF%
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
+      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
+    )
     (h10 : gm_respF% decode_fcvtms_float_aarch64_instrs_float_convert_int)
     (h11 : gm_respF%
-      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd)
+      decode_fcvtau_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
+    )
     (h12 : gm_respF% decode_scvtf_float_int_aarch64_instrs_float_convert_int)
     (h13 : gm_respF% decode_fcvtzu_float_int_aarch64_instrs_float_convert_int)
     (h14 : gm_respF%
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_simd)
+      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_simd
+    )
     (h15 : gm_respF%
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd)
+      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_simd
+    )
     (h16 : gm_respF%
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd)
+      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
+    )
     (h17 : gm_respF% decode_fcsel_float_aarch64_instrs_float_move_fp_select)
     (h18 : gm_respF%
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd)
+      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_tieaway_sisd
+    )
     (h19 : gm_respF% decode_fjcvtzs_aarch64_instrs_float_convert_int)
     (h20 : gm_respF%
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
+      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd
+    )
     (h21 : gm_respF% decode_fcvtpu_float_aarch64_instrs_float_convert_int)
     (h22 : gm_respF% decode_fcmp_float_aarch64_instrs_float_compare_uncond)
     (h23 : gm_respF%
-      decode_fcmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex)
+      decode_fcmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_complex
+    )
     (h24 : gm_respF%
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd)
+      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
+    )
     (h25 : gm_respF% decode_fcvtnu_float_aarch64_instrs_float_convert_int)
     (h26 : gm_respF% decode_fcvtas_float_aarch64_instrs_float_convert_int)
     (h27 : gm_respF%
-      decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd)
+      decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_sisd
+    )
     (h28 : gm_respF% decode_fcvtau_float_aarch64_instrs_float_convert_int)
     (h29 : gm_respF% decode_fcvtns_float_aarch64_instrs_float_convert_int)
     (h30 : gm_respF%
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd)
+      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_lessthan_sisd
+    )
     (h31 : gm_respF% decode_fcmpe_float_aarch64_instrs_float_compare_uncond)
     (h32 : gm_respF%
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd)
+      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_simd
+    )
     (h33 : gm_respF%
-      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd)
+      decode_fcvtas_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_tieaway_sisd
+    )
     (h34 : gm_respF%
-      decode_fcmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex)
+      decode_fcmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex
+    )
     (h35 : gm_respF%
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd)
+      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_float_bulk_simd
+    )
     (h36 : gm_respF%
-      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_sisd)
+      decode_fcmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_float_lessthan_sisd
+    )
     (h37 : gm_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_sisd)
     (h38 : gm_respF% decode_fcvtzs_float_int_aarch64_instrs_float_convert_int)
     (h39 : gm_respF%
-      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd)
+      decode_fcmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
+    )
     (h40 : gm_respF% decode_fcmle_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd)
     (h41 : gm_respF%
-      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd)
+      decode_fcmgt_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_fp16_bulk_simd
+    )
     (h42 : gm_respF% decode_fmov_float_gen_aarch64_instrs_float_convert_int)
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg3 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg3
@@ -3864,10 +3887,12 @@ theorem __DecodeA64_LoadStore__seg5
     (h2 : gm_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_post_idx)
     (h3 : gm_respF% decode_ldrsw_lit_aarch64_instrs_memory_literal_general)
     (h4 : gm_respF%
-      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx)
+      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+    )
     (h5 : gm_respF% decode_stp_gen_aarch64_instrs_memory_pair_general_post_idx)
     (h6 : gm_respF%
-      decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
+      decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx
+    )
     (h7 : gm_respF% decode_stp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset)
     (h8 : gm_respF% decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
     (h9 : gm_respF% decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
@@ -3878,37 +3903,45 @@ theorem __DecodeA64_LoadStore__seg5
     (h14 : gm_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_pre_idx)
     (h15 : gm_respF% decode_ldr_lit_gen_aarch64_instrs_memory_literal_general)
     (h16 : gm_respF%
-      decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx)
+      decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+    )
     (h17 : gm_respF%
-      decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
+      decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx
+    )
     (h18 : gm_respF% decode_stnp_fpsimd_aarch64_instrs_memory_pair_simdfp_no_alloc)
     (h19 : gm_respF% decode_ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
     (h20 : gm_respF%
-      decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx)
+      decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
+    )
     (h21 : gm_respF% decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset)
     (h22 : gm_respF% decode_ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_pre_idx)
     (h23 : gm_respF% decode_stp_gen_aarch64_instrs_memory_pair_general_pre_idx)
     (h24 : gm_respF% decode_stp_gen_aarch64_instrs_memory_pair_general_offset)
     (h25 : gm_respF% decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
     (h26 : gm_respF%
-      decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
+      decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_pre_idx
+    )
     (h27 : gm_respF% decode_ldpsw_aarch64_instrs_memory_pair_general_offset)
     (h28 : gm_respF%
-      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx)
+      decode_ldr_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_pre_idx
+    )
     (h29 : gm_respF% decode_prfm_lit_aarch64_instrs_memory_literal_general)
     (h30 : gm_respF%
-      decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
+      decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx
+    )
     (h31 : gm_respF% decode_ldrb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
     (h32 : gm_respF% decode_ldp_gen_aarch64_instrs_memory_pair_general_post_idx)
     (h33 : gm_respF%
-      decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
+      decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx
+    )
     (h34 : gm_respF% decode_ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
     (h35 : gm_respF% decode_ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
     (h36 : gm_respF% decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned)
     (h37 : gm_respF% decode_stp_fpsimd_aarch64_instrs_memory_pair_simdfp_post_idx)
     (h38 : gm_respF% decode_stp_fpsimd_aarch64_instrs_memory_pair_simdfp_pre_idx)
     (h39 : gm_respF%
-      decode_ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
+      decode_ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx
+    )
     (h40 : gm_respF% decode_ldr_imm_gen_aarch64_instrs_memory_single_general_immediate_unsigned)
     (h41 : gm_respF% decode_ldp_gen_aarch64_instrs_memory_pair_general_offset)
     (h42 : gm_respF% decode_str_imm_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_unsigned)
@@ -3947,62 +3980,80 @@ theorem __DecodeA64_LoadStore__seg5
 
 theorem __DecodeA64_LoadStore__seg6
     (h0 : gm_respF%
-      decode_sttrh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_sttrh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h1 : gm_respF% decode_ldtr_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
     (h2 : gm_respF% decode_ldrsw_reg_aarch64_instrs_memory_single_general_register)
     (h3 : gm_respF% decode_strb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
     (h4 : gm_respF% decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_unsigned)
     (h5 : gm_respF% decode_strh_reg_aarch64_instrs_memory_single_general_register)
     (h6 : gm_respF%
-      decode_prfum_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_prfum_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h7 : gm_respF% decode_str_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register)
     (h8 : gm_respF% decode_ldrsb_reg_aarch64_instrs_memory_single_general_register)
     (h9 : gm_respF% decode_ldra_aarch64_instrs_memory_single_general_immediate_signed_pac)
     (h10 : gm_respF%
-      decode_ldur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h11 : gm_respF%
-      decode_sttr_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_sttr_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h12 : gm_respF%
-      decode_ldtrsb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_ldtrsb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h13 : gm_respF%
-      decode_ldur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal)
+      decode_ldur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal
+    )
     (h14 : gm_respF%
-      decode_ldursb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldursb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h15 : gm_respF% decode_ldrb_reg_aarch64_instrs_memory_single_general_register)
     (h16 : gm_respF% decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register)
     (h17 : gm_respF% decode_ldsetp_aarch64_instrs_memory_atomicops_ld_128_ldsetp)
     (h18 : gm_respF% decode_str_reg_gen_aarch64_instrs_memory_single_general_register)
     (h19 : gm_respF%
-      decode_ldtrh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_ldtrh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h20 : gm_respF% decode_ldrsh_reg_aarch64_instrs_memory_single_general_register)
     (h21 : gm_respF%
-      decode_ldtrb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_ldtrb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h22 : gm_respF% decode_strh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx)
     (h23 : gm_respF% decode_prfm_reg_aarch64_instrs_memory_single_general_register)
     (h24 : gm_respF% decode_strh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
     (h25 : gm_respF%
-      decode_ldursw_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldursw_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h26 : gm_respF% decode_ldr_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register)
     (h27 : gm_respF% decode_strh_imm_aarch64_instrs_memory_single_general_immediate_unsigned)
     (h28 : gm_respF%
-      decode_stur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_stur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h29 : gm_respF% decode_strb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx)
     (h30 : gm_respF%
-      decode_ldursh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldursh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h31 : gm_respF%
-      decode_stur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal)
+      decode_stur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal
+    )
     (h32 : gm_respF% decode_ldrh_reg_aarch64_instrs_memory_single_general_register)
     (h33 : gm_respF%
-      decode_sttrb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_sttrb_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h34 : gm_respF%
-      decode_ldtrsh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_ldtrsh_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h35 : gm_respF%
-      decode_ldurh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldurh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h36 : gm_respF%
-      decode_ldtrsw_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv)
+      decode_ldtrsw_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
+    )
     (h37 : gm_respF% decode_strb_reg_aarch64_instrs_memory_single_general_register)
     (h38 : gm_respF%
-      decode_ldurb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal)
+      decode_ldurb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
+    )
     (h39 : gm_respF% decode_strb_imm_aarch64_instrs_memory_single_general_immediate_unsigned)
     : gm_respF% __DecodeA64_LoadStore__seg6 := by
   intros; gm_unfoldF __DecodeA64_LoadStore__seg6
@@ -5721,7 +5772,8 @@ theorem decode_add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shifte
 theorem decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
     (h0 : gm_respF% __ArmCertEndOfDecode)
     (h1 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     : gm_respF%
       decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
     := by

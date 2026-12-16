@@ -14,7 +14,7 @@ PREFIX_FN = "ArmFull.Functions."
 OK_DIR = "IsaWitness/ModelIface/Summary/GicMono/Ok"
 LINK_DIR = "IsaWitness/ModelIface/Summary/GicMono/Link"
 NUM_OK = 20
-NUM_LINK = 5
+NUM_LINK = 10
 
 
 def wrap_script(nums: list[str], indent: str = "  ", cont: str = "    ", width: int = 98) -> str:
@@ -123,7 +123,8 @@ def generate(repo_root: Path, out_root: Path):
                     out.append(hl)
                 else:
                     out.append(f"    (h{i} : gm_respF%")
-                    out.append(f"      {cn})")
+                    out.append(f"      {cn}")
+                    out.append("    )")
             ret = f"    : gm_respF% {sn} := by"
             if len(ret) <= 100:
                 out.append(ret)
@@ -212,7 +213,8 @@ def generate(repo_root: Path, out_root: Path):
                         out.append("    gm_respF%")
                         out.append(f"      {sn}")
                         out.append("    :=")
-                cur = f"  @ok.ArmFull.Functions.{sn}"
+                head = f"@ok.ArmFull.Functions.{sn}" if len(f"  @ok.ArmFull.Functions.{sn}") <= 100 else f"ok.ArmFull.Functions.{sn}"
+                cur = f"  {head}"
                 for c in cs:
                     cn = short_name(c)
                     if len(cur) + 1 + len(cn) > 98:

@@ -4039,35 +4039,41 @@ theorem __DecodeA32_Media
 
 theorem __DecodeA64_DataProcFPSIMD__seg14
     (h0 : gm_respF%
-      decode_usdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_usdot)
+      decode_usdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_usdot
+    )
     (h1 : gm_respF% decode_srsra_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h2 : gm_respF% decode_trn1_advsimd_aarch64_instrs_vector_transfer_vector_permute_transpose)
     (h3 : gm_respF% decode_uzp1_advsimd_aarch64_instrs_vector_transfer_vector_permute_unzip)
     (h4 : gm_respF% decode_uzp2_advsimd_aarch64_instrs_vector_transfer_vector_permute_unzip)
     (h5 : gm_respF%
-      decode_usqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_simd)
+      decode_usqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_simd
+    )
     (h6 : gm_respF% decode_sshr_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h7 : gm_respF% decode_ursra_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h8 : gm_respF% decode_srshr_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h9 : gm_respF% decode_usra_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h10 : gm_respF% decode_ushr_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h11 : gm_respF%
-      decode_sudot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp)
+      decode_sudot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp
+    )
     (h12 : gm_respF% decode_tbl_advsimd_aarch64_instrs_vector_transfer_vector_table)
     (h13 : gm_respF% decode_trn2_advsimd_aarch64_instrs_vector_transfer_vector_permute_transpose)
     (h14 : gm_respF% decode_ursra_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h15 : gm_respF% decode_ssra_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h16 : gm_respF% decode_sri_advsimd_aarch64_instrs_vector_shift_right_insert_simd)
     (h17 : gm_respF%
-      decode_suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_simd)
+      decode_suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_simd
+    )
     (h18 : gm_respF% decode_sshll_advsimd_aarch64_instrs_vector_shift_left_long)
     (h19 : gm_respF% decode_urshr_advsimd_aarch64_instrs_vector_shift_right_simd)
     (h20 : gm_respF% decode_ushr_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h21 : gm_respF% decode_umov_advsimd_aarch64_instrs_vector_transfer_integer_move_unsigned)
     (h22 : gm_respF%
-      decode_usdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp)
+      decode_usdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp
+    )
     (h23 : gm_respF%
-      decode_suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd)
+      decode_suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd
+    )
     (h24 : gm_respF% decode_tbx_advsimd_aarch64_instrs_vector_transfer_vector_table)
     (h25 : gm_respF% decode_usra_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h26 : gm_respF% decode_urecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_int)
@@ -4077,11 +4083,13 @@ theorem __DecodeA64_DataProcFPSIMD__seg14
     (h30 : gm_respF% decode_urshr_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h31 : gm_respF% decode_xar_advsimd_aarch64_instrs_vector_crypto_sha3_xar)
     (h32 : gm_respF%
-      decode_usqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd)
+      decode_usqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd
+    )
     (h33 : gm_respF% decode_ssra_advsimd_aarch64_instrs_vector_shift_right_sisd)
     (h34 : gm_respF% decode_ushll_advsimd_aarch64_instrs_vector_shift_left_long)
     (h35 : gm_respF%
-      decode_ursqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_int)
+      decode_ursqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_int
+    )
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg14 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg14
   gm_replay #[6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2,
@@ -6322,7 +6330,8 @@ theorem decode_str_reg_fpsimd_aarch64_instrs_memory_single_simdfp_register
 theorem decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
     (h0 : gm_respF% __ArmCertEndOfDecode)
     (h1 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     : gm_respF%
       decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
     := by

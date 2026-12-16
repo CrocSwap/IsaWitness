@@ -5764,7 +5764,8 @@ theorem decode_fmla_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_
 theorem
     decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
+    )
     (h1 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%
@@ -5779,7 +5780,8 @@ theorem
     (h0 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h1 : gm_respF% __ArmCertEndOfDecode)
     (h2 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
+    )
     : gm_respF%
       decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
     := by
@@ -6037,7 +6039,8 @@ theorem decode_sqdmull_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_eleme
 theorem
     decode_sqrdmlah_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd
+    )
     (h1 : gm_respF% HaveQRDMLAHExt)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%

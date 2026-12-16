@@ -3811,78 +3811,110 @@ theorem ZAhslice_set
 
 theorem __DecodeA64_DataProcFPSIMD__seg4
     (h0 : gm_respF%
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h1 : gm_respF%
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h2 : gm_respF%
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h3 : gm_respF%
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h4 : gm_respF%
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h5 : gm_respF%
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h6 : gm_respF%
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h7 : gm_respF%
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h8 : gm_respF% decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd)
     (h9 : gm_respF%
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h10 : gm_respF%
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h11 : gm_respF% decode_ucvtf_float_int_aarch64_instrs_float_convert_int)
     (h12 : gm_respF%
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h13 : gm_respF% decode_ucvtf_float_fix_aarch64_instrs_float_convert_fix)
     (h14 : gm_respF% decode_fcvtzs_float_fix_aarch64_instrs_float_convert_fix)
     (h15 : gm_respF%
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h16 : gm_respF%
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h17 : gm_respF% decode_fcvtn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_narrow)
     (h18 : gm_respF%
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h19 : gm_respF%
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h20 : gm_respF%
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h21 : gm_respF% decode_fcvtl_advsimd_aarch64_instrs_vector_arithmetic_unary_float_widen)
     (h22 : gm_respF%
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h23 : gm_respF%
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h24 : gm_respF%
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h25 : gm_respF%
-      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtpu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h26 : gm_respF%
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h27 : gm_respF%
-      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtms_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h28 : gm_respF% decode_fcvtzu_float_fix_aarch64_instrs_float_convert_fix)
     (h29 : gm_respF%
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h30 : gm_respF%
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h31 : gm_respF%
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h32 : gm_respF%
-      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     (h33 : gm_respF%
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h34 : gm_respF%
-      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtzs_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h35 : gm_respF% decode_fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd)
     (h36 : gm_respF% decode_scvtf_float_fix_aarch64_instrs_float_convert_fix)
     (h37 : gm_respF%
-      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd)
+      decode_fcvtmu_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_sisd
+    )
     (h38 : gm_respF%
-      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd)
+      decode_fcvtns_advsimd_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd
+    )
     (h39 : gm_respF%
-      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd)
+      decode_fcvtps_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_sisd
+    )
     (h40 : gm_respF%
-      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd)
+      decode_fcvtnu_advsimd_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd
+    )
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg4 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg4
   gm_replay #[6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5,
@@ -6066,7 +6098,8 @@ theorem decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapost
 theorem decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
     (h0 : gm_respF% __ArmCertEndOfDecode)
     (h1 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     : gm_respF%
       decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
     := by
@@ -6076,7 +6109,8 @@ theorem decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_w
 
 theorem decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags
     (h0 : gm_respF%
-      execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags)
+      execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags
+    )
     (h1 : gm_respF% HaveMTEExt)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%

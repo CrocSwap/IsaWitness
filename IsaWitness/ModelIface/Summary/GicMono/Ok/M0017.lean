@@ -3727,7 +3727,8 @@ theorem __DecodeA64_DataProcReg
     (h52 : gm_respF% decode_and_log_shift_aarch64_instrs_integer_logical_shiftedreg)
     (h53 : gm_respF% decode_autia_aarch64_instrs_integer_pac_autia_dp_1src)
     (h54 : gm_respF%
-      decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags)
+      decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags
+    )
     (h55 : gm_respF% decode_irg_aarch64_instrs_integer_tags_mcinsertrandomtag)
     (h56 : gm_respF% decode_setf_aarch64_instrs_integer_flags_setf)
     (h57 : gm_respF% decode_smax_reg_aarch64_instrs_integer_arithmetic_max_min_smax_reg)
@@ -5855,7 +5856,8 @@ theorem decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_unifo
 theorem
     decode_fmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
+    )
     (h1 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%
@@ -5868,7 +5870,8 @@ theorem
 theorem
     decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
+    )
     (h1 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%
@@ -5883,7 +5886,8 @@ theorem
     (h0 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h1 : gm_respF% __ArmCertEndOfDecode)
     (h2 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
+    )
     : gm_respF%
       decode_fmlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
     := by

@@ -3990,64 +3990,89 @@ theorem __DecodeA32_DataProMisc
 
 theorem __DecodeA64_DataProcFPSIMD__seg11
     (h0 : gm_respF%
-      decode_sqdmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_sisd)
+      decode_sqdmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_sisd
+    )
     (h1 : gm_respF% decode_sminv_advsimd_aarch64_instrs_vector_reduce_int_max)
     (h2 : gm_respF%
-      decode_smull_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_long)
+      decode_smull_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_long
+    )
     (h3 : gm_respF% decode_sqneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_sat_simd)
     (h4 : gm_respF%
-      decode_sqdmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_simd)
+      decode_sqdmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_simd
+    )
     (h5 : gm_respF% decode_smov_advsimd_aarch64_instrs_vector_transfer_integer_move_signed)
     (h6 : gm_respF%
-      decode_usmmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla)
+      decode_usmmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla
+    )
     (h7 : gm_respF%
-      decode_smlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum)
+      decode_smlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum
+    )
     (h8 : gm_respF%
-      decode_uqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_sisd)
+      decode_uqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_sisd
+    )
     (h9 : gm_respF%
-      decode_sqdmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_dmacc_simd)
+      decode_sqdmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_dmacc_simd
+    )
     (h10 : gm_respF%
-      decode_umlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum)
+      decode_umlsl_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum
+    )
     (h11 : gm_respF% decode_uminv_advsimd_aarch64_instrs_vector_reduce_int_max)
     (h12 : gm_respF%
-      decode_ummla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla)
+      decode_ummla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla
+    )
     (h13 : gm_respF%
-      decode_umull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_product)
+      decode_umull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_product
+    )
     (h14 : gm_respF%
-      decode_umlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long)
+      decode_umlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long
+    )
     (h15 : gm_respF%
-      decode_sqdmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_simd)
+      decode_sqdmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_simd
+    )
     (h16 : gm_respF%
-      decode_smull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_product)
+      decode_smull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_product
+    )
     (h17 : gm_respF%
-      decode_smlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum)
+      decode_smlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum
+    )
     (h18 : gm_respF% decode_sqabs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_sat_simd)
     (h19 : gm_respF%
-      decode_umull_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_long)
+      decode_umull_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_long
+    )
     (h20 : gm_respF%
-      decode_sqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_sisd)
+      decode_sqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_sisd
+    )
     (h21 : gm_respF%
-      decode_smlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long)
+      decode_smlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long
+    )
     (h22 : gm_respF% decode_umaxv_advsimd_aarch64_instrs_vector_reduce_int_max)
     (h23 : gm_respF%
-      decode_smmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla)
+      decode_smmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla
+    )
     (h24 : gm_respF%
-      decode_smlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long)
+      decode_smlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long
+    )
     (h25 : gm_respF%
-      decode_sqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_simd)
+      decode_sqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_simd
+    )
     (h26 : gm_respF%
-      decode_umlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long)
+      decode_umlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_long
+    )
     (h27 : gm_respF% decode_smaxv_advsimd_aarch64_instrs_vector_reduce_int_max)
     (h28 : gm_respF%
-      decode_sqdmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_sisd)
+      decode_sqdmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_double_sisd
+    )
     (h29 : gm_respF% decode_sqneg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_sat_sisd)
     (h30 : gm_respF%
-      decode_uqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_simd)
+      decode_uqadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_saturating_simd
+    )
     (h31 : gm_respF%
-      decode_sqdmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_dmacc_sisd)
+      decode_sqdmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_dmacc_sisd
+    )
     (h32 : gm_respF% decode_sqabs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_sat_sisd)
     (h33 : gm_respF%
-      decode_umlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum)
+      decode_umlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_accum
+    )
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg11 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg11
   gm_replay #[6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5,

@@ -5788,7 +5788,8 @@ theorem
     (h0 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h1 : gm_respF% __ArmCertEndOfDecode)
     (h2 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_lower
+    )
     : gm_respF%
       decode_fmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_fp_mul_norounding_upper
     := by

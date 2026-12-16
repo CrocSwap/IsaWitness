@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Summary.GicMono.Rules
-import IsaWitness.ModelIface.Summary.GicMono.Link.M0004
+import IsaWitness.ModelIface.Summary.GicMono.Link.M0009
 
 /-!
 # [X] `ModelIface.Summary.Export.GicPendingMono`: `__TopLevel` `__GIC_Pending` monotonicity (O16)

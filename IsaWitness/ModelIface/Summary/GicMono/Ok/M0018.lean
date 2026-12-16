@@ -3781,58 +3781,74 @@ theorem __DecodeA64_DataProcFPSIMD__seg15
 
 theorem __DecodeA64_DataProcFPSIMD__seg5
     (h0 : gm_respF%
-      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
+      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
+    )
     (h1 : gm_respF%
-      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008)
+      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
+    )
     (h2 : gm_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd)
     (h3 : gm_respF% decode_fmaxnmv_advsimd_aarch64_instrs_vector_reduce_fp_maxnm_simd)
     (h4 : gm_respF% decode_fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub)
     (h5 : gm_respF% decode_fmax_float_aarch64_instrs_float_arithmetic_max_min)
     (h6 : gm_respF%
-      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008)
+      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
+    )
     (h7 : gm_respF%
-      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985)
+      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
+    )
     (h8 : gm_respF% decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div_fp16)
     (h9 : gm_respF%
-      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985)
+      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
+    )
     (h10 : gm_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
     (h11 : gm_respF% decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd)
     (h12 : gm_respF%
-      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
+      decode_fminnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
+    )
     (h13 : gm_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp16_maxnm_sisd)
     (h14 : gm_respF% decode_fminnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd)
     (h15 : gm_respF%
-      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
+      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
+    )
     (h16 : gm_respF% decode_fdiv_float_aarch64_instrs_float_arithmetic_div)
     (h17 : gm_respF% decode_fdiv_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_div)
     (h18 : gm_respF%
-      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
+      decode_fmax_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
+    )
     (h19 : gm_respF%
-      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008)
+      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
+    )
     (h20 : gm_respF% decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd)
     (h21 : gm_respF% decode_fmaxnm_float_aarch64_instrs_float_arithmetic_max_min)
     (h22 : gm_respF%
-      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008)
+      decode_fmaxnmp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_2008
+    )
     (h23 : gm_respF% decode_fmaxnmp_advsimd_pair_aarch64_instrs_vector_reduce_fp_maxnm_sisd)
     (h24 : gm_respF%
-      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
+      decode_fmaxnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
+    )
     (h25 : gm_respF%
-      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
+      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
+    )
     (h26 : gm_respF% decode_fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd)
     (h27 : gm_respF% decode_fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub)
     (h28 : gm_respF%
-      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008)
+      decode_fminnm_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_2008
+    )
     (h29 : gm_respF% decode_fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub)
     (h30 : gm_respF% decode_fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub)
     (h31 : gm_respF% decode_fmin_float_aarch64_instrs_float_arithmetic_max_min)
     (h32 : gm_respF%
-      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985)
+      decode_fminp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp16_1985
+    )
     (h33 : gm_respF% decode_fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd)
     (h34 : gm_respF% decode_fminnm_float_aarch64_instrs_float_arithmetic_max_min)
     (h35 : gm_respF%
-      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985)
+      decode_fmin_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
+    )
     (h36 : gm_respF%
-      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985)
+      decode_fmaxp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_fp_1985
+    )
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg5 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg5
   gm_replay #[6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2,
@@ -3902,39 +3918,50 @@ theorem __DecodeA64_DataProcImm
 theorem __DecodeA64_LoadStore__seg3
     (h0 : gm_respF% decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered)
     (h1 : gm_respF%
-      decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered)
+      decode_stlur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
+    )
     (h2 : gm_respF% decode_ldarh_aarch64_instrs_memory_ordered)
     (h3 : gm_respF%
-      decode_stlurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_stlurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h4 : gm_respF% decode_stlr_aarch64_instrs_memory_ordered)
     (h5 : gm_respF% decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered)
     (h6 : gm_respF%
-      decode_ldapursw_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapursw_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h7 : gm_respF% decode_ldlarb_aarch64_instrs_memory_ordered)
     (h8 : gm_respF% decode_ldar_aarch64_instrs_memory_ordered)
     (h9 : gm_respF%
-      decode_ldapur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered)
+      decode_ldapur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered
+    )
     (h10 : gm_respF%
-      decode_ldapursb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapursb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h11 : gm_respF%
-      decode_stlurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_stlurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h12 : gm_respF% decode_ldarb_aarch64_instrs_memory_ordered)
     (h13 : gm_respF% decode_ldaprb_aarch64_instrs_memory_ordered_rcpc)
     (h14 : gm_respF%
-      decode_ldapur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h15 : gm_respF% decode_ldapr_aarch64_instrs_memory_ordered_rcpc)
     (h16 : gm_respF%
-      decode_ldapursh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapursh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h17 : gm_respF%
-      decode_ldapurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapurh_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h18 : gm_respF% decode_stllrb_aarch64_instrs_memory_ordered)
     (h19 : gm_respF%
-      decode_stlur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_stlur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h20 : gm_respF% decode_ldlarh_aarch64_instrs_memory_ordered)
     (h21 : gm_respF% decode_ldlar_aarch64_instrs_memory_ordered)
     (h22 : gm_respF% decode_lduminh_aarch64_instrs_memory_atomicops_ld)
     (h23 : gm_respF%
-      decode_ldapurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl)
+      decode_ldapurb_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
+    )
     (h24 : gm_respF% decode_stllr_aarch64_instrs_memory_ordered)
     (h25 : gm_respF% decode_stllrh_aarch64_instrs_memory_ordered)
     (h26 : gm_respF% decode_ldaprh_aarch64_instrs_memory_ordered_rcpc)
@@ -5621,7 +5648,8 @@ theorem decode_aarch32_instrs_VTBL_T1enc_A_txt
 theorem decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
     (h0 : gm_respF% __ArmCertEndOfDecode)
     (h1 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     : gm_respF%
       decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
     := by
@@ -5813,7 +5841,8 @@ theorem decode_fminnmv_advsimd_aarch64_instrs_vector_reduce_fp16_maxnm_simd
 theorem
     decode_fmlsl_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_upper
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower)
+      execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_mul_norounding_i_lower
+    )
     (h1 : gm_respF% HaveFP16MulNoRoundingToFP32Ext)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%

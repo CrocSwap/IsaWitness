@@ -6117,7 +6117,8 @@ theorem
 theorem
     decode_sqrdmlsh_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd
     (h0 : gm_respF%
-      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd)
+      execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_doubling_accum_sisd
+    )
     (h1 : gm_respF% HaveQRDMLAHExt)
     (h2 : gm_respF% __ArmCertEndOfDecode)
     : gm_respF%

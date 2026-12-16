@@ -4195,63 +4195,83 @@ theorem __DecodeA32_DataProMisc__seg0
 
 theorem __DecodeA64_DataProcFPSIMD__seg0
     (h0 : gm_respF%
-      decode_orn_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
+      decode_orn_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+    )
     (h1 : gm_respF%
-      decode_bif_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+      decode_bif_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+    )
     (h2 : gm_respF% decode_bcax_advsimd_aarch64_instrs_vector_crypto_sha3_bcax)
     (h3 : gm_respF% decode_aesimc_advsimd_aarch64_instrs_vector_crypto_aes_mix)
     (h4 : gm_respF% decode_mvni_advsimd_aarch64_instrs_vector_logical)
     (h5 : gm_respF%
-      decode_and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
+      decode_and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+    )
     (h6 : gm_respF%
-      decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     (h7 : gm_respF% decode_bfcvtn_advsimd_aarch64_instrs_vector_cvt_bf16_vector)
     (h8 : gm_respF% decode_aesd_advsimd_aarch64_instrs_vector_crypto_aes_round)
     (h9 : gm_respF%
-      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd)
+      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_sisd
+    )
     (h10 : gm_respF%
-      decode_addhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow)
+      decode_addhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+    )
     (h11 : gm_respF%
-      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd)
+      decode_add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
+    )
     (h12 : gm_respF%
-      decode_rsubhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow)
+      decode_rsubhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+    )
     (h13 : gm_respF% decode_addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd)
     (h14 : gm_respF%
-      decode_bfmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long)
+      decode_bfmlal_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long
+    )
     (h15 : gm_respF%
-      decode_bfmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long)
+      decode_bfmlal_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long
+    )
     (h16 : gm_respF% decode_aese_advsimd_aarch64_instrs_vector_crypto_aes_round)
     (h17 : gm_respF%
-      decode_raddhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow)
+      decode_raddhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+    )
     (h18 : gm_respF% decode_addv_advsimd_aarch64_instrs_vector_reduce_add_simd)
     (h19 : gm_respF%
-      decode_eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+      decode_eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+    )
     (h20 : gm_respF%
-      decode_bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+      decode_bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+    )
     (h21 : gm_respF% decode_orr_advsimd_imm_aarch64_instrs_vector_logical)
     (h22 : gm_respF% decode_neg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd)
     (h23 : gm_respF% decode_neg_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd)
     (h24 : gm_respF%
-      decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd)
+      decode_sub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd
+    )
     (h25 : gm_respF% decode_bic_advsimd_imm_aarch64_instrs_vector_logical)
     (h26 : gm_respF% decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla)
     (h27 : gm_respF% decode_movi_advsimd_aarch64_instrs_vector_logical)
     (h28 : gm_respF%
-      decode_addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair)
+      decode_addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair
+    )
     (h29 : gm_respF%
-      decode_bfdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot)
+      decode_bfdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot
+    )
     (h30 : gm_respF% decode_aesmc_advsimd_aarch64_instrs_vector_crypto_aes_mix)
     (h31 : gm_respF% decode_bfcvt_float_aarch64_instrs_vector_cvt_bf16_scalar)
     (h32 : gm_respF%
-      decode_orr_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
+      decode_orr_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+    )
     (h33 : gm_respF% decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd)
     (h34 : gm_respF%
-      decode_bit_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor)
+      decode_bit_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor
+    )
     (h35 : gm_respF% decode_abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd)
     (h36 : gm_respF%
-      decode_subhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow)
+      decode_subhn_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_narrow
+    )
     (h37 : gm_respF%
-      decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr)
+      decode_bic_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr
+    )
     (h38 : gm_respF% decode_bfdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_bfdot)
     : gm_respF% __DecodeA64_DataProcFPSIMD__seg0 := by
   intros; gm_unfoldF __DecodeA64_DataProcFPSIMD__seg0
