@@ -24,7 +24,7 @@ SCRATCH=/home/doug/fleet/rw/IsaWitness-rewrite.scratch
 LANDLOG=/home/doug/fleet/rw/lands.log
 OWNER=launch-1-3b1d
 exec 9> /home/doug/fleet/rw/land.lock
-flock -w 1200 9 || { echo "land.sh: lock wait >20 min"; exit 3; }  # D783: lands queue on the lock, no windows
+flock -w 480 9 || { echo "land.sh: lock busy >8 min (D2025: stay under runreq 10-min cap); retry"; exit 3; }  # D783: lands queue on the lock, no windows
 cd "$WT" || exit 2
 [ "$(git branch --show-current)" = main ] || { echo "land.sh: $WT is not on main"; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "land.sh: $WT has tracked changes"; exit 2; }
