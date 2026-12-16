@@ -12,6 +12,7 @@ IsaWitness/ModelIface/Step/Internal/MemReadOk/	launch-1	read-ok step
 IsaWitness/ModelIface/Step/Export/MemReadOkCall.lean	launch-1	read-ok call
 IsaWitness/ModelIface/Step/Export/MemWriteOkCall.lean	launch-1	write-ok call
 IsaWitness/ModelIface/Step/TwoRun/FetchPair.lean	launch-1	two-run fetch pair
+IsaWitness/ModelIface/Step/TwoRun/WalkCongr/	launch-1	walk congruence (b)
 IsaWitness/ModelIface/Step/Export/TwoRunFetch.lean	launch-1	two-run fetch export
 IsaWitness/Forms/Export/TwoRun.lean	surge-program-a	surge re-exports Forms TwoRun modules here (launch-1 14:27Z)
 IsaWitness/Release/TwoRun/	tworun	tworun lane
