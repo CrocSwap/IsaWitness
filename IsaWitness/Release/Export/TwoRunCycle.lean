@@ -13,7 +13,8 @@ invariant) and `takePending_spair_instr` (the interrupt poll on `.instr` cycles,
 `false`; Doug D1698; OPEN premise `TpiChoicePair`). Single-run forms:
 `ModelIface.Step.Export.TwoRunCycle.cycleDraws_run`, `resetCheck_run`, `takePending_false_same`.
 Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPrefix_spair`.
-Not yet: the fetch address, `userMid`, the cycle end, the fetch and the form step. Nothing here is a CT0 claim for the cycle.
+Not yet: the fetch address, `userMid`, the cycle end, the fetch and the form step. Nothing here is
+a CT0 claim for the cycle.
 
 Claim conditions: `CC-TR-UNKNOWN` (`Std.TwoRun.OraclePublic`: UNKNOWN values are chosen
 independently of the secret) and `CC-TR-IRQPUBLIC` (Doug D1698: the interrupt schedule, i.e. at
