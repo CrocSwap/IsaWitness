@@ -61,10 +61,12 @@ variable {er : Event → Event}
 theorem pair_undefBits {Le L : Lab} (n : Nat) (l : ChoiceLabel) {s s' : State}
     (h : Low L s s') :
     PairAt er Le L Eq ((Undef.bits n).run l : SailM (BitVec n)) ((Undef.bits n).run l) s s' := by
-  unfold PairAt
-  simp only [Undef.run, Sail.ConcurrencyInterfaceV1.PreSail.undefined_bitvector_at,
-    Sail.ConcurrencyInterfaceV1.PreSail.chooseAt]
-  exact ⟨by simp [h.choice], SameObs.nil rfl rfl, h⟩
+  have hc := h.choice
+  refine ⟨?_, SameObs.nil rfl rfl, h⟩
+  clear h
+  cases s; cases s'
+  cases hc
+  rfl
 
 variable [A : Facts]
 
