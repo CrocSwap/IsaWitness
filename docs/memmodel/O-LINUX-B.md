@@ -1,7 +1,22 @@
 # O-Linux option B: scope (D1722, for Doug; no build)
 
 Option B (`O-LINUX.md`): PROVE the cross-cycle memory chaining, and NAME only per-step atomicity
-(kernel events and environment writes). This note gives the statements, what is proved and what is
+(kernel events and environment writes).
+
+**Status (Doug D1724): option A now; this note is kept current as the scope of B.**
+
+**Generic names (the generic-over-OS rule).** O-Linux splits into two parts:
+- **O-RunChain** (`Conformance.RunChainObligation`): generic, with no OS content. Across a run,
+  each step starts from the memory the previous step left: for a cycle, the replay of its log;
+  for an atomic step, its declared writes applied. It is NAMED under A and PROVED under B
+  (`linearize`, `obs_chain`), from multi-agent C2 + `BlocksAtBoundaries`.
+- **O-OSAtomic** (`Conformance.OSAtomicObligation StepOK`): every atomic OS or environment step
+  satisfies the OS contract's step relation `StepOK`, which is a parameter. It is NAMED under both
+  options. Linux is the instance: `StepOK := KernelStep ∨ EnvAtomicStep` (OSWitness), with
+  evidence from kernel source and probes 5a/5b. Under B, the block-position part of
+  `BlocksAtBoundaries` is O-OSAtomic's memory content.
+
+"O-Linux" is then the Linux instance of the pair. This note gives the statements, what is proved and what is
 named, the pieces, the dependencies and the risks.
 
 ## Measured inputs

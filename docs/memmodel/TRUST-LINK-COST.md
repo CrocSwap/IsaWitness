@@ -2,6 +2,9 @@
 
 Builds on `TRUST-LINK.md` (what is justified) and `O-LINUX-B.md` (the run carrier).
 
+**Status: PARKED for the remainder of Phase C (Doug D1724).** Doug already approved the repin at
+D1722. It is a re-freeze, because `ISAWITNESS_PIN` in `tools/gates.py` is hash-locked.
+
 ## Measured facts
 - **OSWitness pins IsaWitness at `d7e620354be`.** That is 141 commits behind main (2026-12-15
   21:39), and before the memory-model bridge existed. The pin appears twice: in `lake-manifest.json`
