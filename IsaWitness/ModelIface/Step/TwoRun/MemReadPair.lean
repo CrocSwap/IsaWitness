@@ -2,6 +2,9 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
+public import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
+public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents
 public import IsaWitness.ModelIface.Step.Shims
 
 /-!
@@ -680,5 +683,453 @@ theorem memRead_aligned_pair
     hbf₂.2.1.trans (htm₂.trans (by rw [f₂.2.1]))⟩
   · rw [hbf₁.2.2.1, hev₁, f₁.2.2.1]
   · rw [hbf₂.2.2.1, hev₂, f₂.2.2.1]
+
+/-! ## Data-abort fault branch for aligned EL0 GPR `Mem_read` (D1678 WS4, MED-1a) -/
+
+/-- Exception-entry premises for a faulting EL0 data load
+(matching `S3DataAbort.dataAbort_take_log`). -/
+structure DataAbortReady (s : State) : Prop where
+  phase : IsaWitness.Std.UserView.CycleExecReady s
+  lcfg : IsaWitness.Std.Exception.EntryLivenessConfig s.regs
+  noTme : featureAt s.regs .FEAT_TME = false
+  noNv2 : featureAt s.regs .FEAT_NV2 = false
+  notT16 : s.regs.«__ThisInstrEnc» ≠ .__T16
+
+theorem dataAbortReady_of_regs_eq {s t : State} (h : t.regs = s.regs) (d : DataAbortReady s) :
+    DataAbortReady t where
+  phase := IsaWitness.ModelIface.Step.S3ReadyRegs.cycleExecReady_sameRegs_pf h d.phase
+  lcfg := h ▸ d.lcfg
+  noTme := h ▸ d.noTme
+  noNv2 := h ▸ d.noNv2
+  notT16 := h ▸ d.notT16
+
+/-- Fault-branch two-run theorem for aligned EL0 GPR `AArch64_MemSingle_read__1`: when translation
+faults on public page tables, both runs compute the exact same `AddressDescriptor` (hence the same
+`FaultRecord`), push the same `.takeException (some fault)` event, return the same
+`.error (.User (.Error_ExceptionTaken ()))` with equal erased events, and preserve memory agreement
+across any hardware AF/DBM update. -/
+theorem memSingleRead_aligned_fault_pair
+    {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop}
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (huregs : UserContentRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
+    (A : DataLoadAcc acc) (M₁ : MemPremises s₁) (M₂ : MemPremises s₂)
+    (D₁ : DataAbortReady s₁) (D₂ : DataAbortReady s₂)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8)
+    (haligned : isAligned va n = true)
+    (faults : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) :
+    ∃ (fault : FaultRecord) (t₁ t₂ : State) (es₁ es₂ : List Event) (alt₁ alt₂ : Alt),
+      AArch64_MemSingle_read__1 va n acc true false s₁ =
+        .error (.User (.Error_ExceptionTaken ())) t₁ ∧
+      AArch64_MemSingle_read__1 va n acc true false s₂ =
+        .error (.User (.Error_ExceptionTaken ())) t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ (es₁ ++ [.takeException (some fault)]) ∧
+      t₂.events.toList = s₂.events.toList ++ (es₂ ++ [.takeException (some fault)]) ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      alt₁ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      alt₂ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      t₁.mem = applyUpdate c.ee s₁.mem alt₁.update ∧
+      t₂.mem = applyUpdate c.ee s₂.mem alt₂.update ∧
+      (∀ pa, memOf s₁ pa = memOf s₂ pa → memOf t₁ pa = memOf t₂ pa) := by
+  have size5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by
+    rcases size with rfl | rfl | rfl | rfl <;> simp
+  have qty : inQuantity16 va n := inQuantity16_of_aligned size5 haligned
+  have sizeOk : ((n == 1) || ((n == 2) || ((n == 4) || ((n == 8) || (n == 16))))) = true := by
+    rcases size with rfl | rfl | rfl | rfl <;> rfl
+  have le16 : ((n : Int) ≤b 16) = true := by
+    rcases size with rfl | rfl | rfl | rfl <;> rfl
+  obtain ⟨l₀, p₁, p₂, hl₁, hl₂, f₁, f₂, hpocc⟩ := occ_pair (site := 1631) hocc
+  obtain ⟨initV, hv₁, hv₂⟩ := undefBvAt_pair l₀ (Sail.Int.toNatChecked ((n : Int) * 8))
+    (f₁.2.2.2.1.trans (hcs.trans f₂.2.2.2.1.symm))
+  have J₁ := inScope_same_regs_mem I₁ f₁.1 f₁.2.1
+  have J₂ := inScope_same_regs_mem I₂ f₂.1 f₂.2.1
+  have hmem₁ : memOf p₁ = memOf s₁ := by unfold memOf; rw [f₁.2.1]
+  have hmem₂ : memOf p₂ = memOf s₂ := by unfold memOf; rw [f₂.2.1]
+  obtain ⟨ad₁, m₁, htr₁, alt₁, halt₁, evs₁, hag₁, walk₁, hacc₁, habi₁⟩ :=
+    IsaWitness.Std.Exception.translateAddress_with_fault_shape J₁ true (n : Int)
+  obtain ⟨ad₂, m₂, htr₂, alt₂, halt₂, evs₂, hag₂, walk₂, _, habi₂⟩ :=
+    IsaWitness.Std.Exception.translateAddress_with_fault_shape J₂ true (n : Int)
+  have hdb₁ : leafBase acc (translate c (memOf p₁) (accessOf acc true) va) p₁ = p₁ := by
+    unfold leafBase; split
+    · exact regsAt_data (by rcases A.data with h | h <;> rw [h] <;> rfl) _ _
+    · rfl
+  have hdb₂ : leafBase acc (translate c (memOf p₂) (accessOf acc true) va) p₂ = p₂ := by
+    unfold leafBase; split
+    · exact regsAt_data (by rcases A.data with h | h <;> rw [h] <;> rfl) _ _
+    · rfl
+  rw [hdb₁] at walk₁
+  rw [hdb₂] at walk₂
+  have hreadsAgree : ∀ pa ∈ (eventDelta p₁ m₁).flatMap readBytes, memOf p₁ pa = memOf p₂ pa := by
+    intro pa hpa
+    rw [eventDelta_of_appends walk₁.2.2.1] at hpa
+    obtain ⟨a, ha, i, hi, rfl⟩ := readBytes_mem_of_memAccesses hacc₁
+      (fun x hx => translate_alt_update_addr_mem c (memOf p₁) (accessOf acc true) va halt₁ hx) hpa
+    rw [hmem₁] at ha
+    rw [hmem₁, hmem₂]
+    simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
+    rw [hmem (a + i) (htab a ha i hi)]
+  have hWL := walkLeak_of_releaseControls (fun s =>
+      runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
+      _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
+      _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
+    (fun _ h => h)
+  obtain ⟨_, hFI₁⟩ := cfgAt_facts I₁.cfg
+  obtain ⟨_, hFJ₁⟩ := cfgAt_facts J₁.cfg
+  have hcreg : c.regime = .Regime_EL20 := by
+    have h1 := hFI₁.regime
+    rw [hreg] at h1; exact Option.some.inj h1.symm
+  have hrelp₁ : runVal (TranslationRegime EL0) p₁ = some .Regime_EL20 ∧
+      _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get p₁.regs) = 0#1 ∧
+      _get_EDSCR_Type_HDE (Register._EDSCR.get p₁.regs) = 0#1 :=
+    ⟨hcreg ▸ hFJ₁.regime, f₁.1 ▸ hmde, f₁.1 ▸ hhde⟩
+  obtain ⟨hadEq, hevEq, _, _, _, hmemPres⟩ :=
+    hWL p₁ p₂ va acc true (n : Int) ad₁ ad₂ m₁ m₂ hrelp₁ (f₁.1 ▸ htlb) (f₁.1 ▸ hrme) I₁.el0
+      (f₁.1.symm ▸ f₂.1.symm ▸ huregs) (f₁.2.2.2.1.trans (hcs.trans f₂.2.2.2.1.symm)) hpocc
+      htr₁ htr₂ hreadsAgree
+  subst hadEq
+  rw [eventDelta_of_appends walk₁.2.2.1, eventDelta_of_appends walk₂.2.2.1] at hevEq
+  simp only [hmem₁] at halt₁
+  have htrMemEq : translate c (memOf s₂) (accessOf acc true) va =
+      translate c (memOf s₁) (accessOf acc true) va := by
+    refine readSetLocal c (accessOf acc true) va (memOf s₁) (memOf s₂) fun a ha i hi => ?_
+    simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
+    rw [hmem (a + i) (htab a ha i hi)]
+  rw [hmem₂, htrMemEq] at halt₂
+  obtain ⟨kind, level, hfk⟩ := faults alt₁ halt₁
+  rw [hfk] at hag₁
+  simp only [Agrees] at hag₁
+  have hIsFault : IsFault ad₁ = true := by
+    rw [IsFault, hag₁.2.1]
+    cases kind <;> rfl
+  obtain ⟨hshape₁, hdata₁⟩ := habi₁ hIsFault
+  obtain ⟨hshape₂, hdata₂⟩ := habi₂ hIsFault
+  have hm₁regs : m₁.regs = s₁.regs := walk₁.1.trans f₁.1
+  have hm₂regs : m₂.regs = s₂.regs := walk₂.1.trans f₂.1
+  obtain ⟨el₁, rec₁, entry₁, t₁, _, _, _, hent₁mem, _, hent₁ev, hctx₁, hq₁, htake₁, habort₁,
+      _, hrcpt₁, _, _, _, _⟩ :=
+    IsaWitness.ModelIface.Step.S3DataAbort.dataAbort_take_log s₁ m₁ va ad₁.fault
+      D₁.phase D₁.lcfg D₁.noTme D₁.noNv2 D₁.notT16 hm₁regs hshape₁
+      (by rw [hdata₁]; rcases A.data with h | h <;> rw [h] <;> rfl)
+  obtain ⟨el₂, rec₂, entry₂, t₂, _, _, _, hent₂mem, _, hent₂ev, hctx₂, hq₂, htake₂, habort₂,
+      _, hrcpt₂, _, _, _, _⟩ :=
+    IsaWitness.ModelIface.Step.S3DataAbort.dataAbort_take_log s₂ m₂ va ad₁.fault
+      D₂.phase D₂.lcfg D₂.noTme D₂.noNv2 D₂.notT16 hm₂regs hshape₂
+      (by rw [hdata₂]; rcases A.data with h | h <;> rw [h] <;> rfl)
+  have ht₁ev : t₁.events = entry₁.events :=
+    IsaWitness.Std.Exception.takeException_events el₁ rec₁ m₁.regs._PC 0 entry₁ t₁ hctx₁ hq₁
+      _ htake₁
+  have ht₂ev : t₂.events = entry₂.events :=
+    IsaWitness.Std.Exception.takeException_events el₂ rec₂ m₂.regs._PC 0 entry₂ t₂ hctx₂ hq₂
+      _ htake₂
+  have ht₁mem : t₁.mem = entry₁.mem := by
+    obtain ⟨_, _, _, _, _, _, _, _, _, h, _⟩ := hrcpt₁; exact h
+  have ht₂mem : t₂.mem = entry₂.mem := by
+    obtain ⟨_, _, _, _, _, _, _, _, _, h, _⟩ := hrcpt₂; exact h
+  have hrun_fault : ∀ (s p m t : State) (f : Frame s p) (M : MemPremises s)
+      (hl : (occLabel 1631 : SailM ChoiceLabel) s = .ok l₀ p)
+      (hv : undefined_bitvector_at l₀ (Sail.Int.toNatChecked ((n : Int) * 8)) p = .ok initV p)
+      (htr : AArch64_TranslateAddress va acc true (n : Int) p = .ok ad₁ m)
+      (hab : AArch64_Abort va ad₁.fault m = .error (.User (.Error_ExceptionTaken ())) t),
+      AArch64_MemSingle_read__1 va n acc true false s =
+        .error (.User (.Error_ExceptionTaken ())) t := by
+    intro s p m t f M hl hv htr hab
+    unfold AArch64_MemSingle_read__1
+    rw [bind_okS (show ArmFull.assert _ _ s = .ok () s by rw [sizeOk]; rfl)]
+    rw [bind_okS (show (do let l ← occLabel 1631; Sail.BitVec.castWidth (m := n * 8) <$>
+        undefined_bitvector_at l (Sail.Int.toNatChecked ((n : Int) * 8))) s =
+        .ok (Sail.BitVec.castWidth initV) p by
+      simp only [bind, EStateM.bind, hl, Functor.map, EStateM.map, hv])]
+    rw [bind_okS (show HaveLSE2Ext () p = .ok true p by
+      rw [HaveLSE2Ext, feature_run, f.1, M.lse2])]
+    simp only [↓reduceIte]
+    rw [bind_okS (show (do let v ← AllInAlignedQuantity va n 16; ArmFull.assert v _) p = .ok () p by
+      unfold AllInAlignedQuantity
+      simp only [bind_assoc]
+      rw [bind_okS (show ArmFull.assert _ _ p = .ok () p by rw [le16]; rfl)]
+      simp only [bind, EStateM.bind, pure, EStateM.pure]
+      unfold inQuantity16 at qty
+      rw [qty]; rfl)]
+    rw [bind_okS (show (do let e ← HaveMTE2Ext (); pure (e && acc.tagchecked)) p = .ok false p by
+      rw [bind_okS (show HaveMTE2Ext () p = .ok false p by
+        rw [HaveMTE2Ext, feature_run, f.1, M.noMTE2])]; rfl)]
+    simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
+    rw [bind_okS htr]
+    simp only [hIsFault, ↓reduceIte, bind, EStateM.bind, hab]
+  refine ⟨ad₁.fault, t₁, t₂, evs₁, evs₂, alt₁, alt₂,
+    hrun_fault s₁ p₁ m₁ t₁ f₁ M₁ hl₁ hv₁ htr₁ habort₁,
+    hrun_fault s₂ p₂ m₂ t₂ f₂ M₂ hl₂ hv₂ htr₂ habort₂,
+    ?_, ?_, hevEq, halt₁, halt₂,
+    ht₁mem.trans (hent₁mem.trans (walk₁.2.1.trans (by rw [f₁.2.1]))),
+    ht₂mem.trans (hent₂mem.trans (walk₂.2.1.trans (by rw [f₂.2.1]))),
+    fun pa hpa => by
+      have hm : memOf m₁ pa = memOf m₂ pa := hmemPres pa (by rw [hmem₁, hmem₂]; exact hpa)
+      unfold memOf at hm ⊢
+      rw [ht₁mem, ht₂mem, hent₁mem, hent₂mem]; exact hm⟩
+  · rw [ht₁ev, hent₁ev, Array.toList_push, walk₁.2.2.1, f₁.2.2.1, List.append_assoc]
+  · rw [ht₂ev, hent₂ev, Array.toList_push, walk₂.2.2.1, f₂.2.2.1, List.append_assoc]
+
+/-- Fault-branch two-run theorem for aligned EL0 GPR `Mem_read`. -/
+theorem memRead_aligned_fault_pair
+    {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop}
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (huregs : UserContentRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
+    (A : DataLoadAcc acc) (_gpr : acc.acctype = .AccessType_GPR)
+    (M₁ : MemPremises s₁) (M₂ : MemPremises s₂)
+    (D₁ : DataAbortReady s₁) (D₂ : DataAbortReady s₂)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8)
+    (haligned : isAligned va n = true)
+    (faults : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) :
+    ∃ (fault : FaultRecord) (t₁ t₂ : State) (es₁ es₂ : List Event) (alt₁ alt₂ : Alt),
+      Mem_read va n acc s₁ = .error (.User (.Error_ExceptionTaken ())) t₁ ∧
+      Mem_read va n acc s₂ = .error (.User (.Error_ExceptionTaken ())) t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ (es₁ ++ [.takeException (some fault)]) ∧
+      t₂.events.toList = s₂.events.toList ++ (es₂ ++ [.takeException (some fault)]) ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      alt₁ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      alt₂ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      t₁.mem = applyUpdate c.ee s₁.mem alt₁.update ∧
+      t₂.mem = applyUpdate c.ee s₂.mem alt₂.update ∧
+      (∀ pa, memOf s₁ pa = memOf s₂ pa → memOf t₁ pa = memOf t₂ pa) := by
+  have size5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by
+    rcases size with rfl | rfl | rfl | rfl <;> simp
+  have qty : inQuantity16 va n := inQuantity16_of_aligned size5 haligned
+  have le16 : ((n : Int) ≤b 16) = true := by
+    rcases size with rfl | rfl | rfl | rfl <;> rfl
+  have not16 : (n == 16) = false := by
+    rcases size with rfl | rfl | rfl | rfl <;> rfl
+  have al : IsAligned__1 va (n : Int) = true :=
+    isAligned1_of va n (by omega) (by unfold isAligned at haligned; simpa using haligned)
+  obtain ⟨l₁, u₁, u₂, hl₁, hl₂, fa₁, fa₂, huocc⟩ := occ_pair (site := 1640) hocc
+  obtain ⟨_, hv₁, hv₂⟩ := undefConstraint_pair l₁
+    (fa₁.2.2.2.1.trans (hcs.trans fa₂.2.2.2.1.symm))
+  obtain ⟨l₂, q₁, q₂, hw₁, hw₂, fb₁, fb₂, hqocc⟩ := occ_pair (site := 1641) huocc
+  obtain ⟨_, hq₁, hq₂⟩ := undefBvAt_pair l₂ (Sail.Int.toNatChecked ((n : Int) * 8))
+    (fb₁.2.2.2.1.trans (fa₁.2.2.2.1.trans (hcs.trans (fa₂.2.2.2.1.symm.trans fb₂.2.2.2.1.symm))))
+  have f₁ : Frame s₁ q₁ := fa₁.trans fb₁
+  have f₂ : Frame s₂ q₂ := fa₂.trans fb₂
+  have hmem₁ : memOf q₁ = memOf s₁ := by unfold memOf; rw [f₁.2.1]
+  have M₁' : MemPremises q₁ :=
+    ⟨f₁.1 ▸ M₁.lse2, f₁.1 ▸ M₁.noMTE2,
+      (runVal_regs (alignmentEnforced_det s₁ I₁.execEL0) f₁.1).trans M₁.noAlignCheck⟩
+  have M₂' : MemPremises q₂ :=
+    ⟨f₂.1 ▸ M₂.lse2, f₂.1 ▸ M₂.noMTE2,
+      (runVal_regs (alignmentEnforced_det s₂ I₂.execEL0) f₂.1).trans M₂.noAlignCheck⟩
+  have hreg₁ : runVal (TranslationRegime EL0) q₁ = some .Regime_EL20 := by
+    obtain ⟨_, hFI₁⟩ := cfgAt_facts I₁.cfg
+    obtain ⟨_, hFQ₁⟩ := cfgAt_facts (inScope_same_regs_mem I₁ f₁.1 f₁.2.1).cfg
+    have hcreg : c.regime = .Regime_EL20 := by
+      have h1 := hFI₁.regime; rw [hreg] at h1; exact Option.some.inj h1.symm
+    exact hcreg ▸ hFQ₁.regime
+  obtain ⟨fault, t₁, t₂, es₁, es₂, alt₁, alt₂, hs₁, hs₂, hev₁, hev₂, heveq, halt₁, halt₂,
+      htm₁, htm₂, hmp⟩ :=
+    memSingleRead_aligned_fault_pair hreg₁ (f₁.1 ▸ hmde) (f₁.1 ▸ hhde)
+      (f₁.1 ▸ htlb) (f₁.1 ▸ hrme) (f₁.1.symm ▸ f₂.1.symm ▸ huregs)
+      (f₁.2.2.2.1.trans (hcs.trans f₂.2.2.2.1.symm)) hqocc
+      (fun pa hp => by rw [f₁.2.1, f₂.2.1]; exact hmem pa hp)
+      (by rw [hmem₁]; exact htab)
+      (inScope_same_regs_mem I₁ f₁.1 f₁.2.1) (inScope_same_regs_mem I₂ f₂.1 f₂.2.1)
+      A M₁' M₂' (dataAbortReady_of_regs_eq f₁.1 D₁) (dataAbortReady_of_regs_eq f₂.1 D₂)
+      size haligned (by rw [hmem₁]; exact faults)
+  have hmr2_err : ∀ (s u q t : State) (cVal : Constraint)
+      (bVal : BitVec (Sail.Int.toNatChecked ((n : Int) * 8)))
+      (f : Frame s q) (M : MemPremises s)
+      (hl : (occLabel 1640 : SailM ChoiceLabel) s = .ok l₁ u)
+      (hv : undefined_Constraint l₁ () u = .ok cVal u)
+      (hw : (occLabel 1641 : SailM ChoiceLabel) u = .ok l₂ q)
+      (hq : undefined_bitvector_at l₂ (Sail.Int.toNatChecked ((n : Int) * 8)) q = .ok bVal q)
+      (hs : AArch64_MemSingle_read__1 va n acc true false q =
+        .error (.User (.Error_ExceptionTaken ())) t),
+      Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) t := by
+    intro s u q t cVal bVal f M hl hv hw hq hs
+    have h2 : Mem_read__2 va n acc false false s =
+        .error (.User (.Error_ExceptionTaken ())) t := by
+      unfold Mem_read__2
+      dsimp only
+      rw [bind_okS (show (do let l ← occLabel 1640; undefined_Constraint l ()) s = .ok cVal u by
+        simp only [bind, EStateM.bind, hl, hv])]
+      rw [bind_okS (show (do let l ← occLabel 1641; Sail.BitVec.castWidth (m := n * 8) <$>
+          undefined_bitvector_at l (Sail.Int.toNatChecked ((n : Int) * 8))) u =
+          .ok (Sail.BitVec.castWidth bVal) q by
+        simp only [bind, EStateM.bind, hw, Functor.map, EStateM.map, hq])]
+      simp only [Bool.false_eq_true, ↓reduceIte, al, Bool.not_true, Bool.false_and, Bool.and_false,
+        not16, pure_bind]
+      have hlse : (HaveLSE2Ext () >>= fun b =>
+          if b then AllInAlignedQuantity va (↑n) 16 else pure false) q = .ok true q := by
+        rw [bind_okS (show HaveLSE2Ext () q = .ok true q by
+          rw [HaveLSE2Ext, feature_run, f.1, M.lse2])]
+        simp only [↓reduceIte]
+        unfold AllInAlignedQuantity
+        rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16)
+          "sail-inputs/03-v8_base.sail:22745.28-22745.29" q = .ok () q by rw [le16]; rfl)]
+        unfold inQuantity16 at qty
+        exact congrArg (fun b => EStateM.Result.ok b q) qty
+      have hsingle : ((HaveLSE2Ext () >>= fun b =>
+            if b then AllInAlignedQuantity va (↑n) 16 else pure false) >>= fun w =>
+          if w then Sail.BitVec.castWidth (m := n * 8) <$>
+            AArch64_MemSingle_read__1 va n acc true false
+          else Sail.BitVec.castWidth (m := n * 8) <$>
+            AArch64_MemSingle_read__1 va n acc true false) q =
+          .error (.User (.Error_ExceptionTaken ())) t := by
+        rw [bind_okS hlse]; simp only [↓reduceIte, Functor.map, EStateM.map, hs]
+      simp only [bind, EStateM.bind, pure, EStateM.pure] at hlse ⊢
+      rw [hlse]; simp only [↓reduceIte, Functor.map, EStateM.map, hs]
+    unfold Mem_read
+    rw [bind_okS (show ArmFull.assert _ _ s = .ok () s by
+      rcases size with rfl | rfl | rfl | rfl <;> rfl)]
+    simp only [Functor.map, EStateM.map, h2]
+  refine ⟨fault, t₁, t₂, es₁, es₂, alt₁, alt₂,
+    hmr2_err s₁ u₁ q₁ t₁ _ _ f₁ M₁ hl₁ hv₁ hw₁ hq₁ hs₁,
+    hmr2_err s₂ u₂ q₂ t₂ _ _ f₂ M₂ hl₂ hv₂ hw₂ hq₂ hs₂,
+    ?_, ?_, heveq, by rw [← hmem₁]; exact halt₁, by rw [← hmem₁]; exact halt₂,
+    htm₁.trans (by rw [f₁.2.1]), htm₂.trans (by rw [f₂.2.1]),
+    fun pa hpa => hmp pa (by unfold memOf; rw [f₁.2.1, f₂.2.1]; exact hpa)⟩
+  · rw [hev₁, f₁.2.2.1]
+  · rw [hev₂, f₂.2.2.1]
+
+/-- Unified two-run theorem for aligned EL0 GPR `Mem_read` covering **both** the normal-return
+branch (backed non-MMIO RAM) and the translation-fault branch (`AArch64_Abort` ->
+`.error (.User (.Error_ExceptionTaken ()))` with equal `FaultRecord` and equal erased events). -/
+theorem memRead_aligned_pair_both
+    {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop}
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (huregs : UserContentRegsEq s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
+    (A : DataLoadAcc acc) (gpr : acc.acctype = .AccessType_GPR)
+    (M₁ : MemPremises s₁) (M₂ : MemPremises s₂)
+    (D₁ : DataAbortReady s₁) (D₂ : DataAbortReady s₂)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8)
+    (haligned : isAligned va n = true)
+    (backedOk : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+        (∀ i < n, ((applyUpdate c.ee s₁.mem alt.update).get? (pa + i)).isSome) ∧
+        (∀ i < n, ((applyUpdate c.ee s₂.mem alt.update).get? (pa + i)).isSome)) :
+    (∃ v₁ t₁ v₂ t₂ es₁ es₂ alt,
+      Mem_read va n acc s₁ = .ok v₁ t₁ ∧
+      Mem_read va n acc s₂ = .ok v₂ t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ es₁ ∧
+      t₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      t₁.regs = s₁.regs ∧ t₂.regs = s₂.regs ∧
+      t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
+      t₁.choiceOcc = t₂.choiceOcc ∧
+      alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      t₁.mem = applyUpdate c.ee s₁.mem alt.update ∧
+      t₂.mem = applyUpdate c.ee s₂.mem alt.update) ∨
+    (∃ (fault : FaultRecord) (t₁ t₂ : State) (es₁ es₂ : List Event) (alt₁ alt₂ : Alt),
+      Mem_read va n acc s₁ = .error (.User (.Error_ExceptionTaken ())) t₁ ∧
+      Mem_read va n acc s₂ = .error (.User (.Error_ExceptionTaken ())) t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ (es₁ ++ [.takeException (some fault)]) ∧
+      t₂.events.toList = s₂.events.toList ++ (es₂ ++ [.takeException (some fault)]) ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      alt₁ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      alt₂ ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      t₁.mem = applyUpdate c.ee s₁.mem alt₁.update ∧
+      t₂.mem = applyUpdate c.ee s₂.mem alt₂.update ∧
+      (∀ pa, memOf s₁ pa = memOf s₂ pa → memOf t₁ pa = memOf t₂ pa)) := by
+  have nf : (accessOf acc true).fetch = false := by
+    unfold accessOf; rw [gpr]; rfl
+  rcases dataTranslation_cases c (memOf s₁) (accessOf acc true) va nf with
+    ⟨alt₀, pa, attrs, ng, gp, hsing, hok⟩ | hfaults
+  · left
+    refine memRead_aligned_pair hreg hmde hhde htlb hrme huregs hcs hocc hmem htab I₁ I₂
+      A gpr M₁ M₂ size haligned ?_
+    intro alt halt
+    rw [hsing, List.mem_singleton] at halt
+    subst halt
+    obtain ⟨h1, h2, h3, h4⟩ := backedOk alt (by rw [hsing]; exact List.mem_singleton_self _)
+      pa attrs ng gp hok
+    exact ⟨pa, attrs, ng, gp, hok, h1, h2, h3, h4⟩
+  · right
+    exact memRead_aligned_fault_pair hreg hmde hhde htlb hrme huregs hcs hocc hmem htab I₁ I₂
+      A gpr M₁ M₂ D₁ D₂ size haligned hfaults
+
+/-! ## `UserContentRegsEq` helpers (exported so `Release` needs no `ArmFull.Regs` internals) -/
+
+private theorem withUserBits_idem_mr (a b c : BitVec 64) :
+    withUserBits (withUserBits a b) c = withUserBits a c := by
+  unfold withUserBits
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_not, hi, decide_true,
+    Bool.true_and]
+  cases a.getLsbD i <;> cases b.getLsbD i <;> cases c.getLsbD i <;>
+    cases userPstateMask.getLsbD i <;> rfl
+
+theorem userContentOf_idem (r₀ r₁ r₂ : Regs) :
+    userContentOf (userContentOf r₀ r₁) r₂ = userContentOf r₀ r₂ := by
+  unfold userContentOf
+  simp only [Register.TPIDR_EL0, Register.TPIDR2_EL0, Register.SPSR_EL1, Register.SPSR_EL2,
+    Regs.ref_BitVec_64_get, Regs.ref_BitVec_64_set]
+  congr 1
+  funext k
+  by_cases h1 : k = .SPSR_EL2
+  · subst h1; simp [withUserBits_idem_mr]
+  · by_cases h2 : k = .SPSR_EL1
+    · subst h2; simp [withUserBits_idem_mr]
+    · by_cases h3 : k = .TPIDR2_EL0
+      · subst h3; simp
+      · by_cases h4 : k = .TPIDR_EL0
+        · subst h4; simp
+        · simp [h1, h2, h3, h4]
+
+theorem userContentRegsEq_set_gpr {r₀ r : Regs} (h : UserContentRegsEq r₀ r)
+    (i : Nat) (v : BitVec 64) :
+    UserContentRegsEq r₀ { r with gpr := r.gpr.setIfInBounds i v } := by
+  unfold UserContentRegsEq at *
+  have hg : { userContentOf r₀ r with gpr := r.gpr.setIfInBounds i v } =
+      userContentOf r₀ { r with gpr := r.gpr.setIfInBounds i v } := by
+    unfold userContentOf
+    simp only [Register.TPIDR_EL0, Register.TPIDR2_EL0, Register.SPSR_EL1, Register.SPSR_EL2,
+      Regs.ref_BitVec_64_get, Regs.ref_BitVec_64_set]
+  rw [← hg, ← h]
+
+theorem userContentOf_set_see (r₀ r : Regs) (v : Int) :
+    userContentOf (Register.SEE.set v r₀) (Register.SEE.set v r) =
+      Register.SEE.set v (userContentOf r₀ r) := by
+  unfold userContentOf
+  simp only [Register.SEE, Register.TPIDR_EL0, Register.TPIDR2_EL0, Register.SPSR_EL1,
+    Register.SPSR_EL2, Regs.ref_Int_set, Regs.ref_BitVec_64_get, Regs.ref_BitVec_64_set]
+
+theorem userContentRegsEq_of_sysBaseline_pair {r₀ r₁ r₂ : Regs}
+    (h1 : UserContentRegsEq (Register.SEE.set (Register.SEE.get r₁) r₀) r₁)
+    (h2 : UserContentRegsEq (Register.SEE.set (Register.SEE.get r₂) r₀) r₂)
+    (hsee : Register.SEE.get r₁ = Register.SEE.get r₂) :
+    UserContentRegsEq r₁ r₂ := by
+  unfold UserContentRegsEq at *
+  calc r₂ = userContentOf (Register.SEE.set (Register.SEE.get r₂) r₀) r₂ := h2
+    _ = userContentOf (userContentOf (Register.SEE.set (Register.SEE.get r₁) r₀) r₁) r₂ := by
+          rw [← hsee, userContentOf_idem]
+    _ = userContentOf r₁ r₂ := by rw [← h1]
 
 end IsaWitness.ModelIface.Step.TwoRun

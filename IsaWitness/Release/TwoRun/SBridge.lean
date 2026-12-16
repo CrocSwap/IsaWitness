@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Base.Tools.STwoRun
 public import IsaWitness.Release.TwoRun.Bridge
+public import IsaWitness.Forms.Interface.STwoRunE
 public import IsaWitness.Std.Grades.Interface.Relation
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Alg
@@ -154,6 +155,68 @@ theorem twoRunStepFullP_of_spair_cardInv [IsaWitness.ModelIface.ModelFacts.Model
       exact ⟨t', hp.1 p₁, e'⟩
     · rintro ⟨t', p₂, e'⟩
       obtain ⟨t, e⟩ := (ok_iff_of_spairAt (h s₁ s₂ (hp.2 p₂) p₂ hs)).2 ⟨t', e'⟩
+      exact ⟨t, hp.2 p₂, e⟩
+
+/-- From error-parameterized state-invariant related runs, one succeeds iff the other does. -/
+theorem ok_iff_of_spairAtE {er : Event → Event} {E : State → State → Prop} {S' : SLab}
+    {V : Unit → Unit → Prop} {m : SailM Unit} {s s' : State}
+    (h : IsaWitness.Forms.TwoRun.SPairAtE er E S' V m m s s') :
+    (∃ t, m s = .ok () t) ↔ (∃ t', m s' = .ok () t') := by
+  unfold IsaWitness.Forms.TwoRun.SPairAtE at h
+  constructor
+  · rintro ⟨t, e⟩
+    rw [e] at h
+    revert h
+    cases m s' with
+    | ok b t' => intro _; exact ⟨t', rfl⟩
+    | error e t' => intro h; exact h.elim
+  · rintro ⟨t', e⟩
+    rw [e] at h
+    revert h
+    cases m s with
+    | ok b t => intro _; exact ⟨t, rfl⟩
+    | error e t => intro h; exact h.elim
+
+/-- Lift an error-parameterized state-invariant two-run fact (`SPairAtE`) to `TwoRunStepFullP`
+for any ClaimCard state invariant `cardInv` implying `S.lab.inv s.regs ∧ S.sinv s`. -/
+theorem twoRunStepFullP_of_spairE_cardInv [IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts]
+    {P cardInv : State → Prop} {m : SailM Unit} {S S' : SLab} {E : State → State → Prop}
+    (hcard : ∀ s, cardInv s → S.lab.inv s.regs ∧ S.sinv s)
+    (hcard_step : ∀ s t, cardInv s → P s → m s = .ok () t → cardInv t)
+    (hpc : Loc.field ._PC ∈ S'.lab.pub)
+    (hP : SReadyPub S P)
+    (h : ∀ s s', P s → P s' → SLow S s s' →
+      IsaWitness.Forms.TwoRun.SPairAtE gradeEraseValue E S' (fun _ _ => True) m m s s') :
+    TwoRunStepFullP (fun s t => P s ∧ m s = .ok () t)
+      S.lab.pub S.lab.pubMem S'.lab.pub S'.lab.pubMem cardInv := by
+  refine ⟨?_, ?_⟩
+  · intro s₁ s₂ t₁ t₂ i₁ i₂ hlow r₁ r₂
+    obtain ⟨hpc₀, ⟨ag, ch, oc⟩, mem⟩ := hlow
+    obtain ⟨p₁, e₁⟩ := r₁
+    obtain ⟨p₂, e₂⟩ := r₂
+    have c₁ := hcard s₁ i₁
+    have c₂ := hcard s₂ i₂
+    have hp := h s₁ s₂ p₁ p₂ ⟨⟨ag, ch, oc, mem, c₁.1, c₂.1⟩, c₁.2, c₂.2⟩
+    unfold IsaWitness.Forms.TwoRun.SPairAtE at hp
+    rw [e₁, e₂] at hp
+    obtain ⟨_, ⟨es, es', a₁, a₂, he⟩, ⟨hl, _, _⟩⟩ := hp
+    refine ⟨?_, ⟨?_, ⟨hl.regs, hl.choice, hl.occ⟩, hl.mem⟩,
+      hcard_step s₁ t₁ i₁ p₁ e₁, hcard_step s₂ t₂ i₂ p₂ e₂⟩
+    · simp only [gradeCycleObs, hpc₀, gradeEventDelta_of_append a₁,
+        gradeEventDelta_of_append a₂, he]
+    · exact IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts.agree_PC hl.regs hpc
+  · intro s₁ s₂ i₁ i₂ hlow
+    obtain ⟨_, ⟨ag, ch, oc⟩, mem⟩ := hlow
+    have c₁ := hcard s₁ i₁
+    have c₂ := hcard s₂ i₂
+    have hs : SLow S s₁ s₂ := ⟨⟨ag, ch, oc, mem, c₁.1, c₂.1⟩, c₁.2, c₂.2⟩
+    have hp := hP s₁ s₂ hs
+    constructor
+    · rintro ⟨t, p₁, e⟩
+      obtain ⟨t', e'⟩ := (ok_iff_of_spairAtE (h s₁ s₂ p₁ (hp.1 p₁) hs)).1 ⟨t, e⟩
+      exact ⟨t', hp.1 p₁, e'⟩
+    · rintro ⟨t', p₂, e'⟩
+      obtain ⟨t, e⟩ := (ok_iff_of_spairAtE (h s₁ s₂ (hp.2 p₂) p₂ hs)).2 ⟨t', e'⟩
       exact ⟨t, hp.2 p₂, e⟩
 
 end IsaWitness.Release.TwoRun
