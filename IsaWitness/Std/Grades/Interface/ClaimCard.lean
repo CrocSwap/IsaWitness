@@ -345,4 +345,159 @@ structure ProtoClaimCard (chipCfg : GradeConfig)
     (specRel : (State → State) → Prop) (proto : AbiProto) where
   typed : TypedClaimCard chipCfg specRel (AbiSignature.ofProto proto)
 
+
+/-! ## MED-U'' Addition: Split Pointer/Pointee Labels & Derived Memory Secrecy
+
+Closes Reviewer-2 `MED-U''` (PlantGr12 `r2_key_public` / `r2_secptr_regs`) and
+`LOW-1`:
+* `ArgKindV2.ptr (ptrLbl dataLbl : ArgSec) (base size : Nat)` and
+  `RetKindV2.indirectPtr (ptrLbl dataLbl : ArgSec) (base size : Nat)` separate
+  the POINTER register's label (`ptrLbl`) from the POINTEE buffer's label
+  (`dataLbl`), expressing "public pointer to a secret buffer".
+* `AbiSignature.ofProtoV2` derives `pubInMem := fun pa => ¬ inMemRegions
+  p.secretDataRegions pa ∧ p.basePubMem pa`, so NO `.sec` data region can ever
+  be made public even if `basePubMem := fun _ => True`.
+* `AbiProtoV2.PtrRegBindings` ties each pointer argument's `[base, base+size)`
+  region to its entry register `x_i = BitVec.ofNat 64 base` (and `indirectPtr`
+  to `x8 = BitVec.ofNat 64 base`).
+* **LOW-1 note**: `RetKindV2.simd1 .sec` / `simd4 .sec` have no CT2
+  declared-secret register form yet because `ResiduePolicy.WellFormedV2`
+  restricts `declSecretOutRegs ⊆ x0..x8`.
+-/
+
+/-- AAPCS64 argument class with independent pointer and pointee labels. -/
+inductive ArgKindV2 where
+  | gpr (lbl : ArgSec)
+  | simd (lbl : ArgSec)
+  | ptr (ptrLbl dataLbl : ArgSec) (base size : Nat)
+  deriving DecidableEq, Repr
+
+/-- AAPCS64 return class with independent pointer and pointee labels for
+    `indirectPtr` (`x8`). Note (LOW-1): secret SIMD returns (`v0..v3`) have no
+    CT2 declared-secret register form yet (`WellFormedV2` caps to `x0..x8`). -/
+inductive RetKindV2 where
+  | void
+  | gpr1 (lbl : ArgSec)
+  | gpr2 (lbl : ArgSec)
+  | indirectPtr (ptrLbl dataLbl : ArgSec) (base size : Nat)
+  | simd1 (lbl : ArgSec)
+  | simd4 (lbl : ArgSec)
+  deriving DecidableEq, Repr
+
+/-- Typed AAPCS64 function prototype V2 (MED-U''). -/
+structure AbiProtoV2 where
+  args : List ArgKindV2
+  /-- Caller-supplied base public memory (intersected with `¬ secretDataRegions`). -/
+  basePubMem : Nat → Prop
+  ret : RetKindV2
+  unchangedArgIndices : List Nat
+
+/-- Assign AAPCS64 public input registers (`⊆ x0..x7 / v0..v7`) using `ptrLbl`. -/
+def AbiProtoV2.pubArgLocsAux : List ArgKindV2 → Nat → Nat → List Loc
+  | [], _, _ => []
+  | .gpr .pub :: rest, gi, vi =>
+      let cur := if h : gi < 8 then
+        [.gpr ⟨gi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 22))⟩]
+      else []
+      cur ++ pubArgLocsAux rest (gi + 1) vi
+  | .gpr .sec :: rest, gi, vi => pubArgLocsAux rest (gi + 1) vi
+  | .ptr .pub _ _ _ :: rest, gi, vi =>
+      let cur := if h : gi < 8 then
+        [.gpr ⟨gi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 22))⟩]
+      else []
+      cur ++ pubArgLocsAux rest (gi + 1) vi
+  | .ptr .sec _ _ _ :: rest, gi, vi => pubArgLocsAux rest (gi + 1) vi
+  | .simd .pub :: rest, gi, vi =>
+      let cur := if h : vi < 8 then
+        [.vlow ⟨vi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 23))⟩]
+      else []
+      cur ++ pubArgLocsAux rest gi (vi + 1)
+  | .simd .sec :: rest, gi, vi => pubArgLocsAux rest gi (vi + 1)
+
+/-- Collect all `.sec` pointee buffer regions from `args`. -/
+def AbiProtoV2.argSecretRegions : List ArgKindV2 → List MemRegion
+  | [] => []
+  | .ptr _ .sec base size :: rest => ⟨base, size⟩ :: argSecretRegions rest
+  | _ :: rest => argSecretRegions rest
+
+/-- All `.sec` pointee data regions (argument buffers + secret `indirectPtr`). -/
+def AbiProtoV2.secretDataRegions (p : AbiProtoV2) : List MemRegion :=
+  AbiProtoV2.argSecretRegions p.args ++
+  match p.ret with
+  | .indirectPtr _ .sec base size => [⟨base, size⟩]
+  | _ => []
+
+/-- Entry-register pointer bindings: for each `.ptr _ _ base _` at GPR index
+    `gi < 8`, `inv s → s.regs.gpr[gi] = BitVec.ofNat 64 base`. -/
+def AbiProtoV2.argPtrBindingsAux (inv : State → Prop) : List ArgKindV2 → Nat → Prop
+  | [], _ => True
+  | .ptr _ _ base _ :: rest, gi =>
+      (if h : gi < 8 then
+        ∀ s : State, inv s →
+          s.regs.gpr[gi]'(Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 22))) =
+            BitVec.ofNat 64 base
+       else True) ∧
+      argPtrBindingsAux inv rest (gi + 1)
+  | .gpr _ :: rest, gi => argPtrBindingsAux inv rest (gi + 1)
+  | .simd _ :: rest, gi => argPtrBindingsAux inv rest gi
+
+/-- Full pointer-to-register binding for `args` and `ret` (`x8` for `indirectPtr`). -/
+def AbiProtoV2.PtrRegBindings (p : AbiProtoV2) (inv : State → Prop) : Prop :=
+  AbiProtoV2.argPtrBindingsAux inv p.args 0 ∧
+  match p.ret with
+  | .indirectPtr _ _ base _ =>
+      ∀ s : State, inv s →
+        s.regs.gpr[8]'(Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)) = BitVec.ofNat 64 base
+  | _ => True
+
+def RetKindV2.outRegs : RetKindV2 → List Loc
+  | .void => []
+  | .gpr1 _ => [.gpr ⟨0, Nat.zero_lt_succ 30⟩]
+  | .gpr2 _ => [.gpr ⟨0, Nat.zero_lt_succ 30⟩, .gpr ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 29)⟩]
+  | .indirectPtr _ _ _ _ => [.gpr ⟨8, Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)⟩]
+  | .simd1 _ => [.vlow ⟨0, Nat.zero_lt_succ 31⟩]
+  | .simd4 _ => ((List.finRange 32).filter (fun i => i.val < 4)).map Loc.vlow
+
+def RetKindV2.outMem : RetKindV2 → List MemRegion
+  | .indirectPtr _ _ base size => [⟨base, size⟩]
+  | _ => []
+
+def RetKindV2.declSecretRegs : RetKindV2 → List Loc
+  | .gpr1 .sec => [.gpr ⟨0, Nat.zero_lt_succ 30⟩]
+  | .gpr2 .sec => [.gpr ⟨0, Nat.zero_lt_succ 30⟩, .gpr ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 29)⟩]
+  | .indirectPtr .sec _ _ _ => [.gpr ⟨8, Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)⟩]
+  | _ => []
+
+def AbiProtoV2.declSecretOutRegions (p : AbiProtoV2) : List MemRegion :=
+  match p.ret with
+  | .indirectPtr _ .sec base size => [⟨base, size⟩]
+  | _ => []
+
+/-- **MED-U''**: derive `AbiSignature` from `AbiProtoV2` with `pubInMem`
+    mechanically excluding every `.sec` pointee buffer region. -/
+def AbiSignature.ofProtoV2 (p : AbiProtoV2) : AbiSignature :=
+  { pubInRegs :=
+      [.gpr ⟨30, Nat.lt_succ_self 30⟩, .field .SP_EL0] ++
+      (match p.ret with
+       | .indirectPtr .pub _ _ _ => [.gpr ⟨8, Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)⟩]
+       | _ => []) ++
+      AbiProtoV2.pubArgLocsAux p.args 0 0
+  , pubInMem := fun pa => ¬ inMemRegions p.secretDataRegions pa ∧ p.basePubMem pa
+  , retOutRegs := p.ret.outRegs
+  , retOutMem := p.ret.outMem
+  , unchangedRegs :=
+      ((List.finRange 31).filter (fun i =>
+        i.val ≤ 7 && p.unchangedArgIndices.contains i.val)).map Loc.gpr
+  , declSecretOutRegs := p.ret.declSecretRegs
+  , declSecretOutMem := p.declSecretOutRegions }
+
+/-- **Prototype-Bound Release Claim Card V2 (MED-U'' closed)**:
+    Mechanically binds BOTH registers and pointee memory secrecy via
+    `AbiSignature.ofProtoV2 proto` AND binds every pointer buffer's `[base,
+    base+size)` to its entry register `x_i` (`x8` for `indirectPtr`). -/
+structure ProtoClaimCardV2 (chipCfg : GradeConfig)
+    (specRel : (State → State) → Prop) (proto : AbiProtoV2) where
+  typed : TypedClaimCard chipCfg specRel (AbiSignature.ofProtoV2 proto)
+  ptrBound : proto.PtrRegBindings typed.base.card.inv
+
 end IsaWitness.Std.Grades

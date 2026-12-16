@@ -74,5 +74,14 @@ abbrev GB10ProtoClaimCard
     (proto : AbiProto) :=
   ProtoClaimCard gb10GradeConfig specRel proto
 
+
+/-- **MED-U'' + MED-V2**: L2 GB10 prototype-bound release claim card V2 pinning
+    `chipCfg := gb10GradeConfig`, `AbiSignature.ofProtoV2 proto`, and entry
+    pointer register bindings. -/
+abbrev GB10ProtoClaimCardV2
+    (specRel : (IsaWitness.Std.State → IsaWitness.Std.State) → Prop)
+    (proto : AbiProtoV2) :=
+  ProtoClaimCardV2 gb10GradeConfig specRel proto
+
 end
 end IsaWitness.Chip.GB10.Grades
