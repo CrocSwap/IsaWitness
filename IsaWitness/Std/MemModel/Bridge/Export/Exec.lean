@@ -5,6 +5,10 @@ public import IsaWitness.Std.MemModel.Bridge.ExecRead
 public import IsaWitness.Std.MemModel.Bridge.ExecSC
 public import IsaWitness.Std.MemModel.Bridge.ExecIface
 public import IsaWitness.Std.MemModel.Bridge.ExecEnd
+public import IsaWitness.Std.MemModel.Bridge.RunTrace
+public import IsaWitness.Std.MemModel.Bridge.LinearizeCarrier
+public import IsaWitness.Std.MemModel.Bridge.LinearizeOb
+public import IsaWitness.Std.MemModel.Bridge.ObsChain
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!

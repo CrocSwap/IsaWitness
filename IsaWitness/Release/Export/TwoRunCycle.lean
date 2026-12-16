@@ -18,6 +18,7 @@ public import IsaWitness.Release.TwoRun.CycleInstr
 public import IsaWitness.Release.TwoRun.CycleFetchAt
 public import IsaWitness.Release.TwoRun.CycleFetchWitness
 public import IsaWitness.Release.TwoRun.CycleInstrFetched
+public import IsaWitness.Release.TwoRun.CycleDecAddSubImm
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -45,6 +46,7 @@ At one label (b3.2): `instructionExecute_spair_at`, `instructionExecute_spair_pu
 Narrowed fetch premise `SFetchPairAt` (own `_PC`): `instructionExecute_spair_fetchAt`.
 `SFetchPairAt` is satisfiable: `sFetchPairAt_w11` (both runs at `W11.st`). With launch-1's
 discharge: `instructionExecute_spair_fetched` (fetch discharged under `FetchReady`, `huregs`).
+Decode step (`hdec`) per form: `decodeExecute_spair_of_rule`; ADD/ADDS/SUB/SUBS (immediate).
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -84,7 +86,9 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   instructionExecute_spair_at instructionExecute_spair_pubE cyclePubE_pc
   SFetchPairAt fetchAt_spair instructionExecute_spairAt instructionExecute_spair_fetchAt
   w11Reg w11Lab w11End w11_fetch_events w11Lab_nonempty sFetchPairAt_w11
-  instructionExecute_spair_fetched)
+  instructionExecute_spair_fetched
+  decodeExecute_spair_of_rule add_decodeExecute_spair adds_decodeExecute_spair
+  sub_decodeExecute_spair subs_decodeExecute_spair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree

@@ -117,76 +117,101 @@ private theorem empty_comp_l {r₁ r₂ : Rel E} (h : EmptyRel r₁) : EmptyRel 
 private theorem empty_comp_r {r₁ r₂ : Rel E} (h : EmptyRel r₂) : EmptyRel (rComp r₁ r₂) :=
   fun _ _ ⟨_, _, h2⟩ => h _ _ h2
 
-private theorem tcBefore_empty (hsp : SinglePEExec v ex) : EmptyRel (Cat.tcBefore ex) := by
+/-- Intra-thread ordering envelope for `Cat.localHwReqs`: any transitive relation `ord` containing
+`po`, `iico*`, `rmw` and right-closed under `sm`, when there are no tag events, contains
+`Cat.localHwReqs` (works for multi-agent executions as well as single-PE executions). -/
+structure LocalOrd (_v : Variant) (ex : CandidateExec E) where
+  no_tag : ∀ a, ¬ ex.Tag a
+  ord : Rel E
+  ord_trans : Transitive ord
+  po_sub_ord : Included ex.po ord
+  iicoData_sub_ord : Included ex.iicoData ord
+  iicoCtrl_sub_ord : Included ex.iicoCtrl ord
+  iicoOrder_sub_ord : Included ex.iicoOrder ord
+  rmw_sub_ord : Included ex.rmw ord
+  sm_comp_ord : ∀ a b c, ord a b → ex.sm b c → ord a c
+
+def toLocalOrd (hsp : SinglePEExec v ex) : LocalOrd v ex where
+  no_tag := hsp.no_tag
+  ord := hsp.ord
+  ord_trans := hsp.ord_trans
+  po_sub_ord := hsp.po_sub_ord
+  iicoData_sub_ord := hsp.iicoData_sub_ord
+  iicoCtrl_sub_ord := hsp.iicoCtrl_sub_ord
+  iicoOrder_sub_ord := hsp.iicoOrder_sub_ord
+  rmw_sub_ord := hsp.rmw_sub_ord
+  sm_comp_ord := hsp.sm_comp_ord
+
+private theorem tcBefore_empty (hsp : LocalOrd v ex) : EmptyRel (Cat.tcBefore ex) := by
   intro a b h
   rcases h with ⟨_, ⟨_, ⟨_, ⟨_, ⟨_, ⟨_, h1⟩, _⟩, _⟩, _⟩, _⟩, _⟩
   exact hsp.no_tag _ h1
 
-private theorem tcIb_empty (hsp : SinglePEExec v ex) : EmptyRel (Cat.tcIb ex) :=
+private theorem tcIb_empty (hsp : LocalOrd v ex) : EmptyRel (Cat.tcIb ex) :=
   empty_comp_l (tcBefore_empty v ex hsp)
 
 /-! ## Inclusion of `localHwReqs` into `hsp.ord` -/
 
-private theorem iicoDataPlus_sub (hsp : SinglePEExec v ex) :
+private theorem iicoDataPlus_sub (hsp : LocalOrd v ex) :
     Included (Cat.iicoDataPlus ex) hsp.ord :=
   sub_transGen hsp.ord_trans hsp.iicoData_sub_ord
 
-private theorem iicoCtrlPlus_sub (hsp : SinglePEExec v ex) :
+private theorem iicoCtrlPlus_sub (hsp : LocalOrd v ex) :
     Included (Cat.iicoCtrlPlus ex) hsp.ord :=
   sub_transGen hsp.ord_trans hsp.iicoCtrl_sub_ord
 
-private theorem iicoOrderPlus_sub (hsp : SinglePEExec v ex) :
+private theorem iicoOrderPlus_sub (hsp : LocalOrd v ex) :
     Included (Cat.iicoOrderPlus ex) hsp.ord :=
   sub_transGen hsp.ord_trans hsp.iicoOrder_sub_ord
 
-private theorem lrrs_sub (hsp : SinglePEExec v ex) : Included (Cat.lrrs ex) hsp.ord :=
+private theorem lrrs_sub (hsp : LocalOrd v ex) : Included (Cat.lrrs ex) hsp.ord :=
   sub_idOn_r (sub_idOn_l (sub_diff_l (sub_inter_l hsp.po_sub_ord)))
 
-private theorem lmws_sub (hsp : SinglePEExec v ex) : Included (Cat.lmws v ex) hsp.ord :=
+private theorem lmws_sub (hsp : LocalOrd v ex) : Included (Cat.lmws v ex) hsp.ord :=
   sub_idOn_r (sub_idOn_l (sub_inter_l hsp.po_sub_ord))
 
-private theorem lmrs_sub (hsp : SinglePEExec v ex) : Included (Cat.lmrs v ex) hsp.ord :=
+private theorem lmrs_sub (hsp : LocalOrd v ex) : Included (Cat.lmrs v ex) hsp.ord :=
   sub_idOn_r (sub_idOn_l (sub_diff_l (sub_inter_l hsp.po_sub_ord)))
 
-private theorem dtrm_sub (hsp : SinglePEExec v ex) : Included (Cat.dtrm v ex) hsp.ord :=
+private theorem dtrm_sub (hsp : LocalOrd v ex) : Included (Cat.dtrm v ex) hsp.ord :=
   sub_transGen hsp.ord_trans
     (sub_union (sub_union (sub_idOn_l (lrrs_sub v ex hsp)) (lmrs_sub v ex hsp))
       (iicoDataPlus_sub v ex hsp))
 
-private theorem dataDep_sub (hsp : SinglePEExec v ex) : Included (Cat.dataDep v ex) hsp.ord :=
+private theorem dataDep_sub (hsp : LocalOrd v ex) : Included (Cat.dataDep v ex) hsp.ord :=
   sub_idOn_r (sub_comp hsp.ord_trans
     (sub_idOn_r (sub_idOn_l (sub_inter_r hsp.po_sub_ord)))
     (sub_inter_l (iicoDataPlus_sub v ex hsp)))
 
-private theorem addrDep_sub (hsp : SinglePEExec v ex) : Included (Cat.addrDep v ex) hsp.ord :=
+private theorem addrDep_sub (hsp : LocalOrd v ex) : Included (Cat.addrDep v ex) hsp.ord :=
   sub_idOn_r (sub_comp hsp.ord_trans
     (sub_idOn_r (sub_idOn_l (sub_inter_r hsp.po_sub_ord)))
     (sub_inter_l (iicoDataPlus_sub v ex hsp)))
 
-private theorem ctrlDep_sub (hsp : SinglePEExec v ex) : Included (Cat.ctrlDep v ex) hsp.ord :=
+private theorem ctrlDep_sub (hsp : LocalOrd v ex) : Included (Cat.ctrlDep v ex) hsp.ord :=
   sub_comp hsp.ord_trans
     (sub_idOn_r (sub_comp hsp.ord_trans
       (sub_idOn_r (sub_idOn_l (sub_inter_r hsp.po_sub_ord)))
       (iicoDataPlus_sub v ex hsp)))
     hsp.po_sub_ord
 
-private theorem pickDtrm_sub (hsp : SinglePEExec v ex) : Included (Cat.pickDtrm v ex) hsp.ord :=
+private theorem pickDtrm_sub (hsp : LocalOrd v ex) : Included (Cat.pickDtrm v ex) hsp.ord :=
   sub_transGen hsp.ord_trans (sub_union (dtrm_sub v ex hsp) (iicoCtrlPlus_sub v ex hsp))
 
-private theorem pickAddrDep_sub (hsp : SinglePEExec v ex) :
+private theorem pickAddrDep_sub (hsp : LocalOrd v ex) :
     Included (Cat.pickAddrDep v ex) hsp.ord :=
   sub_idOn_r (sub_comp hsp.ord_trans
     (sub_idOn_r (sub_idOn_l (sub_inter_r hsp.po_sub_ord)))
     (sub_inter_l (iicoDataPlus_sub v ex hsp)))
 
-private theorem pickDataDep_sub (hsp : SinglePEExec v ex) :
+private theorem pickDataDep_sub (hsp : LocalOrd v ex) :
     Included (Cat.pickDataDep v ex) hsp.ord :=
   sub_idOn_r (sub_comp hsp.ord_trans
     (sub_idOn_r (sub_idOn_l (sub_inter_r hsp.po_sub_ord)))
     (sub_inter_l (sub_union (iicoDataPlus_sub v ex hsp)
       (sub_comp hsp.ord_trans (iicoDataPlus_sub v ex hsp) (iicoCtrlPlus_sub v ex hsp)))))
 
-private theorem pickCtrlDep_sub (hsp : SinglePEExec v ex) :
+private theorem pickCtrlDep_sub (hsp : LocalOrd v ex) :
     Included (Cat.pickCtrlDep v ex) hsp.ord :=
   sub_comp hsp.ord_trans
     (sub_idOn_r (sub_comp hsp.ord_trans
@@ -194,18 +219,18 @@ private theorem pickCtrlDep_sub (hsp : SinglePEExec v ex) :
       (iicoDataPlus_sub v ex hsp)))
     hsp.po_sub_ord
 
-private theorem pickDep_sub (hsp : SinglePEExec v ex) : Included (Cat.pickDep v ex) hsp.ord :=
+private theorem pickDep_sub (hsp : LocalOrd v ex) : Included (Cat.pickDep v ex) hsp.ord :=
   sub_diff_l (sub_union
     (sub_union (sub_idOn_l (pickDtrm_sub v ex hsp)) (pickAddrDep_sub v ex hsp))
     (sub_union (pickDataDep_sub v ex hsp) (pickCtrlDep_sub v ex hsp)))
 
-private theorem dsbOb_sub (hsp : SinglePEExec v ex) : Included (Cat.dsbOb ex) hsp.ord :=
+private theorem dsbOb_sub (hsp : LocalOrd v ex) : Included (Cat.dsbOb ex) hsp.ord :=
   let poPo := fun {S₁ S₂ : ESet E} =>
     sub_comp hsp.ord_trans (sub_idOn_r (S := S₂) (sub_idOn_l (S := S₁) hsp.po_sub_ord))
       hsp.po_sub_ord
   sub_union (sub_union poPo poPo) poPo
 
-private theorem ifbOb_sub (hsp : SinglePEExec v ex) : Included (Cat.ifbOb v ex) hsp.ord := by
+private theorem ifbOb_sub (hsp : LocalOrd v ex) : Included (Cat.ifbOb v ex) hsp.ord := by
   have ifbPo : Included (rComp (rIdOn (Cat.ifbSet v ex)) ex.po) hsp.ord :=
     sub_idOn_l hsp.po_sub_ord
   refine sub_union (sub_union ?_ ?_) (sub_union ?_ ?_)
@@ -228,7 +253,7 @@ private theorem ifbOb_sub (hsp : SinglePEExec v ex) : Included (Cat.ifbOb v ex) 
       (sub_empty (empty_comp_l (empty_comp_l (empty_comp_l
         (empty_comp_r (tcBefore_empty v ex hsp))))))
 
-private theorem dob_sub (hsp : SinglePEExec v ex) : Included (Cat.dob v ex) hsp.ord :=
+private theorem dob_sub (hsp : LocalOrd v ex) : Included (Cat.dob v ex) hsp.ord :=
   sub_union
     (sub_union
       (sub_union (addrDep_sub v ex hsp) (dataDep_sub v ex hsp))
@@ -244,22 +269,22 @@ private theorem dob_sub (hsp : SinglePEExec v ex) : Included (Cat.dob v ex) hsp.
       (sub_empty (empty_comp_l (empty_comp_l (empty_comp_l
         (empty_comp_r (tcBefore_empty v ex hsp)))))))
 
-private theorem intrOb_sub (hsp : SinglePEExec v ex) : Included (Cat.intrOb ex) hsp.ord :=
+private theorem intrOb_sub (hsp : LocalOrd v ex) : Included (Cat.intrOb ex) hsp.ord :=
   sub_union (sub_empty (tcIb_empty v ex hsp))
     (sub_idOn_r (sub_idOn_l (iicoOrderPlus_sub v ex hsp)))
 
-private theorem pob_sub (hsp : SinglePEExec v ex) : Included (Cat.pob v ex) hsp.ord :=
+private theorem pob_sub (hsp : LocalOrd v ex) : Included (Cat.pob v ex) hsp.ord :=
   sub_union
     (sub_union (sub_idOn_r (pickAddrDep_sub v ex hsp)) (pickDataDep_sub v ex hsp))
     (sub_union (sub_idOn_r (pickCtrlDep_sub v ex hsp))
       (sub_idOn_r (sub_comp hsp.ord_trans (sub_idOn_r (pickAddrDep_sub v ex hsp)) hsp.po_sub_ord)))
 
-private theorem aob_sub (hsp : SinglePEExec v ex) : Included (Cat.aob v ex) hsp.ord :=
+private theorem aob_sub (hsp : LocalOrd v ex) : Included (Cat.aob v ex) hsp.ord :=
   sub_union
     (sub_idOn_r (sub_idOn_l hsp.rmw_sub_ord))
     (sub_idOn_r (sub_comp hsp.ord_trans (sub_idOn_l hsp.rmw_sub_ord) (lmrs_sub v ex hsp)))
 
-private theorem bob_sub (hsp : SinglePEExec v ex) : Included (Cat.bob ex) hsp.ord :=
+private theorem bob_sub (hsp : LocalOrd v ex) : Included (Cat.bob ex) hsp.ord :=
   let poPo := fun {S₁ S₂ S₃ : ESet E} =>
     sub_idOn_r (S := S₃) (sub_comp hsp.ord_trans
       (sub_idOn_r (S := S₂) (sub_idOn_l (S := S₁) hsp.po_sub_ord)) hsp.po_sub_ord)
@@ -268,12 +293,12 @@ private theorem bob_sub (hsp : SinglePEExec v ex) : Included (Cat.bob ex) hsp.or
     (sub_union (sub_union poPo (sub_union poPo (sub_union poPo poPo))) (sub_union poPo poPo))
     (sub_union (sub_union po1 po1) (sub_union po1 po1))
 
-private theorem poSclOb_sub (hsp : SinglePEExec v ex) : Included (Cat.poSclOb v ex) hsp.ord :=
+private theorem poSclOb_sub (hsp : LocalOrd v ex) : Included (Cat.poSclOb v ex) hsp.ord :=
   let p := fun {S₁ S₂ : ESet E} =>
     sub_idOn_r (S := S₂) (sub_idOn_l (S := S₁) (sub_inter_l hsp.po_sub_ord))
   sub_union (sub_union p p) p
 
-private theorem lob_sub (hsp : SinglePEExec v ex) : Included (Cat.lob v ex) hsp.ord := by
+private theorem lob_sub (hsp : LocalOrd v ex) : Included (Cat.lob v ex) hsp.ord := by
   apply sub_transGen hsp.ord_trans
   refine sub_union
     (sub_union (sub_union (intrOb_sub v ex hsp) (poSclOb_sub v ex hsp))
@@ -285,11 +310,15 @@ private theorem lob_sub (hsp : SinglePEExec v ex) : Included (Cat.lob v ex) hsp.
   subst y; subst x
   exact hsp.sm_comp_ord a b c (lmws_sub v ex hsp a b hlmws) hsm
 
-private theorem localHwReqs_sub (hsp : SinglePEExec v ex) :
+theorem localHwReqs_sub_ord (hsp : LocalOrd v ex) :
     Included (Cat.localHwReqs v ex) hsp.ord :=
   sub_transGen hsp.ord_trans
     (sub_union (lob_sub v ex hsp)
       (sub_idOn_r (sub_comp hsp.ord_trans (pickDep_sub v ex hsp) (lob_sub v ex hsp))))
+
+private theorem localHwReqs_sub (hsp : SinglePEExec v ex) :
+    Included (Cat.localHwReqs v ex) hsp.ord :=
+  localHwReqs_sub_ord v ex (toLocalOrd v ex hsp)
 
 /-! ## Strict single-PE order `spOrder` and `ob ⊆ spOrder` -/
 

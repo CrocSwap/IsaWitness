@@ -1,0 +1,121 @@
+pattern	lanes	note
+tools/checks/	launch-1	land checks (rule 4)
+tools/isaw-owners.tsv	launch-1	this table
+tools/isaw-signed.tsv	launch-1	signed list (content from burn-3)
+NAMESPACES.tsv	launch-1	namespace registry
+IsaWitness/Std/MemModel/	launch-1	memory model (launch-1 14:21Z)
+docs/memmodel/	launch-1	memory model docs
+IsaWitness/ModelIface/Arch/Memory/Internal/CallFootprintOk/	launch-1	call footprint
+IsaWitness/ModelIface/Arch/Export/MemReadOkFrame15.lean	launch-1	read-ok frame
+IsaWitness/ModelIface/Arch/Export/MemWriteOkFrame15.lean	launch-1	write-ok frame
+IsaWitness/ModelIface/Step/Internal/MemReadOk/	launch-1	read-ok step
+IsaWitness/ModelIface/Step/Export/MemReadOkCall.lean	launch-1	read-ok call
+IsaWitness/ModelIface/Step/Export/MemWriteOkCall.lean	launch-1	write-ok call
+IsaWitness/ModelIface/Step/TwoRun/FetchPair.lean	launch-1	two-run fetch pair
+IsaWitness/ModelIface/Step/Export/TwoRunFetch.lean	launch-1	two-run fetch export
+IsaWitness/Forms/Export/TwoRun.lean	surge-program-a	surge re-exports Forms TwoRun modules here (launch-1 14:27Z)
+IsaWitness/Release/TwoRun/	tworun	tworun lane
+IsaWitness/Release/Export/TwoRunCycle.lean	tworun	tworun lane
+IsaWitness/Release/TwoRun/CycleFetchPair.lean	launch-1	launch-1 inside the tworun dir
+IsaWitness/Release/TwoRun/CycleFetchPairWitness.lean	launch-1	launch-1 inside the tworun dir
+IsaWitness/Release/Export/TwoRunFetch.lean	launch-1	two-run fetch
+IsaWitness/Release/Export/MemReadCallOk.lean	launch-1	read call ok
+IsaWitness/Release/Export/MemWriteCallOk.lean	launch-1	write call ok
+IsaWitness/Release/Export/MemModelRun.lean	launch-1,l6-prove	l6-prove created; launch-1 listed
+IsaWitness/Release/Export/Sveb*	sve-byte	sve-byte card kit
+IsaWitness/Cycle/Proof/L6/	l6-prove	L6 proofs
+docs/statements/check-signed.sh	launch-1	signed-set checker, itself signed (burn-3 HIGH-1); l4-fidelity retired
+IsaWitness/Cycle/Export/InstrFrame.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/InstrFrameEdscr.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6AtomicStore.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6BtiCallProjection.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6DcZvaRanges.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6FlatWord.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6LaneSplitReach.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6MemFetchP2.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6Mid.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6PremisesP1.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6PremisesP2.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6PremisesP3.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6ReadGateFacts.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6ReadState.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6SingleAgreement.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6SvcHostCall.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6SvcSyndrome.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/L6UndefinedProjection.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/ProgramRun.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/ProgramRunS3.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/ProgramRunUserOk.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Export/ProgramRunUserSplit.lean	sve-v	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Cycle/Interface/EntryCtx.lean	cycle-design	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Forms/Kit/Raises/Data.lean	ct-1	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Arch/Fetch/Internal/S4Proofs/FetchCongr.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Arch/Kit/UserView.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Arch/Translate/Internal/Loop/StageLoopBodies.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Core/P/Model/SummaryAuto/S06C1P1.lean	modsys,surge-stageb	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Core/P/Model/SummaryAuto/S06C1P2.lean	modsys,surge-stageb	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Core/P/Model/SummaryAuto/S06C1P3.lean	modsys,surge-stageb	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Decode/Export/FormsStepCrypto.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Decode/Export/FormsStepSurge.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Decode/Export/FormsStepSurge2.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Decode/Export/FormsStepVectorArithImmZero.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Decode/Export/SveV1/P/Whilelo.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/Agreement.lean	l6-2	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/HalfA.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/HalfA2.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6AtomicCuts.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6AtomicTranslation.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6CasCut.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataAbort.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataAtomic.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataCut.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataRead.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataTrace.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DataWrite.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DcZvaA.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DcZvaB.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DcZvaC.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6DcZvaD.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6EntryEvents.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6Observed.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6ReadCall.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6ReadControls.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6SingleTrace.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6StoreLoop.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6SysRead.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6SysReg.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6SysWrite.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/L6WriteSingle.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/Projected.lean	l6-2	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/StepLift.lean	l6-2	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/SveV1/CRead.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/SysRegRead02.lean	cycle-design	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/SysRegRead59.lean	pipeline	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/SysRegWrite47.lean	l6-2	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Step/Export/SystemRows.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/ModelIface/Summary/Data/Sigs.lean	surge-stageb	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepScalarFpFromFixed.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepScalarFpPrecMisc.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepScalarFpRoundInt.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepScalarFpToFixedA.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepScalarFpToFixedB.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithBasicA.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithBasicB.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithMul.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithReduceDisp.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithShift.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/FormsStepVectorArithWave3B.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AbortImages.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6Async.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AsyncWrites.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AtomicAligned.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AtomicCuts.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AtomicFrame.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AtomicOperand.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6AtomicReplay.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6CacheProjection.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6CasOperand.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6MemFetchCutUnique.lean	surge-program-a	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6PremisesAsyncChain.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Release/Export/L6StructureObserved.lean	burn-5	aggregator (import list): adding lanes co-own (boss 14:28Z)
+IsaWitness/Shim.lean	runtime-arch	aggregator (import list): adding lanes co-own (boss 14:28Z)
