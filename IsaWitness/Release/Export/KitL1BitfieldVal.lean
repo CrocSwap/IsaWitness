@@ -17,9 +17,10 @@ bitfield aliases, for card postconditions. Each lemma takes the decoded masks as
   (LSR (immediate)).
 * `sbfx64`: SBFM (`extend = true`, `inzero = true`) with sign index `S = R + k - 1` is the same
   field with bit `S` replicated above it (SBFX `#R, #k`; ASR at `k = 64 - R`).
-* `bfi64`: BFM (`extend = false`, `inzero = false`) with `tm` all ones,
-  `wm = lowMask64 w <<< lsb` (`0 < w`) and `R = 64 - lsb` is `(dst &&& ~~~wm) ||| ((src <<< lsb) &&& wm)`
+* `bfi64`: BFM (`extend = false`, `inzero = false`) with `wm = lowMask64 w <<< lsb` (`0 < w`)
+  inside `tm` (`wm &&& tm = wm`) and `R = 64 - lsb` is `(dst &&& ~~~wm) ||| ((src <<< lsb) &&& wm)`
   (BFI `#lsb, #w`).
+* `lsr64_masks`, `ubfx64_masks`, `bfi64_masks`: the mask premises decided at real encodings.
 -/
 @[expose] public noncomputable section
 namespace IsaWitness.Release.Export.KitL1
@@ -86,25 +87,55 @@ theorem sbfx64 (dst src : BitVec 64) (R S k : Nat) (wm tm : BitVec 64) (hR : R <
     exact BitVec.or_comm _ _
 
 theorem bfi64 (dst src : BitVec 64) (R S lsb w : Nat) (wm tm : BitVec 64) (hl : 0 < lsb)
-    (hw0 : 0 < w) (hlw : lsb + w ≤ 64) (hR : R = 64 - lsb) (ht : tm = BitVec.allOnes 64)
+    (hw0 : 0 < w) (hlw : lsb + w ≤ 64) (hR : R = 64 - lsb) (hwt : wm &&& tm = wm)
     (hw : wm = lowMask64 w <<< lsb) :
     Forms.Bitfield.result false false dst src R S wm tm =
       (dst &&& ~~~wm) ||| ((src <<< lsb) &&& wm) := by
-  simp only [Forms.Bitfield.result, Bool.false_eq_true, ite_false, ht, BitVec.and_allOnes,
-    BitVec.not_allOnes, BitVec.and_zero, BitVec.zero_or]
-  rw [hR, ror64 src (64 - lsb) (by omega) (by omega)]
-  have e : 64 - (64 - lsb) = lsb := by omega
-  rw [e]
-  congr 1
-  rw [hw]
+  have hrot : ROR src R &&& wm = (src <<< lsb) &&& wm := by
+    rw [hR, ror64 src (64 - lsb) (by omega) (by omega)]
+    have e : 64 - (64 - lsb) = lsb := by omega
+    rw [e, hw]
+    ext i hi
+    simp only [BitVec.getElem_and, BitVec.getElem_or, BitVec.getElem_shiftLeft,
+      BitVec.getElem_ushiftRight]
+    by_cases hil : i < lsb
+    · simp [hil]
+    · have h1 : i - lsb < 64 := by omega
+      have h2 : 64 ≤ 64 - lsb + i := by omega
+      simp [hil, getElem_lowMask64 w (i - lsb) (by omega) h1, BitVec.getLsbD_of_ge src _ h2]
+  simp only [Forms.Bitfield.result, Bool.false_eq_true, ite_false]
+  rw [hrot]
   ext i hi
-  simp only [BitVec.getElem_and, BitVec.getElem_or, BitVec.getElem_shiftLeft,
-    BitVec.getElem_ushiftRight]
-  by_cases hil : i < lsb
-  · simp [hil]
-  · have h1 : i - lsb < 64 := by omega
-    have h2 : 64 ≤ 64 - lsb + i := by omega
-    simp [hil, getElem_lowMask64 w (i - lsb) (by omega) h1, BitVec.getLsbD_of_ge src _ h2]
+  have hb := congrArg (fun v : BitVec 64 => v[i]) hwt
+  revert hb
+  simp only [BitVec.getElem_and, BitVec.getElem_or, BitVec.getElem_not]
+  cases wm[i] <;> cases tm[i] <;> cases dst[i] <;> cases (src <<< lsb)[i] <;> simp
 
+/-! ## Non-vacuity: the mask premises hold at real encodings (`decide`, from the model's
+`Forms.Bitfield.masks`). Fields are `⟨sf, N, immr, imms, Rn, Rd⟩`. -/
+
+/-- `lsr x16, x16, #32` (UBFM, `immr = 32`, `imms = 63`): `lsr64`'s premises at `R = 32`. -/
+theorem lsr64_masks :
+    (Forms.Bitfield.masks ⟨1#1, 1#1, 32#6, 63#6, 16#5, 16#5⟩).map
+        (fun p => (p.1.toNat &&& p.2.toNat == p.2.toNat, p.2.toNat == (lowMask64 32).toNat)) =
+      some (true, true) := by
+  decide +kernel
+
+/-- `ubfx`/`sbfx x0, x1, #8, #16` (`immr = 8`, `imms = 23`): `ubfx64`/`sbfx64`'s premises at
+`R = 8`, `k = 16` (`S = 23 = R + k - 1`). -/
+theorem ubfx64_masks :
+    (Forms.Bitfield.masks ⟨1#1, 1#1, 8#6, 23#6, 1#5, 0#5⟩).map
+        (fun p => (p.1.toNat &&& p.2.toNat == p.2.toNat, p.2.toNat == (lowMask64 16).toNat)) =
+      some (true, true) := by
+  decide +kernel
+
+/-- `bfi x0, x1, #8, #16` (BFM, `immr = 56 = 64 - 8`, `imms = 15`): `bfi64`'s premises at
+`lsb = 8`, `w = 16` (here `tm` is the low 24 bits, not all ones). -/
+theorem bfi64_masks :
+    (Forms.Bitfield.masks ⟨1#1, 1#1, 56#6, 15#6, 1#5, 0#5⟩).map
+        (fun p => (p.1.toNat &&& p.2.toNat == p.1.toNat,
+          p.1.toNat == (lowMask64 16 <<< 8).toNat)) =
+      some (true, true) := by
+  decide +kernel
 
 end IsaWitness.Release.Export.KitL1
