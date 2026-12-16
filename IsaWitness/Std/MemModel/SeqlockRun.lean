@@ -22,7 +22,8 @@ consumer form, with `bars := Bridge.runBars R`, is `MemModelSeqlockRun.seqlock_r
 
 Remaining named hypotheses: the reads' `ExtToWrites` (the reader thread writes no seqlock
 location), and parity of the counter (see `SeqlockReader`'s scope note). The barrier-form C2
-premise implies the memory-only one (`Conformance.restrict`, `MemModelSeqlockRun.conformsRunMTA_of_bar`).
+premise implies the memory-only one (`Conformance.restrict`,
+`MemModelSeqlockRun.conformsRunMTA_of_bar`).
 -/
 
 namespace IsaWitness.Std.MemModel.Seqlock
