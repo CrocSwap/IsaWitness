@@ -1,0 +1,11 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Step.TwoRun.FetchPair
+
+/-!
+# [X] `ModelIface.Step.Export.TwoRunFetch`: A64 EL0 `__FetchInstr` two-run pairing (D1678 b1)
+
+Re-exports `fetchInstrRegs`, `ifetchSingleRead_pair`, and `fetchInstr_pair` for `Release.TwoRun`
+to discharge `SFetchPairAt` (normal-return instruction fetch on backed public code memory under
+AArch64 EL0 with software step off and `TablesPublic pubMem`).
+-/
