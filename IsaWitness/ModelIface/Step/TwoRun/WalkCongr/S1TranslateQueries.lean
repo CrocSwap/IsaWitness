@@ -81,27 +81,3 @@ theorem WalkCongrLeaf.ArmFull.Functions.SetInGuardedPage (b : Bool) :
   inlining [ArmFull.Functions.ImpDefBool, ArmFull.Functions.__IMPDEF_boolean]
   take 12 by walk_congr_step
 
-#scoped_call_slice ArmFull.Functions.AArch64_S1CheckPermissions
-  using WalkCongr as WalkCongrLeaf reusing [WalkCongrOracleLeaf]
-  inlining [ArmFull.Functions.ImpDefBool, ArmFull.Functions.__IMPDEF_boolean]
-  take 16 by walk_congr_step
-
-theorem WalkCongrLeaf.ArmFull.Functions.AArch64_S1DecodeTG0 (tg0 : BitVec 2) :
-    WalkCongr (_root_.ArmFull.Functions.AArch64_S1DecodeTG0 tg0) := by
-  unfold _root_.ArmFull.Functions.AArch64_S1DecodeTG0
-  simp only [ArmFull.Functions.__IMPDEF_bits, ArmFull.Functions.ImpDefBits, String.reduceBEq,
-    Bool.false_eq_true, ite_false, ite_true]
-  walk_congr_step
-
-theorem WalkCongrLeaf.ArmFull.Functions.AArch64_S1DecodeTG1 (tg1 : BitVec 2) :
-    WalkCongr (_root_.ArmFull.Functions.AArch64_S1DecodeTG1 tg1) := by
-  unfold _root_.ArmFull.Functions.AArch64_S1DecodeTG1
-  simp only [ArmFull.Functions.__IMPDEF_bits, ArmFull.Functions.ImpDefBits, String.reduceBEq,
-    Bool.false_eq_true, ite_false, ite_true]
-  walk_congr_step
-
-#scoped_call_slice ArmFull.Functions.AArch64_GetS1TTWParams
-  using WalkCongr as WalkCongrLeaf reusing [WalkCongrOracleLeaf]
-  inlining [ArmFull.Functions.ImpDefBool, ArmFull.Functions.__IMPDEF_boolean,
-    ArmFull.Functions.ImpDefInt, ArmFull.Functions.__IMPDEF_integer]
-  take 28 by walk_congr_step

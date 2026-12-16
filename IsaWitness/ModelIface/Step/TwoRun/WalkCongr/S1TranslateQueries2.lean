@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TranslateQueries
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TTWParams
 import IsaWitness.ModelIface.Step.Projection.Internal.ScopedCallGraph
 public import IsaWitness.ModelIface.Step.Shims
 
