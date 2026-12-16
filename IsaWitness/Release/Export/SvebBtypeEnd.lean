@@ -1,6 +1,7 @@
 module
 public import IsaWitness.Release.Export.S3Rebuild
 public import IsaWitness.Cycle.Export.InstrFrameCycleSplitPL
+public import IsaWitness.Release.Export.UserMidThisInstr
 
 /-!
 # The next cycle's `PSTATE.BTYPE` (card v2, BTI sites)
@@ -10,9 +11,6 @@ A word whose program avoids `btLocs` (`BTypeNext`, `__ThisInstr`) leaves `BTypeN
 cycle start (the prefix does not write it), so the next cycle's `BTYPE` is the start's
 `BTypeNext` (`btype_end_splitPL`; at a rebuild `Start`: `next_btype`). With `btypeNextZero` of the
 previous cycle end this gives `BTYPE = 0`, hence no BTI fault (`SvebSiteMem.site_bti`).
-
-OPEN (named hypothesis): `hti`, the executing word in `__ThisInstr` after the prefix
-(`userMid`'s `__SetThisInstrDetails`), pending sve-c's `userMid_thisInstr`.
 -/
 
 @[expose] public section
@@ -243,6 +241,40 @@ theorem formAvoidsOkPL_bt_orn :
     FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
       (rebuildAvoid ++ btLocs) 0xaa29010c#32 :=
   formAvoidsOkPL_of_checkL (by decide +kernel) (calls_of_btiL (by decide +kernel))
+
+/-- **`hti` discharged**: under the S3 bundle, every reach state has the fetched word in
+`__ThisInstr` (the fetch leaves `CycleExecReady`; `userMid_thisInstr`). -/
+theorem hti_of_s3 [IsaWitness.ModelIface.Step.StepFacts] [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts] [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt) {canon inv : InventoryWitnesses} {s : State}
+    {c : Translate.Cfg} {acc : AccessDescriptor} (H : S3HypFullG canon inv s c acc)
+    (w : BitVec 32) :
+    ∀ sF sX drawn, ReachExec s sF sX drawn w → Register.__ThisInstr.get sX.regs = w := by
+  rintro f x dr ⟨z, rf, fetch, mid⟩
+  have F : IsaWitness.ModelIface.Arch.S3Fetch.Facts := inferInstance
+  obtain ⟨-, cf, -⟩ := IsaWitness.Std.Cycle.Proof.S3V2.fetchInstr_ok_facts_v2
+    IsaWitness.Export.C2.cfgAtControlLocal F.singleAlt hS4 H rf fetch
+  exact IsaWitness.Release.Export.UserMidThisInstr.userMid_thisInstr f .__A64 w cf mid
+
+section StartS3
+variable {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitnesses}
+  {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor} {w : BitVec 32} {sF : State}
+
+/-- `next_btype` with `hti` discharged (`hti_of_s3`). -/
+theorem next_btype_s3 (B : Start real inv s c acc w sF)
+    (hav : FormAvoidsOkPL @scallPT userPcall inv (rebuildAvoid ++ btLocs) w)
+    (hw : w.extractLsb' 12 20 ≠ eretTop) (hcyc : UserCycle real inv s t) :
+    (seeReset t).regs.PSTATE.BTYPE = Register.BTypeNext.get (seeReset s).regs := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact next_btype B hav (hti_of_s3 IsaWitness.Export.S4.s4_fetchInstr B.H w) hw hcyc
+
+end StartS3
 
 
 end IsaWitness.Release.Export.SvebM1b
