@@ -61,7 +61,8 @@ def commit(d, author, msg, files=None, rm=None):
 
 
 SUMS = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  S.md\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  new-card/C.lean\n"
-REFSET = "# header\ndocs/statements/R.lean.txt\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\tIsaWitness.Release.Foo.Signed\n"
+REFSET = ("# header\ndocs/statements/R.lean.txt\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\tIsaWitness.Release.Foo.Signed\n"
+          "IsaWitness/SignedMod.lean\tdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\tIsaWitness.SignedMod\n")
 OWNERS = ("pattern\tlanes\tnote\nIsaWitness/Shared/\tsurge-program-a,sve-byte\tshared kit\n"
           "IsaWitness/Shared/Core.lean\tlaunch-1\tintegrator-only file inside the shared dir\n"
           "IsaWitness/SveC/Locked.lean\tlaunch-1\tintegrator-only, created by sve-c\n")
@@ -93,7 +94,8 @@ def fresh(name, tables=True, owners=None):
              "IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 1\n",
              "IsaWitness/Shared/K.lean": "def k := 1\n",
              "IsaWitness/Shared/Core.lean": "def core := 1\n",
-             "IsaWitness/Old.lean": "theorem old : True := sorry -- pre-existing\n"}
+             "IsaWitness/Old.lean": "theorem old : True := sorry -- pre-existing\n",
+             "IsaWitness/SignedMod.lean": "def sm := 1\n"}
     if tables:
         files.update({"docs/statements/SHA256SUMS": SUMS, "docs/statements/SIGNED-REFSET.tsv": REFSET,
                       "tools/isaw-owners.tsv": OWNERS if owners is None else owners})
@@ -247,6 +249,92 @@ case("tables-missing", False, ["tables missing"],
 case("table-edit-by-candidate-not-used", False, ["R1: IsaWitness/Lane/A.lean: changed by surge-program-a"],
      [("surge-program-a-c34b", {"tools/isaw-owners.tsv": OWNERS + "IsaWitness/Lane/\tsurge-program-a\tgrab\n",
                                 "IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 7\n"}, None)])
+
+# approvals table (Doug option (a), boss 19:03Z): a signed-file change is admitted only by an exact row
+import hashlib
+APPR_HDR = "commit\tfile\told_sha256\tnew_sha256\tdoug\treason\n"
+sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
+S_OLD, S_NEW, S_OTHER = "signed text\n", "signed text v2\n", "signed text v3\n"
+SUMS_V2 = SUMS.replace("a" * 64, sha(S_NEW))   # the manifest entry for S.md updated to the new sha
+
+
+def appr_case(name, want_ok, needles, rows_for, steps2, pre_rows_author="boss-e4b5", manifest=True):
+    """Land 1: the candidate commits (on a side branch). Land 2 (on main): the approval rows, by
+    pre_rows_author. Land 3: the candidate, judged with the rows at OLD."""
+    d, old = fresh(name)
+    run(d, "checkout", "-q", "-b", "side", old)
+    side = []
+    for author, files, rm in steps2(manifest):
+        side.append(commit(d, author, name, files, rm))
+    rows = rows_for(side)
+    run(d, "checkout", "-q", "cand")
+    run(d, "reset", "-q", "--hard", old)
+    a = commit(d, pre_rows_author, "approve", {"tools/isaw-approvals.tsv": APPR_HDR + "".join(r + "\n" for r in rows)})
+    if lane_of(pre_rows_author) not in ("boss", "launch-1"):   # the rows land itself is refused
+        attempt(name, d, old, a, False, needles)
+        return
+    attempt(name + "/rows", d, old, a, True)
+    run(d, "merge", "-q", "--no-ff", "-m", "land side", "side", author="launch-1-3b1d")
+    attempt(name, d, a, run(d, "rev-parse", "HEAD").stdout.strip(), want_ok, needles)
+
+
+lane_of = lambda a: a.rsplit("-", 1)[0]
+
+
+def edit_s(manifest, text=S_NEW):
+    files = {"docs/statements/S.md": text}
+    if manifest:
+        files["docs/statements/SHA256SUMS"] = SUMS.replace("a" * 64, sha(text))
+    return [("launch-1-3b1d", files, None)]
+
+
+def rows_exact(side, new_sums=True):
+    c = side[-1]
+    rows = [f"{c}\tdocs/statements/S.md\t{sha(S_OLD)}\t{sha(S_NEW)}\tD9001\ttest"]
+    if new_sums:
+        rows.append(f"{c}\tdocs/statements/SHA256SUMS\t{sha(SUMS)}\t{sha(SUMS_V2)}\tD9001\tmanifest")
+    return rows
+
+
+appr_case("approved-exact", True, [], rows_exact, edit_s)
+appr_case("approved-other-hash", False, ["R1: docs/statements/S.md: signed file modified (D9001: new sha256 differs"],
+          rows_exact, lambda m: edit_s(m, S_OTHER))
+appr_case("approved-no-manifest-update", False, ["does not update the signed manifest entry"],
+          lambda side: rows_exact(side, new_sums=False), edit_s, manifest=False)
+appr_case("approved-wrong-commit", False, ["R1: docs/statements/S.md: signed file modified (D9001: commit"],
+          lambda side: [r.replace(side[-1], "f" * 40) for r in rows_exact(side)], edit_s)
+appr_case("approved-rows-by-nonapprover", False, ["R1: tools/isaw-approvals.tsv: created by surge-program-a"],
+          rows_exact, edit_s, pre_rows_author="surge-program-a-c34b")
+# burn-3 MED 19:30Z: an approved signed .lean change still faces R2
+def edit_lean(manifest):
+    return [("launch-1-3b1d", {"IsaWitness/SignedMod.lean": "def sm := 1\naxiom bad : False\n"}, None)]
+def rows_lean(side):
+    return [f"{side[-1]}\tIsaWitness/SignedMod.lean\t{sha('def sm := 1' + chr(10))}\t"
+            f"{sha('def sm := 1' + chr(10) + 'axiom bad : False' + chr(10))}\tD9005\tsigned module edit"]
+appr_case("approved-lean-still-r2", False, ["R2: IsaWitness/SignedMod.lean:2: added Lean uses axiom"], rows_lean, edit_lean)
+case("unapproved-signed-edit", False, ["R1: docs/statements/S.md: signed file modified (no row in tools/isaw-approvals.tsv)"],
+     [("launch-1-3b1d", {"docs/statements/S.md": S_NEW}, None)])
+# the table itself: append-only
+ROW = f"{'1' * 40}\tdocs/statements/S.md\t{sha(S_OLD)}\t{sha(S_NEW)}\tD9002\tfirst\n"
+for nm, ok, needles, newtext, author in [
+        ("approvals-append", True, [], APPR_HDR + ROW + ROW.replace("D9002", "D9003"), "boss-e4b5"),
+        ("approvals-row-deleted", False, ["R1: tools/isaw-approvals.tsv: rewritten (append-only"], APPR_HDR, "boss-e4b5"),
+        ("approvals-row-edited", False, ["R1: tools/isaw-approvals.tsv: rewritten"], APPR_HDR + ROW.replace("first", "edited"), "launch-1-3b1d"),
+        ("approvals-append-malformed", False, ["appended row is malformed"], APPR_HDR + ROW + "garbage\n", "boss-e4b5"),
+        ("approvals-append-nonapprover", False, ["appended by sve-byte"], APPR_HDR + ROW + ROW.replace("D9002", "D9004"), "sve-byte-0583")]:
+    d, old = fresh(nm)
+    run(d, "config", "--unset", "core.hooksPath")
+    base = commit(d, "boss-e4b5", "table", {"tools/isaw-approvals.tsv": APPR_HDR + ROW})
+    run(d, "update-ref", "refs/heads/main", base, old)
+    run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
+    attempt(nm, d, base, commit(d, author, nm, {"tools/isaw-approvals.tsv": newtext}), ok, needles)
+d, old = fresh("approvals-deleted")
+run(d, "config", "--unset", "core.hooksPath")
+base = commit(d, "boss-e4b5", "table", {"tools/isaw-approvals.tsv": APPR_HDR + ROW})
+run(d, "update-ref", "refs/heads/main", base, old)
+run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
+attempt("approvals-deleted", d, base, commit(d, "boss-e4b5", "rm", None, ["tools/isaw-approvals.tsv"]), False,
+        ["R1: tools/isaw-approvals.tsv: deleted (append-only)"])
 
 own_rmtree(BASE)
 for f in FAILS:
