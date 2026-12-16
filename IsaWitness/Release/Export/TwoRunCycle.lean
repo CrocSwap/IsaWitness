@@ -24,6 +24,7 @@ public import IsaWitness.Release.TwoRun.CycleDecRet
 public import IsaWitness.Release.TwoRun.CycleDecLdp
 public import IsaWitness.Release.TwoRun.CycleInstrStep
 public import IsaWitness.Release.TwoRun.CyclePubOK
+public import IsaWitness.Release.TwoRun.NoPerfPmu
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -57,6 +58,7 @@ RET at `ProfInv` (OPEN `ProfilePair`) or at `GcsInv` (no profiling premise); LDP
 memory read discharged, fault branch excluded by a single-run no-error premise). The
 label-changing step `instructionExecute_spair_step` (decode from `S` to `S'`) and its fetched form;
 its per-location premises bundled as `CyclePubOK`, kept by dropping written registers.
+NoPerfEL0 (D-NOPERF): the PMU `QuietChoicePair` premises discharged under `PmuOff`.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -106,7 +108,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   ret_decodeExecute_spair retG_decodeExecute_spair
   SPairAtE.toSPairAt_noerr SPairAt.strengthen_ok ldp_decodeExecute_spair
   gradeEraseValue_eq instructionExecute_spair_step instructionExecute_spair_stepFetched
-  CyclePubOK cyclePubOK_cyclePubE CyclePubOK.drop_xFp CyclePubOK.slab_drop)
+  CyclePubOK cyclePubOK_cyclePubE CyclePubOK.drop_xFp CyclePubOK.slab_drop
+  PmuOff pmuEvent_pmuOff quietChoicePair_of_id pmuEvent_quietChoicePair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
