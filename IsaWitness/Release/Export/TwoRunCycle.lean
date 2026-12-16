@@ -9,6 +9,7 @@ public import IsaWitness.Release.TwoRun.CycleBaseline
 public import IsaWitness.Release.TwoRun.CycleEnd
 public import IsaWitness.Release.TwoRun.CycleEndOcc
 public import IsaWitness.Release.TwoRun.CyclePubEnd
+public import IsaWitness.Release.TwoRun.CycleFetch
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -26,7 +27,9 @@ and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (sin
 `userEnd_run`: `userEndCore` is `endCoreFn`, footprint `endFp` = `UserEndFrame.userEndFp`;
 `QuietChoicePair` for `userEnd` discharged by `userEnd_quietChoicePair_discharged`, giving
 `userEnd_spair_discharged`; `SSAdvance` reads `ssReads`, no `NZCV`; public set `cyclePubE`,
-`cyclePubE_joint`). Not yet: the fetch and the form step.
+`cyclePubE_joint`). Fetch (b1, so far): `fetchWord_pair`, the fetched word is equal in both
+runs under `LoadTableInv` when the code bytes are public memory (`CodePublicAt`). Not yet:
+the `__FetchInstr` pairing and the form step.
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -52,7 +55,8 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   cycleSysBaseline_refl cycleSysBaseline_pipeReg cycleSysBaseline_fetchAddr
   cycleSysBaseline_midRest cycleSysBaseline_condSet cycleSysBaseline_see
   cycleSysBaseline_writeX64 userEnd_spair userEnd_quietChoicePair_discharged
-  userEnd_spair_discharged cyclePubE cyclePub_sub_E cyclePubE_joint)
+  userEnd_spair_discharged cyclePubE cyclePub_sub_E cyclePubE_joint CodePublicAt
+  el0FetchByte_pair fetchWord_pair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
