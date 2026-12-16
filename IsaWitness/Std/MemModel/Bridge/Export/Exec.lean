@@ -14,10 +14,13 @@ single-threaded predicate `st` supplied by the deployment (reviewer-2 MED-2): th
 real memory only if no other agent writes those bytes during the run.
 
 * `exec_wellFormed`: it is well-formed for every variant; `runHwRun_realizes` is C2's
-  `Conformance.Realizes` for it (the content of O-B3a).
-* `exec_singlePE`: it is a `SinglePE.SinglePEExec` for every variant (the content of O-B3b);
-  `realizes_obligation` and `singlePE_obligation` discharge C2's O-B3a and O-B3b for every
-  deployment predicate whose runs are Sail-log runs.
+  `Conformance.Realizes` for this replay execution.
+* `exec_singlePE`: it is a `SinglePE.SinglePEExec` for every variant.
+* `realizes_ofSailRuns`, `singlePE_ofSailRuns`: replay-execution sanity checks only. They are
+  **not** discharges of C2's O-B3a/O-B3b: `SailRuns` assumes that every hardware run's execution
+  is the replay execution, i.e. that the hardware's read values are the replay values, which for
+  one thread is per-thread SC, the conclusion C2 is meant to deliver (reviewer-2 HIGH-B3h). The
+  discharge is restated over the observed-trace execution (`HwTrace`, B3c design).
 * `exec_val`: every event's value is the byte Sail wrote or read (read values are the replay of
   the earlier logged writes on `m`, which is the memory Sail reads, `MemReify`), when every logged
   write with a value is classified and every access lies below `2 ^ 64`. (A run with a hardware
@@ -60,19 +63,22 @@ theorem exec_singlePE (v : Variant) (bs : List Thread.BAcc) (m0 : Addr → BitVe
     Nonempty (SinglePE.SinglePEExec v (Thread.toExec bs m0)) :=
   ⟨Thread.toExec_singlePE v m0⟩
 
-/-- A deployment predicate whose executed runs are Sail-log runs. -/
+/-- A deployment predicate whose executed runs are replay executions of Sail logs. This assumes
+the hardware's read values are the replay values (per-thread SC); see the module doc. -/
 def SailRuns (Executes : Conformance.HwRun → Prop) : Prop :=
   ∀ x, Executes x → ∃ log m st, x = runHwRun log m st
 
-/-- O-B3a for a deployment whose runs are Sail-log runs. -/
-theorem realizes_obligation (v : Variant) (Executes : Conformance.HwRun → Prop)
+/-- Replay-execution sanity: `BridgeRealizesObligation` under `SailRuns`. Not a discharge of
+C2's O-B3a (`SailRuns` assumes per-thread SC). -/
+theorem realizes_ofSailRuns (v : Variant) (Executes : Conformance.HwRun → Prop)
     (h : SailRuns Executes) : Conformance.BridgeRealizesObligation v Executes := by
   intro x hx
   obtain ⟨log, m, st, rfl⟩ := h x hx
   exact runHwRun_realizes v log m st
 
-/-- O-B3b for a deployment whose runs are Sail-log runs. -/
-theorem singlePE_obligation (v : Variant) (Executes : Conformance.HwRun → Prop)
+/-- Replay-execution sanity: `BridgeSinglePEObligation` under `SailRuns`. Not a discharge of
+C2's O-B3b (`SailRuns` assumes per-thread SC). -/
+theorem singlePE_ofSailRuns (v : Variant) (Executes : Conformance.HwRun → Prop)
     (h : SailRuns Executes) : Conformance.BridgeSinglePEObligation v Executes := by
   intro x hx _
   obtain ⟨log, m, st, rfl⟩ := h x hx
