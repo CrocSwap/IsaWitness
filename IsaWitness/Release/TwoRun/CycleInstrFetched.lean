@@ -8,12 +8,13 @@ public import IsaWitness.Release.Export.TwoRunFetch
 
 `instructionExecute_spair_fetched`: `instructionExecute_spair_fetchAt` (observation `eraseValue`)
 with its OPEN fetch premise `SFetchPairAt` replaced by launch-1's discharge
-`sFetchPairAt_cyclePubE` (main 48b7fae0d). That discharge's premises become this theorem's:
+`sFetchPairAt_cyclePubE_ok` (main fc2ad6892; its `hsinvF` sees the actual post-fetch
+configuration, address and update, and launch-1's W11 witness `sFetchPairAt_w11_discharged`
+meets its premises jointly). That discharge's premises become this theorem's:
 `huregs` (both runs' registers are equal outside EL0 user content, `UserContentRegsEq`: every
 system register equal across the runs), `hfetchR` (`FetchReady`: an A64 EL0 normal-return fetch on
 backed public code memory, translation tables public), and the invariant preservation `hinvF` /
-`hsinvF` for the fetch's writes. Per reviewer-2 (launch-1 MED-1) the fetch is "discharged under
-`hfetchR`" until a concrete label meets these jointly. Not a CT0 claim.
+`hsinvF` for the fetch's writes. Not a CT0 claim.
 -/
 
 public section
@@ -42,7 +43,11 @@ theorem instructionExecute_spair_fetched [IsaWitness.ModelIface.ModelFacts.ForAr
     (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
     (hfetchR : ∀ s, S.sinv s → IsaWitness.Release.TwoRun.FetchReady S.lab.pubMem s)
     (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
-    (hsinvF : ∀ s t gp (c : Cfg) upd, S.sinv s → t.regs = fetchInstrRegs s.regs gp →
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
       t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t)
     (hP : ∀ u t f, S.sinv u →
       (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) u = .ok f t → P f)
@@ -75,7 +80,8 @@ theorem instructionExecute_spair_fetched [IsaWitness.ModelIface.ModelFacts.ForAr
       S.sinv t) :
     SPairM eraseValue S S S Eq (__InstructionExecute (real := real) () : SailM Unit)
       (__InstructionExecute (real := real) ()) :=
-  instructionExecute_spair_fetchAt hS hPa (sFetchPairAt_cyclePubE hS huregs hfetchR hinvF hsinvF)
+  instructionExecute_spair_fetchAt hS hPa (sFetchPairAt_cyclePubE_ok hS huregs hfetchR hinvF
+    hsinvF)
     hP hexc hpmuS hpmuR hspe hdec hz hinvP hsinvP ha64 hinvA hsinvA hemu hoff huser hinvQ hinvR
     hinvC hsinvM hu32 hready hinvE hsinvE
 
