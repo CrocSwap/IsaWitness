@@ -1,13 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.L6StorePlan
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.FlatDefs
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreAlignedRegs
 public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
 
 @[expose] public noncomputable section
-/-! (card-kit lane L3, Doug D1999; reviewer-3 W2) An aligned plain GPR store call under
-`WriteReady` succeeds, keeps every register, and writes the plan's bytes (with the plan's
+/-! (card-kit lane L3, Doug D1999; reviewer-3 W2) An aligned plain GPR store call with the
+fields of `WriteReady` succeeds, keeps every register, and writes the plan's bytes (with the plan's
 descriptor updates). -/
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
 namespace IsaWitness.Std.Mem.Store
@@ -41,28 +40,30 @@ variable [hFetchFetchControl :
 variable [hFetchFetchWord :
     IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
 
-/-- **The aligned store call** (`Mem.Call.write`, non-pair): under `WriteReady`, with a GPR plain
+/-- **The aligned store call** (`Mem.Call.write`, non-pair): with `WriteReady`'s fields, with a GPR plain
 (non-ordered) access and `va` aligned to `n`, the call succeeds, keeps every register, and memory is
 the plan fold (the bytes of `w`, little-endian, after each entry's descriptor update). -/
 theorem writeCallPlan {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
-    (hW : IsaWitness.Std.Leak.WriteReady s va acc n false false)
+    {C : Cfg} {plan : List (Nat × Option LeafUpdate)}
+    (I : InScope s va acc C) (A : ArchExport.Mem.Store.DataStoreAcc acc) (M : MemPremises s)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (planEq : ArchExport.Mem.Store.writePlan s va n = some plan)
+    (planOk : ArchExport.Mem.Store.PlanOk s va acc n plan)
+    (little : runVal (BigEndian acc.acctype) s = some false)
     (hgpr : acc.acctype = AccessType.AccessType_GPR)
     (hplain : (acc.acqsc || acc.acqpc || acc.relsc) = false) (hal : isAligned va n = true)
     (w : BitVec (n * 8)) :
-    ∃ (t : State) (C : Cfg) (plan : List (Nat × Option LeafUpdate)),
-      (Mem.Call.write va n acc w).run s = .ok () t ∧ t.regs = s.regs ∧
-      InScope s va acc C ∧ ArchExport.Mem.Store.writePlan s va n = some plan ∧
+    ∃ t : State, (Mem.Call.write va n acc w).run s = .ok () t ∧ t.regs = s.regs ∧
       t.mem = plan.zipIdx.foldl (fun m (p, i) =>
         (applyUpdate C.ee m p.2).insert p.1
           ((w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i) 8)) s.mem := by
-  obtain ⟨C, plan, I, A, M, size, -, -, planEq, planOk, little, -, -, -⟩ := hW
   obtain ⟨hmmio, hwrapP, hdesc⟩ := planOk
   have hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false
       := by rw [hgpr]; rfl
   obtain ⟨t, hok, hregs, hmem⟩ := storeAligned_regs s va acc n false w C plan I
     (storeAcc_of_data ⟨A.data, A.write, A.read, A.plain⟩ hplain) M size hal
     (inQuantity16_of_aligned size hal) planEq hmmio hwrapP hdesc little hv
-  refine ⟨t, C, plan, ?_, hregs, I, planEq, hmem⟩
+  refine ⟨t, ?_, hregs, hmem⟩
   simpa only [Mem.Call.run, Mem_set, Sail.BitVec.castWidth_eq] using hok
 
 end IsaWitness.Std.Mem.Store
