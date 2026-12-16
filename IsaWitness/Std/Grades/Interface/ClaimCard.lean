@@ -230,4 +230,119 @@ structure TypedClaimCard (chipCfg : GradeConfig)
   base : ClaimCardV5 chipCfg specRel
   abiMatch : base.MatchesAbi sig
 
+
+/-! ## MED-U' (Option a) Addition: Typed AAPCS64 Prototype (`AbiProto`,
+    `AbiSignature.ofProto`, `ProtoClaimCard`)
+
+Derives `AbiSignature` mechanically from a typed AAPCS64 function prototype
+(`AbiProto`) so no self-copied `r2_selfSig` can be supplied:
+* `pubInRegs ⊆ x0..x7 / v0..v7` + `SP_EL0` + `x30` (LR);
+* `retOutRegs ⊆ x0..x1 / x8 / v0..v3`;
+* `unchangedRegs ⊆ x0..x7` (callee-saved `x19..x30 + SP_EL0` are already
+  enforced unchanged by `CT2_R0_V5`);
+* `declSecretOutRegions` cleanly names the declared-secret output memory
+  region list (closing the LOW naming nit).
+-/
+
+/-- Argument / return security classification in an AAPCS64 prototype. -/
+inductive ArgSec where
+  | pub
+  | sec
+  deriving DecidableEq, Repr
+
+/-- AAPCS64 argument class. -/
+inductive ArgKind where
+  | gpr (lbl : ArgSec)
+  | simd (lbl : ArgSec)
+  | ptr (base : Nat) (size : Nat) (lbl : ArgSec)
+  deriving DecidableEq, Repr
+
+/-- AAPCS64 return value class (`x0..x1`, `x8` indirect result, `v0..v3`). -/
+inductive RetKind where
+  | void
+  | gpr1 (lbl : ArgSec)
+  | gpr2 (lbl : ArgSec)
+  | indirectPtr (base : Nat) (size : Nat) (lbl : ArgSec)
+  | simd1 (lbl : ArgSec)
+  | simd4 (lbl : ArgSec)
+  deriving DecidableEq, Repr
+
+/-- Typed AAPCS64 function prototype (MED-U'). -/
+structure AbiProto where
+  args : List ArgKind
+  pubInMem : Nat → Prop
+  ret : RetKind
+  /-- Argument register indices in `0..7` declared returned unchanged. -/
+  unchangedArgIndices : List Nat
+
+/-- Assign AAPCS64 public input registers (`⊆ x0..x7 / v0..v7`) from `args`. -/
+def AbiProto.pubArgLocsAux : List ArgKind → Nat → Nat → List Loc
+  | [], _, _ => []
+  | .gpr .pub :: rest, gi, vi =>
+      let cur := if h : gi < 8 then
+        [.gpr ⟨gi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 22))⟩]
+      else []
+      cur ++ pubArgLocsAux rest (gi + 1) vi
+  | .gpr .sec :: rest, gi, vi => pubArgLocsAux rest (gi + 1) vi
+  | .ptr _ _ .pub :: rest, gi, vi =>
+      let cur := if h : gi < 8 then
+        [.gpr ⟨gi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 22))⟩]
+      else []
+      cur ++ pubArgLocsAux rest (gi + 1) vi
+  | .ptr _ _ .sec :: rest, gi, vi => pubArgLocsAux rest (gi + 1) vi
+  | .simd .pub :: rest, gi, vi =>
+      let cur := if h : vi < 8 then
+        [.vlow ⟨vi, Nat.lt_trans h (Nat.lt_add_of_pos_right (Nat.zero_lt_succ 23))⟩]
+      else []
+      cur ++ pubArgLocsAux rest gi (vi + 1)
+  | .simd .sec :: rest, gi, vi => pubArgLocsAux rest gi (vi + 1)
+
+/-- Return output registers derived from `RetKind` (`⊆ x0..x1 / x8 / v0..v3`). -/
+def RetKind.outRegs : RetKind → List Loc
+  | .void => []
+  | .gpr1 _ => [.gpr ⟨0, Nat.zero_lt_succ 30⟩]
+  | .gpr2 _ => [.gpr ⟨0, Nat.zero_lt_succ 30⟩, .gpr ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 29)⟩]
+  | .indirectPtr _ _ _ => [.gpr ⟨8, Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)⟩]
+  | .simd1 _ => [.vlow ⟨0, Nat.zero_lt_succ 31⟩]
+  | .simd4 _ => ((List.finRange 32).filter (fun i => i.val < 4)).map Loc.vlow
+
+/-- Return output memory regions derived from `RetKind`. -/
+def RetKind.outMem : RetKind → List MemRegion
+  | .indirectPtr base size _ => [⟨base, size⟩]
+  | _ => []
+
+/-- Declared-secret return registers (`⊆ x0..x1 / x8`) derived from `RetKind`. -/
+def RetKind.declSecretRegs : RetKind → List Loc
+  | .gpr1 .sec => [.gpr ⟨0, Nat.zero_lt_succ 30⟩]
+  | .gpr2 .sec => [.gpr ⟨0, Nat.zero_lt_succ 30⟩, .gpr ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 29)⟩]
+  | .indirectPtr _ _ .sec => [.gpr ⟨8, Nat.lt_add_of_pos_left (Nat.zero_lt_succ 22)⟩]
+  | _ => []
+
+/-- Declared-secret output memory regions (clean alias for LOW naming nit). -/
+def AbiProto.declSecretOutRegions (p : AbiProto) : List MemRegion :=
+  match p.ret with
+  | .indirectPtr base size .sec => [⟨base, size⟩]
+  | _ => []
+
+/-- **MED-U'**: derive `AbiSignature` mechanically from `p : AbiProto`. -/
+def AbiSignature.ofProto (p : AbiProto) : AbiSignature :=
+  { pubInRegs :=
+      [.gpr ⟨30, Nat.lt_succ_self 30⟩, .field .SP_EL0] ++
+      AbiProto.pubArgLocsAux p.args 0 0
+  , pubInMem := p.pubInMem
+  , retOutRegs := p.ret.outRegs
+  , retOutMem := p.ret.outMem
+  , unchangedRegs :=
+      ((List.finRange 31).filter (fun i =>
+        i.val ≤ 7 && p.unchangedArgIndices.contains i.val)).map Loc.gpr
+  , declSecretOutRegs := p.ret.declSecretRegs
+  , declSecretOutMem := p.declSecretOutRegions }
+
+/-- **Prototype-Bound Release Claim Card (MED-U' closed)**:
+    Forces `TypedClaimCard` to match `AbiSignature.ofProto proto` (no
+    self-copied `r2_selfSig` possible). -/
+structure ProtoClaimCard (chipCfg : GradeConfig)
+    (specRel : (State → State) → Prop) (proto : AbiProto) where
+  typed : TypedClaimCard chipCfg specRel (AbiSignature.ofProto proto)
+
 end IsaWitness.Std.Grades
