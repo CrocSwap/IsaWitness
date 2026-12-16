@@ -25,7 +25,9 @@ open IsaWitness.Std.UserView IsaWitness.Cycle.Proof.L6 IsaWitness.Cycle.Proof.S3
 open IsaWitness.Forms.Impl
 set_option autoImplicit false
 
-/-- The `ret` side conditions at the post-prefix state with registers `r`. -/
+/-- The `ret` side conditions at the post-prefix state with registers `r`. DO NOT CITE: the
+profile clause (all registers kept) is likely unsatisfiable (the PMU writes `CycleAmbient`); use
+`SvebRetArm` (`ret_arm`, `ret_gpr_K`), which carries `StepReady` through profiling instead. -/
 def RetReady (r : Regs) (m : Std.ExtHashMap Nat (BitVec 8)) : Prop :=
   IsaWitness.Forms.Impl.Forms.Branch.gcsPushAt r = false ∧
   ∀ (st : State) (op : ProfOp), st.regs = retRegs r → st.mem = m →
