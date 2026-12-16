@@ -193,4 +193,41 @@ def ClaimCardV5.HoldsFR2 {chipCfg specRel} (c : ClaimCardV5 chipCfg specRel)
   FR2_V5 c.card.img (modelCycleStep real) c.card.inv c.card.abortPC
     c.card.outLocs c.card.outMem
 
+
+/-! ## MED-U (D527) Addition: Typed `AbiSignature` & `TypedClaimCard`
+
+Mechanically enforces the binding between a `ClaimCardV5`'s `pub`, `pubMem`,
+`outLocs`, `outMem`, `pol`, and `outRegions` and the target function's typed
+`AbiSignature` inside Lean (D527: enforced by type, no unbuilt external gate).
+-/
+
+/-- Typed ABI function signature for mechanical claim-card binding (MED-U). -/
+structure AbiSignature where
+  pubInRegs : List Loc
+  pubInMem : Nat → Prop
+  retOutRegs : List Loc
+  retOutMem : List MemRegion
+  unchangedRegs : List Loc
+  declSecretOutRegs : List Loc
+  declSecretOutMem : List MemRegion
+
+/-- Mechanical equality binding `ClaimCardV5` fields to `sig : AbiSignature`. -/
+def ClaimCardV5.MatchesAbi {chipCfg specRel}
+    (c : ClaimCardV5 chipCfg specRel) (sig : AbiSignature) : Prop :=
+  c.card.pub = sig.pubInRegs ∧
+  c.card.pubMem = sig.pubInMem ∧
+  c.card.outLocs = sig.retOutRegs ∧
+  c.card.outMem = sig.retOutMem ∧
+  c.card.pol.unchangedOutRegs = sig.unchangedRegs ∧
+  c.card.pol.declSecretOutRegs = sig.declSecretOutRegs ∧
+  c.card.outRegions = sig.declSecretOutMem
+
+/-- **Fully Typed Release Claim Card (MED-S + MED-T + MED-U closed)**:
+    Mechanically binds `step := modelCycleStep real`, `cfg = chipCfg`,
+    `specRel refState`, and `base.MatchesAbi sig` inside Lean's type system. -/
+structure TypedClaimCard (chipCfg : GradeConfig)
+    (specRel : (State → State) → Prop) (sig : AbiSignature) where
+  base : ClaimCardV5 chipCfg specRel
+  abiMatch : base.MatchesAbi sig
+
 end IsaWitness.Std.Grades
