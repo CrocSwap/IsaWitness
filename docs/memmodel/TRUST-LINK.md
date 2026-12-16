@@ -21,7 +21,7 @@ executed single-agent cycle trace, that the Sail cycle from the hardware's initi
 the trace's memory, IS the hardware's run (result and final state up to the memory replay, and
 the same log). It assumes:
 - `ConformsTraceV2`: the hardware's observed reads come from a `Cat.Consistent` execution of
-  `aarch64.cat`, which is litmus-validated (`docs/memmodel/VALIDATION-*.md`);
+  `aarch64.cat`. Its evidence is the hardware litmus campaign (`GB10-C2-LEDGER.md`: `litmus7` 7.59 on GB10, 374 tests, 512M executions, 0 forbidden), plus the cat port's 106/106 agreement with `herd7` (`VALIDATION-V2/M3.md`, port fidelity, not hardware);
 - `HwISA` (D1684): the core computes Sail's semantics given the bytes it read.
 
 Mapped onto `Trust`:
