@@ -18,7 +18,7 @@ fetch alternative's word) and R4's `fetchRun_of_code` (every ok alternative read
 word), together with a kernel check of the card's words against `seeRaiserForms18`.
 -/
 
-public section
+@[expose] public section
 open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Release
 open IsaWitness.Cycle.Proof.S3V2 IsaWitness.Cycle.Proof.L6.L1
