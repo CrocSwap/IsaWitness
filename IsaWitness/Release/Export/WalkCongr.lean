@@ -83,4 +83,24 @@ theorem translateAddress_pair_weak_closed
 theorem congrCreateAccDescIFetch_closed : WalkCongr (CreateAccDescIFetch ()) :=
   congrCreateAccDescIFetch
 
+
+/-- Closed two-sided O12 shape agreement for `AArch64_TranslateAddress` under `pubMem`-only
+    memory agreement (0 `[StepFacts]`). -/
+theorem translateAddress_shape_iff_pubMem_closed
+    {pubMem : Nat → Prop} {s1 s2 : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {aligned : Bool} {size : Int} {ad : AddressDescriptor}
+    (hs1 : TScope s1) (hs2 : TScope s2) (hel : acc.el = EL0) (hsame : SamePub pubMem s1 s2)
+    (hreads1 : ∀ t1, AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1 →
+      ∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, pubMem pa)
+    (hreads2 : ∀ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 →
+      ∀ pa ∈ (eventDelta s2 t2).flatMap readBytes, pubMem pa) :
+    (∃ t1, AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1) ↔
+    (∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2) :=
+  translateAddress_shape_iff_pubMem hs1 hs2 hel hsame hreads1 hreads2
+
+/-- Closed `cfgAt` congruence under `WalkRegsEq` (0 `[StepFacts]`). -/
+theorem cfgAt_eq_of_walkRegsEq_closed {s1 s2 : State} (hw : WalkRegsEq s1.regs s2.regs)
+    (va : BitVec 64) : cfgAt s1 va = cfgAt s2 va :=
+  cfgAt_eq_of_walkRegsEq hw va
+
 end IsaWitness.Release.Export.WalkCongr
