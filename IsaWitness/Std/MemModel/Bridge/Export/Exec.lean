@@ -43,6 +43,12 @@ real memory only if no other agent writes those bytes during the run.
   `singlePE_obligationV2` (O-B3b V2, for `SailFormat` deployments) and `userSCRun_obligationV2`
   (O-B3c V2 with `Sequential`: observations = replay values, `obs_eq_replay_seq`).
 
+Names (reviewer-2 LOW-1): `Bridge.HwTrace` is the bridge's hardware run (log, memory, byte
+observations); `Conformance.HwTrace` is C2's generic observed trace, and `toIface` maps the first
+to the second. `Bridge.UserCycleSCRun` is the run-level conclusion (run equality and log;
+`b3_userCycleSCRun` in `Export.Core`, THE B3 conclusion); the V2 obligation's predicate
+parameter is discharged with the weaker `ObsIsReplay` (observations = replay values).
+
 OPEN (named, oracle form; raised with Doug): "the hardware, answering each read with its
 observation, executes exactly Sail's run". A read's value is not observable in a Sail run, so
 this needs a read-oracle (or value-carrying log) semantics of the model. Estimate: a model-side

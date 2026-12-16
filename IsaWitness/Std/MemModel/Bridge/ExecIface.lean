@@ -15,8 +15,9 @@ choice. Then:
   whose executed traces are bridge traces (`SailFormat`, the trace is in Sail's log format; it
   says nothing about the observed values).
 * `obs_eq_replay_seq`, `userSCRun_obligationV2`: C2's O-B3c (`BridgeTraceUserSCRunObligationV2`,
-  stated with `SinglePE.Sequential`): a sequential realizing execution of a covered, in-range
-  bridge trace observes the replay values. Proved from `Sequential`'s `no_future_rf` and
+  stated with `SinglePE.Sequential`) with the predicate `ObsIsReplay`: a sequential realizing
+  execution of a covered, in-range bridge trace observes the replay values. The run-level
+  conclusion is `b3_userCycleSCRun` (`Export.Core`). Proved from `Sequential`'s `no_future_rf` and
   `no_stale_rf`, the same way `obs_eq_replay` uses `coRW` and `coWM`.
 -/
 
@@ -192,12 +193,17 @@ theorem obs_eq_replay_seq (v : Variant) (x : HwTrace) (ex : CandidateExec (BEv x
   simp only [evVal, hr, Bool.false_eq_true, ite_false] at h2
   exact h2
 
-/-- C2's O-B3c (V2): for every trace that is a covered, in-range bridge trace, a sequential
-realizing execution observes the replay values. -/
+/-- The observations of a covered, in-range bridge trace are the replay values. This is the
+predicate the V2 obligation is discharged with: it is NOT the run-level `UserCycleSCRun` of
+`Bridge.ExecRun` (see `b3_userCycleSCRun` in `Export.Core` for that). -/
+@[expose] def ObsIsReplay (x : HwTrace) : Prop :=
+  (∀ e ∈ x.log, Covered armCls e) → (∀ e ∈ x.log, InRange e) → x.bs.map rv = obsList x
+
+/-- C2's O-B3c (V2) with the predicate `ObsIsReplay`: a sequential realizing execution of a
+bridge trace observes the replay values. -/
 theorem userSCRun_obligationV2 (v : Variant) :
-    Conformance.BridgeTraceUserSCRunObligationV2 v (fun tr => ∀ x, tr = toIface x →
-      (∀ e ∈ x.log, Covered armCls e) → (∀ e ∈ x.log, InRange e) →
-      x.bs.map rv = obsList x) := by
+    Conformance.BridgeTraceUserSCRunObligationV2 v
+      (fun tr => ∀ x, tr = toIface x → ObsIsReplay x) := by
   intro tr ex hR hs x htr hcov hrange
   subst htr
   exact obs_eq_replay_seq v x ex (realizesV2_bridge v x ex hR) hs hcov hrange

@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.ReadLogged
 public import IsaWitness.Std.MemModel.Bridge.DCone.D024
-public import IsaWitness.Std.MemModel.Bridge.ExecRun
+public import IsaWitness.Std.MemModel.Bridge.ExecIface
 public section
 /-!
 # AX-bridge export: the Arm model's memory effects are its logged memory events (D1589)
@@ -44,5 +44,22 @@ theorem topLevel_userCycleSCRun {real : Type} [Sail.SailReal real] (v : Variant)
     (hisa : HwISA (ArmFull.Functions.__TopLevel (real := real) ()) t s0 m') :
     UserCycleSCRun (ArmFull.Functions.__TopLevel (real := real) ()) t s0 m' :=
   userCycleSCRun _ (topLevel_readLogged ()) v t ex hR hc hcov hrange s0 m' hisa
+
+/-- **THE B3 CONCLUSION** (end to end). If the deployment conforms (`ConformsTraceV2`: every
+executed trace has a `Cat.Consistent` realizing execution with total `rf`), the bridge trace `x`
+is executed, its log is covered and in range, and `HwISA` holds (Doug D1684), then the Sail cycle
+from the hardware's initial state `s0` with `x`'s memory is the hardware's run (result and final
+state up to the memory replay) and logs `x`'s log (`UserCycleSCRun`). -/
+theorem b3_userCycleSCRun {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
+    (Executes : Conformance.HwTrace → Prop) (hconf : Conformance.ConformsTraceV2 C Executes)
+    (x : HwTrace) (hx : Executes (toIface x))
+    (hcov : ∀ e ∈ x.log, Thread.Covered Thread.armCls e)
+    (hrange : ∀ e ∈ x.log, Thread.InRange e)
+    (s0 : IsaWitness.Std.Kit.Closure.St) (m' : Mem)
+    (hisa : HwISA (ArmFull.Functions.__TopLevel (real := real) ()) x s0 m') :
+    UserCycleSCRun (ArmFull.Functions.__TopLevel (real := real) ()) x s0 m' := by
+  obtain ⟨ex, hR, hc⟩ := hconf (toIface x) hx
+  exact topLevel_userCycleSCRun C.variant x ex (realizesV2_bridge C.variant x ex hR) hc hcov
+    hrange s0 m' hisa
 
 end IsaWitness.Std.MemModel.Bridge
