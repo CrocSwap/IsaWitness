@@ -12,14 +12,17 @@ public import IsaWitness.Release.Export.FormsStepLoadStoreSingle
 The full Grades single-step contract (`TwoRunStepFullP`) for the model's decoder on the three
 unsigned-offset GPR stores (STR, STRB, STRH), for arbitrary operands, under `GcsInv` (shared with
 the ALU, branch and load rules). The stored value may be secret. The input memory policy is
-`pubMem`; the output memory policy `pubMem'` is the caller's, tied to the input by the premise
-`hwrite` (typically `pubMem` minus the written bytes). The register policy is unchanged (a store
-writes no GPR). The level is the decoder (`__DecodeA64` on one encoding), not the cycle.
+`pubMem`; the output memory policy is any `pubMem'` for which the premise `hwrite` holds. With
+one output label for every address it must drop every byte any store could write: use
+`TwoRunStoreIn` (only a static region `W` dropped) or its public-value rules instead.
+The register policy is unchanged (a store writes no GPR). The level is the decoder (`__DecodeA64` on one encoding), not the cycle.
 
 Named premises, all hypotheses (none is an axiom):
 * `hwrite : MemWritePair` (OPEN model obligation): a write at a public address of possibly
   different values, from low states, faults identically or succeeds in both runs with equal erased
-  events, ending low at the output label;
+  events, ending low at the output label. Its discharge needs the loads' translation/permission
+  class (`TablesPublic`, `translationControlLocs` public), so the store rules will be ported to the
+  state-invariant layer (`SLab`, as `SLoad`) when `SMemWritePair` is attacked;
 * `hcall : CallsPair` for the form's calls (the stack-alignment exception), `hundef : UndefPair`;
 * `hready : ReadyPub` (UserReady is decided by public registers);
 * public: `FeatureImpl`, PC, the system access controls (`LdstKit.sysReads`, SP included) and the

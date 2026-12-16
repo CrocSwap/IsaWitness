@@ -14,6 +14,7 @@ public import IsaWitness.Forms.TwoRun.BranchProfile
 public import IsaWitness.Forms.TwoRun.LoadG
 public import IsaWitness.Forms.TwoRun.SLoad
 public import IsaWitness.Forms.TwoRun.Store
+public import IsaWitness.Forms.TwoRun.StoreIn
 
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
