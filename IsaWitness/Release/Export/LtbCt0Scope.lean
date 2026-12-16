@@ -96,5 +96,42 @@ theorem scope_stK (k : Bool) :
     off k, user k, noNmi, quiet, noTme, bttNotReset, edesr,
     fetchReady_stK k _ (fun p h => by unfold secK; omega), profInv⟩
 
+/-- **The EL0 view of the card range at `stK k`**: VA `j < 0x180` reads the page's byte `j`, with
+the secret limb bytes (`secByte`). -/
+theorem readByte_stK (k : Bool) (j : Nat) (hj : j < 0x180) :
+    el0ReadByte? (stK k) (BitVec.ofNat 64 j) = some (secByte k j) := by
+  have hk : LtbWitness.chkC j (cfgAt stC (BitVec.ofNat 64 j)) = true := by
+    rw [LtbWitness.cfgAt_low j hj]
+    exact List.all_eq_true.mp LtbWitness.chkAll j (List.mem_range.mpr hj)
+  unfold el0ReadByte?
+  rw [cfgAt_stK]
+  rcases h : cfgAt stC (BitVec.ofNat 64 j) with _ | cc
+  · rw [h] at hk; cases hk
+  rw [h] at hk
+  simp only [LtbWitness.chkC, Bool.and_eq_true] at hk
+  obtain ⟨⟨hr, -⟩, -⟩ := hk
+  rcases hR : okResult (translate cc byteC ⟨false, true, false, true⟩ (BitVec.ofNat 64 j))
+    with _ | ⟨pa, u⟩
+  · rw [hR] at hr; cases hr
+  rw [hR] at hr
+  simp only [Bool.and_eq_true, beq_iff_eq, Option.isNone_iff_eq_none] at hr
+  obtain ⟨rfl, rfl⟩ := hr
+  have hb := LtbWitness.backed (0x20000 + j) (.inr ⟨by omega, by omega⟩)
+  have hpg : byteK k (0x20000 + j) = secByte k j := by
+    have h32 : (0x20000 + j) / 4096 = 32 := by omega
+    have hmod : (0x20000 + j) % 4096 = j := by omega
+    simp only [byteK, h32, hmod, ite_true]
+  have hT := translate_stK k (BitVec.ofNat 64 j) cc h ⟨false, true, false, true⟩
+  rw [LtbWitness.mem] at hT
+  simp only [Option.bind_eq_bind, Option.bind_some]
+  change (okResult (translate cc (memOf (stK k)) ⟨false, true, false, true⟩
+    (BitVec.ofNat 64 j))).bind _ = _
+  rw [hT, hR]
+  simp only [Option.bind_some, need, applyUpdate]
+  rw [show isMMIO (0x20000 + j) = false from hb.2]
+  simp only [Bool.not_false, ite_true, Option.bind_some, lookup,
+    (IsaWitness.Release.L6.L3A.W11.in_ram (0x20000 + j)).mpr (.inr ⟨by omega, by omega⟩),
+    ↓reduceIte, hpg]
+
 end IsaWitness.Release.Export.LtbCt0Witness
 end
