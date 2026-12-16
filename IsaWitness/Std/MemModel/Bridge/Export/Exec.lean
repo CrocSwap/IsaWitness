@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Bridge.ExecWitness
+public import IsaWitness.Std.MemModel.Bridge.ExecRead
 public import IsaWitness.Std.MemModel.Interface.Thread
 @[expose] public section
 /-!
@@ -21,6 +22,10 @@ real memory only if no other agent writes those bytes during the run.
   the earlier logged writes on `m`, which is the memory Sail reads, `MemReify`), when every logged
   write with a value is classified and every access lies below `2 ^ 64`. (A run with a hardware
 translation-table update, `AK_ttw` write, is not `Covered`; reviewer-2 LOW-1.)
+
+The read values are the run's (reviewer-2 MED-1): `Thread.read_after` shows that after a
+`MemReify` prefix that logged `d`, a successful Sail read returns `readList (replayWrites d m)`,
+which is what `bytesOfLog` gives that read (`Thread.bytesOfLog_append`).
 
 Non-vacuity: `Witness` (a 1-byte store forwarded to an 8-byte load) satisfies all of these.
 
