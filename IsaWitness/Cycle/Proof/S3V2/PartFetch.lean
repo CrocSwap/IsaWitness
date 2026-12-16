@@ -282,4 +282,75 @@ theorem s3_partFetch_proved
     exact ⟨Or.inr ⟨tE, t, .alignment, hFetch, hOut, hSE, hEdT, Or.inr (Or.inl rfl)⟩,
       fun _ r sF hok => by rw [hok] at hFetch; cases hFetch⟩
 
+
+/-- **Fetch transport across the cycle prefix** (for D2 progress, l6-prove for surge): the
+pre-fetch state `s4` keeps `s`'s PC, its fetch words and its fetch scope. -/
+theorem reachFetch_transport
+    [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [hInt : IsaWitness.ModelIface.Arch.S3Interrupt.Facts]
+    [hSync : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    {canon inv : InventoryWitnesses} {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (H : S3HypFullG canon inv s c acc) {s4 : State} {drawn : __InstrEnc × BitVec 32}
+    (hreach : ReachFetch s s4 drawn) :
+    s4.regs._PC = s.regs._PC ∧ (∀ va, fetchWord? s4 va = fetchWord? s va) ∧
+      (FetchScopeF s → FetchScopeF s4) := by
+  obtain ⟨req, s0, s1, s2, s3, hdraws, hpend, hreset, hpref, haddr⟩ := hreach
+  have hSame0 : Drive.Same s s0 := cycleDraws_same H.ready.cfg.debugOff hdraws
+  have hUser0 : Debug.UserCtx s0 :=
+    { el0 := hSame0.1 ▸ H.ready.el0
+      aarch64 := hSame0.1 ▸ H.ready.aarch64
+      aa64el0 := hSame0.1 ▸ H.ready.aa64el0
+      noAArch32Above := hSame0.1 ▸ H.ready.noAArch32Above
+      securityEncoding := hSame0.1 ▸ H.ready.securityEncoding
+      pmuCounters := hSame0.1 ▸ H.ready.census.pmuCounters }
+  have hOff0 : Debug.Off s0 := off_same H.ready.cfg.debugOff hSame0
+  obtain ⟨entryCfg, noNmi, noTme, ras⟩ := H.intCfg
+  have hEdscrS : EdscrOk s := hSync.edscrOk_of_off s H.ready.cfg.debugOff
+  have hEdscr0 : (Register._EDSCR.get s0.regs).extractLsb' 0 6 ∈
+      ([1#6, 2#6] : List (BitVec 6)) := by
+    rw [hSame0.1]; exact hEdscrS
+  have hSame01 : Drive.Same s0 s1 := by
+    rcases hInt.takePendingInterrupts_transported_arch s0 req hUser0 hOff0
+        (hSame0.1 ▸ entryCfg) (hSame0.1 ▸ noNmi) (hSame0.1 ▸ noTme) (hSame0.1 ▸ ras) hEdscr0 with
+      ⟨t, ht, hst⟩ | ⟨t, _, _, _, ht, _⟩
+    · have heq : s1 = t := (EStateM.Result.ok.inj (hpend.symm.trans ht)).2
+      exact heq ▸ hst
+    · rw [hpend] at ht; cases ht
+  have hSame1 : Drive.Same s s1 := same_trans hSame0 hSame01
+  have hs2 : s2 = s1 := resetCheck_eq (hSame1.1 ▸ H.hnoReset) hreset
+  subst s2
+  have hs3 : s3 = setReg pipeReg () s1 :=
+    userPrefix_eq (hSame1.1 ▸ H.ready.cfg.cycleReady.edesrZero) hpref
+  have hs4 : s4 = setReg Register.ShouldAdvanceSS true (setReg Register.ShouldAdvanceIT false s3) :=
+    userFetchAddr_eq
+      (by rw [hs3]; change s1.regs.PSTATE.nRW = 0#1; rw [hSame1.1]; exact H.ready.aarch64) haddr
+  obtain ⟨vEdscr, hRegs4⟩ : ∃ v : BitVec 32, s4.regs = (setReg Register.ShouldAdvanceSS true
+      (setReg Register.ShouldAdvanceIT false (setReg Register._EDSCR v s))).regs :=
+    ⟨_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1, by
+      rw [hs4, hs3]; simp only [pipeReg, hSame1.1]⟩
+  have hMem4 : s4.mem = s.mem := by rw [hs4, hs3]; exact hSame1.2.1
+  have hPC : s4.regs._PC = s.regs._PC := by rw [hRegs4]; rfl
+  refine ⟨hPC, fun va => hF.fetchWord_pref s s4 vEdscr va hRegs4 hMem4, fun sc => ?_⟩
+  rw [hs4, hs3]
+  exact hF.fetchScopeF_ss _ true (hF.fetchScopeF_it _ false
+    (hF.fetchScopeF_pipe s1 (hF.fetchScopeF_of_same hSame1 sc)))
+
+/-- A fetch word at the cycle start runs `.ok` at the pre-fetch state too, so a cycle whose
+fetch reads a mapped word never takes `SyncEntry.fetch`. -/
+theorem fetch_ok_of_reach
+    [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [hInt : IsaWitness.ModelIface.Arch.S3Interrupt.Facts]
+    [hSync : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    {canon inv : InventoryWitnesses} {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (H : S3HypFullG canon inv s c acc) {s4 : State} {drawn : __InstrEnc × BitVec 32}
+    (hreach : ReachFetch s s4 drawn) {w : BitVec 32} (hw : fetchWord? s s.regs._PC = some w)
+    (sc : FetchScopeF s) :
+    ∃ sF, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF := by
+  obtain ⟨hPC, hFW, hT⟩ := reachFetch_transport H hreach
+  have hw4 : fetchWord? s4 s4.regs._PC = some w := by rw [hFW, hPC]; exact hw
+  obtain ⟨sF, h⟩ := hF.s4_fetchInstr_mapped s4 (hT sc) _ hw4
+  rw [hPC] at h
+  exact ⟨sF, h⟩
+
+
 end IsaWitness.Cycle.Proof.S3V2.PartFetch
