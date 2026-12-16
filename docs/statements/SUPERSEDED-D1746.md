@@ -11,3 +11,4 @@ The SEE decode latch is never reset by the model, and every form sets `SEE := se
 | `Cycle.InstrRun`, `StepFacts`, `EntryToReturn` (ProgramRun) | consecutive cycles without the reset | `RunG`, `StepFactsG`, `EntryToReturnG` with `UserCycle` |
 | `Cycle.StepSafe`, `StepProg`, `OracleKept`, `StepSplitGivesFacts` (ProgramRunS3) | over `InstrCycle` without the reset | `StepSafeG`, `StepProgG`, `OracleKeptG`, `StepSplitG` |
 | theorems `entryToReturn`, `stepSplitGivesFacts` | over the superseded statements | `entryToReturnG`, `stepSplitG` |
+| `Cycle.FormAvoids`, `CycleKeepsUser`, `CycleKeepsUserWitness` (ProgramRun, ProgramRunUser) | call conjunct unsatisfiable: `memCallWrites` is in no form's writes and overlaps `cfgLocs` (l6-prove, sve-c) | `FormAvoidsOk P`, `CycleKeepsUserOk`, `CycleKeepsUserOkWitness` (ProgramRunUserOk; `CallOkUnder P`) |
