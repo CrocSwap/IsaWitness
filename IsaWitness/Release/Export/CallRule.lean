@@ -50,12 +50,12 @@ theorem blStep_pc {St : Type} {proj : St → CallViewW}
   cases ht
   exact hpc
 
-/-- **callRule, safety half** (R-E). -/
-theorem callRule_safe {St σ : Type} {step own : St → St → Prop} {proj : St → CallViewW}
+/-- **callRule, safety half** (R-E). Needs only the contract's SAFETY. -/
+theorem callRule_safe {St σ : Type} {step : St → St → Prop} {proj : St → CallViewW}
     {content : St → VA → Option (BitVec 8)} {KW : VA → Prop} {Resv : CallViewW → Nat → Prop}
     {Terminal : St → Prop} {calls : List (VA × Σ σ : Type, CallContractW σ)} {target : VA}
     {C : CallContractW σ} {g : σ} {s : St}
-    (hS : SatisfiesW step own proj content KW Resv Terminal target C)
+    (hS : SatisfiesSafeW step proj content KW Resv Terminal target C)
     (htgt : blTarget (proj s).toCallView = some target)
     (hent : BlEntryW step proj Resv target C g s) :
     ∀ t, StepWithCallsW step proj Terminal calls s t →
@@ -74,7 +74,7 @@ theorem callRule_safe {St σ : Type} {step own : St → St → Prop} {proj : St 
     · exact ⟨0, .zero _, (hiff _).mp hend⟩
     · exact ⟨m, runUntil_mono (fun x h => (hiff x).mpr h) hr, (hiff _).mp hend⟩
   rcases hstop with hR | hT
-  · rcases hS.1 u _ g hE m t hrun with hT | hnR | hRF
+  · rcases hS u _ g hE m t hrun with hT | hnR | hRF
     · exact Or.inr (Or.inl hT)
     · exact absurd hR hnR
     · exact Or.inr (Or.inr ⟨hR.1, u, hsu, hbl, hRF⟩)
@@ -140,7 +140,7 @@ theorem callRule {St σ : Type} {step own : St → St → Prop} {proj : St → C
       (step s t ∧ ¬ BlStepW proj calls s t) ∨ Terminal t ∨
       ((proj t).pc = (proj s).pc + 4 ∧
         ∃ u, step s u ∧ BlStepW proj calls s u ∧ ReturnFactsW proj content KW C u g t) :=
-  ⟨callRule_progress hS htgt hmem hent hex, callRule_safe hS htgt hent⟩
+  ⟨callRule_progress hS htgt hmem hent hex, callRule_safe hS.1 htgt hent⟩
 
 end
 
