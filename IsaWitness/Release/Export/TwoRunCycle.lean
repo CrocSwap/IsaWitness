@@ -27,6 +27,7 @@ public import IsaWitness.Release.TwoRun.CyclePubOK
 public import IsaWitness.Release.TwoRun.NoPerfPmu
 public import IsaWitness.Release.TwoRun.RunPair
 public import IsaWitness.Release.TwoRun.CycleTop
+public import IsaWitness.Release.TwoRun.CycleTopNS
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -63,6 +64,8 @@ its per-location premises bundled as `CyclePubOK`, kept by dropping written regi
 NoPerfEL0 (D-NOPERF): the PMU `QuietChoicePair` premises discharged under `PmuOff`.
 Run join (B2): `runG_pair`, per-step `StepPair`s over indexed labels pair `RunG` runs.
 Whole cycle (B1): `topLevel_spair` (OPEN `hserr`: SError entry), `stepPair_userCycle`.
+Whole cycle (B4): `topLevel_spair_ns` (`hserr` replaced by no SError on the caught block, `hns`);
+  `hpoll_of_quiet` (`hpoll` puts `UserCtx`, no FEAT_NMI and `QuietPend` into `S.sinv`).
 Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
@@ -116,7 +119,7 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   PmuOff pmuEvent_pmuOff quietChoicePair_of_id pmuEvent_quietChoicePair
   StepPair stepPair_of_spairM StepPair.mono runG_pair_from runG_pair runG_pair_const
   userBody_eq SPairAt.bind_ok topHandler_spair topLevel_spair stepPair_instrCycle
-  stepPair_userCycle)
+  stepPair_userCycle SPairAt.tryCatch_ns topHandler_spair_ns topLevel_spair_ns hpoll_of_quiet)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
