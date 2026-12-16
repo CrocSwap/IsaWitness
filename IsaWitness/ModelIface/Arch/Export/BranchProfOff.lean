@@ -4,7 +4,8 @@ public import IsaWitness.ModelIface.Arch.Interface.BranchProfOff
 import IsaWitness.ModelIface.Arch.Debug.Internal.Off.BranchProfOff
 
 public section
-/-! [X] (lane M3): exports `ModelIface.Arch.BranchProfOff.Facts`. -/
+/-! [X] (lane M3): exports `ModelIface.Arch.BranchProfOff.Facts`, a proved instance (not a model
+assumption). -/
 set_option autoImplicit false
 
 namespace IsaWitness.Export.BranchProfOff
