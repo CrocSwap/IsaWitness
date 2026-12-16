@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.SinglePE
 public import IsaWitness.Std.MemModel.Interface.Run
+public import IsaWitness.Std.MemModel.Interface.RunB7
 
 /-!
 # Generic L1 Hardware Conformance Statement & Consumer-First W1 Interface (D1629/D1631)
