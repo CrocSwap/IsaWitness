@@ -65,7 +65,7 @@ occurrence counters, and keep the state invariant. -/
 /-- The interrupt poll on `.instr` cycles (D1698): when both runs' polls return `false`, they
 return the same value, emit nothing, and end `SLow S`. -/
 theorem takePending_spair_instr [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts]
     {er : Event → Event} {S Se : SLab} {req : InterruptReq}
     (huser : ∀ s, S.sinv s → Debug.UserCtx s)
     (htme : ∀ s, S.sinv s → featureAt s.regs .FEAT_TME = false)
