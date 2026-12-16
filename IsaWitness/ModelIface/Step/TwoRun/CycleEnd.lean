@@ -32,6 +32,28 @@ set_option maxHeartbeats 1000000
       ((Sail.BitVec.extractLsb r.PSTATE.IT 4 0) <<< 1)
     { r with PSTATE := { r.PSTATE with IT := it } }
 
+/-- Step 1 of `endCoreFn`: clear `InGuardedPage`. -/
+@[expose] noncomputable def endIGPf (r : Regs) : Regs := Register.InGuardedPage.set false r
+
+/-- Step 2 of `endCoreFn`: `PSTATE.BTYPE := BTypeNext` unless ERET, then `BTypeNext := 0`. -/
+@[expose] noncomputable def endBTf (r : Regs) : Regs :=
+  let eret := Sail.BitVec.castWidth (m := 20) (Sail.BitVec.extractLsb
+    (Register.__ThisInstr.get r) 31 12) == 0b11010110100111110000#20
+  let r2 := if !eret then { r with PSTATE := { r.PSTATE with BTYPE := r.BTypeNext } } else r
+  { r2 with BTypeNext := 0b00#2 }
+
+/-- Step 3 of `endCoreFn`: advance `_PC` by the instruction length unless a branch was taken. -/
+@[expose] noncomputable def endPCf (r : Regs) : Regs :=
+  if !(Register.__BranchTaken.get r) then
+    let pc := Sail.BitVec.extractLsb (BitVec.addInt r._PC
+      (fdiv_int (if Register.__ThisInstrEnc.get r == __InstrEnc.__T16 then 16 else 32) 8)) 63 0
+    { r with _PC := pc }
+  else r
+
+/-- Step 4 of `endCoreFn`: the IT advance. -/
+@[expose] noncomputable def endITf (r : Regs) : Regs :=
+  if Register.ShouldAdvanceIT.get r then itAdv r else r
+
 /-- `userEndCore` as a register function (`userEndCore_run'`). -/
 @[expose] noncomputable def endCoreFn (r : Regs) : Regs :=
   let r1 := Register.InGuardedPage.set false r
@@ -45,6 +67,9 @@ set_option maxHeartbeats 1000000
       { r3 with _PC := pc }
     else r3
   if Register.ShouldAdvanceIT.get r4 then itAdv r4 else r4
+
+/-- `endCoreFn` is the four steps in order. -/
+theorem endCoreFn_steps (r : Regs) : endCoreFn r = endITf (endPCf (endBTf (endIGPf r))) := rfl
 
 private theorem eret_run (u : State) : (AArch64_ExecutingERETInstr () : SailM Bool) u =
     .ok (Sail.BitVec.castWidth (m := 20) (Sail.BitVec.extractLsb
@@ -109,12 +134,36 @@ theorem endCore_frames : endFp.Frames endCoreFn := by
     PField.set, PField.get, Register.InGuardedPage, Regs.ref_Bool, LocAlg.regmap_set_set,
     LocAlg.regmap_set_self] <;> try rfl)
 
-theorem endRouting [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
-    StepInt.CycleEndRouting { s with regs := endCoreFn s.regs } ↔ StepInt.CycleEndRouting s := by
+private theorem rt_igp [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
+    StepInt.CycleEndRouting { s with regs := endIGPf s.regs } ↔ StepInt.CycleEndRouting s := by
   rw [cycleEndRouting_iff, cycleEndRouting_iff]
-  simp only [endCoreFn, itAdv]
+  exact Iff.rfl
+
+private theorem rt_bt [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
+    StepInt.CycleEndRouting { s with regs := endBTf s.regs } ↔ StepInt.CycleEndRouting s := by
+  rw [cycleEndRouting_iff, cycleEndRouting_iff]
+  simp only [endBTf]
+  split <;> exact Iff.rfl
+
+private theorem rt_pc [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
+    StepInt.CycleEndRouting { s with regs := endPCf s.regs } ↔ StepInt.CycleEndRouting s := by
+  rw [cycleEndRouting_iff, cycleEndRouting_iff]
+  simp only [endPCf]
+  split <;> exact Iff.rfl
+
+private theorem rt_it [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
+    StepInt.CycleEndRouting { s with regs := endITf s.regs } ↔ StepInt.CycleEndRouting s := by
+  rw [cycleEndRouting_iff, cycleEndRouting_iff]
+  simp only [endITf, itAdv]
   repeat' split
   all_goals exact Iff.rfl
+
+theorem endRouting [IsaWitness.ModelIface.Step.StepFacts] (s : State) :
+    StepInt.CycleEndRouting { s with regs := endCoreFn s.regs } ↔ StepInt.CycleEndRouting s := by
+  rw [endCoreFn_steps]
+  exact (rt_it { s with regs := endPCf (endBTf (endIGPf s.regs)) }).trans
+    ((rt_pc { s with regs := endBTf (endIGPf s.regs) }).trans
+      ((rt_bt { s with regs := endIGPf s.regs }).trans (rt_igp s)))
 
 theorem endSS (r : Regs) : (endCoreFn r).ShouldAdvanceSS = r.ShouldAdvanceSS := by
   simp only [endCoreFn, itAdv]
