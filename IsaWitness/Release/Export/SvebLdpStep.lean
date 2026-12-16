@@ -3,6 +3,7 @@ module
 public import IsaWitness.Release.Export.SvebLdp
 public import IsaWitness.Cycle.Interface.ProgramRun
 public import IsaWitness.Cycle.Export.L6Mid
+import IsaWitness.Release.Export.L6SveReached
 
 /-!
 # `Release.Export.SvebLdpStep`: an `.instr` cycle of `ldp` (Doug D1746; M1b B1b-1a)
@@ -154,7 +155,8 @@ theorem pairRegs_frame (Rt Rt2 : BitVec 5) (v : BitVec (IsaWitness.Forms.Impl.Ld
 
 /-- **One `ldp` step.** Under `ldp_instr`'s hypotheses, with the cycle starting at EL0, the read
 keeping the PC, `__BranchTaken` and the EL (`hframe`), and `__BranchTaken` clear after the prefix
-(`hbt`): the PC advances by 4, and `t` agrees with `pairRegs` of the post-read registers outside
+(`__BranchTaken` clear after the prefix: `SveV1.reachedPc`): the PC advances by 4, and `t` agrees
+with `pairRegs` of the post-read registers outside
 `endFp`. -/
 theorem ldp_step
     [IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -199,8 +201,6 @@ theorem ldp_step
     (hframe : ∀ v st t, P v st t → t.regs._PC = st.regs._PC ∧
       Register.__BranchTaken.get t.regs = Register.__BranchTaken.get st.regs ∧
       t.regs.PSTATE.EL = st.regs.PSTATE.EL)
-    (hbt : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      Register.__BranchTaken.get s0.regs = false)
     (endFp : Footprint)
     (hend : ∀ (sX sExec sMid : State) (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
       ExecForm real inv w sX sExec d cs → (∃ sF drawn, ReachExec s sF sX drawn w) →
@@ -232,8 +232,9 @@ theorem ldp_step
   rw [h3]
   have hb : Register.__BranchTaken.get
       (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex sExec.regs) = false := by
-    rw [← hbt sExec hreach]
-    rfl
+    obtain ⟨_, _, r⟩ := hreach
+    exact (IsaWitness.Std.SveV1.reachedPc ⟨H.ready, H.hacc, H.tr, H.noResidual, H.noStep,
+      H.hnoReset, H.hnoIllegal, H.syncCfg, H.nonSecure, H.hdataBacked⟩ r).2
   rw [hb, ← hpc]
   rfl
 

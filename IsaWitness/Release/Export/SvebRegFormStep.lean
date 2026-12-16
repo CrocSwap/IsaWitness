@@ -3,6 +3,7 @@ module
 public import IsaWitness.Release.Export.SvebRegForm
 public import IsaWitness.Cycle.Interface.ProgramRun
 public import IsaWitness.Cycle.Export.L6Mid
+import IsaWitness.Release.Export.L6SveReached
 
 /-!
 # `Release.Export.SvebRegFormStep`: an `.instr` cycle of a register form (Doug D1746; M1b B1a)
@@ -92,7 +93,7 @@ theorem regForm_instr
       cases herr
 
 /-- **One register-form step.** Under `regForm_instr`'s hypotheses, with the cycle starting at
-EL0, `__BranchTaken` clear after the cycle prefix (`hbt`), and `Wr` keeping the PC, `__BranchTaken`
+EL0, and `Wr` keeping the PC, `__BranchTaken`
 and the EL: the PC advances by 4, and `t` agrees with `Wr (SEE.set see sExec.regs)` outside
 `endFp`, where `sExec` has the start state's user registers. -/
 theorem regForm_step
@@ -124,8 +125,6 @@ theorem regForm_step
     (hprog : ∀ c ∈ D.cases, RegShape see ks sites Wr fp (c.prog real x))
     (hbti : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
       ∀ s' : State, s'.regs = Register.SEE.set see s0.regs → btiFault s' = false)
-    (hbt : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      Register.__BranchTaken.get s0.regs = false)
     (hW : ∀ r : Regs, (Wr r)._PC = r._PC ∧
       Register.__BranchTaken.get (Wr r) = Register.__BranchTaken.get r ∧
       (Wr r).PSTATE.EL = r.PSTATE.EL)
@@ -154,8 +153,9 @@ theorem regForm_step
   rw [hm, hWbt, hWpc] at h3
   rw [h3]
   have hb : Register.__BranchTaken.get (Register.SEE.set see sExec.regs) = false := by
-    rw [← hbt sExec hreach]
-    rfl
+    obtain ⟨_, _, r⟩ := hreach
+    exact (IsaWitness.Std.SveV1.reachedPc ⟨H.ready, H.hacc, H.tr, H.noResidual, H.noStep,
+      H.hnoReset, H.hnoIllegal, H.syncCfg, H.nonSecure, H.hdataBacked⟩ r).2
   rw [hb, ← hpc]
   rfl
 

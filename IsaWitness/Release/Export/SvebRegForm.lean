@@ -165,6 +165,45 @@ theorem regForm_case_run {real : Type} [SailReal real] {inv : InventoryWitnesses
       exact ⟨t, by rw [hp]; exact ht, et⟩
     · cases hd
 
+/-- The program shape of a BTI-split form's case at fields `x`, for any program `P0`: the decode
+prefix, the optional branch-target check, then `P0`. -/
+def BtiShape (see : Int) (ks : List Nat) (P0 : Prog) (p : Prog) : Prop :=
+  ∃ bti : Bool, p = decodePrefix see ks (if bti then .test btiFault
+    (.call (fun s => .exc (.branchTargetException (pcBits s))) fun _ => P0) P0 else P0)
+
+/-- Every case of a BTI-split form whose program at `x` is `P0` has `BtiShape … P0`. -/
+theorem btiCases_shapeG {F : Type} (E : IsaWitness.Forms.Impl.BtiStep.ExecSpec F) (see : Int)
+    (ks : List Nat) (x : F) (P0 : Prog) (he : E.prog x = P0) (real : Type) [SailReal real] :
+    ∀ c ∈ IsaWitness.Forms.Impl.BtiStep.cases E see ks, BtiShape see ks P0 (c.prog real x) := by
+  intro c hc
+  rcases List.mem_cons.1 hc with rfl | hc1
+  · refine ⟨false, ?_⟩
+    simp [IsaWitness.Forms.Impl.BtiStep.caseOff, he, IsaWitness.Forms.Impl.BtiStep.decodePrefix,
+      decodePrefix, IsaWitness.Forms.Impl.BtiStep.bumps, bumps,
+      IsaWitness.Forms.Impl.BtiStep.seeFootprint, seeFootprint]
+  rcases List.mem_cons.1 hc1 with rfl | hc2
+  · refine ⟨true, ?_⟩
+    simp [IsaWitness.Forms.Impl.BtiStep.caseOn, he, IsaWitness.Forms.Impl.BtiStep.decodePrefix,
+      decodePrefix, IsaWitness.Forms.Impl.BtiStep.bumps, bumps,
+      IsaWitness.Forms.Impl.BtiStep.seeFootprint, seeFootprint]
+  · cases hc2
+
+/-- A `BtiShape` program runs as `P0` from the post-prefix state, given the check is off there. -/
+theorem btiShape_run (see : Int) (ks : List Nat) (P0 p : Prog) (hp : BtiShape see ks P0 p)
+    (s : State)
+    (hbti : ∀ s' : State, s'.regs = Register.SEE.set see s.regs → btiFault s' = false) :
+    ∃ s', p.run s = P0.run s' ∧ s'.regs = Register.SEE.set see s.regs ∧ s'.mem = s.mem := by
+  obtain ⟨bti, rfl⟩ := hp
+  obtain ⟨s', h, e, m⟩ := decodePrefix_run see ks _ s
+  refine ⟨s', ?_, e, m⟩
+  rw [h]
+  cases bti
+  · rfl
+  · have hf := hbti s' e
+    conv => lhs; unfold Prog.run
+    simp only [bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, hf,
+      Bool.false_eq_true, ↓reduceIte]
+
 /-- Every case of a BTI-split form (`Forms.Impl.BtiStep.cases`) whose program at `x` is
 `regProg sites Wr fp` has the register shape. -/
 theorem btiCases_shape {F : Type} (E : IsaWitness.Forms.Impl.BtiStep.ExecSpec F) (see : Int)
