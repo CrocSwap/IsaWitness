@@ -10,8 +10,7 @@ Proves two pure translation-table facts for the `MemReadPair` discharge:
 1. `applyUpdate_get?_agree`: identical hardware leaf updates (`applyUpdate ee _ u`) preserve
    low-equivalence on `pubMem`.
 2. `tablesPublic_applyUpdate`: any hardware AF/DBM leaf update `alt.update` produced by
-   `translate c₀ (memOf s) acc₀ va₀` preserves `TablesPublic pubMem` (unconditional given uniform
-   walk endianness `hee`: all
+   `translate c₀ (memOf s) acc₀ va₀` preserves `TablesPublic pubMem` unconditionally (provided all
    EL0 `cfgAt s va` share the walk endianness `c₀.ee`), because `leafUpdate` modifies only bits
    7 (AP[2]/DBM) and 10 (AF) of an 8-byte-aligned descriptor, leaving bits 0, 1, and `nextTable`
    (bits ≥ 12) untouched, so every walk reads the exact same descriptor addresses.
@@ -389,8 +388,7 @@ theorem cfgAt_with_mem (s : State) (m' : Std.ExtHashMap Nat (BitVec 8)) (va : Bi
       s.regs l (List.mem_singleton_self l))
 
 /-- Hardware AF/DBM leaf updates preserve the descriptor addresses read by every EL0 walk,
-and therefore preserve `TablesPublic pubMem` (unconditional given uniform walk endianness `hee`:
-all EL0 walks in `s` share
+and therefore preserve `TablesPublic pubMem` unconditionally (assuming all EL0 walks in `s` share
 the walk endianness `c₀.ee`). -/
 theorem tablesPublic_applyUpdate {pubMem : Nat → Prop} {s : State} {va₀ : BitVec 64} {c₀ : Cfg}
     {acc₀ : Access} {alt : Alt} (halt : alt ∈ (translate c₀ (memOf s) acc₀ va₀).alts)
