@@ -107,3 +107,16 @@ theorem ct0V_chain [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
   exact stepPair_userCycle (hsee i hi) (stepPair_instrCycle htop)
 
 end IsaWitness.Release.TwoRun
+
+namespace IsaWitness.Release.TwoRun
+open Sail ArmFull IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Cycle
+
+/-- (CT0 O4a, ct-m3 tail) Introduction of `LockstepV` from its unfolded statement, for modules
+that prove it from the cycle pairing (`CT0VL`). -/
+theorem lockstepV_intro {real : Type} [SailReal real] {inv : InventoryWitnesses}
+    {L : Nat → SLab} {N : Nat}
+    (h : ∀ i, i < N → ∀ s s' t, SLow (L i) s s' → UserCycle real inv s t →
+      ∃ t', UserCycle real inv s' t') :
+    LockstepV real inv L N := h
+
+end IsaWitness.Release.TwoRun
