@@ -8,7 +8,7 @@ public import IsaWitness.Release.TwoRun.MemReadPProof
 `memReadP_spairAtE_dischargedY`: `MemReadPProof.memReadP_spairAtE_discharged` with the state
 invariant `LoadTableInv r₀ pubMem ∧ Y`, for any `Y` kept by states with the same registers and
 memory (`hYeq`) and by a translation walk's leaf update (`hYup`, the hardware access-flag write of
-an alternative of the walk at a configured VA). These are the two facts `LoadTableInv` has
+an alternative of a read walk at a configured VA). These are the two facts `LoadTableInv` has
 (`loadTableInv_of_regs_mem_eq`, `loadTableInv_applyUpdate`). A normal read outcome keeps the
 registers and applies the walk's update (one alternative, or two for the half-width split), so
 `Y` holds after it. The proof is `memReadP_spairAtE_discharged`'s, with `Y` carried at each output
@@ -58,7 +58,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
     {inv : Regs → Prop} {Y : State → Prop}
     (hYeq : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → Y s → Y t)
     (hYup : ∀ (s : State) (va : BitVec 64) (c : Cfg) (acc : Access) (alt : Alt),
-      LoadTableInv r₀ pubMem s → Y s → cfgAt s va = some c →
+      LoadTableInv r₀ pubMem s → Y s → cfgAt s va = some c → acc.write = false →
       alt ∈ (translate c (memOf s) acc va).alts →
       Y { s with mem := applyUpdate c.ee s.mem alt.update })
     (hctl : ∀ l ∈ ArchFacts.translationControlLocs, l ∈ pub)
@@ -134,7 +134,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
           (s := { s₁ with mem := applyUpdate c₁.ee s₁.mem alt.update }) hr₁ htm₁
           (loadTableInv_applyUpdate I₁.cfg halt hs.2.1.1),
           hYeq { s₁ with mem := applyUpdate c₁.ee s₁.mem alt.update } t₁ hr₁ htm₁
-            (hYup _ _ _ _ _ hs.2.1.1 hs.2.1.2 I₁.cfg halt)⟩
+            (hYup _ _ _ _ _ hs.2.1.1 hs.2.1.2 I₁.cfg hA.write halt)⟩
       · have halt₂ : alt ∈ (translate c₁ (memOf s₂)
             (accessOf (Mem.accGPR0 .MemOp_LOAD false false tag D r) true) va).alts := by
           rw [htrMemEq]; exact halt
@@ -142,7 +142,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
           (s := { s₂ with mem := applyUpdate c₁.ee s₂.mem alt.update }) hr₂ htm₂
           (loadTableInv_applyUpdate I₂.cfg halt₂ hs.2.2.1),
           hYeq { s₂ with mem := applyUpdate c₁.ee s₂.mem alt.update } t₂ hr₂ htm₂
-            (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg halt₂)⟩
+            (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg hA.write halt₂)⟩
     · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
@@ -267,10 +267,10 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
           (Sail.BitVec.addInt va (n / 2 : Nat))).alts := by
         rw [htrMemEq₂]; exact halt₂
       have hlt₂'' := loadTableInv_applyUpdate J₂.cfg halt₂₂ hlt₂'
-      have hY₁'' := hYup _ _ _ _ _ hlt₁' (hYup _ _ _ _ _ hs.2.1.1 hs.2.1.2 I₁.cfg halt₁)
-        J₁.cfg halt₂
-      have hY₂'' := hYup _ _ _ _ _ hlt₂' (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg halt₁₂)
-        J₂.cfg halt₂₂
+      have hY₁'' := hYup _ _ _ _ _ hlt₁' (hYup _ _ _ _ _ hs.2.1.1 hs.2.1.2 I₁.cfg hA.write halt₁)
+        J₁.cfg hA.write halt₂
+      have hY₂'' := hYup _ _ _ _ _ hlt₂' (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg hA.write halt₁₂)
+        J₂.cfg hA.write halt₂₂
       refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩,
         ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
           fun pa hp => by rw [htm₁, htm₂]; exact hmem₁₂ pa hp,
@@ -292,5 +292,34 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
       refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
         hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
+
+/-- With hardware access-flag update off (`c.ha = false`), a read walk's alternatives write no
+leaf: every `update` is `none` (`leafUpdate a d false false = none`). -/
+theorem translate_read_update_none {c : Cfg} {m : PhysMem} {acc : Access} {va : BitVec 64}
+    {alt : Alt} (hha : c.ha = false) (hw : acc.write = false)
+    (h : alt ∈ (translate c m acc va).alts) : alt.update = none := by
+  unfold translate at h
+  repeat' split at h
+  all_goals (try simp [hha, hw, leafUpdate] at h)
+  all_goals (try (repeat' split at h))
+  all_goals (try simp only [List.mem_cons, List.not_mem_nil, or_false] at h)
+  all_goals (try (rcases h with h | h))
+  all_goals (try subst h)
+  all_goals simp_all
+
+/-- HA off at every configured VA of `s` (a register-only fact). -/
+@[expose] def HaOff (s : State) : Prop := ∀ va c, cfgAt s va = some c → c.ha = false
+
+/-- `hYup` for `Y` with `HaOff`: a read walk with HA off leaves memory unchanged. -/
+theorem hYup_of_haOff {r₀ : Regs} {pubMem : Nat → Prop} {Y : State → Prop}
+    (hYeq : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → Y s → Y t)
+    (hha : ∀ s, Y s → HaOff s) :
+    ∀ (s : State) (va : BitVec 64) (c : Cfg) (acc : Access) (alt : Alt),
+      LoadTableInv r₀ pubMem s → Y s → cfgAt s va = some c → acc.write = false →
+      alt ∈ (translate c (memOf s) acc va).alts →
+      Y { s with mem := applyUpdate c.ee s.mem alt.update } := by
+  intro s va c acc alt _ hY hc hw halt
+  rw [translate_read_update_none (hha s hY va c hc) hw halt]
+  exact hYeq s _ rfl rfl hY
 
 end IsaWitness.Release.TwoRun

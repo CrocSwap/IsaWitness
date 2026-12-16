@@ -134,7 +134,7 @@ theorem ldp_decodeExecute_spairY
     (hYeq : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → Y s → Y t)
     (hYup : ∀ (s : State) (va : BitVec 64) (c : Translate.Cfg) (acc : Translate.Access)
       (alt : Translate.Alt), LoadTableInv r₀ pubMem s → Y s → Translate.cfgAt s va = some c →
-      alt ∈ (Translate.translate c (Translate.memOf s) acc va).alts →
+      acc.write = false → alt ∈ (Translate.translate c (Translate.memOf s) acc va).alts →
       Y { s with mem := Translate.applyUpdate c.ee s.mem alt.update })
     (hYsee : ∀ s, Y s →
       Y { s with regs := Register.SEE.set Impl.Forms.LoadStore.LdpOffset.form.seeIndex s.regs })
