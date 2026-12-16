@@ -8,12 +8,15 @@ public import IsaWitness.Std.MemModel.Exec
 
 A run's logged memory accesses that an access classifier (`AccCls`) maps to explicit accesses
 become byte events (`BAcc`): one per byte, so a read whose bytes come from several writes reads
-each byte from one write (`rf` is functional), and `sm` groups the bytes of one access (its
-single-copy-atomic class). `toExec bs m0` is the candidate execution: `po` is log order, `co` is
-the initial write then log order per byte, and a read byte reads from the latest earlier write to
-its byte, else from the initial write, whose value is `m0` (`evVal_read`: the read value is the
-replay of the earlier byte writes). `rmw = lxsx ∪ amo`: `lxsx` pairs an exclusive read byte with
-the next exclusive write byte to it, `amo` the read and write bytes of one atomic instruction.
+each byte from one write (`rf` is functional). `sm` is the identity on byte events: each byte is
+its own single-copy-atomic unit. (Grouping the bytes of an access in `sm` is incompatible with
+`SinglePEExec`, whose `po_total_m` and `sm_comp_ord` force `sm` to be trivial on memory events;
+agreed with launch-1. The access is kept in `BAcc.acc`.) `toExec bs m0` is the candidate
+execution: `po` is log order, `co` is the initial write then log order per byte, and a read byte
+reads from the latest earlier write to its byte, else from the initial write, whose value is `m0`
+(`evVal_read`: the read value is the replay of the earlier byte writes). `rmw = lxsx ∪ amo`:
+`lxsx` pairs an exclusive read byte with the next exclusive write byte to it, `amo` the read and
+write bytes of one atomic instruction.
 
 `armCls` is the classifier of the Arm model: `AK_explicit` accesses, and the `AK_arch` accesses
 with a memory effect of the instruction (ASIMD, SVE, SME, DC ZVA, GCS). Excluded: instruction
@@ -23,7 +26,10 @@ no value (tag-only) has no memory effect (as in `MemReify.applyEvent`) and is no
 
 Scope (reviewer-2 MED-B3b): barriers, register events and dependencies (`iico*`) are not events,
 so `toExec` serves the single-thread internal axioms (O-B3a/b/c, `SinglePE`) only, not the
-multi-thread ordering axioms. Chip-agnostic (D1629): the variant `v` is only a parameter, and
+multi-thread ordering axioms. Open items for the multi-thread step: single-copy atomicity of a
+multi-byte access (`sm`), and the acquire-PC/release strength of FEAT_LRCPC3 `LDAP1`/`STL1`, which
+the model logs as `AK_arch (SAcc_ASIMD _)` without strength, so `armCls` gives it a plain normal
+kind (reviewer-2 MED-B3f). Chip-agnostic (D1629): the variant `v` is only a parameter, and
 the classifier is a parameter of the generic part.
 -/
 
@@ -191,7 +197,7 @@ def toExec (m0 : Addr → BitVec 8) : CandidateExec (BEv bs) where
   rmw := rUnion lxsxB rmwB
   amo := rmwB
   lxsx := lxsxB
-  sm := fun a b => ∃ i j : Fin bs.length, a = .inl i ∧ b = .inl j ∧ bs[i].acc = bs[j].acc
+  sm := fun a b => ∃ i : Fin bs.length, a = .inl i ∧ b = .inl i
   iicoData := rEmpty
   iicoCtrl := rEmpty
   iicoOrder := rEmpty
