@@ -1,0 +1,42 @@
+# Lane CO: O-StxrFail, scoped form (Doug go 20261216T214519)
+
+New file (the landed `CONCURRENCY-C1-C3.md` is owned by launch-1). It updates open item 1 of that
+note and item O1 of `CONCURRENCY-C3-RUNS.md`.
+
+**Proved:** `Release/Export/MemModelStxrFailScoped.stxrFailPathNoExplicitWriteCT :
+StxrFailPathNoExplicitWriteCT` (axioms std3).
+- The definition has the same 13 components as `Bridge.StxrFailPathNoExplicitWrite`, except the
+  monitor check.
+- The monitor check (`AArch64_ExclusiveMonitorsPass`) is covered for `.ok` runs from CT-scope states:
+  EL20 regime, no RME, debug off (MDE = HDE = 0), AArch64 EL0, backed data memory, `.ok`
+  translation, model TLB off, width 1..16, footprint invariant `ExecInvW`/`WriteFpOK`.
+- The model facts classes (`StepFacts`, ...) are instance arguments, as in the CT theorems.
+
+| Piece | Module | What |
+|---|---|---|
+| walk closure | ModelIface/Step/Leak/Internal/L6WalkX/{Facts,Stages,Translate,Address} | copy of the CT lane's `L6WalkV3`, with event predicate `WalkEventX` = `WalkEventV3` and not an SME/DCZero/GCS write; gives `translateAddress_walkEventX` |
+| address check | ModelIface/Step/Export/StxrFailWalkX | `walkEventsXOfRegs`, `monitorAddress_walkX` |
+| monitor check | Release/Export/MemModelStxrFailScoped | `explicitWrite_cases`, `exclusivePass_noArchExtra`, `exclusivePass_noExplicitWrite` (with the CT lane's `exclusivePass_noSve_ready`) |
+| rest of the path | ModelIface/Step/Leak/Internal/StxrFail/Frames | event frames (`Preserves eventsObs`, every result) for X_read, X_set, SP_read, CheckSPAlignment, CreateAccDescExLDST, BigEndian, SPESetDataVirtualAddress, assert |
+
+**Still OPEN:** the unconditional `StxrFailPathNoExplicitWrite` (route (b): a generator run over the
+cone), and monitor-check runs ending in `.error`. An abort inside the check is an exception exit,
+not a failed STXR.
+
+**Monitor model (burn-5 r6, reviewer-3):**
+- `IsExclusiveLocal`/`IsExclusiveGlobal` are `undefined_bool_at` oracles, and
+  `ClearExclusiveByAddress` is a `Unit` stub. So Sail admits a failed STXR with the monitor set,
+  and also a successful STXR after another thread's write: it is permissive both ways.
+- LL/SC atomicity therefore comes ONLY from the C2 premise (the cat `atomic` axiom in
+  `ConformsRunMTX`/`ConformsRunMTBarSail`), never from Sail. No lane statement assumes that a store
+  clears a monitor.
+- Erratum for the landed `MemModelLLSCWitness` module doc: step 1's description "(clears thread 0's
+  monitor)" is narrative only. The STXR's failure at step 2 is given by its log, and no proof uses
+  monitor clearing.
+
+**Descriptor writes of a failed STXR (burn-5 r6):**
+- The monitor check's translation may log `AK_ttw` AF/DBM descriptor writes (Arm: IMPLEMENTATION
+  DEFINED). These are not cat events (`armCls` gives `none`).
+- Like every logged write, they are replayed by `MemReify.applyEvent`/`replayWrites`.
+  `memFlagsOnlyAt_applyEvent` preserves the side-flags relation across them, so
+  `SideFlagsOnly`/`SideAt` accounts for them. Nothing in that path is STXR-specific.
