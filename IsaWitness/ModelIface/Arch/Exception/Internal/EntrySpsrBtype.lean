@@ -5,19 +5,20 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 
 /-!
-# `Release.Export.EntrySpsrBtype`: the SPSR an exception entry from EL0 saves carries BTYPE
+# `Arch.Exception.Internal.EntrySpsrBtype`: the SPSR an exception entry from EL0 saves carries BTYPE
 
 Thin interface for CertiFFI (boss, thin-interface rework): moved verbatim from phasec
 `Generic/Card/LessThanBit/ResumeUser.lean` (tworun P1, `psr_btype`, `entrySpsr_btype`), plus the
-combined `entrySpsr_btype_zero` that `hRes_user` cites: from an AArch64 state with
-`PSTATE.BTYPE = 0`, the SPSR saved by the entry has bits 11:10 zero, so ERET restores BTYPE = 0.
+combined `entrySpsr_btype_zero` (exported by `Arch.Export.EntrySpsrBtype`): from an AArch64
+state with `PSTATE.BTYPE = 0`, the SPSR saved by the entry has bits 11:10 zero, so ERET
+restores BTYPE = 0.
 -/
 
 @[expose] public section
 set_option autoImplicit false
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception
-namespace IsaWitness.Release.Export.EntrySpsrBtype
+namespace IsaWitness.ModelIface.Arch.EntrySpsrBtype
 
 private theorem sail_ite_apply' {α : Type} (c : Prop) [Decidable c] (a b : SailM α) (s : State) :
     (if c then a else b) s = if c then a s else b s := by
@@ -106,7 +107,8 @@ theorem entrySpsr_btype (q : EntryQ) (rec : ExceptionRecord) (d : EntryDraws)
     · rw [btField_update _ _ _ _ (by decide)]; exact h
     · exact h
 
-/-- **Combined.** From an AArch64 state (EL0 width, AArch64 EL0 implemented) with `PSTATE.BTYPE = 0`,
+/-- **Combined.** From an AArch64 state (EL0 width, AArch64 EL0 implemented) with
+`PSTATE.BTYPE = 0`,
 the SPSR an exception entry saves from the PSR it read has BTYPE (bits 11:10) zero. -/
 theorem entrySpsr_btype_zero [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts] (s : State)
@@ -118,4 +120,4 @@ theorem entrySpsr_btype_zero [IsaWitness.ModelIface.ModelFacts.ForArch]
   rw [psr_btype s hRW h64 q.psr hp, hbt]
   split <;> rfl
 
-end IsaWitness.Release.Export.EntrySpsrBtype
+end IsaWitness.ModelIface.Arch.EntrySpsrBtype
