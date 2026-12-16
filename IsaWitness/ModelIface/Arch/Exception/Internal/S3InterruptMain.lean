@@ -1034,3 +1034,142 @@ public theorem takePendingVector81 (s : IsaWitness.Std.State)
 
 end IsaWitness.ModelIface.Arch.S3Interrupt
 end
+
+/-! ### Route-quiet poll keeps HCR_EL2 (surge E1', boss 10:58Z, D1486 append)
+
+Under the routing half of QuietPend (`TGE = 1 ∨ AMO = IMO = FMO = 0`) no virtual interrupt arm is
+selectable (each needs `TGE = 0` and its route bit set), so a taken poll is a physical entry, whose
+receipt footprint omits HCR_EL2. -/
+
+@[expose] public noncomputable section
+variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [hAH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
+variable [hTF : IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+variable [hIH : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts]
+variable [hIR : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts]
+variable [hEO : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
+variable [hEC : IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts]
+variable [hDC : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+variable [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
+include hMF
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions ArmFull.Register
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Exception
+open IsaWitness.Std.Exception.Drive IsaWitness.Std.Exception.Iesb
+open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+
+namespace IsaWitness.ModelIface.Arch.S3Interrupt
+
+omit hMF in
+private theorem copy_bank64_ne_rq (l : Loc) (k : Bank_BitVec_64) (hne : l ≠ .bBitVec_64 k)
+    (src dst : Regs) :
+    (l.copy src dst).bank_BitVec_64 k = dst.bank_BitVec_64 k := by
+  cases l with
+  | bBitVec_64 j =>
+    have hjk : j ≠ k := fun h => hne (congrArg Loc.bBitVec_64 h)
+    simp [Loc.copy, hjk.symm]
+  | field f => cases f <;> rfl
+  | pstate p => cases p <;> rfl
+  | _ => rfl
+
+omit hMF in
+private theorem restore_bank64_not_mem_rq (fp : Footprint) (k : Bank_BitVec_64)
+    (hnot : Loc.bBitVec_64 k ∉ fp) (src dst : Regs) :
+    (fp.restore src dst).bank_BitVec_64 k = dst.bank_BitVec_64 k := by
+  induction fp generalizing dst with
+  | nil => rfl
+  | cons l ls ih =>
+    have hne : l ≠ .bBitVec_64 k := fun h => hnot (by rw [h]; exact List.mem_cons_self ..)
+    have hnot' : Loc.bBitVec_64 k ∉ ls := fun h => hnot (List.mem_cons_of_mem l h)
+    change (Footprint.restore ls src (l.copy src dst)).bank_BitVec_64 k = dst.bank_BitVec_64 k
+    rw [ih hnot' (l.copy src dst), copy_bank64_ne_rq l k hne src dst]
+
+private theorem hcr_of_receipt_rq {el : BitVec 2} {rec : ExceptionRecord} {ret : BitVec 64}
+    {off : Int} {s e t : State} (hel : el ≠ 0#2) (hsame : Drive.Same s e)
+    (hRec : Iesb.Receipt Iesb.entrySub el rec ret off e t) :
+    Register.HCR_EL2.get t.regs = Register.HCR_EL2.get s.regs := by
+  obtain ⟨-, -, -, -, -, -, -, -, hres, -, -⟩ := hRec
+  have hk : Loc.bBitVec_64 .HCR_EL2 ∉
+      entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe) := by
+    rcases el_cases' el hel with rfl | rfl | rfl <;> decide
+  have h1 := restore_bank64_not_mem_rq _ .HCR_EL2 hk e.regs t.regs
+  rw [hres] at h1
+  show t.regs.bank_BitVec_64 .HCR_EL2 = s.regs.bank_BitVec_64 .HCR_EL2
+  rw [← h1]
+  simp only [hsame.1]
+
+/-- **Route-quiet taken poll keeps HCR_EL2.** Under `TGE = 1 ∨ AMO = IMO = FMO = 0` at an EL0
+user state, a poll that takes an interrupt leaves `HCR_EL2` unchanged (the virtual SError clear of
+`HCR_EL2.VSE` is the only HCR write, and its arm is not selectable). -/
+public theorem takePending_hcr_of_route (s : IsaWitness.Std.State) (req : InterruptReq)
+    (user0 : Debug.UserCtx s) (off0 : Debug.Off s)
+    (entryConfig : EntryLivenessConfig s.regs)
+    (noNmi : featureAt s.regs .FEAT_NMI = false)
+    (noTme : featureAt s.regs .FEAT_TME = false)
+    (hEdscr : (Register._EDSCR.get s.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6)))
+    (hroute : _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) = 1#1 ∨
+      (_get_HCR_EL2_Type_AMO (Register.HCR_EL2.get s.regs) = 0#1 ∧
+        _get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) = 0#1 ∧
+        _get_HCR_EL2_Type_FMO (Register.HCR_EL2.get s.regs) = 0#1))
+    {t : IsaWitness.Std.State}
+    (hr : TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t) :
+    Register.HCR_EL2.get t.regs = Register.HCR_EL2.get s.regs := by
+  have noRme : featureAt s.regs .FEAT_RME = false := entryConfig.2.2.2.2.1
+  obtain ⟨action, before, arm, same, result⟩ :=
+    guardedInterruptHook s req user0 noNmi noTme
+  have user := userCtx_congr' user0 same.1
+  have halted : haltedAt before.regs = false := same.1 ▸ haltedAt_of_off' off0
+  have ns : featureAt before.regs .FEAT_RME = false := same.1 ▸ noRme
+  have tme : featureAt before.regs .FEAT_TME = false := same.1 ▸ noTme
+  have beforeCfg : EntryLivenessConfig before.regs := same.1 ▸ entryConfig
+  have beforeQuiet := catchQuiet_of_off' s before off0 same
+  have plainCtx {entry : State} {el : BitVec 2} (frame : Drive.Same before entry)
+      (target : InterruptTarget entry el) : Iesb.EntryCtx el entry := by
+    rcases target with ⟨higher, available, enabled⟩
+    exact exceptionEntry_ctx_of_available' entry entry (same_refl' entry)
+      (userCtx_congr' user frame.1) (frame.1 ▸ halted) (frame.1 ▸ ns) (frame.1 ▸ tme)
+      el higher available enabled
+  have plainQuiet {entry : State} (frame : Drive.Same before entry) : CatchQuiet entry := by
+    unfold CatchQuiet at *; simpa only [frame.1] using beforeQuiet
+  cases arm with
+  | quiet =>
+    rw [result] at hr; cases hr
+  | physicalIrq =>
+    obtain ⟨entry, el, rec, -, frame, target, route⟩ :=
+      physicalIRQCut before user.el0 user.noAArch32Above.2.2
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    obtain ⟨t', hTaken, -, hRec, -⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_IRQ false el rec 0x80 (.inl rfl)
+        beforeCfg user.el0 same result route (plainCtx frame target) (plainQuiet frame)
+        (by rw [hSameE.1]; exact hEdscr)
+    rw [hTaken] at hr; cases hr
+    exact hcr_of_receipt_rq target.1 hSameE hRec
+  | physicalFiq =>
+    obtain ⟨entry, el, rec, -, frame, target, route⟩ :=
+      physicalFIQCut before user.el0 user.noAArch32Above.2.2
+    have hSameE : Drive.Same s entry := same_trans' same frame
+    obtain ⟨t', hTaken, -, hRec, -⟩ :=
+      selectedInterrupt_receipt s before entry req .Exception_FIQ false el rec 0x100
+        (.inr (.inl rfl))
+        beforeCfg user.el0 same result route (plainCtx frame target) (plainQuiet frame)
+        (by rw [hSameE.1]; exact hEdscr)
+    rw [hTaken] at hr; cases hr
+    exact hcr_of_receipt_rq target.1 hSameE hRec
+  | virtualIrq enabled =>
+    exfalso
+    rcases hroute with h | ⟨-, h, -⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+  | virtualFiq enabled =>
+    exfalso
+    rcases hroute with h | ⟨-, -, h⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+  | virtualSError enabled =>
+    exfalso
+    rcases hroute with h | ⟨h, -, -⟩
+    · rw [enabled.2.1] at h; exact absurd h (by decide)
+    · rw [enabled.2.2] at h; exact absurd h (by decide)
+
+end IsaWitness.ModelIface.Arch.S3Interrupt
+end
