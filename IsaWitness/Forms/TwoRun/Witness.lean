@@ -128,6 +128,34 @@ theorem quietOk_branchProg (target : BitVec 64) (kind : Model.BranchType) (condi
 theorem quietOk_B (x : BitVec 26) : QuietOk I (Forms.Branch.B.exec.prog x) :=
   .peek fun _ => quietOk_branchProg hI _ _ _
 
+theorem quietOk_notTaken : QuietOk I Forms.Branch.Cond.notTaken :=
+  .testF (fun s h => by simp [(hI _ h).1.2.1]) .done
+
+theorem quietOk_BCond (x : Forms.Branch.BCond.Fields) :
+    QuietOk I (Forms.Branch.BCond.exec.prog x) :=
+  .bump (.test (.peek fun _ => quietOk_branchProg hI _ _ _) (quietOk_notTaken hI))
+
+theorem quietOk_Compare (z : Bool) (sf : BitVec 1) (rt : BitVec 5) (imm : BitVec 19) :
+    QuietOk I (Forms.Branch.Compare.program z sf rt imm) :=
+  .test (.peek fun _ => quietOk_branchProg hI _ _ _) (quietOk_notTaken hI)
+
+theorem quietOk_BitTest (v b5 : BitVec 1) (b40 rt : BitVec 5) (imm : BitVec 14) :
+    QuietOk I (Forms.Branch.BitTest.program v b5 b40 rt imm) :=
+  .test (.peek fun _ => quietOk_branchProg hI _ _ _) (quietOk_notTaken hI)
+
+theorem quietOk_BL (x : BitVec 26) : QuietOk I (Forms.Branch.BL.exec.prog x) :=
+  .skip (.testF (fun _ h => gcsPushAt_off (hI _ h).2)
+    (.peek fun _ => .setRegs (.peek fun _ => quietOk_branchProg hI _ _ _)))
+
+theorem quietOk_RET (x : Forms.Branch.RET.Fields) : QuietOk I (Forms.Branch.RET.exec.prog x) :=
+  .bump (.peek fun _ => .skip (.testF (fun _ h => gcsPushAt_off (hI _ h).2)
+    (.setRegs (quietOk_branchProg hI _ _ _))))
+
+omit hI in
+theorem quietOk_addSubImm (S op : Bool) (x : Forms.AddSubImm.Fields) :
+    QuietOk I (Forms.AddSubImm.execProg S op x) :=
+  .bump (.bump (.bump (.setRegs .done)))
+
 omit hI in
 theorem quietOk_bumps (ks : List Nat) {p : Prog} (hp : QuietOk I p) :
     QuietOk I (Impl.BtiStep.bumps ks p) := by
