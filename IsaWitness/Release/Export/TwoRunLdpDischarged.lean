@@ -13,6 +13,8 @@ normal-return and translation-fault outcomes) for the model's decoder on `Forms.
 `inQuantity16 va n = false` 2x half-width split reads such as `LDP` at `x0 + 8` / `x0 + 24` in
 `Secp256k1.Words.lessThanBit`), with the open `MemReadPair` obligation **DISCHARGED** via
 `Release.TwoRun.memReadP_spairAtE_discharged` and `Release.TwoRun.tablesPublic_applyUpdate`.
+Fault-branch `SLow` gap (WS4 MED-1 / O6): `FaultSLowPair` (re-exported below) names the explicit
+`OPEN` obligation needed only for Phase C CT joins past a resolved Data Abort.
 -/
 
 public section
@@ -22,7 +24,7 @@ open IsaWitness.Forms IsaWitness.Forms.TwoRun IsaWitness.Release.TwoRun
 open IsaWitness.Release.FormsStep.LoadStorePair
 set_option autoImplicit false
 
-export IsaWitness.Release.TwoRun (PairAlignedInScopeAt memReadP_spairAtE_discharged)
+export IsaWitness.Release.TwoRun (PairAlignedInScopeAt memReadP_spairAtE_discharged FaultSLowPair)
 
 /-- `LdpOffset` (`LDP` 32/64-bit signed offset): discharged `TwoRunStepFullP` dropping both
 `xFp x.Rt` and `xFp x.Rt2` from `pub`, without `MemReadPair`. -/

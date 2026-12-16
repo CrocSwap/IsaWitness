@@ -5,6 +5,7 @@ public import IsaWitness.Release.TwoRun.CycleFrame
 public import IsaWitness.Release.TwoRun.CycleMid
 public import IsaWitness.Release.TwoRun.CyclePub
 public import IsaWitness.Release.TwoRun.CycleChoice
+public import IsaWitness.Release.TwoRun.CycleBaseline
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -38,7 +39,12 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   QuietChoicePair quiet_spair userMid_spair cyclePub cyclePub_edscr cyclePub_fetch cyclePub_amb
   cyclePub_cond cyclePub_mid cyclePub_vlow subclass_not_cyclePub cyclePub_joint
   agree_of_sub_pub tpiChoicePair_discharged pmuInstSpec_quietChoicePair_discharged
-  spePre_quietChoicePair_discharged)
+  spePre_quietChoicePair_discharged EdscrFixed pipeReg_preserves_edscr_low
+  pipeReg_preserves_hde pipeReg_preserves_tda pipeReg_preserves_status
+  pipeReg_id_of_edscr_fixed loadTableInv_pipeReg cycleFrameWrites CycleSysBaseline
+  cycleSysBaseline_refl cycleSysBaseline_pipeReg cycleSysBaseline_fetchAddr
+  cycleSysBaseline_midRest cycleSysBaseline_condSet cycleSysBaseline_see
+  cycleSysBaseline_writeX64)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
