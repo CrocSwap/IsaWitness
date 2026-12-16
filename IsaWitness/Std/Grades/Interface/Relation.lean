@@ -149,4 +149,38 @@ def InvAdmissibleV3 (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Pr
   (∀ s : State, inv s → ¬ ReturnFrom s s) ∧
   InvAdmissibleV2 pub pubMem inv
 
+
+/-! ## HIGH-P (V4) Addition: `RunToReturn` (RET/ERET Required) & `InvAdmissibleV4` -/
+
+/-- **HIGH-P (PlantGr8 P24 closed)**: full run to ABI return requiring BOTH:
+    1. the returning transition executed a `RET`/`RETAA`/`RETAB`/`ERET`/
+       `ERETAA`/`ERETAB` instruction (`isRetWord w = true`) in `img`;
+    2. the post-state satisfies `ReturnFrom entry t` (`PC = entry x30 ∧
+       SP_EL0 = entry SP_EL0`);
+    3. no strictly earlier state satisfied `ReturnFrom entry`. -/
+inductive RunToReturn (step : StepRel) (img : List (BitVec 64 × BitVec 32))
+    (entry : State) : Nat → State → State → TraceObs → Prop where
+  | ret {s t : State} {w : BitVec 32} :
+      ¬ ReturnFrom entry s →
+      lookupImgWord img s.regs._PC = some w →
+      isRetWord w = true →
+      step s t →
+      ReturnFrom entry t →
+      RunToReturn step img entry 1 s t [gradeCycleObs s t]
+  | step {n : Nat} {s m t : State} {obs : TraceObs} :
+      ¬ ReturnFrom entry s →
+      step s m →
+      ¬ ReturnFrom entry m →
+      RunToReturn step img entry n m t obs →
+      RunToReturn step img entry (n + 1) s t (gradeCycleObs s m :: obs)
+
+/-- **Entry Invariant Admissibility V4 (HIGH-P closed)**:
+    `InvAdmissibleV3` PLUS `x30` (caller's return address) lies strictly
+    OUTSIDE `img` (`lookupImgWord img s.regs.gpr[30] = none`), preventing
+    `inv` from pinning `x30 := entry + 4` inside the function body. -/
+def InvAdmissibleV4 (img : List (BitVec 64 × BitVec 32))
+    (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  InvAdmissibleV3 pub pubMem inv ∧
+  (∀ s : State, inv s → lookupImgWord img s.regs.gpr[30] = none)
+
 end IsaWitness.Std.Grades

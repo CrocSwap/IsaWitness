@@ -16,35 +16,35 @@ public import IsaWitness.Std.Grades.Witnesses.AllGrades
 /-!
 # Export Root for `IsaWitness.Std.Grades` (D1634/D1640, Deliverables 1 & 2)
 
-## Canonical V3 Grade Contracts (HIGH-E..O, MED-3..14, LOW-3..10)
-ONLY the pinned **V3** contracts below count for a release security/fault grade
-(no caller-chosen `retPC`; return is bound to ABI `ReturnFrom s` = `PC = x30 ∧
-SP_EL0 = entry SP_EL0`):
-- **CT0**: `CT0V3` (`InvAdmissibleV3` + liveness + full-run/prefix CT0 to
-  `ReturnFrom s`) + `TwoRunStepFullP` / `TwoRunStepFull`
-- **CT1**: `CT1V3` (`GradeConfig.Admissible` + `cfg.dit = true` + `CT0V3` +
+## Canonical V4 Grade Contracts (HIGH-E..P, MED-3..14, LOW-3..10)
+ONLY the pinned **V4** contracts below count for a release security/fault grade
+(no caller-chosen `retPC`; return requires BOTH `x30 ∉ img` AND `RunToReturn`
+exiting via a `RET`/`RETAA`/`RETAB`/`ERET`/`ERETAA`/`ERETAB` instruction to
+ABI `ReturnFrom s` = `PC = entry x30 ∧ SP_EL0 = entry SP_EL0`):
+- **CT0**: `CT0V4` (`InvAdmissibleV4` + `img`-to-mem binding + `RunToReturn`
+  liveness + full-run/prefix CT0) + `TwoRunStepFullP` / `TwoRunStepFull`
+- **CT1**: `CT1V4` (`GradeConfig.Admissible` + `cfg.dit = true` + `CT0V4` +
   `ImageBoundV3` + `PSTATE.DIT = 1#1` + `isDitWordV2` + `isSveSmeWordV2` +
-  `insnOperandLocsV3` covering GPR, FP/SIMD/SVE, and FP ld/st base GPRs)
-- **CT2**: complete ladder `CT2_R0_V3`, `CT2_R1_V3`, `CT2_R2_V3`, `CT2_R3_V3`,
-  `CT2_R4_V3` (`CT0V3` + `ImageBoundV3` + `ResiduePolicy.WellFormedV2` + fixed
-  architectural register sets + run-computed FP/SIMD & SVE/SME checks)
-- **CT-S0**: `CT_S0_V3` (`GradeConfig.Admissible` + `ImageBoundV3` +
-  `checkCodeClosedV3` incl. fallthroughs + `checkSlsAtAddrV2` incl. PAuth +
-  `checkSpectreV1AtAddrV2` incl. `BC.cond` + `checkBhbEntryV2` requiring
-  `CLRBHB` + runtime `PSTATE.SSBS = 0#1`)
-- **FR0 / FR1 / FR2**: `FR0_V3`, `FR1_V3`, `FR2_V3` (`OutSpecWellFormed` with
-  `outLocs ⊆ x0..x8` and positive-size bounded `outMem`, liveness, fixed
-  `OutputsMatch`, decided `checkVal` at `checkPC` with rejection-to-abort edge,
-  corrupt-then-execute `FaultedRunFrom` at own halt)
+  `insnOperandLocsV3`)
+- **CT2**: complete ladder `CT2_R0_V4`, `CT2_R1_V4`, `CT2_R2_V4`, `CT2_R3_V4`,
+  `CT2_R4_V4` (`CT0V4` + `ImageBoundV3` + `ResiduePolicy.WellFormedV2`)
+- **CT-S0**: `CT_S0_V4` (`CT_S0_V3` + `x30 ∉ img` + `RunToReturn` liveness)
+- **FR0 / FR1 / FR2**: `FR0_V4`, `FR1_V4`, `FR2_V4` (`OutSpecWellFormed`,
+  `RunToReturn` liveness, `x30 ∉ img`, fixed `OutputsMatch`, decided `checkVal`
+  at `checkPC` with rejection-to-abort edge, `FaultedRunFrom` at own halt)
 
-All earlier stubs (`CT0`, `CT0Full`, `CT0ToReturn`, `CT0Return`, `CT0G`,
-`CT0V2`, `TwoRunStepP`, `CT1`, `CT1Spec`, `CT1G`, `CT1V2`, `CT2_R0`..`R4`,
-`CT2_R*_Spec/G/V2`, `CT_S0`, `CT_S0_Spec/G/V2`, `FR0`..`FR2`, `FR*_Spec/G/V2`)
-are DEPRECATED and retained solely for C2f additive compatibility.
-- **Research / On-Demand Interfaces (MED-4)**: `CT_S1` (`SpecModel`) and `CT_P`
-  (`PhysLeakModel`) CANNOT appear in a release claim. `CT_T` is empirical only.
-- **Canonical Architectural Observer (LOW-3)**: `gradeCycleObs` (write payload
-  erased; MTE tag conservatively kept observable).
+## Claim-Site Instantiation Rules (MED-S & MED-inherent)
+- `step`: fixed at claim instantiation in `IsaWitness.Release.*` to the Sail
+  architectural fetch-decode-execute cycle relation (e.g. `__TopLevel` /
+  `FormsStepAll.formsStep_all`; `Std.Grades` does not open `ArmFull` per C9).
+- `cfg`: fixed at claim instantiation to the L2 chip export (e.g.
+  `IsaWitness.Chip.GB10.Grades.gb10GradeConfig`).
+- `refState` (in `FR0_V4`/`FR1_V4`): fixed to the target's functional spec.
+- `pub`/`pubMem`, `pol`/`outRegions`, `outLocs`/`outMem`: printed by the
+  release gate bound to the target ABI signature.
+- All earlier stubs (pre-V4) are DEPRECATED and retained only for C2f.
+- `CT_S1` and `CT_P` are research/on-demand only; `CT_T` is empirical only.
+- Canonical architectural observer: `gradeCycleObs` (write payload erased).
 -/
 namespace IsaWitness.Std.Grades.Export.Core
 end IsaWitness.Std.Grades.Export.Core

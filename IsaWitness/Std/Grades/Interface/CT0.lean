@@ -208,4 +208,38 @@ def CT0V3 (step : StepRel) (pub : List Loc) (pubMem : Nat → Prop)
     obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
     ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
 
+
+/-! ## HIGH-P (V4) Addition: Canonical `CT0V4` (`RunToReturn` + `x30 ∉ img`) -/
+
+/-- **Canonical CT0V4 (HIGH-P + HIGH-N + HIGH-E + MED-1/13 closed)**:
+    Binds `img` to `s.mem` & fetches, requires `x30 ∉ img` (`InvAdmissibleV4`),
+    and requires every full return run (`RunToReturn`) to exit via an actual
+    `RET*`/`ERET*` instruction to `ReturnFrom s`.
+    At claim instantiation (MED-S), `step` is fixed to the Sail architectural
+    cycle relation (`IsaWitness.Release.*`). -/
+def CT0V4 (img : List (BitVec 64 × BitVec 32)) (step : StepRel)
+    (pub : List Loc) (pubMem : Nat → Prop) (inv : State → Prop) : Prop :=
+  let π := SecPolicy.ofLocs pub pubMem
+  InvAdmissibleV4 img pub pubMem inv ∧
+  (∀ p ∈ img,
+    pubMem p.1.toNat ∧ pubMem (p.1.toNat + 1) ∧
+    pubMem (p.1.toNat + 2) ∧ pubMem (p.1.toNat + 3) ∧
+    ∀ s : State, inv s → readWord32 s.mem p.1.toNat = some p.2) ∧
+  (∃ n s t obs, inv s ∧ RunToReturn step img s n s t obs) ∧
+  (∀ (n₁ n₂ : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunToReturn step img s₁ n₁ s₁ t₁ obs₁ →
+    RunToReturn step img s₂ n₂ s₂ t₂ obs₂ →
+    n₁ = n₂ ∧ obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC) ∧
+  (∀ (s₁ s₂ : State),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    ((∃ n₁ t₁ obs₁, RunToReturn step img s₁ n₁ s₁ t₁ obs₁) ↔
+     (∃ n₂ t₂ obs₂, RunToReturn step img s₂ n₂ s₂ t₂ obs₂))) ∧
+  (∀ (n : Nat) (s₁ s₂ t₁ t₂ : State) (obs₁ obs₂ : TraceObs),
+    inv s₁ → inv s₂ → LowEq π s₁ s₂ →
+    RunNBeforeHalt step (ReturnFrom s₁) n s₁ t₁ obs₁ →
+    RunNBeforeHalt step (ReturnFrom s₂) n s₂ t₂ obs₂ →
+    obs₁ = obs₂ ∧ t₁.regs._PC = t₂.regs._PC ∧
+    ((∃ u₁, step t₁ u₁) ↔ (∃ u₂, step t₂ u₂)))
+
 end IsaWitness.Std.Grades
