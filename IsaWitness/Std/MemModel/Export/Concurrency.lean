@@ -5,6 +5,7 @@ public import IsaWitness.Std.MemModel.Interface.Seqlock
 public import IsaWitness.Std.MemModel.Atomic
 public import IsaWitness.Std.MemModel.SeqlockReader
 public import IsaWitness.Std.MemModel.OrderConsistent
+public import IsaWitness.Std.MemModel.SeqlockRun
 public section
 /-!
 # Memory-model export: concurrency at cat level (Lane CO)

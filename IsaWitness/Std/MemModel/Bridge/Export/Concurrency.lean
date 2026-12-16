@@ -5,6 +5,7 @@ public import IsaWitness.Std.MemModel.Bridge.LinearizeMT
 public import IsaWitness.Std.MemModel.Bridge.ObsChainMT
 public import IsaWitness.Std.MemModel.Bridge.RunMTStruct
 public import IsaWitness.Std.MemModel.Bridge.StxrFail
+public import IsaWitness.Std.MemModel.Bridge.RunBars
 public section
 /-!
 # AX-bridge export: concurrency (Lane CO)
