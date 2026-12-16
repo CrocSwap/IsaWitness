@@ -2,6 +2,8 @@
 module
 public import IsaWitness.Release.Export.MemModelRunMT
 public import IsaWitness.Std.MemModel.Export.Concurrency
+public import IsaWitness.Std.MemModel.Export.ConcurrencyRuns
+public import IsaWitness.Std.MemModel.Bridge.Export.ConcurrencyRuns
 public section
 /-!
 # Run-level seqlock reader over Sail runs (Lane CO, O-RunBarriers; burn-5 r4 B1)
