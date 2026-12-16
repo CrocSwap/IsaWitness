@@ -12,7 +12,11 @@ branch, as `SvebRetArm.ret_gpr_K` for `ret`: the next PC is the branch's success
 the start state's (with `X30 := PC + 4` for `BL`), and memory is the executing state's. The only
 branch premise is no BTI fault at the SEE-set executing state; profiling is the model's quiet calls,
 carried by `StepReady` (kept by the branch-type writes: `BranchWriteKeep`). The target must lie
-below 2^55 (no top-byte normalization: `normAddr_id`).
+below 2^55 (no top-byte normalization: `normAddr_id`). Each lemma also gives `BTypeNext = 0` at
+the end (`EndOfInstructionPost.btypeNextZero`) and names the executing state's `ReachExec`, as
+`ret_gpr_KR`, so cards bound its memory with `cycle_el0ReadByte` (the fetch prefix only sets
+descriptor flags). `BL`'s GCS push is off from the readiness at the SEE-set executing state
+(`ExcCallOk.gcsOff`), not a premise. `B.cond` reads the start state's NZCV (`nzcv_of_projRegs`).
 
 * `b_gpr_K`: `B imm26`, next PC `B.target imm s.regs` (= PC + SignExtend(imm26:00)).
 * `bcond_gpr_K`: `B.cond`, next PC the target if `cond` holds of the start PSTATE, else PC + 4.
@@ -77,6 +81,11 @@ theorem operand_congr {sf : BitVec 1} {n : Nat} {r r' : Regs} (h : r.gpr = r'.gp
     Impl.Forms.Branch.Compare.operand sf n r = Impl.Forms.Branch.Compare.operand sf n r' := by
   simp only [Impl.Forms.Branch.Compare.operand, Impl.Forms.Branch.Compare.gprValue, h]
 
+/-- `BL`'s return address is PC + 4. -/
+theorem returnAddress_eq (r : Regs) : Impl.Forms.Branch.BL.returnAddress r = r._PC + 4#64 := by
+  simp only [Impl.Forms.Branch.BL.returnAddress]
+  rfl
+
 /-- **`B imm26` under a user cycle.** The next PC is the target (below 2^55), the GPR file is the
 start state's, memory is the executing state's. -/
 theorem b_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -120,7 +129,8 @@ theorem b_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → 
       ∀ l : Loc, (∀ y ∈ InstrFrame.endFp, y.overlaps l = false) →
         Agree [l] sMid.regs t.regs) :
     t.regs._PC = Impl.Forms.Branch.B.target x s.regs ∧ t.regs.gpr = s.regs.gpr ∧
-      ∃ sExec : State, t.mem = sExec.mem := by
+      Register.BTypeNext.get t.regs = 0#2 ∧
+      ∃ sExec : State, (∃ sF drawn, ReachExec s sF sExec drawn w) ∧ t.mem = sExec.mem := by
   obtain ⟨_, hout, hnexc, _⟩ := hcyc
   cases hout with
   | exc cls h => exact absurd h (hnexc cls)
@@ -184,7 +194,8 @@ theorem b_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → 
       cases hmid'
       have hg : sExec.regs.gpr = s.regs.gpr := gpr_of_projRegs hproj
       have hpcX : sExec.regs._PC = s.regs._PC := pc_of_projRegs hproj hs0 hR0.user.el0
-      refine ⟨?_, ?_, sExec, hendp.memPreserved.trans hm1⟩
+      refine ⟨?_, ?_, hendp.btypeNextZero, sExec, hreach0,
+        hendp.memPreserved.trans hm1⟩
       · rw [hendp.pcAdvance]
         simp only [hbt, ↓reduceIte]
         rw [hpc]
@@ -243,7 +254,8 @@ theorem bcond_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog 
         Agree [l] sMid.regs t.regs) :
     t.regs._PC = (if Impl.Forms.Conditional.holds x.cond s.regs.PSTATE then
         Impl.Forms.Branch.Cond.target x.imm19 s.regs else s.regs._PC + 4#64) ∧
-      t.regs.gpr = s.regs.gpr ∧ ∃ sExec : State, t.mem = sExec.mem := by
+      t.regs.gpr = s.regs.gpr ∧ Register.BTypeNext.get t.regs = 0#2 ∧
+      ∃ sExec : State, (∃ sF drawn, ReachExec s sF sExec drawn w) ∧ t.mem = sExec.mem := by
   obtain ⟨_, hout, hnexc, _⟩ := hcyc
   cases hout with
   | exc cls h => exact absurd h (hnexc cls)
@@ -336,7 +348,8 @@ theorem bcond_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog 
       obtain ⟨hn, hz, hc, hv⟩ := nzcv_of_projRegs hproj hs0 hR0.user.el0
       have hhold : Impl.Forms.Conditional.holds x.cond sExec.regs.PSTATE =
           Impl.Forms.Conditional.holds x.cond s.regs.PSTATE := holds_congr x.cond hn hz hc hv
-      refine ⟨?_, ?_, sExec, hendp.memPreserved.trans hm1⟩
+      refine ⟨?_, ?_, hendp.btypeNextZero, sExec, hreach0,
+        hendp.memPreserved.trans hm1⟩
       · rw [hendp.pcAdvance, ← hhold]
         cases hh : Impl.Forms.Conditional.holds x.cond sExec.regs.PSTATE
         · obtain ⟨hp1, hb1⟩ := hnt hh
@@ -399,7 +412,8 @@ theorem cbz_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog �
         Agree [l] sMid.regs t.regs) :
     t.regs._PC = (if IsZero (Impl.Forms.Branch.Compare.operand x.sf x.Rt.toNat s.regs) then
         Impl.Forms.Branch.Compare.target x.imm19 s.regs else s.regs._PC + 4#64) ∧
-      t.regs.gpr = s.regs.gpr ∧ ∃ sExec : State, t.mem = sExec.mem := by
+      t.regs.gpr = s.regs.gpr ∧ Register.BTypeNext.get t.regs = 0#2 ∧
+      ∃ sExec : State, (∃ sF drawn, ReachExec s sF sExec drawn w) ∧ t.mem = sExec.mem := by
   obtain ⟨_, hout, hnexc, _⟩ := hcyc
   cases hout with
   | exc cls h => exact absurd h (hnexc cls)
@@ -493,7 +507,8 @@ theorem cbz_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog �
       have hpcX : sExec.regs._PC = s.regs._PC := pc_of_projRegs hproj hs0 hR0.user.el0
       have hop : Impl.Forms.Branch.Compare.operand x.sf x.Rt.toNat sExec.regs =
           Impl.Forms.Branch.Compare.operand x.sf x.Rt.toNat s.regs := operand_congr hg
-      refine ⟨?_, ?_, sExec, hendp.memPreserved.trans hm1⟩
+      refine ⟨?_, ?_, hendp.btypeNextZero, sExec, hreach0,
+        hendp.memPreserved.trans hm1⟩
       · rw [hendp.pcAdvance, ← hop]
         cases hh : IsZero (Impl.Forms.Branch.Compare.operand x.sf x.Rt.toNat sExec.regs)
         · obtain ⟨hp1, hb1⟩ := hnt (by simp [hh])
@@ -555,8 +570,9 @@ theorem bl_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog →
       ∀ l : Loc, (∀ y ∈ InstrFrame.endFp, y.overlaps l = false) →
         Agree [l] sMid.regs t.regs) :
     t.regs._PC = Impl.Forms.Branch.BL.target x s.regs ∧
-      t.regs.gpr = s.regs.gpr.set 30 (Impl.Forms.Branch.BL.returnAddress s.regs) (by decide) ∧
-      ∃ sExec : State, t.mem = sExec.mem := by
+      t.regs.gpr = s.regs.gpr.set 30 (s.regs._PC + 4#64) (by decide) ∧
+      Register.BTypeNext.get t.regs = 0#2 ∧
+      ∃ sExec : State, (∃ sF drawn, ReachExec s sF sExec drawn w) ∧ t.mem = sExec.mem := by
   obtain ⟨_, hout, hnexc, _⟩ := hcyc
   cases hout with
   | exc cls h => exact absurd h (hnexc cls)
@@ -637,7 +653,8 @@ theorem bl_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog →
       cases hmid'
       have hg : sExec.regs.gpr = s.regs.gpr := gpr_of_projRegs hproj
       have hpcX : sExec.regs._PC = s.regs._PC := pc_of_projRegs hproj hs0 hR0.user.el0
-      refine ⟨?_, ?_, sExec, hendp.memPreserved.trans hm1⟩
+      refine ⟨?_, ?_, hendp.btypeNextZero, sExec, hreach0,
+        hendp.memPreserved.trans hm1⟩
       · rw [hendp.pcAdvance]
         simp only [hbt, ↓reduceIte]
         rw [hpc]
@@ -648,7 +665,7 @@ theorem bl_gpr_K {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog →
           rw [← hpcX]; rfl
         rw [htg, normAddr_id _ _ hlow]
       · rw [gpr_of_endAgree (hend' hok), hg1, hg]
-        simp only [Impl.Forms.Branch.BL.returnAddress, hpcX]
+        rw [returnAddress_eq, hpcX]
     · obtain ⟨_, hok, _⟩ := runK d0 hd0 c0' hc0'
       rw [hok] at herr
       cases herr
