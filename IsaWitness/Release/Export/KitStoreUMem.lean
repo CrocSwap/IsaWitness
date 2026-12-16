@@ -107,6 +107,48 @@ theorem writeCall_post {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n 
     obtain ⟨k, hk, rfl⟩ := entry p hp
     exact hA3 x pa hx hpa k hk C _ (hcfg k hk) u.addr ((view k hk).2.2 u hpu) i hi
 
+/-- **A planned pair store call's post** (`Mem.Call.writeP`, pair; within one 16-byte quantity,
+`va` aligned to `n / 2`). -/
+theorem writePCall_post {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    (hW : IsaWitness.Std.Leak.WriteReady s va acc n true false)
+    (hgpr : acc.acctype = AccessType.AccessType_GPR)
+    (hplain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (hal2 : isAligned va (n / 2) = true) (hq : inQuantity16 va n)
+    (w : BitVec (n * 8)) :
+    ∃ t, (Mem.Call.writeP va n acc true w).run s = .ok () t ∧ PlannedWritePost s va n w t := by
+  obtain ⟨C, plan, I, A, M, -, pairSize, scope, planEq, planOk, little, -, -, hlow⟩ := hW
+  have size := (pairSize rfl).1
+  obtain ⟨t, hrun, hregs⟩ :=
+    writePCallPlan I A M size planEq planOk little hgpr hplain hal2 hq w
+  refine ⟨t, hrun, hregs, fun _ hna => ?_⟩
+  obtain ⟨hA1, hA2, hA3⟩ := hna
+  have hcfg : ∀ i < n, cfgAt s (va + BitVec.ofNat 64 i) = some C := fun i hi => (scope i hi).cfg
+  have len := IsaWitness.Std.Leak.PlanProof.write_length planEq
+  have entry (p) (hp : p ∈ plan) : ∃ j < n, p = plan[j]! := by
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hp
+    exact ⟨j, by omega, by
+      rw [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hj]; rfl⟩
+  have view (j : Nat) (hj : j < n) :=
+    IsaWitness.Std.Leak.TypedMem.Recovered.entryView planEq hcfg hj
+  have away : ∀ p ∈ plan, ∀ (y : BitVec 64) (c' : Cfg) (ac : Access), cfgAt s y = some c' →
+      ∀ d ∈ (translate c' (memOf s) ac y).reads, ∀ i < 8, p.1 ≠ d + i := by
+    intro p hp y c' ac hc d hd i hi he
+    obtain ⟨j, hj, rfl⟩ := entry p hp
+    exact hA2 j hj _ (view j hj).1 y c' ac hc d hd ⟨by omega, by omega⟩
+  obtain ⟨t', hrun', -, hback, hout⟩ :=
+    writePCallView I A M size scope planEq planOk little hgpr hplain hal2 hq hlow away w
+  rw [hrun] at hrun'
+  cases hrun'
+  refine ⟨fun x hx hnot => hout x hx (fun pa hpa => ⟨?_, ?_⟩),
+    fun j hj => hback j hj (view j hj).1⟩
+  · intro p hp he
+    obtain ⟨j, hj, rfl⟩ := entry p hp
+    exact hnot (hA1 x hx j hj pa (by rw [← he]; exact (view j hj).1) hpa)
+  · intro u hu i hi
+    obtain ⟨p, hp, hpu⟩ := List.mem_filterMap.mp hu
+    obtain ⟨k, hk, rfl⟩ := entry p hp
+    exact hA3 x pa hx hpa k hk C _ (hcfg k hk) u.addr ((view k hk).2.2 u hpu) i hi
+
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
   (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
   [IsaWitness.Forms.Export.Inventory.MissingSysValid Q V]

@@ -162,4 +162,25 @@ theorem writePCallView {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n 
       planEq hcfg (IsaWitness.Std.Translate.Proof.cfgAt_regs_only s t x hregs) hxC hmem
       (fun a ha i hi p hp => away p hp x C readAccess hxC a ha i hi) data).1
 
+/-- **The pair store call within one 16-byte quantity, registers only**: under `writePCallView`'s
+hypotheses without `away`, the call succeeds and keeps every register. -/
+theorem writePCallPlan {s : State} {va : BitVec 64} {acc : AccessDescriptor} {n : Nat}
+    {C : Cfg} {plan : List (Nat × Option LeafUpdate)}
+    (I : InScope s va acc C) (A : ArchExport.Mem.Store.DataStoreAcc acc) (M : MemPremises s)
+    (size : n = 8 ∨ n = 16)
+    (planEq : ArchExport.Mem.Store.writePlan s va n = some plan)
+    (planOk : ArchExport.Mem.Store.PlanOk s va acc n plan)
+    (little : runVal (BigEndian acc.acctype) s = some false)
+    (hgpr : acc.acctype = AccessType.AccessType_GPR)
+    (hplain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (hal2 : isAligned va (n / 2) = true) (hq : inQuantity16 va n) (w : BitVec (n * 8)) :
+    ∃ t : State, (Mem.Call.writeP va n acc true w).run s = .ok () t ∧ t.regs = s.regs := by
+  obtain ⟨hmmio, hwrapP, hdesc⟩ := planOk
+  have hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false
+      := by rw [hgpr]; rfl
+  obtain ⟨t, hok, hregs, -, -⟩ := storePairQ_regs s va acc n false w C plan I
+    (storeAcc_of_data ⟨A.data, A.write, A.read, A.plain⟩ hplain) M size hal2 hq planEq hmmio
+    hwrapP hdesc little hv
+  exact ⟨t, by simpa only [Mem.Call.run, Mem_set__1, Sail.BitVec.castWidth_eq] using hok, hregs⟩
+
 end IsaWitness.Std.Mem.Store
