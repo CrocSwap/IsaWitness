@@ -109,6 +109,10 @@ def RetOutside (base : VA) (img : Image) (ret : VA) : Prop := ¬ img.InText base
 def AtEntry (v : View) (base : VA) (img : Image) (ret : VA) : Prop :=
   v.pc = img.start base ∧ v.gpr 30 = ret ∧ RetOutside base img ret
 
+/-- SP is 16-byte aligned, as AAPCS64 §6.2.3 requires at a public interface (reviewer-2 LOW-1).
+A card whose callee builds a stack frame takes it at entry; it is not part of `AtEntry`. -/
+def SpAligned (v : View) : Prop := v.sp.toNat % 16 = 0
+
 /-- The laws of the vocabulary; the instance is `UserView.Export.Abi`. -/
 class Laws : Prop where
   preserved_refl : ∀ (v : View), Preserved v v
