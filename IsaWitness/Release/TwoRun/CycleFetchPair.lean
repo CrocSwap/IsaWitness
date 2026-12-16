@@ -372,4 +372,117 @@ theorem sFetchPairAt_cyclePubE {S : SLab} (hS : S.lab.pub = cyclePubE)
     SFetchPairAt eraseValue S S S (fun _ => True) :=
   sFetchPairAt_discharged (hS ▸ cyclePubE_pc) huregs hfetch hinvF hsinvF
 
+
+/-! ## O11: Weak (`WalkRegsEq`) fetch pairing & non-vacuous per-step pair form -/
+
+/-- O11 non-vacuous per-step fetch pairing on `SLow S s₁ s₂ ∧ WalkRegsEq s₁.regs s₂.regs`:
+eliminates the universal `∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs` premise
+(which is vacuous when `S.lab.pub = cyclePubE` because `_EDSCR` is excluded from `cyclePubE`).
+Preserves both `SLow S t₁ t₂` and `WalkRegsEq t₁.regs t₂.regs` across `__FetchInstr`. -/
+theorem sFetchPairAt_walkPair {S : SLab}
+    (hpcPub : Loc.field ._PC ∈ S.lab.pub)
+    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
+    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
+      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t)
+    {s₁ s₂ : State} (hs : SLow S s₁ s₂)
+    (hwregs : WalkCongr.WalkRegsEq s₁.regs s₂.regs) :
+    ∃ (w : BitVec 32) (t₁ t₂ : State) (es₁ es₂ : List Event),
+      (__FetchInstr s₁.regs._PC : SailM (__InstrEnc × BitVec 32)) s₁ = .ok (.__A64, w) t₁ ∧
+      (__FetchInstr s₂.regs._PC : SailM (__InstrEnc × BitVec 32)) s₂ = .ok (.__A64, w) t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ es₁ ∧
+      t₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      SLow S t₁ t₂ ∧ WalkCongr.WalkRegsEq t₁.regs t₂.regs := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  have hpcEq : s₁.regs._PC = s₂.regs._PC := by
+    have h := congrArg Regs._PC (hs.1.regs (Loc.field ._PC) hpcPub)
+    simpa [Loc.copy] using h
+  have hf₁ := hfetch s₁ hs.2.1
+  have hf₂ := hfetch s₂ hs.2.2
+  obtain ⟨acc₁, c₁, pa₁, upd₁, hacc₁, hifetch₁, hreg₁, hI₁, hok₁, hcode₁⟩ := hf₁.inScope
+  obtain ⟨acc₂, c₂, _, _, hacc₂, _, _, hI₂, _, _⟩ := hf₂.inScope
+  have hcfgEq : c₁ = c₂ := by
+    have hwN := WalkCongr.walkRegsEq_fetchInstrRegs_none hwregs
+    have hce := WalkCongr.cfgAt_eq_of_walkRegsEq
+      (s1 := { s₁ with regs := fetchInstrRegs s₁.regs none })
+      (s2 := { s₂ with regs := fetchInstrRegs s₂.regs none }) hwN s₁.regs._PC
+    have h1 := hI₁.cfg
+    have h2 : cfgAt { s₂ with regs := fetchInstrRegs s₂.regs none } s₁.regs._PC = some c₂ := by
+      rw [hpcEq]; exact hI₂.cfg
+    rw [h1, h2] at hce
+    exact Option.some.inj hce
+  subst hcfgEq
+  have hI₂' : InScope { s₂ with regs := fetchInstrRegs s₂.regs none } s₁.regs._PC acc₂ c₁ := by
+    rw [hpcEq]; exact hI₂
+  have htab : ∀ a ∈ (translate c₁ (memOf s₁) fetchAccess s₁.regs._PC).reads,
+      ∀ i < 8, S.lab.pubMem (a + i) :=
+    hf₁.tables s₁.regs._PC c₁ fetchAccess hI₁.cfg
+  obtain ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, hev₁, hev₂, hevEq, htregs₁, htregs₂,
+      htcs₁, htcs₂, htocc, htmem₁, htmem₂⟩ :=
+    fetchInstr_pair_weak hpcEq hf₁.aligned hf₁.a64 hf₂.a64 hf₁.legal hf₂.legal hf₁.el0 hf₂.el0
+      hf₁.no32 hf₂.no32 hf₁.secValid hf₂.secValid hf₁.nonSecure hf₂.nonSecure
+      hf₁.ssOff hf₂.ssOff hacc₁ hacc₂ hreg₁ hf₁.mdeOff hf₁.hdeOff hf₁.tlbOff hf₁.rmeOff
+      hwregs hs.1.choice hs.1.occ hs.1.mem htab hifetch₁ hI₁ hI₂' hf₁.lse2On hf₂.lse2On
+      hok₁ hcode₁
+  have htrEq : translate c₁ (memOf s₂) fetchAccess s₂.regs._PC =
+      translate c₁ (memOf s₁) fetchAccess s₁.regs._PC := by
+    rw [← hpcEq]
+    refine readSetLocal c₁ fetchAccess s₁.regs._PC (memOf s₁) (memOf s₂)
+      fun a ha i hi => ?_
+    simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
+    rw [hs.1.mem (a + i) (htab a ha i hi)]
+  let gp := fetchInstrGp (translate c₁ (memOf s₁) fetchAccess s₁.regs._PC)
+  refine ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, hev₁, hev₂, hevEq, ?_, ?_⟩
+  · refine ⟨⟨?_, htcs₁.trans (hs.1.choice.trans htcs₂.symm), htocc, ?_, ?_, ?_⟩, ?_, ?_⟩
+    · rw [htregs₁, htregs₂]; exact agree_fetchInstrRegs hs.1.regs gp
+    · intro a ha
+      rw [htmem₁, htmem₂]
+      exact applyUpdate_get?_agree hs.1.mem upd₁ a ha
+    · rw [htregs₁]; exact hinvF s₁.regs gp hs.1.inv
+    · rw [htregs₂]; exact hinvF s₂.regs gp hs.1.inv'
+    · exact hsinvF s₁ t₁ c₁ pa₁ upd₁ hs.2.1 hI₁.cfg hok₁ htregs₁ htmem₁ htcs₁
+    · exact hsinvF s₂ t₂ c₁ pa₁ upd₁ hs.2.2 hI₂.cfg (htrEq ▸ hok₁) (htrEq ▸ htregs₂) htmem₂ htcs₂
+  · rw [htregs₁, htregs₂]
+    exact WalkCongr.walkRegsEq_fetchInstrRegs hwregs gp
+
+/-- O11 `SFetchPairAt` discharge using `WalkRegsEq` instead of `UserContentRegsEq` (for labels
+whose `SLow S` implies `WalkRegsEq`, e.g. when scope pins non-`cyclePubE` walk registers). -/
+theorem sFetchPairAt_discharged_ok_weak {S : SLab}
+    (hpcPub : Loc.field ._PC ∈ S.lab.pub)
+    (hwregs : ∀ s₁ s₂, SLow S s₁ s₂ → WalkCongr.WalkRegsEq s₁.regs s₂.regs)
+    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
+    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
+      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
+    SFetchPairAt eraseValue S S S (fun _ => True) := by
+  intro s₁ s₂ hs
+  obtain ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, hev₁, hev₂, hevEq, hslow, _⟩ :=
+    sFetchPairAt_walkPair hpcPub hfetch hinvF hsinvF hs (hwregs s₁ s₂ hs)
+  unfold SPairAt
+  rw [hfi₁, hfi₂]
+  exact ⟨⟨rfl, trivial⟩, ⟨es₁, es₂, hev₁, hev₂, hevEq⟩, hslow⟩
+
+/-- Convenience specialization of `sFetchPairAt_discharged_ok_weak` for `S.lab.pub = cyclePubE`. -/
+theorem sFetchPairAt_cyclePubE_ok_weak {S : SLab} (hS : S.lab.pub = cyclePubE)
+    (hwregs : ∀ s₁ s₂, SLow S s₁ s₂ → WalkCongr.WalkRegsEq s₁.regs s₂.regs)
+    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
+    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
+      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
+    SFetchPairAt eraseValue S S S (fun _ => True) :=
+  sFetchPairAt_discharged_ok_weak (hS ▸ cyclePubE_pc) hwregs hfetch hinvF hsinvF
+
 end IsaWitness.Release.TwoRun
