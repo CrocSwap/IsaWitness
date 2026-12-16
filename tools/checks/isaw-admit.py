@@ -282,7 +282,7 @@ def main():
     if "--repo" in args:
         k = args.index("--repo"); repo = args[k + 1]; del args[k:k + 2]
     t0 = time.perf_counter()
-    if args and args[0] in ("prepared", "committed", "aborted"):   # reference-transaction hook
+    if args and args[0] in ("preparing", "prepared", "committed", "aborted"):   # reference-transaction hook (git >= 2.46 adds preparing)
         if args[0] != "prepared":
             return 0
         todo = [l.split() for l in sys.stdin.read().splitlines() if l.strip()]

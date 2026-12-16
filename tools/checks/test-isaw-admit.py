@@ -3,11 +3,32 @@
 """Plants for isaw-admit.py (one per refusal class, plus the allowed cases). Each case builds commits in a
 scratch repo whose core.hooksPath runs isaw-admit.py as reference-transaction, then tries
 `git update-ref refs/heads/main NEW OLD` and checks the ref moved (admit) or did not (refuse), and that a
-refusal names the expected reason. Usage: test-isaw-admit.py PATH/isaw-admit.py SCRATCHDIR"""
-import os, shutil, subprocess, sys, time
+refusal names the expected reason. Usage: test-isaw-admit.py PATH/isaw-admit.py
 
+The scratch directory is always a fresh tempfile.mkdtemp() made by this script; it takes no directory
+argument, and it removes only that directory and paths inside it (never a path it did not create: a
+SCRATCHDIR argument once made it rmtree the IsaWitness repo, 14:47Z)."""
+import os, shutil, subprocess, sys, tempfile, time
+
+if len(sys.argv) != 2:
+    sys.exit("usage: test-isaw-admit.py PATH/isaw-admit.py   (no scratch-dir argument: it makes its own)")
 ADMIT = os.path.abspath(sys.argv[1])
-BASE = os.path.abspath(sys.argv[2])
+BASE = os.path.realpath(tempfile.mkdtemp(prefix="test-isaw-admit-"))
+MARK = os.path.join(BASE, ".test-isaw-admit-owned")
+open(MARK, "w").write(f"{os.getpid()}\n")
+
+
+def own_rmtree(path):
+    """Remove path only if it is BASE or strictly inside it, and BASE still carries this run's marker."""
+    real = os.path.realpath(path)
+    if not (real == BASE or real.startswith(BASE + os.sep)):
+        raise SystemExit(f"refusing to remove {path}: not inside this run's scratch dir {BASE}")
+    if not os.path.isfile(MARK):
+        raise SystemExit(f"refusing to remove {path}: scratch marker {MARK} missing")
+    if real == BASE:
+        shutil.rmtree(real)
+    elif os.path.lexists(real):
+        shutil.rmtree(real)
 FAILS, PASSES = [], 0
 
 
@@ -51,7 +72,7 @@ CHECKER = "#!/bin/sh\ncd \"$(dirname \"$0\")\" || exit 2\n[ ! -e TAMPER ] || { e
 
 def fresh(name, tables=True, owners=None):
     d = os.path.join(BASE, name)
-    shutil.rmtree(d, ignore_errors=True)
+    own_rmtree(d)
     os.makedirs(d)
     run(d, "init", "-q", "-b", "main")
     hooks = os.path.join(d, ".hooks")
@@ -227,7 +248,7 @@ case("table-edit-by-candidate-not-used", False, ["R1: IsaWitness/Lane/A.lean: ch
      [("surge-program-a-c34b", {"tools/isaw-owners.tsv": OWNERS + "IsaWitness/Lane/\tsurge-program-a\tgrab\n",
                                 "IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 7\n"}, None)])
 
-shutil.rmtree(BASE, ignore_errors=True)
+own_rmtree(BASE)
 for f in FAILS:
     print("FAILED " + f)
 print(f"test-isaw-admit: {PASSES} PASS, {len(FAILS)} FAILED")
