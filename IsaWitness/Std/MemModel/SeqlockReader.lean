@@ -93,7 +93,8 @@ theorem seqlock_read_snapshot (hwf : ex.WellFormed v) (WO : Rel E)
   · intro ws' wd' hEs' hEd' hco hwo hrf
     have hWs' : ex.W ws' := (hwf.co_loc _ _ hco).2.1
     have hWd' : ex.W wd' := (hwf.rf_type _ _ hrf).1
-    have hob_dd : Cat.ob v ex wd' rd := ob_of_rfe' ⟨hEd', m_of_w'' hWd'⟩ hEd hrf (hp.extd wd' hWd').1
+    have hob_dd : Cat.ob v ex wd' rd :=
+      ob_of_rfe' ⟨hEd', m_of_w'' hWd'⟩ hEd hrf (hp.extd wd' hWd').1
     have hfr : ex.fr rs2 ws' := ⟨ws, hrf2, hco⟩
     have hob_2s : Cat.ob v ex rs2 ws' :=
       ob_of_fre' hE2 ⟨hEs', m_of_w'' hWs'⟩ hfr (hp.ext2 ws' hWs').2

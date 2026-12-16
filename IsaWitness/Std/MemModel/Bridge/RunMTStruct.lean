@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.ObsChainMT
 public import IsaWitness.Std.MemModel.Interface.RunMTX
-public import IsaWitness.Std.MemModel.Atomic
+public import IsaWitness.Std.MemModel.Export.Concurrency
 public section
 /-!
 # Lane CO: structure of N-thread realisations (C3.1), run-level exclusives (C2.3), DRF (C3.2-3)
