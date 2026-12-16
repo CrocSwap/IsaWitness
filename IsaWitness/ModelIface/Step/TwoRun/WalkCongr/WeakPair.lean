@@ -34,16 +34,27 @@ set_option maxHeartbeats 2500000
 set_option maxRecDepth 16000
 set_option linter.unusedSectionVars false
 
-/-- Shape agreement for identical non-register state (`SameNonReg`, including memory): if run 1
-    succeeds under `TScope`, run 2 also succeeds with identical `AddressDescriptor` and
-    `SameNonReg` post-states. Does not cover runs differing in secret memory. -/
+/-- O12: `AArch64_TranslateAddress` shape agreement under `pubMem`-only memory agreement
+    (tables public; secret memory outside `pubMem` may differ arbitrarily). -/
+theorem translateAddress_ok_transfer_pubMem
+    {pubMem : Nat → Prop} {s1 s2 t1 : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {aligned : Bool} {size : Int} {ad : AddressDescriptor}
+    (hs1 : TScope s1) (hel : acc.el = EL0) (hsame : SamePub pubMem s1 s2)
+    (hrun1 : AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1)
+    (hreads : ∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, pubMem pa) :
+    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧ SamePub pubMem t1 t2 :=
+  (translateAddress_walkCongr va acc aligned size hel).run pubMem s1 s2 t1 ad hs1 hsame hrun1 hreads
+
+/-- Shape agreement for identical non-register state (`SameNonReg`, including memory). -/
 theorem translateAddress_ok_transfer
     {s1 s2 t1 : State} {va : BitVec 64} {acc : AccessDescriptor} {aligned : Bool} {size : Int}
     {ad : AddressDescriptor}
     (hs1 : TScope s1) (hel : acc.el = EL0) (hsame : SameNonReg s1 s2)
     (hrun1 : AArch64_TranslateAddress va acc aligned size s1 = .ok ad t1) :
-    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧ SameNonReg t1 t2 :=
-  (translateAddress_walkCongr va acc aligned size hel).run s1 s2 t1 ad hs1 hsame hrun1
+    ∃ t2, AArch64_TranslateAddress va acc aligned size s2 = .ok ad t2 ∧
+      SamePub (fun _ => True) t1 t2 :=
+  translateAddress_ok_transfer_pubMem hs1 hel (samePub_of_sameNonReg hsame) hrun1
+    (fun _ _ => trivial)
 
 /-- Direct drop-in two-run translation pair requiring only `WalkRegsEq` (not `UserContentRegsEq -/
 theorem translateAddress_pair_weak

@@ -204,36 +204,20 @@ private theorem mdeTail (b : Bool) {s t : State} {a : Bool} (hs : TScope s)
 
 theorem walkCongrT {α : Type} {m : SailM α} (h : WalkCongrOn WalkOff m) :
     WalkCongrOn TScope m :=
-  ⟨fun s1 s2 t1 a hs hsame hr => h.run s1 s2 t1 a hs.1 hsame hr⟩
+  ⟨fun s1 t1 a hs hr => h.appends s1 t1 a hs.1 hr,
+   fun pub s1 s2 t1 a hs hsame hr hreads => h.run pub s1 s2 t1 a hs.1 hsame hr hreads⟩
 
 theorem walkCongrBindT {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : WalkCongrOn TScope m) (hk : KeepsScope TScope m)
-    (next : ∀ a, WalkCongrOn TScope (k a)) : WalkCongrOn TScope (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b hs hsame hr => ?_⟩
-  simp only [Bind.bind, EStateM.bind] at hr ⊢
-  cases h1 : m s1 with
-  | error e u1 => rw [h1] at hr; cases hr
-  | ok a1 u1 =>
-    rw [h1] at hr
-    rcases hm.run s1 s2 u1 a1 hs hsame h1 with ⟨u2, h2, hsameu⟩
-    rw [h2]
-    exact (next a1).run u1 u2 t1 b (hk hs h1) hsameu hr
+    (next : ∀ a, WalkCongrOn TScope (k a)) : WalkCongrOn TScope (m >>= k) :=
+  scopedCongrBind hm hk next
 
 theorem walkCongrBindWhenT {α β : Type} {m : SailM α} {k : α → SailM β}
     {reachable : α → Prop}
     (project : ∀ {s t : State} {a : α}, TScope s → m s = .ok a t → reachable a ∧ TScope t)
     (hm : WalkCongrOn TScope m) (next : ∀ a, reachable a → WalkCongrOn TScope (k a)) :
-    WalkCongrOn TScope (m >>= k) := by
-  refine ⟨fun s1 s2 t1 b hs hsame hr => ?_⟩
-  simp only [Bind.bind, EStateM.bind] at hr ⊢
-  cases h1 : m s1 with
-  | error e u1 => rw [h1] at hr; cases hr
-  | ok a1 u1 =>
-    rw [h1] at hr
-    rcases hm.run s1 s2 u1 a1 hs hsame h1 with ⟨u2, h2, hsameu⟩
-    rw [h2]
-    obtain ⟨ra, hsu⟩ := project hs h1
-    exact (next a1 ra).run u1 u2 t1 b hsu hsameu hr
+    WalkCongrOn TScope (m >>= k) :=
+  scopedCongrBindWhen project hm next
 
 macro "walk_t_step" : tactic => `(tactic| repeat'
   first
@@ -493,30 +477,26 @@ theorem walkLeak_of_releaseControls_weak (release : State → Prop)
   have hs1 : TScope s1 := ⟨⟨htlb, hrme⟩, hreg, hmde, hhde⟩
   have hs2 : TScope s2 := tScope_transfer hwregs hs1
   let s2p : State := { s2 with regs := s1.regs }
-  have hsame2 : SameNonReg s2 s2p := ⟨walkRegsEq_symm hwregs, rfl⟩
+  have hsame2 : SamePub (fun _ => True) s2 s2p :=
+    samePub_of_sameNonReg ⟨walkRegsEq_symm hwregs, rfl⟩
   obtain ⟨t2p, hrun2p, hsamet⟩ :=
-    (translateAddress_walkCongr va acc aligned size hel).run s2 s2p t2 ad2 hs2 hsame2 hrun2
+    (translateAddress_walkCongr va acc aligned size hel).run
+      (fun _ => True) s2 s2p t2 ad2 hs2 hsame2 hrun2 (fun _ _ => trivial)
   have hmemp : ∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, memOf s1 pa = memOf s2p pa := hmem
   obtain ⟨had, hev, hureg, hcs1, hocc1, hmem1⟩ :=
     hstrong s1 s2p va acc aligned size ad1 ad2 t1 t2p
       hrel htlb hrme hel (userContentRegsEq_refl s1.regs) hcs hocc hrun1 hrun2p hmemp
   have hev_eq : eventDelta s2 t2 = eventDelta s2p t2p := by
-    have ht2 : t2.events = t2p.events := by
-      have h := congrArg (fun st : State => st.events) hsamet.2
-      exact h
-    simp only [eventDelta, s2p, ht2]
+    simp only [eventDelta, s2p, hsamet.events]
   refine ⟨had, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hev, hev_eq]
-  · exact walkRegsEq_trans (walkRegsEq_of_userContentRegsEq hureg) (walkRegsEq_symm hsamet.1)
-  · have h : t2.choiceState = t2p.choiceState := by
-      have h0 := congrArg (fun st : State => st.choiceState) hsamet.2; exact h0
-    exact hcs1.trans h.symm
-  · have h : t2.choiceOcc = t2p.choiceOcc := by
-      have h0 := congrArg (fun st : State => st.choiceOcc) hsamet.2; exact h0
-    exact hocc1.trans h.symm
+  · exact walkRegsEq_trans (walkRegsEq_of_userContentRegsEq hureg) (walkRegsEq_symm hsamet.regs)
+  · exact hcs1.trans hsamet.choiceState.symm
+  · exact hocc1.trans hsamet.choiceOcc.symm
   · intro pa hpa
-    have h : memOf t2 pa = memOf t2p pa := by
-      have h0 := congrArg (fun st : State => memOf st pa) hsamet.2; exact h0
-    exact (hmem1 pa hpa).trans h.symm
+    have hmem2 : memOf t2 pa = memOf t2p pa := by
+      simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?,
+        ← Std.ExtHashMap.get?_eq_getElem?, hsamet.mem pa trivial]
+    exact (hmem1 pa hpa).trans hmem2.symm
 
 end IsaWitness.ModelIface.Step.TwoRun.WalkCongr
