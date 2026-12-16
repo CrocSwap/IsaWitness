@@ -3,14 +3,16 @@ module
 public import IsaWitness.Release.Export.LtbCt0Scope
 public import IsaWitness.Release.Export.LtbWitnessStart
 import IsaWitness.Release.Export.SveV1.Step
+import IsaWitness.ModelIface.Step.Export.HalfA6
 /-!
 # [X] The card's entry facts at the two CT0 witness states (CT0 O16, part 1)
 
 For the card's run from `LtbCt0Witness.stK k` (CT0's run existence, O16): the entry facts the
 card's start (`card_initV`) takes, at `stK k`. `seeReset (stK k) = stK k`; `EntryRun`, `userP`,
-emulator off and `CfgScope` decided on the shared registers; `DataMemoryBacked` and
-`OsMaintainedPremises` transported from `stC`'s (same configuration and walks, the same backed
-PAs: both memories hold exactly W11's RAM).
+emulator off and `CfgScope` decided on the shared registers; the two states' registers are equal,
+so they agree outside user content (`userContentRegsEq_stK`, CT0's start-pair premise);
+`DataMemoryBacked` and `OsMaintainedPremises` transported from `stC`'s (same configuration and
+walks, the same backed PAs: both memories hold exactly W11's RAM).
 -/
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model
@@ -46,6 +48,11 @@ theorem emu (k : Bool) : ModelEmulatorOff (stK k) := by
 
 theorem cfgScope (k : Bool) : CfgScope (stK k) := by
   unfold CfgScope; cases k <;> decide +kernel
+
+/-- The two witness states agree on every register outside user content (they are equal). -/
+theorem userContentRegsEq_stK (k k' : Bool) :
+    IsaWitness.Std.Leak.UserContentRegsEq (stK k).regs (stK k').regs :=
+  (IsaWitness.Std.Leak.userContentOf_self regsK).symm
 
 /-- Both memories hold exactly W11's RAM. -/
 theorem present_iff (k : Bool) (x : Nat) :
