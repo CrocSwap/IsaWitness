@@ -204,7 +204,7 @@ theorem crossAgentForward_of_blocks (hr : Conformance.RealizesRunMT v R.toIface 
 
 /-! ## Linear order cases for N threads -/
 
-private theorem stepPo_of_localLt_aux' (st : RunStep) (y1 y2 : st.toIface.evType)
+theorem stepPo_of_localLt_aux_MT (st : RunStep) (y1 y2 : st.toIface.evType)
     (hlt : (localIdxOf st y1).val < (localIdxOf st y2).val) :
     Conformance.stepPo st.toIface y1 y2 := by
   cases st with
@@ -218,7 +218,7 @@ private theorem stepPo_of_localLt_aux' (st : RunStep) (y1 y2 : st.toIface.evType
       | inr _ => simp [Bridge.toIface, toExec, evOf] at h2
       | inl k2 => exact ⟨k1, k2, rfl, rfl, hlt⟩
 
-private theorem stepPo_of_localLt' (R : RunTrace) (i : Fin R.toIface.steps.length)
+theorem stepPo_of_localLt_MT (R : RunTrace) (i : Fin R.toIface.steps.length)
     (e1 e2 : (R.toIface.steps[i]).evType)
     (hlt : (runEvLocalIdx R i e1).val < (runEvLocalIdx R i e2).val) :
     Conformance.stepPo R.toIface.steps[i] e1 e2 := by
@@ -229,7 +229,7 @@ private theorem stepPo_of_localLt' (R : RunTrace) (i : Fin R.toIface.steps.lengt
   rw [hcast hstep e1 e2]
   let y1 : (R.steps[stepFinOf R i]).toIface.evType := toIface_step_get R i ▸ e1
   let y2 : (R.steps[stepFinOf R i]).toIface.evType := toIface_step_get R i ▸ e2
-  exact stepPo_of_localLt_aux' (R.steps[stepFinOf R i]) y1 y2 hlt
+  exact stepPo_of_localLt_aux_MT (R.steps[stepFinOf R i]) y1 y2 hlt
 
 /-- Linear order `j1 < j2` between byte events: either N-thread `po`, or an earlier step of a
 distinct agent. -/
@@ -272,7 +272,7 @@ theorem linLt_cases_MT (hr : Conformance.RealizesRunMT v R.toIface thr ex)
   · left
     rw [hr.2.1]
     simp only [Conformance.runPoMT, ↓reduceDIte]
-    exact stepPo_of_localLt' R i1 x1 x2 hloc
+    exact stepPo_of_localLt_MT R i1 x1 x2 hloc
 
 /-! ## B4 ordering theorems for the shadow -/
 
