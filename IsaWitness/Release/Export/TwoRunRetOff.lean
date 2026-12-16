@@ -8,6 +8,7 @@ public import IsaWitness.Release.TwoRun.CT0VNS
 public import IsaWitness.Release.TwoRun.CycleInstrNoUndef
 public import IsaWitness.Release.TwoRun.CT0VL
 public import IsaWitness.Release.TwoRun.RetOffR
+public import IsaWitness.Release.TwoRun.RetOffRWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -40,7 +41,8 @@ CT0 O4a (`CT0VL`): `LockstepV` from the cycle pairing and the single-run rest of
 
 RET vacuity fix (`RetOffR`): `ret_decodeExecute_spair_off` / `_offS` hold only for an empty
 `sinv` (`UserReady` on `sinv` and `sinv` after the decode's SEE write); cite
-`ret_decodeExecute_spair_offR` / `_offSR` (start `I ∧ R`, end `I`) instead.
+`ret_decodeExecute_spair_offR` / `_offSR` (start `I ∧ R`, end `I`) instead; `retR_nonvacuous`:
+the CT0 witness states meet their start hypotheses.
 -/
 
 public section
@@ -57,7 +59,8 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   hnsR_of_cycleResult topLevel_spair_nsR ct0V_chain_R ct0V_chain_CR
   execHandler_spair_nu instructionExecute_spairAt_nu instructionExecute_spair_fetchAt_nu
   instructionExecute_spair_fetchedW_nu lockstepV_of_top ct0V_chain_RL
-  decodeExecute_spair_of_sruleReady ret_decodeExecute_spair_offR ret_decodeExecute_spair_offSR)
+  decodeExecute_spair_of_sruleReady ret_decodeExecute_spair_offR ret_decodeExecute_spair_offSR
+  retR_nonvacuous)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)

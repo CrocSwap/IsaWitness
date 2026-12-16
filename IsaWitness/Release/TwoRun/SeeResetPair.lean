@@ -1,8 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.CyclePubOK
+public import IsaWitness.Release.TwoRun.CycleFetchPair
 public import IsaWitness.Cycle.Interface.ProgramRunUser
 public import IsaWitness.ModelIface.Step.Export.TwoRunFetch
+public import IsaWitness.ModelIface.Step.Export.TwoRunSeeReset
 
 /-!
 # `Release.TwoRun.SeeResetPair`: SEE-reset two-run pairing (CT0 O3 `hsee`)
@@ -14,6 +16,8 @@ Discharges the per-index SEE-reset obligation of `ct0V_chain` / `ct0V_chain_CR`:
 - `agree_seeReset` preserves `Agree pub` for **any** `pub : List Loc` (and `see_mem_cyclePubE`,
   `see_mem_drop_xFp` witness `Loc.bInt .SEE ∈ pub` across `xFp` drops).
 - `walkRegsEq_seeReset` preserves `WalkRegsEq`.
+- `cfgAt_seeReset`, `ifetchAcc_seeReset`, `inScope_seeReset`, `tablesPublic_seeReset`, and
+  `fetchReady_seeReset` preserve fetch-readiness across `seeReset`.
 - `slow_seeReset` / `hsee_of_seeReset` / `hsee_of_seeReset_same` / `hseeR_of_seeReset` lift this
   to `SLow` (and `SLow ∧ WalkRegsEq` for `CT0VR`).
 
@@ -24,7 +28,9 @@ public section
 namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Cycle
-open IsaWitness.ModelIface.Step.TwoRun.WalkCongr
+open IsaWitness.Std.Translate IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Step.TwoRun IsaWitness.ModelIface.Step.TwoRun.WalkCongr
+open IsaWitness.ModelIface.Step.TwoRun.SeeIndep
 set_option autoImplicit false
 
 private theorem loc_copy_set_intBank (k₀ : Bank_Int) (l : Loc) (v : Int) (r₁ r₂ : Regs)
@@ -81,6 +87,66 @@ theorem walkRegsEq_seeReset {r₁ r₂ : Regs} (h : WalkRegsEq r₁ r₂) :
   by_cases hne : reg = .SEE
   · subst hne; simp [Register.SEE, Regs.ref_Int, RegMap.set]
   · simpa only [Register.SEE, Regs.ref_Int, RegMap.set, hne, ite_false] using h.bInt reg hreg
+
+/-- `seeReset` preserves `cfgAt` for every virtual address. -/
+theorem cfgAt_seeReset (s : State) (va : BitVec 64) :
+    cfgAt (seeReset s) va = cfgAt s va := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  exact (cfgAt_seeEq (seeEq_seeReset s) va).symm
+
+/-- `seeReset` preserves `ifetchAcc`. -/
+theorem ifetchAcc_seeReset (s : State) :
+    ifetchAcc (seeReset s) = ifetchAcc s := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  exact (ifetchAcc_seeEq (seeEq_seeReset s)).symm
+
+/-- `seeReset` preserves `InScope`. -/
+theorem inScope_seeReset {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+    (hI : InScope s va acc c) : InScope (seeReset s) va acc c := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  exact inScope_seeEq (seeEq_seeReset s) hI
+
+/-- `seeReset` preserves `TablesPublic`. -/
+theorem tablesPublic_seeReset {pubMem : Nat → Prop} {s : State}
+    (ht : TablesPublic pubMem s) : TablesPublic pubMem (seeReset s) := by
+  intro va c acc hc
+  exact ht va c acc ((cfgAt_seeReset s va).symm.trans hc)
+
+private theorem seeEq_fetchInstrRegs_none (s : State) :
+    SeeEq { s with regs := fetchInstrRegs s.regs none }
+      { seeReset s with regs := fetchInstrRegs (seeReset s).regs none } := by
+  unfold SeeEq seeReset fetchInstrRegs
+  simp [Register.SEE, Regs.ref_Int, Register.__InstructionStep, Register.BTypeCompatible,
+    Regs.ref_Bool, RegMap.set]
+
+/-- `seeReset` preserves `FetchReady`. -/
+theorem fetchReady_seeReset {pubMem : Nat → Prop} {s : State}
+    (hF : FetchReady pubMem s) : FetchReady pubMem (seeReset s) := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  have hfi : SeeEq { s with regs := fetchInstrRegs s.regs none }
+      { seeReset s with regs := fetchInstrRegs (seeReset s).regs none } :=
+    seeEq_fetchInstrRegs_none s
+  refine {
+    aligned := hF.aligned
+    a64 := hF.a64
+    legal := hF.legal
+    el0 := hF.el0
+    no32 := hF.no32
+    secValid := hF.secValid
+    nonSecure := hF.nonSecure
+    ssOff := hF.ssOff
+    mdeOff := hF.mdeOff
+    hdeOff := hF.hdeOff
+    tlbOff := hF.tlbOff
+    rmeOff := hF.rmeOff
+    lse2On := hF.lse2On
+    tables := fun va c acc hc =>
+      hF.tables va c acc ((cfgAt_seeEq hfi va).trans hc)
+    inScope := by
+      obtain ⟨acc, c, pa, upd, hacc, hty, hreg, hI, htr, hbytes⟩ := hF.inScope
+      exact ⟨acc, c, pa, upd, (ifetchAcc_seeReset s).trans hacc, hty, hreg,
+        inScope_seeEq hfi hI, htr, hbytes⟩
+  }
 
 /-- `Low` preservation across `seeReset`. -/
 theorem low_seeReset {L L₀ : Lab}
