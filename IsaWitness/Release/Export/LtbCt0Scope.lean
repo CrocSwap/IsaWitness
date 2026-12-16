@@ -10,8 +10,8 @@ For the card's CT0 label at entry (phasec `CT0LessThanBit`'s `ltbLab base pa pb 
 `[0x20048, 0x20068)`, the two objects' limb bytes): `scope_stK` gives the scope `LtbScope … 0`
 spelled out (PC at the card, `x0 = pa`, `x1 = pb`, the limb PAs in `sec`, `Debug.Off`,
 `Debug.UserCtx`, no FEAT_NMI, `QuietPend`, no FEAT_TME, `BttNotReset`, `EdesrZero`,
-`FetchReady` on `¬ sec`, `ProfInv` unfolded) at both states, and `mem_stK_low`: the two states' memories
-agree off `sec`. The registers are equal (`regs_stK`) and the draw state too (`stK_choice`,
+`FetchReady` on `¬ sec`, `ProfInv` unfolded) at both states, and `mem_stK_low`: the two states'
+memories agree off `sec`. The registers are equal (`regs_stK`) and the draw state too (`stK_choice`,
 `stK_occ`); the limbs differ (`limbA_stK`, `limbB_stK`).
 -/
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
