@@ -500,4 +500,14 @@ structure ProtoClaimCardV2 (chipCfg : GradeConfig)
   typed : TypedClaimCard chipCfg specRel (AbiSignature.ofProtoV2 proto)
   ptrBound : proto.PtrRegBindings typed.base.card.inv
 
+
+/-! ## LOW-2 Scope Note on `ProtoClaimCardV2` (Additive)
+
+* Secrets outside the declared argument/return pointer regions (globals, stack
+  frame temporaries, and secrets reached through nested pointers inside structs)
+  MUST be excluded via `proto.basePubMem`.
+* Each `ProtoClaimCardV2` fixes concrete `base : Nat` addresses per buffer
+  placement (a `∀`-base polymorphic form can be layered on top when needed).
+-/
+
 end IsaWitness.Std.Grades

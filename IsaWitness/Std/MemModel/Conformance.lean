@@ -56,5 +56,31 @@ theorem seqAArch64_memory_of_conforms
   have hsc : UserCycleSCRun x := hB3c x hseq
   exact ⟨hseq, hLinux x hx hst hsc⟩
 
+
+/-- **Consumer-First W1 Split Theorem over Observed Traces (`HwTrace`, A1/A2)**:
+    Generic trace conformance (`ConformsTrace C Executes`) + L1 T1 (`SinglePE`)
+    + named OPEN trace obligations (`O-B3b`, `O-B3c`, `O-Linux`) imply a
+    consistent, sequential realizing execution and `SeqAArch64Memory tr` for
+    every single-threaded executed trace. -/
+theorem seqAArch64_memory_of_conformsTrace
+    (C : ChipMemConfig)
+    (Executes UserCycleSCRun SeqAArch64Memory : HwTrace → Prop)
+    (hC2 : ConformsTrace C Executes)
+    (hB3b : BridgeTraceSinglePEObligation C.variant Executes)
+    (hB3c : BridgeTraceUserSCRunObligation C.variant UserCycleSCRun)
+    (hLinux : LinuxTraceStepAtomicityObligation Executes UserCycleSCRun SeqAArch64Memory) :
+    ∀ tr : HwTrace, Executes tr → tr.singleThreaded →
+      (∃ ex : CandidateExec tr.carrier,
+        RealizesTrace C.variant tr ex ∧ SinglePE.Sequential C.variant ex) ∧
+      SeqAArch64Memory tr := by
+  intro tr htr hst
+  rcases hC2 tr htr with ⟨ex, hreal, hcons⟩
+  rcases hB3b tr ex htr hst hreal with ⟨hsp⟩
+  have hwf : ex.WellFormed C.variant := hreal.2.2.2.2.2.2.2.2.2.2.2
+  have hseq : SinglePE.Sequential C.variant ex :=
+    SinglePE.singlePE_consistent_implies_sequential C.variant ex hsp hwf hcons
+  have hsc : UserCycleSCRun tr := hB3c tr ex hreal hseq
+  exact ⟨⟨ex, hreal, hseq⟩, hLinux tr htr hst hsc⟩
+
 end
 end IsaWitness.Std.MemModel.Conformance

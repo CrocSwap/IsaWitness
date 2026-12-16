@@ -123,5 +123,64 @@ def BridgeUserSCRunObligation (v : Variant) (UserCycleSCRun : HwRun → Prop) : 
 def LinuxStepAtomicityObligation (Executes UserCycleSCRun SeqAArch64Memory : HwRun → Prop) : Prop :=
   ∀ x : HwRun, Executes x → x.singleThreaded → UserCycleSCRun x → SeqAArch64Memory x
 
+
+/-! ## Observed-Trace Conformance Interface (`HwTrace`, A1 / HIGH-B3h)
+
+Refines `HwRun` by separating the execution's structural skeleton (`base`,
+carrying events, write values, `po`, `co`, `rmw`, `amo`, `lxsx`, `sm`,
+`iico*`) from the hardware's observed read values (`obs : carrier → BitVec 64`;
+values of `obs` on non-read events are ignored). `rf` is existential in
+`RealizesTrace` and constrained by `rf_val` and `WellFormed v`, keeping `co`
+fixed to `base.co` (A1).
+-/
+
+/-- Observed hardware-trace run refining `HwRun` (A1). -/
+structure HwTrace where
+  carrier : Type
+  base : CandidateExec carrier
+  /-- Hardware-observed read values (`obs e` is ignored when `!(base.ev e).isR`). -/
+  obs : carrier → BitVec 64
+  singleThreaded : Prop
+
+/-- Realization of observed trace `tr` under variant `v`:
+    `ex` matches `tr.base` on all event metadata, write values, `po`, `co`,
+    `rmw`, `amo`, `lxsx`, `sm`, `iico*`, takes `val := tr.obs e` on read
+    events, has an existential `rf` satisfying `rf_val`, and is `WellFormed v`. -/
+def RealizesTrace (v : Variant) (tr : HwTrace) (ex : CandidateExec tr.carrier) : Prop :=
+  (∀ e, ex.ev e =
+    if (tr.base.ev e).isR then { tr.base.ev e with val := tr.obs e } else tr.base.ev e) ∧
+  ex.po = tr.base.po ∧ ex.co = tr.base.co ∧ ex.rmw = tr.base.rmw ∧
+  ex.amo = tr.base.amo ∧ ex.lxsx = tr.base.lxsx ∧ ex.sm = tr.base.sm ∧
+  ex.iicoData = tr.base.iicoData ∧ ex.iicoCtrl = tr.base.iicoCtrl ∧
+  ex.iicoOrder = tr.base.iicoOrder ∧
+  (∀ w r, ex.rf w r → (ex.ev w).val = (ex.ev r).val) ∧
+  ex.WellFormed v
+
+/-- Generic L1 hardware conformance over observed traces `HwTrace` (A1). -/
+def ConformsTrace (C : ChipMemConfig) (Executes : HwTrace → Prop) : Prop :=
+  ∀ tr : HwTrace, Executes tr →
+    ∃ ex : CandidateExec tr.carrier,
+      RealizesTrace C.variant tr ex ∧ Cat.Consistent C.variant ex
+
+/-- **OPEN Obligation O-B3b (observed trace)**: any realizing execution of a
+    single-threaded executed trace satisfies `SinglePE.SinglePEExec`. -/
+def BridgeTraceSinglePEObligation (v : Variant) (Executes : HwTrace → Prop) : Prop :=
+  ∀ (tr : HwTrace) (ex : CandidateExec tr.carrier),
+    Executes tr → tr.singleThreaded → RealizesTrace v tr ex →
+    Nonempty (SinglePE.SinglePEExec v ex)
+
+/-- **OPEN Obligation O-B3c (observed trace)**: sequentiality of a realizing
+    execution implies `UserCycleSCRun tr` (observed read values equal Sail replay). -/
+def BridgeTraceUserSCRunObligation (v : Variant) (UserCycleSCRun : HwTrace → Prop) : Prop :=
+  ∀ (tr : HwTrace) (ex : CandidateExec tr.carrier),
+    RealizesTrace v tr ex → SinglePE.Sequential v ex → UserCycleSCRun tr
+
+/-- **OPEN Obligation O-Linux (observed trace)**: Linux kernel/env atomicity
+    combines whole Sail user cycles with atomic kernel/env steps to discharge
+    `SeqAArch64Memory tr`. -/
+def LinuxTraceStepAtomicityObligation
+    (Executes UserCycleSCRun SeqAArch64Memory : HwTrace → Prop) : Prop :=
+  ∀ tr : HwTrace, Executes tr → tr.singleThreaded → UserCycleSCRun tr → SeqAArch64Memory tr
+
 end
 end IsaWitness.Std.MemModel.Conformance
