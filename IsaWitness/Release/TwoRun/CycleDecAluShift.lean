@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.CycleForm
-public import IsaWitness.Forms.TwoRun.SAluShift
+public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.Release.Export.FormsStepDataProcRegA
 public import IsaWitness.Release.Export.FormsStepDataProcImm
 
