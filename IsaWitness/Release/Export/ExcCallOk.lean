@@ -35,6 +35,11 @@ must bound (`LandScopeQ357S` is `True` on `.exc` calls), for a call-site scope g
 Rare kinds: `softwareBreakpoint` and `checkSupervisorTrap` (no trap: registers unchanged) for any
 scope; `systemAccessTrap` under `PartTakenQ`; `callSupervisor` (SVC) at a call site that is also
 Non-secure (`ExcCtx ∧ NonSecureCycle`). Not covered: `alignmentAbort`.
+
+GCS calls: `gcsPop` and `gcsPush` are unreachable at a call site with `ExcCtx` under a call-site
+scope giving `PartTakenQ`: the census scope requires `gcsPushAt = true`, while `ExecFrame`'s
+synchronous entry configuration has FEAT_GCS not implemented (`gcsPushAtOff`). So
+`CallOkUnder … []` holds vacuously (`callOk_gcsPop`, `callOk_gcsPush`).
 -/
 public section
 namespace IsaWitness.Release.Export.ExcCallOk
@@ -642,6 +647,56 @@ theorem excCallOk_svc (S : ∀ {α : Type}, State → Call α → Prop) (P : Sta
         exact ⟨fun _ => .inl hel, fun x hx => by cases hx; rfl⟩
     | _ => cases hk
   | mem m => cases m <;> cases hk
+  | sys op => cases op <;> cases hk
+  | userSys op => cases op <;> cases hk
+  | _ => cases hk
+
+/-- FEAT_GCS is not implemented at an `ExcCtx` call site (`ExecFrame`'s synchronous entry
+configuration; the same field S3 uses, `gcsPushAt_false_of_execInvW'`). -/
+theorem gcsOff {s : State} (h : ExcCtx s) : featureAt s.regs .FEAT_GCS = false :=
+  h.2.1.1.2.2.2.2.2.2.2.1
+
+/-- With FEAT_GCS not implemented, the GCS push/pop guard is off (a local copy of
+`IsaWitness.Forms.TwoRun.gcsPushAt_off`, which a Release module may not import). -/
+theorem gcsPushAtOff {r : Regs} (h : featureAt r .FEAT_GCS = false) :
+    IsaWitness.Std.Forms.Branch.gcsPushAt r = false := by
+  simp [IsaWitness.Std.Forms.Branch.gcsPushAt, IsaWitness.Std.Forms.Branch.gcsSelected, h]
+
+/-- `gcsPop` (RET's guarded-control-stack pop): unreachable under a call-site scope giving
+`PartTakenQ` (`gcsPushAt = true`) at an `ExcCtx` state (FEAT_GCS off), so `ws = []`. -/
+theorem callOk_gcsPop (S : ∀ {α : Type}, State → Call α → Prop) (P : State → Prop)
+    (hP : ∀ s, P s → ExcCtx s)
+    (hS : ∀ {α : Type} (s : State) (c : Call α), S s c → PartTakenQ s c) :
+    IsaWitness.Std.Cycle.CallOkUnder S P .gcsPop [] := by
+  intro α c hk s hsc hs
+  have off := gcsPushAtOff (gcsOff (hP s hs))
+  cases c with
+  | mem m =>
+    cases m with
+    | gcsPop v kind =>
+      have on : IsaWitness.Std.Forms.Branch.gcsPushAt s.regs = true := hS s _ hsc
+      exact absurd (off.symm.trans on) (by decide)
+    | _ => cases hk
+  | exc e => cases e <;> cases hk
+  | sys op => cases op <;> cases hk
+  | userSys op => cases op <;> cases hk
+  | _ => cases hk
+
+/-- `gcsPush` (BL's guarded-control-stack push): unreachable as `callOk_gcsPop`. -/
+theorem callOk_gcsPush (S : ∀ {α : Type}, State → Call α → Prop) (P : State → Prop)
+    (hP : ∀ s, P s → ExcCtx s)
+    (hS : ∀ {α : Type} (s : State) (c : Call α), S s c → PartTakenQ s c) :
+    IsaWitness.Std.Cycle.CallOkUnder S P .gcsPush [] := by
+  intro α c hk s hsc hs
+  have off := gcsPushAtOff (gcsOff (hP s hs))
+  cases c with
+  | mem m =>
+    cases m with
+    | gcsPush v =>
+      have on : IsaWitness.Std.Forms.Branch.gcsPushAt s.regs = true := hS s _ hsc
+      exact absurd (off.symm.trans on) (by decide)
+    | _ => cases hk
+  | exc e => cases e <;> cases hk
   | sys op => cases op <;> cases hk
   | userSys op => cases op <;> cases hk
   | _ => cases hk
