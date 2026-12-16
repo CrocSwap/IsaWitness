@@ -6,6 +6,7 @@ public import IsaWitness.Release.TwoRun.CycleMid
 public import IsaWitness.Release.TwoRun.CyclePub
 public import IsaWitness.Release.TwoRun.CycleChoice
 public import IsaWitness.Release.TwoRun.CycleBaseline
+public import IsaWitness.Release.TwoRun.CycleEnd
 
 /-!
 # [X] `Release.Export.TwoRunCycle`: the C6 cycle lift's prologue pairing (D1678)
@@ -19,8 +20,10 @@ invariant) and `takePending_spair_instr` (the interrupt poll on `.instr` cycles,
 Piece 2a (the instruction frame, `Release.TwoRun.CycleFrame`), so far: `userPrefix_spair`,
 `userFetchAddr_spair`, `reachFetch_spair` (S3's `ReachFetch` in both runs), `userMid_spair` (via
 `quiet_spair`; `QuietChoicePair` for PMU/SPE discharged by `pmuInstSpec_quietChoicePair_discharged`
-and `spePre_quietChoicePair_discharged`). Not yet: the cycle end,
-the fetch and the form step. Nothing here is a CT0 claim for the cycle.
+and `spePre_quietChoicePair_discharged`), and the cycle end `userEnd_spair` (single run
+`userEnd_run`: `userEndCore` is `endCoreFn`, footprint `endFp` = `UserEndFrame.userEndFp`;
+`QuietChoicePair` for `userEnd` still a premise). Not yet: the fetch and the form step.
+Nothing here is a CT0 claim for the cycle.
 Joint public set: `cyclePub` meets the cycle frame's public-side conditions and the load (`_ns`,
 `Forms.TwoRun.SysNs`: `SPESampleSubclass` may stay secret under `SpeIdle`) and ALU rules' at once
 (`cyclePub_joint`; `subclass_not_cyclePub`).
@@ -44,12 +47,13 @@ export IsaWitness.Release.TwoRun (cycleDraws_spair resetCheck_spair TpiChoicePai
   pipeReg_id_of_edscr_fixed loadTableInv_pipeReg cycleFrameWrites CycleSysBaseline
   cycleSysBaseline_refl cycleSysBaseline_pipeReg cycleSysBaseline_fetchAddr
   cycleSysBaseline_midRest cycleSysBaseline_condSet cycleSysBaseline_see
-  cycleSysBaseline_writeX64)
+  cycleSysBaseline_writeX64 userEnd_spair)
 export IsaWitness.ModelIface.Step.TwoRun (cycleReq cycleDraws_run resetCheck_run
   takePending_false_same prefixDrawn userPrefix_run pipe_frames
   fetchAddrSet fetchAddrFp userFetchAddr_run' fetchAddr_frames fetchAddr_agree
   condVal defaultCond_run emulator_run userMid_run userMid_run' midRest midRestFp midRest_frames
   midRest_agree condSet condFp cond_frames midState midCond midState_events recordInstr_eq
   pollLocs midLocs choiceAgree_of_query_requires takePending_false_choice_agree
-  pmuInstSpec_choice_agree spePre_choice_agree)
+  pmuInstSpec_choice_agree spePre_choice_agree itAdv endCoreFn userEndCore_run' endFp endFp_eq
+  endCore_frames endReads endCore_agree nonOcc userEnd_run)
 end IsaWitness.Release.Export.TwoRunCycle
