@@ -250,15 +250,19 @@ structure FetchReady (pubMem : Nat → Prop) (s : State) : Prop where
     ∀ i < 4, isMMIO (pa + i) = false ∧ pubMem (pa + i) ∧
       ((applyUpdate c.ee s.mem upd).get? (pa + i)).isSome
 
-/-- Discharge of `SFetchPairAt eraseValue S S S (fun _ => True)` for any cycle label `S` whose
-public locations include `_PC` and whose state invariant implies `UserContentRegsEq` and
-`FetchReady S.lab.pubMem`. -/
-theorem sFetchPairAt_discharged {S : SLab}
+/-- Discharge of `SFetchPairAt eraseValue S S S (fun _ => True)` with the exact post-fetch
+`(c, pa, upd, gp)` witnesses passed to `hsinvF` (strictly easier to instantiate than the
+unqualified `hsinvF` in `sFetchPairAt_discharged`). -/
+theorem sFetchPairAt_discharged_ok {S : SLab}
     (hpcPub : Loc.field ._PC ∈ S.lab.pub)
     (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
     (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
     (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
-    (hsinvF : ∀ s t gp (c : Cfg) upd, S.sinv s → t.regs = fetchInstrRegs s.regs gp →
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
       t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
     SFetchPairAt eraseValue S S S (fun _ => True) := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
@@ -288,13 +292,21 @@ theorem sFetchPairAt_discharged {S : SLab}
   have htab : ∀ a ∈ (translate c₁ (memOf s₁) fetchAccess s₁.regs._PC).reads,
       ∀ i < 8, S.lab.pubMem (a + i) :=
     hf₁.tables s₁.regs._PC c₁ fetchAccess hI₁.cfg
-  obtain ⟨w, t₁, t₂, es₁, es₂, gp, hfi₁, hfi₂, hev₁, hev₂, hevEq, htregs₁, htregs₂,
+  obtain ⟨w, t₁, t₂, es₁, es₂, hfi₁, hfi₂, hev₁, hev₂, hevEq, htregs₁, htregs₂,
       htcs₁, htcs₂, htocc, htmem₁, htmem₂⟩ :=
     fetchInstr_pair hpcEq hf₁.aligned hf₁.a64 hf₂.a64 hf₁.legal hf₂.legal hf₁.el0 hf₂.el0
       hf₁.no32 hf₂.no32 hf₁.secValid hf₂.secValid hf₁.nonSecure hf₂.nonSecure
       hf₁.ssOff hf₂.ssOff hacc₁ hacc₂ hreg₁ hf₁.mdeOff hf₁.hdeOff hf₁.tlbOff hf₁.rmeOff
       hur hs.1.choice hs.1.occ hs.1.mem htab hifetch₁ hI₁ hI₂' hf₁.lse2On hf₂.lse2On
       hok₁ hcode₁
+  have htrEq : translate c₁ (memOf s₂) fetchAccess s₂.regs._PC =
+      translate c₁ (memOf s₁) fetchAccess s₁.regs._PC := by
+    rw [← hpcEq]
+    refine readSetLocal c₁ fetchAccess s₁.regs._PC (memOf s₁) (memOf s₂)
+      fun a ha i hi => ?_
+    simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
+    rw [hs.1.mem (a + i) (htab a ha i hi)]
+  let gp := fetchInstrGp (translate c₁ (memOf s₁) fetchAccess s₁.regs._PC)
   unfold SPairAt
   rw [hfi₁, hfi₂]
   refine ⟨⟨rfl, trivial⟩, ⟨es₁, es₂, hev₁, hev₂, hevEq⟩, ?_⟩
@@ -305,10 +317,38 @@ theorem sFetchPairAt_discharged {S : SLab}
     exact applyUpdate_get?_agree hs.1.mem upd₁ a ha
   · rw [htregs₁]; exact hinvF s₁.regs gp hs.1.inv
   · rw [htregs₂]; exact hinvF s₂.regs gp hs.1.inv'
-  · exact hsinvF s₁ t₁ gp c₁ upd₁ hs.2.1 htregs₁ htmem₁ htcs₁
-  · exact hsinvF s₂ t₂ gp c₁ upd₁ hs.2.2 htregs₂ htmem₂ htcs₂
+  · exact hsinvF s₁ t₁ c₁ pa₁ upd₁ hs.2.1 hI₁.cfg hok₁ htregs₁ htmem₁ htcs₁
+  · exact hsinvF s₂ t₂ c₁ pa₁ upd₁ hs.2.2 hI₂.cfg (htrEq ▸ hok₁) (htrEq ▸ htregs₂) htmem₂ htcs₂
 
-/-- `gradeEraseValue` twin of `sFetchPairAt_discharged` (via `eraseValue_eq_gradeEraseValue`). -/
+/-- Convenience specialization of `sFetchPairAt_discharged_ok` for `S.lab.pub = cyclePubE`. -/
+theorem sFetchPairAt_cyclePubE_ok {S : SLab} (hS : S.lab.pub = cyclePubE)
+    (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
+    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
+    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
+    (hsinvF : ∀ s t (c : Cfg) pa upd, S.sinv s →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
+      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
+    SFetchPairAt eraseValue S S S (fun _ => True) :=
+  sFetchPairAt_discharged_ok (hS ▸ cyclePubE_pc) huregs hfetch hinvF hsinvF
+
+/-- Compatibility wrapper for `sFetchPairAt_discharged_ok` (over-quantified `hsinvF`; prefer
+`sFetchPairAt_discharged_ok`; no witness exists for this form). -/
+theorem sFetchPairAt_discharged {S : SLab}
+    (hpcPub : Loc.field ._PC ∈ S.lab.pub)
+    (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
+    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
+    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
+    (hsinvF : ∀ s t gp (c : Cfg) upd, S.sinv s → t.regs = fetchInstrRegs s.regs gp →
+      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
+    SFetchPairAt eraseValue S S S (fun _ => True) :=
+  sFetchPairAt_discharged_ok hpcPub huregs hfetch hinvF
+    (fun s t c _ upd hs _ _ hr hm hc => hsinvF s t _ c upd hs hr hm hc)
+
+/-- `gradeEraseValue` twin of `sFetchPairAt_discharged` (over-quantified `hsinvF`; prefer the
+`_ok` form; no witness exists for this form). -/
 theorem sFetchPairAt_discharged_grade {S : SLab}
     (hpcPub : Loc.field ._PC ∈ S.lab.pub)
     (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
@@ -321,8 +361,8 @@ theorem sFetchPairAt_discharged_grade {S : SLab}
   have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
   rwa [← her]
 
-/-- Convenience specialization for `S.lab.pub = cyclePubE` (plugs directly into
-`instructionExecute_spair_fetchAt`). -/
+/-- Compatibility specialization for `S.lab.pub = cyclePubE` (over-quantified `hsinvF`; prefer
+`sFetchPairAt_cyclePubE_ok`; no witness exists for this form). -/
 theorem sFetchPairAt_cyclePubE {S : SLab} (hS : S.lab.pub = cyclePubE)
     (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
     (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
