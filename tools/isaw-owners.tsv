@@ -123,3 +123,4 @@ IsaWitness/Shim.lean	runtime-arch	aggregator (import list): adding lanes co-own 
 tools/d2049-baseline.tsv	launch-1,boss	D2189 shrink-only legacy baseline
 tools/d2049-witnesses.tsv	launch-1,boss	D2189 witness registry
 tools/d2049-allowlist.txt	launch-1,boss	D2189 interface-class allowlist
+IsaWitness/Std/MemModel/Bridge/Closure.lean	launch-1,irqwitness	D2311 IntRange clash: proof-only rewrite of intLoopG (boss 17:35Z)
