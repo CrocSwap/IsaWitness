@@ -201,10 +201,7 @@ IsaWitness.Release.Export.SvebM1b.kit_btiCases_shape	IsaWitness.Release.Export.S
 IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.kit_hend_of	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.ldp_agreeR	IsaWitness.Release.Export.SvebLdpAgree	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_arm	IsaWitness.Release.Export.SvebD2Arms	legacy
-IsaWitness.Release.Export.SvebM1b.ldp_gpr	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.ldp_gprR	IsaWitness.Release.Export.SvebCycleFrame	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_readReady	IsaWitness.Release.Export.SvebSiteMem	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_value_of_view	IsaWitness.Release.Export.SvebSiteFrame	legacy
 IsaWitness.Release.Export.SvebM1b.line_entryToReturn	IsaWitness.Release.Export.SvebCardKit	legacy
