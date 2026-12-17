@@ -16,6 +16,7 @@ public import IsaWitness.Release.TwoRun.DecodeNoErrRet
 public import IsaWitness.Release.TwoRun.DecodeNoErrWitness
 public import IsaWitness.Release.TwoRun.CoreFrameOff
 public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
+public import IsaWitness.Release.TwoRun.CoreFrameWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -96,7 +97,7 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   bttNotReset_writeX64 edesrZero_seeSet edesrZero_writeX64 quietPend_seeSet quietPend_writeX64
   profInv_seeSet profInv_writeX64 userCtx_seeSet userCtx_writeX64 atom_holds_seeSet
   atom_holds_gprSet kmcAtoms_noSee kmc_seeSet kmc_gprSet debugOff_transport debugOff_seeSet
-  debugOff_writeX64 ret_decode_ok_ready retDecodeNoErr_nonvacuous)
+  debugOff_writeX64 ret_decode_ok_ready retDecodeNoErr_nonvacuous coreFrame_nonvacuous)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
