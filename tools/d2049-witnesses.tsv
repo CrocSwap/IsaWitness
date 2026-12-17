@@ -123,6 +123,23 @@ IsaWitness.Release.Export.IscSealWitnessV2.readsBacked	IsaWitness.Release.Export
 IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
 IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
 IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.S3HypFullGWitness.nextK	IsaWitness.Release.Export.S3HypFullGWitness.cardInv_witness	joint	shared S3HypFullG witness (boss 10:05Z, surge): CardInv at the real fullInventory
+IsaWitness.Release.Export.S3HypFullGWitness.start_stK	IsaWitness.Release.Export.S3HypFullGWitness.start_stK_witness	joint	shared S3HypFullG witness (boss 10:05Z, surge): CardInv at the real fullInventory
+IsaWitness.Release.Export.SvebM1b.site_mem	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_mem_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.site_bti	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_bti_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.site_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.reach_regs	IsaWitness.Release.Export.D2049.S3HypFullGRows.reach_regs_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.reach_el0ReadByte	IsaWitness.Release.Export.D2049.S3HypFullGRows.reach_el0ReadByte_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.cycle_el0ReadByte	IsaWitness.Release.Export.D2049.S3HypFullGRows.cycle_el0ReadByte_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.hti_of_s3	IsaWitness.Release.Export.D2049.S3HypFullGRows.hti_of_s3_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site	IsaWitness.Release.Export.D2049.S3HypFullGRows.normalLeaf_site_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.ldp_arm	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_arm_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.ldp_readReady	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_readReady_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.ldp_value_of_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_value_of_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.plannedRead_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.plannedRead_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.ret_prog_run_K	IsaWitness.Release.Export.D2049.S3HypFullGRows.ret_prog_run_K_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.ret_arm	IsaWitness.Release.Export.D2049.S3HypFullGRet.ret_arm_witness	joint	at LineCertS3Ret.stR; reach non-empty: S3HypFullGRet.stRBundle (surge; reviewer-2 10:43Z, D2157)
+IsaWitness.Release.Export.SvebM1b.eq_of_bytes	IsaWitness.Release.Export.D2049.S3HypFullGRows.eq_of_bytes_witness	joint	surge: SvebSiteFrame is pulled into C17 by the S3HypFullG rows
 IsaWitness.Release.Export.SvebM1b.ldp_gpr	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_gpr	joint	C17 sve-b batch 10
 IsaWitness.Release.Export.SvebM1b.ldp_gprR	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_gprR	joint	C17 sve-b batch 10
 IsaWitness.Release.Export.SvebM1b.ldp_agreeR	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_agreeR	joint	C17 sve-b batch 10
