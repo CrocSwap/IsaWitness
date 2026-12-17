@@ -430,3 +430,6 @@ IsaWitness.Release.Export.CanonDraws.canon_drawsSafe	IsaWitness.Release.Export.D
 IsaWitness.Release.Export.UserMidThisInstr.userMid_thisInstr	IsaWitness.Release.Export.D2049.SvebKit17.w_userMid_thisInstr	joint	C17 sve-b batch 17 (card-interface)
 IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.mte4PAuth2	IsaWitness.Release.Export.D2049.SvebKit18.w_mte4PAuth2	joint	C17 sve-b batch 18 (CfgCarry feature-flipped)
 IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.ls64Dep	IsaWitness.Release.Export.D2049.SvebKit18.w_ls64Dep	joint	C17 sve-b batch 18 (CfgCarry feature-flipped)
+IsaWitness.Release.Export.EntryReadsView.psr_dit_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
+IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
+IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
