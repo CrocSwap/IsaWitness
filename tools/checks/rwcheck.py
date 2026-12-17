@@ -1657,11 +1657,29 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         for p in changed_paths
     )
     if tables_changed:
+        # Build exact claim->module map from old+new baseline (exact module in col 2)
+        claim_to_mod = {}
+        for src_text in (
+            [bas.read_text()]
+            + ([git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")]
+               if base != "ROOT" and git(worktree, "cat-file", "-e", f"{base}:tools/d2049-baseline.tsv", check=False) == ""
+               else [])
+        ):
+            for ln in src_text.splitlines():
+                s = ln.strip()
+                if not s or s.startswith("#"):
+                    continue
+                cols = s.split("\t")
+                if len(cols) >= 2 and cols[1].strip() in tree.modules:
+                    claim_to_mod[cols[0].strip()] = cols[1].strip()
         for ln in reg.read_text().splitlines():
             s = ln.strip()
             if not s or s.startswith("#"):
                 continue
             cols = s.split("\t")
+            key0 = cols[0].split("@")[0].strip()
+            if key0 in claim_to_mod:
+                mod_set.add(claim_to_mod[key0])
             for tok in cols[:2]:
                 base_name = tok.split("@")[0].strip()
                 parts = base_name.split(".")
@@ -1671,7 +1689,10 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                         mod_set.add(cand)
                         break
         if base != "ROOT" and "tools/d2049-baseline.tsv" in changed_paths:
-            old_b = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv") if base != "ROOT" else ""
+            try:
+                old_b = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")
+            except Exception:
+                old_b = ""
             new_lines = set(bas.read_text().splitlines())
             for ln in old_b.splitlines():
                 s = ln.strip()
@@ -1689,6 +1710,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
            "--registry", str(reg), "--baseline", str(bas)]
+    if tables_changed:
+        cmd += ["--check-all-rows"]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
     cmd += mods
