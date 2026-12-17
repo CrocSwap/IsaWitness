@@ -24,6 +24,12 @@ Exports:
   `ldpOffset_twoRunFull_discharged_ns_P`.
 * D2049 concrete EL2&0 non-vacuity witnesses: `accRegsOk_start`,
   `alignedInScopeAtP_nonvacuous`, `pairAlignedInScopeAtP_nonvacuous`.
+
+WARNING (`hexc` vacuous at EL0 labels, D2049): the `hexc` premise in `sloadU_decode_pair_at_ns_P`,
+`sldpOffset_decode_pair_at_ns_P`, and the 7 discharged `_ns_P` rules is unsatisfiable at every EL0
+`r0` (`LoadTableInv r0` pins `PSTATE.EL = EL0` via `SysBaseline r0`, while `spAlignmentFault`
+leaves EL0). For LDP (`Rn ≠ 31`), superseded by `Release.Export.TwoRunCycleLdpX` (`spairWX`); see
+`docs/ct/CT0-O9B-LDP-HEXC.md`.
 -/
 
 public section
