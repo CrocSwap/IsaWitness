@@ -19,6 +19,10 @@ fields.
 * `loop_prefix`: every run of any length up to the loop's ends framed;
 * `loop_prefix_exists`: every prefix length has a run (error-free on every prefix: the step
   relation relates only successful cycles).
+
+The rule covers the `bound` iterations only: `Inv bound` is its sole postcondition. The loop's
+exit (the not-taken back edge and whatever follows) and its frame are the caller's obligation,
+from `Inv bound`; `LoopExit.loop_then_exit` composes the rule with a straight-line exit.
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.Std.Cycle
