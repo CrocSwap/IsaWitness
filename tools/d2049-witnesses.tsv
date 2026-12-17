@@ -473,3 +473,6 @@ IsaWitness.Release.Export.LineCert.LoopRule.frameTrans	IsaWitness.Release.Export
 IsaWitness.Release.Export.LineCert.LoopRule.mk._flat_ctor	IsaWitness.Release.Export.D2049.Loop.w_rule_mk	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.loop_then_exit	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.loop_then_exit_all	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit_all	joint	surge Ph2 loop rule, synthesized countdown (D2305)
+IsaWitness.Release.Export.CardCycle.noExc_of_el0	IsaWitness.Release.Export.D2049.SvebKit20.w_noExc_of_el0	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
+IsaWitness.Release.Export.CardCycle.userCycle_of_el0	IsaWitness.Release.Export.D2049.SvebKit20.w_userCycle_of_el0	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
+IsaWitness.Release.Export.CardCycle.el0_iff_userCycle	IsaWitness.Release.Export.D2049.SvebKit20.w_el0_iff_userCycle	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
