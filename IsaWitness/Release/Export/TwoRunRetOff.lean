@@ -14,6 +14,7 @@ public import IsaWitness.Release.TwoRun.WalkCensus
 public import IsaWitness.Release.TwoRun.DecodeNoErrAlu
 public import IsaWitness.Release.TwoRun.DecodeNoErrRet
 public import IsaWitness.Release.TwoRun.DecodeNoErrWitness
+public import IsaWitness.Release.TwoRun.CoreFrameOff
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -59,6 +60,11 @@ program cannot fail (`NoFailProg`); per form for the card's ALU/shift words and 
 profile calls can fail otherwise). `LDP` is not covered (its `hnoerr` is a memory fact).
 Non-vacuity: `decodeNoErr_nonvacuous` at `LtbCt0Witness.stK` (`ORN`, `UBFM` words; RET's GCS off
 and `ProfOffInv`).
+
+Core frame (`CoreFrame`, `CoreFrameOff`): a `SEE` write (any value), an `X[d]` write and a draw-
+occurrence change keep `cfgAt`, the EL0 views (`el0ReadByte?`, `el0FetchPA?`, `NormalLeaf`,
+`CodeAtPC`) and the register facts (`BttNotReset`, `EdesrZero`, `QuietPend`, `ProfInv`,
+`featureAt`, `Debug.UserCtx`, `KernelMaintainedCfg`, `Debug.Off`).
 -/
 
 public section
@@ -81,7 +87,13 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   NoFailProg NoFailProg.run_ok decode_ok_of_step decode_noerr_of_step btiStep_decode_ok
   guardedBtiStep_decode_ok btiFault_of_btype addShift_decode_ok subShift_decode_ok
   andShift_decode_ok bicShift_decode_ok ornShift_decode_ok orrShift_decode_ok ubfm_decode_ok
-  btiStep_decode_ok_at ret_decode_ok ornX ubfmX ornX_encode ubfmX_encode decodeNoErr_nonvacuous)
+  btiStep_decode_ok_at ret_decode_ok ornX ubfmX ornX_encode ubfmX_encode decodeNoErr_nonvacuous
+  el0ReadByte?_congr el0FetchPA?_congr normalLeaf_congr codeAtPC_congr cfgAt_seeSet cfgAt_writeX64'
+  cfgAt_sameRegs writeX64_eq featureAt_seeSet featureAt_writeX64 bttNotReset_seeSet
+  bttNotReset_writeX64 edesrZero_seeSet edesrZero_writeX64 quietPend_seeSet quietPend_writeX64
+  profInv_seeSet profInv_writeX64 userCtx_seeSet userCtx_writeX64 atom_holds_seeSet
+  atom_holds_gprSet kmcAtoms_noSee kmc_seeSet kmc_gprSet debugOff_transport debugOff_seeSet
+  debugOff_writeX64)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
