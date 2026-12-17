@@ -39,7 +39,6 @@ IsaWitness.Release.Export.CardProgress.noNmi_of_intCfg	IsaWitness.Release.Export
 IsaWitness.Release.Export.CardProgress.quiet_cycleTakePending	IsaWitness.Release.Export.CardProgress	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 IsaWitness.Release.Export.CardW11.userCycle_w11	IsaWitness.Release.Export.CardW11	legacy
-IsaWitness.Release.Export.CycleKeepsUser.retire_edscr	IsaWitness.Release.Export.CycleKeepsUser	legacy
 IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy
 IsaWitness.Release.Export.EntryReadsView.psr_dit_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy
 IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy

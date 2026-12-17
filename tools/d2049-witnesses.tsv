@@ -341,3 +341,4 @@ IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D
 IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.CycleKeepsUser.retire_edscr	IsaWitness.Release.Export.D2049.CardP1Rrv.retire_edscr_witness	joint	D2049 P1 card-interface: LtbCt0Witness.stK true, retirement PMU event + epilogue (surge)
