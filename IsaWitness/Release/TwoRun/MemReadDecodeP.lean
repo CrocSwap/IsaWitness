@@ -9,6 +9,12 @@ Add-only `r`-restricted variants of `spair_loadU_at_ns`, `sloadU_decode_pair_at_
 `spairE_pairLoadProg_at_ns`, and `sldpOffset_decode_pair_at_ns` whose `accGPRProg` peek
 retains `P r` (supplied by `hP : ∀ s, sinv s → P s.regs`), eliminating the unconstrained-`r`
 vacuity in `AlignedInScopeAt` / `PairAlignedInScopeAt`.
+
+WARNING (`hexc` vacuous at EL0 labels, D2049): `hexc` (`SPairM ... (Call.exc .spAlignmentFault)`)
+requires `SLow S` at the post-exception state, which leaves EL0; thus `hexc` is unsatisfiable at
+every EL0 label (including `LoadTableInv r0`). For LDP with `Rn ≠ 31`, superseded by
+`Release.TwoRun.MemReadDecodePX` / `Release.Export.TwoRunCycleLdpX` (`spairWX`).
+LDR (`sloadU`): no `Rn ≠ 31` replacement yet; open.
 -/
 
 public section
