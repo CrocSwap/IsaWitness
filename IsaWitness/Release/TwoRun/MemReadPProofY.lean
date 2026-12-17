@@ -14,8 +14,9 @@ an alternative of a read walk at a configured VA). These are the two facts `Load
 registers and applies the walk's update (one alternative, or two for the half-width split), so
 `Y` holds after it. The proof is `memReadP_spairAtE_discharged`'s, with `Y` carried at each output
 point. The alignment premise is `MemReadProofP.PairAlignedInScopeAtP` (launch-1's
-`AccRegsOk`-guarded predicate; the unguarded `PairAlignedInScopeAt` is unsatisfiable). With `CycleDecLdpR.ldp_decodeExecute_spairR` this gives the LDP
-decode step at a scope `Y` that carries the card's alignment facts. Not a CT0 claim.
+`AccRegsOk`-guarded predicate; the unguarded `PairAlignedInScopeAt` is unsatisfiable). With
+`CycleDecLdpR.ldp_decodeExecute_spairR` this gives the LDP decode step at a scope `Y` that carries
+the card's alignment facts. Not a CT0 claim.
 -/
 
 public section
