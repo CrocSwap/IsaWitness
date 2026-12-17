@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
 `InScope s va acc c` moves to `t` when `t` has `s`'s configuration at `va`, the same `SCTLR_EL2`
 and the same memory, and `t` is itself ready at non-secure EL0 (`security0`) with debug and
 profiling off (`CycleExecReady`, `Debug.Off`, no RME): the register queries of `InScope`
-(stage-1 enable, security state, debug routing and halting) are answered at `t` from `t`'s own facts.
+(stage-1 enable, security state, debug routing and halting) are answered at `t` from `t`'s
+own facts.
 -/
 
 @[expose] public section
