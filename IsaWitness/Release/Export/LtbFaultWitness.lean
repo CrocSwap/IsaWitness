@@ -157,7 +157,8 @@ theorem off : Debug.Off stF := by
 
 theorem memOk : Mem.Store.MemPremises stF := ⟨rfl, rfl, rfl⟩
 
-theorem cfgScope : CfgScope stF := by unfold stF; exact IsaWitness.Release.Export.LtbWitness.cfgScope
+theorem cfgScope : CfgScope stF := by unfold stF; exact
+    IsaWitness.Release.Export.LtbWitness.cfgScope
 
 theorem dataBacked : DataMemoryBacked stF := by
   have h := IsaWitness.Release.Export.LtbWitness.dataBacked
@@ -179,7 +180,8 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1800000
 open IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
 
-private theorem backed (x : Nat) (h : x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000)) : BackedRam stF x := by
+private theorem backed (x : Nat) (h : x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000)) : BackedRam stF x
+    := by
   have hb := IsaWitness.Release.Export.LtbWitness.backed x h
   unfold BackedRam at hb ⊢
   rw [mem_stF]; exact hb

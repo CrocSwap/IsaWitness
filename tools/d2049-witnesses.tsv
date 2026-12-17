@@ -546,4 +546,4 @@ IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.
 IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)
 IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort	joint	C17 irqwitness D2376 V2f (stF = stC with PC at VA 0x1000: invalid L3 PTE in a mapped chain, real level-3 translation fault; I0, Rat carrier; D2305 kind: synthesized)
-IsaWitness.Release.Export.L6ActualEntry.fetchFault_at	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchFault_at	joint	C17 irqwitness D2376 V2f (real pre-fetch run from stF, poll false by kernel eval; D2305 kind: synthesized)
+IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchFault_at	joint	C17 irqwitness D2376 V2f (real pre-fetch run from stF, poll false by kernel eval; D2305 kind: synthesized)

@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.CardExit
 public import IsaWitness.Release.Export.L6ActualFetch
+public import IsaWitness.Release.Export.L6FetchFaultAt
 /-!
 # IsaWitness.Release.Export.CardFetchAbort
 
@@ -14,7 +15,8 @@ that ends above EL0 is either
   its entry is `AArch64_TakeException el rec u.PC 0`, so ELR is the faulting PC, and the user
   register projection of the end state is the start state's (`projRegs`).
 The split is S3's (`s3_partInterrupt`, `s3_body_of_notTaken_proved`); the abort arm is
-`L6ActualEntry.fetchFault_at` / `fetch_regs`. The SVC, undefined and taken-program arms all reach
+`L6FetchFaultAt.fetchFault_at` / `L6ActualEntry.fetch_regs`. The SVC, undefined and taken-program
+    arms all reach
 `__DecodeExecute`, which needs a successful fetch: excluded.
 -/
 
@@ -26,7 +28,7 @@ open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Release
 open IsaWitness.Std.UserView IsaWitness.Std.Exception IsaWitness.ModelIface.Arch.S3Fetch
 open IsaWitness.Cycle.Proof.S3V2 IsaWitness.Cycle.Proof.L6.L1
-open IsaWitness.Release.Export.L6ActualEntry
+open IsaWitness.Release.Export.L6ActualEntry IsaWitness.Release.Export.L6FetchFaultAt
 
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
   (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)

@@ -11,7 +11,7 @@ import IsaWitness.ModelIface.Step.Export.L6SyncEnd
 /-!
 # `Release.Export.D2049.IrqwV2fKit`: D2049 witnesses for the D2376 V2f fetch-abort rows
 
-`CardFetchAbort.el_ne0_fetchAbort` and `L6ActualEntry.fetchFault_at` are met at
+`CardFetchAbort.el_ne0_fetchAbort` and `L6FetchFaultAt.fetchFault_at` are met at
 `LtbFaultWitness.stF`: `stC` with its PC at VA `0x1000`, whose level-3 entry is invalid inside the
 mapped chain (`fault0`: every alternative is a level-3 translation fault, no residual). The S3 start
 set is the L1 premise groups at `stF` (`chip`, `maintained`, the run premises with `tr := .fault`;
@@ -122,7 +122,7 @@ private theorem faultBundle (real : Type) [SailReal real] [SailReal.Laws real] :
   have noExec : ∀ sF sX drawn w, ¬ ReachExec stF sF sX drawn w := by
     rintro sF sX drawn w ⟨s4, hRF, hF, -⟩
     obtain ⟨_, hbad, -⟩ :=
-      IsaWitness.Release.Export.L6ActualEntry.fetchFault_at H hRF aligned hall'
+      IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at H hRF aligned hall'
     rw [hbad] at hF; cases hF
   have wr : WitnessedRetry IsaWitness.Release.Export.L6Retry.fullInventory stF c acc :=
     fun alt h pa a g p e => absurd e (noOk alt h pa a g p)
@@ -195,10 +195,12 @@ theorem w_el_ne0_fetchAbort :
     (Exists fun {real : Type} => Exists fun [Sail.SailReal real] => And (Sail.SailReal.Laws real)
     (Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
     Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
-    And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
+        c acc)
     (And (IsaWitness.Std.Cycle.Proof.CfgScope u)
     (And (IsaWitness.Std.Cycle.Proof.WitnessedRetry inv u c acc)
-    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S) inv u)
+    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S)
+        inv u)
     (And (u.regs._PC.toNat % 4 = 0)
     (And (Exists fun k => Exists fun lvl => ∀ alt ∈ (IsaWitness.Std.Translate.translate c
       (IsaWitness.Std.Translate.memOf u) (IsaWitness.Std.Translate.accessOf acc true)
@@ -209,12 +211,17 @@ theorem w_el_ne0_fetchAbort :
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   obtain ⟨c, acc, H, hcs, wr, hS, hal, hall, -, t, hrun, hel⟩ := @faultBundle Rat _
     IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  exact ⟨_, _, I0, hI0, missingSysValid, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, s3V2Top_Facts, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+  exact ⟨_, _, I0, hI0, missingSysValid, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, s3V2Top_Facts,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance,
     Rat, IsaWitness.Release.Export.D2049.RatCarrier.ratReal,
     IsaWitness.Release.Export.D2049.RatCarrier.ratLaws,
     _, _, c, acc, H, hcs, wr, hS, hal, hall, t, hrun, hel⟩
 
-/-- D2049 joint witness of `L6ActualEntry.fetchFault_at`: the real pre-fetch run from `stF`
+/-- D2049 joint witness of `L6FetchFaultAt.fetchFault_at`: the real pre-fetch run from `stF`
 (nothing pending, the poll returns `false`) and its faulting fetch. -/
 theorem w_fetchFault_at :
     Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
@@ -248,13 +255,19 @@ theorem w_fetchFault_at :
     Exists fun {drawn : __InstrEnc × BitVec 32} =>
     And (IsaWitness.Std.Cycle.Proof.S3HypFullG canon inv s c acc)
     (And (IsaWitness.Std.Cycle.ReachFetch s s4 drawn)
-    (And (s.regs._PC.toNat % 4 = 0) (Exists fun k => Exists fun lvl => ∀ alt ∈ (IsaWitness.Std.Translate.translate c
+    (And (s.regs._PC.toNat % 4 = 0) (Exists fun k => Exists fun lvl => ∀ alt ∈
+        (IsaWitness.Std.Translate.translate c
       (IsaWitness.Std.Translate.memOf s) (IsaWitness.Std.Translate.accessOf acc true)
-      s.regs._PC).alts, alt.outcome = IsaWitness.Std.Translate.Outcome.fault k lvl))))))))))))))))))))))))))) := by
+      s.regs._PC).alts, alt.outcome = IsaWitness.Std.Translate.Outcome.fault k
+          lvl))))))))))))))))))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   obtain ⟨c, acc, H, -, -, -, hal, hall, ⟨s4, drawn, hreach⟩, -⟩ := @faultBundle Rat _
     IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, _, _, s4, c, acc, drawn, H, hreach, hal, hall⟩
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _,
+      _, _, s4, c, acc, drawn, H, hreach, hal, hall⟩
 
 end Closed
 
