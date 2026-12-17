@@ -10,8 +10,9 @@ public import IsaWitness.Release.Export.SveV1.Step
 
 Add-only `WalkRegsEqHDE` counterpart of `CycleFetchPair.{sFetchPairAt_walkPair,
 sFetchPairAt_discharged_ok_weak, sFetchPairAt_cyclePubE_ok_weak}` for `k ≥ 1` cycle fetches
-where `_EDSCR.PipeAdv` (bit 25) and bits 30:29 may differ while `EDSCR.HDE` (bit 14) and
-`edscrNonHalted` (bits [5:0] ∈ {1, 2}) agree.
+where all `_EDSCR` bits outside the EL0 walk/fetch read set (`EDSCR.HDE` bit 14 and
+`EDSCR.STATUS` bits [5:0] ∈ {1, 2}) may differ freely — in particular `EDSCR.PipeAdv` (bit 25),
+`MDCCSR_EL0` overlay bits 30:29, and all other `_EDSCR` bits outside `{14} ∪ [5:0]`.
 
 Includes closed (0 `[StepFacts]`) exports of `cfgAt_eq_of_walkRegsEqHDE`,
 `edscr_hde_zero/eq_of_debugOff`, `edscr_nonHalted_of_debugOff`, and

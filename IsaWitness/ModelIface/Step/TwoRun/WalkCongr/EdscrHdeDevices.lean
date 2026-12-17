@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeLeavesB
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeLeavesB3
 import IsaWitness.ModelIface.Arch.Interface.Defs.Census.C27bSelect
 import IsaWitness.ModelIface.Step.Projection.Internal.ScopedCallGraph
 public import IsaWitness.ModelIface.Step.Shims
