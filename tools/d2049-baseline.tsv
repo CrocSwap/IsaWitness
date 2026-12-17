@@ -11,25 +11,19 @@ IsaWitness.Release.TwoRun.sret_decode_pair_off	IsaWitness.Release.Export.TwoRunR
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	known-vacuous
 # --- Priority 1: phasec card-interface.tsv (307 rows; first debt to clear) ---
 IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.CallRule	legacy
-IsaWitness.Release.Export.CallRule.callEnd_iff_callStop	IsaWitness.Release.Export.CallRule	legacy
 IsaWitness.Release.Export.CallRule.callRule	IsaWitness.Release.Export.CallRule	legacy
 IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.CardCycle	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.CardExitHcr	legacy
-IsaWitness.Release.Export.CardExitHcr.routeQuiet_of_quietPend	IsaWitness.Release.Export.CardExitHcr	legacy
-IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop	IsaWitness.Release.Export.CardJoinKit	legacy
 IsaWitness.Release.Export.CardJoinKit.host_of_rebuildAgree	IsaWitness.Release.Export.CardJoinKit	legacy
 IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.CardJoinKit	legacy
 IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.CardNoRetry	legacy
-IsaWitness.Release.Export.CardNoRetry.nonRaiser_of_word	IsaWitness.Release.Export.CardNoRetry	legacy
 IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Export.CardNoRetry	legacy
 IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.CardNoRetryG	legacy
-IsaWitness.Release.Export.CardProgress.noNmi_of_intCfg	IsaWitness.Release.Export.CardProgress	legacy
-IsaWitness.Release.Export.CardProgress.quiet_cycleTakePending	IsaWitness.Release.Export.CardProgress	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---
 ArmFull.Functions.__InstructionExecute._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.BtypeNextCycle	legacy
