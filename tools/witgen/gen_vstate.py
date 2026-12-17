@@ -60,6 +60,9 @@ def plan(spec):
     dw = max(0, dlo - 8)
     assert max(dbytes) < dw + DSPAN and 0x48 + 4 * len(words) <= 0x1000
     assert dw + DSPAN <= 0x1000, "reviewer-2 C2: the data window must not cross the page end"
+    span = 16 if spec.get("pair") else 8   # the access: a pair is 16 bytes at the slot
+    assert dw <= dlo and dlo + span <= dw + DSPAN, \
+        ("reviewer-2 LOW-1: the access [dlo, dlo+span) must lie in the window", spec["name"])
     gpr = {int(k): int(v, 0) for k, v in spec.get("gpr", {}).items()}
     for k in spec.get("ptr", []):   # page-0 data addresses -> the data page
         gpr[int(k)] = data + gpr[int(k)]

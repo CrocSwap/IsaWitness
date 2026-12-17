@@ -48,7 +48,7 @@
    "expect": [
     "baseD"
    ],
-   "why": "reviewer-2 C1: the pair load moved past the 32-byte data window. The pair template pins its read at the slot (the window's centre), so the moved base fails at baseD before any read; no read outside the window is expressible (readByte's range precondition, as WinL1)"
+   "why": "reviewer-2 C1/LOW-1: NOT a window test. The base moves past the 32-byte window and this fails at baseD, before any read: it shows the pair template PINS the access to the slot. The window precondition (readByte's range) is shared and is exercised by SynLdr1 WinL1; the generator asserts the 16-byte access lies inside the window"
   }
  ],
  "va": "CardEntry",
