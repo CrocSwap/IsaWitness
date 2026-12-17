@@ -17,6 +17,12 @@ public import IsaWitness.Release.Export.SvebSiteMem
   pair size, ordered ⇒ aligned, and `va.toNat + n ≤ 2 ^ 55`.
 Unlike the read side there is no disjointness premise: `DataMemoryBacked.tablesProtected` already
 says an EL0-writable page holds no walked descriptor.
+`store_writeReady` (a store Site at every reachable SEE-set state) takes one premise the read side
+does not: `hnu`, the cycle's fetch walk makes no hardware update (AF/DBM). That is NOT generally
+true under Linux: with hardware AF management (`TCR.HA`) the kernel's page aging clears AF, and the
+next fetch from that code page updates it (reviewer-3). Consumers must carry `hnu` as a named
+hypothesis, or discharge it from a premise with an argument (`HA = 0` in the deployment's TCR, or
+code pages kept young) with a premises row; the alternative is C2 `TranslationStable`.
 -/
 
 @[expose] public noncomputable section
