@@ -444,4 +444,6 @@ IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.E
 IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
 IsaWitness.Release.Export.CT0T6.ct0V_of_words	IsaWitness.Release.Export.CT0T6Joint.ct0V_of_words_witness	joint	C17 irqwitness: D2122 T6(3) at N = 1, LDP card word wW, labels LX/DX/EW over pubX (pubBound), stK true/false entries
 IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.D2049.RetryNop.nextWordFacts_hretry_witness	joint	D2049: NOP at LtbCt0Witness.stK true with the first card word patched (surge)
+IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_of_agree	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_of_agree_witness	joint	C17 irqwitness: stK true, LDP card word (x1 pair at 0x48), s = t
+IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_fetch	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_fetch_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80, t = stK true with the walk AF update
 IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub	IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub_witness	joint	D2278(3) ct-m3; s0,t0 differ in X0 and NZCV, PMU cycle counting on (PMCCNTR=5)
