@@ -23,7 +23,6 @@ open Sail ArmFull ArmFull.Functions
 
 section B
 set_option maxRecDepth 20000
-set_option maxHeartbeats 1800000
 open IsaWitness.Std.Cycle.Proof
 
 theorem pc : stS.regs._PC = 0xffffe3bca878#64 := rfl

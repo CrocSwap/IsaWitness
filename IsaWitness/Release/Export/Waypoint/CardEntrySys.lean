@@ -119,7 +119,6 @@ private theorem layout_of_ok {c : Cfg} (h : treeOk c = true) : TreeLayoutData c 
     simpa only [Bool.and_eq_true, List.contains_iff_mem, Bool.not_eq_true'] using this
 
 set_option maxRecDepth 20000 in
-set_option maxHeartbeats 1800000 in
 private theorem both :
     (cfgAt stS 0#64).any treeOk = true ∧
     (cfgAt stS 0xFFFF000000000000#64).any treeOk = true := by
@@ -160,7 +159,6 @@ theorem readDescDisjoint : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint stS :=
 
 section Regs
 set_option maxRecDepth 20000
-set_option maxHeartbeats 1800000
 open IsaWitness.Std.Regime IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Step.S3DcVa
 
 theorem mair : MairEncodingsWellFormed stS.regs := by

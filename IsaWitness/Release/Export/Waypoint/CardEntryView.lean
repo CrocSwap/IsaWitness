@@ -17,7 +17,6 @@ open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Release.Export.Waypoint
 
 section V
 set_option maxRecDepth 20000
-set_option maxHeartbeats 1800000
 
 def inRam (pa : Nat) : Bool := decide (pa < 0x6000 ∨ (0x20000 ≤ pa ∧ pa < 0x24000))
 
