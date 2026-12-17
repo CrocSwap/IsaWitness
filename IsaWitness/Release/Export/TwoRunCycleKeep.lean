@@ -1,6 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
 public import IsaWitness.Release.Export.S3Rebuild
 public import IsaWitness.Release.Export.CardJoinKit
 public import IsaWitness.ModelIface.Step.Export.InterruptView
