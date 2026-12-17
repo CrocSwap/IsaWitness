@@ -231,3 +231,4 @@ IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok	IsaWitness.Release.Exp
 IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok	IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok_witness	joint	C17 irqwitness D2122 T6 (2e)
 IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree	IsaWitness.Release.Export.CT0EpilogueCard.debugOff_of_agree_witness	joint	C17 irqwitness: stK true and its pipeReg write (bookKeep_pipeReg); reviewer-2 11:03Z
 IsaWitness.Release.Export.SvebM1b.hcfg_next	IsaWitness.Release.Export.D2049.SvebKit11.w_hcfg_next	joint	C17 sve-b batch 11
+IsaWitness.Release.TwoRun.FetchViewKeep.fetch_viewKeep	IsaWitness.Release.TwoRun.FetchViewKeepWitness.fetch_viewKeep_joint	joint	D2122 T6 (3) G1: real fetch at LtbCt0Witness.stK true (upd = none); AF-write branch at IscVarWAF.stAF in fetch_viewKeep_witness_af (surge; reviewer-2 12:15Z)

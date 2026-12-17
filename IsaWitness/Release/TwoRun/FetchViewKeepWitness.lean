@@ -115,4 +115,23 @@ theorem fetch_viewKeep_witness_af :
         IsaWitness.Release.Export.IscVarWAF.readDescDisjoint,
         by rw [k0.cfg, hcfg]; exact hcf, by rw [hm, hpc]; exact hok, rfl, rfl, hu⟩
 
+/-- The D2049 joint witness for `FetchViewKeep.fetch_viewKeep`: its seven instance hypotheses (all
+closed) and its five hypotheses at the real fetch from `stK true` (`fetch_viewKeep_witness`). -/
+theorem fetch_viewKeep_joint :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch), IsaWitness.ModelIface.Step.StepFacts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts ∧
+      IsaWitness.ModelIface.Arch.S3Straddle.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts ∧
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      ∃ (s t : State) (c : Cfg) (pa : Nat) (upd : Option LeafUpdate),
+        IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s ∧
+        cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c ∧
+        okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) ∧
+        t.regs = fetchInstrRegs s.regs
+          (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) ∧
+        t.mem = applyUpdate c.ee s.mem upd :=
+  ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, fetch_viewKeep_witness⟩
+
 end IsaWitness.Release.TwoRun.FetchViewKeepWitness

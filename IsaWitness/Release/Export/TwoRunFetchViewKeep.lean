@@ -15,6 +15,6 @@ AF write). Not a CT0 claim.
 -/
 
 public section
-export IsaWitness.Release.TwoRun.FetchViewKeep (alt_of_okResult fetch_viewKeep)
+export IsaWitness.Release.TwoRun.FetchViewKeep (fetch_viewKeep)
 export IsaWitness.Release.TwoRun.FetchViewKeepWitness (fetch_viewKeep_witness
-  fetch_viewKeep_witness_af stC_fetch_noUpd)
+  fetch_viewKeep_witness_af stC_fetch_noUpd fetch_viewKeep_joint)
