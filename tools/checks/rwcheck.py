@@ -1589,6 +1589,7 @@ def stored_times(worktree, extra_rows=()):
 
 
 INST_TOOL = Path(__file__).resolve().parent / "inst_values.lean"
+D2049_TOOL = Path(__file__).resolve().parent / "d2049_witness.lean"
 
 
 def instance_values(worktree, tree, v, facts):
@@ -1613,6 +1614,48 @@ def instance_values(worktree, tree, v, facts):
     facts["instance values (Lean)"] = (f"{done[0][3:] if done else '?'} definition(s) in {len(inst)} module(s), "
                                        f"{time.monotonic() - t0:.1f} s")
 
+
+
+def d2049_witness_check(worktree, base, tree, v, facts):
+    """C17, D2049 witness ratchet (Doug D2189): every changed Release/Export module must have a verified
+    joint witness for every hypothesis-bearing theorem (or exist in the shrink-only tools/d2049-baseline.tsv)."""
+    wt = Path(worktree)
+    reg = wt / "tools" / "d2049-witnesses.tsv"
+    bas = wt / "tools" / "d2049-baseline.tsv"
+    alw = wt / "tools" / "d2049-allowlist.txt"
+    if not (D2049_TOOL.exists() and reg.exists() and bas.exists()):
+        facts["D2049 witness (Lean)"] = "tables absent (pre-D2189)"
+        return
+    if base == "ROOT":
+        changed_paths = []
+    else:
+        changed_paths = git(worktree, "diff", "--name-only", base, "HEAD").splitlines()
+    mods = sorted({
+        p[:-5].replace("/", ".")
+        for p in changed_paths
+        if p.startswith("IsaWitness/Release/Export/") and p.endswith(".lean") and (wt / p).exists()
+    })
+    if not mods:
+        facts["D2049 witness (Lean)"] = "no changed Release/Export modules"
+        return
+    allow = []
+    if alw.exists():
+        allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
+           "--registry", str(reg), "--baseline", str(bas)]
+    if allow:
+        cmd += ["--allowlist", ",".join(allow)]
+    cmd += mods
+    t0 = time.monotonic()
+    r = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    for line in lines:
+        if line.startswith("FAIL\t") or line.startswith("REGISTRY_ERR\t") or line.startswith("BASELINE_ERR\t"):
+            v["C17 d2049-witness"].append(line)
+    summ = [l for l in lines if l.startswith("SUMMARY\t")]
+    if not summ:
+        v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
+    facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
 # the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in
@@ -1761,6 +1804,7 @@ def main():
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
     instance_values(a.worktree, tree, v, facts)
+    d2049_witness_check(a.worktree, base, tree, v, facts)
     times, c5_times, keys = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v, c5_times))

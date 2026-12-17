@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 /-
-tools/checks/d2049_witness.lean: Mechanical D2049 non-vacuity witness gate (Doug D2189).
+tools/checks/d2049_witness.lean: Mechanical D2049 non-vacuity witness gate & ratchet (Doug D2189).
 
 For every exported theorem in the target modules (including targets of `export` aliases via
 `aliasExtension`), generates the canonical joint witness type from the claim's full kernel
@@ -8,25 +8,31 @@ telescope (explicit, implicit, instance, autoParam/optParam, section/`include`d 
   `∀ [allowlisted classes], ∃ (data binders), H1 ∧ ... ∧ Hn`
 and checks that the single registered witness constant in the TSV registry:
   1. exists in the environment,
-  2. has kernel type definitionally equal (`isDefEq`, with finite heartbeat budget) to the
-     generated joint type (never trusting an author-stated witness type; alpha-equivalent &
-     def-unfolding via `isDefEq`, reordered binders/conjuncts fail), and
+  2. has kernel type definitionally equal (`isDefEq`, with finite heartbeat budget caught via
+     `tryCatchRuntimeEx`) to the generated joint type (never trusting an author-stated witness
+     type; alpha-equivalent & def-unfolding via `isDefEq`, reordered binders/conjuncts fail), and
   3. depends only on the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Security invariants (burn-5-3007 audit):
+Ratchet & security invariants (burn-5-3007 audit + boss D2189 ratchet):
   - Registered witnesses are NEVER exempted from being checked as claims (H1): true witnesses
     are closed (`∃ ...` with no outer Prop hypotheses, or only allowlisted classes), and closed
     claims reject any registry row naming a witness.
   - `kind = open` rows require a Doug ruling id (`D<digits>`) in the note column (H2), emit
     `WARN OPEN` lines, and are counted in `SUMMARY open=N`.
-  - OPEN (M1, tracked for Piece 3): downstream cited instances (`claim@args`) are checked when
-    registered, but automatic ingestion of downstream citations (e.g. CertiFFI `claims.tsv`) is
-    wired in Piece 3; uncited generic witnesses emit `INFO generic` and are counted in
-    `SUMMARY generic=N`.
+  - `--baseline <tsv>` holds the checked-in shrink-only legacy baseline (`claim_key\tmod\tstatus`,
+    where `status` is `legacy` or `known-vacuous`; shrink-only enforced by `isaw-admit.py`):
+    * any theorem in BOTH `--baseline` and `--registry` FAILs (must remove from baseline once
+      witnessed);
+    * any `known-vacuous` theorem that is cited (via `claim@args` or `--cited-mods`) FAILs;
+    * any new/changed theorem not in `--baseline` MUST have a verified joint witness.
+  - Unused registry rows emit `WARN UNUSED <key>`.
+  - OPEN (M1, tracked): automatic ingestion of downstream citations (CertiFFI `claims.tsv`);
+    uncited generic witnesses emit `INFO generic` and are counted in `SUMMARY generic=N`.
 
 Usage:
-  lean --run tools/checks/d2049_witness.lean [--registry <tsv>] [--allowlist <c1,c2,...>]
-       [--max-heartbeats <N>] [--scan] <module>...
+  lean --run tools/checks/d2049_witness.lean [--registry <tsv>] [--baseline <tsv>]
+       [--cited-mods <m1,m2,...>] [--allowlist <c1,c2,...>] [--max-heartbeats <N>]
+       [--scan] <module>...
 -/
 import Lean
 open Lean Meta
@@ -93,6 +99,28 @@ def parseRegistry (path : System.FilePath) : IO (Array RegRow × Array String) :
     rows := rows.push { claimKey := key, claimConst := cn, citedArgs := args, witness := wit, kind, note }
   return (rows, errs)
 
+/-- Parse shrink-only baseline TSV: `claim_key\tmodule\tstatus` (`legacy` or `known-vacuous`). -/
+def parseBaseline (path : System.FilePath) : IO (Std.HashMap String String × Array String) := do
+  let text ← IO.FS.readFile path
+  let mut m : Std.HashMap String String := {}
+  let mut errs := #[]
+  let mut lineNo := 0
+  for line in text.splitOn "\n" do
+    lineNo := lineNo + 1
+    let trimmed := line.trimAscii.toString
+    if trimmed.isEmpty || trimmed.startsWith "#" then continue
+    let cols := line.splitOn "\t"
+    if cols.length < 3 then
+      errs := errs.push s!"BASELINE_ERR\t{path}:{lineNo}\tfewer than 3 tab-separated columns"
+      continue
+    let key := cols[0]!.trimAscii.toString
+    let status := cols[2]!.trimAscii.toString
+    if status != "legacy" && status != "known-vacuous" then
+      errs := errs.push s!"BASELINE_ERR\t{path}:{lineNo}\tinvalid status '{status}' (expected legacy or known-vacuous)"
+      continue
+    m := m.insert key status
+  return (m, errs)
+
 /-- Unwrap `autoParam` / `optParam` on a binder type so `(h : P := by ...)` is seen as `P`. -/
 def unwrapAutoOpt (e : Expr) : Expr :=
   e.consumeMData |> fun e =>
@@ -132,12 +160,7 @@ partial def applyCitedArgs (claimType : Expr) (citedArgs : List String) : MetaM 
           applyCitedArgs (b.instantiate1 argExpr) rest
     | _ => return .error s!"too many cited arguments; remaining type is not a forall: {← ppExpr ty}"
 
-/-- Generate the canonical joint witness type from a claim's type:
-  - Allowlisted `[C]` (`instImplicit` whose head is in `allowlist`) stay outer `∀ [C], ...`
-  - All other binders (explicit, implicit, non-allowlisted instance, autoParam, section/include)
-    are folded right-to-left: Prop binders become `H_i ∧ ...` (or `∃ (_ : H_i), ...` if dependent),
-    non-Prop binders become `∃ x, ...` once any Prop hypothesis exists.
-  Returns `(genType?, usedAllowlist, hasGenericDataBinder)`. -/
+/-- Generate the canonical joint witness type from a claim's type. -/
 def generateWitnessType (claimType : Expr) (allowlist : List Name) :
     MetaM (Option Expr × Array Name × Bool) := do
   forallTelescope claimType fun fvars _ => do
@@ -199,28 +222,30 @@ def checkAxiomsStd3 (c : Name) : CoreM (List Name) := do
   let axs ← Lean.collectAxioms c
   return axs.toList.filter fun ax => !std3Axioms.contains ax
 
-/-- Run `isDefEq` under a finite heartbeat budget; exhaustion returns `.error`. -/
+/-- Run `isDefEq` under a finite heartbeat budget; catches runtime heartbeat exceptions via
+`tryCatchRuntimeEx` so a heavy claim gives a per-claim FAIL without aborting the run (M2'). -/
 def boundedIsDefEq (a b : Expr) (maxHB : Nat) : MetaM (Except String Bool) := do
   let startHB ← IO.getNumHeartbeats
-  let ctx ← readThe Core.Context
   let budget := if maxHB == 0 then 0 else maxHB * 1000
-  try
+  let action : MetaM (Except String Bool) := do
     let res ← withTheReader Core.Context
       (fun c => { c with initHeartbeats := startHB, maxHeartbeats := budget })
       (isDefEq a b)
     return .ok res
-  catch e =>
+  tryCatchRuntimeEx action fun e => do
     let msg ← e.toMessageData.toString
-    return .error s!"isDefEq heartbeat/error budget exhausted (undetermined): {msg}"
+    return .error s!"isDefEq heartbeat budget exhausted (undetermined): {msg}"
 
 inductive ClaimStatus where
   | ok
   | okGeneric
   | openDebt
+  | baselineLegacy
   | fail
 
 def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String)
     (claimConst : Name) (citedArgs : List String) (regRow? : Option RegRow)
+    (baselineStatus? : Option String) (isCitedMod : Bool)
     (allowlist : List Name) (maxHB : Nat) (scanMode : Bool) :
     MetaM (Array String × ClaimStatus) := do
   let mut logs : Array String := #[]
@@ -237,7 +262,6 @@ def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String
     logs := logs.push s!"INFO\tallowlist\t{claimKey}\t{a}"
   match genTy? with
   | none =>
-    -- H1(ii): closed claims take NO witness row (prevents witness-shielding attack).
     match regRow? with
     | some row =>
       logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tclosed claim takes no witness row (got witness '{row.witness}')"
@@ -250,12 +274,27 @@ def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String
     if scanMode then
       logs := logs.push s!"NEEDS_WITNESS\t{originMod}\t{claimKey}{viaStr}"
       return (logs, .ok)
+    -- Ratchet rule (3): KNOWN-VACUOUS may not be cited at all (either via citedArgs or citedMod)
+    if baselineStatus? == some "known-vacuous" && (!citedArgs.isEmpty || isCitedMod) then
+      logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tKNOWN-VACUOUS theorem may not be cited"
+      return (logs, .fail)
+    -- Ratchet rule (2): a baseline theorem that has gained a witness MUST be removed from baseline
+    if baselineStatus?.isSome && regRow?.isSome then
+      logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tbaseline theorem has a registry row; must be removed from baseline"
+      return (logs, .fail)
     match regRow? with
     | none =>
-      logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tno witness registered"
-      return (logs, .fail)
+      match baselineStatus? with
+      | some "legacy" =>
+        logs := logs.push s!"WARN\tBASELINE\t{originMod}\t{claimKey}{viaStr}\tlegacy baseline debt"
+        return (logs, .baselineLegacy)
+      | some "known-vacuous" =>
+        logs := logs.push s!"WARN\tKNOWN_VACUOUS\t{originMod}\t{claimKey}{viaStr}\tknown-vacuous baseline (uncited)"
+        return (logs, .baselineLegacy)
+      | _ =>
+        logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tno witness registered"
+        return (logs, .fail)
     | some row =>
-      -- H2: open rows require a Doug ruling id (D<digits>) and emit WARN OPEN.
       if row.kind == "open" then
         if !hasRulingId row.note then
           logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\topen row requires Doug ruling id (D<digits>) in note (got '{row.note}')"
@@ -296,6 +335,8 @@ def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String
 
 structure CliOpts where
   registry : Option System.FilePath := none
+  baseline : Option System.FilePath := none
+  citedMods : List Name := []
   allowlist : List Name := []
   maxHeartbeats : Nat := 400000
   scanMode : Bool := false
@@ -305,6 +346,10 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   match args with
   | [] => return o
   | "--registry" :: p :: rest => parseArgs rest { o with registry := some p }
+  | "--baseline" :: p :: rest => parseArgs rest { o with baseline := some p }
+  | "--cited-mods" :: s :: rest =>
+    let ns := (s.splitOn ",").filter (!·.isEmpty) |>.map String.toName
+    parseArgs rest { o with citedMods := o.citedMods ++ ns }
   | "--allowlist" :: s :: rest =>
     let ns := (s.splitOn ",").filter (!·.isEmpty) |>.map String.toName
     parseArgs rest { o with allowlist := o.allowlist ++ ns }
@@ -316,7 +361,7 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
 unsafe def main (args : List String) : IO UInt32 := do
   let opts ← parseArgs args {}
   if opts.mods.isEmpty then
-    IO.eprintln "Usage: d2049_witness.lean [--registry <tsv>] [--allowlist c1,c2] [--max-heartbeats N] [--scan] <mod>..."
+    IO.eprintln "Usage: d2049_witness.lean [--registry <tsv>] [--baseline <tsv>] [--cited-mods m1,m2] [--allowlist c1,c2] [--max-heartbeats N] [--scan] <mod>..."
     return 2
   let mut regRows : Array RegRow := #[]
   let mut regErrs : Array String := #[]
@@ -324,7 +369,14 @@ unsafe def main (args : List String) : IO UInt32 := do
     let (rs, es) ← parseRegistry regPath
     regRows := rs
     regErrs := es
+  let mut baseMap : Std.HashMap String String := {}
+  let mut baseErrs : Array String := #[]
+  if let some basePath := opts.baseline then
+    let (bm, be) ← parseBaseline basePath
+    baseMap := bm
+    baseErrs := be
   for e in regErrs do IO.println e
+  for e in baseErrs do IO.println e
   let mut byKey : Std.HashMap String RegRow := {}
   let mut citedRows : Array RegRow := #[]
   for r in regRows do
@@ -336,24 +388,28 @@ unsafe def main (args : List String) : IO UInt32 := do
   let modNames := opts.mods.map String.toName
   let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := true)
   let ctx : Core.Context := { fileName := "<d2049_witness>", fileMap := default, maxHeartbeats := 0 }
-  let act : MetaM (Nat × Nat × Nat × Nat × Array String) := do
+  let act : MetaM (Nat × Nat × Nat × Nat × Nat × Array String) := do
     let mut allLogs : Array String := #[]
     let mut checked := 0
     let mut openCnt := 0
+    let mut baseCnt := 0
     let mut genCnt := 0
     let mut failed := 0
     let mut visited : Std.HashSet Name := {}
+    let mut usedKeys : Std.HashSet String := {}
     let env ← getEnv
-    let bump := fun (st : ClaimStatus) (o g f : Nat) =>
+    let bump := fun (st : ClaimStatus) (o b g f : Nat) =>
       match st with
-      | .ok => (o, g, f)
-      | .okGeneric => (o, g + 1, f)
-      | .openDebt => (o + 1, g, f)
-      | .fail => (o, g, f + 1)
+      | .ok => (o, b, g, f)
+      | .okGeneric => (o, b, g + 1, f)
+      | .openDebt => (o + 1, b, g, f)
+      | .baselineLegacy => (o, b + 1, g, f)
+      | .fail => (o, b, g, f + 1)
     -- 1. Check ALL exported theorems declared directly in target modules (H1: never skip witnesses!)
     for m in modNames do
       let some idx := env.getModuleIdx? m | continue
       let mdata := env.header.moduleData[idx.toNat]!
+      let isCited := opts.citedMods.contains m
       for c in mdata.constNames do
         if isInternalDecl env c then continue
         let some ci := env.find? c | continue
@@ -365,15 +421,17 @@ unsafe def main (args : List String) : IO UInt32 := do
         visited := visited.insert c
         checked := checked + 1
         let key := c.toString
-        let (logs, st) ← checkOneClaim m none key c [] (byKey.get? key) opts.allowlist
-          opts.maxHeartbeats opts.scanMode
+        if byKey.contains key then usedKeys := usedKeys.insert key
+        let (logs, st) ← checkOneClaim m none key c [] (byKey.get? key) (baseMap.get? key)
+          isCited opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
-        let (o, g, f) := bump st openCnt genCnt failed
-        openCnt := o; genCnt := g; failed := f
-    -- 2. Resolve `export` aliases in target modules (pExportAlias; H1: never skip witnesses!)
+        let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
+        openCnt := o; baseCnt := b; genCnt := g; failed := f
+    -- 2. Resolve `export` aliases in target modules (pExportAlias)
     for m in modNames do
       let some idx := env.getModuleIdx? m | continue
       let entries := aliasExtension.getModuleEntries env idx
+      let isCited := opts.citedMods.contains m
       for (aliasName, targetName) in entries do
         if visited.contains targetName then continue
         let some ci := env.find? targetName | continue
@@ -385,25 +443,31 @@ unsafe def main (args : List String) : IO UInt32 := do
         visited := visited.insert targetName
         checked := checked + 1
         let key := targetName.toString
+        if byKey.contains key then usedKeys := usedKeys.insert key
         let (logs, st) ← checkOneClaim m (some aliasName) key targetName [] (byKey.get? key)
-          opts.allowlist opts.maxHeartbeats opts.scanMode
+          (baseMap.get? key) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
-        let (o, g, f) := bump st openCnt genCnt failed
-        openCnt := o; genCnt := g; failed := f
+        let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
+        openCnt := o; baseCnt := b; genCnt := g; failed := f
     -- 3. Check cited-instance rows (`claim@arg1,...`)
     for r in citedRows do
       checked := checked + 1
+      usedKeys := usedKeys.insert r.claimKey
       let m := match env.getModuleIdxFor? r.claimConst with
         | some idx => env.header.moduleNames[idx.toNat]!
         | none => `_unknown
       let (logs, st) ← checkOneClaim m none r.claimKey r.claimConst r.citedArgs (some r)
-        opts.allowlist opts.maxHeartbeats opts.scanMode
+        (baseMap.get? r.claimConst.toString) true opts.allowlist opts.maxHeartbeats opts.scanMode
       allLogs := allLogs ++ logs
-      let (o, g, f) := bump st openCnt genCnt failed
-      openCnt := o; genCnt := g; failed := f
-    return (checked, openCnt, genCnt, failed, allLogs)
-  let ((checked, openCnt, genCnt, failed, logs), _) ← (act.run' {} {}).toIO ctx { env }
+      let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
+      openCnt := o; baseCnt := b; genCnt := g; failed := f
+    -- LOW: warn on unused registry rows
+    for r in regRows do
+      if !usedKeys.contains r.claimKey then
+        allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
+    return (checked, openCnt, baseCnt, genCnt, failed, allLogs)
+  let ((checked, openCnt, baseCnt, genCnt, failed, logs), _) ← (act.run' {} {}).toIO ctx { env }
   for l in logs do IO.println l
-  let totalFailed := failed + regErrs.size
-  IO.println s!"SUMMARY\tchecked={checked}\topen={openCnt}\tgeneric={genCnt}\tfailed={totalFailed}"
+  let totalFailed := failed + regErrs.size + baseErrs.size
+  IO.println s!"SUMMARY\tchecked={checked}\topen={openCnt}\tbaseline={baseCnt}\tgeneric={genCnt}\tfailed={totalFailed}"
   return if totalFailed == 0 then 0 else 1

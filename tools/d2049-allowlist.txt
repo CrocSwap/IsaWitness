@@ -1,0 +1,3 @@
+# Explicit interface-class allowlist for tools/checks/d2049_witness.lean (Doug D2189).
+# Owner-locked (boss, launch-1) in isaw-admit.py; no tail-append bypass.
+Sail.SailReal.Laws

@@ -130,6 +130,14 @@ theorem falseHyp (_h : False) : True := trivial
 -- L2: user theorem named eq_bar must NOT be skipped
 theorem eq_bar (_h : False) : True := trivial
 
+-- M2': heavy defeq that exhausts --max-heartbeats 1
+def heavyNat : Nat → Nat
+  | 0 => 0
+  | n + 1 => heavyNat n + heavyNat n + 1
+
+theorem ruleHeavy (_h : heavyNat 18 = heavyNat 18) : True := trivial
+theorem wit_heavy : 262143 = heavyNat 18 := by decide
+
 end StandIn
 """
 
@@ -154,17 +162,27 @@ SINGLE_CLAIMS = {
     "M_false": "import StandIn\nnamespace M_false\nexport StandIn (falseHyp)\nend M_false\n",
     "M_shield": "import StandIn\nnamespace M_shield\nexport StandIn (closedOk ruleBad)\nend M_shield\n",
     "M_eqName": "import StandIn\nnamespace M_eqName\nexport StandIn (eq_bar)\nend M_eqName\n",
+    "M_budget": "import StandIn\nnamespace M_budget\nexport StandIn (ruleHeavy ruleOk)\nend M_budget\n",
 }
 
 
-def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = ""):
+def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
+                baseline_text: str = "", cited_mods: str = "", max_hb: str = ""):
     reg = tmp / "reg.tsv"
     reg.write_text(reg_text)
     env = os.environ.copy()
     env["LEAN_PATH"] = str(tmp)
     cmd = [LEAN, "--run", str(CHECKER), "--registry", str(reg)]
+    if baseline_text:
+        base = tmp / "base.tsv"
+        base.write_text(baseline_text)
+        cmd += ["--baseline", str(base)]
+    if cited_mods:
+        cmd += ["--cited-mods", cited_mods]
     if allowlist:
         cmd += ["--allowlist", allowlist]
+    if max_hb:
+        cmd += ["--max-heartbeats", max_hb]
     cmd += mods
     return subprocess.run(cmd, env=env, capture_output=True, text=True)
 
@@ -265,6 +283,37 @@ def main():
             got_ok = (res.returncode == 0)
             out = res.stdout + res.stderr
             ok = (got_ok == expect_ok) and (must_contain in out)
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] {name:22s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
+            if not ok:
+                failed += 1
+                print("    OUTPUT:", out.strip())
+            else:
+                passed += 1
+
+        # Extra tests for M2' (pBudget), LOW (pUnusedRow), and Ratchet (3 cases)
+        extra_tests = [
+            ("pBudget", ["M_budget"],
+             "StandIn.ruleHeavy\tStandIn.wit_heavy\tjoint\theavy\n"
+             "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tok\n",
+             "", "", "", "1", False, ["heartbeat budget exhausted", "OK\tM_budget\tStandIn.ruleOk", "SUMMARY\t"]),
+            ("pUnusedRow", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tok\n"
+             "StandIn.typoClaim\tStandIn.wit_jointOk\tjoint\ttypo\n",
+             "", "", "", "", True, ["WARN\tUNUSED\tStandIn.typoClaim"]),
+            ("pBaselineLegacyOk", ["M_ruleBad"],
+             "", "", "StandIn.ruleBad\tM_ruleBad\tlegacy\n", "", "", True, ["WARN\tBASELINE\t", "baseline=1"]),
+            ("pRatchetMustRemove", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tok\n",
+             "", "StandIn.ruleOk\tM_ruleOk\tlegacy\n", "", "", False, ["must be removed from baseline"]),
+            ("pKnownVacuousCited", ["M_ruleBad"],
+             "", "", "StandIn.ruleBad\tM_ruleBad\tknown-vacuous\n", "M_ruleBad", "", False, ["KNOWN-VACUOUS theorem may not be cited"]),
+        ]
+        for name, mods, reg_text, allowlist, base_text, cited_m, max_hb, expect_ok, must_list in extra_tests:
+            res = run_checker(tmp, mods, reg_text, allowlist, base_text, cited_m, max_hb)
+            got_ok = (res.returncode == 0)
+            out = res.stdout + res.stderr
+            ok = (got_ok == expect_ok) and all(m in out for m in must_list)
             status = "PASS" if ok else "FAIL"
             print(f"  [{status}] {name:22s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
             if not ok:
