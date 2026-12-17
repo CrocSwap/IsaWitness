@@ -248,3 +248,5 @@ IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok	IsaWitness.Release.Exp
 IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok	IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok_witness	joint	C17 irqwitness D2122 T6 (2e)
 IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree	IsaWitness.Release.Export.CT0EpilogueCard.debugOff_of_agree_witness	joint	C17 irqwitness: stK true and its pipeReg write (bookKeep_pipeReg); reviewer-2 11:03Z
 IsaWitness.Release.Export.SvebM1b.hcfg_next	IsaWitness.Release.Export.D2049.SvebKit11.w_hcfg_next	joint	C17 sve-b batch 11
+IsaWitness.Release.Export.SvebM1b.ret_gpr_K	IsaWitness.Release.Export.D2049.SvebKit12.w_ret_gpr_K	joint	C17 sve-b batch 12
+IsaWitness.Release.Export.SvebM1b.ret_gpr_KR	IsaWitness.Release.Export.D2049.SvebKit12.w_ret_gpr_KR	joint	C17 sve-b batch 12
