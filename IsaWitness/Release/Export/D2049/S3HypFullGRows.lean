@@ -42,7 +42,7 @@ theorem site_mem_witness :
     sF s0 drawn w)))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, _, _, stS, sF', sX, c, acc, drawn, _, 0, H, r⟩
@@ -65,7 +65,7 @@ theorem site_bti_witness :
     0)))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -97,7 +97,7 @@ theorem site_view_witness :
     see s0.regs)) (Eq st.mem s0.mem)))))))))))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -122,7 +122,7 @@ theorem reach_regs_witness :
     s c acc) (IsaWitness.Std.Cycle.ReachExec s sF s0 drawn w)))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -153,7 +153,7 @@ theorem reach_el0ReadByte_witness :
     (IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s))))))))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -187,7 +187,7 @@ theorem cycle_el0ReadByte_witness :
     (IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s))))))))))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -224,7 +224,7 @@ theorem normalLeaf_site_witness :
     IsaWitness.Release.Export.ReadReadyView.NormalLeaf s x))))))))))))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -249,7 +249,7 @@ theorem hti_of_s3_witness :
     IsaWitness.Std.Cycle.ReachExec s sF sX drawn w))))))))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩ := stSBundle Rat
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, -, r⟩ := stSBundle Rat
   have H := B.H
   rw [seeReset_stS] at H r
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,

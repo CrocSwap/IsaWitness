@@ -17,7 +17,9 @@ and a `ReachExec` of the fetched word's decode hold together, for every lawful `
   `formAvoidsOkPL_rebuild_W11`; from `start_of_entry_W11` and `CardW11.userCycle_w11`.
 * `stSBundle`: `IscSealWitness.stS` (`ldp x8, x9, [x0, #8]` at `0x48`), from
   `IscLdpArm.ldpW0_arm` and `CardCore.progress_of_code` (`quietS`, `code_stS`, `nonRaiserS`).
-The `ReachExec` is the `.instr` outcome's `hexec`: a `UserCycle` excludes every `CycleExc`, and
+`InstrDetail` is the `.instr` outcome's content (execution point, form run, end step; the
+`__TopLevel` equation is `UserCycle`'s first conjunct); the `ReachExec` is its `hexec`: a
+`UserCycle` excludes every `CycleExc`, and
 the outcome's fetch is the bundle's (`Start.hfetch`), so its word is the bundle's word.
 The CT0 entry `stK` is `S3HypFullGWitness.start_stK`.
 -/
@@ -44,18 +46,35 @@ local instance :
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1800000
 
-private theorem reach_of_instrCycle {real : Type} [SailReal real] {inv : InventoryWitnesses}
+/-- The `.instr` content of a cycle from `u` to `t` whose fetched word is `w`: the decoded form's
+execution point `sX`/`sExec`, the reach of `sX`, the form's run to `sMid` (or a taken exception
+ending at EL0), and the end-of-instruction step to `t` (`CycleOutcome.instr`'s fields). -/
+def InstrDetail (real : Type) [SailReal real] (inv : InventoryWitnesses) (u t : State)
+    (w : BitVec 32) : Prop :=
+  ∃ (sX sExec sMid : State) (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
+    ExecForm real inv w sX sExec d cs ∧ (∃ sF drawn, ReachExec u sF sX drawn w) ∧
+    ((cs.prog real d.fields).run sExec = .ok () sMid ∨
+      ((cs.prog real d.fields).run sExec = .error (.User (.Error_ExceptionTaken ())) sMid ∧
+        sMid.regs.PSTATE.EL = 0#2)) ∧
+    EndOfInstructionPost sMid t
+
+/-- An instruction cycle whose fetch returns `(A64, w)` has `InstrDetail` for `w`. -/
+private theorem detail_of_instrCycle {real : Type} [SailReal real] {inv : InventoryWitnesses}
     {u t sF : State} {w : BitVec 32} (hcyc : InstrCycle real inv u t)
-    (hf : __FetchInstr u.regs._PC u = .ok (.__A64, w) sF) :
-    ∃ sF' sX drawn, ReachExec u sF' sX drawn w := by
+    (hf : __FetchInstr u.regs._PC u = .ok (.__A64, w) sF) : InstrDetail real inv u t w := by
   obtain ⟨-, out, noExc, -⟩ := hcyc
   cases out with
   | instr w' sFetch sX sExec sMid d c hform hfetch hexec hmid hend hel =>
     rw [hf] at hfetch
     cases hfetch
-    obtain ⟨sF', drawn, r⟩ := hexec
-    exact ⟨sF', sX, drawn, r⟩
+    exact ⟨sX, sExec, sMid, d, c, hform, hexec, hmid, hend⟩
   | exc cls h => exact absurd h (noExc cls)
+
+private theorem reach_of_detail {real : Type} [SailReal real] {inv : InventoryWitnesses}
+    {u t : State} {w : BitVec 32} (h : InstrDetail real inv u t w) :
+    ∃ sF' sX drawn, ReachExec u sF' sX drawn w := by
+  obtain ⟨sX, -, -, -, -, -, ⟨sF', drawn, r⟩, -⟩ := h
+  exact ⟨sF', sX, drawn, r⟩
 
 section W11
 open IsaWitness.Release.L6.L3A.W11
@@ -69,13 +88,16 @@ theorem w11Bundle (real : Type) [SailReal real] [SailReal.Laws real] :
       FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
         rebuildAvoid 0x91000000#32 ∧
       UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory st t ∧
+      InstrDetail real IsaWitness.Release.Export.L6Retry.fullInventory (seeReset st) t
+        0x91000000#32 ∧
       ReachExec (seeReset st) sF' sX drawn 0x91000000#32 := by
   have hw : codeWord 0x00#8 0x00#8 0x00#8 0x91#8 = 0x91000000#32 := by decide
   obtain ⟨c, acc, sF, B⟩ := start_of_entry_W11 real
   rw [hw] at B
   obtain ⟨t, hcyc⟩ := IsaWitness.Release.Export.CardW11.userCycle_w11 real
-  obtain ⟨sF', sX, drawn, r⟩ := reach_of_instrCycle hcyc B.hfetch
-  exact ⟨c, acc, sF, t, sF', sX, drawn, B, formAvoidsOkPL_rebuild_W11, hcyc, r⟩
+  have hd := detail_of_instrCycle hcyc B.hfetch
+  obtain ⟨sF', sX, drawn, r⟩ := reach_of_detail hd
+  exact ⟨c, acc, sF, t, sF', sX, drawn, B, formAvoidsOkPL_rebuild_W11, hcyc, hd, r⟩
 
 end W11
 
@@ -96,6 +118,8 @@ theorem stSBundle (real : Type) [SailReal real] [SailReal.Laws real] :
       (drawn : __InstrEnc × BitVec 32),
       Start real IsaWitness.Release.Export.L6Retry.fullInventory stS c acc 0xa940a408#32 sF ∧
       UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t ∧
+      InstrDetail real IsaWitness.Release.Export.L6Retry.fullInventory (seeReset stS) t
+        0xa940a408#32 ∧
       ReachExec (seeReset stS) sF' sX drawn 0xa940a408#32 := by
   haveI := IsaWitness.Export.S3Fetch.facts
   haveI := IsaWitness.Release.Export.L6Retry.formsOpen
@@ -112,12 +136,14 @@ theorem stSBundle (real : Type) [SailReal real] [SailReal.Laws real] :
       H.ready.cfg.debugOff.mdscr.1, ⟨acc, c, H.hacc, hIn⟩⟩
   have hfw : fetchWord? stS stS.regs._PC = some 0xa940a408#32 := by
     rw [← hw]; exact fetchWord_of_code code_stS
-  obtain ⟨t, hcyc⟩ : ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t :=
+  obtain ⟨t, hcyc⟩ :
+      ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t :=
     progress_of_code B.H B.hcs B.hWR B.hRS (by rw [hst]; exact quietS) 0xa940a408#32
       (by rw [hst]; exact hfw) (by rw [hst]; exact sc) (by rw [hst]; exact hok)
       nonRaiserS (fun _ _ h => h)
-  obtain ⟨sF', sX, drawn, r⟩ := reach_of_instrCycle hcyc B.hfetch
-  exact ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, r⟩
+  have hd := detail_of_instrCycle hcyc B.hfetch
+  obtain ⟨sF', sX, drawn, r⟩ := reach_of_detail hd
+  exact ⟨c, acc, sF, t, sF', sX, drawn, B, hcyc, hd, r⟩
 
 end StS
 
