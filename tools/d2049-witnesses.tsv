@@ -129,3 +129,10 @@ IsaWitness.Release.Export.MemModelSeqlockRunWitness.loc_ev	IsaWitness.Release.Ex
 IsaWitness.Release.Export.MemModelSeqlockRunWitness.reader_sees_data	IsaWitness.Release.Export.MemModelD2049W1.seq_reader_sees_data	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
 IsaWitness.Release.Export.MemModelSeqlockRunWitness.trans_ord	IsaWitness.Release.Export.MemModelD2049W1.seq_trans_ord	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
 IsaWitness.Release.Export.MemModelSeqlockRunWitness.lift_rank	IsaWitness.Release.Export.MemModelD2049W1.seq_lift_rank	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
+IsaWitness.Release.Export.MemModelConcurrency.drf_sc_run	IsaWitness.Release.Export.MemModelD2049W2.mp_drf_sc	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelConcurrency.local_drf_run	IsaWitness.Release.Export.MemModelD2049W2.mp_local_drf	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelConcurrency.runMT_multiPE	IsaWitness.Release.Export.MemModelD2049W2.mp_runMT	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelConcurrency.crossAgentForward_of_atomic_drf	IsaWitness.Release.Export.MemModelD2049W2.conc_atomic_drf	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelConcurrency.lxsx_run_atomic	IsaWitness.Release.Export.MemModelD2049W2.llsc_lxsx	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelConcurrency.runMTX_multiPE	IsaWitness.Release.Export.MemModelD2049W2.llsc_runMTX	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelSeqlockRun.conformsRunMTA_of_bar	IsaWitness.Release.Export.MemModelD2049W2.seq_conformsBar	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
