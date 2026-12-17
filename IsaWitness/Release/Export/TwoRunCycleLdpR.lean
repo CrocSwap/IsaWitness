@@ -2,18 +2,23 @@
 module
 public import IsaWitness.Release.TwoRun.CycleDecLdpR
 public import IsaWitness.Release.TwoRun.PairReadScopeAF
+public import IsaWitness.Release.TwoRun.CycleDecLdpW
 
 /-!
 # [X] `Release.Export.TwoRunCycleLdpR`: the satisfiable LDP cycle decode rule (CT0 O9b)
 
-Exports `Release.TwoRun.CycleDecLdpR`, `Release.TwoRun.MemReadPProofY` and
-`Release.TwoRun.PairReadScopeAF`:
+Exports `Release.TwoRun.CycleDecLdpR`, `CycleDecLdpW`, `MemReadPProofY`, `MemReadPProofW` and
+`PairReadScopeAF`:
 * `ldp_decodeExecute_spairR`: the LDP (signed offset) decode step from `⟨aluLab pub pubMem, I ∧ R⟩`
   to the `I` label minus `Rt`, `Rt2`, with the read pair at `I` as a premise, asked only for
   descriptors built from registers meeting `P` (`hP : ∀ s, I s → P s.regs`; launch-1's
   `sldpOffset_decode_pair_at_ns_P`);
 * `ldp_decodeExecute_spairY`: the same at `I := LoadTableInv r₀ pubMem ∧ Y`, read pair discharged,
   `PairAlignedInScopeAtP` and `AccRegsOk` asked at `LoadTableInv ∧ Y` states;
+* `ldp_decodeExecute_spairW`: the same at any invariant `I` giving per-state `LoadReady`, with
+  `WalkRegsEq` of related pairs (no `LoadTableInv` baseline; fits the CT0 chain labels, whose
+  public list omits `_EDSCR`), through `memReadP_spairAtE_dischargedW` and the O11-load pairs
+  `ModelIface.Step.TwoRun.MemReadPPairW`;
 * `memReadP_spairAtE_dischargedY`, `decodeExecute_spair_of_sruleE_R`;
 * `PairReadScopeAF.pairReadScope_applyUpdate`: `PairAlignedInScopeAtP` (one quantity or two halves)
   survives a read walk's access-flag update: the `hYup` for a `Y` that pins the data VA's scope.
@@ -26,6 +31,7 @@ O9b for CT0 needs the per-word instances (`CT0WLdp`); these rules alone do not d
 public section
 
 export IsaWitness.Release.TwoRun (ldp_decodeExecute_spairR ldp_decodeExecute_spairY
-  memReadP_spairAtE_dischargedY decodeExecute_spair_of_sruleE_R)
+  memReadP_spairAtE_dischargedY decodeExecute_spair_of_sruleE_R ldp_decodeExecute_spairW
+  memReadP_spairAtE_dischargedW LoadReady)
 export IsaWitness.Release.TwoRun.PairReadScopeAF (pairReadScope_applyUpdate pairReadScope_of_afStep
   AFStep afStep_self_leaf translate_read_update_spec)
