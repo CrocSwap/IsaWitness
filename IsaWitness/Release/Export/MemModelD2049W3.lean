@@ -12,6 +12,10 @@ applications `MemModelSeqlockRunWitness.pass`, `.snapshot` and `.section_snapsho
 
 The run is hand-built (bridge log format, no Sail execution): as for every Lane CO witness, this
 shows the hypotheses are jointly satisfiable, not that a Sail run meets them (D2049; W1/W3/W4).
+
+`WriterProtocol` clause 2 is vacuous at this run (burn-5 N2): the only kernel writes are `m0`, `m1`
+(data) and `m2` (`ws`), so no kernel data write is at or after `ws`'s step. The witness is the
+quiescent-writer case; a writer-after-pass run would exercise clause 2 (not required by D2049).
 -/
 namespace IsaWitness.Release.Export.MemModelD2049W3
 set_option autoImplicit false

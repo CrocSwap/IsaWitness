@@ -1446,7 +1446,6 @@ IsaWitness.Release.Export.LtbWitness.normalLeaf	IsaWitness.Release.Export.LtbWit
 IsaWitness.Release.Export.LtbWitness.readByte	IsaWitness.Release.Export.LtbWitness	legacy
 IsaWitness.Release.Export.LtbWitness.readsBacked	IsaWitness.Release.Export.LtbWitnessStart	legacy
 IsaWitness.Release.Export.MemModelC2.seqAArch64_memory_of_sail	IsaWitness.Release.Export.MemModelC2	legacy
-IsaWitness.Release.Export.MemModelConcurrency.crossAgentForward_of_drf	IsaWitness.Release.Export.MemModelConcurrency	legacy
 IsaWitness.Release.Export.MemModelConcurrency.seqAArch64_memory_of_run_DRF	IsaWitness.Release.Export.MemModelConcurrency	legacy
 IsaWitness.Release.Export.MemModelConcurrency.seqAArch64_memory_of_run_weak	IsaWitness.Release.Export.MemModelConcurrency	legacy
 IsaWitness.Release.Export.MemModelConcurrencyWitness.rank_key	IsaWitness.Release.Export.MemModelConcurrencyWitness	legacy
