@@ -11,6 +11,7 @@ public import IsaWitness.Release.TwoRun.RetOffR
 public import IsaWitness.Release.TwoRun.RetOffRWitness
 public import IsaWitness.Release.TwoRun.RetWord
 public import IsaWitness.Release.TwoRun.WalkCensus
+public import IsaWitness.Release.TwoRun.DecodeNoErrAlu
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -49,6 +50,9 @@ decode step at the card's `RET X30` word (`0xd65f03c0`) at the ALU label.
 
 WalkBase census A (`WalkCensus`): `walk_next`, a user cycle keeps `walkLocs` (the walk baseline
 but `EDSCR` and `walkGicSpe`), from the card's `Start` bundle and the word's split obligation.
+
+Decode `hnoerr` (`DecodeNoErr`, `DecodeNoErrAlu`): a form's decode returns normally where a case's
+program cannot fail (`NoFailProg`); per form for the card's ALU/shift words and `UBFM`.
 -/
 
 public section
@@ -67,7 +71,10 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   instructionExecute_spair_fetchedW_nu lockstepV_of_top ct0V_chain_RL
   decodeExecute_spair_of_sruleReady ret_decodeExecute_spair_offR ret_decodeExecute_spair_offSR
   retR_nonvacuous retX retX_encode retWord_hdec walk64 pinFields walkLocs walkGicSpe
-  walkLocs_reach walkLocs_end walkLocs_see walk_profile walk_memRead walk_next)
+  walkLocs_reach walkLocs_end walkLocs_see walk_profile walk_memRead walk_next
+  NoFailProg NoFailProg.run_ok decode_ok_of_step decode_noerr_of_step btiStep_decode_ok
+  guardedBtiStep_decode_ok btiFault_of_btype addShift_decode_ok subShift_decode_ok
+  andShift_decode_ok bicShift_decode_ok ornShift_decode_ok orrShift_decode_ok ubfm_decode_ok)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
