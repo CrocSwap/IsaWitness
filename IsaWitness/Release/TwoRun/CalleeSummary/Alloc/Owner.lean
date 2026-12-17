@@ -29,7 +29,8 @@ theorem owner_frame {α : Type} {heap : Heap α} {root : Root} {caller : List Ro
   change base.toNat + pg.usableBytes ≤ pg.base.toNat ∨
     pg.base.toNat + pg.metadataBytes ≤ base.toNat at dis
   have owner : pg.metadata.Contains ⟨pg.base, 8⟩ := by
-    change pg.base.toNat ≤ pg.base.toNat ∧ pg.base.toNat + 8 ≤ pg.base.toNat + pg.metadataBytes
+    change pg.base.toNat ≤ pg.base.toNat ∧
+      pg.base.toNat + 8 ≤ pg.base.toNat + pg.metadataBytes
     omega
   have hp : readLE (prefixMap M sp tls) pg.base 8 = readLE M.mem pg.base 8 := by
     apply MemoryFrame.read_frame _ _ _ (prefix_frame M sp tls hs) _ _ (by omega)

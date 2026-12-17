@@ -26,6 +26,7 @@ def AllocatedX (α : Type) (s t : State) : Prop :=
       LowVAs (bytesOf' heap') ∧ Mirrors t m' (bytesOf' heap') ∧
       heap'.Related (machOf t m') ∧ readLE m' pg.base 8 = readLE m pg.base 8 ∧
       heap.nextObject ∉ heap.cells.map Cell.id ∧
-      (∀ c, c ∈ heap.cells → c ∈ heap'.cells) ∧ (∀ r, r ∈ caller → r ∈ heap'.roots)
+      (∀ c, c ∈ heap.cells → c ∈ heap'.cells) ∧
+      (∀ r, r ∈ caller → r ∈ heap'.roots)
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc
