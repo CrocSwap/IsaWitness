@@ -127,7 +127,8 @@ theorem line_all (step : State → State → Prop) (base ret : BitVec 64) (n : N
   obtain ⟨hpu, hIu, hqu⟩ :=
     line_prefix step base (m + 1) Inv Q hbody hkeep ru 0 (by omega) hpc0 h0 hq
   rw [Nat.zero_add] at hpu hIu
-  obtain ⟨hret, hf⟩ := hlast u t (by simpa using hpu) (by simpa using hIu) hu
+  obtain ⟨hret, hf⟩ := hlast u t (by rw [Nat.add_sub_cancel]; exact hpu)
+    (by rw [Nat.add_sub_cancel]; exact hIu) hu
   exact ⟨hret, hf, hkeep m u t (by omega) hpu hIu hu hqu⟩
 
 section Run
@@ -261,7 +262,8 @@ theorem line_run_all (n : Nat) (hn : 0 < n) (base ret : BitVec 64) (Fin : State 
     hkeep s hpc h0 hq, fun m t hm r => ?_⟩
   have := line_prefix (UserCycle real inv) base n (Inv I hI (real := real) inv words Site Regs)
     (fun s => QuietPend s.regs) hbody hkeep r 0 (by omega) hpc0 h0 hq
-  simpa using this
+  rw [Nat.zero_add] at this
+  exact this
 
 end Run
 end IsaWitness.Release.Export.LineCert
