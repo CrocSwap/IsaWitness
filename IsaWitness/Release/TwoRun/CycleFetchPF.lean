@@ -10,7 +10,8 @@ before the decode (prefix, fetch address, fetch, `userMid`) at a label `F` with 
 `S → E` as in `nuP`, errors at `S`. A card's decode label `S` carries the decode's invariant
 (`NoBti`), which the fetch's register writes (`BTypeCompatible := false`, `InGuardedPage`) need
 not keep; `F` may carry a stronger one that they do keep (`PSTATE.BTYPE = 0`). `nuP` is its case
-`F = S` (`instructionExecute_spair_fetchedW_nuP_of_PF`). Not a CT0 claim.
+`F = S` up to `hP`, which `nuPF` takes at the start predicate `q₀` (the state the fetch runs
+from), a weaker premise than `nuP`'s at `S.sinv`. Not a CT0 claim.
 -/
 
 public section
@@ -53,7 +54,7 @@ theorem instructionExecute_spair_fetchedW_nuPF [IsaWitness.ModelIface.ModelFacts
       t.regs = fetchInstrRegs s.regs
         (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
       t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → F.sinv t)
-    (hP : ∀ u t f, F.sinv u →
+    (hP : ∀ u t f, q₀ u →
       (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) u = .ok f t → P f)
     -- no SEE / UNDEFINED / UNPREDICTABLE error from the caught block (single run)
     (hund : ∀ t e r, F.sinv t → caughtBlock real t = .error (.User e) r → ¬ UndefLike e)
@@ -90,8 +91,7 @@ theorem instructionExecute_spair_fetchedW_nuPF [IsaWitness.ModelIface.ModelFacts
   have hfa : SPairM eraseValue ⟨F.lab, q₀⟩ F ⟨F.lab, q₀⟩ Eq userFetchAddr userFetchAddr :=
     userFetchAddr_spair (S := ⟨F.lab, q₀⟩) (fun s h => ha64 s (hS₀ s h)) hok.pc hok.fpA
       hinvA hsinvA₀
-  have hff := fetchAt_spair (fun s h => ha64 s (hS₀ s h)) hfa hF
-    (fun u t f h => hP u t f (hS₀ u h))
+  have hff := fetchAt_spair (fun s h => ha64 s (hS₀ s h)) hfa hF hP
   refine instructionExecute_spairAt_nu (S1 := ⟨F.lab, q₀⟩) (S2 := F) (S3 := F) (Se := S)
     (SLab.Le.refl S) hSE hpre
     (SPairM.mono (SLab.Le.refl _) hFS (SLab.Le.refl _) (fun _ _ h => h) hff)
