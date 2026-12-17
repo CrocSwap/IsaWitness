@@ -9,13 +9,25 @@ public import IsaWitness.Release.TwoRun.ViewKeep
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-!
-# `Release.TwoRun.CycleRegFrame`: `Debug.Off` across register-only changes
+# `Release.TwoRun.CycleRegFrame`: the cycle's register-only writes (D2122 T6 frames)
 
-`debugOff_of_agree`: `Debug.Off` carries from `s` to `t` with the same memory when the registers
-agree on `debugOffLocs` (the `S3Narrow.branchReads` of the profiling queries, `MDSCR_EL1`,
-`OSECCR_EL1`, `EDECR`, `SPESampleInFlight`, `PSTATE.EL`) and `EDSCR`'s `HDE`, `TDA`, `STATUS`
-fields agree (an `EDSCR` write such as `PipeAdv` may change the other bits).
-`SeeFramesDebugOff.see_frames_keeps_debugOff_pf` is its `SEE` case. Not a CT0 claim.
+* `debugOff_of_agree`: `Debug.Off` carries from `s` to `t` with the same memory when the
+  registers agree on `debugOffLocs` (the `S3Narrow.branchReads` of the profiling queries,
+  `MDSCR_EL1`, `OSECCR_EL1`, `EDECR`, `SPESampleInFlight`, `PSTATE.EL`) and `EDSCR`'s `HDE`, `TDA`,
+  `STATUS` fields agree (an `EDSCR` write such as `PipeAdv` may change the other bits).
+  `SeeFramesDebugOff.see_frames_keeps_debugOff_pf` is its `SEE` case.
+* `FpKeep fp s t`: registers outside `fp` copied, `EDSCR`'s `HDE`/`TDA`/`STATUS` kept, memory,
+  tags, events equal; the label facts it keeps (`Debug.Off`, `UserCtx`, `BrbeOffR`,
+  `CensusReady`, implementation parameters, `QuietPend`, `ProfInv`, `cfgAt`/`ViewKeep`, `PC`,
+  `SEE`, `X[i]`, ...), each under a `decide`-checked disjointness of `fp` from what it reads.
+* `BookKeep = FpKeep bookFp`, at the prefix's `PipeAdv`, the fetch address, the fetch's
+  register writes, and `midState`; `fpKeep_endCore` at the cycle end (`endFp`).
+
+Memory (reviewer-2, D2169): every step here is register-only. The fetch's translation walk may
+update memory (the AF flag; `SvcCycleAF`), so `bookKeep_fetchInstr` frames the fetch's REGISTER
+writes alone: a cycle decomposition must take the walk's memory update through the D2169
+relation (`applyUpdate` of a fetch-walk alternative, `SvcCycleAF`'s keeps) or restrict itself to
+the `noUpd` fetch and say so at its witness. Not a CT0 claim.
 -/
 
 public section
@@ -161,10 +173,16 @@ open IsaWitness.ModelIface.Arch.S3Fetch (pipeReg setReg)
 @[expose] def bookFp : List Loc :=
   [.bBitVec_32 ._EDSCR] ++ fetchAddrFp ++ fetchInstrFp ++ midRestFp ++ condFp
 
-/-- `t` is `s` after bookkeeping register writes: the registers outside `bookFp` are `s`'s,
+/-- No location of `fp` overlaps one of `ls`. -/
+@[expose, reducible] def Disj (fp ls : List Loc) : Prop := ∀ l ∈ ls, ∀ w ∈ fp, w.overlaps l = false
+
+theorem Disj.sub {fp ls ls' : List Loc} (hd : Disj fp ls) (hs : ∀ l ∈ ls', l ∈ ls) :
+    Disj fp ls' := fun l hl => hd l (hs l hl)
+
+/-- `t` is `s` after register writes within `fp`: the registers outside `fp` are `s`'s,
 `EDSCR`'s `HDE`, `TDA`, `STATUS` fields are kept, and memory, tags and events are unchanged. -/
-structure BookKeep (s t : State) : Prop where
-  out : ∀ l, (∀ w ∈ bookFp, w.overlaps l = false) → l.copy s.regs t.regs = t.regs
+structure FpKeep (fp : List Loc) (s t : State) : Prop where
+  out : ∀ l, (∀ w ∈ fp, w.overlaps l = false) → l.copy s.regs t.regs = t.regs
   hde : _get_EDSCR_Type_HDE (Exception.edscrB t.regs) =
     _get_EDSCR_Type_HDE (Exception.edscrB s.regs)
   tda : _get_EDSCR_Type_TDA (Exception.edscrB t.regs) =
@@ -175,128 +193,168 @@ structure BookKeep (s t : State) : Prop where
   tags : t.tags = s.tags
   events : t.events = s.events
 
-theorem BookKeep.agree {s t : State} (h : BookKeep s t) {ls : List Loc}
-    (hd : ∀ l ∈ ls, ∀ w ∈ bookFp, w.overlaps l = false) : Agree ls s.regs t.regs :=
-  fun l hl => h.out l (hd l hl)
+/-- The bookkeeping writes before the decode touch. -/
+abbrev BookKeep : State → State → Prop := FpKeep bookFp
 
-theorem BookKeep.debugOff {s t : State} (h : BookKeep s t) (hoff : Debug.Off s) : Debug.Off t :=
-  debugOff_of_agree hoff h.mem h.tags h.events (h.agree (by decide)) h.hde h.tda h.status
-
+open IsaWitness.Std.ArchFacts (translationControlLocs)
+open IsaWitness.Std.Cycle.InstrFrame (cfgLocs)
 
 section facts
-variable {s t : State} (h : BookKeep s t)
+variable {fp : List Loc} {s t : State} (h : FpKeep fp s t)
 include h
 
-private theorem cp {l : Loc} (hl : ∀ w ∈ bookFp, w.overlaps l = false) :
-    l.copy s.regs t.regs = t.regs := h.out l hl
+theorem FpKeep.agree {ls : List Loc} (hd : Disj fp ls) : Agree ls s.regs t.regs :=
+  fun l hl => h.out l (hd l hl)
 
-theorem BookKeep.featureImpl : t.regs.FeatureImpl = s.regs.FeatureImpl := by
-  have e := congrArg (fun q : Regs => q.FeatureImpl) (cp h (l := .field .FeatureImpl) (by decide))
+private theorem cp {l : Loc} (hd : Disj fp [l]) : l.copy s.regs t.regs = t.regs :=
+  h.out l (hd l (List.mem_singleton_self l))
+
+theorem FpKeep.debugOff (hd : Disj fp debugOffLocs :=
+      by set_option maxRecDepth 30000 in decide) (hoff : Debug.Off s) :
+    Debug.Off t :=
+  debugOff_of_agree hoff h.mem h.tags h.events (h.agree hd) h.hde h.tda h.status
+
+theorem FpKeep.featureImpl (hd : Disj fp [.field .FeatureImpl] :=
+      by set_option maxRecDepth 30000 in decide) :
+    t.regs.FeatureImpl = s.regs.FeatureImpl := by
+  have e := congrArg (fun q : Regs => q.FeatureImpl) (cp h hd)
   simpa [Loc.copy] using e.symm
 
-theorem BookKeep.featureAt (f : Feature) : featureAt t.regs f = featureAt s.regs f :=
-  IsaWitness.Std.featureAt_congr h.featureImpl f
+theorem FpKeep.featureAt (hd : Disj fp [.field .FeatureImpl] :=
+      by set_option maxRecDepth 30000 in decide) (f : Feature) :
+    featureAt t.regs f = featureAt s.regs f :=
+  IsaWitness.Std.featureAt_congr (h.featureImpl hd) f
 
-theorem BookKeep.pc : t.regs._PC = s.regs._PC := by
-  have e := congrArg (fun q : Regs => q._PC) (cp h (l := .field ._PC) (by decide))
+theorem FpKeep.pc (hd : Disj fp [.field ._PC] :=
+      by set_option maxRecDepth 30000 in decide) : t.regs._PC = s.regs._PC := by
+  have e := congrArg (fun q : Regs => q._PC) (cp h hd)
   simpa [Loc.copy] using e.symm
 
-theorem BookKeep.see : Register.SEE.get t.regs = Register.SEE.get s.regs := by
-  have e := congrArg (fun q : Regs => q.bank_Int .SEE) (cp h (l := .bInt .SEE) (by decide))
+theorem FpKeep.see (hd : Disj fp [.bInt .SEE] :=
+      by set_option maxRecDepth 30000 in decide) :
+    Register.SEE.get t.regs = Register.SEE.get s.regs := by
+  have e := congrArg (fun q : Regs => q.bank_Int .SEE) (cp h hd)
   simpa [Loc.copy] using e.symm
 
-theorem BookKeep.gpr (i : Fin 31) : t.regs.gpr[i] = s.regs.gpr[i] := by
-  have e := congrArg (fun q : Regs => q.gpr[i]) (cp h (l := .gpr i) (by revert i; decide))
+theorem FpKeep.gpr (hd : ∀ i : Fin 31, Disj fp [.gpr i] :=
+      by set_option maxRecDepth 30000 in decide) (i : Fin 31) :
+    t.regs.gpr[i] = s.regs.gpr[i] := by
+  have e := congrArg (fun q : Regs => q.gpr[i]) (cp h (hd i))
   simpa [Loc.copy] using e.symm
 
-theorem BookKeep.pstate (f : PField) (hf : ∀ w ∈ bookFp, w.overlaps (.pstate f) = false) :
+theorem FpKeep.pstate (f : PField) (hf : Disj fp [.pstate f]) :
     f.get t.regs.PSTATE = f.get s.regs.PSTATE := by
   have hread := congrArg (fun q : Regs => f.get q.PSTATE) (cp h hf)
   cases f <;> exact hread.symm
 
-theorem BookKeep.bttNotReset : UserView.BttNotReset t.regs ↔ UserView.BttNotReset s.regs := by
-  have e := congrArg (fun q : Regs => q.Branchtypetaken)
-    (cp h (l := .field .Branchtypetaken) (by decide))
+theorem FpKeep.bttNotReset (hd : Disj fp [.field .Branchtypetaken] :=
+      by set_option maxRecDepth 30000 in decide) :
+    UserView.BttNotReset t.regs ↔ UserView.BttNotReset s.regs := by
+  have e := congrArg (fun q : Regs => q.Branchtypetaken) (cp h hd)
   simp only [Loc.copy] at e
   simp only [UserView.BttNotReset, ← e]
 
-theorem BookKeep.edesrZero : EdesrZero t.regs ↔ EdesrZero s.regs := by
-  have e := IsaWitness.Release.Export.TwoRunRegAgree.agree_bank32
-    (h.agree (ls := [.bBitVec_32 .EDESR]) (by decide)) (reg := .EDESR) (by simp)
+theorem FpKeep.edesrZero (hd : Disj fp [.bBitVec_32 .EDESR] :=
+      by set_option maxRecDepth 30000 in decide) :
+    EdesrZero t.regs ↔ EdesrZero s.regs := by
+  have e := IsaWitness.Release.Export.TwoRunRegAgree.agree_bank32 (h.agree hd) (reg := .EDESR)
+    (by simp)
   simp only [EdesrZero, Register.EDESR, Regs.ref_BitVec_32]
   rw [e]
 
-theorem BookKeep.emulatorOff : EmulatorTerminationOff t.regs ↔ EmulatorTerminationOff s.regs := by
-  have e := congrArg (fun q : Regs => q.__emulator_termination_opcode)
-    (cp h (l := .field .__emulator_termination_opcode) (by decide))
+theorem FpKeep.emulatorOff (hd : Disj fp [.field .__emulator_termination_opcode] :=
+      by set_option maxRecDepth 30000 in decide) :
+    EmulatorTerminationOff t.regs ↔ EmulatorTerminationOff s.regs := by
+  have e := congrArg (fun q : Regs => q.__emulator_termination_opcode) (cp h hd)
   simp only [Loc.copy] at e
   simp only [EmulatorTerminationOff, ← e]
 
-theorem BookKeep.cfgAt (va : BitVec 64) : Translate.cfgAt t va = Translate.cfgAt s va :=
-  IsaWitness.Export.C2.cfgAtControlLocal s t va (h.agree (by decide))
+theorem FpKeep.cfgAt (hd : Disj fp translationControlLocs :=
+      by set_option maxRecDepth 30000 in decide) (va : BitVec 64) :
+    Translate.cfgAt t va = Translate.cfgAt s va :=
+  IsaWitness.Export.C2.cfgAtControlLocal s t va (h.agree hd)
 
-theorem BookKeep.viewKeep : ViewKeep.ViewKeep s t :=
-  ViewKeep.viewKeep_of_cfg_mem h.cfgAt h.mem
+theorem FpKeep.viewKeep (hd : Disj fp translationControlLocs :=
+      by set_option maxRecDepth 30000 in decide) :
+    ViewKeep.ViewKeep s t :=
+  ViewKeep.viewKeep_of_cfg_mem (h.cfgAt hd) h.mem
 
-theorem BookKeep.brbeOffR : IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR s.regs →
-    IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR t.regs := by
-  intro ⟨a, b, c, d⟩
-  have hEL : t.regs.PSTATE.EL = s.regs.PSTATE.EL := h.pstate .EL (by decide)
-  have hM := IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64
-    (h.agree (ls := [.bBitVec_64 .MDCR_EL3]) (by decide)) (reg := .MDCR_EL3) (by simp)
-  refine ⟨hEL ▸ a, (h.featureAt _).trans b, ?_, ?_⟩
-  · simp only [Regime.haveEL, h.featureAt] at c ⊢; exact c
-  · simp only [Register.MDCR_EL3, Regs.ref_BitVec_64] at d ⊢; rw [← hM]; exact d
+theorem FpKeep.brbeOffR (hd : Disj fp IsaWitness.Release.TwoRun.brbeLocs :=
+      by set_option maxRecDepth 30000 in decide) :
+    IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR s.regs →
+      IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR t.regs := fun hb =>
+  IsaWitness.Release.TwoRun.brbeOffR_agreeB hb (h.agree hd)
 
-theorem BookKeep.census : CensusReady s.regs → CensusReady t.regs := fun hc =>
-  IsaWitness.Release.Export.CycleKeepsUser.census_of_agree (h.agree (by decide)) hc
+theorem FpKeep.census (hd : Disj fp cfgLocs :=
+      by set_option maxRecDepth 30000 in decide) :
+    CensusReady s.regs → CensusReady t.regs := fun hc =>
+  IsaWitness.Release.Export.CycleKeepsUser.census_of_agree (h.agree hd) hc
 
-private theorem bank64 {reg : Bank_BitVec_64}
-    (hd : ∀ w ∈ bookFp, w.overlaps (.bBitVec_64 reg) = false) :
+private theorem bank64 {reg : Bank_BitVec_64} (hd : Disj fp [.bBitVec_64 reg]) :
     t.regs.bank_BitVec_64 reg = s.regs.bank_BitVec_64 reg :=
-  (IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64
-    (h.agree (ls := [.bBitVec_64 reg]) (by simpa using hd)) (by simp)).symm
+  (IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64 (h.agree hd) (by simp)).symm
 
-private theorem bankInt {reg : Bank_Int} (hd : ∀ w ∈ bookFp, w.overlaps (.bInt reg) = false) :
+private theorem bankInt {reg : Bank_Int} (hd : Disj fp [.bInt reg]) :
     t.regs.bank_Int reg = s.regs.bank_Int reg := by
   have e := congrArg (fun q : Regs => q.bank_Int reg) (cp h hd)
   simpa [Loc.copy] using e.symm
 
-theorem BookKeep.userCtx (hu : Debug.UserCtx s) : Debug.UserCtx t := by
-  have hEL : t.regs.PSTATE.EL = s.regs.PSTATE.EL := h.pstate .EL (by decide)
-  have hRW : t.regs.PSTATE.nRW = s.regs.PSTATE.nRW := h.pstate .nRW (by decide)
-  have hSCR : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get s.regs := bank64 h (by decide)
+/-- The locations `Debug.UserCtx` reads. -/
+@[expose] def userCtxLocs : List Loc :=
+  [.field .FeatureImpl, .pstate .EL, .pstate .nRW, .bBitVec_64 .SCR_EL3, .bInt .NUM_PMU_COUNTERS]
+
+theorem FpKeep.userCtx (hd : Disj fp userCtxLocs :=
+      by set_option maxRecDepth 30000 in decide) (hu : Debug.UserCtx s) :
+    Debug.UserCtx t := by
+  have hF := h.featureAt (hd.sub (by simp [userCtxLocs]))
+  have hEL : t.regs.PSTATE.EL = s.regs.PSTATE.EL := h.pstate .EL (hd.sub (by simp [userCtxLocs]))
+  have hRW : t.regs.PSTATE.nRW = s.regs.PSTATE.nRW :=
+    h.pstate .nRW (hd.sub (by simp [userCtxLocs]))
+  have hSCR : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get s.regs :=
+    bank64 h (hd.sub (by simp [userCtxLocs]))
   have hN : Register.NUM_PMU_COUNTERS.get t.regs = Register.NUM_PMU_COUNTERS.get s.regs :=
-    bankInt h (by decide)
+    bankInt h (hd.sub (by simp [userCtxLocs]))
   obtain ⟨a, b, c, d, e, f⟩ := hu
-  refine ⟨hEL ▸ a, hRW ▸ b, ?_, ?_, (h.featureAt _).trans e, ?_⟩
-  · simp only [h.featureAt]; exact c
-  · simp only [SecurityEncodingValid, effectiveSCR_EL3_NS, rmeEL3, h.featureAt, hSCR]; exact d
+  refine ⟨hEL ▸ a, hRW ▸ b, ?_, ?_, (hF _).trans e, ?_⟩
+  · simp only [hF]; exact c
+  · simp only [SecurityEncodingValid, effectiveSCR_EL3_NS, rmeEL3, hF, hSCR]; exact d
   · simp only [PmuCountersWellFormed, hN]; exact f
 
-theorem BookKeep.quietPend :
+/-- The locations `QuietPend` reads. -/
+@[expose] def quietPendLocs : List Loc :=
+  [.bBitVec_64 .HCR_EL2, .bOption_InterruptID .__GIC_Pending]
+
+theorem FpKeep.quietPend (hd : Disj fp quietPendLocs :=
+      by set_option maxRecDepth 30000 in decide) :
     IsaWitness.ModelIface.Arch.Export.QuietPoll.QuietPend t.regs ↔
       IsaWitness.ModelIface.Arch.Export.QuietPoll.QuietPend s.regs := by
-  have hH : Register.HCR_EL2.get t.regs = Register.HCR_EL2.get s.regs := bank64 h (by decide)
+  have hH : Register.HCR_EL2.get t.regs = Register.HCR_EL2.get s.regs :=
+    bank64 h (hd.sub (by simp [quietPendLocs]))
   have hG : Register.__GIC_Pending.get t.regs = Register.__GIC_Pending.get s.regs := by
     have e := congrArg (fun q : Regs => q.bank_Option_InterruptID .__GIC_Pending)
-      (cp h (l := .bOption_InterruptID .__GIC_Pending) (by decide))
+      (cp h (l := .bOption_InterruptID .__GIC_Pending) (hd.sub (by simp [quietPendLocs])))
     simpa [Loc.copy] using e.symm
   simp only [IsaWitness.ModelIface.Arch.Export.QuietPoll.QuietPend, hH, hG]
 
-theorem BookKeep.profInv :
+theorem FpKeep.profInv (hd : Disj fp [.pstate .BTYPE, .field .FeatureImpl] :=
+      by set_option maxRecDepth 30000 in decide) :
     IsaWitness.Forms.TwoRun.ProfInv t.regs ↔ IsaWitness.Forms.TwoRun.ProfInv s.regs := by
-  have hB : t.regs.PSTATE.BTYPE = s.regs.PSTATE.BTYPE := h.pstate .BTYPE (by decide)
-  simp only [IsaWitness.Forms.TwoRun.ProfInv, hB, h.featureAt]
+  have hB : t.regs.PSTATE.BTYPE = s.regs.PSTATE.BTYPE := h.pstate .BTYPE (hd.sub (by simp))
+  simp only [IsaWitness.Forms.TwoRun.ProfInv, hB, h.featureAt (hd.sub (by simp))]
 
-theorem BookKeep.implParams :
+/-- The locations `ImplementationParametersWellFormed` reads. -/
+@[expose] def implLocs : List Loc :=
+  [.field .FeatureImpl, .bInt .__max_implemented_sveveclen, .bInt .__max_implemented_smeveclen]
+
+theorem FpKeep.implParams (hd : Disj fp implLocs :=
+      by set_option maxRecDepth 30000 in decide) :
     ImplementationParametersWellFormed t.regs ↔ ImplementationParametersWellFormed s.regs := by
   have h1 : Register.__max_implemented_sveveclen.get t.regs =
-      Register.__max_implemented_sveveclen.get s.regs := bankInt h (by decide)
+      Register.__max_implemented_sveveclen.get s.regs := bankInt h (hd.sub (by simp [implLocs]))
   have h2 : Register.__max_implemented_smeveclen.get t.regs =
-      Register.__max_implemented_smeveclen.get s.regs := bankInt h (by decide)
+      Register.__max_implemented_smeveclen.get s.regs := bankInt h (hd.sub (by simp [implLocs]))
   simp only [ImplementationParametersWellFormed, maximumNonStreamingVectorLength, h1, h2,
-    h.featureAt]
+    h.featureAt (hd.sub (by simp [implLocs]))]
 
 end facts
 
@@ -406,5 +464,53 @@ theorem bookKeep_midState (w : BitVec 32) (u : State) (c : BitVec 4) :
   mem := rfl
   tags := rfl
   events := rfl
+
+
+/-! ## Any frame-respecting register write away from `EDSCR` (the cycle end) -/
+
+/-- A register write that frames `fp`, with `fp` away from `EDSCR` and `MDCCSR_EL0`, is an
+`FpKeep fp` step. -/
+theorem fpKeep_of_frames {fp : List Loc} {g : Regs → Regs} (fr : Footprint.Frames fp g)
+    (hd : Disj fp [.bBitVec_32 ._EDSCR, .bBitVec_64 .MDCCSR_EL0] :=
+      by set_option maxRecDepth 30000 in decide) (s : State) :
+    FpKeep fp s { s with regs := g s.regs } := by
+  have hout : ∀ l, (∀ w ∈ fp, w.overlaps l = false) → l.copy s.regs (g s.regs) = g s.regs :=
+    fun l hl => by
+      have hA : IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg.Facts := inferInstance
+      exact hA.agree_of_frames fr (fun w hw => hl w hw) s.regs l (List.mem_singleton_self l)
+  have hE : Exception.edscrB (g s.regs) = Exception.edscrB s.regs := by
+    have h1 := IsaWitness.Release.Export.TwoRunRegAgree.agree_bank32
+      (fun l hl => hout l (hd l (by simp at hl; simp [hl]))) (reg := ._EDSCR)
+      (ls := [.bBitVec_32 ._EDSCR]) (by simp)
+    have h2 := IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64
+      (fun l hl => hout l (hd l (by simp at hl; simp [hl]))) (reg := .MDCCSR_EL0)
+      (ls := [.bBitVec_64 .MDCCSR_EL0]) (by simp)
+    simp only [Exception.edscrB, Register._EDSCR, Register.MDCCSR_EL0, Regs.ref_BitVec_32,
+      Regs.ref_BitVec_64, h1, h2]
+  exact ⟨hout, by rw [hE], by rw [hE], by rw [hE], rfl, rfl, rfl⟩
+
+open IsaWitness.ModelIface.Step.TwoRun (endFp endCoreFn endCore_frames) in
+/-- The cycle end's register writes (`InGuardedPage`, `PSTATE.BTYPE`, `PSTATE.IT`, `BTypeNext`,
+`_PC`): register-only, so the cycle end is an `FpKeep endFp` step; memory is not written here
+(the fetch walk's AF update is the only memory write of the bookkeeping, see the module doc). -/
+theorem fpKeep_endCore (s : State) : FpKeep endFp s { s with regs := endCoreFn s.regs } :=
+  fpKeep_of_frames endCore_frames (by decide) s
+
+
+/-! ## The census at the two concrete footprints (the `decide` needs a deep recursion) -/
+
+theorem bookFp_cfgLocs : Disj bookFp cfgLocs := by decide
+
+open IsaWitness.ModelIface.Step.TwoRun (endFp) in
+theorem endFp_cfgLocs : Disj endFp cfgLocs := by decide
+
+theorem BookKeep.censusB {s t : State} (h : BookKeep s t) :
+    CensusReady s.regs → CensusReady t.regs :=
+  h.census bookFp_cfgLocs
+
+open IsaWitness.ModelIface.Step.TwoRun (endFp) in
+theorem FpKeep.censusE {s t : State} (h : FpKeep endFp s t) :
+    CensusReady s.regs → CensusReady t.regs :=
+  h.census endFp_cfgLocs
 
 end IsaWitness.Release.TwoRun.CycleRegFrame
