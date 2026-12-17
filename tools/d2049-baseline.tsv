@@ -191,15 +191,12 @@ IsaWitness.Release.Export.SvebCycleTaken.fetch_ok_step	IsaWitness.Release.Export
 IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken	IsaWitness.Release.Export.SvebCycleTaken	legacy
 IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken	IsaWitness.Release.Export.SvebLeafFlags	legacy
 IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site	IsaWitness.Release.Export.SvebLeafFlags	legacy
-IsaWitness.Release.Export.SvebM1b.btype_end_splitPL	IsaWitness.Release.Export.SvebBtypeEnd	legacy
 IsaWitness.Release.Export.SvebM1b.cycle_el0ReadByte	IsaWitness.Release.Export.SvebCycleFrame	legacy
 IsaWitness.Release.Export.SvebM1b.hcfg_next	IsaWitness.Release.Export.SvebNextCfg	legacy
-IsaWitness.Release.Export.SvebM1b.hend_of	IsaWitness.Release.Export.SvebStepHyps	legacy
 IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.SvebStepHyps	legacy
 IsaWitness.Release.Export.SvebM1b.hti_of_s3	IsaWitness.Release.Export.SvebBtypeEnd	legacy
 IsaWitness.Release.Export.SvebM1b.kit_btiCases_shape	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.kit_hend_of	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_agreeR	IsaWitness.Release.Export.SvebLdpAgree	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_arm	IsaWitness.Release.Export.SvebD2Arms	legacy
