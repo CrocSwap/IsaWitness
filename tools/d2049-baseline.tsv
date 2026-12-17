@@ -35,10 +35,6 @@ IsaWitness.Release.Export.CardProgress.noNmi_of_intCfg	IsaWitness.Release.Export
 IsaWitness.Release.Export.CardProgress.quiet_cycleTakePending	IsaWitness.Release.Export.CardProgress	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 IsaWitness.Release.Export.CardW11.userCycle_w11	IsaWitness.Release.Export.CardW11	legacy
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.S3Rebuild	legacy
-IsaWitness.Std.Translate.okResult._sparseCasesOn_1.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
-IsaWitness.Std.Translate.okResult._sparseCasesOn_2.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
-IsaWitness.Std.Translate.okResult._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---
 ArmFull.Functions.__InstructionExecute._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.BtypeNextCycle	legacy
 IsaWitness.Cycle.Proof.L6.L2.CodeBytesKept.of_zero	IsaWitness.Release.Export.L6Zero	legacy
