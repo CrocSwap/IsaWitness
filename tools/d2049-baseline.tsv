@@ -208,7 +208,6 @@ IsaWitness.Release.Export.SvebM1b.next_btype_s3	IsaWitness.Release.Export.SvebBt
 IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.SvebReachFrame	legacy
 IsaWitness.Release.Export.SvebM1b.regForm_gpr	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.regForm_gprR	IsaWitness.Release.Export.SvebCycleFrame	legacy
-IsaWitness.Release.Export.SvebM1b.ret_arm	IsaWitness.Release.Export.SvebRetArm	legacy
 IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.SvebRetArm	legacy
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	legacy
 IsaWitness.Release.Export.SvebM1b.ret_gpr_K	IsaWitness.Release.Export.SvebRetArm	legacy
