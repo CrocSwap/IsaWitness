@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.Release.Export.LtbCt0Witness
+public import IsaWitness.Release.TwoRun.CycleRegFrame
 
 /-!
 # `IsaWitness.Release.Export.CT0EpilogueCard`: epilogue readiness at a user state (D2122 T6 (2c))
@@ -35,5 +36,30 @@ open IsaWitness.Release.Export.LtbCt0Witness in
 theorem epilogueReady_of_off_witness :
     ∃ s : State, Debug.Off s ∧ Debug.UserCtx s ∧ NonSecureCycle s.regs :=
   ⟨stK true, off true, user true, (chip true).nonSecure⟩
+
+open IsaWitness.Release.Export.LtbCt0Witness IsaWitness.Release.TwoRun.CycleRegFrame in
+open IsaWitness.ModelIface.Arch.S3Fetch (pipeReg setReg) in
+/-- **D2049 witness of `DebugOffAgree.debugOff_of_agree`** (ct0's corekeep export) at a real
+non-identity pair: `stK true` and the prefix's `pipeReg` write (`bookKeep_pipeReg`: memory, tags
+and events kept, registers agree on `debugOffLocs`, `EDSCR`'s `HDE`/`TDA`/`STATUS` kept), at the
+closed `SveV1Closed` instances. -/
+theorem debugOff_of_agree_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch), IsaWitness.ModelIface.Step.StepFacts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts ∧
+      ∃ s t : State, Debug.Off s ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events ∧
+        Agree IsaWitness.ModelIface.Step.DebugOffAgree.debugOffLocs s.regs t.regs ∧
+        ArmFull.Functions._get_EDSCR_Type_HDE (Exception.edscrB t.regs) =
+          ArmFull.Functions._get_EDSCR_Type_HDE (Exception.edscrB s.regs) ∧
+        ArmFull.Functions._get_EDSCR_Type_TDA (Exception.edscrB t.regs) =
+          ArmFull.Functions._get_EDSCR_Type_TDA (Exception.edscrB s.regs) ∧
+        ArmFull.Functions._get_EDSCR_Type_STATUS (Exception.edscrB t.regs) =
+          ArmFull.Functions._get_EDSCR_Type_STATUS (Exception.edscrB s.regs) := by
+  refine ⟨IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch, ?_⟩
+  haveI := IsaWitness.Release.Export.SveV1Closed.step_StepFacts
+  haveI := IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config
+  have h := bookKeep_pipeReg (stK true)
+  exact ⟨inferInstance, inferInstance, stK true, setReg pipeReg () (stK true), off true, h.mem,
+    h.tags, h.events, h.agree (by set_option maxRecDepth 30000 in decide), h.hde, h.tda,
+    h.status⟩
 
 end IsaWitness.Release.Export.CT0EpilogueCard

@@ -113,3 +113,4 @@ IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_ubfm	IsaWitness.Releas
 IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
 IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
 IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok	IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok_witness	joint	C17 irqwitness D2122 T6 (2e)
+IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree	IsaWitness.Release.Export.CT0EpilogueCard.debugOff_of_agree_witness	joint	C17 irqwitness: stK true and its pipeReg write (bookKeep_pipeReg); reviewer-2 11:03Z
