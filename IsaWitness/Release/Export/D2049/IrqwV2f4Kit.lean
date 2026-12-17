@@ -11,8 +11,8 @@ public import IsaWitness.Release.Export.SvebCanon
 # `Release.Export.D2049.IrqwV2f4Kit`: D2049 witness for `CardFetchOk.el0_fetch_ok` (D2376 V2f-4)
 
 At W11's real `ADD X0, X0, #0` cycle from `seeReset W11.st` (`SvebKit25.w11Facts`, `run_w11`):
-the cycle ends at EL0, export instance `SveV1Closed.I0` (`canon I0 hI0 = fullInventory`), Rat
-carrier.
+the cycle ends at EL0, export instance `SveV1Closed.I0` (`canon I0 hI0 = fullInventory`), every
+carrier (the allowlisted `SailReal.Laws` hoists `real`).
 -/
 
 @[expose] public noncomputable section
@@ -45,6 +45,7 @@ attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Mem
 
 /-- D2049 joint witness of `CardFetchOk.el0_fetch_ok`: W11's ADD cycle, which ends at EL0. -/
 theorem w_el0_fetch_ok :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
     Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
     Exists fun {V : IsaWitness.Std.Prog → Prop} =>
     Exists fun (I : IsaWitness.Forms.Api.Instance @Q V) =>
@@ -79,8 +80,7 @@ theorem w_el0_fetch_ok :
     (And IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts
     (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts
     (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts
-    (Exists fun {real : Type} => Exists fun [Sail.SailReal real] => And (Sail.SailReal.Laws real)
-    (Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
+    (    Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
     Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
     And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
         c acc)
@@ -91,12 +91,11 @@ theorem w_el0_fetch_ok :
     (And (u.regs._PC.toNat % 4 = 0)
     (Exists fun {s' : IsaWitness.Std.State} => And (Eq ((ArmFull.Functions.__TopLevel (real :=
       real) Unit.unit : SailM Unit) u) (EStateM.Result.ok Unit.unit s'))
-      (Eq s'.regs.PSTATE.EL (BitVec.ofNat 2 0))))))))))))))))))))))))))))))))))))) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+      (Eq s'.regs.PSTATE.EL (BitVec.ofNat 2 0)))))))))))))))))))))))))))))))))))) := by
+  intro real _ _
   obtain ⟨c, acc, H, hcs, wr, hS, -, -, -, -⟩ :=
-    IsaWitness.Release.Export.D2049.SvebKit25.w11Facts Rat
-  obtain ⟨t, hrun, hel⟩ := IsaWitness.Release.Export.D2049.SvebKit25.run_w11 Rat
+    IsaWitness.Release.Export.D2049.SvebKit25.w11Facts real
+  obtain ⟨t, hrun, hel⟩ := IsaWitness.Release.Export.D2049.SvebKit25.run_w11 real
   have H' : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
       IsaWitness.Release.Export.L6Retry.fullInventory
       (seeReset IsaWitness.Release.L6.L3A.W11.st) c acc := by
@@ -105,6 +104,6 @@ theorem w_el0_fetch_ok :
     rw [IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.seeReset_st]; decide +kernel
   refine ⟨_, _, I0, hI0, missingSysValid, inferInstance, ?_⟩
   repeat (first | refine ⟨s3V2Top_Facts, ?_⟩ | refine ⟨inferInstance, ?_⟩)
-  exact ⟨Rat, inferInstance, inferInstance, _, _, c, acc, H', hcs, wr, hS, hal, t, hrun, hel⟩
+  exact ⟨_, _, c, acc, H', hcs, wr, hS, hal, t, hrun, hel⟩
 
 end IsaWitness.Release.Export.D2049.IrqwV2f4Kit

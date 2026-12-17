@@ -156,6 +156,7 @@ private theorem faultBundle (real : Type) [SailReal real] [SailReal.Laws real] :
 /-- D2049 joint witness of `CardFetchAbort.el_ne0_fetchAbort`: the faulting fetch at `stF`
 (VA `0x1000`, invalid level-3 entry), whose real cycle ends above EL0. -/
 theorem w_el_ne0_fetchAbort :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
     Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
     Exists fun {V : IsaWitness.Std.Prog → Prop} =>
     Exists fun (I : IsaWitness.Forms.Api.Instance @Q V) =>
@@ -192,8 +193,7 @@ theorem w_el_ne0_fetchAbort :
     (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts
     (And IsaWitness.ModelIface.Arch.L6EntryFlags.Facts
     (And IsaWitness.ModelIface.Step.L6SyncEnd.Facts
-    (Exists fun {real : Type} => Exists fun [Sail.SailReal real] => And (Sail.SailReal.Laws real)
-    (Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
+    (    Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
     Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
     And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
         c acc)
@@ -207,18 +207,15 @@ theorem w_el_ne0_fetchAbort :
       u.regs._PC).alts, alt.outcome = IsaWitness.Std.Translate.Outcome.fault k lvl)
     (Exists fun {s' : IsaWitness.Std.State} => And (Eq ((ArmFull.Functions.__TopLevel (real :=
       real) Unit.unit : SailM Unit) u) (EStateM.Result.ok Unit.unit s'))
-      (Ne s'.regs.PSTATE.EL (BitVec.ofNat 2 0)))))))))))))))))))))))))))))))))))))))) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  obtain ⟨c, acc, H, hcs, wr, hS, hal, hall, -, t, hrun, hel⟩ := @faultBundle Rat _
-    IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+      (Ne s'.regs.PSTATE.EL (BitVec.ofNat 2 0))))))))))))))))))))))))))))))))))))))) := by
+  intro real _ _
+  obtain ⟨c, acc, H, hcs, wr, hS, hal, hall, -, t, hrun, hel⟩ := faultBundle real
   exact ⟨_, _, I0, hI0, missingSysValid, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, s3V2Top_Facts,
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance,
-    Rat, IsaWitness.Release.Export.D2049.RatCarrier.ratReal,
-    IsaWitness.Release.Export.D2049.RatCarrier.ratLaws,
     _, _, c, acc, H, hcs, wr, hS, hal, hall, t, hrun, hel⟩
 
 /-- D2049 joint witness of `L6FetchFaultAt.fetchFault_at`: the real pre-fetch run from `stF`
