@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.QuietEdscr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
+public import IsaWitness.ModelIface.Step.Export.DebugOffAgree
 
 /-!
 # The quiet PMU / SPE hooks keep `EDSCR` (CT0 T6 (3) gap G2)
@@ -79,9 +80,19 @@ theorem spePre_edscr {s t : State} (h : (SPEPreExecution () : SailM Unit) s = .o
         _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB s.regs) := by
   rw [spePre_edscrB h]; exact ⟨rfl, rfl, rfl⟩
 
+/-- The registers `Debug.Off` reads (`debugOffLocs`), each copied into `default`. -/
+def offOut (s : State) : List Regs :=
+  IsaWitness.ModelIface.Step.DebugOffAgree.debugOffLocs.map (fun l => l.copy s.regs default)
+
+section
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 100000
+source_projection_frame pmu_off : fun (ev : BitVec 16) => PMUEvent ev using offOut
+end
+
 private theorem agree_of_offOut {s t : State}
-    (h : IsaWitness.Std.Debug.Off.QuietEdscr.offOut t =
-      IsaWitness.Std.Debug.Off.QuietEdscr.offOut s) :
+    (h : offOut t =
+      offOut s) :
     IsaWitness.Std.Agree IsaWitness.ModelIface.Step.DebugOffAgree.debugOffLocs s.regs t.regs := by
   intro l hl
   have e : l.copy t.regs default = l.copy s.regs default := List.map_inj_left.1 h l hl
@@ -95,7 +106,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch] [IsaWitness.ModelIface.Step.
 /-- **`PMUEvent ev` keeps `Debug.Off`** (G2b): every `.ok` run, every path. -/
 theorem pmuEvent_keeps_off (ev : BitVec 16) {s t : State} (off : IsaWitness.Std.Debug.Off s)
     (h : (PMUEvent ev : SailM Unit) s = .ok () t) : IsaWitness.Std.Debug.Off t := by
-  have e1 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_off ev s
+  have e1 := pmu_off ev s
   have e2 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_mte ev s
   rw [h] at e1 e2
   obtain ⟨hde, htda, hst⟩ := pmuEvent_edscr ev h
