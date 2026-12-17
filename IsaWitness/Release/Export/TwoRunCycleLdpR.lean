@@ -30,6 +30,8 @@ Exports `Release.TwoRun.CycleDecLdpR`, `CycleDecLdpW`, `MemReadPProofY`, `MemRea
 These replace `ldp_decodeExecute_spair` at the CT0 LDP words (0, 1, 12, 15 of `lessThanBit`). That
 rule's start invariant must give `UserReady` and survive the decode's `SEE` write, so it is empty.
 O9b for CT0 needs the per-word instances (`CT0WLdp`); these rules alone do not discharge it.
+Not a CT0 claim; D2049 witness owed (`o9b_spairY_nonvacuous` at `stK`, after repin): the
+rules here are OPEN in `docs/ct/CT0-O9B-LDP-OPEN.md` until that witness is reviewed.
 -/
 
 public section
