@@ -105,13 +105,14 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
     {real : Type} [SailReal real] [SailReal.Laws real]
     {inv : InventoryWitnesses} {u : State} {c : Translate.Cfg} {acc : AccessDescriptor}
 
-/-- **D2376 V2f-2b-1.** On the abort arm of `CardFetchAbort.el_ne0_fetchAbort`, the cycle-end state
-`s'` is at the entry level `el ∈ {1, 2, 3}`, holds `ELR_ELx = u.PC` (the faulting PC is the
-return address), its PC is on a synchronous vector slot (bits [8:7] = 0), `HCR_EL2` and the
-user registers (`projRegs`) are the cycle start's, and `SPSR_ELx` is the entry's saved PSR from
-a `Reads` query at a state whose `PSTATE.BTYPE`, `PSTATE.nRW` and features are the cycle
-start's (so `EntryReadsView.psr_btype_of_reads` gives the saved BTYPE = `u.PSTATE.BTYPE` under
-FEAT_BTI). -/
+/-- **D2376 V2f-2b-1/2b-2.** On the abort arm of `CardFetchAbort.el_ne0_fetchAbort`, the
+cycle-end state `s'` is at the entry level `el ∈ {1, 2}` (never EL3: the routed `abortTarget` of
+a stage-1 fault, EL2 exactly when EL2 is enabled at the entry and `HCR_EL2.TGE` is set), holds
+`ELR_ELx = u.PC` (the faulting PC is the return address), its PC is on a synchronous vector slot
+(bits [8:7] = 0), `HCR_EL2` and the user registers (`projRegs`) are the cycle start's, and
+`SPSR_ELx` is the entry's saved PSR from a `Reads` query at a state whose `PSTATE.BTYPE`,
+`PSTATE.nRW` and features are the cycle start's (so `EntryReadsView.psr_btype_of_reads` gives
+the saved BTYPE = `u.PSTATE.BTYPE` under FEAT_BTI). -/
 theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
     (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
     (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
@@ -122,7 +123,7 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
     {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
     (hel : s'.regs.PSTATE.EL ≠ 0#2) :
     (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
-    ∃ (el : BitVec 2), (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧ s'.regs.PSTATE.EL = el ∧
+    ∃ (el : BitVec 2), (el = 1#2 ∨ el = 2#2) ∧ s'.regs.PSTATE.EL = el ∧
       s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
       s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
       Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
@@ -130,12 +131,14 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
       ∃ (p : State) (q : EntryQ) (d : EntryDraws) (rec : ExceptionRecord),
         q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
         p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
-        p.regs.FeatureImpl = u.regs.FeatureImpl := by
+        p.regs.FeatureImpl = u.regs.FeatureImpl ∧
+        el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled p).1
+          ((Register.HCR_EL2.get u.regs).getLsbD 27) false := by
   rcases IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort (H := H) (hCfg := hCfg)
       (wr := wr) (hS := hS) (hal := hal) (hall := hall) (hrun := hrun) (hel := hel)
     with hirq | ⟨s4, tE, drawn, hRF, hF, hout, hend, hproj, -⟩
   · exact .inl hirq
-  obtain ⟨tE', hF', -, hpost, entry, el, rec, hrest, ctx, quiet, htake⟩ :=
+  obtain ⟨tE', hF', -, hpost, entry, el, rec, hrest, ctx, quiet, htake, hlv, htgt⟩ :=
     IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at H hRF hal hall
   rw [hF] at hF'
   have htE : tE' = tE := by injection hF' with _ h; exact h.symm
@@ -149,9 +152,6 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
     cases hg : q.gcs <;> cases hn : q.nmi <;> cases hp : q.panSet <;> cases hu : q.uao <;>
       cases hb : q.bti <;> cases hs : q.ssbs <;> cases hm : q.mte <;>
       simp [entryPState, hg, hn, hp, hu, hb, hs, hm]
-  have levels : el = 1#2 ∨ el = 2#2 ∨ el = 3#2 := by
-    obtain ⟨el', -, -, -, hlv, -, htel, -⟩ := hout
-    rw [← elE, htel]; exact hlv
   have idle := hpost.1
   have branch := hpost.2.2.2.1
   obtain ⟨hpc, hlev, hbank⟩ := IsaWitness.Std.SveV1.takenBank idle branch hend.1
@@ -160,17 +160,16 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
   have rw4 : s4.regs.PSTATE.nRW = u.regs.PSTATE.nRW := by rw [hR4]; rfl
   have ft4 : s4.regs.FeatureImpl = u.regs.FeatureImpl := by rw [hR4]; rfl
   have pe := psr_of_restore hrest (by decide) (by decide) (by decide)
-  refine .inr ⟨el, levels, hlev.trans elE, by rw [hbank]; exact helr, by rw [hpc]; exact bits, ?_,
-    hproj, entry, q, d, rec, hreads, by rw [hbank]; exact hspsr,
-    pe.1.trans ps4, pe.2.1.trans rw4, pe.2.2.trans ft4⟩
   -- HCR: s' banks = tE's; tE' vs entry (entry footprint); entry vs s4 (fetchEntryFp); s4 vs u
   have h1 : Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get tE'.regs := by
     show s'.regs.bank_BitVec_64 .HCR_EL2 = tE'.regs.bank_BitVec_64 .HCR_EL2
     rw [hbank]
-  have h2 := hcr_of_restore hfp (by rcases levels with rfl | rfl | rfl <;> decide)
+  have h2 := hcr_of_restore hfp (by rcases hlv with rfl | rfl <;> decide)
   have h3 := hcr_of_restore hrest (by decide)
   have h4 : Register.HCR_EL2.get s4.regs = Register.HCR_EL2.get u.regs := by rw [hR4]; rfl
-  rw [h1, h2, h3, h4]
+  refine .inr ⟨el, hlv, hlev.trans elE, by rw [hbank]; exact helr, by rw [hpc]; exact bits,
+    by rw [h1, h2, h3, h4], hproj, entry, q, d, rec, hreads, by rw [hbank]; exact hspsr,
+    pe.1.trans ps4, pe.2.1.trans rw4, pe.2.2.trans ft4, by rw [htgt, h3, h4]⟩
 
 end card
 
