@@ -23,4 +23,4 @@ Not a CT0 claim.
 public section
 export IsaWitness.Release.TwoRun (sret_decode_pair_offP)
 export IsaWitness.Release.TwoRun.RetWord (ret_decodeExecute_spair_offSRP retWord_spairP retPubW
-  retX30 retPubW_ok retWordP_witness)
+  retX30 retPubW_ok retWordP_witness retWordP_pair)
