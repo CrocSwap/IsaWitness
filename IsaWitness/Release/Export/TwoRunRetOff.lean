@@ -19,6 +19,7 @@ public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
 public import IsaWitness.Release.TwoRun.CoreFrameWitness
 public import IsaWitness.Release.TwoRun.FetchReadyFrame
 public import IsaWitness.Release.TwoRun.CycleFetchS0
+public import IsaWitness.Release.TwoRun.FetchReadyPreWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -75,7 +76,9 @@ under the `SEE` and `X[d]` writes, and `Debug.Off` with no premise (`debugOff_se
 `debugOff_writeX64'`, via `GprScope`: the fetch/debug queries never read the general registers).
 Their premises are met at `stK` (`LtbCt0Ready.fetchReady_stK`, `LtbCt0Witness.off`).
 `CycleFetchS0`: the fetched step from a start label `⟨S.lab, q₀⟩` (`FetchReady` before the fetch
-only) to `S` (`instructionExecute_spair_fetchedW_nu₀`).
+only) to `S` (`instructionExecute_spair_fetchedW_nu₀`): infrastructure, D2049 OPEN (no joint
+instance of its premises yet). `FetchReadyPre`: `FetchReady` kept by `pipeReg` / `fetchAddrSet`
+(its `hsinvP₀` / `hsinvA₀` `FetchReady` halves; witness `fetchPre_nonvacuous` at `stK`).
 -/
 
 public section
@@ -109,6 +112,8 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   fetchReady_writeX64 sFetchPairAt_walkPair₀ sFetchPairAt_weak₀
   instructionExecute_spair_fetchedW_nu₀)
 export IsaWitness.Release.TwoRun.GprScope (gprAll ifetchAcc_gpr inScope_gpr debugOff_gpr)
+export IsaWitness.Release.TwoRun.FetchPre (fetchReady_pipeReg fetchReady_fetchAddrSet
+  fetchPre_nonvacuous)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
