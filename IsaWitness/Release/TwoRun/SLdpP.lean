@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Forms.TwoRun.SLdp
+public import IsaWitness.Forms.Export.TwoRun
 
 /-!
 # `Release.TwoRun.SLdpP`: the `LdpOffset` decode rule keeping a predicate on the descriptor's
