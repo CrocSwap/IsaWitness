@@ -350,3 +350,6 @@ IsaWitness.Release.Export.LtbSealWitnessR2.layout	IsaWitness.Release.Export.D204
 IsaWitness.Release.Export.LtbSealWitnessR2.readsBacked	IsaWitness.Release.Export.D2049.CardP1Seal.readsBacked_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.OsMaintainedSeeReset.osMaintained_seeReset	IsaWitness.Release.Export.D2049.CardP1Seal.osMaintained_seeReset_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.CycleKeepsUser.retire_edscr	IsaWitness.Release.Export.D2049.CardP1Rrv.retire_edscr_witness	joint	D2049 P1 card-interface: LtbCt0Witness.stK true, retirement PMU event + epilogue (surge)
+IsaWitness.Release.Export.S3Rebuild.s3Rebuild_chain	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3Rebuild_chain_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
+IsaWitness.Release.Export.S3Rebuild.s3Rebuild_twice	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3Rebuild_twice_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
+IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull_twice	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3RebuildFull_twice_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
