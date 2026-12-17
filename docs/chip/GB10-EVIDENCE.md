@@ -2,8 +2,9 @@
 
 Restored from IsaWitness `666d0da4f` (`chip/EVIDENCE.md`, wmm-1, 2026-12-05), which is not on
 main. Boss directive 2026-12-16 23:32Z. This file is docs only, with no Lean. Part 1 is the
-restored text, unchanged. Part 2 checks each of its rows against the generated values on main
-(`IsaWitness/Chip/Interface/GB10Data.lean`, generator commit `a272a79b0`), and against the root
+restored text, unchanged. Part 2 checks each of its rows against the chip profile on main: the generated values
+(`IsaWitness/Chip/Interface/GB10Data.lean`, generator commit `a272a79b0`) and the hand-written
+assembly that uses them (`IsaWitness/Chip/Interface/GB10.lean`). It also checks them against the root
 boot-log read of 2026-12-16 (boss docs `evidence-root-cpufeatures-2026-12-16.txt`). Part 3 is the
 FEATURE-SOURCES section. The original `FEATURE-SOURCES.md` was never committed anywhere.
 
@@ -353,7 +354,7 @@ register row. [Arm's MMFR1 encoding](https://support.arm.com/documentation/11110
 
 # Part 2: row-by-row check against main
 
-`X` is `implementedX925` and `A` is `implementedA725`. `dec` is `decidedTable`. `none` means
+`X` is `implementedX925` and `A` is `implementedA725` (GB10Data); `GB10.lean` rows are marked. `dec` is `decidedTable`. `none` means
 undecided.
 
 | Part 1 row | Main value (`GB10Data.lean`) | Result |
@@ -366,24 +367,25 @@ undecided.
 | RME, SME and CSSC zero | `FEAT_RME`, `FEAT_SME`, `FEAT_CSSC` false (X, A); RME and SME also false in `dec`; CSSC `none` in `dec` | MATCH (feature rows) |
 | GCS absent | `FEAT_GCS` false (X, A, dec) | MATCH |
 | Max SVE VL 128; SME VL unavailable | `maxSveVectorBits = 128`; `maxSmeVectorBits = none` | MATCH |
-| Masked physical ID rows for PFR0, PFR1, ISAR2, DFR0 (BRPs/WRPs/CTX_CMPs), DCZID (BS) and CTR_EL0 (ERG/DminLine) | `idRows` on main holds only `midr`, `revidr`, `aidr`, `mpidr`, `aa64mmfr0` | **NOT ON MAIN**: these masks (and the 6/4/2 debug counts, DCZID BS = 4, CTR `0x9444c004`) are not represented |
-| PMU counter options `[6, 31]` (X925) and `[6, 20]` (A725) | no PMU-count field in `GB10Data` | not represented (Part 1 already says the exact count is unavailable) |
+| Masked physical ID rows: PFR0.RME = 0; PFR1.GCS and SME = 0; ISAR0.Atomic = 2; ISAR1.LRCPC = 2; ISAR2.CSSC = 0; DFR0 BRPs/WRPs/CTX_CMPs 6/4/2; DCZID.BS = 4; CTR ERG/DminLine = 4/4 | `GB10.lean` `idRegister`: same masks and values (`debugResources = ⟨6, 4, 2⟩`, `dczid` 4, `ctr` `0x44 <<< 16`) | MATCH |
+| PMU counter options `[6, 31]` (X925) and `[6, 20]` (A725) | `GB10.lean` `core`: `pmuEventCounterCounts` `[6, 31]` / `[6, 20]` | MATCH |
 | Errata: X925 affected by Arm 4193781 | `x925Errata`: 4193781 true | MATCH |
-| X925 errata, complete list | `x925Errata` also has **Arm 3324334 true** | **MISMATCH**: Part 1 cites no source for 3324334 |
-| A725 errata (SDEN-2832921 i12): 3114823 fixed (REVIDR[0]); 3711914 applies, workaround status unknown; no repeat-TLBI, spec-AT or BBM erratum | `a725Errata`: **Arm 3456106 true** only | **MISMATCH**: Part 1 does not mention 3456106, and 3711914 is absent from the data |
-| X925 break-before-make classification undecided (post-release); spec-AT residual `x925SpeculativeAt` | `breakBeforeMake = some .level2` on **both** cores | **MISMATCH**: main decides BBM level 2 for X925, but Part 1 says it is undecided |
+| X925 errata, complete list | `x925Errata` also has Arm 3324334 true | SOURCED outside Part 1: Linux `ARM64_ERRATUM_3194386` (MSR SSBS not self-synchronizing) lists "Cortex-X925 erratum 3324334" (7.0.0-1019-nvidia `arch/arm64/Kconfig` line 1139, SHA-256 `20d303a7fe9fda08ecf8e2364c5f85fb070099be2a9a6a06b2a771b15aa40164`); `cpu_errata.c` has `MIDR_ALL_VERSIONS(MIDR_CORTEX_X925)`; the boot config has `CONFIG_ARM64_ERRATUM_3194386=y` |
+| A725 errata (SDEN-2832921 i12): 3114823 fixed (REVIDR[0]); 3711914 applies, workaround status unknown; no repeat-TLBI, spec-AT or BBM erratum | `GB10.lean` `a725ErratumApplies`: 3114823 false, 3711914 true; `a725ErratumClass` all false; `a725Errata` adds 3456106 true | MATCH. 3456106 is SOURCED by the same Linux entry (`Kconfig` line 1133, "Cortex-A725 erratum 3456106"; `MIDR_ALL_VERSIONS(MIDR_CORTEX_A725)`). It is in the SSBS class, which Part 1's class list does not cover |
+| X925 break-before-make erratum class undecided (post-release); spec-AT residual `x925SpeculativeAt` | `GB10.lean` `x925ErratumClass`: `.breakBeforeMake` none, `.speculativeAt` none, `.repeatTlbi` true | MATCH |
+| (no Part 1 row) FEAT_BBM support level | `Microarchitecture.breakBeforeMake = some .level2` on both cores | **NOT SOURCED** in retained evidence (an ID_AA64MMFR2_EL1.BBM TRM line would source it). This is the feature level, not the erratum class above. No theorem on main reads it |
 | MPAM and MPAMv1p1 present; MPAMv0p1 and TME absent | as stated (X, A, dec) | MATCH |
 | BRBE absent | `FEAT_BRBE` false (X, A, dec) | MATCH |
 | LSE, LSE2, LRCPC, LRCPC2 present; LRCPC3 absent | as stated (X, A); LRCPC3 false (X, A) | MATCH |
-| ETS present (MMFR1.ETS = 1); ETS2 excluded | no `FEAT_ETS` or `FEAT_ETS2` row; both `none` | **GAP**: main leaves both undecided |
+| ETS present (MMFR1.ETS = 1); ETS2 excluded | `GB10.lean` `mmfr1Ets` (ETS = 1) and `withEts`: `FEAT_ETS2` false | MATCH |
 | Cache: private L1 I/D and L2 per PE; one L3 per cluster (CPUs 0–9 and 10–19); 64-byte lines | `cache`: L1 I/D and L2 private per PE; L3 index 0 shared by 0–9, index 10 shared by 10–19; line size 64 everywhere | MATCH |
 | Memory map: 21 early-RAM ranges | 21 `.ram` entries | MATCH (count) |
 | GICD base `0x06800000` | `.mmioBase .interruptDistributor 109051904` = `0x6800000` | MATCH |
 | GICR `0x06880000`–`0x06d7ffff` (5 MiB) | `⟨109576192, 5242880⟩` = `0x6880000`, length 5 MiB | MATCH |
 | ITS `0x06840000`–`0x0685ffff` | `⟨109314048, 131072⟩` = `0x6840000`–`0x685ffff` | MATCH |
 | Serial console base `0x16a00000` | `.mmioBase .serialConsole 379584512` = `0x16a00000` | MATCH |
-| Boot-log "SSBS not fully self-synchronizing" workaround (2026-12-16): an erratum that applies on GB10 | no matching row in `x925Errata` or `a725Errata` | **GAP**: the data is missing an erratum that applies |
-| TLB organization (cited to FEATURE-SOURCES.md) | `x925Tlb`, `a725Tlb` | no retained source (see Part 3) |
+| Boot-log "SSBS not fully self-synchronizing" workaround (2026-12-16) | `x925Errata` 3324334 and `a725Errata` 3456106 (the per-core IDs of Linux erratum 3194386) | MATCH |
+| TLB organization (cited to FEATURE-SOURCES.md) | `x925Tlb`, `a725Tlb` | **NOT SOURCED** (see Part 3). No theorem on main reads `tlbBank` |
 | VHE witness, host registers, SCR_EL3, EDSCR, MDCR_EL3, MPAM defaults, EL0 mode | not in `GB10Data` (witness-side, from the CertiFFI-era tree) | not checkable on main |
 
 ## Root boot-log read, 2026-12-16 (Doug, boss D2043)
@@ -425,8 +427,8 @@ Today's SSBS, DIT and RAS detections all MATCH. Other notes on the read:
 
 - "Broken broadcast TLBI completion" is the repeat-TLBI workaround, which agrees with X925
   4193781.
-- "SSBS not fully self-synchronizing" is an erratum workaround. The data has no matching erratum
-  row.
+- "SSBS not fully self-synchronizing" is the Linux erratum 3194386 workaround. Its per-core IDs
+  are the data's X925 3324334 and A725 3456106 rows.
 - The read shows no MTE line. The Linux MTE capability requires MTE2, so this agrees with
   `FEAT_MTE2` false but says nothing about `FEAT_MTE`.
 - Erratum-workaround lines ("Broken broadcast TLBI completion", "SSBS not fully self-synchronizing")
@@ -454,7 +456,7 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 | LSE (true) | X925 feature table 1474; A725 1328; ISAR0.Atomic = 2 (X925 24040, A725 24538); boot-log line |
 | LSE2 (true) | X925 feature table 1548; A725 1416 |
 | LRCPC, LRCPC2 (true); LRCPC3 (false) | X925 feature table 1578–1579; A725 1436–1437; ISAR1.LRCPC = 2 (X925 24251, A725 24737); boot-log LDAPR line |
-| ETS (true), ETS2 (false) | MMFR1.ETS = 1 (X925 24754, A725 25207). Not decided on main (Part 2, GAP) |
+| ETS (true), ETS2 (false) | MMFR1.ETS = 1 (X925 24754, A725 25207); on main via `GB10.lean` `mmfr1Ets` and `withEts` |
 | MPAM, MPAMv1p1 (true); MPAMv0p1 (false) | source-backed core table (R3, not retained); boot-log MPAM lines |
 | TME (false) | source-backed core table (R3, not retained) |
 | BRBE, BRBEv1p1 (false) | both core profiles (R3, not retained); MDCR_EL3.SBRBE RES0 argument in Part 1 |
@@ -463,5 +465,5 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 | AMUv1, HAFDBS (true) | root boot log 2026-12-16. These are weak-local capabilities: their lines name a CPU list, and `on CPU0-19` is what makes them hold on all 20 CPUs |
 | MTE (true), MTE2 (false) | **no retained source**. The boot log cannot tell MTE apart from no MTE: Linux reports MTE only at MTE2, so the missing line agrees with both MTE true and MTE false |
 | Errata X925 4193781 | pinned Linux `arm64_repeat_tlbi_list` and `ARM64_ERRATUM_4118414` (Part 1); boot-log TLBI line |
-| Errata X925 3324334, A725 3456106 | **no retained source** (Part 2 MISMATCH) |
-| TLB organization, BBM level | **no retained source** (BBM conflicts with Part 1; see Part 2) |
+| Errata X925 3324334, A725 3456106 (SSBS) | Linux `ARM64_ERRATUM_3194386`: 7.0.0-1019-nvidia `Kconfig` lines 1133 and 1139; `cpu_errata.c` `erratum_spec_ssbs_list`; boot-log workaround line 2026-12-16. This is Linux's applicability table, not a retained Arm SDEN |
+| TLB organization, FEAT_BBM level 2 | **no retained source**. No theorem on main reads either value; Doug decides whether to un-decide them or attest them from the TRM |
