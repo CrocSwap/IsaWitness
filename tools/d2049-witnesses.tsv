@@ -81,3 +81,4 @@ IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL	IsaWitness.Release.Ex
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_append_left	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_append_left	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_mem	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_mem	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.calls_of_memL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_memL	joint	sve-b batch 5
+IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off	IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off_witness	joint	D2122 T6 (2c) CT0EpilogueCard: Off/UserCtx/chip NonSecureCycle at stK true (irqwitness)
