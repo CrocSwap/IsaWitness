@@ -192,15 +192,7 @@ IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken	IsaWitness.Release.Expor
 IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken	IsaWitness.Release.Export.SvebLeafFlags	legacy
 IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site	IsaWitness.Release.Export.SvebLeafFlags	legacy
 IsaWitness.Release.Export.SvebM1b.btype_end_splitPL	IsaWitness.Release.Export.SvebBtypeEnd	legacy
-IsaWitness.Release.Export.SvebM1b.calls_of_btiL	IsaWitness.Release.Export.SvebBtypeEnd	legacy
-IsaWitness.Release.Export.SvebM1b.calls_of_memL	IsaWitness.Release.Export.SvebLdpAvoid	legacy
-IsaWitness.Release.Export.SvebM1b.calls_of_retL	IsaWitness.Release.Export.SvebRetAvoid	legacy
 IsaWitness.Release.Export.SvebM1b.cycle_el0ReadByte	IsaWitness.Release.Export.SvebCycleFrame	legacy
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_append_left	IsaWitness.Release.Export.SvebBtypeEnd	legacy
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_mem	IsaWitness.Release.Export.SvebLdpAvoid	legacy
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL	IsaWitness.Release.Export.SvebBtypeEnd	legacy
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_ret	IsaWitness.Release.Export.SvebRetAvoid	legacy
-IsaWitness.Release.Export.SvebM1b.form_mem_filter	IsaWitness.Release.Export.SvebBtypeEnd	legacy
 IsaWitness.Release.Export.SvebM1b.hcfg_next	IsaWitness.Release.Export.SvebNextCfg	legacy
 IsaWitness.Release.Export.SvebM1b.hend_of	IsaWitness.Release.Export.SvebStepHyps	legacy
 IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.SvebStepHyps	legacy
