@@ -1589,6 +1589,7 @@ def stored_times(worktree, extra_rows=()):
 
 
 INST_TOOL = Path(__file__).resolve().parent / "inst_values.lean"
+D2049_TOOL = Path(__file__).resolve().parent / "d2049_witness.lean"
 
 
 def instance_values(worktree, tree, v, facts):
@@ -1613,6 +1614,122 @@ def instance_values(worktree, tree, v, facts):
     facts["instance values (Lean)"] = (f"{done[0][3:] if done else '?'} definition(s) in {len(inst)} module(s), "
                                        f"{time.monotonic() - t0:.1f} s")
 
+
+
+D2049_TIMEOUT_S = 120
+
+
+def d2049_witness_check(worktree, base, tree, v, facts):
+    """C17, D2049 witness ratchet (Doug D2189): every changed Release/Export module (and every module
+    referenced by a changed tools/d2049-witnesses.tsv or tools/d2049-baseline.tsv row) must have a
+    verified joint witness for every hypothesis-bearing theorem (or exist in the shrink-only
+    tools/d2049-baseline.tsv).
+
+    OPEN items (burn-5-3007 final audit, tracked for follow-up):
+      - S1: Changed-file trigger only (a change to a Release/TwoRun dependency re-exported by an
+        unchanged Export module is not re-checked here; needs transitive-import trigger or nightly
+        full scan).
+      - S2: Scope is IsaWitness/Release/Export/* only (does not yet cover ModelIface/*/Export/* or
+        Cycle.Interface.CallContractV2 imported directly by CertiFFI).
+      - S3: Citation ingestion (M1): downstream cited instances (e.g. CertiFFI claims.tsv) are not
+        yet auto-ingested, so a generic witness covers any cited instance unless registered.
+    """
+    wt = Path(worktree)
+    reg = wt / "tools" / "d2049-witnesses.tsv"
+    bas = wt / "tools" / "d2049-baseline.tsv"
+    alw = wt / "tools" / "d2049-allowlist.txt"
+    if not (D2049_TOOL.exists() and reg.exists() and bas.exists()):
+        facts["D2049 witness (Lean)"] = "tables absent (pre-D2189)"
+        return
+    if base == "ROOT":
+        changed_paths = []
+    else:
+        changed_paths = git(worktree, "diff", "--name-only", base, "HEAD").splitlines()
+    mod_set = {
+        p[:-5].replace("/", ".")
+        for p in changed_paths
+        if p.startswith("IsaWitness/Release/Export/") and p.endswith(".lean") and (wt / p).exists()
+    }
+    # T2: if registry, baseline, or allowlist changed, also check modules of all registered rows and
+    # any removed baseline rows so registry-only lands cannot admit an unverified witness.
+    tables_changed = any(
+        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
+        for p in changed_paths
+    )
+    if tables_changed:
+        # Build exact claim->module map from old+new baseline (exact module in col 2)
+        claim_to_mod = {}
+        for src_text in (
+            [bas.read_text()]
+            + ([git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")]
+               if base != "ROOT" and git(worktree, "cat-file", "-e", f"{base}:tools/d2049-baseline.tsv", check=False) == ""
+               else [])
+        ):
+            for ln in src_text.splitlines():
+                s = ln.strip()
+                if not s or s.startswith("#"):
+                    continue
+                cols = s.split("\t")
+                if len(cols) >= 2 and cols[1].strip() in tree.modules:
+                    claim_to_mod[cols[0].strip()] = cols[1].strip()
+        for ln in reg.read_text().splitlines():
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            cols = s.split("\t")
+            key0 = cols[0].split("@")[0].strip()
+            if key0 in claim_to_mod:
+                mod_set.add(claim_to_mod[key0])
+            for tok in cols[:2]:
+                base_name = tok.split("@")[0].strip()
+                parts = base_name.split(".")
+                for k in range(len(parts), 0, -1):
+                    cand = ".".join(parts[:k])
+                    if cand in tree.modules:
+                        mod_set.add(cand)
+                        break
+        if base != "ROOT" and "tools/d2049-baseline.tsv" in changed_paths:
+            try:
+                old_b = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")
+            except Exception:
+                old_b = ""
+            new_lines = set(bas.read_text().splitlines())
+            for ln in old_b.splitlines():
+                s = ln.strip()
+                if not s or s.startswith("#") or ln in new_lines:
+                    continue
+                cols = s.split("\t")
+                if len(cols) >= 2 and cols[1].strip() in tree.modules:
+                    mod_set.add(cols[1].strip())
+    mods = sorted(mod_set)
+    if not mods:
+        facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
+        return
+    allow = []
+    if alw.exists():
+        allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
+           "--registry", str(reg), "--baseline", str(bas)]
+    if tables_changed:
+        cmd += ["--check-all-rows"]
+    if allow:
+        cmd += ["--allowlist", ",".join(allow)]
+    cmd += mods
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True, timeout=D2049_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (timed out after {D2049_TIMEOUT_S} s)")
+        facts["D2049 witness (Lean)"] = f"TIMEOUT ({D2049_TIMEOUT_S} s) in {len(mods)} module(s)"
+        return
+    lines = r.stdout.splitlines()
+    for line in lines:
+        if line.startswith("FAIL\t") or line.startswith("REGISTRY_ERR\t") or line.startswith("BASELINE_ERR\t"):
+            v["C17 d2049-witness"].append(line)
+    summ = [l for l in lines if l.startswith("SUMMARY\t")]
+    if not summ:
+        v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
+    facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
 # the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in
@@ -1761,6 +1878,7 @@ def main():
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
     instance_values(a.worktree, tree, v, facts)
+    d2049_witness_check(a.worktree, base, tree, v, facts)
     times, c5_times, keys = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v, c5_times))

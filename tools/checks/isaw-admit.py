@@ -62,6 +62,10 @@ REF = "refs/heads/main"
 INTEGRATOR = "launch-1"
 SUMS_T, REFSET_T, OWNERS_T = "docs/statements/SHA256SUMS", "docs/statements/SIGNED-REFSET.tsv", "tools/isaw-owners.tsv"
 APPROVALS_T = "tools/isaw-approvals.tsv"
+D2049_BASE_T = "tools/d2049-baseline.tsv"
+D2049_WIT_T = "tools/d2049-witnesses.tsv"
+D2049_ALLOW_T = "tools/d2049-allowlist.txt"
+RULING_RE = re.compile(r"\bD[0-9]+\b")
 APPROVALS_HDR = "commit\tfile\told_sha256\tnew_sha256\tdoug\treason"
 APPROVERS = {"boss", "launch-1"}   # lanes whose commits may append approval rows
 TOKEN_RE = re.compile(r"\b(sorry|sorryAx|admit|axiom|opaque|implemented_by|extern|native_decide|unsafe)\b")
@@ -352,6 +356,39 @@ def admit(repo, old, new):
         v.append(f"R1: {e} (at {old[:11]}: no change of a signed file is approved)")
     names = None
     for st, path in pairs:
+        if path == D2049_BASE_T:
+            if st[0] in "DT":
+                v.append(f"R1: {D2049_BASE_T}: shrink-only baseline cannot be deleted or retyped")
+            elif st[0] == "M":
+                ol = [ln for ln in git(repo, "cat-file", "blob", f"{old}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                nl = [ln for ln in git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                oset = set(ol)
+                added = [ln for ln in nl if ln not in oset]
+                if added:
+                    v.append(f"R1: {D2049_BASE_T}: shrink-only ratchet violated ({len(added)} added/modified row(s), e.g. {added[0][:100]!r})")
+            continue
+        if path == D2049_ALLOW_T:
+            if st[0] in "MDT":
+                authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", path).splitlines() if a}
+                if authors - APPROVERS:
+                    v.append(f"R1: {D2049_ALLOW_T}: modified by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
+            continue
+        if path == D2049_WIT_T and st[0] in "AM":
+            ol = set()
+            if st[0] == "M":
+                ol = set(git(repo, "cat-file", "blob", f"{old}:{path}", text=False).decode("utf-8", "replace").splitlines())
+            nl = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines()
+            new_open = [ln for ln in nl if ln.strip() and not ln.strip().startswith("#") and ln not in ol and len(ln.split("\t")) >= 3 and ln.split("\t")[2].strip() == "open"]
+            if new_open:
+                authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", path).splitlines() if a}
+                if authors - APPROVERS:
+                    v.append(f"R1: {D2049_WIT_T}: open row added by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
+                for ln in new_open:
+                    cols = ln.split("\t")
+                    note = cols[3] if len(cols) >= 4 else ""
+                    if not RULING_RE.search(note):
+                        v.append(f"R1: {D2049_WIT_T}: open row missing Doug ruling id D<digits>: {ln[:100]!r}")
+            continue
         if path == APPROVALS_T:
             if st[0] in "MDT":
                 v += approvals_edit(repo, old, new, st)

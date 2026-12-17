@@ -336,6 +336,28 @@ run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
 attempt("approvals-deleted", d, base, commit(d, "boss-e4b5", "rm", None, ["tools/isaw-approvals.tsv"]), False,
         ["R1: tools/isaw-approvals.tsv: deleted (append-only)"])
 
+# D2189 shrink-only baseline & witness open-row ratchet tests
+BASE_INIT = "# hdr\nA.f\tModA\tlegacy\nB.g\tModB\tknown-vacuous\n"
+for nm, ok, needles, newtext, author in [
+        ("d2049-baseline-shrink-ok", True, [], "# hdr\nB.g\tModB\tknown-vacuous\n", "sve-byte-0583"),
+        ("d2049-baseline-grow-refused", False, ["shrink-only ratchet violated"], BASE_INIT + "C.h\tModC\tlegacy\n", "boss-e4b5"),
+        ("d2049-baseline-kv-to-legacy-refused", False, ["shrink-only ratchet violated"], "# hdr\nA.f\tModA\tlegacy\nB.g\tModB\tlegacy\n", "boss-e4b5")]:
+    d, old = fresh(nm)
+    run(d, "config", "--unset", "core.hooksPath")
+    base = commit(d, "boss-e4b5", "d2049-base", {"tools/d2049-baseline.tsv": BASE_INIT})
+    run(d, "update-ref", "refs/heads/main", base, old)
+    run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
+    attempt(nm, d, base, commit(d, author, nm, {"tools/d2049-baseline.tsv": newtext}), ok, needles)
+
+d, old = fresh("d2049-open-nonapprover-refused")
+run(d, "config", "--unset", "core.hooksPath")
+base = commit(d, "boss-e4b5", "d2049-wit", {"tools/d2049-witnesses.tsv": "# hdr\n"})
+run(d, "update-ref", "refs/heads/main", base, old)
+run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
+attempt("d2049-open-nonapprover-refused", d, base,
+        commit(d, "sve-byte-0583", "open-row", {"tools/d2049-witnesses.tsv": "# hdr\nA.f\t-\topen\tD2189 test\n"}),
+        False, ["open row added by sve-byte"])
+
 own_rmtree(BASE)
 for f in FAILS:
     print("FAILED " + f)
