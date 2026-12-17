@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""18-plant regression suite for tools/checks/d2049_witness.lean (Doug D2189, burn-5-3007 spec)."""
+
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+LEAN = os.path.expanduser("~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean")
+SCRIPT_DIR = Path(__file__).resolve().parent
+CHECKER = SCRIPT_DIR / "d2049_witness.lean"
+
+STANDIN_LEAN = r"""
+namespace StandIn
+
+def amb : List Nat := [0, 7]
+def readsBad : List Nat := [0, 3]
+def readsOk : List Nat := [3, 4]
+def Start (s : Nat) : Prop := s = 5
+
+theorem rule (reads : List Nat) (P : List Nat) (s : Nat)
+    (hR : ∀ l ∈ reads, l ∈ P) (hamb : ∀ l ∈ P, l ∉ amb) (hs : Start s) : True := trivial
+
+theorem ruleBad (P : List Nat) (s : Nat) (hR : ∀ l ∈ readsBad, l ∈ P)
+    (hamb : ∀ l ∈ P, l ∉ amb) (hs : Start s) : True := trivial
+
+theorem ruleOk (P : List Nat) (s : Nat) (hR : ∀ l ∈ readsOk, l ∈ P)
+    (hamb : ∀ l ∈ P, l ∉ amb) (hs : Start s) : True := trivial
+
+-- pStartOnly / pStartOnlyOk witness
+theorem wit_startOnly : ∃ s : Nat, Start s := ⟨5, rfl⟩
+
+-- pJoint witness
+theorem wit_jointOk :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s :=
+  ⟨readsOk, 5, fun _ h => h, by decide, rfl⟩
+
+-- pJointBadSorry
+theorem wit_badSorry :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ readsBad, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s := by
+  sorry
+
+-- pJointBadAxiom
+axiom fakeAxiom :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ readsBad, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s
+
+theorem wit_badAxiom :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ readsBad, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s := fakeAxiom
+
+-- pSplit witnesses
+theorem wit_split1 : ∃ P : List Nat, ∀ l ∈ readsBad, l ∈ P := ⟨readsBad, fun _ h => h⟩
+theorem wit_split2 : ∃ P : List Nat, ∀ l ∈ P, l ∉ amb := ⟨[], fun _ h => by cases h⟩
+
+-- pGenericUncited witness
+theorem wit_generic :
+    ∃ (reads : List Nat) (P : List Nat) (s : Nat),
+      (∀ l ∈ reads, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s :=
+  ⟨readsOk, readsOk, 5, fun _ h => h, by decide, rfl⟩
+
+-- pStrongerVariant
+theorem ruleBadExtra (P : List Nat) (s : Nat) (hR : ∀ l ∈ readsBad, l ∈ P)
+    (hamb : ∀ l ∈ P, l ∉ amb) (hs : Start s) (_hx : s = 5) : True := trivial
+
+theorem wit_stronger :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s ∧ s = 5 :=
+  ⟨readsOk, 5, fun _ h => h, by decide, rfl, rfl⟩
+
+-- pSectionInclude
+section Sec
+variable (P : List Nat) (hf : 3 ∈ P)
+include hf
+theorem ruleSecInc (s : Nat) (hamb : ∀ l ∈ P, l ∉ amb) (hs : Start s) : True := trivial
+end Sec
+
+theorem wit_secOmit :
+    ∃ (P : List Nat) (s : Nat), (∀ l ∈ P, l ∉ amb) ∧ Start s :=
+  ⟨[], 5, (fun _ h => by cases h), rfl⟩
+
+-- pClassArg
+class EmptyC : Prop where
+  proof : False
+
+class AllowC : Prop where
+  ok : True
+
+theorem ruleClassUnlisted [EmptyC] (s : Nat) (hs : Start s) : True := trivial
+theorem wit_classUnlisted [EmptyC] : ∃ s : Nat, Start s := ⟨5, rfl⟩
+
+theorem ruleClassAllowed [AllowC] (s : Nat) (hs : Start s) : True := trivial
+theorem wit_classAllowed [AllowC] : ∃ s : Nat, Start s := ⟨5, rfl⟩
+
+-- pAutoParam
+theorem ruleAuto (s : Nat) (h : 3 ∈ readsOk := by decide) (hs : Start s) : True := trivial
+theorem wit_autoOmit : ∃ s : Nat, Start s := ⟨5, rfl⟩
+
+-- pBundle
+def BundleOk (P : List Nat) : Prop := (∀ l ∈ readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb)
+theorem ruleBundle (P : List Nat) (h : BundleOk P) : True := trivial
+theorem wit_bundleOk : ∃ P : List Nat, (∀ l ∈ readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) :=
+  ⟨readsOk, fun _ h => h, by decide⟩
+theorem wit_bundlePartial : ∃ P : List Nat, ∀ l ∈ readsOk, l ∈ P := ⟨readsOk, fun _ h => h⟩
+
+-- pAlpha
+theorem wit_alphaRenamed :
+    ∃ (Q : List Nat) (t : Nat),
+      (∀ x ∈ readsOk, x ∈ Q) ∧ (∀ y ∈ Q, y ∉ amb) ∧ Start t := wit_jointOk
+theorem wit_alphaReorderAnd :
+    ∃ (P : List Nat) (s : Nat),
+      (∀ l ∈ P, l ∉ amb) ∧ (∀ l ∈ readsOk, l ∈ P) ∧ Start s :=
+  ⟨readsOk, 5, by decide, fun _ h => h, rfl⟩
+theorem wit_alphaReorderExists :
+    ∃ (s : Nat) (P : List Nat),
+      (∀ l ∈ readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ amb) ∧ Start s :=
+  ⟨5, readsOk, fun _ h => h, by decide, rfl⟩
+
+-- pNoHyps
+theorem closedOk : 1 + 1 = 2 := rfl
+theorem closedForall (n : Nat) : n = n := rfl
+
+-- pPropOnlyFalse
+theorem falseHyp (_h : False) : True := trivial
+
+end StandIn
+"""
+
+ALIAS_LEAN = r"""
+import StandIn
+namespace StandInAlias
+export StandIn (ruleBad)
+end StandInAlias
+"""
+
+# Separate single-claim wrapper modules so each plant is isolated cleanly!
+SINGLE_CLAIMS = {
+    "M_ruleBad": "import StandIn\nnamespace M_ruleBad\nexport StandIn (ruleBad)\nend M_ruleBad\n",
+    "M_ruleOk": "import StandIn\nnamespace M_ruleOk\nexport StandIn (ruleOk)\nend M_ruleOk\n",
+    "M_rule": "import StandIn\nnamespace M_rule\nexport StandIn (rule)\nend M_rule\n",
+    "M_sec": "import StandIn\nnamespace M_sec\nexport StandIn (ruleSecInc)\nend M_sec\n",
+    "M_clsBad": "import StandIn\nnamespace M_clsBad\nexport StandIn (ruleClassUnlisted)\nend M_clsBad\n",
+    "M_clsOk": "import StandIn\nnamespace M_clsOk\nexport StandIn (ruleClassAllowed)\nend M_clsOk\n",
+    "M_auto": "import StandIn\nnamespace M_auto\nexport StandIn (ruleAuto)\nend M_auto\n",
+    "M_bundle": "import StandIn\nnamespace M_bundle\nexport StandIn (ruleBundle)\nend M_bundle\n",
+    "M_closed": "import StandIn\nnamespace M_closed\nexport StandIn (closedOk closedForall)\nend M_closed\n",
+    "M_false": "import StandIn\nnamespace M_false\nexport StandIn (falseHyp)\nend M_false\n",
+}
+
+
+def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = ""):
+    reg = tmp / "reg.tsv"
+    reg.write_text(reg_text)
+    env = os.environ.copy()
+    env["LEAN_PATH"] = str(tmp)
+    cmd = [LEAN, "--run", str(CHECKER), "--registry", str(reg)]
+    if allowlist:
+        cmd += ["--allowlist", allowlist]
+    cmd += mods
+    return subprocess.run(cmd, env=env, capture_output=True, text=True)
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="d2189-plants-") as td:
+        tmp = Path(td)
+        env = os.environ.copy()
+        env["LEAN_PATH"] = str(tmp)
+
+        # Build StandIn.olean, StandInAlias.olean, and single-claim wrappers
+        (tmp / "StandIn.lean").write_text(STANDIN_LEAN)
+        r = subprocess.run([LEAN, f"--root={tmp}", "-o", str(tmp / "StandIn.olean"), str(tmp / "StandIn.lean")],
+                           env=env, capture_output=True, text=True)
+        if r.returncode != 0:
+            print("Failed to build StandIn.lean:", r.stdout, r.stderr)
+            sys.exit(2)
+
+        (tmp / "StandInAlias.lean").write_text(ALIAS_LEAN)
+        r = subprocess.run([LEAN, f"--root={tmp}", "-o", str(tmp / "StandInAlias.olean"), str(tmp / "StandInAlias.lean")],
+                           env=env, capture_output=True, text=True)
+        if r.returncode != 0:
+            print("Failed to build StandInAlias.lean:", r.stdout, r.stderr)
+            sys.exit(2)
+
+        for name, src in SINGLE_CLAIMS.items():
+            (tmp / f"{name}.lean").write_text(src)
+            r = subprocess.run([LEAN, f"--root={tmp}", "-o", str(tmp / f"{name}.olean"), str(tmp / f"{name}.lean")],
+                               env=env, capture_output=True, text=True)
+            if r.returncode != 0:
+                print(f"Failed to build {name}.lean:", r.stdout, r.stderr)
+                sys.exit(2)
+
+        # (plant_name, mods, reg_text, allowlist, expect_ok, must_contain)
+        tests = [
+            ("pStartOnly", ["M_ruleBad"],
+             "StandIn.ruleBad\tStandIn.wit_startOnly\tjoint\tstart-only\n", "", False, "not defeq"),
+            ("pStartOnlyOk", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_startOnly\tjoint\tstart-only\n", "", False, "not defeq"),
+            ("pJoint", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tjoint\n", "", True, "OK\t"),
+            ("pJointBadSorry", ["M_ruleBad"],
+             "StandIn.ruleBad\tStandIn.wit_badSorry\tjoint\tsorry\n", "", False, "sorryAx"),
+            ("pJointBadAxiom", ["M_ruleBad"],
+             "StandIn.ruleBad\tStandIn.wit_badAxiom\tjoint\taxiom\n", "", False, "fakeAxiom"),
+            ("pSplit", ["M_ruleBad"],
+             "StandIn.ruleBad\tStandIn.wit_split1\tjoint\ts1\nStandIn.ruleBad\tStandIn.wit_split2\tjoint\ts2\n",
+             "", False, "duplicate registry row"),
+            ("pOtherInstance", ["M_rule"],
+             "StandIn.rule\tStandIn.wit_generic\tjoint\tg\nStandIn.rule@StandIn.readsBad\tStandIn.wit_jointOk\tcited\tbad\n",
+             "", False, "not defeq"),
+            ("pOtherInstanceOk", ["M_rule"],
+             "StandIn.rule\tStandIn.wit_generic\tjoint\tg\nStandIn.rule@StandIn.readsOk\tStandIn.wit_jointOk\tcited\tok\n",
+             "", True, "OK\t"),
+            ("pGenericUncited", ["M_rule"],
+             "StandIn.rule\tStandIn.wit_generic\tjoint\tg\n", "", True, "INFO\tgeneric\t"),
+            ("pStrongerVariant", ["M_ruleBad"],
+             "StandIn.ruleBadExtra\tStandIn.wit_stronger\tjoint\tsibling\n", "", False, "no witness registered"),
+            ("pExportAlias", ["StandInAlias"],
+             "", "", False, "via export alias StandInAlias.ruleBad"),
+            ("pSectionInclude", ["M_sec"],
+             "StandIn.ruleSecInc\tStandIn.wit_secOmit\tjoint\tomit-hf\n", "", False, "not defeq"),
+            ("pClassArgUnlisted", ["M_clsBad"],
+             "StandIn.ruleClassUnlisted\tStandIn.wit_classUnlisted\tjoint\tunlisted\n", "", False, "not defeq"),
+            ("pClassArgAllowed", ["M_clsOk"],
+             "StandIn.ruleClassAllowed\tStandIn.wit_classAllowed\tjoint\tallowed\n",
+             "StandIn.AllowC", True, "INFO\tallowlist\tStandIn.ruleClassAllowed\tStandIn.AllowC"),
+            ("pAutoParam", ["M_auto"],
+             "StandIn.ruleAuto\tStandIn.wit_autoOmit\tjoint\tomit-auto\n", "", False, "not defeq"),
+            ("pBundleOk", ["M_bundle"],
+             "StandIn.ruleBundle\tStandIn.wit_bundleOk\tjoint\tbundle-ok\n", "", True, "OK\t"),
+            ("pBundlePartial", ["M_bundle"],
+             "StandIn.ruleBundle\tStandIn.wit_bundlePartial\tjoint\tbundle-part\n", "", False, "not defeq"),
+            ("pAlphaRenamed", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_alphaRenamed\tjoint\talpha\n", "", True, "OK\t"),
+            ("pAlphaReorderAnd", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_alphaReorderAnd\tjoint\treorder-and\n", "", False, "not defeq"),
+            ("pAlphaReorderExists", ["M_ruleOk"],
+             "StandIn.ruleOk\tStandIn.wit_alphaReorderExists\tjoint\treorder-ex\n", "", False, "not defeq"),
+            ("pNoHyps", ["M_closed"],
+             "", "", True, "closed (no Prop hypotheses)"),
+            ("pPropOnlyFalse", ["M_false"],
+             "", "", False, "no witness registered"),
+        ]
+
+        passed = 0
+        failed = 0
+        for name, mods, reg_text, allowlist, expect_ok, must_contain in tests:
+            res = run_checker(tmp, mods, reg_text, allowlist)
+            got_ok = (res.returncode == 0)
+            out = res.stdout + res.stderr
+            ok = (got_ok == expect_ok) and (must_contain in out)
+            status = "PASS" if ok else "FAIL"
+            print(f"  [{status}] {name:22s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
+            if not ok:
+                failed += 1
+                print("    OUTPUT:", out.strip())
+            else:
+                passed += 1
+
+        print(f"\nPlants summary: {passed}/{passed + failed} passed")
+        sys.exit(0 if failed == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()
