@@ -284,4 +284,15 @@ theorem ldpScope_of_ready {pubMem : Nat → Prop} {canon inv : InventoryWitnesse
   exact ⟨hLR, hAcc, pairAligned_of_backed H.hdataBacked
     (fun D r hr => machineScope_of_fetchReady hFR hEL true D r hr) hal hn⟩
 
+omit [IsaWitness.ModelIface.ModelFacts.ForArch] in
+/-- **X4b**: the LDP load's machine scope at a fetch-ready state, for every descriptor and every
+access-ready register file (the EL2&0 regime comes from `FetchReady`). No class binders. -/
+theorem machineScope_of_ready {pubMem : Nat → Prop} {s : State}
+    (hF : IsaWitness.Release.TwoRun.FetchReady pubMem s) (tag : Bool) (D : AccessDescriptor)
+    (r : Regs) (hr : IsaWitness.Release.TwoRun.AccRegsOk r) :
+    MachineScope s (Mem.accGPR0 .MemOp_LOAD false false tag D r) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  haveI := IsaWitness.Export.S4.fetchCongrOpen
+  exact machineScope_of_fetchReady hF (el20_of_fetchReady hF) tag D r hr
+
 end IsaWitness.Release.Export.TwoRunLdpScope
