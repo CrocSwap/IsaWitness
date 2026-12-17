@@ -244,6 +244,12 @@ def render_pair(src, spec):
     blk = blk.replace(k["st"], name)
     blk = re.sub(r"`(ldp|stp) [^`]*`", "`%s`" % k["asm"], blk)
     setup = setup.replace(k["st"], name)
+    if spec.get("va"):   # real-VA state: memory `b`, the real PC and write VA (gen_vstate)
+        blk = va_pc(blk.replace(name + ".byteC", name + ".b"), spec)
+        setup = va_pc(setup.replace(name + ".byteC", name + ".b"), spec)
+        if "VAW" in k["names"]:   # the hand store blocks write at 0x140 (= dlo)
+            assert spec["dlo"] == 0x140, spec["name"]
+            blk = re.sub(r"\b0x140\b", "%#x" % slot_of(spec), blk)
     setup = re.sub(r"/-- The fields of `0x[0-9a-f]+` \([^)]*\)\. -/\ndef \w+ : "
                    r"Forms\.LoadStore\.\w+\.Fields :=\n  \{[^}]*\}\n\n", "", setup)
     fields = ("\n/-- The fields of `%#010x`. -/\n"
@@ -279,10 +285,13 @@ def render_pair(src, spec):
                  "FIELDS": "fieldsP", "S": name, "WORD": "%#010x" % word,
                  "B0": "%#04x" % (word & 0xff), "B1": "%#04x" % ((word >> 8) & 0xff),
                  "B2": "%#04x" % ((word >> 16) & 0xff), "B3": "%#04x" % (word >> 24),
-                 "PC": "0x48", "ASM": k["asm"], "KS": k["ks"]})
+                 "PC": "%#x" % pc_of(spec), "ASM": k["asm"], "KS": k["ks"],
+                 "WVA": "%#x" % slot_of(spec)})
     for key in ("valname", "valname2", "dlo"):
         if key in spec:
             emit[key.upper()] = spec[key]
+    if spec.get("va"):
+        emit["DLO"] = "%#x" % slot_of(spec)
     return arm, out, emit
 
 if __name__ == "__main__":

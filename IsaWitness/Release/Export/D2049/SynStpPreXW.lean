@@ -41,7 +41,7 @@ private theorem hnuWd {c : Translate.Cfg} {acc : AccessDescriptor}
     (List.all_eq_true.mp (hnuWd_F ⟨(c, acc), ⟨hc, ha⟩⟩) alt h)
 
 private theorem writableWd :
-    ∀ i < 16, (el0Write? SynStpPreX.stS (0x140#64 + BitVec.ofNat 64 i)).isSome :=
+    ∀ i < 16, (el0Write? SynStpPreX.stS (0xffffe4337140#64 + BitVec.ofNat 64 i)).isSome :=
   fun i _h => writableWd_F ⟨i, _h⟩
 
 end IsaWitness.Release.Export.SynStpPreXArm
@@ -135,7 +135,7 @@ private theorem hcanon0 : ∀ f W, IsaWitness.Release.Export.L6Retry.fullInvento
 
 open IsaWitness.Std.Translate IsaWitness.Std.UserView in
 /-- **The pair-store site at `SynStpPreX.stS`**, for any `S3HypFullG` there (the 16 bytes at VA
-`0x140` EL0-writable, `store_writeReady`). -/
+`0xffffe4337140` EL0-writable, `store_writeReady`). -/
 private theorem siteP {canon inv : InventoryWitnesses} {c : Translate.Cfg}
     {acc : AccessDescriptor} (H : S3HypFullG canon inv SynStpPreX.stS c acc) :
     LineCert.siteStpPre pW SynStpPreXArm.fieldsP SynStpPreX.stS := by
@@ -159,7 +159,7 @@ private theorem siteP {canon inv : InventoryWitnesses} {c : Translate.Cfg}
   obtain ⟨-, -, hg⟩ := SvebM1b.site_view cclF s4F H reach SynStpPreX.readDescDisjoint hr hm
   have hva : KitLdpPost.baseVal SynStpPreXArm.fieldsP.Rn st.regs +
       IsaWitness.Forms.Impl.Forms.LoadStore.StpPre.offset SynStpPreXArm.fieldsP =
-      0x140#64 := by
+      0xffffe4337140#64 := by
     rw [KitLdpPost.baseVal_congr _ hg (by rw [hr]; exact hsp0)]
     decide +kernel
   have hd : IsaWitness.Forms.Impl.LdstKit.pbytes2 64 = 16 := rfl
@@ -185,7 +185,7 @@ private theorem armP {real : Type} [SailReal real] [SailReal.Laws real] :
 private theorem quietP : QuietPend SynStpPreX.stS.regs := by
   unfold QuietPend; decide +kernel
 
-private theorem houtP : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
+private theorem houtP : ¬ SvebM1b.InLine 0xffffe3bca048#64 1 0#64 := by
   rintro ⟨k, hk, h⟩
   obtain rfl : k = 0 := by omega
   revert h; decide
@@ -193,9 +193,10 @@ private theorem houtP : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
 /-- **A user cycle at `SynStpPreX.stS`** (progress at the one-word line). -/
 private theorem cycP {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynStpPreX.stS t :=
-  LineCert.progress I0 hI0 _ (fun _ => pW) 1 siteE regsE 0x48#64 0#64
+  LineCert.progress I0 hI0 _ (fun _ => pW) 1 siteE regsE 0xffffe3bca048#64 0#64
     (fun _ => True) /- frame -/ houtP
-    armP (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0x48#64 SynStpPreX.stS
+    armP (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0xffffe3bca048#64
+        SynStpPreX.stS
     ⟨0, by decide, by decide⟩ SynStpPreX.pc (Or.inl ⟨0, by decide, by decide, rfl, readyP⟩) quietP
 
 end Closed
