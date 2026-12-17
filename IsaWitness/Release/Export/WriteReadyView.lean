@@ -252,9 +252,10 @@ theorem store_writeReady [IsaWitness.ModelIface.ModelFacts.ForArch]
     (hr : st.regs = Register.SEE.set see s0.regs) (hm : st.mem = s0.mem)
     {va : BitVec 64} {n : Nat} (hw : ∀ i < n, (el0Write? s (va + BitVec.ofNat 64 i)).isSome)
     (hal : isAligned va n = true) (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    {pair : Bool} (hpair : pair = true → n = 8 ∨ n = 16)
     (hlow : va.toNat + n ≤ 2 ^ 55) (tc : Bool) (D : AccessDescriptor) :
     IsaWitness.Std.Leak.WriteReady st va
-      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_STORE false false tc D st.regs) n false false := by
+      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_STORE false false tc D st.regs) n pair false := by
   let U : State := { s0 with regs := Register.SEE.set see s0.regs }
   have hrU : st.regs = U.regs := hr
   have hmU : st.mem = U.mem := hm
@@ -289,8 +290,8 @@ theorem store_writeReady [IsaWitness.ModelIface.ModelFacts.ForArch]
     rw [sc2.cfg] at hc'
     cases hc'
     exact sc2.s1on
-  have R := writeReady_of_view (pair := false) (hi := false) bu mu A S M hwU hal size
-    (fun h => by cases h) hlow
+  have R := writeReady_of_view (pair := pair) (hi := false) bu mu A S M hwU hal size
+    (fun h => ⟨hpair h, rfl⟩) hlow
   rw [hrU]
   exact writeReady_congr hrU hmU R
 
