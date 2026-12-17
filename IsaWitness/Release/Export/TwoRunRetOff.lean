@@ -10,6 +10,13 @@ public import IsaWitness.Release.TwoRun.CT0VL
 public import IsaWitness.Release.TwoRun.RetOffR
 public import IsaWitness.Release.TwoRun.RetOffRWitness
 public import IsaWitness.Release.TwoRun.RetWord
+public import IsaWitness.Release.TwoRun.WalkCensus
+public import IsaWitness.Release.TwoRun.DecodeNoErrAlu
+public import IsaWitness.Release.TwoRun.DecodeNoErrRet
+public import IsaWitness.Release.TwoRun.DecodeNoErrWitness
+public import IsaWitness.Release.TwoRun.CoreFrameOff
+public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
+public import IsaWitness.Release.TwoRun.CoreFrameWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -45,6 +52,23 @@ RET vacuity fix (`RetOffR`): `ret_decodeExecute_spair_off` / `_offS` hold only f
 `ret_decodeExecute_spair_offR` / `_offSR` (start `I ∧ R`, end `I`) instead; `retR_nonvacuous`:
 the CT0 witness states meet their start hypotheses. CT0 O9b (`RetWord`): `retWord_hdec`, the
 decode step at the card's `RET X30` word (`0xd65f03c0`) at the ALU label.
+
+WalkBase census A (`WalkCensus`): `walk_next`, a user cycle keeps `walkLocs` (the walk baseline
+but `EDSCR` and `walkGicSpe`), from the card's `Start` bundle and the word's split obligation.
+
+Decode `hnoerr` (`DecodeNoErr`, `DecodeNoErrAlu`): a form's decode returns normally where a case's
+program cannot fail (`NoFailProg`); per form for the card's ALU/shift words and `UBFM`; `RET`:
+cite `ret_decode_ok_ready` (`DecodeNoErrRetK`: `StepReady`, `FEAT_GCS = false`; profiling via the
+closed `S3ProfileOff` facts), witnessed by `retDecodeNoErr_nonvacuous`. DO NOT CITE
+`ret_decode_ok`: its `hprof` (every profile call keeps all registers) is likely unsatisfiable when
+the PMU counts (`SvebRetStep`). `LDP` is not covered (its `hnoerr` is a memory fact).
+Non-vacuity: `decodeNoErr_nonvacuous` at `LtbCt0Witness.stK` (`ORN`, `UBFM` words; RET's GCS off
+and `ProfOffInv`).
+
+Core frame (`CoreFrame`, `CoreFrameOff`): a `SEE` write (any value), an `X[d]` write and a draw-
+occurrence change keep `cfgAt`, the EL0 views (`el0ReadByte?`, `el0FetchPA?`, `NormalLeaf`,
+`CodeAtPC`) and the register facts (`BttNotReset`, `EdesrZero`, `QuietPend`, `ProfInv`,
+`featureAt`, `Debug.UserCtx`, `KernelMaintainedCfg`, `Debug.Off`).
 -/
 
 public section
@@ -62,7 +86,18 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   execHandler_spair_nu instructionExecute_spairAt_nu instructionExecute_spair_fetchAt_nu
   instructionExecute_spair_fetchedW_nu lockstepV_of_top ct0V_chain_RL
   decodeExecute_spair_of_sruleReady ret_decodeExecute_spair_offR ret_decodeExecute_spair_offSR
-  retR_nonvacuous retX retX_encode retWord_hdec)
+  retR_nonvacuous retX retX_encode retWord_hdec walk64 pinFields walkLocs walkGicSpe
+  walkLocs_reach walkLocs_end walkLocs_see walk_profile walk_memRead walk_next
+  NoFailProg NoFailProg.run_ok decode_ok_of_step decode_noerr_of_step btiStep_decode_ok
+  guardedBtiStep_decode_ok btiFault_of_btype addShift_decode_ok subShift_decode_ok
+  andShift_decode_ok bicShift_decode_ok ornShift_decode_ok orrShift_decode_ok ubfm_decode_ok
+  btiStep_decode_ok_at ret_decode_ok ornX ubfmX ornX_encode ubfmX_encode decodeNoErr_nonvacuous
+  el0ReadByte?_congr el0FetchPA?_congr normalLeaf_congr codeAtPC_congr cfgAt_seeSet cfgAt_writeX64'
+  cfgAt_sameRegs writeX64_eq featureAt_seeSet featureAt_writeX64 bttNotReset_seeSet
+  bttNotReset_writeX64 edesrZero_seeSet edesrZero_writeX64 quietPend_seeSet quietPend_writeX64
+  profInv_seeSet profInv_writeX64 userCtx_seeSet userCtx_writeX64 atom_holds_seeSet
+  atom_holds_gprSet kmcAtoms_noSee kmc_seeSet kmc_gprSet debugOff_transport debugOff_seeSet
+  debugOff_writeX64 ret_decode_ok_ready retDecodeNoErr_nonvacuous coreFrame_nonvacuous)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)

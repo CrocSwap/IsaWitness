@@ -215,4 +215,18 @@ theorem arch_ArchFacts_Exception_IntHookEl0 :
 theorem arch_Fetch_Receipt_Lo32_Open :
     IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open := inferInstance
 
+/-- The closed `ModelIface.ModelFacts.Model.Regime.Facts` instance (the frame card, `card_v1C'`;
+sve-c 00:28Z). -/
+theorem modelFacts_Model_Regime : IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts :=
+  inferInstance
+
+/-- The closed `ModelIface.ModelFacts.Model.SimdAccess.Facts` instance (the frame card). -/
+theorem modelFacts_Model_SimdAccess : IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts :=
+  inferInstance
+
+/-- The closed `ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts` instance (the
+frame card; resolved from `ForArch`). -/
+theorem arch_ArchFacts_Open_Translate_IgpCongr :
+    IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts := inferInstance
+
 end IsaWitness.Release.Export.SveV1Closed

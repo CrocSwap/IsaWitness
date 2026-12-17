@@ -49,6 +49,7 @@ Every premise is an explicit hypothesis (zero axioms, zero new trust premises):
 -/
 
 public section
+-- DEPRECATED (vacuous: uses `AlignedInScopeAt`); use `Release.Export.TwoRunLoadDischargedP`.
 namespace IsaWitness.Release.Export.TwoRunLoadDischarged
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Grades
 open IsaWitness.Forms IsaWitness.Forms.TwoRun IsaWitness.Release.TwoRun
