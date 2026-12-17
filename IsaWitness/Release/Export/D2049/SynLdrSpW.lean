@@ -11,6 +11,7 @@ public import IsaWitness.Release.Export.LineCert.LdpStp
 public import IsaWitness.Release.Export.D2049.RatCarrier
 public import IsaWitness.Release.Export.LineCert.LdstUView
 public import IsaWitness.Release.Export.D2049.RatCarrier
+public import IsaWitness.Release.Export.LineCert.LdstUViewN
 /-!
 # `D2049.SynLdrSpW`: joint witnesses for `LineCert.armLoadUB`/`loadUStepB` (SP base)
 
@@ -477,6 +478,300 @@ theorem w_loadBindsB_of_view_w :
         (congrArg some ((page8 i (by omega)).trans (low4 i hi)))⟩
 
 end ViewW
+section ViewN_sw
+attribute [local instance] missingSysValid
+
+/-- `S3HypFullG` at `SynLdrSp.stS`: `SynLdrSpArm.startL` at the witness-only `D2049.RatCarrier`. -/
+private theorem hypVN_sw : ∃ (c : Translate.Cfg) (acc : AccessDescriptor),
+    S3HypFullG IsaWitness.Release.Export.L6Retry.fullInventory
+      IsaWitness.Release.Export.L6Retry.fullInventory SynLdrSp.stS c acc := by
+  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  obtain ⟨c, acc, sF, B⟩ := SynLdrSpArm.startL Rat
+  have H := B.H
+  rw [SynLdrSp.seeReset_stS] at H
+  exact ⟨c, acc, H⟩
+
+/-- `dbytes 32` is `4`. -/
+private theorem nb_sw : IsaWitness.Forms.Impl.LdstKit.dbytes 32 = 4 := rfl
+
+/-- The low `4` bytes of `dataV` are those of its low `dbytes 32 * 8` bits. -/
+private theorem low_sw : ∀ i, i < 4 → SynLdrSp.dataV.extractLsb' (8 * i) 8 =
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 32 * 8)).extractLsb' (8 * i) 8
+        := by
+  decide +kernel
+
+/-- The value this instance loads (`loadVal 32 64 true`): `0x0000000013579bdf`. -/
+theorem val_sw : IsaWitness.Forms.Impl.LdstKit.loadVal 32 64 true
+    (Sail.BitVec.castWidth (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 32 *
+        8))) = 0x0000000013579bdf#64 := by
+  decide +kernel
+
+/-- **D2189 joint witness of `LineCert.loadBindsB_of_view_n` (`_sw`)**: the low word of `dataV`
+    from the EL0
+bytes at `SynLdrSp.stS` (`ldr x9, [sp, #0x50]`, base `SP_EL0`). -/
+theorem w_loadBindsB_of_view_n_sw :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+    IsaWitness.ModelIface.Step.S3ExecSet.Facts ∧ IsaWitness.ModelIface.Step.S3ExecChain.Facts ∧
+    IsaWitness.ModelIface.Step.S3MemHelpers.Facts ∧ IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+    IsaWitness.Cycle.Proof.S3V2Top.Leaves ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+    IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
+    IsaWitness.ModelIface.Step.S3Undef.Facts ∧ IsaWitness.ModelIface.Arch.S3ProfileOff.Facts ∧
+    IsaWitness.ModelIface.Step.StepFacts ∧
+    ∃ (inv : InventoryWitnesses), IsaWitness.Std.ArchFacts.CfgAtControlLocal ∧
+      IsaWitness.Std.Cycle.s4_fetchInstr_stmt ∧
+      ∃ (canon : InventoryWitnesses) (u : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      S3HypFullG canon inv u c acc ∧ IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u ∧
+      ∃ (_ : BitVec 32) (_ : Int) (dsz : Nat) (_ : Nat) (_ : Bool) (Rn : BitVec 5)
+        (off : BitVec 64) (d : BitVec (IsaWitness.Forms.Impl.LdstKit.dbytes dsz * 8)),
+      IsaWitness.Std.Mem.Store.isAligned (KitLdpPost.baseVal Rn u.regs + off)
+          (IsaWitness.Forms.Impl.LdstKit.dbytes dsz) = true ∧
+      ∀ i < IsaWitness.Forms.Impl.LdstKit.dbytes dsz, Translate.el0ReadByte? u
+          (KitLdpPost.baseVal Rn u.regs + off + BitVec.ofNat 64 i) =
+        some (d.extractLsb' (8 * i) 8) := by
+  obtain ⟨c, acc, H⟩ := hypVN_sw
+  exact ⟨modelFacts_ForArch, modelFacts_Kit_Memory_Security, arch_ArchFacts_Translate,
+    arch_ArchFacts_Translate_PropsWalk, arch_ArchFacts_Fetch_FetchWord, step_S3ExecSet,
+    step_S3ExecChain, step_S3MemHelpers, arch_S3Fetch, modelFacts_Add_PairReads,
+    arch_ArchFacts_Translate_L2_TopAddr, arch_ArchFacts_Translate_L2_TopFull,
+    arch_ArchFacts_Translate_L2_TopFrame, arch_ArchFacts_Translate_WpDet,
+    arch_ArchFacts_Translate_L2_Loop, arch_ArchFacts_Translate_L2_Pre,
+    arch_ArchFacts_Translate_L2_AFDB, arch_ArchFacts_Translate_L2_Igp,
+    arch_ArchFacts_Translate_L2_S1Top, arch_ArchFacts_Translate_L2_Tail,
+    arch_ArchFacts_Fetch_FetchTransport, arch_ArchFacts_Fetch_FetchControl, s3V2Top_Leaves,
+    arch_ArchFacts_Exception_RestoreAlg, arch_ArchFacts_Exception_RestoreCompose,
+    arch_ArchFacts_Exception_RestoreComposeMono, modelFacts_Model_EndOfDecode,
+    arch_ArchFacts_Debug_Off_Pmu, step_UserEndFrame, modelFacts_Model_LocFrame_Restore,
+    step_S3Undef, arch_S3ProfileOff, step_StepFacts,
+    IsaWitness.Release.Export.L6Retry.fullInventory, cclF, s4F, _, SynLdrSp.stS, c, acc, H,
+    SynLdrSp.readDescDisjoint, ldrW, seeL, 32, 64, true, 31#5, 0x50#64,
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 32 * 8)), by decide +kernel,
+    fun i hi => by
+      rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
+      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_sw] at hi; omega)).1.trans
+        (congrArg some ((page8 i (by rw [nb_sw] at hi; omega)).trans
+          (low_sw i (by rw [nb_sw] at hi; exact hi))))⟩
+
+end ViewN_sw
+section ViewN_b
+attribute [local instance] missingSysValid
+
+/-- `S3HypFullG` at `SynLdrSp.stS`: `SynLdrSpArm.startL` at the witness-only `D2049.RatCarrier`. -/
+private theorem hypVN_b : ∃ (c : Translate.Cfg) (acc : AccessDescriptor),
+    S3HypFullG IsaWitness.Release.Export.L6Retry.fullInventory
+      IsaWitness.Release.Export.L6Retry.fullInventory SynLdrSp.stS c acc := by
+  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  obtain ⟨c, acc, sF, B⟩ := SynLdrSpArm.startL Rat
+  have H := B.H
+  rw [SynLdrSp.seeReset_stS] at H
+  exact ⟨c, acc, H⟩
+
+/-- `dbytes 8` is `1`. -/
+private theorem nb_b : IsaWitness.Forms.Impl.LdstKit.dbytes 8 = 1 := rfl
+
+/-- The low `1` bytes of `dataV` are those of its low `dbytes 8 * 8` bits. -/
+private theorem low_b : ∀ i, i < 1 → SynLdrSp.dataV.extractLsb' (8 * i) 8 =
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 8 * 8)).extractLsb' (8 * i) 8
+        := by
+  decide +kernel
+
+/-- The value this instance loads (`loadVal 8 32 false`): `0x00000000000000df`. -/
+theorem val_b : IsaWitness.Forms.Impl.LdstKit.loadVal 8 32 false
+    (Sail.BitVec.castWidth (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 8 * 8)))
+        = 0x00000000000000df#64 := by
+  decide +kernel
+
+/-- **D2189 joint witness of `LineCert.loadBindsB_of_view_n` (`_b`)**: the low word of `dataV`
+    from the EL0
+bytes at `SynLdrSp.stS` (`ldr x9, [sp, #0x50]`, base `SP_EL0`). -/
+theorem w_loadBindsB_of_view_n_b :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+    IsaWitness.ModelIface.Step.S3ExecSet.Facts ∧ IsaWitness.ModelIface.Step.S3ExecChain.Facts ∧
+    IsaWitness.ModelIface.Step.S3MemHelpers.Facts ∧ IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+    IsaWitness.Cycle.Proof.S3V2Top.Leaves ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+    IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
+    IsaWitness.ModelIface.Step.S3Undef.Facts ∧ IsaWitness.ModelIface.Arch.S3ProfileOff.Facts ∧
+    IsaWitness.ModelIface.Step.StepFacts ∧
+    ∃ (inv : InventoryWitnesses), IsaWitness.Std.ArchFacts.CfgAtControlLocal ∧
+      IsaWitness.Std.Cycle.s4_fetchInstr_stmt ∧
+      ∃ (canon : InventoryWitnesses) (u : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      S3HypFullG canon inv u c acc ∧ IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u ∧
+      ∃ (_ : BitVec 32) (_ : Int) (dsz : Nat) (_ : Nat) (_ : Bool) (Rn : BitVec 5)
+        (off : BitVec 64) (d : BitVec (IsaWitness.Forms.Impl.LdstKit.dbytes dsz * 8)),
+      IsaWitness.Std.Mem.Store.isAligned (KitLdpPost.baseVal Rn u.regs + off)
+          (IsaWitness.Forms.Impl.LdstKit.dbytes dsz) = true ∧
+      ∀ i < IsaWitness.Forms.Impl.LdstKit.dbytes dsz, Translate.el0ReadByte? u
+          (KitLdpPost.baseVal Rn u.regs + off + BitVec.ofNat 64 i) =
+        some (d.extractLsb' (8 * i) 8) := by
+  obtain ⟨c, acc, H⟩ := hypVN_b
+  exact ⟨modelFacts_ForArch, modelFacts_Kit_Memory_Security, arch_ArchFacts_Translate,
+    arch_ArchFacts_Translate_PropsWalk, arch_ArchFacts_Fetch_FetchWord, step_S3ExecSet,
+    step_S3ExecChain, step_S3MemHelpers, arch_S3Fetch, modelFacts_Add_PairReads,
+    arch_ArchFacts_Translate_L2_TopAddr, arch_ArchFacts_Translate_L2_TopFull,
+    arch_ArchFacts_Translate_L2_TopFrame, arch_ArchFacts_Translate_WpDet,
+    arch_ArchFacts_Translate_L2_Loop, arch_ArchFacts_Translate_L2_Pre,
+    arch_ArchFacts_Translate_L2_AFDB, arch_ArchFacts_Translate_L2_Igp,
+    arch_ArchFacts_Translate_L2_S1Top, arch_ArchFacts_Translate_L2_Tail,
+    arch_ArchFacts_Fetch_FetchTransport, arch_ArchFacts_Fetch_FetchControl, s3V2Top_Leaves,
+    arch_ArchFacts_Exception_RestoreAlg, arch_ArchFacts_Exception_RestoreCompose,
+    arch_ArchFacts_Exception_RestoreComposeMono, modelFacts_Model_EndOfDecode,
+    arch_ArchFacts_Debug_Off_Pmu, step_UserEndFrame, modelFacts_Model_LocFrame_Restore,
+    step_S3Undef, arch_S3ProfileOff, step_StepFacts,
+    IsaWitness.Release.Export.L6Retry.fullInventory, cclF, s4F, _, SynLdrSp.stS, c, acc, H,
+    SynLdrSp.readDescDisjoint, ldrW, seeL, 8, 32, false, 31#5, 0x50#64,
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 8 * 8)), by decide +kernel,
+    fun i hi => by
+      rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
+      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_b] at hi; omega)).1.trans
+        (congrArg some ((page8 i (by rw [nb_b] at hi; omega)).trans
+          (low_b i (by rw [nb_b] at hi; exact hi))))⟩
+
+end ViewN_b
+section ViewN_sh64
+attribute [local instance] missingSysValid
+
+/-- `S3HypFullG` at `SynLdrSp.stS`: `SynLdrSpArm.startL` at the witness-only `D2049.RatCarrier`. -/
+private theorem hypVN_sh64 : ∃ (c : Translate.Cfg) (acc : AccessDescriptor),
+    S3HypFullG IsaWitness.Release.Export.L6Retry.fullInventory
+      IsaWitness.Release.Export.L6Retry.fullInventory SynLdrSp.stS c acc := by
+  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  obtain ⟨c, acc, sF, B⟩ := SynLdrSpArm.startL Rat
+  have H := B.H
+  rw [SynLdrSp.seeReset_stS] at H
+  exact ⟨c, acc, H⟩
+
+/-- `dbytes 16` is `2`. -/
+private theorem nb_sh64 : IsaWitness.Forms.Impl.LdstKit.dbytes 16 = 2 := rfl
+
+/-- The low `2` bytes of `dataV` are those of its low `dbytes 16 * 8` bits. -/
+private theorem low_sh64 : ∀ i, i < 2 → SynLdrSp.dataV.extractLsb' (8 * i) 8 =
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 16 * 8)).extractLsb' (8 * i) 8
+        := by
+  decide +kernel
+
+/-- The value this instance loads (`loadVal 16 64 true`): `0xffffffffffff9bdf`. -/
+theorem val_sh64 : IsaWitness.Forms.Impl.LdstKit.loadVal 16 64 true
+    (Sail.BitVec.castWidth (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 16 *
+        8))) = 0xffffffffffff9bdf#64 := by
+  decide +kernel
+
+/-- **D2189 joint witness of `LineCert.loadBindsB_of_view_n` (`_sh64`)**: the low word of `dataV`
+    from the EL0
+bytes at `SynLdrSp.stS` (`ldr x9, [sp, #0x50]`, base `SP_EL0`). -/
+theorem w_loadBindsB_of_view_n_sh64 :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+    IsaWitness.ModelIface.Step.S3ExecSet.Facts ∧ IsaWitness.ModelIface.Step.S3ExecChain.Facts ∧
+    IsaWitness.ModelIface.Step.S3MemHelpers.Facts ∧ IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+    IsaWitness.Cycle.Proof.S3V2Top.Leaves ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+    IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+    IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
+    IsaWitness.ModelIface.Step.S3Undef.Facts ∧ IsaWitness.ModelIface.Arch.S3ProfileOff.Facts ∧
+    IsaWitness.ModelIface.Step.StepFacts ∧
+    ∃ (inv : InventoryWitnesses), IsaWitness.Std.ArchFacts.CfgAtControlLocal ∧
+      IsaWitness.Std.Cycle.s4_fetchInstr_stmt ∧
+      ∃ (canon : InventoryWitnesses) (u : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      S3HypFullG canon inv u c acc ∧ IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u ∧
+      ∃ (_ : BitVec 32) (_ : Int) (dsz : Nat) (_ : Nat) (_ : Bool) (Rn : BitVec 5)
+        (off : BitVec 64) (d : BitVec (IsaWitness.Forms.Impl.LdstKit.dbytes dsz * 8)),
+      IsaWitness.Std.Mem.Store.isAligned (KitLdpPost.baseVal Rn u.regs + off)
+          (IsaWitness.Forms.Impl.LdstKit.dbytes dsz) = true ∧
+      ∀ i < IsaWitness.Forms.Impl.LdstKit.dbytes dsz, Translate.el0ReadByte? u
+          (KitLdpPost.baseVal Rn u.regs + off + BitVec.ofNat 64 i) =
+        some (d.extractLsb' (8 * i) 8) := by
+  obtain ⟨c, acc, H⟩ := hypVN_sh64
+  exact ⟨modelFacts_ForArch, modelFacts_Kit_Memory_Security, arch_ArchFacts_Translate,
+    arch_ArchFacts_Translate_PropsWalk, arch_ArchFacts_Fetch_FetchWord, step_S3ExecSet,
+    step_S3ExecChain, step_S3MemHelpers, arch_S3Fetch, modelFacts_Add_PairReads,
+    arch_ArchFacts_Translate_L2_TopAddr, arch_ArchFacts_Translate_L2_TopFull,
+    arch_ArchFacts_Translate_L2_TopFrame, arch_ArchFacts_Translate_WpDet,
+    arch_ArchFacts_Translate_L2_Loop, arch_ArchFacts_Translate_L2_Pre,
+    arch_ArchFacts_Translate_L2_AFDB, arch_ArchFacts_Translate_L2_Igp,
+    arch_ArchFacts_Translate_L2_S1Top, arch_ArchFacts_Translate_L2_Tail,
+    arch_ArchFacts_Fetch_FetchTransport, arch_ArchFacts_Fetch_FetchControl, s3V2Top_Leaves,
+    arch_ArchFacts_Exception_RestoreAlg, arch_ArchFacts_Exception_RestoreCompose,
+    arch_ArchFacts_Exception_RestoreComposeMono, modelFacts_Model_EndOfDecode,
+    arch_ArchFacts_Debug_Off_Pmu, step_UserEndFrame, modelFacts_Model_LocFrame_Restore,
+    step_S3Undef, arch_S3ProfileOff, step_StepFacts,
+    IsaWitness.Release.Export.L6Retry.fullInventory, cclF, s4F, _, SynLdrSp.stS, c, acc, H,
+    SynLdrSp.readDescDisjoint, ldrW, seeL, 16, 64, true, 31#5, 0x50#64,
+    (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 16 * 8)), by decide +kernel,
+    fun i hi => by
+      rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
+      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_sh64] at hi; omega)).1.trans
+        (congrArg some ((page8 i (by rw [nb_sh64] at hi; omega)).trans
+          (low_sh64 i (by rw [nb_sh64] at hi; exact hi))))⟩
+
+end ViewN_sh64
 
 section ReadyT
 attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Memory_Security
@@ -595,6 +890,15 @@ def w_loadBindsB_of_view_kind : String := "synthesized"
 
 /-- D2305 witness kind of `w_loadBindsB_of_view_w`. -/
 def w_loadBindsB_of_view_w_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_loadBindsB_of_view_n_sw`. -/
+def w_loadBindsB_of_view_n_sw_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_loadBindsB_of_view_n_b`. -/
+def w_loadBindsB_of_view_n_b_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_loadBindsB_of_view_n_sh64`. -/
+def w_loadBindsB_of_view_n_sh64_kind : String := "synthesized"
 
 /-- D2305 witness kind of `w_ldr_readReadyT`. -/
 def w_ldr_readReadyT_kind : String := "synthesized"

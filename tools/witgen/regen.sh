@@ -15,6 +15,9 @@ for fam in ("load", "store", "loadB", "storeB", "view", "viewB", "viewW", "viewB
             "ldpPost", "ldpB", "stpPre", "stpOff", "rrT"):
     if isinstance(s.get(fam), str):
         s[fam] = json.load(open(sys.argv[2]))
+for fam in ("viewN", "viewBN"):  # instance lists: each instance over the arm's placeholders
+    if isinstance(s.get(fam), list):
+        s[fam] = [dict(json.load(open(sys.argv[2])), **i) for i in s[fam]]
 json.dump(s, open(sys.argv[3], "w"))
 PY
   python3 "$G/emit.py" "$G/ldstu.tpl.json" "$T/${s}W.spec.json" "$T/${s}W.lean" > "$T/${s}W.rows"
@@ -33,7 +36,11 @@ PY
   reg=$R/tools/d2049-witnesses.tsv
   grep -q '"coverage": true' "$G/specs/${s}W.json" && reg=$R/tools/d2049-coverage.tsv
   while IFS= read -r row; do
-    grep -qxF "$row" "$reg" || { echo "MISSING ROW $row"; echo "($reg)"; exit 1; }
+    case "$row" in   # instance rows past a family's first are coverage rows (emit.py COV)
+      "COV	"*) row=${row#COV	}; r=$R/tools/d2049-coverage.tsv ;;
+      *) r=$reg ;;
+    esac
+    grep -qxF "$row" "$r" || { echo "MISSING ROW $row"; echo "($r)"; exit 1; }
   done < "$T/${s}W.rows"
 done
 # W specs with no generated state (a family over a registered instance, e.g. `nextAt`)
