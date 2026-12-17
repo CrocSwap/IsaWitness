@@ -234,11 +234,17 @@ def generateWitnessType (claimType : Expr) (allowlist : List Name) :
 def isEqnSuffix (s : String) : Bool :=
   s.startsWith "eq_" && s.length > 3 && (s.drop 3).all Char.isDigit
 
+def isSparseCasesOnElseEq : Name → Bool
+  | .str (.str _ comp) "else_eq" =>
+    comp.startsWith "_sparseCasesOn_" && comp.length > 15 && (comp.drop 15).all Char.isDigit
+  | _ => false
+
 def isInternalDecl (env : Environment) (n : Name) : Bool :=
   isPrivateName n ||
   Lean.isAuxRecursor env n ||
   Lean.isNoConfusion env n ||
   Lean.Meta.isMatcherCore env n ||
+  isSparseCasesOnElseEq n ||
   match n with
   | .str _ s =>
     s.startsWith "_proof_" || s.startsWith "_match_" || s.startsWith "_eq_" ||
