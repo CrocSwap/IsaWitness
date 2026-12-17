@@ -9,6 +9,10 @@ public import IsaWitness.Release.Export.IscSealWitnessSys
 public import IsaWitness.Release.Export.IscSealWitnessStart
 public import IsaWitness.Release.Export.CT0FetchWord
 public import IsaWitness.Release.Export.SveV1Closed
+public import IsaWitness.Release.Export.LtbCt0LdpScope
+public import IsaWitness.Release.Export.LtbCt0Entry
+public import IsaWitness.Release.Export.TwoRunLdpScope
+public import IsaWitness.Release.Export.S3HypFullGBundles
 
 /-!
 # D2049 witnesses: phasec card-interface debt, `ReadReadyView` / `CycleKeepsUser` /
@@ -196,5 +200,414 @@ theorem readDescDisjoint_congr_witness :
   ⟨inferInstance, inferInstance, stS, stS, rfl, rfl, readDescDisjoint⟩
 
 end Acc
+
+/-! ## `ReadReadyView` at the CT0 start `stK true`: the EL0 GPR load's machine scope, and the
+readable Normal code page at VA `0x80` -/
+
+section K
+open IsaWitness.Release.Export.LtbCt0Witness
+
+/-- The EL0 GPR load descriptor at `stK true`. -/
+abbrev accK : AccessDescriptor :=
+  Mem.accGPR0 .MemOp_LOAD false false true default (stK true).regs
+
+private theorem accScopeK : AccScope accK :=
+  accScope_accGPR0 default _ (accRegsOk_stK true).1 (accRegsOk_stK true).2
+
+/-- The load's machine scope at `stK true` (from its `FetchReady`, `machineScope_of_ready`). -/
+private theorem machineK : MachineScope (stK true) accK :=
+  IsaWitness.Release.Export.TwoRunLdpScope.machineScope_of_ready
+    (fetchReady_stK true (fun _ => True) (fun _ _ => trivial)) true default _
+    (accRegsOk_stK true)
+
+/-- `MachineScope.{aa64el0, aarch64, curSS, debugQuiet, execEL0, noA32, noSPE}`: the EL0 GPR
+load at `stK true`. -/
+theorem machineScope_witness : ∃ (s : State) (acc : AccessDescriptor), MachineScope s acc :=
+  ⟨_, _, machineK⟩
+
+/-- `MachineScope.s1on`: with `stK true`'s configuration at its PC. -/
+theorem machineScope_s1on_witness :
+    ∃ (s : State) (acc : AccessDescriptor), MachineScope s acc ∧
+      ∃ (va : BitVec 64) (c : Cfg), cfgAt s va = some c := by
+  obtain ⟨c, acc, -, hin, -⟩ := cfg0_stK true
+  exact ⟨_, _, machineK, _, c, hin.1⟩
+
+/-- `MachineScope.mk._flat_ctor`: the fields of the same scope. -/
+theorem machineScope_flat_witness :
+    ∃ (s : State) (acc : AccessDescriptor),
+      (∀ (va : BitVec 64) (c : Cfg), cfgAt s va = some c →
+        runVal (AArch64_S1Enabled c.regime acc.acctype) s = some true) ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧
+      featureAt s.regs .FEAT_AA64EL0 = true ∧
+      (featureAt s.regs .FEAT_AA32EL1 = false ∧ featureAt s.regs .FEAT_AA32EL2 = false ∧
+        featureAt s.regs .FEAT_AA32EL3 = false) ∧
+      runVal (CurrentSecurityState ()) s = some acc.ss ∧
+      Register.SPESampleInFlight.get s.regs = false ∧
+      ((∃ (g : Bool), runVal (AArch64_GenerateDebugExceptions ()) s = some g ∧
+          (g = false ∨ _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)) ∧
+        runVal (HaltOnBreakpointOrWatchpoint ()) s = some false) :=
+  let M := machineK
+  ⟨_, _, M.s1on, M.execEL0, M.aarch64, M.aa64el0, M.noA32, M.curSS, M.noSPE, M.debugQuiet⟩
+
+private theorem va80 (i : Nat) : 0x80#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0x80 + i) := by
+  apply BitVec.eq_of_toNat_eq; simp; all_goals omega
+
+private theorem read8 : ∀ i < 8, (el0ReadByte? (stK true) (0x80#64 + BitVec.ofNat 64 i)).isSome :=
+  fun i hi => by rw [va80, (codeByte_stK true (0x80 + i) (by omega) (by omega)).1]; rfl
+
+private theorem normal8 : ∀ i < 8, NormalLeaf (stK true) (0x80#64 + BitVec.ofNat 64 i) :=
+  fun i hi => by rw [va80]; exact normalLeaf_stK true (0x80 + i) (by omega)
+
+private theorem unaligned8 : Mem.Store.isAligned 0x80#64 8 = false →
+    ∀ i < 8, UnalignedReadOk (stK true) (0x80#64 + BitVec.ofNat 64 i) :=
+  fun _ i hi => unalignedReadOk_of_normal (read8 i hi) (normal8 i hi)
+
+/-- `inScope_of_view`: the load at `stK true` over the 8 bytes at VA `0x80`. -/
+theorem inScope_of_view_witness :
+    IsaWitness.ModelIface.ModelFacts.ForArch ∧
+      ∃ (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (c : Cfg),
+        DataMemoryBacked s ∧ AccScope acc ∧ MachineScope s acc ∧ Mem.Store.DataLoadAcc acc ∧
+          cfgAt s va = some c ∧ va.toNat + n ≤ 2 ^ 55 ∧ ∃ (i : Nat), i < n := by
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp
+    (show (cfgAt (stK true) 0x80#64).isSome from by
+      have h := (codeByte_stK true 0x80 (by decide) (by decide)).2
+      unfold el0FetchPA? at h
+      cases hcf : cfgAt (stK true) (BitVec.ofNat 64 0x80) with
+      | none => simp [hcf] at h
+      | some _ => exact rfl)
+  exact ⟨inferInstance, _, _, _, 8, c, dataBacked true, accScopeK, machineK,
+    dataLoadAcc_accGPR0 _ _, hc, by decide, 0, by decide⟩
+
+/-- `readAt_of_view`: byte 0 of the code page at `stK true`, read unaligned (Normal leaf). -/
+theorem readAt_of_view_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+      ∃ (s : State) (x : BitVec 64) (al : Bool), (el0ReadByte? s x).isSome = true ∧
+        (al = false → UnalignedReadOk s x) :=
+  ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, stK true, _, false, read8 0 (by decide),
+    fun _ => unalignedReadOk_of_normal (read8 0 (by decide)) (normal8 0 (by decide))⟩
+
+/-- `readPlan_of_view`: the 8 bytes at VA `0x80` of `stK true`. -/
+theorem readPlan_of_view_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+      ∃ (s : State) (va : BitVec 64) (n : Nat),
+        (∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome = true) ∧
+        (Mem.Store.isAligned va n = false →
+          ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) :=
+  ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, stK true, 0x80#64, 8, read8, unaligned8⟩
+
+/-- `planOk_of_view`: the GPR load of the 8 bytes at VA `0x80` of `stK true`. -/
+theorem planOk_of_view_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+      ∃ (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat),
+        DataMemoryBacked s ∧ IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s ∧
+        Mem.Store.DataLoadAcc acc ∧
+        (∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome = true) ∧
+        (Mem.Store.isAligned va n = false →
+          ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) :=
+  ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, stK true, 0x80#64, accK, 8, dataBacked true,
+    readDescDisjoint_stK true, dataLoadAcc_accGPR0 _ _, read8, unaligned8⟩
+
+private theorem readPA_of_readByte {s : State} {x : BitVec 64}
+    (h : (el0ReadByte? s x).isSome = true) : ∃ pa, el0ReadPA? s x = some pa := by
+  cases hc : cfgAt s x with
+  | none => simp [el0ReadByte?, hc] at h
+  | some c =>
+    cases ho : okResult (translate c (memOf s) ⟨false, true, false, true⟩ x) with
+    | none => simp [el0ReadByte?, hc, ho] at h
+    | some p => exact ⟨p.1, by simp [el0ReadPA?, hc, ho]⟩
+
+/-- `viewPlan_outside`: VA `0x80` of `stK true` and its plan's first entry. -/
+theorem viewPlan_outside_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+      ∃ (s : State) (va : BitVec 64) (n : Nat),
+        IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s ∧
+        (∀ i < n, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome = true) ∧
+        (Mem.Store.isAligned va n = false →
+          ∀ i < n, UnalignedReadOk s (va + BitVec.ofNat 64 i)) ∧
+        ∃ (x : BitVec 64) (pa : Nat), el0ReadPA? s x = some pa ∧
+          ∃ (q : Nat × Option LeafUpdate), q ∈ viewPlan s va n := by
+  obtain ⟨pa, hpa⟩ := readPA_of_readByte (read8 0 (by decide))
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, stK true, 0x80#64, 8, readDescDisjoint_stK true,
+    read8, unaligned8, _, pa, hpa, _,
+    List.mem_map.mpr ⟨0, List.mem_range.mpr (by decide), rfl⟩⟩
+
+/-- `readReady_of_view`: its class hypotheses (all closed). -/
+theorem readReady_of_view_witness : ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts :=
+  ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance⟩
+
+set_option maxRecDepth 20000 in
+/-- `readReady_congr`: the GPR load of the 8 bytes at VA `0x80` is `ReadReady` at `stK true`
+(`readReady_of_view`), and `stK true` agrees with itself. -/
+theorem readReady_congr_witness :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+      IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
+      ∃ (s t : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (pair : Bool),
+        t.regs = s.regs ∧ t.mem = s.mem ∧ Leak.ReadReady s va acc n pair := by
+  have R := readReady_of_view (stK true) 0x80#64 accK 8 false (dataBacked true) ⟨rfl, rfl, rfl⟩
+    (readDescDisjoint_stK true) (dataLoadAcc_accGPR0 _ _) accScopeK machineK read8 unaligned8
+    (by decide) (by decide) (by intro h; simp [Mem.accGPR0, Mem.accGPR] at h) (by decide)
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, _, _, _,
+    _, _, rfl, rfl, R⟩
+
+end K
+
+/-! ## `CodeFetchView` at `stK true`: the code word at PC `0x80` and S4's fetch of it -/
+
+section Code
+open IsaWitness.Release.Export.LtbCt0Witness
+set_option maxRecDepth 20000
+open IsaWitness.Std.UserView.Abi (View Image CodeAt addr)
+
+private theorem codeK : CodeAtPC (stK true) (stK true).regs._PC (LtbWitness.pageByte 0x80)
+    (LtbWitness.pageByte 0x81) (LtbWitness.pageByte 0x82) (LtbWitness.pageByte 0x83) := by
+  have h0 := codeByte_stK true 0x80 (by decide) (by decide)
+  have h1 := codeByte_stK true 0x81 (by decide) (by decide)
+  have h2 := codeByte_stK true 0x82 (by decide) (by decide)
+  have h3 := codeByte_stK true 0x83 (by decide) (by decide)
+  rw [regs_stK, pc]
+  exact ⟨h0.1, h1.1, h2.1, h3.1, h0.2, h1.2, h2.2, h3.2⟩
+
+private theorem scopeK : IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF (stK true) := by
+  have hr := fetchReady_stK true (fun _ => True) (fun _ _ => trivial)
+  obtain ⟨c, acc, hacc, hin, -⟩ := cfg0_stK true
+  exact ⟨hr.el0, hr.a64, hr.legal, hr.aligned, hr.ssOff, acc, c, hacc, hin⟩
+
+private theorem fetchK : ∃ (w' : BitVec 32) (sF : State),
+    (__FetchInstr (stK true).regs._PC : SailM (__InstrEnc × BitVec 32)) (stK true) =
+      .ok (.__A64, w') sF :=
+  let ⟨t, ht⟩ := IsaWitness.ModelIface.Arch.S3Fetch.Facts.s4_fetchInstr_mapped
+    (self := IsaWitness.Release.Export.SveV1Closed.arch_S3Fetch) (stK true) scopeK _
+    (fetchWord_of_code codeK)
+  ⟨_, t, ht⟩
+
+/-- The CT0 code word as an ELF image at load base 0: entry `0x80`, four bytes. -/
+def imgK : Image :=
+  ⟨0x80, 4, [LtbWitness.pageByte 0x80, LtbWitness.pageByte 0x81, LtbWitness.pageByte 0x82,
+    LtbWitness.pageByte 0x83]⟩
+
+private theorem addrK (k : Nat) (hk : k < 4) :
+    addr (imgK.start 0#64) k = BitVec.ofNat 64 (0x80 + k) := by
+  simp only [Image.start, addr, imgK]
+  apply BitVec.eq_of_toNat_eq; simp; all_goals omega
+
+private theorem codeAtK :
+    CodeAt (IsaWitness.Release.Export.SvebAbiView.abiView (stK true)) 0#64 imgK := by
+  refine ⟨rfl, fun k hk => ?_⟩
+  have hk4 : k < 4 := hk
+  rw [addrK k hk4]
+  have hb := codeByte_stK true (0x80 + k) (by omega) (by omega)
+  refine ⟨?_, hb.2⟩
+  show el0ReadByte? (stK true) _ = _
+  rw [hb.1]
+  match k, hk4 with
+  | 0, _ => rfl
+  | 1, _ => rfl
+  | 2, _ => rfl
+  | 3, _ => rfl
+
+/-- `fetchByte_of_read`: the first code byte of `stK true`. -/
+theorem fetchByte_of_read_witness :
+    ∃ (s : State) (x : BitVec 64) (b : BitVec 8), el0ReadByte? s x = some b ∧
+      (el0FetchPA? s x).isSome = true :=
+  let h := codeByte_stK true 0x80 (by decide) (by decide)
+  ⟨_, _, _, h.1, h.2⟩
+
+/-- `fetchWord_of_code`: the code word at `stK true`'s PC. -/
+theorem fetchWord_of_code_witness :
+    ∃ (s : State) (pc : BitVec 64) (b0 b1 b2 b3 : BitVec 8), CodeAtPC s pc b0 b1 b2 b3 :=
+  ⟨_, _, _, _, _, _, codeK⟩
+
+/-- `codeAtPC_of_codeAt`: the EL0 view of `stK true` with the CT0 image at load base 0. -/
+theorem codeAtPC_of_codeAt_witness :
+    ∃ (s : State) (v : View), (∀ va, v.mem va = el0ReadByte? s va) ∧
+      (∀ va, v.exec va = (el0FetchPA? s va).isSome) ∧
+      ∃ (base : BitVec 64) (img : Image), CodeAt v base img ∧
+        ∃ (k : Nat), k + 3 < img.code.length :=
+  ⟨stK true, _, fun _ => rfl, fun _ => rfl, _, _, codeAtK, 0, by decide⟩
+
+/-- `hfw_of_code`: S4's mapped fetch of the code word at `stK true`. -/
+theorem hfw_of_code_witness :
+    IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+      ∃ (s : State) (b0 b1 b2 b3 : BitVec 8), IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF s ∧
+        CodeAtPC s s.regs._PC b0 b1 b2 b3 ∧
+        ∃ (w' : BitVec 32) (sF : State),
+          (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, w') sF :=
+  ⟨IsaWitness.Release.Export.SveV1Closed.arch_S3Fetch, _, _, _, _, _, scopeK, codeK, fetchK⟩
+
+/-- `hfw_of_codeAt`: the same fetch, with the code word given by the view's image. -/
+theorem hfw_of_codeAt_witness :
+    IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+      ∃ (s : State) (v : View), (∀ va, v.mem va = el0ReadByte? s va) ∧
+        (∀ va, v.exec va = (el0FetchPA? s va).isSome) ∧
+        IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF s ∧
+        ∃ (base : BitVec 64) (img : Image), CodeAt v base img ∧
+          ∃ (k : Nat), k + 3 < img.code.length ∧ s.regs._PC = addr (img.start base) k ∧
+            ∃ (w' : BitVec 32) (sF : State),
+              (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
+                .ok (.__A64, w') sF := by
+  have hpc : (stK true).regs._PC = addr (imgK.start 0#64) 0 := by
+    rw [addrK 0 (by decide), regs_stK, pc]
+  exact ⟨IsaWitness.Release.Export.SveV1Closed.arch_S3Fetch, stK true, _, fun _ => rfl,
+    fun _ => rfl, scopeK, _, _, codeAtK, 0, by decide, hpc, fetchK⟩
+
+end Code
+
+/-! ## `CycleKeepsUser`: the cycle rows, at the W11 start (`S3HypFullGBundles.w11Bundle`) -/
+
+section Cycle
+open IsaWitness.Release.Export.S3HypFullGBundles
+
+local instance : IsaWitness.Cycle.Proof.S3V2Top.Leaves :=
+  IsaWitness.Release.s3V2Leaves_of_remaining
+
+/-- The closed S3 V2 top facts at the full inventory. -/
+theorem s3V2Facts_full :
+    IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
+  IsaWitness.Release.s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
+
+/-- `cycleKeeps_gen`: its class hypotheses at the full inventory (all closed) and S4's
+`s4_fetchInstr`. -/
+theorem cycleKeeps_gen_witness :
+    IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+      IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+      IsaWitness.ModelIface.Step.S3SyncEnd.Facts ∧
+      ∃ (canon : InventoryWitnesses), IsaWitness.Cycle.Proof.S3V2Top.Facts canon ∧
+        IsaWitness.Cycle.Proof.S3V2Top.Leaves ∧
+        ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts ∧
+          IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+          IsaWitness.ModelIface.Step.S3ExecSet.Facts ∧
+          IsaWitness.ModelIface.Step.S3ExecChain.Facts ∧
+          IsaWitness.ModelIface.Step.S3MemHelpers.Facts ∧ IsaWitness.ModelIface.Step.StepFacts ∧
+          IsaWitness.Std.Cycle.s4_fetchInstr_stmt :=
+  ⟨inferInstance, inferInstance, inferInstance, _, s3V2Facts_full, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    IsaWitness.Release.Export.SveV1Closed.arch_S3Fetch, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    IsaWitness.Export.S4.s4_fetchInstr⟩
+
+/-- `mid_facts`: for every real carrier, the W11 start's S3 bundle (`Start` of `w11Bundle`) and
+its user cycle (`InstrCycle` at `seeReset W11.st`), at the full inventory. -/
+theorem mid_facts_witness :
+    ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+      IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+      IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+      IsaWitness.ModelIface.Step.S3SyncEnd.Facts ∧
+      ∃ (canon : InventoryWitnesses), IsaWitness.Cycle.Proof.S3V2Top.Facts canon ∧
+        IsaWitness.Cycle.Proof.S3V2Top.Leaves ∧
+        ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts ∧
+          IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts ∧
+          IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
+          ∃ (inv : InventoryWitnesses) (s : State) (c : Cfg) (acc : AccessDescriptor),
+            IsaWitness.Std.Cycle.Proof.S3HypFullG canon inv s c acc ∧
+            IsaWitness.Std.Cycle.Proof.CfgScope s ∧
+            IsaWitness.Std.Cycle.Proof.WitnessedRetry inv s c acc ∧
+            IsaWitness.Std.Cycle.Proof.S3RunScope real
+              (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S) inv s ∧
+            ∃ (t : State), (__TopLevel (real := real) () : SailM Unit) s = .ok () t ∧
+              CycleOutcome real inv s t ∧ ∀ cls, ¬ CycleExc real inv s t cls := by
+  intro real _ _
+  obtain ⟨c, acc, sF, t, sF', sX, drawn, B, -, hcyc, -, -⟩ := w11Bundle real
+  obtain ⟨run, out, noExc, -⟩ := hcyc
+  exact ⟨inferInstance, inferInstance, inferInstance, _, s3V2Facts_full, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _,
+    _, c, acc, B.H, B.hcs, B.hWR, B.hRS, t, run, out, noExc⟩
+
+end Cycle
 
 end IsaWitness.Release.Export.D2049.CardP1Rrv
