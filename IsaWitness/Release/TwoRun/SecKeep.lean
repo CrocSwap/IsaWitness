@@ -52,8 +52,6 @@ private theorem okResult_eq_some_alts {r : Translate.Result} {pa : Nat}
 /-- Along two `TakenInv` hops keeping `cfgAt`, any `okResult` PA at the end equals any
 `okResult` PA at the start. -/
 theorem okResult_pa_eq_of_taken2
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
     {s1 s2 s3 : State} {va : BitVec 64} {c : Translate.Cfg} {acc : Translate.Access}
     {pa1 pa3 : Nat} {u1 u3 : Option Translate.LeafUpdate}
     (t1 : Cycle.TakenInv s1 s2) (t2 : Cycle.TakenInv s2 s3)
@@ -63,6 +61,7 @@ theorem okResult_pa_eq_of_taken2
     (hok3 : Translate.okResult (Translate.translate c (Translate.memOf s3) acc va) =
       some (pa3, u3)) :
     pa3 = pa1 := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   obtain ⟨attrs3, nG3, gp3, halts3⟩ := okResult_eq_some_alts hok3
   have hm3 : { outcome := .ok pa3 attrs3 nG3 gp3, update := u3 } ∈
       (Translate.translate c (Translate.memOf s3) acc va).alts := by
@@ -82,9 +81,6 @@ theorem okResult_pa_eq_of_taken2
 /-- An EL0-readable address at `s` keeps its exact read translation PA across two `TakenInv` hops
 from `seeReset s` to `seeReset t` keeping `cfgAt`. -/
 theorem el0ReadPA_eq_of_taken2
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-    [IsaWitness.ModelIface.Step.StepFacts]
     {s sX t : State} {va : BitVec 64} {c : Translate.Cfg}
     {pa' : Nat} {u' : Option Translate.LeafUpdate}
     (t1 : Cycle.TakenInv (seeReset s) sX)
@@ -99,6 +95,7 @@ theorem el0ReadPA_eq_of_taken2
       Translate.okResult (Translate.translate c (Translate.memOf s)
         { fetch := false, read := true, write := false, aligned := true } va) =
         some (pa', u_s) := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have hc_t0 : Translate.cfgAt (seeReset t) va = some c := by
     rwa [cfgAt_seeReset]
   have hc_s0 : Translate.cfgAt (seeReset s) va = some c := (c2 va).symm.trans hc_t0
@@ -118,9 +115,6 @@ theorem el0ReadPA_eq_of_taken2
 /-- An EL0-fetchable address at `seeReset s` keeps its exact fetch translation PA across two
 `TakenInv` hops from `seeReset s` to `seeReset t` keeping `cfgAt`. -/
 theorem el0FetchPA_eq_of_taken2
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-    [IsaWitness.ModelIface.Step.StepFacts]
     {s sX t : State} {va : BitVec 64} {c : Translate.Cfg}
     {pa' : Nat} {u' : Option Translate.LeafUpdate}
     (t1 : Cycle.TakenInv (seeReset s) sX)
@@ -135,6 +129,7 @@ theorem el0FetchPA_eq_of_taken2
       Translate.okResult (Translate.translate c (Translate.memOf s)
         { fetch := true, read := false, write := false, aligned := true } va) =
         some (pa', u_s) := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have hc_t0 : Translate.cfgAt (seeReset t) va = some c := by
     rwa [cfgAt_seeReset]
   have hc_s0 : Translate.cfgAt (seeReset s) va = some c := (c2 va).symm.trans hc_t0
@@ -152,9 +147,6 @@ theorem el0FetchPA_eq_of_taken2
 /-- `NormalLeaf` is preserved from `s` to `t` across two `TakenInv` hops from `seeReset s` to
 `seeReset t` keeping `cfgAt`. -/
 theorem normalLeaf_of_taken2
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-    [IsaWitness.ModelIface.Step.StepFacts]
     {s sX t : State} {va : BitVec 64}
     (t1 : Cycle.TakenInv (seeReset s) sX)
     (c1 : ∀ x, Translate.cfgAt sX x = Translate.cfgAt (seeReset s) x)
@@ -162,6 +154,7 @@ theorem normalLeaf_of_taken2
     (c2 : ∀ x, Translate.cfgAt (seeReset t) x = Translate.cfgAt (seeReset s) x)
     (hn : IsaWitness.Release.Export.ReadReadyView.NormalLeaf s va) :
     IsaWitness.Release.Export.ReadReadyView.NormalLeaf t va := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have c2' : ∀ x, Translate.cfgAt (seeReset t) x = Translate.cfgAt sX x :=
     fun x => (c2 x).trans (c1 x).symm
   have hn0 : IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset s) va := by
@@ -177,10 +170,11 @@ theorem normalLeaf_of_taken2
   exact hn_t0 c hc' level a d tp hlf
 
 /-- Drop `seeReset` on `(el0ReadByte? (seeReset t) va).isSome`. -/
-theorem el0ReadByte?_of_seeReset [IsaWitness.ModelIface.Step.StepFacts]
+theorem el0ReadByte?_of_seeReset
     {t : State} {va : BitVec 64}
     (h : (Translate.el0ReadByte? (seeReset t) va).isSome) :
     (Translate.el0ReadByte? t va).isSome := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   unfold Translate.el0ReadByte? at h ⊢
   rwa [cfgAt_seeReset] at h
 
@@ -237,11 +231,6 @@ private theorem inScope_fetchInstrRegs_none [IsaWitness.ModelIface.Step.StepFact
 given `S3HypFullG` at `seeReset t`, `rebuildLocs` agreement, feature/regime preservation, PC
 alignment, fetchability at `t._PC`, and publicity of the fetched PA bytes. -/
 theorem fetchReady_of_s3Hyp_taken2
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-    [hSF : IsaWitness.ModelIface.Arch.S3Fetch.Facts]
-    [IsaWitness.ModelIface.Step.StepFacts]
     {canon inv : InventoryWitnesses} {pubMem : Nat → Prop}
     {s sX t : State} {c20 : Translate.Cfg} {acc20 : AccessDescriptor}
     (hFR : FetchReady pubMem s)
@@ -261,6 +250,7 @@ theorem fetchReady_of_s3Hyp_taken2
         fetchAccess t.regs._PC) = some (pa, u) →
       ∀ i < 4, pubMem (pa + i)) :
     FetchReady pubMem t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have htlb : Register.__tlb_enabled.get t.regs = false := by
     have h := congrArg (fun q : Regs => Register.__tlb_enabled.get q)
       (hAg (.bBool .__tlb_enabled) (tc_sub (.bBool .__tlb_enabled) (by decide +kernel)))
@@ -315,7 +305,7 @@ theorem fetchReady_of_s3Hyp_taken2
         have := H2.hacc
         rwa [ifetchAcc_seeReset] at this
       have hacc_eq : Translate.accessOf acc20 true = fetchAccess :=
-        hSF.ifetchAcc_access H2.hacc
+        IsaWitness.ModelIface.Arch.S3Fetch.Facts.ifetchAcc_access H2.hacc
       have hty : acc20.acctype = .AccessType_IFETCH := by
         have h := congrArg Translate.Access.fetch hacc_eq
         simp only [Translate.accessOf, fetchAccess] at h
