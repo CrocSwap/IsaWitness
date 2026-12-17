@@ -97,6 +97,7 @@ structure LoadTableInv (r₀ : Regs) (pubMem : Nat → Prop) (s : State) : Prop 
 RAM and translation faults, Reviewer-2 WS3 MED-1a): `isAligned va n = true`, `InScope`, and any
 normal-return alternative targets backed non-MMIO RAM. Translation-fault alternatives are allowed
 unconditionally. -/
+-- DEPRECATED (vacuous: unconstrained `r`); use `AlignedInScopeAtP` in `TwoRunLoadDischargedP`.
 def AlignedInScopeAt (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
   isAligned va n = true ∧
   ∀ (D : AccessDescriptor) (r : Regs),
