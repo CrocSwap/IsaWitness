@@ -1,5 +1,30 @@
 # D2049 witness registry (Doug D2189): claim_key<TAB>witness_const<TAB>kind<TAB>note
 # kind: joint | cited | open (open rows require D<digits> ruling id and boss/launch-1 author)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.mem	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.off	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.user	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.btt	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.edesrZero	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetFrame.emulatorOff	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_featureAt	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_implParams	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_census	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_profInv	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_quietPend	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_brbeOffR	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_pstate	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_viewKeep	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bank64	IsaWitness.Release.Export.CT0RetCard.retFrame_bank64_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bank32	IsaWitness.Release.Export.CT0RetCard.retFrame_bank32_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bank128	IsaWitness.Release.Export.CT0RetCard.retFrame_bank128_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bankVB32	IsaWitness.Release.Export.CT0RetCard.retFrame_bankVB32_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bankIntId	IsaWitness.Release.Export.CT0RetCard.retFrame_bankIntId_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bankSignal	IsaWitness.Release.Export.CT0RetCard.retFrame_bankSignal_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool	IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetStepInv.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInv_of_parts_witness	joint	D2122 (B) CT0RetCard: I := RetBase (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retWord_spairP	IsaWitness.Release.Export.CT0RetCard.retWord_spairP_witness	joint	D2122 (B) CT0RetCard: real-independent (RetBase, cyclePubP, retX) (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetStepInvF.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInvF_of_parts_witness	joint	D2049 (2) (b) CT0RetCard: I := RetBase ∧ FEAT_BRBE = false (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retWord_spairPF	IsaWitness.Release.Export.CT0RetCard.retWord_spairPF_witness	joint	D2049 (2) (b) CT0RetCard: real-independent (RetBase ∧ FEAT_BRBE = false, cyclePubP, retX) (irqwitness)
 IsaWitness.Release.Export.SvebM1b.normAddr_id	IsaWitness.Release.Export.D2049.SvebKit.w_normAddr_id	joint	sve-b batch 1
 IsaWitness.Release.Export.SvebM1b.rd64_of	IsaWitness.Release.Export.D2049.SvebKit.w_rd64_of	joint	sve-b batch 1
 IsaWitness.Release.Export.SvebM1b.idx_of	IsaWitness.Release.Export.D2049.SvebKit.w_idx_of	joint	sve-b batch 1
@@ -62,3 +87,6 @@ IsaWitness.Release.Export.IscSealWitnessV2.readByte	IsaWitness.Release.Export.D2
 IsaWitness.Release.Export.IscSealWitnessV2.normalLeaf	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b Step B v2 seal witness
 IsaWitness.Release.Export.IscSealWitnessV2.layout	IsaWitness.Release.Export.D2049.SvebKitV2.w_layout	joint	sve-b Step B v2 seal witness
 IsaWitness.Release.Export.IscSealWitnessV2.readsBacked	IsaWitness.Release.Export.D2049.SvebKitV2.w_readsBacked	joint	sve-b Step B v2 seal witness
+IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
+IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3

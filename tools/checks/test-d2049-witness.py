@@ -199,7 +199,7 @@ SINGLE_CLAIMS = {
 
 def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
                 baseline_text: str = "", cited_mods: str = "", max_hb: str = "",
-                check_all_rows: bool = False):
+                check_all_rows: bool = False, check_keys: str = ""):
     reg = tmp / "reg.tsv"
     reg.write_text(reg_text)
     env = os.environ.copy()
@@ -217,6 +217,8 @@ def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
         cmd += ["--max-heartbeats", max_hb]
     if check_all_rows:
         cmd += ["--check-all-rows"]
+    if check_keys:
+        cmd += ["--check-keys", check_keys]
     cmd += mods
     return subprocess.run(cmd, env=env, capture_output=True, text=True)
 
@@ -393,6 +395,32 @@ def main():
             else:
                 failed += 1
                 print("    OUTPUT:", out.strip())
+
+        # burn-5 MED: removing allowlisted class causes previously forall-witnessed row to FAIL under --check-all-rows
+        res = run_checker(tmp, ["M_realGen"],
+                          "StandIn.ruleRealGen\tStandIn.wit_realGenOk\tjoint\treal-indep\n",
+                          allowlist="", check_all_rows=True)
+        out = res.stdout + res.stderr
+        ok = (res.returncode != 0) and ("StandIn.ruleRealGen" in out) and ("FAIL\t" in out)
+        print(f"  [{'PASS' if ok else 'FAIL'}] {'pAllowlistShrink':22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+            print("    OUTPUT:", out.strip())
+
+        # boss: registry row naming unknown/nonexistent claim constant must FAIL at its own land (--check-keys)
+        res = run_checker(tmp, ["M_realGen"],
+                          "StandIn.nonexistent_claim_xyz\tStandIn.wit_realGenOk\tjoint\tdangling\n",
+                          check_keys="StandIn.nonexistent_claim_xyz")
+        out = res.stdout + res.stderr
+        ok = (res.returncode != 0) and ("StandIn.nonexistent_claim_xyz" in out) and ("claim constant not found" in out)
+        print(f"  [{'PASS' if ok else 'FAIL'}] {'pUnknownClaimAtLand':22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+            print("    OUTPUT:", out.strip())
 
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)
