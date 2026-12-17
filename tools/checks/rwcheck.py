@@ -82,7 +82,8 @@ from pathlib import Path
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/main"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
-THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1500.0, 20, 100
+THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1500.0, 300.0, 20, 100
+WITNESS_PREFIXES = ("IsaWitness.Release.Export.D2049.", "IsaWitness.Release.Export.Syn")
 # D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
 # measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
 # free core as soon as it starts, so every module's core is known: a time measured on an A725 core counts as is; any
@@ -1967,20 +1968,137 @@ def fifo_schedule(mods, deps, cost):
     return makespan
 
 
-def budget_checks(tree, times, v, c5_times=None):
+def witness_exclusion(tree, shipped, roots, v, reg_text=None, bas_text=None, cov_text=None):
+    """D2355 (Doug, rule 4): identify witness-only leaf modules excluded from C5 and enforce that no
+    non-excluded shipped module imports one (nor uses a path/symlink trick under a witness prefix).
+    Any offending witness module fails the land AND counts in C5."""
+    def _tree_text(rel):
+        if rel in tree.files and rel not in tree.links:
+            return show(tree.repo, tree.ref, rel)
+        return ""
+
+    if reg_text is None:
+        reg_text = _tree_text("tools/d2049-witnesses.tsv")
+    if bas_text is None:
+        bas_text = _tree_text("tools/d2049-baseline.tsv")
+    if cov_text is None:
+        cov_text = _tree_text("tools/d2049-coverage.tsv")
+
+    claim_mods, wit_reg_mods = set(), set()
+    for ln in reg_text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        c = s.split("\t")
+        if len(c) >= 2:
+            m0 = _owning_module(tree, c[0])
+            m1 = _owning_module(tree, c[1])
+            if m0:
+                claim_mods.add(m0)
+            if m1:
+                wit_reg_mods.add(m1)
+    for ln in bas_text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        c = s.split("\t")
+        if len(c) >= 2 and c[1].strip() in tree.modules:
+            claim_mods.add(c[1].strip())
+    for ln in cov_text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        c = s.split("\t")
+        if len(c) >= 2:
+            m1 = _owning_module(tree, c[1])
+            if m1:
+                wit_reg_mods.add(m1)
+
+    # Path-trick check (D2355): symlinks under witness-only directories/prefixes are forbidden.
+    for lp in sorted(tree.links):
+        if lp.startswith(("IsaWitness/Release/Export/D2049/", "IsaWitness/Release/Export/Syn")):
+            v["C5w witness-leaf"].append(f"{lp}: symlink under witness-only path is forbidden (D2355)")
+
+    importers = {m: set() for m in shipped}
+    for m in shipped:
+        for d, _ in tree.imports[m]:
+            if d in shipped:
+                importers[d].add(m)
+
+    tainted = set()
+    named_wit = set()
+    for m in sorted(shipped):
+        if not m.startswith(WITNESS_PREFIXES):
+            continue
+        path = tree.modules[m][0]
+        canonical = m.replace(".", "/") + ".lean"
+        if path != canonical or path in tree.links:
+            v["C5w witness-leaf"].append(f"{m}: non-canonical path {path} under witness-only prefix (D2355)")
+            tainted.add(m)
+            continue
+        if m == SHIPPED_ROOT or m in claim_mods:
+            v["C5w witness-leaf"].append(f"{m}: claimed/non-witness export under witness-only prefix (D2355)")
+            tainted.add(m)
+            continue
+        named_wit.add(m)
+
+    # Pure witness-only leaves registered in d2049-witnesses/coverage (outside D2049.*/Syn*)
+    # plus helper modules in shipped whose ONLY importers are witness-only modules.
+    wit_set = set(named_wit)
+    for m in shipped - wit_set - tainted:
+        if m in wit_reg_mods and m not in claim_mods and not importers[m]:
+            wit_set.add(m)
+    changed = True
+    while changed:
+        changed = False
+        for m in shipped - wit_set - tainted:
+            if m in roots or m in claim_mods:
+                continue
+            imps = importers[m]
+            if imps and imps.issubset(wit_set):
+                wit_set.add(m)
+                changed = True
+
+    # Leaf invariant (D2355): no non-excluded shipped module may import an excluded witness module.
+    for m in sorted(shipped - wit_set):
+        for d, _ in tree.imports[m]:
+            if d in wit_set:
+                v["C5w witness-leaf"].append(
+                    f"{m} imports witness-only module {d} (excluded modules must be leaves w.r.t. the shipped cone, D2355)")
+                tainted.add(d)
+
+    # Transitive closure: if a tainted witness module stays in C5, any witness module it imports
+    # is now imported by a C5 module and therefore also counts in C5.
+    stack = list(tainted)
+    while stack:
+        cur = stack.pop()
+        for d, _ in tree.imports.get(cur, ()):
+            if d in wit_set and d not in tainted:
+                tainted.add(d)
+                stack.append(d)
+
+    return wit_set - tainted
+
+
+def budget_checks(tree, times, v, c5_times=None, reg_text=None, bas_text=None, cov_text=None):
     """C4 on every built module (code and vendored model). C5 (D814) on our code only: the vendored Sail model is a
     prebuilt dependency, so the schedule starts with its oleans built (its modules cost 0); the simulated schedule
     is scaled by COLD_CAL to predict real wall seconds. D870 (Doug): C5 schedules only the shipped cone (Release.Signed
-    and every *.Export.* module, with their imports); C4 still covers every module."""
+    and every *.Export.* module, with their imports); C4 still covers every module. D2355/D2356 (Doug): C5 excludes
+    witness-only leaf modules (Release.Export.D2049.*, Release.Export.Syn*, and pure witness-only leaves/helpers),
+    which are capped separately at WITNESS_COLD_MAX_S (300 s, C5w) with the same scaling/calibration."""
     allmods = sorted(tree.modules)
     missing = [m for m in allmods if m not in times]
     v["C4 module-time"] += [f"{m}: no recorded build time for its current build key" for m in missing]
     v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in allmods if times.get(m, 0) > MODULE_MAX_S]
-    shipped, _ = shipped_cone(tree)
-    mods = sorted(shipped) if SHIPPED_ROOT in tree.modules else allmods
+    shipped, roots = shipped_cone(tree)
+    shipped_all = set(shipped) if SHIPPED_ROOT in tree.modules else set(allmods)
+    excluded = witness_exclusion(tree, shipped_all, roots, v, reg_text=reg_text, bas_text=bas_text, cov_text=cov_text)
+    mods = sorted(shipped_all - excluded)
     t5 = times if c5_times is None else c5_times
-    unshipped = sum(t5.get(m, 0.0) for m in allmods if m not in shipped and tree.kind(m) != "vendored-model")
-    deps = {m: [d for d, _ in tree.imports[m] if d in tree.modules] for m in mods}
+    unshipped = sum(t5.get(m, 0.0) for m in allmods if m not in shipped_all and tree.kind(m) != "vendored-model")
+    mod_set = set(mods)
+    deps = {m: [d for d, _ in tree.imports[m] if d in mod_set] for m in mods}
     cost = {m: t5.get(m, 0.0) for m in mods}
     model = {m for m in mods if tree.kind(m) == "vendored-model"}
     cost5 = {m: 0.0 if m in model else cost[m] for m in mods}
@@ -1994,6 +2112,20 @@ def budget_checks(tree, times, v, c5_times=None):
                         (f"calibrated schedule on {FAST_CORES} X925 + {SLOW_CORES} A725 cores", makespan)):
         if value > COLD_MAX_S:
             v["C5 cold-budget"].append(f"{name} {value:.0f} s > {COLD_MAX_S:.0f} s")
+    # C5w (D2356): separate cold-build cap on the witness-only cone excluded from C5.
+    wmods = sorted(excluded)
+    wdeps = {m: [d for d, _ in tree.imports[m] if d in excluded] for m in wmods}
+    wcost = {m: t5.get(m, 0.0) for m in wmods}
+    wfinish = longest_paths(wmods, wdeps, wcost)
+    wcrit = max(wfinish.values(), default=0.0)
+    wtotal = sum(wcost.values())
+    wsim = fifo_schedule(wmods, wdeps, wcost)
+    wmakespan = wsim * COLD_CAL
+    for name, value in (("witness critical path (A725)", wcrit),
+                        (f"witness total / {capacity:g} A725-equivalent cores", wtotal / capacity),
+                        (f"witness calibrated schedule on {FAST_CORES} X925 + {SLOW_CORES} A725 cores", wmakespan)):
+        if value > WITNESS_COLD_MAX_S:
+            v["C5w witness-cold-budget"].append(f"{name} {value:.0f} s > {WITNESS_COLD_MAX_S:.0f} s")
     end = max(finish, key=finish.get) if finish else None
     chain = []
     while end:
@@ -2003,15 +2135,17 @@ def budget_checks(tree, times, v, c5_times=None):
     return {"modules with a time": len(allmods) - len(missing),
             "modules over 60 s": sum(1 for x in every if x > MODULE_MAX_S),
             "slowest module": f"{max(every, default=0):.1f} s",
-            "C5 scope (D870)": f"{len(mods)} of {len(allmods)} modules shipped (Release.Signed + *.Export.* cones); "
-                               f"{unshipped:.0f} A725 core-s of our code outside it",
+            "C5 scope (D870/D2355)": f"{len(mods)} of {len(allmods)} modules shipped (excl. {len(wmods)} witness-only leaf mod(s)); "
+                                     f"{unshipped:.0f} A725 core-s of our code outside shipped",
             "total build time": f"{total:.0f} A725 core-s shipped (vendored model, prebuilt for C5: {model_total:.0f} more)",
             f"total / {capacity:g} A725-equivalent cores": f"{total / capacity:.0f} s",
             "critical path": f"{critical:.0f} A725-s over {len(chain)} modules",
             "simulated cold build": f"{makespan:.0f} s (schedule {sim:.0f} s x calibration {COLD_CAL:.4f}, D814)",
+            "C5w witness cone (D2355/D2356)": f"{len(wmods)} mod(s), {wtotal:.0f} A725 core-s, crit {wcrit:.0f} s, "
+                                              f"simulated cold {wmakespan:.0f} s / {WITNESS_COLD_MAX_S:.0f} s "
+                                              f"(schedule {wsim:.0f} s x {COLD_CAL:.4f})",
             "upper bound (any greedy schedule)": f"{(total / capacity + critical) * COLD_CAL:.0f} s",
             "critical path head": " <- ".join(chain[:4])}
-
 
 def report(v, facts, t0, what):
     bad = {k: x for k, x in v.items() if x}

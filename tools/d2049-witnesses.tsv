@@ -496,5 +496,6 @@ IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.D2049.SvebKit26.w_regArm	joint	C17 sve-b batch 26 D2189 P1 (W11 ADD register arm)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_irq	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_interrupt_hcr	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
+IsaWitness.Release.Export.LineCert.nextWordFacts_at	IsaWitness.Release.Export.D2049.NextAtW.w_nextWordFacts_at	joint	pipeline LineCert.NextAt nextWordFacts_at at LineCertS3's registered instance (concurrency Ph3 C)	synthesized
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_obsKeep	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_obsKeep_witness	joint	C17 irqwitness: s = stK true, t = tB (InGuardedPage flipped, tB_ne), LDP card word, wordCore wW
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_fetchObs	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_fetchObs_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80 (fetchInstrRegs + walk AF update), wordCore wW
