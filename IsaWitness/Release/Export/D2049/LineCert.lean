@@ -28,23 +28,41 @@ theorem run1 : RunG stepPC 1 (at' default 0) (at' (at' default 0) 4) :=
 theorem run2 : RunG stepPC 2 (at' default 0) (at' (at' (at' default 0) 4) 8) :=
   .succ (step_at (at' default 0)) (.succ (step_at (at' (at' default 0) 4)) (.zero _))
 
+/-- The toy line's invariant: at index `k` the PC is `4k` (reviewer-2 MED: no literal `True`). -/
+def invL : Nat → State → Prop := fun k s => s.regs._PC = BitVec.ofNat 64 (4 * k)
+
+/-- The toy line's exit: the PC is the return address `8`. -/
+def finL : State → Prop := fun t => t.regs._PC = 8
+
+/-- The toy line's oracle: the PC is 4-aligned. -/
+def qL : State → Prop := fun s => s.regs._PC.toNat % 4 = 0
+
+theorem invL_nonconst : invL 0 (at' default 0) ∧ ¬ invL 0 (at' default 4) :=
+  ⟨rfl, fun h => (by decide : (4 : BitVec 64) ≠ BitVec.ofNat 64 (4 * 0)) h⟩
+
+theorem qL_nonconst : qL (at' default 0) ∧ ¬ qL (at' default 2) :=
+  ⟨rfl, fun h => (by decide : ¬ ((2 : BitVec 64).toNat % 4 = 0)) h⟩
+
 private theorem body2 : ∀ (k : Nat) (s t : State), k + 1 < 2 →
-    s.regs._PC = 0 + BitVec.ofNat 64 (4 * k) → (fun (_ : Nat) (_ : State) => True) k s →
-    stepPC s t → t.regs._PC = 0 + BitVec.ofNat 64 (4 * (k + 1)) ∧
-      (fun (_ : Nat) (_ : State) => True) (k + 1) t := by
+    s.regs._PC = 0 + BitVec.ofNat 64 (4 * k) → invL k s →
+    stepPC s t → t.regs._PC = 0 + BitVec.ofNat 64 (4 * (k + 1)) ∧ invL (k + 1) t := by
   intro k s t hk hpc _ hst
   obtain rfl : k = 0 := by omega
-  refine ⟨?_, trivial⟩
-  rw [hst, hpc]
-  decide
+  have h : t.regs._PC = 0 + BitVec.ofNat 64 (4 * (0 + 1)) := by rw [hst, hpc]; decide
+  exact ⟨h, by show t.regs._PC = _; rw [h]; decide⟩
 
 private theorem last2 : ∀ (s t : State), s.regs._PC = 0 + BitVec.ofNat 64 (4 * (2 - 1)) →
-    (fun (_ : Nat) (_ : State) => True) (2 - 1) s → stepPC s t →
-    t.regs._PC = 8 ∧ (fun (_ : State) => True) t := by
+    invL (2 - 1) s → stepPC s t → t.regs._PC = 8 ∧ finL t := by
   intro s t hpc _ hst
-  refine ⟨?_, trivial⟩
+  have h : t.regs._PC = 8 := by rw [hst, hpc]; decide
+  exact ⟨h, h⟩
+
+private theorem qpres : ∀ (k : Nat) (u t : State), k < 2 →
+    u.regs._PC = 0 + BitVec.ofNat 64 (4 * k) → invL k u → stepPC u t → qL u → qL t := by
+  intro k u t hk hpc _ hst _
+  show t.regs._PC.toNat % 4 = 0
   rw [hst, hpc]
-  decide
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> decide
 
 theorem w_runG_snoc : ∃ (step : State → State → Prop) (m : Nat) (s u t : State),
     RunG step m s u ∧ step u t :=
@@ -62,8 +80,8 @@ theorem w_line_prefix : ∃ (step : State → State → Prop) (base : BitVec 64)
       step u t → Q u → Q t) ∧
     ∃ (m : Nat) (s t : State), RunG step m s t ∧ ∃ k, k + m < n ∧
       s.regs._PC = base + BitVec.ofNat 64 (4 * k) ∧ Inv k s ∧ Q s :=
-  ⟨stepPC, 0, 2, fun _ _ => True, fun _ => True, body2, fun _ _ _ _ _ _ _ h => h,
-    1, _, _, run1, 0, by decide, rfl, trivial, trivial⟩
+  ⟨stepPC, 0, 2, invL, qL, body2, qpres, 1, at' default 0, _, run1, 0, by decide, rfl, rfl,
+    rfl⟩
 
 theorem w_line_all : ∃ (step : State → State → Prop) (base ret : BitVec 64) (n : Nat), 0 < n ∧
     ∃ (Inv : Nat → State → Prop) (Fin : State → Prop) (Q : State → Prop),
@@ -74,11 +92,10 @@ theorem w_line_all : ∃ (step : State → State → Prop) (base ret : BitVec 64
     (∀ k u t, k < n → u.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k u →
       step u t → Q u → Q t) ∧
     ∃ s, s.regs._PC = base ∧ Inv 0 s ∧ Q s ∧ ∃ t, RunG step n s t :=
-  ⟨stepPC, 0, 8, 2, by decide, fun _ _ => True, fun _ => True, fun _ => True, body2, last2,
-    fun _ _ _ _ _ _ _ h => h, _, rfl, trivial, trivial, _, run2⟩
+  ⟨stepPC, 0, 8, 2, by decide, invL, finL, qL, body2, last2, qpres,
+    at' default 0, rfl, rfl, rfl, _, run2⟩
 
-theorem prog2 : StepProgG stepPC (LineI 0 2 8 (fun _ _ => True) (fun _ => True)) (InLine 0 2)
-    (fun _ => True) := by
+theorem prog2 : StepProgG stepPC (LineI 0 2 8 invL finL) (InLine 0 2) qL := by
   intro pc s _ _ _ _
   exact ⟨_, step_at s⟩
 
@@ -93,7 +110,7 @@ theorem w_line_fromR : ∃ (step : State → State → Prop) (base ret : BitVec 
       step u t → Q u → Q t) ∧
     ∃ (j k : Nat) (s : State), k + j = n - 1 ∧ k < n ∧
       s.regs._PC = base + BitVec.ofNat 64 (4 * k) ∧ Inv k s ∧ Q s :=
-  ⟨stepPC, 0, 8, 2, fun _ _ => True, fun _ => True, fun _ => True, body2, last2, prog2,
-    fun _ _ _ _ _ _ _ h => h, 1, 0, at' default 0, rfl, by decide, rfl, trivial, trivial⟩
+  ⟨stepPC, 0, 8, 2, invL, finL, qL, body2, last2, prog2, qpres, 1, 0, at' default 0, rfl,
+    by decide, rfl, rfl, rfl⟩
 
 end IsaWitness.Release.Export.D2049.LineCert
