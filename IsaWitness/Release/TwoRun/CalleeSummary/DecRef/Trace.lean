@@ -2,17 +2,18 @@
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Inv
 public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Trace
+public import IsaWitness.Release.TwoRun.CalleeSummary.Step.MrsCycle
 /-!
 # `Release.TwoRun.CalleeSummary.DecRef.Trace`: the Local path's trace invariant (D2309 C3)
 
-`Ent.Ok e`: the entry data's side conditions. These are the Local guards (`m_rc = 1`, the tag and
-field-count tests, a mapped page whose owner is `TPIDR_EL0`, `used ≥ 2`), the alignment and range
-of the frame `[sp - 64, sp)`, the header `[a, a + 8)`, the page metadata `[pg, pg + 24)` and the
-two map slots in the low VA half, the separation of the three written ranges from each other and
-from both code images, and the entry view's loaded words.
+`Ent.Ok e`, in `Alloc.Ok`'s style: the Local guards (`m_rc = 1`, the tag and field-count tests, a
+mapped page whose owner is `TPIDR_EL0`, `used ≥ 2`); the alignment and range of the frame
+`[sp - 64, sp)`, the header, the page metadata and the two map slots in the low VA half; neither
+code image written; and each load's value in the view at its step (`Reads`).
 
-`Inv e s0 k s`: as `Push.Inv`, over two code images. `lean_dec_ref_cold` (80 words at `entry`)
-and `mi_free` (30 words at `mfEntry`) are about 200 KB apart, so one image would claim the gap.
+`Inv e s0 k s`: as `Alloc.Inv`, with the four `b.cond` flags (`Conds`) and two code images:
+`lean_dec_ref_cold` (80 words at `entry`) and `mi_free` (30 words at `mfEntry`) are about 200 KB
+apart, so one image would claim the gap.
 -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
@@ -55,9 +56,12 @@ def loads : List (BitVec 64 × Nat) :=
     (e.pg + 24#64, 8), (e.pg + 16#64, 4),
     (e.sp - 16#64, 16), (e.sp - 32#64, 16), (e.sp - 48#64, 16), (e.sp - 64#64, 16)]
 
-/-- `[x, x + n)` and `[y, y + m)` are disjoint (as naturals, no wrap). -/
-abbrev Apart (x : BitVec 64) (n : Nat) (y : BitVec 64) (m : Nat) : Prop :=
-  x.toNat + n ≤ y.toNat ∨ y.toNat + m ≤ x.toNat
+/-- `x` is in a store target. -/
+def foot (x : BitVec 64) : Prop := ∃ r ∈ e.stores, InFoot r.1 r.2 x
+
+/-- The view at step `k` holds `val` little-endian at `a`. -/
+def Reads {n : Nat} (k : Nat) (a : BitVec 64) (val : BitVec n) : Prop :=
+  ∀ j < n / 8, e.viewAt k (a + BitVec.ofNat 64 j) = some (Push.Ent.le val j)
 
 /-- The entry data's side conditions. -/
 structure Ok : Prop where
@@ -72,41 +76,58 @@ structure Ok : Prop where
   /-- The frame `[sp - 64, sp)`: 16-aligned, low. -/
   spAl : e.sp.toNat % 16 = 0
   spLo : 64 ≤ e.sp.toNat ∧ e.sp.toNat ≤ 2 ^ 55
-  /-- The header `[a, a + 8)` and page metadata `[pg, pg + 24)`: 8-aligned, low. -/
+  /-- The header `[a, a + 8)` and page metadata `[pg, pg + 32)`: 8-aligned, low. -/
   aAl : e.a.toNat % 8 = 0
   aLo : e.a.toNat + 8 ≤ 2 ^ 55
   pgAl : e.pg.toNat % 8 = 0
-  pgLo : e.pg.toNat + 24 ≤ 2 ^ 55
+  pgLo : e.pg.toNat + 32 ≤ 2 ^ 55
   /-- The map slots: 8-aligned, low. -/
-  l1Al : e.l1.toNat % 8 = 0
+  l1Al : e.l1Slot.toNat % 8 = 0
   l1Lo : e.l1Slot.toNat + 8 ≤ 2 ^ 55
-  l2Al : e.l2.toNat % 8 = 0
+  l2Al : e.l2Slot.toNat % 8 = 0
   l2Lo : e.l2Slot.toNat + 8 ≤ 2 ^ 55
-  /-- The three written ranges are pairwise apart, and apart from both code images. -/
-  disjFA : Apart (e.sp - 64#64) 64 e.a 8
-  disjFP : Apart (e.sp - 64#64) 64 e.pg 24
-  disjAP : Apart e.a 8 e.pg 24
-  disjCF : Apart entry decLen (e.sp - 64#64) 64 ∧ Apart mfEntry mfLen (e.sp - 64#64) 64
-  disjCA : Apart entry decLen e.a 8 ∧ Apart mfEntry mfLen e.a 8
-  disjCP : Apart entry decLen e.pg 24 ∧ Apart mfEntry mfLen e.pg 24
-  /-- The entry view holds the loaded words. -/
-  vRc : ∀ j < 4, e.V (e.a + BitVec.ofNat 64 j) = some (Push.Ent.le e.rc j)
-  vHi : ∀ j < 4, e.V (e.a + 4#64 + BitVec.ofNat 64 j) = some (Push.Ent.le e.hi j)
-  vMap : ∀ j < 8, e.V (mapSlot + BitVec.ofNat 64 j) = some (Push.Ent.le e.l1 j)
-  vL1 : ∀ j < 8, e.V (e.l1Slot + BitVec.ofNat 64 j) = some (Push.Ent.le e.l2 j)
-  vL2 : ∀ j < 8, e.V (e.l2Slot + BitVec.ofNat 64 j) = some (Push.Ent.le e.pg j)
-  vOwn : ∀ j < 8, e.V (e.pg + BitVec.ofNat 64 j) = some (Push.Ent.le e.own j)
-  vHead : ∀ j < 8, e.V (e.pg + 24#64 + BitVec.ofNat 64 j) = some (Push.Ent.le e.head j)
-  vUsed : ∀ j < 4, e.V (e.pg + 16#64 + BitVec.ofNat 64 j) = some (Push.Ent.le e.used j)
+  /-- Neither code image is written. -/
+  codeDec : ∀ i < decLen, ¬ e.foot (entry + BitVec.ofNat 64 i)
+  codeMf : ∀ i < mfLen, ¬ e.foot (mfEntry + BitVec.ofNat 64 i)
+  /-- Each load reads its value at its step. -/
+  rcR : e.Reads 5 e.a e.rc
+  hiR : e.Reads 10 (e.a + 4#64) e.hi
+  mapR : e.Reads 21 mapSlot e.l1
+  l1R : e.Reads 24 e.l1Slot e.l2
+  l2R : e.Reads 25 e.l2Slot e.pg
+  ownR : e.Reads 27 e.pg e.own
+  headR : e.Reads 31 (e.pg + 24#64) e.head
+  usedR : e.Reads 32 (e.pg + 16#64) e.used
+  /-- The frame reads back the callee-saved registers (steps 41-44). -/
+  r20 : e.Reads 41 (e.sp - 16#64) e.g0[20]
+  r19 : e.Reads 41 (e.sp - 8#64) e.g0[19]
+  r22 : e.Reads 42 (e.sp - 32#64) e.g0[22]
+  r21 : e.Reads 42 (e.sp - 24#64) e.g0[21]
+  r24 : e.Reads 43 (e.sp - 48#64) e.g0[24]
+  r23 : e.Reads 43 (e.sp - 40#64) e.g0[23]
+  fp : e.Reads 44 (e.sp - 64#64) e.g0[29]
+  lr : e.Reads 44 (e.sp - 56#64) e.g0[30]
 
 end Ent
 
-/-- **The Local trace invariant** at step `k` from the call entry `s0`. -/
+/-- The flag conditions at the four `b.cond`: `b.eq` taken (7); `b.hi`, `b.ne`, `b.eq` not
+(13, 30, 37). -/
+structure Conds (k : Nat) (s : State) : Prop where
+  eq7 : k = 7 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = true
+  hi13 : k = 13 → IsaWitness.Forms.Impl.Forms.Conditional.holds 8#4 s.regs.PSTATE = false
+  ne30 : k = 30 → IsaWitness.Forms.Impl.Forms.Conditional.holds 1#4 s.regs.PSTATE = false
+  eq37 : k = 37 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = false
+
+/-- Off the four branch steps the flag conditions are vacuous. -/
+theorem Conds.off {k : Nat} {s : State} (h7 : k ≠ 7) (h13 : k ≠ 13) (h30 : k ≠ 30)
+    (h37 : k ≠ 37) : Conds k s :=
+  ⟨fun h => absurd h h7, fun h => absurd h h13, fun h => absurd h h30, fun h => absurd h h37⟩
+
+/-- **The Local trace invariant** at step `k` from the call entry `s0` (as `Alloc.Inv`, over two
+code images, with the branch flags). -/
 structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   gpr : s.regs.gpr = e.gAt k
   sp : s.regs.SP_EL0 = e.spAt k
-  vlow : ∀ i : Fin 32, (s.regs._Z[i]).extractLsb' 0 128 = (s0.regs._Z[i]).extractLsb' 0 128
-  extra : SvebM1b.ExtraKept s0.regs s.regs
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
   view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
   codeDec : Step.CodeImg (seeReset s) entry decLen imgDec
@@ -118,11 +139,9 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   nl : ∀ r ∈ e.loads, ∀ i < r.2,
     IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset s) (r.1 + BitVec.ofNat 64 i)
   cfg : ∀ q, cfgAt (seeReset s) q = cfgAt (seeReset s0) q
-  /-- The four conditional branches: `b.eq` taken (7); `b.hi`, `b.ne`, `b.eq` not (13, 30, 37). -/
-  eq7 : k = 7 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = true
-  hi13 : k = 13 → IsaWitness.Forms.Impl.Forms.Conditional.holds 8#4 s.regs.PSTATE = false
-  ne30 : k = 30 → IsaWitness.Forms.Impl.Forms.Conditional.holds 1#4 s.regs.PSTATE = false
-  eq37 : k = 37 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = false
+  fgt : Step.FgtTpidrOff (seeReset s).regs
+  tls : ArmFull.Register.TPIDR_EL0.get (seeReset s).regs = e.tls
+  conds : Conds k s
 
 theorem mfEntry_eq : mfEntry = entry + BitVec.ofNat 64 (4 * kMf) := by decide
 
