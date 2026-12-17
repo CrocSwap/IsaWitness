@@ -12,6 +12,12 @@ public import IsaWitness.Release.Export.LineCert.Run
 public import IsaWitness.Release.Export.CardJoinKit
 public import IsaWitness.Release.Export.GicPendingMono
 public import IsaWitness.Release.Export.SvebLdpAvoid
+public import IsaWitness.Release.Export.LineCert.Next
+public import IsaWitness.Release.Export.LineCert.Rebuild
+public import IsaWitness.Release.Export.SvebCycleFrame
+public import IsaWitness.Release.Export.SvebCycleTaken
+public import IsaWitness.Release.Export.SvebViewKeep
+public import IsaWitness.Release.Export.SvebCardKit
 /-!
 # `Release.Export.D2049.LineCertS3`: joint witnesses (D2189) for the S3-level LineCert exports
 
@@ -810,5 +816,261 @@ theorem w_line_run_all : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
 end Closed4
 
 end Run3
+
+/-! ## Piece 5: the LDP cycle's frame at `stK true`; word 1 after it -/
+
+section Piece5
+open IsaWitness.Release.Export.SvebM1b IsaWitness.Release.Export.CycleKeepsUserSplitPL
+open IsaWitness.Release.Export.CycleKeepsUserSplitPT IsaWitness.Release.Export.S3RebuildCfg
+open IsaWitness.Release.Export.CardCycle
+
+theorem word1 : CodeFetchView.codeWord (cb 4) (cb 5) (cb 6) (cb 7) =
+    IsaWitness.Release.Export.LtbWitness.cardWord 1 := by decide +kernel
+
+private theorem noLs64_1 : ∀ f ∈ ls64Forms,
+    matchesForm f (IsaWitness.Release.Export.LtbWitness.cardWord 1) = false := by decide +kernel
+
+theorem static1 : LineCert.WordStatic (IsaWitness.Release.Export.LtbWitness.cardWord 1) := by
+  have hc : classifyForm (IsaWitness.Release.Export.LtbWitness.cardWord 1) =
+      some IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form := by decide +kernel
+  have ha : (classifyForm (IsaWitness.Release.Export.LtbWitness.cardWord 1)).all (fun f0 =>
+      (classifyFormAbove f0.seeIndex (IsaWitness.Release.Export.LtbWitness.cardWord 1)).all
+        fun f => (IsaWitness.Release.Export.L6Retry.fullInventory f).isSome) = true := by
+    decide +kernel
+  refine ⟨⟨_, hc, by decide +kernel⟩, by decide +kernel, by decide +kernel, by decide +kernel,
+    ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel⟩, fun e => ?_, fun e => ?_⟩,
+    fun f0 f h0 h1 => ?_, fun f h => ?_, fun see f h => ?_⟩
+  · have h : (IsaWitness.Release.Export.LtbWitness.cardWord 1 &&& 0xfff00000#32 ==
+      0xd5300000#32) = false := by decide +kernel
+    rw [e] at h; simp at h
+  · have h : (IsaWitness.Release.Export.LtbWitness.cardWord 1 &&& 0xfff00000#32 ==
+      0xd5100000#32) = false := by decide +kernel
+    rw [e] at h; simp at h
+  · rw [h0] at ha
+    simp only [Option.all_some, h1] at ha
+    exact ha
+  · intro hm
+    have hmatch := List.find?_some h
+    rw [noLs64_1 f hm] at hmatch
+    cases hmatch
+  · intro hm
+    have hmatch := List.find?_some h
+    rw [noLs64_1 f hm, Bool.and_false] at hmatch
+    cases hmatch
+
+/-- `rebuild_of_next`'s line: two words (0, 1) from `stK true`; `Pre`: index 0 at `stK true`. -/
+abbrev pre2 : Nat → State → Prop := fun k s => k = 0 ∧ s = s0
+
+/-- Its site: word 0's LDP site at index 0, nothing asked above. -/
+abbrev site2 : Nat → State → Prop := fun k u =>
+  k = 0 → siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u
+
+section Closed5
+attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Memory_Security
+  arch_ArchFacts_Translate arch_ArchFacts_Translate_PropsWalk arch_ArchFacts_Fetch_FetchWord
+  step_S3ExecSet step_S3ExecChain step_S3MemHelpers arch_S3Fetch modelFacts_Add_PairReads
+  arch_ArchFacts_Translate_L2_TopAddr arch_ArchFacts_Translate_L2_TopFull
+  arch_ArchFacts_Translate_L2_TopFrame arch_ArchFacts_Translate_WpDet
+  arch_ArchFacts_Translate_L2_Loop arch_ArchFacts_Translate_L2_Pre arch_ArchFacts_Translate_L2_AFDB
+  arch_ArchFacts_Translate_L2_Igp arch_ArchFacts_Translate_L2_S1Top arch_ArchFacts_Translate_L2_Tail
+  arch_ArchFacts_Fetch_FetchTransport arch_ArchFacts_Fetch_FetchControl s3V2Top_Facts s3V2Top_Leaves
+  arch_ArchFacts_Exception_RestoreAlg arch_ArchFacts_Exception_RestoreCompose
+  arch_ArchFacts_Exception_RestoreComposeMono modelFacts_Model_EndOfDecode
+  arch_ArchFacts_Debug_Off_Pmu step_UserEndFrame modelFacts_Model_LocFrame_Restore step_S3Undef
+  arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
+
+private theorem hav0R : FormAvoidsOkPL @scallPT userPcall
+    IsaWitness.Release.Export.L6Retry.fullInventory rebuildAvoid
+    (IsaWitness.Release.Export.LtbWitness.cardWord 0) :=
+  IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav0
+
+/-- The LDP cycle at `stK true` moves the PC to `0x84`. -/
+private theorem pc1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
+    t.regs._PC = s0.regs._PC + 4#64 :=
+  (LineCert.ldpStep I0 hI0 _ _ site1 cclF s4F pnsF
+    (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
+    (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) 0 x0F 0 0 s0 t
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide)
+    (by decide) (by decide) (fun _ h => h) inv0.2 hc).1
+
+/-- **The LDP cycle's low-half read frame** (`SvebM1b.ldp_gprR` at word 0). -/
+private theorem frame0 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
+    ∀ x : BitVec 64, x.getLsbD 55 = false →
+      Translate.el0ReadByte? t x = Translate.el0ReadByte? (seeReset s0) x := by
+  haveI : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts :=
+    IsaWitness.ModelIface.Step.StepFacts.Arch_ArchFacts_Memory_Internal_StorePair_Facts
+  obtain ⟨-, c0, acc, H, hcs, hWR, hRS, hf, hel, hsite, -⟩ := inv0 (real := real)
+  have hend := IsaWitness.Release.Export.SvebM1b.kit_hend_of
+    (w := IsaWitness.Release.Export.LtbWitness.cardWord 0) H hcs hWR hRS hc.1
+  obtain ⟨c, acc', sF, B⟩ := LineCert.start_of_ready I0 hI0 _ _ site1 0 s0 inv0.2
+  have hcfg := cfg_of_seeAgree (next_agree B hav0R hc)
+  have sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s0) := by
+    rw [seeReset_s0]; exact LtbCt0Witness.readDescDisjoint_stK true
+  obtain ⟨_, _, _, _, _, _, _, hfr⟩ := ldp_gprR I0 hI0 cclF s4F pnsF
+    (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
+    (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) H hc hel _ hf
+    (by decide +kernel) x0F (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor
+    (by decide +kernel) (by decide +kernel) 0 0 hsite hend sep hcfg
+  exact hfr
+
+private theorem lo55 (i : Nat) (hi : i < 0x180) : (BitVec.ofNat 64 i).getLsbD 55 = false := by
+  have h : i % 2 ^ 64 < 2 ^ 55 := by omega
+  show (BitVec.ofNat 64 i).toNat.testBit 55 = false
+  rw [BitVec.toNat_ofNat]; exact Nat.testBit_lt_two_pow h
+
+/-- **Word 1's facts after the LDP cycle**: the bit-55 half, the code at `0x84` and the fetch
+walk's descriptor reads backed. -/
+private theorem after0 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
+    (seeReset t).regs._PC.getLsbD 55 = (seeReset s0).regs._PC.getLsbD 55 ∧
+    CodeFetchView.CodeAtPC (seeReset t) (seeReset t).regs._PC (cb 4) (cb 5) (cb 6) (cb 7) ∧
+    (∀ c, Translate.cfgAt (seeReset s0) (seeReset s0).regs._PC = some c →
+      ∀ a ∈ (Translate.translate c (Translate.memOf (seeReset t))
+        IsaWitness.Std.UserView.fetchAccess (seeReset t).regs._PC).reads, ∀ i < 8,
+        ((seeReset t).mem.get? (a + i)).isSome ∧ Translate.isMMIO (a + i) = false) := by
+  have hp := pc1 t hc
+  have hpt : (seeReset t).regs._PC = BitVec.ofNat 64 0x84 := by
+    show t.regs._PC = _; rw [hp, pc_s0] <;> decide
+  have hps : (seeReset s0).regs._PC = BitVec.ofNat 64 0x80 := by
+    rw [seeReset_s0, pc_s0] <;> decide
+  have hr : (seeReset t).regs._PC.getLsbD 55 = (seeReset s0).regs._PC.getLsbD 55 := by
+    rw [hpt, hps, lo55 _ (by omega), lo55 _ (by omega)]
+  obtain ⟨c, acc, sF, B⟩ := LineCert.start_of_ready I0 hI0 _ _ site1 0 s0 inv0.2
+  obtain ⟨sX, t1, c1, t2, c2⟩ := IsaWitness.Release.Export.SvebCycleTaken.cycle_taken B hav0R hc
+  have c2' : ∀ va, Translate.cfgAt (seeReset t) va = Translate.cfgAt sX va :=
+    fun va => (c2 va).trans (c1 va).symm
+  have fr := frame0 t hc
+  have rd : ∀ i, 0x80 ≤ i → i < 0x180 →
+      Translate.el0ReadByte? (seeReset t) (BitVec.ofNat 64 i) =
+        some (IsaWitness.Release.Export.LtbWitness.pageByte i) := by
+    intro i h0 hi
+    rw [el0_seeReset, fr _ (lo55 i hi), seeReset_s0]
+    exact (LtbCt0Witness.codeByte_stK true i h0 hi).1
+  have fp : ∀ i, 0x80 ≤ i → i < 0x180 →
+      (Translate.el0FetchPA? (seeReset t) (BitVec.ofNat 64 i)).isSome := by
+    intro i h0 hi
+    have h : (Translate.el0FetchPA? (seeReset s0) (BitVec.ofNat 64 i)).isSome := by
+      rw [seeReset_s0]; exact (LtbCt0Witness.codeByte_stK true i h0 hi).2
+    exact IsaWitness.Release.Export.SvebCycleTaken.fetchPA_of_taken t2 c2'
+      (IsaWitness.Release.Export.SvebCycleTaken.fetchPA_of_taken t1 c1 h)
+  refine ⟨hr, ?_, ?_⟩
+  · unfold CodeFetchView.CodeAtPC
+    rw [hpt]
+    have e1 : BitVec.ofNat 64 0x84 + 1 = BitVec.ofNat 64 0x85 := by decide
+    have e2 : BitVec.ofNat 64 0x84 + 2 = BitVec.ofNat 64 0x86 := by decide
+    have e3 : BitVec.ofNat 64 0x84 + 3 = BitVec.ofNat 64 0x87 := by decide
+    rw [e1, e2, e3]
+    exact ⟨rd 0x84 (by omega) (by omega), rd 0x85 (by omega) (by omega),
+      rd 0x86 (by omega) (by omega), rd 0x87 (by omega) (by omega),
+      fp 0x84 (by omega) (by omega), fp 0x85 (by omega) (by omega),
+      fp 0x86 (by omega) (by omega), fp 0x87 (by omega) (by omega)⟩
+  · intro c' hc' a ha i hi
+    have hcs : Translate.cfgAt (seeReset s0) (seeReset t).regs._PC = some c' := by
+      rw [IsaWitness.Release.Export.SvebViewKeep.cfgAt_sameHalf (seeReset s0) _
+        (seeReset s0).regs._PC hr]
+      exact hc'
+    have hcx : Translate.cfgAt sX (seeReset t).regs._PC = some c' := (c1 _).trans hcs
+    rw [IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken t2 hcx,
+      IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken t1 hcs] at ha
+    rw [seeReset_s0] at hcs ha
+    obtain ⟨h1, h2⟩ := LtbCt0Witness.readsBacked_stK true _ c' hcs _ a ha i hi
+    have h1' : ((seeReset s0).mem.get? (a + i)).isSome := by rw [seeReset_s0]; exact h1
+    exact ⟨IsaWitness.Release.Export.SvebViewKeep.dom_of_taken t2 _
+      (IsaWitness.Release.Export.SvebViewKeep.dom_of_taken t1 _ h1'), h2⟩
+
+/-- **Word 1's `NextWordFacts` after the LDP cycle** (`LineCert.nextWordFacts_of`). -/
+private theorem next1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
+    NextWordFacts IsaWitness.Release.Export.L6Retry.fullInventory (seeReset t)
+      (cb 4) (cb 5) (cb 6) (cb 7) :=
+  let ⟨hr, hcode, hdesc⟩ := after0 t hc
+  LineCert.nextWordFacts_of I0 hI0 _ _ site1 (fun _ _ h => h) 0 s0 t inv0.2 hav0 hc (pc1 t hc)
+    static1 word1 hr hcode hdesc
+
+private theorem ready2 {real : Type} [SailReal real] [SailReal.Laws real] :
+    Ready I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+      IsaWitness.Release.Export.LtbWitness.cardWord site2 0 (seeReset s0) :=
+  LineCert.readyInit I0 hI0 _ _ _ s0 chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0
+    (fun h => absurd h (by rw [ls64_s0]; decide)) (fun _ _ h => h) word0 next0
+    (fun _ _ _ _ _ => sl0) btype_s0 btn_s0
+
+end Closed5
+
+section Closed6
+attribute [local instance] missingSysValid
+
+/-- **D2189 joint witness of `LineCert.nextWordFacts_of`**: word 1 after the LDP cycle at
+`stK true`. -/
+theorem w_nextWordFacts_of : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    WithS3Facts I hI (∃ (inv : InventoryWitnesses) (words : Nat → BitVec 32)
+      (Site : Nat → State → Prop),
+      (∀ f, f ∉ ls64Forms →
+        (IsaWitness.Release.Export.L6Retry.fullInventory f).isSome → (inv f).isSome) ∧
+      ∃ (k : Nat) (s t : State),
+        Ready I hI (real := real) inv words Site k (seeReset s) ∧
+        FormAvoidsOkPL @scallPT userPcall inv (rebuildAvoid ++ btLocs) (words k) ∧
+        UserCycle real inv s t ∧ t.regs._PC = s.regs._PC + 4#64 ∧
+        LineCert.WordStatic (words (k + 1)) ∧
+        ∃ (e0 e1 e2 e3 : BitVec 8), CodeFetchView.codeWord e0 e1 e2 e3 = words (k + 1) ∧
+          (seeReset t).regs._PC.getLsbD 55 = (seeReset s).regs._PC.getLsbD 55 ∧
+          CodeFetchView.CodeAtPC (seeReset t) (seeReset t).regs._PC e0 e1 e2 e3 ∧
+          (∀ c, Translate.cfgAt (seeReset s) (seeReset s).regs._PC = some c →
+            ∀ a ∈ (Translate.translate c (Translate.memOf (seeReset t))
+              IsaWitness.Std.UserView.fetchAccess (seeReset t).regs._PC).reads, ∀ i < 8,
+              ((seeReset t).mem.get? (a + i)).isSome ∧ Translate.isMMIO (a + i) = false)) :=
+  fun {real} _ _ =>
+    let ⟨t, hc⟩ := cyc0 (real := real)
+    let ⟨hr, hcode, hdesc⟩ := after0 t hc
+    ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
+      ⟨IsaWitness.Release.Export.L6Retry.fullInventory,
+        IsaWitness.Release.Export.LtbWitness.cardWord, site1, fun _ _ h => h, 0, s0, t, inv0.2,
+        hav0, hc, pc1 t hc, static1, cb 4, cb 5, cb 6, cb 7, word1, hr, hcode, hdesc⟩⟩
+
+/-- **D2189 joint witness of `LineCert.rebuild_of_next`**: the two-word line `[LDP, LDP]` at
+`stK true`, the next word's facts after the first cycle from `next1`. -/
+theorem w_rebuild_of_next : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    WithS3Facts I hI (∃ (inv : InventoryWitnesses) (words : Nat → BitVec 32)
+      (Site : Nat → State → Prop) (n : Nat) (Pre : Nat → State → Prop),
+      (∀ k s, Pre k s → Ready I hI (real := real) inv words Site k (seeReset s)) ∧
+      (∀ k : Nat, k + 1 < n →
+        FormAvoidsOkPL @scallPT userPcall inv (rebuildAvoid ++ btLocs) (words k)) ∧
+      (∀ k : Nat, k + 1 < n → (words k).extractLsb' 12 20 ≠ eretTop) ∧
+      (∀ (k : Nat) (s t : State), k + 1 < n → Pre k s → UserCycle real inv s t →
+        ∃ e0 e1 e2 e3 : BitVec 8, CodeFetchView.codeWord e0 e1 e2 e3 = words (k + 1) ∧
+          NextWordFacts inv (seeReset t) e0 e1 e2 e3) ∧
+      (∀ (k : Nat) (s t : State) (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
+        k + 1 < n → Pre k s → UserCycle real inv s t →
+        Start real inv t c acc (words (k + 1)) sF →
+        (seeReset t).regs.PSTATE.BTYPE = 0#2 → Site (k + 1) (seeReset t)) ∧
+      ∃ (k : Nat) (s t : State), k + 1 < n ∧ Pre k s ∧ UserCycle real inv s t) :=
+  fun {real} _ _ =>
+    let ⟨t, hc⟩ := cyc0 (real := real)
+    ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
+      ⟨IsaWitness.Release.Export.L6Retry.fullInventory,
+        IsaWitness.Release.Export.LtbWitness.cardWord, site2, 2, pre2,
+        fun k s ⟨hk, hs⟩ => by subst hk hs; exact ready2,
+        fun k hk => by obtain rfl : k = 0 := by omega
+                       exact hav0,
+        fun k hk => by obtain rfl : k = 0 := by omega
+                       decide +kernel,
+        fun k s t _ ⟨hk0, hs⟩ hct => by
+          subst hk0 hs; exact ⟨cb 4, cb 5, cb 6, cb 7, word1, next1 t hct⟩,
+        fun k _ _ _ _ _ hk _ _ _ _ h0 => absurd h0 (by omega),
+        0, s0, t, by decide, ⟨rfl, rfl⟩, hc⟩⟩
+
+end Closed6
+
+end Piece5
 
 end IsaWitness.Release.Export.D2049.LineCertS3
