@@ -600,6 +600,72 @@ def main():
             failed += 1
             print("    ERRS:", errs_add, errs_del)
 
+        # reviewer-2 LOW-1 on 605a861d7: a REAL module tree for rwcheck.d2049_coverage_check, with
+        # the claims in Umb.Claims under an umbrella Umb, registry witnesses in Umb.Wit and the
+        # coverage witness in Umb.Cov. The pass must load Umb.Claims (not the umbrella) and the
+        # sibling's registry witness; a good coverage row passes, a wrong-claim one FAILs.
+        import collections, shutil, types
+        rule = ("(P : List Nat) (s : Nat) (hR : ∀ l ∈ StandIn.readsOk, l ∈ P)\n"
+                "    (hamb : ∀ l ∈ P, l ∉ StandIn.amb) (hs : StandIn.Start s) : True := trivial\n")
+        wty = (": ∃ (P : List Nat) (s : Nat),\n    (∀ l ∈ StandIn.readsOk, l ∈ P) ∧ (∀ l ∈ P, l ∉ StandIn.amb) ∧"
+               " StandIn.Start s :=\n  ⟨StandIn.readsOk, 5, fun _ h => h, by decide, rfl⟩\n")
+        umb = {
+            "Umb/Claims": "import StandIn\nnamespace Umb\ntheorem ruleC " + rule + "theorem ruleS " + rule
+                          + "end Umb\n",
+            "Umb": "import Umb.Claims\n",
+            "Umb/Wit": "import StandIn\nnamespace Umb.Wit\ntheorem wit_C " + wty + "theorem wit_S " + wty
+                       + "end Umb.Wit\n",
+            "Umb/Cov": "import StandIn\nnamespace Umb.Cov\ntheorem wit_Ccov " + wty
+                       + "theorem wit_bad : ∃ s : Nat, StandIn.Start s := ⟨5, rfl⟩\nend Umb.Cov\n",
+        }
+        (tmp / "Umb").mkdir(exist_ok=True)
+        for m in ("Umb/Claims", "Umb", "Umb/Wit", "Umb/Cov"):
+            (tmp / (m + ".lean")).write_text(umb[m])
+            r = subprocess.run([LEAN, f"--root={tmp}", "-o", str(tmp / (m + ".olean")), str(tmp / (m + ".lean"))],
+                               env=env, capture_output=True, text=True)
+            if r.returncode != 0:
+                print(f"Failed to build {m}.lean:", r.stdout, r.stderr)
+                sys.exit(2)
+        utree = types.SimpleNamespace(modules={m.replace("/", "."): types.SimpleNamespace(path=tmp / (m + ".lean"))
+                                               for m in umb})
+        (tmp / "tools").mkdir(exist_ok=True)
+        (tmp / "tools" / "d2049-witnesses.tsv").write_text(
+            "Umb.ruleC\tUmb.Wit.wit_C\tjoint\treg\tsynthesized\n"
+            "Umb.ruleS\tUmb.Wit.wit_S\tjoint\treg\tsynthesized\n")
+        (tmp / "tools" / "d2049-baseline.tsv").write_text("")
+        real_run = subprocess.run
+        seen = []
+        def lean_run(cmd, **kw):   # rwcheck runs `lake env lean ...` in the worktree: the suite's lean here
+            if cmd[:3] == ["lake", "env", "lean"]:
+                cmd = [LEAN] + cmd[3:]
+                seen.append(cmd)
+                kw = dict(kw, env=env)
+            return real_run(cmd, **kw)
+        rw.subprocess = types.SimpleNamespace(run=lean_run, TimeoutExpired=subprocess.TimeoutExpired)
+        for cname, cov, expect_ok in [
+            ("covUmbrellaOk", "Umb.ruleC\tUmb.Cov.wit_Ccov\tjoint\tcov\tsynthesized\n", True),
+            ("covUmbrellaWrong", "Umb.ruleC\tUmb.Cov.wit_bad\tjoint\tcov\tsynthesized\n", False),
+        ]:
+            (tmp / "tools" / "d2049-coverage.tsv").write_text(cov)
+            v2, facts2 = collections.defaultdict(list), {}
+            seen.clear()
+            rw.d2049_coverage_check(str(tmp), tmp, utree, ["tools/d2049-coverage.tsv"], set(),
+                                    tmp / "tools" / "d2049-witnesses.tsv",
+                                    tmp / "tools" / "d2049-baseline.tsv",
+                                    tmp / "tools" / "d2049-allowlist.txt", v2, facts2)
+            got_ok = not v2["C17 d2049-coverage"]
+            loaded = seen[0] if seen else []
+            sel_ok = "Umb.Claims" in loaded and "Umb.Wit" in loaded and "Umb" not in loaded
+            ok = got_ok == expect_ok and sel_ok and (expect_ok or "not defeq" in " ".join(v2["C17 d2049-coverage"]))
+            print(f"  [{'PASS' if ok else 'FAIL'}] {cname:22s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    CMD:", loaded, "\n    VERDICTS:", dict(v2), "\n    FACTS:", facts2)
+        rw.subprocess = subprocess
+
+
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)
 

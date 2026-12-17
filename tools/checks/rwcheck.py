@@ -1873,6 +1873,24 @@ def _owning_module(tree, name):
     return None
 
 
+def _declaring_modules(tree, claim):
+    """The modules that declare `claim` (namespace prefix of the module name, and a `theorem`
+    of its last component in the text): a claim's own module, not an umbrella that imports it."""
+    name = claim.split("@")[0].strip()
+    ns, short = name.rsplit(".", 1)
+    pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short) + r"\b")
+    out = []
+    for mname, mobj in tree.modules.items():
+        if mname == ns or mname.startswith(ns + "."):
+            try:
+                text = tree.text.get(mobj[1], "") if isinstance(mobj, tuple) else mobj.path.read_text(errors="ignore")
+                if pat.search(text):
+                    out.append(mname)
+            except Exception:
+                pass
+    return out
+
+
 def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts):
     """C17 coverage passes (see d2049_coverage_passes). Runs when tools/d2049-coverage.tsv exists
     and C17 ran, the coverage table changed, or a module a coverage row names changed or was
@@ -1898,16 +1916,30 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
     if not passes:
         facts["D2049 coverage (Lean)"] = f"no coverage rows ({len(errs)} error(s))"
         return
-    mods = set()
+    mods, claim_mods = set(), set()
     for ln in cov.read_text().splitlines():
         c = ln.split("\t")
         if len(c) >= 2:
-            for tok in c[:2]:
-                m = _owning_module(tree, tok)
-                if m is None:
-                    v["C17 d2049-coverage"].append(
-                        f"COVERAGE_ERR\t{tok.strip()}\tno module in the tree")
-                else:
+            dm = _declaring_modules(tree, c[0])
+            if not dm:
+                v["C17 d2049-coverage"].append(
+                    f"COVERAGE_ERR\t{c[0].strip()}\tno module in the tree declares the claim")
+            mods.update(dm)
+            claim_mods.update(dm)
+            m = _owning_module(tree, c[1])
+            if m is None:
+                v["C17 d2049-coverage"].append(
+                    f"COVERAGE_ERR\t{c[1].strip()}\tno module in the tree")
+            else:
+                mods.add(m)
+    # the checker scans every theorem of a claim module: load the registry witness of each claim
+    # that lives in a covered claim module (else its row reads "witness constant not found")
+    for ln in (reg.read_text() if reg.exists() else "").splitlines():
+        c = ln.split("\t")
+        if len(c) >= 2 and not ln.strip().startswith("#"):
+            if set(_declaring_modules(tree, c[0])) & claim_mods:
+                m = _owning_module(tree, c[1])
+                if m is not None:
                     mods.add(m)
     allow = []
     if alw.exists():
