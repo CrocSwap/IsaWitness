@@ -14,6 +14,8 @@ read/descriptor separation keeps every EL0 byte read below bit 55 (`SvebCycleFra
 read frame at any start, not just LineCertS3's `s0`). `MemOnly F P`: `P` depends only on the EL0
 read view on `F` (no GPRs). `hstep_of_ldp`: such a `P` over low VAs crosses an LDP word, which
 is the per-word heap obligation of `line_run_H` at a load.
+Like `MemDep`, `MemOnly` is over the hardware view `el0ReadByte?` (residency on `F`); the
+content-view (XC) variant follows D2376 V3b.
 -/
 
 @[expose] public section

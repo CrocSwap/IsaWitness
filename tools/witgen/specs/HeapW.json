@@ -1,7 +1,7 @@
 {
  "module": "IsaWitness.Release.Export.D2049.HeapW",
  "kind": "synthesized",
- "note": "pipeline LineCert.Heap (A6): line_run_H at LineCertS3's one-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp",
+ "note": "pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words",
  "header": {
   "IMPORTS": "public import IsaWitness.Release.Export.LineCert.HeapLdp",
   "MODNS": "IsaWitness.Release.Export.D2049.HeapW",
@@ -47,6 +47,30 @@
     "heapH_s0"
    ],
    "why": "a slot value the page does not hold: the EL0 view at 0x48 is 0"
+  },
+  {
+   "id": "NHk",
+   "in": "heapStepL",
+   "replace": [
+    "\u2192 heapH (k + 1) t := by",
+    "\u2192 heapH (k + 1) t \u2227 k = 1 := by"
+   ],
+   "expect": [
+    "heapStepL"
+   ],
+   "why": "the per-word carry hH must hold at the real word 0 (vacuous at n = 1, reviewer-2 MED-1)"
+  },
+  {
+   "id": "NHf",
+   "in": "w_line_run_H",
+   "replace": [
+    "        UserCycle real inv s t \u2192 H (k + 1) t) \u2227",
+    "        UserCycle real inv s t \u2192 False) \u2227"
+   ],
+   "expect": [
+    "w_line_run_H"
+   ],
+   "why": "reviewer-2 planted case: hH concluding False is unprovable at n = 2 (vacuous at n = 1)"
   }
  ]
 }

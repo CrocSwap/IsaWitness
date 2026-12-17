@@ -46,7 +46,9 @@ open IsaWitness.Release.Export.SvebM1b IsaWitness.Release.Export.CycleKeepsUserS
   IsaWitness.Release IsaWitness.Release.Export.S3RebuildCfg IsaWitness.Release.Export.CardCycle
   IsaWitness.Release.Export.CardNoRetry
 open IsaWitness.Release.Export.D2049.LineCertS3 (s0 pc_s0 seeReset_s0 x0F site1 regs1 fin1 hout84
-  quiet0 view0 va0 inv0 hav0 cyc0 cclF s4F pnsF)
+  quiet0 view0 va0 inv0 hav0 cyc0 cclF s4F pnsF x1F cb word0 word1 next0 next1 view1 sl0
+  chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0 ls64_s0 btype_s0 btn_s0)
+open IsaWitness.Release.Export.LtbCt0Witness (regsK)
 open IsaWitness.Release.Export.LineCert (SiteH MemDep MemOnly)
 
 /-- The heap slot: the low byte of word 0's LDP pair at `stK true` (VA `0x48`). -/
@@ -103,56 +105,165 @@ private theorem hav0R : FormAvoidsOkPL @scallPT userPcall
     (IsaWitness.Release.Export.LtbWitness.cardWord 0) :=
   IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav0
 
-/-- `LineCertS3.hnr1`, restated here (private there). -/
-private theorem hnr1L : ∀ k, k < 1 →
-    NonRaiserWord (IsaWitness.Release.Export.LtbWitness.cardWord k) = true := by
-  intro k hk; obtain rfl : k = 0 := by omega
-  decide +kernel
 
-/-- `LineCertS3.harm0`, restated here (private there). -/
-private theorem harm0L {real : Type} [SailReal real] [SailReal.Laws real] :
-    ∀ k, k < 1 → ∀ (u : State) (c0 : Translate.Cfg) (acc : AccessDescriptor),
+private theorem rdd0 : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s0) := by
+  rw [seeReset_s0]; exact IsaWitness.Release.Export.LtbCt0Witness.readDescDisjoint_stK true
+
+
+private theorem invR0 {real : Type} [SailReal real] [SailReal.Laws real] :
+    LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+      IsaWitness.Release.Export.LtbWitness.cardWord siteR regs1 0 s0 :=
+  let ⟨c0, acc, h1, h2, h3, h4, h5, h6, h7, h8⟩ := (inv0 (real := real)).2
+  ⟨inv0.1, ⟨c0, acc, h1, h2, h3, h4, h5, h6, ⟨h7, rdd0⟩, h8⟩⟩
+
+/-! ### The two-word line `LDP x8, x11, [x1, #8]; LDP x9, x10, [x0, #8]` at `0x80` (MED-1)
+
+The sites pin the run through `seeReset` (`UserCycle s t` is `InstrCycle (seeReset s) t`):
+word 0 at `s0`, word 1 at `seeReset t0` for a cycle `s0 → t0`; each site also carries
+read/descriptor separation (`hstep_of_ldp`'s side condition). -/
+
+/-- Word 1's avoid facts. -/
+private theorem hav1 : FormAvoidsOkPL @scallPT userPcall
+    IsaWitness.Release.Export.L6Retry.fullInventory (rebuildAvoid ++ btLocs)
+        (IsaWitness.Release.Export.LtbWitness.cardWord 1) :=
+  formAvoidsOkPL_mem (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
+private theorem hav1R : FormAvoidsOkPL @scallPT userPcall
+    IsaWitness.Release.Export.L6Retry.fullInventory rebuildAvoid
+        (IsaWitness.Release.Export.LtbWitness.cardWord 1) :=
+  IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav1
+
+/-- The two-word line's sites. -/
+abbrev siteL (real : Type) [SailReal real] : Nat → State → Prop := fun k u =>
+  (k = 0 → LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u ∧ u = s0) ∧
+  (k = 1 → LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 1) x1F 1 0 u ∧
+    ∃ t0, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t0 ∧ u = seeReset t0) ∧
+  IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u
+
+/-- The two-word line's register predicate: the entry file, then X8 and X11 loaded with `0`. -/
+abbrev regsL : Nat → Vector (BitVec 64) 31 → Prop := fun k g =>
+  (k = 0 → g = regsK.gpr) ∧ (k = 1 → g = (regsK.gpr.setIfInBounds 8 0).setIfInBounds 11 0)
+
+/-- The exit: X9 and X10 also loaded (with `1`, `0`). -/
+abbrev finL : State → Prop := fun t =>
+  t.regs.gpr = (((regsK.gpr.setIfInBounds 8 0).setIfInBounds 11 0).setIfInBounds 9 1).setIfInBounds
+    10 0
+
+private theorem houtL : ¬ InLine 0x80#64 2 0x88#64 := by
+  rintro ⟨k, hk, h⟩
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> revert h <;> decide
+
+private theorem siteOf {real : Type} [SailReal real] [SailReal.Laws real] {k : Nat} {s : State}
+    (h : LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+        IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k s) :
+    siteL real k (seeReset s) := by
+  obtain ⟨-, _, _, _, _, _, _, _, _, hs, _⟩ := h
+  exact hs
+
+private theorem cycPin {real : Type} [SailReal real] [SailReal.Laws real] {s t : State}
+    (h : seeReset s = s0)
+        (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t) : UserCycle real
+            IsaWitness.Release.Export.L6Retry.fullInventory s0 t := by
+  simp only [UserCycle] at hc ⊢
+  rw [seeReset_s0]; rwa [h] at hc
+
+private theorem armL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ k, k < 2 → ∀ (u : State) (c0 : Translate.Cfg) (acc : AccessDescriptor),
       S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
-        IsaWitness.Release.Export.L6Retry.fullInventory u c0 acc →
-      LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u →
-      IsaWitness.Release.Export.CardCycle.FormRunOkAt real
-        IsaWitness.Release.Export.L6Retry.fullInventory u
-        (IsaWitness.Release.Export.LtbWitness.cardWord k) := by
+          IsaWitness.Release.Export.L6Retry.fullInventory u c0 acc →
+      siteL real k u → IsaWitness.Release.Export.CardCycle.FormRunOkAt real
+          IsaWitness.Release.Export.L6Retry.fullInventory u
+              (IsaWitness.Release.Export.LtbWitness.cardWord k) := by
   intro k hk u c0 acc H hs
-  obtain rfl : k = 0 := by omega
-  exact LineCert.armLdp I0 hI0 _ s4F H _ (by decide +kernel) x0F
-    (by decide +kernel) (by decide) (by decide +kernel) (by decide) 0 0 hs
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+  · exact LineCert.armLdp I0 hI0 _ s4F H _ (by decide +kernel) x0F
+      (by decide +kernel) (by decide) (by decide +kernel) (by decide) 0 0 (hs.1 rfl).1
+  · exact LineCert.armLdp I0 hI0 _ s4F H _ (by decide +kernel) x1F
+      (by decide +kernel) (by decide) (by decide +kernel) (by decide) 1 0 (hs.2.1 rfl).1
 
-/-- `LineCertS3.last1`, restated here (private there). -/
-private theorem last1L {real : Type} [SailReal real] [SailReal.Laws real] :
-    ∀ s t, s.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * (1 - 1)) →
+private theorem nrL : ∀ k, k < 2 → NonRaiserWord (IsaWitness.Release.Export.LtbWitness.cardWord k)
+    = true := by
+  intro k hk
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> decide +kernel
+
+private theorem nextL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ (k : Nat) (s t : State), k + 1 < 2 →
       LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-        IsaWitness.Release.Export.LtbWitness.cardWord site1 regs1 (1 - 1) s →
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k s →
       UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t →
-      t.regs._PC = 0x84#64 ∧ fin1 t := by
-  intro s t hps hI hc
-  obtain ⟨hp, hg⟩ := LineCert.ldpStep I0 hI0 _ _ site1 cclF s4F pnsF
+      ∃ e0 e1 e2 e3 : BitVec 8, CodeFetchView.codeWord e0 e1 e2 e3 =
+          IsaWitness.Release.Export.LtbWitness.cardWord (k + 1) ∧
+        NextWordFacts IsaWitness.Release.Export.L6Retry.fullInventory (seeReset t) e0 e1 e2 e3 := by
+  intro k s t hk hI hc
+  obtain rfl : k = 0 := by omega
+  exact ⟨cb 4, cb 5, cb 6, cb 7, word1, next1 t (cycPin ((siteOf hI).1 rfl).2 hc)⟩
+
+private theorem siteNextL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ (k : Nat) (s t : State) (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
+      k + 1 < 2 → LineCert.Inv I0 hI0 (real := real)
+          IsaWitness.Release.Export.L6Retry.fullInventory
+              IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k s →
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t → Start real
+          IsaWitness.Release.Export.L6Retry.fullInventory t c acc
+              (IsaWitness.Release.Export.LtbWitness.cardWord (k + 1)) sF →
+      (seeReset t).regs.PSTATE.BTYPE = 0#2 → siteL real (k + 1) (seeReset t) := by
+  intro k s t c acc sF hk hI hc B hbt
+  obtain rfl : k = 0 := by omega
+  have hc0 := cycPin ((siteOf hI).1 rfl).2 hc
+  exact ⟨fun h => absurd h (by decide), fun _ => ⟨LineCert.siteLdp_of_view
+      (inv := IsaWitness.Release.Export.L6Retry.fullInventory) cclF s4F x1F 1 0 _ B.H hbt
+          (view1 t hc0), t, hc0, rfl⟩,
+    (view1 t hc0).1⟩
+
+private theorem regsStepL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ k s t, k + 1 < 2 → s.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * k) →
+      LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k s →
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t →
+      t.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * (k + 1)) ∧ regsL (k + 1) t.regs.gpr := by
+  intro k s t hk hps hI hc
+  obtain rfl : k = 0 := by omega
+  obtain ⟨hp, hg⟩ := LineCert.ldpStep I0 hI0 _ _ (siteL real) cclF s4F pnsF
     (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
     (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) 0 x0F 0 0 s t
     (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide)
-    (by decide) (by decide) (fun _ h => h) hI.2 hc
-  refine ⟨by rw [hp, hps]; decide, ?_⟩
-  show t.regs.gpr = _
-  rw [hg, hI.1]
+    (by decide) (by decide) (fun _ h => (h.1 rfl).1) hI.2 hc
+  refine ⟨by rw [hp, hps]; decide, fun h => absurd h (by decide), fun _ => ?_⟩
+  rw [hg, hI.1.1 rfl]
   rfl
 
-/-- `LineCertS3.keep1`, restated here (private there). -/
-private theorem keep1L {real : Type} [SailReal real] [SailReal.Laws real] :
-    ∀ k u t, k < 1 → u.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * k) →
+private theorem lastL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ s t, s.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * (2 - 1)) →
       LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-        IsaWitness.Release.Export.LtbWitness.cardWord site1 regs1 k u →
-      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory u t →
-      QuietPend u.regs → QuietPend t.regs := by
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL (2 - 1) s →
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t → t.regs._PC = 0x88#64 ∧
+          finL t := by
+  intro s t hps hI hc
+  obtain ⟨hp, hg⟩ := LineCert.ldpStep I0 hI0 _ _ (siteL real) cclF s4F pnsF
+    (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
+    (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) 1 x1F 1 0 s t
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide)
+    (by decide) (by decide) (fun _ h => (h.2.1 rfl).1) hI.2 hc
+  refine ⟨by rw [hp, hps]; decide, ?_⟩
+  show t.regs.gpr = _
+  rw [hg, hI.1.2 rfl]
+  rfl
+
+private theorem keepL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ k u t, k < 2 → u.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * k) →
+      LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k u →
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory u t → QuietPend u.regs →
+          QuietPend t.regs := by
   intro k u t hk _ hIu hc hq
-  obtain rfl : k = 0 := by omega
-  obtain ⟨c, acc, sF, B⟩ := LineCert.start_of_ready I0 hI0 _ _ site1 0 u hIu.2
+  have hav : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
+      (rebuildAvoid ++ btLocs) (IsaWitness.Release.Export.LtbWitness.cardWord k) := by
+    rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
+    · exact hav0
+    · exact hav1
+  obtain ⟨c, acc, sF, B⟩ := LineCert.start_of_ready I0 hI0 _ _ (siteL real) k u hIu.2
   have hag := next_agree B
-    (IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav0) hc
+    (IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav) hc
   obtain ⟨c0, acc0, H, -⟩ := hIu.2
   have hc0 : ∃ c1, Translate.cfgAt (seeReset u) (seeReset u).regs._PC = some c1 := by
     rcases H.tr with ⟨hs⟩ | ⟨_, _, hs⟩ <;> exact ⟨c0, hs.cfg⟩
@@ -165,43 +276,54 @@ private theorem keep1L {real : Type} [SailReal real] [SailReal.Laws real] :
   · exact h
   · rw [h]; exact hq1
 
-private theorem rdd0 : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s0) := by
-  rw [seeReset_s0]; exact IsaWitness.Release.Export.LtbCt0Witness.readDescDisjoint_stK true
-
-private theorem ivR {real : Type} [SailReal real] [SailReal.Laws real] (k : Nat) (s : State) :
-    LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-      IsaWitness.Release.Export.LtbWitness.cardWord siteR regs1 k s →
-    LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-      IsaWitness.Release.Export.LtbWitness.cardWord site1 regs1 k s :=
-  fun ⟨r, ⟨c0, acc, h1, h2, h3, h4, h5, h6, ⟨h7, _⟩, h8⟩⟩ =>
-    ⟨r, ⟨c0, acc, h1, h2, h3, h4, h5, h6, h7, h8⟩⟩
-
-private theorem invR0 {real : Type} [SailReal real] [SailReal.Laws real] :
-    LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-      IsaWitness.Release.Export.LtbWitness.cardWord siteR regs1 0 s0 :=
-  let ⟨c0, acc, h1, h2, h3, h4, h5, h6, h7, h8⟩ := (inv0 (real := real)).2
-  ⟨inv0.1, ⟨c0, acc, h1, h2, h3, h4, h5, h6, ⟨h7, rdd0⟩, h8⟩⟩
-
-/-- The heap obligation at the last (LDP) word: `HeapLdp.hstep_of_ldp` at `siteR`. -/
-private theorem hfinR {real : Type} [SailReal real] [SailReal.Laws real] :
-    ∀ s t, s.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * (1 - 1)) →
+/-- **The per-word heap carry at word 0** (the clause MED-1 asks to exercise): the slot crosses
+the first LDP by `hstep_of_ldp`. -/
+private theorem heapStepL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ k s t, k + 1 < 2 →
       LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-        IsaWitness.Release.Export.LtbWitness.cardWord siteR regs1 (1 - 1) s → heapH (1 - 1) s →
-      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t → heapFin t :=
-  fun s t _ hI hH hc => LineCert.hstep_of_ldp I0 hI0 _ _ siteR cclF s4F pnsF
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL k s → heapH k s →
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t → heapH (k + 1) t := by
+  intro k s t hk hI hH hc
+  obtain rfl : k = 0 := by omega
+  exact LineCert.hstep_of_ldp I0 hI0 _ _ (siteL real) cclF s4F pnsF
     (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
     (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) (memOnly_heapH 0)
     (low_heapF 0) 0 x0F 0 0 s t (by decide +kernel) (by decide +kernel) (by decide)
-    (by decide +kernel) (by decide) (by decide) (by decide) (fun _ h => h.1) (fun _ h => h.2)
-    hav0R hI.2 hc hH
+    (by decide +kernel) (by decide) (by decide) (by decide) (fun _ h => (h.1 rfl).1)
+    (fun _ h => h.2.2) hav0R hI.2 hc hH
+
+/-- The exit heap fact at word 1: the slot crosses the second LDP. -/
+private theorem heapFinL {real : Type} [SailReal real] [SailReal.Laws real] :
+    ∀ s t, s.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * (2 - 1)) →
+      LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+          IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL (2 - 1) s →
+      heapH (2 - 1) s → UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s t →
+          heapFin t :=
+  fun s t _ hI hH hc => LineCert.hstep_of_ldp I0 hI0 _ _ (siteL real) cclF s4F pnsF
+    (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
+    (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) (memOnly_heapH 1)
+    (low_heapF 1) 1 x1F 1 0 s t (by decide +kernel) (by decide +kernel) (by decide)
+    (by decide +kernel) (by decide) (by decide) (by decide) (fun _ h => (h.2.1 rfl).1)
+    (fun _ h => h.2.2) hav1R hI.2 hc hH
+
+private theorem invL0 {real : Type} [SailReal real] [SailReal.Laws real] :
+    LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
+        IsaWitness.Release.Export.LtbWitness.cardWord (siteL real) regsL 0 s0 :=
+  ⟨⟨fun _ => by show s0.regs.gpr = regsK.gpr; rw [LtbCt0Witness.regs_stK],
+      fun h => absurd h (by decide)⟩,
+    LineCert.readyInit I0 hI0 _ _ _ s0 chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0
+      (fun h => absurd h (by rw [ls64_s0]; decide)) (fun _ _ h => h) word0 next0
+      (fun _ _ _ _ => ⟨fun _ => ⟨sl0, seeReset_s0⟩, fun h => absurd h (by decide), rdd0⟩)
+      btype_s0 btn_s0⟩
 
 end ClosedH
 
 section ClosedH2
 attribute [local instance] missingSysValid
 
-/-- **D2189 joint witness of `LineCert.line_run_H`**: LineCertS3's one-word LDP line at
-`stK true`, with the slot `0x48` holding `0` carried to the exit by `hstep_of_ldp`. -/
+/-- **D2189 joint witness of `LineCert.line_run_H`**: at `stK true`, the card's TWO-word LDP
+line `0x80`, `0x84` (reviewer-2 MED-1: the per-word carry `hH` is
+real at word 0), the slot `0x48` holding `0` carried by `hstep_of_ldp` at both words. -/
 theorem w_line_run_H : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
     ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
       (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
@@ -249,16 +371,15 @@ theorem w_line_run_H : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
         LineCert.Inv I hI (real := real) inv words Site Regs 0 s ∧ H 0 s ∧ QuietPend s.regs) :=
   fun {real} _ _ => ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
     ⟨arch_S3Interrupt, step_S3SyncEnd, IsaWitness.Release.Export.L6Retry.fullInventory,
-      IsaWitness.Release.Export.LtbWitness.cardWord, siteR, regs1, step_StepFacts, 1,
-      by decide, 0x80#64, 0x84#64, fin1, hout84,
-      fun k hk u c0 acc H hs => harm0L k hk u c0 acc H hs.1, hnr1L,
-      fun _ hk => absurd hk (by omega), fun _ hk => absurd hk (by omega),
-      fun _ _ _ hk => absurd hk (by omega), fun _ _ _ _ _ _ hk => absurd hk (by omega),
-      fun _ _ _ hk => absurd hk (by omega),
-      fun s t hp hI hc => last1L s t hp (ivR _ s hI) hc,
-      fun k u t hk hp hI hc hq => keep1L k u t hk hp (ivR k u hI) hc hq,
-      heapH, heapFin, heapF, memDep_heapH, fun _ _ _ hk => absurd hk (by omega),
-      hfinR (real := real), s0, pc_s0, invR0, heapH_s0, quiet0⟩⟩
+      IsaWitness.Release.Export.LtbWitness.cardWord, siteL real, regsL, step_StepFacts, 2,
+      by decide, 0x80#64, 0x88#64, finL, houtL, armL, nrL,
+      fun k hk => by obtain rfl : k = 0 := by omega
+                     exact hav0,
+      fun k hk => by obtain rfl : k = 0 := by omega
+                     decide +kernel,
+      nextL, siteNextL, regsStepL, lastL, keepL,
+      heapH, heapFin, heapF, memDep_heapH, heapStepL, heapFinL, s0, pc_s0, invL0, heapH_s0,
+      quiet0⟩⟩
 
 /-- **D2189 joint witness of `LineCert.hstep_of_ldp`**: word 0's LDP at `stK true` and a user
 cycle, with the memory-only slot predicate (`0x48` holds `0`) on the low footprint `{slot}`. -/
@@ -302,6 +423,16 @@ theorem w_hstep_of_ldp : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
         by decide +kernel, by decide +kernel, by decide, by decide +kernel, by decide, by decide,
         by decide, fun _ h => h.1, fun _ h => h.2, hav0R, invR0.2, hc, heapH_s0⟩⟩
 
+/-- **D2189 joint witness of `LineCertS3.next1`**: the real LDP cycle from `stK true` (`cyc0`). -/
+theorem w_next1 : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ t : State, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
+  fun {real} _ _ => cyc0 (real := real)
+
+/-- **D2189 joint witness of `LineCertS3.view1`**: the real LDP cycle from `stK true` (`cyc0`). -/
+theorem w_view1 : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ t : State, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
+  fun {real} _ _ => cyc0 (real := real)
+
 end ClosedH2
 
 /-- D2305 witness kind of `w_line_run_H`. -/
@@ -309,6 +440,12 @@ def w_line_run_H_kind : String := "synthesized"
 
 /-- D2305 witness kind of `w_hstep_of_ldp`. -/
 def w_hstep_of_ldp_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_next1`. -/
+def w_next1_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_view1`. -/
+def w_view1_kind : String := "synthesized"
 
 end IsaWitness.Release.Export.D2049.HeapW
 

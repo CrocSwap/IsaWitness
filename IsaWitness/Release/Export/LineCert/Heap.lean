@@ -20,6 +20,10 @@ obligation per word (`hH`) and the exit heap fact `HFin` (`Fin ∧ HFin` at `ret
 * `line_run_H`, `line_run_all_H`: the line run and its universal companion with `H` carried.
 Per-word `hH` at an LDP word: `HeapLdp.hstep_of_ldp`. Stores disjoint from `F` and register
 writes are A6b.
+
+The view is the HARDWARE EL0 read view (`el0ReadByte?`): a `MemDep` heap predicate needs
+its footprint `F` resident (mapped, EL0-readable). A content-view (XC) variant follows D2376
+V3b; until then a consumer over the content view must restate residency on `F`.
 -/
 
 @[expose] public section
