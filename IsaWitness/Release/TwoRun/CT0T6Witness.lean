@@ -4,6 +4,8 @@ public import IsaWitness.Release.TwoRun.CT0T6
 public import IsaWitness.Release.Export.CT0LdpCard
 public import IsaWitness.Release.Export.CT0HundCard
 public import IsaWitness.Release.Export.CT0NsCard
+public import IsaWitness.Release.TwoRun.LdpReadFactsAgree
+public import IsaWitness.Release.Export.KitL1Val
 
 /-!
 # `IsaWitness.Release.TwoRun.CT0T6Witness`: card-shaped labels for one word (D2122 T6 (3), W1)
@@ -182,5 +184,68 @@ theorem hwalkW {pub : List Loc} {pubMem : Nat → Prop}
     (IsaWitness.Release.TwoRun.WalkNonPubFrame.walkNonPubEq_trans
       (walk_symm (walk_toInt h.2.1.1.1.1.2.1)) (walk_toInt h.2.2.1.1.1.2.1))
     h.2.1.1.1.1.1.off h.2.2.1.1.1.1.off
+
+/-! ### W2b: the frames of `DW`'s state invariant (`hfrR`, `hfrF`), given the `JX` frame -/
+
+section w2b
+open IsaWitness.Std.Translate IsaWitness.ModelIface.Step.TwoRun
+
+theorem rebuild_bookFree :
+    ∀ l ∈ IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs, CT0T6.BookFree l = true := by
+  decide +kernel
+
+theorem agree_of_obsKeep {s t : State} (hk : CT0T6.ObsKeep s t) :
+    Agree IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs s.regs t.regs :=
+  fun l hl => hk.out l (rebuild_bookFree l hl)
+
+theorem ldpVA_obsKeep {s t : State} (hk : CT0T6.ObsKeep s t) :
+    IsaWitness.Release.TwoRun.LdpReadOk.ldpVA CT0LdpCard.x0F t.regs =
+      IsaWitness.Release.TwoRun.LdpReadOk.ldpVA CT0LdpCard.x0F s.regs := by
+  have hg : t.regs.gpr = s.regs.gpr := Vector.ext fun i hi => hk.gpr ⟨i, hi⟩
+  show IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 _ t.regs + _ =
+    IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 _ s.regs + _
+  rw [IsaWitness.Release.Export.KitL1.rd64_G, IsaWitness.Release.Export.KitL1.rd64_G, hg]
+
+private theorem stepReady_of_core {s : State} (hc : WordCore wW s) : StepReady s :=
+  ⟨hc.off, hc.user, ⟨hc.emu, hc.edesr⟩, hc.btt⟩
+
+theorem hfrRW {pub : List Loc} {pubMem : Nat → Prop}
+    (hJ : ∀ s t, JX s → CT0T6.ObsKeep s t → WordCore wW t → JX t)
+    (s t : State) (hs : (DW pub pubMem).sinv s) (hk : CT0T6.ObsKeep s t) (hm : t.mem = s.mem)
+    (he : t.regs.«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» ∨ t.regs.«__ThisInstrEnc» = .__A64)
+    (hc : WordCore wW t) : (DW pub pubMem).sinv t := by
+  refine ⟨⟨hJ s t hs.1.1 hk hc, ?_⟩, hk.see.trans hs.2.1, hc⟩
+  have h16 : t.regs.«__ThisInstrEnc» ≠ .__T16 := by
+    rcases he with e | e
+    · rw [e]; exact hs.1.2.1.1.abortReady.notT16
+    · rw [e]; exact fun h => by cases h
+  exact LdpReadFactsAgree.ldpReadFacts_of_agree (agree_of_obsKeep hk) hm hk.view
+    (ldpVA_obsKeep hk) (stepReady_of_core hc) hc.ns h16
+    (IsaWitness.Release.TwoRun.edscr_hde_zero_of_debugOff_closed hc.off) hs.1.2
+
+theorem hfrFW {pub : List Loc} {pubMem : Nat → Prop}
+    (hJ : ∀ s t, JX s → CT0T6.ObsKeep s t → WordCore wW t → JX t)
+    (s t : State) (c : Cfg) (pa : Nat) (upd : Option LeafUpdate) (hs : (DW pub pubMem).sinv s)
+    (hk : CT0T6.ObsKeep s t)
+    (hcfg : cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c)
+    (hok : okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd))
+    (htr : t.regs = fetchInstrRegs s.regs
+      (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)))
+    (htm : t.mem = applyUpdate c.ee s.mem upd) (hc : WordCore wW t) :
+    (DW pub pubMem).sinv t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  refine ⟨⟨hJ s t hs.1.1 hk hc, ?_⟩, hk.see.trans hs.2.1, hc⟩
+  have hcs : cfgAt s s.regs._PC = some c :=
+    ((IsaWitness.Release.TwoRun.CycleRegFrame.bookKeep_fetchInstr s none).viewKeep.cfg
+      _).symm.trans hcfg
+  have h16 : t.regs.«__ThisInstrEnc» ≠ .__T16 := by
+    have e : ∀ g, (fetchInstrRegs s.regs g).«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» := by
+      intro g; unfold fetchInstrRegs; split <;> rfl
+    rw [htr, e]; exact hs.1.2.1.1.abortReady.notT16
+  exact LdpReadFactsAgree.ldpReadFacts_fetch hcs hok htm (agree_of_obsKeep hk) hk.view.cfg
+    (ldpVA_obsKeep hk) (stepReady_of_core hc) hc.ns h16
+    (IsaWitness.Release.TwoRun.edscr_hde_zero_of_debugOff_closed hc.off) hs.1.2
+
+end w2b
 
 end IsaWitness.Release.TwoRun.CT0T6Witness
