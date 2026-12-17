@@ -138,6 +138,33 @@ def heavyNat : Nat → Nat
 theorem ruleHeavy (_h : heavyNat 18 = heavyNat 18) : True := trivial
 theorem wit_heavy : 262143 = heavyNat 18 := by decide
 
+-- Hoist-closure plants (boss 08:16Z, burn-5 R1-R4)
+class FakeReal (α : Type) where
+  zero : α
+class FakeRealLaws (α : Type) [FakeReal α] : Prop where
+  ok : True
+class DepOnProp (h : False) : Prop where
+  ok : True
+
+-- pRealGenericOk / pRealSpecific
+theorem ruleRealGen {real : Type} [FakeReal real] [FakeRealLaws real]
+    (s : Nat) (hs : Start s) : True := trivial
+theorem wit_realGenOk {real : Type} [FakeReal real] [FakeRealLaws real] :
+    ∃ s : Nat, Start s := ⟨5, rfl⟩
+instance : FakeReal Nat where zero := 0
+instance : FakeRealLaws Nat where ok := trivial
+theorem wit_realSpecific : ∃ s : Nat, Start s := ⟨5, rfl⟩
+
+-- pHoistProp (R1): allowlisted class depends on Prop hypothesis h : False -> FAIL
+theorem ruleHoistProp (h : False) [DepOnProp h] (s : Nat) (hs : Start s) : True := trivial
+
+-- pHoistOrder (R2): real -> inst -> Laws hoisted as ∀, extra binder depending on real stays ∃
+theorem ruleHoistOrder {real : Type} [FakeReal real] [FakeRealLaws real]
+    (f : real → Nat) (s : Nat) (hs : Start s ∧ f (FakeReal.zero) = f (FakeReal.zero)) : True := trivial
+theorem wit_hoistOrder {real : Type} [FakeReal real] [FakeRealLaws real] :
+    ∃ (f : real → Nat) (s : Nat), Start s ∧ f (FakeReal.zero) = f (FakeReal.zero) :=
+  ⟨fun _ => 0, 5, rfl, rfl⟩
+
 end StandIn
 """
 
@@ -164,6 +191,9 @@ SINGLE_CLAIMS = {
     "M_eqName": "import StandIn\nnamespace M_eqName\nexport StandIn (eq_bar)\nend M_eqName\n",
     "M_budget": "import StandIn\nnamespace M_budget\nexport StandIn (ruleHeavy ruleOk)\nend M_budget\n",
     "M_nsHost": "import StandIn\nnamespace UnrelatedNs\ntheorem ruleNs (s : Nat) (hs : StandIn.Start s) : True := trivial\nend UnrelatedNs\n",
+    "M_realGen": "import StandIn\nnamespace M_realGen\nexport StandIn (ruleRealGen)\nend M_realGen\n",
+    "M_hoistProp": "import StandIn\nnamespace M_hoistProp\nexport StandIn (ruleHoistProp)\nend M_hoistProp\n",
+    "M_hoistOrder": "import StandIn\nnamespace M_hoistOrder\nexport StandIn (ruleHoistOrder)\nend M_hoistOrder\n",
 }
 
 
@@ -338,6 +368,31 @@ def main():
         else:
             failed += 1
             print("    OUTPUT:", out.strip())
+
+        # Hoist-closure plants (R1-R4)
+        hoist_cases = [
+            ("pRealGenericOk", ["M_realGen"],
+             "StandIn.ruleRealGen\tStandIn.wit_realGenOk\tjoint\treal-indep\n",
+             "StandIn.FakeRealLaws", True, ["OK\t", "INFO\thoisted\tStandIn.ruleRealGen\treal,"]),
+            ("pRealSpecific", ["M_realGen"],
+             "StandIn.ruleRealGen\tStandIn.wit_realSpecific\tjoint\tspecific-real\n",
+             "StandIn.FakeRealLaws", False, ["not defeq"]),
+            ("pHoistProp", ["M_hoistProp"],
+             "", "StandIn.DepOnProp", False, ["depends on hypothesis", "cannot hoist"]),
+            ("pHoistOrder", ["M_hoistOrder"],
+             "StandIn.ruleHoistOrder\tStandIn.wit_hoistOrder\tjoint\torder\n",
+             "StandIn.FakeRealLaws", True, ["OK\t", "INFO\thoisted\tStandIn.ruleHoistOrder\treal,"]),
+        ]
+        for name, mods, reg_text, alw, expect_ok, must_list in hoist_cases:
+            res = run_checker(tmp, mods, reg_text, allowlist=alw)
+            out = res.stdout + res.stderr
+            ok = ((res.returncode == 0) == expect_ok) and all(m in out for m in must_list)
+            print(f"  [{'PASS' if ok else 'FAIL'}] {name:22s} expect_ok={str(expect_ok):5s} got_ok={str(res.returncode == 0):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    OUTPUT:", out.strip())
 
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)
