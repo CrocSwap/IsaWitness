@@ -8,15 +8,16 @@ public import IsaWitness.ModelIface.Step.Export.L6FaultConfig
 public import IsaWitness.ModelIface.Step.Export.InterruptView
 public import IsaWitness.Cycle.Proof.InstrFrame.Reach
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
+public import IsaWitness.Cycle.Export.L6SvcSyndrome
 /-!
 # [X] An SVC cycle runs, and keeps the EL0 view (surge W1, boss option (b), D2122)
 
 `svcCycle`: from the L1 start premises at a state whose cycle word is an `SVC` under the host
-configuration (`SvcHost`: `E2H = TGE = 1`), with an EL20 EL0 regime and a PC fetch walk that
-performs no access-flag/dirty update, the whole Sail cycle succeeds. It ends in an exception
-entry to EL1 or EL2 whose EL0 translation configuration at every VA and whose memory are the
-start's, and (for an SVC syndrome) whose projected user registers are the start's with the PC
-advanced by 4. So every EL0 view built from `cfgAt` and memory (`userMem`, `userMap`) is the
+configuration (`SvcHost`: `E2H = TGE = 1`), with `PSTATE.BTYPE = 0` (no BTI exception), an
+EL20 EL0 regime and a PC fetch walk that performs no access-flag/dirty update, the whole Sail
+cycle succeeds. It ends in an exception entry to EL1 or EL2 that reports the SVC syndrome
+(`ESR.EC = 0x15`), whose EL0 translation configuration at every VA and whose memory are the
+start's, and whose projected user registers are the start's with the PC advanced by 4. So every EL0 view built from `cfgAt` and memory (`userMem`, `userMap`) is the
 start's.
 
 The construction is `L6Host.entryHostPC_actual`'s, with the cycle built instead of assumed. The
@@ -74,13 +75,14 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
   [hRT : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts]
 
-/-- `L6Host.hostCall` with the receipt's frame. -/
-theorem hostCallFrame (imm : BitVec 16) (s : State)
+/-- `L6Host.hostCall` with the receipt's frame and the SVC syndrome (EC `0x15`). -/
+theorem hostCallFrame [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
+    [IsaWitness.ModelIface.Step.L6SyncEnd.Facts] (imm : BitVec 16) (s : State)
     (ready : CycleExecReady s) (frame : ExecFrame s.regs)
     {va0 : BitVec 64} {c : Translate.Cfg} (hc : Translate.cfgAt s va0 = some c)
     (host : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) :
     ∃ t, AArch64_CallSupervisor imm s = .error (.User (.Error_ExceptionTaken ())) t ∧
-      HostExit s.regs._PC t ∧
+      HostExit s.regs._PC t ∧ ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem := by
   obtain ⟨next, entry, ⟨rec, kind, pa, step⟩, same, routed⟩ :=
@@ -116,42 +118,24 @@ theorem hostCallFrame (imm : BitVec 16) (s : State)
     have he := undefTarget_el2 (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27) h
     rw [IsaWitness.Std.Regime.el2Enabled_run]
     exact ⟨_, by rw [← he]⟩
-  refine ⟨t, by rw [routed, step]; exact taken, ⟨?_, ?_, ?_⟩,
-    keeps_of_receipt levels src ready.1.user.el0 ready.1.user.aarch64 hc host⟩
-  · rw [ht]; rcases levels with h | h <;> rw [h] <;> decide
-  · obtain ⟨idle, ss⟩ := (cycleEpilogueReady_iff t).1
+  have ep : CycleEpilogueReady t := by
+    obtain ⟨idle, ss⟩ := (cycleEpilogueReady_iff t).1
       (entry_epilogue_of_exec ready src levels route)
     exact ⟨idle, fun h => (cycleEndRouting_iff t).1 (ss h)⟩
+  have outcome : ExceptionOutcome .svc entry t :=
+    ⟨el, rec, _, 0, levels, by rw [kind]; rfl, ht, obs, fun h => by rw [kind] at h; cases h⟩
+  have hE := hU.see_same_ready same.1 same.2.1 same.2.2.1 same.2.2.2 ready
+  have ec := (svc_cycle_syndrome hE.1.user (same.1 ▸ frame.2) outcome ep).1
+  refine ⟨t, by rw [routed, step]; exact taken, ⟨?_, ep, ?_⟩, ec,
+    keeps_of_receipt levels src ready.1.user.el0 ready.1.user.aarch64 hc host⟩
+  · rw [ht]; rcases levels with h | h <;> rw [h] <;> decide
   · intro _
     unfold elrAt
     rw [ht]
     rcases levels with h | h <;> rw [h] at saved ⊢ <;> exact saved
 
-variable [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
-  [hB : IsaWitness.ModelIface.Step.L6Bti.Facts]
+variable [hU : IsaWitness.ModelIface.Step.S3Undef.Facts] [IsaWitness.ModelIface.Step.L6SyncEnd.Facts]
 
-omit [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] hU in
-/-- `L6Host.hostBti` with the receipt's frame. -/
-theorem hostBtiFrame {s : State} (ready : CycleExecReady s) (frame : ExecFrame s.regs)
-    (it : Register.ShouldAdvanceIT.get s.regs = false)
-    {va0 : BitVec 64} {c : Translate.Cfg} (hc : Translate.cfgAt s va0 = some c)
-    (host : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) :
-    ∃ t, AArch64_BranchTargetException (pcBits s) s =
-      .error (.User (.Error_ExceptionTaken ())) t ∧ HostExit s.regs._PC t ∧
-      (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
-      (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem := by
-  obtain ⟨t, run, post⟩ := hostBti ready frame it
-  obtain ⟨el, rec, entry, t', lvl, ty, same, _, _, _, run', ht, hr, _, _, spe, ss⟩ :=
-    hB.bti_take (pcBits s) s ready frame.1.1 frame.1.2.1 frame.2 it
-  rw [run] at run'
-  cases run'
-  have src : Iesb.Receipt Iesb.entrySub el rec s.regs._PC 0 s t := by
-    simpa only [List.append_nil] using hRT.receipt_transport_nil el rec s.regs._PC 0 lvl s
-      entry t ready.1.user.aarch64 same.1 same.2.1 same.2.2.1 hr
-  exact ⟨t, run, post, keeps_of_receipt lvl src ready.1.user.el0 ready.1.user.aarch64 hc host⟩
-
-omit hB in
 open IsaWitness.Forms.Impl in
 /-- `L6Host.hostBody` with the frame. -/
 theorem hostBodyFrame (x : Forms.System.Svc.Fields) (s : State) (ready : CycleExecReady s)
@@ -159,16 +143,16 @@ theorem hostBodyFrame (x : Forms.System.Svc.Fields) (s : State) (ready : CycleEx
     {va0 : BitVec 64} {c : Translate.Cfg} (hc : Translate.cfgAt s va0 = some c)
     (hreg : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) :
     ∃ t, (Forms.System.Svc.program.prog x).run s = .error (.User (.Error_ExceptionTaken ())) t ∧
-      HostExit s.regs._PC t ∧
+      HostExit s.regs._PC t ∧ ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem := by
   obtain ⟨v, check, same⟩ := Decode.hostSvcCheck x.imm16 s ready.1.user host.1 host.2
   have hv := hU.see_same_ready same.1 same.2.1 same.2.2.1 same.2.2.2 ready
   have ev : ∀ va, Translate.cfgAt v va = Translate.cfgAt s va :=
     fun va => hU.see_same_cfgAt va same.1
-  obtain ⟨t, call, post, lv, cf, mm⟩ := hostCallFrame x.imm16 v hv (same.1 ▸ frame)
+  obtain ⟨t, call, post, ec, lv, cf, mm⟩ := hostCallFrame x.imm16 v hv (same.1 ▸ frame)
     ((ev va0).trans hc) ((regime_of_cfgEq hc (ev va0)).trans hreg)
-  refine ⟨t, ?_, by rw [same.1] at post; exact post, lv, fun va => (cf va).trans (ev va),
+  refine ⟨t, ?_, by rw [same.1] at post; exact post, ec, lv, fun va => (cf va).trans (ev va),
     mm.trans same.2.1⟩
   change (AArch64_CheckForSVCTrap x.imm16 >>= fun _ =>
     AArch64_CallSupervisor x.imm16 >>= fun _ => pure ()) s = _
@@ -176,15 +160,16 @@ theorem hostBodyFrame (x : Forms.System.Svc.Fields) (s : State) (ready : CycleEx
 
 open IsaWitness.Forms.Impl in
 /-- `L6Host.hostProgram` with the frame: the SVC form's program from an executing state `s`
-ends in an exception entry to EL1/EL2 that keeps `s`'s EL0 configuration and memory. -/
+with `PSTATE.BTYPE = 0` (so no BTI fault) ends in an SVC exception entry (EC `0x15`) to EL1/EL2
+that keeps `s`'s EL0 configuration and memory. -/
 theorem hostProgramFrame {real : Type} [SailReal real] {s x : State}
-    (h : ExecW x s) (host : SvcHost s)
+    (h : ExecW x s) (host : SvcHost s) (hbt : s.regs.PSTATE.BTYPE = 0#2)
     (cs : Case Forms.System.Svc.Fields) (hc : cs ∈ Forms.System.Svc.data.cases)
     (fields : Forms.System.Svc.Fields)
     {va0 : BitVec 64} {c : Translate.Cfg} (hcs : Translate.cfgAt s va0 = some c)
     (hreg : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) :
     ∃ t, (cs.prog real fields).run s = .error (.User (.Error_ExceptionTaken ())) t ∧
-      HostExit s.regs._PC t ∧
+      HostExit s.regs._PC t ∧ ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem := by
   let v := {s with regs := Register.SEE.set Forms.System.Svc.form.seeIndex s.regs}
@@ -193,13 +178,16 @@ theorem hostProgramFrame {real : Type} [SailReal real] {s x : State}
   have ev : ∀ va, Translate.cfgAt v va = Translate.cfgAt s va := fun va => hU.see_cfgAt s _ va
   have hcv : Translate.cfgAt v va0 = some c := (ev va0).trans hcs
   have hrv := (regime_of_cfgEq hcs (ev va0)).trans hreg
-  have lift : ∀ t, (HostExit s.regs._PC t ∧
+  have lift : ∀ t, (HostExit s.regs._PC t ∧ ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt v va) ∧ t.mem = v.mem) →
-      (HostExit s.regs._PC t ∧
+      (HostExit s.regs._PC t ∧ ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem) :=
-    fun t ⟨p, l, cf, m⟩ => ⟨p, l, fun va => (cf va).trans (ev va), m⟩
+    fun t ⟨p, e, l, cf, m⟩ => ⟨p, e, l, fun va => (cf va).trans (ev va), m⟩
+  have nb : btiFault v = false := by
+    have hb : v.regs.PSTATE.BTYPE = 0#2 := hbt
+    simp [btiFault, hb]
   have body := hostBodyFrame fields v ready frame host hcv hrv
   change cs ∈ [_, _] at hc
   rcases List.mem_cons.mp hc with rfl | rest
@@ -211,22 +199,53 @@ theorem hostProgramFrame {real : Type} [SailReal real] {s x : State}
       fun _ => (Forms.System.Svc.program.prog fields).run
     else (Forms.System.Svc.program.prog fields).run) v =
         .error (.User (.Error_ExceptionTaken ())) t ∧ _
-  split
-  · obtain ⟨t, run, rest⟩ := hostBtiFrame ready frame h.2.2.2.1 hcv hrv
-    exact ⟨t, by simp only [bind, EStateM.bind, run], lift t rest⟩
-  · obtain ⟨t, run, rest⟩ := body
-    exact ⟨t, run, lift t rest⟩
+  rw [nb]
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  obtain ⟨t, run, rest⟩ := body
+  exact ⟨t, run, lift t rest⟩
 
 
 end Host
 
 section Cycle
 
+/-- The reach phase (prefix, fetch, decode prefix) keeps `PSTATE.BTYPE`. -/
+theorem reachExec_btype [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    {canon inv : InventoryWitnesses} {s f x : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {dr : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (hCL : ArchFacts.CfgAtControlLocal) (hS4 : s4_fetchInstr_stmt)
+    (H : S3HypFullG canon inv s c acc) (reach : ReachExec s f x dr w) :
+    x.regs.PSTATE.BTYPE = s.regs.PSTATE.BTYPE := by
+  obtain ⟨z, rf, fetch, mid⟩ := reach
+  have F : IsaWitness.ModelIface.Arch.S3Fetch.Facts := inferInstance
+  have E : IsaWitness.ModelIface.Step.S3ExecChain.Facts := inferInstance
+  obtain ⟨regsF, cf, _, regs4, _⟩ := IsaWitness.Std.Cycle.Proof.S3V2.fetchInstr_ok_facts_v2 hCL F.singleAlt hS4 H rf fetch
+  obtain ⟨y, step, _, _, _, _, _, rest⟩ := E.userMid_step f .__A64 w cf
+  have eq := (EStateM.Result.ok.inj (step.symm.trans mid)).2
+  subst y
+  have stable (l : Loc) (hd : ∀ k ∈ IsaWitness.ModelIface.Step.S3ExecChain.userMidFp,
+      LocAlg.overlap l k = false) : l.copy x.regs f.regs = f.regs := by
+    have comm := LocAlg.copy_restore_comm hd x.regs f.regs x.regs
+    rw [rest, LocAlg.copy_self] at comm
+    exact comm.trans rest
+  have he := congrArg (fun r : Regs => r.PSTATE.BTYPE) (stable (.pstate .BTYPE) (by decide))
+  simp only [Loc.copy, PField.set, PField.get] at he
+  have midEq : f.regs.PSTATE.BTYPE = z.regs.PSTATE.BTYPE := by rw [regsF]; rfl
+  exact he.trans (midEq.trans (by rw [regs4]; rfl))
+
 theorem svcCycle
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts]
-    [IsaWitness.ModelIface.Step.S3Undef.Facts] [IsaWitness.ModelIface.Step.L6Bti.Facts]
+    [IsaWitness.ModelIface.Step.S3Undef.Facts]
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
@@ -247,14 +266,13 @@ theorem svcCycle
     (hCL : ArchFacts.CfgAtControlLocal) (hS4 : s4_fetchInstr_stmt)
     (start : L1CycleStartPremises357S fullInventory inv s c acc) (cfg : CfgScope s)
     (scope : S3RunScope real @LandScopeQ357S inv s)
-    (host : SvcHost s) (hw : Boundary.cycleSvcWord s ≠ none)
+    (host : SvcHost s) (hw : Boundary.cycleSvcWord s ≠ none) (hbt : s.regs.PSTATE.BTYPE = 0#2)
     (hreg : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20)
     (noUpd : ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
       s.regs._PC).alts, alt.update = none) :
     ∃ v, (__TopLevel (real := real) () : SailM Unit) s = .ok () v ∧
       (v.regs.PSTATE.EL = EL1 ∨ v.regs.PSTATE.EL = EL2) ∧
-      (((Boundary.entryEsr v).toNat >>> 26) % 64 = 21 →
-        (projRegs v).pc - 4#64 = (projRegs s).pc) ∧
+      ((Boundary.entryEsr v).toNat >>> 26) % 64 = 21 ∧ (projRegs v).pc - 4#64 = (projRegs s).pc ∧
       (∀ va, Translate.cfgAt v va = Translate.cfgAt s va) ∧ v.mem = s.mem := by
   have H := l1CycleStart357S_toS3HypFullG start
   obtain ⟨req, p, u, draw, pending⟩ :
@@ -305,8 +323,10 @@ theorem svcCycle
     subst e
     rw [hmX, hmF, noUpd alt inA]
     rfl
-  obtain ⟨z, run, ⟨ne, ep, pc⟩, levZ, cfZ, memZ⟩ : ∃ t, (cs.prog real d.fields).run x =
+  have bx : x.regs.PSTATE.BTYPE = 0#2 := (reachExec_btype hCL hS4 H atX).trans hbt
+  obtain ⟨z, run, ⟨ne, ep, pc⟩, ecZ, levZ, cfZ, memZ⟩ : ∃ t, (cs.prog real d.fields).run x =
       .error (.User (.Error_ExceptionTaken ())) t ∧ HostExit x.regs._PC t ∧
+      ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt x va) ∧ t.mem = x.mem := by
     have eq : fullInstance.data svcForm = some Forms.System.Svc.data := rfl
@@ -326,7 +346,7 @@ theorem svcCycle
     dsimp only at hf he cs mem ⊢
     subst hf
     obtain rfl := eq_of_heq he
-    exact hostProgramFrame (real := real) user hostX cs mem x' hcx hrx
+    exact hostProgramFrame (real := real) user hostX bx cs mem x' hcx hrx
   obtain ⟨v, _, _, finish, _⟩ := s3_partTaken_bound_finalV2 real inv s c acc H cfg
     f x x drawn w d cs atX form (scope f x x drawn w d cs atX form) z run ne
   have de := (decode (by
@@ -350,13 +370,12 @@ theorem svcCycle
         exact ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2.1, hr.2.2.2.2.1, hr.2.2.2.2.2.1,
           hr.2.2.2.2.2.2⟩)
         finish.1 l (dZ l hl)
-  refine ⟨v, top, by rw [hel]; exact levZ, fun ec => ?_,
+  refine ⟨v, top, by rw [hel]; exact levZ, by rw [esr]; exact ecZ, ?_,
     fun va => (hCL z v va agZ).trans ((cfZ va).trans (cfgX va)),
     finish.2.1.memPreserved.trans (memZ.trans memX)⟩
-  rw [esr] at ec
   have pz : (projRegs z).pc = elrAt z.regs := by simp [projRegs, ne]
   have px : (projRegs x).pc = x.regs._PC := by simp [projRegs, user.1.1.user.el0]
-  rw [eq, pz, pc ec, ← px, projRegs_of_reachExec hCL hS4 H atX, BitVec.add_sub_cancel]
+  rw [eq, pz, pc ecZ, ← px, projRegs_of_reachExec hCL hS4 H atX, BitVec.add_sub_cancel]
 
 end Cycle
 
