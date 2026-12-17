@@ -579,3 +579,5 @@ IsaWitness.Release.Export.CT0FetchScope.inScope_fetchInstrRegs	IsaWitness.Releas
 IsaWitness.Release.Export.KitL1.addrRel_hWf_keep	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_addrRel_hWf_keep	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
 IsaWitness.Release.Export.KitL1.pageOf_add	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_pageOf_add	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
 IsaWitness.Release.Export.KitL1.adrpU_page	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_adrpU_page	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
+IsaWitness.Release.Export.SvebFetchLeaf.fetch_leaf_step	IsaWitness.Release.Export.D2049.SvebKit29w.w_fetch_leaf_step	joint	C17 sve-b D2376 3c-1 code-leaf step (stS VA 0 ok fetch; real AF step on the leaf for fetch_leaf_step)	synthesized
+IsaWitness.Release.Export.SvebFetchLeaf.fetchLeaf_of_taken	IsaWitness.Release.Export.D2049.SvebKit29b.w_fetchLeaf_of_taken	joint	C17 sve-b D2376 3c-1 code-leaf step (non-reflexive run sC to stS: hardware AF update of the fetch leaf; ok fetch at sC VA 0)	synthesized
