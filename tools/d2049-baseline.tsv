@@ -96,7 +96,6 @@ IsaWitness.Release.Export.ReadReadyView.translate_unaligned_eq	IsaWitness.Releas
 IsaWitness.Release.Export.ReadReadyView.unalignedReadOk_of_normal	IsaWitness.Release.Export.ReadReadyView	legacy
 IsaWitness.Release.Export.ReadReadyView.viewPlan_outside	IsaWitness.Release.Export.ReadReadyView	legacy
 IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.S3Rebuild	legacy
-IsaWitness.Release.Export.S3Rebuild.s3Rebuild	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_chain	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_twice	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.esm	IsaWitness.Release.Export.S3RebuildCfg	legacy
@@ -137,11 +136,7 @@ IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs_reach	IsaWitness.Release.Expo
 IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs_sub	IsaWitness.Release.Export.S3RebuildCfg	legacy
 IsaWitness.Release.Export.S3RebuildCfg.rebuild_agree	IsaWitness.Release.Export.S3RebuildCfg	legacy
 IsaWitness.Release.Export.S3RebuildCfg.tc_sub	IsaWitness.Release.Export.S3RebuildCfg	legacy
-IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.S3RebuildMem	legacy
-IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.S3RebuildMem	legacy
-IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.S3RebuildMem	legacy
 IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull_twice	IsaWitness.Release.Export.S3RebuildMem	legacy
-IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.S3RebuildStart	legacy
 IsaWitness.Release.Export.SeeResetView.codeAtPC_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SeeResetView.el0FetchPA?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SeeResetView.el0ReadByte?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy

@@ -291,3 +291,8 @@ IsaWitness.Release.Export.S3RebuildMem.bigEndian_nv2_run	IsaWitness.Release.Expo
 IsaWitness.Release.Export.S3RebuildStart.runPremises_entry	IsaWitness.Release.Export.D2049.SvebKit13.w_runPremises	joint	C17 sve-b batch 13 (card-interface)
 IsaWitness.Release.Export.S3Rebuild.see_rebuildLocs	IsaWitness.Release.Export.D2049.SvebKit13.w_see_rebuildLocs	joint	C17 sve-b batch 13 (card-interface)
 IsaWitness.Release.Export.S3Rebuild.word_of_startG	IsaWitness.Release.Export.D2049.SvebKit13.w_word_of_startG	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.s3Rebuild	IsaWitness.Release.Export.D2049.SvebKit14.w_s3Rebuild	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D2049.SvebKit14.w_s3RebuildFull	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
