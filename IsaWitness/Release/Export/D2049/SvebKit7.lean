@@ -36,13 +36,34 @@ theorem w_userKept_intro : ∃ (A B : Regs), B.SP_EL0 = A.SP_EL0 ∧ B.PSTATE.EL
     ∀ i : Fin 32, (B._Z[i]).extractLsb' 0 128 = (A._Z[i]).extractLsb' 0 128 :=
   ⟨st.regs, st.regs, rfl, rfl, rfl, rfl, rfl, rfl, fun _ => rfl⟩
 
-/-- The one-instruction line at `0`, returning to `4`. -/
+/-- One straight-line step: the PC advances by 4. -/
 abbrev bump (s t : State) : Prop := t.regs._PC = s.regs._PC + 4#64
 
-theorem out01 : ¬ IsaWitness.Release.Export.SvebM1b.InLine 0#64 1 4#64 := by
+/-- The two-instruction line's invariant at index `k`: the PC is `4 k` (reviewer-2 MED: a real
+per-index invariant, carried by the preserve clause from index 0 to 1). -/
+abbrev invB : Nat → State → Prop := fun k s => s.regs._PC = BitVec.ofNat 64 (4 * k)
+
+/-- The line's exit: the PC is the return address `8`. -/
+abbrev finB : State → Prop := fun t => t.regs._PC = 8#64
+
+/-- The oracle: a 4-aligned PC, kept by every `bump` step. -/
+abbrev qB : State → Prop := fun s => s.regs._PC.toNat % 4 = 0
+
+theorem out08 : ¬ IsaWitness.Release.Export.SvebM1b.InLine 0#64 2 8#64 := by
   rintro ⟨k, hk, h⟩
+  rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> exact absurd h (by decide)
+
+private theorem pres (k : Nat) (s t : State) (hk : k + 1 < 2)
+    (hs : s.regs._PC = 0#64 + BitVec.ofNat 64 (4 * k)) (_ : invB k s) (ht : bump s t) :
+    t.regs._PC = 0#64 + BitVec.ofNat 64 (4 * (k + 1)) ∧ invB (k + 1) t := by
   obtain rfl : k = 0 := by omega
-  exact absurd h (by decide)
+  have h4 : t.regs._PC = 4#64 := by rw [ht, hs]; rfl
+  exact ⟨by rw [h4]; rfl, by show t.regs._PC = _; rw [h4]⟩
+
+private theorem last (s t : State) (hs : s.regs._PC = 0#64 + BitVec.ofNat 64 (4 * (2 - 1)))
+    (_ : invB (2 - 1) s) (ht : bump s t) : t.regs._PC = 8#64 ∧ finB t := by
+  have h8 : t.regs._PC = 8#64 := by rw [ht, hs]; rfl
+  exact ⟨h8, h8⟩
 
 theorem w_stepSafe_line : ∃ (step : State → State → Prop) (base ret : BitVec 64) (n : Nat)
     (Inv : Nat → State → Prop) (Fin : State → Prop), 4 * n < 2 ^ 64 ∧ 0 < n ∧
@@ -51,9 +72,7 @@ theorem w_stepSafe_line : ∃ (step : State → State → Prop) (base ret : BitV
       step s t → t.regs._PC = base + BitVec.ofNat 64 (4 * (k + 1)) ∧ Inv (k + 1) t) ∧
     (∀ s t, s.regs._PC = base + BitVec.ofNat 64 (4 * (n - 1)) → Inv (n - 1) s →
       step s t → t.regs._PC = ret ∧ Fin t) :=
-  ⟨bump, 0#64, 4#64, 1, fun _ _ => True, fun _ => True, by decide, by decide, out01,
-    fun k _ _ hk => absurd hk (by omega),
-    fun s t hs _ ht => ⟨by rw [ht, hs]; decide, trivial⟩⟩
+  ⟨bump, 0#64, 8#64, 2, invB, finB, by decide, by decide, out08, pres, last⟩
 
 /-- `st` with its PC moved to `0` (it already is `0`; stated by update for `rfl`). -/
 abbrev s0 : State := { st with regs := { st.regs with _PC := 0#64 } }
@@ -68,11 +87,16 @@ theorem w_line_entryToReturn : ∃ (step : State → State → Prop) (base ret :
     StepProgG step (IsaWitness.Release.Export.SvebM1b.LineI base n ret Inv Fin)
       (IsaWitness.Release.Export.SvebM1b.InLine base n) Q ∧
     OracleKeptG step Q ∧ ∃ s : State, s.regs._PC = base ∧ Inv 0 s ∧ Q s :=
-  ⟨bump, 0#64, 4#64, 1, fun _ _ => True, fun _ => True, fun _ => True, by decide, by decide,
-    out01, fun k _ _ hk => absurd hk (by omega),
-    fun s t hs _ ht => ⟨by rw [ht, hs]; decide, trivial⟩,
+  ⟨bump, 0#64, 8#64, 2, invB, finB, qB, by decide, by decide, out08, pres, last,
     fun _ s _ _ _ _ => ⟨{ s with regs := { s.regs with _PC := s.regs._PC + 4#64 } }, rfl⟩,
-    fun _ _ _ _ => trivial, s0, rfl, trivial, trivial⟩
+    fun s t ht hq => by
+      show t.regs._PC.toNat % 4 = 0
+      rw [ht, BitVec.toNat_add]
+      have h4 : (4#64).toNat = 4 := rfl
+      rw [h4]
+      have hq' : s.regs._PC.toNat % 4 = 0 := hq
+      omega,
+    s0, rfl, rfl, by show (0#64 : BitVec 64).toNat % 4 = 0; decide⟩
 
 /-- A witness-only `SailReal` carrier on core `Rat` operations (`sqrt?` always `none`), as in
 `CT0LdpCard`; no claim is stated at it. -/
