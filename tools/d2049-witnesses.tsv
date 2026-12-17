@@ -93,3 +93,5 @@ IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Expo
 IsaWitness.Release.Export.SvebM1b.hend_of	IsaWitness.Release.Export.D2049.SvebKit9.w_hend_of	joint	C17 sve-b batch 9
 IsaWitness.Release.Export.SvebM1b.kit_hend_of	IsaWitness.Release.Export.D2049.SvebKit9.w_hend_of	joint	C17 sve-b batch 9
 IsaWitness.Release.Export.SvebM1b.btype_end_splitPL	IsaWitness.Release.Export.D2049.SvebKit9.w_btype_end_splitPL	joint	C17 sve-b batch 9
+IsaWitness.Release.Export.SvebM1b.regForm_gpr	IsaWitness.Release.Export.D2049.SvebKit9.w_regForm_gpr	joint	C17 sve-b batch 9
+IsaWitness.Release.Export.SvebM1b.regForm_gprR	IsaWitness.Release.Export.D2049.SvebKit9.w_regForm_gpr	joint	C17 sve-b batch 9

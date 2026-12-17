@@ -212,8 +212,6 @@ IsaWitness.Release.Export.SvebM1b.plannedRead_view	IsaWitness.Release.Export.Sve
 IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.SvebReachFrame	legacy
 IsaWitness.Release.Export.SvebM1b.reach_el0ReadByte	IsaWitness.Release.Export.SvebReachFrame	legacy
 IsaWitness.Release.Export.SvebM1b.reach_regs	IsaWitness.Release.Export.SvebReachFrame	legacy
-IsaWitness.Release.Export.SvebM1b.regForm_gpr	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.regForm_gprR	IsaWitness.Release.Export.SvebCycleFrame	legacy
 IsaWitness.Release.Export.SvebM1b.ret_arm	IsaWitness.Release.Export.SvebRetArm	legacy
 IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.SvebRetArm	legacy
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	legacy

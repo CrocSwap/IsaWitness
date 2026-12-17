@@ -4,6 +4,7 @@ public import IsaWitness.Release.Export.CardW11
 public import IsaWitness.Release.Export.SvebStepHyps
 public import IsaWitness.Release.Export.SvebCardKit
 public import IsaWitness.Release.Export.SvebBtypeEnd
+public import IsaWitness.Release.Export.CanonDraws
 /-!
 # IsaWitness.Release.Export.D2049.SvebKit9: D2049 joint witnesses (Doug D2189), batch 9
 
@@ -20,6 +21,7 @@ set_option autoImplicit false
 set_option linter.unusedVariables false
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model IsaWitness.Std.Translate IsaWitness.Std.Release
+open ArmFull ArmFull.Functions
 open IsaWitness.Release.L6.L3A.W11 IsaWitness.Release.Export.CodeFetchView
 open IsaWitness.Std.Cycle.InstrFrame IsaWitness.Release.Export.CycleKeepsUserOk
 open IsaWitness.Release.Export.CycleKeepsUserSplitPL IsaWitness.Release.Export.CycleKeepsUserSplitPT
@@ -183,5 +185,97 @@ theorem w_btype_end_splitPL : ∀ {real : Type} [SailReal real] [SailReal.Laws r
     _, sF0, t, B.hfetch, IsaWitness.Release.Export.D2049.SvebKit9.av_bt,
     IsaWitness.Release.Export.SvebM1b.hti_of_s3 hS4 B.H _,
     IsaWitness.Release.Export.D2049.SvebKit9.eret, hcyc⟩
+
+noncomputable abbrev addWr := IsaWitness.Forms.Impl.Forms.AddSubImm.writeResult false false
+  IsaWitness.Release.Export.CardW11.addX
+/-- The ADD's write as a GPR function: `X0 := AddWithCarry X0 0 0`. -/
+noncomputable abbrev addF (g : Vector (BitVec 64) 31) : BitVec 64 :=
+  (AddWithCarry g[0] (IsaWitness.Forms.Impl.Forms.AddSubImm.opnd2 false
+    (IsaWitness.Forms.Impl.Forms.AddSubImm.immOf 0#12 0#1))
+    (IsaWitness.Forms.Impl.Forms.AddSubImm.cin false)).1
+
+theorem addWr_gpr (r : Regs) : (addWr r).gpr = r.gpr.setIfInBounds 0 (addF r.gpr) := by
+  simp [addWr, addF, IsaWitness.Forms.Impl.Forms.AddSubImm.writeResult,
+    IsaWitness.Forms.Impl.Forms.AddSubImm.writeDst,
+    IsaWitness.Forms.Impl.Forms.AddSubImm.result, IsaWitness.Forms.Impl.Forms.AddSubImm.op64,
+    IsaWitness.Release.Export.CardW11.addX, Vector.setIfInBounds, Vector.set,
+    Array.setIfInBounds]
+
+/-- The joint `regForm_gpr` / `regForm_gprR` hypotheses at `W11.st` (the ADD arm). -/
+theorem w_regForm_gpr : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts ∧
+    IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts ∧
+    IsaWitness.ModelIface.Step.S3ExecSet.Facts ∧ IsaWitness.ModelIface.Step.S3ExecChain.Facts ∧
+    IsaWitness.ModelIface.Step.S3MemHelpers.Facts ∧ IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
+    ∃ (inv : InventoryWitnesses) (s t : State) (c0 : Translate.Cfg) (acc : AccessDescriptor),
+    IsaWitness.Std.ArchFacts.CfgAtControlLocal ∧ s4_fetchInstr_stmt ∧
+    IsaWitness.Cycle.Proof.S3V2.SeeRetryInv.PrimNoSee ∧
+    IsaWitness.Cycle.Proof.S3V2.SeeRetryInv.CanonSeeClean
+      (IsaWitness.Forms.Export.Inventory.canon I hI) ∧
+    (∀ (f : Form) (W : FormWitness f), (IsaWitness.Forms.Export.Inventory.canon I hI) f =
+        some W → ∀ (cs : Case W.spec.Fields), cs ∈ W.spec.cases → ∀ x,
+          (cs.prog real x).DrawsSafe) ∧
+    S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv s c0 acc ∧
+    InstrCycle real inv s t ∧ s.regs.PSTATE.EL = 0#2 ∧
+    ∃ (w : BitVec 32), (∀ w' sF, __FetchInstr s.regs._PC s = .ok (.__A64, w') sF → w' = w) ∧
+    ∃ (f : Form) (D : FormData f), IsaWitness.Forms.Export.Inventory.fullData f = some D ∧
+      classifyForm w = some f ∧
+    ∃ (see : Int) (ks sites : List Nat) (Wr : Regs → Regs) (fp : Footprint) (x : D.Fields),
+      D.encode x = w ∧
+      (∀ c ∈ D.cases, IsaWitness.Release.Export.SvebM1b.RegShape see ks sites Wr fp
+        (c.prog real x)) ∧
+      (∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
+        ∀ s' : State, s'.regs = Register.SEE.set see s0.regs → btiFault s' = false) ∧
+      (∀ r : Regs, (Wr r)._PC = r._PC ∧
+        Register.__BranchTaken.get (Wr r) = Register.__BranchTaken.get r ∧
+        (Wr r).PSTATE.EL = r.PSTATE.EL) ∧
+      ∃ (d : Nat) (F : Vector (BitVec 64) 31 → BitVec 64),
+        (∀ r : Regs, (Wr r).gpr = r.gpr.setIfInBounds d (F r.gpr)) ∧
+        (∀ (sX sExec sMid : State) (dd : DecodedForm inv) (cs : Case dd.witness.spec.Fields),
+          ExecForm real inv w sX sExec dd cs → (∃ sF drawn, ReachExec s sF sX drawn w) →
+          (cs.prog real dd.fields).run sExec = .ok () sMid →
+          ∀ l : Loc, (∀ y ∈ InstrFrame.endFp, y.overlaps l = false) →
+            Agree [l] sMid.regs t.regs) := by
+  intro real _ _
+  haveI := IsaWitness.Export.S3Fetch.facts
+  haveI := IsaWitness.Release.Export.L6Retry.formsOpen
+  haveI := IsaWitness.Release.missingSysStep_inst
+  obtain ⟨c, acc, sF0, B⟩ := IsaWitness.Release.Export.S3RebuildStartW11.start_of_entry_W11 real
+  obtain ⟨t, hcyc⟩ := IsaWitness.Release.Export.CardW11.userCycle_w11 real
+  have hS4 := IsaWitness.Export.S4.s4_fetchInstr
+  have hst := IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.seeReset_st
+  have hbt : (seeReset st).regs.PSTATE.BTYPE = 0#2 := by rw [hst]; decide +kernel
+  have hfw := IsaWitness.Release.Export.SvebM1b.hfw_of_fetch B.hfetch
+  rw [hw] at hfw
+  exact ⟨@CensusEncQV2, IsaWitness.Release.Export.L6Retry.quiet,
+    IsaWitness.Forms.Export.instance (Q := @CensusEncQV2)
+      (V := IsaWitness.Release.Export.L6Retry.quiet), rfl, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, fullInventory, seeReset st, t, c, acc,
+    IsaWitness.Export.C2.cfgAtControlLocal, hS4,
+    ⟨IsaWitness.Export.CallNoSee.primNoSee_call
+      IsaWitness.ModelIface.Step.Export.ModelCallsNoSee.modelCallsNoSee⟩,
+    IsaWitness.Release.Export.CanonDraws.canon_seeClean _ rfl,
+    IsaWitness.Release.Export.CanonDraws.canon_drawsSafe _ rfl real, B.H, hcyc, B.H.ready.el0,
+    0x91000000#32, hfw, _, IsaWitness.Forms.Impl.Forms.AddSubImm.Add.data, rfl,
+    by decide +kernel, _, _, [3921, 3922, 3923], addWr,
+    IsaWitness.Forms.Impl.Forms.AddSubImm.resultFootprint false
+      IsaWitness.Release.Export.CardW11.addX,
+    IsaWitness.Release.Export.CardW11.addX, IsaWitness.Release.Export.CardW11.encode_addX,
+    IsaWitness.Release.Export.SvebM1b.btiCases_shape _ _ _
+      IsaWitness.Release.Export.CardW11.addX _ _ _
+      (IsaWitness.Release.Export.CardW11.addImm_prog IsaWitness.Release.Export.CardW11.addX) real,
+    fun s0 ⟨sF, drawn, reach⟩ s' hs' => by
+      have h := IsaWitness.Release.Export.SvebM1b.site_bti hS4
+        IsaWitness.Forms.Impl.Forms.AddSubImm.Add.form.seeIndex B.H reach hbt
+      unfold btiFault at h ⊢; rw [hs']; exact h,
+    fun r => ⟨rfl, rfl, rfl⟩, 0, addF, addWr_gpr,
+    IsaWitness.Release.Export.SvebM1b.hend_of B.H B.hcs B.hWR B.hRS hcyc.1⟩
 
 end IsaWitness.Release.Export.D2049.SvebKit9
