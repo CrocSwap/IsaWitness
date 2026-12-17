@@ -194,6 +194,26 @@ SINGLE_CLAIMS = {
     "M_realGen": "import StandIn\nnamespace M_realGen\nexport StandIn (ruleRealGen)\nend M_realGen\n",
     "M_hoistProp": "import StandIn\nnamespace M_hoistProp\nexport StandIn (ruleHoistProp)\nend M_hoistProp\n",
     "M_hoistOrder": "import StandIn\nnamespace M_hoistOrder\nexport StandIn (ruleHoistOrder)\nend M_hoistOrder\n",
+    "M_axCycle": """import StandIn
+namespace StandIn
+def badCycleNat : Nat := sorry
+mutual
+  inductive CycA : Type where
+    | mk : CycB → CycA
+    | leaf : Fin (badCycleNat + 1) → CycA
+  inductive CycB : Type where
+    | mk : CycA → CycB
+end
+theorem ruleCycA (n : Nat) (h : n = 0) : True := trivial
+theorem ruleCycB (n : Nat) (h : n = 0) : True := trivial
+theorem wit_cycA : ∃ n : Nat, n = 0 := by
+  have _ : Type := CycA
+  exact ⟨0, rfl⟩
+theorem wit_cycB : ∃ n : Nat, n = 0 := by
+  have _ : Type := CycB
+  exact ⟨0, rfl⟩
+end StandIn
+""",
 }
 
 
@@ -434,6 +454,28 @@ def main():
         else:
             failed += 1
             print("    OUTPUT:", out.strip())
+
+        # reviewer-2 MED: mutual-cycle SCC soundness in BOTH orders (A then B, B then A)
+        for cname, reg_c in [
+            ("pAxCacheCycleAB",
+             "StandIn.ruleCycA\tStandIn.wit_cycA\tjoint\tcycA\n"
+             "StandIn.ruleCycB\tStandIn.wit_cycB\tjoint\tcycB\n"),
+            ("pAxCacheCycleBA",
+             "StandIn.ruleCycB\tStandIn.wit_cycB\tjoint\tcycB\n"
+             "StandIn.ruleCycA\tStandIn.wit_cycA\tjoint\tcycA\n"),
+        ]:
+            res = run_checker(tmp, ["M_axCycle"], reg_c)
+            out = res.stdout + res.stderr
+            ok = (res.returncode != 0
+                  and "FAIL\tM_axCycle\tStandIn.ruleCycA" in out
+                  and "FAIL\tM_axCycle\tStandIn.ruleCycB" in out
+                  and out.count("sorryAx") >= 2)
+            print(f"  [{'PASS' if ok else 'FAIL'}] {cname:22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    OUTPUT:", out.strip())
 
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)

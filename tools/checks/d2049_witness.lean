@@ -270,8 +270,9 @@ structure TarjanState where
   sccAxs : NameMap NameSet := {}
 
 /-- Axioms reachable from `c`, memoised in `cache` across all rows of one run via Tarjan's SCC
-algorithm: linear O(V+E) AND 100% sound on mutual/inductive cycles (every node in an SCC receives
-the full union of axioms reachable from the SCC before being cached). -/
+algorithm: linear O(V+E) and sound on mutual/inductive cycles (assuming a single fixed `Environment`
+per run, never shared across environments; every node in an SCC receives the full union of axioms
+reachable from the SCC before being cached). -/
 partial def collectAxiomsTarjan (env : Environment) (cache : IO.Ref (NameMap (Array Name)))
     (stRef : IO.Ref TarjanState) (c : Name) : IO (Array Name) := do
   if let some axs := (← cache.get).find? c then
