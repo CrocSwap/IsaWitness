@@ -344,8 +344,9 @@ private theorem readyW (s : State) (h : JW s) (hr : RW s) :
     (fun k hk => by rw [hfl] at hk; cases hk), u.noAArch32Above, h.2.2.2.1, u.securityEncoding,
     h.2.2.2.2⟩
 
-/-- A `SailReal` carrier for the witness (core `Rat` operations; `ldpWord_card` is generic in
-the carrier, so any instance serves). -/
+/-- A witness-only `SailReal` carrier on core `Rat` operations (`sqrt?` always `none`); no
+claim is stated at it. `ldpWord_card` is generic in the carrier and its hypotheses do not
+involve reals, so any instance serves the existential witness. -/
 @[instance_reducible] private def ratReal : SailReal Rat where
   ofInt n := (n : Rat)
   add := (· + ·)
