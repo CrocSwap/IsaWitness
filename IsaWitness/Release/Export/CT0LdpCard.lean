@@ -9,6 +9,9 @@ public import IsaWitness.Release.TwoRun.AluWordWitness
 public import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.ModelIface.Step.Export.RetWriteKeep
 public import IsaWitness.Release.Export.SveV1Closed
+public import IsaWitness.Release.TwoRun.WalkNonPubFrame
+public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
+public import Sail.AbstractRealRat
 
 /-!
 # `IsaWitness.Release.Export.CT0LdpCard`: the CT0 card's `LDP`-word interface (D2122, G2 (B))
@@ -23,12 +26,14 @@ proves its `LDP` words over these and the card vocabulary only:
   decidable, so the card checks it per word by `decide`.
 * `LdpReadFacts pubMem x s`: the per-state facts of the word's paired read
   (`Release.TwoRun.LdpReadFacts.LdpReadFacts`).
-* `WalkNonPubEq` (a structure with the fields of `Release.TwoRun.WalkNonPubEq`), `walkNonPub64`,
-  `walkNonPubPS`.
+* `WalkNonPubEq` (the fields of `Release.TwoRun.WalkNonPubEq` as a conjunction), `walkNonPub64`,
+  `walkNonPubPS`; `ReadPAsAt` (every PA a read translates to satisfies `P`).
 * `LdpCoreInv r₀ J`: the closure facts of the card's part `J` of the start label: `Debug.Off`,
   `Debug.UserCtx`, the walk base, a view frame (same registers, a `ViewKeep` change) and the `SEE`
-  frame. `ldpStepInv_of` builds the internal record `LdpStepInv` of `J ∧ LdpReadFacts` from it,
-  the `LdpReadFacts` frames supplied here.
+  frame (a conjunction). The private `ldpStepInv_of` builds the internal record `LdpStepInv` of
+  `J ∧ LdpReadFacts` from it, the `LdpReadFacts` frames supplied here.
+* D2049 witnesses (D2189 C17): `ldpWord_card_witness`, `ldpWord_card_start`,
+  `readPAs_keep_witness`, `stepReady_same_regs_witness`.
 * `ldpWord_card` (E2 for the card): one `LDP` word's two-run relation from `LdpEnc`, the public
   set containing the non-register locations of `cyclePubP`, `FeatureImpl`, `PC`, `InGuardedPage`
   and the base register, `LdpCoreInv`, the `J` frames of the two target writes, readiness and
@@ -77,55 +82,53 @@ def walkNonPub64 (reg : Bank_BitVec_64) : Bool := TwoRun.walkNonPub64 reg
 /-- `PSTATE` with its public fields masked out. -/
 def walkNonPubPS (p : ProcState) : ProcState := TwoRun.walkNonPubPS p
 
-/-- The non-public walk registers agree. -/
-structure WalkNonPubEq (r₁ r₂ : Regs) : Prop where
-  b64 : ∀ reg, walkNonPub64 reg = true → r₁.bank_BitVec_64 reg = r₂.bank_BitVec_64 reg
-  vttbr : r₁.bank_BitVec_128 ._VTTBR_EL2 = r₂.bank_BitVec_128 ._VTTBR_EL2
-  dbgprcr : r₁.bank_BitVec_32 ._DBGPRCR = r₂.bank_BitVec_32 ._DBGPRCR
-  dbgosdlr : r₁.bank_BitVec_32 ._DBGOSDLR = r₂.bank_BitVec_32 ._DBGOSDLR
-  gicc : r₁.bank_BitVec_32 .GICC_CTLR = r₂.bank_BitVec_32 .GICC_CTLR
-  spePend : r₁.bank_Vector_Bool_32 .SPESampleCounterPending =
-    r₂.bank_Vector_Bool_32 .SPESampleCounterPending
-  speVal : r₁.bank_Vector_Bool_32 .SPESampleCounterValid =
-    r₂.bank_Vector_Bool_32 .SPESampleCounterValid
-  gicAct : r₁.bank_Option_InterruptID .__GIC_Active = r₂.bank_Option_InterruptID .__GIC_Active
-  gicPend : r₁.bank_Option_InterruptID .__GIC_Pending =
-    r₂.bank_Option_InterruptID .__GIC_Pending
-  dbgen : r₁.bank_Signal .DBGEN = r₂.bank_Signal .DBGEN
-  spiden : r₁.bank_Signal .SPIDEN = r₂.bank_Signal .SPIDEN
-  rlpiden : r₁.bank_Signal .RLPIDEN = r₂.bank_Signal .RLPIDEN
-  rtpiden : r₁.bank_Signal .RTPIDEN = r₂.bank_Signal .RTPIDEN
-  aes : r₁.bank_Bool .__apply_effective_shareability =
-    r₂.bank_Bool .__apply_effective_shareability
-  ps : walkNonPubPS r₁.PSTATE = walkNonPubPS r₂.PSTATE
+/-- The non-public walk registers agree (the fields of `Release.TwoRun.WalkNonPubEq`, as a
+conjunction). -/
+abbrev WalkNonPubEq (r₁ r₂ : Regs) : Prop :=
+  (∀ reg, walkNonPub64 reg = true → r₁.bank_BitVec_64 reg = r₂.bank_BitVec_64 reg) ∧
+  r₁.bank_BitVec_128 ._VTTBR_EL2 = r₂.bank_BitVec_128 ._VTTBR_EL2 ∧
+  r₁.bank_BitVec_32 ._DBGPRCR = r₂.bank_BitVec_32 ._DBGPRCR ∧
+  r₁.bank_BitVec_32 ._DBGOSDLR = r₂.bank_BitVec_32 ._DBGOSDLR ∧
+  r₁.bank_BitVec_32 .GICC_CTLR = r₂.bank_BitVec_32 .GICC_CTLR ∧
+  r₁.bank_Vector_Bool_32 .SPESampleCounterPending =
+    r₂.bank_Vector_Bool_32 .SPESampleCounterPending ∧
+  r₁.bank_Vector_Bool_32 .SPESampleCounterValid =
+    r₂.bank_Vector_Bool_32 .SPESampleCounterValid ∧
+  r₁.bank_Option_InterruptID .__GIC_Active = r₂.bank_Option_InterruptID .__GIC_Active ∧
+  r₁.bank_Option_InterruptID .__GIC_Pending = r₂.bank_Option_InterruptID .__GIC_Pending ∧
+  r₁.bank_Signal .DBGEN = r₂.bank_Signal .DBGEN ∧
+  r₁.bank_Signal .SPIDEN = r₂.bank_Signal .SPIDEN ∧
+  r₁.bank_Signal .RLPIDEN = r₂.bank_Signal .RLPIDEN ∧
+  r₁.bank_Signal .RTPIDEN = r₂.bank_Signal .RTPIDEN ∧
+  r₁.bank_Bool .__apply_effective_shareability =
+    r₂.bank_Bool .__apply_effective_shareability ∧
+  walkNonPubPS r₁.PSTATE = walkNonPubPS r₂.PSTATE
 
-/-- The internal record. -/
-theorem WalkNonPubEq.toInt {r₁ r₂ : Regs} (h : WalkNonPubEq r₁ r₂) :
+private theorem walkNonPubEq_toInt {r₁ r₂ : Regs} (h : WalkNonPubEq r₁ r₂) :
     TwoRun.WalkNonPubEq r₁ r₂ :=
-  ⟨h.b64, h.vttbr, h.dbgprcr, h.dbgosdlr, h.gicc, h.spePend, h.speVal, h.gicAct, h.gicPend,
-    h.dbgen, h.spiden, h.rlpiden, h.rtpiden, h.aes, h.ps⟩
+  let ⟨a, b, c, d, e, f, g, i, j, k, l, m, n, o, p⟩ := h
+  ⟨a, b, c, d, e, f, g, i, j, k, l, m, n, o, p⟩
 
-/-- From the internal record. -/
-theorem WalkNonPubEq.ofInt {r₁ r₂ : Regs} (h : TwoRun.WalkNonPubEq r₁ r₂) :
+private theorem walkNonPubEq_ofInt {r₁ r₂ : Regs} (h : TwoRun.WalkNonPubEq r₁ r₂) :
     WalkNonPubEq r₁ r₂ :=
   ⟨h.b64, h.vttbr, h.dbgprcr, h.dbgosdlr, h.gicc, h.spePend, h.speVal, h.gicAct, h.gicPend,
     h.dbgen, h.spiden, h.rlpiden, h.rtpiden, h.aes, h.ps⟩
 
 theorem walkNonPubEq_iff {r₁ r₂ : Regs} :
     WalkNonPubEq r₁ r₂ ↔ TwoRun.WalkNonPubEq r₁ r₂ :=
-  ⟨WalkNonPubEq.toInt, WalkNonPubEq.ofInt⟩
+  ⟨walkNonPubEq_toInt, walkNonPubEq_ofInt⟩
 
 /-! ## View facts the card's frame cites -/
 
+/-- Every PA a read of `y` translates to at `s` satisfies `P`. -/
+def ReadPAsAt (s : State) (y : BitVec 64) (P : Nat → Prop) : Prop :=
+  ∀ c, Translate.cfgAt s y = some c → ∀ pa u, Translate.okResult (Translate.translate c
+    (Translate.memOf s) { fetch := false, read := true, write := false, aligned := true } y) =
+      some (pa, u) → P pa
+
 /-- Read translations kept by a `ViewKeep` change: a read PA property moves along it. -/
 theorem readPAs_keep {s t : State} (hv : CT0AluCard.ViewKeep s t) {y : BitVec 64}
-    {P : Nat → Prop}
-    (h : ∀ c, Translate.cfgAt s y = some c → ∀ pa u, Translate.okResult (Translate.translate c
-      (Translate.memOf s) { fetch := false, read := true, write := false, aligned := true } y) =
-        some (pa, u) → P pa) :
-    ∀ c, Translate.cfgAt t y = some c → ∀ pa u, Translate.okResult (Translate.translate c
-      (Translate.memOf t) { fetch := false, read := true, write := false, aligned := true } y) =
-        some (pa, u) → P pa :=
+    {P : Nat → Prop} (h : ReadPAsAt s y P) : ReadPAsAt t y P :=
   TwoRun.ViewKeepRead.readPAs_keep hv.toInt h
 
 /-- Readiness depends only on the registers. -/
@@ -136,13 +139,13 @@ theorem stepReady_same_regs {s t : State} (hr : t.regs = s.regs) (h : UserView.S
 
 /-! ## The closure record -/
 
-/-- The closure facts of the card's part `J` of an `LDP` word's start label. -/
-structure LdpCoreInv (r₀ : Regs) (J : State → Prop) : Prop where
-  debugOff : ∀ s, J s → Debug.Off s
-  userCtx : ∀ s, J s → Debug.UserCtx s
-  walkBase : ∀ s, J s → WalkNonPubEq r₀ s.regs
-  view : ∀ s t, t.regs = s.regs → CT0AluCard.ViewKeep s t → J s → J t
-  see : ∀ (v : Int) s, J s → J { s with regs := Register.SEE.set v s.regs }
+/-- The closure facts of the card's part `J` of an `LDP` word's start label: `Debug.Off`,
+`Debug.UserCtx`, the walk base, the view frame and the `SEE` frame. -/
+abbrev LdpCoreInv (r₀ : Regs) (J : State → Prop) : Prop :=
+  (∀ s, J s → Debug.Off s) ∧ (∀ s, J s → Debug.UserCtx s) ∧
+  (∀ s, J s → WalkNonPubEq r₀ s.regs) ∧
+  (∀ s t, t.regs = s.regs → CT0AluCard.ViewKeep s t → J s → J t) ∧
+  (∀ (v : Int) s, J s → J { s with regs := Register.SEE.set v s.regs })
 
 section Closed
 open IsaWitness.Release.Export
@@ -165,26 +168,31 @@ attribute [local instance] SveV1Closed.arch_ArchFacts_Fetch_FetchControl
 attribute [local instance] SveV1Closed.step_StepFacts
 
 /-- The internal record of `J ∧ LdpReadFacts`. -/
-theorem ldpStepInv_of {pubMem : Nat → Prop} {r₀ : Regs} {J : State → Prop}
+private theorem ldpStepInv_of {pubMem : Nat → Prop} {r₀ : Regs} {J : State → Prop}
     {x : Impl.Forms.LoadStore.LdpOffset.Fields} (hJ : LdpCoreInv r₀ J) :
-    TwoRun.LdpWord.LdpStepInv pubMem r₀ (fun s => J s ∧ LdpReadFacts pubMem x s) where
-  loadReady _ h := h.2.1.1
-  accRegs _ h := h.2.1.2.1
-  noSPE s h := (hJ.debugOff s h.1).speIdle
-  debugOff s h := hJ.debugOff s h.1
-  walkBase s h := (hJ.walkBase s h.1).toInt
-  sameRegs s t hr hm h := ⟨hJ.view s t hr (CT0AluCard.viewKeep_sameRegs hr hm) h.1,
-    TwoRun.LdpReadFacts.ldpReadFacts_regs_mem hr hm
-      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩
-  leafUpdate s _ _ _ _ h hc hw halt :=
-    ⟨hJ.view s _ rfl
-      (CT0AluCard.ViewKeep.ofInt (TwoRun.ViewKeep.viewKeep_leafUpdate hc halt h.2.2.2.1)) h.1,
-      TwoRun.LdpReadFacts.ldpReadFacts_leafUpdate hc hw halt
-        (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩
-  occ s _ h := ⟨hJ.view s _ rfl (CT0AluCard.viewKeep_sameRegs rfl rfl) h.1,
-    TwoRun.LdpReadFacts.ldpReadFacts_regs_mem (s := s) rfl rfl
-      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩
-  see s h := ⟨hJ.see _ s h.1, TwoRun.LdpReadFacts.ldpReadFacts_seeSet _ h.2⟩
+    TwoRun.LdpWord.LdpStepInv pubMem r₀ (fun s => J s ∧ LdpReadFacts pubMem x s) :=
+  have off := hJ.1
+  have user := hJ.2.1
+  have walk := hJ.2.2.1
+  have view := hJ.2.2.2.1
+  have see := hJ.2.2.2.2
+  { loadReady := fun _ h => h.2.1.1
+    accRegs := fun _ h => h.2.1.2.1
+    noSPE := fun s h => (off s h.1).speIdle
+    debugOff := fun s h => off s h.1
+    walkBase := fun s h => walkNonPubEq_toInt (walk s h.1)
+    sameRegs := fun s t hr hm h => ⟨view s t hr (CT0AluCard.viewKeep_sameRegs hr hm) h.1,
+      TwoRun.LdpReadFacts.ldpReadFacts_regs_mem hr hm
+        (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (user s h.1)) h.2⟩
+    leafUpdate := fun s _ _ _ _ h hc hw halt =>
+      ⟨view s _ rfl
+        (CT0AluCard.ViewKeep.ofInt (TwoRun.ViewKeep.viewKeep_leafUpdate hc halt h.2.2.2.1)) h.1,
+        TwoRun.LdpReadFacts.ldpReadFacts_leafUpdate hc hw halt
+          (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (user s h.1)) h.2⟩
+    occ := fun s _ h => ⟨view s _ rfl (CT0AluCard.viewKeep_sameRegs rfl rfl) h.1,
+      TwoRun.LdpReadFacts.ldpReadFacts_regs_mem (s := s) rfl rfl
+        (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (user s h.1)) h.2⟩
+    see := fun s h => ⟨see _ s h.1, TwoRun.LdpReadFacts.ldpReadFacts_seeSet _ h.2⟩ }
 
 /-! ## At the CT0 witness state -/
 
@@ -252,9 +260,9 @@ theorem ldpWord_card {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs} {J R
     (fun l hl => hsub l (ctl_sub l hl).1 (ctl_sub l hl).2) hsub higp
     (ldpStepInv_of (pubMem := pubMem) (x := x) hJ) x hsf hne hRn31 hRn
     (fun v s h => ⟨hY1 v s h.1, TwoRun.LdpReadFacts.ldpReadFacts_writeX64 _ v hn1
-      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩)
+      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.2.1 s h.1)) h.2⟩)
     (fun v s h => ⟨hY2 v s h.1, TwoRun.LdpReadFacts.ldpReadFacts_writeX64 _ v hn2
-      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩)
+      (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.2.1 s h.1)) h.2⟩)
     (fun s h => by
       have := h.2.1.2.2
       rw [htc]; exact this)
@@ -265,6 +273,121 @@ theorem ldpWord_card {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs} {J R
   rw [show Leak.eraseValue = IsaWitness.Std.Grades.gradeEraseValue from
     funext TwoRun.eraseValue_eq_gradeEraseValue]
   exact hrule
+
+/-! ## D2049 witnesses (D2189 C17)
+
+The joint hypotheses of `ldpWord_card` at a concrete instance: word 0 (`LDP x8, x11, [x1, #8]`),
+the public set `cyclePubP ++ [InGuardedPage, x1]` (`pubW`), `J := JW` (readiness, walk base
+`regsK`, `BTYPE = 0`, `ReadyCfg`) and `R := SEE = -1`, `real := Rat`; `ldpWord_card_start`: the
+start label `(JW ∧ LdpReadFacts) ∧ RW` holds at the CT0 witness state `stK true`. -/
+
+/-- The witness public set. -/
+noncomputable def pubW : List Loc :=
+  TwoRun.cyclePubP ++ [Loc.bBool .InGuardedPage, Loc.gpr ⟨1, by decide⟩]
+
+/-- Word 0's fields. -/
+def x0F : Impl.Forms.LoadStore.LdpOffset.Fields := ⟨1#1, 1#7, 11#5, 1#5, 8#5⟩
+
+/-- The witness `J`. -/
+def JW (s : State) : Prop :=
+  UserView.StepReady s ∧ WalkNonPubEq LtbCt0Witness.regsK s.regs ∧
+  s.regs.PSTATE.BTYPE = 0#2 ∧ ImplementationParametersWellFormed s.regs ∧ CensusReady s.regs
+
+/-- The witness `R`. -/
+def RW (s : State) : Prop := Register.SEE.get s.regs = -1
+
+private theorem jW_seeSet (v : Int) (s : State) (h : JW s) :
+    JW { s with regs := Register.SEE.set v s.regs } :=
+  ⟨⟨CT0AluCard.debugOff_seeSet' v h.1.off, (CT0AluCard.userCtx_seeSet s v).2 h.1.user,
+      ⟨h.1.cycle.1, h.1.cycle.2⟩, h.1.btt⟩,
+    walkNonPubEq_ofInt (TwoRun.WalkNonPubFrame.walkNonPubEq_seeSet' s v
+      (walkNonPubEq_toInt h.2.1)),
+    h.2.2.1, (CT0AluCard.implParams_seeSet v s.regs).2 h.2.2.2.1,
+    (CT0AluCard.census_seeSet v s.regs).2 h.2.2.2.2⟩
+
+private theorem jW_writeX64 (d : BitVec 5) (x : BitVec 64) (s : State) (h : JW s) :
+    JW { s with regs := Impl.Forms.AddSubShift.writeX64 d x s.regs } := by
+  have hoff := CT0AluCard.debugOff_writeX64' d x h.1.off
+  have huser := (CT0AluCard.userCtx_writeX64 s d x).2 h.1.user
+  have hw := TwoRun.WalkNonPubFrame.walkNonPubEq_writeX64' s d x (walkNonPubEq_toInt h.2.1)
+  have hi := (CT0AluCard.implParams_writeX64 d x s.regs).2 h.2.2.2.1
+  have hc := (CT0AluCard.census_writeX64 d x s.regs).2 h.2.2.2.2
+  obtain ⟨g, hg⟩ := CT0AluCard.writeX64_eq d x s.regs
+  have hb := h.2.2.1
+  have hcy := h.1.cycle
+  have hbt := h.1.btt
+  rw [hg] at hoff huser hw hi hc
+  show JW { s with regs := Impl.Forms.AddSubShift.writeX64 d x s.regs }
+  rw [hg]
+  exact ⟨⟨hoff, huser, ⟨hcy.1, hcy.2⟩, hbt⟩, walkNonPubEq_ofInt hw, hb, hi, hc⟩
+
+private theorem jW_view (s t : State) (hr : t.regs = s.regs) (_ : CT0AluCard.ViewKeep s t)
+    (h : JW s) : JW t := by
+  have hs := stepReady_same_regs hr h.1
+  unfold JW
+  rw [hr]
+  exact ⟨hs, h.2⟩
+
+private theorem coreW : LdpCoreInv LtbCt0Witness.regsK JW :=
+  ⟨fun _ h => h.1.off, fun _ h => h.1.user, fun _ h => h.2.1, jW_view, jW_seeSet⟩
+
+private theorem jW_stK (k : Bool) : JW (LtbCt0Witness.stK k) :=
+  have r := TwoRun.retDecodeNoErr_nonvacuous k
+  ⟨r.2.1, walkNonPubEq_ofInt (TwoRun.WalkNonPubFrame.walkNonPubEq_refl _), r.2.2.1,
+    readyCfg_stK k⟩
+
+private theorem hfl : Impl.Forms.LoadStore.LdpOffset.form.seeFloor = none := rfl
+
+private theorem readyW (s : State) (h : JW s) (hr : RW s) :
+    UserReady Impl.Forms.LoadStore.LdpOffset.form s :=
+  have u := h.1.user
+  ⟨u.el0, u.aarch64, u.aa64el0, (by unfold RW at hr; rw [hr]; decide),
+    (fun k hk => by rw [hfl] at hk; cases hk), u.noAArch32Above, h.2.2.2.1, u.securityEncoding,
+    h.2.2.2.2⟩
+
+/-- **D2049 witness of `ldpWord_card`**: its hypotheses hold together at a concrete instance. -/
+theorem ldpWord_card_witness :
+    ∃ (real : Type) (_ : SailReal real) (pub : List Loc) (_pubMem : Nat → Prop) (r₀ : Regs)
+      (J R : State → Prop) (w : BitVec 32) (x : Impl.Forms.LoadStore.LdpOffset.Fields),
+      LdpEnc w x ∧ Loc.field .FeatureImpl ∈ pub ∧ Loc.field ._PC ∈ pub ∧
+      (∀ l ∈ TwoRun.cyclePubP, (∀ i, l ≠ .gpr i) → l ∈ pub) ∧
+      Loc.bBool .InGuardedPage ∈ pub ∧
+      (∀ hn : x.Rn.toNat < 31, Loc.gpr ⟨x.Rn.toNat, hn⟩ ∈ pub) ∧
+      LdpCoreInv r₀ J ∧
+      (∀ v s, J s → J { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt v s.regs }) ∧
+      (∀ v s, J s → J { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt2 v s.regs }) ∧
+      (∀ s, J s → R s → UserReady Impl.Forms.LoadStore.LdpOffset.form s) ∧
+      (∀ s, J s → s.regs.PSTATE.BTYPE = 0#2) :=
+  ⟨Rat, inferInstance, pubW, fun p => ¬ LtbCt0Witness.secK p, LtbCt0Witness.regsK, JW, RW,
+    Impl.Forms.LoadStore.LdpOffset.data.encode x0F, x0F, by decide,
+    List.mem_append_left _ (by decide), List.mem_append_left _ (by decide),
+    fun _ hl _ => List.mem_append_left _ hl, List.mem_append_right _ (by simp),
+    fun _ => List.mem_append_right _ (by simp [x0F]), coreW,
+    fun v s h => jW_writeX64 _ v s h, fun v s h => jW_writeX64 _ v s h, readyW,
+    fun _ h => h.2.2.1⟩
+
+/-- **The start label at the witness instance holds at `stK true`.** -/
+theorem ldpWord_card_start :
+    (JW (LtbCt0Witness.stK true) ∧
+      LdpReadFacts (fun p => ¬ LtbCt0Witness.secK p) x0F (LtbCt0Witness.stK true)) ∧
+    RW (LtbCt0Witness.stK true) := by
+  refine ⟨⟨jW_stK true, ldpReadFacts_stK true⟩, ?_⟩
+  unfold RW
+  rw [LtbCt0Witness.regs_stK]
+  decide +kernel
+
+/-- **D2049 witness of `readPAs_keep`.** -/
+theorem readPAs_keep_witness :
+    ∃ (s t : State), CT0AluCard.ViewKeep s t ∧
+      ∃ (y : BitVec 64) (P : Nat → Prop), ReadPAsAt s y P :=
+  ⟨LtbCt0Witness.stK true, LtbCt0Witness.stK true, CT0AluCard.viewKeep_sameRegs rfl rfl, 0x48#64,
+    fun _ => True, fun _ _ _ _ _ => trivial⟩
+
+/-- **D2049 witness of `stepReady_same_regs`.** -/
+theorem stepReady_same_regs_witness :
+    ∃ (s t : State), t.regs = s.regs ∧ UserView.StepReady s :=
+  ⟨LtbCt0Witness.stK true, LtbCt0Witness.stK true, rfl,
+    (TwoRun.retDecodeNoErr_nonvacuous true).2.1⟩
 
 end Closed
 

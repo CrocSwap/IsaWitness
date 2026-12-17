@@ -1,2 +1,5 @@
 # D2049 witness registry (Doug D2189): claim_key<TAB>witness_const<TAB>kind<TAB>note
 # kind: joint | cited | open (open rows require D<digits> ruling id and boss/launch-1 author)
+IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
+IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
