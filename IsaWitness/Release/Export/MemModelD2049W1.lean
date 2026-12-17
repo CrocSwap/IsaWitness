@@ -35,7 +35,9 @@ theorem mp_R : ∃ r, ex.R r := ⟨ev3, rfl⟩
 theorem mp_key_rank : ∃ a b p q, key a = some p ∧ key b = some q ∧ p.1 < q.1 :=
   ⟨ev0, ev1, _, _, rfl, rfl, by decide⟩
 theorem mp_rank_eq_loc : ∃ a b, rank a = rank b ∧ locOf' a = locOf' b := ⟨ev0, ev0, rfl, rfl⟩
-theorem mp_trans_ord : ∃ r, Included r ord := ⟨fun _ _ => False, fun _ _ h => h.elim⟩
+/-- `trans_ord` at a consumer-shaped relation, `po ∪ rf` (nonempty: `mp_po`, `mp_rf`). -/
+theorem mp_trans_ord : ∃ r, Included r ord :=
+  ⟨rUnion ex.po ex.rf, fun a b h => h.elim (po_ord a b) (rf_ord a b)⟩
 end MP
 
 
@@ -51,13 +53,17 @@ theorem conc_R : ∃ r, ex.R r := ⟨ev0r, rfl⟩
 theorem conc_key_rank : ∃ a b p q, key a = some p ∧ key b = some q ∧ p.1 < q.1 :=
   ⟨ev0r, ev1, _, _, rfl, rfl, by decide⟩
 theorem conc_rank_eq_loc : ∃ a b, rank a = rank b ∧ locOf' a = locOf' b := ⟨ev1, ev1, rfl, rfl⟩
-theorem conc_trans_ord : ∃ r, Included r ord := ⟨fun _ _ => False, fun _ _ h => h.elim⟩
+/-- `trans_ord` at `po ∪ rf` (nonempty: `conc_po`, `conc_rf`). -/
+theorem conc_trans_ord : ∃ r, Included r ord :=
+  ⟨rUnion ex.po ex.rf, fun a b h => h.elim (po_ord a b) (rf_ord a b)⟩
+/-- Two distinct events of the `SWPA` cycle (step 0). -/
 theorem conc_lift_step : ∃ (rel : ∀ tr : Conformance.HwTrace, Rel tr.carrier)
     (a b : Conformance.RunEv T), Conformance.liftCycleRel T rel a b :=
-  ⟨fun _ _ _ => True, ev1, ev1, by
+  ⟨fun _ _ _ => True, ev0r, ev0w, by
     first | trivial | decide | simp [Conformance.liftCycleRel, Conformance.stepCycleRel]⟩
+/-- `transGen_head` at the execution's `po`, as `no_hb_from_ev2` uses it on `hb`. -/
 theorem conc_transGen : ∃ (α : Type) (r : Rel α) (a b : α), rPlus r a b :=
-  ⟨Unit, fun _ _ => True, (), (), .single trivial⟩
+  ⟨_, ex.po, ev0r, ev1, .single (by first | exact ⟨by decide, rfl⟩ | decide)⟩
 end Conc
 
 section LLSC
@@ -85,7 +91,11 @@ theorem seq_W : ∃ a, ex.W a := ⟨m0, rfl⟩
 theorem seq_ext_read : ∃ x, x = m3 ∨ x = m5 ∨ x = m7 := ⟨m3, .inl rfl⟩
 theorem seq_loc_ev : ∃ e, (ex.ev e).isW = true ∨ (ex.ev e).isR = true := ⟨m3, .inr rfl⟩
 theorem seq_reader_sees_data : ∃ (_v : Variant) (w' : E), ex.rf w' m5 := ⟨{}, m1, .inr ⟨rfl, rfl⟩⟩
-theorem seq_trans_ord : ∃ r, Included r ord := ⟨fun _ _ => False, fun _ _ h => h.elim⟩
+/-- `trans_ord` at `po ∪ rf` (nonempty: `seq_po`, `seq_rf`). -/
+theorem seq_trans_ord : ∃ r, Included r ord :=
+  ⟨rUnion ex.po ex.rf, fun a b h => h.elim (po_ord a b) (rf_ord a b)⟩
+/-- Every cycle of the seqlock run has one memory event, so `liftCycleRelB` relates an event only
+to itself there; the witness is that pair (burn-5 C2: no `a ≠ b` exists in this run). -/
 theorem seq_lift_rank : ∃ (rel : ∀ tr : Conformance.HwTrace, Rel tr.carrier) (a b : E),
     Conformance.liftCycleRelB T B rel a b :=
   ⟨fun _ _ _ => True, m3, m3, by
