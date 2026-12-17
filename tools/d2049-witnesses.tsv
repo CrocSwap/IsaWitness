@@ -482,3 +482,5 @@ IsaWitness.Release.Export.CardProgress.quiet_cycleTakePending	IsaWitness.Release
 IsaWitness.Release.Export.CardNoRetry.nonRaiser_of_word	IsaWitness.Release.Export.D2049.SvebKit21.w_nonRaiser_of_word	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
 IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop	IsaWitness.Release.Export.D2049.SvebKit21.w_formAvoidsOkPL_append_drop	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
 IsaWitness.Release.Export.CallRule.callEnd_iff_callStop	IsaWitness.Release.Export.D2049.SvebKit21.w_callEnd_iff_callStop	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
+IsaWitness.Release.Export.CardJoinKit.host_of_rebuildAgree	IsaWitness.Release.Export.D2049.SvebKit22.w_host_of_rebuildAgree	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
+IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.D2049.SvebKit22.w_blStep_pc	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
