@@ -13,7 +13,10 @@ registers and memory, whatever its choice state. `FetchReady` names the access d
 `ifetchAcc s`, which draws its unused fields from the oracle; the translation scope fixes the
 fields the fetch uses (`fetchAcc_of_scope`), so a different draw gives the same scope. The
 `TakePendingInterrupts` poll of a cycle changes only the choice occurrences, so a start label
-carrying `FetchReady` meets `ct0V_chain_RE`'s `hsinvT`. Not a CT0 claim.
+carrying `FetchReady` meets `ct0V_chain_RE`'s `hsinvT`. This supersedes the remark in the CT0
+card's `ltbS0` doc (`LessThanBit.CT0Card`) that `FetchReady` does not survive `choiceOcc`
+changes; the card file stays unchanged until the next statement relock (reviewer-2 follow-up).
+Not a CT0 claim.
 -/
 
 public section
