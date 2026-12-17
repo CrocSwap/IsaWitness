@@ -102,8 +102,6 @@ theorem AluStepInv.halt (hI : AluStepInv I d) : ∀ s, I s → haltedAt s.regs =
     (hI.off s h)
 
 variable {real : Type} [SailReal real] [SailReal.Laws real]
-variable [IsaWitness.ModelIface.Step.StepFacts]
-  [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg.Facts]
 variable {pub : List Loc} {pubMem : Nat → Prop} {R : State → Prop}
 
 /-- `ADD` word: the decode pairing from the closure record and `SEE = -1`. -/
@@ -115,8 +113,9 @@ theorem aluWord_add (x : Impl.Forms.AddSubShift.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Add.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Add.data.encode x)) :=
-  addShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Add.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact addShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -133,8 +132,9 @@ theorem aluWord_sub (x : Impl.Forms.AddSubShift.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Sub.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Sub.data.encode x)) :=
-  subShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.AddSubShift.Sub.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact subShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -152,8 +152,9 @@ theorem aluWord_and (x : Impl.Forms.LogicalShift.And.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.And.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.And.data.encode x)) :=
-  andShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.And.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact andShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -171,8 +172,9 @@ theorem aluWord_bic (x : Impl.Forms.LogicalShift.Bic.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Bic.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Bic.data.encode x)) :=
-  bicShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Bic.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact bicShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -190,8 +192,9 @@ theorem aluWord_orn (x : Impl.Forms.LogicalShift.Orn.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orn.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orn.data.encode x)) :=
-  ornShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orn.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact ornShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -209,8 +212,9 @@ theorem aluWord_orr (x : Impl.Forms.LogicalShift.Orr.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orr.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orr.data.encode x)) :=
-  orrShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.LogicalShift.Orr.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact orrShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
@@ -228,8 +232,9 @@ theorem aluWord_ubfm (x : Impl.Forms.MaskImmediate.Fields)
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       ((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rd)) Eq
       (__DecodeExecute (real := real) .__A64 (Impl.Forms.Bitfield.Ubfm.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Bitfield.Ubfm.data.encode x)) :=
-  ubfmShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Bitfield.Ubfm.data.encode x)) := by
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  exact ubfmShift_decodeExecute_spairR (er := Leak.eraseValue) hf hpc hI.occ hI.halt x
     (fun s h => hI.see _ s h) (fun v s h => hI.wx v s h)
     (fun s h hr => hI.ready (by decide) rfl h (hR s hr))
     (fun pc s e t h hr he => by
