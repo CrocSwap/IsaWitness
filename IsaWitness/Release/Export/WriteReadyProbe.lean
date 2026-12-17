@@ -11,6 +11,10 @@ VA `0x1000` maps to PA `0x21000`, EL0 read/write (`AP = 01`), `UXN`, access flag
 shareable, `AttrIndx 0` (the code page's Normal memory). At `stW` the store kits' per-state
 obligation holds: `WriteReady` of an 8-byte EL0 GPR store to VA `0x1000`, for every descriptor
 draw `D` (`writeReady`). The registers are `stS`'s.
+
+Not backing evidence: `WriteReady` is translation, permissions and plan only. PA `0x21000` is not
+in `stW.mem` at all; that the target PA is backed RAM is a deployment fact (D-LINUXMAP
+`dataBacked`, M-MEMCOVER), not something this probe shows.
 -/
 
 @[expose] public noncomputable section
