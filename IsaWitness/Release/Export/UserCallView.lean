@@ -15,6 +15,12 @@ field from the definitions the user frame already uses (`projRegs` / `UserKeptV1
   instruction fetch / aligned data write of the byte translates (`el0ReadPA?`, `el0FetchPA?`,
   `el0Write?`).
 
+An EL0 call view: valid at EL0 instruction boundaries (every endpoint of an `.instr`
+`InstrCycle`); a consumer projecting at an exception return must use `projRegs` (ELR form).
+`readable` / `exec` / `writable` are permission (the translation succeeds), not backing: a callee
+precondition that reasons about a buffer's bytes must state `mem va = some _` (or come with
+`DataMemoryBacked`), not only `readable` (reviewer-3).
+
 Laws: `pc_eq`, `lr_eq`, `sp_eq` (by definition), so `CallBlEntry.blEntryW_cycle` applies
 (`blEntryW_user`); `preserved_of_userKeptV1`: a card frame (`UserKeptV1`) with X19-X29 kept gives
 the AAPCS64 `Preserved` of the two views.
