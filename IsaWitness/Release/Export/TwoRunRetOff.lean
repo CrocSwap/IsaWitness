@@ -10,6 +10,7 @@ public import IsaWitness.Release.TwoRun.CT0VL
 public import IsaWitness.Release.TwoRun.RetOffR
 public import IsaWitness.Release.TwoRun.RetOffRWitness
 public import IsaWitness.Release.TwoRun.RetWord
+public import IsaWitness.Release.TwoRun.WalkCensus
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -45,6 +46,9 @@ RET vacuity fix (`RetOffR`): `ret_decodeExecute_spair_off` / `_offS` hold only f
 `ret_decodeExecute_spair_offR` / `_offSR` (start `I ∧ R`, end `I`) instead; `retR_nonvacuous`:
 the CT0 witness states meet their start hypotheses. CT0 O9b (`RetWord`): `retWord_hdec`, the
 decode step at the card's `RET X30` word (`0xd65f03c0`) at the ALU label.
+
+WalkBase census A (`WalkCensus`): `walk_next`, a user cycle keeps `walkLocs` (the walk baseline
+but `EDSCR` and `walkGicSpe`), from the card's `Start` bundle and the word's split obligation.
 -/
 
 public section
@@ -62,7 +66,8 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   execHandler_spair_nu instructionExecute_spairAt_nu instructionExecute_spair_fetchAt_nu
   instructionExecute_spair_fetchedW_nu lockstepV_of_top ct0V_chain_RL
   decodeExecute_spair_of_sruleReady ret_decodeExecute_spair_offR ret_decodeExecute_spair_offSR
-  retR_nonvacuous retX retX_encode retWord_hdec)
+  retR_nonvacuous retX retX_encode retWord_hdec walk64 pinFields walkLocs walkGicSpe
+  walkLocs_reach walkLocs_end walkLocs_see walk_profile walk_memRead walk_next)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
