@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_tables import layout, LEAF0  # noqa: E402
 
 NS0 = "IsaWitness.Release.Export.Waypoint.CardEntry"
+DSPAN = 32   # the data window: from 8 below the slot (its neighbours; mutants read them)
 
 
 def once(t, a, b):
@@ -43,13 +44,14 @@ def plan(spec):
     dbytes = {dlo + i: v for i, v in enumerate(le_bytes(int(spec["val"], 16), 8))}
     if spec.get("val2"):
         dbytes.update({dlo + 8 + i: v for i, v in enumerate(le_bytes(int(spec["val2"], 16), 8))})
-    assert max(dbytes) < 0x1000 and 0x48 + 4 * len(words) <= 0x1000
+    dw = max(0, dlo - 8)
+    assert max(dbytes) < dw + DSPAN and 0x48 + 4 * len(words) <= 0x1000
     gpr = {int(k): int(v, 0) for k, v in spec.get("gpr", {}).items()}
     for k in spec.get("ptr", []):   # page-0 data addresses -> the data page
         gpr[int(k)] = data + gpr[int(k)]
     sp = data + int(spec["sp"], 0) if spec.get("sp") else 0
     return dict(code=code, data=data, rw=rw, tabs=tabs, slots=slots, leafpa=leafpa, words=words,
-                cbytes=cbytes, dbytes=dbytes, gpr=gpr, sp=sp, dlo=dlo,
+                cbytes=cbytes, dbytes=dbytes, gpr=gpr, sp=sp, dlo=dlo, dw=dw,
                 dn=len(dbytes), cn=4 * len(words))
 
 
@@ -207,12 +209,17 @@ def render_sys(src, spec, p):
                  "(`L3A.Tree`): `layout` at every VA (decided at the two VA halves), hence\n"
                  "`dataBacked` and `readDescDisjoint`; the registers are `IscVarL.stS`'s except "
                  "the EL0 ones.\n-/") + t[b:]
+    t = once(t, "theorem tabs_lt :", "private theorem tabs_lt :")
+    t = once(t, "theorem leaves_ok :", "private theorem leaves_ok :")
     t = t.replace(NS0, f"IsaWitness.Release.Export.{name}")
     return t
 
 
-def render_start(src, spec, p):
+def render_start(src, spec, p, sys_text):
     name = spec["name"]
+    i = sys_text.index("private theorem tabs_lt")
+    tabs_copy = sys_text[i:sys_text.index("\n\n", i) + 1].replace(
+        "private theorem tabs_lt", "private theorem tabsLt")
     t = open(os.path.join(src, "Waypoint", "CardEntryStart.lean")).read()
     v = open(os.path.join(src, "Waypoint", "CardEntryView.lean")).read()
     pc = p["code"] + 0x48
@@ -226,49 +233,95 @@ def render_start(src, spec, p):
                 "theorem x1 : stS.regs.gpr[1] = 0xffffe3a54d40#64 := rfl\n", facts)
     if p["sp"]:
         t = once(t, facts, facts + f"theorem sp : stS.regs.SP_EL0 = 0x{p['sp']:x}#64 := rfl\n")
-    # NormalLeaf: on the data slot (the CardEntry objects' place)
+    # NormalLeaf: on the data window (the CardEntry objects' place)
     a = t.index("private theorem leafA :")
     b = t.index("end B\n")
-    dva, dn = p["data"] + p["dlo"], p["dn"]
+    dv, dn, cn = p["data"] + p["dw"], DSPAN, p["cn"]
+    dw, dpg = p["dw"], dpa
+    dpa = dpa + dw   # the window's PA
     t = t[:a] + (
-        f"private theorem leafD : (List.range {dn}).all (fun i => leafChkV (0x{dva:x}#64 +\n"
+        f"private theorem leafD : (List.range {dn}).all (fun i => leafChkV (0x{dv:x}#64 +\n"
         f"    BitVec.ofNat 64 i) (cfgAt stS 0#64)) = true := by decide +kernel\n\n"
-        f"/-- **D-NORMALLEAF on the data slot** (`{dn}` bytes from VA `0x{dva:x}`). -/\n"
-        f"theorem normalLeafD (i : Nat) (hi : i < {dn}) :\n"
+        f"private theorem normalLeafD (i : Nat) (hi : i < {dn}) :\n"
         f"    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS\n"
-        f"      (0x{dva:x}#64 + BitVec.ofNat 64 i) :=\n"
+        f"      (0x{dv:x}#64 + BitVec.ofNat 64 i) :=\n"
         f"  normalLeaf_of _ {dn} leafD i hi\n\n") + t[b:]
-    # View: readRange / fetchRange verbatim from CardEntryView, then the per-range facts
+    # tabs_lt is private in Sys (C17: no new public hypothesis-bearing lemma); a private copy here
+    t = once(t, "  have := tabs_lt p hp\n", "  have := tabsLt p hp\n")
+    t = once(t, "/-- Every walk read of every VA lies on a listed table page",
+             tabs_copy + "\n/-- Every walk read of every VA lies on a listed table page")
+    # View: readRange / fetchRange from CardEntryView (private), the per-range facts, and the
+    # flat interface the witness templates use (`pageByte`, `readByte`, `normalLeaf` at the VA
+    # as a Nat, with a linear range precondition)
     va_ = v.index("def inRam"); vb = v.index("private theorem codeR")
     leafEnd = LEAF0 + 0x1000 * len(p["leafpa"])
     tabEnd = 0x1000 * len(p["tabs"])
     view = v[va_:vb].replace("0x6000", f"0x{tabEnd:x}").replace("0x24000", f"0x{leafEnd:x}")
-    view = view.replace("change (mkState IscVarL.stS rec ram b).mem.get? (pa0 + i) = _",
-                        "change (mkState IscVarL.stS rec ram b).mem.get? (pa0 + i) = _")
-    cn = p["cn"]
+    for d in ("def inRam", "def rdChk", "def ftChk", "theorem readRange", "theorem fetchRange"):
+        view = once(view, d, "private " + d)
+    cpc = cpa + 0x48
+    rng = (f"(0x{pc:x} ≤ a ∧ a < 0x{pc + cn:x}) ∨ (0x{dv:x} ≤ a ∧ a < 0x{dv + dn:x})")
     view += (
         f"private theorem codeR : (List.range {cn}).all (fun i => rdChk (0x{pc:x}#64 +\n"
-        f"    BitVec.ofNat 64 i) (0x{cpa + 0x48:x} + i) (cfgAt stS 0#64)) = true := by "
-        "decide +kernel\n\n"
+        f"    BitVec.ofNat 64 i) (0x{cpc:x} + i) (cfgAt stS 0#64)) = true := by decide +kernel\n\n"
         f"private theorem codeF : (List.range {cn}).all (fun i => ftChk (0x{pc:x}#64 +\n"
         "    BitVec.ofNat 64 i) (cfgAt stS 0#64)) = true := by decide +kernel\n\n"
-        f"private theorem dataR : (List.range {dn}).all (fun i => rdChk (0x{dva:x}#64 +\n"
-        f"    BitVec.ofNat 64 i) (0x{dpa + p['dlo']:x} + i) (cfgAt stS 0#64)) = true := by "
-        "decide +kernel\n\n"
-        f"/-- The {cn} code bytes from the PC: EL0-readable with the page's byte. -/\n"
-        f"theorem codeRead (i : Nat) (hi : i < {cn}) :\n"
-        f"    el0ReadByte? stS (0x{pc:x}#64 + BitVec.ofNat 64 i) = some (b (0x{cpa + 0x48:x} + i))"
-        " :=\n"
-        f"  readRange _ _ {cn} codeR i hi\n\n"
-        f"/-- The {cn} code bytes from the PC: EL0-fetchable. -/\n"
-        f"theorem codeFetch (i : Nat) (hi : i < {cn}) :\n"
-        f"    (el0FetchPA? stS (0x{pc:x}#64 + BitVec.ofNat 64 i)).isSome :=\n"
-        f"  fetchRange _ {cn} codeF i hi\n\n"
-        f"/-- The {dn} data bytes: EL0-readable with the page's byte. -/\n"
-        f"theorem dataRead (i : Nat) (hi : i < {dn}) :\n"
-        f"    el0ReadByte? stS (0x{dva:x}#64 + BitVec.ofNat 64 i) = some (b (0x{dpa + p['dlo']:x} "
-        "+ i)) :=\n"
-        f"  readRange _ _ {dn} dataR i hi\n\n")
+        f"private theorem dataR : (List.range {dn}).all (fun i => rdChk (0x{dv:x}#64 +\n"
+        f"    BitVec.ofNat 64 i) (0x{dpa:x} + i) (cfgAt stS 0#64)) = true := by decide +kernel\n\n"
+        f"private theorem dataF : (List.range {dn}).all (fun i => ftChk (0x{dv:x}#64 +\n"
+        "    BitVec.ofNat 64 i) (cfgAt stS 0#64)) = true := by decide +kernel\n\n"
+        f"private theorem b_code (i : Nat) (hi : i < {cn}) : b (0x{cpc:x} + i) = "
+        "codeByte (0x48 + i) := by\n"
+        "  unfold b dbyte tabEnd leafEnd\n"
+        f"  rw [ifN (by omega), ifP (by omega), ifP (by omega),\n"
+        f"    show 0x{cpc:x} + i - 0x{cpa:x} = 0x48 + i by omega]\n\n"
+        f"private theorem b_data (i : Nat) (hi : i < {dn}) :\n"
+        f"    b (0x{dpa:x} + i) = dataByte (0x{dw:x} + i) := by\n"
+        "  unfold b dbyte tabEnd leafEnd\n"
+        f"  rw [ifN (by omega), ifP (by omega), ifN (by omega),\n"
+        f"    show 0x{dpa:x} + i - 0x{dpg:x} = 0x{dw:x} + i by omega]\n\n"
+        "/-- The EL0 view's bytes by VA (as a `Nat`): the code page's from the PC, the data "
+        "page's\nwindow, else 0. -/\n"
+        "def pageByte (a : Nat) : BitVec 8 :=\n"
+        f"  if 0x{pc:x} ≤ a ∧ a < 0x{pc + cn:x} then codeByte (a - 0x{p['code']:x})\n"
+        f"  else if 0x{dv:x} ≤ a ∧ a < 0x{dv + dn:x} then dataByte (a - 0x{p['data']:x}) "
+        "else 0\n\n"
+        "/-- A VA in the data window (the closed forms' non-emptiness point). -/\n"
+        f"def wit0 : Nat := 0x{dv:x}\n\n"
+        "private theorem vaN (a lo : Nat) (h : lo ≤ a) :\n"
+        "    BitVec.ofNat 64 a = BitVec.ofNat 64 lo + BitVec.ofNat 64 (a - lo) := by\n"
+        "  apply BitVec.eq_of_toNat_eq\n"
+        "  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]\n"
+        "  omega\n\n"
+        "/-- **The EL0 view at `stS`**: each VA of the code range and the data window reads the "
+        "byte\n`pageByte` and is fetchable. -/\n"
+        f"theorem readByte (a : Nat)\n    (hi : {rng}) :\n"
+        "    el0ReadByte? stS (BitVec.ofNat 64 a) = some (pageByte a) ∧\n"
+        "      (el0FetchPA? stS (BitVec.ofNat 64 a)).isSome := by\n"
+        "  rcases hi with h | h\n"
+        f"  · have e := vaN a 0x{pc:x} h.1\n"
+        f"    have hp : pageByte a = codeByte (0x48 + (a - 0x{pc:x})) := by\n"
+        f"      unfold pageByte; rw [ifP h, show a - 0x{p['code']:x} = 0x48 + (a - 0x{pc:x}) "
+        "by omega]\n"
+        f"    rw [e, show (BitVec.ofNat 64 0x{pc:x} : BitVec 64) = 0x{pc:x}#64 from rfl, hp,\n"
+        f"      readRange _ _ {cn} codeR (a - 0x{pc:x}) (by omega),\n"
+        f"      b_code (a - 0x{pc:x}) (by omega)]\n"
+        f"    exact ⟨rfl, fetchRange _ {cn} codeF (a - 0x{pc:x}) (by omega)⟩\n"
+        f"  · have e := vaN a 0x{dv:x} h.1\n"
+        f"    have hp : pageByte a = dataByte (0x{dw:x} + (a - 0x{dv:x})) := by\n"
+        f"      unfold pageByte\n"
+        f"      rw [ifN (by omega), ifP h, show a - 0x{p['data']:x} = 0x{dw:x} + (a - 0x{dv:x}) "
+        "by omega]\n"
+        f"    rw [e, show (BitVec.ofNat 64 0x{dv:x} : BitVec 64) = 0x{dv:x}#64 from rfl, hp,\n"
+        f"      readRange _ _ {dn} dataR (a - 0x{dv:x}) (by omega),\n"
+        f"      b_data (a - 0x{dv:x}) (by omega)]\n"
+        f"    exact ⟨rfl, fetchRange _ {dn} dataF (a - 0x{dv:x}) (by omega)⟩\n\n"
+        "/-- **D-NORMALLEAF on the data window.** -/\n"
+        f"theorem normalLeaf (a : Nat) (hi : 0x{dv:x} ≤ a ∧ a < 0x{dv + dn:x}) :\n"
+        "    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 a) := by\n"
+        f"  rw [vaN a 0x{dv:x} hi.1,\n"
+        f"    show (BitVec.ofNat 64 0x{dv:x} : BitVec 64) = 0x{dv:x}#64 from rfl]\n"
+        f"  exact normalLeafD (a - 0x{dv:x}) (by omega)\n\n")
     t = once(t, "end B\n", "end B\n\nsection V\nset_option maxRecDepth 20000\n\n" + view +
              "end V\n")
     a = t.index("/-!"); b = t.index("-/", a) + 2
@@ -284,8 +337,9 @@ def render_start(src, spec, p):
 def render(src, spec):
     p = plan(spec)
     name = spec["name"]
-    out = {name: render_state(spec, p), name + "Sys": render_sys(src, spec, p),
-           name + "Start": render_start(src, spec, p)}
+    sy = render_sys(src, spec, p)
+    out = {name: render_state(spec, p), name + "Sys": sy,
+           name + "Start": render_start(src, spec, p, sy)}
     out = {k: undeprecate(t) for k, t in out.items()}
     for k, t in out.items():
         for i, l in enumerate(t.split("\n"), 1):

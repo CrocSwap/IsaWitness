@@ -129,7 +129,14 @@ def apply(files, S, A):
     owner = {"": S, "Sys": S + "Sys", "Start": S + "Start", "Arm": A}
     shims = {}   # consumer module -> namespace -> [shim text]
     tail = {}    # defining module -> [closed forms], appended after every other declaration
+    # gen_vstate's real-VA families (A7): `readByte` is Start's (by VA range), `backed` Sys's,
+    # and the flat lemmas' preconditions are inhabited at the data window's `wit0`
+    va = re.search(r"^theorem readByte\b", files.get(S + "Start", ""), re.M) is not None
     for name, where, mode, nonempty in KINDS:
+        if va:
+            where = {"readByte": "Start", "backed": "Sys"}.get(name, where)
+            if name in ("readByte", "normalLeaf"):
+                nonempty = "⟨⟨wit0, by decide⟩⟩"
         mod = owner[where]
         t = files.get(mod)
         if t is None:
