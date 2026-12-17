@@ -8,13 +8,14 @@ public import IsaWitness.Release.Export.SveV1Closed
 /-!
 # `Release.Export.D2049.RetReadyVacuous`: `SvebRetStep.RetReady` is unsatisfiable
 
-The D2157 basis for leaving `SvebM1b.ret_gpr` unexercised (reviewer-2 LOW, 13:28Z). `RetReady r m`
+The D2157 basis for leaving `SvebM1b.ret_gpr` unexercised (reviewer-2 LOW, 13:28Z), and then
+for deleting it (2026-12-17, D2189: no citer; it was in `SvebCardKit`). `RetReady r m`
 asks every profiling operation to succeed from every state with registers `retRegs r` and memory
 `m` while keeping the registers. But `SPESetDataVirtualAddress va` always writes the low 56 bits
 of `va` into the data-virtual slot of `SPESampleAddress` (on both TBI branches). So `va = 0` and
 `va = 1` cannot both keep the registers: `RetReady r m` is false for every `r` and `m`, and every
-statement with `RetReady` among its hypotheses (`SvebM1b.ret_gpr`) is vacuous. Its non-vacuous
-replacement is `SvebM1b.ret_gpr_K` (witnessed in `D2049.SvebKit12`).
+statement with `RetReady` among its hypotheses (the deleted `SvebM1b.ret_gpr`) was vacuous. Its
+non-vacuous replacement is `SvebM1b.ret_gpr_K` (witnessed in `D2049.SvebKit12`).
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +55,9 @@ theorem not_retReady (r : Regs) (m : Std.ExtHashMap Nat (BitVec 8)) :
   revert this
   decide
 
-/-- So `SvebM1b.ret_gpr`'s `hreach` hypothesis (whose second conjunct is a `RetReady`) never holds
-at a reachable execute state: it is satisfiable only when no execute state is reachable. -/
+/-- So the deleted `SvebM1b.ret_gpr`'s `hreach` hypothesis (whose second conjunct is a `RetReady`)
+never held at a reachable execute state: it was satisfiable only when no execute state is
+reachable. -/
 theorem not_retReady_reach (s0 : State) :
     ¬ IsaWitness.Release.Export.SvebM1b.RetReady
       (Register.SEE.set IsaWitness.Forms.Impl.Forms.Branch.RET.form.seeIndex s0.regs) s0.mem :=

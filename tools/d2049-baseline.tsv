@@ -8,7 +8,6 @@ IsaWitness.Release.TwoRun.ret_decodeExecute_spair_offR	IsaWitness.Release.Export
 IsaWitness.Release.TwoRun.ret_decodeExecute_spair_offS	IsaWitness.Release.Export.TwoRunRetOff	known-vacuous
 IsaWitness.Release.TwoRun.ret_decodeExecute_spair_offSR	IsaWitness.Release.Export.TwoRunRetOff	known-vacuous
 IsaWitness.Release.TwoRun.sret_decode_pair_off	IsaWitness.Release.Export.TwoRunRetOff	known-vacuous
-IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	known-vacuous
 # --- Priority 1: phasec card-interface.tsv (307 rows; first debt to clear) ---
 IsaWitness.Release.Export.CallRule.callRule	IsaWitness.Release.Export.CallRule	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---
