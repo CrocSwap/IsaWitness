@@ -11,6 +11,8 @@ the exit. `line_run` instantiates it at `UserCycle` with the generic `Inv`: the 
 body step from `rebuild_of_next`, progress from `progress`; the caller supplies the register half
 (`hregs`, from the per-word step lemmas), the last step (`hlast`), the rebuild obligations
 (`hav`, `hw`, `hN`, `hS`), the arms (`harm`, `hnr`) and that the oracle `Q` is kept.
+`line_prefix`, `line_all` and `line_run_all` are the universal companions (reviewer-2 MED): EVERY
+run of length `n` ends at the exit, and every shorter run stays on the line.
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.UserView
@@ -65,6 +67,68 @@ theorem line_fromR (step : State → State → Prop) (base ret : BitVec 64) (n :
     obtain ⟨t, hrt, hret, hf, hqt⟩ :=
       ih (k + 1) u (by omega) (by omega) hpu hIu (hkeep k s u hk hpc hI hu hq)
     exact ⟨t, RunG.succ hu hrt, hret, hf, hqt⟩
+
+/-- Peel the last step off a run. -/
+theorem runG_unsnoc {step : State → State → Prop} :
+    ∀ {m : Nat} {s t : State}, RunG step (m + 1) s t → ∃ u, RunG step m s u ∧ step u t := by
+  intro m
+  induction m with
+  | zero =>
+    intro s t r
+    cases r with
+    | succ h r0 => cases r0; exact ⟨s, .zero s, h⟩
+  | succ m ih =>
+    intro s t r
+    cases r with
+    | succ h r' =>
+      obtain ⟨v, rv, hv⟩ := ih r'
+      exact ⟨v, .succ h rv, hv⟩
+
+/-- **Every prefix of every run stays on the line** (for any step relation): from index `k` with
+`Inv k` and `Q`, any `m`-step run with `k + m < n` ends at index `k + m` with `Inv (k + m)` and
+`Q`. Uses only the universal body step and the oracle keep. -/
+theorem line_prefix (step : State → State → Prop) (base : BitVec 64) (n : Nat)
+    (Inv : Nat → State → Prop) (Q : State → Prop)
+    (hbody : ∀ k s t, k + 1 < n → s.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k s →
+      step s t → t.regs._PC = base + BitVec.ofNat 64 (4 * (k + 1)) ∧ Inv (k + 1) t)
+    (hkeep : ∀ k u t, k < n → u.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k u →
+      step u t → Q u → Q t) :
+    ∀ {m : Nat} {s t : State}, RunG step m s t → ∀ k, k + m < n →
+      s.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k s → Q s →
+      t.regs._PC = base + BitVec.ofNat 64 (4 * (k + m)) ∧ Inv (k + m) t ∧ Q t := by
+  intro m s t r
+  induction r with
+  | zero s => intro k _ hpc hI hq; exact ⟨hpc, hI, hq⟩
+  | @succ m s u t h r ih =>
+    intro k hk hpc hI hq
+    obtain ⟨hpu, hIu⟩ := hbody k s u (by omega) hpc hI h
+    have hqu := hkeep k s u (by omega) hpc hI h hq
+    obtain ⟨hpt, hIt, hqt⟩ := ih (k + 1) (by omega) hpu hIu hqu
+    rw [show k + (m + 1) = k + 1 + m by omega]
+    exact ⟨hpt, hIt, hqt⟩
+
+/-- **Every run of length `n` from the entry ends at the exit** (for any step relation; the
+universal companion of `line_fromR`, reviewer-2 MED): with `Inv 0` and `Q` at `base`, every
+`n`-step run reaches `ret` with `Fin` and `Q`. -/
+theorem line_all (step : State → State → Prop) (base ret : BitVec 64) (n : Nat) (hn : 0 < n)
+    (Inv : Nat → State → Prop) (Fin : State → Prop) (Q : State → Prop)
+    (hbody : ∀ k s t, k + 1 < n → s.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k s →
+      step s t → t.regs._PC = base + BitVec.ofNat 64 (4 * (k + 1)) ∧ Inv (k + 1) t)
+    (hlast : ∀ s t, s.regs._PC = base + BitVec.ofNat 64 (4 * (n - 1)) → Inv (n - 1) s →
+      step s t → t.regs._PC = ret ∧ Fin t)
+    (hkeep : ∀ k u t, k < n → u.regs._PC = base + BitVec.ofNat 64 (4 * k) → Inv k u →
+      step u t → Q u → Q t)
+    (s : State) (hpc : s.regs._PC = base) (h0 : Inv 0 s) (hq : Q s) :
+    ∀ t, RunG step n s t → t.regs._PC = ret ∧ Fin t ∧ Q t := by
+  intro t r
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨u, ru, hu⟩ := runG_unsnoc r
+  have hpc0 : s.regs._PC = base + BitVec.ofNat 64 (4 * 0) := by simpa using hpc
+  obtain ⟨hpu, hIu, hqu⟩ :=
+    line_prefix step base (m + 1) Inv Q hbody hkeep ru 0 (by omega) hpc0 h0 hq
+  rw [Nat.zero_add] at hpu hIu
+  obtain ⟨hret, hf⟩ := hlast u t (by simpa using hpu) (by simpa using hIu) hu
+  exact ⟨hret, hf, hkeep m u t (by omega) hpu hIu hu hqu⟩
 
 section Run
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -151,6 +215,53 @@ theorem line_run (n : Nat) (hn : 0 < n) (base ret : BitVec 64) (Fin : State → 
     (by omega) hn (by simpa using hpc) h0 hq
   obtain ⟨t, hrt, hret, hf, hqt⟩ := hrun
   exact ⟨t, by rwa [show n - 1 + 1 = n by omega] at hrt, hret, hf, hqt⟩
+
+
+/-- **Every run of a straight-line line ends at the exit** (reviewer-2 MED: the universal
+companion of `line_run`; with `progress`, the line both runs and cannot leave): from `Inv 0` at
+`base` with `QuietPend`, every `n` user cycles end at `ret` with `Fin` and `QuietPend`, and every
+shorter run stays on the line (`line_prefix`). Needs no progress hypotheses. -/
+theorem line_run_all (n : Nat) (hn : 0 < n) (base ret : BitVec 64) (Fin : State → Prop)
+    (hav : ∀ k : Nat, k + 1 < n →
+      FormAvoidsOkPL @scallPT userPcall inv (rebuildAvoid ++ btLocs) (words k))
+    (hw : ∀ k : Nat, k + 1 < n → (words k).extractLsb' 12 20 ≠ eretTop)
+    (hN : ∀ (k : Nat) (s t : State), k + 1 < n →
+      Inv I hI (real := real) inv words Site Regs k s → UserCycle real inv s t →
+      ∃ e0 e1 e2 e3 : BitVec 8, codeWord e0 e1 e2 e3 = words (k + 1) ∧
+        NextWordFacts inv (seeReset t) e0 e1 e2 e3)
+    (hS : ∀ (k : Nat) (s t : State) (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
+      k + 1 < n → Inv I hI (real := real) inv words Site Regs k s →
+      UserCycle real inv s t → Start real inv t c acc (words (k + 1)) sF →
+      (seeReset t).regs.PSTATE.BTYPE = 0#2 → Site (k + 1) (seeReset t))
+    (hregs : ∀ k s t, k + 1 < n → s.regs._PC = base + BitVec.ofNat 64 (4 * k) →
+      Inv I hI (real := real) inv words Site Regs k s → UserCycle real inv s t →
+      t.regs._PC = base + BitVec.ofNat 64 (4 * (k + 1)) ∧ Regs (k + 1) t.regs.gpr)
+    (hlast : ∀ s t, s.regs._PC = base + BitVec.ofNat 64 (4 * (n - 1)) →
+      Inv I hI (real := real) inv words Site Regs (n - 1) s → UserCycle real inv s t →
+      t.regs._PC = ret ∧ Fin t)
+    (hkeep : ∀ k u t, k < n → u.regs._PC = base + BitVec.ofNat 64 (4 * k) →
+      Inv I hI (real := real) inv words Site Regs k u → UserCycle real inv u t →
+      QuietPend u.regs → QuietPend t.regs)
+    (s : State) (hpc : s.regs._PC = base) (h0 : Inv I hI (real := real) inv words Site Regs 0 s)
+    (hq : QuietPend s.regs) :
+    (∀ t, RunG (UserCycle real inv) n s t → t.regs._PC = ret ∧ Fin t ∧ QuietPend t.regs) ∧
+    (∀ m t, m < n → RunG (UserCycle real inv) m s t →
+      t.regs._PC = base + BitVec.ofNat 64 (4 * m) ∧
+        Inv I hI (real := real) inv words Site Regs m t ∧ QuietPend t.regs) := by
+  have hR := rebuild_of_next I hI inv words Site n (Inv I hI (real := real) inv words Site Regs)
+    (fun _ _ h => h.2) hav hw hN hS
+  have hbody : ∀ k s t, k + 1 < n → s.regs._PC = base + BitVec.ofNat 64 (4 * k) →
+      Inv I hI (real := real) inv words Site Regs k s → UserCycle real inv s t →
+      t.regs._PC = base + BitVec.ofNat 64 (4 * (k + 1)) ∧
+        Inv I hI (real := real) inv words Site Regs (k + 1) t := fun k s t hk hpc hI' hc =>
+    ⟨(hregs k s t hk hpc hI' hc).1, (hregs k s t hk hpc hI' hc).2, hR k s t hk hI' hc⟩
+  have hpc0 : s.regs._PC = base + BitVec.ofNat 64 (4 * 0) := by simpa using hpc
+  refine ⟨line_all (UserCycle real inv) base ret n hn
+    (Inv I hI (real := real) inv words Site Regs) Fin (fun s => QuietPend s.regs) hbody hlast
+    hkeep s hpc h0 hq, fun m t hm r => ?_⟩
+  have := line_prefix (UserCycle real inv) base n (Inv I hI (real := real) inv words Site Regs)
+    (fun s => QuietPend s.regs) hbody hkeep r 0 (by omega) hpc0 h0 hq
+  simpa using this
 
 end Run
 end IsaWitness.Release.Export.LineCert
