@@ -4,6 +4,7 @@ public import IsaWitness.Release.Export.LtbCt0Witness
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.ModelIface.Arch.Export.PmuOcc
 public import IsaWitness.ModelIface.Step.Export.ChoiceAgreeOff
+public import IsaWitness.Release.TwoRun.RetOffDefs
 @[expose] public noncomputable section
 /-!
 # IsaWitness.Release.Export.G4ChoiceOffWitness
@@ -78,6 +79,17 @@ theorem spePre_choice_agreeOff_witness : ∃ s₁ s₂ t₁ t₂, s₁ ≠ s₂ 
     exact LtbCt0Witness.limbs_differ (by rw [he])
   · rw [regs_stK, regs_stK]
     exact fun l _ => IsaWitness.Std.UserView.LocAlg.copy_self l _
+
+/-- The `ctlReads` entries outside `cyclePubP` are exactly MDCCSR_EL0, `__GIC_Pending`, PMCR_EL0,
+PMEVTYPER_EL0, `_PMEVTYPER`, BRBCR_EL1 and BRBCR_EL2 (the list `speReads_avoids_nonPub` and the
+G4 report use), checked rather than stated. -/
+theorem ctlReads_nonPub_eq :
+    IsaWitness.ModelIface.Step.ChoiceAgreeOff.ctlReads.filter
+        (fun l => !(IsaWitness.Release.TwoRun.cyclePubP.contains l)) =
+      [.bBitVec_64 .MDCCSR_EL0, .bOption_InterruptID .__GIC_Pending, .bBitVec_64 .PMCR_EL0,
+        .bVector_BitVec_64_32 .PMEVTYPER_EL0, .bVector_BitVec_32_31 ._PMEVTYPER,
+        .bBitVec_64 .BRBCR_EL1, .bBitVec_64 .BRBCR_EL2] := by
+  decide
 
 end IsaWitness.Release.Export.G4ChoiceOffWitness
 end
