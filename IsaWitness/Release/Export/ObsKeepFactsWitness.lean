@@ -21,7 +21,8 @@ set_option autoImplicit false
 attribute [local instance] IsaWitness.Std.SveV1.stepSupplier
 
 /-- The fetch's bookkeeping footprint is in the cycle's bookkeeping footprint. -/
-private theorem fetchInstrFp_sub : ∀ w ∈ fetchInstrFp, w ∈ bookFp ++ CycleAmbient := by decide +kernel
+private theorem fetchInstrFp_sub : ∀ w ∈ fetchInstrFp, w ∈ bookFp ++ CycleAmbient := by
+  decide +kernel
 
 /-- The locations `BrbeOffR` reads (`RetOffLtb.brbeLocs`, whose body is not exposed). -/
 private def brbeLocsV : List Loc := [.pstate .EL, .field .FeatureImpl, .bBitVec_64 .MDCR_EL3]
@@ -100,7 +101,8 @@ theorem featureAt_congr_witness : ∃ (r r' : Regs), r.FeatureImpl = r'.FeatureI
 
 /-- **D2049 joint witness of `ObsKeepFacts.agree_pstate`** (`ls = [EL]`, `stK true` vs `tB`). -/
 theorem agree_pstate_witness :
-    ∃ (ls : List Loc) (r r' : Regs), (Agree ls r r') ∧ ∃ (f : PField), (Loc.pstate f ∈ ls) :=
+    ∃ (ls : List Loc) (r r' : Regs), (Agree ls r r') ∧
+      ∃ (f : PField), (Loc.pstate f ∈ ls) :=
   ⟨[.pstate .EL], (stK true).regs, tB.regs,
     fun l hl => obsKeep_tB.out l (by simp at hl; subst hl; decide +kernel), .EL, by simp⟩
 
