@@ -1359,6 +1359,23 @@ def land_build(worktree, sha, v, tree=None):
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
     times_now, _, keys = stored_times(worktree)
+    # Guard: refuse to start (do NOT silently go cold) when times.tsv rows for current keys reference missing logs.
+    if TIMES.is_file():
+        missing_logs = {}
+        for line in TIMES.read_text().splitlines():
+            f = line.split("\t")
+            if len(f) == 6 and f[3] == CORE_TAG and keys.get(f[0]) == f[1] and f[0] not in times_now:
+                if "/" not in f[4] and not (LAND_LOGS / f[4]).is_file():
+                    missing_logs.setdefault(f[4], []).append(f[0])
+        if missing_logs:
+            n_mods = len({m for ms in missing_logs.values() for m in ms})
+            sample = ", ".join(sorted(missing_logs)[:3])
+            v["C4 module-time"].append(
+                f"REFUSED: {n_mods} current-key module(s) in {TIMES} reference {len(missing_logs)} missing log file(s) "
+                f"in {LAND_LOGS} (e.g. {sample}); refusing to silently go cold (use tools/checks/prune_land_logs.py)"
+            )
+            return {"build": f"REFUSED ({n_mods} current-key module(s) reference missing log files)",
+                    "re-timed on A725 (D740)": "skipped"}
     # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
     # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
     # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
@@ -1724,6 +1741,23 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     mod_set.add(cols[1].strip())
+    # Always include all witness modules referenced in tools/d2049-witnesses.tsv whenever C17 runs
+    # (handles re-exported / namespace-mismatched claims like SvebCardKit -> SvebKit4 without brittle text matching).
+    if mod_set and reg.exists():
+        for ln in reg.read_text().splitlines():
+            s_ln = ln.strip()
+            if not s_ln or s_ln.startswith("#"):
+                continue
+            cols = s_ln.split("\t")
+            if len(cols) < 2:
+                continue
+            wbase = cols[1].split("@")[0].strip()
+            wparts = wbase.split(".")
+            for k in range(len(wparts), 0, -1):
+                cand = ".".join(wparts[:k])
+                if cand in tree.modules:
+                    mod_set.add(cand)
+                    break
     mods = sorted(mod_set)
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
