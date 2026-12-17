@@ -561,3 +561,6 @@ IsaWitness.Release.Export.S3RebuildR.wordPrem_of_reads	IsaWitness.Release.Export
 IsaWitness.Release.Export.S3RebuildR.s3RebuildR	IsaWitness.Release.Export.D2049.SvebKit28.w_s3RebuildR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.okResult_alts	IsaWitness.Release.Export.D2049.SvebKit28.w_okResult_alts	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.fetch_alts_cases	IsaWitness.Release.Export.D2049.SvebKit28.w_fetch_alts_cases	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort	joint	C17 irqwitness D2376 V2f (stF = stC with PC at VA 0x1000: invalid L3 PTE in a mapped chain, real level-3 translation fault; I0, every carrier; D2305 kind: synthesized)
+IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchFault_at	joint	C17 irqwitness D2376 V2f (real pre-fetch run from stF, poll false by kernel eval; D2305 kind: synthesized)
+IsaWitness.Release.Export.CardFetchOk.el0_fetch_ok	IsaWitness.Release.Export.D2049.IrqwV2f4Kit.w_el0_fetch_ok	joint	C17 irqwitness D2376 V2f-4 (W11 real ADD cycle from seeReset W11.st, ends at EL0; I0, every carrier; D2305 kind: synthesized)
