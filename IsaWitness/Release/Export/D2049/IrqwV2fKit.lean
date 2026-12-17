@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.CardFetchAbort
+public import IsaWitness.Release.Export.CardFetchAbortEsr
+public import IsaWitness.Release.Export.CardFetchAbortExit
 public import IsaWitness.Release.Export.LtbFaultWitness
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.Cycle.Export.S3
@@ -265,6 +267,168 @@ theorem w_fetchFault_at :
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _,
       _, _, s4, c, acc, drawn, H, hreach, hal, hall⟩
+
+/-- `stF`'s end-of-instruction latch is A64 (not T16). -/
+private theorem encF : stF.regs.«__ThisInstrEnc» ≠ .__T16 := by
+  intro h
+  have hc : (match stF.regs.«__ThisInstrEnc» with
+      | .__T16 => true
+      | _ => false) = true := by rw [h]
+  revert hc
+  decide +kernel
+
+/-- D2049 joint witness of `CardFetchAbortEsr.fetchAbort_ec`: the faulting fetch from `stF`
+(`fetchFault_at`'s entry). -/
+theorem w_fetchAbort_ec :
+    And IsaWitness.ModelIface.ModelFacts.ForArch
+    (And IsaWitness.ModelIface.Arch.S3Fetch.Facts
+    (And IsaWitness.ModelIface.Arch.S3Interrupt.Facts
+    (And IsaWitness.ModelIface.Step.S3SyncEnd.Facts
+    (Exists fun {canon : InventoryWitnesses} => Exists fun {inv : InventoryWitnesses} =>
+    Exists fun {s : IsaWitness.Std.State} => Exists fun {s4 : IsaWitness.Std.State} =>
+    Exists fun {tE : IsaWitness.Std.State} => Exists fun {c : IsaWitness.Std.Translate.Cfg} =>
+    Exists fun {acc : AccessDescriptor} => Exists fun {drawn : ArmFull.__InstrEnc × BitVec 32} =>
+    And (IsaWitness.Std.Cycle.Proof.S3HypG canon inv s c acc)
+    (And (IsaWitness.Std.Cycle.ReachFetch s s4 drawn)
+    (And (Ne s.regs.«__ThisInstrEnc» ArmFull.__InstrEnc.__T16)
+    (IsaWitness.Std.Cycle.ExceptionOutcomeFrom IsaWitness.Std.Cycle.fetchEntryFp
+      IsaWitness.Std.Cycle.ExceptionClass.instrAbort s4 tE))))))) := by
+  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  obtain ⟨c, acc, H, -, -, -, hal, hall, ⟨s4, drawn, hreach⟩, -⟩ := @faultBundle Rat _
+    IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  obtain ⟨tE, -, hout, -⟩ :=
+    IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at H hreach hal hall
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, _, _, _, s4, tE, c, acc,
+    drawn, H.toS3HypG, hreach, encF, hout⟩
+
+/-- D2049 joint witness of `CardFetchAbortEsr.el_ne0_fetchAbort_ec`: the faulting cycle from
+`stF` (as `w_el_ne0_fetchAbort`), whose latch is A64. -/
+theorem w_el_ne0_fetchAbort_ec :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
+    Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
+    Exists fun {V : IsaWitness.Std.Prog → Prop} =>
+    Exists fun (I : IsaWitness.Forms.Api.Instance @Q V) =>
+    Exists fun (hI : I.data = IsaWitness.Forms.Export.data) =>
+    Exists fun [IsaWitness.Forms.Export.Inventory.MissingSysValid @Q V] =>
+    Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts
+    (And IsaWitness.ModelIface.Arch.S3Fetch.Facts
+    (And IsaWitness.ModelIface.Arch.S3Interrupt.Facts
+    (And IsaWitness.ModelIface.Step.S3SyncEnd.Facts
+    (And IsaWitness.Cycle.Proof.S3V2Top.Leaves
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI))
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MpamIFetch.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts
+    (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts
+    (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts
+    (And IsaWitness.ModelIface.Arch.L6EntryFlags.Facts
+    (And IsaWitness.ModelIface.Step.L6SyncEnd.Facts
+    (    Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
+    Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
+    And IsaWitness.ModelIface.Step.StepFacts (
+    And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
+        c acc)
+    (And (IsaWitness.Std.Cycle.Proof.CfgScope u)
+    (And (IsaWitness.Std.Cycle.Proof.WitnessedRetry inv u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S)
+        inv u)
+    (And (u.regs._PC.toNat % 4 = 0)
+    (And (Exists fun k => Exists fun lvl => ∀ alt ∈ (IsaWitness.Std.Translate.translate c
+      (IsaWitness.Std.Translate.memOf u) (IsaWitness.Std.Translate.accessOf acc true)
+      u.regs._PC).alts, alt.outcome = IsaWitness.Std.Translate.Outcome.fault k lvl)
+    (And (Ne u.regs.«__ThisInstrEnc» ArmFull.__InstrEnc.__T16)
+    (Exists fun {s' : IsaWitness.Std.State} => And (Eq ((ArmFull.Functions.__TopLevel (real :=
+      real) Unit.unit : SailM Unit) u) (EStateM.Result.ok Unit.unit s'))
+      (Ne s'.regs.PSTATE.EL (BitVec.ofNat 2 0)))))))))))))))))))))))))))))))))))))))))
+    := by
+  intro real _ _
+  obtain ⟨c, acc, H, hcs, wr, hS, hal, hall, -, t, hrun, hel⟩ := faultBundle real
+  refine ⟨_, _, I0, hI0, missingSysValid, inferInstance, ?_⟩
+  repeat (first | refine ⟨s3V2Top_Facts, ?_⟩ | refine ⟨inferInstance, ?_⟩)
+  exact ⟨_, _, c, acc, inferInstance, H, hcs, wr, hS, hal,
+    hall, encF, t, hrun, hel⟩
+
+/-- D2049 joint witness of `CardFetchAbortExit.el_ne0_fetchAbort_exit`: the faulting cycle from
+`stF` (as `w_el_ne0_fetchAbort`), every carrier. -/
+theorem w_el_ne0_fetchAbort_exit :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
+    Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
+    Exists fun {V : IsaWitness.Std.Prog → Prop} =>
+    Exists fun (I : IsaWitness.Forms.Api.Instance @Q V) =>
+    Exists fun (hI : I.data = IsaWitness.Forms.Export.data) =>
+    Exists fun [IsaWitness.Forms.Export.Inventory.MissingSysValid @Q V] =>
+    Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts
+    (And IsaWitness.ModelIface.Arch.S3Fetch.Facts
+    (And IsaWitness.ModelIface.Arch.S3Interrupt.Facts
+    (And IsaWitness.ModelIface.Step.S3SyncEnd.Facts
+    (And IsaWitness.Cycle.Proof.S3V2Top.Leaves
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI))
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.MpamIFetch.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts
+    (And IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts
+    (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts
+    (And IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts
+    (And IsaWitness.ModelIface.Arch.L6EntryFlags.Facts
+    (And IsaWitness.ModelIface.Step.L6SyncEnd.Facts
+    (    Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
+    Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
+    And IsaWitness.ModelIface.Step.StepFacts (
+    And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
+        c acc)
+    (And (IsaWitness.Std.Cycle.Proof.CfgScope u)
+    (And (IsaWitness.Std.Cycle.Proof.WitnessedRetry inv u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S)
+        inv u)
+    (And (u.regs._PC.toNat % 4 = 0)
+    (And (Exists fun k => Exists fun lvl => ∀ alt ∈ (IsaWitness.Std.Translate.translate c
+      (IsaWitness.Std.Translate.memOf u) (IsaWitness.Std.Translate.accessOf acc true)
+      u.regs._PC).alts, alt.outcome = IsaWitness.Std.Translate.Outcome.fault k lvl)
+    (Exists fun {s' : IsaWitness.Std.State} => And (Eq ((ArmFull.Functions.__TopLevel (real :=
+      real) Unit.unit : SailM Unit) u) (EStateM.Result.ok Unit.unit s'))
+      (Ne s'.regs.PSTATE.EL (BitVec.ofNat 2 0))))))))))))))))))))))))))))))))))))))))
+    := by
+  intro real _ _
+  obtain ⟨c, acc, H, hcs, wr, hS, hal, hall, -, t, hrun, hel⟩ := faultBundle real
+  refine ⟨_, _, I0, hI0, missingSysValid, inferInstance, ?_⟩
+  repeat (first | refine ⟨s3V2Top_Facts, ?_⟩ | refine ⟨inferInstance, ?_⟩)
+  exact ⟨_, _, c, acc, inferInstance, H, hcs, wr, hS, hal,
+    hall, t, hrun, hel⟩
 
 end Closed
 

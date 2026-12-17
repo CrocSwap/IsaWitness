@@ -142,7 +142,10 @@ theorem fetchFault_at
         fetchEntryFp.restore s4.regs entry.regs = s4.regs ∧
         Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
         AArch64_TakeException el rec s.regs._PC 0 entry =
-          .error (.User (.Error_ExceptionTaken ())) tE := by
+          .error (.User (.Error_ExceptionTaken ())) tE ∧
+        (el = 1#2 ∨ el = 2#2) ∧
+        el = abortTarget (Regime.el2Enabled entry).1
+          ((Register.HCR_EL2.get entry.regs).getLsbD 27) false := by
   obtain ⟨req, s0, s1, s2, s3, hdraws, hpend, hreset, hpref, haddr⟩ := hreach
   have hSame0 : Drive.Same s s0 := cycleDraws_same H.ready.cfg.debugOff hdraws
   have hUser0 : Debug.UserCtx s0 :=
@@ -256,7 +259,7 @@ theorem fetchFault_at
     intro alt hm k' l' ho
     exact hF.faultNoUpdate c _ _ _ alt k' l' hm ho H.noResidual
   obtain ⟨tE, failed, outcome, post, cut⟩ :=
-    fetchFault_entry_cut s4 hUser4 hHalted4 hMdscr4 hSpeIdle4 hQuiet4
+    fetchFault_entry_cut_lvl s4 hUser4 hHalted4 hMdscr4 hSpeIdle4 hQuiet4
       ⟨scope4.1, scope4.2.1, scope4.2.2.1, scope4.2.2.2.1, scope4.2.2.2.2.1,
         scope4.2.2.2.2.2⟩ c hcfg4 hall4 hnoUpd4 hSync4 hSec4 hIT4
   rw [hPC] at failed cut

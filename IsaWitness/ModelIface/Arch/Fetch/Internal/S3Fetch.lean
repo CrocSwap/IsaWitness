@@ -345,8 +345,9 @@ private theorem userCtx_congr' {s t : State} (u : Debug.UserCtx s) (h : t.regs =
   ⟨h ▸ u.el0, h ▸ u.aarch64, h ▸ u.noAArch32Above, h ▸ u.securityEncoding,
    h ▸ u.aa64el0, h ▸ u.pmuCounters⟩
 
-/-- Faulting fetch at `s` with both `ExceptionOutcomeFrom` and `FetchEntryPost`. -/
-theorem fetchFault_entry_cut (s : State) (user : Debug.UserCtx s)
+/-- `fetchFault_entry_cut` with the routed level: the stage-1 instruction abort from EL0 is
+taken to `abortTarget (EL2Enabled) HCR_EL2.TGE false`, EL1 or EL2, never EL3 (D2376 V2f-2b-2). -/
+theorem fetchFault_entry_cut_lvl (s : State) (user : Debug.UserCtx s)
     (hHalted : haltedAt s.regs = false)
     (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
     (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
@@ -367,7 +368,10 @@ theorem fetchFault_entry_cut (s : State) (user : Debug.UserCtx s)
         Cycle.fetchEntryFp.restore s.regs entry.regs = s.regs ∧
         Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
         AArch64_TakeException el rec s.regs._PC 0 entry =
-          .error (.User (.Error_ExceptionTaken ())) tE := by
+          .error (.User (.Error_ExceptionTaken ())) tE ∧
+        (el = 1#2 ∨ el = 2#2) ∧
+        el = abortTarget (Regime.el2Enabled entry).1
+          ((Register.HCR_EL2.get entry.regs).getLsbD 27) false := by
   obtain ⟨ad, beforeAbort, tail, shape, access, ctxAbort, hAbortMem, hAbortTags, gp, hAbortRegs,
       hFetchEq⟩ :=
     fetchAbortCutM s scope c hcfg allFaults user hsync.2.2 noUpd
@@ -497,7 +501,38 @@ theorem fetchFault_entry_cut (s : State) (user : Debug.UserCtx s)
       user.aarch64 hEntryRegs hEntryMem hEntryTags,
     entry_post_from target targetLevels rec s.regs._PC 0 s entry final ctx entryQuiet hrunF
       hEntryRegs hSpeIdle hMdscrSS hsec user.noAArch32Above user.aa64el0 entryEl2 hIT,
-    ⟨entry, target, rec, hEntryRegs, ctx, entryQuiet, hrunF⟩⟩
+    ⟨entry, target, rec, hEntryRegs, ctx, entryQuiet, hrunF, targetLevels, by
+      show abortTarget _ _ _ = _
+      rw [AbortHandoff.Facts.Part1.el2Enabled_congr u entry entryRegs userU.noAArch32Above.2.2,
+        entryRegs]⟩⟩
+
+/-- Faulting fetch at `s` with both `ExceptionOutcomeFrom` and `FetchEntryPost`. -/
+theorem fetchFault_entry_cut (s : State) (user : Debug.UserCtx s)
+    (hHalted : haltedAt s.regs = false)
+    (hMdscrSS : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
+    (hSpeIdle : Register.SPESampleInFlight.get s.regs = false)
+    (hQuiet : CatchQuiet s) (scope : FetchScopeNS s) (c : Translate.Cfg)
+    (hcfg : cfgAt s s.regs._PC = some c)
+    (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
+      ∃ kind level, alt.outcome = .fault kind level)
+    (noUpd : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
+      ∀ k l, alt.outcome = .fault k l → alt.update = none)
+    (hsync : CycleSynchronousEntryConfig s.regs) (hsec : NonSecureCycle s.regs)
+    (hIT : Register.ShouldAdvanceIT.get s.regs = false) :
+    ∃ tE : State,
+      (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      Cycle.ExceptionOutcomeFrom Cycle.fetchEntryFp .instrAbort s tE ∧
+      FetchEntryPost s tE ∧
+      ∃ (entry : State) (el : BitVec 2) (rec : ExceptionRecord),
+        Cycle.fetchEntryFp.restore s.regs entry.regs = s.regs ∧
+        Iesb.EntryCtx el entry ∧ CatchQuiet entry ∧
+        AArch64_TakeException el rec s.regs._PC 0 entry =
+          .error (.User (.Error_ExceptionTaken ())) tE := by
+  obtain ⟨tE, run, outcome, post, entry, el, rec, hregs, ctx, quiet, hrun, -⟩ :=
+    fetchFault_entry_cut_lvl s user hHalted hMdscrSS hSpeIdle hQuiet scope c hcfg allFaults noUpd
+      hsync hsec hIT
+  exact ⟨tE, run, outcome, post, entry, el, rec, hregs, ctx, quiet, hrun⟩
 
 theorem fetchFault_entry_post (s : State) (user : Debug.UserCtx s)
     (hHalted : haltedAt s.regs = false)
