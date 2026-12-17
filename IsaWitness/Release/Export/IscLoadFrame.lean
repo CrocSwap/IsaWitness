@@ -5,7 +5,7 @@ public import IsaWitness.Release.Export.CardCore
 public import IsaWitness.Release.Export.CardNoRetry
 public import IsaWitness.Release.Export.CanonDraws
 public import IsaWitness.Release.Export.KitLoadFrame
-public import IsaWitness.Cycle.Proof.InstrFrame.Phases
+public import IsaWitness.Cycle.Export.InstrFramePhases
 
 /-!
 # Joint non-vacuity of the KitLoadFrame cycle lemmas (D2049 tier A)
