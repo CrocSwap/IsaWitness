@@ -1883,7 +1883,8 @@ def _declaring_modules(tree, claim):
     for mname, mobj in tree.modules.items():
         if mname == ns or mname.startswith(ns + "."):
             try:
-                text = tree.text.get(mobj[1], "") if isinstance(mobj, tuple) else mobj.path.read_text(errors="ignore")
+                raw = tree.text.get(mobj[1], "") if isinstance(mobj, tuple) else mobj.path.read_text(errors="ignore")
+                text = raw.decode("utf-8", errors="ignore") if isinstance(raw, bytes) else raw
                 if pat.search(text):
                     out.append(mname)
             except Exception:

@@ -249,7 +249,7 @@ def isInternalDecl (env : Environment) (n : Name) : Bool :=
   | .str p s =>
     s.startsWith "_proof_" || s.startsWith "_match_" || s.startsWith "_eq_" ||
     isEqnSuffix s || s == "injEq" || s == "sizeOf_spec" || s == "noConfusion" ||
-    (s == "congr_simp" && env.contains p)
+    ((s == "congr_simp" || s == "inj") && env.contains p)
   | _ => false
 
 /-- Direct constant dependencies of `c` in `env`, matching Lean core `CollectAxioms.collect`. -/
