@@ -447,6 +447,11 @@ IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Expo
 IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_of_agree	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_of_agree_witness	joint	C17 irqwitness: stK true, LDP card word (x1 pair at 0x48), s = t
 IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_fetch	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_fetch_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80, t = stK true with the walk AF update
 IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub	IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub_witness	joint	D2278(3) ct-m3; s0,t0 differ in X0 and NZCV, PMU cycle counting on (PMCCNTR=5)
+IsaWitness.Release.Export.ObsKeepFacts.implParams_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.implParams_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
+IsaWitness.Release.Export.ObsKeepFacts.census_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.census_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
+IsaWitness.Release.Export.ObsKeepFacts.featureAt_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.featureAt_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
+IsaWitness.Release.Export.ObsKeepFacts.featureAt_congr	IsaWitness.Release.Export.ObsKeepFactsWitness.featureAt_congr_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
+IsaWitness.Release.Export.ObsKeepFacts.agree_pstate	IsaWitness.Release.Export.ObsKeepFactsWitness.agree_pstate_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
 IsaWitness.Release.Export.LineCert.runG_append	IsaWitness.Release.Export.D2049.Loop.w_runG_append	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.runG_split	IsaWitness.Release.Export.D2049.Loop.w_runG_split	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.runG_prefix	IsaWitness.Release.Export.D2049.Loop.w_runG_prefix	joint	surge Ph2 loop rule, synthesized countdown (D2305)
