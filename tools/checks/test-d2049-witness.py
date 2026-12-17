@@ -422,6 +422,19 @@ def main():
             failed += 1
             print("    OUTPUT:", out.strip())
 
+        # boss: with run-wide axiom cache on, a good std3 row followed by a row reaching sorryAx must still FAIL
+        res = run_checker(tmp, ["M_ruleOk", "M_ruleBad"],
+                          "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tgood-first\n"
+                          "StandIn.ruleBad\tStandIn.wit_badSorry\tjoint\tbad-second\n")
+        out = res.stdout + res.stderr
+        ok = (res.returncode != 0) and ("OK\tM_ruleOk\tStandIn.ruleOk" in out) and ("FAIL\tM_ruleBad\tStandIn.ruleBad" in out) and ("sorryAx" in out)
+        print(f"  [{'PASS' if ok else 'FAIL'}] {'pAxCacheBadAfterGood':22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+            print("    OUTPUT:", out.strip())
+
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)
 

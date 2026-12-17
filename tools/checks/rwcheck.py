@@ -1741,17 +1741,9 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     mod_set.add(cols[1].strip())
-    # Always include witness modules for any existing registry row whose claim lives in mod_set
-    # (e.g. editing or adding a witness to a module that already has earlier witnessed claims in another file).
+    # Always include all witness modules referenced in tools/d2049-witnesses.tsv whenever C17 runs
+    # (handles re-exported / namespace-mismatched claims like SvebCardKit -> SvebKit4 without brittle text matching).
     if mod_set and reg.exists():
-        mod_texts = {}
-        for mname in list(mod_set):
-            mobj = tree.modules.get(mname)
-            if mobj is not None:
-                try:
-                    mod_texts[mname] = mobj.path.read_text(errors="ignore")
-                except Exception:
-                    pass
         for ln in reg.read_text().splitlines():
             s_ln = ln.strip()
             if not s_ln or s_ln.startswith("#"):
@@ -1759,28 +1751,13 @@ def d2049_witness_check(worktree, base, tree, v, facts):
             cols = s_ln.split("\t")
             if len(cols) < 2:
                 continue
-            key0 = cols[0].split("@")[0].strip()
-            short = key0.rsplit(".", 1)[-1]
-            in_scope = False
-            parts = key0.split(".")
-            for k in range(len(parts), 0, -1):
-                cand = ".".join(parts[:k])
-                if cand in mod_set:
-                    in_scope = True
+            wbase = cols[1].split("@")[0].strip()
+            wparts = wbase.split(".")
+            for k in range(len(wparts), 0, -1):
+                cand = ".".join(wparts[:k])
+                if cand in tree.modules:
+                    mod_set.add(cand)
                     break
-            if not in_scope and short:
-                for txt in mod_texts.values():
-                    if short in txt:
-                        in_scope = True
-                        break
-            if in_scope:
-                wbase = cols[1].split("@")[0].strip()
-                wparts = wbase.split(".")
-                for k in range(len(wparts), 0, -1):
-                    cand = ".".join(wparts[:k])
-                    if cand in tree.modules:
-                        mod_set.add(cand)
-                        break
     mods = sorted(mod_set)
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
