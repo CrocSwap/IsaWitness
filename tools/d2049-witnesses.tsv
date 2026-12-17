@@ -159,7 +159,7 @@ IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Expo
 IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.D2049.SvebKit7.w_reachFetchHyp	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7; FLAG reviewer-2 (via surge 10:58Z): conclusion is over all w at W11.st; its reach domain is non-empty only at w = 0x91000000 (ADD, userCycle_w11), not at a RET word; RET-site BTI is S3HypFullGRet.ret_arm_witness at stR
 IsaWitness.Release.Export.SvebM1b.next_btypeNext	IsaWitness.Release.Export.D2049.SvebKit7.w_next_btypeNext	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.MemModelMPWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
 IsaWitness.Release.Export.MemModelMPWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
