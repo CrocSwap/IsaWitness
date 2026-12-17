@@ -185,7 +185,6 @@ IsaWitness.Release.Export.SeeResetView.codeAtPC_seeReset	IsaWitness.Release.Expo
 IsaWitness.Release.Export.SeeResetView.el0FetchPA?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SeeResetView.el0ReadByte?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SvebAbiView.abiView_congr	IsaWitness.Release.Export.SvebAbiView	legacy
-IsaWitness.Release.Export.SvebCycleTaken.cycle_taken	IsaWitness.Release.Export.SvebCycleTaken	legacy
 IsaWitness.Release.Export.SvebCycleTaken.fetchPA_of_taken	IsaWitness.Release.Export.SvebCycleTaken	legacy
 IsaWitness.Release.Export.SvebCycleTaken.fetch_ok_step	IsaWitness.Release.Export.SvebCycleTaken	legacy
 IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken	IsaWitness.Release.Export.SvebCycleTaken	legacy
@@ -208,9 +207,7 @@ IsaWitness.Release.Export.SvebM1b.ldp_gprR	IsaWitness.Release.Export.SvebCycleFr
 IsaWitness.Release.Export.SvebM1b.ldp_readReady	IsaWitness.Release.Export.SvebSiteMem	legacy
 IsaWitness.Release.Export.SvebM1b.ldp_value_of_view	IsaWitness.Release.Export.SvebSiteFrame	legacy
 IsaWitness.Release.Export.SvebM1b.line_entryToReturn	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.next_btype	IsaWitness.Release.Export.SvebBtypeEnd	legacy
 IsaWitness.Release.Export.SvebM1b.next_btypeNext	IsaWitness.Release.Export.SvebBtypeEnd	legacy
-IsaWitness.Release.Export.SvebM1b.next_btype_s3	IsaWitness.Release.Export.SvebBtypeEnd	legacy
 IsaWitness.Release.Export.SvebM1b.plannedRead_view	IsaWitness.Release.Export.SvebReachFrame	legacy
 IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.SvebReachFrame	legacy
 IsaWitness.Release.Export.SvebM1b.reach_el0ReadByte	IsaWitness.Release.Export.SvebReachFrame	legacy
