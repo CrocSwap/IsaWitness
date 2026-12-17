@@ -2,6 +2,10 @@
 module
 public import IsaWitness.Release.Export.S3HypFullGBundles
 public import IsaWitness.Release.Export.D2049.RatCarrier
+-- The witness modules of the other rows of the claim modules this land pulls into C17.
+public import IsaWitness.Release.Export.D2049.SvebKit3
+public import IsaWitness.Release.Export.D2049.SvebKit4
+public import IsaWitness.Release.Export.D2049.SvebKit5
 public import IsaWitness.Release.Export.SvebRetArm
 public import IsaWitness.Release.Export.IscSealWitnessStart
 public import IsaWitness.Release.Export.SvebCanon
@@ -586,5 +590,12 @@ theorem plannedRead_view_witness :
       inferInstance, inferInstance, inferInstance, seeSt sX, t1, 0#64, 16, v, hp, dis,
     fun i hi => by rw [rd, zeroAdd, (readByte i (by omega)).1]; rfl,
     fun h => absurd h (by decide +kernel), 0, by omega⟩
+
+/-- D2049 joint witness of `IsaWitness.Release.Export.SvebM1b.eq_of_bytes` (no row on main; the
+claim module is pulled into this land's C17 set by the rows above): one byte, both zero. -/
+theorem eq_of_bytes_witness :
+    ∃ (n : Nat) (a b : BitVec (n * 8)),
+      ∀ i < n, a.extractLsb' (8 * i) 8 = b.extractLsb' (8 * i) 8 :=
+  ⟨1, 0, 0, fun _ _ => rfl⟩
 
 end IsaWitness.Release.Export.D2049.S3HypFullGRows
