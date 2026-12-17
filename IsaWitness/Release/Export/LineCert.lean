@@ -6,6 +6,7 @@ public import IsaWitness.Release.Export.LineCert.Progress
 public import IsaWitness.Release.Export.LineCert.Run
 public import IsaWitness.Release.Export.LineCert.Init
 public import IsaWitness.Release.Export.LineCert.Bl
+public import IsaWitness.Release.Export.LineCert.Ret
 public import IsaWitness.Release.Export.LineCert.Ldp
 public import IsaWitness.Release.Export.LineCert.Next
 /-!
@@ -15,7 +16,7 @@ P-f (boss, 2026-12-17). For words `words 0 … words (n-1)` at `base` ending at 
 line, `LineCert.Run.line_run` gives `RunG (UserCycle real inv) n s t` with `t` at the exit, from
 `Inv 0` (`Init.lineInit`) and per-index obligations. The per-kind pieces discharge them:
 `Ldp` (`siteLdp`, `ldpStep`, `armLdp`, `siteLdp_of_view`), `Next` (`WordStatic`,
-`nextWordFacts_of`), `Bl` (`blStep`), `Progress` (`armRet`, `armBl`),
+`nextWordFacts_of`), `Bl` (`blStep`), `Ret` (`retStep`), `Progress` (`armRet`, `armBl`),
 `Rebuild` (`siteReg_of`, `rebuild_of_next`). Register-form steps and arms use the kit's
 `regForm_gprR` / `CardRegArm.regArm` with the form's shape data (generated per instance).
 Add-only: no existing module changes.
