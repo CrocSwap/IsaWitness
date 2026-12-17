@@ -13,6 +13,12 @@ source, for every result, with no hypothesis on the state. So the external view
 `Exception.edscrB` and its `HDE`, `TDA` and `STATUS` fields are the same after any `.ok` run.
 
 * `pmuEvent_edscrB`, `pmuEvent_edscr` (the three fields), `spePre_edscrB`, `spePre_edscr`.
+* `pmuEvent_keeps_off`, `spePre_keeps_off`: `Debug.Off` carries over an `.ok` run (G2b).
+  `PMUEvent ev` keeps every register `Debug.Off` reads (`DebugOffAgree.debugOffLocs`:
+  `BRBFCR_EL1`, the SPE sample registers, ...), memory, tags and events, for every result
+  (`source_projection_frame`), so `debugOff_of_agree` applies. `SPEPreExecution` writes
+  `SPESampleInFlight` only when profiling is enabled; under `Debug.Off` the `speOff` answer
+  makes it the identity on registers, memory, tags and events.
 -/
 
 @[expose] public section
@@ -72,5 +78,45 @@ theorem spePre_edscr {s t : State} (h : (SPEPreExecution () : SailM Unit) s = .o
       _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB t.regs) =
         _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB s.regs) := by
   rw [spePre_edscrB h]; exact ⟨rfl, rfl, rfl⟩
+
+private theorem agree_of_offOut {s t : State}
+    (h : IsaWitness.Std.Debug.Off.QuietEdscr.offOut t =
+      IsaWitness.Std.Debug.Off.QuietEdscr.offOut s) :
+    IsaWitness.Std.Agree IsaWitness.ModelIface.Step.DebugOffAgree.debugOffLocs s.regs t.regs := by
+  intro l hl
+  have e : l.copy t.regs default = l.copy s.regs default := List.map_inj_left.1 h l hl
+  rw [← IsaWitness.Std.UserView.LocAlg.copy_src l s.regs default t.regs, ← e,
+    IsaWitness.Std.UserView.LocAlg.copy_src, IsaWitness.Std.UserView.LocAlg.copy_self]
+
+section off
+variable [IsaWitness.ModelIface.ModelFacts.ForArch] [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+
+/-- **`PMUEvent ev` keeps `Debug.Off`** (G2b): every `.ok` run, every path. -/
+theorem pmuEvent_keeps_off (ev : BitVec 16) {s t : State} (off : IsaWitness.Std.Debug.Off s)
+    (h : (PMUEvent ev : SailM Unit) s = .ok () t) : IsaWitness.Std.Debug.Off t := by
+  have e1 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_off ev s
+  have e2 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_mte ev s
+  rw [h] at e1 e2
+  obtain ⟨hde, htda, hst⟩ := pmuEvent_edscr ev h
+  exact IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree off
+    (congrArg Prod.fst e2) (congrArg (fun p => p.2.1) e2) (congrArg (fun p => p.2.2) e2)
+    (agree_of_offOut e1) hde htda hst
+
+/-- **`SPEPreExecution` keeps `Debug.Off`** (G2b). -/
+theorem spePre_keeps_off {s t : State} (off : IsaWitness.Std.Debug.Off s)
+    (h : (SPEPreExecution () : SailM Unit) s = .ok () t) : IsaWitness.Std.Debug.Off t := by
+  obtain ⟨u, hu, hregs, hmem, htags, hev⟩ := off.speOff s ⟨rfl, rfl, rfl, rfl⟩
+  have hr : (SPEPreExecution () : SailM Unit) s = .ok () u := by
+    unfold SPEPreExecution
+    simp only [bind, EStateM.bind, hu, Bool.false_eq_true, ite_false, pure, EStateM.pure]
+  obtain ⟨hde, htda, hst⟩ := spePre_edscr hr
+  rw [hr] at h
+  cases h
+  exact IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree off hmem htags hev
+    (fun l _ => by rw [hregs]; exact IsaWitness.Std.UserView.LocAlg.copy_self l s.regs)
+    hde htda hst
+
+end off
 
 end IsaWitness.ModelIface.Arch.QuietEdscr

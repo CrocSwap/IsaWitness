@@ -12,7 +12,8 @@ public import IsaWitness.Release.Export.SveV1Closed
 Real runs at the CT0 witness state `stK k` (which is `Debug.Off` and `Debug.UserCtx`):
 `PMUEvent PMU_EVENT_INST_SPEC`, `PMUEvent PMU_EVENT_INST_RETIRED` and `SPEPreExecution` each
 reach `.ok` (from the quiet facts `pmu_quiet` / `spePre_quiet` at the closed model facts). So the
-hypothesis of each `QuietEdscr` theorem holds, at a `Debug.Off` state.
+hypothesis of each `QuietEdscr` theorem holds, at a `Debug.Off` state; for `pmuEvent_keeps_off` /
+`spePre_keeps_off` the closed instances are supplied and the final state is `Debug.Off`.
 -/
 
 @[expose] public noncomputable section
@@ -57,5 +58,31 @@ theorem spePre_edscr_witness :
     IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts.spePre_quiet
       (hMF := hF) (LtbCt0Witness.stK true) (LtbCt0Witness.off true)
   exact ⟨_, t, h, LtbCt0Witness.off true⟩
+
+/-- **D2049 witness of `pmuEvent_keeps_off` at the closed model facts**: `PMUEvent
+PMU_EVENT_INST_SPEC` runs to `.ok` from `stK true` (`Debug.Off`), and the final state is
+`Debug.Off`. -/
+theorem pmuEvent_keeps_off_witness :
+    ∃ (ev : BitVec 16) (s t : State), IsaWitness.Std.Debug.Off s ∧
+      (PMUEvent ev : SailM Unit) s = .ok () t ∧ IsaWitness.Std.Debug.Off t :=
+  let ⟨t, h⟩ := pmu_run true PMU_EVENT_INST_SPEC
+  ⟨_, _, t, LtbCt0Witness.off true, h,
+    @IsaWitness.ModelIface.Arch.QuietEdscr.pmuEvent_keeps_off hF
+      IsaWitness.Release.Export.SveV1Closed.step_StepFacts
+      IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config _ _ _
+      (LtbCt0Witness.off true) h⟩
+
+/-- **D2049 witness of `spePre_keeps_off` at the closed model facts.** -/
+theorem spePre_keeps_off_witness :
+    ∃ (s t : State), IsaWitness.Std.Debug.Off s ∧
+      (SPEPreExecution () : SailM Unit) s = .ok () t ∧ IsaWitness.Std.Debug.Off t := by
+  obtain ⟨t, h, -⟩ :=
+    IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts.spePre_quiet
+      (hMF := hF) (LtbCt0Witness.stK true) (LtbCt0Witness.off true)
+  exact ⟨_, t, LtbCt0Witness.off true, h,
+    @IsaWitness.ModelIface.Arch.QuietEdscr.spePre_keeps_off hF
+      IsaWitness.Release.Export.SveV1Closed.step_StepFacts
+      IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config _ _
+      (LtbCt0Witness.off true) h⟩
 
 end IsaWitness.Release.Export.QuietEdscrWitness
