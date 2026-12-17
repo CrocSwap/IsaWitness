@@ -24,13 +24,20 @@ open IsaWitness.Std.Mem.Store IsaWitness.Std.Leak IsaWitness.Std.Grades
 open IsaWitness.Forms.TwoRun IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
 
-/-- `MemReadPProof.PairAlignedInScopeAt`, restated with an exposed body (same text) so that this
-module can take it apart: the pair read's half alignment and, for each access descriptor, the
-in-scope translation of the one 16-byte quantity or of both halves, every normal alternative backed
-non-MMIO RAM. -/
+/-- The registers a load's descriptor may be built from: non-secure and outside a transaction. These
+are the only registers `InScope` reads from `accGPR0 .. D r` (`acc.ss`, `acc.transactional`).
+Without this guard, a scope over every `r` is unsatisfiable: no state is `InScope` for a secure or
+transactional descriptor. -/
+@[expose] def ScopeRegs (r : Regs) : Prop :=
+  Mem.security0 r = .SS_NonSecure ∧ Mem.tmeFlag r = false
+
+/-- `MemReadPProof.PairAlignedInScopeAt` with an exposed body and the descriptor registers
+guarded by `ScopeRegs` (the original quantifies over every `r` and is unsatisfiable): the pair
+read's half alignment and, for each access descriptor, the in-scope translation of the one 16-byte
+quantity or of both halves, every normal alternative backed non-MMIO RAM. -/
 @[expose] def PairReadScope (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
   isAligned va (n / 2) = true ∧
-  ∀ (D : AccessDescriptor) (r : Regs),
+  ∀ (D : AccessDescriptor) (r : Regs), ScopeRegs r →
     let acc := Mem.accGPR0 .MemOp_LOAD false false tag D r
     (inQuantity16 va n →
       ∃ c, InScope s va acc c ∧
@@ -66,7 +73,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
     (va : BitVec 64) (n : Nat) (tag : Bool)
     (hn : n = 8 ∨ n = 16)
     (acc : AccessDescriptor)
-    (hacc : ∃ D r, acc = Mem.accGPR0 .MemOp_LOAD false false tag D r)
+    (hacc : ∃ D r, acc = Mem.accGPR0 .MemOp_LOAD false false tag D r ∧ ScopeRegs r)
     {s₁ s₂ : State}
     (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv },
       fun s => LoadTableInv r₀ pubMem s ∧ Y s⟩ s₁ s₂)
@@ -77,7 +84,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
       (Call.mem (Mem.Call.readP va n acc true)).run
       (Call.mem (Mem.Call.readP va n acc true)).run s₁ s₂ := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
-  obtain ⟨D, r, rfl⟩ := hacc
+  obtain ⟨D, r, rfl, hr⟩ := hacc
   obtain ⟨hA, hgpr⟩ := accGPR0_load_dataLoadAcc tag D r
   have hseeEq : Register.SEE.get s₁.regs = Register.SEE.get s₂.regs := by
     have := congrArg (fun q : Regs => Register.SEE.get q) (hs.1.regs _ hsee)
@@ -87,8 +94,8 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
   have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
   by_cases hqty : inQuantity16 va n
   · -- Single 16B/8B aligned-quantity read
-    obtain ⟨c₁, I₁, hback₁⟩ := (hb₁.2 D r).1 hqty
-    obtain ⟨c₂, I₂, hback₂⟩ := (hb₂.2 D r).1 hqty
+    obtain ⟨c₁, I₁, hback₁⟩ := (hb₁.2 D r hr).1 hqty
+    obtain ⟨c₂, I₂, hback₂⟩ := (hb₂.2 D r hr).1 hqty
     have hcfgEq : c₂ = c₁ := by
       have htr : cfgAt s₂ va = cfgAt s₁ va :=
         IsaWitness.Export.C2.cfgAtControlLocal s₁ s₂ va (fun l hl => hs.1.regs l (hctl l hl))
@@ -151,8 +158,8 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
         hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
   · -- 2x aligned half-width split (`¬inQuantity16 va n`)
-    obtain ⟨c₁, c₂, I₁, hback₁, hsec₁⟩ := (hb₁.2 D r).2 hqty
-    obtain ⟨c₁', c₂', I₂, hback₂, hsec₂⟩ := (hb₂.2 D r).2 hqty
+    obtain ⟨c₁, c₂, I₁, hback₁, hsec₁⟩ := (hb₁.2 D r hr).2 hqty
+    obtain ⟨c₁', c₂', I₂, hback₂, hsec₂⟩ := (hb₂.2 D r hr).2 hqty
     have hcfg₁ : c₁' = c₁ := by
       have htr : cfgAt s₂ va = cfgAt s₁ va :=
         IsaWitness.Export.C2.cfgAtControlLocal s₁ s₂ va (fun l hl => hs.1.regs l (hctl l hl))
@@ -293,33 +300,5 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
         hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
 
-/-- With hardware access-flag update off (`c.ha = false`), a read walk's alternatives write no
-leaf: every `update` is `none` (`leafUpdate a d false false = none`). -/
-theorem translate_read_update_none {c : Cfg} {m : PhysMem} {acc : Access} {va : BitVec 64}
-    {alt : Alt} (hha : c.ha = false) (hw : acc.write = false)
-    (h : alt ∈ (translate c m acc va).alts) : alt.update = none := by
-  unfold translate at h
-  repeat' split at h
-  all_goals (try simp [hha, hw, leafUpdate] at h)
-  all_goals (try (repeat' split at h))
-  all_goals (try simp only [List.mem_cons, List.not_mem_nil, or_false] at h)
-  all_goals (try (rcases h with h | h))
-  all_goals (try subst h)
-  all_goals simp_all
-
-/-- HA off at every configured VA of `s` (a register-only fact). -/
-@[expose] def HaOff (s : State) : Prop := ∀ va c, cfgAt s va = some c → c.ha = false
-
-/-- `hYup` for `Y` with `HaOff`: a read walk with HA off leaves memory unchanged. -/
-theorem hYup_of_haOff {r₀ : Regs} {pubMem : Nat → Prop} {Y : State → Prop}
-    (hYeq : ∀ s t : State, t.regs = s.regs → t.mem = s.mem → Y s → Y t)
-    (hha : ∀ s, Y s → HaOff s) :
-    ∀ (s : State) (va : BitVec 64) (c : Cfg) (acc : Access) (alt : Alt),
-      LoadTableInv r₀ pubMem s → Y s → cfgAt s va = some c → acc.write = false →
-      alt ∈ (translate c (memOf s) acc va).alts →
-      Y { s with mem := applyUpdate c.ee s.mem alt.update } := by
-  intro s va c acc alt _ hY hc hw halt
-  rw [translate_read_update_none (hha s hY va c hc) hw halt]
-  exact hYeq s _ rfl rfl hY
 
 end IsaWitness.Release.TwoRun

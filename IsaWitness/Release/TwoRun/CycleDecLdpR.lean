@@ -3,6 +3,7 @@ module
 public import IsaWitness.Release.TwoRun.CycleDecLdp
 public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 public import IsaWitness.Release.TwoRun.MemReadPProofY
+public import IsaWitness.Release.TwoRun.SLdpP
 
 /-!
 # `Release.TwoRun.CycleDecLdpR`: a satisfiable cycle decode rule for LDP (CT0 O9b)
@@ -79,7 +80,7 @@ theorem ldp_decodeExecute_spairR
     (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
     (hsys : ∀ l ∈ Impl.LdstKit.sysReads, l ∈ pub)
     (hlse : ∀ s, I s → featureAt s.regs .FEAT_LSE2 = true)
-    (hocc : SInvOccIndep I)
+    (hocc : SInvOccIndep I) {P : Regs → Prop} (hP : ∀ s, I s → P s.regs)
     (hsinvSee : ∀ s, I s →
       I { s with regs := Register.SEE.set Impl.Forms.LoadStore.LdpOffset.form.seeIndex s.regs })
     (hsinvS : ∀ s, I s → Register.SPESampleInFlight.get s.regs = true →
@@ -87,7 +88,7 @@ theorem ldp_decodeExecute_spairR
     (x : Impl.Forms.LoadStore.LdpOffset.Fields)
     (hreadP : ∀ (va : BitVec 64) (acc : AccessDescriptor),
       (∃ D r, acc = Impl.Mem.accGPR0 .MemOp_LOAD false false
-        (Impl.Forms.LoadStore.LdpOffset.tc x) D r) →
+        (Impl.Forms.LoadStore.LdpOffset.tc x) D r ∧ P r) →
       ∀ s s' : State, SLow ⟨aluLab pub pubMem, I⟩ s s' →
         va = (if x.Rn.toNat = 31 then s.regs.SP_EL0 else Impl.Forms.AddSubShift.rd64 x.Rn s.regs) +
           Impl.Forms.LoadStore.LdpOffset.offset x →
@@ -118,8 +119,8 @@ theorem ldp_decodeExecute_spairR
         (Impl.Forms.LoadStore.LdpOffset.data.encode x)) :=
   decodeExecute_spair_of_sruleE_R Impl.Forms.LoadStore.LdpOffset.data.encode x hpc hready hhalt
     hnoerr fun pc _ _ hu hu' hs =>
-      sldpOffset_decode_pair_at step_LdpOffset (fun _ _ h => faultPostRel_of_slow h) hf hsys
-        hlse hocc hsinvSee hsinvS real x hreadP hexc hundef hRn hsinv1 hsinv2 pc hu hu' hs
+      SLdpP.sldpOffset_decode_pair_atP step_LdpOffset (fun _ _ h => faultPostRel_of_slow h) hf
+        hsys hlse hocc hP hsinvSee hsinvS real x hreadP hexc hundef hRn hsinv1 hsinv2 pc hu hu' hs
 
 /-- LDP (signed offset): the cycle's decode step from `⟨aluLab pub pubMem, (LoadTableInv ∧ Y) ∧ R⟩`
 to the `LoadTableInv ∧ Y` label minus `Rt` and `Rt2`, the memory read pair discharged
@@ -140,6 +141,7 @@ theorem ldp_decodeExecute_spairY
       Y { s with regs := Register.SEE.set Impl.Forms.LoadStore.LdpOffset.form.seeIndex s.regs })
     (hY1 : ∀ v s, Y s → Y { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt v s.regs })
     (hY2 : ∀ v s, Y s → Y { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt2 v s.regs })
+    (hP : ∀ s, LoadTableInv r₀ pubMem s → Y s → ScopeRegs s.regs)
     (haligned : ∀ s, LoadTableInv r₀ pubMem s → Y s →
       PairReadScope ((if x.Rn.toNat = 31 then s.regs.SP_EL0
         else Impl.Forms.AddSubShift.rd64 x.Rn s.regs) +
@@ -174,6 +176,7 @@ theorem ldp_decodeExecute_spairY
   exact ldp_decodeExecute_spairR (I := fun s => LoadTableInv r₀ pubMem s ∧ Y s) hf hpc hsys
     (fun s h => (h.1.memPrem s h.1.baseline).lse2)
     (fun s f h => ⟨loadTableInv_occIndep r₀ pubMem s f h.1, hYeq s _ rfl rfl h.2⟩)
+    (P := ScopeRegs) (fun s h => hP s h.1 h.2)
     (fun s h => ⟨loadTableInv_see r₀ pubMem _ s h.1, hYsee s h.2⟩)
     (fun s h hspe => absurd hspe (by rw [h.1.noSPE]; decide))
     x
