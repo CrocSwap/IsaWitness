@@ -1448,7 +1448,6 @@ IsaWitness.Release.Export.LtbWitness.readsBacked	IsaWitness.Release.Export.LtbWi
 IsaWitness.Release.Export.MemModelC2.seqAArch64_memory_of_sail	IsaWitness.Release.Export.MemModelC2	legacy
 IsaWitness.Release.Export.MemModelConcurrency.seqAArch64_memory_of_run_DRF	IsaWitness.Release.Export.MemModelConcurrency	legacy
 IsaWitness.Release.Export.MemModelConcurrency.seqAArch64_memory_of_run_weak	IsaWitness.Release.Export.MemModelConcurrency	legacy
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rank_key	IsaWitness.Release.Export.MemModelConcurrencyWitness	legacy
 IsaWitness.Release.Export.MemModelConcurrencyWitness.rmw_src	IsaWitness.Release.Export.MemModelConcurrencyWitness	legacy
 IsaWitness.Release.Export.MemModelConcurrencyWitness.sameLoc_loc	IsaWitness.Release.Export.MemModelConcurrencyWitness	legacy
 IsaWitness.Release.Export.MemModelLLSCWitness.between34	IsaWitness.Release.Export.MemModelLLSCWitness	legacy
@@ -1458,8 +1457,6 @@ IsaWitness.Release.Export.MemModelMPWitness.sameLoc_loc	IsaWitness.Release.Expor
 IsaWitness.Release.Export.MemModelRun.SailRun.mk.inj	IsaWitness.Release.Export.MemModelRun	legacy
 IsaWitness.Release.Export.MemModelRun.SailStep.atomic.inj	IsaWitness.Release.Export.MemModelRun	legacy
 IsaWitness.Release.Export.MemModelRun.SailStep.cycle.inj	IsaWitness.Release.Export.MemModelRun	legacy
-IsaWitness.Release.Export.MemModelRun.endMemG_toIface	IsaWitness.Release.Export.MemModelRun	legacy
-IsaWitness.Release.Export.MemModelRun.memAt_succ	IsaWitness.Release.Export.MemModelRun	legacy
 IsaWitness.Release.Export.MemModelRun.seqAArch64_memory_of_run	IsaWitness.Release.Export.MemModelRun	legacy
 IsaWitness.Release.Export.MemModelRunB.SailRunB.mk.inj	IsaWitness.Release.Export.MemModelRunB	legacy
 IsaWitness.Release.Export.MemModelRunB.SailStepB.atomic.inj	IsaWitness.Release.Export.MemModelRunB	legacy
@@ -1470,8 +1467,6 @@ IsaWitness.Release.Export.MemModelRunB7.seqAArch64_memory_of_run_B_outside	IsaWi
 IsaWitness.Release.Export.MemModelRunMT.seqAArch64_memory_of_run_MT	IsaWitness.Release.Export.MemModelRunMT	legacy
 IsaWitness.Release.Export.MemModelRunMT.seqRunMemB_of_crossAgentForward	IsaWitness.Release.Export.MemModelRunMT	legacy
 IsaWitness.Release.Export.MemModelSeqlockRunWitness.fr_ord	IsaWitness.Release.Export.MemModelSeqlockRunWitness	legacy
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.locRel_iff	IsaWitness.Release.Export.MemModelSeqlockRunWitness	legacy
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelSeqlockRunWitness	legacy
 IsaWitness.Release.Export.MemModelStxrFailScoped.IsArchExtraWrite._sparseCasesOn_1.else_eq	IsaWitness.Release.Export.MemModelStxrFailScoped	legacy
 IsaWitness.Release.Export.MemModelStxrFailScoped.IsArchExtraWrite._sparseCasesOn_2.else_eq	IsaWitness.Release.Export.MemModelStxrFailScoped	legacy
 IsaWitness.Release.Export.MemModelStxrFailScoped.IsArchExtraWrite._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.MemModelStxrFailScoped	legacy
