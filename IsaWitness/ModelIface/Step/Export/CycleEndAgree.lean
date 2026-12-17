@@ -1,0 +1,55 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Slice3
+/-!
+# `ModelIface.Step.Export.CycleEndAgree`: `__CycleEnd` agreement (D2278(3))
+
+The claim and its parts so far (pieces 1 and 2), with more to follow:
+* `Statement`: under `PmeOff` (`EDECR.PME = 0`), `__CycleEnd ()` is a function of `cycReads`
+  (Doug D2292). `ObsStatement`, the observable form (agreement on every non-timing write), follows
+  from it (`obsStatement_of_statement`).
+* `cycReads` holds no general-purpose, SIMD/SVE or `FFR` register, no `_PC` and not `NZCV`.
+* `SPECycle ()` is a function of six locations (`speCycle_requires`).
+* The callees of `__CycleEnd` other than `Halt` and the four guarded functions
+  (`CheckForPMUOverflow`, `AArch64_PMUCycle`, `AArch32_PMUCycle`, `__CycleEnd`) are proved in
+  `CycleEnd.Slice1`-`3`.
+-/
+
+public section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.UserView
+
+namespace IsaWitness.ModelIface.Step.CycleEndAgree
+set_option autoImplicit false
+
+export IsaWitness.Std.Debug.CycleEnd (cycReads timingReads traceReads featureReads configReads
+  pstateReads timingLocs obsWrites PmeOff GuardedRequires Statement ObsStatement speCycReads)
+
+/-- The observable form follows from `Statement`. -/
+theorem obsStatement_of_statement (h : Statement) : ObsStatement :=
+  IsaWitness.Std.Debug.CycleEnd.obsStatement_of_statement h
+
+/-- `cycReads` holds no general-purpose register. -/
+theorem cycReads_disj_gpr :
+    (((List.finRange 31).map Loc.gpr).all fun l => cycReads.all fun w => !w.overlaps l) = true :=
+  IsaWitness.Std.Debug.CycleEnd.cycReads_disj_gpr
+
+/-- `cycReads` holds no SIMD/SVE register (`Z`, its `V` view, `P`). -/
+theorem cycReads_disj_simd :
+    (((List.finRange 32).map Loc.z ++ (List.finRange 32).map Loc.vlow ++
+      (List.finRange 16).map Loc.p).all fun l => cycReads.all fun w => !w.overlaps l) = true :=
+  IsaWitness.Std.Debug.CycleEnd.cycReads_disj_simd
+
+/-- `cycReads` holds neither `NZCV`, `FFR` nor `_PC`. -/
+theorem cycReads_disj_flags_ffr_pc :
+    (([.nzcv, .field ._FFR, .field ._PC] : List Loc).all
+      fun l => cycReads.all fun w => !w.overlaps l && !l.overlaps w) = true :=
+  IsaWitness.Std.Debug.CycleEnd.cycReads_disj_flags_ffr_pc
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+
+/-- `SPECycle ()` (the SPE sample counters and the `PMBIRQ` line) is a function of `speCycReads`. -/
+theorem speCycle_requires : ActionRequires speCycReads (SPECycle ()) :=
+  IsaWitness.Std.Debug.CycleEnd.speCycle_requires
+
+end IsaWitness.ModelIface.Step.CycleEndAgree
