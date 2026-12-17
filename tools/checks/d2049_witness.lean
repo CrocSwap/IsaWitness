@@ -358,7 +358,7 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   | "--scan" :: rest => parseArgs rest { o with scanMode := true }
   | m :: rest => parseArgs rest { o with mods := o.mods ++ [m] }
 
-unsafe def main (args : List String) : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
   let opts ← parseArgs args {}
   if opts.mods.isEmpty then
     IO.eprintln "Usage: d2049_witness.lean [--registry <tsv>] [--baseline <tsv>] [--cited-mods m1,m2] [--allowlist c1,c2] [--max-heartbeats N] [--scan] <mod>..."
@@ -384,7 +384,6 @@ unsafe def main (args : List String) : IO UInt32 := do
     if !r.citedArgs.isEmpty then
       citedRows := citedRows.push r
   initSearchPath (← findSysroot)
-  enableInitializersExecution
   let modNames := opts.mods.map String.toName
   let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := true)
   let ctx : Core.Context := { fileName := "<d2049_witness>", fileMap := default, maxHeartbeats := 0 }
