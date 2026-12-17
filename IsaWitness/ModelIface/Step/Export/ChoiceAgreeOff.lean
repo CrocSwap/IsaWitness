@@ -4,6 +4,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Step.TwoRun.ProfileOff
 public import IsaWitness.ModelIface.Step.TwoRun.OccPair
+public import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
 /-!
 # `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads (CT0 T6(3) G4)
 
@@ -110,5 +111,9 @@ theorem spePre_choice_agreeOff {s₁ s₂ t₁ t₂ : State}
     (CycleReads.QueryAuto.ArmFull.Functions.StatisticalProfilingEnabled ())
     (UserView.SpeQuery.statisticalProfilingQuery ()) hreg hcs hocc hu₁ hu₂
   exact ⟨hcs', hocc'⟩
+
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- The TPI poll's draw-steering reads (`PollPub.pollPubReads`) are inside `ctlReads`. -/
+theorem pollPubReads_sub_ctlReads : ∀ l ∈ PollPub.pollPubReads, l ∈ ctlReads := by decide
 
 end IsaWitness.ModelIface.Step.ChoiceAgreeOff
