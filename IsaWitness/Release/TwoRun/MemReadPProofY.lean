@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.MemReadPProof
+public import IsaWitness.Release.TwoRun.MemReadProofP
 
 /-!
 # `Release.TwoRun.MemReadPProofY`: the LDP memory-read discharge at `LoadTableInv ∧ Y` (CT0 O9b)
@@ -12,8 +13,8 @@ an alternative of a read walk at a configured VA). These are the two facts `Load
 (`loadTableInv_of_regs_mem_eq`, `loadTableInv_applyUpdate`). A normal read outcome keeps the
 registers and applies the walk's update (one alternative, or two for the half-width split), so
 `Y` holds after it. The proof is `memReadP_spairAtE_discharged`'s, with `Y` carried at each output
-point. The alignment premise is `PairReadScope`, the same predicate as `PairAlignedInScopeAt`
-with its body exposed here. With `CycleDecLdpR.ldp_decodeExecute_spairR` this gives the LDP
+point. The alignment premise is `MemReadProofP.PairAlignedInScopeAtP` (launch-1's
+`AccRegsOk`-guarded predicate; the unguarded `PairAlignedInScopeAt` is unsatisfiable). With `CycleDecLdpR.ldp_decodeExecute_spairR` this gives the LDP
 decode step at a scope `Y` that carries the card's alignment facts. Not a CT0 claim.
 -/
 
@@ -23,42 +24,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness
 open IsaWitness.Std.Mem.Store IsaWitness.Std.Leak IsaWitness.Std.Grades
 open IsaWitness.Forms.TwoRun IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
-
-/-- The registers a load's descriptor may be built from: non-secure and outside a transaction. These
-are the only registers `InScope` reads from `accGPR0 .. D r` (`acc.ss`, `acc.transactional`).
-Without this guard, a scope over every `r` is unsatisfiable: no state is `InScope` for a secure or
-transactional descriptor. -/
-@[expose] def ScopeRegs (r : Regs) : Prop :=
-  Mem.security0 r = .SS_NonSecure ∧ Mem.tmeFlag r = false
-
-/-- `MemReadPProof.PairAlignedInScopeAt` with an exposed body and the descriptor registers
-guarded by `ScopeRegs` (the original quantifies over every `r` and is unsatisfiable): the pair
-read's half alignment and, for each access descriptor, the in-scope translation of the one 16-byte
-quantity or of both halves, every normal alternative backed non-MMIO RAM. -/
-@[expose] def PairReadScope (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
-  isAligned va (n / 2) = true ∧
-  ∀ (D : AccessDescriptor) (r : Regs), ScopeRegs r →
-    let acc := Mem.accGPR0 .MemOp_LOAD false false tag D r
-    (inQuantity16 va n →
-      ∃ c, InScope s va acc c ∧
-        ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
-          ∀ pa a g p, alt.outcome = .ok pa a g p →
-            (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
-            (∀ i < n, ((applyUpdate c.ee s.mem alt.update).get? (pa + i)).isSome)) ∧
-    (¬inQuantity16 va n →
-      ∃ c₁ c₂, InScope s va acc c₁ ∧
-        (∀ alt ∈ (translate c₁ (memOf s) (accessOf acc true) va).alts,
-          ∀ pa a g p, alt.outcome = .ok pa a g p →
-            (∀ i < n / 2, isMMIO (pa + i) = false) ∧ pa + n / 2 ≤ 2 ^ 56 ∧
-            (∀ i < n / 2, ((applyUpdate c₁.ee s.mem alt.update).get? (pa + i)).isSome)) ∧
-        ∀ alt₁ ∈ (translate c₁ (memOf s) (accessOf acc true) va).alts,
-          let va₂ := Sail.BitVec.addInt va (n / 2 : Nat)
-          let s' : State := { s with mem := applyUpdate c₁.ee s.mem alt₁.update }
-          InScope s' va₂ acc c₂ ∧
-            ∀ alt₂ ∈ (translate c₂ (memOf s') (accessOf acc true) va₂).alts,
-              ∀ pa a g p, alt₂.outcome = .ok pa a g p →
-                (∀ i < n / 2, isMMIO (pa + i) = false) ∧ pa + n / 2 ≤ 2 ^ 56 ∧
-                (∀ i < n / 2, ((applyUpdate c₂.ee s'.mem alt₂.update).get? (pa + i)).isSome))
 
 /-- `memReadP_spairAtE_discharged` at the state invariant `LoadTableInv r₀ pubMem ∧ Y`. -/
 theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs}
@@ -73,11 +38,11 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
     (va : BitVec 64) (n : Nat) (tag : Bool)
     (hn : n = 8 ∨ n = 16)
     (acc : AccessDescriptor)
-    (hacc : ∃ D r, acc = Mem.accGPR0 .MemOp_LOAD false false tag D r ∧ ScopeRegs r)
+    (hacc : ∃ D r, acc = Mem.accGPR0 .MemOp_LOAD false false tag D r ∧ AccRegsOk r)
     {s₁ s₂ : State}
     (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv },
       fun s => LoadTableInv r₀ pubMem s ∧ Y s⟩ s₁ s₂)
-    (hb₁ : PairReadScope va n tag s₁) (hb₂ : PairReadScope va n tag s₂) :
+    (hb₁ : PairAlignedInScopeAtP va n tag s₁) (hb₂ : PairAlignedInScopeAtP va n tag s₂) :
     SPairAtE gradeEraseValue (FaultPostRel pubMem)
       ⟨{ pub := pub, pubMem := pubMem, inv := inv }, fun s => LoadTableInv r₀ pubMem s ∧ Y s⟩
       (fun _ _ => True)

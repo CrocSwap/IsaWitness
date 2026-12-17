@@ -3,7 +3,7 @@ module
 public import IsaWitness.Release.TwoRun.CycleDecLdp
 public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 public import IsaWitness.Release.TwoRun.MemReadPProofY
-public import IsaWitness.Release.TwoRun.SLdpP
+public import IsaWitness.Release.TwoRun.MemReadDecodeP
 
 /-!
 # `Release.TwoRun.CycleDecLdpR`: a satisfiable cycle decode rule for LDP (CT0 O9b)
@@ -30,7 +30,7 @@ error by `hnoerr` at the `I ∧ R` start state.
 `ldp_decodeExecute_spairY` instantiates `I := LoadTableInv r₀ pubMem ∧ Y` and discharges the read
 pair with `MemReadPProofY.memReadP_spairAtE_dischargedY`. Every `LoadTableInv` closure fact is
 proved, so what remains on `Y` is: kept by equal registers and memory, by a walk's leaf update, by
-the `SEE` write and by the two `writeX64`. The alignment (`PairReadScope`) is asked only at
+the `SEE` write and by the two `writeX64`. The alignment (`PairAlignedInScopeAtP`) is asked only at
 `LoadTableInv ∧ Y` states, so the card's scope can carry it. Not a CT0 claim.
 -/
 
@@ -119,8 +119,10 @@ theorem ldp_decodeExecute_spairR
         (Impl.Forms.LoadStore.LdpOffset.data.encode x)) :=
   decodeExecute_spair_of_sruleE_R Impl.Forms.LoadStore.LdpOffset.data.encode x hpc hready hhalt
     hnoerr fun pc _ _ hu hu' hs =>
-      SLdpP.sldpOffset_decode_pair_atP step_LdpOffset (fun _ _ h => faultPostRel_of_slow h) hf
-        hsys hlse hocc hP hsinvSee hsinvS real x hreadP hexc hundef hRn hsinv1 hsinv2 pc hu hu' hs
+      sldpOffset_decode_pair_at_ns_P step_LdpOffset (fun _ _ h => faultPostRel_of_slow h) hf
+        (IsaWitness.Forms.TwoRun.sysNs_of_all hsys)
+        (IsaWitness.Forms.TwoRun.SpeIdle.of_pub (hsys _ IsaWitness.Forms.TwoRun.subclass_mem))
+        hlse P hP hocc hsinvSee hsinvS real x hreadP hexc hundef hRn hsinv1 hsinv2 pc hu hu' hs
 
 /-- LDP (signed offset): the cycle's decode step from `⟨aluLab pub pubMem, (LoadTableInv ∧ Y) ∧ R⟩`
 to the `LoadTableInv ∧ Y` label minus `Rt` and `Rt2`, the memory read pair discharged
@@ -141,9 +143,9 @@ theorem ldp_decodeExecute_spairY
       Y { s with regs := Register.SEE.set Impl.Forms.LoadStore.LdpOffset.form.seeIndex s.regs })
     (hY1 : ∀ v s, Y s → Y { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt v s.regs })
     (hY2 : ∀ v s, Y s → Y { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt2 v s.regs })
-    (hP : ∀ s, LoadTableInv r₀ pubMem s → Y s → ScopeRegs s.regs)
+    (hP : ∀ s, LoadTableInv r₀ pubMem s → Y s → AccRegsOk s.regs)
     (haligned : ∀ s, LoadTableInv r₀ pubMem s → Y s →
-      PairReadScope ((if x.Rn.toNat = 31 then s.regs.SP_EL0
+      PairAlignedInScopeAtP ((if x.Rn.toNat = 31 then s.regs.SP_EL0
         else Impl.Forms.AddSubShift.rd64 x.Rn s.regs) +
           Impl.Forms.LoadStore.LdpOffset.offset x)
         (Impl.LdstKit.pbytes2 (Impl.Forms.LoadStore.LdpOffset.dsz x))
@@ -176,7 +178,7 @@ theorem ldp_decodeExecute_spairY
   exact ldp_decodeExecute_spairR (I := fun s => LoadTableInv r₀ pubMem s ∧ Y s) hf hpc hsys
     (fun s h => (h.1.memPrem s h.1.baseline).lse2)
     (fun s f h => ⟨loadTableInv_occIndep r₀ pubMem s f h.1, hYeq s _ rfl rfl h.2⟩)
-    (P := ScopeRegs) (fun s h => hP s h.1 h.2)
+    (P := AccRegsOk) (fun s h => hP s h.1 h.2)
     (fun s h => ⟨loadTableInv_see r₀ pubMem _ s h.1, hYsee s h.2⟩)
     (fun s h hspe => absurd hspe (by rw [h.1.noSPE]; decide))
     x

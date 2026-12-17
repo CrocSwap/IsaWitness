@@ -5,22 +5,31 @@ public import IsaWitness.Release.TwoRun.TablesPres
 public import IsaWitness.ModelIface.Arch.Export.C3
 
 /-!
-# `Release.TwoRun.PairReadScopeAF`: `PairReadScope` survives a read walk's access-flag update
+# `Release.TwoRun.PairReadScopeAF`: the LDP read scope survives a read walk's access-flag update
 
-`pairReadScope_applyUpdate`: the LDP read's domain predicate `PairReadScope va n tag` at `s` (one
-16-byte quantity, `inQuantity16 va n`) holds after the leaf update of any alternative of a READ
-walk at `s` (`acc₀.write = false`), when all of `s`'s configurations share the walk endianness and
-the `HA` setting. Such an update sets only bit 10 (AF) of one 8-byte-aligned descriptor
-(`leafUpdate a d af false`; the dirty-state path needs a write). Bit 10 feeds no descriptor field a
-walk or an outcome reads: valid and table bits, next-table address, contiguous bit, nT, output
-address, attributes, permissions, nG, GP. With `HA` on (an update only happens with `HA` on)
-the AF check never faults. So every walk reads the same addresses and reaches the same leaf up to
-bit 10, and every normal outcome is unchanged; only the alternatives' updates may differ. Backing
-after the update follows from backing before (`applyUpdate` only inserts).
+`pairReadScope_applyUpdate`: the LDP read's domain predicate `PairAlignedInScopeAtP va n tag`
+(`MemReadProofP`; one 16-byte quantity or two halves) at `s` holds after the leaf update of any
+alternative of a READ walk at `s` (`acc₀.write = false`).
 
-The byte-level `readDesc` lemmas and `walkFrom_ok_spec` are restated from `TablesPres`, where they
-are private (same proofs). This is the `hYup` of `ldp_decodeExecute_spairY` for a `Y` that pins
-the data VA's read scope; it is HA-uniform, not HA-off: Linux runs with `TCR.HA = 1`.
+A read walk's update is `none`, or, with `HA = 1`, the access-flag update of one 8-byte-aligned
+descriptor as it reads now (`translate_read_update_spec`; the dirty-state path needs a write).
+With `HA = 1` an AF-clear leaf already gives `.ok` (the hardware sets AF instead of faulting), so
+setting AF changes no normal outcome. With `HA = 0` there is no update at all. `HA` and the walk
+endianness are the same for every configuration of a state (`cfgAtSharedWalkControls`: one
+`TCR_ELx` for both halves of the deployment's VHE regime).
+
+Bit 10 (AF) feeds no descriptor field a walk or an outcome reads: valid and table bits,
+next-table address, contiguous bit, nT, output address, attributes, permissions, nG, GP
+(`*_eq10`). `AFStep ee s t` relates states with the same registers, descriptors equal up to
+bit 10 (AF never cleared), every present byte kept, and every changed descriptor fully present.
+`translate_corr`: along such a step every alternative of the later translation has one of the
+earlier translation with the same normal outcome, and their updates keep the step. So in-scope
+translations with backed normal outcomes carry over (`scope_transfer`), for the first half and,
+after either half's update, for the second (`pairReadScope_of_afStep`).
+
+The byte-level `readDesc` lemmas, `walkFrom_ok_spec` and the reads-invariance of the walk are
+restated from `TablesPres`, where they are private (TODO dedupe with TablesPres). This is the
+`hYup` of `ldp_decodeExecute_spairY` for a `Y` that pins the data VA's read scope.
 -/
 
 public section
@@ -765,8 +774,8 @@ theorem pairReadScope_of_afStep
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     {ee : Bool} {s t : State} (hst : AFStep ee s t)
     (hcfg : ∀ va c, cfgAt s va = some c → c.ee = ee ∧ c.ha = true)
-    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairReadScope va n tag s) :
-    PairReadScope va n tag t := by
+    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairAlignedInScopeAtP va n tag s) :
+    PairAlignedInScopeAtP va n tag t := by
   obtain ⟨hal, hall⟩ := h
   refine ⟨hal, fun D r hr => ?_⟩
   have hw := accessOf_load_write tag D r
@@ -785,7 +794,7 @@ theorem pairReadScope_of_afStep
     obtain ⟨hce₂, hha₂⟩ := hcfg _ c₂ ((cfgAt_with_mem s _ _).symm.trans hsc₂.cfg)
     exact scope_transfer hstep (hce₂.trans hce₁.symm) hha₂ hw hsc₂ hback₂
 
-/-- **`pairReadScope_applyUpdate`.** `PairReadScope va n tag` (one quantity or two halves)
+/-- **`pairReadScope_applyUpdate`.** `PairAlignedInScopeAtP va n tag` (one quantity or two halves)
 survives the leaf update of any alternative of an EL0 READ translation at `s`.
 
 A read walk's update is `none`, or (with `HA = 1`) the access-flag update of one descriptor. With
@@ -798,8 +807,8 @@ theorem pairReadScope_applyUpdate
     {s : State} {va₀ : BitVec 64} {c₀ : Cfg} {acc₀ : Access} {alt₀ : Alt}
     (hc₀ : cfgAt s va₀ = some c₀) (hw₀ : acc₀.write = false)
     (halt₀ : alt₀ ∈ (translate c₀ (memOf s) acc₀ va₀).alts)
-    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairReadScope va n tag s) :
-    PairReadScope va n tag { s with mem := applyUpdate c₀.ee s.mem alt₀.update } := by
+    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairAlignedInScopeAtP va n tag s) :
+    PairAlignedInScopeAtP va n tag { s with mem := applyUpdate c₀.ee s.mem alt₀.update } := by
   cases hu₀ : alt₀.update with
   | none => simpa only [applyUpdate] using h
   | some u₀ =>
