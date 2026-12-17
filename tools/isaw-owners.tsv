@@ -126,3 +126,7 @@ tools/d2049-allowlist.txt	launch-1,boss	D2189 interface-class allowlist
 IsaWitness/Std/MemModel/Bridge/Closure.lean	launch-1,irqwitness	D2311 IntRange clash: proof-only rewrite of intLoopG (boss 17:35Z)
 tools/d2049-cited-mods.txt	launch-1,boss	D2274(4) phasec cited export modules
 tools/d2049-cited-legacy.txt	launch-1,boss	D2274(4) shrink-only cited-legacy debt list
+tools/retired-names.txt	launch-1,boss	Retired non-citable names deny list (boss 20:21Z)
+IsaWitness/Release/Export/Sveb*	launch-1,sve-byte,sve-b	sve-b succeeds sve-byte (2026-12-17)
+tools/witgen/	launch-1,pipeline,sve-b	witgen co-ownership for pipeline and sve-b
+IsaWitness/Release/Export/D2049/Syn*	launch-1,pipeline	witgen synthesized D2049 witnesses
