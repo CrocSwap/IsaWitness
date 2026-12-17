@@ -16,8 +16,6 @@ IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.Ca
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.CardJoinKit	legacy
-IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.CardNoRetry	legacy
-IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---

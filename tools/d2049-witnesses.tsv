@@ -487,3 +487,5 @@ IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.D2049.Sve
 IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.D2049.SvebKit23.w_cycleExc_el_ne0	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 exception cycle at stSvcAF)
 IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetry	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
 IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetryG	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
+IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiser	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
+IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiserG	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
