@@ -228,10 +228,17 @@ def boundedIsDefEq (a b : Expr) (maxHB : Nat) : MetaM (Except String Bool) := do
   let startHB ← IO.getNumHeartbeats
   let budget := if maxHB == 0 then 0 else maxHB * 1000
   let action : MetaM (Except String Bool) := do
-    let res ← withTheReader Core.Context
-      (fun c => { c with initHeartbeats := startHB, maxHeartbeats := budget })
-      (isDefEq a b)
-    return .ok res
+    withTheReader Core.Context
+      (fun c => { c with initHeartbeats := startHB, maxHeartbeats := budget }) do
+      match Lean.Kernel.isDefEq (← getEnv) (← getLCtx) a b with
+      | .ok r =>
+        let used := (← IO.getNumHeartbeats) - startHB
+        if budget > 0 && used > budget then
+          return .error s!"isDefEq heartbeat budget exhausted (undetermined: used {used} > {budget})"
+        return .ok r
+      | .error e =>
+        let msg ← (e.toMessageData (← getOptions)).toString
+        return .error s!"isDefEq heartbeat/kernel error (undetermined): {msg}"
   tryCatchRuntimeEx action fun e => do
     let msg ← e.toMessageData.toString
     return .error s!"isDefEq heartbeat budget exhausted (undetermined): {msg}"
@@ -385,7 +392,7 @@ def main (args : List String) : IO UInt32 := do
       citedRows := citedRows.push r
   initSearchPath (← findSysroot)
   let modNames := opts.mods.map String.toName
-  let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := true)
+  let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := false)
   let ctx : Core.Context := { fileName := "<d2049_witness>", fileMap := default, maxHeartbeats := 0 }
   let act : MetaM (Nat × Nat × Nat × Nat × Nat × Array String) := do
     let mut allLogs : Array String := #[]
