@@ -493,3 +493,4 @@ IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.D2
 IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_core	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
 IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_of_codeG	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
 IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.D2049.SvebKit25.w_userCycle_of_run	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
+IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.D2049.SvebKit26.w_regArm	joint	C17 sve-b batch 26 D2189 P1 (W11 ADD register arm)
