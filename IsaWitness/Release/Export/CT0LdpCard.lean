@@ -11,7 +11,6 @@ public import IsaWitness.ModelIface.Step.Export.RetWriteKeep
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.Release.TwoRun.WalkNonPubFrame
 public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
-public import Sail.AbstractRealRat
 
 /-!
 # `IsaWitness.Release.Export.CT0LdpCard`: the CT0 card's `LDP`-word interface (D2122, G2 (B))
@@ -345,6 +344,20 @@ private theorem readyW (s : State) (h : JW s) (hr : RW s) :
     (fun k hk => by rw [hfl] at hk; cases hk), u.noAArch32Above, h.2.2.2.1, u.securityEncoding,
     h.2.2.2.2⟩
 
+/-- A `SailReal` carrier for the witness (core `Rat` operations; `ldpWord_card` is generic in
+the carrier, so any instance serves). -/
+@[instance_reducible] private def ratReal : SailReal Rat where
+  ofInt n := (n : Rat)
+  add := (· + ·)
+  neg := (- ·)
+  mul := (· * ·)
+  inv := (·⁻¹)
+  floor := Rat.floor
+  le a b := decide (a ≤ b)
+  lt a b := decide (a < b)
+  beq a b := decide (a = b)
+  sqrt? _ := none
+
 /-- **D2049 witness of `ldpWord_card`**: its hypotheses hold together at a concrete instance. -/
 theorem ldpWord_card_witness :
     ∃ (real : Type) (_ : SailReal real) (pub : List Loc) (_pubMem : Nat → Prop) (r₀ : Regs)
@@ -358,7 +371,7 @@ theorem ldpWord_card_witness :
       (∀ v s, J s → J { s with regs := Impl.Forms.AddSubShift.writeX64 x.Rt2 v s.regs }) ∧
       (∀ s, J s → R s → UserReady Impl.Forms.LoadStore.LdpOffset.form s) ∧
       (∀ s, J s → s.regs.PSTATE.BTYPE = 0#2) :=
-  ⟨Rat, inferInstance, pubW, fun p => ¬ LtbCt0Witness.secK p, LtbCt0Witness.regsK, JW, RW,
+  ⟨Rat, ratReal, pubW, fun p => ¬ LtbCt0Witness.secK p, LtbCt0Witness.regsK, JW, RW,
     Impl.Forms.LoadStore.LdpOffset.data.encode x0F, x0F, by decide,
     List.mem_append_left _ (by decide), List.mem_append_left _ (by decide),
     fun _ hl _ => List.mem_append_left _ hl, List.mem_append_right _ (by simp),
