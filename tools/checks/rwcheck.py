@@ -1656,6 +1656,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
         for p in changed_paths
     )
+    allowlist_changed = "tools/d2049-allowlist.txt" in changed_paths
     changed_keys = []
     if tables_changed:
         old_base_text = ""
@@ -1678,15 +1679,34 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     claim_to_mod[cols[0].strip()] = cols[1].strip()
+        export_text_cache = None
+        def find_export_decl_mods(short_name):
+            nonlocal export_text_cache
+            if export_text_cache is None:
+                export_text_cache = {}
+                for mname, mobj in tree.modules.items():
+                    if mname.startswith("IsaWitness.Release.Export."):
+                        try:
+                            export_text_cache[mname] = mobj.path.read_text(errors="ignore")
+                        except Exception:
+                            pass
+            pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short_name) + r"\b")
+            return [mname for mname, txt in export_text_cache.items() if pat.search(txt)]
         for ln in reg.read_text().splitlines():
             s = ln.strip()
-            if not s or s.startswith("#") or ln in old_reg_lines:
+            if not s or s.startswith("#"):
+                continue
+            if not allowlist_changed and ln in old_reg_lines:
                 continue
             cols = s.split("\t")
             changed_keys.append(cols[0].strip())
             key0 = cols[0].split("@")[0].strip()
             if key0 in claim_to_mod:
                 mod_set.add(claim_to_mod[key0])
+            else:
+                # Fallback for namespace-mismatched Export modules (e.g. IscSealWitnessStart)
+                for mname in find_export_decl_mods(key0.rsplit(".", 1)[-1]):
+                    mod_set.add(mname)
             for tok in cols[:2]:
                 base_name = tok.split("@")[0].strip()
                 parts = base_name.split(".")
@@ -1713,7 +1733,9 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
            "--registry", str(reg), "--baseline", str(bas)]
-    if changed_keys:
+    if allowlist_changed:
+        cmd += ["--check-all-rows"]
+    elif changed_keys:
         cmd += ["--check-keys", ",".join(changed_keys)]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
