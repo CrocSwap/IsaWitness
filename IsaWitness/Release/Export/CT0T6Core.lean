@@ -7,6 +7,7 @@ public import IsaWitness.Release.TwoRun.SPairInv
 public import IsaWitness.Release.TwoRun.CycleRegFrameWitness
 public import IsaWitness.Release.TwoRun.CycleFetchPFok
 public import IsaWitness.Release.TwoRun.CycleRestOf
+public import IsaWitness.Release.TwoRun.BodyOk
 
 /-!
 # `Release.Export.CT0T6Core`: the T6 cycle-assembly internals (D2122), shipped cone only
