@@ -4,6 +4,7 @@ public import IsaWitness.Release.TwoRun.LdpReadFacts
 public import IsaWitness.Release.TwoRun.LdpScope
 public import IsaWitness.Release.TwoRun.TablesPres
 public import IsaWitness.Release.Export.S3RebuildCfg
+public import IsaWitness.Release.Export.S3RebuildMem
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Strip
 public import IsaWitness.ModelIface.Step.TwoRun.InScopeOwn
@@ -16,7 +17,7 @@ public import IsaWitness.ModelIface.Step.Export.DebugOffRegs
 `LdpReadFacts` (an `LDP` word's read facts) moves from `s` to `t` when `t` has `s`'s memory, keeps
 `s`'s EL0 view (`ViewKeep`), its registers agree with `s`'s on `rebuildLocs` (configuration,
 translation control, features), the pair's address is unchanged, and `t` is ready at EL0
-(`StepReady`, `NonSecureCycle`, not `T16`, `EDSCR.HDE = 0`, little-endian data). For the cycle
+(`StepReady`, `NonSecureCycle`, not `T16`, `EDSCR.HDE = 0`). For the cycle
 frames of `ct0V_of_words` (`hfrR`), whose register steps keep every `rebuildLocs` location, and
 (`ldpReadFacts_fetch`) the fetch step of `hfrF`, its access-flag update first.
 -/
@@ -102,10 +103,13 @@ theorem ldpReadFacts_of_agree {pubMem : Nat → Prop}
     (hst : UserView.StepReady t) (hns : NonSecureCycle t.regs)
     (hT16 : t.regs.«__ThisInstrEnc» ≠ .__T16)
     (hde : _get_EDSCR_Type_HDE (Register._EDSCR.get t.regs) = 0#1)
-    (hle : ∀ k : ArmFull.AccessType, runVal (ArmFull.Functions.BigEndian k) t = some false)
     (h : LdpReadFacts.LdpReadFacts pubMem x s) : LdpReadFacts.LdpReadFacts pubMem x t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have eF := IsaWitness.Std.Cycle.InstrFrame.featureAt_of_agree hag (by decide +kernel)
   obtain ⟨hS, hb, sep, hl, hlow, hrd, hn⟩ := h
+  have hle := IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree hag
+    (bigEndPre_of_userCtx hS.1.abortReady.phase.1.user) (bigEndPre_of_userCtx hst.user)
+    hb.littleEndian
   refine ⟨?_, DataBackedFrame.dataMemoryBacked_of_cfg_mem hv.cfg hm hle hb, hv.sep sep,
     by rw [← eF]; exact hl, by rw [hva]; exact hlow, fun i hi => ?_, fun i hi => ?_⟩
   · rw [hva]; exact ldpScope_of_agree hag hm hv hst hns hT16 hde hS
@@ -131,22 +135,22 @@ theorem ldpReadFacts_fetch {pubMem : Nat → Prop}
     (hc : cfgAt s s.regs._PC = some c)
     (hok : okResult (translate c (memOf s) IsaWitness.Std.UserView.fetchAccess s.regs._PC) =
       some (pa, upd))
-    (htm : t.mem = applyUpdate c.ee s.mem upd) (hbig : IsaWitness.Std.LdstKit.BigEnd.bigEndPre s.regs)
+    (htm : t.mem = applyUpdate c.ee s.mem upd)
     (hag : Agree IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs s.regs t.regs)
     (hct : ∀ y, cfgAt t y = cfgAt s y) (hva : ldpVA x t.regs = ldpVA x s.regs)
     (hst : UserView.StepReady t) (hns : NonSecureCycle t.regs)
     (hT16 : t.regs.«__ThisInstrEnc» ≠ .__T16)
     (hde : _get_EDSCR_Type_HDE (Register._EDSCR.get t.regs) = 0#1)
-    (hle : ∀ k : ArmFull.AccessType, runVal (ArmFull.Functions.BigEndian k) t = some false)
     (h : LdpReadFacts.LdpReadFacts pubMem x s) : LdpReadFacts.LdpReadFacts pubMem x t := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   obtain ⟨alt, halt, hu⟩ := alt_of_okResult hok
-  have hU := ldpReadFacts_leafUpdate hc rfl halt hbig h
+  have hU := ldpReadFacts_leafUpdate hc rfl halt
+    (bigEndPre_of_userCtx h.1.1.abortReady.phase.1.user) h
   rw [hu] at hU
   let u : State := { s with mem := applyUpdate c.ee s.mem upd }
   have hm : t.mem = u.mem := htm
   exact ldpReadFacts_of_agree (s := u) hag hm
     (ViewKeep.viewKeep_of_cfg_mem (fun y => (hct y).trans (cfgAt_with_mem s _ y).symm) hm)
-    hva hst hns hT16 hde hle hU
+    hva hst hns hT16 hde hU
 
 end IsaWitness.Release.TwoRun.LdpReadFactsAgree
