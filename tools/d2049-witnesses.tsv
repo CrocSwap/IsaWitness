@@ -72,3 +72,4 @@ IsaWitness.Release.Export.SvebM1b.logical_hWg	IsaWitness.Release.Export.D2049.Sv
 IsaWitness.Release.Export.SvebM1b.sub_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_sub_hWg	joint	sve-b batch 4
 IsaWitness.Release.Export.SvebM1b.addAsr_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_addAsr_hWg	joint	sve-b batch 4
 IsaWitness.Release.Export.SvebM1b.kit_bitfield_prog	IsaWitness.Release.Export.D2049.SvebKit4.w_kit_bitfield_prog	joint	sve-b batch 4
+IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady	IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady_witness	joint	D2122 T6 (2b) CT0FetchWord: real fetch at stK true, PC 0x80 (irqwitness)
