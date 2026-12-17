@@ -80,3 +80,6 @@ IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL	IsaWitness.Release.Ex
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_append_left	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_append_left	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_mem	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_mem	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.calls_of_memL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_memL	joint	sve-b batch 5
+IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
+IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
