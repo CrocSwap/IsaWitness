@@ -1616,9 +1616,24 @@ def instance_values(worktree, tree, v, facts):
 
 
 
+D2049_TIMEOUT_S = 120
+
+
 def d2049_witness_check(worktree, base, tree, v, facts):
-    """C17, D2049 witness ratchet (Doug D2189): every changed Release/Export module must have a verified
-    joint witness for every hypothesis-bearing theorem (or exist in the shrink-only tools/d2049-baseline.tsv)."""
+    """C17, D2049 witness ratchet (Doug D2189): every changed Release/Export module (and every module
+    referenced by a changed tools/d2049-witnesses.tsv or tools/d2049-baseline.tsv row) must have a
+    verified joint witness for every hypothesis-bearing theorem (or exist in the shrink-only
+    tools/d2049-baseline.tsv).
+
+    OPEN items (burn-5-3007 final audit, tracked for follow-up):
+      - S1: Changed-file trigger only (a change to a Release/TwoRun dependency re-exported by an
+        unchanged Export module is not re-checked here; needs transitive-import trigger or nightly
+        full scan).
+      - S2: Scope is IsaWitness/Release/Export/* only (does not yet cover ModelIface/*/Export/* or
+        Cycle.Interface.CallContractV2 imported directly by CertiFFI).
+      - S3: Citation ingestion (M1): downstream cited instances (e.g. CertiFFI claims.tsv) are not
+        yet auto-ingested, so a generic witness covers any cited instance unless registered.
+    """
     wt = Path(worktree)
     reg = wt / "tools" / "d2049-witnesses.tsv"
     bas = wt / "tools" / "d2049-baseline.tsv"
@@ -1630,13 +1645,44 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         changed_paths = []
     else:
         changed_paths = git(worktree, "diff", "--name-only", base, "HEAD").splitlines()
-    mods = sorted({
+    mod_set = {
         p[:-5].replace("/", ".")
         for p in changed_paths
         if p.startswith("IsaWitness/Release/Export/") and p.endswith(".lean") and (wt / p).exists()
-    })
+    }
+    # T2: if registry, baseline, or allowlist changed, also check modules of all registered rows and
+    # any removed baseline rows so registry-only lands cannot admit an unverified witness.
+    tables_changed = any(
+        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
+        for p in changed_paths
+    )
+    if tables_changed:
+        for ln in reg.read_text().splitlines():
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            cols = s.split("\t")
+            for tok in cols[:2]:
+                base_name = tok.split("@")[0].strip()
+                parts = base_name.split(".")
+                for k in range(len(parts), 0, -1):
+                    cand = ".".join(parts[:k])
+                    if cand in tree.modules:
+                        mod_set.add(cand)
+                        break
+        if base != "ROOT" and "tools/d2049-baseline.tsv" in changed_paths:
+            old_b = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv") if base != "ROOT" else ""
+            new_lines = set(bas.read_text().splitlines())
+            for ln in old_b.splitlines():
+                s = ln.strip()
+                if not s or s.startswith("#") or ln in new_lines:
+                    continue
+                cols = s.split("\t")
+                if len(cols) >= 2 and cols[1].strip() in tree.modules:
+                    mod_set.add(cols[1].strip())
+    mods = sorted(mod_set)
     if not mods:
-        facts["D2049 witness (Lean)"] = "no changed Release/Export modules"
+        facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
         return
     allow = []
     if alw.exists():
@@ -1647,7 +1693,12 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         cmd += ["--allowlist", ",".join(allow)]
     cmd += mods
     t0 = time.monotonic()
-    r = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True)
+    try:
+        r = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True, timeout=D2049_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (timed out after {D2049_TIMEOUT_S} s)")
+        facts["D2049 witness (Lean)"] = f"TIMEOUT ({D2049_TIMEOUT_S} s) in {len(mods)} module(s)"
+        return
     lines = r.stdout.splitlines()
     for line in lines:
         if line.startswith("FAIL\t") or line.startswith("REGISTRY_ERR\t") or line.startswith("BASELINE_ERR\t"):
