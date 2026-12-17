@@ -127,6 +127,9 @@ theorem closedForall (n : Nat) : n = n := rfl
 -- pPropOnlyFalse
 theorem falseHyp (_h : False) : True := trivial
 
+-- L2: user theorem named eq_bar must NOT be skipped
+theorem eq_bar (_h : False) : True := trivial
+
 end StandIn
 """
 
@@ -149,6 +152,8 @@ SINGLE_CLAIMS = {
     "M_bundle": "import StandIn\nnamespace M_bundle\nexport StandIn (ruleBundle)\nend M_bundle\n",
     "M_closed": "import StandIn\nnamespace M_closed\nexport StandIn (closedOk closedForall)\nend M_closed\n",
     "M_false": "import StandIn\nnamespace M_false\nexport StandIn (falseHyp)\nend M_false\n",
+    "M_shield": "import StandIn\nnamespace M_shield\nexport StandIn (closedOk ruleBad)\nend M_shield\n",
+    "M_eqName": "import StandIn\nnamespace M_eqName\nexport StandIn (eq_bar)\nend M_eqName\n",
 }
 
 
@@ -242,6 +247,14 @@ def main():
             ("pNoHyps", ["M_closed"],
              "", "", True, "closed (no Prop hypotheses)"),
             ("pPropOnlyFalse", ["M_false"],
+             "", "", False, "no witness registered"),
+            ("pWitnessShield", ["M_shield"],
+             "StandIn.closedOk\tStandIn.ruleBad\tjoint\tshield\n", "", False, "closed claim takes no witness row"),
+            ("pOpenNoRuling", ["M_ruleBad"],
+             "StandIn.ruleBad\t-\topen\ttodo\n", "", False, "requires Doug ruling id"),
+            ("pOpenRuled", ["M_ruleBad"],
+             "StandIn.ruleBad\t-\topen\tD2189 pre-existing debt\n", "", True, "WARN\tOPEN\t"),
+            ("pEqNameNotSkipped", ["M_eqName"],
              "", "", False, "no witness registered"),
         ]
 
