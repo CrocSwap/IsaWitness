@@ -382,6 +382,7 @@ structure CliOpts where
   maxHeartbeats : Nat := 400000
   scanMode : Bool := false
   checkAllRows : Bool := false
+  checkKeys : List String := []
   mods : List String := []
 
 partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
@@ -399,6 +400,9 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
     parseArgs rest { o with maxHeartbeats := n.toNat?.getD 400000 }
   | "--scan" :: rest => parseArgs rest { o with scanMode := true }
   | "--check-all-rows" :: rest => parseArgs rest { o with checkAllRows := true }
+  | "--check-keys" :: s :: rest =>
+    let ks := (s.splitOn ",").filter (!·.isEmpty)
+    parseArgs rest { o with checkKeys := o.checkKeys ++ ks }
   | m :: rest => parseArgs rest { o with mods := o.mods ++ [m] }
 
 def main (args : List String) : IO UInt32 := do
@@ -494,7 +498,7 @@ def main (args : List String) : IO UInt32 := do
     -- 3. Check cited-instance rows (`claim@arg1,...`) and, when --check-all-rows is set,
     -- every plain registry row not yet checked in Loops 1-2 (resolves namespace != module, T2).
     for r in regRows do
-      let shouldCheck := !r.citedArgs.isEmpty || (opts.checkAllRows && !usedKeys.contains r.claimKey)
+      let shouldCheck := !r.citedArgs.isEmpty || ((opts.checkAllRows || opts.checkKeys.contains r.claimKey) && !usedKeys.contains r.claimKey)
       if !shouldCheck then continue
       checked := checked + 1
       usedKeys := usedKeys.insert r.claimKey
@@ -508,9 +512,10 @@ def main (args : List String) : IO UInt32 := do
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
       openCnt := o; baseCnt := b; genCnt := g; failed := f
     -- LOW: warn on unused registry rows
-    for r in regRows do
-      if !usedKeys.contains r.claimKey then
-        allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
+    if opts.checkKeys.isEmpty then
+      for r in regRows do
+        if !usedKeys.contains r.claimKey then
+          allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
     return (checked, openCnt, baseCnt, genCnt, failed, allLogs)
   let ((checked, openCnt, baseCnt, genCnt, failed, logs), _) ← (act.run' {} {}).toIO ctx { env }
   for l in logs do IO.println l

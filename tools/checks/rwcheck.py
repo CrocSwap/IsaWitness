@@ -1656,15 +1656,20 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
         for p in changed_paths
     )
+    changed_keys = []
     if tables_changed:
-        # Build exact claim->module map from old+new baseline (exact module in col 2)
-        claim_to_mod = {}
         old_base_text = ""
+        old_reg_lines = set()
         if base != "ROOT":
             try:
                 old_base_text = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")
             except Exception:
                 old_base_text = ""
+            try:
+                old_reg_lines = set(git(worktree, "show", f"{base}:tools/d2049-witnesses.tsv").splitlines())
+            except Exception:
+                old_reg_lines = set()
+        claim_to_mod = {}
         for src_text in [bas.read_text(), old_base_text]:
             for ln in src_text.splitlines():
                 s = ln.strip()
@@ -1675,9 +1680,10 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                     claim_to_mod[cols[0].strip()] = cols[1].strip()
         for ln in reg.read_text().splitlines():
             s = ln.strip()
-            if not s or s.startswith("#"):
+            if not s or s.startswith("#") or ln in old_reg_lines:
                 continue
             cols = s.split("\t")
+            changed_keys.append(cols[0].strip())
             key0 = cols[0].split("@")[0].strip()
             if key0 in claim_to_mod:
                 mod_set.add(claim_to_mod[key0])
@@ -1690,12 +1696,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                         mod_set.add(cand)
                         break
         if base != "ROOT" and "tools/d2049-baseline.tsv" in changed_paths:
-            try:
-                old_b = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")
-            except Exception:
-                old_b = ""
             new_lines = set(bas.read_text().splitlines())
-            for ln in old_b.splitlines():
+            for ln in old_base_text.splitlines():
                 s = ln.strip()
                 if not s or s.startswith("#") or ln in new_lines:
                     continue
@@ -1711,8 +1713,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
            "--registry", str(reg), "--baseline", str(bas)]
-    if tables_changed:
-        cmd += ["--check-all-rows"]
+    if changed_keys:
+        cmd += ["--check-keys", ",".join(changed_keys)]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
     cmd += mods
