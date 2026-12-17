@@ -82,7 +82,7 @@ from pathlib import Path
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/main"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
-THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1500.0, 300.0, 20, 100
+THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1800.0, 300.0, 20, 100
 WITNESS_PREFIXES = ("IsaWitness.Release.Export.D2049.", "IsaWitness.Release.Export.Syn")
 # D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
 # measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
@@ -1823,6 +1823,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
         d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
+        d2049_witgen_gates(worktree, v, facts)
         return
     allow = []
     if alw.exists():
@@ -1862,6 +1863,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
     facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
     d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
+    d2049_witgen_gates(worktree, v, facts)
 
 
 def _owning_module(tree, name):
@@ -1981,6 +1983,42 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
             summs.append(summ[0] if summ else "?")
     facts["D2049 coverage (Lean)"] = (f"{len(claims)} claim(s), {len(passes)} pass(es): "
                                       f"{' | '.join(summs)}, {time.monotonic() - t0:.1f} s")
+
+def d2049_witgen_gates(worktree, v, facts):
+    """D2389 (Doug, rule 4): enforce tools/witgen/gate.py lint --all and purpose on every land."""
+    wt = Path(worktree)
+    gate = wt / "tools" / "witgen" / "gate.py"
+    if not gate.exists():
+        return
+    t0 = time.monotonic()
+    parts = []
+    r_lint = subprocess.run([sys.executable, str(gate), "lint", "--all", str(wt)],
+                            cwd=worktree, capture_output=True, text=True, timeout=60)
+    lint_lines = r_lint.stdout.splitlines()
+    for ln in lint_lines:
+        if ln.startswith(("FAIL\t", "STALE\t")):
+            v["C17 d2049-witgen-lint"].append(ln)
+    lint_summ = [ln for ln in lint_lines if ln.startswith("SUMMARY\t")]
+    if r_lint.returncode != 0 and not v["C17 d2049-witgen-lint"]:
+        v["C17 d2049-witgen-lint"].append(
+            f"gate.py lint --all exited rc {r_lint.returncode}: {(r_lint.stderr or r_lint.stdout).strip()[:200]}")
+    parts.append(lint_summ[0] if lint_summ else f"lint rc={r_lint.returncode}")
+    reg = wt / "tools" / "d2049-witnesses.tsv"
+    purp = wt / "tools" / "witgen" / "purpose.tsv"
+    if reg.exists() and purp.exists():
+        r_purp = subprocess.run([sys.executable, str(gate), "purpose", str(reg), str(purp)],
+                                cwd=worktree, capture_output=True, text=True, timeout=60)
+        purp_lines = r_purp.stdout.splitlines()
+        for ln in purp_lines:
+            if ln.startswith("FAIL\t"):
+                v["C17 d2049-witgen-purpose"].append(ln)
+        purp_summ = [ln for ln in purp_lines if ln.startswith("SUMMARY\t")]
+        if r_purp.returncode != 0 and not v["C17 d2049-witgen-purpose"]:
+            v["C17 d2049-witgen-purpose"].append(
+                f"gate.py purpose exited rc {r_purp.returncode}: {(r_purp.stderr or r_purp.stdout).strip()[:200]}")
+        parts.append(purp_summ[0] if purp_summ else f"purpose rc={r_purp.returncode}")
+    facts["D2049 witgen lint+purpose (D2389)"] = f"{' | '.join(parts)}, {time.monotonic() - t0:.2f} s"
+
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
 # the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in

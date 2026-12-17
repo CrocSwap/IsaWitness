@@ -407,7 +407,8 @@ private theorem hnrR : ∀ k, k < 1 →
 /-- **A user cycle at `stR`** (progress at the one-word line `[RET]`). -/
 private theorem cycR {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory stR t :=
-  LineCert.progress I0 hI0 _ _ 1 siteR regsPR 0x108#64 0#64 (fun _ => True) houtR harmR hnrR
+  LineCert.progress I0 hI0 _ _ 1 siteR regsPR 0x108#64 0#64
+    (fun t => t.regs._PC = 0#64) houtR harmR hnrR
     0x108#64 stR ⟨0, by decide, by decide⟩ pc_R (Or.inl ⟨0, by decide, by decide, invR⟩) quiet_R
 
 /-- **D2189 joint witness of `LineCert.retStep`**: word 34 (`RET X30`) at `stR` and a user cycle

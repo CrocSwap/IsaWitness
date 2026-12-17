@@ -560,7 +560,7 @@ theorem w_progress : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
     arch_ArchFacts_Exception_RestoreCompose, arch_ArchFacts_Exception_RestoreComposeMono,
     s3V2Top_Leaves, s3V2Top_Facts, IsaWitness.Release.Export.LtbWitness.cardWord, 1,
     fun _ u => siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u,
-    fun _ _ => True, 0x80#64, 0#64, fun _ => True, hout1, harm0,
+    fun _ _ => True, 0x80#64, 0#64, fun t => t.regs._PC = 0#64, hout1, harm0,
     fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel⟩
 
 /-! ## Piece 3: a user cycle at `stK true`; the LDP step and the one-word line -/
@@ -630,7 +630,8 @@ private theorem hnr1 : ∀ k, k < 1 →
 /-- **A user cycle at `stK true`** (progress at the one-word line). -/
 private theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
-  LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64 (fun _ => True) hout1 harm0 hnr1
+  LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64
+    (fun t => t.regs._PC = 0#64) hout1 harm0 hnr1
     0x80#64 s0 ⟨0, by decide, by decide⟩ pc_s0 (Or.inl ⟨0, by decide, by decide, inv0⟩) quiet0
 
 private theorem last1 {real : Type} [SailReal real] [SailReal.Laws real] :

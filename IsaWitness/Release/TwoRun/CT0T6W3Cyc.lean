@@ -185,7 +185,8 @@ theorem harmK {real : Type} [SailReal real] [SailReal.Laws real] :
 /-- **A user cycle at `stK k`** (progress at the one-word line). -/
 theorem cycK {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory (stK k) t :=
-  LineCert.progress I0 hI0 _ _ 1 (siteK k) regs1 0x80#64 0#64 (fun _ => True) hout1 (harmK k)
+  LineCert.progress I0 hI0 _ _ 1 (siteK k) regs1 0x80#64 0#64
+    (fun t => t.regs._PC = 0#64) hout1 (harmK k)
     hnrK 0x80#64 (stK k) ⟨0, by decide, by decide⟩ (pcK k)
     (Or.inl ⟨0, by decide, by decide, invK k⟩) (quietK k)
 

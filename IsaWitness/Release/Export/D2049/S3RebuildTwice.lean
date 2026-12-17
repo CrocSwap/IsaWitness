@@ -96,7 +96,8 @@ private theorem hnr1 : ∀ k, k < 1 →
 
 private theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
-  LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64 (fun _ => True) hout1 harm0 hnr1
+  LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64
+    (fun t => t.regs._PC = 0#64) hout1 harm0 hnr1
     0x80#64 s0 ⟨0, by decide, by decide⟩ pc_s0 (Or.inl ⟨0, by decide, by decide, inv0⟩) quiet0
 
 private theorem keep1 {real : Type} [SailReal real] [SailReal.Laws real] :

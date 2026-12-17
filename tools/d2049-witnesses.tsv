@@ -356,6 +356,8 @@ IsaWitness.Release.Export.LineCert.storeUStepB	IsaWitness.Release.Export.D2049.S
 IsaWitness.Release.Export.LineCert.loadBinds_of_view	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
 IsaWitness.Release.Export.LineCert.loadBindsB_of_view	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
 IsaWitness.Release.Export.LineCert.loadBinds_of_view_w	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_w	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.loadBinds_of_view_n	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_n_b	joint	pipeline LineCert.LdstUViewN LDRB (dsz 8, regsz 32, sg false) at generated state SynLdr1 (D2286 Ph1 A2, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.loadBindsB_of_view_n	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_n_sw	joint	pipeline LineCert.LdstUViewN LDRSW, sign bit 0 (dsz 32, regsz 64, sg true) at generated state SynLdrSp (D2286 Ph1 A2, D2157)	synthesized
 IsaWitness.Release.Export.LineCert.loadBindsB_of_view_w	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_w	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
 IsaWitness.Release.Export.ReadReadyViewTc.ldr_readReadyT	IsaWitness.Release.Export.D2049.SynLdrSpW.w_ldr_readReadyT	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
 IsaWitness.Release.Export.ReadReadyViewTc.accScope_accGPR0T	IsaWitness.Release.Export.D2049.SynLdrSpW.w_accScope_accGPR0T	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
@@ -527,3 +529,21 @@ IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.D2049
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_interrupt_hcr	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_obsKeep	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_obsKeep_witness	joint	C17 irqwitness: s = stK true, t = tB (InGuardedPage flipped, tB_ne), LDP card word, wordCore wW
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_fetchObs	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_fetchObs_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80 (fetchInstrRegs + walk AF update), wordCore wW
+IsaWitness.Release.Export.LineCert.FetchReadyOfReady.fetchReady_of_ready	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_of_ready	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
+IsaWitness.Release.Export.LineCert.FetchReadyOfReady.fetchReady_of_s3	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_of_s3	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
+IsaWitness.Release.Export.LineCert.fetchReady_pair	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_pair	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
+IsaWitness.Release.Export.LineCert.fetchSide_of_fetchReady	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchSide_of_fetchReady	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
+IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok	IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.layout	IsaWitness.Release.Export.Waypoint.CardEntry.layout_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.backed	IsaWitness.Release.Export.Waypoint.CardEntry.backed_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt	IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked	IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange	IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.readRange	IsaWitness.Release.Export.Waypoint.CardEntry.readRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.objARead	IsaWitness.Release.Export.Waypoint.CardEntry.objARead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)

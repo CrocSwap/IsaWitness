@@ -10,5 +10,48 @@
  "loadB": "@arm:SynLdrSp",
  "viewB": "@arm:SynLdrSp",
  "viewBW": "@arm:SynLdrSp",
- "rrT": "@arm:SynLdrSp"
+ "rrT": "@arm:SynLdrSp",
+ "viewBN": [
+  {
+   "SUF": "_sw",
+   "DSZ": 32,
+   "REGSZ": 64,
+   "SG": "true",
+   "NB": 4,
+   "EXPECT": "0x0000000013579bdf",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSW, sign bit 0 (dsz 32, regsz 64, sg true) at generated state SynLdrSp (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_b",
+   "DSZ": 8,
+   "REGSZ": 32,
+   "SG": "false",
+   "NB": 1,
+   "EXPECT": "0x00000000000000df",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRB (dsz 8, regsz 32, sg false) at generated state SynLdrSp (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sh64",
+   "DSZ": 16,
+   "REGSZ": 64,
+   "SG": "true",
+   "NB": 2,
+   "EXPECT": "0xffffffffffff9bdf",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSH X (dsz 16, regsz 64, sg true) at generated state SynLdrSp (D2286 Ph1 A2, D2157)"
+  }
+ ],
+ "negatives": [
+  {
+   "id": "NSx0",
+   "in": "val_sw",
+   "replace": [
+    "0x0000000013579bdf#64",
+    "0xffffffff13579bdf#64"
+   ],
+   "expect": [
+    "val_sw"
+   ],
+   "why": "LDRSW of 0x13579bdf (sign bit 0) must not set the upper word"
+  }
+ ]
 }
