@@ -363,7 +363,18 @@ def admit(repo, old, new):
                 ol = [ln for ln in git(repo, "cat-file", "blob", f"{old}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
                 nl = [ln for ln in git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
                 oset = set(ol)
-                added = [ln for ln in nl if ln not in oset]
+                nset = set(nl)
+                added = []
+                for ln in nl:
+                    if ln in oset:
+                        continue
+                    # Boss D-OVERNIGHT (12:28Z): allow strictly monotonic legacy -> known-vacuous
+                    # tightening on an existing (claim, mod) row (replacing, not duplicating, the legacy row).
+                    cols = ln.split("\t")
+                    old_leg = f"{cols[0]}\t{cols[1]}\tlegacy" if len(cols) == 3 else None
+                    if len(cols) == 3 and cols[2] == "known-vacuous" and old_leg in oset and old_leg not in nset:
+                        continue
+                    added.append(ln)
                 if added:
                     v.append(f"R1: {D2049_BASE_T}: shrink-only ratchet violated ({len(added)} added/modified row(s), e.g. {added[0][:100]!r})")
             continue
