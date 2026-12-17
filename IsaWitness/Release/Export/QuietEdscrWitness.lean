@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Export.QuietEdscr
+public import IsaWitness.Release.Export.QuietOff
 public import IsaWitness.ModelIface.Arch.Export.Pmu
 public import IsaWitness.ModelIface.Arch.Export.SpePre
 public import IsaWitness.Release.Export.LtbCt0Witness
@@ -67,7 +67,7 @@ theorem pmuEvent_keeps_off_witness :
       (PMUEvent ev : SailM Unit) s = .ok () t ∧ IsaWitness.Std.Debug.Off t :=
   let ⟨t, h⟩ := pmu_run true PMU_EVENT_INST_SPEC
   ⟨_, _, t, LtbCt0Witness.off true, h,
-    @IsaWitness.ModelIface.Arch.QuietEdscr.pmuEvent_keeps_off hF
+    @IsaWitness.Release.Export.QuietOff.pmuEvent_keeps_off hF
       IsaWitness.Release.Export.SveV1Closed.step_StepFacts
       IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config _ _ _
       (LtbCt0Witness.off true) h⟩
@@ -80,9 +80,30 @@ theorem spePre_keeps_off_witness :
     IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts.spePre_quiet
       (hMF := hF) (LtbCt0Witness.stK true) (LtbCt0Witness.off true)
   exact ⟨_, t, LtbCt0Witness.off true, h,
-    @IsaWitness.ModelIface.Arch.QuietEdscr.spePre_keeps_off hF
+    @IsaWitness.Release.Export.QuietOff.spePre_keeps_off hF
       IsaWitness.Release.Export.SveV1Closed.step_StepFacts
       IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config _ _
       (LtbCt0Witness.off true) h⟩
+
+/-- **D2049 joint witness of `QuietOff.pmuEvent_keeps_off`** (its generated joint type). -/
+theorem pmuEvent_keeps_off_joint :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch), IsaWitness.ModelIface.Step.StepFacts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts ∧
+      ∃ (ev : BitVec 16) (s t : State), IsaWitness.Std.Debug.Off s ∧
+        (PMUEvent ev : SailM Unit) s = .ok () t :=
+  let ⟨t, h⟩ := pmu_run true PMU_EVENT_INST_SPEC
+  ⟨hF, IsaWitness.Release.Export.SveV1Closed.step_StepFacts,
+    IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config, _, _, t,
+    LtbCt0Witness.off true, h⟩
+
+/-- **D2049 joint witness of `QuietOff.spePre_keeps_off`.** -/
+theorem spePre_keeps_off_joint :
+    ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch), IsaWitness.ModelIface.Step.StepFacts ∧
+      IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts ∧
+      ∃ (s t : State), IsaWitness.Std.Debug.Off s ∧
+        (SPEPreExecution () : SailM Unit) s = .ok () t := by
+  obtain ⟨s, t, h0, h, -⟩ := spePre_keeps_off_witness
+  exact ⟨hF, IsaWitness.Release.Export.SveV1Closed.step_StepFacts,
+    IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config, s, t, h0, h⟩
 
 end IsaWitness.Release.Export.QuietEdscrWitness
