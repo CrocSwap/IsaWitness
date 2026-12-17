@@ -22,6 +22,7 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.ModelIface.Model IsaWitness.Forms.Impl
 open IsaWitness.Std (State UserReady btiFault featureAt Footprint CycleAmbient Loc)
 open IsaWitness.Std.UserView (StepReady)
+open IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal
 set_option autoImplicit false
 
 theorem retFp_pairwise : retFp.Pairwise IsaWitness.Std.Exception.Disj := by
@@ -46,12 +47,12 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 
 private theorem mono {A : Footprint} (h : A ⊆ retFp) {a b : Regs}
     (e : Footprint.restore A a b = a) : Footprint.restore retFp a b = a :=
-  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts.restore_frame_mono
+  RestoreComposeMono.Facts.restore_frame_mono
     h e
 
 private theorem trans {a b c : Regs} (h1 : Footprint.restore retFp a b = a)
     (h2 : Footprint.restore retFp b c = b) : Footprint.restore retFp a c = a :=
-  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts.restore_trans
+  RestoreComposeMono.Facts.restore_trans
     retFp_pairwise a b c h1 h2
 
 /-- `retRegs (SEE.set see r)` changes only `retFp`. -/

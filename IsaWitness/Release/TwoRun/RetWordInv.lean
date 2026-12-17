@@ -5,7 +5,7 @@ public import IsaWitness.Release.TwoRun.RetOffR
 public import IsaWitness.Release.TwoRun.DecodeNoErr
 public import IsaWitness.ModelIface.Step.Export.TwoRunHaltedOff
 
-/-! # `Release.TwoRun.RetWordInv`: the `RET` word's decode pairing from one closure record (D2122 E-ret)
+/-! # `Release.TwoRun.RetWordInv`: the `RET` word's decode pairing from a closure record (E-ret)
 
 `retWord_spair`: the pairing of `__DecodeExecute` of an encoded `RET Xn` at the ALU label
 `aluLab P pubMem`, from the start label `I ∧ R` to `I` (public set unchanged), given the closure

@@ -63,7 +63,8 @@ theorem retFrame_implParams (h : RetFrame s t) :
 
 theorem retFrame_census (h : RetFrame s t) : CensusReady t.regs ↔ CensusReady s.regs :=
   regs_iff (by
-    retfp_cases <;> exact fun _ _ => ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, ⟨h.7.1, h.7.2, h.7.3, h.7.4⟩⟩,
+    retfp_cases <;> exact fun _ _ =>
+      ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, ⟨h.7.1, h.7.2, h.7.3, h.7.4⟩⟩,
         fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, ⟨h.7.1, h.7.2, h.7.3, h.7.4⟩⟩⟩) h
 
 theorem retFrame_profInv (h : RetFrame s t) :

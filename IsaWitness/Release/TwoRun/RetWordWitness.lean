@@ -21,6 +21,7 @@ open Sail ArmFull IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Forms
 open IsaWitness.Release.Export.LtbCt0Witness IsaWitness.Release.TwoRun.RetWord
 open IsaWitness.Std.UserView (StepReady)
 namespace IsaWitness.Release.TwoRun.RetWordWitness
+open IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
@@ -47,7 +48,7 @@ theorem retBase_st0 (k : Bool) : RetBase (st0 k) := by
     exact IsaWitness.ModelIface.Step.Export.GprsScope.stepReady_See (stK k) (-1) (retBase_stK k).1
   have hf : Footprint.restore retFp (stK k).regs (st0 k).regs = (stK k).regs := by
     dsimp only [st0]
-    exact IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts.restore_frame_mono
+    exact RestoreComposeMono.Facts.restore_frame_mono
       (A := [.bInt .SEE]) (by decide)
       (IsaWitness.Release.Export.CycleKeepsUser.seeSet_restore (-1) (stK k).regs)
   exact retBase_stepInv.keep (stK k) (st0 k) (retBase_stK k) (And.intro hm (And.intro hr hf))
