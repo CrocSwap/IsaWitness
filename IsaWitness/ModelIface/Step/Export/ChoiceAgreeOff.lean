@@ -114,6 +114,7 @@ theorem spePre_choice_agreeOff {s₁ s₂ t₁ t₂ : State}
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 /-- The TPI poll's draw-steering reads (`PollPub.pollPubReads`) are inside `ctlReads`. -/
-theorem pollPubReads_sub_ctlReads : ∀ l ∈ PollPub.pollPubReads, l ∈ ctlReads := by decide
+theorem pollPubReads_sub_ctlReads :
+    (PollPub.pollPubReads.all fun l => ctlReads.contains l) = true := by decide
 
 end IsaWitness.ModelIface.Step.ChoiceAgreeOff
