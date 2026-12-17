@@ -69,17 +69,23 @@ theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
 theorem sLow_stK : SLow (LX 0) (stK true) (stK false) :=
   ⟨low_stK true false, stK_mem true, stK_mem false⟩
 
-/-- **Non-vacuity at two different entries**: `stK true` and `stK false` are related at `LX 0`,
-differ in a secret limb byte, and `stK true` has a one-cycle run, so `ct0V_witness`'s hypotheses
-hold at a real pair of different states. (`CT0ClaimV` is not exposed outside its module, so the
-claim itself is not applied here.) -/
+/-- **Non-vacuity at two different entries.** `CT0ClaimV real inv er L N` is
+`∀ s s' t, SLow (L 0) s s' → RunG (UserCycle real inv) N s t → ∃ t', RunG … N s' t' ∧ …`.
+Its hypotheses hold jointly at `s = stK true`, `s' = stK false` (`N = 1`, `L = LX`,
+`inv = fullInventory`): the first conjunct is `SLow (LX 0) s s'`, the second the secret
+difference of `s` and `s'` (byte `0x20008`, secret by `secK`), the third the run hypothesis
+`RunG … 1 s t`, and the fourth a run from `s'` too. (`CT0ClaimV` is not exposed outside its
+module, so the claim itself is not applied here.) -/
 theorem ct0V_witness_nonvacuous {real : Type} [SailReal real] [SailReal.Laws real] :
     SLow (LX 0) (stK true) (stK false) ∧
       (IsaWitness.Release.Export.LtbCt0Witness.secK 0x20008 ∧
         (stK true).mem.get? 0x20008 ≠ (stK false).mem.get? 0x20008) ∧
-      ∃ t, RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1
-        (stK true) t := by
+      (∃ t, RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1
+        (stK true) t) ∧
+      ∃ t', RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1
+        (stK false) t' := by
   obtain ⟨t, ht⟩ := hprogX (real := real) (stK true) (stK_mem true)
-  exact ⟨sLow_stK, secret_differs, t, .succ ht (.zero t)⟩
+  obtain ⟨t', ht'⟩ := hprogX (real := real) (stK false) (stK_mem false)
+  exact ⟨sLow_stK, secret_differs, ⟨t, .succ ht (.zero t)⟩, t', .succ ht' (.zero t')⟩
 
 end IsaWitness.Release.TwoRun.CT0T6WA
