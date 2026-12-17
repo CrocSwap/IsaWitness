@@ -52,3 +52,5 @@ IsaWitness.Release.Export.LineCert.runG_unsnoc	IsaWitness.Release.Export.D2049.L
 IsaWitness.Release.Export.LineCert.line_prefix	IsaWitness.Release.Export.D2049.LineCert.w_line_prefix	joint	pipeline LineCert (P-f)
 IsaWitness.Release.Export.LineCert.line_all	IsaWitness.Release.Export.D2049.LineCert.w_line_all	joint	pipeline LineCert (P-f)
 IsaWitness.Release.Export.LineCert.line_fromR	IsaWitness.Release.Export.D2049.LineCert.w_line_fromR	joint	pipeline LineCert (P-f)
+IsaWitness.Release.Export.LineCert.lineInit	IsaWitness.Release.Export.D2049.LineCertS3.w_lineInit	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
+IsaWitness.Release.Export.LineCert.readyInit	IsaWitness.Release.Export.D2049.LineCertS3.w_readyInit	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
