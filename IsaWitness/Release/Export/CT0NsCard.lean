@@ -53,16 +53,18 @@ theorem aluStepInv_and {I J : State → Prop} {d : BitVec 5} (hI : CT0AluCard.Al
   CT0AluCard.AluStepInv.ofInt (IsaWitness.Release.TwoRun.AluWord.AluStepInv.and hI.toInt occ see wx)
 
 theorem spairM_diag_ok {ε α : Type} {er : Event → Event} {S Se S' : SLab}
-    {V : α → α → Prop} {m : EStateM ε State α} (h : SPairM er S Se S' V m m) {s t : State} {a : α}
-    (hi : S.lab.inv s.regs) (hs : S.sinv s) (hr : m s = .ok a t) : S'.sinv t := by
+    {V : α → α → Prop} {m : EStateM ε State α}
+    {s t : State} {a : α}
+    (h : SPairM er S Se S' V m m) (hi : S.lab.inv s.regs) (hs : S.sinv s) (hr : m s = .ok a t) : S'.sinv t := by
   have hp := h s s (IsaWitness.Release.TwoRun.slow_refl hi hs)
   unfold SPairAt at hp
   rw [hr] at hp
   exact hp.2.2.2.1
 
 theorem spairM_diag_err {ε α : Type} {er : Event → Event} {S Se S' : SLab}
-    {V : α → α → Prop} {m : EStateM ε State α} (h : SPairM er S Se S' V m m) {s t : State} {e : ε}
-    (hi : S.lab.inv s.regs) (hs : S.sinv s) (hr : m s = .error e t) : Se.sinv t := by
+    {V : α → α → Prop} {m : EStateM ε State α}
+    {s t : State} {e : ε}
+    (h : SPairM er S Se S' V m m) (hi : S.lab.inv s.regs) (hs : S.sinv s) (hr : m s = .error e t) : Se.sinv t := by
   have hp := h s s (IsaWitness.Release.TwoRun.slow_refl hi hs)
   unfold SPairAt at hp
   rw [hr] at hp
