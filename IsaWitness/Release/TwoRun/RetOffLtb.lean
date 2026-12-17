@@ -92,10 +92,6 @@ theorem cyclePubP_filter (f : Loc → Bool) (hk : ∀ l, isGprLoc l = false → 
 /-- The locations `BrbeOffR` reads. -/
 def brbeLocs : List Loc := [.pstate .EL, .field .FeatureImpl, .bBitVec_64 .MDCR_EL3]
 
-/-- `brbeLocs`, pinned (its body is not exposed). -/
-theorem brbeLocs_eq : brbeLocs = [.pstate .EL, .field .FeatureImpl, .bBitVec_64 .MDCR_EL3] := by
-  simp only [brbeLocs]
-
 /-- `BrbeOffR` depends only on `brbeLocs`. -/
 theorem brbeOffR_agreeB {r r' : Regs} (h : BrbeOffR r) (hag : Agree brbeLocs r r') :
     BrbeOffR r' := by

@@ -287,11 +287,32 @@ private theorem bookFree_fp {fp : List Loc} (hfp : ∀ w ∈ fp, w ∈ bookFp ++
   have := List.all_eq_true.1 h w (hfp w hw)
   simpa using this
 
+/-- The locations `BrbeOffR` reads (`RetOffLtb.brbeLocs`, whose body is not exposed). -/
+private def brbeLocsV : List Loc := [.pstate .EL, .field .FeatureImpl, .bBitVec_64 .MDCR_EL3]
+
+/-- `BrbeOffR` depends only on `brbeLocsV` (as `RetOffLtb.brbeOffR_agreeB`). -/
+private theorem brbeOffR_agreeV {r r' : Regs}
+    (h : IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR r) (hag : Agree brbeLocsV r r') :
+    IsaWitness.ModelIface.Arch.BranchProfOff.BrbeOffR r' := by
+  obtain ⟨h0, h32, h3, hoff⟩ := h
+  have hfi : r.FeatureImpl = r'.FeatureImpl := by
+    have e := congrArg (fun q : Regs => q.FeatureImpl) (hag (Loc.field .FeatureImpl) (by decide))
+    simpa [Loc.copy] using e
+  have hf : ∀ f, featureAt r f = featureAt r' f := IsaWitness.Std.featureAt_congr hfi
+  have hel : r.PSTATE.EL = r'.PSTATE.EL :=
+    IsaWitness.Std.SimdAccess.agree_pstateField hag .EL (by decide)
+  have hm : r.bank_BitVec_64 .MDCR_EL3 = r'.bank_BitVec_64 .MDCR_EL3 :=
+    IsaWitness.Std.agree_b64 hag .MDCR_EL3 (by decide)
+  refine ⟨hel ▸ h0, hf _ ▸ h32, ?_, ?_⟩
+  · simpa only [IsaWitness.Std.Regime.haveEL, hf] using h3
+  · show _get_MDCR_EL3_Type_SBRBE (r'.bank_BitVec_64 .MDCR_EL3) = 0#2
+    rw [← hm]; exact hoff
+
 private theorem obsKeep_book {s t : State} (h : BookKeep s t) : ObsKeep s t := by
   have hv := h.viewKeep
   exact ⟨fun l hl => h.out l (bookFree_fp (fun w hw => List.mem_append_left _ hw) hl), hv,
     fun i => h.gpr (i := i), h.pc, h.see, h.featureImpl, scr_keep h (by decide),
-    h.brbeOffR (by rw [IsaWitness.Release.TwoRun.brbeLocs_eq]; decide)⟩
+    fun hb => brbeOffR_agreeV hb (h.agree (by decide))⟩
 
 private theorem wordCore_amb {w : BitVec 32} {s t : State} (h : FpKeep CycleAmbient s t)
     (hoffT : Debug.Off t) (hc : WordCore w s) : WordCore w t := by
@@ -310,7 +331,7 @@ private theorem obsKeep_amb {s t : State} (h : FpKeep CycleAmbient s t) : ObsKee
   have hv := h.viewKeep
   exact ⟨fun l hl => h.out l (bookFree_fp (fun w hw => List.mem_append_right _ hw) hl), hv,
     fun i => h.gpr (i := i), h.pc, h.see, h.featureImpl, scr_keep h (by decide),
-    h.brbeOffR (by rw [IsaWitness.Release.TwoRun.brbeLocs_eq]; decide)⟩
+    fun hb => brbeOffR_agreeV hb (h.agree (by decide))⟩
 
 private theorem fpKeep_end {s t : State} (hr : t.regs = endCoreFn s.regs)
     (hn : nonOcc t = nonOcc s) : FpKeep endFp s t := by
