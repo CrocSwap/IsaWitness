@@ -4,9 +4,40 @@
 set -eu
 G=$(cd "$(dirname "$0")" && pwd); R=$(cd "$G/../.." && pwd); X=$R/IsaWitness/Release/Export
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-# (the generated-state families SynLdr1 .. SynStpOff come with pipeline/linecert2)
+for s in SynLdr1 SynStr1 SynLdrSp SynStrSp SynLdpPost SynLdpPostSp SynLdpSp SynStpPre SynStpPreX \
+    SynStpOff; do
+  python3 "$G/gen_state.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
+  python3 "$G/gen_arm.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
+  python3 - "$G/specs/${s}W.json" "$T/${s}Arm.emit.json" "$T/${s}W.spec.json" <<'PY'
+import json, sys
+s = json.load(open(sys.argv[1]))
+for fam in ("load", "store", "loadB", "storeB", "view", "viewB", "viewW", "viewBW",
+            "ldpPost", "ldpB", "stpPre", "stpOff", "rrT"):
+    if isinstance(s.get(fam), str):
+        s[fam] = json.load(open(sys.argv[2]))
+json.dump(s, open(sys.argv[3], "w"))
+PY
+  python3 "$G/emit.py" "$G/ldstu.tpl.json" "$T/${s}W.spec.json" "$T/${s}W.lean" > "$T/${s}W.rows"
+  python3 "$G/fixb.py" "$T" "$s" "${s}Arm" "$T/${s}W.lean"   # C17 fix B
+  for f in $s $s"Sys" $s"Start" $s"Arm"; do mv "$T/$f.lean" "$T/$f.out"; done
+  pairs="$s:$X/$s.lean ${s}Sys:$X/${s}Sys.lean ${s}Start:$X/${s}Start.lean ${s}Arm:$X/${s}Arm.lean"
+  for p in $pairs; do
+    f=${p%%:*}; dst=${p#*:}
+    if [ "${1:-}" = --check ]; then cmp -s "$T/$f.out" "$dst" || { echo "STALE $dst"; exit 1; }
+    else cp "$T/$f.out" "$dst"; fi
+  done
+  dst=$X/D2049/${s}W.lean
+  if [ "${1:-}" = --check ]; then cmp -s "$T/${s}W.lean" "$dst" || { echo "STALE $dst"; exit 1; }
+  else cp "$T/${s}W.lean" "$dst"; fi
+  # coverage specs (reviewer-2, D2157): the other branch of a claim, rows in d2049-coverage.tsv
+  reg=$R/tools/d2049-witnesses.tsv
+  grep -q '"coverage": true' "$G/specs/${s}W.json" && reg=$R/tools/d2049-coverage.tsv
+  while IFS= read -r row; do
+    grep -qxF "$row" "$reg" || { echo "MISSING ROW $row"; echo "($reg)"; exit 1; }
+  done < "$T/${s}W.rows"
+done
 # W specs with no generated state (a family over a registered instance, e.g. `nextAt`)
-for w in NextAtW; do
+for w in NextAtW PairW; do
   python3 "$G/emit.py" "$G/ldstu.tpl.json" "$G/specs/$w.json" "$T/$w.lean" > "$T/$w.rows"
   dst=$X/D2049/$w.lean
   if [ "${1:-}" = --check ]; then cmp -s "$T/$w.lean" "$dst" || { echo "STALE $dst"; exit 1; }

@@ -16,8 +16,8 @@ Generic machinery for straight-line EL0 function cards (D1743: no program names)
   from the GPR file), with the per-kind write shapes `logical_hW`/`logical_hWg` (shifted-register
   logical, shift 0), `sub_hWg`, `addAsr_hWg` (ADD with ASR #63), `ubfm_*`/`lsr_wr_gen` (LSR #63 via
   UBFM); `ldp_gpr` (64-bit LDP offset, little-endian through the model's `LdstKit.bigEnd`, value
-  binding carried at the reachable states of the read); `ret_gpr` (RET to a target below 2^55:
-  `normAddr_id`).
+  binding carried at the reachable states of the read); `normAddr_id` (a branch target below
+  2^55 is not normalized). The RET step is `SvebRetArm.ret_gpr_K`.
 * Value lemmas: `awc64` (`AddWithCarry` is `x + y + c`), `logical_wr`, `addSub_wr`, `lsr63`,
   `pairRegs_gpr`, `writeX64_gpr`, `rd64_of`, `gpr_of_endAgree`, `gpr_of_projRegs`.
 * Re-exports for cards (`kit_*`): `hfw_of_fetch`, `hend_of`, the case-shape lemmas and the
@@ -490,65 +490,6 @@ theorem normAddr_id (r : Regs) (v : BitVec 64) (h : v.toNat < 2 ^ 55) :
   · rw [hb]; simp only [Bool.false_eq_true, ite_false]
     exact IsaWitness.ModelIface.SvebCardVal.zeroExtend_low55 v h
   · rfl
-
-/-- `ret` (to X30, below 2^55): PC is X30, the GPR file and memory are unchanged.
-DO NOT CITE: `RetReady` (profiling keeps every register) is likely unsatisfiable, since the PMU
-writes `CycleAmbient`. Use `SvebRetArm.ret_gpr_K`. -/
-theorem ret_gpr
-    [IsaWitness.ModelIface.ModelFacts.ForArch]
-    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
-    [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
-    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
-    [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
-    {real : Type} [SailReal real] [SailReal.Laws real]
-    {inv : InventoryWitnesses} {s t : State} {c0 : Translate.Cfg} {acc : AccessDescriptor}
-    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
-    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
-    (hP : PrimNoSee) (hClean : CanonSeeClean (IsaWitness.Forms.Export.Inventory.canon I hI))
-    (hDraws : ∀ (f : Form) (W : FormWitness f), (IsaWitness.Forms.Export.Inventory.canon I hI) f =
-        some W →
-      ∀ (cs : Case W.spec.Fields), cs ∈ W.spec.cases → ∀ x, (cs.prog real x).DrawsSafe)
-    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv s c0 acc)
-    (hcyc : InstrCycle real inv s t)
-    (w : BitVec 32)
-    (hfw : ∀ w' sF, __FetchInstr s.regs._PC s = .ok (.__A64, w') sF → w' = w)
-    (hcf : classifyForm w = some IsaWitness.Forms.Impl.Forms.Branch.RET.form)
-    (x : IsaWitness.Forms.Impl.Forms.Branch.RET.Fields) (hx :
-        IsaWitness.Forms.Impl.Forms.Branch.RET.encode x = w)
-    (hreach : ∀ s0 : State, (∃ sF drawn, ReachExec s sF s0 drawn w) →
-      (∀ s' : State, s'.regs = Register.SEE.set
-          IsaWitness.Forms.Impl.Forms.Branch.RET.form.seeIndex s0.regs → btiFault
-          s' = false) ∧
-      RetReady (Register.SEE.set IsaWitness.Forms.Impl.Forms.Branch.RET.form.seeIndex s0.regs)
-          s0.mem)
-    (h30 : x.Rn = 30#5) (hlow : (s.regs.gpr[30]).toNat < 2 ^ 55)
-    (hend : ∀ (sX sExec sMid : State) (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
-      ExecForm real inv w sX sExec d cs → (∃ sF drawn, ReachExec s sF sX drawn w) →
-      (cs.prog real d.fields).run sExec = .ok () sMid →
-      ∀ l : Loc, (∀ y ∈ InstrFrame.endFp, y.overlaps l = false) → Agree [l] sMid.regs t.regs) :
-    t.regs._PC = s.regs.gpr[30] ∧ t.regs.gpr = s.regs.gpr ∧ ∃ sExec : State, t.mem = sExec.mem := by
-  obtain ⟨sExec, hp, hpc, hm, ha⟩ := ret_step I hI hCL hS4 hP hClean hDraws H hcyc w hfw hcf x hx
-    hreach InstrFrame.endFp hend
-  have hg : sExec.regs.gpr = s.regs.gpr := gpr_of_projRegs hp
-  refine ⟨?_, ?_, sExec, hm⟩
-  · rw [hpc]
-    simp only [retFinal, h30]
-    have hv : IsaWitness.Forms.Impl.Forms.Branch.Compare.gprValue (30#5).toNat
-        (Register.SEE.set IsaWitness.Forms.Impl.Forms.Branch.RET.form.seeIndex sExec.regs) =
-            s.regs.gpr[30] := by
-      simp [IsaWitness.Forms.Impl.Forms.Branch.Compare.gprValue, hg]
-    rw [hv, normAddr_id _ _ hlow]
-  · rw [gpr_of_endAgree ha]
-    change (Register.SEE.set IsaWitness.Forms.Impl.Forms.Branch.RET.form.seeIndex sExec.regs).gpr =
-        _
-    rw [see_gpr, hg]
-
-
-
 
 /-- The region of an `n`-instruction straight-line body at `base`. -/
 def InLine (base : BitVec 64) (n : Nat) (pc : BitVec 64) : Prop :=

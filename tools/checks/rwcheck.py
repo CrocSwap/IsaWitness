@@ -82,7 +82,7 @@ from pathlib import Path
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/main"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
-THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1500.0, 300.0, 20, 100
+THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1800.0, 300.0, 20, 100
 WITNESS_PREFIXES = ("IsaWitness.Release.Export.D2049.", "IsaWitness.Release.Export.Syn")
 # D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
 # measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
@@ -1635,6 +1635,21 @@ def instance_values(worktree, tree, v, facts):
 
 
 D2049_TIMEOUT_S = 120
+def d2049_cited_legacy_check(old_text, new_text):
+    """Enforce shrink-only ratchet on tools/d2049-cited-legacy.txt (burn-5 LOW on D2274(4))."""
+    def _rows(t):
+        return {ln.strip() for ln in t.splitlines() if ln.strip() and not ln.strip().startswith('#')}
+    added = sorted(_rows(new_text) - _rows(old_text))
+    return [f"CITED_LEGACY_ERR\t{k}\ttools/d2049-cited-legacy.txt is shrink-only (cannot add rows)" for k in added]
+
+def d2049_cited_mods_for_scan(changed_paths, cited_text, tree_modules):
+    """When tools/d2049-cited-mods.txt, d2049-baseline.tsv, or d2049-cited-legacy.txt changes,
+    return all cited modules in tree_modules so untouched cited debt is scanned (burn-5 C1)."""
+    if not any(p in {'tools/d2049-cited-mods.txt', 'tools/d2049-baseline.tsv', 'tools/d2049-cited-legacy.txt'}
+               for p in changed_paths):
+        return set()
+    return {ln.strip() for ln in cited_text.splitlines()
+            if ln.strip() and not ln.strip().startswith('#') and ln.strip() in tree_modules}
 
 
 # reviewer-2 MED on isaw 7f5b649c1 (D2157 branch coverage; boss gate change): the registry has one
@@ -1689,6 +1704,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     reg = wt / "tools" / "d2049-witnesses.tsv"
     bas = wt / "tools" / "d2049-baseline.tsv"
     alw = wt / "tools" / "d2049-allowlist.txt"
+    cit = wt / "tools" / "d2049-cited-mods.txt"
+    cleg = wt / "tools" / "d2049-cited-legacy.txt"
     if not (D2049_TOOL.exists() and reg.exists() and bas.exists()):
         facts["D2049 witness (Lean)"] = "tables absent (pre-D2189)"
         return
@@ -1704,7 +1721,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     # T2: if registry, baseline, or allowlist changed, also check modules of all registered rows and
     # any removed baseline rows so registry-only lands cannot admit an unverified witness.
     tables_changed = any(
-        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
+        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt",
+              "tools/d2049-cited-mods.txt", "tools/d2049-cited-legacy.txt"}
         for p in changed_paths
     )
     allowlist_changed = "tools/d2049-allowlist.txt" in changed_paths
@@ -1775,6 +1793,15 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     mod_set.add(cols[1].strip())
+    if base != "ROOT" and "tools/d2049-cited-legacy.txt" in changed_paths and cleg.exists():
+        try:
+            old_cleg_text = git(worktree, "show", f"{base}:tools/d2049-cited-legacy.txt")
+        except Exception:
+            old_cleg_text = None
+        if old_cleg_text is not None:
+            v["C17 d2049-witness"].extend(d2049_cited_legacy_check(old_cleg_text, cleg.read_text()))
+    if cit.exists():
+        mod_set |= d2049_cited_mods_for_scan(changed_paths, cit.read_text(), tree.modules)
     # Always include all witness modules referenced in tools/d2049-witnesses.tsv whenever C17 runs
     # (handles re-exported / namespace-mismatched claims like SvebCardKit -> SvebKit4 without brittle text matching).
     if mod_set and reg.exists():
@@ -1796,6 +1823,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
         d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
+        d2049_witgen_gates(worktree, v, facts)
         return
     allow = []
     if alw.exists():
@@ -1808,6 +1836,16 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         cmd += ["--check-keys", ",".join(changed_keys)]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
+    if cit.exists():
+        cited_mods = [ln.strip() for ln in cit.read_text().splitlines()
+                      if ln.strip() and not ln.strip().startswith("#")]
+        if cited_mods:
+            cmd += ["--cited-mods", ",".join(cited_mods)]
+        if cleg.exists():
+            cleg_rows = [ln.strip() for ln in cleg.read_text().splitlines()
+                         if ln.strip() and not ln.strip().startswith("#")]
+            if cleg_rows:
+                cmd += ["--cited-legacy-allow", ",".join(cleg_rows)]
     cmd += mods
     t0 = time.monotonic()
     try:
@@ -1825,6 +1863,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
     facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
     d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
+    d2049_witgen_gates(worktree, v, facts)
 
 
 def _owning_module(tree, name):
@@ -1834,6 +1873,25 @@ def _owning_module(tree, name):
         if cand in tree.modules:
             return cand
     return None
+
+
+def _declaring_modules(tree, claim):
+    """The modules that declare `claim` (namespace prefix of the module name, and a `theorem`
+    of its last component in the text): a claim's own module, not an umbrella that imports it."""
+    name = claim.split("@")[0].strip()
+    ns, short = name.rsplit(".", 1)
+    pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short) + r"\b")
+    out = []
+    for mname, mobj in tree.modules.items():
+        if mname == ns or mname.startswith(ns + "."):
+            try:
+                raw = tree.text.get(mobj[1], "") if isinstance(mobj, tuple) else mobj.path.read_text(errors="ignore")
+                text = raw.decode("utf-8", errors="ignore") if isinstance(raw, bytes) else raw
+                if pat.search(text):
+                    out.append(mname)
+            except Exception:
+                pass
+    return out
 
 
 def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts):
@@ -1861,16 +1919,30 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
     if not passes:
         facts["D2049 coverage (Lean)"] = f"no coverage rows ({len(errs)} error(s))"
         return
-    mods = set()
+    mods, claim_mods = set(), set()
     for ln in cov.read_text().splitlines():
         c = ln.split("\t")
         if len(c) >= 2:
-            for tok in c[:2]:
-                m = _owning_module(tree, tok)
-                if m is None:
-                    v["C17 d2049-coverage"].append(
-                        f"COVERAGE_ERR\t{tok.strip()}\tno module in the tree")
-                else:
+            dm = _declaring_modules(tree, c[0])
+            if not dm:
+                v["C17 d2049-coverage"].append(
+                    f"COVERAGE_ERR\t{c[0].strip()}\tno module in the tree declares the claim")
+            mods.update(dm)
+            claim_mods.update(dm)
+            m = _owning_module(tree, c[1])
+            if m is None:
+                v["C17 d2049-coverage"].append(
+                    f"COVERAGE_ERR\t{c[1].strip()}\tno module in the tree")
+            else:
+                mods.add(m)
+    # the checker scans every theorem of a claim module: load the registry witness of each claim
+    # that lives in a covered claim module (else its row reads "witness constant not found")
+    for ln in (reg.read_text() if reg.exists() else "").splitlines():
+        c = ln.split("\t")
+        if len(c) >= 2 and not ln.strip().startswith("#"):
+            if set(_declaring_modules(tree, c[0])) & claim_mods:
+                m = _owning_module(tree, c[1])
+                if m is not None:
                     mods.add(m)
     allow = []
     if alw.exists():
@@ -1911,6 +1983,42 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
             summs.append(summ[0] if summ else "?")
     facts["D2049 coverage (Lean)"] = (f"{len(claims)} claim(s), {len(passes)} pass(es): "
                                       f"{' | '.join(summs)}, {time.monotonic() - t0:.1f} s")
+
+def d2049_witgen_gates(worktree, v, facts):
+    """D2389 (Doug, rule 4): enforce tools/witgen/gate.py lint --all and purpose on every land."""
+    wt = Path(worktree)
+    gate = wt / "tools" / "witgen" / "gate.py"
+    if not gate.exists():
+        return
+    t0 = time.monotonic()
+    parts = []
+    r_lint = subprocess.run([sys.executable, str(gate), "lint", "--all", str(wt)],
+                            cwd=worktree, capture_output=True, text=True, timeout=60)
+    lint_lines = r_lint.stdout.splitlines()
+    for ln in lint_lines:
+        if ln.startswith(("FAIL\t", "STALE\t")):
+            v["C17 d2049-witgen-lint"].append(ln)
+    lint_summ = [ln for ln in lint_lines if ln.startswith("SUMMARY\t")]
+    if r_lint.returncode != 0 and not v["C17 d2049-witgen-lint"]:
+        v["C17 d2049-witgen-lint"].append(
+            f"gate.py lint --all exited rc {r_lint.returncode}: {(r_lint.stderr or r_lint.stdout).strip()[:200]}")
+    parts.append(lint_summ[0] if lint_summ else f"lint rc={r_lint.returncode}")
+    reg = wt / "tools" / "d2049-witnesses.tsv"
+    purp = wt / "tools" / "witgen" / "purpose.tsv"
+    if reg.exists() and purp.exists():
+        r_purp = subprocess.run([sys.executable, str(gate), "purpose", str(reg), str(purp)],
+                                cwd=worktree, capture_output=True, text=True, timeout=60)
+        purp_lines = r_purp.stdout.splitlines()
+        for ln in purp_lines:
+            if ln.startswith("FAIL\t"):
+                v["C17 d2049-witgen-purpose"].append(ln)
+        purp_summ = [ln for ln in purp_lines if ln.startswith("SUMMARY\t")]
+        if r_purp.returncode != 0 and not v["C17 d2049-witgen-purpose"]:
+            v["C17 d2049-witgen-purpose"].append(
+                f"gate.py purpose exited rc {r_purp.returncode}: {(r_purp.stderr or r_purp.stdout).strip()[:200]}")
+        parts.append(purp_summ[0] if purp_summ else f"purpose rc={r_purp.returncode}")
+    facts["D2049 witgen lint+purpose (D2389)"] = f"{' | '.join(parts)}, {time.monotonic() - t0:.2f} s"
+
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
 # the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in

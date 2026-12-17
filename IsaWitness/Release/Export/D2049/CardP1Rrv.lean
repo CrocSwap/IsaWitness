@@ -252,6 +252,10 @@ readable Normal code page at VA `0x80` -/
 section K
 open IsaWitness.Release.Export.LtbCt0Witness
 
+/-- The physical bytes `stK true`'s fetch and table walks read (its table pages and the code
+word at `0x20080`): the `pubMem` of its `FetchReady` (not all memory). -/
+abbrev fetchedPA (pa : Nat) : Prop := pa < 0x4000 ∨ (0x20080 ≤ pa ∧ pa < 0x20084)
+
 /-- The EL0 GPR load descriptor at `stK true`. -/
 abbrev accK : AccessDescriptor :=
   Mem.accGPR0 .MemOp_LOAD false false true default (stK true).regs
@@ -262,7 +266,7 @@ private theorem accScopeK : AccScope accK :=
 /-- The load's machine scope at `stK true` (from its `FetchReady`, `machineScope_of_ready`). -/
 private theorem machineK : MachineScope (stK true) accK :=
   IsaWitness.Release.Export.TwoRunLdpScope.machineScope_of_ready
-    (fetchReady_stK true (fun _ => True) (fun _ _ => trivial)) true default _
+    (fetchReady_stK true fetchedPA (fun _ h => h)) true default _
     (accRegsOk_stK true)
 
 /-- `MachineScope.{aa64el0, aarch64, curSS, debugQuiet, execEL0, noA32, noSPE}`: the EL0 GPR
@@ -496,7 +500,7 @@ private theorem codeK : CodeAtPC (stK true) (stK true).regs._PC (LtbWitness.page
   exact ⟨h0.1, h1.1, h2.1, h3.1, h0.2, h1.2, h2.2, h3.2⟩
 
 private theorem scopeK : IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF (stK true) := by
-  have hr := fetchReady_stK true (fun _ => True) (fun _ _ => trivial)
+  have hr := fetchReady_stK true fetchedPA (fun _ h => h)
   obtain ⟨c, acc, hacc, hin, -⟩ := cfg0_stK true
   exact ⟨hr.el0, hr.a64, hr.legal, hr.aligned, hr.ssOff, acc, c, hacc, hin⟩
 

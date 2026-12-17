@@ -246,9 +246,10 @@ def isInternalDecl (env : Environment) (n : Name) : Bool :=
   Lean.Meta.isMatcherCore env n ||
   isSparseCasesOnElseEq n ||
   match n with
-  | .str _ s =>
+  | .str p s =>
     s.startsWith "_proof_" || s.startsWith "_match_" || s.startsWith "_eq_" ||
-    isEqnSuffix s || s == "injEq" || s == "sizeOf_spec" || s == "noConfusion"
+    isEqnSuffix s || s == "injEq" || s == "sizeOf_spec" || s == "noConfusion" ||
+    ((s == "congr_simp" || s == "inj") && env.contains p)
   | _ => false
 
 /-- Direct constant dependencies of `c` in `env`, matching Lean core `CollectAxioms.collect`. -/
@@ -383,6 +384,7 @@ def checkOneClaim (axCache : IO.Ref (NameMap (Array Name)))
     (originMod : Name) (viaAlias : Option Name) (claimKey : String)
     (claimConst : Name) (citedArgs : List String) (regRow? : Option RegRow)
     (baselineStatus? : Option String) (isCitedMod : Bool)
+    (citedLegacyAllow : List String)
     (allowlist : List Name) (maxHB : Nat) (scanMode : Bool) :
     MetaM (Array String × ClaimStatus) := do
   let mut logs : Array String := #[]
@@ -422,6 +424,11 @@ def checkOneClaim (axCache : IO.Ref (NameMap (Array Name)))
     if baselineStatus? == some "known-vacuous" && (!citedArgs.isEmpty || isCitedMod) then
       logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tKNOWN-VACUOUS theorem may not be cited"
       return (logs, .fail)
+    -- Ratchet rule (4, Doug D2274(4)): cited exports must have a joint witness; legacy baseline debt FAILs
+    -- unless explicitly named in --cited-legacy-allow (single visible CallRule.callRule debt per boss 18:04Z).
+    if baselineStatus? == some "legacy" && isCitedMod && !citedLegacyAllow.contains claimKey then
+      logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tcited export may not use legacy baseline (D2274(4))"
+      return (logs, .fail)
     -- Ratchet rule (2): a baseline theorem that has gained a witness MUST be removed from baseline
     if baselineStatus?.isSome && regRow?.isSome then
       logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\tbaseline theorem has a registry row; must be removed from baseline"
@@ -430,7 +437,10 @@ def checkOneClaim (axCache : IO.Ref (NameMap (Array Name)))
     | none =>
       match baselineStatus? with
       | some "legacy" =>
-        logs := logs.push s!"WARN\tBASELINE\t{originMod}\t{claimKey}{viaStr}\tlegacy baseline debt"
+        if isCitedMod then
+          logs := logs.push s!"WARN\tCITED_LEGACY\t{originMod}\t{claimKey}{viaStr}\tvisible cited-legacy baseline debt (D2274(4))"
+        else
+          logs := logs.push s!"WARN\tBASELINE\t{originMod}\t{claimKey}{viaStr}\tlegacy baseline debt"
         return (logs, .baselineLegacy)
       | some "known-vacuous" =>
         logs := logs.push s!"WARN\tKNOWN_VACUOUS\t{originMod}\t{claimKey}{viaStr}\tknown-vacuous baseline (uncited)"
@@ -481,6 +491,7 @@ structure CliOpts where
   registry : Option System.FilePath := none
   baseline : Option System.FilePath := none
   citedMods : List Name := []
+  citedLegacyAllow : List String := []
   allowlist : List Name := []
   maxHeartbeats : Nat := 400000
   scanMode : Bool := false
@@ -496,6 +507,9 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   | "--cited-mods" :: s :: rest =>
     let ns := (s.splitOn ",").filter (!·.isEmpty) |>.map String.toName
     parseArgs rest { o with citedMods := o.citedMods ++ ns }
+  | "--cited-legacy-allow" :: s :: rest =>
+    let ks := (s.splitOn ",").filter (!·.isEmpty)
+    parseArgs rest { o with citedLegacyAllow := o.citedLegacyAllow ++ ks }
   | "--allowlist" :: s :: rest =>
     let ns := (s.splitOn ",").filter (!·.isEmpty) |>.map String.toName
     parseArgs rest { o with allowlist := o.allowlist ++ ns }
@@ -573,7 +587,7 @@ def main (args : List String) : IO UInt32 := do
         let key := c.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
         let (logs, st) ← checkOneClaim axCache m none key c [] (byKey.get? key) (baseMap.get? key)
-          isCited opts.allowlist opts.maxHeartbeats opts.scanMode
+          isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
         openCnt := o; baseCnt := b; genCnt := g; failed := f
@@ -595,7 +609,7 @@ def main (args : List String) : IO UInt32 := do
         let key := targetName.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
         let (logs, st) ← checkOneClaim axCache m (some aliasName) key targetName [] (byKey.get? key)
-          (baseMap.get? key) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
+          (baseMap.get? key) isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
         openCnt := o; baseCnt := b; genCnt := g; failed := f
@@ -611,7 +625,7 @@ def main (args : List String) : IO UInt32 := do
         | none => `_unknown
       let isCited := !r.citedArgs.isEmpty || opts.citedMods.contains m
       let (logs, st) ← checkOneClaim axCache m none r.claimKey r.claimConst r.citedArgs (some r)
-        (baseMap.get? r.claimConst.toString) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
+        (baseMap.get? r.claimConst.toString) isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
       allLogs := allLogs ++ logs
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
       openCnt := o; baseCnt := b; genCnt := g; failed := f
