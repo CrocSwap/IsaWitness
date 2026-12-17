@@ -1,0 +1,6 @@
+# Retired names (boss 20:21Z): non-citable outside their defining module; delete rows once definitions are removed.
+# Format: qualified_name<TAB>allowed_module<TAB>note
+IsaWitness.Release.Export.CalleeSummary.Push.Pushed	IsaWitness.Release.Export.CalleeSummary.Push.Spec	superseded by PushedX (SpecX.lean)
+IsaWitness.Release.Export.CalleeSummary.Push.Shared	IsaWitness.Release.Export.CalleeSummary.Push.Spec	superseded by SharedX (SpecX.lean)
+IsaWitness.Release.Export.CalleeSummary.Push.OpenShared	IsaWitness.Release.Export.CalleeSummary.Push.Spec	superseded by OpenSharedX (SpecX.lean)
+IsaWitness.Release.Export.CalleeSummary.Push.OpenNoRoom	IsaWitness.Release.Export.CalleeSummary.Push.Spec	superseded by OpenNoRoomX (SpecX.lean)

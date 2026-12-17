@@ -633,6 +633,7 @@ def static_checks(repo, ref, base, ns_text=None):
     reachability(repo, ref, tree, code, locals().get("old"), v, facts)
     banned_tactics(tree, code, v, facts)
     vacuity_lint(tree, code, v, facts)
+    retired_names_check(tree, code, v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -1091,6 +1092,58 @@ def _c16_p_to_p(ty):
         if hb and hb == concl:
             return True
     return False
+
+
+def retired_names_check(tree, code, v, facts, retired_text=None):
+    """C18 (boss 20:21Z): retired names in tools/retired-names.txt may not be cited outside their
+    defining module (checked on code with comments stripped: full/parent-qualified anywhere, and
+    unqualified short name in any module that imports the defining module)."""
+    t0 = time.monotonic()
+    if retired_text is None:
+        if "tools/retired-names.txt" not in tree.files or "tools/retired-names.txt" in tree.links:
+            return
+        retired_text = show(tree.repo, tree.ref, "tools/retired-names.txt")
+    rows = []
+    for ln in retired_text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        c = [x.strip() for x in ln.split("\t")]
+        if len(c) < 2:
+            v["C18 retired-names"].append(f"tools/retired-names.txt: malformed row: {s[:120]}")
+            continue
+        fqn, allowed_mod = c[0], c[1]
+        parts = fqn.split(".")
+        short = parts[-1]
+        parent_short = ".".join(parts[-2:]) if len(parts) >= 2 else fqn
+        rows.append((
+            fqn, allowed_mod, short.encode("utf-8"), short,
+            re.compile(r"\b(?:" + re.escape(fqn) + r"|" + re.escape(parent_short) + r")\b"),
+            re.compile(r"\b" + re.escape(short) + r"\b"),
+        ))
+    if not rows:
+        return
+    hits = 0
+    for m in sorted(code):
+        raw = tree.body.get(m, "")
+        if not raw:
+            continue
+        if isinstance(raw, bytes):
+            if not any(sb in raw for _, _, sb, _, _, _ in rows):
+                continue
+            body = strip_comments(raw.decode("utf-8", errors="ignore"))
+        else:
+            if not any(ss in raw for _, _, _, ss, _, _ in rows):
+                continue
+            body = strip_comments(raw)
+        imps = {d for d, _ in tree.imports.get(m, ())}
+        for fqn, allowed_mod, _, _, qual_pat, short_pat in rows:
+            if m == allowed_mod:
+                continue
+            if qual_pat.search(body) or (allowed_mod in imps and short_pat.search(body)):
+                v["C18 retired-names"].append(f"{m}: cites retired name {fqn} (only allowed in {allowed_mod})")
+                hits += 1
+    facts["retired names (C18)"] = f"{len(rows)} name(s) in {len(code)} modules, {hits} violation(s); {time.monotonic() - t0:.2f} s"
 
 
 def vacuity_lint(tree, code, v, facts):
