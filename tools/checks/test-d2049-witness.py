@@ -496,6 +496,58 @@ def main():
                 failed += 1
                 print("    OUTPUT:", out.strip())
 
+        # reviewer-2 MED on isaw 7f5b649c1: tools/d2049-coverage.tsv rows are checked as registry rows
+        # on swapped registries (rwcheck.d2049_coverage_passes); a bad coverage row must FAIL.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rwcheck", SCRIPT_DIR / "rwcheck.py")
+        rw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rw)
+        reg_ok = "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\treg\tsynthesized\n"
+        for cname, cov, expect_ok, must in [
+            ("covOk", "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tcov\tsynthesized\n", True, "OK\t"),
+            ("covMissing", "StandIn.ruleOk\tStandIn.wit_missing_xyz\tjoint\tcov\tsynthesized\n",
+             False, "not found"),
+            ("covWrongClaim", "StandIn.ruleOk\tStandIn.wit_startOnly\tjoint\tcov\tsynthesized\n",
+             False, "not defeq"),
+        ]:
+            errs, passes, claims = rw.d2049_coverage_passes(reg_ok, cov)
+            res = run_checker(tmp, ["M_ruleOk"], passes[0], check_keys=",".join(claims))
+            out = res.stdout + res.stderr
+            got_ok = res.returncode == 0 and not errs
+            ok = (got_ok == expect_ok) and (must in out) and len(passes) == 1 and claims == ["StandIn.ruleOk"]
+            print(f"  [{'PASS' if ok else 'FAIL'}] {cname:22s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    OUTPUT:", out.strip())
+        for cname, cov, must in [
+            ("covNoRegistryRow", "StandIn.ruleZzz\tStandIn.wit_jointOk\tjoint\tcov\tsynthesized\n",
+             "claim has no registry row"),
+            ("covMalformed", "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tcov\n", "malformed row"),
+            ("covBadKind", "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tcov\thandwritten\n", "malformed row"),
+        ]:
+            errs, passes, claims = rw.d2049_coverage_passes(reg_ok, cov)
+            ok = bool(errs) and must in errs[0] and not passes
+            print(f"  [{'PASS' if ok else 'FAIL'}] {cname:22s} expect_ok=False got_ok={str(not errs):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    ERRS:", errs)
+        # two coverage rows for one claim: two passes, each swapping in one row
+        errs, passes, claims = rw.d2049_coverage_passes(
+            reg_ok, "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tc1\tsynthesized\n"
+                    "StandIn.ruleOk\tStandIn.wit_startOnly\tjoint\tc2\tsynthesized\n")
+        res = [run_checker(tmp, ["M_ruleOk"], p, check_keys="StandIn.ruleOk") for p in passes]
+        ok = (not errs and len(passes) == 2 and res[0].returncode == 0 and res[1].returncode != 0
+              and "not defeq" in res[1].stdout + res[1].stderr)
+        print(f"  [{'PASS' if ok else 'FAIL'}] {'covTwoRowsSecondBad':22s} expect_ok=False got_ok={str(not ok):5s}")
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)
 
