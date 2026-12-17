@@ -6,7 +6,7 @@ public import IsaWitness.Release.Export.L6HostReceipt
 public import IsaWitness.Cycle.Export.L6CycleParts
 public import IsaWitness.ModelIface.Step.Export.L6FaultConfig
 public import IsaWitness.ModelIface.Step.Export.InterruptView
-public import IsaWitness.Cycle.Proof.InstrFrame.Reach
+public import IsaWitness.Cycle.Export.InstrFrame
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
 public import IsaWitness.Cycle.Export.L6SvcSyndrome
 /-!
@@ -29,7 +29,8 @@ with its receipt's frame, via `Leak.AtEL.cfgAt_receipt`), and the cycle end
 
 `BTYPE = 0` is slightly stronger than needed: a BTI exception (EC `0x0D`) at the SVC needs
 `BTYPE ≠ 0` and a guarded code page, so `BTYPE ≠ 0` on an unguarded page would still give the SVC.
-It costs generality, not soundness; a straight-line SVC (reached after a non-branch) has `BTYPE = 0`.
+It costs generality, not soundness; a straight-line SVC (reached after a non-branch) has
+`BTYPE = 0`.
 
 The fetch hypothesis is needed: `fetchInstrOk` writes the walk's leaf update to memory, so a
 cycle that sets the code page's access flag changes the EL0 map.
@@ -139,7 +140,8 @@ theorem hostCallFrame [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
     rw [ht]
     rcases levels with h | h <;> rw [h] at saved ⊢ <;> exact saved
 
-variable [hU : IsaWitness.ModelIface.Step.S3Undef.Facts] [IsaWitness.ModelIface.Step.L6SyncEnd.Facts]
+variable [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
+  [IsaWitness.ModelIface.Step.L6SyncEnd.Facts]
 
 open IsaWitness.Forms.Impl in
 /-- `L6Host.hostBody` with the frame. -/
@@ -232,7 +234,8 @@ theorem reachExec_btype [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
   obtain ⟨z, rf, fetch, mid⟩ := reach
   have F : IsaWitness.ModelIface.Arch.S3Fetch.Facts := inferInstance
   have E : IsaWitness.ModelIface.Step.S3ExecChain.Facts := inferInstance
-  obtain ⟨regsF, cf, _, regs4, _⟩ := IsaWitness.Std.Cycle.Proof.S3V2.fetchInstr_ok_facts_v2 hCL F.singleAlt hS4 H rf fetch
+  obtain ⟨regsF, cf, _, regs4, _⟩ :=
+    IsaWitness.Std.Cycle.Proof.S3V2.fetchInstr_ok_facts_v2 hCL F.singleAlt hS4 H rf fetch
   obtain ⟨y, step, _, _, _, _, _, rest⟩ := E.userMid_step f .__A64 w cf
   have eq := (EStateM.Result.ok.inj (step.symm.trans mid)).2
   subst y
