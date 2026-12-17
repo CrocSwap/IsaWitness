@@ -1359,6 +1359,23 @@ def land_build(worktree, sha, v, tree=None):
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
     times_now, _, keys = stored_times(worktree)
+    # Guard: refuse to start (do NOT silently go cold) when times.tsv rows for current keys reference missing logs.
+    if TIMES.is_file():
+        missing_logs = {}
+        for line in TIMES.read_text().splitlines():
+            f = line.split("\t")
+            if len(f) == 6 and f[3] == CORE_TAG and keys.get(f[0]) == f[1] and f[0] not in times_now:
+                if "/" not in f[4] and not (LAND_LOGS / f[4]).is_file():
+                    missing_logs.setdefault(f[4], []).append(f[0])
+        if missing_logs:
+            n_mods = len({m for ms in missing_logs.values() for m in ms})
+            sample = ", ".join(sorted(missing_logs)[:3])
+            v["C4 module-time"].append(
+                f"REFUSED: {n_mods} current-key module(s) in {TIMES} reference {len(missing_logs)} missing log file(s) "
+                f"in {LAND_LOGS} (e.g. {sample}); refusing to silently go cold (use tools/checks/prune_land_logs.py)"
+            )
+            return {"build": f"REFUSED ({n_mods} current-key module(s) reference missing log files)",
+                    "re-timed on A725 (D740)": "skipped"}
     # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
     # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
     # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
@@ -1656,6 +1673,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
         for p in changed_paths
     )
+    allowlist_changed = "tools/d2049-allowlist.txt" in changed_paths
     changed_keys = []
     if tables_changed:
         old_base_text = ""
@@ -1678,15 +1696,34 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     claim_to_mod[cols[0].strip()] = cols[1].strip()
+        export_text_cache = None
+        def find_export_decl_mods(short_name):
+            nonlocal export_text_cache
+            if export_text_cache is None:
+                export_text_cache = {}
+                for mname, mobj in tree.modules.items():
+                    if mname.startswith("IsaWitness.Release.Export."):
+                        try:
+                            export_text_cache[mname] = mobj.path.read_text(errors="ignore")
+                        except Exception:
+                            pass
+            pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short_name) + r"\b")
+            return [mname for mname, txt in export_text_cache.items() if pat.search(txt)]
         for ln in reg.read_text().splitlines():
             s = ln.strip()
-            if not s or s.startswith("#") or ln in old_reg_lines:
+            if not s or s.startswith("#"):
+                continue
+            if not allowlist_changed and ln in old_reg_lines:
                 continue
             cols = s.split("\t")
             changed_keys.append(cols[0].strip())
             key0 = cols[0].split("@")[0].strip()
             if key0 in claim_to_mod:
                 mod_set.add(claim_to_mod[key0])
+            else:
+                # Fallback for namespace-mismatched Export modules (e.g. IscSealWitnessStart)
+                for mname in find_export_decl_mods(key0.rsplit(".", 1)[-1]):
+                    mod_set.add(mname)
             for tok in cols[:2]:
                 base_name = tok.split("@")[0].strip()
                 parts = base_name.split(".")
@@ -1704,6 +1741,47 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     mod_set.add(cols[1].strip())
+    # Always include witness modules for any existing registry row whose claim lives in mod_set
+    # (e.g. editing or adding a witness to a module that already has earlier witnessed claims in another file).
+    if mod_set and reg.exists():
+        mod_texts = {}
+        for mname in list(mod_set):
+            mobj = tree.modules.get(mname)
+            if mobj is not None:
+                try:
+                    mod_texts[mname] = mobj.path.read_text(errors="ignore")
+                except Exception:
+                    pass
+        for ln in reg.read_text().splitlines():
+            s_ln = ln.strip()
+            if not s_ln or s_ln.startswith("#"):
+                continue
+            cols = s_ln.split("\t")
+            if len(cols) < 2:
+                continue
+            key0 = cols[0].split("@")[0].strip()
+            short = key0.rsplit(".", 1)[-1]
+            in_scope = False
+            parts = key0.split(".")
+            for k in range(len(parts), 0, -1):
+                cand = ".".join(parts[:k])
+                if cand in mod_set:
+                    in_scope = True
+                    break
+            if not in_scope and short:
+                pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short) + r"\b")
+                for txt in mod_texts.values():
+                    if pat.search(txt):
+                        in_scope = True
+                        break
+            if in_scope:
+                wbase = cols[1].split("@")[0].strip()
+                wparts = wbase.split(".")
+                for k in range(len(wparts), 0, -1):
+                    cand = ".".join(wparts[:k])
+                    if cand in tree.modules:
+                        mod_set.add(cand)
+                        break
     mods = sorted(mod_set)
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
@@ -1713,7 +1791,9 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
            "--registry", str(reg), "--baseline", str(bas)]
-    if changed_keys:
+    if allowlist_changed:
+        cmd += ["--check-all-rows"]
+    elif changed_keys:
         cmd += ["--check-keys", ",".join(changed_keys)]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
