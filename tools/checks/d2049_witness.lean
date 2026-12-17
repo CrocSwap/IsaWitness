@@ -160,13 +160,16 @@ partial def applyCitedArgs (claimType : Expr) (citedArgs : List String) : MetaM 
           applyCitedArgs (b.instantiate1 argExpr) rest
     | _ => return .error s!"too many cited arguments; remaining type is not a forall: {← ppExpr ty}"
 
-/-- Generate the canonical joint witness type from a claim's type. -/
+/-- Generate the canonical joint witness type from a claim's type, closing the hoisted
+(allowlisted) binder set under transitive type dependencies (R1-R4, boss 08:16Z):
+  - R1: if the closure reaches any Prop binder, return `.error` (never hoist a Prop hypothesis).
+  - R2: hoisted binders keep their original relative telescope order; non-hoisted binders stay `∃`.
+  - R3: return `hoistedDataNames` so callers print `INFO hoisted`. -/
 def generateWitnessType (claimType : Expr) (allowlist : List Name) :
-    MetaM (Option Expr × Array Name × Bool) := do
+    MetaM (Except String (Option Expr × Array Name × Array Name × Bool)) := do
   forallTelescope claimType fun fvars _ => do
-    let mut allowFVars : Array Expr := #[]
+    let mut allowSeed : Std.HashSet FVarId := {}
     let mut allowNames : Array Name := #[]
-    let mut otherFVars : Array Expr := #[]
     for fv in fvars do
       let ldecl ← fv.fvarId!.getDecl
       let isAllow := ldecl.binderInfo == .instImplicit &&
@@ -174,9 +177,33 @@ def generateWitnessType (claimType : Expr) (allowlist : List Name) :
         | some cn => allowlist.contains cn
         | none => false
       if isAllow then
-        allowFVars := allowFVars.push fv
+        allowSeed := allowSeed.insert fv.fvarId!
         if let some cn := typeHeadConst ldecl.type then
           allowNames := allowNames.push cn
+    -- Backward transitive dependency closure over fvars (R1, R2)
+    let mut hoistSet : Std.HashSet FVarId := allowSeed
+    let mut needed : Std.HashSet FVarId := {}
+    for fv in fvars.reverse do
+      let id := fv.fvarId!
+      if hoistSet.contains id || needed.contains id then
+        let ldecl ← id.getDecl
+        if needed.contains id && !hoistSet.contains id then
+          if (← isProp (unwrapAutoOpt ldecl.type)) then
+            return .error s!"allowlisted binder depends on hypothesis '{ldecl.userName}'; cannot hoist"
+          hoistSet := hoistSet.insert id
+        let deps := (collectFVars {} ldecl.type).fvarSet
+        for d in deps.toList do
+          needed := needed.insert d
+    -- Partition preserving original telescope order (R2)
+    let mut allowFVars : Array Expr := #[]
+    let mut hoistedDataNames : Array Name := #[]
+    let mut otherFVars : Array Expr := #[]
+    for fv in fvars do
+      if hoistSet.contains fv.fvarId! then
+        allowFVars := allowFVars.push fv
+        if !allowSeed.contains fv.fvarId! then
+          let ldecl ← fv.fvarId!.getDecl
+          hoistedDataNames := hoistedDataNames.push ldecl.userName
       else
         otherFVars := otherFVars.push fv
     let mut acc : Option Expr := none
@@ -199,10 +226,10 @@ def generateWitnessType (claimType : Expr) (allowlist : List Name) :
           let lam ← mkLambdaFVars #[fv] body
           acc := some (← mkAppM ``Exists #[lam])
     match acc with
-    | none => return (none, allowNames, false)
+    | none => return .ok (none, allowNames, hoistedDataNames, false)
     | some body =>
       let full ← mkForallFVars allowFVars body
-      return (some full, allowNames, hasData)
+      return .ok (some full, allowNames, hoistedDataNames, hasData)
 
 def isEqnSuffix (s : String) : Bool :=
   s.startsWith "eq_" && s.length > 3 && (s.drop 3).all Char.isDigit
@@ -264,9 +291,16 @@ def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String
     | .error e =>
       return (#[s!"FAIL\t{originMod}\t{claimKey}{viaStr}\t{e}"], .fail)
     | .ok t => pure t
-  let (genTy?, usedAllow, hasGenericData) ← generateWitnessType claimTyInst allowlist
+  let (genTy?, usedAllow, hoistedData, hasGenericData) ←
+    match (← generateWitnessType claimTyInst allowlist) with
+    | .error e =>
+      return (#[s!"FAIL\t{originMod}\t{claimKey}{viaStr}\t{e}"], .fail)
+    | .ok res => pure res
   for a in usedAllow do
     logs := logs.push s!"INFO\tallowlist\t{claimKey}\t{a}"
+  if !hoistedData.isEmpty then
+    let hStr := ", ".intercalate (hoistedData.toList.map Name.toString)
+    logs := logs.push s!"INFO\thoisted\t{claimKey}\t{hStr}"
   match genTy? with
   | none =>
     match regRow? with
@@ -348,6 +382,7 @@ structure CliOpts where
   maxHeartbeats : Nat := 400000
   scanMode : Bool := false
   checkAllRows : Bool := false
+  checkKeys : List String := []
   mods : List String := []
 
 partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
@@ -365,6 +400,9 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
     parseArgs rest { o with maxHeartbeats := n.toNat?.getD 400000 }
   | "--scan" :: rest => parseArgs rest { o with scanMode := true }
   | "--check-all-rows" :: rest => parseArgs rest { o with checkAllRows := true }
+  | "--check-keys" :: s :: rest =>
+    let ks := (s.splitOn ",").filter (!·.isEmpty)
+    parseArgs rest { o with checkKeys := o.checkKeys ++ ks }
   | m :: rest => parseArgs rest { o with mods := o.mods ++ [m] }
 
 def main (args : List String) : IO UInt32 := do
@@ -460,7 +498,7 @@ def main (args : List String) : IO UInt32 := do
     -- 3. Check cited-instance rows (`claim@arg1,...`) and, when --check-all-rows is set,
     -- every plain registry row not yet checked in Loops 1-2 (resolves namespace != module, T2).
     for r in regRows do
-      let shouldCheck := !r.citedArgs.isEmpty || (opts.checkAllRows && !usedKeys.contains r.claimKey)
+      let shouldCheck := !r.citedArgs.isEmpty || ((opts.checkAllRows || opts.checkKeys.contains r.claimKey) && !usedKeys.contains r.claimKey)
       if !shouldCheck then continue
       checked := checked + 1
       usedKeys := usedKeys.insert r.claimKey
@@ -474,9 +512,10 @@ def main (args : List String) : IO UInt32 := do
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
       openCnt := o; baseCnt := b; genCnt := g; failed := f
     -- LOW: warn on unused registry rows
-    for r in regRows do
-      if !usedKeys.contains r.claimKey then
-        allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
+    if opts.checkKeys.isEmpty then
+      for r in regRows do
+        if !usedKeys.contains r.claimKey then
+          allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
     return (checked, openCnt, baseCnt, genCnt, failed, allLogs)
   let ((checked, openCnt, baseCnt, genCnt, failed, logs), _) ← (act.run' {} {}).toIO ctx { env }
   for l in logs do IO.println l
