@@ -341,6 +341,10 @@ IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D
 IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_keeps_choice	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true, Off+UserCtx+ICNTR=0, real PMUEvent run
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_choice_agreeOff_witness	joint	C17 G4 P2: stK true vs stK false, real runs
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.spePre_choice_agreeOff_witness	joint	C17 G4 P3: stK true vs stK false, real runs
+IsaWitness.ModelIface.Step.TpiChoiceOff.takePending_false_choice_agreeOff	IsaWitness.Release.Export.G4TpiWitness.takePending_false_choice_agreeOff_witness	joint	C17 G4 TPI: stK true vs stI (PSTATE.I flipped), real .ok false runs
 IsaWitness.Release.Export.LtbSealWitnessR2.backed	IsaWitness.Release.Export.D2049.CardP1Seal.backed_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.LtbSealWitnessR2.byteC_tables	IsaWitness.Release.Export.D2049.CardP1Seal.byteC_tables_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.LtbSealWitnessR2.cfgAt_low	IsaWitness.Release.Export.D2049.CardP1Seal.cfgAt_low_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
