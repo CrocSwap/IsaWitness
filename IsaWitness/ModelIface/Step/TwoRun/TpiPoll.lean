@@ -82,6 +82,20 @@ theorem pq_SCTLR_read__1 : PubQ (SCTLR_read__1 ()) :=
 theorem pq_IsHCRXEL2Enabled : PubQ (IsHCRXEL2Enabled ()) :=
   ⟨by unfold IsHCRXEL2Enabled; q_step, PollAuto.ArmFull.Functions.IsHCRXEL2Enabled ()⟩
 
+theorem pq_HaveVirtHostExt : PubQ (HaveVirtHostExt ()) :=
+  ⟨by unfold HaveVirtHostExt; q_step,
+    of_spe (SpeQuery.SpeAuto.ArmFull.Functions.HaveVirtHostExt ())⟩
+theorem pq_ELUsingAArch32 (el : BitVec 2) : PubQ (ELUsingAArch32 el) :=
+  ⟨by unfold ELUsingAArch32; q_step, of_spe (SpeQuery.SpeAuto.ArmFull.Functions.ELUsingAArch32 el)⟩
+theorem pq_HaveEL (el : BitVec 2) : PubQ (HaveEL el) :=
+  ⟨by unfold HaveEL; q_step, of_spe (SpeQuery.SpeAuto.ArmFull.Functions.HaveEL el)⟩
+
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- `IRQPending` reads `__GIC_Pending` and nothing else: a data leaf. -/
+theorem keep_IRQPending : Keep (IRQPending ()) := by
+  unfold IRQPending __GIC_InterruptPending
+  exact keep_bind (keep_bind (keep_readReg _) (fun _ => keep_pure _)) (fun _ => keep_pure _)
+
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem cpair_bind_rdpub {α γ δ : Type} {R : γ → δ → Prop} (r : RegisterRef Regs α)
     {f : α → SailM γ} {g : α → SailM δ} (h : ∀ a b, Agree V a b → r.get a = r.get b)
@@ -109,6 +123,11 @@ macro_rules
     | (refine cpair_bind_pq $hV pq_HaveFeatNMI (fun a => ?_))
     | (refine cpair_bind_pq $hV pq_SCTLR_read__1 (fun a => ?_))
     | (refine cpair_bind_pq $hV pq_IsHCRXEL2Enabled (fun a => ?_))
+    | (refine cpair_bind_pq $hV pq_HaveVirtHostExt (fun a => ?_))
+    | (refine cpair_bind_pq $hV (pq_ELUsingAArch32 _) (fun a => ?_))
+    | (refine cpair_bind_pq $hV (pq_HaveEL _) (fun a => ?_))
+    | (refine cpair_bind (R₁ := fun _ _ => True) (cpair_of_keep2 keep_IRQPending keep_IRQPending)
+        (fun a b _ => ?_))
     | (refine cpair_bind (cpair_readPstate $hel $hnrw) (fun a b h => ?_)
        obtain ⟨he, hn⟩ := h
        simp only [he, hn])
@@ -141,5 +160,14 @@ theorem virt_cpair (hV : ∀ l ∈ pollPubReads, l ∈ V) (hel : Loc.pstate .EL 
       (AArch64_PendingUnmaskedVirtualInterrupts m₂) := by
   unfold AArch64_PendingUnmaskedVirtualInterrupts
   cpair_walk hV hel hnrw
+/-- **Physical**: as `virt_cpair`, for `AArch64_PendingUnmaskedPhysicalInterrupts`. The pending
+sources (`__GIC_Pending` via `IRQPending`, the pure FIQ/SError sources) and the masks are data. -/
+theorem phys_cpair (hV : ∀ l ∈ pollPubReads, l ∈ V) (hel : Loc.pstate .EL ∈ V)
+    (hnrw : Loc.pstate .nRW ∈ V) (m₁ m₂ : BitVec 3) :
+    CPair V (fun _ _ => True) (AArch64_PendingUnmaskedPhysicalInterrupts m₁)
+      (AArch64_PendingUnmaskedPhysicalInterrupts m₂) := by
+  unfold AArch64_PendingUnmaskedPhysicalInterrupts
+  cpair_walk hV hel hnrw
+
 end IsaWitness.ModelIface.Step.TwoRun.TpiPoll
 end
