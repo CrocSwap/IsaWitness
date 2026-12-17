@@ -261,4 +261,12 @@ theorem start_stP (real : Type) [SailReal real] [SailReal.Laws real] :
 
 end S
 
+/-! ## D2049 joint witnesses (rwcheck C17) -/
+
+/-- `cfgAt_low`'s hypothesis holds (VA 0). -/
+theorem cfgAt_low_w : ∃ i : Nat, i < 16 := ⟨0, by decide⟩
+
+/-- `readByte`'s hypothesis holds (VA 0). -/
+theorem readByte_w : ∃ i : Nat, i < 16 := ⟨0, by decide⟩
+
 end IsaWitness.Release.Export.W1Seal

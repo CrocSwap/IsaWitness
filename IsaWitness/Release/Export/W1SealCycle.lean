@@ -9,6 +9,7 @@ public import IsaWitness.ModelIface.Step.Export.L6SyncEnd
 public import IsaWitness.ModelIface.Arch.Export.ReceiptTransport
 public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.Release.Export.SveV1Closed
+import Sail.AbstractRealRat
 /-!
 # IsaWitness.Release.Export.W1SealCycle
 
@@ -48,7 +49,8 @@ private theorem noUpdChecked : noUpdChk (cfgAt stP 0#64) (ifetchAcc stP) = true 
   decide +kernel
 
 /-- The fetch walk at `stP`'s PC performs no access-flag/dirty update. -/
-theorem noUpd {c : Translate.Cfg} {acc : AccessDescriptor} (hc : cfgAt stP stP.regs._PC = some c)
+private theorem noUpd {c : Translate.Cfg} {acc : AccessDescriptor}
+    (hc : cfgAt stP stP.regs._PC = some c)
     (ha : ifetchAcc stP = some acc) :
     ∀ alt ∈ (Translate.translate c (Translate.memOf stP) (Translate.accessOf acc true)
       stP.regs._PC).alts, alt.update = none := by
@@ -133,6 +135,16 @@ theorem svcCycle_stP (real : Type) [SailReal real] [SailReal.Laws real] :
   exact IsaWitness.Release.Export.SvcCycle.svcCycle (real := real)
     IsaWitness.Export.C2.cfgAtControlLocal IsaWitness.Export.S4.s4_fetchInstr H hcs hRS svcHost
     (by rw [svcWord FH]; exact Option.some_ne_none _) btype0 regime (noUpd hIn.cfg H.hacc)
+
+/-- `svcWord`'s hypothesis holds: `FetchHyp` at `stP` from the first cycle's `Start`
+(`start_stP` at `real := Rat`). -/
+theorem svcWord_w : ∃ (c : Translate.Cfg) (acc : AccessDescriptor),
+    IsaWitness.Std.SveV1.FetchHyp stP c acc := by
+  obtain ⟨c, acc, sF, B⟩ := start_stP Rat
+  have H := B.H
+  rw [seeReset_stP] at H
+  exact ⟨c, acc, ⟨H.ready, H.hacc, H.tr, H.noResidual, H.noStep, H.hnoReset, H.hnoIllegal,
+    H.syncCfg, H.nonSecure, H.hdataBacked⟩⟩
 end Cycle
 
 end IsaWitness.Release.Export.W1Seal

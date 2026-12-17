@@ -268,4 +268,16 @@ theorem maintained : OsMaintainedPremises stP := by
 
 end Regs
 
+/-! ## D2049 joint witnesses (rwcheck C17) for the hypothesis-bearing facts above -/
+
+/-- `backed`'s hypothesis holds (at PA 0). -/
+theorem backed_w : ∃ x : Nat, x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000) := ⟨0, .inl (by decide)⟩
+
+/-- `byteP_tables`'s hypothesis holds (at PA 0). -/
+theorem byteP_tables_w : ∃ x : Nat, x < 0x20000 := ⟨0, by decide⟩
+
+/-- `layout`'s hypothesis holds: every VA has a configuration (`total`), e.g. VA 0. -/
+theorem layout_w : ∃ (va : BitVec 64) (c : Cfg), cfgAt stP va = some c :=
+  ⟨0#64, Option.isSome_iff_exists.mp (total 0#64)⟩
+
 end IsaWitness.Release.Export.W1Seal
