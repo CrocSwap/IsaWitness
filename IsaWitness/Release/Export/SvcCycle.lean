@@ -27,6 +27,10 @@ the no-update hypothesis), the SVC program's entry (`hostProgramFrame`: `L6Host.
 with its receipt's frame, via `Leak.AtEL.cfgAt_receipt`), and the cycle end
 (`UserEndFrame.userEnd_agree`, `EndOfInstructionPost.memPreserved`).
 
+`BTYPE = 0` is slightly stronger than needed: a BTI exception (EC `0x0D`) at the SVC needs
+`BTYPE ≠ 0` and a guarded code page, so `BTYPE ≠ 0` on an unguarded page would still give the SVC.
+It costs generality, not soundness; a straight-line SVC (reached after a non-branch) has `BTYPE = 0`.
+
 The fetch hypothesis is needed: `fetchInstrOk` writes the walk's leaf update to memory, so a
 cycle that sets the code page's access flag changes the EL0 map.
 -/
