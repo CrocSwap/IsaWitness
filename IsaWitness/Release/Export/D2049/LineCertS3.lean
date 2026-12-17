@@ -861,9 +861,13 @@ theorem static1 : LineCert.WordStatic (IsaWitness.Release.Export.LtbWitness.card
 /-- `rebuild_of_next`'s line: two words (0, 1) from `stK true`; `Pre`: index 0 at `stK true`. -/
 abbrev pre2 : Nat → State → Prop := fun k s => k = 0 ∧ s = s0
 
-/-- Its site: word 0's LDP site at index 0, nothing asked above. -/
+/-- Word 1's fields: `LDP x9, x10, [x0, #8]`. -/
+abbrev x1F : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields := ⟨1#1, 1#7, 10#5, 0#5, 9#5⟩
+
+/-- Its sites: word 0's LDP site at index 0, word 1's (its pair `(1, 0)` at VA `8`) at index 1. -/
 abbrev site2 : Nat → State → Prop := fun k u =>
-  k = 0 → siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u
+  (k = 0 → siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0 u) ∧
+  (k = 1 → siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 1) x1F 1 0 u)
 
 section Closed5
 attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Memory_Security
@@ -990,12 +994,63 @@ private theorem next1 {real : Type} [SailReal real] [SailReal.Laws real] (t : St
   LineCert.nextWordFacts_of I0 hI0 _ _ site1 (fun _ _ h => h) 0 s0 t inv0.2 hav0 hc (pc1 t hc)
     static1 word1 hr hcode hdesc
 
+/-- **Word 1's 16-byte view after the LDP cycle** (VA `x0 + 8 = 8`, bytes `1, 0, …`): the read
+frame `frame0`, the descriptor and leaf facts carried by `cycle_taken`. -/
+private theorem view1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
+    LdpView (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x1F.Rn (seeReset t).regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x1F) 1 0 (seeReset t) := by
+  have hg := (LineCert.ldpStep I0 hI0 _ _ site1 cclF s4F pnsF
+    (IsaWitness.Release.Export.CanonDraws.canon_seeClean I0 hI0)
+    (IsaWitness.Release.Export.CanonDraws.canon_drawsSafe I0 hI0 real) 0 x0F 0 0 s0 t
+    (by decide +kernel) (by decide +kernel) (by decide) (by decide +kernel) (by decide)
+    (by decide) (by decide) (fun _ h => h) inv0.2 hc).2
+  have hva : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x1F.Rn (seeReset t).regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x1F = 0x8#64 := by
+    unfold IsaWitness.Forms.Impl.Forms.AddSubShift.rd64
+    rw [show (seeReset t).regs.gpr = t.regs.gpr from rfl, hg, LtbCt0Witness.regs_stK]
+    decide +kernel
+  obtain ⟨c, acc, sF, B⟩ := LineCert.start_of_ready I0 hI0 _ _ site1 0 s0 inv0.2
+  obtain ⟨sX, t1, c1, t2, c2⟩ := IsaWitness.Release.Export.SvebCycleTaken.cycle_taken B hav0R hc
+  have c2' : ∀ va, Translate.cfgAt (seeReset t) va = Translate.cfgAt sX va :=
+    fun va => (c2 va).trans (c1 va).symm
+  have fr := frame0 t hc
+  have key : ∀ i < 16, (0x8#64 : BitVec 64) + BitVec.ofNat 64 i = BitVec.ofNat 64 (0x8 + i) := by
+    decide
+  have hb : ∀ i < 16, LtbCt0Witness.secByte true (0x8 + i) =
+      (IsaWitness.Release.Export.SvebM1b.pair16 1 0).extractLsb' (8 * i) 8 := by decide +kernel
+  have sep0 : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s0) := by
+    rw [seeReset_s0]; exact LtbCt0Witness.readDescDisjoint_stK true
+  rw [hva]
+  refine ⟨IsaWitness.Release.Export.SvebViewKeep.readDesc_of_taken t2 c2'
+      (IsaWitness.Release.Export.SvebViewKeep.readDesc_of_taken t1 c1 sep0),
+    fun i hi => ?_, fun i hi => ?_, by decide⟩
+  · rw [key i hi, el0_seeReset, fr _ (lo55 _ (by omega)), seeReset_s0,
+      LtbCt0Witness.readByte_stK true _ (by omega), hb i hi]
+  · rw [key i hi]
+    have hn : IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset s0)
+        (BitVec.ofNat 64 (0x8 + i)) := by
+      rw [seeReset_s0]; exact LtbCt0Witness.normalLeaf_stK true _ (by omega)
+    exact IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken t2 c2'
+      (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken t1 c1 hn)
+
+/-- **Word 1's LDP site at the next cycle's start** (`siteLdp_of_view` at `view1`). -/
+private theorem site1At {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t)
+    {c : Translate.Cfg} {acc : AccessDescriptor} {sF : State}
+    (B : Start real IsaWitness.Release.Export.L6Retry.fullInventory t c acc
+      (IsaWitness.Release.Export.LtbWitness.cardWord 1) sF)
+    (hbt : (seeReset t).regs.PSTATE.BTYPE = 0#2) :
+    siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 1) x1F 1 0 (seeReset t) :=
+  LineCert.siteLdp_of_view (inv := IsaWitness.Release.Export.L6Retry.fullInventory)
+    cclF s4F x1F 1 0 _ B.H hbt (view1 t hc)
+
 private theorem ready2 {real : Type} [SailReal real] [SailReal.Laws real] :
     Ready I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
       IsaWitness.Release.Export.LtbWitness.cardWord site2 0 (seeReset s0) :=
   LineCert.readyInit I0 hI0 _ _ _ s0 chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0
     (fun h => absurd h (by rw [ls64_s0]; decide)) (fun _ _ h => h) word0 next0
-    (fun _ _ _ _ _ => sl0) btype_s0 btn_s0
+    (fun _ _ _ _ => ⟨fun _ => sl0, fun h => absurd h (by decide)⟩) btype_s0 btn_s0
 
 end Closed5
 
@@ -1034,7 +1089,8 @@ theorem w_nextWordFacts_of : ∀ {real : Type} [SailReal real] [SailReal.Laws re
         hav0, hc, pc1 t hc, static1, cb 4, cb 5, cb 6, cb 7, word1, hr, hcode, hdesc⟩⟩
 
 /-- **D2189 joint witness of `LineCert.rebuild_of_next`**: the two-word line `[LDP, LDP]` at
-`stK true`, the next word's facts after the first cycle from `next1`. -/
+`stK true`; after the first cycle, the next word's facts from `next1` and its real LDP site
+(`site1At`, the view of `(1, 0)` at VA `8`). -/
 theorem w_rebuild_of_next : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
     ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
       (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
@@ -1066,7 +1122,8 @@ theorem w_rebuild_of_next : ∀ {real : Type} [SailReal real] [SailReal.Laws rea
                        decide +kernel,
         fun k s t _ ⟨hk0, hs⟩ hct => by
           subst hk0 hs; exact ⟨cb 4, cb 5, cb 6, cb 7, word1, next1 t hct⟩,
-        fun k _ _ _ _ _ hk _ _ _ _ h0 => absurd h0 (by omega),
+        fun k s t _ _ _ _ ⟨hk0, hs⟩ hct B hbt => by
+          subst hk0 hs; exact ⟨fun h => absurd h (by decide), fun _ => site1At t hct B hbt⟩,
         0, s0, t, by decide, ⟨rfl, rfl⟩, hc⟩⟩
 
 end Closed6
