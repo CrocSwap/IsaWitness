@@ -30,9 +30,9 @@ theorem Auto.ArmFull.Functions.AArch32_IncrementCycleCounter (u : Unit) :
   refine cycClosed.bind _ _ ?_ (fun w6 => ?_)
   · cyc_step
   · cases w6
-    · rw [if_neg Bool.false_ne_true]
+    · rw [ite_eq_right Bool.false_ne_true]
       exact cycClosed.pure ()
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       refine cycClosed.bind _ _ ?_ (fun w7 => ?_)
       · cyc_step
       · refine cycClosed.bind _ _ ?_ (fun _ => ?_)

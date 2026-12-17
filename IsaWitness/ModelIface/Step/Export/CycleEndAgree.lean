@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Slice3
+public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Guarded
 /-!
 # `ModelIface.Step.Export.CycleEndAgree`: `__CycleEnd` agreement (D2278(3))
 
@@ -10,6 +10,8 @@ The claim and its parts so far (pieces 1 and 2), with more to follow:
   from it (`obsStatement_of_statement`).
 * `cycReads` holds no general-purpose, SIMD/SVE or `FFR` register, no `_PC` and not `NZCV`.
 * `SPECycle ()` is a function of six locations (`speCycle_requires`).
+* `CheckForPMUOverflow ()` agrees over `cycReads` under `PmeOff`: its halt test answers `false`
+  (`checkForPMUOverflow_guarded`).
 * The callees of `__CycleEnd` other than `Halt` and the four guarded functions
   (`CheckForPMUOverflow`, `AArch64_PMUCycle`, `AArch32_PMUCycle`, `__CycleEnd`) are proved in
   `CycleEnd.Slice1`-`3`.
@@ -51,5 +53,10 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-- `SPECycle ()` (the SPE sample counters and the `PMBIRQ` line) is a function of `speCycReads`. -/
 theorem speCycle_requires : ActionRequires speCycReads (SPECycle ()) :=
   IsaWitness.Std.Debug.CycleEnd.speCycle_requires
+
+/-- `CheckForPMUOverflow ()` agrees over `cycReads` under `PmeOff`. -/
+theorem checkForPMUOverflow_guarded :
+    GuardedRequires PmeOff cycReads (CheckForPMUOverflow ()) :=
+  IsaWitness.Std.Debug.CycleEnd.checkForPMUOverflow_g
 
 end IsaWitness.ModelIface.Step.CycleEndAgree
