@@ -93,8 +93,19 @@ structure ObsKeep (s t : State) : Prop where
   brbe : CT0RetCard.BrbeOffR s.regs → CT0RetCard.BrbeOffR t.regs
 
 
-/-- The control reads the G4 frames agree on: the canonical `ChoiceAgreeOff.ctlReads`. -/
-abbrev ctlReads : List Loc := IsaWitness.ModelIface.Step.ChoiceAgreeOff.ctlReads
+/-- The control reads the G4 frames need the two runs to agree on: the interrupt poll's
+draw-steering reads (`PollPub.pollPubReads`, which contain the SPE query's `speReads`) and
+`PSTATE.EL`/`nRW`. All are in `cyclePubP` (`ctlReads_sub_cyclePubP`) and in G4's
+`ChoiceAgreeOff.ctlReads` (`ctlReads_sub_canonical`), whose other entries (`__GIC_Pending`,
+MDCCSR_EL0, the PMU and BRBE controls) these frames do not need. -/
+def ctlReads : List Loc := PollPub.pollPubReads ++ [.pstate .EL, .pstate .nRW]
+
+theorem ctlReads_sub_cyclePubP : ∀ l ∈ ctlReads, l ∈ IsaWitness.Release.TwoRun.cyclePubP := by
+  decide
+
+theorem ctlReads_sub_canonical :
+    ∀ l ∈ ctlReads, l ∈ IsaWitness.ModelIface.Step.ChoiceAgreeOff.ctlReads := by
+  decide
 
 /-! The G4 choice frames (`TpiChoiceOff`, `ChoiceAgreeOff`), at `ctlReads`. -/
 
@@ -106,7 +117,7 @@ private theorem tpi_choice [IsaWitness.ModelIface.ModelFacts.ForArch] {S : SLab}
     TpiChoicePair S req := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   intro s s' t t' h ht ht'
-  have hV : ∀ l ∈ PollPub.pollPubReads, l ∈ ctlReads := by decide
+  have hV : ∀ l ∈ PollPub.pollPubReads, l ∈ ctlReads := fun _ hl => List.mem_append_left _ hl
   obtain ⟨hcs, hocc⟩ := IsaWitness.ModelIface.Step.TpiChoiceOff.takePending_false_choice_agreeOff
     req hV (by decide) (by decide) (huser s h.2.1) (huser s' h.2.2) (hagree s s' h) h.1.choice
     h.1.occ ht ht'
