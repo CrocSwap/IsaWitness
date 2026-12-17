@@ -497,6 +497,46 @@ theorem fpKeep_endCore (s : State) : FpKeep endFp s { s with regs := endCoreFn s
   fpKeep_of_frames endCore_frames (by decide) s
 
 
+/-! ## `CycleEpilogueReady` -/
+
+/-- The locations `CycleEpilogueReady` reads. -/
+@[expose] def epilogueLocs : List Loc :=
+  [.bBool .SPESampleInFlight, .field .ShouldAdvanceSS, .field .FeatureImpl, .bBitVec_64 .SCR_EL3,
+    .pstate .EL, .bBitVec_64 .MDSCR_EL1]
+
+theorem FpKeep.epilogueReady {fp : List Loc} {s t : State} (h : FpKeep fp s t)
+    (hd : Disj fp epilogueLocs :=
+      by set_option maxRecDepth 30000 in decide)
+    (he : StepInt.CycleEpilogueReady s) : StepInt.CycleEpilogueReady t := by
+  have hF := h.featureAt (hd.sub (by simp [epilogueLocs]))
+  have hEL : t.regs.PSTATE.EL = s.regs.PSTATE.EL := h.pstate .EL (hd.sub (by simp [epilogueLocs]))
+  have hSCR : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get s.regs :=
+    (IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64
+      (h.agree (ls := [.bBitVec_64 .SCR_EL3]) (hd.sub (by simp [epilogueLocs]))) (by simp)).symm
+  have hMD : Register.MDSCR_EL1.get t.regs = Register.MDSCR_EL1.get s.regs :=
+    (IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64
+      (h.agree (ls := [.bBitVec_64 .MDSCR_EL1]) (hd.sub (by simp [epilogueLocs]))) (by simp)).symm
+  have hSP : Register.SPESampleInFlight.get t.regs = Register.SPESampleInFlight.get s.regs := by
+    have e := congrArg (fun q : Regs => q.bank_Bool .SPESampleInFlight)
+      (h.out (.bBool .SPESampleInFlight) ((hd.sub (by simp [epilogueLocs])) _
+        (List.mem_singleton_self _)))
+    simpa [Loc.copy] using e.symm
+  have hSS : t.regs.ShouldAdvanceSS = s.regs.ShouldAdvanceSS := by
+    have e := congrArg (fun q : Regs => q.ShouldAdvanceSS)
+      (h.out (.field .ShouldAdvanceSS) ((hd.sub (by simp [epilogueLocs])) _
+        (List.mem_singleton_self _)))
+    simpa [Loc.copy] using e.symm
+  obtain ⟨h1, h2⟩ := (cycleEpilogueReady_iff s).1 he
+  refine (cycleEpilogueReady_iff t).2 ⟨hSP ▸ h1, fun hs => ?_⟩
+  obtain ⟨r1, r2, r3, r4, r5, r6, r7⟩ := (cycleEndRouting_iff s).1 (h2 (hSS ▸ hs))
+  refine (cycleEndRouting_iff t).2 ⟨(hF _).trans r1, ?_, hSCR ▸ r3, ?_, (hF _).trans r5, fun he2 => ?_, hMD ▸ r7⟩
+  · simp only [Regime.haveEL, hF] at r2 ⊢; exact r2
+  · simp only [Regime.noAArch32Above, hF] at r4 ⊢; exact r4
+  · have := r6 (hEL ▸ he2)
+    simp only [SimdAccess.el2At, SimdAccess.hasEL2, SimdAccess.hasEL3, SimdAccess.nonSecure,
+      SimdAccess.secureEL2, SimdAccess.secureEL2Allowed, hF, hSCR] at this ⊢
+    exact this
+
 /-! ## The census at the two concrete footprints (the `decide` needs a deep recursion) -/
 
 theorem bookFp_cfgLocs : Disj bookFp cfgLocs := by decide
