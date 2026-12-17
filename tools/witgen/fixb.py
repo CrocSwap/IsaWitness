@@ -134,8 +134,8 @@ def apply(files, S, A):
     va = re.search(r"^theorem readByte\b", files.get(S + "Start", ""), re.M) is not None
     for name, where, mode, nonempty in KINDS:
         if va:
-            where = {"readByte": "Start", "backed": "Sys"}.get(name, where)
-            if name in ("readByte", "normalLeaf"):
+            where = {"readByte": "Start", "backed": "Sys", "cfgAt_low": "Start"}.get(name, where)
+            if name in ("readByte", "normalLeaf", "cfgAt_low"):
                 nonempty = "⟨⟨wit0, by decide⟩⟩"
         mod = owner[where]
         t = files.get(mod)

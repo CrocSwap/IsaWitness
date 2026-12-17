@@ -342,6 +342,14 @@ private theorem readByte (a : Nat)
       b_data (a - 0xffffe3a54148) (by omega)]
     exact ⟨rfl, fetchRange _ 32 dataF (a - 0xffffe3a54148) (by omega)⟩
 
+/-- Every lower-half VA has VA 0's configuration (W2b's `cfgAt_sameVARange`). -/
+private theorem cfgAt_low (a : Nat) (hi : a < 0x80000000000000) :
+    cfgAt stS (BitVec.ofNat 64 a) = cfgAt stS 0#64 := by
+  have h55 : (BitVec.ofNat 64 a).getLsbD 55 = false := by
+    simp only [BitVec.getLsbD_ofNat]
+    simp [Nat.testBit_lt_two_pow (show a < 2 ^ 55 by omega)]
+  exact IsaWitness.Std.UserView.cfgAt_sameVARange stS _ 0#64 (by rw [h55]; decide)
+
 /-- **D-NORMALLEAF on the data window.** -/
 private theorem normalLeaf (a : Nat) (hi : 0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168) :
     IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 a) := by
@@ -371,6 +379,15 @@ theorem readByte_F
 theorem readByte_F_nonempty : Nonempty
     {q : Nat // (0xffffe3bca048 ≤ q ∧ q < 0xffffe3bca050) ∨ (0xffffe3a54148 ≤ q ∧ q <
         0xffffe3a54168)} :=
+  ⟨⟨wit0, by decide⟩⟩
+
+/-- Closed form of `cfgAt_low` (C17, hypothesis-free); its precondition is inhabited:
+`cfgAt_low_F_nonempty`. -/
+theorem cfgAt_low_F (p : {q : Nat // q < 0x80000000000000}) :
+    cfgAt stS (BitVec.ofNat 64 p.1) = cfgAt stS 0#64 :=
+  @cfgAt_low p.1 p.2
+
+theorem cfgAt_low_F_nonempty : Nonempty {q : Nat // q < 0x80000000000000} :=
   ⟨⟨wit0, by decide⟩⟩
 
 /-- Closed form of `normalLeaf` (C17, hypothesis-free); its precondition is inhabited:

@@ -121,6 +121,8 @@ def render_store(src, spec):
     body = body.replace("0xf900a008#32", "%#010x#32" % word).replace("va140", "vaOff")
     va = off + base_of(spec)
     body = body.replace("`str x8, [x0, #0x140]`", "`%s`" % asm).replace("0x140", "%#x" % va)
+    if spec.get("va"):   # real-VA state: memory `b`, the real PC (gen_vstate)
+        body = c6code(va_pc(body.replace(name + ".byteC", name + ".b"), spec))
     fields = ("\n/-- The fields of `%#010x`. -/\n"
               "def fieldsW : Forms.LoadStore.StrImmU.Fields :=\n"
               "  { v := 1#1, imm12 := %d#12, Rn := %d#5, Rt := %d#5 }\n"
@@ -140,8 +142,8 @@ def render_store(src, spec):
             "B0": "%#04x" % (word & 0xff), "B1": "%#04x" % ((word >> 8) & 0xff),
             "B2": "%#04x" % ((word >> 16) & 0xff), "B3": "%#04x" % (word >> 24),
             "KS": "[4525, 4526, 4527]", "DSZ": 64, "RN": rn, "RT": rt, "OFF": "%#x" % off,
-            "PC": "0x48", "ASM": asm, "VA": "%#x" % (off + base_of(spec))}
-    assert spec.get("mutant") or off + base_of(spec) == spec["dlo"], (
+            "PC": "%#x" % pc_of(spec), "ASM": asm, "VA": "%#x" % (off + base_of(spec))}
+    assert spec.get("mutant") or off + base_of(spec) == slot_of(spec), (
         "VA is not the data slot", spec["name"])
     return arm, out, emit
 
