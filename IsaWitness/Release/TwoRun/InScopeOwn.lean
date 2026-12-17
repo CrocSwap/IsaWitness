@@ -4,18 +4,18 @@ public import IsaWitness.ModelIface.Step.UserView.El0ReleaseQueries
 public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
 
 /-!
-# `ModelIface.Step.TwoRun.InScopeOwn`: an EL2&0 translation's `InScope` at a new state
+# `Release.TwoRun.InScopeOwn`: an EL2&0 translation's `InScope` at a new state
 
 `InScope s va acc c` moves to `t` when `t` has `s`'s configuration at `va`, the same `SCTLR_EL2`
-and the same memory, and `t` is itself ready at non-secure EL0 (`security0`) with debug and profiling off
-(`CycleExecReady`, `Debug.Off`, no RME): the register queries of `InScope` (stage-1 enable,
-security state, debug routing and halting) are answered at `t` from `t`'s own facts.
+and the same memory, and `t` is itself ready at non-secure EL0 (`security0`) with debug and
+profiling off (`CycleExecReady`, `Debug.Off`, no RME): the register queries of `InScope`
+(stage-1 enable, security state, debug routing and halting) are answered at `t` from `t`'s own facts.
 -/
 
 @[expose] public section
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
 open IsaWitness.Std.UserView
-namespace IsaWitness.ModelIface.Step.TwoRun.InScopeOwn
+namespace IsaWitness.Release.TwoRun.InScopeOwn
 set_option autoImplicit false
 
 variable [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
@@ -47,4 +47,4 @@ theorem inScope_of_own {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {
     rw [hm]
     exact hI.descMem a ha i hi
 
-end IsaWitness.ModelIface.Step.TwoRun.InScopeOwn
+end IsaWitness.Release.TwoRun.InScopeOwn

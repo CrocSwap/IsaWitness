@@ -7,7 +7,7 @@ public import IsaWitness.Release.Export.S3RebuildCfg
 public import IsaWitness.Release.Export.S3RebuildMem
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Strip
-public import IsaWitness.ModelIface.Step.TwoRun.InScopeOwn
+public import IsaWitness.Release.TwoRun.InScopeOwn
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
 public import IsaWitness.ModelIface.Step.Export.DebugOffRegs
 
@@ -82,11 +82,11 @@ theorem ldpScope_of_agree {pubMem : Nat → Prop} {va : BitVec 64} {s t : State}
     have hreg : ∀ x c', cfgAt s x = some c' → c'.regime = .Regime_EL20 := fun x c' h =>
       IsaWitness.ModelIface.Step.Export.GprsScope.regime_of_cfgAt h hL.el20
     refine pairAligned_transfer hm (fun x acc c' hI => ?_) (fun m x acc c' hI => ?_) hp
-    · exact IsaWitness.ModelIface.Step.TwoRun.InScopeOwn.inScope_of_own hI (hv.cfg x)
+    · exact IsaWitness.Release.TwoRun.InScopeOwn.inScope_of_own hI (hv.cfg x)
         (hreg x c' hI.cfg) hsc hm ⟨hst, hns⟩ hst.off hrme hsec
     · have hcs : cfgAt s x = some c' := by
         rw [← cfgAt_with_mem s m]; exact hI.cfg
-      exact IsaWitness.ModelIface.Step.TwoRun.InScopeOwn.inScope_of_own
+      exact IsaWitness.Release.TwoRun.InScopeOwn.inScope_of_own
         (t := { t with mem := m }) hI
         (by rw [cfgAt_with_mem, hv.cfg, cfgAt_with_mem s m])
         (hreg x c' hcs) hsc rfl

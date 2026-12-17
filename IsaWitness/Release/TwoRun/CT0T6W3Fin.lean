@@ -78,8 +78,8 @@ theorem hupX {real : Type} [SailReal real] [SailReal.Laws real] (s t : State) (h
     exact next_agree B hav0RK hc
   have hic : featureAt (seeReset t).regs .FEAT_PMUv3_ICNTR = false := by
     rw [← IsaWitness.Std.Cycle.InstrFrame.featureAt_of_agree hag
-      (by simp [rebuildLocs, rLocs, IsaWitness.Std.Cycle.InstrFrame.cfgLocs]), LtbCt0Witness.seeReset_stK,
-      LtbCt0Witness.regs_stK]
+      (by simp [rebuildLocs, rLocs, IsaWitness.Std.Cycle.InstrFrame.cfgLocs]),
+      LtbCt0Witness.seeReset_stK, LtbCt0Witness.regs_stK]
     decide +kernel
   exact ⟨⟨H.ready.cfg.debugOff, ⟨H.ready.el0, H.ready.aarch64, H.ready.noAArch32Above,
     H.ready.securityEncoding, H.ready.aa64el0, H.ready.census.pmuCounters⟩, hic, H.nonSecure⟩,
