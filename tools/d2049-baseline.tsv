@@ -10,13 +10,9 @@ IsaWitness.Release.TwoRun.ret_decodeExecute_spair_offSR	IsaWitness.Release.Expor
 IsaWitness.Release.TwoRun.sret_decode_pair_off	IsaWitness.Release.Export.TwoRunRetOff	known-vacuous
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	known-vacuous
 # --- Priority 1: phasec card-interface.tsv (307 rows; first debt to clear) ---
-IsaWitness.Release.Export.AbiBytes.read64_bytes	IsaWitness.Release.Export.AbiBytes	legacy
-IsaWitness.Release.Export.AbiBytes.readLE_spec	IsaWitness.Release.Export.AbiBytes	legacy
 IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.CallRule	legacy
 IsaWitness.Release.Export.CallRule.callEnd_iff_callStop	IsaWitness.Release.Export.CallRule	legacy
 IsaWitness.Release.Export.CallRule.callRule	IsaWitness.Release.Export.CallRule	legacy
-IsaWitness.Release.Export.CanonDraws.canon_drawsSafe	IsaWitness.Release.Export.CanonDraws	legacy
-IsaWitness.Release.Export.CanonDraws.canon_seeClean	IsaWitness.Release.Export.CanonDraws	legacy
 IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.CardCycle	legacy
@@ -42,23 +38,12 @@ IsaWitness.Release.Export.CardW11.userCycle_w11	IsaWitness.Release.Export.CardW1
 IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy
 IsaWitness.Release.Export.EntryReadsView.psr_dit_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy
 IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.EntryReadsView	legacy
-IsaWitness.Release.Export.EntryReadsView.views_seeReset	IsaWitness.Release.Export.EntryReadsView	legacy
-IsaWitness.Release.Export.LtbCt0Witness.byteK_agree	IsaWitness.Release.Export.LtbCt0Witness	legacy
-IsaWitness.Release.Export.LtbCt0Witness.limbPAs	IsaWitness.Release.Export.LtbCt0Scope	legacy
-IsaWitness.Release.Export.LtbCt0Witness.mem_stK_agree	IsaWitness.Release.Export.LtbCt0Witness	legacy
-IsaWitness.Release.Export.LtbCt0Witness.mem_stK_low	IsaWitness.Release.Export.LtbCt0Scope	legacy
-IsaWitness.Release.Export.LtbCt0Witness.readByte_stK	IsaWitness.Release.Export.LtbCt0Scope	legacy
-IsaWitness.Release.Export.LtbCt0Witness.readPA_stK	IsaWitness.Release.Export.LtbCt0Scope	legacy
 IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_chain	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_twice	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.ls64Dep	IsaWitness.Release.Export.S3RebuildCfg	legacy
 IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.mte4PAuth2	IsaWitness.Release.Export.S3RebuildCfg	legacy
 IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull_twice	IsaWitness.Release.Export.S3RebuildMem	legacy
-IsaWitness.Release.Export.SeeResetView.codeAtPC_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
-IsaWitness.Release.Export.SeeResetView.el0FetchPA?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
-IsaWitness.Release.Export.SeeResetView.el0ReadByte?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
-IsaWitness.Release.Export.UserMidThisInstr.userMid_thisInstr	IsaWitness.Release.Export.UserMidThisInstr	legacy
 IsaWitness.Std.Translate.okResult._sparseCasesOn_1.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
 IsaWitness.Std.Translate.okResult._sparseCasesOn_2.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
 IsaWitness.Std.Translate.okResult._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
