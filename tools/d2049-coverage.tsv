@@ -1,0 +1,6 @@
+IsaWitness.Release.Export.LineCert.armLdpPost	IsaWitness.Release.Export.D2049.SynLdpPostW.w_armLdpPost	joint	pipeline coverage: LdpPost Rn /= 31 (x0) branch at generated state SynLdpPost (D2286 Ph1.4, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.ldpPostStep	IsaWitness.Release.Export.D2049.SynLdpPostW.w_ldpPostStep	joint	pipeline coverage: LdpPost Rn /= 31 (x0) branch at generated state SynLdpPost (D2286 Ph1.4, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.siteLdpPost_of_view	IsaWitness.Release.Export.D2049.SynLdpPostW.w_siteLdpPost_of_view	joint	pipeline coverage: LdpPost Rn /= 31 (x0) branch at generated state SynLdpPost (D2286 Ph1.4, D2157)	synthesized
+IsaWitness.Release.Export.ReadReadyViewTc.ldp_readReadyT	IsaWitness.Release.Export.D2049.SynLdpPostW.w_ldp_readReadyT	joint	pipeline coverage: LdpPost Rn /= 31 (x0) branch at generated state SynLdpPost (D2286 Ph1.4, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.armStpPre	IsaWitness.Release.Export.D2049.SynStpPreXW.w_armStpPre	joint	pipeline coverage: StpPre Rn /= 31 (x1) branch at generated state SynStpPreX (D2286 Ph1.4, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.stpPreStep	IsaWitness.Release.Export.D2049.SynStpPreXW.w_stpPreStep	joint	pipeline coverage: StpPre Rn /= 31 (x1) branch at generated state SynStpPreX (D2286 Ph1.4, D2157)	synthesized

@@ -342,6 +342,35 @@ IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D
 IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.LineCert.ready_pair	IsaWitness.Release.Export.D2049.PairW.w_ready_pair	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0	synthesized
+IsaWitness.Release.Export.LineCert.hprog_of_line	IsaWitness.Release.Export.D2049.PairW.w_hprog_of_line	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0	synthesized
+IsaWitness.Release.Export.LineCert.hup_of_line	IsaWitness.Release.Export.D2049.PairW.w_hup_of_line	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0	synthesized
+IsaWitness.Release.Export.LineCert.armLoadU	IsaWitness.Release.Export.D2049.SynLdr1W.w_armLoadU	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.loadUStep	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadUStep	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.armStoreU	IsaWitness.Release.Export.D2049.SynStr1W.w_armStoreU	joint	pipeline LineCert.LdstU at generated state SynStr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.storeUStep	IsaWitness.Release.Export.D2049.SynStr1W.w_storeUStep	joint	pipeline LineCert.LdstU at generated state SynStr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.armLoadUB	IsaWitness.Release.Export.D2049.SynLdrSpW.w_armLoadUB	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.loadUStepB	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadUStepB	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.armStoreUB	IsaWitness.Release.Export.D2049.SynStrSpW.w_armStoreUB	joint	pipeline LineCert.LdstUB at generated state SynStrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.storeUStepB	IsaWitness.Release.Export.D2049.SynStrSpW.w_storeUStepB	joint	pipeline LineCert.LdstUB at generated state SynStrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.loadBinds_of_view	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.loadBindsB_of_view	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.loadBinds_of_view_w	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_w	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
+IsaWitness.Release.Export.LineCert.loadBindsB_of_view_w	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_w	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.ReadReadyViewTc.ldr_readReadyT	IsaWitness.Release.Export.D2049.SynLdrSpW.w_ldr_readReadyT	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.ReadReadyViewTc.accScope_accGPR0T	IsaWitness.Release.Export.D2049.SynLdrSpW.w_accScope_accGPR0T	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
+IsaWitness.Release.Export.LineCert.armLdpB	IsaWitness.Release.Export.D2049.SynLdpSpW.w_armLdpB	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.ldpStepB	IsaWitness.Release.Export.D2049.SynLdpSpW.w_ldpStepB	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.siteLdpB_of_view	IsaWitness.Release.Export.D2049.SynLdpSpW.w_siteLdpB_of_view	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.armStpPre	IsaWitness.Release.Export.D2049.SynStpPreW.w_armStpPre	joint	pipeline LineCert.LdpStp at generated state SynStpPre (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.stpPreStep	IsaWitness.Release.Export.D2049.SynStpPreW.w_stpPreStep	joint	pipeline LineCert.LdpStp at generated state SynStpPre (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.armStpOff	IsaWitness.Release.Export.D2049.SynStpOffW.w_armStpOff	joint	pipeline LineCert.LdpStp at generated state SynStpOff (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.stpOffStep	IsaWitness.Release.Export.D2049.SynStpOffW.w_stpOffStep	joint	pipeline LineCert.LdpStp at generated state SynStpOff (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.armLdpPost	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_armLdpPost	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.ldpPostStep	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_ldpPostStep	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.siteLdpPost_of_view	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_siteLdpPost_of_view	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.ReadReadyViewTc.ldp_readReadyT	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_ldp_readReadyT	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
+IsaWitness.Release.Export.LineCert.nextWordFacts_at	IsaWitness.Release.Export.D2049.NextAtW.w_nextWordFacts_at	joint	pipeline LineCert.NextAt nextWordFacts_at at LineCertS3's registered instance (concurrency Ph3 C)	synthesized
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_keeps_choice	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true, Off+UserCtx+ICNTR=0, real PMUEvent run
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_choice_agreeOff_witness	joint	C17 G4 P2: stK true vs stK false, real runs
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.spePre_choice_agreeOff_witness	joint	C17 G4 P3: stK true vs stK false, real runs
@@ -496,6 +525,5 @@ IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.D2049.SvebKit26.w_regArm	joint	C17 sve-b batch 26 D2189 P1 (W11 ADD register arm)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_irq	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_interrupt_hcr	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
-IsaWitness.Release.Export.LineCert.nextWordFacts_at	IsaWitness.Release.Export.D2049.NextAtW.w_nextWordFacts_at	joint	pipeline LineCert.NextAt nextWordFacts_at at LineCertS3's registered instance (concurrency Ph3 C)	synthesized
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_obsKeep	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_obsKeep_witness	joint	C17 irqwitness: s = stK true, t = tB (InGuardedPage flipped, tB_ne), LDP card word, wordCore wW
 IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_fetchObs	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_fetchObs_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80 (fetchInstrRegs + walk AF update), wordCore wW

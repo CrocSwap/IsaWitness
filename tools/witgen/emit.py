@@ -19,7 +19,8 @@ FAMS = [("load", ["armLoadU", "loadUStep"], "siteLoadU loadBinds"),
         ("ldpB", ["armLdpB", "ldpStepB", "siteLdpB_of_view"], ""),
         ("stpPre", ["armStpPre", "stpPreStep"], ""), ("stpOff", ["armStpOff", "stpOffStep"], ""),
         ("rrT", ["ReadReadyViewTc.ldr_readReadyT", "ReadReadyViewTc.accScope_accGPR0T"], ""),
-        ("nextAt", ["nextWordFacts_at"], "")]
+        ("nextAt", ["nextWordFacts_at"], ""),
+        ("pairW", ["ready_pair", "hprog_of_line", "hup_of_line"], "")]
 P_IMPORTS = ("public import IsaWitness.Release.Export.LineCert.LdpStp\n"
              "public import IsaWitness.Release.Export.ReadReadyViewTc\n"
              "public import IsaWitness.Release.Export.D2049.RatCarrier")
