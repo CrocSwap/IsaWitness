@@ -41,7 +41,7 @@ theorem pbytes2_64 : IsaWitness.Forms.Impl.LdstKit.pbytes2 64 = 16 := by decide
 theorem sdv (r : Regs) (Rt : BitVec 5) (hRt : Rt.toNat < 31) :
     IsaWitness.Forms.Impl.LdstKit.storeData 64 Rt r = r.gpr[Rt.toNat]'hRt := by
   have h31 : Rt.toNat ≠ 31 := by omega
-  simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, h31, hRt]
+  simp [IsaWitness.Forms.Impl.LdstKit.storeData, h31, hRt]
 
 /-- Byte `j` of an `STP` pair datum. -/
 theorem stp_byte (d1 d2 : BitVec 64) (j : Nat) (hj : j < 16) :

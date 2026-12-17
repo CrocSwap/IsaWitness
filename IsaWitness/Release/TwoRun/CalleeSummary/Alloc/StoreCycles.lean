@@ -89,7 +89,7 @@ theorem hM1 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · intro j hj
     have hv := e.g1_19
     rw [← hInv.gpr] at hv
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [hv]
     rfl
 
@@ -110,7 +110,7 @@ theorem hM14 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · intro j hj
     have hv := e.g14_11
     rw [← hInv.gpr] at hv
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [hv]
     rfl
 
@@ -129,7 +129,7 @@ theorem hM19 (e : Ent) (hok : e.Ok) (s0 s t : State)
     show s.regs.gpr[0] + 0#64 = _
     rw [hInv.gpr, e.g19_0, BitVec.add_zero]
   · intro j hj
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [db] at hj
     obtain h | h | h | h | h | h | h | h :
         j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 := by omega
@@ -152,7 +152,7 @@ theorem hM20 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · intro j hj
     have hv := e.g20_8
     rw [← hInv.gpr] at hv
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [hv]
     rfl
 
@@ -173,10 +173,13 @@ theorem hM22 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · intro j hj
     have hv := e.g22_8
     rw [← hInv.gpr] at hv
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [hv]
     unfold Push.Ent.le
     congr 1
+    apply BitVec.eq_of_toNat_eq
+    rw [KitLoad.castWidth_toNat (by decide)]
+    apply congrArg BitVec.toNat
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     have h64 : i < 64 := by omega
@@ -199,10 +202,13 @@ theorem hM23 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · intro j hj
     have hv := e.g23_19
     rw [← hInv.gpr] at hv
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData, Sail.BitVec.castWidth, db]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
     rw [hv]
     unfold Push.Ent.le
     congr 1
+    apply BitVec.eq_of_toNat_eq
+    rw [KitLoad.castWidth_toNat (by decide)]
+    apply congrArg BitVec.toNat
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     have h32 : i < 32 := by omega

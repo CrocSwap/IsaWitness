@@ -22,7 +22,8 @@ theorem enc_9 : IsaWitness.Forms.Impl.Forms.LogicalImm.And.data.encode x9 = word
 theorem mask_prog :
     (IsaWitness.Forms.Impl.Forms.LogicalImm.execSpec .LogicalOp_AND false).prog x9 =
       regProg [3943]
-        (IsaWitness.Forms.Impl.Forms.LogicalImm.resultRegs .LogicalOp_AND false 9#5 9#5 0x1fffffff8#64)
+        (IsaWitness.Forms.Impl.Forms.LogicalImm.resultRegs .LogicalOp_AND false
+          9#5 9#5 0x1fffffff8#64)
         (IsaWitness.Forms.Impl.Forms.LogicalImm.resultFootprint false 9#5) := by
   rw [KitL1.logicalImm_prog _ _ _ (by decide +kernel) (by decide +kernel)]
   have hm : ((IsaWitness.Forms.Impl.Forms.LogicalImm.masks x9).get
