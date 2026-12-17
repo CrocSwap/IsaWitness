@@ -194,6 +194,12 @@ SINGLE_CLAIMS = {
     "M_realGen": "import StandIn\nnamespace M_realGen\nexport StandIn (ruleRealGen)\nend M_realGen\n",
     "M_hoistProp": "import StandIn\nnamespace M_hoistProp\nexport StandIn (ruleHoistProp)\nend M_hoistProp\n",
     "M_hoistOrder": "import StandIn\nnamespace M_hoistOrder\nexport StandIn (ruleHoistOrder)\nend M_hoistOrder\n",
+    "M_sparse": """import StandIn
+namespace StandIn
+theorem foo._sparseCasesOn_1.else_eq (n : Nat) (h : n = 0) : True := trivial
+theorem foo.else_eq (n : Nat) (h : n = 0) : True := trivial
+end StandIn
+""",
     "M_axCycle": """import StandIn
 namespace StandIn
 def badCycleNat : Nat := sorry
@@ -472,6 +478,19 @@ def main():
                   and out.count("sorryAx") >= 2)
             print(f"  [{'PASS' if ok else 'FAIL'}] {cname:22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
             if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    OUTPUT:", out.strip())
+
+        # D2274 hygiene: _sparseCasesOn_<digits>.else_eq skipped, user foo.else_eq NOT skipped
+        res = run_checker(tmp, ["M_sparse"], "")
+        out = res.stdout + res.stderr
+        ok_skip = ("_sparseCasesOn_1.else_eq" not in out)
+        ok_keep = (res.returncode != 0 and "FAIL\tM_sparse\tStandIn.foo.else_eq" in out)
+        for pname, ok_p in [("pSparseCasesOnSkip", ok_skip), ("pUserElseEqNotSkipped", ok_keep)]:
+            print(f"  [{'PASS' if ok_p else 'FAIL'}] {pname:22s} expect_ok={str(pname == 'pSparseCasesOnSkip'):5s} got_ok={str(ok_p if pname == 'pSparseCasesOnSkip' else not ok_p):5s}")
+            if ok_p:
                 passed += 1
             else:
                 failed += 1
