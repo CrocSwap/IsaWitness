@@ -24,7 +24,8 @@ error label) and `E k` (decode end), the indexed CT0 claim `CT0ClaimV real inv e
 holds from the card's per-word facts: the decode step pair (`hdec`), the decode's normal run
 (`hok`), the SEE reset into `D` with fetch readiness (`hsee`), the boundary step (`hup`), progress
 (`hprog`), the end label's labels (`hElab`, `hDlow`), the core single-state facts (`WordCore`,
-`EndCore`), the frame of `D`'s state invariant (`hframe`), and the public sets (`hpub`, `hpcPub`,
+`EndCore`), the frames of `D`'s state invariant (`hfrR` for register-only steps, `hfrF` for
+the fetch with its access-flag update), and the public sets (`hpub`, `hpcPub`,
 and `hpubR`/`hpubRL` over the control reads `ctlReads`). The cycle's fetch, prelude, poll,
 epilogue and frames are discharged inside.
 
@@ -468,8 +469,14 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     (hDinv : ∀ k, k < N → ∀ r : Regs, r.PSTATE.BTYPE = 0#2 → (D k).lab.inv r)
     (hcore : ∀ k, k < N → ∀ s, (D k).sinv s → WordCore (w k) s)
     (hend : ∀ k, k < N → ∀ s, (E k).sinv s → EndCore s)
-    (hframe : ∀ k, k < N → ∀ s t, (D k).sinv s → ObsKeep s t → WordCore (w k) t →
-      (D k).sinv t)
+    (hfrR : ∀ k, k < N → ∀ s t, (D k).sinv s → ObsKeep s t → t.mem = s.mem →
+      WordCore (w k) t → (D k).sinv t)
+    (hfrF : ∀ k, k < N → ∀ s t (c : Cfg) pa upd, (D k).sinv s → ObsKeep s t →
+      cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c →
+      okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) →
+      t.regs = fetchInstrRegs s.regs
+        (fetchInstrGp (translate c (memOf s) fetchAccess s.regs._PC)) →
+      t.mem = applyUpdate c.ee s.mem upd → WordCore (w k) t → (D k).sinv t)
     (hwalk : ∀ k, k < N → ∀ s s', SLow (D k) s s' →
       IsaWitness.ModelIface.Step.TwoRun.WalkCongr.WalkRegsEqHDE s.regs s'.regs)
     (hpcPub : ∀ k, k < N → Loc.field ._PC ∈ (D k).lab.pub)
@@ -488,17 +495,18 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     ⟨⟨h.1.regs, h.1.choice, h.1.occ, h.1.mem, hDinv k hk _ h.1.inv, hDinv k hk _ h.1.inv'⟩,
       h.2.1, h.2.2⟩
   -- `D.sinv` through a register-and-view frame step
-  have hstep : ∀ k, k < N → ∀ s s' t, (D k).sinv s → ObsKeep s s' → WordCore (w k) s' →
-      t.regs = s'.regs → ViewKeep.ViewKeep s t → (D k).sinv t := fun k hk s s' t hs hk' hc' hr hv =>
-    hframe k hk s t hs (obsKeep_of hk' hr hv)
-      (wordCore_of (hcore k hk s hs) hc' hr (by rw [hr]; exact hk'.pc) hv)
+  have hobs : ∀ k, k < N → ∀ s s' t, (D k).sinv s → ObsKeep s s' → WordCore (w k) s' →
+      t.regs = s'.regs → ViewKeep.ViewKeep s t → ObsKeep s t ∧ WordCore (w k) t :=
+    fun k hk s s' t hs hk' hc' hr hv => ⟨obsKeep_of hk' hr hv,
+      wordCore_of (hcore k hk s hs) hc' hr (by rw [hr]; exact hk'.pc) hv⟩
   have hbookD : ∀ k, k < N → ∀ s t, (D k).sinv s → CycleRegFrame.BookKeep s t → (D k).sinv t :=
-    fun k hk s t hs h => hframe k hk s t hs (obsKeep_book h) (wordCore_book h (hcore k hk s hs))
+    fun k hk s t hs h => hfrR k hk s t hs (obsKeep_book h) h.mem
+      (wordCore_book h (hcore k hk s hs))
   have hsame : ∀ k, k < N → ∀ s t : State, q0 (D k) s → t.regs = s.regs → t.mem = s.mem →
       q0 (D k) t := fun k hk s t hs hr hm =>
-    ⟨hstep k hk s s t hs.1 (obsKeep_refl s) (hcore k hk s hs.1) hr
-      (ViewKeep.viewKeep_sameRegs hr hm),
-      FetchReadySame.fetchReady_same_regs_mem hs.2 hr hm⟩
+    have o := hobs k hk s s t hs.1 (obsKeep_refl s) (hcore k hk s hs.1) hr
+      (ViewKeep.viewKeep_sameRegs hr hm)
+    ⟨hfrR k hk s t hs.1 o.1 hm o.2, FetchReadySame.fetchReady_same_regs_mem hs.2 hr hm⟩
   -- the quiet draws keep the labels
   have hqD : ∀ k, k < N → ∀ (x : SailM Unit), (∀ s t, (D k).sinv s → x s = .ok () t →
       Debug.Off t ∧ _get_EDSCR_Type_HDE (Exception.edscrB t.regs) =
@@ -511,7 +519,7 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     fun k hk x hx s t hs ht hq => by
       obtain ⟨hoffT, hed⟩ := hx s t hs ht
       have hfp := fpKeep_quiet hq.1 hq.2.1 hq.2.2.1 hq.2.2.2 hed
-      exact hframe k hk s t hs (obsKeep_amb hfp) (wordCore_amb hfp hoffT (hcore k hk s hs))
+      exact hfrR k hk s t hs (obsKeep_amb hfp) hq.1 (wordCore_amb hfp hoffT (hcore k hk s hs))
   have endOf' : ∀ {s : State}, EndCore s → EndCore s ∧ StepInt.CycleEpilogueReady s := fun c =>
     ⟨c, CT0EpilogueCard.epilogueReady_of_off c.off c.user c.ns⟩
   have hEE : ∀ k, k < N → (E k).Le (endLab (L (k + 1))) := fun k hk s s' h =>
@@ -544,9 +552,10 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
       · show (fetchInstrRegs r gp).PSTATE.BTYPE = 0#2
         rw [btype_frames (CycleRegFrame.fetchInstr_frames gp) (by decide) r]; exact h
       · intro s t c pa upd hs hcfg hok' htr htm _
-        exact hstep k hk s _ t hs.1 (obsKeep_book (CycleRegFrame.bookKeep_fetchInstr s _))
+        have o := hobs k hk s _ t hs.1 (obsKeep_book (CycleRegFrame.bookKeep_fetchInstr s _))
           (wordCore_book (CycleRegFrame.bookKeep_fetchInstr s _) (hc s hs.1)) htr
           (FetchViewKeep.fetch_viewKeep (hc s hs.1).sep hcfg hok' htr htm)
+        exact hfrF k hk s t c pa upd hs.1 o.1 hcfg hok' htr htm o.2
     have hP : ∀ u t f, q0 (D k) u →
         (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) u = .ok f t →
         f = (.__A64, w k) := fun u t f hu hf => by
