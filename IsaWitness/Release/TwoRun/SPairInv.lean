@@ -5,7 +5,8 @@ public import IsaWitness.Base.Tools.STwoRun
 /-!
 # `Release.TwoRun.SPairInv`: adding a single-run-kept fact to a pairing (D2122 T6)
 
-`SPairM.addInv` (labels `slabWithP`): a fact `P` that every single run of `m` and of `m'` keeps (from a state in the
+`SPairM.addInv` (labels `slabWithP`): a fact `P` that every single run of `m` and of `m'`
+keeps (from a state in the
 start label's `sinv`, on both the `ok` and the `error` outcome) can be added to the start, error
 and end labels of an `SPairM`. A card carries facts its fixed per-word labels lack this way
 (T6: `NonSecureCycle`). Not a CT0 claim.

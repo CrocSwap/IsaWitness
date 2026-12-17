@@ -2,7 +2,6 @@
 module
 public import IsaWitness.Release.TwoRun.CycleFetchPair
 public import IsaWitness.ModelIface.Arch.Export.L6Async
-public import IsaWitness.ModelIface.Arch.Fetch.FetchTransport
 public import IsaWitness.Release.Export.WalkCongr
 
 /-!
@@ -52,17 +51,20 @@ theorem ifetchAcc_fetchInstrRegs_none (t : State) :
 theorem fetchReady_same_regs_mem {pubMem : Nat → Prop} {s t : State}
     (hF : FetchReady pubMem s) (hr : t.regs = s.regs) (hm : t.mem = s.mem) :
     FetchReady pubMem t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have hmo : memOf t = memOf s := by unfold memOf; rw [hm]
   have hcf : ∀ va, cfgAt { t with regs := fetchInstrRegs t.regs none } va =
       cfgAt { s with regs := fetchInstrRegs s.regs none } va := by
     intro va
-    have hI := IsaWitness.Std.Translate.Proof.cfgAt_regs_only
+    have hI := IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.cfgAt_regs_only
+        (hMF := inferInstance)
       { s with regs := fetchInstrRegs s.regs none } { t with regs := fetchInstrRegs t.regs none }
       va (by simp [hr])
     exact hI
   obtain ⟨acc, c, pa, upd, hacc, hty, hreg, hI, htr, hbytes⟩ := hF.inScope
   have hIt : InScope { t with regs := fetchInstrRegs t.regs none } t.regs._PC acc c := by
-    have := IsaWitness.Std.Translate.Proof.inScope_same_regs_mem hI
+    have := IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.inScope_same_regs_mem
+      (hMF := inferInstance) hI
       (t := { t with regs := fetchInstrRegs t.regs none }) (by simp [hr]) (by simp [hm])
     rw [show t.regs._PC = s.regs._PC by rw [hr]]; exact this
   obtain ⟨a, ha, hacc', hIa⟩ := IsaWitness.ModelIface.Arch.L3A.fetchAcc_of_scope hacc hIt
