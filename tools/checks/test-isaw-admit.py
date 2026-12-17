@@ -341,7 +341,12 @@ BASE_INIT = "# hdr\nA.f\tModA\tlegacy\nB.g\tModB\tknown-vacuous\n"
 for nm, ok, needles, newtext, author in [
         ("d2049-baseline-shrink-ok", True, [], "# hdr\nB.g\tModB\tknown-vacuous\n", "sve-byte-0583"),
         ("d2049-baseline-grow-refused", False, ["shrink-only ratchet violated"], BASE_INIT + "C.h\tModC\tlegacy\n", "boss-e4b5"),
-        ("d2049-baseline-kv-to-legacy-refused", False, ["shrink-only ratchet violated"], "# hdr\nA.f\tModA\tlegacy\nB.g\tModB\tlegacy\n", "boss-e4b5")]:
+        ("d2049-baseline-kv-to-legacy-refused", False, ["shrink-only ratchet violated"], "# hdr\nA.f\tModA\tlegacy\nB.g\tModB\tlegacy\n", "boss-e4b5"),
+        ("d2049-baseline-legacy-to-kv-ok", True, [], "# hdr\nA.f\tModA\tknown-vacuous\nB.g\tModB\tknown-vacuous\n", "sve-b-bc8c"),
+        ("d2049-baseline-new-kv-refused", False, ["shrink-only ratchet violated"], BASE_INIT + "C.h\tModC\tknown-vacuous\n", "boss-e4b5"),
+        ("d2049-baseline-mod-edit-kv-refused", False, ["shrink-only ratchet violated"], "# hdr\nA.f\tModX\tknown-vacuous\nB.g\tModB\tknown-vacuous\n", "boss-e4b5"),
+        ("d2049-baseline-dup-legacy-and-kv-refused", False, ["shrink-only ratchet violated"], BASE_INIT + "A.f\tModA\tknown-vacuous\n", "boss-e4b5"),
+        ("d2049-baseline-kv-twice-refused", False, ["shrink-only ratchet violated"], "# hdr\nA.f\tModA\tknown-vacuous\nA.f\tModA\tknown-vacuous\nB.g\tModB\tknown-vacuous\n", "boss-e4b5")]:
     d, old = fresh(nm)
     run(d, "config", "--unset", "core.hooksPath")
     base = commit(d, "boss-e4b5", "d2049-base", {"tools/d2049-baseline.tsv": BASE_INIT})

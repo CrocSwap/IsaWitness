@@ -159,7 +159,7 @@ IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Expo
 IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.D2049.SvebKit7.w_reachFetchHyp	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7; FLAG reviewer-2 (via surge 10:58Z): conclusion is over all w at W11.st; its reach domain is non-empty only at w = 0x91000000 (ADD, userCycle_w11), not at a RET word; RET-site BTI is S3HypFullGRet.ret_arm_witness at stR
 IsaWitness.Release.Export.SvebM1b.next_btypeNext	IsaWitness.Release.Export.D2049.SvebKit7.w_next_btypeNext	joint	C17 sve-b batch 7
 IsaWitness.Release.Export.MemModelMPWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
 IsaWitness.Release.Export.MemModelMPWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
@@ -254,3 +254,50 @@ IsaWitness.Release.Export.SvebM1b.ret_gpr_KR	IsaWitness.Release.Export.D2049.Sve
 IsaWitness.Release.Export.QuietOff.pmuEvent_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.pmuEvent_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
 IsaWitness.Release.Export.QuietOff.spePre_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.spePre_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
 IsaWitness.ModelIface.Step.DebugOffRegs.debugOff_of_regs	IsaWitness.Release.Export.DebugOffRegsWitness.debugOff_of_regs_witness	joint	C17 irqwitness: stK true and stK true with a memory byte rewritten (same regs)
+IsaWitness.Release.Export.S3Rebuild.Start.H	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hcs	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hWR	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hRS	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hRT	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hfetch	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hK	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.hP	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.Start.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_start_mk	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_agree	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_cfgCarry	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_kept	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_noStep	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_noIllegal	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_mem	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.next_dataBacked	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.next_noReset	IsaWitness.Release.Export.D2049.SvebKit13.w_next_noReset	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.aarch64	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.hnoReset	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.noTx	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.el0	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.seeClean	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.hnoIllegal	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.EntryRun.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun_mk	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.h357	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcfg	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.himp	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcode	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hldxp	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hesb	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hal	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcls	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts_mk	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.runVal_bigEndian_nv2	IsaWitness.Release.Export.D2049.SvebKit13.w_bigEndPre	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.bigEndian_nv2_run	IsaWitness.Release.Export.D2049.SvebKit13.w_bigEndPre	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.runPremises_entry	IsaWitness.Release.Export.D2049.SvebKit13.w_runPremises	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.see_rebuildLocs	IsaWitness.Release.Export.D2049.SvebKit13.w_see_rebuildLocs	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.word_of_startG	IsaWitness.Release.Export.D2049.SvebKit13.w_word_of_startG	joint	C17 sve-b batch 13 (card-interface)
+IsaWitness.Release.Export.S3Rebuild.s3Rebuild	IsaWitness.Release.Export.D2049.SvebKit14.w_s3Rebuild	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D2049.SvebKit14.w_s3RebuildFull	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_keeps_choice	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true, Off+UserCtx+ICNTR=0, real PMUEvent run
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_choice_agreeOff_witness	joint	C17 G4 P2: stK true vs stK false, real runs
+IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.spePre_choice_agreeOff_witness	joint	C17 G4 P3: stK true vs stK false, real runs
+IsaWitness.ModelIface.Step.TpiChoiceOff.takePending_false_choice_agreeOff	IsaWitness.Release.Export.G4TpiWitness.takePending_false_choice_agreeOff_witness	joint	C17 G4 TPI: stK true vs stI (PSTATE.I flipped), real .ok false runs
