@@ -183,8 +183,6 @@ IsaWitness.Release.Export.SeeResetView.codeAtPC_seeReset	IsaWitness.Release.Expo
 IsaWitness.Release.Export.SeeResetView.el0FetchPA?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SeeResetView.el0ReadByte?_seeReset	IsaWitness.Release.Export.SeeResetView	legacy
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	legacy
-IsaWitness.Release.Export.SvebM1b.ret_gpr_K	IsaWitness.Release.Export.SvebRetArm	legacy
-IsaWitness.Release.Export.SvebM1b.ret_gpr_KR	IsaWitness.Release.Export.SvebCycleFrame	legacy
 IsaWitness.Release.Export.TwoRunCycleKeep.agree_pstate	IsaWitness.Release.Export.TwoRunCycleKeep	legacy
 IsaWitness.Release.Export.TwoRunCycleKeep.cycle_keeps_outside	IsaWitness.Release.Export.TwoRunCycleKeep	legacy
 IsaWitness.Release.Export.TwoRunCycleKeep.enc_a64	IsaWitness.Release.Export.TwoRunCycleKeep	legacy
