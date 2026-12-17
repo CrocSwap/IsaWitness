@@ -15,6 +15,7 @@ public import IsaWitness.Release.TwoRun.DecodeNoErrAlu
 public import IsaWitness.Release.TwoRun.DecodeNoErrRet
 public import IsaWitness.Release.TwoRun.DecodeNoErrWitness
 public import IsaWitness.Release.TwoRun.CoreFrameOff
+public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -55,9 +56,11 @@ WalkBase census A (`WalkCensus`): `walk_next`, a user cycle keeps `walkLocs` (th
 but `EDSCR` and `walkGicSpe`), from the card's `Start` bundle and the word's split obligation.
 
 Decode `hnoerr` (`DecodeNoErr`, `DecodeNoErrAlu`): a form's decode returns normally where a case's
-program cannot fail (`NoFailProg`); per form for the card's ALU/shift words and `UBFM`; `RET`
-(`DecodeNoErrRet`) with GCS off for the access and returning profile calls (`gcsPop` and the
-profile calls can fail otherwise). `LDP` is not covered (its `hnoerr` is a memory fact).
+program cannot fail (`NoFailProg`); per form for the card's ALU/shift words and `UBFM`; `RET`:
+cite `ret_decode_ok_ready` (`DecodeNoErrRetK`: `StepReady`, `FEAT_GCS = false`; profiling via the
+closed `S3ProfileOff` facts), witnessed by `retDecodeNoErr_nonvacuous`. DO NOT CITE
+`ret_decode_ok`: its `hprof` (every profile call keeps all registers) is likely unsatisfiable when
+the PMU counts (`SvebRetStep`). `LDP` is not covered (its `hnoerr` is a memory fact).
 Non-vacuity: `decodeNoErr_nonvacuous` at `LtbCt0Witness.stK` (`ORN`, `UBFM` words; RET's GCS off
 and `ProfOffInv`).
 
@@ -93,7 +96,7 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   bttNotReset_writeX64 edesrZero_seeSet edesrZero_writeX64 quietPend_seeSet quietPend_writeX64
   profInv_seeSet profInv_writeX64 userCtx_seeSet userCtx_writeX64 atom_holds_seeSet
   atom_holds_gprSet kmcAtoms_noSee kmc_seeSet kmc_gprSet debugOff_transport debugOff_seeSet
-  debugOff_writeX64)
+  debugOff_writeX64 ret_decode_ok_ready retDecodeNoErr_nonvacuous)
 export IsaWitness.ModelIface.Step.TwoRun.ProfileOff (SpeOffR BrbeOffR ProfOffR brbeState
   speOffR_of_answers profOffR_of_off profOffR_agree speBranch_quietR brbeBranch_quietR
   speBranch_occ brbeBranch_run)
