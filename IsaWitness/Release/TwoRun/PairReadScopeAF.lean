@@ -301,78 +301,6 @@ theorem walkFrom_ok_eq10 (c : Cfg) (m m' : PhysMem) (va : BitVec 64) (hha : c.ha
       rfl
     · cases h
 
-/-- With `HA` on and descriptors changed only in bit 10, every normal outcome of a translation is a
-normal outcome of the original translation, and both come with the leaf update of the same leaf
-address. -/
-theorem translate_ok_eq10 (c : Cfg) (m m' : PhysMem) (acc : Access) (va : BitVec 64)
-    (hha : c.ha = true)
-    (hbits : ∀ a, a % 8 = 0 → Bits10 (readDesc m' c.ee a).toNat (readDesc m c.ee a).toNat)
-    {alt' : Alt} (halt : alt' ∈ (translate c m' acc va).alts)
-    {pa : Nat} {at' : Attrs} {g p : Bool} (hok : alt'.outcome = .ok pa at' g p) :
-    ∃ alt ∈ (translate c m acc va).alts, alt.outcome = .ok pa at' g p ∧ ∃ a, a % 8 = 0 ∧
-      alt'.update = leafUpdate a (readDesc m' c.ee a) c.ha
-        (c.dbmWritable (readDesc m' c.ee a).toNat && acc.write) ∧
-      alt.update = leafUpdate a (readDesc m c.ee a) c.ha
-        (c.dbmWritable (readDesc m c.ee a).toNat && acc.write) := by
-  unfold translate at halt ⊢
-  split at halt
-  · simp only [List.mem_singleton] at halt; subst halt; cases hok
-  rename_i hc; rw [ite_eq_right hc]
-  dsimp only at halt ⊢
-  generalize hw' : c.walkFrom m' va 4 c.startLevel c.tableBase0 {} = res' at halt
-  rcases res' with ⟨reads', w'⟩
-  cases w' with
-  | error e => simp only [List.mem_singleton] at halt; subst halt; cases hok
-  | ok leaf =>
-    rcases leaf with ⟨level, a, d', tp⟩
-    obtain ⟨ha8, hd'⟩ := walkFrom_ok_spec c m' va 4 _ _ {} level a d' tp (tableBase0_mod8 c)
-      (by rw [hw'])
-    have hm := walkFrom_ok_eq10 c m m' va hha hbits 4 _ _ {} level a d' tp (tableBase0_mod8 c)
-      (by rw [hw'])
-    subst hd'
-    have hB := hbits a ha8
-    generalize c.walkFrom m va 4 c.startLevel c.tableBase0 {} = res at hm
-    rcases res with ⟨reads, w⟩
-    dsimp only at hm
-    subst hm
-    dsimp only at halt ⊢
-    rw [attrs_eq10 c acc hB, el0Perms_eq10 c tp hB, outputAddr_eq10 c level va hB,
-      hB 11 (by decide), hB 50 (by decide)] at halt
-    have hfa : ∀ k (l : List Bool) (f : Bool → List Alt), alt' ∈ l.flatMap f →
-        (∀ af, ∀ x ∈ f af, x.outcome = .fault k level) → False := by
-      intro k l f hm hf
-      obtain ⟨af, _, hx⟩ := List.mem_flatMap.mp hm
-      rw [hf af _ hx] at hok; cases hok
-    have hfl : ∀ k, alt' ∈
-        ((if c.ha && !(readDesc m' c.ee a).toNat.testBit 10 then [false, true] else [false]).flatMap
-        fun af => (if k == FaultKind.alignment &&
-            (c.dbmWritable (readDesc m' c.ee a).toNat && acc.write) then
-          [false, true] else [false]).map fun db =>
-          { outcome := Outcome.fault k level,
-            update := leafUpdate a (readDesc m' c.ee a) af db : Alt }) → False := by
-      intro k hm
-      refine hfa k _ _ hm fun af x hx => ?_
-      obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx; rfl
-    by_cases h1 : (!acc.fetch && (c.attrs acc (readDesc m c.ee a).toNat).device &&
-        !acc.aligned) = true
-    · rw [ite_eq_left h1] at halt; exact (hfl _ halt).elim
-    rw [ite_eq_right h1] at halt ⊢
-    by_cases h2 : (acc.fetch && (c.attrs acc (readDesc m c.ee a).toNat).device &&
-        (c.el0Perms tp (readDesc m c.ee a).toNat).x) = true
-    · rw [ite_eq_left h2] at halt ⊢
-      rcases List.mem_append.mp halt with hm | hm
-      · exact (hfl _ hm).elim
-      · rw [List.mem_singleton] at hm; subst hm
-        exact ⟨_, List.mem_append.mpr (.inr (List.mem_singleton_self _)), hok, a, ha8, rfl, rfl⟩
-    rw [ite_eq_right h2] at halt ⊢
-    by_cases h3 : ((if acc.fetch = true then !(c.el0Perms tp (readDesc m c.ee a).toNat).x
-        else acc.read && !(c.el0Perms tp (readDesc m c.ee a).toNat).r ||
-          acc.write && !(c.el0Perms tp (readDesc m c.ee a).toNat).w) = true)
-    · rw [ite_eq_left h3] at halt; exact (hfl _ halt).elim
-    rw [ite_eq_right h3] at halt ⊢
-    rw [List.mem_singleton] at halt; subst halt
-    exact ⟨_, List.mem_singleton_self _, hok, a, ha8, rfl, rfl⟩
-
 /-! ## The leaf update of a read walk -/
 
 theorem leafUpdate_addr {a : Nat} {d : BitVec 64} {af db : Bool} {u : LeafUpdate}
@@ -410,13 +338,12 @@ theorem leafUpdate_read_spec {a : Nat} {d : BitVec 64} {af : Bool} {u : LeafUpda
   · simp only [hne] at hu'
     cases hu'
 
-/-- The leaf update of any alternative of a READ walk sets only the access flag of one 8-byte
-aligned descriptor, and only when `HA` is on. -/
+/-- The leaf update of any alternative of a READ walk is the access-flag update of one 8-byte
+aligned descriptor as it reads now, and happens only when `HA` is on. -/
 theorem translate_read_update_spec (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64)
     (hw : acc.write = false) {alt : Alt} (halt : alt ∈ (translate c m acc va).alts)
     {u : LeafUpdate} (hu : alt.update = some u) :
-    u.addr % 8 = 0 ∧ u.old = readDesc m c.ee u.addr ∧ c.ha = true ∧ Bits10 u.new.toNat u.old.toNat
-    := by
+    ∃ a, a % 8 = 0 ∧ c.ha = true ∧ alt.update = leafUpdate a (readDesc m c.ee a) true false := by
   unfold translate at halt
   split at halt
   · simp only [List.mem_singleton] at halt; subst halt; cases hu
@@ -472,9 +399,10 @@ theorem translate_read_update_spec (c : Cfg) (m : PhysMem) (acc : Access) (va : 
             · rw [ite_eq_right h3] at halt
               rw [List.mem_singleton] at halt; subst halt; exact hok rfl
       obtain ⟨af, haf, hleaf⟩ := hlu
-      obtain ⟨hat, ha, hd, hbits⟩ := leafUpdate_read_spec hleaf
-      subst ha; subst hd
-      exact ⟨hspec.1, hspec.2, haf hat, hbits⟩
+      obtain ⟨hat, -, -, -⟩ := leafUpdate_read_spec hleaf
+      subst hat
+      refine ⟨a, hspec.1, haf rfl, ?_⟩
+      rw [hu, ← hleaf, hspec.2]
 
 /-! ## Keys of `applyUpdate` -/
 
@@ -523,60 +451,363 @@ theorem readDesc_applyUpdate_ne {ee ee' : Bool} {s : State} {u : LeafUpdate} {a 
     simpa only [Nat.add_zero] using hbyte 0 (by omega)
   simp [List.range, List.range.loop, h0, hbyte]
 
-/-! ## `PairReadScope` after a read walk's update -/
+/-! ## Access-flag steps -/
 
-/-- **`pairReadScope_applyUpdate`.** `PairReadScope va n tag` (one 16-byte quantity) survives the
-leaf update of any alternative of an EL0 READ translation at `s`. -/
+theorem testBit_orAF (d : BitVec 64) (k : Nat) :
+    (d ||| 1#64 <<< 10).toNat.testBit k = (d.toNat.testBit k || decide (k = 10)) := by
+  have h : (1#64 <<< 10 : BitVec 64).toNat = 2 ^ 10 := by decide
+  rw [BitVec.toNat_or, Nat.testBit_or, h, Nat.testBit_two_pow]
+  by_cases hk : k = 10
+  · subst hk; simp
+  · simp [hk, Ne.symm hk]
+
+theorem bv_eq_of_bits10 {x y : BitVec 64} (h : Bits10 x.toNat y.toNat)
+    (h10 : x.toNat.testBit 10 = y.toNat.testBit 10) : x = y := by
+  apply BitVec.eq_of_toNat_eq
+  apply Nat.eq_of_testBit_eq
+  intro k
+  by_cases hk : k = 10
+  · subst hk; exact h10
+  · exact h k hk
+
+theorem leafUpdate_af_cases (a : Nat) (d : BitVec 64) :
+    (leafUpdate a d true false = none ∧ d.toNat.testBit 10 = true) ∨
+    (leafUpdate a d true false = some { addr := a, old := d, new := d ||| 1#64 <<< 10 } ∧
+      d.toNat.testBit 10 = false) := by
+  have hdef : leafUpdate a d true false =
+      if ((d ||| 1#64 <<< 10) != d) = true then
+        some { addr := a, old := d, new := d ||| 1#64 <<< 10 } else none := rfl
+  rw [hdef]
+  by_cases h10 : d.toNat.testBit 10 = true
+  · left
+    have heq : (d ||| 1#64 <<< 10) = d :=
+      bv_eq_of_bits10 (fun k hk => by rw [testBit_orAF]; simp [hk]) (by rw [testBit_orAF, h10]; rfl)
+    rw [heq, ite_eq_right (by simp)]
+    exact ⟨rfl, h10⟩
+  · right
+    have hne : (d ||| 1#64 <<< 10) ≠ d := fun he => by
+      have := congrArg (fun x : BitVec 64 => x.toNat.testBit 10) he
+      simp only [testBit_orAF] at this
+      simp at this
+      exact h10 this
+    have hb : ((d ||| 1#64 <<< 10) != d) = true := bne_iff_ne.mpr hne
+    rw [ite_eq_left hb]
+    exact ⟨rfl, by simpa using h10⟩
+
+theorem leafUpdate_noaf (a : Nat) (d : BitVec 64) : leafUpdate a d false false = none := by
+  have hdef : leafUpdate a d false false =
+      if (d != d) = true then some { addr := a, old := d, new := d } else none := rfl
+  rw [hdef]; simp
+
+/-- `t` is `s` with access flags set: the same registers; every aligned descriptor equal up to
+bit 10, with AF never cleared; every present byte kept; every changed descriptor fully present. -/
+@[expose] def AFStep (ee : Bool) (s t : State) : Prop :=
+  t.regs = s.regs ∧
+  (∀ a, a % 8 = 0 → Bits10 (readDesc (memOf t) ee a).toNat (readDesc (memOf s) ee a).toNat ∧
+    ((readDesc (memOf s) ee a).toNat.testBit 10 = true →
+      (readDesc (memOf t) ee a).toNat.testBit 10 = true)) ∧
+  (∀ x, (s.mem.get? x).isSome = true → (t.mem.get? x).isSome = true) ∧
+  (∀ a, a % 8 = 0 → readDesc (memOf t) ee a = readDesc (memOf s) ee a ∨
+    ∀ j < 8, (t.mem.get? (a + j)).isSome = true)
+
+theorem afStep_refl (ee : Bool) (s : State) : AFStep ee s s :=
+  ⟨rfl, fun _ _ => ⟨fun _ _ => rfl, id⟩, fun _ h => h, fun _ _ => .inl rfl⟩
+
+/-- The access-flag update of the descriptor at `a`, as `s` reads it. -/
+theorem after_leaf (ee : Bool) (s : State) {a : Nat} (ha : a % 8 = 0) :
+    readDesc (memOf { s with mem := (applyUpdate ee s.mem
+        (leafUpdate a (readDesc (memOf s) ee a) true false)) }) ee a =
+      readDesc (memOf s) ee a ||| 1#64 <<< 10 ∧
+    (∀ b, b % 8 = 0 → b ≠ a → readDesc (memOf { s with mem := (applyUpdate ee s.mem
+        (leafUpdate a (readDesc (memOf s) ee a) true false)) }) ee b =
+      readDesc (memOf s) ee b) ∧
+    (∀ x, ((applyUpdate ee s.mem
+        (leafUpdate a (readDesc (memOf s) ee a) true false)).get? x).isSome = true ↔
+      (s.mem.get? x).isSome = true ∨
+        ((readDesc (memOf s) ee a).toNat.testBit 10 = false ∧ a ≤ x ∧ x < a + 8)) := by
+  rcases leafUpdate_af_cases a (readDesc (memOf s) ee a) with ⟨hn, h10⟩ | ⟨hs, h10⟩
+  · rw [hn]
+    have heq : (readDesc (memOf s) ee a ||| 1#64 <<< 10) = readDesc (memOf s) ee a :=
+      bv_eq_of_bits10 (fun k hk => by rw [testBit_orAF]; simp [hk])
+        (by rw [testBit_orAF, h10]; rfl)
+    refine ⟨heq.symm, fun _ _ _ => rfl, fun x => ?_⟩
+    simp only [applyUpdate, h10]
+    simp
+  · rw [hs]
+    refine ⟨testBit_readDesc_applyUpdate_hit ee s _, fun b hb hba =>
+      readDesc_applyUpdate_ne hb ha hba, fun x => ?_⟩
+    rw [isSome_applyUpdate_iff]
+    simp only [h10, true_and]
+
+theorem afStep_self_leaf (ee : Bool) (s : State) {a : Nat} (ha : a % 8 = 0) :
+    AFStep ee s { s with mem := (applyUpdate ee s.mem
+      (leafUpdate a (readDesc (memOf s) ee a) true false)) } := by
+  obtain ⟨hSa, hSb, hSk⟩ := after_leaf ee s ha
+  refine ⟨rfl, fun b hb => ?_, fun x hx => (hSk x).mpr (.inl hx), fun b hb => ?_⟩
+  · by_cases hba : b = a
+    · subst hba
+      rw [hSa]
+      exact ⟨fun k hk => by rw [testBit_orAF]; simp [hk], fun _ => by rw [testBit_orAF]; simp⟩
+    · rw [hSb b hb hba]; exact ⟨fun _ _ => rfl, id⟩
+  · by_cases hba : b = a
+    · subst hba
+      by_cases h10 : (readDesc (memOf s) ee b).toNat.testBit 10 = false
+      · exact .inr fun j hj => (hSk _).mpr (.inr ⟨h10, by omega, by omega⟩)
+      · left
+        rw [hSa]
+        exact bv_eq_of_bits10 (fun k hk => by rw [testBit_orAF]; simp [hk])
+          (by rw [testBit_orAF]; simp at h10; simp [h10])
+    · exact .inl (hSb b hb hba)
+
+/-- Matching access-flag updates of the same descriptor keep an access-flag step. -/
+theorem afStep_leaf2 {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat} (ha : a % 8 = 0)
+    (af : Bool) {db db' : Bool} (hdb : db = false) (hdb' : db' = false) :
+    AFStep ee { s with mem := applyUpdate ee s.mem (leafUpdate a (readDesc (memOf s) ee a) af db) }
+      { t with mem := applyUpdate ee t.mem (leafUpdate a (readDesc (memOf t) ee a) af db') } := by
+  subst hdb hdb'
+  cases af
+  · rw [leafUpdate_noaf, leafUpdate_noaf]; exact hst
+  obtain ⟨hSa, hSb, hSk⟩ := after_leaf ee s ha
+  obtain ⟨hTa, hTb, hTk⟩ := after_leaf ee t ha
+  refine ⟨hst.1, fun b hb => ?_, fun x hx => ?_, fun b hb => ?_⟩
+  · by_cases hba : b = a
+    · subst hba
+      rw [hSa, hTa]
+      refine ⟨fun k hk => ?_, fun _ => by rw [testBit_orAF]; simp⟩
+      rw [testBit_orAF, testBit_orAF, (hst.2.1 b hb).1 k hk]
+    · rw [hSb b hb hba, hTb b hb hba]; exact hst.2.1 b hb
+  · rcases (hSk x).mp hx with h | ⟨h10, hlo, hhi⟩
+    · exact (hTk x).mpr (.inl (hst.2.2.1 x h))
+    · by_cases h10' : (readDesc (memOf t) ee a).toNat.testBit 10 = false
+      · exact (hTk x).mpr (.inr ⟨h10', hlo, hhi⟩)
+      · have hne : readDesc (memOf t) ee a ≠ readDesc (memOf s) ee a := fun he => by
+          rw [he] at h10'; exact h10' h10
+        rcases hst.2.2.2 a ha with he | hk
+        · exact absurd he hne
+        · have := hk (x - a) (by omega)
+          rw [show a + (x - a) = x by omega] at this
+          exact (hTk x).mpr (.inl this)
+  · by_cases hba : b = a
+    · subst hba
+      rw [hSa, hTa]
+      rcases hst.2.2.2 b hb with he | hk
+      · left; rw [he]
+      · right; intro j hj; exact (hTk _).mpr (.inl (hk j hj))
+    · rw [hSb b hb hba, hTb b hb hba]
+      rcases hst.2.2.2 b hb with he | hk
+      · exact .inl he
+      · right; intro j hj; exact (hTk _).mpr (.inl (hk j hj))
+
+/-- Along an access-flag step (`HA` on, a read access), every alternative of the later
+translation has one of the earlier translation with the same normal outcome, and their leaf
+updates keep the step. -/
+theorem translate_corr (c : Cfg) (s t : State) (acc : Access) (va : BitVec 64)
+    (hha : c.ha = true) (hw : acc.write = false) (hst : AFStep c.ee s t)
+    {alt' : Alt} (halt' : alt' ∈ (translate c (memOf t) acc va).alts) :
+    ∃ alt ∈ (translate c (memOf s) acc va).alts,
+      (∀ pa at' g p, alt'.outcome = .ok pa at' g p → alt.outcome = .ok pa at' g p) ∧
+      AFStep c.ee { s with mem := applyUpdate c.ee s.mem alt.update }
+        { t with mem := applyUpdate c.ee t.mem alt'.update } := by
+  have hbits : ∀ a, a % 8 = 0 →
+      Bits10 (readDesc (memOf t) c.ee a).toNat (readDesc (memOf s) c.ee a).toNat :=
+    fun a ha => (hst.2.1 a ha).1
+  have hbits' : ∀ a, a % 8 = 0 →
+      Bits10 (readDesc (memOf s) c.ee a).toNat (readDesc (memOf t) c.ee a).toNat :=
+    fun a ha k hk => ((hst.2.1 a ha).1 k hk).symm
+  have hrefl : AFStep c.ee { s with mem := applyUpdate c.ee s.mem none }
+      { t with mem := applyUpdate c.ee t.mem none } := hst
+  unfold translate at halt' ⊢
+  split at halt'
+  · rename_i hc
+    rw [ite_eq_left hc]
+    simp only [List.mem_singleton] at halt'; subst halt'
+    refine ⟨_, List.mem_singleton_self _, ?_, hrefl⟩
+    intro _ _ _ _ h; cases h
+  rename_i hc; rw [ite_eq_right hc]
+  dsimp only at halt' ⊢
+  generalize hwt : c.walkFrom (memOf t) va 4 c.startLevel c.tableBase0 {} = res' at halt'
+  rcases res' with ⟨reads', w'⟩
+  generalize hws : c.walkFrom (memOf s) va 4 c.startLevel c.tableBase0 {} = res
+  rcases res with ⟨reads, w⟩
+  cases w' with
+  | error e =>
+    simp only [List.mem_singleton] at halt'; subst halt'
+    cases w with
+    | error e2 =>
+      rcases e2 with ⟨k, l⟩
+      refine ⟨_, List.mem_singleton_self _, ?_, hrefl⟩
+      intro _ _ _ _ h; cases h
+    | ok leaf =>
+      rcases leaf with ⟨level, a, d, tp⟩
+      have := walkFrom_ok_eq10 c (memOf t) (memOf s) va hha hbits' 4 _ _ {} level a d tp
+        (tableBase0_mod8 c) (by rw [hws])
+      rw [hwt] at this; cases this
+  | ok leaf =>
+    rcases leaf with ⟨level, a, d', tp⟩
+    obtain ⟨ha8, hd'⟩ := walkFrom_ok_spec c (memOf t) va 4 _ _ {} level a d' tp
+      (tableBase0_mod8 c) (by rw [hwt])
+    have hm := walkFrom_ok_eq10 c (memOf s) (memOf t) va hha hbits 4 _ _ {} level a d' tp
+      (tableBase0_mod8 c) (by rw [hwt])
+    rw [hws] at hm
+    dsimp only at hm
+    subst hm hd'
+    have hB := hbits a ha8
+    have hmono := (hst.2.1 a ha8).2
+    dsimp only at halt' ⊢
+    rw [attrs_eq10 c acc hB, el0Perms_eq10 c tp hB, outputAddr_eq10 c level va hB,
+      hB 11 (by decide), hB 50 (by decide)] at halt'
+    have hfl : ∀ k, alt' ∈
+        ((if c.ha && !(readDesc (memOf t) c.ee a).toNat.testBit 10 then [false, true]
+          else [false]).flatMap
+        fun af => (if k == FaultKind.alignment &&
+            (c.dbmWritable (readDesc (memOf t) c.ee a).toNat && acc.write) then
+          [false, true] else [false]).map fun db =>
+          { outcome := Outcome.fault k level,
+            update := leafUpdate a (readDesc (memOf t) c.ee a) af db : Alt }) →
+        ∃ alt ∈ ((if c.ha && !(readDesc (memOf s) c.ee a).toNat.testBit 10 then [false, true]
+          else [false]).flatMap
+        fun af => (if k == FaultKind.alignment &&
+            (c.dbmWritable (readDesc (memOf s) c.ee a).toNat && acc.write) then
+          [false, true] else [false]).map fun db =>
+          { outcome := Outcome.fault k level,
+            update := leafUpdate a (readDesc (memOf s) c.ee a) af db : Alt }),
+          (∀ pa at' g p, alt'.outcome = .ok pa at' g p → alt.outcome = .ok pa at' g p) ∧
+          AFStep c.ee { s with mem := applyUpdate c.ee s.mem alt.update }
+            { t with mem := applyUpdate c.ee t.mem alt'.update } := by
+      intro k hm
+      obtain ⟨af, haf, hx⟩ := List.mem_flatMap.mp hm
+      obtain ⟨db, hdb, rfl⟩ := List.mem_map.mp hx
+      rw [hw, Bool.and_false, Bool.and_false] at hdb
+      simp only [Bool.false_eq_true, ↓reduceIte, List.mem_singleton] at hdb
+      subst hdb
+      refine ⟨⟨Outcome.fault k level, leafUpdate a (readDesc (memOf s) c.ee a) af false⟩,
+        List.mem_flatMap.mpr ⟨af, ?_, List.mem_map.mpr ⟨false, by split <;> simp, rfl⟩⟩,
+        ?_, afStep_leaf2 hst ha8 af rfl rfl⟩
+      rotate_left
+      · intro _ _ _ _ h; cases h
+      cases af
+      · split <;> simp
+      · split at haf
+        · rename_i hc'
+          rw [Bool.and_eq_true] at hc'
+          have h10 : (readDesc (memOf t) c.ee a).toNat.testBit 10 = false := by
+            simpa using hc'.2
+          have h10s : (readDesc (memOf s) c.ee a).toNat.testBit 10 = false := by
+            cases hs : (readDesc (memOf s) c.ee a).toNat.testBit 10
+            · rfl
+            · rw [hmono hs] at h10; cases h10
+          rw [hha, h10s]; simp
+        · simp at haf
+    have hok : AFStep c.ee { s with mem := (applyUpdate c.ee s.mem
+          (leafUpdate a (readDesc (memOf s) c.ee a) c.ha
+            (c.dbmWritable (readDesc (memOf s) c.ee a).toNat && acc.write))) }
+        { t with mem := (applyUpdate c.ee t.mem
+          (leafUpdate a (readDesc (memOf t) c.ee a) c.ha
+            (c.dbmWritable (readDesc (memOf t) c.ee a).toNat && acc.write))) } :=
+      afStep_leaf2 hst ha8 c.ha (by rw [hw, Bool.and_false]) (by rw [hw, Bool.and_false])
+    by_cases h1 : (!acc.fetch && (c.attrs acc (readDesc (memOf s) c.ee a).toNat).device &&
+        !acc.aligned) = true
+    · rw [ite_eq_left h1] at halt' ⊢
+      exact hfl _ halt'
+    rw [ite_eq_right h1] at halt' ⊢
+    by_cases h2 : (acc.fetch && (c.attrs acc (readDesc (memOf s) c.ee a).toNat).device &&
+        (c.el0Perms tp (readDesc (memOf s) c.ee a).toNat).x) = true
+    · rw [ite_eq_left h2] at halt' ⊢
+      rcases List.mem_append.mp halt' with hm | hm
+      · obtain ⟨alt, halt, h⟩ := hfl _ hm
+        exact ⟨alt, List.mem_append.mpr (.inl halt), h⟩
+      · rw [List.mem_singleton] at hm; subst hm
+        exact ⟨_, List.mem_append.mpr (.inr (List.mem_singleton_self _)),
+          fun _ _ _ _ h => h, hok⟩
+    rw [ite_eq_right h2] at halt' ⊢
+    by_cases h3 : ((if acc.fetch = true then !(c.el0Perms tp (readDesc (memOf s) c.ee a).toNat).x
+        else acc.read && !(c.el0Perms tp (readDesc (memOf s) c.ee a).toNat).r ||
+          acc.write && !(c.el0Perms tp (readDesc (memOf s) c.ee a).toNat).w) = true)
+    · rw [ite_eq_left h3] at halt' ⊢
+      exact hfl _ halt'
+    rw [ite_eq_right h3] at halt' ⊢
+    rw [List.mem_singleton] at halt'; subst halt'
+    exact ⟨_, List.mem_singleton_self _, fun _ _ _ _ h => h, hok⟩
+
+/-! ## `PairReadScope` along an access-flag step -/
+
+/-- One in-scope translation with backed normal outcomes survives an access-flag step. -/
+theorem scope_transfer
+    [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+    {ee : Bool} {s t : State} (hst : AFStep ee s t) {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg} {n' : Nat} (hce : c.ee = ee) (hha : c.ha = true)
+    (hw : (accessOf acc true).write = false) (hsc : InScope s va acc c)
+    (hback : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        (∀ i < n', isMMIO (pa + i) = false) ∧ pa + n' ≤ 2 ^ 56 ∧
+        (∀ i < n', ((applyUpdate c.ee s.mem alt.update).get? (pa + i)).isSome)) :
+    InScope t va acc c ∧
+      ∀ alt ∈ (translate c (memOf t) (accessOf acc true) va).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          (∀ i < n', isMMIO (pa + i) = false) ∧ pa + n' ≤ 2 ^ 56 ∧
+          (∀ i < n', ((applyUpdate c.ee t.mem alt.update).get? (pa + i)).isSome) := by
+  subst hce
+  refine ⟨hSP.inScope_transport hsc hst.1
+    (translate_reads_eq10 c _ _ _ va fun a ha => (hst.2.1 a ha).1) hst.2.2.1, ?_⟩
+  intro alt' halt' pa a g p hok
+  obtain ⟨alt, halt, hokf, hstep⟩ := translate_corr c s t _ va hha hw hst halt'
+  obtain ⟨h1, h2, h3⟩ := hback alt halt pa a g p (hokf _ _ _ _ hok)
+  exact ⟨h1, h2, fun i hi => hstep.2.2.1 _ (h3 i hi)⟩
+
+theorem accessOf_load_write (tag : Bool) (D : AccessDescriptor) (r : Regs) :
+    (accessOf (Mem.accGPR0 .MemOp_LOAD false false tag D r) true).write = false := by
+  simp [accessOf, Mem.accGPR0, Mem.accGPR]
+  decide
+
+/-- `PairReadScope` (both branches) survives an access-flag step whose states' configurations
+all share the walk endianness `ee` and have `HA` on. -/
+theorem pairReadScope_of_afStep
+    [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+    {ee : Bool} {s t : State} (hst : AFStep ee s t)
+    (hcfg : ∀ va c, cfgAt s va = some c → c.ee = ee ∧ c.ha = true)
+    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairReadScope va n tag s) :
+    PairReadScope va n tag t := by
+  obtain ⟨hal, hall⟩ := h
+  refine ⟨hal, fun D r hr => ?_⟩
+  have hw := accessOf_load_write tag D r
+  obtain ⟨hA, hB⟩ := hall D r hr
+  refine ⟨fun hq => ?_, fun hq => ?_⟩
+  · obtain ⟨c, hsc, hback⟩ := hA hq
+    obtain ⟨hce, hha⟩ := hcfg va c hsc.cfg
+    exact ⟨c, scope_transfer hst hce hha hw hsc hback⟩
+  · obtain ⟨c₁, c₂, hsc₁, hback₁, hsec⟩ := hB hq
+    obtain ⟨hce₁, hha₁⟩ := hcfg va c₁ hsc₁.cfg
+    obtain ⟨hsc₁', hback₁'⟩ := scope_transfer hst hce₁ hha₁ hw hsc₁ hback₁
+    refine ⟨c₁, c₂, hsc₁', hback₁', fun alt₁' halt₁' => ?_⟩
+    have hst₁ : AFStep c₁.ee s t := by rw [hce₁]; exact hst
+    obtain ⟨alt₁, halt₁, -, hstep⟩ := translate_corr c₁ s t _ va hha₁ hw hst₁ halt₁'
+    obtain ⟨hsc₂, hback₂⟩ := hsec alt₁ halt₁
+    obtain ⟨hce₂, hha₂⟩ := hcfg _ c₂ ((cfgAt_with_mem s _ _).symm.trans hsc₂.cfg)
+    exact scope_transfer hstep (hce₂.trans hce₁.symm) hha₂ hw hsc₂ hback₂
+
+/-- **`pairReadScope_applyUpdate`.** `PairReadScope va n tag` (one quantity or two halves)
+survives the leaf update of any alternative of an EL0 READ translation at `s`.
+
+A read walk's update is `none`, or (with `HA = 1`) the access-flag update of one descriptor. With
+`HA = 1` an AF-clear leaf already gives `.ok` (the hardware sets AF instead of faulting), so
+setting AF changes no normal outcome. With `HA = 0` there is no update. `HA` and the walk
+endianness are shared by all of a state's configurations (`cfgAtSharedWalkControls`: one
+`TCR_ELx` for both halves). -/
 theorem pairReadScope_applyUpdate
     [hSP : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     {s : State} {va₀ : BitVec 64} {c₀ : Cfg} {acc₀ : Access} {alt₀ : Alt}
     (hc₀ : cfgAt s va₀ = some c₀) (hw₀ : acc₀.write = false)
     (halt₀ : alt₀ ∈ (translate c₀ (memOf s) acc₀ va₀).alts)
-    {va : BitVec 64} {n : Nat} {tag : Bool} (hq : inQuantity16 va n)
-    (h : PairReadScope va n tag s) :
+    {va : BitVec 64} {n : Nat} {tag : Bool} (h : PairReadScope va n tag s) :
     PairReadScope va n tag { s with mem := applyUpdate c₀.ee s.mem alt₀.update } := by
   cases hu₀ : alt₀.update with
   | none => simpa only [applyUpdate] using h
   | some u₀ =>
-    obtain ⟨hal, hall⟩ := h
-    refine ⟨hal, fun D r hr => ⟨fun _ => ?_, fun hn => absurd hq hn⟩⟩
-    obtain ⟨c, hsc, hback⟩ := (hall D r hr).1 hq
-    obtain ⟨hA8, hold, hha0, hbits0⟩ :=
+    obtain ⟨a, ha8, hha0, hform⟩ :=
       translate_read_update_spec c₀ (memOf s) acc₀ va₀ hw₀ halt₀ hu₀
-    have hshared := IsaWitness.Export.C3.cfgAtSharedWalkControls s va va₀ c c₀ hsc.cfg hc₀
-    have hce : c.ee = c₀.ee := hshared.2.1
-    have hcha : c.ha = true := hshared.2.2.1.trans hha0
-    have hbits : ∀ a, a % 8 = 0 →
-        Bits10 (readDesc (memOf { s with mem := applyUpdate c₀.ee s.mem (some u₀) }) c.ee a).toNat
-          (readDesc (memOf s) c.ee a).toNat := by
-      intro a ha k hk
-      by_cases heq : a = u₀.addr
-      · subst heq
-        rw [hce, testBit_readDesc_applyUpdate_hit, hbits0 k hk, hold]
-      · rw [readDesc_applyUpdate_ne ha hA8 heq]
-    refine ⟨c, hSP.inScope_transport hsc rfl (translate_reads_eq10 c _ _ _ va hbits)
-      (fun x hx => isSome_applyUpdate_mono _ _ _ hx), ?_⟩
-    intro alt' halt' pa at' g p hok
-    obtain ⟨alt, halt, hok', a, ha8, hu', hu⟩ :=
-      translate_ok_eq10 c (memOf s) _ _ va hcha hbits halt' hok
-    obtain ⟨h1, h2, h3⟩ := hback alt halt pa at' g p hok'
-    refine ⟨h1, h2, fun i hi => ?_⟩
-    have hx := h3 i hi
-    cases hua : alt.update with
-    | none =>
-      rw [hua] at hx
-      exact isSome_applyUpdate_mono _ _ _ (isSome_applyUpdate_mono _ _ _ hx)
-    | some u =>
-      rw [hua] at hx
-      rcases (isSome_applyUpdate_iff _ _ _ _).mp hx with hm | ⟨hlo, hhi⟩
-      · exact isSome_applyUpdate_mono _ _ _ (isSome_applyUpdate_mono _ _ _ hm)
-      · have hau : u.addr = a := leafUpdate_addr (hu ▸ hua)
-        by_cases hA : a = u₀.addr
-        · exact isSome_applyUpdate_mono _ _ _
-            ((isSome_applyUpdate_iff _ _ _ _).mpr (.inr ⟨by omega, by omega⟩))
-        · have hd := readDesc_applyUpdate_ne (ee := c₀.ee) (ee' := c.ee) (s := s) ha8 hA8 hA
-          have hup : alt'.update = some u := by rw [hu', hd, ← hu, hua]
-          rw [hup]
-          exact (isSome_applyUpdate_iff _ _ _ _).mpr (.inr ⟨hlo, hhi⟩)
+    rw [← hu₀, hform]
+    refine pairReadScope_of_afStep (afStep_self_leaf c₀.ee s ha8) (fun va c hc => ?_) h
+    have hsh := IsaWitness.Export.C3.cfgAtSharedWalkControls s va va₀ c c₀ hc hc₀
+    exact ⟨hsh.2.1, hsh.2.2.1.trans hha0⟩
 
 end IsaWitness.Release.TwoRun.PairReadScopeAF
