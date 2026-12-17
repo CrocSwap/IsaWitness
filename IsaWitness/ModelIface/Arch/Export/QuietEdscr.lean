@@ -1,0 +1,109 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.QuietEdscr
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
+
+/-!
+# The quiet PMU / SPE hooks keep `EDSCR` (CT0 T6 (3) gap G2)
+
+`PMUEvent ev` (every event, every path: the counter loop, a counter overflow setting
+`PMOVSSET_EL0` and the PMU interrupt line, the instruction counter) and `SPEPreExecution` never
+write `EDSCR` or `MDCCSR_EL0`. Both are proved by `source_projection_frame` over the model
+source, for every result, with no hypothesis on the state. So the external view
+`Exception.edscrB` and its `HDE`, `TDA` and `STATUS` fields are the same after any `.ok` run.
+
+* `pmuEvent_edscrB`, `pmuEvent_edscr` (the three fields), `spePre_edscrB`, `spePre_edscr`.
+* `pmuEvent_frame`: `PMUEvent ev` keeps every register `Debug.Off` reads (`offLocs`, the content
+  of `Step.DebugOffAgree.debugOffLocs`: `BRBFCR_EL1`, the SPE sample registers, ...), memory,
+  tags and events, for every result (`source_projection_frame`).
+* `spePre_frame`: `SPEPreExecution` writes `SPESampleInFlight` only when profiling is enabled;
+  under `Debug.Off` the `speOff` answer makes it the identity on registers, memory, tags, events.
+  `Release.Export.QuietOff` composes these with `debugOff_of_agree` (G2b).
+-/
+
+@[expose] public section
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std (State)
+
+namespace IsaWitness.ModelIface.Arch.QuietEdscr
+set_option autoImplicit false
+
+private theorem edscrB_of {s t : State}
+    (h : IsaWitness.Std.Debug.Off.QuietEdscr.edOut t =
+      IsaWitness.Std.Debug.Off.QuietEdscr.edOut s) :
+    IsaWitness.Std.Exception.edscrB t.regs = IsaWitness.Std.Exception.edscrB s.regs := by
+  have h1 : t.regs.bank_BitVec_32 ._EDSCR = s.regs.bank_BitVec_32 ._EDSCR := congrArg Prod.fst h
+  have h2 : t.regs.bank_BitVec_64 .MDCCSR_EL0 = s.regs.bank_BitVec_64 .MDCCSR_EL0 :=
+    congrArg Prod.snd h
+  unfold IsaWitness.Std.Exception.edscrB
+  show Sail.BitVec.updateSubrange (t.regs.bank_BitVec_32 ._EDSCR) 30 29
+      (BitVec.slice (t.regs.bank_BitVec_64 .MDCCSR_EL0) 29 2) =
+    Sail.BitVec.updateSubrange (s.regs.bank_BitVec_32 ._EDSCR) 30 29
+      (BitVec.slice (s.regs.bank_BitVec_64 .MDCCSR_EL0) 29 2)
+  rw [h1, h2]
+
+/-- **`PMUEvent ev` keeps the external `EDSCR` view.** -/
+theorem pmuEvent_edscrB (ev : BitVec 16) {s t : State}
+    (h : (PMUEvent ev : SailM Unit) s = .ok () t) :
+    IsaWitness.Std.Exception.edscrB t.regs = IsaWitness.Std.Exception.edscrB s.regs := by
+  have e := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_ed ev s
+  rw [h] at e
+  exact edscrB_of e
+
+/-- **`PMUEvent ev` keeps `EDSCR.HDE`, `EDSCR.TDA` and `EDSCR.STATUS`.** -/
+theorem pmuEvent_edscr (ev : BitVec 16) {s t : State}
+    (h : (PMUEvent ev : SailM Unit) s = .ok () t) :
+    _get_EDSCR_Type_HDE (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_HDE (IsaWitness.Std.Exception.edscrB s.regs) ∧
+      _get_EDSCR_Type_TDA (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_TDA (IsaWitness.Std.Exception.edscrB s.regs) ∧
+      _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB s.regs) := by
+  rw [pmuEvent_edscrB ev h]; exact ⟨rfl, rfl, rfl⟩
+
+/-- **`SPEPreExecution` keeps the external `EDSCR` view.** -/
+theorem spePre_edscrB {s t : State} (h : (SPEPreExecution () : SailM Unit) s = .ok () t) :
+    IsaWitness.Std.Exception.edscrB t.regs = IsaWitness.Std.Exception.edscrB s.regs := by
+  have e := IsaWitness.Std.Debug.Off.QuietEdscr.spePre_ed () s
+  rw [h] at e
+  exact edscrB_of e
+
+/-- **`SPEPreExecution` keeps `EDSCR.HDE`, `EDSCR.TDA` and `EDSCR.STATUS`.** -/
+theorem spePre_edscr {s t : State} (h : (SPEPreExecution () : SailM Unit) s = .ok () t) :
+    _get_EDSCR_Type_HDE (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_HDE (IsaWitness.Std.Exception.edscrB s.regs) ∧
+      _get_EDSCR_Type_TDA (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_TDA (IsaWitness.Std.Exception.edscrB s.regs) ∧
+      _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB t.regs) =
+        _get_EDSCR_Type_STATUS (IsaWitness.Std.Exception.edscrB s.regs) := by
+  rw [spePre_edscrB h]; exact ⟨rfl, rfl, rfl⟩
+
+/-- **`PMUEvent ev` keeps the registers `Debug.Off` reads, memory, tags and events.** -/
+theorem pmuEvent_frame (ev : BitVec 16) {s t : State}
+    (h : (PMUEvent ev : SailM Unit) s = .ok () t) :
+    IsaWitness.Std.Agree IsaWitness.Std.Debug.Off.QuietEdscr.offLocs s.regs t.regs ∧
+      t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events := by
+  have e1 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_off ev s
+  have e2 := IsaWitness.Std.Debug.Off.QuietEdscr.pmu_mte ev s
+  rw [h] at e1 e2
+  refine ⟨fun l hl => ?_, congrArg Prod.fst e2, congrArg (fun p => p.2.1) e2,
+    congrArg (fun p => p.2.2) e2⟩
+  have e : l.copy t.regs default = l.copy s.regs default := List.map_inj_left.1 e1 l hl
+  rw [← IsaWitness.Std.UserView.LocAlg.copy_src l s.regs default t.regs, ← e,
+    IsaWitness.Std.UserView.LocAlg.copy_src, IsaWitness.Std.UserView.LocAlg.copy_self]
+
+/-- **Under `Debug.Off`, `SPEPreExecution` is the identity on registers, memory, tags and
+events** (profiling is disabled, by the `speOff` answer). -/
+theorem spePre_frame {s t : State} (off : IsaWitness.Std.Debug.Off s)
+    (h : (SPEPreExecution () : SailM Unit) s = .ok () t) :
+    t.regs = s.regs ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events := by
+  obtain ⟨u, hu, hregs, hmem, htags, hev⟩ := off.speOff s ⟨rfl, rfl, rfl, rfl⟩
+  have hr : (SPEPreExecution () : SailM Unit) s = .ok () u := by
+    unfold SPEPreExecution
+    simp only [bind, EStateM.bind, hu, Bool.false_eq_true, ite_false, pure, EStateM.pure]
+  rw [hr] at h
+  cases h
+  exact ⟨hregs, hmem, htags, hev⟩
+
+end IsaWitness.ModelIface.Arch.QuietEdscr
