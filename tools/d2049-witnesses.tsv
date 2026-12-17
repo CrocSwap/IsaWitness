@@ -90,3 +90,13 @@ IsaWitness.Release.Export.IscSealWitnessV2.readsBacked	IsaWitness.Release.Export
 IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
 IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
 IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.SvebM1b.userKept_intro	IsaWitness.Release.Export.D2049.SvebKit7.w_userKept_intro	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.stepSafe_line	IsaWitness.Release.Export.D2049.SvebKit7.w_stepSafe_line	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.line_entryToReturn	IsaWitness.Release.Export.D2049.SvebKit7.w_line_entryToReturn	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.kit_btiCases_shape	IsaWitness.Release.Export.D2049.SvebKit7.w_kit_btiCases_shape	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Export.D2049.SvebKit7.w_kit_guardedCases_shape	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.D2049.SvebKit7.w_reachFetchHyp	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7
+IsaWitness.Release.Export.SvebM1b.next_btypeNext	IsaWitness.Release.Export.D2049.SvebKit7.w_next_btypeNext	joint	C17 sve-b batch 7
