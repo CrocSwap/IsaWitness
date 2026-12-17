@@ -245,8 +245,104 @@ def isInternalDecl (env : Environment) (n : Name) : Bool :=
     isEqnSuffix s || s == "injEq" || s == "sizeOf_spec" || s == "noConfusion"
   | _ => false
 
-def checkAxiomsStd3 (c : Name) : CoreM (List Name) := do
-  let axs ← Lean.collectAxioms c
+/-- Direct constant dependencies of `c` in `env`, matching Lean core `CollectAxioms.collect`. -/
+def axiomDeps (env : Environment) (c : Name) : Array Name × Bool :=
+  match env.find? c with
+  | some (.axiomInfo v) => (v.type.getUsedConstants, true)
+  | some (.defnInfo v) => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+  | some (.thmInfo v) => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+  | some (.opaqueInfo v) => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+  | some (.quotInfo _) => (#[], false)
+  | some (.ctorInfo v) => (v.type.getUsedConstants.push v.induct, false)
+  | some (.recInfo v) =>
+    let base := v.type.getUsedConstants ++ v.all.toArray
+    let withRules := v.rules.foldl (fun acc r => acc ++ r.rhs.getUsedConstants) base
+    (withRules, false)
+  | some (.inductInfo v) => (v.type.getUsedConstants ++ v.all.toArray ++ v.ctors.toArray, false)
+  | none => (#[], false)
+
+structure TarjanState where
+  nextIdx : Nat := 0
+  index : NameMap Nat := {}
+  lowlink : NameMap Nat := {}
+  onStack : NameSet := {}
+  stack : Array Name := #[]
+  sccAxs : NameMap NameSet := {}
+
+/-- Axioms reachable from `c`, memoised in `cache` across all rows of one run via Tarjan's SCC
+algorithm: linear O(V+E) and sound on mutual/inductive cycles (assuming a single fixed `Environment`
+per run, never shared across environments; every node in an SCC receives the full union of axioms
+reachable from the SCC before being cached). -/
+partial def collectAxiomsTarjan (env : Environment) (cache : IO.Ref (NameMap (Array Name)))
+    (stRef : IO.Ref TarjanState) (c : Name) : IO (Array Name) := do
+  if let some axs := (← cache.get).find? c then
+    return axs
+  let st0 ← stRef.get
+  if st0.index.contains c then
+    return #[]
+  let idx := st0.nextIdx
+  let (deps, isAx) := axiomDeps env c
+  let initAxs : NameSet := if isAx then ({} : NameSet).insert c else {}
+  stRef.modify fun s => { s with
+    nextIdx := idx + 1
+    index := s.index.insert c idx
+    lowlink := s.lowlink.insert c idx
+    onStack := s.onStack.insert c
+    stack := s.stack.push c
+    sccAxs := s.sccAxs.insert c initAxs
+  }
+  let mut curAxs := initAxs
+  for d in deps do
+    if let some dAxs := (← cache.get).find? d then
+      for ax in dAxs do curAxs := curAxs.insert ax
+    else
+      let st ← stRef.get
+      if !st.index.contains d then
+        let _ ← collectAxiomsTarjan env cache stRef d
+        let st' ← stRef.get
+        let lowC := st'.lowlink.find? c |>.getD idx
+        let lowD := st'.lowlink.find? d |>.getD idx
+        if lowD < lowC then
+          stRef.modify fun s => { s with lowlink := s.lowlink.insert c lowD }
+        if let some dAxs := (← cache.get).find? d then
+          for ax in dAxs do curAxs := curAxs.insert ax
+        else if let some dSet := st'.sccAxs.find? d then
+          for ax in dSet do curAxs := curAxs.insert ax
+      else if st.onStack.contains d then
+        let lowC := st.lowlink.find? c |>.getD idx
+        let idxD := st.index.find? d |>.getD idx
+        if idxD < lowC then
+          stRef.modify fun s => { s with lowlink := s.lowlink.insert c idxD }
+  stRef.modify fun s =>
+    let merged := match s.sccAxs.find? c with
+      | some old => curAxs.foldl (fun acc x => acc.insert x) old
+      | none => curAxs
+    { s with sccAxs := s.sccAxs.insert c merged }
+  let stEnd ← stRef.get
+  let lowC := stEnd.lowlink.find? c |>.getD idx
+  if lowC == idx then
+    -- Pop the whole SCC, union all member axiom sets, and cache the full union for every member
+    let mut members : Array Name := #[]
+    let mut unionSet : NameSet := {}
+    let mut stk := stEnd.stack
+    let mut onStk := stEnd.onStack
+    while !stk.isEmpty do
+      let w := stk.back!
+      stk := stk.pop
+      onStk := onStk.erase w
+      members := members.push w
+      if let some wSet := stEnd.sccAxs.find? w then
+        for ax in wSet do unionSet := unionSet.insert ax
+      if w == c then break
+    stRef.modify fun s => { s with stack := stk, onStack := onStk }
+    let res := unionSet.toArray.qsort Name.lt
+    cache.modify fun m => members.foldl (fun acc w => acc.insert w res) m
+    return res
+  return #[]
+
+def checkAxiomsStd3 (cache : IO.Ref (NameMap (Array Name))) (c : Name) : CoreM (List Name) := do
+  let stRef ← IO.mkRef ({} : TarjanState)
+  let axs ← collectAxiomsTarjan (← getEnv) cache stRef c
   return axs.toList.filter fun ax => !std3Axioms.contains ax
 
 /-- Run `isDefEq` under a finite heartbeat budget; catches runtime heartbeat exceptions via
@@ -277,7 +373,8 @@ inductive ClaimStatus where
   | baselineLegacy
   | fail
 
-def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String)
+def checkOneClaim (axCache : IO.Ref (NameMap (Array Name)))
+    (originMod : Name) (viaAlias : Option Name) (claimKey : String)
     (claimConst : Name) (citedArgs : List String) (regRow? : Option RegRow)
     (baselineStatus? : Option String) (isCitedMod : Bool)
     (allowlist : List Name) (maxHB : Nat) (scanMode : Bool) :
@@ -363,7 +460,7 @@ def checkOneClaim (originMod : Name) (viaAlias : Option Name) (claimKey : String
         logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\twitness '{witName}' type not defeq to generated joint type (reordered binders/conjuncts fail)\n  witness:   {wStr}\n  generated: {gStr}"
         return (logs, .fail)
       | .ok true =>
-        let badAx ← checkAxiomsStd3 witName
+        let badAx ← checkAxiomsStd3 axCache witName
         if !badAx.isEmpty then
           logs := logs.push s!"FAIL\t{originMod}\t{claimKey}{viaStr}\twitness '{witName}' uses non-std3 axiom(s): {badAx}"
           return (logs, .fail)
@@ -433,6 +530,7 @@ def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   let modNames := opts.mods.map String.toName
   let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := false)
+  let axCache ← IO.mkRef ({} : NameMap (Array Name))
   let ctx : Core.Context := { fileName := "<d2049_witness>", fileMap := default, maxHeartbeats := 0 }
   let act : MetaM (Nat × Nat × Nat × Nat × Nat × Array String) := do
     let mut allLogs : Array String := #[]
@@ -468,7 +566,7 @@ def main (args : List String) : IO UInt32 := do
         checked := checked + 1
         let key := c.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
-        let (logs, st) ← checkOneClaim m none key c [] (byKey.get? key) (baseMap.get? key)
+        let (logs, st) ← checkOneClaim axCache m none key c [] (byKey.get? key) (baseMap.get? key)
           isCited opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
@@ -490,7 +588,7 @@ def main (args : List String) : IO UInt32 := do
         checked := checked + 1
         let key := targetName.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
-        let (logs, st) ← checkOneClaim m (some aliasName) key targetName [] (byKey.get? key)
+        let (logs, st) ← checkOneClaim axCache m (some aliasName) key targetName [] (byKey.get? key)
           (baseMap.get? key) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
@@ -506,7 +604,7 @@ def main (args : List String) : IO UInt32 := do
         | some idx => env.header.moduleNames[idx.toNat]!
         | none => `_unknown
       let isCited := !r.citedArgs.isEmpty || opts.citedMods.contains m
-      let (logs, st) ← checkOneClaim m none r.claimKey r.claimConst r.citedArgs (some r)
+      let (logs, st) ← checkOneClaim axCache m none r.claimKey r.claimConst r.citedArgs (some r)
         (baseMap.get? r.claimConst.toString) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
       allLogs := allLogs ++ logs
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
