@@ -547,3 +547,17 @@ IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export
 IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcfg	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hal	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcls	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hldxp	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.himp	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hesb	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.h357	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hword	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_hword	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hretry	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_hretry	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_mk	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.wordPrem_of_reads	IsaWitness.Release.Export.D2049.SvebKit28.w_wordPrem_of_reads	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.s3RebuildR	IsaWitness.Release.Export.D2049.SvebKit28.w_s3RebuildR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.okResult_alts	IsaWitness.Release.Export.D2049.SvebKit28.w_okResult_alts	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
+IsaWitness.Release.Export.S3RebuildR.fetch_alts_cases	IsaWitness.Release.Export.D2049.SvebKit28.w_fetch_alts_cases	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
