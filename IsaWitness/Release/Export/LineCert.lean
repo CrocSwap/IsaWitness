@@ -1,0 +1,20 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.Export.LineCert.Defs
+public import IsaWitness.Release.Export.LineCert.Rebuild
+public import IsaWitness.Release.Export.LineCert.Progress
+public import IsaWitness.Release.Export.LineCert.Run
+public import IsaWitness.Release.Export.LineCert.Init
+public import IsaWitness.Release.Export.LineCert.Bl
+public import IsaWitness.Release.Export.LineCert.Ldp
+/-!
+# `Release.Export.LineCert`: a run certifier for any straight-line EL0 word sequence
+
+P-f (boss, 2026-12-17). For words `words 0 … words (n-1)` at `base` ending at an exit outside the
+line, `LineCert.Run.line_run` gives `RunG (UserCycle real inv) n s t` with `t` at the exit, from
+`Inv 0` (`Init.lineInit`) and per-index obligations. The per-kind pieces discharge them:
+`Ldp` (`siteLdp`, `ldpStep`, `armLdp`), `Bl` (`blStep`), `Progress` (`armRet`, `armBl`),
+`Rebuild` (`siteReg_of`, `rebuild_of_next`). Register-form steps and arms use the kit's
+`regForm_gprR` / `CardRegArm.regArm` with the form's shape data (generated per instance).
+Add-only: no existing module changes.
+-/
