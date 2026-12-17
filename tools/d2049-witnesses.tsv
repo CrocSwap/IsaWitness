@@ -105,3 +105,4 @@ IsaWitness.Release.Export.SvebM1b.ldp_readReady	IsaWitness.Release.Export.D2049.
 IsaWitness.Release.Export.SvebM1b.ldp_value_of_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_value_of_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
 IsaWitness.Release.Export.SvebM1b.plannedRead_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.plannedRead_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
 IsaWitness.Release.Export.SvebM1b.ret_prog_run_K	IsaWitness.Release.Export.D2049.S3HypFullGRows.ret_prog_run_K_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
+IsaWitness.Release.Export.SvebM1b.eq_of_bytes	IsaWitness.Release.Export.D2049.S3HypFullGRows.eq_of_bytes_witness	joint	surge: SvebSiteFrame is pulled into C17 by the S3HypFullG rows
