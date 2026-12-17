@@ -372,7 +372,7 @@ def admit(repo, old, new):
                     # tightening on an existing (claim, mod) row (replacing, not duplicating, the legacy row).
                     cols = ln.split("\t")
                     old_leg = f"{cols[0]}\t{cols[1]}\tlegacy" if len(cols) == 3 else None
-                    if len(cols) == 3 and cols[2] == "known-vacuous" and old_leg in oset and old_leg not in nset:
+                    if len(cols) == 3 and cols[2] == "known-vacuous" and old_leg in oset and old_leg not in nset and nl.count(ln) == 1:
                         continue
                     added.append(ln)
                 if added:
