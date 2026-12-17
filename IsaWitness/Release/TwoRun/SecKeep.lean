@@ -414,6 +414,24 @@ structure WalkNonPubEq (r₁ r₂ : Regs) : Prop where
     r₂.bank_Bool .__apply_effective_shareability
   ps : walkNonPubPS r₁.PSTATE = walkNonPubPS r₂.PSTATE
 
+theorem WalkNonPubEq.symm {r₁ r₂ : Regs} (h : WalkNonPubEq r₁ r₂) : WalkNonPubEq r₂ r₁ :=
+  ⟨fun reg hr => (h.b64 reg hr).symm, h.vttbr.symm, h.dbgprcr.symm, h.dbgosdlr.symm, h.gicc.symm,
+   h.spePend.symm, h.speVal.symm, h.gicAct.symm, h.gicPend.symm, h.dbgen.symm, h.spiden.symm,
+   h.rlpiden.symm, h.rtpiden.symm, h.aes.symm, h.ps.symm⟩
+
+theorem WalkNonPubEq.trans {r₁ r₂ r₃ : Regs} (h₁ : WalkNonPubEq r₁ r₂)
+    (h₂ : WalkNonPubEq r₂ r₃) : WalkNonPubEq r₁ r₃ :=
+  ⟨fun reg hr => (h₁.b64 reg hr).trans (h₂.b64 reg hr), h₁.vttbr.trans h₂.vttbr,
+   h₁.dbgprcr.trans h₂.dbgprcr, h₁.dbgosdlr.trans h₂.dbgosdlr, h₁.gicc.trans h₂.gicc,
+   h₁.spePend.trans h₂.spePend, h₁.speVal.trans h₂.speVal, h₁.gicAct.trans h₂.gicAct,
+   h₁.gicPend.trans h₂.gicPend, h₁.dbgen.trans h₂.dbgen, h₁.spiden.trans h₂.spiden,
+   h₁.rlpiden.trans h₂.rlpiden, h₁.rtpiden.trans h₂.rtpiden, h₁.aes.trans h₂.aes,
+   h₁.ps.trans h₂.ps⟩
+
+theorem WalkNonPubEq.of_base {r0 r₁ r₂ : Regs} (h₁ : WalkNonPubEq r0 r₁)
+    (h₂ : WalkNonPubEq r0 r₂) : WalkNonPubEq r₁ r₂ :=
+  h₁.symm.trans h₂
+
 private theorem agree_pstate' {pub : List Loc} {r₁ r₂ : Regs} (h : Agree pub r₁ r₂)
     {pf : PField} (hf : Loc.pstate pf ∈ pub) :
     pf.get r₁.PSTATE = pf.get r₂.PSTATE := by
