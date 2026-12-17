@@ -20,6 +20,8 @@ public import IsaWitness.Release.TwoRun.CoreFrameWitness
 public import IsaWitness.Release.TwoRun.FetchReadyFrame
 public import IsaWitness.Release.TwoRun.CycleFetchS0
 public import IsaWitness.Release.TwoRun.FetchReadyPreWitness
+public import IsaWitness.Release.TwoRun.ReadyCfgFrame
+public import IsaWitness.Release.TwoRun.RetDecodeRunWitness
 
 /-!
 # `Release.Export.TwoRunRetOff`: RET's cycle decode step with no profiling premise (lane M3)
@@ -79,6 +81,10 @@ Their premises are met at `stK` (`LtbCt0Ready.fetchReady_stK`, `LtbCt0Witness.of
 only) to `S` (`instructionExecute_spair_fetchedW_nu₀`): infrastructure, D2049 OPEN (no joint
 instance of its premises yet). `FetchReadyPre`: `FetchReady` kept by `pipeReg` / `fetchAddrSet`
 (its `hsinvP₀` / `hsinvA₀` `FetchReady` halves; witness `fetchPre_nonvacuous` at `stK`).
+`ReadyCfgFrame`: `ImplementationParametersWellFormed` /
+`CensusReady` kept by `SEE.set` / `writeX64` (iff, no hypotheses). `RetDecodeRun`: every normal
+return of `RET`'s decode (`ret_decode_run`: same memory; registers `retWrite a u.regs` with `u`
+off `retRegs (SEE.set …)` only on `CycleAmbient`); witness `retDecodeRun_nonvacuous` at `stK`.
 -/
 
 public section
@@ -110,7 +116,8 @@ export IsaWitness.Release.TwoRun (isBranchProf BranchProf BranchProfilePair Quie
   debugOff_writeX64 ret_decode_ok_ready retDecodeNoErr_nonvacuous coreFrame_nonvacuous gprOf
   writeX64_gprOf writeX64_W debugOff_seeSet' debugOff_writeX64' fetchReady_seeSet
   fetchReady_writeX64 sFetchPairAt_walkPair₀ sFetchPairAt_weak₀
-  instructionExecute_spair_fetchedW_nu₀)
+  instructionExecute_spair_fetchedW_nu₀ implParams_seeSet census_seeSet implParams_writeX64
+  census_writeX64 btiStep_decode_run_at ret_decode_run retDecodeRun_nonvacuous)
 export IsaWitness.Release.TwoRun.GprScope (gprAll ifetchAcc_gpr inScope_gpr debugOff_gpr)
 export IsaWitness.Release.TwoRun.FetchPre (fetchReady_pipeReg fetchReady_fetchAddrSet
   fetchPre_nonvacuous)
