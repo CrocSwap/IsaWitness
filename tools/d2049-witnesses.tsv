@@ -152,3 +152,5 @@ IsaWitness.Release.Export.MemModelSeqlockRunWitness.locRel_iff	IsaWitness.Releas
 IsaWitness.Release.Export.MemModelSeqlockRunWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelD2049W5.seq_rank_eq_loc	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
 IsaWitness.Release.Export.MemModelRun.memAt_succ	IsaWitness.Release.Export.MemModelD2049W5.run_memAt_succ	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
 IsaWitness.Release.Export.MemModelRun.endMemG_toIface	IsaWitness.Release.Export.MemModelD2049W5.run_endMemG_toIface	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
+IsaWitness.Release.Export.MemModelMPWitness.sameLoc_loc	IsaWitness.Release.Export.MemModelD2049W6.mp_sameLoc	joint	Lane CO D2049 batch 6 (boss 084521): hand-built Lane CO witness run, non-tag sameLoc arm
+IsaWitness.Release.Export.MemModelConcurrencyWitness.sameLoc_loc	IsaWitness.Release.Export.MemModelD2049W6.conc_sameLoc	joint	Lane CO D2049 batch 6 (boss 084521): hand-built Lane CO witness run, non-tag sameLoc arm
