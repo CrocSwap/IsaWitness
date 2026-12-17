@@ -86,7 +86,7 @@ set_option linter.unusedSectionVars false in
 /-- **The last-decoded encoding at a cycle's end** (as `cycle_agree_splitPL`, from the
 post-`userMid` state on): `userMid` latches `A64`, and a form avoiding `als ∋ __ThisInstrEnc`
 and the end frame keep it. -/
-theorem cycle_enc_a64PL [IsaWitness.ModelIface.Step.StepFacts]
+private theorem cycle_enc_a64PL [IsaWitness.ModelIface.Step.StepFacts]
     {Scall : ∀ {α : Type}, State → Call α → Prop} {Pcall : State → Prop}
     {als : List Loc}
     (hendD : ∀ x ∈ endFp, x.overlaps (.field .«__ThisInstrEnc») = false)
