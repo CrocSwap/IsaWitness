@@ -14,6 +14,8 @@ public import IsaWitness.Release.Export.LtbCt0Entry
 public import IsaWitness.Release.Export.TwoRunLdpScope
 public import IsaWitness.Release.Export.S3HypFullGBundles
 public import IsaWitness.Release.TwoRun.CycleRegFrame
+public import IsaWitness.Release.Export.CT0EpilogueCard
+public import IsaWitness.Release.TwoRun.DecodeNoErrRetWitness
 
 /-!
 # D2049 witnesses: phasec card-interface debt, `ReadReadyView` / `CycleKeepsUser` /
@@ -652,5 +654,46 @@ theorem mid_facts_witness :
     _, c, acc, B.H, B.hcs, B.hWR, B.hRS, t, run, out, noExc⟩
 
 end Cycle
+
+/-! ## `CycleKeepsUser.retire_edscr`: the retirement event and the epilogue at `stK true` -/
+
+section Retire
+open IsaWitness.Release.Export.LtbCt0Witness
+open IsaWitness.Std.UserView.CycleExecuteFrames (pmu_ready_config cycleConfig_eq)
+
+/-- `NonSecureCycle` reads only `FeatureImpl` and `SCR_EL3`, which `cycleConfig` collects. -/
+private theorem nonSecure_of_config {r q : Regs}
+    (h : IsaWitness.Std.UserView.CycleExecuteFrames.cycleConfig q =
+      IsaWitness.Std.UserView.CycleExecuteFrames.cycleConfig r)
+    (ns : NonSecureCycle r) : NonSecureCycle q := by
+  rw [cycleConfig_eq, cycleConfig_eq] at h
+  obtain ⟨hF, hS⟩ := Prod.mk.inj h
+  refine ⟨?_, ?_, ?_⟩
+  · unfold featureAt; rw [hF]; exact ns.1
+  · unfold IsaWitness.Std.Regime.haveEL featureAt; rw [hF]; exact ns.2.1
+  · rw [hS]; exact ns.2.2
+
+/-- `retire_edscr`: at `stK true` (step-ready, Non-secure, EL0) the retirement PMU event succeeds
+(`pmu_ready_config`, keeping step readiness and the cycle configuration), and the epilogue then
+succeeds (`CT0EpilogueCard.epilogueReady_of_off`, `userEnd_ok_of_ready`), at the closed
+`SveV1Closed` instances. -/
+theorem retire_edscr_witness :
+    IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts ∧
+      IsaWitness.ModelIface.Step.UserEndFrame.Facts ∧
+      IsaWitness.ModelIface.Step.S3SyncEnd.Facts ∧
+      ∃ (sR sP t : State), StepReady sR ∧ NonSecureCycle sR.regs ∧ sR.regs.PSTATE.EL = 0#2 ∧
+        (PMUEvent PMU_EVENT_INST_RETIRED : SailM Unit) sR = .ok () sP ∧
+        userEnd sP = .ok () t := by
+  obtain ⟨-, hready, -, -⟩ := IsaWitness.Release.TwoRun.retDecodeNoErr_nonvacuous true
+  obtain ⟨sP, hP, hRP, hcfg⟩ := pmu_ready_config _ hready PMU_EVENT_INST_RETIRED
+  have nsP := nonSecure_of_config hcfg (chip true).nonSecure
+  obtain ⟨t, hU⟩ := IsaWitness.Std.UserView.userEnd_ok_of_ready
+    (IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off hRP.off hRP.user nsP)
+  exact ⟨IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Off_Pmu,
+    IsaWitness.Release.Export.SveV1Closed.step_UserEndFrame,
+    IsaWitness.Release.Export.SveV1Closed.step_S3SyncEnd, _, sP, t, hready, (chip true).nonSecure,
+    el, hP, hU⟩
+
+end Retire
 
 end IsaWitness.Release.Export.D2049.CardP1Rrv
