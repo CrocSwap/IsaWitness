@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.LineCert.Defs
+public import IsaWitness.Release.Export.LineCert.Line
 public import IsaWitness.Release.Export.LineCert.Rebuild
 public import IsaWitness.Release.Export.LineCert.Progress
 public import IsaWitness.Release.Export.LineCert.Run
@@ -17,7 +18,8 @@ line, `LineCert.Run.line_run` gives `RunG (UserCycle real inv) n s t` with `t` a
 `Inv 0` (`Init.lineInit`) and per-index obligations. The per-kind pieces discharge them:
 `Ldp` (`siteLdp`, `ldpStep`, `armLdp`, `siteLdp_of_view`), `Next` (`WordStatic`,
 `nextWordFacts_of`), `Bl` (`blStep`), `Ret` (`retStep`), `Progress` (`armRet`, `armBl`),
-`Rebuild` (`siteReg_of`, `rebuild_of_next`). Register-form steps and arms use the kit's
-`regForm_gprR` / `CardRegArm.regArm` with the form's shape data (generated per instance).
+`Rebuild` (`siteReg_of`, `rebuild_of_next`); `Line` (`line_fromR`, `line_prefix`, `line_all`,
+over any step relation). Register-form steps and arms use the kit's `regForm_gprR` /
+`CardRegArm.regArm` with the form's shape data (generated per instance).
 Add-only: no existing module changes.
 -/

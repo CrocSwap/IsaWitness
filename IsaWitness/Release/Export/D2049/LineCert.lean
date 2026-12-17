@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.LineCert.Run
+public import IsaWitness.Release.Export.LineCert.Line
 /-!
 # `Release.Export.D2049.LineCert`: joint witnesses (D2189) for the generic LineCert run lemmas
 
