@@ -15,7 +15,8 @@ modules (docs/memmodel/D2049-WITNESS-STATUS.md), in the D2049 gate's joint-type 
 * `crossAgentForward_of_atomic_drf`: the SWPA run with an OS step (`MemModelConcurrencyWitness`).
 * `lxsx_run_atomic`, `runMTX_multiPE`: the LDXR/STXR run (`MemModelLLSCWitness`), pair `e3`-`e4`.
 * `MemModelSeqlockRun.conformsRunMTA_of_bar`: the seqlock run's `Bar.conformsBar`, at the
-  default (EL0, all features off) admissible configuration.
+  default (EL0, all features off) admissible configuration; a hand-built run family, so the Sail
+  C2 premise remains W1/W3/W4.
 -/
 namespace IsaWitness.Release.Export.MemModelD2049W2
 set_option autoImplicit false
@@ -68,6 +69,10 @@ theorem llsc_runMTX :
       Conformance.RealizesRunMTX v R.toIface thr ex :=
   ⟨_, _, {}, _, MemModelLLSCWitness.realizesX {}⟩
 
+/-- The premise shape of `conformsRunMTA_of_bar` is satisfiable: `ExecutesRun` is `Bar.Exec`, the
+singleton `{runB, thr}` (inhabited: `Bar.exec_runB`). `runB` is HAND-BUILT (the bridge run lifted
+with `s0 = default` and hardware memory `∅`), not a Sail execution, so per D2049 this does NOT
+discharge the Sail C2 premise, which remains W1/W3/W4 (burn-5 N1). -/
 theorem seq_conformsBar :
     ∃ (C : ChipMemConfig) (ExecutesRun : MemModelRunB.SailRunB → (Nat → Nat) → Prop),
       MemModelSeqlockRun.ConformsRunMTBarSail C ExecutesRun :=

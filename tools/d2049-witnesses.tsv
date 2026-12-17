@@ -135,4 +135,4 @@ IsaWitness.Release.Export.MemModelConcurrency.runMT_multiPE	IsaWitness.Release.E
 IsaWitness.Release.Export.MemModelConcurrency.crossAgentForward_of_atomic_drf	IsaWitness.Release.Export.MemModelD2049W2.conc_atomic_drf	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
 IsaWitness.Release.Export.MemModelConcurrency.lxsx_run_atomic	IsaWitness.Release.Export.MemModelD2049W2.llsc_lxsx	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
 IsaWitness.Release.Export.MemModelConcurrency.runMTX_multiPE	IsaWitness.Release.Export.MemModelD2049W2.llsc_runMTX	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelSeqlockRun.conformsRunMTA_of_bar	IsaWitness.Release.Export.MemModelD2049W2.seq_conformsBar	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
+IsaWitness.Release.Export.MemModelSeqlockRun.conformsRunMTA_of_bar	IsaWitness.Release.Export.MemModelD2049W2.seq_conformsBar	joint	Lane CO D2049 batch 2: hand-built run family (Bar.Exec, exec_runB); Sail C2 premise remains W1/W3/W4 (burn-5 N1)
