@@ -15,6 +15,9 @@ public import IsaWitness.Release.TwoRun.ViewKeep
 public import IsaWitness.ModelIface.Step.Export.DebugOffRegs
 public import IsaWitness.Release.Export.QuietOff
 public import IsaWitness.Release.TwoRun.FetchViewKeep
+public import IsaWitness.ModelIface.Step.Export.ChoiceAgreeOff
+public import IsaWitness.ModelIface.Arch.Export.PmuOcc
+public import IsaWitness.ModelIface.Step.Export.TpiChoiceOff
 
 /-!
 # `IsaWitness.Release.TwoRun.CT0T6`: the CT0 chain from per-word card facts (D2122 T6 (3))
@@ -27,7 +30,7 @@ per-word facts: the decode step pair (`hdec`), the decode's normal run
 (`hprog`), the end label's labels (`hElab`, `hDlow`), the core single-state facts (`WordCore`,
 `EndCore`), the frames of `D`'s state invariant (`hfrR` for register-only steps, which keep
 `__ThisInstrEnc` or set it to `A64`; `hfrF` for the fetch with its access-flag update), and the
-public sets (`hpub`, `hpcPub`, and `hpubR`/`hpubRL` over the control reads `ctlReads`). The
+public sets (`hpub`, `hpcPub`, and `hpubR` over the control reads `ctlReads`). The
 cycle's fetch, prelude, poll, epilogue and frames are discharged inside.
 
 Internal (stage 1). Non-vacuity: by the CT0 card instance, at the Export land (stage 2).
@@ -90,46 +93,52 @@ structure ObsKeep (s t : State) : Prop where
   brbe : CT0RetCard.BrbeOffR s.regs → CT0RetCard.BrbeOffR t.regs
 
 
-/-- The control registers the interrupt poll and the PMU/SPE prelude branch on under `Debug.Off`:
-configuration and enables only (no ambient value, no PSTATE flag, no general register), and the
-interrupt-pending input `__GIC_Pending` (interrupt arrival is public input). -/
-def ctlReads : List Loc :=
-  [.field .FeatureImpl, .bBitVec_32 .SCR, .bBitVec_64 .SCR_EL3, .bBitVec_64 .HCR_EL2,
-    .pstate .EL, .pstate .nRW, .bBitVec_64 .SCTLR_EL1, .bBitVec_64 .SCTLR_EL2,
-    .bBitVec_64 .SCTLR_EL3, .bBitVec_64 .MDCCSR_EL0, .bBitVec_32 ._HCR, .bBitVec_64 .HCRX_EL2,
-    .bOption_InterruptID .__GIC_Pending, .bBitVec_64 .MDCR_EL2, .bBitVec_64 .MDCR_EL3,
-    .bBitVec_64 .PMCR_EL0, .bInt .NUM_PMU_COUNTERS, .bVector_BitVec_64_32 .PMEVTYPER_EL0,
-    .bVector_BitVec_32_31 ._PMEVTYPER, .bBitVec_64 .BRBCR_EL1, .bBitVec_64 .BRBCR_EL2,
-    .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2, .bBitVec_64 .TCR_EL3,
-    .bBitVec_64 .PMBLIMITR_EL1, .bBitVec_64 .PMBSR_EL1, .bBitVec_64 .PMSCR_EL1,
-    .bBitVec_64 .PMSCR_EL2, .bBitVec_64 .PMSIDR_EL1]
+/-- The control reads the G4 frames agree on: the canonical `ChoiceAgreeOff.ctlReads`. -/
+abbrev ctlReads : List Loc := IsaWitness.ModelIface.Step.ChoiceAgreeOff.ctlReads
 
-/-! G4 stubs (scratch only). -/
+/-! The G4 choice frames (`TpiChoiceOff`, `ChoiceAgreeOff`), at `ctlReads`. -/
 
-private theorem open_tpi_choice [IsaWitness.ModelIface.ModelFacts.ForArch] {S : SLab}
-    {req : InterruptReq} (hoff : ∀ s, S.sinv s → Debug.Off s)
-    (huser : ∀ s, S.sinv s → Debug.UserCtx s)
+private theorem tpi_choice [IsaWitness.ModelIface.ModelFacts.ForArch] {S : SLab}
+    {req : InterruptReq} (huser : ∀ s, S.sinv s → Debug.UserCtx s)
     (htme : ∀ s, S.sinv s → featureAt s.regs .FEAT_TME = false)
     (hagree : ∀ s s' : State, SLow S s s' → Agree ctlReads s.regs s'.regs)
     (hsinv : ∀ s t : State, S.sinv s → t.regs = s.regs → t.mem = s.mem → S.sinv t) :
     TpiChoicePair S req := by
-  sorry
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  intro s s' t t' h ht ht'
+  have hV : ∀ l ∈ PollPub.pollPubReads, l ∈ ctlReads := by decide
+  obtain ⟨hcs, hocc⟩ := IsaWitness.ModelIface.Step.TpiChoiceOff.takePending_false_choice_agreeOff
+    req hV (by decide) (by decide) (huser s h.2.1) (huser s' h.2.2) (hagree s s' h) h.1.choice
+    h.1.occ ht ht'
+  have e := takePending_false_same _ (huser s h.2.1) (htme s h.2.1) ht
+  have e' := takePending_false_same _ (huser s' h.2.2) (htme s' h.2.2) ht'
+  exact ⟨hcs, hocc, hsinv s t h.2.1 e.1 e.2.1, hsinv s' t' h.2.2 e'.1 e'.2.1⟩
 
-private theorem open_occ_pmu [IsaWitness.ModelIface.ModelFacts.ForArch] (ev : BitVec 16)
+private theorem occ_pmu [IsaWitness.ModelIface.ModelFacts.ForArch] (ev : BitVec 16)
     {s₁ s₂ t₁ t₂ : State} (hoff₁ : Debug.Off s₁) (hoff₂ : Debug.Off s₂)
-    (hu₁ : Debug.UserCtx s₁) (hu₂ : Debug.UserCtx s₂) (hreg : Agree ctlReads s₁.regs s₂.regs)
+    (hu₁ : Debug.UserCtx s₁) (hu₂ : Debug.UserCtx s₂)
+    (hic₁ : featureAt s₁.regs .FEAT_PMUv3_ICNTR = false)
+    (hic₂ : featureAt s₂.regs .FEAT_PMUv3_ICNTR = false)
     (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
     (h₁ : (PMUEvent ev : SailM Unit) s₁ = .ok () t₁)
     (h₂ : (PMUEvent ev : SailM Unit) s₂ = .ok () t₂) : t₁.choiceOcc = t₂.choiceOcc := by
-  sorry
+  obtain ⟨u₁, u₂, e₁, e₂, -, ho⟩ :=
+    IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff ev hoff₁ hoff₂ hu₁ hu₂
+      hic₁ hic₂ hcs hocc
+  rw [h₁] at e₁; rw [h₂] at e₂
+  cases e₁; cases e₂
+  exact ho
 
-private theorem open_occ_spe [IsaWitness.ModelIface.ModelFacts.ForArch]
+private theorem occ_spe [IsaWitness.ModelIface.ModelFacts.ForArch]
     {s₁ s₂ t₁ t₂ : State} (hoff₁ : Debug.Off s₁) (hoff₂ : Debug.Off s₂)
     (hreg : Agree ctlReads s₁.regs s₂.regs)
     (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
     (h₁ : (SPEPreExecution () : SailM Unit) s₁ = .ok () t₁)
     (h₂ : (SPEPreExecution () : SailM Unit) s₂ = .ok () t₂) : t₁.choiceOcc = t₂.choiceOcc := by
-  sorry
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
+  have hsub : ∀ l ∈ SpeQuery.speReads, l ∈ ctlReads := by decide
+  exact (IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff hoff₁ hoff₂
+    (agree_sub hsub hreg) hcs hocc h₁ h₂).2
 
 /-- `ct0V_chain_RE` with the cycle-rest fact needed only at the SEE reset of a boundary state,
 where the boundary's progress run gives it (`cycleRest_of_userCycle`). -/
@@ -168,7 +177,7 @@ private theorem chain_of_prog [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecod
     have huser : ∀ s, (L₀ i).sinv s → Debug.UserCtx s := fun s h => (hq i hi s h).1
     exact topLevel_spair_nsRE (er := er) (hle i hi) (hoff i hi) huser (htme i hi)
       (hpoll_of_quiet (hq i hi))
-      (fun _ => open_tpi_choice (hoff i hi) huser (htme i hi) (hagreeP i hi) (hsinvT i hi))
+      (fun _ => tpi_choice huser (htme i hi) (hagreeP i hi) (hsinvT i hi))
       (hbtt i hi) (hbody i hi) (hnsR i hi)
   have hlock : LockstepV real inv L N := by
     refine lockstepV_intro fun i hi s s' t hs ht => ?_
@@ -356,15 +365,15 @@ private abbrev QuietStep (s t : State) : Prop :=
 private theorem quietPair_pmuS
     [hP : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts] {S : SLab}
     (hoff : ∀ s, S.sinv s → Debug.Off s) (huser : ∀ s, S.sinv s → Debug.UserCtx s)
-    (hagree : ∀ s s' : State, SLow S s s' → Agree ctlReads s.regs s'.regs)
+    (hic : ∀ s, S.sinv s → featureAt s.regs .FEAT_PMUv3_ICNTR = false)
     (hkeep : ∀ s t : State, S.sinv s →
       (PMUEvent PMU_EVENT_INST_SPEC : SailM Unit) s = .ok () t → QuietStep s t → S.sinv t) :
     QuietChoicePair S (PMUEvent PMU_EVENT_INST_SPEC) := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   intro s s' t t' a b h ht ht'
   cases a; cases b
-  have hocc := open_occ_pmu PMU_EVENT_INST_SPEC (hoff s h.2.1) (hoff s' h.2.2) (huser s h.2.1)
-    (huser s' h.2.2) (hagree s s' h) h.1.choice h.1.occ ht ht'
+  have hocc := occ_pmu PMU_EVENT_INST_SPEC (hoff s h.2.1) (hoff s' h.2.2) (huser s h.2.1)
+    (huser s' h.2.2) (hic s h.2.1) (hic s' h.2.2) h.1.choice h.1.occ ht ht'
   obtain ⟨u, hu, hm, htg, hev, -, hres⟩ :=
     hP.pmu_quiet s (hoff s h.2.1) (huser s h.2.1) PMU_EVENT_INST_SPEC
   obtain ⟨u', hu', hm', htg', hev', -, hres'⟩ :=
@@ -384,7 +393,7 @@ private theorem quietPair_spe
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   intro s s' t t' a b h ht ht'
   cases a; cases b
-  have hocc := open_occ_spe (hoff s h.2.1) (hoff s' h.2.2)
+  have hocc := occ_spe (hoff s h.2.1) (hoff s' h.2.2)
     (hagree s s' h) h.1.choice h.1.occ ht ht'
   obtain ⟨u, hu, hm, htg, hev, -, hres⟩ := hS.spePre_quiet s (hoff s h.2.1)
   obtain ⟨u', hu', hm', htg', hev', -, hres'⟩ := hS.spePre_quiet s' (hoff s' h.2.2)
@@ -396,15 +405,15 @@ private theorem quietPair_spe
 private theorem quietPair_pmuR
     [hP : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts] {S : SLab}
     (hoff : ∀ s, S.sinv s → Debug.Off s) (huser : ∀ s, S.sinv s → Debug.UserCtx s)
-    (hagree : ∀ s s' : State, SLow S s s' → Agree ctlReads s.regs s'.regs)
+    (hic : ∀ s, S.sinv s → featureAt s.regs .FEAT_PMUv3_ICNTR = false)
     (hkeep : ∀ s t : State, S.sinv s →
       (PMUEvent PMU_EVENT_INST_RETIRED : SailM Unit) s = .ok () t → QuietStep s t → S.sinv t) :
     QuietChoicePair S (PMUEvent PMU_EVENT_INST_RETIRED) := by
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   intro s s' t t' a b h ht ht'
   cases a; cases b
-  have hocc := open_occ_pmu PMU_EVENT_INST_RETIRED (hoff s h.2.1) (hoff s' h.2.2)
-    (huser s h.2.1) (huser s' h.2.2) (hagree s s' h) h.1.choice h.1.occ ht ht'
+  have hocc := occ_pmu PMU_EVENT_INST_RETIRED (hoff s h.2.1) (hoff s' h.2.2)
+    (huser s h.2.1) (huser s' h.2.2) (hic s h.2.1) (hic s' h.2.2) h.1.choice h.1.occ ht ht'
   obtain ⟨u, hu, hm, htg, hev, -, hres⟩ :=
     hP.pmu_quiet s (hoff s h.2.1) (huser s h.2.1) PMU_EVENT_INST_RETIRED
   obtain ⟨u', hu', hm', htg', hev', -, hres'⟩ :=
@@ -484,8 +493,7 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     (hpcPub : ∀ k, k < N → Loc.field ._PC ∈ (D k).lab.pub)
     (hpub : ∀ k, k < N → CyclePubOK (D k).lab.pub)
     (hpubL : ∀ k, k < N → CyclePubOK (L (k + 1)).lab.pub)
-    (hpubR : ∀ k, k < N → ∀ l ∈ ctlReads, l ∈ (D k).lab.pub)
-    (hpubRL : ∀ k, k < N → ∀ l ∈ ctlReads, l ∈ (L (k + 1)).lab.pub) :
+    (hpubR : ∀ k, k < N → ∀ l ∈ ctlReads, l ∈ (D k).lab.pub) :
     ∀ (s s' t : State), SLow (L 0) s s' → RunG (UserCycle real inv) N s t →
       ∃ t', RunG (UserCycle real inv) N s' t' ∧ SameObs eraseValue s t s' t' ∧
         SLow (L N) t t' := by
@@ -549,8 +557,6 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     have hc := hcore k hk
     have hagF : ∀ s s' : State, SLow (fetchLab (D k)) s s' → Agree ctlReads s.regs s'.regs :=
       fun s s' h => agree_sub (hpubR k hk) h.1.regs
-    have hagE : ∀ s s' : State, SLow (endLab (L (k + 1))) s s' →
-        Agree ctlReads s.regs s'.regs := fun s s' h => agree_sub (hpubRL k hk) h.1.regs
     have hsinvP₀ : ∀ s, q0 (D k) s → q0 (D k) (IsaWitness.ModelIface.Arch.S3Fetch.setReg
         IsaWitness.ModelIface.Arch.S3Fetch.pipeReg () s) := fun s hs =>
       ⟨hbookD k hk _ _ hs.1 (CycleRegFrame.bookKeep_pipeReg s) (.inl rfl),
@@ -582,7 +588,7 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
       exact CT0HundCard.fetchPrefix_ok ht.2 hcd
     have hpmuS : QuietChoicePair (fetchLab (D k)) (PMUEvent PMU_EVENT_INST_SPEC) :=
       quietPair_pmuS (S := fetchLab (D k)) (fun s hs => (hc s hs).off)
-        (fun s hs => (hc s hs).user) hagF
+        (fun s hs => (hc s hs).user) (fun s hs => (hc s hs).icntr)
         (hqD k hk _ fun s t hs ht => ⟨pmuEvent_keeps_off _ (hc s hs).off ht,
           pmuEvent_edscr _ ht⟩)
     have hspe : QuietChoicePair (fetchLab (D k)) (SPEPreExecution ()) :=
@@ -591,7 +597,7 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
           spePre_edscr ht⟩)
     have hpmuR : QuietChoicePair (endLab (L (k + 1))) (PMUEvent PMU_EVENT_INST_RETIRED) := by
       refine quietPair_pmuR (S := endLab (L (k + 1))) (fun s hs => hs.1.off)
-        (fun s hs => hs.1.user) hagE ?_
+        (fun s hs => hs.1.user) (fun s hs => hs.1.icntr) ?_
       intro s t hs ht hq
       have hfp := fpKeep_quiet hq.1 hq.2.1 hq.2.2.1 hq.2.2.2
         (pmuEvent_edscr _ ht)

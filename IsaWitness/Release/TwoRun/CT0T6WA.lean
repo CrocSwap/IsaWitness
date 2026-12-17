@@ -44,7 +44,7 @@ theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
   refine ct0ClaimV_iff.mpr ?_
   refine CT0T6.ct0V_of_words (D := fun _ => DX) (E := fun _ => EW pubX pubMemX)
     (w := fun _ => wW) ?hdec ?hok ?hsee ?hup ?hprog ?hElab ?hDlow ?hLinv ?hDinv ?hcore ?hend
-    ?hfrR ?hfrF ?hwalk ?hpcPub ?hpub ?hpubL ?hpubR ?hpubRL
+    ?hfrR ?hfrF ?hwalk ?hpcPub ?hpub ?hpubL ?hpubR
   all_goals intro k hk
   all_goals obtain rfl : k = 0 := by omega
   · exact hdecW (by decide) (by decide) hsubPX higpX rn_mem
@@ -65,7 +65,6 @@ theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
   · exact hpubX
   · exact hpubLX
   · exact hpubRX
-  · exact hpubRLX
 
 /-- The two entry states are related at `L0`. -/
 theorem sLow_stK : SLow (LX 0) (stK true) (stK false) :=
