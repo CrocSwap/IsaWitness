@@ -25,6 +25,7 @@ set_option autoImplicit false
 /-- Per-load-pair half-aligned in-scope domain predicate (covering both `inQuantity16 va n = true`
 single-read and `inQuantity16 va n = false` 2x half-width split, normal-return backed non-MMIO RAM
 and translation faults on either half). -/
+-- DEPRECATED (vacuous: unconstrained `r`); use `PairAlignedInScopeAtP` (`TwoRunLoadDischargedP`).
 def PairAlignedInScopeAt (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
   isAligned va (n / 2) = true ∧
   ∀ (D : AccessDescriptor) (r : Regs),
