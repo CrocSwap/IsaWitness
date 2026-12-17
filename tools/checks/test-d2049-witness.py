@@ -225,7 +225,7 @@ end StandIn
 
 def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
                 baseline_text: str = "", cited_mods: str = "", max_hb: str = "",
-                check_all_rows: bool = False, check_keys: str = ""):
+                check_all_rows: bool = False, check_keys: str = "", cited_legacy_allow: str = ""):
     reg = tmp / "reg.tsv"
     reg.write_text(reg_text)
     env = os.environ.copy()
@@ -237,6 +237,8 @@ def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
         cmd += ["--baseline", str(base)]
     if cited_mods:
         cmd += ["--cited-mods", cited_mods]
+    if cited_legacy_allow:
+        cmd += ["--cited-legacy-allow", cited_legacy_allow]
     if allowlist:
         cmd += ["--allowlist", allowlist]
     if max_hb:
@@ -547,6 +549,56 @@ def main():
             passed += 1
         else:
             failed += 1
+
+        # D2274(4): cited-exports clause — legacy baseline FAILs in cited modules unless in
+        # --cited-legacy-allow; uncited legacy still passes; cited joint witness passes.
+        base_leg = "StandIn.ruleOk\tM_ruleOk\tlegacy\n"
+        for cname, cmods, callow, reg_t, expect_ok, must in [
+            ("pCitedLegacyFail", "M_ruleOk", "", "", False, "cited export may not use legacy baseline"),
+            ("pUncitedLegacyStillOk", "", "", "", True, "WARN\tBASELINE\t"),
+            ("pCitedLegacySingleAllow", "M_ruleOk", "StandIn.ruleOk", "", True, "WARN\tCITED_LEGACY\t"),
+            ("pCitedLegacyOtherStillFail", "M_ruleOk", "StandIn.otherRule", "", False, "cited export may not use legacy baseline"),
+            ("pCitedJointWitnessOk", "M_ruleOk", "", "StandIn.ruleOk\tStandIn.wit_jointOk\tjoint\tD2274\n", True, "OK\t"),
+        ]:
+            btxt = "" if reg_t else base_leg
+            res = run_checker(tmp, ["M_ruleOk"], reg_t, baseline_text=btxt,
+                              cited_mods=cmods, cited_legacy_allow=callow)
+            out = res.stdout + res.stderr
+            got_ok = (res.returncode == 0)
+            ok = (got_ok == expect_ok) and (must in out)
+            print(f"  [{'PASS' if ok else 'FAIL'}] {cname:26s} expect_ok={str(expect_ok):5s} got_ok={str(got_ok):5s}")
+            if ok:
+                passed += 1
+            else:
+                failed += 1
+                print("    OUTPUT:", out.strip())
+
+        # burn-5 C1(c): adding an untouched module that holds a legacy row to cited-mods
+        # triggers rwcheck to scan it (d2049_cited_mods_for_scan) and FAILs C17.
+        scan_mods = rw.d2049_cited_mods_for_scan(["tools/d2049-cited-mods.txt"], "M_ruleOk\n", {"M_ruleOk"})
+        res_c1 = run_checker(tmp, sorted(scan_mods), "", baseline_text="StandIn.ruleOk\tM_ruleOk\tlegacy\n",
+                             cited_mods=",".join(sorted(scan_mods)))
+        out_c1 = res_c1.stdout + res_c1.stderr
+        ok_c1 = (scan_mods == {"M_ruleOk"} and res_c1.returncode != 0
+                 and "cited export may not use legacy baseline" in out_c1
+                 and not rw.d2049_cited_mods_for_scan(["README.md"], "M_ruleOk\n", {"M_ruleOk"}))
+        print(f"  [{'PASS' if ok_c1 else 'FAIL'}] {'pCitedModsListChange':26s} expect_ok=False got_ok={str(res_c1.returncode == 0):5s}")
+        if ok_c1:
+            passed += 1
+        else:
+            failed += 1
+            print("    OUTPUT:", out_c1.strip())
+
+        # burn-5 LOW: tools/d2049-cited-legacy.txt is shrink-only (adding a row FAILs; removing passes)
+        errs_add = rw.d2049_cited_legacy_check("A.x\n", "A.x\nB.y\n")
+        errs_del = rw.d2049_cited_legacy_check("A.x\nB.y\n", "A.x\n")
+        ok_shr = (len(errs_add) == 1 and "shrink-only" in errs_add[0] and not errs_del)
+        print(f"  [{'PASS' if ok_shr else 'FAIL'}] {'pCitedLegacyShrinkOnly':26s} expect_ok=True  got_ok={str(ok_shr):5s}")
+        if ok_shr:
+            passed += 1
+        else:
+            failed += 1
+            print("    ERRS:", errs_add, errs_del)
 
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)

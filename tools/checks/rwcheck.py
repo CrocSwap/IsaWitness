@@ -1635,6 +1635,21 @@ def instance_values(worktree, tree, v, facts):
 
 
 D2049_TIMEOUT_S = 120
+def d2049_cited_legacy_check(old_text, new_text):
+    """Enforce shrink-only ratchet on tools/d2049-cited-legacy.txt (burn-5 LOW on D2274(4))."""
+    def _rows(t):
+        return {ln.strip() for ln in t.splitlines() if ln.strip() and not ln.strip().startswith('#')}
+    added = sorted(_rows(new_text) - _rows(old_text))
+    return [f"CITED_LEGACY_ERR\t{k}\ttools/d2049-cited-legacy.txt is shrink-only (cannot add rows)" for k in added]
+
+def d2049_cited_mods_for_scan(changed_paths, cited_text, tree_modules):
+    """When tools/d2049-cited-mods.txt, d2049-baseline.tsv, or d2049-cited-legacy.txt changes,
+    return all cited modules in tree_modules so untouched cited debt is scanned (burn-5 C1)."""
+    if not any(p in {'tools/d2049-cited-mods.txt', 'tools/d2049-baseline.tsv', 'tools/d2049-cited-legacy.txt'}
+               for p in changed_paths):
+        return set()
+    return {ln.strip() for ln in cited_text.splitlines()
+            if ln.strip() and not ln.strip().startswith('#') and ln.strip() in tree_modules}
 
 
 # reviewer-2 MED on isaw 7f5b649c1 (D2157 branch coverage; boss gate change): the registry has one
@@ -1689,6 +1704,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     reg = wt / "tools" / "d2049-witnesses.tsv"
     bas = wt / "tools" / "d2049-baseline.tsv"
     alw = wt / "tools" / "d2049-allowlist.txt"
+    cit = wt / "tools" / "d2049-cited-mods.txt"
+    cleg = wt / "tools" / "d2049-cited-legacy.txt"
     if not (D2049_TOOL.exists() and reg.exists() and bas.exists()):
         facts["D2049 witness (Lean)"] = "tables absent (pre-D2189)"
         return
@@ -1704,7 +1721,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     # T2: if registry, baseline, or allowlist changed, also check modules of all registered rows and
     # any removed baseline rows so registry-only lands cannot admit an unverified witness.
     tables_changed = any(
-        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt"}
+        p in {"tools/d2049-witnesses.tsv", "tools/d2049-baseline.tsv", "tools/d2049-allowlist.txt",
+              "tools/d2049-cited-mods.txt", "tools/d2049-cited-legacy.txt"}
         for p in changed_paths
     )
     allowlist_changed = "tools/d2049-allowlist.txt" in changed_paths
@@ -1775,6 +1793,15 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                 cols = s.split("\t")
                 if len(cols) >= 2 and cols[1].strip() in tree.modules:
                     mod_set.add(cols[1].strip())
+    if base != "ROOT" and "tools/d2049-cited-legacy.txt" in changed_paths and cleg.exists():
+        try:
+            old_cleg_text = git(worktree, "show", f"{base}:tools/d2049-cited-legacy.txt")
+        except Exception:
+            old_cleg_text = None
+        if old_cleg_text is not None:
+            v["C17 d2049-witness"].extend(d2049_cited_legacy_check(old_cleg_text, cleg.read_text()))
+    if cit.exists():
+        mod_set |= d2049_cited_mods_for_scan(changed_paths, cit.read_text(), tree.modules)
     # Always include all witness modules referenced in tools/d2049-witnesses.tsv whenever C17 runs
     # (handles re-exported / namespace-mismatched claims like SvebCardKit -> SvebKit4 without brittle text matching).
     if mod_set and reg.exists():
@@ -1808,6 +1835,16 @@ def d2049_witness_check(worktree, base, tree, v, facts):
         cmd += ["--check-keys", ",".join(changed_keys)]
     if allow:
         cmd += ["--allowlist", ",".join(allow)]
+    if cit.exists():
+        cited_mods = [ln.strip() for ln in cit.read_text().splitlines()
+                      if ln.strip() and not ln.strip().startswith("#")]
+        if cited_mods:
+            cmd += ["--cited-mods", ",".join(cited_mods)]
+        if cleg.exists():
+            cleg_rows = [ln.strip() for ln in cleg.read_text().splitlines()
+                         if ln.strip() and not ln.strip().startswith("#")]
+            if cleg_rows:
+                cmd += ["--cited-legacy-allow", ",".join(cleg_rows)]
     cmd += mods
     t0 = time.monotonic()
     try:
