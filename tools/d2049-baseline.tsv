@@ -1289,13 +1289,6 @@ IsaWitness.Release.Export.LtbSealWitnessR.layout	IsaWitness.Release.Export.LtbSe
 IsaWitness.Release.Export.LtbSealWitnessR.normalLeaf	IsaWitness.Release.Export.LtbSealWitnessRStart	legacy
 IsaWitness.Release.Export.LtbSealWitnessR.readByte	IsaWitness.Release.Export.LtbSealWitnessR	legacy
 IsaWitness.Release.Export.LtbSealWitnessR.readsBacked	IsaWitness.Release.Export.LtbSealWitnessRStart	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.backed	IsaWitness.Release.Export.LtbSealWitnessR2	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.byteC_tables	IsaWitness.Release.Export.LtbSealWitnessR2	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.cfgAt_low	IsaWitness.Release.Export.LtbSealWitnessR2	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.layout	IsaWitness.Release.Export.LtbSealWitnessR2Sys	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.normalLeaf	IsaWitness.Release.Export.LtbSealWitnessR2Start	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.readByte	IsaWitness.Release.Export.LtbSealWitnessR2	legacy
-IsaWitness.Release.Export.LtbSealWitnessR2.readsBacked	IsaWitness.Release.Export.LtbSealWitnessR2Start	legacy
 IsaWitness.Release.Export.LtbSealWitnessX.backed	IsaWitness.Release.Export.LtbSealWitnessX	legacy
 IsaWitness.Release.Export.LtbSealWitnessX.byteC_tables	IsaWitness.Release.Export.LtbSealWitnessX	legacy
 IsaWitness.Release.Export.LtbSealWitnessX.cfgAt_low	IsaWitness.Release.Export.LtbSealWitnessX	legacy
@@ -1358,7 +1351,6 @@ IsaWitness.Release.Export.MemWriteCallOk.memWriteP_callOkUnder	IsaWitness.Releas
 IsaWitness.Release.Export.MemWriteCallOk.memWriteP_callOkUnder_userPcall	IsaWitness.Release.Export.MemWriteCallOk	legacy
 IsaWitness.Release.Export.MemWriteCallOk.memWrite_callOkUnder	IsaWitness.Release.Export.MemWriteCallOk	legacy
 IsaWitness.Release.Export.MemWriteCallOk.memWrite_callOkUnder_userPcall	IsaWitness.Release.Export.MemWriteCallOk	legacy
-IsaWitness.Release.Export.OsMaintainedSeeReset.osMaintained_seeReset	IsaWitness.Release.Export.OsMaintainedSeeReset	legacy
 IsaWitness.Release.Export.ProfileCallOk.callOk_profile	IsaWitness.Release.Export.ProfileCallOk	legacy
 IsaWitness.Release.Export.ProfileCallOk.edscr_copy_eq	IsaWitness.Release.Export.ProfileCallOk	legacy
 IsaWitness.Release.Export.S3RebuildEnd.btt_end	IsaWitness.Release.Export.S3RebuildEnd	legacy
