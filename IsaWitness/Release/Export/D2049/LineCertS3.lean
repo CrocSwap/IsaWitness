@@ -609,12 +609,12 @@ attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Mem
   arch_ArchFacts_Debug_Off_Pmu step_UserEndFrame modelFacts_Model_LocFrame_Restore step_S3Undef
   arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
 
-private theorem hav0 : FormAvoidsOkPL @scallPT userPcall
+theorem hav0 : FormAvoidsOkPL @scallPT userPcall
     IsaWitness.Release.Export.L6Retry.fullInventory (rebuildAvoid ++ btLocs)
     (IsaWitness.Release.Export.LtbWitness.cardWord 0) :=
   formAvoidsOkPL_mem (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-private theorem inv0 {real : Type} [SailReal real] [SailReal.Laws real] :
+theorem inv0 {real : Type} [SailReal real] [SailReal.Laws real] :
     LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
       IsaWitness.Release.Export.LtbWitness.cardWord site1 regs1 0 s0 :=
   ⟨by show s0.regs.gpr = regsK.gpr; rw [LtbCt0Witness.regs_stK],
@@ -628,7 +628,7 @@ private theorem hnr1 : ∀ k, k < 1 →
   decide +kernel
 
 /-- **A user cycle at `stK true`** (progress at the one-word line). -/
-private theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
+theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
   LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64
     (fun t => t.regs._PC = 0#64) hout1 harm0 hnr1

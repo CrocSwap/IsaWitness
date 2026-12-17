@@ -36,7 +36,7 @@ def MemOnly (F : BitVec 64 → Prop) (P : State → Prop) : Prop :=
   ∀ s t : State, (∀ va, F va → Translate.el0ReadByte? t va = Translate.el0ReadByte? s va) →
     P s → P t
 
-theorem memDep_of_memOnly {F : BitVec 64 → Prop} {P : State → Prop} (h : MemOnly F P) :
+private theorem memDep_of_memOnly {F : BitVec 64 → Prop} {P : State → Prop} (h : MemOnly F P) :
     MemDep F P := fun s t hv _ => h s t hv
 
 section HeapLdp
@@ -87,7 +87,7 @@ include hCL hS4 hP hClean hDraws
 
 /-- **An LDP word keeps the low-half EL0 view**: `ldp_gprR`'s read frame at any start `s` with
 `Ready k`, whose site gives the LDP site facts and read/descriptor separation. -/
-theorem ldp_lowView [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+private theorem ldp_lowView [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
     [IsaWitness.ModelIface.Step.StepFacts] [IsaWitness.ModelIface.Step.S3Undef.Facts]
     (k : Nat) (x : Forms.LoadStore.LdpOffset.Fields) (lo hi : BitVec 64) (s t : State)
     (hcf : classifyForm (words k) = some Forms.LoadStore.LdpOffset.form)

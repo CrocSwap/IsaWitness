@@ -44,7 +44,7 @@ PY
   done < "$T/${s}W.rows"
 done
 # W specs with no generated state (a family over a registered instance, e.g. `nextAt`)
-for w in NextAtW PairW; do
+for w in NextAtW PairW HeapW; do
   python3 "$G/emit.py" "$G/ldstu.tpl.json" "$G/specs/$w.json" "$T/$w.lean" > "$T/$w.rows"
   dst=$X/D2049/$w.lean
   if [ "${1:-}" = --check ]; then cmp -s "$T/$w.lean" "$dst" || { echo "STALE $dst"; exit 1; }

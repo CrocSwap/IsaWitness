@@ -15,9 +15,11 @@ the GPR file (`MemDep`), so it moves across `seeReset` (`memDep_seeReset`), and 
 obligation per word (`hH`) and the exit heap fact `HFin` (`Fin ∧ HFin` at `ret`).
 
 * `MemDep F P`: `P` is kept by any step that keeps the EL0 read view on `F` and the GPRs;
-* `ready_siteH` / `ready_of_siteH`: `Ready` at `Site ∧ H` is `Ready` at `Site` plus `H`;
+* private helpers `ready_siteH`, `ready_of_siteH`, `inv_siteH`: `Ready` and `Inv` at
+  `Site ∧ H` are those at `Site`, plus `H`;
 * `line_run_H`, `line_run_all_H`: the line run and its universal companion with `H` carried.
-Per-word frame lemmas for `hH` (stores disjoint from `F`, register writes) are A6b.
+Per-word `hH` at an LDP word: `HeapLdp.hstep_of_ldp`. Stores disjoint from `F` and register
+writes are A6b.
 -/
 
 @[expose] public section
@@ -82,7 +84,7 @@ def MemDep (F : BitVec 64 → Prop) (P : State → Prop) : Prop :=
     t.regs.gpr = s.regs.gpr → P s → P t
 
 /-- A `MemDep` predicate holds at `seeReset s` iff at `s`. -/
-theorem memDep_seeReset [IsaWitness.ModelIface.Step.StepFacts] {F : BitVec 64 → Prop}
+private theorem memDep_seeReset [IsaWitness.ModelIface.Step.StepFacts] {F : BitVec 64 → Prop}
     {P : State → Prop} (h : MemDep F P) (s : State) :
     P (seeReset s) ↔ P s :=
   ⟨h _ s (fun va _ => (SeeResetView.el0ReadByte?_seeReset s va).symm) rfl,
@@ -91,20 +93,20 @@ theorem memDep_seeReset [IsaWitness.ModelIface.Step.StepFacts] {F : BitVec 64 �
 /-- The site predicate strengthened by the heap predicate. -/
 def SiteH (Site H : Nat → State → Prop) : Nat → State → Prop := fun k u => Site k u ∧ H k u
 
-theorem ready_siteH {Site H : Nat → State → Prop} {k : Nat} {u : State}
+private theorem ready_siteH {Site H : Nat → State → Prop} {k : Nat} {u : State}
     (h : Ready I hI (real := real) inv words Site k u) (hH : H k u) :
     Ready I hI (real := real) inv words (SiteH Site H) k u := by
   obtain ⟨c0, acc, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   exact ⟨c0, acc, h1, h2, h3, h4, h5, h6, ⟨h7, hH⟩, h8⟩
 
-theorem ready_of_siteH {Site H : Nat → State → Prop} {k : Nat} {u : State}
+private theorem ready_of_siteH {Site H : Nat → State → Prop} {k : Nat} {u : State}
     (h : Ready I hI (real := real) inv words (SiteH Site H) k u) :
     Ready I hI (real := real) inv words Site k u ∧ H k u := by
   obtain ⟨c0, acc, h1, h2, h3, h4, h5, h6, ⟨h7, hH⟩, h8⟩ := h
   exact ⟨⟨c0, acc, h1, h2, h3, h4, h5, h6, h7, h8⟩, hH⟩
 
 /-- The line invariant at `Site ∧ H` is the invariant at `Site` plus `H` (for `MemDep` `H`). -/
-theorem inv_siteH [IsaWitness.ModelIface.Step.StepFacts] {Site H : Nat → State → Prop}
+private theorem inv_siteH [IsaWitness.ModelIface.Step.StepFacts] {Site H : Nat → State → Prop}
     {F : Nat → BitVec 64 → Prop}
     (hdep : ∀ k, MemDep (F k) (H k)) {k : Nat} {s : State} :
     Inv I hI (real := real) inv words (SiteH Site H) Regs k s ↔
