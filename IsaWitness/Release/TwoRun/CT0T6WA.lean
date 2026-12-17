@@ -1,0 +1,85 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.TwoRun.CT0T6W3Pub
+public import IsaWitness.Release.TwoRun.CT0T6W2J
+
+/-!
+# `Release.TwoRun.CT0T6WA`: `ct0V_of_words` at the CT0 card's first word (stage-2 witness)
+
+Every premise of `CT0T6.ct0V_of_words` discharged at `N = 1` for card-shaped labels: the decode
+label `DX` at CT0's word 0 (`LDP x8, x11, [x1, #8]`, at `stK`'s `PC`), public set
+`pubX = pubW ++ ctlReads` (`CyclePubOK` by `decide`), secret memory `secK`, start label `L0` over
+the two real entry states `stK true` / `stK false` (which differ in a secret limb byte,
+`secret_differs`), end label `L1` (word 1's S3 start after the real cycle). `L1`'s register
+invariant is `True`: the card's end label pins no register invariant at this word, and `L1.sinv`
+carries the end facts (`EndCore`) and word 1's cycle start.
+
+`ct0V_witness_nonvacuous`: its hypotheses hold at the two different entries.
+-/
+
+@[expose] public section
+open Sail ArmFull IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.ModelIface.Model
+open IsaWitness.Release.TwoRun IsaWitness.Release.TwoRun.CT0T6Witness
+open IsaWitness.Release.TwoRun.CT0T6W3 IsaWitness.Release.Export
+open IsaWitness.Std.Leak IsaWitness.Std.UserView IsaWitness.Std.Cycle
+open IsaWitness.Release.Export.LtbCt0Witness (stK)
+namespace IsaWitness.Release.TwoRun.CT0T6WA
+set_option autoImplicit false
+
+/-- The labels: `L0` before word 0, `L1` after it. -/
+noncomputable def LX : Nat → SLab
+  | 0 => L0
+  | _ + 1 => L1
+
+private theorem rn_mem (hn : CT0LdpCard.x0F.Rn.toNat < 31) :
+    Loc.gpr ⟨CT0LdpCard.x0F.Rn.toNat, hn⟩ ∈ pubX := by
+  have e : (⟨CT0LdpCard.x0F.Rn.toNat, hn⟩ : Fin 31) = ⟨1, by decide⟩ := 
+    Fin.ext (show CT0LdpCard.x0F.Rn.toNat = 1 by decide)
+  rw [e]; decide
+
+/-- **The stage-2 witness**: `ct0V_of_words` at `N = 1`, all premises discharged. -/
+theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
+    CT0ClaimV real IsaWitness.Release.Export.L6Retry.fullInventory eraseValue LX 1 := by
+  refine CT0T6.ct0V_of_words (D := fun _ => DX) (E := fun _ => EW pubX pubMemX)
+    (w := fun _ => wW) ?hdec ?hok ?hsee ?hup ?hprog ?hElab ?hDlow ?hLinv ?hDinv ?hcore ?hend
+    ?hfrR ?hfrF ?hwalk ?hpcPub ?hpub ?hpubL ?hpubR ?hpubRL
+  all_goals intro k hk
+  all_goals obtain rfl : k = 0 := by omega
+  · exact hdecW (by decide) (by decide) hsubPX higpX rn_mem
+  · exact fun s hs => hokW s hs
+  · exact hseeX
+  · exact fun s t hs hc => hupX s t hs hc
+  · exact fun s hs => hprogX s hs
+  · exact l1_lab.symm
+  · exact fun s s' h => hDlowW s s' h
+  · exact fun _ => trivial
+  · exact fun r h => hDinvW r h
+  · exact fun s hs => hcoreW s hs
+  · exact fun s hs => hendW s hs
+  · exact hfrRW (fun s t h hk hc => CT0T6W2J.jX_obsKeep h hk hc)
+  · exact hfrFW (fun s t h hk hc => CT0T6W2J.jX_obsKeep h hk hc)
+  · exact hwalkW hsubPX higpX
+  · exact hpcPubX
+  · exact hpubX
+  · exact hpubLX
+  · exact hpubRX
+  · exact hpubRLX
+
+/-- The two entry states are related at `L0`. -/
+theorem sLow_stK : SLow (LX 0) (stK true) (stK false) :=
+  ⟨low_stK true false, stK_mem true, stK_mem false⟩
+
+/-- **Non-vacuity at two different entries**: `stK true` and `stK false` are related at `LX 0`,
+differ in a secret limb byte, and `stK true` has a one-cycle run, so `ct0V_witness`'s hypotheses
+hold at a real pair of different states. (`CT0ClaimV` is not exposed outside its module, so the
+claim itself is not applied here.) -/
+theorem ct0V_witness_nonvacuous {real : Type} [SailReal real] [SailReal.Laws real] :
+    SLow (LX 0) (stK true) (stK false) ∧
+      (IsaWitness.Release.Export.LtbCt0Witness.secK 0x20008 ∧
+        (stK true).mem.get? 0x20008 ≠ (stK false).mem.get? 0x20008) ∧
+      ∃ t, RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1
+        (stK true) t := by
+  obtain ⟨t, ht⟩ := hprogX (real := real) (stK true) (stK_mem true)
+  exact ⟨sLow_stK, secret_differs, t, .succ ht (.zero t)⟩
+
+end IsaWitness.Release.TwoRun.CT0T6WA
