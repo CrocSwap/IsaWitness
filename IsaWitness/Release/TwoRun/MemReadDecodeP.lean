@@ -14,6 +14,7 @@ WARNING (`hexc` vacuous at EL0 labels, D2049): `hexc` (`SPairM ... (Call.exc .sp
 requires `SLow S` at the post-exception state, which leaves EL0; thus `hexc` is unsatisfiable at
 every EL0 label (including `LoadTableInv r0`). For LDP with `Rn ≠ 31`, superseded by
 `Release.TwoRun.MemReadDecodePX` / `Release.Export.TwoRunCycleLdpX` (`spairWX`).
+LDR (`sloadU`): no `Rn ≠ 31` replacement yet; open.
 -/
 
 public section

@@ -29,7 +29,7 @@ WARNING (`hexc` vacuous at EL0 labels, D2049): the `hexc` premise in `sloadU_dec
 `sldpOffset_decode_pair_at_ns_P`, and the 7 discharged `_ns_P` rules is unsatisfiable at every EL0
 `r0` (`LoadTableInv r0` pins `PSTATE.EL = EL0` via `SysBaseline r0`, while `spAlignmentFault`
 leaves EL0). For LDP (`Rn ≠ 31`), superseded by `Release.Export.TwoRunCycleLdpX` (`spairWX`); see
-`docs/ct/CT0-O9B-LDP-HEXC.md`.
+`docs/ct/CT0-O9B-LDP-HEXC.md`. LDR (`sloadU`): no `Rn ≠ 31` replacement yet; open.
 -/
 
 public section
