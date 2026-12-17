@@ -3,6 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Step.TwoRun.ProfileOff
+public import IsaWitness.ModelIface.Step.TwoRun.OccPair
 /-!
 # `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads (CT0 T6(3) G4)
 
