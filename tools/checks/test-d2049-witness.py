@@ -163,11 +163,13 @@ SINGLE_CLAIMS = {
     "M_shield": "import StandIn\nnamespace M_shield\nexport StandIn (closedOk ruleBad)\nend M_shield\n",
     "M_eqName": "import StandIn\nnamespace M_eqName\nexport StandIn (eq_bar)\nend M_eqName\n",
     "M_budget": "import StandIn\nnamespace M_budget\nexport StandIn (ruleHeavy ruleOk)\nend M_budget\n",
+    "M_nsHost": "import StandIn\nnamespace UnrelatedNs\ntheorem ruleNs (s : Nat) (hs : StandIn.Start s) : True := trivial\nend UnrelatedNs\n",
 }
 
 
 def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
-                baseline_text: str = "", cited_mods: str = "", max_hb: str = ""):
+                baseline_text: str = "", cited_mods: str = "", max_hb: str = "",
+                check_all_rows: bool = False):
     reg = tmp / "reg.tsv"
     reg.write_text(reg_text)
     env = os.environ.copy()
@@ -183,6 +185,8 @@ def run_checker(tmp: Path, mods: list[str], reg_text: str, allowlist: str = "",
         cmd += ["--allowlist", allowlist]
     if max_hb:
         cmd += ["--max-heartbeats", max_hb]
+    if check_all_rows:
+        cmd += ["--check-all-rows"]
     cmd += mods
     return subprocess.run(cmd, env=env, capture_output=True, text=True)
 
@@ -321,6 +325,19 @@ def main():
                 print("    OUTPUT:", out.strip())
             else:
                 passed += 1
+
+        # T2 follow-up plant: pRegistryOnlyNs (namespace != module, wrong witness, --check-all-rows)
+        res = run_checker(tmp, ["M_nsHost"],
+                          "UnrelatedNs.ruleNs\tStandIn.wit_badSorry\tjoint\tns-mismatch\n",
+                          check_all_rows=True)
+        out = res.stdout + res.stderr
+        ok = (res.returncode != 0) and ("UnrelatedNs.ruleNs" in out) and ("not defeq" in out)
+        print(f"  [{'PASS' if ok else 'FAIL'}] {'pRegistryOnlyNs':22s} expect_ok=False got_ok={str(res.returncode == 0):5s}")
+        if ok:
+            passed += 1
+        else:
+            failed += 1
+            print("    OUTPUT:", out.strip())
 
         print(f"\nPlants summary: {passed}/{passed + failed} passed")
         sys.exit(0 if failed == 0 else 1)

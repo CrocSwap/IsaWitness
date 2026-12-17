@@ -347,6 +347,7 @@ structure CliOpts where
   allowlist : List Name := []
   maxHeartbeats : Nat := 400000
   scanMode : Bool := false
+  checkAllRows : Bool := false
   mods : List String := []
 
 partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
@@ -363,6 +364,7 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   | "--max-heartbeats" :: n :: rest =>
     parseArgs rest { o with maxHeartbeats := n.toNat?.getD 400000 }
   | "--scan" :: rest => parseArgs rest { o with scanMode := true }
+  | "--check-all-rows" :: rest => parseArgs rest { o with checkAllRows := true }
   | m :: rest => parseArgs rest { o with mods := o.mods ++ [m] }
 
 def main (args : List String) : IO UInt32 := do
@@ -455,15 +457,19 @@ def main (args : List String) : IO UInt32 := do
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
         openCnt := o; baseCnt := b; genCnt := g; failed := f
-    -- 3. Check cited-instance rows (`claim@arg1,...`)
-    for r in citedRows do
+    -- 3. Check cited-instance rows (`claim@arg1,...`) and, when --check-all-rows is set,
+    -- every plain registry row not yet checked in Loops 1-2 (resolves namespace != module, T2).
+    for r in regRows do
+      let shouldCheck := !r.citedArgs.isEmpty || (opts.checkAllRows && !usedKeys.contains r.claimKey)
+      if !shouldCheck then continue
       checked := checked + 1
       usedKeys := usedKeys.insert r.claimKey
       let m := match env.getModuleIdxFor? r.claimConst with
         | some idx => env.header.moduleNames[idx.toNat]!
         | none => `_unknown
+      let isCited := !r.citedArgs.isEmpty || opts.citedMods.contains m
       let (logs, st) ← checkOneClaim m none r.claimKey r.claimConst r.citedArgs (some r)
-        (baseMap.get? r.claimConst.toString) true opts.allowlist opts.maxHeartbeats opts.scanMode
+        (baseMap.get? r.claimConst.toString) isCited opts.allowlist opts.maxHeartbeats opts.scanMode
       allLogs := allLogs ++ logs
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
       openCnt := o; baseCnt := b; genCnt := g; failed := f
