@@ -18,7 +18,8 @@ noncomputable section
 
 namespace IsaWitness.ModelIface.Step.TwoRun.WalkCongr
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Census IsaWitness.Std.UserView.Decode.CacheWalk IsaWitness.Std.Kit.Closure
+open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Census
+open IsaWitness.Std.UserView.Decode.CacheWalk IsaWitness.Std.Kit.Closure
 set_option autoImplicit false
 set_option maxHeartbeats 2500000
 set_option maxRecDepth 16000
@@ -119,7 +120,8 @@ theorem ehPhysMemWrite (ad : AddressDescriptor) (n : Nat) (acc : AccessDescripto
 
 private theorem ehIntLoop {β : Type} (range : IntRange)
     (body : (i : Int) → i ∈ range → β → SailM (ForInStep β))
-    (hb : ∀ i h v, EdscrHdeIndep (body i h v)) (v : β) (idx : Int) (al : (idx - range.start) % range.step = 0) :
+    (hb : ∀ i h v, EdscrHdeIndep (body i h v)) (v : β) (idx : Int)
+    (al : (idx - range.start) % range.step = 0) :
     EdscrHdeIndep (IntRange.forIn'.loop range body v idx al) := by
   induction v, idx, al using IntRange.forIn'.loop.induct range with
   | case1 v idx al mem ih =>
@@ -133,7 +135,8 @@ private theorem ehIntLoop {β : Type} (range : IntRange)
 
 private theorem ehIntLoopE {ε β : Type} (range : IntRange)
     (body : (i : Int) → i ∈ range → β → SailME ε (ForInStep β))
-    (hb : ∀ i h v, EdscrHdeIndepE (body i h v)) (v : β) (idx : Int) (al : (idx - range.start) % range.step = 0) :
+    (hb : ∀ i h v, EdscrHdeIndepE (body i h v)) (v : β) (idx : Int)
+    (al : (idx - range.start) % range.step = 0) :
     EdscrHdeIndepE (IntRange.forIn'.loop range body v idx al) := by
   induction v, idx, al using IntRange.forIn'.loop.induct range with
   | case1 v idx al mem ih =>
@@ -159,7 +162,8 @@ end IsaWitness.ModelIface.Step.TwoRun.WalkCongr
 
 open IsaWitness.ModelIface.Step.TwoRun.WalkCongr
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Census IsaWitness.Std.UserView.Decode.CacheWalk IsaWitness.Std.Kit.Closure
+open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Census
+open IsaWitness.Std.UserView.Decode.CacheWalk IsaWitness.Std.Kit.Closure
 set_option linter.unusedSectionVars false
 set_option maxHeartbeats 2500000
 set_option maxRecDepth 16000
@@ -271,15 +275,11 @@ theorem ehScopedBindE {scope : State → Prop} {ε α β : Type} {m : SailME ε 
   | ok a => exact hk a
 
 theorem ehScopedRunE {scope : State → Prop} {α : Type} {m : SailME α α}
-    (hm : EhScopedE scope m) : EhScoped scope (ArmFull.SailME.run m) := by
-  unfold ArmFull.SailME.run
-  refine ehScopedBind hm fun r => ?_
-  cases r with
-  | ok a => exact ehScopedPure a
-  | error e =>
-    cases e with
-    | inl err => exact ⟨ehToOn (ehThrow err), fun _ hr => by cases hr⟩
-    | inr a => exact ehScopedPure a
+    (hm : EhScopedE scope m) : EdscrHdeIndepOn scope (ArmFull.SailME.run m) :=
+  (ehScopedBind hm fun r => match r with
+    | .ok a => ehScopedPure a
+    | .error (.inl err) => ⟨ehToOn (ehThrow err), fun _ hr => by cases hr⟩
+    | .error (.inr a) => ehScopedPure a).indep
 
 theorem ehScopedIteE {scope : State → Prop} {ε α : Type} (p : Prop) [Decidable p]
     {a b : SailME ε α} (ha : p → EhScopedE scope a) (hb : ¬p → EhScopedE scope b) :

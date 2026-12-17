@@ -11,7 +11,7 @@ Add-only weakening of `WalkRegsEq` for `k ≥ 1` cycle fetches where the cycle p
 `EDSCR.PipeAdv` (bit 25) and `EDSCR_read` overlays bits 30:29 from `MDCCSR_EL0`, while the
 EL0 walk / fetch (`HaltOnBreakpointOrWatchpoint`) reads only `_get_EDSCR_Type_HDE` (bit 14):
 * `WalkRegsEqHDE r1 r2`: `WalkRegsEq r1 (Register._EDSCR.set (Register._EDSCR.get r1) r2)`
-  together with `_get_EDSCR_Type_HDE (Register._EDSCR.get r1) = _get_EDSCR_Type_HDE (Register._EDSCR.get r2)`.
+  together with `_get_EDSCR_Type_HDE` and `edscrNonHalted` agreement on `Register._EDSCR`.
 * `edscr_hde_zero_of_debugOff` / `edscr_hde_eq_of_debugOff`: `Debug.Off` forces `EDSCR.HDE = 0#1`.
 * `EdscrHdeEq s1 s2` and `EdscrHdeIndep` / `EdscrHdeIndepOn` combinators + `eh_step` tactic.
 -/
