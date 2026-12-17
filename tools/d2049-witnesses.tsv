@@ -65,3 +65,4 @@ IsaWitness.Release.Export.LineCert.progress	IsaWitness.Release.Export.D2049.Line
 IsaWitness.Release.Export.LineCert.ldpStep	IsaWitness.Release.Export.D2049.LineCertS3.w_ldpStep	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
 IsaWitness.Release.Export.LineCert.line_run	IsaWitness.Release.Export.D2049.LineCertS3.w_line_run	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
 IsaWitness.Release.Export.LineCert.line_run_all	IsaWitness.Release.Export.D2049.LineCertS3.w_line_run_all	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
+IsaWitness.Release.Export.LineCert.retStep	IsaWitness.Release.Export.D2049.LineCertS3Ret.w_retStep	joint	pipeline LineCert S3 at stK true, PC 0x108 (P-f Phase 2)
