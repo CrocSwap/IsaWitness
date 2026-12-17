@@ -484,3 +484,6 @@ IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop	IsaWitness.Rele
 IsaWitness.Release.Export.CallRule.callEnd_iff_callStop	IsaWitness.Release.Export.D2049.SvebKit21.w_callEnd_iff_callStop	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
 IsaWitness.Release.Export.CardJoinKit.host_of_rebuildAgree	IsaWitness.Release.Export.D2049.SvebKit22.w_host_of_rebuildAgree	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
 IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.D2049.SvebKit22.w_blStep_pc	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
+IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.D2049.SvebKit23.w_cycleExc_el_ne0	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 exception cycle at stSvcAF)
+IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetry	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
+IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetryG	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)

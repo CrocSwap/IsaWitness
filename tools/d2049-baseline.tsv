@@ -13,14 +13,11 @@ IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	
 IsaWitness.Release.Export.CallRule.callRule	IsaWitness.Release.Export.CallRule	legacy
 IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.CardCore	legacy
-IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.CardCycle	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.CardJoinKit	legacy
 IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.CardNoRetry	legacy
-IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Export.CardNoRetry	legacy
 IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.CardNoRetryG	legacy
-IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---
