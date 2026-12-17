@@ -72,6 +72,7 @@ IsaWitness.Release.Export.SvebM1b.logical_hWg	IsaWitness.Release.Export.D2049.Sv
 IsaWitness.Release.Export.SvebM1b.sub_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_sub_hWg	joint	sve-b batch 4
 IsaWitness.Release.Export.SvebM1b.addAsr_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_addAsr_hWg	joint	sve-b batch 4
 IsaWitness.Release.Export.SvebM1b.kit_bitfield_prog	IsaWitness.Release.Export.D2049.SvebKit4.w_kit_bitfield_prog	joint	sve-b batch 4
+IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady	IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady_witness	joint	D2122 T6 (2b) CT0FetchWord: real fetch at stK true, PC 0x80 (irqwitness)
 IsaWitness.Release.Export.SvebM1b.form_mem_filter	IsaWitness.Release.Export.D2049.SvebKit5.w_form_mem_filter	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_ret	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_ret	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.calls_of_retL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_retL	joint	sve-b batch 5
@@ -80,6 +81,7 @@ IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL	IsaWitness.Release.Ex
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_append_left	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_append_left	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_mem	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_mem	joint	sve-b batch 5
 IsaWitness.Release.Export.SvebM1b.calls_of_memL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_memL	joint	sve-b batch 5
+IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off	IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off_witness	joint	D2122 T6 (2c) CT0EpilogueCard: Off/UserCtx/chip NonSecureCycle at stK true (irqwitness)
 IsaWitness.Release.Export.IscSealWitnessV2.backed	IsaWitness.Release.Export.D2049.SvebKit2.w_backed	joint	sve-b Step B v2 seal witness
 IsaWitness.Release.Export.IscSealWitnessV2.byteC_tables	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_131072	joint	sve-b Step B v2 seal witness
 IsaWitness.Release.Export.IscSealWitnessV2.cfgAt_low	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b Step B v2 seal witness
