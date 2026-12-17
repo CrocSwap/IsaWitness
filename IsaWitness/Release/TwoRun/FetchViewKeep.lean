@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 /-- The single allowed alternative behind `okResult r = some (pa, upd)`: it is in `r.alts` and its
 update is `upd`. -/
-theorem alt_of_okResult {r : Result} {pa : Nat} {upd : Option LeafUpdate}
+private theorem alt_of_okResult {r : Result} {pa : Nat} {upd : Option LeafUpdate}
     (h : okResult r = some (pa, upd)) : ∃ alt ∈ r.alts, alt.update = upd := by
   unfold okResult at h
   split at h
