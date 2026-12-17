@@ -298,5 +298,4 @@ IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Ex
 IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_keeps_choice	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true, Off+UserCtx+ICNTR=0, real PMUEvent run
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_choice_agreeOff_witness	joint	C17 G4 P2: stK true vs stK false, real runs
-IsaWitness.Std.Debug.Off.pmu_quietOcc	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true
 IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.spePre_choice_agreeOff_witness	joint	C17 G4 P3: stK true vs stK false, real runs
