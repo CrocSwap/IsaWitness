@@ -23,3 +23,5 @@ IsaWitness.Release.Export.CT0RetCard.retFrame_bankSignal	IsaWitness.Release.Expo
 IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool	IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
 IsaWitness.Release.Export.CT0RetCard.RetStepInv.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInv_of_parts_witness	joint	D2122 (B) CT0RetCard: I := RetBase (irqwitness)
 IsaWitness.Release.Export.CT0RetCard.retWord_spairP	IsaWitness.Release.Export.CT0RetCard.retWord_spairP_witness	joint	D2122 (B) CT0RetCard: real-independent (RetBase, cyclePubP, retX) (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.RetStepInvF.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInvF_of_parts_witness	joint	D2049 (2) (b) CT0RetCard: I := RetBase ∧ FEAT_BRBE = false (irqwitness)
+IsaWitness.Release.Export.CT0RetCard.retWord_spairPF	IsaWitness.Release.Export.CT0RetCard.retWord_spairPF_witness	joint	D2049 (2) (b) CT0RetCard: real-independent (RetBase ∧ FEAT_BRBE = false, cyclePubP, retX) (irqwitness)

@@ -5,6 +5,7 @@ public import IsaWitness.Release.TwoRun.RetWordP
 public import IsaWitness.Release.TwoRun.RetFrameKeep
 public import IsaWitness.Release.Export.SveV1Closed
 public import IsaWitness.Release.TwoRun.RetWordWitness
+public import IsaWitness.Release.TwoRun.RetBrbeF
 
 /-!
 # `IsaWitness.Release.Export.CT0RetCard`: the CT0 card's RET-word interface (D2122, G2 (B))
@@ -175,6 +176,54 @@ theorem retWord_spairP {er : Event → Event} {real : Type} [SailReal real] [Sai
   haveI := IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Exception_RestoreComposeMono
   TwoRun.RetWord.retWord_spairP x hI hR hf hpc hvl hrn hbr hspe hpm hamb
 
+/-! ## E-ret with BRBE absent (D2049 (2), option (b))
+
+`RetBrbeF`: the RET pairing at `ProfInv ∧ SpeOffR ∧ FEAT_BRBE = false`. The model calls
+`BRBEBranch` only when `HaveBRBExt ()` (`FEAT_BRBE`) holds, so the card needs no
+`MDCR_EL3.SBRBE` fact. `FEAT_BRBE = false` is the chip premise `CycleInterruptEntryConfig`
+(`EntryLivenessConfig`). -/
+
+/-- The RET closure record with BRBE absent (`Release.TwoRun.RetBrbeF.RetStepInvF`). -/
+def RetStepInvF (I : State → Prop) : Prop := TwoRun.RetBrbeF.RetStepInvF I
+theorem retStepInvF_iff {I : State → Prop} :
+    RetStepInvF I ↔ TwoRun.RetBrbeF.RetStepInvF I :=
+  Iff.rfl
+
+/-- A RET closure record (BRBE absent) from its parts. -/
+theorem RetStepInvF.of_parts {I : State → Prop}
+    (hkeep : ∀ s t, I s → RetFrame s t → I t)
+    (off : ∀ s, I s → Debug.Off s) (user : ∀ s, I s → Debug.UserCtx s)
+    (emu : ∀ s, I s → EmulatorTerminationOff s.regs) (edesr : ∀ s, I s → EdesrZero s.regs)
+    (btt : ∀ s, I s → IsaWitness.Std.UserView.BttNotReset s.regs)
+    (prof : ∀ s, I s → IsaWitness.Forms.TwoRun.ProfInv s.regs)
+    (brbe : ∀ s, I s → featureAt s.regs .FEAT_BRBE = false)
+    (impl : ∀ s, I s → ImplementationParametersWellFormed s.regs)
+    (census : ∀ s, I s → CensusReady s.regs) : RetStepInvF I :=
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  TwoRun.RetBrbeF.RetStepInvF.of_parts hkeep off user emu edesr btt prof brbe impl census
+
+/-- **E-ret, BRBE absent.** The RET word's decode pairing at a public set `P`, from the record
+with `FEAT_BRBE = false` and `SEE = -1` at the start. -/
+theorem retWord_spairPF {er : Event → Event} {real : Type} [SailReal real] [SailReal.Laws real]
+    {I : State → Prop} {P : List Loc} {pubMem : Nat → Prop} {R : State → Prop}
+    (x : Impl.Forms.Branch.RET.data.Fields) (hI : RetStepInvF I)
+    (hR : ∀ s, R s → Register.SEE.get s.regs = -1)
+    (hf : Loc.field .FeatureImpl ∈ P) (hpc : Loc.field ._PC ∈ P)
+    (hvl : ∀ l ∈ P, isVlow l = false)
+    (hrn : ∀ hn : x.Rn.toNat < 31, Loc.gpr ⟨x.Rn.toNat, hn⟩ ∈ P)
+    (hbr : ∀ l ∈ Impl.Forms.Branch.branchReads, l ∈ P)
+    (hspe : ∀ l ∈ speReads, l ∈ P) (hpm : Loc.bBitVec_64 .PMSIDR_EL1 ∈ P)
+    (hamb : ∀ l ∈ P, ∀ w ∈ CycleAmbient, w.overlaps l = false) :
+    SPairM er ⟨aluLab P pubMem, fun s => I s ∧ R s⟩ ⟨aluLab P pubMem, fun s => I s ∧ R s⟩
+      ⟨aluLab P pubMem, I⟩ Eq
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Branch.RET.data.encode x))
+      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Branch.RET.data.encode x)) :=
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
+  haveI := IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Exception_RestoreAlg
+  haveI := IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Exception_RestoreComposeMono
+  TwoRun.RetBrbeF.retWord_spairPF x hI hR hf hpc hvl hrn hbr hspe hpm hamb
+
 /-! ## D2049 witnesses (D2189 registry, `tools/d2049-witnesses.tsv`)
 
 Every hypothesis above is met at the CT0 example (`LtbCt0Witness.stK`, `RetWordWitness`): the
@@ -283,6 +332,56 @@ theorem retWord_spairP_witness :
   ⟨id, TwoRun.RetWord.RetBase, TwoRun.cyclePubP, fun _ => True,
     fun s => Register.SEE.get s.regs = -1, TwoRun.retX,
     TwoRun.RetWord.retBase_stepInv, fun _ h => h, by decide, by decide, j.2.2.2.2.2.1,
+    fun _ => by decide +revert, by decide, j.2.2.2.2.2.2.2.2.2.2.2.1, j.2.2.2.2.2.2.2.2.2.2.2.2,
+    j.2.2.1⟩
+
+/-- The readiness base with BRBE absent, a RET closure record (BRBE absent). -/
+theorem retBaseF_stepInvF :
+    RetStepInvF (fun s => TwoRun.RetWord.RetBase s ∧ featureAt s.regs .FEAT_BRBE = false) :=
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_Model_LocFrame_Restore
+  ⟨fun s t h hf => ⟨TwoRun.RetWord.retBase_stepInv.keep s t h.1 hf,
+      (TwoRun.RetWord.retFrame_featureAt hf _).trans h.2⟩,
+    fun _ h => h.1.1, fun _ h => ⟨h.1.2.1.1, h.1.2.1.2.1, h.2⟩, fun _ h => h.1.2.2.1,
+    fun _ h => h.1.2.2.2⟩
+
+/-- `RetStepInvF.of_parts`'s hypotheses, at the readiness base with BRBE absent. -/
+theorem retStepInvF_of_parts_witness :
+    ∃ I : State → Prop, (∀ s t, I s → RetFrame s t → I t) ∧ (∀ s, I s → Debug.Off s) ∧
+      (∀ s, I s → Debug.UserCtx s) ∧ (∀ s, I s → EmulatorTerminationOff s.regs) ∧
+      (∀ s, I s → EdesrZero s.regs) ∧
+      (∀ s, I s → IsaWitness.Std.UserView.BttNotReset s.regs) ∧
+      (∀ s, I s → IsaWitness.Forms.TwoRun.ProfInv s.regs) ∧
+      (∀ s, I s → featureAt s.regs .FEAT_BRBE = false) ∧
+      (∀ s, I s → ImplementationParametersWellFormed s.regs) ∧
+      (∀ s, I s → CensusReady s.regs) :=
+  ⟨_, retBaseF_stepInvF.keep, fun _ h => h.1.1.off, fun _ h => h.1.1.user,
+    fun _ h => h.1.1.cycle.emulatorOff, fun _ h => h.1.1.cycle.edesrZero, fun _ h => h.1.1.btt,
+    fun _ h => h.1.2.1.1, fun _ h => h.2, fun _ h => h.1.2.2.1, fun _ h => h.1.2.2.2⟩
+
+/-- The CT0 example state meets the BRBE-absent base: `FEAT_BRBE = false` is its chip premise
+(`CycleInterruptEntryConfig`), not a register choice. -/
+theorem retBaseF_stK (k : Bool) :
+    TwoRun.RetWord.RetBase (IsaWitness.Release.Export.LtbCt0Witness.stK k) ∧
+      featureAt (IsaWitness.Release.Export.LtbCt0Witness.stK k).regs .FEAT_BRBE = false :=
+  ⟨retBase_stK k, (IsaWitness.Release.Export.LtbCt0Witness.chip k).intCfg.1.2.2.2.2.2.2.1⟩
+
+/-- `retWord_spairPF`'s hypotheses at every `real`: the BRBE-absent base, `R := SEE = -1`,
+`cyclePubP`, `retX`. -/
+theorem retWord_spairPF_witness :
+    ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+      ∃ (_er : Event → Event) (I : State → Prop) (P : List Loc) (_pubMem : Nat → Prop)
+        (R : State → Prop) (x : Impl.Forms.Branch.RET.data.Fields),
+        RetStepInvF I ∧ (∀ s, R s → Register.SEE.get s.regs = -1) ∧
+        Loc.field .FeatureImpl ∈ P ∧ Loc.field ._PC ∈ P ∧ (∀ l ∈ P, isVlow l = false) ∧
+        (∀ hn : x.Rn.toNat < 31, Loc.gpr ⟨x.Rn.toNat, hn⟩ ∈ P) ∧
+        (∀ l ∈ Impl.Forms.Branch.branchReads, l ∈ P) ∧ (∀ l ∈ speReads, l ∈ P) ∧
+        Loc.bBitVec_64 .PMSIDR_EL1 ∈ P ∧ (∀ l ∈ P, ∀ w ∈ CycleAmbient, w.overlaps l = false) :=
+  fun {_} _ _ =>
+  have j := TwoRun.cyclePubP_joint
+  ⟨id, _, TwoRun.cyclePubP, fun _ => True,
+    fun s => Register.SEE.get s.regs = -1, TwoRun.retX,
+    retBaseF_stepInvF, fun _ h => h, by decide, by decide, j.2.2.2.2.2.1,
     fun _ => by decide +revert, by decide, j.2.2.2.2.2.2.2.2.2.2.2.1, j.2.2.2.2.2.2.2.2.2.2.2.2,
     j.2.2.1⟩
 
