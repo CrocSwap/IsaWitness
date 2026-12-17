@@ -466,3 +466,5 @@ IsaWitness.Release.Export.LineCert.LoopRule.frames	IsaWitness.Release.Export.D20
 IsaWitness.Release.Export.LineCert.LoopRule.frameRefl	IsaWitness.Release.Export.D2049.Loop.w_rule_frameRefl	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.LoopRule.frameTrans	IsaWitness.Release.Export.D2049.Loop.w_rule_frameTrans	joint	surge Ph2 loop rule, synthesized countdown (D2305)
 IsaWitness.Release.Export.LineCert.LoopRule.mk._flat_ctor	IsaWitness.Release.Export.D2049.Loop.w_rule_mk	joint	surge Ph2 loop rule, synthesized countdown (D2305)
+IsaWitness.Release.Export.LineCert.loop_then_exit	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit	joint	surge Ph2 loop rule, synthesized countdown (D2305)
+IsaWitness.Release.Export.LineCert.loop_then_exit_all	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit_all	joint	surge Ph2 loop rule, synthesized countdown (D2305)
