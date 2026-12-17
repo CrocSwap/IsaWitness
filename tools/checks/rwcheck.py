@@ -1359,6 +1359,23 @@ def land_build(worktree, sha, v, tree=None):
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
     times_now, _, keys = stored_times(worktree)
+    # Guard: refuse to start (do NOT silently go cold) when times.tsv rows for current keys reference missing logs.
+    if TIMES.is_file():
+        missing_logs = {}
+        for line in TIMES.read_text().splitlines():
+            f = line.split("\t")
+            if len(f) == 6 and f[3] == CORE_TAG and keys.get(f[0]) == f[1] and f[0] not in times_now:
+                if "/" not in f[4] and not (LAND_LOGS / f[4]).is_file():
+                    missing_logs.setdefault(f[4], []).append(f[0])
+        if missing_logs:
+            n_mods = len({m for ms in missing_logs.values() for m in ms})
+            sample = ", ".join(sorted(missing_logs)[:3])
+            v["C4 module-time"].append(
+                f"REFUSED: {n_mods} current-key module(s) in {TIMES} reference {len(missing_logs)} missing log file(s) "
+                f"in {LAND_LOGS} (e.g. {sample}); refusing to silently go cold (use tools/checks/prune_land_logs.py)"
+            )
+            return {"build": f"REFUSED ({n_mods} current-key module(s) reference missing log files)",
+                    "re-timed on A725 (D740)": "skipped"}
     # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
     # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
     # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
