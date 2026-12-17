@@ -14,7 +14,8 @@ the two real entry states `stK true` / `stK false` (which differ in a secret lim
 invariant is `True`: the card's end label pins no register invariant at this word, and `L1.sinv`
 carries the end facts (`EndCore`) and word 1's cycle start.
 
-`ct0V_witness_nonvacuous`: its hypotheses hold at the two different entries.
+`ct0V_witness_stK`: the claim at the two different entries; `ct0V_witness_nonvacuous`: its
+hypotheses hold there jointly.
 -/
 
 @[expose] public section
@@ -40,6 +41,7 @@ private theorem rn_mem (hn : CT0LdpCard.x0F.Rn.toNat < 31) :
 /-- **The stage-2 witness**: `ct0V_of_words` at `N = 1`, all premises discharged. -/
 theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
     CT0ClaimV real IsaWitness.Release.Export.L6Retry.fullInventory eraseValue LX 1 := by
+  refine ct0ClaimV_iff.mpr ?_
   refine CT0T6.ct0V_of_words (D := fun _ => DX) (E := fun _ => EW pubX pubMemX)
     (w := fun _ => wW) ?hdec ?hok ?hsee ?hup ?hprog ?hElab ?hDlow ?hLinv ?hDinv ?hcore ?hend
     ?hfrR ?hfrF ?hwalk ?hpcPub ?hpub ?hpubL ?hpubR ?hpubRL
@@ -69,13 +71,23 @@ theorem ct0V_witness {real : Type} [SailReal real] [SailReal.Laws real] :
 theorem sLow_stK : SLow (LX 0) (stK true) (stK false) :=
   ⟨low_stK true false, stK_mem true, stK_mem false⟩
 
+/-- **The witness at the two different entries** (`ct0ClaimV_iff`): every one-cycle run from
+`stK true` has a partner run from `stK false` (whose secret limb byte differs) with the same
+observations, ending related at `L1`. -/
+theorem ct0V_witness_stK {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+    (ht : RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1 (stK true) t) :
+    ∃ t', RunG (UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory) 1 (stK false)
+        t' ∧
+      SameObs eraseValue (stK true) t (stK false) t' ∧ SLow L1 t t' :=
+  ct0ClaimV_iff.mp (ct0V_witness (real := real)) (stK true) (stK false) t sLow_stK ht
+
 /-- **Non-vacuity at two different entries.** `CT0ClaimV real inv er L N` is
 `∀ s s' t, SLow (L 0) s s' → RunG (UserCycle real inv) N s t → ∃ t', RunG … N s' t' ∧ …`.
 Its hypotheses hold jointly at `s = stK true`, `s' = stK false` (`N = 1`, `L = LX`,
 `inv = fullInventory`): the first conjunct is `SLow (LX 0) s s'`, the second the secret
 difference of `s` and `s'` (byte `0x20008`, secret by `secK`), the third the run hypothesis
 `RunG … 1 s t`, and the fourth a run from `s'` too. (`CT0ClaimV` is not exposed outside its
-module, so the claim itself is not applied here.) -/
+module; `ct0V_witness_stK` applies it through `ct0ClaimV_iff`.) -/
 theorem ct0V_witness_nonvacuous {real : Type} [SailReal real] [SailReal.Laws real] :
     SLow (LX 0) (stK true) (stK false) ∧
       (IsaWitness.Release.Export.LtbCt0Witness.secK 0x20008 ∧

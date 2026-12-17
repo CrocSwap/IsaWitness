@@ -21,7 +21,8 @@ public import IsaWitness.Release.TwoRun.FetchViewKeep
 
 `ct0V_of_words`: for `N` words `w k` with card labels `L k` (boundary), `D k` (decode start and
 error label) and `E k` (decode end), the indexed CT0 claim `CT0ClaimV real inv eraseValue L N`
-holds from the card's per-word facts: the decode step pair (`hdec`), the decode's normal run
+(stated unfolded, `ct0ClaimV_iff`, so that it applies outside `CT0V`) holds from the card's
+per-word facts: the decode step pair (`hdec`), the decode's normal run
 (`hok`), the SEE reset into `D` with fetch readiness (`hsee`), the boundary step (`hup`), progress
 (`hprog`), the end label's labels (`hElab`, `hDlow`), the core single-state facts (`WordCore`,
 `EndCore`), the frames of `D`'s state invariant (`hfrR` for register-only steps, which keep
@@ -485,7 +486,10 @@ theorem ct0V_of_words {real : Type} [SailReal real] [SailReal.Laws real]
     (hpubL : ∀ k, k < N → CyclePubOK (L (k + 1)).lab.pub)
     (hpubR : ∀ k, k < N → ∀ l ∈ ctlReads, l ∈ (D k).lab.pub)
     (hpubRL : ∀ k, k < N → ∀ l ∈ ctlReads, l ∈ (L (k + 1)).lab.pub) :
-    CT0ClaimV real inv eraseValue L N := by
+    ∀ (s s' t : State), SLow (L 0) s s' → RunG (UserCycle real inv) N s t →
+      ∃ t', RunG (UserCycle real inv) N s' t' ∧ SameObs eraseValue s t s' t' ∧
+        SLow (L N) t t' := by
+  refine ct0ClaimV_iff.mp ?_
   haveI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have endOf : ∀ {w : BitVec 32} {s : State}, WordCore w s →
       EndCore s ∧ StepInt.CycleEpilogueReady s := fun c =>
