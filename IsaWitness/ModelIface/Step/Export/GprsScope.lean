@@ -1,6 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6ZScope
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
 public import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
@@ -160,6 +159,15 @@ theorem dataAbortReady_See (see : Int) {s : State}
   noTme := h.noTme
   noNv2 := h.noNv2
   notT16 := h.notT16
+
+/-- A configuration's regime is the EL0 regime when that is EL2&0. -/
+theorem regime_of_cfgAt {s : State} {x : BitVec 64} {c : Cfg} (hc : cfgAt s x = some c)
+    (he : runVal (TranslationRegime EL0) s = some .Regime_EL20) :
+    c.regime = .Regime_EL20 := by
+  obtain ⟨_, hF⟩ := IsaWitness.Std.Translate.Proof.cfgAt_facts hc
+  have h1 := hF.regime
+  rw [he] at h1
+  exact Option.some.inj h1.symm
 
 /-- The EL0 regime is the regime of any configuration of the state. -/
 theorem el20_of_cfgAt {s : State} {va : BitVec 64} {c : Cfg} (hc : cfgAt s va = some c)

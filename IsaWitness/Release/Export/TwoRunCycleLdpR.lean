@@ -38,6 +38,6 @@ export IsaWitness.Release.TwoRun (ldp_decodeExecute_spairR ldp_decodeExecute_spa
   memReadP_spairAtE_dischargedY decodeExecute_spair_of_sruleE_R ldp_decodeExecute_spairW
   memReadP_spairAtE_dischargedW LoadReady)
 export IsaWitness.Release.TwoRun.LdpScope (LdpScope ldpScope_regs_mem ldpScope_occ ldpScope_see
-  ldpScope_writeX64 ldpScope_applyUpdate cfg_of_ldpScope regime_of_cfgAt)
+  ldpScope_writeX64 ldpScope_applyUpdate cfg_of_ldpScope)
 export IsaWitness.Release.TwoRun.PairReadScopeAF (pairReadScope_applyUpdate pairReadScope_of_afStep
   AFStep afStep_self_leaf translate_read_update_spec)

@@ -19,8 +19,8 @@ It survives every state change inside the LDP step:
 * `ldpScope_applyUpdate`: the leaf update of any non-write walk (the read's or the fetch's
   access-flag write; `pairReadScope_applyUpdate`, `tablesPublic_applyUpdate`, with the walk
   endianness shared by all configurations, `cfgAtSharedWalkControls`).
-The EL2&0 regime moves with the configuration (`regime_of_cfgAt`, `el20_of_cfgAt`). This is the
-`I`-part conjunct CT0 adds at the LDP words' step start (`ltbS k`, words 0, 1, 12, 15).
+The EL2&0 regime moves with the configuration (`GprsScope.regime_of_cfgAt`, `el20_of_cfgAt`).
+This is the `I`-part conjunct CT0 adds at the LDP words' step start (`ltbS k`, words 0, 1, 12, 15).
 -/
 
 public section
@@ -33,16 +33,6 @@ set_option autoImplicit false
 /-- The LDP read scope of `va` at `s`. -/
 @[expose] def LdpScope (pubMem : Nat → Prop) (va : BitVec 64) (s : State) : Prop :=
   LoadReady pubMem s ∧ AccRegsOk s.regs ∧ PairAlignedInScopeAtP va 16 true s
-
-/-- The configuration's regime is the EL0 regime. -/
-theorem regime_of_cfgAt {s : State} {x : BitVec 64} {c : Cfg} (hc : cfgAt s x = some c)
-    (he : runVal (TranslationRegime EL0) s = some .Regime_EL20) :
-    c.regime = .Regime_EL20 := by
-  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
-  obtain ⟨_, hF⟩ := IsaWitness.Std.Translate.Proof.cfgAt_facts hc
-  have h1 := hF.regime
-  rw [he] at h1
-  exact Option.some.inj h1.symm
 
 /-- A configuration of the LDP's `va`. -/
 theorem cfg_of_ldpScope {pubMem : Nat → Prop} {va : BitVec 64} {s : State}
