@@ -98,3 +98,17 @@ IsaWitness.Release.Export.CT0NsCard.nonSecure_retFrame	IsaWitness.Release.Export
 IsaWitness.Release.Export.CT0NsCard.aluStepInv_and	IsaWitness.Release.Export.CT0NsCard.aluStepInv_and_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
 IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok	IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
 IsaWitness.Release.Export.CT0NsCard.spairM_diag_err	IsaWitness.Release.Export.CT0NsCard.spairM_diag_err_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0HundCard.fetchPrefix_ok	IsaWitness.Release.Export.CT0HundCard.fetchPrefix_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.pmuEvent_ok	IsaWitness.Release.Export.CT0HundCard.pmuEvent_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.spePre_ok	IsaWitness.Release.Export.CT0HundCard.spePre_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.userMid_eq	IsaWitness.Release.Export.CT0HundCard.userMid_eq_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.decodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.decodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_add	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_add_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_sub	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_sub_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_and	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_and_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_bic	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_bic_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orn	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orn_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orr	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orr_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_ubfm	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_ubfm_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
