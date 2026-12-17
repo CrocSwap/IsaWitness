@@ -41,8 +41,6 @@ IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Ex
 IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_chain	IsaWitness.Release.Export.S3Rebuild	legacy
 IsaWitness.Release.Export.S3Rebuild.s3Rebuild_twice	IsaWitness.Release.Export.S3Rebuild	legacy
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.ls64Dep	IsaWitness.Release.Export.S3RebuildCfg	legacy
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.mte4PAuth2	IsaWitness.Release.Export.S3RebuildCfg	legacy
 IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull_twice	IsaWitness.Release.Export.S3RebuildMem	legacy
 IsaWitness.Std.Translate.okResult._sparseCasesOn_1.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
 IsaWitness.Std.Translate.okResult._sparseCasesOn_2.else_eq	IsaWitness.Release.Export.CodeFetchView	legacy
