@@ -25,8 +25,7 @@ FAMS = [("load", ["armLoadU", "loadUStep"], "siteLoadU loadBinds"),
         ("rrT", ["ReadReadyViewTc.ldr_readReadyT", "ReadReadyViewTc.accScope_accGPR0T"], ""),
         ("nextAt", ["nextWordFacts_at"], ""),
         ("pairW", ["ready_pair", "hprog_of_line", "hup_of_line"], ""),
-        ("heapW", ["line_run_H", "hstep_of_ldp", "D2049.LineCertS3.next1",
-                   "D2049.LineCertS3.view1"], "")]
+        ("heapW", ["line_run_H", "hstep_of_ldp"], "")]
 P_IMPORTS = ("public import IsaWitness.Release.Export.LineCert.LdpStp\n"
              "public import IsaWitness.Release.Export.ReadReadyViewTc\n"
              "public import IsaWitness.Release.Export.D2049.RatCarrier")

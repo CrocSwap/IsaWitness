@@ -1,19 +1,68 @@
 """Adds the A6 heap family (heapW: LineCert.Heap line_run_H, LineCert.HeapLdp hstep_of_ldp) to
 ldstu.tpl.json. Run once per template change; the template is the generator's input."""
-import json, sys
+import json, re, sys
 P = sys.argv[1]
 t = json.load(open(P))
+
+# C5w (D2355) / C4: LineCertS3 stays untouched and exports no claims. The LineCertS3 facts the heap
+# line needs (word 0's arm and cycle, word 1's NextWordFacts and LDP view after it) are carried
+# into HeapW as PRIVATE declarations, extracted verbatim from LineCertS3.lean with their sections'
+# opens and local instances (not restated).
+S3SRC = "IsaWitness/Release/Export/D2049/LineCertS3.lean"
+S3NEED = [["hyp0", "sl0", "harm0"], ["hav0", "inv0", "hnr1", "cyc0"],
+          ["hav0R", "pc1", "frame0", "lo55", "after0", "next1", "view1"]]
+S3CTX = [("section Closed\n", None), ("section Run3\n", "section Closed3\n"),
+         ("section Piece5\n", "section Closed5\n")]
+
+
+def s3_copies():
+    src = open(S3SRC).read()
+    L = src.split("\n")
+    top = [l for l in L[:L.index("set_option autoImplicit false")] if l.startswith("open ")]
+    item = re.compile(r"^(/--|private |theorem |def |abbrev |noncomputable |section |end |open "
+                      r"|attribute |@\[)")
+
+    def decl(name):
+        i = next(k for k, l in enumerate(L)
+                 if re.match(r"^private (theorem|def|abbrev) %s\b" % name, l))
+        a = i
+        if L[i - 1].endswith("-/"):   # its docstring
+            a = next(k for k in range(i - 1, -1, -1) if L[k].startswith("/--"))
+        b = next(k for k in range(i + 1, len(L)) if item.match(L[k]))
+        return "\n".join(L[a:b]).rstrip("\n")
+
+    def block(start):   # the opens (outer section) / the local-instance attribute (inner)
+        k = L.index(start.rstrip("\n")) + 1; out = []
+        while L[k].startswith(("open ", "  ", "attribute ")) and L[k].strip():
+            out.append(L[k]); k += 1
+        return out
+
+    out = []
+    for i, (names, (outer, inner)) in enumerate(zip(S3NEED, S3CTX)):
+        ctx = top[:]
+        if inner is None:
+            ctx += block(outer)
+        else:
+            ctx += [l for l in block(outer) if l.startswith(("open ", "  ")) and
+                    not l.startswith("open IsaWitness.Release.Export.CT0WitnessFacts in")]
+            ctx += block(inner)
+        out.append("section S3Copy%d\n" % i + "\n".join(ctx) + "\n\n" +
+                   "\n\n".join(decl(n) for n in names) + "\n\nend S3Copy%d\n" % i)
+    pub = set(re.findall(r"^(?:noncomputable )?(?:theorem|def|abbrev) (\w+)", src, re.M))
+    used = sorted(n for n in pub if any(re.search(r"(?<![\w.])%s(?![\w'])" % n, o) for o in out))
+    return "\n".join(out), used
+S3COPY, S3USED = s3_copies()
 t["heapW"] = r'''
 open IsaWitness.Std.UserView IsaWitness.Cycle.Proof.L6 IsaWitness.Cycle.Proof.S3V2.SeeRetryInv
 open IsaWitness.Release.Export.SvebM1b IsaWitness.Release.Export.CycleKeepsUserSplitPL
   IsaWitness.Release.Export.CycleKeepsUserSplitPT IsaWitness.Release.Export.CodeFetchView
   IsaWitness.Release IsaWitness.Release.Export.S3RebuildCfg IsaWitness.Release.Export.CardCycle
   IsaWitness.Release.Export.CardNoRetry
-open IsaWitness.Release.Export.D2049.LineCertS3 (s0 pc_s0 seeReset_s0 x0F site1 regs1 fin1 hout84
-  quiet0 view0 va0 inv0 hav0 cyc0 cclF s4F pnsF x1F cb word0 word1 next0 next1 view1 sl0
-  chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0 ls64_s0 btype_s0 btn_s0)
+open IsaWitness.Release.Export.D2049.LineCertS3 (@@S3OPEN)
 open IsaWitness.Release.Export.LtbCt0Witness (regsK)
 open IsaWitness.Release.Export.LineCert (SiteH MemDep MemOnly)
+
+@@S3COPY
 
 /-- The heap slot: the low byte of word 0's LDP pair at `stK true` (VA `@VA@`). -/
 abbrev slot : BitVec 64 := @VA@#64
@@ -63,11 +112,6 @@ attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Mem
   arch_ArchFacts_Exception_RestoreComposeMono modelFacts_Model_EndOfDecode
   arch_ArchFacts_Debug_Off_Pmu step_UserEndFrame modelFacts_Model_LocFrame_Restore step_S3Undef
   arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
-
-private theorem hav0R : FormAvoidsOkPL @scallPT userPcall
-    @@INV rebuildAvoid
-    (@@CW 0) :=
-  IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop hav0
 
 
 private theorem rdd0 : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s0) := by
@@ -358,20 +402,21 @@ theorem w_hstep_of_ldp : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
         heapF 0, heapH 0, memOnly_heapH 0, low_heapF 0, 0, x0F, 0, 0, s0, t,
         by decide +kernel, by decide +kernel, by decide, by decide +kernel, by decide, by decide,
         by decide, fun _ h => h.1, fun _ h => h.2, hav0R, invR0.2, hc, heapH_s0⟩⟩
-
-/-- **D2189 joint witness of `LineCertS3.next1`**: the real LDP cycle from `stK true` (`cyc0`). -/
-theorem w_next1 : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
-    ∃ t : State, UserCycle real @@INV s0 t :=
-  fun {real} _ _ => cyc0 (real := real)
-
-/-- **D2189 joint witness of `LineCertS3.view1`**: the real LDP cycle from `stK true` (`cyc0`). -/
-theorem w_view1 : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
-    ∃ t : State, UserCycle real @@INV s0 t :=
-  fun {real} _ _ => cyc0 (real := real)
-
 end ClosedH2
 '''
 # @@INV / @@CW: short tokens in this source (C6), expanded before emit sees the template
+OPEN0 = ("s0 pc_s0 seeReset_s0 x0F site1 regs1 fin1 hout84 quiet0 view0 va0 cclF s4F pnsF x1F cb "
+         "word0 word1 next0 chip_s0 os_s0 run_s0 cfgScope_s0 emu_s0 userP_s0 ls64_s0 btype_s0 "
+         "btn_s0").split()
+opn = OPEN0 + [n for n in S3USED if n not in OPEN0]
+lines, cur = [], ""
+for n in opn:   # C6: the open list over lines of at most 100 characters
+    if len(cur) + 1 + len(n) > 96 - (52 if not lines else 0):
+        lines.append(cur); cur = n
+    else:
+        cur = (cur + " " + n) if cur else n
+lines.append(cur)
+t["heapW"] = t["heapW"].replace("@@S3OPEN", "\n  ".join(lines)).replace("@@S3COPY", S3COPY)
 t["heapW"] = t["heapW"].replace(
     "@@INV", "IsaWitness.Release.Export.L6Retry.fullInventory").replace(
     "@@CW", "IsaWitness.Release.Export.LtbWitness.cardWord")

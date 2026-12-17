@@ -383,7 +383,7 @@ private theorem sr0 (w : BitVec 32) : siteReg w (seeReset s0) := by
   exact LineCert.siteReg_of (inv := IsaWitness.Release.Export.L6Retry.fullInventory)
     s4F w H btype_s0
 
-theorem sl0 : siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0
+private theorem sl0 : siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) x0F 0 0
     (seeReset s0) := by
   obtain ⟨c, acc, H⟩ := hyp0
   exact LineCert.siteLdp_of_view (inv := IsaWitness.Release.Export.L6Retry.fullInventory)
@@ -609,12 +609,12 @@ attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Mem
   arch_ArchFacts_Debug_Off_Pmu step_UserEndFrame modelFacts_Model_LocFrame_Restore step_S3Undef
   arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
 
-theorem hav0 : FormAvoidsOkPL @scallPT userPcall
+private theorem hav0 : FormAvoidsOkPL @scallPT userPcall
     IsaWitness.Release.Export.L6Retry.fullInventory (rebuildAvoid ++ btLocs)
     (IsaWitness.Release.Export.LtbWitness.cardWord 0) :=
   formAvoidsOkPL_mem (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
-theorem inv0 {real : Type} [SailReal real] [SailReal.Laws real] :
+private theorem inv0 {real : Type} [SailReal real] [SailReal.Laws real] :
     LineCert.Inv I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
       IsaWitness.Release.Export.LtbWitness.cardWord site1 regs1 0 s0 :=
   ⟨by show s0.regs.gpr = regsK.gpr; rw [LtbCt0Witness.regs_stK],
@@ -628,7 +628,7 @@ private theorem hnr1 : ∀ k, k < 1 →
   decide +kernel
 
 /-- **A user cycle at `stK true`** (progress at the one-word line). -/
-theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
+private theorem cyc0 {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t :=
   LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64
     (fun t => t.regs._PC = 0#64) hout1 harm0 hnr1
@@ -987,7 +987,7 @@ private theorem after0 {real : Type} [SailReal real] [SailReal.Laws real] (t : S
       (IsaWitness.Release.Export.SvebViewKeep.dom_of_taken t1 _ h1'), h2⟩
 
 /-- **Word 1's `NextWordFacts` after the LDP cycle** (`LineCert.nextWordFacts_of`). -/
-theorem next1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+private theorem next1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
     (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
     NextWordFacts IsaWitness.Release.Export.L6Retry.fullInventory (seeReset t)
       (cb 4) (cb 5) (cb 6) (cb 7) :=
@@ -997,7 +997,7 @@ theorem next1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
 
 /-- **Word 1's 16-byte view after the LDP cycle** (VA `x0 + 8 = 8`, bytes `1, 0, …`): the read
 frame `frame0`, the descriptor and leaf facts carried by `cycle_taken`. -/
-theorem view1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
+private theorem view1 {real : Type} [SailReal real] [SailReal.Laws real] (t : State)
     (hc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory s0 t) :
     LdpView (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x1F.Rn (seeReset t).regs +
       IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x1F) 1 0 (seeReset t) := by
