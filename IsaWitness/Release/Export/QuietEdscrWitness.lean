@@ -1,0 +1,61 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.ModelIface.Arch.Export.QuietEdscr
+public import IsaWitness.ModelIface.Arch.Export.Pmu
+public import IsaWitness.ModelIface.Arch.Export.SpePre
+public import IsaWitness.Release.Export.LtbCt0Witness
+public import IsaWitness.Release.Export.SveV1Closed
+
+/-!
+# D2049 witnesses for `ModelIface.Arch.QuietEdscr` (CT0 T6 (3) gap G2)
+
+Real runs at the CT0 witness state `stK k` (which is `Debug.Off` and `Debug.UserCtx`):
+`PMUEvent PMU_EVENT_INST_SPEC`, `PMUEvent PMU_EVENT_INST_RETIRED` and `SPEPreExecution` each
+reach `.ok` (from the quiet facts `pmu_quiet` / `spePre_quiet` at the closed model facts). So the
+hypothesis of each `QuietEdscr` theorem holds, at a `Debug.Off` state.
+-/
+
+@[expose] public noncomputable section
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std (State)
+
+namespace IsaWitness.Release.Export.QuietEdscrWitness
+set_option autoImplicit false
+
+private abbrev hF : IsaWitness.ModelIface.ModelFacts.ForArch :=
+  IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
+
+private theorem pmu_run (k : Bool) (ev : BitVec 16) :
+    ∃ t, (PMUEvent ev : SailM Unit) (LtbCt0Witness.stK k) = .ok () t := by
+  obtain ⟨t, h, -⟩ :=
+    IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts.pmu_quiet (hMF := hF)
+      (LtbCt0Witness.stK k)   (LtbCt0Witness.off k) (LtbCt0Witness.user k) ev
+  exact ⟨t, h⟩
+
+/-- **D2049 witness of `pmuEvent_edscr` / `pmuEvent_edscrB`**: `PMUEvent PMU_EVENT_INST_SPEC`
+reaches `.ok` at `stK true`, a `Debug.Off` user state. -/
+theorem pmuEvent_edscr_witness :
+    ∃ (ev : BitVec 16) (s t : State), (PMUEvent ev : SailM Unit) s = .ok () t ∧
+      IsaWitness.Std.Debug.Off s ∧ IsaWitness.Std.Debug.UserCtx s :=
+  let ⟨t, h⟩ := pmu_run true PMU_EVENT_INST_SPEC
+  ⟨_, _, t, h, LtbCt0Witness.off true, LtbCt0Witness.user true⟩
+
+/-- `PMUEvent PMU_EVENT_INST_RETIRED` reaches `.ok` at `stK true`. -/
+theorem pmuEvent_retired_witness :
+    ∃ (s t : State), (PMUEvent PMU_EVENT_INST_RETIRED : SailM Unit) s = .ok () t ∧
+      IsaWitness.Std.Debug.Off s ∧ IsaWitness.Std.Debug.UserCtx s :=
+  let ⟨t, h⟩ := pmu_run true PMU_EVENT_INST_RETIRED
+  ⟨_, t, h, LtbCt0Witness.off true, LtbCt0Witness.user true⟩
+
+/-- **D2049 witness of `spePre_edscr` / `spePre_edscrB`**: `SPEPreExecution` reaches `.ok` at
+`stK true`, a `Debug.Off` state. -/
+theorem spePre_edscr_witness :
+    ∃ (s t : State), (SPEPreExecution () : SailM Unit) s = .ok () t ∧
+      IsaWitness.Std.Debug.Off s := by
+  obtain ⟨t, h, -⟩ :=
+    IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts.spePre_quiet
+      (hMF := hF) (LtbCt0Witness.stK true) (LtbCt0Witness.off true)
+  exact ⟨_, t, h, LtbCt0Witness.off true⟩
+
+end IsaWitness.Release.Export.QuietEdscrWitness
