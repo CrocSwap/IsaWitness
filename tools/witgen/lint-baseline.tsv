@@ -1,17 +1,8 @@
 # witgen gate.py lint --all: shrink-only baseline of pre-existing findings in hand-written D2049
-# modules (reviewer-2, 2026-12-17). path<TAB>message as printed after path[:line]: .
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: s.regs._PC = 0 + BitVec.ofNat 64 (4 * k) → (fun (_ : Nat) (_ : State) => True) k s →
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: (fun (_ : Nat) (_ : State) => True) (k + 1) t := by
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: (fun (_ : Nat) (_ : State) => True) (2 - 1) s → stepPC s t →
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: t.regs._PC = 8 ∧ (fun (_ : State) => True) t := by
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: ⟨stepPC, 0, 2, fun _ _ => True, fun _ => True, body2, fun _ _ _ _ _ _ _ h => h,
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: ⟨stepPC, 0, 8, 2, by decide, fun _ _ => True, fun _ => True, fun _ => True, body2, last2,
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: theorem prog2 : StepProgG stepPC (LineI 0 2 8 (fun _ _ => True) (fun _ => True)) (InLine 0 2)
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: (fun _ => True) := by
-IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: ⟨stepPC, 0, 8, 2, fun _ _ => True, fun _ => True, fun _ => True, body2, last2, prog2,
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, fun _ _ => True, s0, cb 0, cb 1, cb 2, cb 3,
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, s0, cb 0, cb 1, cb 2, cb 3,
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaWitness.Release.Export.LtbWitness.cardWord (fun _ _ => True) 0 (seeReset s0) :=
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaWitness.Release.Export.LtbWitness.cardWord, fun _ _ => True, 0, s0, c, acc, sF,
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, 0x80#64, 0#64, fun _ => True, hout1, harm0,
-IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64 (fun _ => True) hout1 harm0 hnr1
+# modules (reviewer-2, 2026-12-17). path<TAB>message as printed after path[:line]: <TAB>reason
+# (required: why it is harmless, or OPEN plus the coverage that is missing).
+IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, fun _ _ => True, s0, cb 0, cb 1, cb 2, cb 3,	w_lineInit Site and Regs: lineInit only passes them from its hypotheses (Start -> Site 0, Regs 0 gpr) into Ready. OPEN coverage (pipeline): a non-trivial Site at s0 needs siteLdp from Start (the siteLdp_of_view route PairW uses for siteK); real Site/Regs/Fin at this entry are exercised by w_line_run, w_progress (Site) and cyc0 (regs1, Fin := PC = ret)
+IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, s0, cb 0, cb 1, cb 2, cb 3,	w_readyInit Site: readyInit passes it from Start -> Site 0 into Ready. OPEN coverage (pipeline): a non-trivial Site at s0 needs siteLdp from Start (the siteLdp_of_view route PairW uses for siteK); real Site/Regs/Fin at this entry are exercised by w_line_run, w_progress (Site) and cyc0 (regs1, Fin := PC = ret)
+IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaWitness.Release.Export.LtbWitness.cardWord (fun _ _ => True) 0 (seeReset s0) :=	private ready0 (feeds w_start_of_ready) at Site True: start_of_ready reads Start back out of Ready, so Site is unused by that claim. HARMLESS for start_of_ready
+IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaWitness.Release.Export.LtbWitness.cardWord, fun _ _ => True, 0, s0, c, acc, sF,	w_ready_of_start Site: ready_of_start passes Site from its hypothesis into Ready. OPEN coverage (pipeline): a non-trivial Site at s0 needs siteLdp from Start (the siteLdp_of_view route PairW uses for siteK); real Site/Regs/Fin at this entry are exercised by w_line_run, w_progress (Site) and cyc0 (regs1, Fin := PC = ret)
+IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, 0x80#64, 0#64, fun t => t.regs._PC = 0#64, hout1, harm0,	w_progress Regs: progress takes the on-line disjunct (Or.inl), where Regs enters only through the arm harm0, which ignores it. regs1 is defined after w_progress in this module; cyc0 runs the same progress at regs1. HARMLESS for progress

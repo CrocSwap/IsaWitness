@@ -81,18 +81,23 @@ def purpose(reg, pur, claims=None, gates=None):
 def lint(paths):
     """`lint --all <repo>`: every D2049 module (reviewer-2: the rules hold repo-wide), with the
     shrink-only baseline tools/witgen/lint-baseline.tsv (path, then the offending line or the
-    message as printed after `path[:line]: `): a baselined finding prints BASELINE, a baseline
-    row that no longer matches FAILs (stale: delete it)."""
+    message as printed after `path[:line]: `, then a required reason): a baselined finding prints
+    BASELINE, a baseline row that no longer matches FAILs (stale: delete it), and a row without
+    a reason FAILs (reviewer-2: each row says why it is harmless or names its coverage row)."""
     base, root = None, None
     if paths[:1] == ["--all"]:
         import glob
         root = paths[1]
         paths = sorted(glob.glob(os.path.join(root, "IsaWitness/Release/Export/D2049/*.lean"))
                        + glob.glob(os.path.join(root, "IsaWitness/Release/Export/Syn*.lean")))
-        base = {}
+        base, noreason = {}, []
         for l in open(os.path.join(root, "tools/witgen/lint-baseline.tsv"), encoding="utf-8"):
             if l.strip() and not l.startswith("#"):
-                base[tuple(l.rstrip("\n").split("\t", 1))] = False
+                c = l.rstrip("\n").split("\t")
+                base[tuple(c[:2])] = False
+                if len(c) < 3 or not c[2].strip():
+                    noreason.append("baseline row without a reason (3rd column): %s"
+                                    % "\t".join(c[:2]))
     bad = []
     for p in paths:
         for n, line in enumerate(open(p, encoding="utf-8"), 1):
@@ -148,7 +153,7 @@ def lint(paths):
             else:
                 keep.append(b)
         bad = keep + ["stale baseline row (no longer found; delete it): %s\t%s" % k
-                      for k, hit in base.items() if not hit]
+                      for k, hit in base.items() if not hit] + noreason
     for b in bad:
         print("FAIL\tlint\t" + b)
     print("SUMMARY\tlint\tfiles=%d\tfailed=%d" % (len(paths), len(bad)))
