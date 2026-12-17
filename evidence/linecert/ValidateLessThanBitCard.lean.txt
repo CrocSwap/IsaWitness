@@ -1,0 +1,184 @@
+import IsaWitness.Release.Export.LineCert
+import CertiFFI.Generic.Card.LessThanBit.Progress
+import CertiFFI.Generic.Card.LessThanBit.Rebuild
+import CertiFFI.Generic.Card.LessThanBit
+/-! Validation, Phase 2 (2): lessThanBit's `card_quiet` statement re-derived through LineCert:
+`line_fromR` with the body step (`bodyAll` + `pc_next` + the card's `hRebuild`), the last step
+from `LineCert.retStep`, and progress from `LineCert.progress` (arms: `LineCert.armLdp` at the
+LDPs, `LineCert.armRet` at the RET, the card's register-form arms elsewhere). -/
+open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.Std.Cycle.Proof IsaWitness.Cycle.Proof.L6 IsaWitness.Cycle.Proof.S3V2.SeeRetryInv
+open IsaWitness.Release.Export.SvebM1b IsaWitness.Release.Export.CardCycle
+open IsaWitness.Release.Export.CardNoRetry
+open IsaWitness.ModelIface.Arch.Export.QuietPoll (QuietPend)
+open CertiFFI.Generic.Card.LessThanBit
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+namespace V2
+variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+  (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+  [IsaWitness.Forms.Export.Inventory.MissingSysValid Q V]
+variable
+  [IsaWitness.ModelIface.ModelFacts.ForArch]
+  [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+  [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+  [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
+  [IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI)]
+  [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts]
+  [IsaWitness.ModelIface.Step.UserEndFrame.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
+  [IsaWitness.ModelIface.Step.S3Undef.Facts] [IsaWitness.ModelIface.Arch.S3ProfileOff.Facts]
+  [IsaWitness.ModelIface.Arch.S3Interrupt.Facts] [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+  [IsaWitness.ModelIface.Step.StepFacts]
+  {real : Type} [SailReal real] [SailReal.Laws real] (inv : InventoryWitnesses)
+
+variable (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+  (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+  (hP : PrimNoSee) (hClean : CanonSeeClean (IsaWitness.Forms.Export.Inventory.canon I hI))
+  (hDraws : ∀ (f : Form) (W : FormWitness f), (IsaWitness.Forms.Export.Inventory.canon I hI) f =
+      some W → ∀ (cs : Case W.spec.Fields), cs ∈ W.spec.cases → ∀ x, (cs.prog real x).DrawsSafe)
+include hCL hS4 hP hClean hDraws
+
+
+theorem harm (a0 a1 a2 a3 b0 b1 b2 b3 : BitVec 64) :
+    ∀ k, k < 35 → ∀ (u : State) (c0 : Translate.Cfg) (acc : AccessDescriptor),
+      S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c0 acc →
+      Site a0 a1 a2 a3 b0 b1 b2 b3 k u → FormRunOkAt real inv u (words k) := by
+  intro k hk u c0 acc H hs
+  match k, hk with
+  | 0, _ => exact (IsaWitness.Release.Export.LineCert.armLdp I hI inv hS4 H (words 0)
+        (by decide +kernel) ⟨1#1, 1#7, 11#5, 1#5, 8#5⟩ (by decide +kernel)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) b0 b1 hs)
+  | 1, _ => exact (IsaWitness.Release.Export.LineCert.armLdp I hI inv hS4 H (words 1)
+        (by decide +kernel) ⟨1#1, 1#7, 10#5, 0#5, 9#5⟩ (by decide +kernel)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) a0 a1 hs)
+  | 2, _ => exact Progress.arm2 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 3, _ => exact Progress.arm3 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 4, _ => exact Progress.arm4 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 5, _ => exact Progress.arm5 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 6, _ => exact Progress.arm6 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 7, _ => exact Progress.arm7 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 8, _ => exact Progress.arm8 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 9, _ => exact Progress.arm9 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 10, _ => exact Progress.arm10 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 11, _ => exact Progress.arm11 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 12, _ => exact (IsaWitness.Release.Export.LineCert.armLdp I hI inv hS4 H (words 12)
+        (by decide +kernel) ⟨1#1, 3#7, 14#5, 0#5, 13#5⟩ (by decide +kernel)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) a2 a3 hs)
+  | 13, _ => exact Progress.arm13 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 14, _ => exact Progress.arm14 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 15, _ => exact (IsaWitness.Release.Export.LineCert.armLdp I hI inv hS4 H (words 15)
+        (by decide +kernel) ⟨1#1, 3#7, 9#5, 1#5, 12#5⟩ (by decide +kernel)
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) b2 b3 hs)
+  | 16, _ => exact Progress.arm16 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 17, _ => exact Progress.arm17 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 18, _ => exact Progress.arm18 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 19, _ => exact Progress.arm19 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 20, _ => exact Progress.arm20 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 21, _ => exact Progress.arm21 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 22, _ => exact Progress.arm22 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 23, _ => exact Progress.arm23 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 24, _ => exact Progress.arm24 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 25, _ => exact Progress.arm25 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 26, _ => exact Progress.arm26 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 27, _ => exact Progress.arm27 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 28, _ => exact Progress.arm28 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 29, _ => exact Progress.arm29 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 30, _ => exact Progress.arm30 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 31, _ => exact Progress.arm31 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 32, _ => exact Progress.arm32 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 33, _ => exact Progress.arm33 I hI inv a0 a1 a2 a3 b0 b1 b2 b3 u hS4 H hs
+  | 34, _ => exact (IsaWitness.Release.Export.LineCert.armRet I hI H (words 34) (by decide +kernel)
+        ⟨30#5⟩ (by decide +kernel) hs)
+  | _ + 35, h => exact absurd h (by omega)
+
+theorem card_quiet_via (a0 a1 a2 a3 b0 b1 b2 b3 : BitVec 64) (base : BitVec 64) (s : State)
+    (hpc : s.regs._PC = base) (hout : ¬ InLine base 35 s.regs.gpr[30])
+    (h0 : Ready I hI (real := real) inv a0 a1 a2 a3 b0 b1 b2 b3 0 (seeReset s))
+    (hRebuild : ∀ (k : Nat) (s' t' : State), k + 1 < 35 →
+      CertiFFI.Generic.Card.LessThanBit.Inv I hI (real := real) inv a0 a1 a2 a3 b0 b1 b2 b3
+        (track s.regs.gpr) k s' →
+      UserCycle real inv s' t' →
+      Ready I hI (real := real) inv a0 a1 a2 a3 b0 b1 b2 b3 (k + 1) (seeReset t'))
+    (hq0 : QuietPend s.regs)
+    (hkeep : OracleKeptG (UserCycle real inv) (fun s => QuietPend s.regs)) :
+    ∃ (m : Nat) (t : State), RunG (UserCycle real inv) m s t ∧ t.regs._PC = s.regs.gpr[30] ∧
+      t.regs.gpr[0] = flow a0 a1 a2 a3 b0 b1 b2 b3 := by
+  have hprog := IsaWitness.Release.Export.LineCert.progress I hI inv words 35
+    (Site a0 a1 a2 a3 b0 b1 b2 b3)
+    (fun k g => track g = run a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr) k) base s.regs.gpr[30]
+    (Final a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr)) hout
+    (harm I hI inv hCL hS4 hP hClean hDraws a0 a1 a2 a3 b0 b1 b2 b3) (fun k hk => by
+      match k, hk with
+      | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _
+      | 12, _ | 13, _ | 14, _ | 15, _ | 16, _ | 17, _ | 18, _ | 19, _ | 20, _ | 21, _ | 22, _
+      | 23, _ | 24, _ | 25, _ | 26, _ | 27, _ | 28, _ | 29, _ | 30, _ | 31, _ | 32, _ | 33, _
+      | 34, _ => decide +kernel
+      | _ + 35, h => exact absurd h (by omega))
+  obtain ⟨t, hrun, hret, hfin, -⟩ := IsaWitness.Release.Export.LineCert.line_fromR
+    (UserCycle real inv) base s.regs.gpr[30] 35
+    (CertiFFI.Generic.Card.LessThanBit.Inv I hI (real := real) inv a0 a1 a2 a3 b0 b1 b2 b3
+      (track s.regs.gpr))
+    (Final a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr)) (fun s => QuietPend s.regs)
+    (fun k s' t' hk hpc' hI' hc => by
+      obtain ⟨hp, htr⟩ := bodyAll I hI inv hCL hS4 hP hClean hDraws a0 a1 a2 a3 b0 b1 b2 b3 _ k hk
+        s' t' hI' hc
+      exact ⟨by rw [hp]; exact pc_next base _ k hpc', htr, hRebuild k s' t' hk hI' hc⟩)
+    (fun s' t' _ hI' hc => by
+      obtain ⟨hpc', hg⟩ := IsaWitness.Release.Export.LineCert.retStep I hI inv words
+        (Site a0 a1 a2 a3 b0 b1 b2 b3) hCL hS4 hP hClean hDraws 34 ⟨30#5⟩ s' t' (by decide +kernel)
+        (by decide +kernel) rfl (fun _ h => h) hI'.2 hc
+      have h30 : s'.regs.gpr[30] = (run a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr) 34).x30 :=
+        congrArg Rs.x30 hI'.1
+      have h0' : s'.regs.gpr[0] = (run a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr) 34).x0 :=
+        congrArg Rs.x0 hI'.1
+      have hr := result a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr)
+      have e : run a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr) 35 =
+          run a0 a1 a2 a3 b0 b1 b2 b3 (track s.regs.gpr) 34 :=
+        step34 a0 a1 a2 a3 b0 b1 b2 b3 _
+      rw [e] at hr
+      have hx : t'.regs._PC = s.regs.gpr[30] := by
+        rw [hpc', h30, run_x30]; rfl
+      exact ⟨hx, hx, by rw [hg, h0', hr]⟩)
+    hprog (fun _ u t _ _ _ hc hq => hkeep u t hc hq) 34 0 s (by decide) (by decide)
+    (by simpa using hpc) ⟨rfl, h0⟩ hq0
+  exact ⟨34 + 1, t, hrun, hret, hfin.2⟩
+
+end V2
+
+run_meta do
+  let env ← Lean.getEnv
+  let a := (env.find? ``CertiFFI.Generic.Card.LessThanBit.card_quiet).get!.type
+  let b := (env.find? ``V2.card_quiet_via).get!.type
+  let ok ← Lean.Meta.isDefEq a b
+  Lean.logInfo m!"card_quiet type == card_quiet_via type: syntactic {a == b}; defeq {ok}"
+  -- syntactic false only at binder 61 (hout): the `30 < 31` index proof is the auxiliary
+  -- constant `card._proof_2` vs this file's own; binders 0..60 and the rest match
+
+
+
+#print axioms V2.card_quiet_via
+#print axioms V2.harm
