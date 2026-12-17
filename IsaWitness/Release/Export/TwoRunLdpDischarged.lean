@@ -18,6 +18,7 @@ Fault-branch `SLow` gap (WS4 MED-1 / O6): `FaultSLowPair` (re-exported below) na
 -/
 
 public section
+-- DEPRECATED (vacuous: uses `PairAlignedInScopeAt`); use `Release.Export.TwoRunLoadDischargedP`.
 namespace IsaWitness.Release.Export.TwoRunLdpDischarged
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Grades
 open IsaWitness.Forms IsaWitness.Forms.TwoRun IsaWitness.Release.TwoRun
