@@ -62,7 +62,7 @@ private theorem stepReady_of_wordCore {w : BitVec 32} {t : State} (hc : CT0T6.Wo
   ⟨hc.off, hc.user, ⟨hc.emu, hc.edesr⟩, hc.btt⟩
 
 /-- **`LdpReadFacts` across a register-only CT0 frame** (`hfrR`'s hypotheses). -/
-theorem ldpReadFacts_obsKeep [IsaWitness.ModelIface.Step.StepFacts] {pubMem : Nat → Prop}
+theorem ldpReadFacts_obsKeep {pubMem : Nat → Prop}
     {x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields} {s t : State} {w : BitVec 32}
     (hk : CT0T6.ObsKeep s t) (hm : t.mem = s.mem)
     (he : t.regs.«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» ∨
@@ -70,6 +70,7 @@ theorem ldpReadFacts_obsKeep [IsaWitness.ModelIface.Step.StepFacts] {pubMem : Na
     (hs16 : s.regs.«__ThisInstrEnc» ≠ .__T16) (hc : CT0T6.WordCore w t)
     (hva : ldpVA x t.regs = ldpVA x s.regs) (h : LdpReadFacts.LdpReadFacts pubMem x s) :
     LdpReadFacts.LdpReadFacts pubMem x t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have hT16 : t.regs.«__ThisInstrEnc» ≠ .__T16 := by
     rcases he with e | e <;> rw [e]
     · exact hs16
@@ -79,7 +80,7 @@ theorem ldpReadFacts_obsKeep [IsaWitness.ModelIface.Step.StepFacts] {pubMem : Na
     hc.ns hT16 (IsaWitness.Std.Leak.FetchND.V3.hde_of_off hc.off) h
 
 /-- **`LdpReadFacts` across the CT0 fetch frame** (`hfrF`'s hypotheses). -/
-theorem ldpReadFacts_fetchObs [IsaWitness.ModelIface.Step.StepFacts] {pubMem : Nat → Prop}
+theorem ldpReadFacts_fetchObs {pubMem : Nat → Prop}
     {x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields} {s t : State} {w : BitVec 32}
     {c : Cfg} {pa : Nat} {upd : Option LeafUpdate} (hk : CT0T6.ObsKeep s t)
     (hcF : cfgAt { s with regs := fetchInstrRegs s.regs none } s.regs._PC = some c)
@@ -90,6 +91,7 @@ theorem ldpReadFacts_fetchObs [IsaWitness.ModelIface.Step.StepFacts] {pubMem : N
     (hs16 : s.regs.«__ThisInstrEnc» ≠ .__T16) (hc : CT0T6.WordCore w t)
     (hva : ldpVA x t.regs = ldpVA x s.regs) (h : LdpReadFacts.LdpReadFacts pubMem x s) :
     LdpReadFacts.LdpReadFacts pubMem x t := by
+  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   have hcs : cfgAt s s.regs._PC = some c := by
     rw [← IsaWitness.Std.UserView.BookScope.cfgAt_Book _ s.regs, book_back] at hcF; exact hcF
   have hT16 : t.regs.«__ThisInstrEnc» ≠ .__T16 := by
