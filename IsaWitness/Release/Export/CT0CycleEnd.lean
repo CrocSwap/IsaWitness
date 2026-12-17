@@ -44,9 +44,12 @@ theorem cycleEnd_obsPub {s t : State} (pme : PmeOff s)
     ResRel obsPub SameNonRegs (__CycleEnd () s) (__CycleEnd () t) :=
   obsPubStatement s t pme agree rel
 
-/-- The witness registers: PMU cycle counting enabled at EL0, `PMCCNTR_EL0 = 5`. -/
+/-- The witness registers: `FEAT_PMUv3` implemented, PMU cycle counting enabled at EL0,
+`PMCCNTR_EL0 = 5`. -/
 def sRegs : Regs :=
   { (default : Regs) with
+    FeatureImpl := (default : Regs).FeatureImpl.set (num_of_Feature .FEAT_PMUv3).toNat true
+      (by decide)
     bank_BitVec_64 := (((((default : Regs).bank_BitVec_64.set .PMCR_EL0 1#64).set .PMCCNTR_EL0
       5#64).set .PMCNTENSET_EL0 (1#64 <<< 31)).set .PMCCFILTR_EL0 0#64) }
 
@@ -76,6 +79,16 @@ theorem s0_t0_differ :
       Register.PMCNTENSET_EL0.get s0.regs = 1#64 <<< 31 ∧
       Register.PMCCFILTR_EL0.get s0.regs = 0#64 :=
   ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩
+
+/-- At `s0`, `AArch64_PMUCycle` takes its counting branch: its first test (`PMCR_EL0.E = 0`)
+answers `false`, and `HavePMUv3 ()` answers `true`, so it goes on to `PMUEvent
+PMU_EVENT_CPU_CYCLES` and the counter updates (reviewer-2 LOW item). -/
+theorem s0_counting_branch :
+    ((do
+        let w ← (readReg Register.PMCR_EL0 : SailM (BitVec 64))
+        pure (_get_PMCR_EL0_Type_E w == 0#1)) : SailM Bool) s0 = .ok false s0 ∧
+      HavePMUv3 () s0 = .ok true s0 :=
+  ⟨rfl, rfl⟩
 
 /-- The registers `kernelMaintainedCfgAtoms` names (some only in part). -/
 def kmcRegs : List Loc :=
