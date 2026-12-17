@@ -1,11 +1,5 @@
 # D2049 witness registry (Doug D2189): claim_key<TAB>witness_const<TAB>kind<TAB>note
 # kind: joint | cited | open (open rows require D<digits> ruling id and boss/launch-1 author)
-IsaWitness.Release.Export.W1Seal.backed	IsaWitness.Release.Export.W1Seal.backed_w	joint	surge W1 (D2049)
-IsaWitness.Release.Export.W1Seal.byteP_tables	IsaWitness.Release.Export.W1Seal.byteP_tables_w	joint	surge W1 (D2049)
-IsaWitness.Release.Export.W1Seal.layout	IsaWitness.Release.Export.W1Seal.layout_w	joint	surge W1 (D2049)
-IsaWitness.Release.Export.W1Seal.cfgAt_low	IsaWitness.Release.Export.W1Seal.cfgAt_low_w	joint	surge W1 (D2049)
-IsaWitness.Release.Export.W1Seal.readByte	IsaWitness.Release.Export.W1Seal.readByte_w	joint	surge W1 (D2049)
-IsaWitness.Release.Export.W1Seal.svcWord	IsaWitness.Release.Export.W1Seal.svcWord_w	joint	surge W1 (D2049)
 IsaWitness.Release.Export.SvebM1b.normAddr_id	IsaWitness.Release.Export.D2049.SvebKit.w_normAddr_id	joint	sve-b batch 1
 IsaWitness.Release.Export.SvebM1b.rd64_of	IsaWitness.Release.Export.D2049.SvebKit.w_rd64_of	joint	sve-b batch 1
 IsaWitness.Release.Export.SvebM1b.idx_of	IsaWitness.Release.Export.D2049.SvebKit.w_idx_of	joint	sve-b batch 1
