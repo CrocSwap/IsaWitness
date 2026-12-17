@@ -6,7 +6,7 @@ public import IsaWitness.Release.Export.S3RebuildMem
 public import IsaWitness.Release.Export.S3RebuildStart
 public import IsaWitness.Release.Export.S3RebuildStartW11
 public import IsaWitness.Release.Export.CardJoinKit
-public import IsaWitness.Release.Export.TwoRunRegAgree
+public import IsaWitness.Release.Export.S3HypFullGBundles
 import IsaWitness.ModelIface.Step.Export.S3Straddle
 /-!
 # `Release.Export.D2049.SvebKit14`: D2049 joint witnesses, S3Rebuild card-interface rows (B)
@@ -14,17 +14,23 @@ import IsaWitness.ModelIface.Step.Export.S3Straddle
 `s3Rebuild` and `s3RebuildFull` at lessThanBit's two-word CT0 line (`D2049.LineCertS3`
 `w_rebuild_of_next`: `Ready` at word 0, a real LDP user cycle, word 1's `NextWordFacts`; the
 `Start` by `LineCert.start_of_ready`, the backing by `S3RebuildMem.next_dataBacked`);
-`start_of_entry` at the CT0 entry `s0`; `dataBacked_of_taken` and `littleEndian_of_agree` at
-`W11.st` (its S3 hypothesis' backing and little-endian facts, the identity step). Statements are
+`start_of_entry` at the CT0 entry `s0`; `dataBacked_of_taken` and `littleEndian_of_agree` across
+W11's real ADD user cycle (`S3HypFullGBundles.w11Bundle`: the post-fetch state `sX` to
+`seeReset t`, and `seeReset W11.st` to `seeReset t` under `next_agree`; reviewer-2 12:55Z).
+ Statements are
 the generated joint types.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
 namespace IsaWitness.Release.Export.D2049.SvebKit14
+open ArmFull ArmFull.Functions IsaWitness.Std.Translate IsaWitness.Std.UserView
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.Std.Cycle.Proof.S3V2Surge IsaWitness.Release
+open IsaWitness.Release.Export.S3Rebuild IsaWitness.Release.Export.CycleKeepsUserSplitPL
 open IsaWitness.Release.L6.L3A.W11 IsaWitness.Release.Export.S3RebuildStartW11
-open IsaWitness.Release.Export.S3RebuildCfg
+open IsaWitness.Release.Export.S3RebuildCfg IsaWitness.ModelIface.Model
+open IsaWitness.Std.Cycle.InstrFrame
 
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1000000
@@ -124,10 +130,43 @@ theorem w_dataBacked_of_taken :
     Bool.false))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, B⟩ := start_of_entry_W11 Rat
-  exact ⟨IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch, inferInstance, _, _,
-    B.H.hdataBacked, fun _ => rfl, IsaWitness.Release.Export.S3RebuildMem.takenInv_refl _,
-    B.H.hdataBacked.littleEndian⟩
+  haveI := IsaWitness.Std.SveV1.stepSupplier
+  haveI := s3V2Leaves_of_remaining
+  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
+    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
+  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
+    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
+  have hAg := next_agree B hav hcyc
+  obtain ⟨hK, -⟩ := next_kept B hav hcyc
+  have hpa : LdstKit.BigEnd.bigEndPre (seeReset st).regs :=
+    ⟨B.H.ready.el0, B.H.ready.aarch64, B.H.ready.noAArch32Above, B.H.ready.aa64el0⟩
+  have hpb : LdstKit.BigEnd.bigEndPre (seeReset t).regs :=
+    ⟨hK.ready.el0, hK.ready.aarch64, hK.ready.noAArch32Above, hK.ready.aa64el0⟩
+  have hle : ∀ k : AccessType, runVal (BigEndian k) (seeReset t) = some false :=
+    IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree hAg hpa hpb
+      B.H.hdataBacked.littleEndian
+  obtain ⟨hrun, hout, hnoexc, _⟩ := hcyc
+  cases hout with
+  | exc cls h => exact absurd h (hnoexc cls)
+  | instr w' sFetch sX sExec sMid d cs hform _ hexec hmid hend _ =>
+    obtain ⟨sF', drawn, hreach⟩ := hexec
+    have hFH := fetchHyp_of_s3 B.H
+    have hBX : DataMemoryBacked sX :=
+      (IsaWitness.Std.SveV1.sveFetchFrame hFH hreach B.H.memCfg).2.1
+    have hW : ExecW sX sMid := by
+      rcases hmid with h | ⟨h, hel⟩
+      · exact (instrOk_phases B.H B.hcs B.hWR B.hRS hrun hreach hform h).1
+      · exact (instrTaken_phases B.H B.hcs B.hWR B.hRS hrun hreach hform h hel).1
+    have aX : Agree ArchFacts.translationControlLocs (seeReset st).regs sX.regs :=
+      reachExec_agree (fun l hl => rebuildLocs_reach l (tc_sub l hl))
+        IsaWitness.Export.S4.s4_fetchInstr hFH hreach
+    have hcfg : ∀ va, cfgAt (seeReset t) va = cfgAt sX va := fun va =>
+      (cfgAt_of_agree hAg va).trans
+        (IsaWitness.Export.C2.cfgAtControlLocal (seeReset st) sX va aX).symm
+    have hTI : TakenInv sX (seeReset t) :=
+      takenInv_congr' hend.memPreserved hend.tagsPreserved hW.2.2.2.2.2
+    exact ⟨IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch, inferInstance, sX,
+      seeReset t, hBX, hcfg, hTI, hle⟩
 
 /-- D2049 joint witness of: S3RebuildMem.littleEndian_of_agree. -/
 theorem w_littleEndian_of_agree :
@@ -140,12 +179,18 @@ theorem w_littleEndian_of_agree :
     Bool.false))))) := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  obtain ⟨c, acc, sF, B⟩ := start_of_entry_W11 Rat
-  have R := B.H.ready
   haveI := IsaWitness.Std.SveV1.stepSupplier
-  have hp : LdstKit.BigEnd.bigEndPre (seeReset st).regs :=
-    ⟨R.el0, R.aarch64, R.noAArch32Above, R.aa64el0⟩
-  exact ⟨inferInstance, _, _, IsaWitness.Release.Export.TwoRunRegAgree.agree_refl _ _, hp, hp,
-    B.H.hdataBacked.littleEndian⟩
+  haveI := s3V2Leaves_of_remaining
+  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
+    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
+  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
+    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
+  have hAg := next_agree B hav hcyc
+  obtain ⟨hK, -⟩ := next_kept B hav hcyc
+  have hpa : LdstKit.BigEnd.bigEndPre (seeReset st).regs :=
+    ⟨B.H.ready.el0, B.H.ready.aarch64, B.H.ready.noAArch32Above, B.H.ready.aa64el0⟩
+  have hpb : LdstKit.BigEnd.bigEndPre (seeReset t).regs :=
+    ⟨hK.ready.el0, hK.ready.aarch64, hK.ready.noAArch32Above, hK.ready.aa64el0⟩
+  exact ⟨inferInstance, _, _, hAg, hpa, hpb, B.H.hdataBacked.littleEndian⟩
 
 end IsaWitness.Release.Export.D2049.SvebKit14
