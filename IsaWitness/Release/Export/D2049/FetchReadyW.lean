@@ -92,6 +92,17 @@ private theorem nextK (k : Bool) :
     simp only [Option.all_some, h1] at hr
     exact hr
 
+/-- The line's site at index `k`: the PC at word `k` of the one-word line at `0x80` (lint: no
+literal `True` instantiation). -/
+abbrev siteK : Nat → State → Prop := fun k u => u.regs._PC = 0x80#64 + BitVec.ofNat 64 (4 * k)
+
+/-- The line's register predicate: the entry GPR file (`x1` = the card's object base). -/
+abbrev regsP : Nat → Vector (BitVec 64) 31 → Prop :=
+  fun _ g => g = IsaWitness.Release.Export.LtbCt0Witness.regsK.gpr
+
+/-- The line's exit predicate: the PC at the exit `ret = 0`. -/
+abbrev finK : State → Prop := fun s => s.regs._PC = 0#64
+
 private theorem regsK_seeReset (k : Bool) :
     (seeReset (stK k)).regs = IsaWitness.Release.Export.LtbCt0Witness.regsK := by
   rw [IsaWitness.Release.Export.LtbCt0Witness.seeReset_stK,
@@ -100,7 +111,7 @@ private theorem regsK_seeReset (k : Bool) :
 /-- `Ready 0` at either entry state (`LineCert.readyInit`, as `w_readyInit`). -/
 private theorem readyK {real : Type} [SailReal real] [SailReal.Laws real] (k : Bool) :
     LineCert.Ready I0 hI0 (real := real) IsaWitness.Release.Export.L6Retry.fullInventory
-      IsaWitness.Release.Export.LtbWitness.cardWord (fun _ _ => True) 0 (seeReset (stK k)) :=
+      IsaWitness.Release.Export.LtbWitness.cardWord siteK 0 (seeReset (stK k)) :=
   LineCert.readyInit I0 hI0 _ _ _ (stK k)
     (by rw [IsaWitness.Release.Export.LtbCt0Witness.seeReset_stK];
         exact IsaWitness.Release.Export.LtbCt0Witness.chip k)
@@ -115,7 +126,10 @@ private theorem readyK {real : Type} [SailReal real] [SailReal.Laws real] (k : B
     (by rw [IsaWitness.Release.Export.LtbCt0Witness.seeReset_stK];
         exact IsaWitness.Release.Export.LtbCt0Witness.userP k)
     (fun h => absurd h (by rw [regsK_seeReset]; decide +kernel)) (fun _ _ h => h) word0 (nextK k)
-    (fun _ _ _ _ => trivial) (by rw [regsK_seeReset]; decide +kernel)
+    (fun _ _ _ _ => by
+      show (seeReset (stK k)).regs._PC = _
+      rw [regsK_seeReset, IsaWitness.Release.Export.LtbCt0Witness.pc]; decide)
+    (by rw [regsK_seeReset]; decide +kernel)
     (by rw [regsK_seeReset]; decide +kernel)
 
 /-- **D2189 joint witness of `FetchReadyOfReady.fetchReady_of_ready`**: word 0 of the CT0 card at
@@ -136,7 +150,7 @@ theorem w_fetchReady_of_ready : ∀ {real : Type} [SailReal real] [SailReal.Laws
       LineCert.Ready I hI (real := real) inv words Site k u :=
   fun {_} _ _ => ⟨_, _, I0, hI0, missingSysValid,
     IsaWitness.Release.Export.L6Retry.fullInventory, IsaWitness.Release.Export.LtbWitness.cardWord,
-    fun _ _ => True, 0, seeReset (stK true), pubK, (sideK true).1, (sideK true).2.1,
+    siteK, 0, seeReset (stK true), pubK, (sideK true).1, (sideK true).2.1,
     (sideK true).2.2, readyK true⟩
 
 /-- **D2189 joint witness of `FetchReadyOfReady.fetchReady_of_s3`**: the same entry, its S3
@@ -198,6 +212,11 @@ theorem w_fetchSide_of_fetchReady :
 abbrev labK : Lab :=
   { pub := [Loc.field ._PC, Loc.gpr ⟨1, by decide⟩], pubMem := pubK }
 
+/-- `labK`'s public memory is non-constant (reviewer-2 LOW-A): the card's first code byte is public,
+the secret limb byte `0x20008` is not. -/
+theorem labK_nonconst : labK.pubMem 0x80 ∧ ¬ labK.pubMem 0x20008 :=
+  ⟨fun hs => by unfold IsaWitness.Release.Export.LtbCt0Witness.secK at hs; omega, pubK_secret⟩
+
 /-- The two entry states, which differ in a secret limb byte, are low at `labK`. -/
 private theorem lowK : Low labK (stK true) (stK false) :=
   ⟨IsaWitness.Release.Export.TwoRunRegAgree.agree_refl _
@@ -224,16 +243,17 @@ theorem w_fetchReady_pair : ∀ {real : Type} [SailReal real] [SailReal.Laws rea
   intro real _ _
   have hs : ∀ k : Bool, LineCert.lineSInv I0 hI0 (real := real)
       IsaWitness.Release.Export.L6Retry.fullInventory IsaWitness.Release.Export.LtbWitness.cardWord
-      (fun _ _ => True) (fun _ _ => True) 1 0x80#64 0#64 (fun _ => True) 0 (stK k) := fun k =>
+      siteK regsP 1 0x80#64 0#64 finK 0 (stK k) := fun k =>
     ⟨fun _ => ⟨by rw [IsaWitness.Release.Export.LtbCt0Witness.regs_stK,
-        IsaWitness.Release.Export.LtbCt0Witness.pc]; decide, trivial, readyK k⟩,
+        IsaWitness.Release.Export.LtbCt0Witness.pc]; decide,
+        by rw [IsaWitness.Release.Export.LtbCt0Witness.regs_stK], readyK k⟩,
       fun h => absurd (by decide) h,
       by rw [IsaWitness.Release.Export.LtbCt0Witness.regs_stK]
          exact IsaWitness.Release.Export.LtbCt0Witness.quiet⟩
   exact ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts' ⟨arch_S3Interrupt,
     step_S3SyncEnd, IsaWitness.Release.Export.L6Retry.fullInventory,
-    IsaWitness.Release.Export.LtbWitness.cardWord, fun _ _ => True, fun _ _ => True, 1, 0x80#64,
-    0#64, fun _ => True, fun _ => labK, 0, by decide, stK true, stK false,
+    IsaWitness.Release.Export.LtbWitness.cardWord, siteK, regsP, 1, 0x80#64,
+    0#64, finK, fun _ => labK, 0, by decide, stK true, stK false,
     ⟨lowK, hs true, hs false⟩, sideK true, sideK false⟩⟩
 
 end IsaWitness.Release.Export.D2049.FetchReadyW

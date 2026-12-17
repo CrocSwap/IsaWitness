@@ -1,7 +1,5 @@
 # witgen gate.py lint --all: shrink-only baseline of pre-existing findings in hand-written D2049
 # modules (reviewer-2, 2026-12-17). path<TAB>message as printed after path[:line]: .
-IsaWitness/Release/Export/D2049/CardP1Rrv.lean	literal True instantiation: (fetchReady_stK true (fun _ => True) (fun _ _ => trivial)) true default _
-IsaWitness/Release/Export/D2049/CardP1Rrv.lean	literal True instantiation: have hr := fetchReady_stK true (fun _ => True) (fun _ _ => trivial)
 IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: s.regs._PC = 0 + BitVec.ofNat 64 (4 * k) → (fun (_ : Nat) (_ : State) => True) k s →
 IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: (fun (_ : Nat) (_ : State) => True) (k + 1) t := by
 IsaWitness/Release/Export/D2049/LineCert.lean	literal True instantiation: (fun (_ : Nat) (_ : State) => True) (2 - 1) s → stepPC s t →
@@ -17,7 +15,3 @@ IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaW
 IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: IsaWitness.Release.Export.LtbWitness.cardWord, fun _ _ => True, 0, s0, c, acc, sF,
 IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: fun _ _ => True, 0x80#64, 0#64, fun _ => True, hout1, harm0,
 IsaWitness/Release/Export/D2049/LineCertS3.lean	literal True instantiation: LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64 (fun _ => True) hout1 harm0 hnr1
-IsaWitness/Release/Export/D2049/LineCertS3Ret.lean	literal True instantiation: LineCert.progress I0 hI0 _ _ 1 siteR regsPR 0x108#64 0#64 (fun _ => True) houtR harmR hnrR
-IsaWitness/Release/Export/D2049/S3RebuildTwice.lean	literal True instantiation: LineCert.progress I0 hI0 _ _ 1 site1 regs1 0x80#64 0#64 (fun _ => True) hout1 harm0 hnr1
-IsaWitness/Release/Export/D2049/SvebKit7.lean	literal True instantiation: ⟨bump, 0#64, 4#64, 1, fun _ _ => True, fun _ => True, by decide, by decide, out01,
-IsaWitness/Release/Export/D2049/SvebKit7.lean	literal True instantiation: ⟨bump, 0#64, 4#64, 1, fun _ _ => True, fun _ => True, fun _ => True, by decide, by decide,
