@@ -33,41 +33,7 @@ set_option maxHeartbeats 4000000
 set_option maxRecDepth 20000
 
 namespace IsaWitness.Release.TwoRun.FetchPre
-
-theorem hde_pipe (a : BitVec 32) (b : BitVec 2) :
-    _get_EDSCR_Type_HDE (_update_EDSCR_Type_PipeAdv (Sail.BitVec.updateSubrange a 30 29 b) 1#1) =
-      _get_EDSCR_Type_HDE a := by
-  ext i hi
-  match i, hi with
-  | 0, _ =>
-    simp (config := {decide := true}) [_get_EDSCR_Type_HDE, _update_EDSCR_Type_PipeAdv,
-      Sail.BitVec.extractLsb, Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange',
-      BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft]
-
-theorem status_pipe (a : BitVec 32) (b : BitVec 2) :
-    _get_EDSCR_Type_STATUS
-        (_update_EDSCR_Type_PipeAdv (Sail.BitVec.updateSubrange a 30 29 b) 1#1) =
-      _get_EDSCR_Type_STATUS a := by
-  ext i hi
-  match i, hi with
-  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ =>
-    simp (config := {decide := true}) [_get_EDSCR_Type_STATUS, _update_EDSCR_Type_PipeAdv,
-      Sail.BitVec.extractLsb, Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange',
-      BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft]
-
-open IsaWitness.ModelIface.Step.TwoRun.WalkCongr (EdscrHdeEq edscrNonHalted cfgAt_edscrHdeEq
-  ifetchAcc_edscrHdeEq inScope_edscrHdeEq)
-
-theorem edscrHdeEq_pipe (s : State) : EdscrHdeEq s (setReg pipeReg () s) := by
-  refine ⟨rfl, ?_, ?_⟩
-  · show _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) =
-      _get_EDSCR_Type_HDE (_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1)
-    unfold Exception.edscrB
-    exact (hde_pipe _ _).symm
-  · show edscrNonHalted (Register._EDSCR.get s.regs) =
-      edscrNonHalted (_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1)
-    unfold Exception.edscrB edscrNonHalted
-    rw [status_pipe]
+open IsaWitness.ModelIface.Step.Export.TwoRunEdscrHde
 
 theorem fetchReady_pipeReg {pubMem : Nat → Prop} {s : State}
     (hF : IsaWitness.Release.TwoRun.FetchReady pubMem s) :
