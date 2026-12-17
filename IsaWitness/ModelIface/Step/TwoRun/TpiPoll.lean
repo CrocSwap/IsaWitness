@@ -171,7 +171,8 @@ theorem phys_cpair (hV : ∀ l ∈ pollPubReads, l ∈ V) (hel : Loc.pstate .EL 
 
 /-! ## The poll and `TakePendingInterrupts` returning `false` -/
 
-/-- (Copy of the private `TwoRun.CycleChoice` prefix.) Prefix of `TakePendingInterrupts req` at EL0 AArch64 up to the pending-interrupt check. -/
+/-- (Copy of the private `TwoRun.CycleChoice` prefix.) Prefix of `TakePendingInterrupts req` at
+EL0 AArch64 up to the pending-interrupt check. -/
 noncomputable def tpiPoll64 (req : InterruptReq) :
     SailM (Bool × Bool × Bool × Bool × Bool × Bool) := do
   let _ ← (do let l ← occLabel 2871; undefined_bool_at l ())
