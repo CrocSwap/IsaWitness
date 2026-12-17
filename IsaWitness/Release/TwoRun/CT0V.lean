@@ -33,6 +33,14 @@ def CT0ClaimV (real : Type) [SailReal real] (inv : InventoryWitnesses) (er : Eve
   ∀ (s s' t : State), SLow (L 0) s s' → RunG (UserCycle real inv) N s t →
     ∃ t', RunG (UserCycle real inv) N s' t' ∧ SameObs er s t s' t' ∧ SLow (L N) t t'
 
+/-- `CT0ClaimV` unfolded, for use outside this module (the definition is not exposed). -/
+theorem ct0ClaimV_iff {real : Type} [SailReal real] {inv : InventoryWitnesses}
+    {er : Event → Event} {L : Nat → SLab} {N : Nat} :
+    CT0ClaimV real inv er L N ↔
+      ∀ (s s' t : State), SLow (L 0) s s' → RunG (UserCycle real inv) N s t →
+        ∃ t', RunG (UserCycle real inv) N s' t' ∧ SameObs er s t s' t' ∧ SLow (L N) t t' :=
+  Iff.rfl
+
 /-- B4-LOCK per index: before step `i < N`, related states step together. -/
 def LockstepV (real : Type) [SailReal real] (inv : InventoryWitnesses) (L : Nat → SLab)
     (N : Nat) : Prop :=
