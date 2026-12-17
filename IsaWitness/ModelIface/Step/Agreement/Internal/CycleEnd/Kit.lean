@@ -162,7 +162,12 @@ def GuardedRequires (G : State → Prop) (reads : List Loc) {α : Type} (p : Sai
   ∀ V : List Loc, (∀ l ∈ reads, l ∈ V) → ∀ s t : State, G s → Agree V s.regs t.regs →
     SameNonRegs s t → ResRel V SameNonRegs (p s) (p t)
 
-/-- **D2278(3)**: `__CycleEnd ()` under `PmeOff` is a function of `cycReads`. -/
+/-- **D2278(3)**: `__CycleEnd ()` under `PmeOff` is a function of `cycReads`.
+
+This is a per-cycle-end lemma. Using it across two CT0 runs needs the runs to agree on its inputs:
+the trace-determined PMU, SPE and BRBE state (`traceReads`) and the observables are ambient
+(`CycleAmbient`, not in `cyclePubP`), so that use needs a two-run invariant that this state agrees,
+kept by every step and every cycle end (pending Doug, reviewer-2 C1/C2 2026-12-17). -/
 def Statement : Prop := GuardedRequires PmeOff cycReads (__CycleEnd ())
 
 /-- The non-timing writes of `__CycleEnd ()` under `PmeOff` (G-data's write summaries of its callees
@@ -184,7 +189,8 @@ theorem obsWrites_disj_timing :
 
 /-- **D2278(3), observable form** (Doug D2292): under `PmeOff`, two runs from states that agree on
 `cycReads` and on the observables, with equal non-register state, end with the same outcome,
-agreement on every non-timing write and equal non-register state. -/
+agreement on every non-timing write and equal non-register state. A per-cycle-end lemma: its use
+across two runs needs the ambient PMU/SPE/BRBE agreement invariant (see `Statement`). -/
 def ObsStatement : Prop :=
   ∀ s t : State, PmeOff s → Agree (cycReads ++ obsWrites) s.regs t.regs → SameNonRegs s t →
     ResRel obsWrites SameNonRegs (__CycleEnd () s) (__CycleEnd () t)
@@ -197,11 +203,37 @@ private theorem resRel_mono {α : Type} {V W : List Loc} (sub : ∀ l ∈ W, l �
   | .ok _ _, .error _ _, h => h.elim
   | .error _ _, .ok _ _, h => h.elim
 
+/-- The observables other than the interrupt line `__GIC_Pending` and the event register, whose
+incoming values are environment input (as in T6). -/
+def obsPub : List Loc :=
+  obsWrites.filter fun l =>
+    l != .bOption_InterruptID .__GIC_Pending && l != .bBitVec_1 .EventRegister
+
+/-- **D2278(3), public-observable form** (reviewer-2 C2): as `ObsStatement`, without
+`__GIC_Pending` and `EventRegister` in the premise or the conclusion. A per-cycle-end lemma: its use
+across two runs needs the ambient PMU/SPE/BRBE agreement invariant (see `Statement`). -/
+def ObsPubStatement : Prop :=
+  ∀ s t : State, PmeOff s → Agree (cycReads ++ obsPub) s.regs t.regs → SameNonRegs s t →
+    ResRel obsPub SameNonRegs (__CycleEnd () s) (__CycleEnd () t)
+
+/-- `obsPub` has neither `__GIC_Pending` nor `EventRegister`. -/
+theorem obsPub_no_irq :
+    ((obsPub.all fun l =>
+        l != .bOption_InterruptID .__GIC_Pending && l != .bBitVec_1 .EventRegister)
+      && obsPub.length == 15) = true := by
+  decide
+
+/-- The public-observable form follows from `Statement`. -/
+theorem obsPubStatement_of_statement (h : Statement) : ObsPubStatement :=
+  fun s t g agree rel =>
+    resRel_mono (fun _ hl => List.mem_append_right _ hl) _ _
+      (h _ (fun _ hl => List.mem_append_left _ hl) s t g agree rel)
+
 /-- The observable form follows from `Statement`. -/
 theorem obsStatement_of_statement (h : Statement) : ObsStatement :=
   fun s t g agree rel =>
-    resRel_mono (fun l hl => List.mem_append_right _ hl) _ _
-      (h _ (fun l hl => List.mem_append_left _ hl) s t g agree rel)
+    resRel_mono (fun _ hl => List.mem_append_right _ hl) _ _
+      (h _ (fun _ hl => List.mem_append_left _ hl) s t g agree rel)
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 

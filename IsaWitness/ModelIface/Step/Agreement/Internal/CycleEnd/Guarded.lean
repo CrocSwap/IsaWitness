@@ -213,5 +213,7 @@ theorem statement : Statement := cycleEnd_g
 
 theorem obsStatement : ObsStatement := obsStatement_of_statement statement
 
+theorem obsPubStatement : ObsPubStatement := obsPubStatement_of_statement statement
+
 end
 end IsaWitness.Std.Debug.CycleEnd
