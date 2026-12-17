@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegNonFp
+public import IsaWitness.ModelIface.Step.Export.L6UserSysRegErr
 /-!
 # `Release.TwoRun.CalleeSummary.Step.Mrs`: the run of `mrs Xt, tpidr_el0` (D2309 B2)
 

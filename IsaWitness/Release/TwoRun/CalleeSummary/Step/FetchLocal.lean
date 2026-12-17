@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 @[expose] public section
 /-!
 # `Release.TwoRun.CalleeSummary.Step.FetchLocal`: a store keeps other EL0 fetch translations
