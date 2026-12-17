@@ -230,29 +230,73 @@ theorem forInListE {ε σ β : Type} (l : List σ) (b : β) (f : σ → β → E
 theorem intLoopG {β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → M (ForInStep β))
     (hf : ∀ i h b, P (f i h b)) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
     P (IntRange.forIn'.loop range f b i hs) := by
-  induction b, i, hs using IntRange.forIn'.loop.induct range with
-  | case1 b i hs hmem ih =>
-    rw [IntRange.forIn'.loop.eq_1, dif_pos hmem]
-    refine C.bind _ _ (hf _ _ _) (fun r => ?_)
-    cases r with
-    | done b' => exact C.pure _
-    | yield b' => exact ih b'
-  | case2 b i hs hmem =>
-    rw [IntRange.forIn'.loop.eq_1, dif_neg hmem]; exact C.pure _
+  -- Strong induction on the loop's termination measure, not `loop.induct`: realising
+  -- `IntRange.forIn'.loop.induct` here as well as in `ModelIface.Core.P.Model.Closure.Core`
+  -- made the two modules impossible to import together (D2311 M1).
+  have key : ∀ (n : Nat) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0),
+      (if range.step > 0 then (range.stop - i + 1).toNat else (i - range.stop + 1).toNat) ≤ n →
+      P (IntRange.forIn'.loop range f b i hs) := by
+    intro n
+    induction n with
+    | zero =>
+      intro b i hs hn
+      rw [IntRange.forIn'.loop.eq_1]
+      split
+      · rename_i hmem
+        exfalso
+        simp only [Membership.mem] at hmem
+        split at hn <;> simp_all <;> omega
+      · exact C.pure _
+    | succ n ih =>
+      intro b i hs hn
+      rw [IntRange.forIn'.loop.eq_1]
+      split
+      · rename_i hmem
+        refine C.bind _ _ (hf _ _ _) (fun r => ?_)
+        cases r with
+        | done b' => exact C.pure _
+        | yield b' =>
+          apply ih
+          have := range.step_pos
+          simp only [Membership.mem] at hmem
+          split at hn <;> split <;> simp_all <;> omega
+      · exact C.pure _
+  exact key _ b i hs (Nat.le_refl _)
 
 theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M
     (ForInStep β))
     (hf : ∀ i h b, P (f i h b).run) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
     P (IntRange.forIn'.loop range f b i hs).run := by
-  induction b, i, hs using IntRange.forIn'.loop.induct range with
-  | case1 b i hs hmem ih =>
-    rw [IntRange.forIn'.loop.eq_1, dif_pos hmem]
-    refine bindE C _ _ (hf _ _ _) (fun r => ?_)
-    cases r with
-    | done b' => exact pureE C _
-    | yield b' => exact ih b'
-  | case2 b i hs hmem =>
-    rw [IntRange.forIn'.loop.eq_1, dif_neg hmem]; exact pureE C _
+  -- As `intLoopG`: strong induction on the measure, not `loop.induct`.
+  have key : ∀ (n : Nat) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0),
+      (if range.step > 0 then (range.stop - i + 1).toNat else (i - range.stop + 1).toNat) ≤ n →
+      P (IntRange.forIn'.loop range f b i hs).run := by
+    intro n
+    induction n with
+    | zero =>
+      intro b i hs hn
+      rw [IntRange.forIn'.loop.eq_1]
+      split
+      · rename_i hmem
+        exfalso
+        simp only [Membership.mem] at hmem
+        split at hn <;> simp_all <;> omega
+      · exact pureE C _
+    | succ n ih =>
+      intro b i hs hn
+      rw [IntRange.forIn'.loop.eq_1]
+      split
+      · rename_i hmem
+        refine bindE C _ _ (hf _ _ _) (fun r => ?_)
+        cases r with
+        | done b' => exact pureE C _
+        | yield b' =>
+          apply ih
+          have := range.step_pos
+          simp only [Membership.mem] at hmem
+          split at hn <;> split <;> simp_all <;> omega
+      · exact pureE C _
+  exact key _ b i hs (Nat.le_refl _)
 
 theorem forInIntG {β : Type} (r : IntRange) (b : β) (f : Int → β → M (ForInStep β))
     (hf : ∀ a b, P (f a b)) : P (forIn r b f) := by
