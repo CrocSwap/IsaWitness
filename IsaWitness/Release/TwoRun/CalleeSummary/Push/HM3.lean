@@ -14,6 +14,7 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Push.TraceNext
 public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Avoid0
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Bytes
 public import IsaWitness.Release.TwoRun.CalleeSummary.TraceRun
+public import IsaWitness.Release.Export.KitLoadVal
 /-!
 # `Release.TwoRun.CalleeSummary.Push.HM3`: the trace invariant's store steps (D2309 C1)
 
@@ -36,13 +37,18 @@ set_option autoImplicit false
 theorem dbytes64 : IsaWitness.Forms.Impl.LdstKit.dbytes 64 = 8 := by decide
 theorem dbytes8 : IsaWitness.Forms.Impl.LdstKit.dbytes 8 = 1 := by decide
 
+/-- A width cast between equal widths is `BitVec.cast` (C9: via the exported `castWidth_same`). -/
+theorem cwE {n m : Nat} (h : n = m) (x : BitVec n) :
+    Sail.BitVec.castWidth (m := m) x = x.cast h := by
+  subst h; rw [IsaWitness.Release.Export.KitLoad.castWidth_same]; rfl
+
 /-- Bytes of a 64-bit store. -/
 theorem sd64 (r : Regs) (Rt : BitVec 5) (hRt : Rt.toNat < 31) (j : Nat) :
     (Sail.BitVec.castWidth (m := IsaWitness.Forms.Impl.LdstKit.dbytes 64 * 8)
       (IsaWitness.Forms.Impl.LdstKit.storeData 64 Rt r)).extractLsb' (8 * j) 8 =
       Ent.le (r.gpr[Rt.toNat]'hRt) j := by
   have h31 : Rt.toNat ≠ 31 := by omega
-  simp [IsaWitness.Forms.Impl.LdstKit.storeData, h31, hRt]
+  simp [IsaWitness.Forms.Impl.LdstKit.storeData, cwE, dbytes64, h31, hRt]
   rfl
 
 section HM
@@ -188,7 +194,7 @@ theorem hM14 (e : Ent) (hok : e.Ok) (s0 s t : State)
     obtain rfl : j = 0 := by omega
     have hg19 : s.regs.gpr[19] = (e.g0[1].setWidth 32).setWidth 64 := by
       rw [hInv.gpr]; exact e.g14_19
-    simp [IsaWitness.Forms.Impl.LdstKit.storeData]
+    simp [IsaWitness.Forms.Impl.LdstKit.storeData, cwE, dbytes8]
     show BitVec.extractLsb' 0 8 (BitVec.extractLsb' 0 8 s.regs.gpr[19]) = _
     rw [hg19]
     apply BitVec.eq_of_getLsbD_eq
