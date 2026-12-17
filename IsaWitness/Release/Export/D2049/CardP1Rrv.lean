@@ -13,6 +13,7 @@ public import IsaWitness.Release.Export.LtbCt0LdpScope
 public import IsaWitness.Release.Export.LtbCt0Entry
 public import IsaWitness.Release.Export.TwoRunLdpScope
 public import IsaWitness.Release.Export.S3HypFullGBundles
+public import IsaWitness.Release.TwoRun.CycleRegFrame
 
 /-!
 # D2049 witnesses: phasec card-interface debt, `ReadReadyView` / `CycleKeepsUser` /
@@ -25,8 +26,9 @@ satisfied at a real state:
   `ReadDescDisjoint`, `DataMemoryBacked`, the kernel-maintained configuration);
 * `LtbCt0Witness.stK true` (the CT0 card's start; its code word at PC `0x80` is fetched by S4's
   mapped fetch, as in `CT0FetchWord`).
-Register-agreement rows use a register file agreeing with itself (`TwoRunRegAgree.agree_refl`) at
-`stS`'s registers, and a real location of the claim's list.
+Register-agreement rows use a real non-identity pair: `stS` and its fetch-address bookkeeping
+write (`sB`, `CycleRegFrame.bookKeep_fetchAddr`; `sB_moves`: `ShouldAdvanceSS` flips), agreeing on
+every list disjoint from the bookkeeping footprint (decided).
 -/
 
 @[expose] public noncomputable section
@@ -35,7 +37,6 @@ open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Translate
 open IsaWitness.ModelIface.Model
 open IsaWitness.Release.Export.CodeFetchView IsaWitness.Release.Export.ReadReadyView
-open IsaWitness.Release.Export.TwoRunRegAgree (agree_refl)
 set_option autoImplicit false
 
 local instance : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
@@ -44,31 +45,52 @@ local instance : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.st
 
 section Regs
 open IsaWitness.Release.Export.IscSealWitness
+open IsaWitness.Release.TwoRun.CycleRegFrame (BookKeep bookFp Disj bookKeep_fetchAddr
+  bookKeep_pipeReg)
+open IsaWitness.ModelIface.Arch.S3Fetch (pipeReg setReg)
+set_option maxRecDepth 30000
+
+local instance : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts :=
+  IsaWitness.Release.Export.SveV1Closed.arch_ArchFacts_Debug_Config
 
 private theorem nonSecure_stS : NonSecureCycle stS.regs := by unfold NonSecureCycle; decide +kernel
 
-/-- `agree_emu`: `stS`'s registers agree with themselves on `[emulator_termination_opcode]`. -/
+/-- `stS` after the cycle's fetch-address bookkeeping write (`userFetchAddr`: `ShouldAdvanceIT`,
+`ShouldAdvanceSS`). -/
+abbrev sB : State := { stS with regs := IsaWitness.ModelIface.Step.TwoRun.fetchAddrSet stS.regs }
+
+/-- The write is real: it sets `ShouldAdvanceSS`, which is clear at `stS`. -/
+theorem sB_moves : sB.regs.ShouldAdvanceSS ≠ stS.regs.ShouldAdvanceSS := by decide +kernel
+
+/-- `stS` and its fetch-address write agree on every list disjoint from the bookkeeping
+footprint (`CycleRegFrame.bookKeep_fetchAddr`). -/
+private theorem agreeB {ls : List Loc} (h : Disj bookFp ls) : Agree ls stS.regs sB.regs :=
+  fun l hl => (bookKeep_fetchAddr stS).out l (h l hl)
+
+/-- `agree_emu`: `stS` and its fetch-address write, on `[emulator_termination_opcode]`. -/
 theorem agree_emu_witness :
     ∃ (ls : List Loc) (r r' : Regs), Agree ls r r' ∧
       Loc.field RField.__emulator_termination_opcode ∈ ls :=
-  ⟨_, stS.regs, stS.regs, agree_refl _ _, List.mem_singleton_self _⟩
+  ⟨[_], stS.regs, sB.regs, agreeB (by decide), List.mem_singleton_self _⟩
 
-/-- `agree_nRW`. -/
+/-- `agree_nRW`: the same pair, on `[PSTATE.nRW]`. -/
 theorem agree_nRW_witness :
     ∃ (ls : List Loc) (r r' : Regs), Agree ls r r' ∧ Loc.pstate PField.nRW ∈ ls :=
-  ⟨_, stS.regs, stS.regs, agree_refl _ _, List.mem_singleton_self _⟩
+  ⟨[_], stS.regs, sB.regs, agreeB (by decide), List.mem_singleton_self _⟩
 
-/-- `agree_tstate`. -/
+/-- `agree_tstate`: the same pair, on `[TSTATE]`. -/
 theorem agree_tstate_witness :
     ∃ (ls : List Loc) (r r' : Regs), Agree ls r r' ∧ Loc.field RField.TSTATE ∈ ls :=
-  ⟨_, stS.regs, stS.regs, agree_refl _ _, List.mem_singleton_self _⟩
+  ⟨[_], stS.regs, sB.regs, agreeB (by decide), List.mem_singleton_self _⟩
 
-/-- `agree_comp`: the closed `LocFrame.Restore` facts and a two-step agreement at `stS`. -/
+/-- `agree_comp`: `stS`, its fetch-address write, then the prefix's `pipeReg` write, on
+`cfgLocs`. -/
 theorem agree_comp_witness :
     IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts ∧
-      ∃ (ls : List Loc) (a b c : Regs), Agree ls a b ∧ Agree ls b c :=
-  ⟨inferInstance, InstrFrame.cfgLocs, stS.regs, stS.regs, stS.regs, agree_refl _ _,
-    agree_refl _ _⟩
+      ∃ (ls : List Loc) (a b c : Regs), Agree ls a b ∧ Agree ls b c := by
+  have hd : Disj bookFp InstrFrame.cfgLocs := by decide
+  exact ⟨inferInstance, InstrFrame.cfgLocs, stS.regs, sB.regs, (setReg pipeReg () sB).regs,
+    agreeB hd, fun l hl => (bookKeep_pipeReg sB).out l (hd l hl)⟩
 
 /-- `agree_seeReset`: a location list disjoint from `SEE` (`PSTATE.nRW`). -/
 theorem agree_seeReset_witness :
@@ -83,17 +105,27 @@ theorem answers_unique_witness :
   ⟨Unit, pure (), stS, (), (), fun t _ => ⟨t, rfl, rfl, rfl, rfl, rfl⟩,
     fun t _ => ⟨t, rfl, rfl, rfl, rfl, rfl⟩⟩
 
-/-- `census_of_agree`: `stS`'s registers are census-ready (`IscSealWitnessSys.census`). -/
+/-- `census_of_agree`: `stS` (census-ready) and its fetch-address write, on `cfgLocs`. -/
 theorem census_of_agree_witness :
     ∃ (r r' : Regs), Agree InstrFrame.cfgLocs r r' ∧ CensusReady r :=
-  ⟨stS.regs, stS.regs, agree_refl _ _, census⟩
+  ⟨stS.regs, sB.regs, agreeB (by decide), census⟩
 
-/-- `kmc_of_agree`: `stS` is kernel-maintained with well-formed MAIR encodings. -/
+private theorem mairB : MairEncodingsWellFormed sB.regs := by
+  have h : ∀ i : Fin 8, MairByteOk sB.regs (IsaWitness.Std.mairByte (Register.MAIR_EL1.get
+      sB.regs) i.val) ∧
+      MairByteOk sB.regs (IsaWitness.Std.mairByte (Register.MAIR_EL2.get sB.regs) i.val) ∧
+      MairByteOk sB.regs (IsaWitness.Std.mairByte (Register.MAIR_EL3.get sB.regs) i.val) := by
+    unfold MairByteOk
+    decide +kernel
+  exact fun i hi => h ⟨i, hi⟩
+
+/-- `kmc_of_agree`: `stS` (kernel-maintained) and its fetch-address write (well-formed MAIR
+encodings; `EDSCR` untouched), on `midLocs`. -/
 theorem kmc_of_agree_witness :
     ∃ (r r' : Regs), Agree IsaWitness.Release.Export.CycleKeepsUser.midLocs r r' ∧
       r.bank_BitVec_32 Bank_BitVec_32._EDSCR = r'.bank_BitVec_32 Bank_BitVec_32._EDSCR ∧
       KernelMaintainedCfg r ∧ MairEncodingsWellFormed r' :=
-  ⟨stS.regs, stS.regs, agree_refl _ _, rfl, software, mair⟩
+  ⟨stS.regs, sB.regs, agreeB (by decide), rfl, software, mairB⟩
 
 /-- `midLocs_end`: a location of `midLocs` and one of `endFp` (their heads). -/
 theorem midLocs_end_witness :
@@ -101,19 +133,28 @@ theorem midLocs_end_witness :
       ∃ (x : Loc), x ∈ InstrFrame.endFp :=
   ⟨_, List.head_mem (by decide), _, List.head_mem (by decide)⟩
 
-/-- `nonSecure_of_agree`: `stS` runs a Non-secure cycle. -/
+/-- `nonSecure_of_agree`: `stS` (a Non-secure cycle) and its fetch-address write, on `midLocs`. -/
 theorem nonSecure_of_agree_witness :
     ∃ (r r' : Regs), Agree IsaWitness.Release.Export.CycleKeepsUser.midLocs r r' ∧
       NonSecureCycle r :=
-  ⟨stS.regs, stS.regs, agree_refl _ _, nonSecure_stS⟩
+  ⟨stS.regs, sB.regs, agreeB (by decide), nonSecure_stS⟩
 
-/-- `secEnc_of_agree`: `stS`'s security encoding is valid. -/
+/-- `secEnc_of_agree`: `stS` (valid security encoding) and its fetch-address write. -/
 theorem secEnc_of_agree_witness :
     ∃ (r r' : Regs), Agree IsaWitness.Release.Export.CycleKeepsUser.midLocs r r' ∧
       SecurityEncodingValid r :=
-  ⟨stS.regs, stS.regs, agree_refl _ _, by unfold SecurityEncodingValid; decide +kernel⟩
+  ⟨stS.regs, sB.regs, agreeB (by decide), by unfold SecurityEncodingValid; decide +kernel⟩
 
 end Regs
+
+/-- `s` one cycle count later: the same registers and memory (the hypotheses of the `*_congr`
+claims), a different state. -/
+def bumpC (s : State) : State := { s with cycleCount := s.cycleCount + 1 }
+
+theorem bumpC_regs (s : State) : (bumpC s).regs = s.regs := rfl
+theorem bumpC_mem (s : State) : (bumpC s).mem = s.mem := rfl
+theorem bumpC_ne (s : State) : bumpC s ≠ s := fun h => by
+  have := congrArg (fun x : State => x.cycleCount) h; simp [bumpC] at this
 
 /-! ## `ReadReadyView`: arithmetic and access-descriptor rows -/
 
@@ -191,13 +232,15 @@ theorem translate_unaligned_eq_witness :
     (IsaWitness.Release.Export.IscSealWitness.total (8#64 + BitVec.ofNat 64 0))
   exact ⟨c, memOf stS, _, normal16 0 (by decide) c hc⟩
 
-/-- `readDescDisjoint_congr`: `stS` and itself. -/
+/-- `readDescDisjoint_congr`: `stS` and `bumpC stS` (`regs` and `mem` equal, as the claim's
+hypotheses require; `bumpC_ne`). -/
 theorem readDescDisjoint_congr_witness :
     ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
       IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts ∧
       ∃ (s t : State), t.regs = s.regs ∧ t.mem = s.mem ∧
         IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint s :=
-  ⟨inferInstance, inferInstance, stS, stS, rfl, rfl, readDescDisjoint⟩
+  ⟨inferInstance, inferInstance, stS, bumpC stS, bumpC_regs stS, bumpC_mem stS,
+    readDescDisjoint⟩
 
 end Acc
 
@@ -417,7 +460,7 @@ theorem readReady_of_view_witness : ∃ (_ : IsaWitness.ModelIface.ModelFacts.Fo
 
 set_option maxRecDepth 20000 in
 /-- `readReady_congr`: the GPR load of the 8 bytes at VA `0x80` is `ReadReady` at `stK true`
-(`readReady_of_view`), and `stK true` agrees with itself. -/
+(`readReady_of_view`), and `stK true` one cycle count later has its `regs` and `mem`. -/
 theorem readReady_congr_witness :
     ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
       IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts ∧
@@ -429,8 +472,8 @@ theorem readReady_congr_witness :
   have R := readReady_of_view (stK true) 0x80#64 accK 8 false (dataBacked true) ⟨rfl, rfl, rfl⟩
     (readDescDisjoint_stK true) (dataLoadAcc_accGPR0 _ _) accScopeK machineK read8 unaligned8
     (by decide) (by decide) (by intro h; simp [Mem.accGPR0, Mem.accGPR] at h) (by decide)
-  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _, _, _, _,
-    _, _, rfl, rfl, R⟩
+  exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, _,
+    bumpC (stK true), _, _, _, _, bumpC_regs _, bumpC_mem _, R⟩
 
 end K
 
