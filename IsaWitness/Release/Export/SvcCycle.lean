@@ -12,12 +12,13 @@ public import IsaWitness.Cycle.Export.L6SvcSyndrome
 /-!
 # [X] An SVC cycle runs, and keeps the EL0 view (surge W1, boss option (b), D2122)
 
-`svcCycle`: from the L1 start premises at a state whose cycle word is an `SVC` under the host
-configuration (`SvcHost`: `E2H = TGE = 1`), with `PSTATE.BTYPE = 0` (no BTI exception), an
-EL20 EL0 regime and a PC fetch walk that performs no access-flag/dirty update, the whole Sail
-cycle succeeds. It ends in an exception entry to EL1 or EL2 that reports the SVC syndrome
-(`ESR.EC = 0x15`), whose EL0 translation configuration at every VA and whose memory are the
-start's, and whose projected user registers are the start's with the PC advanced by 4. So every EL0 view built from `cfgAt` and memory (`userMem`, `userMap`) is the
+`svcCycle`: from the S3 cycle hypotheses (`S3HypFullG`, which the L1 start premises give) at a
+state whose cycle word is an `SVC` under the host configuration (`SvcHost`: `E2H = TGE = 1`), with
+`PSTATE.BTYPE = 0` (no BTI exception), an EL20 EL0 regime and a PC fetch walk that performs no
+access-flag/dirty update, the whole Sail cycle succeeds. It ends in an exception entry to EL1 or
+EL2 that reports the SVC syndrome (`ESR.EC = 0x15`), whose EL0 translation configuration at every
+VA and whose memory are the start's, and whose projected user registers are the start's with the
+PC advanced by 4. So every EL0 view built from `cfgAt` and memory (`userMem`, `userMap`) is the
 start's.
 
 The construction is `L6Host.entryHostPC_actual`'s, with the cycle built instead of assumed. The
@@ -264,7 +265,7 @@ theorem svcCycle
     {inv : InventoryWitnesses} [facts : IsaWitness.Cycle.Proof.S3V2Top.Facts fullInventory]
     {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
     (hCL : ArchFacts.CfgAtControlLocal) (hS4 : s4_fetchInstr_stmt)
-    (start : L1CycleStartPremises357S fullInventory inv s c acc) (cfg : CfgScope s)
+    (H : S3HypFullG fullInventory inv s c acc) (cfg : CfgScope s)
     (scope : S3RunScope real @LandScopeQ357S inv s)
     (host : SvcHost s) (hw : Boundary.cycleSvcWord s ≠ none) (hbt : s.regs.PSTATE.BTYPE = 0#2)
     (hreg : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20)
@@ -274,7 +275,6 @@ theorem svcCycle
       (v.regs.PSTATE.EL = EL1 ∨ v.regs.PSTATE.EL = EL2) ∧
       ((Boundary.entryEsr v).toNat >>> 26) % 64 = 21 ∧ (projRegs v).pc - 4#64 = (projRegs s).pc ∧
       (∀ va, Translate.cfgAt v va = Translate.cfgAt s va) ∧ v.mem = s.mem := by
-  have H := l1CycleStart357S_toS3HypFullG start
   obtain ⟨req, p, u, draw, pending⟩ :
       ∃ req p u, cycleDraws s = .ok req p ∧ TakePendingInterrupts req p = .ok false u := by
     unfold Boundary.cycleSvcWord at hw
@@ -287,7 +287,7 @@ theorem svcCycle
   obtain ⟨fetch, _⟩ := facts.s3_partFetch inv s c acc H b drawn reach
   rcases fetch with ⟨alt, member, pa, a, g, k, f, _, out, fetched, _⟩ | ⟨_, _, _, bad, _⟩
   case inr =>
-    exact (hw (cycleSvcWord_fetch_error start.runState.aarch64 start.runState.hnoReset
+    exact (hw (cycleSvcWord_fetch_error H.ready.aarch64 H.hnoReset
       reach bad)).elim
   let w := altWord s c alt pa
   obtain ⟨d, cl⟩ := classify_of_word inv w (H.classified alt member pa a g k out)
@@ -297,7 +297,7 @@ theorem svcCycle
   obtain ⟨ready, halt, _⟩ := facts.s3_partReadyExec inv s c acc H f x drawn w d atX cl
   obtain ⟨cs, mem, ctx, decode⟩ := s3_decodeExecute_of_classify real inv w d cl x ready halt
   have form : ExecForm real inv w x x d cs := ⟨mem, ctx, .inl ⟨cl, rfl⟩⟩
-  have svc := svcWord_of_reachExec start.runState.aarch64 start.runState.hnoReset hw atX
+  have svc := svcWord_of_reachExec H.ready.aarch64 H.hnoReset hw atX
   have user := (facts.reachExec_execInv H atX).1.1
   have hostX := svcHost_of_reachExec hCL hS4 host H atX
   have FH : IsaWitness.Std.SveV1.FetchHyp s c acc :=
