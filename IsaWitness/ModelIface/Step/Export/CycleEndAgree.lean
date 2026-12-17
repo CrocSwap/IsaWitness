@@ -4,10 +4,12 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Guarded
 /-!
 # `ModelIface.Step.Export.CycleEndAgree`: `__CycleEnd` agreement (D2278(3))
 
-The claim and its parts so far (pieces 1 and 2), with more to follow:
+The claim, proved (`statement`, `obsStatement`), and its parts:
 * `Statement`: under `PmeOff` (`EDECR.PME = 0`), `__CycleEnd ()` is a function of `cycReads`
   (Doug D2292). `ObsStatement`, the observable form (agreement on every non-timing write), follows
-  from it (`obsStatement_of_statement`).
+  from it (`obsStatement_of_statement`). Both are proved: `statement`, `obsStatement`.
+* `AArch64_PMUCycle ()` and `AArch32_PMUCycle ()` agree over `cycReads` under `PmeOff`
+  (`aarch64_PMUCycle_guarded`, `aarch32_PMUCycle_guarded`).
 * `cycReads` holds no general-purpose, SIMD/SVE or `FFR` register, no `_PC` and not `NZCV`.
 * `SPECycle ()` is a function of six locations (`speCycle_requires`).
 * `CheckForPMUOverflow ()` agrees over `cycReads` under `PmeOff`: its halt test answers `false`
@@ -58,5 +60,19 @@ theorem speCycle_requires : ActionRequires speCycReads (SPECycle ()) :=
 theorem checkForPMUOverflow_guarded :
     GuardedRequires PmeOff cycReads (CheckForPMUOverflow ()) :=
   IsaWitness.Std.Debug.CycleEnd.checkForPMUOverflow_g
+
+/-- `AArch64_PMUCycle ()` agrees over `cycReads` under `PmeOff`. -/
+theorem aarch64_PMUCycle_guarded : GuardedRequires PmeOff cycReads (AArch64_PMUCycle ()) :=
+  IsaWitness.Std.Debug.CycleEnd.aarch64_PMUCycle_g
+
+/-- `AArch32_PMUCycle ()` agrees over `cycReads` under `PmeOff`. -/
+theorem aarch32_PMUCycle_guarded : GuardedRequires PmeOff cycReads (AArch32_PMUCycle ()) :=
+  IsaWitness.Std.Debug.CycleEnd.aarch32_PMUCycle_g
+
+/-- **D2278(3)**: under `PmeOff`, `__CycleEnd ()` is a function of `cycReads`. -/
+theorem statement : Statement := IsaWitness.Std.Debug.CycleEnd.statement
+
+/-- **D2278(3)**, observable form: agreement on every non-timing write. -/
+theorem obsStatement : ObsStatement := IsaWitness.Std.Debug.CycleEnd.obsStatement
 
 end IsaWitness.ModelIface.Step.CycleEndAgree

@@ -14,11 +14,10 @@ with the same outcome, agreement on `V` and equal non-register state (`GuardedRe
 
 `cycReads` lists, by class, the timing counters (`timingReads`, named), trace-determined PMU, SPE
 and interrupt state (`traceReads`), implementation constants (`featureReads`), configuration and
-enable registers (`configReads`), and the `PSTATE` fields other than the condition flags
-(`pstateReads`). It holds no general-purpose, SIMD/SVE or `FFR` register, no `_PC` and not `NZCV`
-(`cycReads_disj_*`, by `decide`). `PSTATE` is read whole by the model; `pstate_bind` accepts such a
-read only when the continuation is unchanged by resetting `N`, `Z`, `C`, `V` (`noFlags`), checked
-by `rfl` at each read.
+enable registers (`configReads`), and `PSTATE.EL` and `PSTATE.nRW` (`pstateReads`). It holds no
+general-purpose, SIMD/SVE or `FFR` register, no `_PC` and not `NZCV` (`cycReads_disj_*`, by
+`decide`). `PSTATE` is read whole by the model; `pstate_bind` accepts such a read only when the
+continuation depends on `EL` and `nRW` alone (`k p = k (elNrw p)`, checked by `rfl` at each read).
 
 The guard is needed: with `EDECR.PME = 1` the PMU-overflow halt (`Halt DebugHalt_EDBGRQ`, in
 `CheckForPMUOverflow`) enters Debug state, which reads and writes the SIMD/SVE registers and `_PC`.
@@ -122,13 +121,8 @@ def configReads : List Loc := [
   .bSignal .DBGEN, .bSignal .NIDEN, .bSignal .RLPIDEN, .bSignal .RTPIDEN, .bSignal .SPIDEN,
   .bSignal .SPNIDEN, .bVector_BitVec_32_31 ._PMEVTYPER, .bVector_BitVec_64_32 .PMEVTYPER_EL0]
 
-/-- The `PSTATE` fields other than the condition flags. -/
-def pstateReads : List Loc :=
-  [.pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .EXLOCK, .pstate .PAN, .pstate .UAO,
-   .pstate .DIT, .pstate .TCO, .pstate .PM, .pstate .PPEND, .pstate .BTYPE, .pstate .ZA,
-   .pstate .SM, .pstate .ALLINT, .pstate .SS, .pstate .IL, .pstate .EL, .pstate .nRW,
-   .pstate .SP, .pstate .Q, .pstate .GE, .pstate .SSBS, .pstate .IT, .pstate .J, .pstate .T,
-   .pstate .E, .pstate .M]
+/-- The `PSTATE` fields `__CycleEnd` reads. -/
+def pstateReads : List Loc := [.pstate .EL, .pstate .nRW]
 
 /-- The input set of `__CycleEnd ()` under `PmeOff`. -/
 def cycReads : List Loc := timingReads ++ traceReads ++ featureReads ++ configReads ++ pstateReads
@@ -229,29 +223,26 @@ def CycAg {α : Type} (p : SailM α) : Prop := ActionRequires cycReads p
 
 theorem cycClosed : ClosedRL (Agree cycReads) @CycAg := actionRequires_closed cycReads
 
-/-- `PSTATE` with the condition flags `N`, `Z`, `C`, `V` reset. -/
-def noFlags (p : ProcState) : ProcState := { p with N := 0, Z := 0, C := 0, V := 0 }
+/-- `PSTATE` reduced to the fields in `pstateReads`. -/
+def elNrw (p : ProcState) : ProcState := { (default : ProcState) with EL := p.EL, nRW := p.nRW }
 
-theorem noFlags_agree {V : List Loc} {a b : Regs} (h : Agree V a b)
-    (hm : ∀ f : PField, Loc.pstate f ∈ V) : noFlags a.PSTATE = noFlags b.PSTATE := by
-  have e := fun f => agree_pstateField h f (hm f)
-  have := e .D; have := e .A; have := e .I; have := e .F; have := e .EXLOCK; have := e .PAN
-  have := e .UAO; have := e .DIT; have := e .TCO; have := e .PM; have := e .PPEND
-  have := e .BTYPE; have := e .ZA; have := e .SM; have := e .ALLINT; have := e .SS
-  have := e .IL; have := e .EL; have := e .nRW; have := e .SP; have := e .Q; have := e .GE
-  have := e .SSBS; have := e .IT; have := e .J; have := e .T; have := e .E; have := e .M
-  simp_all [PField.get, noFlags]
+theorem elNrw_agree {V : List Loc} {a b : Regs} (h : Agree V a b)
+    (hm : ∀ l ∈ pstateReads, l ∈ V) : elNrw a.PSTATE = elNrw b.PSTATE := by
+  have e1 := agree_pstateField h .EL (hm _ (by decide))
+  have e2 := agree_pstateField h .nRW (hm _ (by decide))
+  simp only [PField.get] at e1 e2
+  simp only [elNrw, e1, e2]
 
-/-- A whole-`PSTATE` read whose continuation ignores the condition flags. -/
+/-- A whole-`PSTATE` read whose continuation reads only `EL` and `nRW`. -/
 theorem pstate_bind {α : Type} (k : ProcState → SailM α)
-    (hk : ∀ p, k p = k (noFlags p)) (h : ∀ p, CycAg (k p)) :
+    (hk : ∀ p, k p = k (elNrw p)) (h : ∀ p, CycAg (k p)) :
     CycAg (readReg Register.PSTATE >>= k) := by
   show ActionRequires cycReads _
   unfold ActionRequires
   intro V mem a b agree rel
   change ResRel V SameNonRegs (k a.regs.PSTATE a) (k b.regs.PSTATE b)
   rw [hk a.regs.PSTATE, hk b.regs.PSTATE,
-    noFlags_agree agree (fun f => mem _ (by cases f <;> decide))]
+    elNrw_agree agree (fun l hl => mem _ (by revert hl; decide +revert))]
   exact actionRequires_run (h _) mem a b agree rel
 
 theorem Auto.ArmFull.Functions.IsFeatureImplemented (f : Feature) :
@@ -261,8 +252,8 @@ theorem Auto.ArmFull.Functions.IsFeatureImplemented (f : Feature) :
   intro V mem
   exact feature_agreement (mem _ (by decide)) f
 
-/-- One step of the `CycAg` closure: a flag-free `PSTATE` read, a named register read (its location
-in `cycReads`, by `decide`) or write, a known callee, a primitive, or an unfolding. -/
+/-- One step of the `CycAg` closure: an `EL`/`nRW` `PSTATE` read, a named register read (its
+location in `cycReads`, by `decide`) or write, a known callee, a primitive, or an unfolding. -/
 macro "cyc_step" : tactic => `(tactic| repeat'
   first
   | (refine pstate_bind _ (fun _ => rfl) (fun _ => ?_))

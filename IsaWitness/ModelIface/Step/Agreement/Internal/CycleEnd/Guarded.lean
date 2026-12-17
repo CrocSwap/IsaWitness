@@ -149,5 +149,69 @@ theorem checkForPMUOverflow_g : GAg (CheckForPMUOverflow ()) := by
       exact gbind_false (by cyc_step) (fun s g a s' h => haltTest_false s g a s' h) (by
         rw [ite_eq_right Bool.false_ne_true]; exact cycClosed.pure ())
 
+/-- A test on a value, not on the state. -/
+theorem gite {α : Type} (c : Prop) [Decidable c] {p q : SailM α} (hp : GAg p) (hq : GAg q) :
+    GAg (if c then p else q) := by
+  by_cases h : c
+  · rw [ite_eq_left h]; exact hp
+  · rw [ite_eq_right h]; exact hq
+
+/-- One guarded sequencing step: an agreeing, `EDECR`-keeping head. -/
+macro "g_head" : tactic =>
+  `(tactic| refine gbind (by cyc_step) (by keep_step) (fun _ => ?_))
+
+/-- **P4**: `AArch64_PMUCycle ()` agrees over `cycReads` under `PmeOff`. Every head before
+`CheckForPMUOverflow` (the PMU-enable test, `HavePMUv3`, `PMUEvent`, `GetNumEventCounters`, the
+event-counter loop, `AArch64_IncrementCycleCounter`) agrees and keeps `EDECR`. -/
+theorem aarch64_PMUCycle_g : GAg (AArch64_PMUCycle ()) := by
+  unfold AArch64_PMUCycle
+  dsimp only
+  g_head
+  refine gite _ (GuardedRequires.of_requires (by cyc_step)) ?_
+  g_head
+  refine gite _ (GuardedRequires.of_requires (cycClosed.pure ())) ?_
+  g_head
+  g_head
+  refine gite _ ?_ ?_
+  · g_head
+    g_head
+    exact checkForPMUOverflow_g
+  · g_head
+    exact checkForPMUOverflow_g
+
+/-- **P4**: `AArch32_PMUCycle ()` agrees over `cycReads` under `PmeOff`: as `AArch64_PMUCycle`, with
+the `AArch32` counters, or `AArch64_PMUCycle ()` when `AArch64` is implemented. -/
+theorem aarch32_PMUCycle_g : GAg (AArch32_PMUCycle ()) := by
+  unfold AArch32_PMUCycle
+  dsimp only
+  g_head
+  refine gite _ (GuardedRequires.of_requires (by cyc_step)) ?_
+  g_head
+  refine gite _ aarch64_PMUCycle_g ?_
+  g_head
+  refine gite _ (GuardedRequires.of_requires (cycClosed.pure ())) ?_
+  g_head
+  g_head
+  refine gite _ ?_ ?_
+  · g_head
+    g_head
+    exact checkForPMUOverflow_g
+  · g_head
+    exact checkForPMUOverflow_g
+
+/-- **D2278(3)**: `__CycleEnd ()` under `PmeOff` is a function of `cycReads` (`Statement`). -/
+theorem cycleEnd_g : GAg (__CycleEnd ()) := by
+  unfold __CycleEnd
+  dsimp only
+  g_head
+  g_head
+  g_head
+  exact gite _ (gbind_head aarch32_PMUCycle_g (fun _ => by cyc_step))
+    (gbind_head aarch64_PMUCycle_g (fun _ => by cyc_step))
+
+theorem statement : Statement := cycleEnd_g
+
+theorem obsStatement : ObsStatement := obsStatement_of_statement statement
+
 end
 end IsaWitness.Std.Debug.CycleEnd
