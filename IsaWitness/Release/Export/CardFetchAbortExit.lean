@@ -5,6 +5,11 @@ public import IsaWitness.Release.Export.CardFetchAbort
 public import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
 public import IsaWitness.ModelIface.Arch.Export.Vector81
 public import IsaWitness.Release.Export.L6SveEsr
+public import IsaWitness.ModelIface.Step.Export.L6FaultConfig
+public import IsaWitness.ModelIface.Step.Export.C2
+public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
+public import IsaWitness.ModelIface.Step.Export.UserEndFrame
+public import IsaWitness.Release.Export.SvcCycle
 import IsaWitness.ModelIface.Core.Export.InstrFrameFacts
 import IsaWitness.Cycle.Export.L6MemFetchProj
 
@@ -69,6 +74,11 @@ private theorem psr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.res
     (congrArg (fun r : Regs => r.PSTATE.nRW) e2).trans rfl,
     (congrArg Regs.FeatureImpl e3).trans rfl⟩
 
+/-- One location outside a restored footprint agrees. -/
+private theorem agree1 {fp : Footprint} {a b : Regs} (hr : Footprint.restore fp a b = a) (l : Loc)
+    (h : ∀ w ∈ fp, w.overlaps l = false) : Agree [l] a b :=
+  IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts.agree_of_restore hr h
+
 section card
 
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -128,6 +138,9 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
       s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
       Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
       projRegs s' = projRegs u ∧
+      (Translate.runVal (TranslationRegime EL0) u = some .Regime_EL20 →
+        ∀ x, Translate.el0ReadByte? s' x = Translate.el0ReadByte? u x ∧
+          Translate.el0FetchPA? s' x = Translate.el0FetchPA? u x) ∧
       ∃ (p : State) (q : EntryQ) (d : EntryDraws) (rec : ExceptionRecord),
         q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
         p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
@@ -145,6 +158,7 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
   subst htE
   have obs := ((IsaWitness.Std.Exception.Iesb.takeException_observed el rec u.regs._PC 0
     entry ctx quiet).2 _ _ htake).2
+  have obs0 := obs
   have bits := receiptBits0 obs
   obtain ⟨q, d, hreads, helr, hspsr, hps, _, _, hfp, _, _⟩ := obs
   have elE : tE'.regs.PSTATE.EL = el := by
@@ -155,7 +169,8 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
   have idle := hpost.1
   have branch := hpost.2.2.2.1
   obtain ⟨hpc, hlev, hbank⟩ := IsaWitness.Std.SveV1.takenBank idle branch hend.1
-  obtain ⟨v, hR4, -, -, -⟩ := IsaWitness.Export.L6MemFetchProj.reachFetch_frame H.toS3HypG hRF
+  obtain ⟨v, hR4, mem4, -, cfg4⟩ :=
+    IsaWitness.Export.L6MemFetchProj.reachFetch_frame H.toS3HypG hRF
   have ps4 : s4.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE := by rw [hR4]; rfl
   have rw4 : s4.regs.PSTATE.nRW = u.regs.PSTATE.nRW := by rw [hR4]; rfl
   have ft4 : s4.regs.FeatureImpl = u.regs.FeatureImpl := by rw [hR4]; rfl
@@ -167,8 +182,48 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
   have h2 := hcr_of_restore hfp (by rcases hlv with rfl | rfl <;> decide)
   have h3 := hcr_of_restore hrest (by decide)
   have h4 : Register.HCR_EL2.get s4.regs = Register.HCR_EL2.get u.regs := by rw [hR4]; rfl
+  -- (d) the EL0 views: s' ~ tE (userEnd frame), tE ~ entry (entry receipt), entry ~ s4
+  -- (fetchEntryFp restore), s4 ~ u (reachFetch_frame)
+  have dE : ∀ l ∈ IsaWitness.Std.ArchFacts.translationControlLocs,
+      ∀ y ∈ fetchEntryFp, y.overlaps l = false := by decide +kernel
+  have dZ : ∀ l ∈ IsaWitness.Std.ArchFacts.translationControlLocs,
+      ∀ y ∈ IsaWitness.ModelIface.Step.UserEndFrame.userEndFp, y.overlaps l = false := by
+    decide +kernel
+  have cfgE : ∀ va, Translate.cfgAt entry va = Translate.cfgAt s4 va := fun va =>
+    IsaWitness.Export.C2.cfgAtControlLocal s4 entry va
+      (fun l hl => agree1 hrest l (dE l hl) l (List.mem_singleton_self l))
+  have cfgS : ∀ va, Translate.cfgAt s' va = Translate.cfgAt tE' va := fun va =>
+    IsaWitness.Export.C2.cfgAtControlLocal tE' s' va (fun l hl =>
+      IsaWitness.ModelIface.Step.UserEndFrame.Facts.userEnd_agree tE' s' hpost.1 hpost.2.1 hend.1 l
+        (dZ l hl) l (List.mem_singleton_self l))
+  have elEn : entry.regs.PSTATE.EL = EL0 := by
+    have e := agree1 hrest (.pstate .EL) (by decide) _ (List.mem_singleton_self _)
+    have e' := (congrArg (fun r : Regs => r.PSTATE.EL) e.symm).trans rfl
+    rw [show entry.regs.PSTATE.EL = s4.regs.PSTATE.EL from e', hR4]; exact H.ready.el0
+  have views : Translate.runVal (TranslationRegime EL0) u = some .Regime_EL20 →
+      ∀ x, Translate.el0ReadByte? s' x = Translate.el0ReadByte? u x ∧
+        Translate.el0FetchPA? s' x = Translate.el0FetchPA? u x := by
+    intro host
+    have hIn : Translate.InScope u u.regs._PC acc c := by cases H.tr <;> assumption
+    have cfgEu : ∀ va, Translate.cfgAt entry va = Translate.cfgAt u va := fun va =>
+      (cfgE va).trans (cfg4 va)
+    have hc : Translate.cfgAt entry u.regs._PC = some c := (cfgEu _).trans hIn.cfg
+    have hostE : Translate.runVal (TranslationRegime EL0) entry = some .Regime_EL20 :=
+      (IsaWitness.Release.Export.SvcCycle.regime_of_cfgEq hIn.cfg (cfgEu _)).trans host
+    obtain ⟨-, cfgT, -⟩ := IsaWitness.Release.Export.SvcCycle.keeps_of_receipt hlv obs0 elEn
+      (pe.2.1.trans (rw4.trans H.ready.aarch64)) hc hostE
+    have hcfg : ∀ x, Translate.cfgAt s' x = Translate.cfgAt u x := fun x =>
+      (cfgS x).trans ((cfgT x).trans (cfgEu x))
+    have hmem : s'.mem = u.mem := by
+      obtain ⟨_, _, _, _, _, _, _, hR', _⟩ := hout
+      obtain ⟨_, _, _, _, _, _, _, _, _, m, _⟩ := hR'
+      exact hend.2.1.memPreserved.trans (m.trans mem4)
+    have hmemOf : Translate.memOf s' = Translate.memOf u := by unfold Translate.memOf; rw [hmem]
+    intro x
+    exact ⟨by simp only [Translate.el0ReadByte?, hcfg x, hmemOf, hmem],
+      by simp only [Translate.el0FetchPA?, hcfg x, hmemOf]⟩
   refine .inr ⟨el, hlv, hlev.trans elE, by rw [hbank]; exact helr, by rw [hpc]; exact bits,
-    by rw [h1, h2, h3, h4], hproj, entry, q, d, rec, hreads, by rw [hbank]; exact hspsr,
+    by rw [h1, h2, h3, h4], hproj, views, entry, q, d, rec, hreads, by rw [hbank]; exact hspsr,
     pe.1.trans ps4, pe.2.1.trans rw4, pe.2.2.trans ft4, by rw [htgt, h3, h4]⟩
 
 end card
