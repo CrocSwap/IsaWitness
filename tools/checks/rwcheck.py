@@ -1659,12 +1659,13 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     if tables_changed:
         # Build exact claim->module map from old+new baseline (exact module in col 2)
         claim_to_mod = {}
-        for src_text in (
-            [bas.read_text()]
-            + ([git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")]
-               if base != "ROOT" and git(worktree, "cat-file", "-e", f"{base}:tools/d2049-baseline.tsv", check=False) == ""
-               else [])
-        ):
+        old_base_text = ""
+        if base != "ROOT":
+            try:
+                old_base_text = git(worktree, "show", f"{base}:tools/d2049-baseline.tsv")
+            except Exception:
+                old_base_text = ""
+        for src_text in [bas.read_text(), old_base_text]:
             for ln in src_text.splitlines():
                 s = ln.strip()
                 if not s or s.startswith("#"):
