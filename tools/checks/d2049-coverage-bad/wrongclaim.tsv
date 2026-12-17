@@ -1,0 +1,2 @@
+# must FAIL C17 (reviewer-2 planted BAD b): a coverage witness of another claim
+IsaWitness.Release.Export.LineCert.armLdpPost	IsaWitness.Release.Export.D2049.SynStpPreXW.w_armStpPre	joint	PLANTED BAD wrong claim	synthesized
