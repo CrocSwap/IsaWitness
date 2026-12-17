@@ -11,12 +11,8 @@ IsaWitness.Release.TwoRun.sret_decode_pair_off	IsaWitness.Release.Export.TwoRunR
 IsaWitness.Release.Export.SvebM1b.ret_gpr	IsaWitness.Release.Export.SvebCardKit	known-vacuous
 # --- Priority 1: phasec card-interface.tsv (307 rows; first debt to clear) ---
 IsaWitness.Release.Export.CallRule.callRule	IsaWitness.Release.Export.CallRule	legacy
-IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.CardCore	legacy
-IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.CardCore	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.CardExitHcr	legacy
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.CardExitHcr	legacy
-IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.CardJoinKit	legacy
-IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.CardNoRetryG	legacy
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.CardRegArm	legacy
 # --- Priority 2: remaining IsaWitness Release/Export legacy (2934 rows) ---
 ArmFull.Functions.__InstructionExecute._sparseCasesOn_3.else_eq	IsaWitness.Release.Export.BtypeNextCycle	legacy

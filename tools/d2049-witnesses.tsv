@@ -489,3 +489,7 @@ IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Expor
 IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetryG	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
 IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiser	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
 IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiserG	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
+IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_of_code	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
+IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_core	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
+IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_of_codeG	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
+IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.D2049.SvebKit25.w_userCycle_of_run	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
