@@ -90,3 +90,9 @@ IsaWitness.Release.Export.IscSealWitnessV2.readsBacked	IsaWitness.Release.Export
 IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
 IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
 IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
+IsaWitness.Release.Export.CT0NsCard.nonSecure_seeSet	IsaWitness.Release.Export.CT0NsCard.nonSecure_seeSet_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0NsCard.nonSecure_writeX64	IsaWitness.Release.Export.CT0NsCard.nonSecure_writeX64_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0NsCard.nonSecure_retFrame	IsaWitness.Release.Export.CT0NsCard.nonSecure_retFrame_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0NsCard.aluStepInv_and	IsaWitness.Release.Export.CT0NsCard.aluStepInv_and_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok	IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
+IsaWitness.Release.Export.CT0NsCard.spairM_diag_err	IsaWitness.Release.Export.CT0NsCard.spairM_diag_err_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
