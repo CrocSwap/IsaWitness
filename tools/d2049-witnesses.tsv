@@ -252,3 +252,4 @@ IsaWitness.Release.Export.SvebM1b.ret_gpr_K	IsaWitness.Release.Export.D2049.Sveb
 IsaWitness.Release.Export.SvebM1b.ret_gpr_KR	IsaWitness.Release.Export.D2049.SvebKit12.w_ret_gpr_KR	joint	C17 sve-b batch 12
 IsaWitness.Release.Export.QuietOff.pmuEvent_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.pmuEvent_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
 IsaWitness.Release.Export.QuietOff.spePre_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.spePre_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
+IsaWitness.ModelIface.Step.DebugOffRegs.debugOff_of_regs	IsaWitness.Release.Export.DebugOffRegsWitness.debugOff_of_regs_witness	joint	C17 irqwitness: stK true and stK true with a memory byte rewritten (same regs)
