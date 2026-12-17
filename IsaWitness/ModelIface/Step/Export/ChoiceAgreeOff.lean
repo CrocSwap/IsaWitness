@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.ModelIface.Step.TwoRun.ProfileOff
 /-!
 # `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads (CT0 T6(3) G4)
 
@@ -104,5 +105,44 @@ theorem actionRequires_rmw {α : Type} (R : List Loc) (dst : Loc) (r : RegisterR
       (by simp)
     rw [copy] at ha' hb'
     exact agreeAt_trans (agreeAt_trans (agreeAt_symm ha') (ha l hl)) hb'
+
+/-! ## `SPEPreExecution` (G4 P3)
+
+`StatisticalProfilingEnabled__1` draws `occLabel 590`/`591` on entry, so `SPEPreExecution` does not
+keep `choiceOcc` on its own. Two runs from equal `choiceOcc` still end with equal `choiceOcc`, from
+agreement on `SpeQuery.speReads` alone (lane M3's `statisticalProfilingQuery`). Those reads hold
+none of the seven `ctlReads` entries outside `cyclePubP` (`speReads_avoids_nonPub`). -/
+
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- `speReads` is inside `ctlReads`, so `Agree ctlReads` gives it. -/
+theorem speReads_sub_ctlReads : ∀ l ∈ UserView.SpeQuery.speReads, l ∈ ctlReads := by decide
+
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- `speReads` holds none of MDCCSR_EL0, `__GIC_Pending`, PMCR_EL0, PMEVTYPER_EL0, `_PMEVTYPER`,
+BRBCR_EL1, BRBCR_EL2. -/
+theorem speReads_avoids_nonPub :
+    ∀ l ∈ ([.bBitVec_64 .MDCCSR_EL0, .bOption_InterruptID .__GIC_Pending, .bBitVec_64 .PMCR_EL0,
+      .bVector_BitVec_64_32 .PMEVTYPER_EL0, .bVector_BitVec_32_31 ._PMEVTYPER,
+      .bBitVec_64 .BRBCR_EL1, .bBitVec_64 .BRBCR_EL2] : List Loc),
+      ∀ w ∈ UserView.SpeQuery.speReads, w.overlaps l = false := by decide
+
+/-- **Pair**: `SPEPreExecution ()` under `Debug.Off` from agreement on `speReads` only. -/
+theorem spePre_choice_agreeOff {s₁ s₂ t₁ t₂ : State}
+    (hoff₁ : Debug.Off s₁) (hoff₂ : Debug.Off s₂)
+    (hreg : Agree UserView.SpeQuery.speReads s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState) (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (h₁ : SPEPreExecution () s₁ = .ok () t₁)
+    (h₂ : SPEPreExecution () s₂ = .ok () t₂) :
+    t₁.choiceState = t₂.choiceState ∧ t₁.choiceOcc = t₂.choiceOcc := by
+  obtain ⟨u₁, hu₁, -, -, -, -⟩ := hoff₁.speOff s₁ ⟨rfl, rfl, rfl, rfl⟩
+  obtain ⟨u₂, hu₂, -, -, -, -⟩ := hoff₂.speOff s₂ ⟨rfl, rfl, rfl, rfl⟩
+  unfold SPEPreExecution at h₁ h₂
+  simp only [bind, EStateM.bind, hu₁, hu₂, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
+    at h₁ h₂
+  cases h₁; cases h₂
+  obtain ⟨_, _, hcs', hocc'⟩ := TwoRun.choiceAgree_of_query_requires
+    (CycleReads.QueryAuto.ArmFull.Functions.StatisticalProfilingEnabled ())
+    (UserView.SpeQuery.statisticalProfilingQuery ()) hreg hcs hocc hu₁ hu₂
+  exact ⟨hcs', hocc'⟩
 
 end IsaWitness.ModelIface.Step.ChoiceAgreeOff
