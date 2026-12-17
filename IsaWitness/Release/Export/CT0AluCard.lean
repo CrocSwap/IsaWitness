@@ -14,20 +14,22 @@ module) of what the CT0 card's ALU words and step-label closure records cite, so
 row covers them (boss 07:24Z, option (B)). Same names and statements as the internal originals,
 which prove them:
 
-* `ViewKeep` (a structure with the fields of `Release.TwoRun.ViewKeep.ViewKeep`) and
+* `ViewKeep` (a structure with the fields of `Release.TwoRun.ViewKeep.ViewKeep`; `viewKeep_iff`) and
   `viewKeep_sameRegs`, `viewKeep_seeSet`, `viewKeep_writeX64`; `memOf_congr` (the physical memory
   view depends only on `mem`).
 * The single-run frames of a `SEE` write, an `X[d]` write and an unchanged-registers change:
   `debugOff_seeSet'`, `debugOff_writeX64'`, `debugOff_same`, `userCtx_seeSet`,
   `userCtx_writeX64`, `userCtx_same`, `writeX64_eq`, `implParams_seeSet`, `implParams_writeX64`,
   `census_seeSet`, `census_writeX64`.
-* `AluStepInv` (the closure record of an ALU word, fields of `Release.TwoRun.AluWord.AluStepInv`)
+* `AluStepInv` (the closure record of an ALU word, fields of `Release.TwoRun.AluWord.AluStepInv`;
+  `aluStepInv_iff`)
   and `aluWord_{add,sub,and,bic,orn,orr,ubfm}` (E-alu): the decode pairing of one ALU/UBFM word.
 * `spairM_mono`, `slab_le_refl`: the two structural label lemmas the card's rewiring uses.
 * `cyclePubOK_filterP` (E-pub, D2190): every filter keeping the non-register locations of
   `cyclePubP ++ [InGuardedPage]` meets `CyclePubOK`.
 
 Generic in labels, invariants, words and filters; no class binders but `SailReal`/`.Laws`.
+Debt (reviewer-2): retire these copies for `export` aliases once the card gate reads aliases.
 Not a CT0 claim.
 -/
 
@@ -58,6 +60,14 @@ structure ViewKeep (s t : State) : Prop where
 /-- From the internal record (the RET word's frame gives one). -/
 theorem ViewKeep.ofInt {s t : State} (h : TwoRun.ViewKeep.ViewKeep s t) : ViewKeep s t :=
   ⟨h.cfg, h.readPA, h.readByte, h.code, h.leaf, h.fetch, h.sep⟩
+
+/-- To the internal record. -/
+theorem ViewKeep.toInt {s t : State} (h : ViewKeep s t) : TwoRun.ViewKeep.ViewKeep s t :=
+  ⟨h.cfg, h.readPA, h.readByte, h.code, h.leaf, h.fetch, h.sep⟩
+
+/-- The copy and the internal record are equivalent, field by field (reviewer-2: no drift). -/
+theorem viewKeep_iff {s t : State} : ViewKeep s t ↔ TwoRun.ViewKeep.ViewKeep s t :=
+  ⟨ViewKeep.toInt, ViewKeep.ofInt⟩
 
 /-- Registers and memory unchanged. -/
 theorem viewKeep_sameRegs {s t : State} (hr : t.regs = s.regs) (hm : t.mem = s.mem) :
@@ -115,6 +125,16 @@ structure AluStepInv (I : State → Prop) (d : BitVec 5) : Prop where
 theorem AluStepInv.toInt {I : State → Prop} {d : BitVec 5} (h : AluStepInv I d) :
     TwoRun.AluWord.AluStepInv I d :=
   ⟨h.occ, h.see, h.wx, h.user, h.off, h.btype, h.impl, h.census⟩
+
+/-- From the internal record. -/
+theorem AluStepInv.ofInt {I : State → Prop} {d : BitVec 5} (h : TwoRun.AluWord.AluStepInv I d) :
+    AluStepInv I d :=
+  ⟨h.occ, h.see, h.wx, h.user, h.off, h.btype, h.impl, h.census⟩
+
+/-- The copy and the internal record are equivalent, field by field (reviewer-2: no drift). -/
+theorem aluStepInv_iff {I : State → Prop} {d : BitVec 5} :
+    AluStepInv I d ↔ TwoRun.AluWord.AluStepInv I d :=
+  ⟨AluStepInv.toInt, AluStepInv.ofInt⟩
 
 variable {real : Type} [SailReal real] [SailReal.Laws real]
 variable {pub : List Loc} {pubMem : Nat → Prop} {R : State → Prop} {I : State → Prop}
