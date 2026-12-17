@@ -1636,6 +1636,39 @@ def instance_values(worktree, tree, v, facts):
 D2049_TIMEOUT_S = 120
 
 
+# reviewer-2 MED on isaw 7f5b649c1 (D2157 branch coverage; boss gate change): the registry has one
+# joint witness per claim, so a claim whose other branch also needs a witness lists it in
+# tools/d2049-coverage.tsv (the registry's 5 columns: claim, witness, joint, note, D2305 kind).
+# Each coverage row is checked exactly as a registry row, by d2049_witness.lean on a swapped
+# registry: pass j is the registry with each covered claim's row replaced by its j-th coverage row.
+D2049_COVERAGE_KINDS = {"synthesized", "recorded-EL0+contract-system", "replay"}
+
+
+def d2049_coverage_passes(reg_text, cov_text):
+    """(errors, passes, covered claims): passes are registry texts, one per coverage depth."""
+    rows = [ln for ln in reg_text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    keys = [ln.split("\t")[0].strip() for ln in rows]
+    errs, per = [], {}
+    for ln in cov_text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        c = [x.strip() for x in ln.split("\t")]
+        if len(c) != 5 or c[2] != "joint" or c[4] not in D2049_COVERAGE_KINDS:
+            errs.append(f"COVERAGE_ERR\tmalformed row (5 columns, joint, a D2305 kind)\t{s[:160]}")
+            continue
+        if c[0] not in keys:
+            errs.append(f"COVERAGE_ERR\t{c[0]}\tclaim has no registry row")
+            continue
+        per.setdefault(c[0], []).append("\t".join(c))
+    depth = max((len(x) for x in per.values()), default=0)
+    passes = []
+    for j in range(depth):
+        out = [per[k][j] if k in per and j < len(per[k]) else r for k, r in zip(keys, rows)]
+        passes.append("\n".join(out) + "\n")
+    return errs, passes, sorted(per)
+
+
 def d2049_witness_check(worktree, base, tree, v, facts):
     """C17, D2049 witness ratchet (Doug D2189): every changed Release/Export module (and every module
     referenced by a changed tools/d2049-witnesses.tsv or tools/d2049-baseline.tsv row) must have a
@@ -1761,6 +1794,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     mods = sorted(mod_set)
     if not mods:
         facts["D2049 witness (Lean)"] = "no changed Release/Export or registry modules"
+        d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
         return
     allow = []
     if alw.exists():
@@ -1789,6 +1823,93 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     if not summ:
         v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
     facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
+    d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
+
+
+def _owning_module(tree, name):
+    parts = name.split("@")[0].strip().split(".")
+    for k in range(len(parts), 0, -1):
+        cand = ".".join(parts[:k])
+        if cand in tree.modules:
+            return cand
+    return None
+
+
+def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts):
+    """C17 coverage passes (see d2049_coverage_passes). Runs when tools/d2049-coverage.tsv exists
+    and C17 ran, the coverage table changed, or a module a coverage row names changed or was
+    deleted."""
+    cov = wt / "tools" / "d2049-coverage.tsv"
+    if not cov.exists():
+        return
+    errs, passes, claims = d2049_coverage_passes(reg.read_text() if reg.exists() else "",
+                                                 cov.read_text())
+    named = set()
+    for ln in cov.read_text().splitlines():
+        c = ln.split("\t")
+        if len(c) >= 2:
+            for tok in c[:2]:
+                parts = tok.split("@")[0].strip().split(".")
+                named |= {".".join(parts[:k]) for k in range(1, len(parts) + 1)}
+    touched = {p[:-5].replace("/", ".") for p in changed_paths if p.endswith(".lean")}
+    if not (mod_set or "tools/d2049-coverage.tsv" in changed_paths or touched & named):
+        facts["D2049 coverage (Lean)"] = "coverage table and its modules unchanged"
+        return
+    for e in errs:
+        v["C17 d2049-coverage"].append(e)
+    if not passes:
+        facts["D2049 coverage (Lean)"] = f"no coverage rows ({len(errs)} error(s))"
+        return
+    mods = set()
+    for ln in cov.read_text().splitlines():
+        c = ln.split("\t")
+        if len(c) >= 2:
+            for tok in c[:2]:
+                m = _owning_module(tree, tok)
+                if m is None:
+                    v["C17 d2049-coverage"].append(
+                        f"COVERAGE_ERR\t{tok.strip()}\tno module in the tree")
+                else:
+                    mods.add(m)
+    allow = []
+    if alw.exists():
+        allow = [ln.strip() for ln in alw.read_text().splitlines()
+                 if ln.strip() and not ln.strip().startswith("#")]
+    t0, summs = time.monotonic(), []
+    with tempfile.TemporaryDirectory() as td:
+        for j, text in enumerate(passes):
+            pj = Path(td) / f"coverage-pass{j}.tsv"
+            pj.write_text(text)
+            cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL), "--registry", str(pj),
+                   "--baseline", str(bas), "--check-keys", ",".join(claims)]
+            if allow:
+                cmd += ["--allowlist", ",".join(allow)]
+            cmd += sorted(mods)
+            try:
+                r = subprocess.run(cmd, cwd=worktree, capture_output=True, text=True,
+                                   timeout=D2049_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                v["C17 d2049-coverage"].append(
+                    f"coverage pass {j}: d2049_witness.lean did not finish "
+                    f"(timed out after {D2049_TIMEOUT_S} s)")
+                continue
+            lines = r.stdout.splitlines()
+            for line in lines:
+                if line.startswith(("FAIL\t", "REGISTRY_ERR\t", "BASELINE_ERR\t")):
+                    v["C17 d2049-coverage"].append(f"pass {j}\t{line}")
+            summ = [l for l in lines if l.startswith("SUMMARY\t")]
+            if not summ:
+                v["C17 d2049-coverage"].append(
+                    f"coverage pass {j}: d2049_witness.lean did not finish "
+                    f"(rc {r.returncode}): {r.stderr.strip()[:200]}")
+            elif r.returncode != 0 and not any(l.startswith("FAIL\t") for l in lines):
+                # reviewer-2 LOW-1 on cbf36b37d: a non-zero exit is a FAIL even with a SUMMARY
+                v["C17 d2049-coverage"].append(
+                    f"coverage pass {j}: d2049_witness.lean exited rc {r.returncode} with no FAIL "
+                    f"line: {r.stderr.strip()[:200]}")
+            summs.append(summ[0] if summ else "?")
+    facts["D2049 coverage (Lean)"] = (f"{len(claims)} claim(s), {len(passes)} pass(es): "
+                                      f"{' | '.join(summs)}, {time.monotonic() - t0:.1f} s")
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:
 # the D951 cold re-measure of rewrite cdb9221ca4 (02:53Z 2026-12-14, log cdb9221ca4-1797216860.log, rows in
