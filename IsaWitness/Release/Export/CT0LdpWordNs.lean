@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.TwoRun.LdpWordNs
 public import IsaWitness.Release.TwoRun.LdpReadFacts
+public import IsaWitness.Release.TwoRun.ViewKeepRead
 
 /-!
 # [X] `Release.Export.CT0LdpWordNs`: the card `LDP` word rule with `SPESampleSubclass` secret
@@ -14,6 +15,8 @@ public import IsaWitness.Release.TwoRun.LdpReadFacts
 * `LdpReadFacts` (`Release.TwoRun.LdpReadFacts`): the per-state facts of the paired read at the
   word's start state, their frames (same registers and memory, `choiceOcc`, `SEE`, `X[d]` with
   `d ≠ Rn`, a read walk's leaf update) and the rule's `hcall` from them.
+* `readPAs_keep` (`Release.TwoRun.ViewKeepRead`): facts about every successful EL0 read PA move
+  along `ViewKeep` (e.g. a card's limb PAs in its secret set, across a leaf update).
 Not a CT0 claim.
 -/
 
@@ -22,4 +25,5 @@ export IsaWitness.Release.TwoRun.LdpWordNs (ldpWord_spairNs ldp_decodeExecute_sp
 export IsaWitness.Forms.TwoRun (sysReadsNs)
 export IsaWitness.Release.TwoRun.LdpReadFacts (LdpReadFacts ldpReadFacts_regs_mem ldpReadFacts_occ
   ldpReadFacts_seeSet ldpVA_writeX64 ldpReadFacts_writeX64 ldpReadFacts_leafUpdate
-  ldpReadFacts_hcall)
+  ldpReadFacts_hcall bigEndPre_of_userCtx)
+export IsaWitness.Release.TwoRun.ViewKeepRead (rdAcc readOk_back readPAs_keep)

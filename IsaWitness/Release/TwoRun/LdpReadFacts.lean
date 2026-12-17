@@ -28,6 +28,10 @@ set_option autoImplicit false
 
 variable {pubMem : Nat → Prop} {x : LoadStore.LdpOffset.Fields}
 
+/-- `bigEndPre` at an EL0 AArch64 user context. -/
+theorem bigEndPre_of_userCtx {s : State} (h : Debug.UserCtx s) : bigEndPre s.regs :=
+  ⟨h.el0, h.aarch64, h.noAArch32Above, h.aa64el0⟩
+
 /-- The facts move along a `ViewKeep` change with the same registers, given the scope and
 backing at the new state. -/
 theorem of_view {s t : State} (hr : t.regs = s.regs) (hv : ViewKeep s t)
