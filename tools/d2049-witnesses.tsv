@@ -350,3 +350,4 @@ IsaWitness.Release.Export.LtbSealWitnessR2.layout	IsaWitness.Release.Export.D204
 IsaWitness.Release.Export.LtbSealWitnessR2.readsBacked	IsaWitness.Release.Export.D2049.CardP1Seal.readsBacked_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.OsMaintainedSeeReset.osMaintained_seeReset	IsaWitness.Release.Export.D2049.CardP1Seal.osMaintained_seeReset_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
 IsaWitness.Release.Export.CycleKeepsUser.retire_edscr	IsaWitness.Release.Export.D2049.CardP1Rrv.retire_edscr_witness	joint	D2049 P1 card-interface: LtbCt0Witness.stK true, retirement PMU event + epilogue (surge)
+IsaWitness.ModelIface.Step.SetDataVALow.setDataVA_low	IsaWitness.Release.Export.D2049.RetReadyVacuous.setDataVA_low_witness	joint	D2157 basis of ret_gpr: model step of RetReadyVacuous, real run at stK true (surge)

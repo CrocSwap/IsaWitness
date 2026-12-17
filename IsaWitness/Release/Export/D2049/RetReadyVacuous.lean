@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.SvebRetStep
+public import IsaWitness.ModelIface.Step.Export.SetDataVALow
+public import IsaWitness.Release.Export.LtbCt0Witness
+public import IsaWitness.Release.Export.SveV1Closed
 
 /-!
 # `Release.Export.D2049.RetReadyVacuous`: `SvebRetStep.RetReady` is unsatisfiable
@@ -19,62 +22,18 @@ set_option autoImplicit false
 
 namespace IsaWitness.Release.Export.D2049.RetReadyVacuous
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.ModelIface.Step.SetDataVALow (dvLow setDataVA_low)
 
-/-- The low 56 bits of `SPESampleAddress`'s data-virtual slot. -/
-def dvLow (r : Regs) : BitVec 56 :=
-  ((Register.SPESampleAddress.get r)[SPEAddrPosDataVirtual]!).extractLsb' 0 56
-
-/-- Writing all 64 bits leaves the low 56 bits of the value written. -/
-theorem bits64 (y va : BitVec 64) :
-    (BitVec.updateSubrange y 63 0 (Sail.BitVec.extractLsb va 63 0)).extractLsb' 0 56 =
-      va.extractLsb' 0 56 := by
-  ext i hi
-  simp [BitVec.updateSubrange, BitVec.updateSubrange', Sail.BitVec.extractLsb,
-    BitVec.getElem_extractLsb']
-  omega
-
-/-- Writing bits 55..0 leaves the low 56 bits of the value written. -/
-theorem bits56 (y va : BitVec 64) :
-    (BitVec.updateSubrange y 55 0 (Sail.BitVec.extractLsb va 55 0)).extractLsb' 0 56 =
-      va.extractLsb' 0 56 := by
-  ext i hi
-  have hC : (18374686479671623680#64).getLsbD i = false :=
-    (show ∀ j < 56, (18374686479671623680#64).getLsbD j = false by decide) i hi
-  have h64 : i < 64 := by omega
-  have h55 : i ≤ 55 := by omega
-  simp [BitVec.updateSubrange, BitVec.updateSubrange', Sail.BitVec.extractLsb,
-    BitVec.getElem_extractLsb', h64, h55]
-  intro hc
-  rw [← BitVec.getLsbD_eq_getElem h64, hC] at hc
-  cases hc
-
-/-- A vector update read back at the slot it wrote. -/
-theorem get_set2 (v : Vector (BitVec 64) 32) (x : BitVec 64) : (v.set! 2 x)[2]! = x := by
-  simp [Vector.set!]
-
-set_option maxRecDepth 20000 in
-/-- A successful `SPESetDataVirtualAddress va` leaves the low 56 bits of `va` in the slot. -/
-private theorem setDataVA_low (va : BitVec 64) {s t : State}
-    (h : SPESetDataVirtualAddress va s = .ok () t) : dvLow t.regs = va.extractLsb' 0 56 := by
-  unfold SPESetDataVirtualAddress at h
-  simp only [bind, EStateM.bind, PreSail.readReg, PreSail.writeReg, get, getThe,
-    MonadStateOf.get, EStateM.get, modify, modifyGet, MonadStateOf.modifyGet, pure,
-    EStateM.pure] at h
-  split at h
-  · split at h
-    · split at h
-      · simp only [EStateM.bind, EStateM.get, EStateM.pure, EStateM.modifyGet,
-          EStateM.Result.ok.injEq] at h
-        obtain ⟨-, rfl⟩ := h
-        simp only [dvLow, vectorUpdate, show SPEAddrPosDataVirtual = 2 from rfl]
-        simp [bits64]
-      · simp only [EStateM.bind, EStateM.get, EStateM.pure, EStateM.modifyGet,
-          EStateM.Result.ok.injEq] at h
-        obtain ⟨-, rfl⟩ := h
-        simp only [dvLow, vectorUpdate, show SPEAddrPosDataVirtual = 2 from rfl]
-        simp [bits56]
-    · cases h
-  · cases h
+/-- **D2049 witness of `SetDataVALow.setDataVA_low`**: `SPESetDataVirtualAddress 0` runs at the
+CT0 witness state `stK true` (the closed `S3ProfileOff` facts: every profiling operation is quiet
+from a debug-off user state). -/
+theorem setDataVA_low_witness :
+    ∃ (va : BitVec 64) (s t : State), SPESetDataVirtualAddress va s = .ok () t := by
+  obtain ⟨t, h, -⟩ := IsaWitness.Release.Export.SveV1Closed.arch_S3ProfileOff.profileOff
+    (IsaWitness.Release.Export.LtbCt0Witness.stK true) (.speSetDataVA 0#64)
+    (IsaWitness.Release.Export.LtbCt0Witness.off true)
+    (IsaWitness.Release.Export.LtbCt0Witness.user true)
+  exact ⟨0#64, _, t, h⟩
 
 /-- **`RetReady` is unsatisfiable.** For every `r` and `m`, the profiling operations
 `speSetDataVA 0` and `speSetDataVA 1` cannot both succeed and keep the registers from a state with
