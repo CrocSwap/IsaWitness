@@ -20,7 +20,7 @@ open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std.Cycle.Proof
 
 private theorem readByte (a : Nat)
-    (hi : (0xaaaad5a40048 ≤ a ∧ a < 0xaaaad5a40050) ∨ (0xffffc81f0148 ≤ a ∧ a < 0xffffc81f0168)) :
+    (hi : (0xffffe3bca048 ≤ a ∧ a < 0xffffe3bca050) ∨ (0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168)) :
     el0ReadByte? stS (BitVec.ofNat 64 a) = some (pageByte a) ∧
       (el0FetchPA? stS (BitVec.ofNat 64 a)).isSome :=
   readByte_F ⟨a, hi⟩
@@ -49,16 +49,16 @@ set_option maxHeartbeats 1800000
 theorem hwL : codeWord 0x09#8 0x28#8 0x40#8 0xf9#8 = 0xf9402809#32 := by decide
 
 theorem codeL : CodeAtPC SynLdr1.stS SynLdr1.stS.regs._PC 0x09#8 0x28#8 0x40#8 0xf9#8 := by
-  have b0 := SynLdr1.readByte 0xaaaad5a40048 (by omega)
-  have b1 := SynLdr1.readByte 0xaaaad5a40049 (by omega)
-  have b2 := SynLdr1.readByte 0xaaaad5a4004a (by omega)
-  have b3 := SynLdr1.readByte 0xaaaad5a4004b (by omega)
+  have b0 := SynLdr1.readByte 0xffffe3bca048 (by omega)
+  have b1 := SynLdr1.readByte 0xffffe3bca049 (by omega)
+  have b2 := SynLdr1.readByte 0xffffe3bca04a (by omega)
+  have b3 := SynLdr1.readByte 0xffffe3bca04b (by omega)
   unfold CodeAtPC
   rw [SynLdr1.pc,
-    show (0xaaaad5a40048#64 + 1 : BitVec 64) = BitVec.ofNat 64 0xaaaad5a40049 from rfl,
-    show (0xaaaad5a40048#64 + 2 : BitVec 64) = BitVec.ofNat 64 0xaaaad5a4004a from rfl,
-    show (0xaaaad5a40048#64 + 3 : BitVec 64) = BitVec.ofNat 64 0xaaaad5a4004b from rfl,
-    show (0xaaaad5a40048#64 : BitVec 64) = BitVec.ofNat 64 0xaaaad5a40048 from rfl]
+    show (0xffffe3bca048#64 + 1 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca049 from rfl,
+    show (0xffffe3bca048#64 + 2 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca04a from rfl,
+    show (0xffffe3bca048#64 + 3 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca04b from rfl,
+    show (0xffffe3bca048#64 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca048 from rfl]
   exact ⟨by rw [b0.1]; decide +kernel, by rw [b1.1]; decide +kernel, by rw [b2.1]; decide +kernel,
     by rw [b3.1]; decide +kernel, b0.2, b1.2, b2.2, b3.2⟩
 

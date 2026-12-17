@@ -6,6 +6,13 @@ usage: gen_arm.py <srcdir> <spec.json> <outdir>   (spec as gen_state.py's, plus 
 """
 import json, os, re, sys
 
+def _vas(spec):
+    """(code page VA, data page VA) of a real-VA spec: gen_vstate's one layout (C3)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_vstate
+    return gen_vstate.layout_vas(spec)
+
+
 def base_of(spec):
     """The base register's value at the generated state: `sp` for Rn = 31, else the GPR. A
     mutant's `va_no_base` drops it (reviewer-2's planted case: the VA ignores the base). In
@@ -16,17 +23,17 @@ def base_of(spec):
     v = (int(spec.get("sp", "0"), 0) if rn == 31
          else int(spec.get("gpr", {}).get(str(rn), "0"), 0))
     if spec.get("va") and (rn == 31 or str(rn) in [str(k) for k in spec.get("ptr", [])]):
-        v += int(spec["va"]["data"], 16)
+        v += _vas(spec)[1]
     return v
 
 
 def slot_of(spec):
     """The data slot's VA: `dlo` (page 0) or, in real-VA mode, data page + `dlo`."""
-    return spec["dlo"] + (int(spec["va"]["data"], 16) if spec.get("va") else 0)
+    return spec["dlo"] + (_vas(spec)[1] if spec.get("va") else 0)
 
 
 def pc_of(spec):
-    return int(spec["va"]["code"], 16) + 0x48 if spec.get("va") else 0x48
+    return _vas(spec)[0] + 0x48 if spec.get("va") else 0x48
 
 
 def va_pc(blk, spec):

@@ -29,7 +29,7 @@ private theorem ifN {c : Prop} [Decidable c] {α : Sort _} {x y : α} (h : ¬c) 
 
 /-! ## Memory -/
 
-theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x7000 ∨ (0x20000 ≤ x ∧ x < 0x22000) := by
+theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x22000) := by
   simp only [ram, tabEnd, leafEnd, List.mem_append, mem_span]
   omega
 
@@ -46,7 +46,7 @@ theorem mem : memOf stS = b := by
     rw [ifN (by omega), ifN (by omega)]
     rfl
 
-private theorem backed (x : Nat) (h : x < 0x7000 ∨ (0x20000 ≤ x ∧ x < 0x22000)) : BackedRam stS x
+private theorem backed (x : Nat) (h : x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x22000)) : BackedRam stS x
     := by
   refine ⟨?_, ?_⟩
   · rw [show stS.mem.get? x = _ from mkState_get? _ _ _ _ x, ifP ((in_ram x).mpr h)]; rfl
@@ -62,7 +62,7 @@ private theorem slot_mem {a : Nat} (h : slot a ≠ 0) : a ∈ slots := by
   repeat' (split at h; · subst_vars; simp)
   exact absurd rfl h
 
-private theorem readDesc_off {ee : Bool} {a : Nat} (h8 : a % 8 = 0) (hl : a + 8 ≤ 0x7000)
+private theorem readDesc_off {ee : Bool} {a : Nat} (h8 : a % 8 = 0) (hl : a + 8 ≤ 0x4000)
     (ha : a ∉ slots) : readDesc b ee a = 0#64 := by
   have hs : slot a = 0 := Classical.byContradiction fun h => ha (slot_mem h)
   have hz : ∀ i < 8, b (a + i) = 0#8 := by
@@ -90,9 +90,9 @@ private def treeOk (c : Cfg) : Bool :=
     tabs.contains (0, c.tableBase0) &&
     tabs.all (fun p => slots.all (fun a => !(decide (p.2 ≤ a ∧ a < p.2 + 4096)) || okSlot c p.1 a))
 
-private theorem tabs_lt : ∀ p ∈ tabs, p.1 ≤ 3 ∧ p.2 % 4096 = 0 ∧ p.2 + 4096 ≤ 0x7000 := by
+private theorem tabs_lt : ∀ p ∈ tabs, p.1 ≤ 3 ∧ p.2 % 4096 = 0 ∧ p.2 + 4096 ≤ 0x4000 := by
   intro p hp; simp only [tabs, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases hp with rfl | rfl | rfl | rfl <;> decide
 
 private theorem leaves_ok : ∀ q ∈ leaves, q % 4096 = 0 ∧ 0x20000 ≤ q ∧ q + 4096 ≤ 0x22000 := by
   intro q hq; simp only [leaves, List.mem_cons, List.not_mem_nil, or_false] at hq
@@ -134,6 +134,10 @@ private theorem half (va : BitVec 64) : (cfgAt stS va).any treeOk = true := by
   rcases IsaWitness.ModelIface.Arch.L3A.Chain.halves stS va with h | h <;> rw [h]
   · exact both.1
   · exact both.2
+
+/-- **The table pages and the leaf pages are pairwise disjoint** (reviewer-2 C2). -/
+theorem pagesDisjoint : List.Pairwise (fun a b : Nat => a + 4096 ≤ b ∨ b + 4096 ≤ a)
+    (tabs.map Prod.snd ++ leaves) := by decide
 
 /-- **The tables are a tree at every VA.** -/
 private theorem layout (va : BitVec 64) (c : Cfg) (hc : cfgAt stS va = some c) :
@@ -257,11 +261,11 @@ open IsaWitness.Std.Regime IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Step
 
 /-- Closed form of `backed` (C17, hypothesis-free); its precondition is inhabited:
 `backed_F_nonempty`. -/
-theorem backed_F (p : {q : Nat // q < 0x7000 ∨ (0x20000 ≤ q ∧ q < 0x22000)}) :
+theorem backed_F (p : {q : Nat // q < 0x4000 ∨ (0x20000 ≤ q ∧ q < 0x22000)}) :
     BackedRam stS p.1 :=
   @backed p.1 p.2
 
-theorem backed_F_nonempty : Nonempty {q : Nat // q < 0x7000 ∨ (0x20000 ≤ q ∧ q < 0x22000)} :=
+theorem backed_F_nonempty : Nonempty {q : Nat // q < 0x4000 ∨ (0x20000 ≤ q ∧ q < 0x22000)} :=
   ⟨⟨0, .inl (by decide)⟩⟩
 
 /-- Closed form of `layout` (C17, hypothesis-free); its precondition is inhabited:

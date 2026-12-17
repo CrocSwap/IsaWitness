@@ -214,6 +214,7 @@ def apply(files, S, A):
         for cm, ct in files.items():
             if cm == mod:
                 continue
+            ct = re.sub(r"--[^\n]*", "", re.sub(r"/-.*?-/", "", ct, flags=re.S))  # code only
             q = r"(?<![\w.])(%s\.)?%s(?![\w'?!])" % (re.escape(ns), re.escape(name))
             if cm in (S, S + "Sys", S + "Start") and ns == S:
                 hit = re.search(q, ct)

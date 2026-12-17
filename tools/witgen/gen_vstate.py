@@ -30,9 +30,22 @@ def le_bytes(v, n):
     return [(v >> (8 * i)) & 0xFF for i in range(n)]
 
 
-def plan(spec):
+def layout_vas(spec):
+    """reviewer-2 C3: the VAs come from one layout. `"va": "CardEntry"` takes W2b's recorded
+    pages (specs/CardEntry.tables.json): the rx page for code, the r page for a read-only data
+    page, the rw page for a writable one. An explicit {"code", "data"} is still accepted."""
     va = spec["va"]
-    code, data = int(va["code"], 16), int(va["data"], 16)
+    rw = bool(spec.get("page_rw", spec["rw"]))
+    if isinstance(va, dict):
+        return int(va["code"], 16), int(va["data"], 16)
+    t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "specs",
+                                    va + ".tables.json")))
+    pg = {p["perm"]: int(p["va"], 16) for p in reversed(t["pages"])}
+    return pg["rx"], pg["rw" if rw else "r"]
+
+
+def plan(spec):
+    code, data = layout_vas(spec)
     assert code % 0x1000 == 0 and data % 0x1000 == 0 and code != data
     assert not (code >> 55) & 1 and not (data >> 55) & 1, "low-half VAs only"
     rw = bool(spec.get("page_rw", spec["rw"]))
@@ -46,6 +59,7 @@ def plan(spec):
         dbytes.update({dlo + 8 + i: v for i, v in enumerate(le_bytes(int(spec["val2"], 16), 8))})
     dw = max(0, dlo - 8)
     assert max(dbytes) < dw + DSPAN and 0x48 + 4 * len(words) <= 0x1000
+    assert dw + DSPAN <= 0x1000, "reviewer-2 C2: the data window must not cross the page end"
     gpr = {int(k): int(v, 0) for k, v in spec.get("gpr", {}).items()}
     for k in spec.get("ptr", []):   # page-0 data addresses -> the data page
         gpr[int(k)] = data + gpr[int(k)]
@@ -209,6 +223,11 @@ def render_sys(src, spec, p):
                  "(`L3A.Tree`): `layout` at every VA (decided at the two VA halves), hence\n"
                  "`dataBacked` and `readDescDisjoint`; the registers are `IscVarL.stS`'s except "
                  "the EL0 ones.\n-/") + t[b:]
+    t = once(t, "/-- **The tables are a tree at every VA.** -/",
+             "/-- **The table pages and the leaf pages are pairwise disjoint** (reviewer-2 C2). "
+             "-/\ntheorem pagesDisjoint : List.Pairwise (fun a b : Nat => a + 4096 ≤ b ∨ "
+             "b + 4096 ≤ a)\n    (tabs.map Prod.snd ++ leaves) := by decide\n\n"
+             "/-- **The tables are a tree at every VA.** -/")
     t = once(t, "theorem tabs_lt :", "private theorem tabs_lt :")
     t = once(t, "theorem leaves_ok :", "private theorem leaves_ok :")
     t = t.replace(NS0, f"IsaWitness.Release.Export.{name}")
@@ -288,6 +307,8 @@ def render_start(src, spec, p, sys_text):
         "else 0\n\n"
         "/-- A VA in the data window (the closed forms' non-emptiness point). -/\n"
         f"def wit0 : Nat := 0x{dv:x}\n\n"
+        "/-- The data window lies inside its page (reviewer-2 C2). -/\n"
+        f"theorem windowInPage : wit0 % 4096 + {dn} ≤ 4096 := by decide\n\n"
         "private theorem vaN (a lo : Nat) (h : lo ≤ a) :\n"
         "    BitVec.ofNat 64 a = BitVec.ofNat 64 lo + BitVec.ofNat 64 (a - lo) := by\n"
         "  apply BitVec.eq_of_toNat_eq\n"
@@ -344,8 +365,7 @@ def render(src, spec):
     for k, t in out.items():
         for i, l in enumerate(t.split("\n"), 1):
             assert len(l) <= 100, ("C6", k, i, len(l), l[:50])
-        assert "CardEntry" not in t.replace("Waypoint.CardEntrySys", "").replace(
-            "Waypoint.CardEntryStart", "").replace("CardEntryView", ""), k
+        assert NS0 + "\n" not in t and NS0 + " " not in t, ("template namespace left", k)
     return out
 
 
