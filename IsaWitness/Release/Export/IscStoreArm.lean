@@ -197,6 +197,6 @@ theorem storeU_arm (real : Type) [SailReal real] [SailReal.Laws real] :
         decide +kernel
       rw [hbase, hd]
       exact ⟨WriteReadyView.store_writeReady hCL hS4 H reach hnu hr hm writableW (by decide)
-        (.inr (.inr (.inr (.inl rfl)))) (by decide) _ D, by decide⟩)
+        (.inr (.inr (.inr (.inl rfl)))) (fun h => by cases h) (by decide) _ D, by decide⟩)
 
 end IsaWitness.Release.Export.IscStoreArm
