@@ -2,8 +2,7 @@
 module
 public import IsaWitness.Release.Export.Waypoint.CardEntry
 public import IsaWitness.Release.L6.L3A.W11.Debug
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.TreeDisjoint
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.ChainReadOnly
+public import IsaWitness.Release.L6.L3A.TreeDisjoint
 import IsaWitness.Release.Export.SveV1.Step
 /-!
 # `Release.Export.Waypoint.CardEntrySys`: the system side at the recorded card entry

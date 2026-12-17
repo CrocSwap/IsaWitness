@@ -1,13 +1,14 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.TreeBacked
-public import IsaWitness.Cycle.Proof.L6.L3A.ReadMap
+public import IsaWitness.ModelIface.Arch.Export.L6Tree
+public import IsaWitness.Cycle.Export.L6ReadState
 
 /-!
-# `L3A.Tree` disjointness: `ReadDescDisjoint` from a tree layout
+# `Release.L6.L3A.TreeDisjoint`: `ReadDescDisjoint` from a tree layout
 
 Walk reads lie in listed table pages, EL0-readable PAs in listed leaf pages; with the two lists'
-pages distinct, no EL0-readable byte is a descriptor byte (`readDescDisjoint_of_tree`).
+pages distinct, no EL0-readable byte is a descriptor byte (`readDescDisjoint_of_tree`). Over the
+multi-leaf tree layouts of `ModelIface.Arch.Export.L6Tree` and `Cycle.Export.L6ReadState`'s reads.
 -/
 
 @[expose] public noncomputable section
@@ -36,7 +37,8 @@ theorem readDescDisjoint_of_tree (s : State) (tabs : List (Nat × Nat)) (leaves 
     split at hp
     · rename_i p' attrs ng gp upd he
       cases hp
-      have hm : (⟨.ok p' attrs ng gp, upd⟩ : Alt) ∈ (translate d (memOf s) ⟨false, true, false, true⟩ x).alts :=
+      have hm : (⟨.ok p' attrs ng gp, upd⟩ : Alt) ∈
+          (translate d (memOf s) ⟨false, true, false, true⟩ x).alts :=
         by rw [he]; exact List.mem_singleton_self _
       obtain ⟨q, hq, h4, h5⟩ := tree_ok_page (tree x d hx) hm rfl
       have := tabAligned p hpt

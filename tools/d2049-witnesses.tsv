@@ -496,3 +496,17 @@ IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export
 IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.D2049.SvebKit26.w_regArm	joint	C17 sve-b batch 26 D2189 P1 (W11 ADD register arm)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_irq	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
 IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_interrupt_hcr	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
+IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok	IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.layout	IsaWitness.Release.Export.Waypoint.CardEntry.layout_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.backed	IsaWitness.Release.Export.Waypoint.CardEntry.backed_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt	IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked	IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange	IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.readRange	IsaWitness.Release.Export.Waypoint.CardEntry.readRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.objARead	IsaWitness.Release.Export.Waypoint.CardEntry.objARead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
+IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)

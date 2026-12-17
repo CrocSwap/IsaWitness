@@ -3,7 +3,7 @@ module
 public import IsaWitness.Release.Export.Waypoint.CardEntrySys
 public import IsaWitness.Release.Export.S3RebuildStart
 public import IsaWitness.Release.Export.ReadReadyView
-public import IsaWitness.ModelIface.Arch.Fetch.FetchWordCfg
+public import IsaWitness.ModelIface.Arch.Export.L6Tree
 /-!
 # `Release.Export.Waypoint.CardEntryStart`: the rest of the entry's system side
 
