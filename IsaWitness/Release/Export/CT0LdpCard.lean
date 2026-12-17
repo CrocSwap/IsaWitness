@@ -8,6 +8,7 @@ public import IsaWitness.Release.TwoRun.ViewKeepRead
 public import IsaWitness.Release.TwoRun.AluWordWitness
 public import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.ModelIface.Step.Export.RetWriteKeep
+public import IsaWitness.Release.Export.SveV1Closed
 
 /-!
 # `IsaWitness.Release.Export.CT0LdpCard`: the CT0 card's `LDP`-word interface (D2122, G2 (B))
@@ -143,13 +144,25 @@ structure LdpCoreInv (r₀ : Regs) (J : State → Prop) : Prop where
   view : ∀ s t, t.regs = s.regs → CT0AluCard.ViewKeep s t → J s → J t
   see : ∀ (v : Int) s, J s → J { s with regs := Register.SEE.set v s.regs }
 
-section Rec
-variable [IsaWitness.ModelIface.Step.S3Straddle.Facts]
-  [IsaWitness.ModelIface.ModelFacts.ForArch]
-  [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-  [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+section Closed
+open IsaWitness.Release.Export
+attribute [local instance] SveV1Closed.modelFacts_ForArch
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_PropsWalk
+attribute [local instance] SveV1Closed.arch_ArchFacts_Fetch_FetchWord
+attribute [local instance] SveV1Closed.modelFacts_Add_PairReads
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_TopAddr
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_TopFull
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_TopFrame
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_WpDet
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_Loop
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_Pre
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_AFDB
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_Igp
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_S1Top
+attribute [local instance] SveV1Closed.arch_ArchFacts_Translate_L2_Tail
+attribute [local instance] SveV1Closed.arch_ArchFacts_Fetch_FetchTransport
+attribute [local instance] SveV1Closed.arch_ArchFacts_Fetch_FetchControl
+attribute [local instance] SveV1Closed.step_StepFacts
 
 /-- The internal record of `J ∧ LdpReadFacts`. -/
 theorem ldpStepInv_of {pubMem : Nat → Prop} {r₀ : Regs} {J : State → Prop}
@@ -172,8 +185,6 @@ theorem ldpStepInv_of {pubMem : Nat → Prop} {r₀ : Regs} {J : State → Prop}
     TwoRun.LdpReadFacts.ldpReadFacts_regs_mem (s := s) rfl rfl
       (TwoRun.LdpReadFacts.bigEndPre_of_userCtx (hJ.userCtx s h.1)) h.2⟩
   see s h := ⟨hJ.see _ s h.1, TwoRun.LdpReadFacts.ldpReadFacts_seeSet _ h.2⟩
-
-end Rec
 
 /-! ## At the CT0 witness state -/
 
@@ -211,28 +222,6 @@ private theorem ctl_sub :
     revert i
     decide
 
-variable [IsaWitness.ModelIface.Step.S3Straddle.Facts]
-  [IsaWitness.ModelIface.ModelFacts.ForArch]
-  [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-  [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-  [IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndian.Facts]
-  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts]
-  [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg.Facts]
 variable {real : Type} [SailReal real]
 
 /-- **E2 for the card**: one signed-offset `LDP` word's two-run relation, at the start label
@@ -255,7 +244,6 @@ theorem ldpWord_card {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs} {J R
       (((⟨aluLab pub pubMem, fun s => J s ∧ LdpReadFacts pubMem x s⟩ : SLab).drop
         (Impl.LdstKit.xFp x.Rt)).drop (Impl.LdstKit.xFp x.Rt2)) Eq
       (__DecodeExecute (real := real) .__A64 w) (__DecodeExecute (real := real) .__A64 w) := by
-  letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier
   obtain ⟨rfl, htc, hsf, hne, hRn31, hn1, hn2⟩ := hx
   have hsub : ∀ l ∈ TwoRun.cyclePubE, (∀ i, l ≠ .gpr i) → l ∈ pub :=
     fun l hl hn => hsubP l (TwoRun.cyclePub_sub_P l hl) hn
@@ -277,5 +265,7 @@ theorem ldpWord_card {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs} {J R
   rw [show Leak.eraseValue = IsaWitness.Std.Grades.gradeEraseValue from
     funext TwoRun.eraseValue_eq_gradeEraseValue]
   exact hrule
+
+end Closed
 
 end IsaWitness.Release.Export.CT0LdpCard
