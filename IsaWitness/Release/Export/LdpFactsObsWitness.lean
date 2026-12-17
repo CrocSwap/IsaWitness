@@ -34,6 +34,11 @@ attribute [local instance] IsaWitness.Std.SveV1.stepSupplier
 private theorem t16_stK : (stK true).regs.«__ThisInstrEnc» ≠ .__T16 := by
   rw [regs_stK]; intro h; cases h
 
+/-- `stK true`'s encoding is already `A64`, so `ldpReadFacts_obsKeep`'s two encoding arms
+coincide at the witness pair (reviewer-2 LOW). -/
+theorem enc_stK_A64 : (stK true).regs.«__ThisInstrEnc» = .__A64 := by
+  rw [regs_stK]; rfl
+
 /-- The card's `LDP` word's fields: an `x1`-based pair. -/
 private def xL : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields :=
   ⟨1#1, 1#7, 11#5, 1#5, 8#5⟩
