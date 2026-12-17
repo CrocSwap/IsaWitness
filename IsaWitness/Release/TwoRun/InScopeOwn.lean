@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.UserView.El0ReleaseQueries
+public import IsaWitness.ModelIface.Step.Export.HalfA2
 public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
 
 /-!

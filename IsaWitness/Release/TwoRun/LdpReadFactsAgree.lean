@@ -6,9 +6,8 @@ public import IsaWitness.Release.TwoRun.TablesPres
 public import IsaWitness.Release.Export.S3RebuildCfg
 public import IsaWitness.Release.Export.S3RebuildMem
 public import IsaWitness.Release.Export.SveV1Closed
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Strip
 public import IsaWitness.Release.TwoRun.InScopeOwn
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
+public import IsaWitness.Release.Export.CT0LdpCard
 public import IsaWitness.ModelIface.Step.Export.DebugOffRegs
 
 /-!
@@ -30,6 +29,14 @@ open IsaWitness.Release.TwoRun.LdpReadOk
 open IsaWitness.Std.UserView (NonSecureCycle)
 namespace IsaWitness.Release.TwoRun.LdpReadFactsAgree
 set_option autoImplicit false
+
+/-- `S3Pac.security0_nonSecure` (internal module), restated: a non-secure cycle's `security0`. -/
+private theorem security0_nonSecure' {r : Regs} (h : NonSecureCycle r) :
+    IsaWitness.Std.Mem.security0 r = .SS_NonSecure := by
+  obtain ⟨h1, h2, h3⟩ := h
+  unfold IsaWitness.Std.Mem.security0
+  simp [h1, h2]
+  exact h3
 
 /-- `LdpScope` across a register change keeping `rebuildLocs`, memory and the EL0 view. -/
 theorem ldpScope_of_agree {pubMem : Nat → Prop} {va : BitVec 64} {s t : State}
@@ -64,7 +71,7 @@ theorem ldpScope_of_agree {pubMem : Nat → Prop} {va : BitVec 64} {s t : State}
     ⟨⟨hst, hns⟩, hlc, hTme, by rw [← eF]; exact hL.abortReady.noNv2, hT16⟩
   have hrme : featureAt t.regs .FEAT_RME = false := by rw [← eF]; exact hL.rmeOff
   refine ⟨LoadReady.mk ?_ (el20_transfer hc (hv.cfg va) hL.el20) ?_ hde ?_ hrme hmp hab,
-    ⟨IsaWitness.ModelIface.Step.S3Pac.security0_nonSecure hns,
+    ⟨security0_nonSecure' hns,
       by unfold Mem.tmeFlag; rw [hTme]; rfl⟩, ?_⟩
   · intro x c' acc hc'
     rw [hmo]
@@ -78,7 +85,7 @@ theorem ldpScope_of_agree {pubMem : Nat → Prop} {va : BitVec 64} {s t : State}
   · letI := IsaWitness.Release.Export.SveV1Closed.modelFacts_Kit_Memory_Security
     have hsc : Register.SCTLR_EL2.get t.regs = Register.SCTLR_EL2.get s.regs :=
       (IsaWitness.Std.agree_b64 hag .SCTLR_EL2 (by decide +kernel)).symm
-    have hsec := IsaWitness.ModelIface.Step.S3Pac.security0_nonSecure hns
+    have hsec := security0_nonSecure' hns
     have hreg : ∀ x c', cfgAt s x = some c' → c'.regime = .Regime_EL20 := fun x c' h =>
       IsaWitness.ModelIface.Step.Export.GprsScope.regime_of_cfgAt h hL.el20
     refine pairAligned_transfer hm (fun x acc c' hI => ?_) (fun m x acc c' hI => ?_) hp
@@ -90,7 +97,7 @@ theorem ldpScope_of_agree {pubMem : Nat → Prop} {va : BitVec 64} {s t : State}
         (t := { t with mem := m }) hI
         (by rw [cfgAt_with_mem, hv.cfg, cfgAt_with_mem s m])
         (hreg x c' hcs) hsc rfl
-        ⟨IsaWitness.ModelIface.Step.S3StepReadyRegs.stepReady_same_regs_ec (s := t) rfl hst,
+        ⟨IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs (s := t) rfl hst,
           hns⟩
         (IsaWitness.ModelIface.Step.DebugOffRegs.debugOff_of_regs (s := t) rfl hst.off) hrme hsec
 
