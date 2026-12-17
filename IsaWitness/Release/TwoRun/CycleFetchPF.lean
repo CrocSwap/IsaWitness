@@ -11,7 +11,7 @@ before the decode (prefix, fetch address, fetch, `userMid`) at a label `F` with 
 (`NoBti`), which the fetch's register writes (`BTypeCompatible := false`, `InGuardedPage`) need
 not keep; `F` may carry a stronger one that they do keep (`PSTATE.BTYPE = 0`). `nuP` is its case
 `F = S` up to `hP`, which `nuPF` takes at the start predicate `q₀` (the state the fetch runs
-from), a weaker premise than `nuP`'s at `S.sinv`. Not a CT0 claim.
+from), a weaker premise than `nuP`'s at `S.sinv`; likewise `hund`. Not a CT0 claim.
 -/
 
 public section
@@ -57,7 +57,7 @@ theorem instructionExecute_spair_fetchedW_nuPF [IsaWitness.ModelIface.ModelFacts
     (hP : ∀ u t f, q₀ u →
       (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) u = .ok f t → P f)
     -- no SEE / UNDEFINED / UNPREDICTABLE error from the caught block (single run)
-    (hund : ∀ t e r, F.sinv t → caughtBlock real t = .error (.User e) r → ¬ UndefLike e)
+    (hund : ∀ t e r, q₀ t → caughtBlock real t = .error (.User e) r → ¬ UndefLike e)
     -- the quiet PMU/SPE draws
     (hpmuS : QuietChoicePair F (PMUEvent PMU_EVENT_INST_SPEC))
     (hspe : QuietChoicePair F (SPEPreExecution ()))
@@ -97,7 +97,7 @@ theorem instructionExecute_spair_fetchedW_nuPF [IsaWitness.ModelIface.ModelFacts
     (SPairM.mono (SLab.Le.refl _) hFS (SLab.Le.refl _) (fun _ _ h => h) hff)
     ?_ (fun f hf => SPairM.mono hFS (SLab.Le.refl _) (SLab.Le.refl _) (fun _ _ h => h) (hdec f hf))
     (retired_spair hoffE huserE hokE.amb hinvQE hpmuR)
-    (fun t e r h => hund t e r (hS₀ t h)) ?_
+    hund ?_
   · rintro ⟨enc, w⟩ hPf
     obtain rfl : enc = .__A64 := hPa _ hPf
     exact userMid_spair w hemu hoff huser hok.amb hinvQ hpmuS hspe hok.cond hok.rest (hinvR w)
