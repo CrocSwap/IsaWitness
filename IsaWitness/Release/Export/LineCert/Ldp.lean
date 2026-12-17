@@ -3,6 +3,8 @@ module
 public import IsaWitness.Release.Export.LineCert.Defs
 public import IsaWitness.Release.Export.SvebD2Arms
 public import IsaWitness.Release.Export.DrawsPure
+public import IsaWitness.Release.Export.SvebSiteMem
+public import IsaWitness.Release.Export.SvebLeafFlags
 /-!
 # `Release.Export.LineCert.Ldp`: the 64-bit LDP (offset) words of any line
 
@@ -10,6 +12,8 @@ public import IsaWitness.Release.Export.DrawsPure
 hypothesis of `SvebM1b.ldp_gpr`): no BTI fault, LSE2, little-endian, the pair read gives `lo`,
 `hi`, and every read is ready. `ldpStep`: one user cycle from `Ready k` at an LDP index, PC + 4
 and `Rt := lo`, `Rt2 := hi` (`ldp_gpr`). `armLdp`: the progress arm (`SvebM1b.ldp_arm`).
+`LdpView`, `siteLdp_of_view`: the site from the view facts of the 16 bytes read (lessThanBit's
+`ldp_site`).
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.UserView
@@ -44,6 +48,16 @@ def siteLdp (w : BitVec 32) (x : Forms.LoadStore.LdpOffset.Fields) (lo hi : BitV
         (Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
           (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s0.regs))
         (Forms.Impl.LdstKit.pbytes2 64) true
+
+/-- **The view facts of an LDP site** at the cycle start `u`, for the 16 bytes at `va` holding
+`lo`, `hi` (little-endian): read/descriptor separation, the bytes EL0-readable with those values,
+a Normal leaf per byte, and no wrap below bit 55 (lessThanBit's `LdpView`). -/
+def LdpView (va lo hi : BitVec 64) (u : State) : Prop :=
+  IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u ∧
+  (∀ i < 16, Translate.el0ReadByte? u (va + BitVec.ofNat 64 i) =
+    some ((pair16 lo hi).extractLsb' (8 * i) 8)) ∧
+  (∀ i < 16, IsaWitness.Release.Export.ReadReadyView.NormalLeaf u (va + BitVec.ofNat 64 i)) ∧
+  va.toNat + 16 ≤ 2 ^ 55
 
 section Ldp
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -124,6 +138,42 @@ theorem armLdp {u : State} {c0 : Translate.Cfg} {acc : AccessDescriptor}
   ldp_arm I hI hS4 H w hcf x hx hsf hne hRn
     IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor
     (fun s0 h => ⟨(hs s0 h).1, (hs s0 h).2.1, (hs s0 h).2.2.2.2⟩)
+
+
+omit hP hClean hDraws in
+/-- **An LDP site from its view facts** (lessThanBit's `ldp_site`): at every reach state of `w`,
+no BTI fault (`site_bti`), FEAT_LSE2 and little-endian data (`site_mem`), the 16-byte read returns
+`lo`, `hi` (`ldp_value_of_view`) and is ready (`ldp_readReady`). -/
+theorem siteLdp_of_view {canon : InventoryWitnesses} {u : State} {c : Translate.Cfg}
+    {acc : AccessDescriptor} (x : Forms.LoadStore.LdpOffset.Fields) (lo hi : BitVec 64)
+    (w : BitVec 32)
+    (H : S3HypFullG canon inv u c acc) (hbt : u.regs.PSTATE.BTYPE = 0#2)
+    (hv : LdpView (Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      Forms.LoadStore.LdpOffset.offset x) lo hi u) :
+    siteLdp w x lo hi u := by
+  haveI : IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts :=
+    IsaWitness.ModelIface.Step.StepFacts.Arch_ArchFacts_Memory_Internal_StorePair_Facts
+  rintro s0 ⟨sF, drawn, reach⟩
+  obtain ⟨sep, hb, hn, hlow⟩ := hv
+  obtain ⟨-, -, hg⟩ := site_view hCL hS4 H reach sep
+    (st := { s0 with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex
+      s0.regs) }) rfl rfl
+  have hrd : Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs =
+      Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs := by
+    unfold Forms.Impl.Forms.AddSubShift.rd64
+    rw [show s0.regs.gpr = u.regs.gpr from hg]
+  obtain ⟨-, -, -, hbe, hlse⟩ := site_mem Forms.LoadStore.LdpOffset.form.seeIndex H reach
+  refine ⟨site_bti hS4 _ H reach hbt, hlse, hbe, ?_, ?_⟩
+  · intro st t1 v hr hm hp
+    rw [hrd] at hp
+    exact ldp_value_of_view hCL hS4 H reach sep hb hr hm
+      (fun i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site hCL hS4 H reach hr hm
+        (hn i hi)) hp
+  · intro st D hr hm
+    rw [hrd]
+    exact ldp_readReady hCL hS4 H reach sep hr hm (fun i hi => by rw [hb i hi]; rfl)
+      (fun i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site hCL hS4 H reach hr hm
+        (hn i hi)) hlow D
 
 end Ldp
 end IsaWitness.Release.Export.LineCert
