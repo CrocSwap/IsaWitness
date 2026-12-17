@@ -10,5 +10,117 @@
  "load": "@arm:SynLdr1",
  "store": null,
  "view": "@arm:SynLdr1",
- "viewW": "@arm:SynLdr1"
+ "viewW": "@arm:SynLdr1",
+ "viewN": [
+  {
+   "SUF": "_b",
+   "DSZ": 8,
+   "REGSZ": 32,
+   "SG": "false",
+   "NB": 1,
+   "EXPECT": "0x00000000000000ef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRB (dsz 8, regsz 32, sg false) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_h",
+   "DSZ": 16,
+   "REGSZ": 32,
+   "SG": "false",
+   "NB": 2,
+   "EXPECT": "0x000000000000cdef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRH (dsz 16, regsz 32, sg false) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_x",
+   "DSZ": 64,
+   "REGSZ": 64,
+   "SG": "false",
+   "NB": 8,
+   "EXPECT": "0x0123456789abcdef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDR X (dsz 64, regsz 64, sg false) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sb32",
+   "DSZ": 8,
+   "REGSZ": 32,
+   "SG": "true",
+   "NB": 1,
+   "EXPECT": "0x00000000ffffffef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSB W (dsz 8, regsz 32, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sb64",
+   "DSZ": 8,
+   "REGSZ": 64,
+   "SG": "true",
+   "NB": 1,
+   "EXPECT": "0xffffffffffffffef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSB X (dsz 8, regsz 64, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sh32",
+   "DSZ": 16,
+   "REGSZ": 32,
+   "SG": "true",
+   "NB": 2,
+   "EXPECT": "0x00000000ffffcdef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSH W (dsz 16, regsz 32, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sh64",
+   "DSZ": 16,
+   "REGSZ": 64,
+   "SG": "true",
+   "NB": 2,
+   "EXPECT": "0xffffffffffffcdef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSH X (dsz 16, regsz 64, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  },
+  {
+   "SUF": "_sw",
+   "DSZ": 32,
+   "REGSZ": 64,
+   "SG": "true",
+   "NB": 4,
+   "EXPECT": "0xffffffff89abcdef",
+   "NOTE": "pipeline LineCert.LdstUViewN LDRSW (dsz 32, regsz 64, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)"
+  }
+ ],
+ "negatives": [
+  {
+   "id": "NSx",
+   "in": "val_sb64",
+   "replace": [
+    "0xffffffffffffffef#64",
+    "0x00000000000000ef#64"
+   ],
+   "expect": [
+    "val_sb64"
+   ],
+   "why": "LDRSB X of 0xef zero-extended: the sign extension must be computed"
+  },
+  {
+   "id": "NWd",
+   "in": "val_h",
+   "replace": [
+    "0x000000000000cdef#64",
+    "0x00000000000000ef#64"
+   ],
+   "expect": [
+    "val_h"
+   ],
+   "why": "LDRH read as a byte: the width must be dsz 16, not 8"
+  },
+  {
+   "id": "NBy",
+   "in": "w_loadBinds_of_view_n_b",
+   "replace": [
+    "(SynLdr1.dataV.setWidth",
+    "((SynLdr1.dataV + 1).setWidth"
+   ],
+   "expect": [
+    "w_loadBinds_of_view_n_b"
+   ],
+   "why": "LDRB with a byte the page does not hold: the EL0 read-view hypothesis must fail"
+  }
+ ]
 }

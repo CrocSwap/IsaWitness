@@ -218,7 +218,8 @@ def mutants(wg, src, work, build):
             continue
         spec = json.load(open(os.path.join(wg, "specs", f)))
         wspec = json.load(open(os.path.join(wg, "specs", f[:-5] + "W.json")))
-        for neg in spec.get("negatives", []):
+        kind = os.environ.get("MUTANTS_KIND", "")   # "w": only the W-spec negatives (R5)
+        for neg in spec.get("negatives", []) if kind != "w" else []:
             m = copy.deepcopy(spec)
             m.pop("negatives")
             m.update(neg["patch"])
@@ -236,7 +237,8 @@ def mutants(wg, src, work, build):
             else:
                 fam = ("store" if m["rw"] else "load") + ("B" if m["rn"] == 31 else "")
             for k in list(w):   # one family, at the mutant's arm (a W spec may carry more, rrT)
-                if isinstance(w[k], str) and w[k].startswith("@arm:"):
+                if isinstance(w[k], str) and w[k].startswith("@arm:") or \
+                        isinstance(w[k], list):   # instance lists (viewN): W negatives below
                     del w[k]
             w[fam] = emitd
             w.pop("coverage", None)
@@ -275,6 +277,33 @@ def mutants(wg, src, work, build):
                 ok = False
                 print("FAIL\tmutant\t%s\t%s: expected failure in %s, got %s" % (
                     spec["name"], neg["id"], neg["expect"], failed_at or "a clean build"))
+        # W-spec negatives (D2286 A2): mutate the GENERATED W module's text inside one named
+        # theorem and require the build to fail inside that theorem (instance lists, whose
+        # value facts and byte proofs no state patch isolates)
+        for neg in wspec.get("negatives", []) if kind != "s" else []:
+            mod = wspec["module"].split(".")[-1]
+            txt = open(os.path.join(src, "D2049", mod + ".lean")).read()
+            st = re.search(r"^(?:private )?theorem %s\b" % re.escape(neg["in"]), txt, re.M)
+            nx = re.search(r"^(?:/--|(?:private )?theorem |end |section )", txt[st.end():], re.M)
+            a, b = st.start(), st.end() + nx.start()
+            old, new = neg["replace"]
+            assert txt[a:b].count(old) == 1, ("W negative: not exactly once", neg["id"])
+            name = "Mu" + neg["id"]
+            d = os.path.join(work, "IsaWitness/Release/Export/D2049")
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, name + "W.lean"), "w").write(
+                txt[:a] + txt[a:b].replace(old, new) + txt[b:])
+            r = subprocess.run(build + ["Release/Export/D2049/" + name + "W"], cwd=work,
+                               capture_output=True, text=True)
+            errs = re.findall(r"IsaWitness/(\S+?)\.lean:(\d+):\d+: error", r.stdout + r.stderr)
+            at = owner(os.path.join(work, "IsaWitness", errs[0][0] + ".lean"),
+                       int(errs[0][1])) if errs else None
+            if at in neg["expect"]:
+                print("OK\tmutant\t%s\t%s fails at %s (%s)" % (mod, neg["id"], at, neg["why"]))
+            else:
+                ok = False
+                print("FAIL\tmutant\t%s\t%s: expected failure in %s, got %s" % (
+                    mod, neg["id"], neg["expect"], at or "a clean build"))
     print("SUMMARY\tmutants\tfailed=%d" % (0 if ok else 1))
     return ok
 
