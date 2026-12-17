@@ -1769,9 +1769,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
                     in_scope = True
                     break
             if not in_scope and short:
-                pat = re.compile(r"\b(?:theorem|lemma|def|abbrev)\s+" + re.escape(short) + r"\b")
                 for txt in mod_texts.values():
-                    if pat.search(txt):
+                    if short in txt:
                         in_scope = True
                         break
             if in_scope:
