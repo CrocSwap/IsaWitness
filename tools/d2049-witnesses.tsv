@@ -436,3 +436,4 @@ IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.ls64Dep	IsaWitness.Release.Expor
 IsaWitness.Release.Export.EntryReadsView.psr_dit_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
 IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
 IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
+IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.D2049.RetryNop.nextWordFacts_hretry_witness	joint	D2049: NOP at LtbCt0Witness.stK true with the first card word patched (surge)
