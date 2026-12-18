@@ -659,3 +659,8 @@ IsaWitness.Release.Export.T3NLaunch.Body.mem	IsaWitness.Release.Export.D2049.T3N
 IsaWitness.Release.Export.T3NLaunch.Body.branch	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
 IsaWitness.Release.Export.T3NLaunch.Body.ctrl	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
 IsaWitness.Release.Export.T3NLaunch.Body.inst	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
+IsaWitness.Std.MemModel.Bridge.FetchOnly.covered	IsaWitness.Release.Export.D2049.FetchOnlyW.w_covered	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.side	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.bytes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.realizes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_realizes	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.conforms	IsaWitness.Release.Export.D2049.FetchOnlyW.w_conforms	joint	D2470 N4 walk and instruction-fetch log
