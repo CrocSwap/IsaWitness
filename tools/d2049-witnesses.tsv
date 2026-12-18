@@ -601,3 +601,7 @@ IsaWitness.Release.Export.SvebM1b.pairLoad_cases	IsaWitness.Release.Export.D2049
 IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed	IsaWitness.Release.Export.D2049.IrqwV2dKit.w_pairAligned_of_backed	joint	C17 irqwitness D2376 V2d (aligned pair scope at LtbCt0Witness.stK true: dataBacked, machineScope_of_ready via fetchReady_stK; va 0)
 IsaWitness.Release.Export.T3NLaunch.layout	IsaWitness.Release.Export.D2049.T3NLaunchW.w_layout	joint	surge T3N launch (D2469 T3)
 IsaWitness.Release.Export.T3NLaunch.backed	IsaWitness.Release.Export.D2049.T3NLaunchW.w_backed	joint	surge T3N launch (D2469 T3)
+IsaWitness.Release.Export.T3NLaunch.cfgAt_low	IsaWitness.Release.Export.D2049.T3NLaunchW.w_cfgAt_low	joint	surge T3N launch start (D2470 T3)
+IsaWitness.Release.Export.T3NLaunch.readByte	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readByte	joint	surge T3N launch start (D2470 T3)
+IsaWitness.Release.Export.T3NLaunch.normalLeaf	IsaWitness.Release.Export.D2049.T3NLaunchW.w_normalLeaf	joint	surge T3N launch start (D2470 T3)
+IsaWitness.Release.Export.T3NLaunch.readsBacked	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readsBacked	joint	surge T3N launch start (D2470 T3)

@@ -1,15 +1,20 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.T3NLaunchMem
+public import IsaWitness.Release.Export.T3NLaunchStart
 /-!
 # IsaWitness.Release.Export.D2049.T3NLaunchW
 
-D2049 joint witnesses for `T3NLaunchMem`. `layout`: VA 0 has a configuration at `launch`
-(`total`). `backed`: PA 0 is in the table pages.
+D2049 joint witnesses for `T3NLaunchMem` and `T3NLaunchStart`. `layout`: VA 0 has a
+configuration at `launch`
+(`total`). `backed`: PA 0 is in the table pages. The page-range facts: offset `0xc0` (the
+entry).
 -/
 @[expose] public section
 namespace IsaWitness.Release.Export.D2049.T3NLaunchW
-open IsaWitness.Release.Export.T3NLaunch IsaWitness.Std.Translate
+open IsaWitness.Release.Export.T3NLaunch
+open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
+open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
+open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
 set_option autoImplicit false
 
 theorem w_layout : ∃ (va : BitVec 64) (c : Cfg), cfgAt launch va = some c := by
@@ -18,5 +23,32 @@ theorem w_layout : ∃ (va : BitVec 64) (c : Cfg), cfgAt launch va = some c := b
 
 theorem w_backed : ∃ (x : Nat), x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000) :=
   ⟨0, .inl (by decide)⟩
+
+theorem w_cfgAt_low : ∃ (i : Nat), i < 0x100 := ⟨0xc0, by decide⟩
+
+theorem w_readByte : ∃ (i : Nat), i < 0x100 := ⟨0xc0, by decide⟩
+
+theorem w_normalLeaf : ∃ (i : Nat), i < 0x100 := ⟨0xc0, by decide⟩
+
+private def hasRead (c : Cfg) : Bool :=
+  !(translate c byte ⟨false, true, false, true⟩ 0#64).reads.isEmpty
+
+private theorem hasRead0 : (cfgAt launch 0#64).any hasRead = true := by decide +kernel
+
+/-- VA 0's read walk reads a descriptor (the L0 slot 0). -/
+theorem w_readsBacked :
+    ∃ (va : BitVec 64) (c : Cfg), cfgAt launch va = some c ∧ ∃ (acc : Access) (a : Nat),
+      a ∈ (translate c (memOf launch) acc va).reads ∧ ∃ (i : Nat), i < 8 := by
+  cases hc : cfgAt launch 0#64 with
+  | none => have h := hasRead0; rw [hc] at h; cases h
+  | some c =>
+    have h := hasRead0
+    rw [hc] at h
+    simp only [Option.any_some, hasRead, Bool.not_eq_true'] at h
+    have hne : (translate c byte ⟨false, true, false, true⟩ 0#64).reads ≠ [] := by
+      intro e; rw [e] at h; simp at h
+    obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil _ hne
+    refine ⟨0#64, c, hc, ⟨false, true, false, true⟩, a, ?_, 0, by decide⟩
+    rw [mem]; exact ha
 
 end IsaWitness.Release.Export.D2049.T3NLaunchW
