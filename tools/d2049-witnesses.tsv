@@ -718,3 +718,4 @@ IsaWitness.Release.Export.CTDit.ldp_inv	IsaWitness.Release.Export.D2049.CTDit.ld
 IsaWitness.Release.TwoRun.Dit.ct0_writes	IsaWitness.Release.Export.D2049.CTDit.ct0Joint	joint	D2507 nonempty writes
 IsaWitness.Release.TwoRun.Dit.wrapper_writes	IsaWitness.Release.Export.D2049.CTDit.wrapperJoint	joint	D2507 nonempty writes
 IsaWitness.Release.TwoRun.Dit.xFp_safe	IsaWitness.Release.Export.D2049.CTDit.xJoint	joint	D2507 nonempty writes
+IsaWitness.Release.TwoRun.Dit.Shim.pair_offset	IsaWitness.Release.Export.D2049.CTEnvelope.lastSlot	joint	D2502 STP -512
