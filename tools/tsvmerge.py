@@ -8,8 +8,8 @@ their whole text. A 3-way merge per key: a row added, changed or removed on one 
 theirs has go after their predecessor in theirs and after the rows ours appended there, so two appends merge
 as ours' rows then theirs'); a
 row both sides made identical is kept once; a key both sides added or changed DIFFERENTLY is a CONFLICT (exit 1,
-git-style markers around those rows only). A side that already holds a duplicate key, a repeated comment line or a malformed row makes the
-driver refuse: it writes git's own 3-way text merge (git merge-file, with conflict markers) into the file and exits 1,
+git-style markers around those rows only). A side that already holds a duplicate key, a repeated comment line or a
+malformed row makes the driver refuse: it writes git's own 3-way text merge (git merge-file, with conflict markers) into the file and exits 1,
 since git itself does not text-merge after a failing driver (it would leave ours, without markers).
 
 Install once per repository (shared by its worktrees; land.sh's scratch merge reads it). Unset, git falls back to its
@@ -79,8 +79,15 @@ if __name__ == "__main__":
         # so write git's own 3-way text merge (with conflict markers) into OURS ourselves, then report the conflict.
         r = subprocess.run(["git", "merge-file", "-L", "ours", "-L", "base", "-L", "theirs",
                             sys.argv[2], sys.argv[1], sys.argv[3]])
-        print("tsvmerge: refused (%s); wrote git's text merge%s into the file" %
-              (e, " with conflict markers" if r.returncode else ""), file=sys.stderr)
+        # reviewer-2 LOW-2: merge-file exits with its conflict count (<= 127), or negative (255) on its own error, which
+        # leaves OURS unchanged
+        if r.returncode < 0 or r.returncode > 127:
+            print("tsvmerge: refused (%s); git merge-file failed (rc %d): OURS left unchanged, "
+                  "resolve by hand" % (e, r.returncode),
+                  file=sys.stderr)
+        else:
+            print("tsvmerge: refused (%s); wrote git's text merge%s into the file" %
+                  (e, " with conflict markers" if r.returncode else ""), file=sys.stderr)
         sys.exit(1)
     out, bad = merge(*sides)
     with open(sys.argv[2], "w", encoding="utf-8") as f:
