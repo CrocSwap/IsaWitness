@@ -388,7 +388,7 @@ b = st.index("\n\n", a)
 SATTR = st[a + len("section ClosedW\n"):b]
 STP_SITE = r'''open IsaWitness.Std.Translate IsaWitness.Std.UserView in
 /-- **The pair-store site at `@S@.stS`**, for any `S3HypFullG` there (the 16 bytes at VA
-`0x140` EL0-writable, `store_writeReady`). -/
+`@WVA@` EL0-writable, `store_writeReady`). -/
 private theorem siteP {canon inv : InventoryWitnesses} {c : Translate.Cfg}
     {acc : AccessDescriptor} (H : S3HypFullG canon inv @S@.stS c acc) :
     LineCert.@SITE@ pW @A@.fieldsP @S@.stS := by
@@ -411,7 +411,7 @@ private theorem siteP {canon inv : InventoryWitnesses} {c : Translate.Cfg}
   intro st D hr hm
   obtain ⟨-, -, hg⟩ := SvebM1b.site_view cclF s4F H reach @S@.readDescDisjoint hr hm
   have hva : KitLdpPost.baseVal @A@.fieldsP.Rn st.regs + @FORMNS@.offset @A@.fieldsP =
-      0x140#64 := by
+      @WVA@#64 := by
     rw [KitLdpPost.baseVal_congr _ hg (by rw [hr]; exact hsp0)]
     decide +kernel
   have hd : IsaWitness.Forms.Impl.LdstKit.pbytes2 64 = 16 := rfl

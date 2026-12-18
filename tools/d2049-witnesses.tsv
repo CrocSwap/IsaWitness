@@ -576,3 +576,6 @@ IsaWitness.Release.Export.LtbSealWitnessCT0.fetchPA_stS	IsaWitness.Release.Expor
 IsaWitness.Release.Export.LtbSealWitnessCT0.readPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.readPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): VA 8
 IsaWitness.Release.Export.LtbSealWitnessCT0.tablesPublic_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.tablesPublic_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): pubMem True
 IsaWitness.Release.Export.CT0FetchScope.inScope_fetchInstrRegs	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.inScope_fetchInstrRegs_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): stS fetch at PC (cfg0), SveV1 step supplier
+IsaWitness.Release.Export.KitL1.addrRel_hWf_keep	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_addrRel_hWf_keep	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
+IsaWitness.Release.Export.KitL1.pageOf_add	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_pageOf_add	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
+IsaWitness.Release.Export.KitL1.adrpU_page	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_adrpU_page	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)

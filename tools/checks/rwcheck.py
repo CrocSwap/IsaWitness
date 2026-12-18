@@ -2070,7 +2070,22 @@ def d2049_witgen_gates(worktree, v, facts):
             v["C17 d2049-witgen-purpose"].append(
                 f"gate.py purpose exited rc {r_purp.returncode}: {(r_purp.stderr or r_purp.stdout).strip()[:200]}")
         parts.append(purp_summ[0] if purp_summ else f"purpose rc={r_purp.returncode}")
-    facts["D2049 witgen lint+purpose (D2389)"] = f"{' | '.join(parts)}, {time.monotonic() - t0:.2f} s"
+    # reviewer-2 A6 condition: generated witgen modules (e.g. HeapW's private copies extracted from
+    # LineCertS3) must match a fresh regeneration, so a source change cannot leave stale copies.
+    regen = wt / "tools" / "witgen" / "regen.sh"
+    if regen.exists():
+        r_rg = subprocess.run(["bash", str(regen), "--check"], cwd=worktree, capture_output=True,
+                              text=True, timeout=120)
+        for ln in r_rg.stdout.splitlines():
+            if ln.startswith("STALE"):
+                v["C17 d2049-witgen-regen"].append(ln)
+        if r_rg.returncode != 0 and not v["C17 d2049-witgen-regen"]:
+            v["C17 d2049-witgen-regen"].append(
+                f"regen.sh --check exited rc {r_rg.returncode}: "
+                f"{(r_rg.stderr or r_rg.stdout).strip()[:200]}")
+        parts.append(f"regen rc={r_rg.returncode}")
+    facts["D2049 witgen lint+purpose+regen (D2389)"] = (
+        f"{' | '.join(parts)}, {time.monotonic() - t0:.2f} s")
 
 
 # D814 / D951 / D979 (Doug, rule 4 yes): C5 calibrated to measured wall under R3.29 (D977) row rules. Source:

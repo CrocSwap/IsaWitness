@@ -39,7 +39,7 @@ private theorem hnuW {c : Translate.Cfg} {acc : AccessDescriptor}
     (List.all_eq_true.mp (hnuW_F ⟨(c, acc), ⟨hc, ha⟩⟩) alt h)
 
 private theorem writableW : ∀ i < 8,
-    (el0Write? SynStrSp.stS (0x160#64 + BitVec.ofNat 64 i)).isSome :=
+    (el0Write? SynStrSp.stS (0xffffe4337160#64 + BitVec.ofNat 64 i)).isSome :=
   fun i _h => writableW_F ⟨i, _h⟩
 
 end IsaWitness.Release.Export.SynStrSpArm
@@ -108,7 +108,7 @@ private theorem siteW {canon inv : InventoryWitnesses} {c : Translate.Cfg}
   have hIn : IsaWitness.Std.Translate.InScope SynStrSp.stS SynStrSp.stS.regs._PC acc c := by
     cases H.tr <;> assumption
   have hnu := SynStrSpArm.hnuW hIn.cfg H.hacc
-  have hbase : KitStore.storeVAB 31#5 0x60#64 st.regs = 0x160#64 := by
+  have hbase : KitStore.storeVAB 31#5 0x60#64 st.regs = 0xffffe4337160#64 := by
     unfold KitStore.storeVAB KitLdpPost.baseVal
     simp only [show (31#5 : BitVec 5).toNat = 31 from rfl, ↓reduceIte]
     rw [hr, show (Register.SEE.set seeW s0.regs).SP_EL0 = s0.regs.SP_EL0 from rfl, hsp]
@@ -181,7 +181,7 @@ private theorem armW {real : Type} [SailReal real] [SailReal.Laws real] :
 private theorem quietW : QuietPend SynStrSp.stS.regs := by
   unfold QuietPend; decide +kernel
 
-private theorem houtW : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
+private theorem houtW : ¬ SvebM1b.InLine 0xffffe3bca048#64 1 0#64 := by
   rintro ⟨k, hk, h⟩
   obtain rfl : k = 0 := by omega
   revert h; decide
@@ -189,9 +189,10 @@ private theorem houtW : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
 /-- **A user cycle at `SynStrSp.stS`** (progress at the one-word line). -/
 private theorem cycW {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynStrSp.stS t :=
-  LineCert.progress I0 hI0 _ (fun _ => strW) 1 siteEW regsEW 0x48#64 0#64
+  LineCert.progress I0 hI0 _ (fun _ => strW) 1 siteEW regsEW 0xffffe3bca048#64 0#64
     (fun _ => True) /- frame -/ houtW
-    armW (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0x48#64 SynStrSp.stS
+    armW (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0xffffe3bca048#64
+        SynStrSp.stS
     ⟨0, by decide, by decide⟩ SynStrSp.pc (Or.inl ⟨0, by decide, by decide, rfl, readyW⟩) quietW
 
 /-- **D2189 joint witness of `LineCert.armStoreUB`**: `str x7, [sp, #0x60]` at `SynStrSp.stS`. -/

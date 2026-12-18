@@ -130,3 +130,5 @@ tools/retired-names.txt	launch-1,boss	Retired non-citable names deny list (boss 
 IsaWitness/Release/Export/Sveb*	launch-1,sve-byte,sve-b	sve-b succeeds sve-byte (2026-12-17)
 tools/witgen/	launch-1,pipeline,sve-b	witgen co-ownership for pipeline and sve-b
 IsaWitness/Release/Export/D2049/Syn*	launch-1,pipeline	witgen synthesized D2049 witnesses
+IsaWitness/Release/Export/Syn*	launch-1,pipeline	witgen synthesized states (A7: gen_state/gen_vstate/gen_arm)
+IsaWitness/Release/Export/D2049/PairW.lean	launch-1,pipeline	witgen pairW (A1b: mk_pair2_tpl.py)

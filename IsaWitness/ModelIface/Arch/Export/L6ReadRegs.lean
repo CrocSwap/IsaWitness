@@ -90,7 +90,7 @@ omit hMF hPR hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateI
     hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
     hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
     hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord in
-private theorem regsReadPair_model (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair : Bool)
+theorem regsReadPair_model (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair : Bool)
     (hn : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) :
     Mem_read__1 va n acc pair = Mem_read__2 va n acc pair false := by
   have allowed : (n == 1 || n == 2 || n == 4 || n == 8 || n == 16) = true := by

@@ -18,6 +18,10 @@ def once(t, a, b):
     return t.replace(a, b)
 
 def render(src, spec):
+    if spec.get("va"):   # D2286 A7: real VAs on W2b's tree tables
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import gen_vstate
+        return gen_vstate.render(src, spec)
     fam = "IscVarW" if spec.get("page_rw", spec["rw"]) else "IscVarL"
     name = spec["name"]
     main = open(os.path.join(src, fam + ".lean")).read()

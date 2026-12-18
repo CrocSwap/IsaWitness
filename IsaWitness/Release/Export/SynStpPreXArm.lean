@@ -22,17 +22,20 @@ set_option autoImplicit false
 namespace IsaWitness.Release.Export.SynStpPreX
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
 open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
-open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Arch.L3A.Tree IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.Release.Export.Waypoint
 open Sail ArmFull ArmFull.Functions
+open IsaWitness.Std.Cycle.Proof
 
-private theorem readByte (i : Nat) (hi : i < 0x180) :
-    el0ReadByte? stS (BitVec.ofNat 64 i) = some (pageByte i) ∧
-      (el0FetchPA? stS (BitVec.ofNat 64 i)).isSome :=
-  readByte_F ⟨i, hi⟩
+private theorem readByte (a : Nat)
+    (hi : (0xffffe3bca048 ≤ a ∧ a < 0xffffe3bca050) ∨ (0xffffe4337138 ≤ a ∧ a < 0xffffe4337158)) :
+    el0ReadByte? stS (BitVec.ofNat 64 a) = some (pageByte a) ∧
+      (el0FetchPA? stS (BitVec.ofNat 64 a)).isSome :=
+  readByte_F ⟨a, hi⟩
 
-private theorem cfgAt_low (i : Nat) (hi : i < 0x180) : cfgAt stS (BitVec.ofNat 64 i) = cfgAt stS
-    0#64 :=
-  cfgAt_low_F ⟨i, hi⟩
+private theorem cfgAt_low (a : Nat) (hi : a < 0x80000000000000) :
+    cfgAt stS (BitVec.ofNat 64 a) = cfgAt stS 0#64 :=
+  cfgAt_low_F ⟨a, hi⟩
 
 end IsaWitness.Release.Export.SynStpPreX
 
@@ -68,15 +71,16 @@ private theorem reachSp {canon inv : InventoryWitnesses} {s sF s0 : State} {c : 
 theorem hwWd : codeWord 0x28#8 0x24#8 0x84#8 0xa9#8 = 0xa9842428#32 := by decide
 
 theorem codeWd : CodeAtPC SynStpPreX.stS SynStpPreX.stS.regs._PC 0x28#8 0x24#8 0x84#8 0xa9#8 := by
-  have b0 := SynStpPreX.readByte 0x48 (by omega)
-  have b1 := SynStpPreX.readByte 0x49 (by omega)
-  have b2 := SynStpPreX.readByte 0x4a (by omega)
-  have b3 := SynStpPreX.readByte 0x4b (by omega)
+  have b0 := SynStpPreX.readByte 0xffffe3bca048 (by omega)
+  have b1 := SynStpPreX.readByte 0xffffe3bca049 (by omega)
+  have b2 := SynStpPreX.readByte 0xffffe3bca04a (by omega)
+  have b3 := SynStpPreX.readByte 0xffffe3bca04b (by omega)
   unfold CodeAtPC
-  rw [SynStpPreX.pc, show (0x48#64 + 1 : BitVec 64) = BitVec.ofNat 64 0x49 from rfl,
-    show (0x48#64 + 2 : BitVec 64) = BitVec.ofNat 64 0x4a from rfl,
-    show (0x48#64 + 3 : BitVec 64) = BitVec.ofNat 64 0x4b from rfl,
-    show (0x48#64 : BitVec 64) = BitVec.ofNat 64 0x48 from rfl]
+  rw [SynStpPreX.pc,
+    show (0xffffe3bca048#64 + 1 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca049 from rfl,
+    show (0xffffe3bca048#64 + 2 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca04a from rfl,
+    show (0xffffe3bca048#64 + 3 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca04b from rfl,
+    show (0xffffe3bca048#64 : BitVec 64) = BitVec.ofNat 64 0xffffe3bca048 from rfl]
   exact ⟨by rw [b0.1]; decide +kernel, by rw [b1.1]; decide +kernel, by rw [b2.1]; decide +kernel,
     by rw [b3.1]; decide +kernel, b0.2, b1.2, b2.2, b3.2⟩
 
@@ -123,10 +127,12 @@ theorem startWd (real : Type) [SailReal real] [SailReal.Laws real] :
 /-- The fetch check: every alternative of the fetch translation at the PC has no update. -/
 def fchkWd : Option Translate.Cfg → Option AccessDescriptor → Bool
   | some cc, some aa =>
-    (translate cc SynStpPreX.byteC (accessOf aa true) 0x48#64).alts.all (fun a => a.update.isNone)
+    (translate cc SynStpPreX.b (accessOf aa true) 0xffffe3bca048#64).alts.all (fun a =>
+a.update.isNone)
   | _, _ => false
 
-theorem fchkWd_ok : fchkWd (cfgAt SynStpPreX.stS 0x48#64) (ifetchAcc SynStpPreX.stS) = true := by
+theorem fchkWd_ok : fchkWd (cfgAt SynStpPreX.stS 0xffffe3bca048#64) (ifetchAcc SynStpPreX.stS) =
+    true := by
   decide +kernel
 
 /-- **`hnu` at `SynStpPreX.stS`**: the fetch walk makes no hardware update. -/
@@ -143,27 +149,28 @@ private theorem hnuWd {c : Translate.Cfg} {acc : AccessDescriptor}
   simp only [fchkWd, List.all_eq_true] at h
   exact Option.isNone_iff_eq_none.mp (h alt halt)
 
-/-- The write check: the 8 bytes at VA `0x140` translate for an EL0 aligned write. -/
+/-- The write check: the 8 bytes at VA `0xffffe4337140` translate for an EL0 aligned write. -/
 def wchkWd : Option Translate.Cfg → Bool
   | some cc => (List.range 16).all fun i =>
-      (okResult (translate cc SynStpPreX.byteC ⟨false, false, true, true⟩
-        (BitVec.ofNat 64 (0x140 + i)))).isSome
+      (okResult (translate cc SynStpPreX.b ⟨false, false, true, true⟩
+        (BitVec.ofNat 64 (0xffffe4337140 + i)))).isSome
   | none => false
 
 theorem wchkWd_ok : wchkWd (cfgAt SynStpPreX.stS 0#64) = true := by decide +kernel
 
-theorem va140Wd (i : Nat) : 0x140#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0x140 + i) := by
+theorem va140Wd (i : Nat) : 0xffffe4337140#64 + BitVec.ofNat 64 i = BitVec.ofNat 64
+    (0xffffe4337140 + i) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
 /-- **The store target is EL0-writable** at `SynStpPreX.stS`. -/
 private theorem writableWd :
-    ∀ i < 16, (el0Write? SynStpPreX.stS (0x140#64 + BitVec.ofNat 64 i)).isSome := by
+    ∀ i < 16, (el0Write? SynStpPreX.stS (0xffffe4337140#64 + BitVec.ofNat 64 i)).isSome := by
   intro i hi
   rw [va140Wd]
   unfold el0Write?
-  rw [SynStpPreX.cfgAt_low (0x140 + i) (by omega), SynStpPreX.mem]
+  rw [SynStpPreX.cfgAt_low (0xffffe4337140 + i) (by omega), SynStpPreX.mem]
   have h := wchkWd_ok
   cases hc : cfgAt SynStpPreX.stS 0#64 with
   | none => rw [hc] at h; cases h
@@ -203,7 +210,7 @@ theorem hnuWd_F_nonempty : Nonempty
 /-- Closed form of `writableWd` (C17, hypothesis-free); its precondition is inhabited:
 `writableWd_F_nonempty`. -/
 theorem writableWd_F (p : {q : Nat // q < 16}) :
-    (el0Write? SynStpPreX.stS (0x140#64 + BitVec.ofNat 64 p.1)).isSome :=
+    (el0Write? SynStpPreX.stS (0xffffe4337140#64 + BitVec.ofNat 64 p.1)).isSome :=
   @writableWd p.1 p.2
 
 theorem writableWd_F_nonempty : Nonempty {q : Nat // q < 16} :=
