@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Export.L6PairFault
 public import IsaWitness.ModelIface.Arch.Export.L6ReadRegs
 public import IsaWitness.Release.Export.LtbCt0LdpScope
 public import IsaWitness.Release.Export.L6ReadAlignProjection
+public import IsaWitness.Release.L6.L5A.ReadTerminal
 public import IsaWitness.Release.Export.SvebLdp
 public import IsaWitness.Release.Export.SvebSiteMem
 public import IsaWitness.Release.Export.SvebSiteFrame
@@ -18,6 +19,10 @@ public import IsaWitness.Cycle.Export.S3CallSub
 public import IsaWitness.Cycle.Export.L6L5DReadPairErrorCalls
 public import IsaWitness.Release.Export.L6SveStoreTaken
 public import IsaWitness.ModelIface.Step.Export.CallNoSee
+public import IsaWitness.Release.Export.CardFetchAbortExit
+public import IsaWitness.Release.Export.L6L5CProjections
+public import IsaWitness.Release.Export.L6FetchFaultAt
+public import IsaWitness.ModelIface.Arch.Export.SveV1.EntryBranch
 import IsaWitness.ModelIface.Arch.Export.ArchFacts
 import IsaWitness.ModelIface.Arch.Export.C3
 
@@ -179,7 +184,7 @@ to `el0ReadByte?` at its start state: the first half's translation was ok at `s`
 half's, made after the first half's access-flag update, was ok at `s` too (`translate_corr`). -/
 private theorem cross_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c₁ c₂ : Cfg}
+    {T : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c₁ c₂ : Cfg}
     (scope : InScope s va acc c₁) (data : DataLoadAcc acc) (memory : MemPremises s)
     (backed : DataMemoryBacked s)
     (aligned : isAligned va 8 = true) (mid : va.toNat % 16 = 8)
@@ -188,9 +193,12 @@ private theorem cross_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.F
     (scope₂ : ∀ alt₁ ∈ (translate c₁ (memOf s) (accessOf acc true) va).alts,
       InScope { s with mem := applyUpdate c₁.ee s.mem alt₁.update }
         (BitVec.addInt va (readHalf 16)) acc c₂)
-    (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith (fun _ => True) t acc)
-    {v : BitVec (16 * 8)} (hr : Mem_read__2 va 16 acc true false s = .ok v t) :
-    ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome := by
+    (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith T t acc) :
+    (∀ (v : BitVec (16 * 8)) (t : State), Mem_read__2 va 16 acc true false s = .ok v t →
+      ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome) ∧
+    (∀ (e : Sail.Error ArmFull.exception) (t : State),
+      Mem_read__2 va 16 acc true false s = .error e t →
+      e = .User (.Error_ExceptionTaken ()) ∧ T t) := by
   have crosses : ¬ inQuantity16 va 16 := fun h => by
     have := _root_.IsaWitness.Std.Mem.Store.inQuantity16_toNat h (by decide) (by decide)
     omega
@@ -240,7 +248,7 @@ private theorem cross_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.F
       va + BitVec.ofNat 64 (8 + j) := by
     intro j
     rw [_root_.IsaWitness.Std.Mem.Store.addInt_natCast, h8, BitVec.add_assoc, ← BitVec.ofNat_add]
-  have raw := read2_alignedPairCross_with_terminal_R (terminal := fun _ => True)
+  have raw := read2_alignedPairCross_with_terminal_R (terminal := T)
     (∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome) scope data memory (Or.inr rfl)
     aligned crosses gpr little
     (fun t => ∃ low, ReadPost s (translate c₁ (memOf s) (accessOf acc true) va) c₁.ee
@@ -332,10 +340,53 @@ private theorem cross_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.F
         have := (lane_backed backed cfg₂ ok₂ (i - 8) (by omega)).1
         rwa [lanes₂, show 8 + (i - 8) = i by omega] at this
     · exact Or.inr fault
-  rcases raw with ⟨_, _, _, _, hR⟩ | ⟨fin, fault, -⟩
-  · exact hR
-  · rw [hr] at fault
-    cases fault
+  refine ⟨fun v t hr => ?_, fun e t hr => ?_⟩
+  · rcases raw with ⟨_, _, _, _, hR⟩ | ⟨fin, fault, -⟩
+    · exact hR
+    · rw [hr] at fault
+      cases fault
+  · rcases raw with ⟨_, _, hok, -⟩ | ⟨fin, fault, hT⟩
+    · rw [hr] at hok; cases hok
+    · rw [hr] at fault; cases fault; exact ⟨rfl, hT⟩
+
+/-- **In-quantity pair read error ⇒ taken, with the terminal (V2g).** An aligned 16-byte EL0 GPR
+pair read inside one 16-byte quantity that errors raised `ExceptionTaken`, and its final state
+satisfies the data-abort terminal `T` (`memRead2_pair_quantity_normal_or_fault_with_terminal`; the
+ok alternatives are backed RAM by `DataMemoryBacked`). -/
+private theorem quantity_taken [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    {T : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+    (scope : InScope s va acc c) (data : DataLoadAcc acc) (memory : MemPremises s)
+    (backed : DataMemoryBacked s) (gpr : acc.acctype = .AccessType_GPR)
+    (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (little : runVal (BigEndian acc.acctype) s = some false)
+    (view : accessOf acc true = el0Acc) (aligned : isAligned va 8 = true)
+    (inq : inQuantity16 va 16) (entry : DataAbortEntryWith T s acc)
+    {e : Sail.Error ArmFull.exception} {t : State}
+    (hr : Mem_read__2 va 16 acc true false s = .error e t) :
+    e = .User (.Error_ExceptionTaken ()) ∧ T t := by
+  have noFetch : (accessOf acc true).fetch = false := by rw [view]
+  have q0 := _root_.IsaWitness.Std.Mem.Store.inQuantity16_toNat inq (by decide) (by decide)
+  have al8 : isAligned va (16 / 2) = true := aligned
+  have raw := memRead2_pair_quantity_normal_or_fault_with_terminal (terminal := T) scope data
+    gpr unordered memory (Or.inr rfl) inq little ?_ entry
+  · rcases raw with ⟨_, _, hok, -⟩ | ⟨fin, fault, hT⟩
+    · rw [hr] at hok; cases hok
+    · rw [hr] at fault; cases fault; exact ⟨rfl, hT⟩
+  · intro alt halt pa attrs ng gp hok
+    rw [al8] at halt
+    have ok := okResult_of_mem_ok noFetch halt hok
+    rw [view] at ok
+    refine ⟨fun i hi => (lane_backed backed scope.cfg ok i (by omega)).2.1.2, ?_, ?_⟩
+    · have := (lane_backed backed scope.cfg ok 15 (by omega)).2.2
+      omega
+    · intro i hi
+      have bk := (lane_backed backed scope.cfg ok i (by omega)).2.1
+      apply Option.isSome_iff_exists.mp
+      cases hu : alt.update with
+      | none => simpa only [applyUpdate] using bk.1
+      | some u =>
+        exact (IsaWitness.Release.TwoRun.PairReadScopeAF.isSome_applyUpdate_iff _ _ _ _).mpr
+          (Or.inl bk.1)
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 open IsaWitness.Release.TwoRun.PairReadScopeAF in
@@ -400,16 +451,19 @@ lanes' access-flag updates (`AFStep` from `s`), and its normal outcome was one a
 (`translate_corr`), so every byte read is in the EL0 view at `s`. -/
 private theorem byte_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c₀ : Cfg}
+    {T : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c₀ : Cfg}
     (scope : InScope s va acc c₀)
     (scopes : ∀ i < 16, ∃ c, InScope s (va + BitVec.ofNat 64 i) acc c)
     (data : DataLoadAcc acc) (memory : MemPremises s) (backed : DataMemoryBacked s)
     (notOrdered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (gpr : acc.acctype = .AccessType_GPR) (view : accessOf acc true = el0Acc)
     (misaligned : va.toNat % 8 ≠ 0)
-    (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith (fun _ => True) t acc)
-    {v : BitVec (16 * 8)} (hr : Mem_read__2 va 16 acc true false s = .ok v t) :
-    ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome := by
+    (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith T t acc) :
+    (∀ (v : BitVec (16 * 8)) (t : State), Mem_read__2 va 16 acc true false s = .ok v t →
+      ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome) ∧
+    (∀ (e : Sail.Error ArmFull.exception) (t : State),
+      Mem_read__2 va 16 acc true false s = .error e t →
+      e = .User (.Error_ExceptionTaken ()) ∧ T t) := by
   have hwA : ∀ al, (accessOf acc al).write = false := fun _ => by
     have : (accessOf acc true).write = false := by rw [view]
     exact this
@@ -437,7 +491,7 @@ private theorem byte_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
     omega
   have noHalves : (acc.acctype == .AccessType_ASIMD && 16 == 16 && IsAligned__1 va 8) = false := by
     rw [gpr]; rfl
-  have raw := memRead2_byteCross_of_guard_with_terminal (terminal := fun _ => True) scope data
+  have raw := memRead2_byteCross_of_guard_with_terminal (terminal := T) scope data
     memory
     (fun _ frame => IsaWitness.Std.Mem.Store.unalignedFaultsL_run scope data notOrdered memory
       frame.1)
@@ -484,7 +538,7 @@ private theorem byte_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
       IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts.inScope_transport scy
         regs (translate_reads_eq10 cy _ _ _ _ fun a ha => (hstY.2.1 a ha).1) hstY.2.2.1
     have runLane :=
-      memSingleRead_dataChunk_normal_or_fault_with_terminal (terminal := fun _ => True)
+      memSingleRead_dataChunk_normal_or_fault_with_terminal (terminal := T)
       here (Or.inl rfl) data al
       (_root_.IsaWitness.Std.Mem.Store.inQuantity16_of_aligned (Or.inl rfl)
         (by rw [isAligned, Nat.mod_one]; rfl))
@@ -534,10 +588,14 @@ private theorem byte_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
           have := (resS alt halt pa a g p hokS).1
           simpa using this
     · exact Or.inr fault
-  rcases raw with ⟨_, t', -, -, V⟩ | ⟨fin, fault, -⟩
-  · exact (V t' rfl rfl).2.2
-  · rw [hr] at fault
-    cases fault
+  refine ⟨fun v t hr => ?_, fun e t hr => ?_⟩
+  · rcases raw with ⟨_, t', -, -, V⟩ | ⟨fin, fault, -⟩
+    · exact (V t' rfl rfl).2.2
+    · rw [hr] at fault
+      cases fault
+  · rcases raw with ⟨_, _, hok, -⟩ | ⟨fin, fault, hT⟩
+    · rw [hr] at hok; cases hok
+    · rw [hr] at fault; cases fault; exact ⟨rfl, hT⟩
 
 /-- **An 8-aligned LDP pair read that returns ok read resident bytes.** The EL0 GPR load pair read
 (`Mem.accGPR0 .MemOp_LOAD … true D r`, 16 bytes, `va` 8-aligned) of any access-ready register file
@@ -548,7 +606,7 @@ private theorem pair_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
     [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
-    {s t : State} {va : BitVec 64} {D : AccessDescriptor} {r : Regs}
+    {T : State → Prop} {s : State} {va : BitVec 64} {D : AccessDescriptor} {r : Regs}
     (hP : IsaWitness.Release.TwoRun.PairAlignedInScopeAtP va 16 true s)
     (hr : IsaWitness.Release.TwoRun.AccRegsOk r)
     (ready : CycleExecReady s ∧ ExecFrame s.regs)
@@ -556,11 +614,13 @@ private theorem pair_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
     (memory : MemPremises s) (backed : DataMemoryBacked s)
     (little : runVal (BigEndian AccessType.AccessType_GPR) s = some false)
     (entry : ∀ t, t.regs = s.regs →
-      DataAbortEntryWith (fun _ => True) t (Mem.accGPR0 .MemOp_LOAD false false true D r))
-    {v : BitVec (16 * 8)}
-    (hrun : Mem_read__2 va 16 (Mem.accGPR0 .MemOp_LOAD false false true D r) true false s =
-      .ok v t) :
-    ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome := by
+      DataAbortEntryWith T t (Mem.accGPR0 .MemOp_LOAD false false true D r)) :
+    (∀ (v : BitVec (16 * 8)) (t : State),
+      Mem_read__2 va 16 (Mem.accGPR0 .MemOp_LOAD false false true D r) true false s = .ok v t →
+      ∀ i < 16, (el0ReadByte? s (va + BitVec.ofNat 64 i)).isSome) ∧
+    (∀ (e : Sail.Error ArmFull.exception) (t : State),
+      Mem_read__2 va 16 (Mem.accGPR0 .MemOp_LOAD false false true D r) true false s = .error e t →
+      e = .User (.Error_ExceptionTaken ()) ∧ T t) := by
   obtain ⟨hal, hall⟩ := hP
   obtain ⟨hA, hB⟩ := hall D r hr
   have data : DataLoadAcc (Mem.accGPR0 .MemOp_LOAD false false true D r) :=
@@ -571,11 +631,13 @@ private theorem pair_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
   by_cases hq : inQuantity16 va 16
   · obtain ⟨c, sc, -⟩ := hA hq
     have inq := _root_.IsaWitness.Std.Mem.Store.inQuantity16_toNat hq (by decide) (by decide)
-    exact read_resident ready sc (host c sc.cfg) data memory backed rfl
+    refine ⟨fun v t hrun => read_resident ready sc (host c sc.cfg) data memory backed rfl
       (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) inq true
       (_root_.IsaWitness.Std.Mem.Store.readAlignment (pair := true) (aligned := true)
         (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
-        (fun _ => Or.inr rfl) (by simpa using hal)) view hrun
+        (fun _ => Or.inr rfl) (by simpa using hal)) view hrun,
+      fun e t herr => quantity_taken sc data memory backed rfl rfl little view
+        (by simpa using hal) hq (entry s rfl) herr⟩
   · obtain ⟨c₁, c₂, sc₁, -, hsec⟩ := hB hq
     have mid : va.toNat % 16 = 8 := by
       have : ¬ va.toNat % 16 + 16 ≤ 16 := fun h =>
@@ -584,7 +646,7 @@ private theorem pair_resident [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Fa
     have half : ((readHalf 16 : Nat) : Int) = ((16 / 2 : Nat) : Int) := by
       rw [_root_.IsaWitness.Std.Mem.Store.readHalf_eq]
     exact cross_resident sc₁ data memory backed (by simpa using hal) mid rfl little view
-      (fun alt h => by rw [half]; exact (hsec alt h).1) entry hrun
+      (fun alt h => by rw [half]; exact (hsec alt h).1) entry
 
 /-- **The data-abort entry premise from register facts alone** (reviewer-2 item 1): at any state
 `z` with the registers of an exec-ready `u`, a translation-fault `AArch64_Abort` of a data access
@@ -654,6 +716,38 @@ private theorem pairLoad_call_ok (Rn Rt Rt2 : BitVec 5) (off : BitVec 64) (hRn :
   · rw [run_call_error _ _ s5 e t1 hc] at hok
     cases hok
 
+/-- **The `ldp` case program runs its pair-load program** at the SEE-set state (`tc` holds:
+`Rn ≠ 31`; the BTI test passes). -/
+private theorem ldp_case_prog (real : Type) [SailReal real]
+    (x : Forms.LoadStore.LdpOffset.Fields)
+    (hRn : x.Rn.toNat ≠ 31) (p : Prog) (hp : ∃ b : Bool, p =
+        IsaWitness.Forms.Impl.BtiStep.decodePrefix
+        Forms.LoadStore.LdpOffset.form.seeIndex [] (IsaWitness.Forms.Impl.EodCases.eodW b (ldpProg
+            x)))
+    (s : State)
+    (hbti : btiFault { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex
+      s.regs) } = false) :
+    p.run s = (IsaWitness.Forms.Impl.LdstKit.pairLoadProg 64 false x.Rn x.Rt x.Rt2
+      (Forms.LoadStore.LdpOffset.offset x) false false false false true).run
+      { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) } := by
+  obtain ⟨b, rfl⟩ := hp
+  let s' : State := { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex
+    s.regs) }
+  have hrun : (IsaWitness.Forms.Impl.BtiStep.decodePrefix Forms.LoadStore.LdpOffset.form.seeIndex []
+      (IsaWitness.Forms.Impl.EodCases.eodW b (ldpProg x))).run s = (ldpProg x).run s' := by
+    unfold IsaWitness.Forms.Impl.BtiStep.decodePrefix IsaWitness.Forms.Impl.EodCases.eodW
+    rw [run_setRegs]
+    cases b
+    · rfl
+    · show (Prog.test btiFault _ _).run s' = _
+      rw [run_test, hbti]
+      rfl
+  have htc : Forms.LoadStore.LdpOffset.tc x = true := by
+    simp [Forms.LoadStore.LdpOffset.tc, hRn]
+  rw [hrun]
+  unfold ldpProg
+  rw [htc]
+
 /-- **`ldp` case program ok ⇒ its pair read ok** (inverse of `ldp_case_run`). -/
 private theorem ldp_case_call_ok (real : Type) [SailReal real]
     (x : Forms.LoadStore.LdpOffset.Fields)
@@ -676,31 +770,61 @@ private theorem ldp_case_call_ok (real : Type) [SailReal real]
         (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
           (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs)) true)).run st =
         .ok v t1 := by
-  obtain ⟨b, rfl⟩ := hp
-  let s' : State := { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex
-    s.regs) }
-  have hrun : (IsaWitness.Forms.Impl.BtiStep.decodePrefix Forms.LoadStore.LdpOffset.form.seeIndex []
-      (IsaWitness.Forms.Impl.EodCases.eodW b (ldpProg x))).run s = (ldpProg x).run s' := by
-    unfold IsaWitness.Forms.Impl.BtiStep.decodePrefix IsaWitness.Forms.Impl.EodCases.eodW
-    rw [run_setRegs]
-    cases b
-    · rfl
-    · show (Prog.test btiFault _ _).run s' = _
-      rw [run_test, hbti]
-      rfl
-  have htc : Forms.LoadStore.LdpOffset.tc x = true := by
-    simp [Forms.LoadStore.LdpOffset.tc, hRn]
-  rw [hrun] at hok
-  unfold ldpProg at hok
-  rw [htc] at hok
-  have hseeRd : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s'.regs =
-      IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s.regs := by
-    rfl
+  rw [ldp_case_prog real x hRn p hp s hbti] at hok
+  have hseeRd : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn
+      (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) =
+      IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s.regs := rfl
   obtain ⟨st, D, v, t1, est, mst, hc⟩ := pairLoad_call_ok x.Rn x.Rt x.Rt2
-    (Forms.LoadStore.LdpOffset.offset x) hRn s' hlse hpure hok
+    (Forms.LoadStore.LdpOffset.offset x) hRn
+    { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) } hlse hpure
+    hok
   refine ⟨st, D, v, t1, est, mst, ?_⟩
   rw [← hseeRd]
   exact hc
+
+/-- **`ldp` case program error ⇒ its pair read's error** (V2g): the program's error is the
+`readP` call's, at the call state (`SvebLdp.pairLoad_cases`). -/
+private theorem ldp_case_call_error (real : Type) [SailReal real]
+    (x : Forms.LoadStore.LdpOffset.Fields)
+    (hRn : x.Rn.toNat ≠ 31) (p : Prog) (hp : ∃ b : Bool, p =
+        IsaWitness.Forms.Impl.BtiStep.decodePrefix
+        Forms.LoadStore.LdpOffset.form.seeIndex [] (IsaWitness.Forms.Impl.EodCases.eodW b (ldpProg
+            x)))
+    (s : State)
+    (hbti : btiFault { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex
+      s.regs) } = false)
+    (hlse : featureAt s.regs .FEAT_LSE2 = true)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
+    {e : Sail.Error ArmFull.exception} {t : State} (herr : p.run s = .error e t) :
+    ∃ (st : State) (D : AccessDescriptor),
+      st.regs = Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs ∧
+      st.mem = s.mem ∧
+      (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s.regs +
+        Forms.LoadStore.LdpOffset.offset x) (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs)) true)).run st =
+        .error e t := by
+  rw [ldp_case_prog real x hRn p hp s hbti] at herr
+  obtain ⟨st, D, est, mst, hok, herr'⟩ := pairLoad_cases x.Rn x.Rt x.Rt2
+    (Forms.LoadStore.LdpOffset.offset x) hRn
+    { s with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) } hlse hpure
+  have hseeRd : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn
+      (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) =
+      IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s.regs := rfl
+  refine ⟨st, D, est, mst, ?_⟩
+  rw [← hseeRd]
+  rcases hc : (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn
+        (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs) +
+        Forms.LoadStore.LdpOffset.offset x) (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s.regs)) true)).run st
+    with ⟨v, t2⟩ | ⟨e2, t2⟩
+  · obtain ⟨t', ht, -⟩ := hok v t2 hc
+    rw [ht] at herr
+    cases herr
+  · rw [herr' e2 t2 hc] at herr
+    cases herr
+    rfl
 
 
 end LdpReadOk
@@ -710,6 +834,171 @@ end LdpReadOk
 section Final
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std.Translate IsaWitness.Release.Export.SvebM1b
+
+/-- **The `ldp` pair read, both ways (V2d-2b / V2g).** At the `ldp`'s `readP` call state `st`
+(the SEE-set registers and memory of the execute state `s0`), the read at the cycle start's address:
+an ok outcome read bytes resident in `u`'s EL0 read view; an error is `ExceptionTaken`, ending in
+any data-abort terminal `T` that every abort entry from `st`'s registers meets (`mkT`; e.g.
+`L5A.read_terminal`: a data abort to EL1/EL2 with `ELR = st.PC`, the user registers kept). Any
+alignment. -/
+private theorem ldp_read_both [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+    [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+    [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+    [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+    [IsaWitness.ModelIface.Step.S3Undef.Facts]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    {canon inv : InventoryWitnesses} {u sF s0 : State} {c : Translate.Cfg}
+    {acc : AccessDescriptor} {drawn : ArmFull.__InstrEnc × BitVec 32} {w : BitVec 32}
+    (H : S3HypFullG canon inv u c acc) (reach : ReachExec u sF s0 drawn w)
+    (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (host : ∀ x c', cfgAt u x = some c' → c'.regime = .Regime_EL20)
+    (x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields)
+    (hlow : (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    {st : State} {D : AccessDescriptor}
+    (est : st.regs = Register.SEE.set
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex s0.regs)
+    (mst : st.mem = s0.mem) {T : State → Prop}
+    (mkT : ExecW st st → ∀ z, z.regs = st.regs →
+      IsaWitness.Std.Translate.Proof.DataAbortEntryWith T z
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
+            s0.regs))) :
+    (∀ (v : BitVec (IsaWitness.Forms.Impl.LdstKit.pbytes2 64 * 8)) (t1 : State),
+      (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x)
+        (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
+            s0.regs)) true)).run st =
+        .ok v t1 →
+      ∀ i < 16, (el0ReadByte? u (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x + BitVec.ofNat 64 i)).isSome) ∧
+    (∀ (e : Sail.Error ArmFull.exception) (t1 : State),
+      (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x)
+        (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
+            s0.regs)) true)).run st =
+        .error e t1 →
+      e = .User (.Error_ExceptionTaken ()) ∧ T t1) := by
+  let see := IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
+  obtain ⟨phase, back, mem, ei⟩ :=
+    IsaWitness.Std.SveV1.sveFetchFrame (reachFetchHyp H) reach H.memCfg
+  have phaseU := IsaWitness.ModelIface.Step.S3Undef.Facts.see_ready (s := s0) see phase
+  have phaseS : IsaWitness.Std.UserView.CycleExecReady st :=
+    ⟨IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs est phaseU.1,
+      by rw [est]; exact phaseU.2⟩
+  obtain ⟨bS, mS, eS⟩ := IsaWitness.Std.SveV1.sveWalkFrame back mem ei est mst phaseS
+  obtain ⟨rd, -, gpr⟩ := site_view hCL hS4 H reach sep est mst
+  -- the read's address is the cycle start's
+  have hva : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs =
+      IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs := by
+    unfold IsaWitness.Forms.Impl.Forms.AddSubShift.rd64
+    rw [(reach_regs hS4 H reach).1]
+  -- configurations at the call state are the cycle start's
+  obtain ⟨-, cfgF, -⟩ := IsaWitness.Std.SveV1.fetchTaken hCL hS4 (reachFetchHyp H) reach
+  have cst : ∀ y, cfgAt st y = cfgAt u y := fun y =>
+    ((IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.cfgAt_regs_only
+      { s0 with regs := Register.SEE.set see s0.regs } st y est).trans
+      (IsaWitness.ModelIface.Step.S3Undef.Facts.see_cfgAt s0 see y)).trans (cfgF y)
+  have ready : IsaWitness.Std.UserView.CycleExecReady st ∧ ExecFrame st.regs :=
+    ⟨eS.1.1.1, eS.1.1.2.1⟩
+  have hNonSec : IsaWitness.Std.UserView.NonSecureCycle st.regs := eS.1.1.1.2
+  have hTme : featureAt st.regs .FEAT_TME = false := eS.1.1.2.1.1.2.1
+  have accOk : ∀ (D' : AccessDescriptor) (r : Regs), IsaWitness.Release.TwoRun.AccRegsOk r →
+      IsaWitness.Release.Export.ReadReadyView.MachineScope st
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D' r) := by
+    intro D' r hr
+    have S := IsaWitness.Release.Export.ReadReadyView.accScope_accGPR0 D' r hr.1 hr.2
+    obtain ⟨c1, sc⟩ := IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs) _ S.el0 S.nonsecure S.kind S.plain
+    refine ⟨?_, sc.execEL0, sc.aarch64, sc.aa64el0, sc.noA32, sc.curSS, sc.noSPE, sc.debugQuiet⟩
+    intro y c' hc'
+    obtain ⟨c2, sc2⟩ := IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS y _
+      S.el0 S.nonsecure S.kind S.plain
+    rw [sc2.cfg] at hc'
+    cases hc'
+    exact sc2.s1on
+  have hss : Mem.security0 st.regs = SecurityState.SS_NonSecure := by
+    have h1 := hNonSec.1
+    have h2 := hNonSec.2.1
+    have h3 := hNonSec.2.2
+    unfold Mem.security0
+    rw [h1, h2, h3]
+    rfl
+  have htme : Mem.tmeFlag st.regs = false := by simp [Mem.tmeFlag, hTme]
+  have hrOk : IsaWitness.Release.TwoRun.AccRegsOk (Register.SEE.set see s0.regs) := by
+    rw [← est]; exact ⟨hss, htme⟩
+  have hmodel : (Call.mem (Mem.Call.readP
+        (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x)
+        (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+          (Register.SEE.set see s0.regs)) true)).run st =
+      ArmFull.Functions.Mem_read__2
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs
+      + IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16
+      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+        (Register.SEE.set see s0.regs)) true false st := by
+    rw [hva, ← IsaWitness.Std.Mem.Store.regsReadPair_model _ _ _ _
+      (Or.inr (Or.inr (Or.inr (Or.inr rfl))))]
+    all_goals rfl
+  have entryR := mkT eS.1.1
+  have both : (∀ (v : BitVec (16 * 8)) (t1 : State), ArmFull.Functions.Mem_read__2
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs
+      + IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16
+      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+        (Register.SEE.set see s0.regs)) true false st = .ok v t1 →
+      ∀ i < 16, (el0ReadByte? st (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x + BitVec.ofNat 64 i)).isSome) ∧
+    (∀ (e : Sail.Error ArmFull.exception) (t1 : State), ArmFull.Functions.Mem_read__2
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs
+      + IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16
+      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+        (Register.SEE.set see s0.regs)) true false st = .error e t1 →
+      e = .User (.Error_ExceptionTaken ()) ∧ T t1) := by
+    by_cases hal : (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat % 8 = 0
+    · -- 8-aligned: one quantity or two 8-byte halves
+      have hP : IsaWitness.Release.TwoRun.PairAlignedInScopeAtP
+          (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+            IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16 true st :=
+        IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed bS accOk hal hlow
+      exact pair_resident hP hrOk ready
+        (fun c' h => host _ c' ((cst _).symm.trans h)) mS bS (bS.littleEndian .AccessType_GPR)
+        entryR
+    · -- misaligned: byte by byte
+      have S := IsaWitness.Release.Export.ReadReadyView.accScope_accGPR0 D
+        (Register.SEE.set see s0.regs) hrOk.1 hrOk.2
+      have scopeAt : ∀ y, ∃ c', InScope st y
+          (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
+            (Register.SEE.set see s0.regs)) c' := fun y =>
+        IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS y _ S.el0 S.nonsecure
+          S.kind S.plain
+      obtain ⟨c0, sc0⟩ := scopeAt (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x)
+      exact byte_resident sc0 (fun _ _ => scopeAt _) ⟨Or.inl rfl, rfl, rfl, rfl, rfl, rfl⟩ mS bS
+        rfl rfl (IsaWitness.Release.Export.LtbCt0Witness.accessOf_load true D _) hal entryR
+  refine ⟨fun v t1 hc i hi => ?_, fun e t1 hc => both.2 e t1 (by rw [← hmodel]; exact hc)⟩
+  rw [← rd]
+  exact both.1 v t1 (by rw [← hmodel]; exact hc) i hi
 
 /-- **V2d-2b: an ok `ldp` program run read resident bytes** (any alignment). -/
 theorem ldp_res_of_prog_ok [IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -752,91 +1041,12 @@ theorem ldp_res_of_prog_ok [IsaWitness.ModelIface.ModelFacts.ForArch]
     {sMid : State} (hok : p.run s0 = .ok () sMid) :
     ∀ i < 16, (el0ReadByte? u (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
       IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x + BitVec.ofNat 64 i)).isSome := by
-  let see := IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
-  obtain ⟨phase, back, mem, ei⟩ :=
-    IsaWitness.Std.SveV1.sveFetchFrame (reachFetchHyp H) reach H.memCfg
-  have hlse : featureAt s0.regs .FEAT_LSE2 = true := (site_mem see H reach).2.2.2.2
+  have hlse : featureAt s0.regs .FEAT_LSE2 = true :=
+    (site_mem IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex H reach).2.2.2.2
   obtain ⟨st, D, v, t1, est, mst, hc⟩ :=
     ldp_case_call_ok real x hRn p hp s0 hbti hlse hpure hok
-  have phaseU := IsaWitness.ModelIface.Step.S3Undef.Facts.see_ready (s := s0) see phase
-  have phaseS : IsaWitness.Std.UserView.CycleExecReady st :=
-    ⟨IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs est phaseU.1,
-      by rw [est]; exact phaseU.2⟩
-  obtain ⟨bS, mS, eS⟩ := IsaWitness.Std.SveV1.sveWalkFrame back mem ei est mst phaseS
-  obtain ⟨rd, -, gpr⟩ := site_view hCL hS4 H reach sep est mst
-  -- the read's address is the cycle start's
-  have hva : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn s0.regs =
-      IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs := by
-    unfold IsaWitness.Forms.Impl.Forms.AddSubShift.rd64
-    rw [(reach_regs hS4 H reach).1]
-  rw [hva] at hc
-  -- configurations at the call state are the cycle start's
-  obtain ⟨-, cfgF, -⟩ := IsaWitness.Std.SveV1.fetchTaken hCL hS4 (reachFetchHyp H) reach
-  have cst : ∀ y, cfgAt st y = cfgAt u y := fun y =>
-    ((IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.cfgAt_regs_only
-      { s0 with regs := Register.SEE.set see s0.regs } st y est).trans
-      (IsaWitness.ModelIface.Step.S3Undef.Facts.see_cfgAt s0 see y)).trans (cfgF y)
-  have ready : IsaWitness.Std.UserView.CycleExecReady st ∧ ExecFrame st.regs :=
-    ⟨eS.1.1.1, eS.1.1.2.1⟩
-  have hNonSec : IsaWitness.Std.UserView.NonSecureCycle st.regs := eS.1.1.1.2
-  have hTme : featureAt st.regs .FEAT_TME = false := eS.1.1.2.1.1.2.1
-  have accOk : ∀ (D' : AccessDescriptor) (r : Regs), IsaWitness.Release.TwoRun.AccRegsOk r →
-      IsaWitness.Release.Export.ReadReadyView.MachineScope st
-        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D' r) := by
-    intro D' r hr
-    have S := IsaWitness.Release.Export.ReadReadyView.accScope_accGPR0 D' r hr.1 hr.2
-    obtain ⟨c1, sc⟩ := IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS
-      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs) _ S.el0 S.nonsecure S.kind S.plain
-    refine ⟨?_, sc.execEL0, sc.aarch64, sc.aa64el0, sc.noA32, sc.curSS, sc.noSPE, sc.debugQuiet⟩
-    intro y c' hc'
-    obtain ⟨c2, sc2⟩ := IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS y _
-      S.el0 S.nonsecure S.kind S.plain
-    rw [sc2.cfg] at hc'
-    cases hc'
-    exact sc2.s1on
-  have hss : Mem.security0 st.regs = SecurityState.SS_NonSecure := by
-    have h1 := hNonSec.1
-    have h2 := hNonSec.2.1
-    have h3 := hNonSec.2.2
-    unfold Mem.security0
-    rw [h1, h2, h3]
-    rfl
-  have htme : Mem.tmeFlag st.regs = false := by simp [Mem.tmeFlag, hTme]
-  have hrOk : IsaWitness.Release.TwoRun.AccRegsOk (Register.SEE.set see s0.regs) := by
-    rw [← est]; exact ⟨hss, htme⟩
-  have hrun : ArmFull.Functions.Mem_read__2
-      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs
-      + IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16
-      (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
-        (Register.SEE.set see s0.regs)) true false st = .ok v t1 := by
-    rw [← IsaWitness.Std.Mem.Store.regsReadPair_model _ _ _ _
-      (Or.inr (Or.inr (Or.inr (Or.inr rfl))))]
-    exact hc
-  intro i hi
-  rw [← rd]
-  by_cases hal : (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
-      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat % 8 = 0
-  · -- 8-aligned: one quantity or two 8-byte halves
-    have hP : IsaWitness.Release.TwoRun.PairAlignedInScopeAtP
-        (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
-          IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x) 16 true st :=
-      IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed bS accOk hal hlow
-    exact pair_resident hP hrOk ready
-      (fun c' h => host _ c' ((cst _).symm.trans h)) mS bS (bS.littleEndian .AccessType_GPR)
-      (entry_of_ready ready.1 ready.2 rfl) hrun i hi
-  · -- misaligned: byte by byte
-    have S := IsaWitness.Release.Export.ReadReadyView.accScope_accGPR0 D
-      (Register.SEE.set see s0.regs) hrOk.1 hrOk.2
-    have scopeAt : ∀ y, ∃ c', InScope st y
-        (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D
-          (Register.SEE.set see s0.regs)) c' := fun y =>
-      IsaWitness.Std.Cycle.Proof.S3V2Surge.inScope_of_execInvW' bS eS y _ S.el0 S.nonsecure
-        S.kind S.plain
-    obtain ⟨c0, sc0⟩ := scopeAt (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
-      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x)
-    exact byte_resident sc0 (fun _ _ => scopeAt _) ⟨Or.inl rfl, rfl, rfl, rfl, rfl, rfl⟩ mS bS
-      rfl rfl (IsaWitness.Release.Export.LtbCt0Witness.accessOf_load true D _) hal
-      (entry_of_ready ready.1 ready.2 rfl) hrun i hi
+  exact (ldp_read_both hCL hS4 H reach sep host x hlow est mst
+    (fun h => IsaWitness.Release.L6.L5A.read_terminal h rfl)).1 v t1 hc
 
 end Final
 
@@ -1084,5 +1294,398 @@ theorem ldp_res_of_cycle
       cases hno
 
 end Bridge
+
+section LdpExit
+/-!
+## The `ldp` exit above EL0 (D2376 V2g)
+
+D2376 V2g: the exit of a card cycle at an `ldp` (64-bit, signed offset, no writeback, `Xn ≠ SP`)
+that ends above EL0. Such a cycle is an interrupt entry (`InterruptOutcome`), or the `ldp`'s own
+data abort. A data abort here is any fault of the pair read: translation, access flag, permission
+or alignment, on the first page or (a crossing pair) the second (`LdpRes.ldp_read_both`, error
+direction). The abort ends at `el ∈ {1, 2}`, with `ELR_ELx = u.PC` (the faulting `ldp` is the
+return address), its PC on a synchronous vector slot (bits [8:7] = 0), and `HCR_EL2` and the user
+registers (`projRegs`) the cycle start's.
+
+The other S3 arms are empty at an `ldp` word: the fetch is mapped (`fetchWord?` at the PC), so it
+does not fault (`L6FetchFaultAt.reach_fetch_scope`); an `ldp` program error is `ExceptionTaken`,
+so it is not UNDEFINED; it raises no SEE (`LdpRes.ldp_prog_error`), so there is no SEE retry.
+-/
+
+open Sail ArmFull ArmFull.Functions
+
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Exception IsaWitness.Std.Release
+open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Model
+open IsaWitness.ModelIface.Arch.S3Fetch IsaWitness.Release.Export.SvebM1b
+
+/-- The card's four `ldp` words (lessThanBit words 0, 1, 12, 15: `ldp x8, x11, [x1, #8]`,
+`ldp x9, x10, [x0, #8]`, `ldp x13, x14, [x0, #24]`, `ldp x12, x9, [x1, #24]`). -/
+def cardLdpWords : List (BitVec 32) := [0xa940ac28#32, 0xa940a809#32, 0xa941b80d#32, 0xa941a42c#32]
+
+set_option maxHeartbeats 1800000 in
+/-- **The card's `ldp` words, decided.** Each classifies as the signed-offset `ldp` form (no
+writeback) and encodes fields with `sf = 1` (64-bit), `Xt ≠ Xt2` and base `Xn ∈ {x0, x1}` (so
+`Xn ≠ SP`). -/
+private theorem card_ldp_words : ∀ w ∈ cardLdpWords,
+    classifyForm w = some IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form ∧
+    ∃ x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields,
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w ∧ x.sf = 1#1 ∧
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.ovLDP x = false ∧ x.Rn.toNat ≤ 1 := by
+  intro w hw
+  simp only [cardLdpWords, List.mem_cons, List.mem_nil_iff, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl
+  · exact ⟨by decide +kernel, ⟨1#1, 1#7, 11#5, 1#5, 8#5⟩, by decide, rfl, by decide, by decide⟩
+  · exact ⟨by decide +kernel, ⟨1#1, 1#7, 10#5, 0#5, 9#5⟩, by decide, rfl, by decide, by decide⟩
+  · exact ⟨by decide +kernel, ⟨1#1, 3#7, 14#5, 0#5, 13#5⟩, by decide, rfl, by decide, by decide⟩
+  · exact ⟨by decide +kernel, ⟨1#1, 3#7, 9#5, 1#5, 12#5⟩, by decide, rfl, by decide, by decide⟩
+
+/-- The `ldp` exit terminal: an `ldp` read's abort from the call state `u` ends at `t` ready for
+the cycle epilogue, with the user registers kept, `__BranchTaken` set, and a data-abort entry to
+EL1 or EL2 whose return address is `u.PC` (the `L5A.ReadTerminal` facts, plus `__BranchTaken`). -/
+private def LdpExitTerm (u t : State) : Prop :=
+  CycleEpilogueReady t ∧ projRegs t = projRegs u ∧ t.regs.__BranchTaken = true ∧
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (entry : State),
+    (el = 1#2 ∨ el = 2#2) ∧ rec.exceptype = .Exception_DataAbort ∧ entry.regs = u.regs ∧
+    t.regs.PSTATE.EL = el ∧ Iesb.Receipt Iesb.entrySub el rec u.regs._PC 0 entry t ∧
+    ∃ b : State, b.regs = u.regs ∧ t.regs.PSTATE.EL =
+      IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled b).1
+      ((Register.HCR_EL2.get b.regs).getLsbD 27) false
+
+/-- Every data abort from `u`'s registers meets `LdpExitTerm u` (`S3DataAbort.dataAbort_take`,
+`L5C.abort_projection_terminal`, `SveV1.entryBranch`). -/
+private theorem ldp_exit_term [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    [IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+    {sX u : State} (h : ExecW sX u) {acc : AccessDescriptor}
+    (data : (acc.acctype == .AccessType_IFETCH) = false) (z : State) (hz : z.regs = u.regs) :
+    IsaWitness.Std.Translate.Proof.DataAbortEntryWith (LdpExitTerm u) z acc := by
+  intro va fault before shape access rb
+  obtain ⟨t, err, ep, proj⟩ :=
+    IsaWitness.Release.L6.L5C.abort_projection_terminal h data z hz va fault before shape access rb
+  have bregs := rb.trans hz
+  have frame := h.2.1
+  have not16 : u.regs.«__ThisInstrEnc» ≠ .__T16 := by rw [frame.2]; intro e; cases e
+  obtain ⟨el, rec, entry, v, lvl, kind, same, _, _, ctx, quiet, take, run, ht, hr, _⟩ :=
+    IsaWitness.ModelIface.Step.S3DataAbort.Facts.dataAbort_take u before va fault h.1 frame.1.1
+      frame.1.2.1 frame.1.2.2 not16 bregs shape (by rw [access]; exact data)
+  have hlev := IsaWitness.Release.Export.L6L5CProjections.dataAbort_level h va acc data fault
+    before t shape access bregs err
+  cases err.symm.trans run
+  have branch := IsaWitness.ModelIface.Arch.SveV1.entryBranch ctx quiet take
+  rw [bregs] at hr
+  exact ⟨t, err, ep, proj, branch, el, rec, entry, lvl, kind, same, ht, hr, before, bregs, hlev⟩
+
+section LdpExitCard
+
+variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+  (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+  [IsaWitness.Forms.Export.Inventory.MissingSysValid Q V]
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
+    [IsaWitness.ModelIface.Arch.S3Fetch.Facts] [IsaWitness.ModelIface.Arch.S3Interrupt.Facts]
+    [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI)]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
+  [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts] [IsaWitness.ModelIface.Step.L6SyncEnd.Facts]
+    {real : Type} [SailReal real] [SailReal.Laws real]
+    {inv : InventoryWitnesses} {u : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+  [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecChain.Facts]
+  [IsaWitness.ModelIface.Step.S3MemHelpers.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+  [IsaWitness.ModelIface.Arch.S3Straddle.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts]
+  [IsaWitness.ModelIface.Step.S3Undef.Facts]
+  [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+  [IsaWitness.ModelIface.Step.S3DataAbort.Facts]
+  [IsaWitness.ModelIface.Arch.S3El3Traps.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts]
+  [IsaWitness.ModelIface.Step.S3WriteP.Facts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts]
+  [IsaWitness.ModelIface.Step.S3Straddle.Facts]
+  [IsaWitness.ModelIface.Step.S3CallSub.Facts]
+  [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts]
+  [IsaWitness.ModelIface.Step.UserEndFrame.Facts]
+
+/-- **D2376 V2g.** A card cycle at an `ldp` word (64-bit, `Xn ≠ SP`, `Xt ≠ Xt2`, any alignment)
+whose fetch is mapped (`fetchWord?` at the 4-aligned PC is the word) and that ends above EL0 is
+an interrupt entry, or the `ldp`'s data abort: the end state `s'` is at `el ∈ {1, 2}`,
+`ELR_ELx = u.PC`, its PC is on a synchronous vector slot (bits [8:7] = 0), and `HCR_EL2` and the
+user registers are the cycle start's, and so is the EL0 configuration (`cfgAt`, register-only:
+a hardware access-flag write by a crossing pair's first half does not move it); `SPSR_ELx` is
+the entry's saved PSR from a `Reads` query
+at a state whose `PSTATE` and features are the cycle start's (as `el_ne0_fetchAbort_exit`).
+
+Named exclusions: SCTLR alignment checking is off (`MemPremises.noAlignCheck` at the read's call
+state, from `H.memCfg`), so no alignment fault is raised before translation. That is a hypothesis
+here; at claim level it is a deployment fact (M0'-CFG row 10, D1700: `INIT_SCTLR_EL1_MMU_ON`,
+`arch/arm64/include/asm/sysreg.h:863`, has no `SCTLR_ELx_A`; SCTLR_EL2 under VHE). Debug is quiet
+(`H`), so no watchpoint fires. `hlow` keeps both 8-byte halves of an aligned pair in the TTBR0
+range, where `TwoRunLdpScope.pairAligned_of_backed` puts them in scope. -/
+theorem ldp_ne0_exit
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (host : ∀ y c', Translate.cfgAt u y = some c' → c'.regime = .Regime_EL20)
+    (hbt : u.regs.PSTATE.BTYPE = 0#2)
+    (hal : u.regs._PC.toNat % 4 = 0) {w : BitVec 32}
+    (hword : IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w)
+    (hcf : classifyForm w = some IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form)
+    (x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields)
+    (hx : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w)
+    (hsf : x.sf = 1#1) (hne : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.ovLDP x = false)
+    (hRn : x.Rn.toNat ≠ 31)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
+    (hlow : (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_DataAbort ∧ s'.regs.PSTATE.EL = el ∧
+      el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
+        ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+      s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
+      s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
+      Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
+      projRegs s' = projRegs u ∧ (∀ va, Translate.cfgAt s' va = Translate.cfgAt u va) ∧
+      ∃ (p : State) (q : EntryQ) (d : EntryDraws),
+        q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
+        p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
+        p.regs.FeatureImpl = u.regs.FeatureImpl := by
+  obtain ⟨req, s0, hd, htaken | ⟨s1, htpi⟩⟩ :=
+    IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
+  · obtain ⟨t, hcatch, cls, hP, hInt, -⟩ :=
+      htaken (do resetCheck; (userBody (real := real) : SailM Unit))
+    have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
+    rw [htop] at hrun
+    simp only [bind, EStateM.bind, hd] at hrun
+    simp only [bind] at hcatch
+    rw [hcatch] at hrun
+    cases hrun
+    exact .inl ⟨cls, hP, hInt⟩
+  obtain ⟨t, hrun', -, hcase, -, -⟩ :=
+    s3_body_of_notTaken_proved real inv u c acc H hCfg wr hS hd htpi
+  have ht : s' = t := (EStateM.Result.ok.inj (hrun.symm.trans hrun')).2
+  subst ht
+  -- the fetch from any pre-fetch state of this run returns `w`
+  have fetchW : ∀ s4 drawn, ReachFetch u s4 drawn → ∃ sF,
+      (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF := by
+    intro s4 drawn hRF
+    obtain ⟨sc4, pc4, fw4⟩ :=
+      IsaWitness.Release.Export.L6FetchFaultAt.reach_fetch_scope H hRF hal
+    obtain ⟨sF, hF⟩ := IsaWitness.ModelIface.Arch.S3Fetch.Facts.s4_fetchInstr_mapped s4 sc4 w
+      (by rw [pc4, fw4]; exact hword)
+    rw [pc4] at hF
+    exact ⟨sF, hF⟩
+  have wordEq : ∀ sF sX drawn w', ReachExec u sF sX drawn w' → w' = w := by
+    rintro sF sX drawn w' ⟨s4, hRF, hF, -⟩
+    obtain ⟨sF', hF'⟩ := fetchW s4 drawn hRF
+    rw [hF'] at hF
+    cases hF
+    rfl
+  have hshape := fun (d' : DecodedForm inv) (hd' : classify inv w = some d')
+      (c' : Case d'.witness.spec.Fields) (hc' : c' ∈ d'.witness.spec.cases) =>
+    case_transfer I hI (real := real) H.invCanon _
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.data rfl w hcf x hx
+      (fun p => ∃ b : Bool, p = IsaWitness.Forms.Impl.BtiStep.decodePrefix
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex []
+        (IsaWitness.Forms.Impl.EodCases.eodW b (ldpProg x)))
+      (ldp_shape x hsf hne real) d' hd' c' hc'
+  -- an `ldp` program error raises no SEE
+  have noSee : ∀ sF sX drawn, ReachExec u sF sX drawn w → ∀ (d' : DecodedForm inv),
+      classify inv w = some d' → ∀ c' ∈ d'.witness.spec.cases, ∀ e s1,
+      (c'.prog real d'.fields).run sX = .error (.User e) s1 → IsSEE e = false :=
+    fun sF sX drawn hre d' hd' c' hc' e s1 herr =>
+      (IsaWitness.Release.Export.LdpRes.ldp_prog_error hS4 H hre real x hRn _
+        (hshape d' hd' c' hc') (site_bti hS4 _ H hre hbt) hpure herr).1
+  -- an `ldp` program error is its pair read's abort
+  have readErr : ∀ sF sX drawn, ReachExec u sF sX drawn w → ∀ (d' : DecodedForm inv),
+      classify inv w = some d' → ∀ c' ∈ d'.witness.spec.cases, ∀ e tE,
+      (c'.prog real d'.fields).run sX = .error e tE → ∃ st : State,
+        st.regs = Register.SEE.set IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex
+          sX.regs ∧ e = .User (.Error_ExceptionTaken ()) ∧ LdpExitTerm st tE := by
+    intro sF sX drawn hre d' hd' c' hc' e tE herr
+    obtain ⟨st, D, est, mst, hc⟩ := IsaWitness.Release.Export.LdpRes.ldp_case_call_error real x hRn
+      _ (hshape d' hd' c' hc') sX (site_bti hS4 _ H hre hbt)
+      (site_mem IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex H hre).2.2.2.2
+      hpure herr
+    obtain ⟨he, hT⟩ := (IsaWitness.Release.Export.LdpRes.ldp_read_both hCL hS4 H hre sep host x
+      hlow est mst (fun h => ldp_exit_term h rfl)).2 _ _ hc
+    exact ⟨st, est, he, hT⟩
+  rcases hcase with h | ⟨cls, hs⟩ | hr
+  · exact absurd h hel
+  · cases hs with
+    | fetch _ s4 tE drawn hreach hseg _ _ =>
+      obtain ⟨sF, hF⟩ := fetchW s4 drawn hreach
+      rw [hF] at hseg
+      cases hseg
+    | taken _ sF sX sExec tE drawn w' d cs hexec hform hrunP _ hend =>
+      obtain rfl := wordEq _ _ _ _ hexec
+      obtain ⟨hcs, -, harm⟩ := hform
+      rcases harm with ⟨hd, rfl⟩ | ⟨d0, c0, e, hd0, hc0, -, herr, hsee, -⟩
+      · obtain ⟨st, est, -, ep, proj, branch, el, rec, entry, lvl, kind, ereg, tEL, receipt, b,
+          breg, blev⟩ :=
+          readErr sF sExec drawn hexec d hd cs hcs _ _ hrunP
+        have regs := reach_regs hS4 H hexec
+        have h0 : tE.regs.PSTATE.EL ≠ 0#2 := by
+          rw [tEL]; rcases lvl with rfl | rfl <;> decide
+        obtain ⟨projE, bankE, levE, -⟩ :=
+          IsaWitness.Std.Release.entryEnd_regs hend ep h0
+        obtain ⟨hpc, -, -⟩ := IsaWitness.Std.SveV1.takenBank ep.1 branch hend.1
+        have bits := IsaWitness.Release.Export.CardFetchAbortExit.receiptBits0 receipt
+        have receipt0 := receipt
+        obtain ⟨q, dd, hreads, helr, hspsr, -, -, -, hfp, -, -⟩ := receipt
+        have stPC : st.regs._PC = sExec.regs._PC := by rw [est]; rfl
+        have stHCR : Register.HCR_EL2.get st.regs = Register.HCR_EL2.get sExec.regs := by
+          rw [est]; rfl
+        have agH : Agree [.bBitVec_64 .HCR_EL2] u.regs sExec.regs :=
+          IsaWitness.Std.Cycle.InstrFrame.reachExec_agree (by decide +kernel) hS4
+            (reachFetchHyp H) hexec
+        have xHCR : Register.HCR_EL2.get sExec.regs = Register.HCR_EL2.get u.regs :=
+          (congrArg Register.HCR_EL2.get (agH _ (List.mem_singleton_self _)).symm).trans rfl
+        have eHCR : Register.HCR_EL2.get tE.regs = Register.HCR_EL2.get entry.regs :=
+          IsaWitness.Release.Export.CardFetchAbortExit.hcr_of_restore hfp
+            (by rcases lvl with rfl | rfl <;> decide)
+        have stProj : projRegs st = projRegs sExec := by unfold projRegs; rw [est]; rfl
+        have agF : Agree [.field .FeatureImpl] u.regs sExec.regs :=
+          IsaWitness.Std.Cycle.InstrFrame.reachExec_agree (by decide +kernel) hS4
+            (reachFetchHyp H) hexec
+        have xF : sExec.regs.FeatureImpl = u.regs.FeatureImpl :=
+          (congrArg Regs.FeatureImpl (agF _ (List.mem_singleton_self _)).symm).trans rfl
+        have ePS : entry.regs.PSTATE = u.regs.PSTATE := by
+          rw [ereg, est]; exact regs.2.2
+        -- the EL0 configuration: s' ~ tE (userEnd frame), tE ~ entry (entry receipt),
+        -- entry ~ sExec (SEE write only), sExec ~ u (reach frame)
+        have hIn : Translate.InScope u u.regs._PC acc c := by cases H.tr <;> assumption
+        have agX : Agree IsaWitness.Std.ArchFacts.translationControlLocs u.regs sExec.regs :=
+          IsaWitness.Std.Cycle.InstrFrame.reachExec_agree (by decide +kernel) hS4
+            (reachFetchHyp H) hexec
+        have cfgEn : ∀ va, Translate.cfgAt entry va = Translate.cfgAt u va := fun va =>
+          ((IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.cfgAt_regs_only
+            { sExec with regs := (Register.SEE.set
+              IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form.seeIndex sExec.regs) }
+            entry va (ereg.trans est)).trans
+            (IsaWitness.ModelIface.Step.S3Undef.Facts.see_cfgAt sExec _ va)).trans
+            (hCL u sExec va agX)
+        have hostU : Translate.runVal (TranslationRegime EL0) u = some .Regime_EL20 := by
+          obtain ⟨_, f⟩ := IsaWitness.Std.Translate.Proof.cfgAt_facts hIn.cfg
+          rw [f.regime, host _ _ hIn.cfg]
+        have hostE := (IsaWitness.Release.Export.SvcCycle.regime_of_cfgEq hIn.cfg
+          (cfgEn _)).trans hostU
+        obtain ⟨-, cfgT, -⟩ := IsaWitness.Release.Export.SvcCycle.keeps_of_receipt lvl receipt0
+          (by rw [ePS]; exact H.ready.el0) (by rw [ePS]; exact H.ready.aarch64)
+          ((cfgEn _).trans hIn.cfg) hostE
+        have dZ : ∀ l ∈ IsaWitness.Std.ArchFacts.translationControlLocs,
+            ∀ y ∈ IsaWitness.ModelIface.Step.UserEndFrame.userEndFp, y.overlaps l = false := by
+          decide +kernel
+        have agZ : Agree IsaWitness.Std.ArchFacts.translationControlLocs tE.regs s'.regs :=
+          IsaWitness.Std.Cycle.InstrFrame.agree_of_singletons fun l hl =>
+            IsaWitness.ModelIface.Step.UserEndFrame.Facts.userEnd_agree tE s' ep.1 (fun hs => by
+              have hr := ep.2 hs
+              exact ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2.1, hr.2.2.2.2.1, hr.2.2.2.2.2.1,
+                hr.2.2.2.2.2.2⟩)
+              hend.1 l (dZ l hl)
+        -- the exit level at the cycle start: `b` has the abort state's registers, whose
+        -- `FeatureImpl`, `SCR_EL3` and `HCR_EL2` are `u`'s (reach frame; SEE write only)
+        have agS : Agree [.bBitVec_64 .SCR_EL3] u.regs sExec.regs :=
+          IsaWitness.Std.Cycle.InstrFrame.reachExec_agree (by decide +kernel) hS4
+            (reachFetchHyp H) hexec
+        have xS : Register.SCR_EL3.get sExec.regs = Register.SCR_EL3.get u.regs :=
+          (congrArg Register.SCR_EL3.get (agS _ (List.mem_singleton_self _)).symm).trans rfl
+        have bEn := IsaWitness.Release.Export.CardFetchAbortExit.el2En_congr (a := b) (b := u)
+          H.ready.noAArch32Above H.ready.aa64el0 (by rw [breg, est]; exact xF)
+          (by rw [breg, est]; exact xS)
+        have bH : Register.HCR_EL2.get b.regs = Register.HCR_EL2.get u.regs := by
+          rw [breg, stHCR, xHCR]
+        have lvU : el = IsaWitness.Std.Exception.abortTarget
+            (IsaWitness.Std.Regime.el2Enabled u).1
+            ((Register.HCR_EL2.get u.regs).getLsbD 27) false := by
+          rw [← tEL, blev, bEn, bH]
+        refine .inr ⟨el, rec, lvl, kind, levE.trans tEL, lvU, ?_, by rw [hpc]; exact bits, ?_, ?_,
+          fun va => (hCL tE s' va agZ).trans ((cfgT va).trans (cfgEn va)),
+          entry, q, dd, hreads, by rw [bankE]; exact hspsr, by rw [ePS], by rw [ePS],
+          by rw [ereg, est]; exact xF⟩
+        · rw [bankE, helr, stPC, regs.2.1]
+        · have h1 : Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get tE.regs := by
+            show s'.regs.bank_BitVec_64 .HCR_EL2 = tE.regs.bank_BitVec_64 .HCR_EL2
+            rw [bankE]
+          rw [h1, eHCR, ereg, stHCR, xHCR]
+        · rw [projE, proj, stProj, IsaWitness.Cycle.Proof.L6.projRegs_of_reachExec hCL hS4 H
+            hexec]
+      · have hno := noSee sF sX drawn hexec d0 hd0 c0 hc0 e sExec herr
+        rw [hsee] at hno
+        cases hno
+    | undefined sF sX sExec tU drawn w' d cs e hexec hform hrunP hkind _ _ =>
+      obtain rfl := wordEq _ _ _ _ hexec
+      obtain ⟨hcs, -, harm⟩ := hform
+      rcases harm with ⟨hd, rfl⟩ | ⟨d0, c0, e0, hd0, hc0, -, herr, hsee, -⟩
+      · obtain ⟨-, -, he, -⟩ := readErr sF sExec drawn hexec d hd cs hcs _ _ hrunP
+        cases he
+        exact absurd hkind (by decide)
+      · have hno := noSee sF sX drawn hexec d0 hd0 c0 hc0 e0 sExec herr
+        rw [hsee] at hno
+        cases hno
+  · obtain ⟨sF, sX, drawn, w', d, cs, e, s1, e', tE, hre, hd, hcs, -, herr, hsee, -⟩ := hr
+    obtain rfl := wordEq _ _ _ _ hre
+    have hno := noSee sF sX drawn hre d hd cs hcs e s1 herr
+    rw [hsee] at hno
+    cases hno
+
+/-- **D2376 V2g, card form.** `ldp_ne0_exit` at any of the card's `ldp` words
+(`card_ldp_words`), with the read address `Xn + off` below `2^55`. -/
+theorem card_ldp_ne0_exit
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (host : ∀ y c', Translate.cfgAt u y = some c' → c'.regime = .Regime_EL20)
+    (hbt : u.regs.PSTATE.BTYPE = 0#2)
+    (hal : u.regs._PC.toNat % 4 = 0) {w : BitVec 32}
+    (hword : IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w) (hw : w ∈ cardLdpWords)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
+    (hlow : ∀ x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields,
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w →
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_DataAbort ∧ s'.regs.PSTATE.EL = el ∧
+      el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
+        ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+      s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
+      s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
+      Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
+      projRegs s' = projRegs u ∧ (∀ va, Translate.cfgAt s' va = Translate.cfgAt u va) ∧
+      ∃ (p : State) (q : EntryQ) (d : EntryDraws),
+        q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
+        p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
+        p.regs.FeatureImpl = u.regs.FeatureImpl := by
+  obtain ⟨hcf, x, hx, hsf, hne, hRn⟩ := card_ldp_words w hw
+  exact ldp_ne0_exit I hI hCL hS4 H hCfg wr hS sep host hbt hal hword hcf x hx hsf hne
+    (by omega) hpure (hlow x hx) hrun hel
+
+end LdpExitCard
+
+end LdpExit
 
 end IsaWitness.Release.Export.LdpRes

@@ -60,6 +60,8 @@ import fnmatch, os, re, subprocess, sys, time
 ZERO = "0" * 40
 REF = "refs/heads/main"
 TAG_PREFIX = "refs/tags/v"   # D2467: versioned release tags are immutable once created
+RELEASE_STAGING_TSV = "/home/doug/fleet/rw/land-store/releases-staging.tsv"  # D-OVERNIGHT-1218 T1
+RELEASE_QUAL_DIR = "/home/doug/fleet/rw/relqual"                             # D-OVERNIGHT-1218 T1
 INTEGRATOR = "launch-1"
 SUMS_T, REFSET_T, OWNERS_T = "docs/statements/SHA256SUMS", "docs/statements/SIGNED-REFSET.tsv", "tools/isaw-owners.tsv"
 APPROVALS_T = "tools/isaw-approvals.tsv"
@@ -467,8 +469,59 @@ def owner_check(repo, old, new, path, owners, creators):
     return [f"R1: {path}: changed by {', '.join(bad)}, not an owner ({', '.join(sorted(allowed))})"] if bad else []
 
 
+def _check_tag_creation(repo, r, n):
+    """D-OVERNIGHT-1218 T1 (provisional): guard refs/tags/v* CREATION:
+    (1) annotated tag object (cat-file -t == tag),
+    (2) peeled commit rev is in RELEASE_STAGING_TSV,
+    (3) RELEASE_QUAL_DIR/<rev11>/{osw,phasec}.verdict both say '<rev> PASS ...'."""
+    bad = []
+    obj_t = subprocess.run(["git", "-C", repo, "cat-file", "-t", n],
+                           capture_output=True, text=True).stdout.strip()
+    if obj_t != "tag":
+        bad.append(f"T1: {r}: release tag must be annotated (got {obj_t or 'unknown'}, D-OVERNIGHT-1218)")
+        return bad
+    rev = subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify", f"{n}^{{commit}}"],
+                         capture_output=True, text=True).stdout.strip()
+    if len(rev) != 40:
+        bad.append(f"T1: {r}: tag {n[:11]} does not peel to a commit")
+        return bad
+    # (2) releases-staging.tsv contains rev
+    staged = False
+    if os.path.isfile(RELEASE_STAGING_TSV):
+        with open(RELEASE_STAGING_TSV, encoding="utf-8") as f:
+            lines = [ln for ln in f.read().splitlines() if ln.strip()]
+        if len(lines) >= 2:
+            head = lines[0].split("\t")
+            if "rev" in head:
+                ri = head.index("rev")
+                for ln in lines[1:]:
+                    cols = ln.split("\t")
+                    if ri < len(cols) and cols[ri] == rev:
+                        staged = True
+                        break
+    if not staged:
+        bad.append(f"T1: {r}: rev {rev[:11]} not staged in {RELEASE_STAGING_TSV}")
+    # (3) relqual/<rev11>/{osw,phasec}.verdict both say '<rev> PASS ...'
+    qdir = os.path.join(RELEASE_QUAL_DIR, rev[:11])
+    for cons in ("osw", "phasec"):
+        vp = os.path.join(qdir, f"{cons}.verdict")
+        if not os.path.isfile(vp):
+            bad.append(f"T1: {r}: missing qualification verdict {vp}")
+            continue
+        with open(vp, encoding="utf-8") as f:
+            vlines = [ln.strip() for ln in f.read().splitlines() if ln.strip()]
+        if len(vlines) != 1:
+            bad.append(f"T1: {r}: {vp} must have exactly 1 verdict line (got {len(vlines)})")
+            continue
+        parts = vlines[0].split()
+        if len(parts) < 2 or parts[0] != rev or parts[1] != "PASS":
+            bad.append(f"T1: {r}: {vp} not PASS for {rev[:11]} (got {vlines[0][:80]!r})")
+    return bad
+
+
 def check_tag_updates(repo, raw):
-    """D2467 (Doug): versioned release tags (refs/tags/v*) are immutable once created (no move, no delete)."""
+    """D2467 (T0) + D-OVERNIGHT-1218 (T1): refs/tags/v* are immutable once created, and new v* tags require
+    an annotated tag object + staged store + OSW & phasec PASS verdicts."""
     bad = []
     for o, n, r in raw:
         if not r.startswith(TAG_PREFIX):
@@ -477,6 +530,8 @@ def check_tag_updates(repo, raw):
                              capture_output=True, text=True).stdout.strip()
         eff_old = cur if (o == ZERO and cur) else o
         if eff_old == ZERO:
+            if n != ZERO:
+                bad.extend(_check_tag_creation(repo, r, n))
             continue
         if n == ZERO:
             bad.append(f"T0: {r}: release tags are immutable and cannot be deleted (D2467)")

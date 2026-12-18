@@ -66,7 +66,7 @@ for w in NextAtW PairW HeapW; do
   done < "$T/$w.rows"
 done
 # generated states with no W kit (their witnesses are hand-written kits: D2376 V2d-FU1 `SynLdpX`)
-for s in SynLdpX; do
+for s in SynLdpX SynLdpA; do
   python3 "$G/gen_state.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   python3 "$G/gen_arm.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   : > "$T/${s}W.lean"
