@@ -5,10 +5,13 @@ public import IsaWitness.Release.Function.IsCanonical.Main.AllocCall
 public import IsaWitness.Release.Function.IsCanonical.SegB.Initial
 public import IsaWitness.Release.Function.IsCanonical.SegB.Args
 public import IsaWitness.Release.Function.IsCanonical.SegB.LessCall
+public import IsaWitness.Release.Function.IsCanonical.RC.Initial
+public import IsaWitness.Release.Function.IsCanonical.RC.Args
 /-!
 # isCanonical trace certificates for the v2 image
 
 The early exit returns after 15 instructions. The main path has a prefix through the
 allocator BL and a prefix from its return to the lessThanBit BL.
-Both calls require a safe contract and proofs of the entry obligations.
+When the comparison preserves the header, rc = 1 forces the fall-through to the free call.
+All three calls require a safe contract and proofs of the entry obligations.
 -/
