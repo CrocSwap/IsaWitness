@@ -80,10 +80,8 @@ theorem error_projection
   rw [he] at hRes
   exact hRes.2
 
-/-- **D1210 `DataAbortProjection` (Row 195)**: projected user registers are unchanged across an
-actual `AArch64_Abort` from a local memory call start, derived using ELR + `L6EntryVlow` on the
-exception receipt. -/
-theorem dataAbort_projection
+/-- The data-abort projection and the exit level, from one derivation. -/
+private theorem dataAbort_both
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
@@ -94,7 +92,8 @@ theorem dataAbort_projection
     (shape : Exception.TranslationFaultShape fault) (access : fault.access = acc)
     (bregs : before.regs = u.regs)
     (hab : AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) t) :
-    projRegs t = projRegs u := by
+    projRegs t = projRegs u ∧ t.regs.PSTATE.EL = abortTarget (el2Enabled before).1
+      ((Register.HCR_EL2.get before.regs).getLsbD 27) false := by
   have phase := hEW.1
   have frame := hEW.2.1
   have user := phase.1.user
@@ -136,6 +135,7 @@ theorem dataAbort_projection
     rw [ps]
     simp only [entryPState, apply_ite ProcState.EL, ite_self]
     repeat' split <;> rfl
+  refine ⟨?_, hEL⟩
   have kept := entryKept_of_receipt (extra := []) (s := entry.regs) (t := t.regs)
     he rfl (by simpa only [List.append_nil] using fp)
   have hTake' : AArch64_TakeException tel rec entry.regs._PC 0 entry =
@@ -151,5 +151,41 @@ theorem dataAbort_projection
     (hV.low tel rec _ _ entry hctx hquiet _ t hTake')
   rw [eq, IsaWitness.Cycle.Proof.L6.projRegs_pc_el0 (by rw [hregsE]; exact user.el0),
     IsaWitness.Cycle.Proof.L6.projRegs_congr hregsE]
+
+/-- **D1210 `DataAbortProjection` (Row 195)**: projected user registers are unchanged across an
+actual `AArch64_Abort` from a local memory call start, derived using ELR + `L6EntryVlow` on the
+exception receipt. -/
+theorem dataAbort_projection
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    [hV : IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    {sX u : State} (hEW : ExecW sX u) (va : BitVec 64) (acc : AccessDescriptor)
+    (data : (acc.acctype == .AccessType_IFETCH) = false) (fault : FaultRecord) (before t : State)
+    (shape : Exception.TranslationFaultShape fault) (access : fault.access = acc)
+    (bregs : before.regs = u.regs)
+    (hab : AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) t) :
+    projRegs t = projRegs u :=
+  (dataAbort_both hEW va acc data fault before t shape access bregs hab).1
+
+/-- **The data-abort exit level (D2376 V2g).** An actual `AArch64_Abort` from a local memory call
+start ends at the routed target level `abortTarget (EL2Enabled).1 HCR_EL2.TGE false` of the abort
+state `before` (EL2 exactly when EL2 is enabled and `TGE` is set; never EL3): the level
+`S3DataAbort.dataAbort_take` leaves as `1 ∨ 2`. Same derivation as `dataAbort_projection`. -/
+theorem dataAbort_level
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    [hV : IsaWitness.ModelIface.Arch.L6EntryVlow.Facts]
+    [IsaWitness.ModelIface.Arch.L6EntryFlags.Facts]
+    {sX u : State} (hEW : ExecW sX u) (va : BitVec 64) (acc : AccessDescriptor)
+    (data : (acc.acctype == .AccessType_IFETCH) = false) (fault : FaultRecord) (before t : State)
+    (shape : Exception.TranslationFaultShape fault) (access : fault.access = acc)
+    (bregs : before.regs = u.regs)
+    (hab : AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) t) :
+    t.regs.PSTATE.EL = abortTarget (el2Enabled before).1
+      ((Register.HCR_EL2.get before.regs).getLsbD 27) false :=
+  (dataAbort_both hEW va acc data fault before t shape access bregs hab).2
 
 end IsaWitness.Release.Export.L6L5CProjections

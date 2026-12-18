@@ -665,3 +665,4 @@ IsaWitness.Std.MemModel.Bridge.FetchOnly.bytes	IsaWitness.Release.Export.D2049.F
 IsaWitness.Std.MemModel.Bridge.FetchOnly.realizes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_realizes	joint	D2470 N4 walk and instruction-fetch log
 IsaWitness.Std.MemModel.Bridge.FetchOnly.conforms	IsaWitness.Release.Export.D2049.FetchOnlyW.w_conforms	joint	D2470 N4 walk and instruction-fetch log
 IsaWitness.Release.Export.T3NLaunch.Step.events	IsaWitness.Release.Export.D2049.T3NEventsW.w_events	joint	D2470 N4 launch non-updating fetch (linecert-fam)
+IsaWitness.Release.Export.L6L5CProjections.dataAbort_level	IsaWitness.Release.Export.D2049.IrqwDalKit.w_dataAbort_level	joint	C17 irqwitness D2376 V2g G1 (launch-1 owner): IscSealWitness.stS execute state (S3 start bundle reach, SEE-set, SvebM1b.site_mem ExecW), stage-1 level-3 Fault_Translation of a GPR load, actual AArch64_Abort run via S3DataAbort.dataAbort_take
