@@ -168,12 +168,19 @@ theorem footprintWritable : FootprintWritable I hI real invF (summary α lb) := 
   obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.mp hw
   exact ⟨w.1, by simp [IsaWitness.Std.Leak.el0WritePA?, hw']⟩
 
+/-- C2 holds at every base `lb`: the base conditions are in the pre (`Ent.Ok`). -/
+theorem holds_any
+    (hcanon : ∀ f W, invF f = some W →
+      (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W) (lb : BitVec 64) :
+    Holds I hI real invF (summary α lb) :=
+  let ⟨h1, h2, h3⟩ := holds_run I hI hCL hS4 hP hClean hDraws α lb hcanon
+  ⟨h1, h2, h3, entryFacts hCL hS4 α lb, footprintWritable I hI α lb⟩
+
 theorem holds
     (hcanon : ∀ f W, invF f = some W →
       (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W) :
     Pie.PieHolds I hI real invF (summary α) hiAlloc := fun lb _ _ =>
-  let ⟨h1, h2, h3⟩ := holds_run I hI hCL hS4 hP hClean hDraws α lb hcanon
-  ⟨h1, h2, h3, entryFacts hCL hS4 α lb, footprintWritable I hI α lb⟩
+  holds_any I hI hCL hS4 hP hClean hDraws α hcanon lb
 
 
 end HM

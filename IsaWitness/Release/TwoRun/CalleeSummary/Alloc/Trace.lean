@@ -44,7 +44,9 @@ structure Ok (e : Ent) : Prop where
   saved : e.Reads 24 (e.sp - 16#64) e.g0[19]
   fp : e.Reads 25 (e.sp - 32#64) e.g0[29]
   lr : e.Reads 25 (e.sp - 32#64 + 8#64) e.g0[30]
-  hb : IsaWitness.Release.Export.KitPie.Aligned e.b
+  /-- The run address of word 0 is word-aligned (D2497: 4-byte, not 4 KiB, so an image whose
+  link entry is not `entry` is the instance at a shifted base, `Alloc.V2`). -/
+  hb : e.b.toNat % 4 = 0
   hl : IsaWitness.Release.Export.KitPie.LowImage e.b hiAlloc
 
 theorem pc0_toNat (e : Ent) (h : e.Ok) : e.pc0.toNat = e.b.toNat + 0x310cc8 :=
@@ -65,7 +67,7 @@ theorem pc0_add_toNat (e : Ent) (h : e.Ok) {i : Nat} (hi : i ≤ codeLen) :
 theorem pc0_al (e : Ent) (h : e.Ok) {j : Nat} (hj : j ≤ codeLen) (h4 : j % 4 = 0) :
     (e.pc0 + BitVec.ofNat 64 j).toNat % 4 = 0 := by
   rw [e.pc0_add_toNat h hj]
-  have := h.hb; unfold KitPie.Aligned at this
+  have := h.hb
   omega
 
 /-- The PC of a warm-path step at the load base. -/

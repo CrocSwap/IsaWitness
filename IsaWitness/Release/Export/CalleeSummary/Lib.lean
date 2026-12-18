@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.CalleeSummary.Alloc.Spec
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.ChosenView
+public import IsaWitness.Release.TwoRun.CalleeSummary.Bridge
 public import IsaWitness.Release.TwoRun.CalleeSummary.ByteMap
 public import IsaWitness.Release.Export.CalleeSummary.DecRef.Spec
 public import IsaWitness.Release.Export.CalleeSummary.Defs

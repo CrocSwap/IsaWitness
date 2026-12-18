@@ -10,7 +10,7 @@ open Push.Ent (wr le)
 set_option autoImplicit false
 
 def img (i : Nat) : BitVec 8 := (word (i / 4)).extractLsb' (8 * (i % 4)) 8
-abbrev codeLen : Nat := 132
+abbrev codeLen : Nat := 128
 
 namespace Ent
 variable (e : Ent)
