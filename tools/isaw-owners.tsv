@@ -132,3 +132,5 @@ tools/witgen/	launch-1,pipeline,sve-b	witgen co-ownership for pipeline and sve-b
 IsaWitness/Release/Export/D2049/Syn*	launch-1,pipeline	witgen synthesized D2049 witnesses
 IsaWitness/Release/Export/Syn*	launch-1,pipeline	witgen synthesized states (A7: gen_state/gen_vstate/gen_arm)
 IsaWitness/Release/Export/D2049/PairW.lean	launch-1,pipeline	witgen pairW (A1b: mk_pair2_tpl.py)
+IsaWitness/Release/TwoRun/CalleeSummary/DecRef/	launch-1,tworun,l6-contract	C3 DecRef callee summary (D2309/D2473)
+IsaWitness/Release/Export/CalleeSummary/DecRef/	launch-1,l6-contract	C3 DecRef callee summary export (D2309/D2473)
