@@ -28,13 +28,13 @@ private theorem inside {P : BitVec 64 → Prop} {r : Region}
 
 theorem accesses {α : Type} {H : Heap α} {root : Root} {caller : List Root}
     {p : Page} {rest : List Page} {spec : ScalarCtor α} {m : ByteMap} {s : State}
-    (entry : Entry H root caller p rest spec (machOf s m) s.regs.SP_EL0 (tpidr s))
-    (mir : Mirrors s m (bytesOf' H)) (ok : (chosen s).Ok) :
-    ∀ r ∈ (chosen s).loads ++ (chosen s).stores, ∀ i < r.2,
+    {lb : BitVec 64} (entry : Entry H root caller p rest spec (machOf s m) s.regs.SP_EL0 (tpidr s))
+    (mir : Mirrors s m (bytesOf' H)) (ok : (chosen lb s).Ok) :
+    ∀ r ∈ (chosen lb s).loads ++ (chosen lb s).stores, ∀ i < r.2,
       H.permissions.readable (r.1 + BitVec.ofNat 64 i) ∧
       H.permissions.writable (r.1 + BitVec.ofNat 64 i) := by
-  let e := chosen s
-  have eq : e = reading (machOf s m) s.regs.SP_EL0 (tpidr s) (el0ReadByte? s) := by
+  let e := chosen lb s
+  have eq : e = reading (machOf s m) s.regs.SP_EL0 (tpidr s) (el0ReadByte? s) lb := by
     apply reading_agree entry
     intro x hx
     simp only [mir x hx]

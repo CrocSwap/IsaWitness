@@ -17,9 +17,9 @@ theorem Ent.view27 (e : Ent) : e.viewAt 27 =
       e.base 8 (le 0#64)) (e.pg + 8#64) 8 (le e.next))
       (e.pg + 16#64) 4 (le (e.used + 1#32))) (e.base + 4#64) 2 (le (e.size.setWidth 16)) := rfl
 
-theorem mirror27 {M : Mach} {sp tls x : BitVec 64} {V : BitVec 64 → Option (BitVec 8)}
-    (h : (reading M sp tls V).Ok) (hx : V x = some (M.mem x)) :
-    (reading M sp tls V).viewAt 27 x = some (warmMap M sp tls x) := by
+theorem mirror27 {M : Mach} {sp tls x lb : BitVec 64} {V : BitVec 64 → Option (BitVec 8)}
+    (h : (reading M sp tls V lb).Ok) (hx : V x = some (M.mem x)) :
+    (reading M sp tls V lb).viewAt 27 x = some (warmMap M sp tls x) := by
   have spb := h.spLo
   have tb := h.tlsLo
   have pb := h.pgLo
@@ -36,10 +36,10 @@ theorem mirror27 {M : Mach} {sp tls x : BitVec 64} {V : BitVec 64 → Option (Bi
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
   have h7 : (readLE M.mem (page M tls + 8#64) 8 + 4#64).toNat + 2 ≤ 2^64 := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have cnt : (reading M sp tls V).counter = (threadPair M tls).truncate 64 := by
+  have cnt : (reading M sp tls V lb).counter = (threadPair M tls).truncate 64 := by
     apply BitVec.eq_of_toNat_eq
     simp [Ent.counter, reading, BitVec.extractLsb'_toNat]
-  have sz : (reading M sp tls V).size.setWidth 16 = (inputSize M).truncate 16 := by
+  have sz : (reading M sp tls V lb).size.setWidth 16 = (inputSize M).truncate 16 := by
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     simp [Ent.size, reading, inputSize, hi]
