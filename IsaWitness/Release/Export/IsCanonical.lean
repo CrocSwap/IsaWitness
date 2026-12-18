@@ -2,7 +2,8 @@
 module
 public import IsaWitness.Release.Function.IsCanonical.Run
 public import IsaWitness.Release.Function.IsCanonical.Main.AllocCall
-public import IsaWitness.Release.Function.IsCanonical.SegB.Prefix
+public import IsaWitness.Release.Function.IsCanonical.SegB.Initial
+public import IsaWitness.Release.Function.IsCanonical.SegB.Args
 public import IsaWitness.Release.Function.IsCanonical.SegB.LessCall
 /-!
 # isCanonical trace certificates for the v2 image
