@@ -74,6 +74,38 @@ private theorem psr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.res
     (congrArg (fun r : Regs => r.PSTATE.nRW) e2).trans rfl,
     (congrArg Regs.FeatureImpl e3).trans rfl⟩
 
+/-- `SCR_EL3` and `SCR` are outside a restored footprint that does not overlap them. -/
+private theorem scr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.restore fp a b = a)
+    (h3 : ∀ w ∈ fp, w.overlaps (.bBitVec_64 .SCR_EL3) = false)
+    (h1 : ∀ w ∈ fp, w.overlaps (.bBitVec_32 .SCR) = false) :
+    Register.SCR_EL3.get b = Register.SCR_EL3.get a ∧ Register.SCR.get b = Register.SCR.get a := by
+  have A3 := IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts.agree_of_restore hr h3
+  have A1 := IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts.agree_of_restore hr h1
+  exact ⟨(congrArg Register.SCR_EL3.get (A3 _ (List.mem_singleton_self _)).symm).trans rfl,
+    (congrArg Register.SCR.get (A1 _ (List.mem_singleton_self _)).symm).trans rfl⟩
+
+/-- `EL2Enabled`'s value (no AArch32 above EL0) reads only `FeatureImpl` and `SCR_EL3`. -/
+private theorem el2En_congr [IsaWitness.ModelIface.ModelFacts.ForArch] {a b : State}
+    (h32 : IsaWitness.Std.Regime.noAArch32Above b.regs)
+    (h64 : featureAt b.regs .FEAT_AA64EL0 = true)
+    (hf : a.regs.FeatureImpl = b.regs.FeatureImpl)
+    (h3 : Register.SCR_EL3.get a.regs = Register.SCR_EL3.get b.regs) :
+    (IsaWitness.Std.Regime.el2Enabled a).1 = (IsaWitness.Std.Regime.el2Enabled b).1 := by
+  have val : ∀ v : State, IsaWitness.Std.Regime.noAArch32Above v.regs →
+      featureAt v.regs .FEAT_AA64EL0 = true →
+      (IsaWitness.Std.Regime.el2Enabled v).1 = SimdAccess.el2At v.regs := fun v g32 g64 => by
+    have e1 := IsaWitness.Std.Mem.el2_run v.regs g32 g64 v rfl
+    have e2 := IsaWitness.Std.Regime.el2Enabled_run v
+    rw [e1] at e2
+    exact (EStateM.Result.ok.inj e2).1.symm
+  have f32 : IsaWitness.Std.Regime.noAArch32Above a.regs := by
+    unfold IsaWitness.Std.Regime.noAArch32Above featureAt at *; rw [hf]; exact h32
+  have f64 : featureAt a.regs .FEAT_AA64EL0 = true := by unfold featureAt at *; rw [hf]; exact h64
+  rw [val a f32 f64, val b h32 h64]
+  unfold SimdAccess.el2At SimdAccess.hasEL2 SimdAccess.hasEL3 SimdAccess.nonSecure
+    SimdAccess.secureEL2 SimdAccess.secureEL2Allowed featureAt
+  simp only [hf, h3]
+
 /-- One location outside a restored footprint agrees. -/
 private theorem agree1 {fp : Footprint} {a b : Regs} (hr : Footprint.restore fp a b = a) (l : Loc)
     (h : ∀ w ∈ fp, w.overlaps l = false) : Agree [l] a b :=
@@ -117,7 +149,9 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 
 /-- **D2376 V2f-2b-1/2b-2.** On the abort arm of `CardFetchAbort.el_ne0_fetchAbort`, the
 cycle-end state `s'` is at the entry level `el ∈ {1, 2}` (never EL3: the routed `abortTarget` of
-a stage-1 fault, EL2 exactly when EL2 is enabled at the entry and `HCR_EL2.TGE` is set), holds
+a stage-1 fault, EL2 exactly when EL2 is enabled at the entry and `HCR_EL2.TGE` is set; the
+last conjunct states that level at the cycle start `u`: `EL2Enabled` reads only `FeatureImpl`,
+`SCR_EL3` (no AArch32 above EL0), both kept from `u` to the entry), holds
 `ELR_ELx = u.PC` (the faulting PC is the return address), its PC is on a synchronous vector slot
 (bits [8:7] = 0), `HCR_EL2` and the user registers (`projRegs`) are the cycle start's, and
 `SPSR_ELx` is the entry's saved PSR from a `Reads` query at a state whose `PSTATE.BTYPE`,
@@ -146,6 +180,8 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
         p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
         p.regs.FeatureImpl = u.regs.FeatureImpl ∧
         el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled p).1
+          ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+        el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
           ((Register.HCR_EL2.get u.regs).getLsbD 27) false := by
   rcases IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort (H := H) (hCfg := hCfg)
       (wr := wr) (hS := hS) (hal := hal) (hall := hall) (hrun := hrun) (hel := hel)
@@ -224,7 +260,10 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
       by simp only [Translate.el0FetchPA?, hcfg x, hmemOf]⟩
   refine .inr ⟨el, hlv, hlev.trans elE, by rw [hbank]; exact helr, by rw [hpc]; exact bits,
     by rw [h1, h2, h3, h4], hproj, views, entry, q, d, rec, hreads, by rw [hbank]; exact hspsr,
-    pe.1.trans ps4, pe.2.1.trans rw4, pe.2.2.trans ft4, by rw [htgt, h3, h4]⟩
+    pe.1.trans ps4, pe.2.1.trans rw4, pe.2.2.trans ft4, by rw [htgt, h3, h4], by
+      have sc := scr_of_restore hrest (by decide) (by decide)
+      rw [htgt, h3, h4, el2En_congr H.ready.noAArch32Above H.ready.aa64el0 (pe.2.2.trans ft4)
+        (sc.1.trans (by rw [hR4]; rfl))]⟩
 
 end card
 
