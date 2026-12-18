@@ -31,7 +31,7 @@ it reads the 16 bytes at VA 8 of the sealed page: the seal record's saved LR (`s
 * `start_ldp0`: `S3Rebuild.Start` at `stS` (the entry premises, as `start_of_entry_W11`);
 * `ldp0_arm`: `CardMemArm.ldpArmB` with every hypothesis discharged (`SvebM1b.ldp_readReady`
   with `stS`'s `readByte`, `normalLeaf`, `readDescDisjoint`);
-* `ldp0_cycle`: the successful user cycle `stS → t`: `__TopLevel` returns `ok` at `stS` (a cycle
+* `ldp0_cycle`: the start and the successful user cycle `stS → t`: `__TopLevel` returns `ok` at `stS` (a cycle
   start, `seeReset stS = stS`), `t` at EL0 with no exception, the PC at `0x84`, `x8 = sealLR`,
   `x11 = 0`, the other GPRs kept, `UserKeptV1`, and the low-half EL0 read view and the translation
   configuration kept (`SvebM1b.ldp_gprR`, `next_agree`).
@@ -187,6 +187,11 @@ theorem ldp0_arm (real : Type) [SailReal real] [SailReal.Laws real] :
             (normalLeaf (8 + i) (by omega)))
         (by decide +kernel) D)
 
+/-- The word's rebuild obligation (its forms avoid `rebuildAvoid`). -/
+theorem hav0 : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
+    rebuildAvoid 0xa940ac28#32 :=
+  formAvoidsOkPL_mem (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 theorem quietS : IsaWitness.ModelIface.Arch.Export.QuietPoll.QuietPend stS.regs := by
   refine ⟨?_, Or.inl ?_⟩ <;> decide +kernel
 
@@ -199,7 +204,10 @@ returns `ok` at `t`: a user instruction cycle (EL0, no exception) to PC `0x84` w
 (the seal record's saved LR at VA 8) and `x11 = 0`, every other GPR, the user-register frame, the
 low-half EL0 read view and the translation configuration kept. -/
 theorem ldp0_cycle (real : Type) [SailReal real] [SailReal.Laws real] :
-    ∃ t, InstrCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t ∧
+    ∃ t, (∃ c acc sF, Start real IsaWitness.Release.Export.L6Retry.fullInventory stS c acc
+        0xa940ac28#32 sF) ∧
+      UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t ∧
+      InstrCycle real IsaWitness.Release.Export.L6Retry.fullInventory stS t ∧
       t.regs._PC = 0x84#64 ∧
       t.regs.gpr = (stS.regs.gpr.setIfInBounds 8 sealLR).setIfInBounds 11 0#64 ∧
       (∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? t q = el0ReadByte? stS q) ∧
@@ -240,9 +248,7 @@ theorem ldp0_cycle (real : Type) [SailReal real] [SailReal.Laws real] :
   have hCL := C2.cfgAtControlLocal
   have hS4 := S4.s4_fetchInstr
   have hend := hend_of (w := 0xa940ac28#32) H hcs hWR hRS hc.1
-  have hav : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      rebuildAvoid 0xa940ac28#32 :=
-    formAvoidsOkPL_mem (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hav := hav0
   have hag := next_agree B hav hcyc
   have hcfg : ∀ q, cfgAt t q = cfgAt stS q := fun q =>
     (C2.cfgAtControlLocal t (seeReset t) q
@@ -260,7 +266,8 @@ theorem ldp0_cycle (real : Type) [SailReal real] [SailReal.Laws real] :
     obtain ⟨sX, ti1, c1, ti2, c2⟩ := SvebCycleTaken.cycle_taken B hav hcyc
     rw [hst] at ti1 c1 c2
     have c2' : ∀ va, cfgAt (seeReset t) va = cfgAt sX va := fun va => (c2 va).trans (c1 va).symm
-    refine ⟨t, hc, by rw [hpc, pc]; rfl, hg, hview, hcfg, fun i hi => ⟨?_, ?_⟩⟩
+    refine ⟨t, ⟨c, acc, sF, B⟩, hcyc, hc, by rw [hpc, pc]; rfl, hg, hview, hcfg,
+      fun i hi => ⟨?_, ?_⟩⟩
     · have hlo : (BitVec.ofNat 64 i).getLsbD 55 = false := by
         simp only [BitVec.getLsbD_ofNat]
         simp [Nat.testBit_lt_two_pow (show i < 2 ^ 55 by omega)]
