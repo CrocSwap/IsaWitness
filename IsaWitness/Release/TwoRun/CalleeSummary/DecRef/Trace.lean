@@ -11,6 +11,8 @@ mapped page whose owner is `TPIDR_EL0`, `used ≥ 2`); the alignment and range o
 `[sp - 64, sp)`, the header, the page metadata and the two map slots in the low VA half; neither
 code image written; and each load's value in the view at its step (`Reads`).
 
+Addresses are `b + link` for the load base `e.b` (Doug D2440; `b = 0` is the link form).
+
 `Inv e s0 k s`: as `Alloc.Inv`, with the four `b.cond` flags (`Conds`) and two code images:
 `lean_dec_ref_cold` (80 words at `entry`) and `mi_free` (30 words at `mfEntry`) are about 200 KB
 apart, so one image would claim the gap.
@@ -22,10 +24,10 @@ namespace IsaWitness.Release.TwoRun.CalleeSummary.DecRef
 open IsaWitness.Release.Export IsaWitness.Release.Export.CalleeSummary
 set_option autoImplicit false
 
-/-- `mi_free`'s entry PC (word `kMf`). -/
+/-- `mi_free`'s entry (word `kMf`), as a link address. -/
 abbrev mfEntry : BitVec 64 := 0x2f17c8#64
 
-/-- The page map's L1 slot (`adrp x8, 0x473000; ldr x8, [x8, #3584]`). -/
+/-- The page map's L1 slot (`adrp x8, 0x473000; ldr x8, [x8, #3584]`), as a link address. -/
 abbrev mapSlot : BitVec 64 := 0x473e00#64
 
 /-- `lean_dec_ref_cold`'s code image: byte `i` (80 words, little-endian). -/
@@ -52,7 +54,7 @@ def stores : List (BitVec 64 × Nat) :=
 
 /-- The Local path's load sources (steps 5, 10, 21, 24, 25, 27, 31, 32, 41-44). -/
 def loads : List (BitVec 64 × Nat) :=
-  [(e.a, 4), (e.a + 4#64, 4), (mapSlot, 8), (e.l1Slot, 8), (e.l2Slot, 8), (e.pg, 8),
+  [(e.a, 4), (e.a + 4#64, 4), (e.b + mapSlot, 8), (e.l1Slot, 8), (e.l2Slot, 8), (e.pg, 8),
     (e.pg + 24#64, 8), (e.pg + 16#64, 4),
     (e.sp - 16#64, 16), (e.sp - 32#64, 16), (e.sp - 48#64, 16), (e.sp - 64#64, 16)]
 
@@ -73,6 +75,9 @@ structure Ok : Prop where
   pgNz : e.pg ≠ 0#64
   owner : e.own = e.tls
   used2 : 2 ≤ e.used.toNat
+  /-- The load base: 4K-aligned, and the image's used span `[b, b + 0x473e08)` low. -/
+  bAl : e.b.toNat % 4096 = 0
+  bLo : e.b.toNat + 0x473e08 ≤ 2 ^ 55
   /-- The frame `[sp - 64, sp)`: 16-aligned, low. -/
   spAl : e.sp.toNat % 16 = 0
   spLo : 64 ≤ e.sp.toNat ∧ e.sp.toNat ≤ 2 ^ 55
@@ -87,12 +92,12 @@ structure Ok : Prop where
   l2Al : e.l2Slot.toNat % 8 = 0
   l2Lo : e.l2Slot.toNat + 8 ≤ 2 ^ 55
   /-- Neither code image is written. -/
-  codeDec : ∀ i < decLen, ¬ e.foot (entry + BitVec.ofNat 64 i)
-  codeMf : ∀ i < mfLen, ¬ e.foot (mfEntry + BitVec.ofNat 64 i)
+  codeDec : ∀ i < decLen, ¬ e.foot (e.b + entry + BitVec.ofNat 64 i)
+  codeMf : ∀ i < mfLen, ¬ e.foot (e.b + mfEntry + BitVec.ofNat 64 i)
   /-- Each load reads its value at its step. -/
   rcR : e.Reads 5 e.a e.rc
   hiR : e.Reads 10 (e.a + 4#64) e.hi
-  mapR : e.Reads 21 mapSlot e.l1
+  mapR : e.Reads 21 (e.b + mapSlot) e.l1
   l1R : e.Reads 24 e.l1Slot e.l2
   l2R : e.Reads 25 e.l2Slot e.pg
   ownR : e.Reads 27 e.pg e.own
@@ -130,8 +135,8 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   sp : s.regs.SP_EL0 = e.spAt k
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
   view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
-  codeDec : Step.CodeImg (seeReset s) entry decLen imgDec
-  codeMf : Step.CodeImg (seeReset s) mfEntry mfLen imgMf
+  codeDec : Step.CodeImg (seeReset s) (e.b + entry) decLen imgDec
+  codeMf : Step.CodeImg (seeReset s) (e.b + mfEntry) mfLen imgMf
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
   wr : ∀ r ∈ e.stores, ∀ i < r.2,

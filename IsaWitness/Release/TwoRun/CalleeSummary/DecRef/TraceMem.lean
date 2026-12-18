@@ -40,30 +40,41 @@ theorem viewAt_out (k : Nat) {x : BitVec 64} (h : ¬ e.foot x) : e.viewAt k x = 
   | succ k ih => exact (stepV_out k _ h).trans ih
 
 theorem viewAt_codeDec (h : e.Ok) (k i : Nat) (hi : i < decLen) :
-    e.viewAt k (entry + BitVec.ofNat 64 i) = e.V (entry + BitVec.ofNat 64 i) :=
+    e.viewAt k (e.b + entry + BitVec.ofNat 64 i) = e.V (e.b + entry + BitVec.ofNat 64 i) :=
   viewAt_out k (h.codeDec i hi)
 
 theorem viewAt_codeMf (h : e.Ok) (k i : Nat) (hi : i < mfLen) :
-    e.viewAt k (mfEntry + BitVec.ofNat 64 i) = e.V (mfEntry + BitVec.ofNat 64 i) :=
+    e.viewAt k (e.b + mfEntry + BitVec.ofNat 64 i) =
+      e.V (e.b + mfEntry + BitVec.ofNat 64 i) :=
   viewAt_out k (h.codeMf i hi)
 
 end Ent
 
 /-- The code addresses are low. -/
-theorem codeDec_low (i : Nat) (hi : i < decLen) :
-    (entry + BitVec.ofNat 64 i).getLsbD 55 = false := by
+theorem codeDec_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < decLen) :
+    (e.b + entry + BitVec.ofNat 64 i).getLsbD 55 = false := by
   apply Push.bit55_of_lt
-  have : entry.toNat = 0x2bfea4 := rfl
+  have h0 : entry.toNat = 0x2bfea4 := rfl
   have hcl : decLen = 320 := rfl
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, this]
+  have hb := hok.bLo
+  have h1 : (BitVec.ofNat 64 i).toNat = i := by
+    rw [BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by omega)
+  rw [BitVec.toNat_add, BitVec.toNat_add, h0, h1, Nat.mod_eq_of_lt (by omega),
+    Nat.mod_eq_of_lt (by omega)]
   omega
 
-theorem codeMf_low (i : Nat) (hi : i < mfLen) :
-    (mfEntry + BitVec.ofNat 64 i).getLsbD 55 = false := by
+theorem codeMf_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < mfLen) :
+    (e.b + mfEntry + BitVec.ofNat 64 i).getLsbD 55 = false := by
   apply Push.bit55_of_lt
-  have : mfEntry.toNat = 0x2f17c8 := rfl
+  have h0 : mfEntry.toNat = 0x2f17c8 := rfl
   have hcl : mfLen = 120 := rfl
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, this]
+  have hb := hok.bLo
+  have h1 : (BitVec.ofNat 64 i).toNat = i := by
+    rw [BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by omega)
+  rw [BitVec.toNat_add, BitVec.toNat_add, h0, h1, Nat.mod_eq_of_lt (by omega),
+    Nat.mod_eq_of_lt (by omega)]
   omega
 
 section Mem
@@ -76,8 +87,8 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     (h1 : Step.Hop (seeReset s) sX) (h2 : Step.Hop sX (seeReset t))
     (hv : ∀ q : BitVec 64, q.getLsbD 55 = false →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q) :
-    Step.CodeImg (seeReset t) entry decLen imgDec ∧
-      Step.CodeImg (seeReset t) mfEntry mfLen imgMf ∧
+    Step.CodeImg (seeReset t) (e.b + entry) decLen imgDec ∧
+      Step.CodeImg (seeReset t) (e.b + mfEntry) mfLen imgMf ∧
       IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset t) ∧
       (∀ r ∈ e.stores, WriteNoAlias (seeReset t) r.1 r.2) ∧
       (∀ r ∈ e.stores, ∀ i < r.2,
@@ -92,9 +103,9 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     fun r hr i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h2.1 h2.2
       (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h1.1 h1.2 (hI.nl r hr i hi)),
     fun q => (h2.2 q).trans ((h1.2 q).trans (hI.cfg q))⟩
-  · rw [hv _ (codeDec_low i hi), hI.view _ (codeDec_low i hi), Ent.viewAt_codeDec hok,
+  · rw [hv _ (codeDec_low hok i hi), hI.view _ (codeDec_low hok i hi), Ent.viewAt_codeDec hok,
       Ent.viewAt_codeDec hok] <;> exact hi
-  · rw [hv _ (codeMf_low i hi), hI.view _ (codeMf_low i hi), Ent.viewAt_codeMf hok,
+  · rw [hv _ (codeMf_low hok i hi), hI.view _ (codeMf_low hok i hi), Ent.viewAt_codeMf hok,
       Ent.viewAt_codeMf hok] <;> exact hi
 
 end Mem

@@ -5,11 +5,11 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Inv
 /-!
 # `Release.TwoRun.CalleeSummary.DecRef.Inv`: the Local fast path's trajectory (D2309 C3)
 
-The Local path from an entry `Ent` (entry GPRs `g0`, `SP_EL0`, the header's `m_rc` word `rc` and
-upper word `hi`, the page-map reads `l1`/`l2`/`pg`, the page's owner word `own`, `TPIDR_EL0`
-`tls`, the local free head `head`, the `used` word, and the entry EL0 byte view `V`), step by step
-(`idx`): the GPRs `gAt`, `SP_EL0` `spAt`, the PC `pcAt` and the EL0 byte view `viewAt` at the start
-of trace step `k`.
+The Local path from an entry `Ent` (the load base `b`, entry GPRs `g0`, `SP_EL0`, the header's
+`m_rc` word `rc` and upper word `hi`, the page-map reads `l1`/`l2`/`pg`, the page's owner word
+`own`, `TPIDR_EL0` `tls`, the local free head `head`, the `used` word, and the entry EL0 byte
+view `V`), step by step (`idx`): the GPRs `gAt`, `SP_EL0` `spAt`, the PC `pcAt` and the EL0 byte
+view `viewAt` at the start of trace step `k`.
 
 Steps (objdump of `07fea54d`): 0-4 prologue (`stp` x4, `mov x29, sp`); 5-7 `m_rc` load and
 `b.eq`; 8-16 `x19 := 0`, the header's upper word, tag and field-count tests, `cbz w22`; 17
@@ -22,14 +22,17 @@ open IsaWitness.Std IsaWitness.Std.Cycle
 namespace IsaWitness.Release.TwoRun.CalleeSummary.DecRef
 set_option autoImplicit false
 
-/-- `lean_dec_ref_cold`'s entry PC (signer `07fea54d`). -/
+/-- `lean_dec_ref_cold`'s entry, as a link address (signer `07fea54d`); at run time the PC is
+`b + entry` for the load base `b` (Doug D2440). -/
 abbrev entry : BitVec 64 := 0x2bfea4#64
 
-/-- The return address `bl mi_free` leaves (word 67). -/
+/-- The return address `bl mi_free` leaves (word 67), as a link address. -/
 abbrev retMf : BitVec 64 := entry + BitVec.ofNat 64 (4 * 67)
 
 /-- The Local path's entry data. -/
 structure Ent where
+  /-- The load base (4K-aligned; `0` for link addresses, Doug D2440). -/
+  b : BitVec 64
   /-- The entry GPRs (`X0` the object; `X19`-`X24`, `X29`, `X30` the caller's). -/
   g0 : Vector (BitVec 64) 31
   /-- The entry `SP_EL0`. -/
@@ -67,8 +70,8 @@ def stepG (k : Nat) (g : Vector (BitVec 64) 31) : Vector (BitVec 64) 31 :=
   | 11 => g.setIfInBounds 9 ((e.hi >>> 26).setWidth 64)
   | 14 => g.setIfInBounds 8 (e.hi.setWidth 64 >>> 13)
   | 15 => g.setIfInBounds 22 ((e.hi.setWidth 64 >>> 13) &&& 0x7f8#64)
-  | 17 => g.setIfInBounds 30 retMf
-  | 18 => g.setIfInBounds 8 0x473000#64
+  | 17 => g.setIfInBounds 30 (e.b + retMf)
+  | 18 => g.setIfInBounds 8 (e.b + 0x473000#64)
   | 19 => g.setIfInBounds 9 (e.a >>> 26)
   | 20 => g.setIfInBounds 10 ((e.a >>> 16) &&& 0x1fff#64)
   | 21 => g.setIfInBounds 8 e.l1
@@ -98,7 +101,7 @@ def spAt (k : Nat) : BitVec 64 := if 1 ≤ k ∧ k ≤ 44 then e.sp - 64#64 else
 
 /-- The PC at the start of trace step `k` (the return address after the last `ret`). -/
 def pcAt (k : Nat) : BitVec 64 :=
-  if k < fastLen then entry + BitVec.ofNat 64 (4 * idx k) else e.g0[30]
+  if k < fastLen then e.b + entry + BitVec.ofNat 64 (4 * idx k) else e.g0[30]
 
 /-- The memory write of trace step `k`: the four `stp` of the prologue, then `mi_free`'s local
 free push (`[pg + 24] := a`, `[a] := head`) and `used - 1` (`[pg + 16]`). -/
