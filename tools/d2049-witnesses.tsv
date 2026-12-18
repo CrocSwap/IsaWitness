@@ -701,6 +701,13 @@ IsaWitness.Release.Export.LtbDataExit.backed	IsaWitness.Release.Export.LtbDataEx
 IsaWitness.Release.Export.KitBranch.bArm	IsaWitness.Release.Export.D2049.SynBW.w_bArm	joint	D2496 surge Ph1 B: b #+16 at real-VA generated state SynB (W2b rx page)	synthesized
 IsaWitness.Release.Export.KitBranch.b_gpr_K	IsaWitness.Release.Export.D2049.SynBW.w_b_gpr_K	joint	D2496 surge Ph1 B: b #+16 at real-VA generated state SynB and a real user cycle	synthesized
 IsaWitness.Release.Export.S3EntryOfFrame.entry_of_frame	IsaWitness.Release.Export.D2049.LtbSealLdpW.w_entry_of_frame	joint	D2504 surge S4: the ldp cycle at the sealed entry LtbSealWitnessR2.stS (card word 0)
+IsaWitness.Release.Export.KitStp.stpOffHalf_mem	IsaWitness.Release.Export.D2049.HalfMem.half_mem	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.KitStp.stpOffHalf_gpr	IsaWitness.Release.Export.D2049.HalfGpr.half_gpr	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.KitStore.writePCallHalf_post	IsaWitness.Release.Export.D2049.HalfReady.wCall	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.WriteReadyView.writePlan_normal	IsaWitness.Release.Export.D2049.HalfReady.wPlan	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.WriteReadyView.translate_write_eq	IsaWitness.Release.Export.D2049.HalfReady.wTranslate	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.WriteReadyView.writeReady_normal	IsaWitness.Release.Export.D2049.HalfReady.wReady	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.Export.WriteReadyViewAF.store_writeReady_normal_af	IsaWitness.Release.Export.D2049.HalfAF.storeAF	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
 IsaWitness.Release.TwoRun.Dit.step	IsaWitness.Release.Export.D2049.CTDit.joint	joint	D2507 EL0 envelope
 IsaWitness.Release.TwoRun.Dit.clear	IsaWitness.Release.Export.D2049.CTDit.clearJoint	joint	D2507 EL0 envelope
 IsaWitness.Release.TwoRun.Dit.save16	IsaWitness.Release.Export.D2049.CTDit.saveJoint	joint	D2507 EL0 envelope
@@ -711,10 +718,3 @@ IsaWitness.Release.Export.CTDit.ldp_inv	IsaWitness.Release.Export.D2049.CTDit.ld
 IsaWitness.Release.TwoRun.Dit.ct0_writes	IsaWitness.Release.Export.D2049.CTDit.ct0Joint	joint	D2507 nonempty writes
 IsaWitness.Release.TwoRun.Dit.wrapper_writes	IsaWitness.Release.Export.D2049.CTDit.wrapperJoint	joint	D2507 nonempty writes
 IsaWitness.Release.TwoRun.Dit.xFp_safe	IsaWitness.Release.Export.D2049.CTDit.xJoint	joint	D2507 nonempty writes
-IsaWitness.Release.Export.KitStp.stpOffHalf_mem	IsaWitness.Release.Export.D2049.HalfMem.half_mem	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.KitStp.stpOffHalf_gpr	IsaWitness.Release.Export.D2049.HalfGpr.half_gpr	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.KitStore.writePCallHalf_post	IsaWitness.Release.Export.D2049.HalfReady.wCall	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.writePlan_normal	IsaWitness.Release.Export.D2049.HalfReady.wPlan	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.translate_write_eq	IsaWitness.Release.Export.D2049.HalfReady.wTranslate	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.writeReady_normal	IsaWitness.Release.Export.D2049.HalfReady.wReady	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyViewAF.store_writeReady_normal_af	IsaWitness.Release.Export.D2049.HalfAF.storeAF	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
