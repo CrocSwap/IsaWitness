@@ -1,7 +1,7 @@
 {
  "module": "IsaWitness.Release.Export.D2049.PairW",
  "kind": "synthesized",
- "note": "pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0",
+ "note": "pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1",
  "header": {
   "IMPORTS": "public import IsaWitness.Release.Export.LineCert.Pair\npublic import IsaWitness.Release.Export.D2049.SvebKit16",
   "MODNS": "IsaWitness.Release.Export.D2049.PairW",
@@ -9,5 +9,55 @@
  },
  "pairW": {
   "_": "1"
- }
+ },
+ "negatives": [
+  {
+   "id": "NSiteR",
+   "in": "w_readyInit",
+   "replace": [
+    "cardWord, siteK, stK true,",
+    "cardWord, (fun _ u => ∃ lo : BitVec 64, LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) { x0F with Rn := 2#5 } lo 0 u), stK true,"
+   ],
+   "expect": [
+    "w_readyInit"
+   ],
+   "why": "A1b (reviewer-2 (2)): Site := a wrong-register LDP site (Rn = x2, not x0F's x1); the run's own Start yields only siteK (siteLdp_of_view at x0F), so the site obligation must fail"
+  },
+  {
+   "id": "NSiteL",
+   "in": "w_lineInit",
+   "replace": [
+    "cardWord, siteK,\n",
+    "cardWord, (fun _ u => ∃ lo : BitVec 64, LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) { x0F with Rn := 2#5 } lo 0 u),\n"
+   ],
+   "expect": [
+    "w_lineInit"
+   ],
+   "why": "A1b (reviewer-2 (2)): Site := a wrong-register LDP site (Rn = x2, not x0F's x1); the run's own Start yields only siteK (siteLdp_of_view at x0F), so the site obligation must fail"
+  },
+  {
+   "id": "NSiteS",
+   "in": "w_ready_of_start",
+   "replace": [
+    "cardWord, siteK, 0, stK true,",
+    "cardWord, (fun _ u => ∃ lo : BitVec 64, LineCert.siteLdp (IsaWitness.Release.Export.LtbWitness.cardWord 0) { x0F with Rn := 2#5 } lo 0 u), 0, stK true,"
+   ],
+   "expect": [
+    "w_ready_of_start"
+   ],
+   "why": "A1b (reviewer-2 (2)): Site := a wrong-register LDP site (Rn = x2, not x0F's x1); the run's own Start yields only siteK (siteLdp_of_view at x0F), so the site obligation must fail"
+  },
+  {
+   "id": "NRegsL",
+   "in": "w_lineInit",
+   "replace": [
+    "IsaWitness.Release.Export.D2049.LineCertS3.regs1, stK true,",
+    "(fun _ g => g = regsK.gpr.setIfInBounds 8 1#64), stK true,"
+   ],
+   "expect": [
+    "w_lineInit"
+   ],
+   "why": "A1b (reviewer-2 (2)): Regs := the entry registers with x8 = 1; stK true holds x8 = 0, so Regs 0 s.regs.gpr (hr) must fail"
+  }
+ ]
 }

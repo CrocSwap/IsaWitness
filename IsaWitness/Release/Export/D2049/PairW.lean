@@ -273,6 +273,125 @@ theorem w_ready_pair : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
       IsaWitness.Release.Export.D2049.LineCertS3.regs1, 1, 0x80#64, 0x84#64, finK, labP, 0,
       by decide, stK true, stK false, slowP⟩⟩
 
+
+/-! ## A1b: the entry lemmas at a REAL site (reviewer-2 OPEN rows of `D2049.LineCertS3`)
+
+`LineCertS3`'s `w_readyInit`, `w_lineInit` and `w_ready_of_start` instantiate `Site` (and
+`Regs`) with `True`. Here the same claims are met at `stK true` with `Site := siteK`, the one-word
+LDP line's site, discharged from the run's own `Start` by `siteLdp_of_view` (as `invK`), and
+`Regs := LineCertS3.regs1` (the entry registers `regsK`). -/
+
+/-- The LDP site at index 0 from any `Start` at `stK b` (`siteLdp_of_view`, as in `invK`). -/
+private theorem site0K {real : Type} [SailReal real] [SailReal.Laws real] (b : Bool)
+    {c : Translate.Cfg} {acc : AccessDescriptor} {sF : State}
+    (B : Start real IsaWitness.Release.Export.L6Retry.fullInventory (stK b) c acc
+      (IsaWitness.Release.Export.LtbWitness.cardWord 0) sF) :
+    siteK 0 (seeReset (stK b)) :=
+  ⟨loK b, LineCert.siteLdp_of_view (inv := IsaWitness.Release.Export.L6Retry.fullInventory)
+    IsaWitness.Release.Export.D2049.LineCertS3.cclF
+    IsaWitness.Release.Export.D2049.LineCertS3.s4F x0F (loK b) 0 _ B.H (btypeK b) (viewK b)⟩
+
+private theorem btnK (b : Bool) : Register.BTypeNext.get (seeReset (stK b)).regs = 0#2 := by
+  rw [seeReset_stK, regs_stK]; decide +kernel
+
+/-- **D2189 joint witness of `LineCert.readyInit`** at `stK true`, `Site := siteK` (the LDP site,
+not `True`). -/
+theorem w_readyInit : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    WithS3Facts I hI (∃ (inv : InventoryWitnesses) (words : Nat → BitVec 32)
+      (Site : Nat → State → Prop) (s : State)
+      (e0 e1 e2 e3 : BitVec 8),
+      ChipPremises (seeReset s) ∧ OsMaintainedPremises (seeReset s) ∧ EntryRun (seeReset s) ∧
+      CfgScope (seeReset s) ∧ ModelEmulatorOff (seeReset s) ∧
+      IsaWitness.Release.Export.CycleKeepsUserOk.userP (seeReset s) ∧
+      (featureAt (seeReset s).regs .FEAT_LS64 = true → ∀ f ∈ ls64Forms, inv f = none) ∧
+      (∀ (f : Form) (w : FormWitness f), inv f = some w →
+        IsaWitness.Release.Export.L6Retry.fullInventory f = some w) ∧
+      CodeFetchView.codeWord e0 e1 e2 e3 = words 0 ∧ NextWordFacts inv (seeReset s) e0 e1 e2 e3 ∧
+      (∀ (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
+        Start real inv s c acc (words 0) sF → Site 0 (seeReset s)) ∧
+      (seeReset s).regs.PSTATE.BTYPE = 0#2 ∧
+      Register.BTypeNext.get (seeReset s).regs = 0#2) :=
+  fun {real} _ _ => ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
+    ⟨IsaWitness.Release.Export.L6Retry.fullInventory,
+      IsaWitness.Release.Export.LtbWitness.cardWord, siteK, stK true, cb 0, cb 1, cb 2, cb 3,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.chip true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.maintained true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.entryRun true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.cfgScope true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.emu true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.userP true,
+      fun h => absurd h (by rw [seeReset_stK, regs_stK]; decide +kernel), fun _ _ h => h,
+      word0, nextK true, fun _ _ _ B => site0K (real := real) true B, btypeK true, btnK true⟩⟩
+
+/-- **D2189 joint witness of `LineCert.lineInit`** at `stK true`, `Site := siteK` and
+`Regs := LineCertS3.regs1` (the entry registers, not `True`). -/
+theorem w_lineInit : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    WithS3Facts I hI (∃ (inv : InventoryWitnesses) (words : Nat → BitVec 32)
+      (Site : Nat → State → Prop) (Regs : Nat → Vector (BitVec 64) 31 → Prop) (s : State)
+      (e0 e1 e2 e3 : BitVec 8),
+      ChipPremises (seeReset s) ∧ OsMaintainedPremises (seeReset s) ∧ EntryRun (seeReset s) ∧
+      CfgScope (seeReset s) ∧ ModelEmulatorOff (seeReset s) ∧
+      IsaWitness.Release.Export.CycleKeepsUserOk.userP (seeReset s) ∧
+      (featureAt (seeReset s).regs .FEAT_LS64 = true → ∀ f ∈ ls64Forms, inv f = none) ∧
+      (∀ (f : Form) (w : FormWitness f), inv f = some w →
+        IsaWitness.Release.Export.L6Retry.fullInventory f = some w) ∧
+      CodeFetchView.codeWord e0 e1 e2 e3 = words 0 ∧ NextWordFacts inv (seeReset s) e0 e1 e2 e3 ∧
+      (∀ (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
+        Start real inv s c acc (words 0) sF → Site 0 (seeReset s)) ∧
+      (seeReset s).regs.PSTATE.BTYPE = 0#2 ∧
+      Register.BTypeNext.get (seeReset s).regs = 0#2 ∧ Regs 0 s.regs.gpr) :=
+  fun {real} _ _ => ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
+    ⟨IsaWitness.Release.Export.L6Retry.fullInventory,
+      IsaWitness.Release.Export.LtbWitness.cardWord, siteK,
+      IsaWitness.Release.Export.D2049.LineCertS3.regs1, stK true, cb 0, cb 1, cb 2, cb 3,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.chip true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.maintained true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.entryRun true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.cfgScope true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.emu true,
+      by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.userP true,
+      fun h => absurd h (by rw [seeReset_stK, regs_stK]; decide +kernel), fun _ _ h => h,
+      word0, nextK true, fun _ _ _ B => site0K (real := real) true B, btypeK true, btnK true,
+      by rw [regs_stK]⟩⟩
+
+/-- **D2189 joint witness of `LineCert.ready_of_start`**: the entry `Start` at `stK true`, with
+`Site := siteK` met from that `Start` (`siteLdp_of_view`), not `True`. -/
+theorem w_ready_of_start : ∀ {real : Type} [SailReal real] [SailReal.Laws real],
+    ∃ (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
+      (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
+      (_ : IsaWitness.Forms.Export.Inventory.MissingSysValid Q V)
+      (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
+    WithS3Facts I hI (∃ (inv : InventoryWitnesses) (words : Nat → BitVec 32)
+      (Site : Nat → State → Prop) (k : Nat) (t : State) (c : Translate.Cfg)
+      (acc : AccessDescriptor) (sF : State) (e0 e1 e2 e3 : BitVec 8),
+      Start real inv t c acc (CodeFetchView.codeWord e0 e1 e2 e3) sF ∧
+      CodeFetchView.codeWord e0 e1 e2 e3 = words k ∧ NextWordFacts inv (seeReset t) e0 e1 e2 e3 ∧
+      Site k (seeReset t) ∧ Register.BTypeNext.get (seeReset t).regs = 0#2 ∧
+      (seeReset t).regs.PSTATE.BTYPE = 0#2) :=
+  fun {real} _ _ =>
+    let ⟨c, acc, sF, B⟩ := start_of_entry (real := real)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.chip true)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.maintained true)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.entryRun true)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.cfgScope true)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.emu true)
+      (by rw [seeReset_stK]; exact IsaWitness.Release.Export.LtbCt0Witness.userP true)
+      (nextK true) (fun h => absurd h (by rw [seeReset_stK, regs_stK]; decide +kernel))
+      (fun _ _ h => h)
+    ⟨_, _, I0, hI0, missingSysValid, modelFacts_ForArch, withS3Facts
+      ⟨IsaWitness.Release.Export.L6Retry.fullInventory,
+        IsaWitness.Release.Export.LtbWitness.cardWord, siteK, 0, stK true, c, acc, sF,
+        cb 0, cb 1, cb 2, cb 3, B, word0, nextK true, site0K (real := real) true (word0 ▸ B),
+        btnK true, btypeK true⟩⟩
+
 end Closed
 
 /-- **D2189 joint witness of `LineCert.hprog_of_line`**: `w_line_run`'s line and start. -/
@@ -324,6 +443,15 @@ def w_hprog_of_line_kind : String := "synthesized"
 
 /-- D2305 witness kind of `w_hup_of_line`. -/
 def w_hup_of_line_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_readyInit`. -/
+def w_readyInit_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_lineInit`. -/
+def w_lineInit_kind : String := "synthesized"
+
+/-- D2305 witness kind of `w_ready_of_start`. -/
+def w_ready_of_start_kind : String := "synthesized"
 
 end IsaWitness.Release.Export.D2049.PairW
 
