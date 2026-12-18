@@ -101,4 +101,32 @@ theorem data (r : BitVec 64 × Nat) (hr : r ∈ Example.e.loads ++ Example.e.sto
   change checkRanges _ c = true at h
   exact data_of hc (List.all_eq_true.mp (List.all_eq_true.mp h r hr) i (List.mem_range.mpr hi))
 
+private def regions : List (BitVec 64 × Nat) :=
+  [(Example.B1,64),(Example.B2,64),(Example.PG,32),(Example.SAVED,64),
+    (Example.TLS + 32#64,16),(Example.SLOT,8)]
+
+set_option maxHeartbeats 2500000 in
+private theorem mirrorCheck : (cfgAt stA 0).any (fun c =>
+    regions.all fun r => (List.range r.2).all fun i =>
+      let x := r.1 + BitVec.ofNat 64 i
+      !x.getLsbD 55 && readCheck x (Example.mem x) c) := by decide +kernel
+
+theorem heapBytes (a : BitVec 64) (n : Nat) (hr : (a,n) ∈
+    [(Example.B1,64),(Example.B2,64),(Example.PG,32),(Example.SAVED,64),
+    (Example.TLS + 32#64,16),(Example.SLOT,8)]) (x : BitVec 64)
+    (hx : Rep.InRegion a n x) : el0ReadByte? stA x = some (Example.mem x) := by
+  have h := mirrorCheck
+  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total 0)
+  rw [hc] at h
+  simp only [Option.any,List.all_eq_true,List.mem_range,Bool.and_eq_true,Bool.not_eq_true'] at h
+  unfold Rep.InRegion at hx
+  have ok := h (a,n) hr (x.toNat - a.toNat) (by dsimp; omega)
+  have eq : a + BitVec.ofNat 64 (x.toNat - a.toNat) = x := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_add,BitVec.toNat_ofNat]
+    omega
+  dsimp only at ok
+  rw [eq] at ok
+  exact read_of ((cfgAt_sameVARange stA x 0#64 (ok.1.trans (by decide))).trans hc) ok.2
+
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine
