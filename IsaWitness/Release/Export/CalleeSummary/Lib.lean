@@ -37,6 +37,7 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Common
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.CycleHop
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.FetchLocal
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Load
+public import IsaWitness.Release.TwoRun.CalleeSummary.Step.LoadR
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Mrs
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.MrsCycle
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.NextCode
