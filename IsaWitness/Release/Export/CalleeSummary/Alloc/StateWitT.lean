@@ -3,8 +3,8 @@ module
 public import IsaWitness.Release.Export.CalleeSummary.Alloc.StateWit
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.MachineContrast
 /-! N-W1 (D2474). C2 warm allocation with the measured TBI0 setting.
-The table tree and Example heap are generated. The tag-aware frame is subject
-to the D2473(3) landing decision. The older StateWit scope label applies to stA. -/
+The table tree and Example heap are generated. The older StateWit scope label
+applies to stA. -/
 public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.Translate
 open IsaWitness.Release.Export.SveV1Closed IsaWitness.Release.Export.CalleeSummary
@@ -15,8 +15,8 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 attribute [local instance] missingSysValid
 
-/-- T3 candidate for the tag-aware KitMem frame (D2473(3), pending approval for
-landing). W11 supplies TCR_EL2 with measured TBI0=1. RAM, the table tree and Example
+/-- T3 candidate for the tag-aware KitMem frame (D2473(3)).
+W11 supplies TCR_EL2 with measured TBI0=1. RAM, the table tree and Example
 data are model instances. The two reads reach the same PA. The old exact-address
 WriteNoAliasX fails at that very store. -/
 theorem taggedWitness {real : Type} [SailReal real] [SailReal.Laws real] :

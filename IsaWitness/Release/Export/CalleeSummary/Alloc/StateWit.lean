@@ -11,10 +11,11 @@ and `RetOk`, `Inv (chosen bE s) s 0 s`, `LineCert.Ready`, `QuietPend` and the re
 outside the trace region. `bE` is `Example.e`'s load base.
 
 **Scope label (boss D2473): "Hyp satisfiable, NOT deployment-realistic (TBI0=1 on GB10)".**
-`stA` clears `TCR_EL2.TBI0`. Under the measured profile (TBI0 = 1) the tagged twin of a footprint
-VA reaches the same PA, so `KitMem.WriteNoAlias` (and so `Inv.wna`) cannot hold. This witness
-therefore shows `Hyp` is satisfiable. It does NOT count as T3 instance realism (D2464 R2) until
-the tag-aware frame (D2473(3), concurrency) lands. -/
+`stA` clears `TCR_EL2.TBI0`, so this witness establishes satisfiability only.
+For the measured setting (TBI0 = 1), see `Alloc.StateWitT.taggedWitness` in
+`StateWitT.lean`. There a VA and its tagged twin reach the same PA. The old
+exact-address `KitMem.WriteNoAliasX` fails at that store, while the tag-aware
+`KitMem.WriteNoAlias` holds. -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
 open IsaWitness.Release.Export.SveV1Closed IsaWitness.Release.Export.CalleeSummary
