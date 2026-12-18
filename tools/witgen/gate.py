@@ -98,11 +98,31 @@ def lint(paths):
                 if len(c) < 3 or not c[2].strip():
                     noreason.append("baseline row without a reason (3rd column): %s"
                                     % "\t".join(c[:2]))
+    # reviewer-2 A1b (3): a literal True inside a REGISTERED witness gets its own message, so a
+    # baseline row written for an unregistered legacy witness cannot cover it once re-registered
+    reg = set()
+    if root is not None:
+        for f in ("tools/d2049-witnesses.tsv", "tools/d2049-coverage.tsv"):
+            for l in open(os.path.join(root, f), encoding="utf-8"):
+                c = l.split("\t")
+                if len(c) > 1:
+                    reg.add(c[1].strip())
+    dname = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable )*"
+                       r"(?:abbrev|def|theorem|lemma|instance|example|structure)\s+(\S+)")
     bad = []
     for p in paths:
+        mod = os.path.relpath(p, root)[:-5].replace("/", ".") if root is not None else ""
+        cur = None
         for n, line in enumerate(open(p, encoding="utf-8"), 1):
+            m = dname.match(line)
+            if m:
+                cur = m.group(1)
             if re.search(r"=>\s*True\b", line) and "/- frame -/" not in line:
-                bad.append("%s:%d: literal True instantiation: %s" % (p, n, line.strip()))
+                if "%s.%s" % (mod, cur) in reg:
+                    bad.append("%s:%d: literal True instantiation in registered witness %s: %s"
+                               % (p, n, cur, line.strip()))
+                else:
+                    bad.append("%s:%d: literal True instantiation: %s" % (p, n, line.strip()))
             # reviewer-2 LOW-2: a label that makes nothing public (an empty `pub` list, a
             # constant-False `pubMem`) relates any two states; no frame exemption
             if re.search(r"\bpub\s*:=\s*\[\s*\]", line):
