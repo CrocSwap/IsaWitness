@@ -13,6 +13,13 @@
 #   4. ADMITTED: refs/heads/main moves (update-ref, old value checked), $SCRATCH/.lake/build is locked a-w,
 #      and $SCRATCH is atomically swapped in as $WT. REJECTED: $SCRATCH is deleted; $WT is untouched.
 # Every land is logged in $LANDLOG. There is no flag that skips a check.
+# D2438 (Doug, rule 4): (1) column 9 of each $LANDLOG row = per-phase wall seconds (land.sh phases, then rwcheck's own
+# 'phase times' fact when the checker prints one); (2) the tree that goes away (old $WT after ADMITTED, $SCRATCH after
+# REJECTED) is renamed to a unique path while the lock is held and deleted AFTER the lock is released; a CLEANUP row
+# records that delete. Verdicts and checks are unchanged.
+# D2441 (Doug, rule 4): (7) the admission hook (isaw-admit, R0-R2) runs on OLD..merge BEFORE the build, the same
+# installed program that judges update-ref, so an ownership refusal no longer costs a full build; and a refused
+# update-ref logs the hook's own lines instead of 'main moved'. (6) is in rwcheck.py (stop after a static reject).
 set -uo pipefail
 # D801/D810: the enforcer marks land runs by the absolute path in the process args; re-exec under it.
 [ "$0" = /home/doug/fleet/rw/land.sh ] || exec /home/doug/fleet/rw/land.sh "$@"
@@ -23,8 +30,11 @@ WT=/home/doug/fleet/rw/IsaWitness-rewrite
 SCRATCH=/home/doug/fleet/rw/IsaWitness-rewrite.scratch
 LANDLOG=/home/doug/fleet/rw/lands.log
 OWNER=launch-1-3b1d
+TP=$(date +%s.%N); PH=""; CHECKED=""; DOOMED=""
+ph() { local t; t=$(date +%s.%N); PH="$PH${PH:+ }$1=$(awk -v a="$TP" -v b="$t" 'BEGIN{printf "%.1f", b-a}')"; TP=$t; }  # D2438(1)
 exec 9> /home/doug/fleet/rw/land.lock
 flock -w 480 9 || { echo "land.sh: lock busy >8 min (D2025: stay under runreq 10-min cap); retry"; exit 3; }  # D783: lands queue on the lock, no windows
+ph lock
 cd "$WT" || exit 2
 [ "$(git branch --show-current)" = main ] || { echo "land.sh: $WT is not on main"; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "land.sh: $WT has tracked changes"; exit 2; }
@@ -35,25 +45,50 @@ verdict() { # result, detail
   local cur short
   cur=$(git -C "$REPO" rev-parse refs/heads/main)
   short=$(git -C "$REPO" rev-parse --short refs/heads/main)
-  printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" "$cur" "$1" \
-    "$(( $(date +%s) - t0 ))" "$2" "$NOTE" >> "$LANDLOG"
+  local rp=""
+  [ -n "$CHECKED" ] && rp=$(sed -n 's/^  phase times: //p' /home/doug/fleet/rw/land-store/last.txt | tail -1)
+  printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" "$cur" "$1" \
+    "$(( $(date +%s) - t0 ))" "$2" "$NOTE" "$PH${rp:+ | rwcheck: $rp}" >> "$LANDLOG"
   echo "land.sh: $1 $CAND (main $short) $2"
 }
 # D993: always clean up scratch tree on exit/reject; keep $WT/.lake/build read-only (D925).
+# D2438(2): under the lock, only RENAME the doomed trees (old $WT, $SCRATCH) to unique paths; release the lock; then delete.
+# The next land can start at once: it never sees $SCRATCH, and it never touches a *.old.PID / *.rej.PID of a live PID.
 cleanup_scratch() {
   if [ -e "$SCRATCH" ]; then
-    chmod -R u+w "$SCRATCH" 2>/dev/null || true
-    rm -rf "$SCRATCH"
+    mv "$SCRATCH" "$SCRATCH.rej.$$" && DOOMED="$DOOMED $SCRATCH.rej.$$"
   fi
   git -C "$REPO" worktree prune 2>/dev/null || true
   [ -d "$WT/.lake/build" ] && chmod -R a-w "$WT/.lake/build" 2>/dev/null || true
   [ -d "$WT/model/.lake/build" ] && chmod -R a-w "$WT/model/.lake/build" 2>/dev/null || true
+  exec 9>&-                                    # D2438(2): release the land lock before the slow delete
+  local tc d pid gone=""
+  tc=$(date +%s.%N)
+  # stale trees of earlier land runs whose process is gone (killed mid-delete): delete them too
+  for d in "$WT".old.* "$SCRATCH".rej.*; do
+    [ -e "$d" ] || continue; pid=${d##*.}
+    case $pid in ''|*[!0-9]*) continue;; esac
+    [ "$pid" = $$ ] && continue
+    # reviewer-2 LOW-1: a reused PID (not land.sh) does not protect a stale tree
+    grep -qa land.sh /proc/$pid/cmdline 2>/dev/null || DOOMED="$DOOMED $d"
+  done
+  for d in $DOOMED; do
+    [ -e "$d" ] || continue
+    # splice-eb69 D2438(2) fix: directories only (never chmod hardlinked regular files shared with live $WT)
+    find "$d" -type d -exec chmod u+w {} + 2>/dev/null || true
+    rm -rf "$d"; gone="$gone ${d##*/}"
+  done
+  if [ -n "$gone" ]; then
+    printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" \
+      "$(git -C "$REPO" rev-parse refs/heads/main)" CLEANUP \
+      "$(awk -v a="$tc" -v b="$(date +%s.%N)" 'BEGIN{printf "%.0f", b-a}')" "deleted after lock release:$gone" "$NOTE" \
+      "cleanup=$(awk -v a="$tc" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}')" >> "$LANDLOG"
+  fi
 }
 trap cleanup_scratch EXIT
-# Clean any stale scratch dir from a prior killed run before starting.
+# A stale scratch dir from a prior killed run: rename it away now, delete it after the lock is released.
 if [ -e "$SCRATCH" ]; then
-  chmod -R u+w "$SCRATCH" 2>/dev/null || true
-  rm -rf "$SCRATCH"
+  mv "$SCRATCH" "$SCRATCH.rej.$$" && DOOMED="$DOOMED $SCRATCH.rej.$$"
   git -C "$REPO" worktree prune 2>/dev/null || true
 fi
 # Ensure $WT/.lake/build is read-only before seeding so hard-linked outputs are kernel-protected.
@@ -71,10 +106,12 @@ if ! git diff --quiet "$OLD" "$NEW" -- model vendor lakefile.toml lake-manifest.
       if (now >= a && now < b) print "yes" }' "$WINDOWS" | head -1)
   [ "$inwin" = yes ] || { verdict REJECTED "touches model/vendor/lakefile/toolchain: needs a launch-1 window in $WINDOWS"; exit 1; }
 fi
+ph pre
 
 # D993: create scratch worktree at $OLD and merge $NEW inside $SCRATCH ($WT stays untouched).
 git -C "$REPO" worktree add -q --detach "$SCRATCH" "$OLD" || { verdict REJECTED "cannot create scratch worktree at $OLD"; exit 2; }
 cd "$SCRATCH" || { verdict REJECTED "cannot cd to $SCRATCH"; exit 2; }
+ph wtadd
 if git merge-base --is-ancestor "$OLD" "$NEW"; then
   git merge -q --ff-only "$NEW" || { verdict REJECTED "fast-forward failed"; exit 1; }
 else
@@ -89,6 +126,17 @@ if ! git diff --quiet "$OLD" "$CAND_HEAD" -- tools/checks; then
   others=$(git log --format=%an "$OLD..$NEW" -- tools/checks | grep -vx "$OWNER" | sort -u | tr '\n' ' ')
   [ -z "$others" ] || { verdict REJECTED "tools/checks changed by $others(rule 4: only $OWNER lands check changes)"; exit 1; }
 fi
+ph merge
+# D2441 (7): the hook's verdict on this exact update, before any build (it runs again, enforcing, at update-ref)
+HOOK=$(git -C "$REPO" config --get core.hooksPath)/reference-transaction
+if [ -x "$HOOK" ]; then
+  if ! adm=$(python3 "$HOOK" "$OLD" "$CAND_HEAD" --repo "$REPO" 2>&1); then
+    verdict REJECTED "isaw-admit (pre-build, D2441): $(printf '%s\n' "$adm" | grep 'REFUSED' | tr '\n' ';' | cut -c1-300)"; exit 1
+  fi
+fi
+ph admit
+# reviewer-2 LOW (aed0ec3ac): name the installed hook in column 9, so drift from tools/checks/isaw-admit.py shows
+[ -f "$HOOK" ] && PH="$PH hook=$(sha256sum "$HOOK" | cut -c1-12)"
 
 # D993: seed $SCRATCH/.lake (and model/.lake) from $WT via hard-links for rename-replaced outputs
 # (.olean/.private/.server/.ilean/.ir/.c/.sig/.hash, kept a-w) and real copies for in-place files (.trace/.json/.log/.tsv).
@@ -122,6 +170,7 @@ PY_SEED
 }
 seed_lake "$WT/.lake" "$SCRATCH/.lake"
 seed_lake "$WT/model/.lake" "$SCRATCH/model/.lake"
+ph seed
 
 CHK=$(mktemp -d)
 mkdir -p /home/doug/fleet/rw/land-store
@@ -129,8 +178,17 @@ git -C "$REPO" archive "$OLD" tools/checks | tar -x -C "$CHK"
 python3 "$CHK/tools/checks/rwcheck.py" land "$REPO" "$SCRATCH" "$OLD" | tee /home/doug/fleet/rw/land-store/last.txt
 rc=${PIPESTATUS[0]}
 rm -rf "$CHK"
+CHECKED=1; ph check
 if [ "$rc" -eq 0 ]; then
-  git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" || { verdict REJECTED "main moved during the land"; exit 1; }
+  if ! upd=$(git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" 2>&1); then
+    # D2441 (7): say which: the hook refused (main still at OLD) or main really moved
+    if [ "$(git -C "$REPO" rev-parse refs/heads/main)" = "$OLD" ]; then
+      verdict REJECTED "update-ref refused (hook): $(printf '%s\n' "$upd" | grep -E 'REFUSED|error|fatal' | tr '\n' ';' | cut -c1-300)"
+    else
+      verdict REJECTED "main moved during the land"
+    fi
+    exit 1
+  fi
   # Lock $SCRATCH build outputs read-only (D925), re-bind to permanent worktree admin dir, and swap into $WT.
   [ -d "$SCRATCH/.lake/build" ] && chmod -R a-w "$SCRATCH/.lake/build" 2>/dev/null || true
   [ -d "$SCRATCH/model/.lake/build" ] && chmod -R a-w "$SCRATCH/model/.lake/build" 2>/dev/null || true
@@ -141,10 +199,15 @@ if [ "$rc" -eq 0 ]; then
   cp -f "$WT/.git" "$SCRATCH/.git"
   cd /home/doug/fleet/rw
   OLD_WT="${WT}.old.$$"
-  mv "$WT" "$OLD_WT" && mv "$SCRATCH" "$WT"
-  chmod -R u+w "$OLD_WT" 2>/dev/null || true
-  rm -rf "$OLD_WT"
+  mv "$WT" "$OLD_WT" || { verdict ADMITTED "SWAP FAILED (mv WT): main moved but $WT not swapped; launch-1 must fix"; exit 2; }
+  if mv "$SCRATCH" "$WT"; then
+    DOOMED="$DOOMED $OLD_WT"                   # D2438(2): deleted by cleanup_scratch after the lock is released
+  else                                         # reviewer-2 LOW-2: never doom the only copy of the land tree
+    mv "$OLD_WT" "$WT"
+    verdict ADMITTED "SWAP FAILED (mv SCRATCH): main moved, $WT restored to the old tree; launch-1 must fix"; exit 2
+  fi
   git -C "$REPO" worktree prune 2>/dev/null || true
+  ph swap
   verdict ADMITTED "$(tail -1 /home/doug/fleet/rw/land-store/last.txt)"
   exit 0
 fi
