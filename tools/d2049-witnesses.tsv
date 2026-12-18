@@ -605,3 +605,7 @@ IsaWitness.Release.Export.T3NLaunch.cfgAt_low	IsaWitness.Release.Export.D2049.T3
 IsaWitness.Release.Export.T3NLaunch.readByte	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readByte	joint	surge T3N launch start (D2470 T3)
 IsaWitness.Release.Export.T3NLaunch.normalLeaf	IsaWitness.Release.Export.D2049.T3NLaunchW.w_normalLeaf	joint	surge T3N launch start (D2470 T3)
 IsaWitness.Release.Export.T3NLaunch.readsBacked	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readsBacked	joint	surge T3N launch start (D2470 T3)
+IsaWitness.Release.Export.T3NLaunch.chkPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_chkPage	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.cfgAt_lowP	IsaWitness.Release.Export.D2049.T3NLaunchW.w_cfgAt_lowP	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.readPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readPage	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.read_off	IsaWitness.Release.Export.D2049.T3NLaunchW.w_read_off	joint	surge T3N launch off-page view (D2470 T3 N5)

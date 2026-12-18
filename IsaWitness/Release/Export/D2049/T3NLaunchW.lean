@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.T3NLaunchStart
+public import IsaWitness.Release.Export.T3NLaunchOff
 /-!
 # IsaWitness.Release.Export.D2049.T3NLaunchW
 
@@ -50,5 +50,15 @@ theorem w_readsBacked :
     obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil _ hne
     refine ⟨0#64, c, hc, ⟨false, true, false, true⟩, a, ?_, 0, by decide⟩
     rw [mem]; exact ha
+
+theorem w_chkPage : ∃ (i : Nat), i < 0x1000 := ⟨0xc0, by decide⟩
+
+theorem w_cfgAt_lowP : ∃ (i : Nat), i < 0x1000 := ⟨0xc0, by decide⟩
+
+theorem w_readPage : ∃ (i : Nat), i < 0x1000 := ⟨0xc0, by decide⟩
+
+/-- VA 0: below `2^48`, off the entry page. -/
+theorem w_read_off : ∃ (va : BitVec 64), va.toNat < 2 ^ 48 ∧ va.toNat / 4096 ≠ 0xffffe3b2e :=
+  ⟨0#64, by decide, by decide⟩
 
 end IsaWitness.Release.Export.D2049.T3NLaunchW
