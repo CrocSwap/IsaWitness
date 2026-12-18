@@ -601,3 +601,4 @@ IsaWitness.Release.Export.SvebM1b.pairLoad_cases	IsaWitness.Release.Export.D2049
 IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed	IsaWitness.Release.Export.D2049.IrqwV2dKit.w_pairAligned_of_backed	joint	C17 irqwitness D2376 V2d (aligned pair scope at LtbCt0Witness.stK true: dataBacked, machineScope_of_ready via fetchReady_stK; va 0)
 IsaWitness.Release.Export.T3NLaunch.layout	IsaWitness.Release.Export.D2049.T3NLaunchW.w_layout	joint	surge T3N launch (D2469 T3)
 IsaWitness.Release.Export.T3NLaunch.backed	IsaWitness.Release.Export.D2049.T3NLaunchW.w_backed	joint	surge T3N launch (D2469 T3)
+IsaWitness.Release.Export.L6L5CProjections.dataAbort_level	IsaWitness.Release.Export.D2049.IrqwDalKit.w_dataAbort_level	joint	C17 irqwitness D2376 V2g G1 (launch-1 owner): IscSealWitness.stS execute state (S3 start bundle reach, SEE-set, SvebM1b.site_mem ExecW), stage-1 level-3 Fault_Translation of a GPR load, actual AArch64_Abort run via S3DataAbort.dataAbort_take
