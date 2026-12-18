@@ -17,8 +17,8 @@ public import IsaWitness.Release.Export.LtbCt0Scope
 
 The remaining banked-register agreement, PSTATE, cycle-keep, next and regime-keep joint
 witnesses of `SvebKit16`, moved here so that each module builds under the C4 module-time limit
-(launch-1, 2026-12-17). Same statements and proofs; the labels and entry facts stay in
-`SvebKit16`.
+(launch-1, 2026-12-17). Same statements; the cycle agreement three of them share is proved once
+(`outAgree`, sve-b). The labels and entry facts stay in `SvebKit16`.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -36,12 +36,10 @@ open IsaWitness.Release.L6.L3A.W11 IsaWitness.Release.Export.S3RebuildStartW11
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false
-/-- D2049 joint witness of: TwoRunRegAgree.agree_bankVecBool32. -/
-theorem w_agree_bankVecBool32 :
-    Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
-    fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
-    ArmFull.Bank_Vector_Bool_32} => List.instMembership.mem ls
-    (IsaWitness.Std.Loc.bVector_Bool_32 reg)) := by
+
+/-- The W11 user cycle keeps every register of outLocs (shared by the three witnesses below, so
+its kernel checks run once: C4 module time). -/
+private theorem outAgree : ∃ t : IsaWitness.Std.State, Agree outLocs (seeReset st).regs t.regs := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
   haveI := IsaWitness.Std.SveV1.stepSupplier
@@ -67,6 +65,15 @@ theorem w_agree_bankVecBool32 :
   have hout : Agree outLocs (seeReset st).regs t.regs :=
     cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
       outSub outAvoid hcyc
+  exact ⟨t, hout⟩
+
+/-- D2049 joint witness of: TwoRunRegAgree.agree_bankVecBool32. -/
+theorem w_agree_bankVecBool32 :
+    Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
+    fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
+    ArmFull.Bank_Vector_Bool_32} => List.instMembership.mem ls
+    (IsaWitness.Std.Loc.bVector_Bool_32 reg)) := by
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bVector_Bool_32 _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -78,31 +85,7 @@ theorem w_agree_bankOptIrq :
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
     ArmFull.Bank_Option_InterruptID} => List.instMembership.mem ls
     (IsaWitness.Std.Loc.bOption_InterruptID reg)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bOption_InterruptID _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -113,31 +96,7 @@ theorem w_agree_pstate :
     Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun (f :
     IsaWitness.Std.PField) => List.instMembership.mem ls (IsaWitness.Std.Loc.pstate f)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   exact ⟨_, _, _, hout, .EL, List.mem_append_left _ (rLocs_sub _ (by simp [rLocs]))⟩
 
 /-- D2049 joint witness of: TwoRunCycleKeep.cycle_keeps_outside. -/

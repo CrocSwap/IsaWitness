@@ -17,7 +17,8 @@ public import IsaWitness.Release.Export.LtbCt0Scope
 
 The banked-register agreement joint witnesses of `SvebKit16`, moved
 here so that each module builds under the C4 module-time limit (launch-1, 2026-12-17). Same
-statements and proofs; the labels and entry facts stay in `SvebKit16`.
+statements; the cycle agreement they share is proved once (`outAgree`, sve-b). The labels and
+entry facts stay in `SvebKit16`.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -36,11 +37,9 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1000000
 set_option linter.unusedVariables false
 
-/-- D2049 joint witness of: TwoRunRegAgree.agree_bankBool. -/
-theorem w_agree_bankBool :
-    Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
-    fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
-    ArmFull.Bank_Bool} => List.instMembership.mem ls (IsaWitness.Std.Loc.bBool reg)) := by
+/-- The W11 user cycle keeps every register of outLocs (shared by the five witnesses below, so
+its kernel checks run once: C4 module time). -/
+private theorem outAgree : ∃ t : IsaWitness.Std.State, Agree outLocs (seeReset st).regs t.regs := by
   letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
   haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
   haveI := IsaWitness.Std.SveV1.stepSupplier
@@ -66,6 +65,14 @@ theorem w_agree_bankBool :
   have hout : Agree outLocs (seeReset st).regs t.regs :=
     cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
       outSub outAvoid hcyc
+  exact ⟨t, hout⟩
+
+/-- D2049 joint witness of: TwoRunRegAgree.agree_bankBool. -/
+theorem w_agree_bankBool :
+    Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
+    fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
+    ArmFull.Bank_Bool} => List.instMembership.mem ls (IsaWitness.Std.Loc.bBool reg)) := by
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bBool _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -76,31 +83,7 @@ theorem w_agree_bankSignal :
     Exists fun {ls : List IsaWitness.Std.Loc} => Exists fun {r : ArmFull.Regs} => Exists
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
     ArmFull.Bank_Signal} => List.instMembership.mem ls (IsaWitness.Std.Loc.bSignal reg)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bSignal _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -112,31 +95,7 @@ theorem w_agree_bank64 :
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
     ArmFull.Bank_BitVec_64} => List.instMembership.mem ls (IsaWitness.Std.Loc.bBitVec_64
     reg)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bBitVec_64 _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -148,31 +107,7 @@ theorem w_agree_bank32 :
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
     ArmFull.Bank_BitVec_32} => List.instMembership.mem ls (IsaWitness.Std.Loc.bBitVec_32
     reg)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bBitVec_32 _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
@@ -184,31 +119,7 @@ theorem w_agree_bank128 :
     fun {r' : ArmFull.Regs} => And (IsaWitness.Std.Agree ls r r') (Exists fun {reg :
     ArmFull.Bank_BitVec_128} => List.instMembership.mem ls (IsaWitness.Std.Loc.bBitVec_128
     reg)) := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  haveI := s3V2Leaves_of_remaining
-  haveI : IsaWitness.Cycle.Proof.S3V2Top.Facts IsaWitness.Release.Export.L6Retry.fullInventory :=
-    s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
-  obtain ⟨c, acc, sF, t, -, -, -, B, hav, hcyc, -, -⟩ :=
-    IsaWitness.Release.Export.S3HypFullGBundles.w11Bundle Rat
-  haveI := IsaWitness.Release.Export.SveV1Closed.modelFacts_ForArch
-  haveI := IsaWitness.Std.SveV1.stepSupplier
-  have outReach : ∀ l ∈ outLocs, ∀ x ∈ cycleFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outEnd : ∀ l ∈ outLocs, ∀ x ∈ endFp, x.overlaps l = false :=
-    disjoint_of_check (by decide +kernel)
-  have outSub : ∀ l ∈ outLocs, l ∈ rebuildAvoid ++ outExtra := fun l hl => by
-    rcases List.mem_append.1 hl with h | h
-    · exact List.mem_append_left _ (rebuildLocs_sub l h)
-    · exact List.mem_append_right _ h
-  have outAvoid : FormAvoidsOkPL @scallPT userPcall IsaWitness.Release.Export.L6Retry.fullInventory
-      (rebuildAvoid ++ outExtra) 0x91000000#32 :=
-    IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL (by decide +kernel)
-      (IsaWitness.Release.Export.SvebM1b.calls_of_btiL (by decide +kernel))
-  have hout : Agree outLocs (seeReset st).regs t.regs :=
-    cycle_keeps_outside outReach outEnd B (fun l hl => List.mem_append_left _ (avoidLocs_sub l hl))
-      outSub outAvoid hcyc
+  obtain ⟨t, hout⟩ := outAgree
   have hm : (outLocs.any fun l => match l with | .bBitVec_128 _ => true | _ => false) =
       true := by decide +kernel
   obtain ⟨l, hl, hk⟩ := List.any_eq_true.1 hm
