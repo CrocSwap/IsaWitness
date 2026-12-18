@@ -74,9 +74,9 @@ theorem storeAF :
       inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, cclF, s4F,
     _, _, stS, f, u, st, c, acc, d, _, SynStpOffW.seeP, H, h, rfl, rfl,
-    dst, 16, writable, ?_, by decide, true, by decide, by decide⟩
+    dst, 16, destination.2, ?_, by decide, true, by decide, by decide⟩
   intro i hi
   exact SvebLeafFlags.normalLeaf_site (st := st) (see := SynStpOffW.seeP)
-    cclF s4F H h rfl rfl (normal i hi)
+    cclF s4F H h rfl rfl (destination.1 i hi)
 
 end IsaWitness.Release.Export.D2049.HalfAF

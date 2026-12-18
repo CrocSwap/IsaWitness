@@ -36,7 +36,7 @@ theorem wPlan :
     ∃ (s : State) (va : BitVec 64) (n : Nat),
     (∀ i < n, NormalLeaf s (va + BitVec.ofNat 64 i)) ∧
     (∀ i < n, (el0Write? s (va + BitVec.ofNat 64 i)).isSome) :=
-  ⟨stS, dst, 16, normal, writable⟩
+  ⟨stS, dst, 16, destination.1, destination.2⟩
 
 theorem wTranslate :
     ∃ (c : Translate.Cfg) (m : PhysMem) (x : BitVec 64),
@@ -45,7 +45,7 @@ theorem wTranslate :
         (c.attrs ⟨false, true, false, true⟩ d.toNat).device = false := by
   have h := SynStpOff.total (dst + BitVec.ofNat 64 0)
   obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp h
-  exact ⟨c, memOf stS, _, normal 0 (by decide) c hc⟩
+  exact ⟨c, memOf stS, _, destination.1 0 (by decide) c hc⟩
 
 theorem wReady :
     ∃ (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (pair hi : Bool),
@@ -74,10 +74,10 @@ theorem wReady :
   have cU : ∀ q, cfgAt U q = cfgAt stS q := fun q =>
     (IsaWitness.ModelIface.Step.S3Undef.Facts.see_cfgAt s0 see q).trans (cfg q)
   have hwU : ∀ i < n, (el0Write? U (va + BitVec.ofNat 64 i)).isSome := fun i hi =>
-    el0Write?_of_afOnly_fetch hc₀ halt cU hm0 (writable i hi)
+    el0Write?_of_afOnly_fetch hc₀ halt cU hm0 (destination.2 i hi)
   have hnU : ∀ i < n, NormalLeaf U (va + BitVec.ofNat 64 i) :=
     fun i hi => SvebLeafFlags.normalLeaf_site (st := U) (see := see) cclF s4F H hx rfl rfl
-      (normal i hi)
+      (destination.1 i hi)
   have hNonSec : IsaWitness.Std.UserView.NonSecureCycle U.regs := eu.1.1.1.2
   have hTme : featureAt U.regs .FEAT_TME = false := eu.1.1.2.1.1.2.1
   have hss : Mem.security0 U.regs = SecurityState.SS_NonSecure := by
@@ -118,9 +118,9 @@ theorem wCall :
   let st := { u with regs := Register.SEE.set SynStpOffW.seeP u.regs }
   have hn : ∀ i < 16, NormalLeaf st (dst + BitVec.ofNat 64 i) :=
     fun i hi => SvebLeafFlags.normalLeaf_site (st := st) (see := SynStpOffW.seeP)
-      cclF s4F H hx rfl rfl (normal i hi)
+      cclF s4F H hx rfl rfl (destination.1 i hi)
   have hw := store_writeReady_normal_af (st := st) (see := SynStpOffW.seeP) (pair := true)
-    cclF s4F H hx rfl rfl writable hn (by decide) (by decide) (by decide) true acc
+    cclF s4F H hx rfl rfl destination.2 hn (by decide) (by decide) (by decide) true acc
   exact ⟨inferInstance, inferInstance, arch_ArchFacts_Open_Translate_IgpCongr, inferInstance,
     st, dst, _, 16, hw, rfl, rfl, by decide⟩
 

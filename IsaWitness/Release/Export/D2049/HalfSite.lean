@@ -30,14 +30,14 @@ local instance : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.st
 
 abbrev dst : BitVec 64 := 0xffffe4337140#64
 
-theorem normal : ∀ i < 16, NormalLeaf stS (dst + BitVec.ofNat 64 i) := by
+theorem destination :
+    (∀ i < 16, NormalLeaf stS (dst + BitVec.ofNat 64 i)) ∧
+    (∀ i < 16, (el0Write? stS (dst + BitVec.ofNat 64 i)).isSome) := by
+  refine ⟨?_, fun i h => SynStpOffArm.writableWa_F ⟨i, h⟩⟩
   intro i hi
   unfold dst
   rw [SynStpOffArm.va140Wa]
   exact SynStpOff.normalLeaf_F ⟨0xffffe4337140 + i, by omega⟩
-
-theorem writable : ∀ i < 16, (el0Write? stS (dst + BitVec.ofNat 64 i)).isSome :=
-  fun i h => SynStpOffArm.writableWa_F ⟨i, h⟩
 
 theorem reach :
     ∃ (c : Translate.Cfg) (acc : AccessDescriptor) (f u : State) (d : __InstrEnc × BitVec 32),
