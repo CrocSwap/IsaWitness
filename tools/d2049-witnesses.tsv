@@ -679,3 +679,4 @@ IsaWitness.Release.Export.T3NLaunch.cfgAt_lowP	IsaWitness.Release.Export.D2049.T
 IsaWitness.Release.Export.T3NLaunch.readPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readPage	joint	surge T3N launch off-page view (D2470 T3 N5)
 IsaWitness.Release.Export.T3NLaunch.read_off	IsaWitness.Release.Export.D2049.T3NLaunchW.w_read_off	joint	surge T3N launch off-page view (D2470 T3 N5)
 IsaWitness.Release.Export.T3NLaunch.page_launch	IsaWitness.Release.Export.D2049.T3NLaunchW.w_page_launch	joint	surge T3N resident image bytes (D2470 T3 N5)
+IsaWitness.Release.Export.LdpMissing.exitOfMissing	IsaWitness.Release.Export.D2049.LtbDataJoint.joint	joint	D2479 generated word-zero LDP, readable code and unmapped X1+8

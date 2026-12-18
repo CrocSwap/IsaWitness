@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Export.S4
 public import IsaWitness.Release.Export.CardFetchAbort
 public import IsaWitness.Release.Export.CardFetchAbortEsr
 public import IsaWitness.Release.Export.CardFetchAbortExit
@@ -81,7 +82,7 @@ private theorem poll : ∃ req s1, cycleDraws stF = .ok req stF ∧
 
 /-- **The faulting start set at `stF`**: S3's hypotheses and scopes at a 4-aligned PC whose every
 translation alternative faults, and the real cycle from `stF`, which ends above EL0. -/
-private theorem faultBundle (real : Type) [SailReal real] [SailReal.Laws real] :
+theorem faultBundle (real : Type) [SailReal real] [SailReal.Laws real] :
     ∃ (c : Translate.Cfg) (acc : AccessDescriptor),
       S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
         IsaWitness.Release.Export.L6Retry.fullInventory stF c acc ∧
@@ -429,6 +430,25 @@ theorem w_el_ne0_fetchAbort_exit :
   repeat (first | refine ⟨s3V2Top_Facts, ?_⟩ | refine ⟨inferInstance, ?_⟩)
   exact ⟨_, _, c, acc, inferInstance, H, hcs, wr, hS, hal,
     hall, t, hrun, hel⟩
+
+/-- D2479. A standalone fetch at the same cycle start takes an instruction abort. -/
+theorem fetchException (real : Type) [SailReal real] [SailReal.Laws real] :
+    ∃ t, __FetchInstr stF.regs._PC stF = .error (.User (.Error_ExceptionTaken ())) t ∧
+      ExceptionOutcomeFrom fetchEntryFp .instrAbort stF t := by
+  obtain ⟨c, acc, H, _, _, _, _, hall, _⟩ := faultBundle real
+  exact (IsaWitness.Export.S4.s4_fetchInstr stF c acc H.ready H.syncCfg H.hacc H.tr
+    H.hnoIllegal H.noResidual).2 hall
+      (by rw [IsaWitness.Release.Export.LtbFaultWitness.pc]; decide)
+
+/-- No decode follows the fault. The retry scope holds for any inventory. -/
+theorem retryScope (real : Type) [SailReal real] [SailReal.Laws real]
+    (inv : InventoryWitnesses) : S3RetryScope real @LandScopeQ357S inv stF := by
+  obtain ⟨c, acc, H, _, _, _, hal, hall, _⟩ := faultBundle real
+  rintro sF sX drawn w _ _ ⟨s4, hr, hf, -⟩
+  obtain ⟨_, hbad, -⟩ :=
+    IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at H hr hal hall
+  rw [hbad] at hf
+  cases hf
 
 end Closed
 

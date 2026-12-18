@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.Export.LdpMissing
 public import IsaWitness.Release.Export.LdpRes
 public import IsaWitness.Release.Export.DrawsPure
 public import IsaWitness.Release.Export.SynLdpAArm
@@ -187,35 +188,6 @@ theorem fetchA : fetchWord? SynLdpA.stS SynLdpA.stS.regs._PC = some 0xa940a809#3
     IsaWitness.Release.Export.SynLdpAArm.codeP
 
 set_option maxHeartbeats 1800000 in
-/-- Every word a cycle from `seeReset SynLdpA.stS` reaches and decodes is the fetched `ldp`, a
-non-raiser. -/
-private theorem hwordA :
-    ∀ (sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32) (f : Form),
-    ReachExec (seeReset SynLdpA.stS) sF sX drawn w → classifyForm w = some f →
-      f ∉ IsaWitness.Forms.Export.SeeClean.seeRaiserForms18 := by
-  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
-  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
-  haveI := IsaWitness.Export.S3Fetch.facts
-  obtain ⟨c, acc, sF, B⟩ := IsaWitness.Release.Export.SynLdpAArm.startP Rat
-  have hst := SynLdpA.seeReset_stS
-  have H := B.H
-  rw [hst] at H
-  have hIn : Translate.InScope SynLdpA.stS SynLdpA.stS.regs._PC acc c := by
-    cases H.tr <;> assumption
-  have sc : IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF (seeReset SynLdpA.stS) := by
-    rw [hst]
-    exact ⟨H.ready.el0, H.ready.aarch64, H.hnoIllegal, by rw [SynLdpA.pc]; decide,
-      H.ready.cfg.debugOff.mdscr.1, ⟨acc, c, H.hacc, hIn⟩⟩
-  have hfw : fetchWord? (seeReset SynLdpA.stS) (seeReset SynLdpA.stS).regs._PC =
-      some 0xa940a809#32 := by
-    rw [hst]; exact fetchA
-  rintro sF' sX drawn w f ⟨s4, hRF, hF, -⟩ hf
-  obtain ⟨sF'', h⟩ := IsaWitness.Cycle.Proof.S3V2.PartFetch.fetch_ok_of_reach B.H hRF hfw sc
-  rw [h] at hF
-  cases hF
-  exact IsaWitness.Release.Export.CardNoRetry.nonRaiser_of_word nonRaiserA f hf
-
-set_option maxHeartbeats 1800000 in
 /-- **The aborting `ldp` cycle.** At every carrier: the S3 start bundle at `SynLdpA.stS`, and its
 cycle, which ends above EL0. -/
 theorem abortRun (real : Type) [SailReal real] [SailReal.Laws real] :
@@ -224,30 +196,13 @@ theorem abortRun (real : Type) [SailReal real] [SailReal.Laws real] :
         0xa940a809#32 sF ∧
       (__TopLevel (real := real) () : SailM Unit) SynLdpA.stS = .ok () t ∧
       t.regs.PSTATE.EL ≠ 0#2 := by
-  haveI := IsaWitness.Export.S3Fetch.facts
   obtain ⟨c, acc, sF, B⟩ := IsaWitness.Release.Export.SynLdpAArm.startP real
-  have hst := SynLdpA.seeReset_stS
-  obtain ⟨-, t, hrun, hout, -⟩ := IsaWitness.Std.Cycle.Proof.s3ClassifiedScopedV2_proved real
-    IsaWitness.Release.Export.L6Retry.fullInventory _ c acc B.H B.hcs B.hWR B.hRS
-  refine ⟨c, acc, sF, t, B, by rw [← hst]; exact hrun, ?_⟩
-  intro h0
-  rcases hout with hout | hnr
-  · have huc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynLdpA.stS t :=
-      ⟨hrun, hout, fun cls hc => IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0 hc h0, h0⟩
-    have H' : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
-        IsaWitness.Release.Export.L6Retry.fullInventory (seeReset SynLdpA.stS) c acc := by
-      rw [IsaWitness.Release.Export.SvebM1b.canon_eq_full]; exact B.H
-    have hres := IsaWitness.Release.Export.LdpRes.ldp_res_of_cycle I0 hI0 C2.cfgAtControlLocal
-      S4.s4_fetchInstr H' (by rw [hst]; exact SynLdpA.readDescDisjoint)
-      (by rw [hst]; exact host_A) (by rw [hst]; exact SynLdpA.btype) huc 0xa940a809#32
-      B.hfetch IsaWitness.Release.Export.SynLdpAArm.clsP
-      IsaWitness.Release.Export.SynLdpAArm.fieldsP encodeA rfl (by decide +kernel) (by decide)
-      IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor (by rw [hst]; decide +kernel)
-      0 (by decide)
-    rw [hst, unmapped] at hres
-    cases hres
-  · exact absurd hnr (IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry
-      (fun _ _ h => h) hwordA)
+  obtain ⟨t, run, ne⟩ := IsaWitness.Release.Export.LdpMissing.exitOfMissing B
+    SynLdpA.seeReset_stS (by rw [SynLdpA.pc]; decide)
+    SynLdpA.readDescDisjoint host_A SynLdpA.btype fetchA nonRaiserA
+    IsaWitness.Release.Export.SynLdpAArm.clsP IsaWitness.Release.Export.SynLdpAArm.fieldsP
+    encodeA rfl (by decide +kernel) (by decide) (by decide +kernel) unmapped
+  exact ⟨c, acc, sF, t, B, run, ne⟩
 
 set_option maxHeartbeats 1800000 in
 /-- D2049 joint witness of `LdpRes.ldp_ne0_exit`: the aborting `ldp x9, x10, [x0, #8]` cycle at
