@@ -547,6 +547,8 @@ IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export
 IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)
+IsaWitness.Release.Export.LineCert.line_run_H	IsaWitness.Release.Export.D2049.HeapW.w_line_run_H	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
+IsaWitness.Release.Export.LineCert.hstep_of_ldp	IsaWitness.Release.Export.D2049.HeapW.w_hstep_of_ldp	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcfg	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hal	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcls	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
@@ -570,6 +572,10 @@ IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit	IsaWitness.R
 IsaWitness.Release.Export.S3RebuildFromFrame.kept	IsaWitness.Release.Export.D2049.AllocFrame.w_kept	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.rebuild	IsaWitness.Release.Export.D2049.AllocFrame.w_rebuild	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.hcfg	IsaWitness.Release.Export.D2049.AllocFrame.w_hcfg	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
+IsaWitness.Release.Export.LtbSealWitnessCT0.fetchPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.fetchPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): code word 0
+IsaWitness.Release.Export.LtbSealWitnessCT0.readPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.readPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): VA 8
+IsaWitness.Release.Export.LtbSealWitnessCT0.tablesPublic_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.tablesPublic_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): pubMem True
+IsaWitness.Release.Export.CT0FetchScope.inScope_fetchInstrRegs	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.inScope_fetchInstrRegs_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): stS fetch at PC (cfg0), SveV1 step supplier
 IsaWitness.Release.Export.KitL1.addrRel_hWf_keep	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_addrRel_hWf_keep	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
 IsaWitness.Release.Export.KitL1.pageOf_add	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_pageOf_add	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
 IsaWitness.Release.Export.KitL1.adrpU_page	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_adrpU_page	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
