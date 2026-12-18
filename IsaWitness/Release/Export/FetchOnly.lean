@@ -86,13 +86,37 @@ theorem FetchOnly.realizes (v : Variant) (x : HwTrace) (h : ∀ e ∈ x.log, Fet
     · exact fun _ _ r _ _ _ hr => False.elim (noRead r hr)
 
 /-- C2 for any family of projected traces satisfying the log restriction.
-The trace family may contain several runs. -/
+The trace family may contain several runs. This is C2 for the empty data
+execution. The model omits instruction fetches and translation walks here,
+so it establishes neither fetch coherence nor walk ordering. Code immutability
+and coherent fetch still require separate image and deployment evidence. -/
 theorem FetchOnly.conforms (C : ChipMemConfig) (E : Conformance.HwTrace → Prop)
     (h : ∀ tr, E tr → ∃ x : HwTrace, tr = toIface x ∧ ∀ e ∈ x.log, FetchOnly e) :
     Conformance.ConformsTraceV2 C E := by
   intro tr ht
   obtain ⟨x, rfl, ok⟩ := h tr ht
   exact FetchOnly.realizes C.variant x ok
+
+open IsaWitness.Std.Kit.Closure (M St)
+
+/-- Complete a successful Sail run with no classified data accesses. The
+observation function has empty domain, as shown by `FetchOnly.bytes`. -/
+theorem FetchOnly.hwISA {p : M Unit} {s t : St} (run : p s = .ok () t)
+    (scope : ∀ e ∈ t.events.toList.drop s.events.size, FetchOnly e) (single : Prop) :
+    ∃ tr : HwTrace, tr.mem = s.mem ∧ tr.log = t.events.toList.drop s.events.size ∧
+      tr.singleThreaded = single ∧ HwISA p tr s s.mem := by
+  let es := t.events.toList.drop s.events.size
+  let tr : HwTrace := { log := es, mem := s.mem, obs := fun _ => 0, singleThreaded := single }
+  refine ⟨tr,rfl,rfl,rfl,?_,?_,FetchOnly.side scope s.mem⟩
+  · change newEvents s (p s) = es
+    rw [run]
+    rfl
+  · change (bytesOfLog armCls es s.mem 0 0).map rv = obsList tr
+    rw [FetchOnly.bytes scope]
+    have hempty : tr.bs = [] := FetchOnly.bytes scope s.mem 0 0
+    symm
+    apply List.eq_nil_of_length_eq_zero
+    simp [obsList, hempty]
 
 /-- Both reads in a fetch with a translation walk are in scope. An explicit
 read or a hardware update of a descriptor requires further evidence. -/
