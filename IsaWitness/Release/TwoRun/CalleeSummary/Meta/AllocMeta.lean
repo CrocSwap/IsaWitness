@@ -99,8 +99,10 @@ def InArena (lo : VA) (n : Nat) (va : VA) : Prop :=
 from the v2 process's mimalloc arena):
 the pages `P` (distinct bases) are EXACTLY the page map's nonzero targets for arena addresses
 (canonical, reviewer-2 MED-2 (ii)), each meets `PageMeta` with its struct and blocks in the arena
-(MED-2 (i)), the page map sends every byte of every block and of every page struct to its page, the
-thread's heap word and its 40-byte direct page are in place, and the live blocks are `(b, n)` with
+(MED-2 (i)), the page map sends every byte of every block to its page. Structs are disjoint from
+other structs and blocks. A descriptor may be external (at the v2 isCanonical allocation call
+20 of 25 descriptors have a null map entry at their own address). The
+thread's heap word and its 40-byte direct page are in place, and live blocks are `(b, n)` with
 `b` allocated in some page and `n ≤ bsize`. -/
 def AllocMeta (v : View) (lo : VA) (n : Nat) (mapBase tls : VA) (P : List PageS)
     (live : List (VA × Nat)) : Prop :=
@@ -110,7 +112,8 @@ def AllocMeta (v : View) (lo : VA) (n : Nat) (mapBase tls : VA) (P : List PageS)
     InArena lo n va) ∧
   (∀ q ∈ P, PageMeta v q.g q.free q.loc q.alloc) ∧
   (∀ q ∈ P, ∀ b ∈ q.g.blocks, ∀ va, q.g.InBlockAt b va → pageOf v mapBase va = some q.g.base) ∧
-  (∀ q ∈ P, ∀ va, q.g.InStruct va → pageOf v mapBase va = some q.g.base) ∧
+  (∀ q ∈ P, q.g.base ≠ 0#64 ∧ ∀ va, q.g.InStruct va → ∀ r ∈ P,
+    (r.g.InStruct va → r.g.base = q.g.base) ∧ ∀ b ∈ r.g.blocks, ¬ r.g.InBlockAt b va) ∧
   (∃ heap pg, rd64 v (addr tls 40) = some heap ∧ rd64 v (addr heap 320) = some pg ∧
     (pg = 0#64 ∨ ∃ q ∈ P, q.g.base = pg ∧ 40 ≤ q.g.bsize)) ∧
   (∀ bn ∈ live, ∃ q ∈ P, bn.1 ∈ q.alloc ∧ bn.2 ≤ q.g.bsize) ∧
