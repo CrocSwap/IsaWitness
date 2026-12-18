@@ -1,0 +1,50 @@
+{
+ "kind": "synthesized",
+ "module": "IsaWitness.Release.Export.D2049.SynLdr32W",
+ "note": "Phase 1 ldr w9, [x0, x2, lsl #2] at SynLdr32",
+ "coverage": true,
+ "header": {
+  "MODNS": "IsaWitness.Release.Export.D2049.SynLdr32W",
+  "IMPORTS": "public import IsaWitness.Release.Export.SynLdr32Arm\npublic import IsaWitness.Release.Export.KitLoadVal\npublic import IsaWitness.Release.Export.LineCert.LdstUViewN",
+  "DOC": "# Generated joint witnesses for `ldr w9, [x0, x2, lsl #2]` at `SynLdr32.stS`"
+ },
+ "loadSingle": "@arm:SynLdr32",
+ "negatives": [
+  {
+   "id": "Ldr32Width",
+   "in": "shapeAt",
+   "replace": [
+    "loadSingleProg mode 32 32 false",
+    "loadSingleProg mode 64 64 false"
+   ],
+   "expect": [
+    "shapeAt"
+   ],
+   "why": "X width disagrees with the W encoding"
+  },
+  {
+   "id": "Ldr32Sign",
+   "in": "val32",
+   "replace": [
+    "0x89abcdef#64",
+    "0xffffffff89abcdef#64"
+   ],
+   "expect": [
+    "val32"
+   ],
+   "why": "the loaded word must zero-extend"
+  },
+  {
+   "id": "Ldr32Wide",
+   "in": "val32",
+   "replace": [
+    "0x89abcdef#64",
+    "0x1234567889abcdef#64"
+   ],
+   "expect": [
+    "val32"
+   ],
+   "why": "the neighboring bytes must not enter X9"
+  }
+ ]
+}

@@ -37,3 +37,5 @@ IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D204
 IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrRegNW.w_storeSingleStep	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrRegN	synthesized
 IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrRegUW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0, w2, uxtw #3] at SynLdrRegU	synthesized
 IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrRegUW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, w2, uxtw #3] at SynLdrRegU	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdr32W.w_armLoadSingle	joint	Phase 1 ldr w9, [x0, x2, lsl #2] at SynLdr32	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdr32W.w_loadSingleStep	joint	Phase 1 ldr w9, [x0, x2, lsl #2] at SynLdr32	synthesized

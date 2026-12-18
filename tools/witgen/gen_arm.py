@@ -57,7 +57,7 @@ def single(spec):
     rn, rt, kind = spec["rn"], spec["rt"], spec["single"]
     assert 0 <= rn <= 31 and 0 <= rt < 31
     bits = spec.get("width", 64)
-    assert bits == 64 or (bits == 32 and store)
+    assert bits == 64 or (bits == 32 and (store or (kind == "reg" and rn != 31)))
     word = (0xf8000000 if bits == 64 else 0xb8000000) | (not store) << 22 | rn << 5 | rt
     op = "str" if store else "ldr"
     if kind == "reg":
@@ -159,6 +159,9 @@ def render(src, spec):
         out = c6(out.replace(asm, extra["ASM"]))
         emit.update(extra)
         if extra["DSZ"] == 32:
+            assert lva % 4 == 0, "this W fixture proof needs a word-aligned slot"
+            # Keep the expected X-register result independent of the bytes mutated in the state.
+            emit.update(REGSZ=32, EXPECT=spec["expect"] + "#64")
             out = out.replace("v := 1#1, ", "v := 0#1, ")
     for i, line in enumerate(out.splitlines(), 1):
         assert len(line) <= 100, ("C6", arm, i, len(line))
