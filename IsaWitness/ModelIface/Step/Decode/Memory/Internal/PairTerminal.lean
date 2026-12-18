@@ -322,7 +322,12 @@ private theorem normalOrTakenWith_map {terminal : State → Prop} {α β : Type}
   · exact Or.inl ⟨f a, t, by simp only [Functor.map, EStateM.map, completed], a, rfl, h⟩
   · exact Or.inr ⟨t, by simp only [Functor.map, EStateM.map, fault], terminalAt⟩
 
-private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop} {s : State}
+/-- The aligned crossing pair read (two 8-aligned halves of a 16-byte or two 4-aligned halves of
+an 8-byte pair), with the second half's postcondition strengthened by a free proposition `R` that
+the whole read then carries (D2436: generalized in place; `R := True` is the original statement).
+With `R := False` it says a crossing pair read whose halves cannot both complete normally is taken.
+-/
+theorem read2_alignedPairCross_with_terminal_R {terminal : State → Prop} {s : State} (R : Prop)
     {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s) (width : n = 8 ∨ n = 16)
@@ -335,8 +340,9 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
     (second : ∀ t, t.regs = s.regs → Stable t →
       NormalOrTakenWith terminal
           (AArch64_MemSingle_read (BitVec.addInt va (readHalf n)) (readHalf n) acc true) t
-        (fun _ u => u.regs = s.regs)) :
-    NormalOrTakenWith terminal (Mem_read__2 va n acc true false) s (fun _ t => t.regs = s.regs) :=
+        (fun _ u => u.regs = s.regs ∧ R)) :
+    NormalOrTakenWith terminal (Mem_read__2 va n acc true false) s
+      (fun _ t => t.regs = s.regs ∧ R) :=
       by
   have modelAligned := readAlignment (va := va) (n := n) (pair := true) (aligned := true)
     (by omega) (fun _ => width) aligned
@@ -375,7 +381,8 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ u = .ok () u by rw [short]; rfl)]
+    rw [bind_okS
+      (show ArmFull.assert ((n : Int) ≤b 16) _ u = .ok () u by rw [short]; rfl)]
     rw [quantityFalse]
     rfl
   try rw [bind_assoc]
@@ -403,7 +410,8 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
   have ready := pref.trans (f3.trans f4)
   have lrcpc : HaveLRCPC3Ext () begin = .ok (featureAt begin.regs .FEAT_LRCPC3) begin := by
     rw [HaveLRCPC3Ext, feature_run]
-  have lowFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin :=
+  have lowFirst :
+      (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin :=
       by
     rw [bind_okS lrcpc]
     rfl
@@ -415,8 +423,10 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
   obtain ⟨rfl, same⟩ := low
   subst before
   simp only [Bool.false_eq_true, ite_false]
-  refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ after finalRegs => ?_
-  · refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ finish sameRegs => ?_
+  refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs ∧ R) ?_
+    fun _ after ⟨finalRegs, hR⟩ => ?_
+  · refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs ∧ R) ?_
+      fun _ finish sameRegs => ?_
     · refine normalOrTakenWith_bind (normalOrTakenWith_map _ (first begin ready)) fun low midway
         lowPost => ?_
       obtain ⟨_, _, midRegs, stable⟩ := lowPost
@@ -437,7 +447,27 @@ private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop}
       after (fun big t => big = false ∧ t = LdstKit.BigEnd.bigEndState after))) fun big finish
           result => ?_
   obtain ⟨rfl, rfl⟩ := result
-  exact Or.inl ⟨_, _, rfl, (frame_bigEndState after).1.trans finalRegs⟩
+  exact Or.inl ⟨_, _, rfl, (frame_bigEndState after).1.trans finalRegs, hR⟩
+
+private theorem read2_alignedPairCross_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat}
+    {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (data : DataLoadAcc acc)
+    (memory : MemPremises s) (width : n = 8 ∨ n = 16)
+    (aligned : isAligned va (n / 2) = true) (crosses : ¬ inQuantity16 va n)
+    (gpr : acc.acctype = .AccessType_GPR) (little : runVal (BigEndian acc.acctype) s = some false)
+    (Stable : State → Prop)
+    (first : ∀ t, Frame s t → NormalOrTakenWith terminal (AArch64_MemSingle_read va (readHalf n)
+                                                          acc true) t
+      (fun _ u => u.regs = s.regs ∧ Stable u))
+    (second : ∀ t, t.regs = s.regs → Stable t →
+      NormalOrTakenWith terminal
+          (AArch64_MemSingle_read (BitVec.addInt va (readHalf n)) (readHalf n) acc true) t
+        (fun _ u => u.regs = s.regs)) :
+    NormalOrTakenWith terminal (Mem_read__2 va n acc true false) s (fun _ t => t.regs = s.regs) :=
+  (read2_alignedPairCross_with_terminal_R True scope data memory width aligned crosses gpr little
+    Stable first (fun t regs stable => (second t regs stable).imp
+      (fun ⟨a, u, run, post⟩ => ⟨a, u, run, post, trivial⟩) id)).imp
+    (fun ⟨a, t, run, post⟩ => ⟨a, t, run, post.1⟩) id
 
 theorem set2_alignedPairCross_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat}
