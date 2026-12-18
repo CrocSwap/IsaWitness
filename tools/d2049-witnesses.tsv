@@ -605,3 +605,8 @@ IsaWitness.Release.Export.T3NLaunch.cfgAt_low	IsaWitness.Release.Export.D2049.T3
 IsaWitness.Release.Export.T3NLaunch.readByte	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readByte	joint	surge T3N launch start (D2470 T3)
 IsaWitness.Release.Export.T3NLaunch.normalLeaf	IsaWitness.Release.Export.D2049.T3NLaunchW.w_normalLeaf	joint	surge T3N launch start (D2470 T3)
 IsaWitness.Release.Export.T3NLaunch.readsBacked	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readsBacked	joint	surge T3N launch start (D2470 T3)
+IsaWitness.Std.MemModel.Bridge.FetchOnly.covered	IsaWitness.Release.Export.D2049.FetchOnlyW.w_covered	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.side	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.bytes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.realizes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_realizes	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Std.MemModel.Bridge.FetchOnly.conforms	IsaWitness.Release.Export.D2049.FetchOnlyW.w_conforms	joint	D2470 N4 walk and instruction-fetch log
