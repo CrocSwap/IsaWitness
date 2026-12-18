@@ -599,3 +599,5 @@ IsaWitness.Release.Export.LdpRes.ldp_res_of_prog_ok	IsaWitness.Release.Export.D2
 IsaWitness.Release.Export.LdpRes.ldp_res_of_cycle	IsaWitness.Release.Export.D2049.IrqwFu1Kit.w_ldp_res_of_cycle	joint	C17 irqwitness D2376 V2d-FU1 (user cycle of ldp x8, x9, [x0, #0x10] at the generated SynLdpX.stS, x0 = 0x143: misaligned pair read at VA 0x153, the byte-by-byte branch; I0, every carrier)
 IsaWitness.Release.Export.SvebM1b.pairLoad_cases	IsaWitness.Release.Export.D2049.IrqwFu1Kit.w_pairLoad_cases	joint	C17 irqwitness D2376 V2d (SvebLdp pair-load case split: ldp x8, x9, [x0, #0x10] at the generated SynLdpX.stS, FEAT_LSE2; DrawsPure)
 IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed	IsaWitness.Release.Export.D2049.IrqwV2dKit.w_pairAligned_of_backed	joint	C17 irqwitness D2376 V2d (aligned pair scope at LtbCt0Witness.stK true: dataBacked, machineScope_of_ready via fetchReady_stK; va 0)
+IsaWitness.Release.Export.T3NLaunch.layout	IsaWitness.Release.Export.D2049.T3NLaunchW.w_layout	joint	surge T3N launch (D2469 T3)
+IsaWitness.Release.Export.T3NLaunch.backed	IsaWitness.Release.Export.D2049.T3NLaunchW.w_backed	joint	surge T3N launch (D2469 T3)
