@@ -29,10 +29,11 @@ private theorem lsl0 : IsaWitness.Forms.Impl.Forms.AddSubShift.decShift 0#2 = .S
 theorem x30_val (g : Vector (BitVec 64) 31) : KitL1.moveWideG .MoveWideOp_Z x30 g = 1#64 := by
   unfold KitL1.moveWideG
   simp [x30]
-  rw [show ∀ old : BitVec 32, IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
+  have hz : ∀ old : BitVec 32, IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
       ArmFull.MoveWideOp.MoveWideOp_Z 0#2 1#16 old =
       IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
-      ArmFull.MoveWideOp.MoveWideOp_Z 0#2 1#16 0#32 from fun _ => rfl]
+      ArmFull.MoveWideOp.MoveWideOp_Z 0#2 1#16 0#32 := fun _ => rfl
+  rw [hz]
   decide
 
 theorem x31_val (g : Vector (BitVec 64) 31) : orrV x31 g = g[0] := by

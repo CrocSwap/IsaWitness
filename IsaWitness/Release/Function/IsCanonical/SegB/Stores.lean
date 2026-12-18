@@ -149,9 +149,11 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · rw [hspt, hInv.sp]
   · show _ = Push.Ent.wr (e.viewAt 0) (e.blk + 8#64) 16 (Push.Ent.le (e.g0[21] ++ e.g0[20])) q
     have d1 : IsaWitness.Forms.Impl.LdstKit.storeData 64 x26.Rt s.regs = e.g0[20] := by
-      exact (sdv s.regs 20#5 (by decide)).trans (congrArg (fun g : Vector (BitVec 64) 31 => g[20]) hInv.gpr)
+      exact (sdv s.regs 20#5 (by decide)).trans
+          (congrArg (fun g : Vector (BitVec 64) 31 => g[20]) hInv.gpr)
     have d2 : IsaWitness.Forms.Impl.LdstKit.storeData 64 x26.Rt2 s.regs = e.g0[21] := by
-      exact (sdv s.regs 21#5 (by decide)).trans (congrArg (fun g : Vector (BitVec 64) 31 => g[21]) hInv.gpr)
+      exact (sdv s.regs 21#5 (by decide)).trans
+          (congrArg (fun g : Vector (BitVec 64) 31 => g[21]) hInv.gpr)
     rw [pbytes2_64] at hfr
     refine viewWrite hok hInv (a := e.blk + 8#64) (n := 16) (List.Mem.head _) (by decide)
       _ ?_ hfr q hq
@@ -192,9 +194,12 @@ theorem hM6 (e : Ent) (hok : e.Ok) (s0 s t : State)
   · rw [hspt, hInv.sp]
   · show _ = Push.Ent.wr (e.viewAt 6) (e.blk) 8 (Push.Ent.le e.hdr) q
     have d1 : IsaWitness.Forms.Impl.LdstKit.storeData 32 x32.Rt s.regs = 1#32 := by
-      exact (sdw s.regs 8#5 (by decide)).trans (congrArg (BitVec.setWidth 32) ((congrArg (fun g : Vector (BitVec 64) 31 => g[8]) hInv.gpr).trans e.g6_8))
+      exact (sdw s.regs 8#5 (by decide)).trans (congrArg (BitVec.setWidth 32)
+          ((congrArg (fun g : Vector (BitVec 64) 31 => g[8]) hInv.gpr).trans e.g6_8))
     have d2 : IsaWitness.Forms.Impl.LdstKit.storeData 32 x32.Rt2 s.regs = e.h.setWidth 32 := by
-      exact (sdw s.regs 9#5 (by decide)).trans ((congrArg (BitVec.setWidth 32) ((congrArg (fun g : Vector (BitVec 64) 31 => g[9]) hInv.gpr).trans e.g6_9)).trans (by simp))
+      exact (sdw s.regs 9#5 (by decide)).trans
+          ((congrArg (BitVec.setWidth 32)
+            ((congrArg (fun g : Vector (BitVec 64) 31 => g[9]) hInv.gpr).trans e.g6_9)).trans (by simp))
     rw [pbytes2_32] at hfr
     refine viewWrite hok hInv (a := e.blk) (n := 8) (List.Mem.tail _ (List.Mem.head _)) (by decide)
       _ ?_ hfr q hq
@@ -221,7 +226,8 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hna : KitMem.WriteNoAlias (seeReset s) (KitLdpPost.baseVal x34.Rn s.regs +
       IsaWitness.Forms.Impl.Forms.LoadStore.StpOffset.offset x34)
       (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) := by
-    rw [hva, pbytes2_64]; exact hInv.wna (e.blk + 24#64, 16) (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
+    rw [hva, pbytes2_64]; exact hInv.wna (e.blk + 24#64, 16)
+        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
   obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffStepF I hI invF words Site hCL hS4 hP hClean
     hDraws 8 x34 s t (by decide +kernel) enc_34 rfl (by decide) (fun u h => h) hR hcyc
     hInv.rdd hna hcfg
@@ -230,17 +236,21 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
   rw [hva] at hfr hrb
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
     (fun q hq hnf => by
-      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.blk + 24#64, 16) (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))),
+      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.blk + 24#64, 16)
+          (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))),
         Step.el0ReadByte_seeReset])⟩
   · exact hgt.trans (hInv.gpr.trans (by simp only [Ent.gAt, Ent.stepG]))
   · rw [hspt, hInv.sp]
   · show _ = Push.Ent.wr (e.viewAt 8) (e.blk + 24#64) 16 (Push.Ent.le (e.g0[23] ++ e.g0[22])) q
     have d1 : IsaWitness.Forms.Impl.LdstKit.storeData 64 x34.Rt s.regs = e.g0[22] := by
-      exact (sdv s.regs 22#5 (by decide)).trans ((congrArg (fun g : Vector (BitVec 64) 31 => g[22]) hInv.gpr).trans e.g8_22)
+      exact (sdv s.regs 22#5 (by decide)).trans
+          ((congrArg (fun g : Vector (BitVec 64) 31 => g[22]) hInv.gpr).trans e.g8_22)
     have d2 : IsaWitness.Forms.Impl.LdstKit.storeData 64 x34.Rt2 s.regs = e.g0[23] := by
-      exact (sdv s.regs 23#5 (by decide)).trans ((congrArg (fun g : Vector (BitVec 64) 31 => g[23]) hInv.gpr).trans e.g8_23)
+      exact (sdv s.regs 23#5 (by decide)).trans
+          ((congrArg (fun g : Vector (BitVec 64) 31 => g[23]) hInv.gpr).trans e.g8_23)
     rw [pbytes2_64] at hfr
-    refine viewWrite hok hInv (a := e.blk + 24#64) (n := 16) (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) (by decide)
+    refine viewWrite hok hInv (a := e.blk + 24#64) (n := 16)
+        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) (by decide)
       _ ?_ hfr q hq
     intro j hj
     rw [hrb j (by rw [pbytes2_64]; exact hj), stp_byte _ _ _ hj, d1, d2]

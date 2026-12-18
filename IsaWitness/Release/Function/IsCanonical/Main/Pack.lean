@@ -40,10 +40,11 @@ theorem x19_val (u : UserRegs) : (KitL1.addSubImmU false x19 u).1 = u.sp + 0#64 
 theorem x20_val (g : Vector (BitVec 64) 31) : KitL1.moveWideG .MoveWideOp_Z x20 g = 40#64 := by
   unfold KitL1.moveWideG
   simp [x20]
-  rw [show ∀ old : BitVec 32, IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
+  have hz : ∀ old : BitVec 32, IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
       ArmFull.MoveWideOp.MoveWideOp_Z 0#2 40#16 old =
       IsaWitness.Forms.Impl.Forms.MoveWide.moveResult
-      ArmFull.MoveWideOp.MoveWideOp_Z 0#2 40#16 0#32 from fun _ => rfl]
+      ArmFull.MoveWideOp.MoveWideOp_Z 0#2 40#16 0#32 := fun _ => rfl
+  rw [hz]
   decide
 
 theorem x21_val (g : Vector (BitVec 64) 31) : orrV x21 g = g[8] ||| g[9] <<< 32 := by

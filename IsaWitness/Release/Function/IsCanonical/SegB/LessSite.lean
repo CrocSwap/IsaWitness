@@ -87,7 +87,8 @@ theorem lessAt_toNat (e : Ent) (hok : e.Ok) : (lessAt e).toNat = e.b.toNat + 0x1
   omega
 
 /-- **The lessThanBit call site meets `BlEntryW`** (any contract `C`, ghost `g`). -/
-theorem blEntry_less (e : Ent) (hok : e.Ok) (hspAl : e.sp.toNat % 16 = 0) (s0 t : State) (hpc : t.regs._PC = e.pcAt 9)
+theorem blEntry_less (e : Ent) (hok : e.Ok) (hspAl : e.sp.toNat % 16 = 0)
+    (s0 t : State) (hpc : t.regs._PC = e.pcAt 9)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 9 t)
     {σ : Type} {proj : State → CallViewW} {Resv : CallViewW → Nat → Prop}
     {C : CallContractW σ} {g : σ}

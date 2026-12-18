@@ -83,7 +83,7 @@ variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
   (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
   [IsaWitness.Forms.Export.Inventory.MissingSysValid Q V]
 
-/-- **L3 `stpOffHalf_mem`**: `stpOff_instr` with the planned pair store's post (`writePCallHalf_post`), from
+/-- **L3 `stpOffHalf_mem`**: `stpOff_instr` with the pair post (`writePCallHalf_post`), from
 a per-state `WriteReady` (pair), the write aligned to 8, the SP
 check and `FEAT_LSE2` (reviewer-3 S4: the `.ok` obligation explicit at every reachable state). -/
 theorem stpOffHalf_mem

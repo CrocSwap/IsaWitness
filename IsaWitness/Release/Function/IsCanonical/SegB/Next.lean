@@ -111,7 +111,8 @@ theorem hN_at (e : Ent) (hok : e.Ok) (s0 : State) (k : Nat) (s t : State)
         (by rw [hlo1, hlo0]), hInv'.cfg, ← hInv.cfg, ← hpcs]
       exact hc'
     have ha' : a ∈ (Translate.translate c (Translate.memOf (seeReset t))
-        IsaWitness.Std.UserView.fetchAccess (e.pc0 + BitVec.ofNat 64 (4 * (26 + (k + 1))))).reads := by
+        IsaWitness.Std.UserView.fetchAccess
+            (e.pc0 + BitVec.ofNat 64 (4 * (26 + (k + 1))))).reads := by
       rw [← hpct]
       exact ha
     exact hInv'.code.backed (by omega) c hcfg a ha' i hi

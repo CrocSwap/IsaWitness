@@ -150,7 +150,8 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs + 3728#64 = e.gotA := by
     rw [Step.baseVal_rd64 (by decide)]
     show s.regs.gpr[10] + 3728#64 = _
-    exact (congrArg (· + 3728#64) ((congrArg (fun g : Vector (BitVec 64) 31 => g[10]) hInv.gpr).trans e.g3_10)).trans
+    exact (congrArg (· + 3728#64)
+        ((congrArg (fun g : Vector (BitVec 64) 31 => g[10]) hInv.gpr).trans e.g3_10)).trans
       (BitVec.add_assoc e.b 0x45a000#64 3728#64)
   have hv : rdv 8 (seeReset s) e.gotA = e.got := by
     apply rdv_eq
@@ -161,7 +162,8 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
   exact hM_ld I hI hCL hS4 hP hClean hDraws e hok s0 s t 3 hInv hR hav_29 hcyc
     IsaWitness.Forms.Impl.Forms.LoadStore.LdrImmU.data rfl (by decide +kernel) _ _ ks hc x29
     enc_29 64 64 false 10#5 10#5 3728#64 prog_29 (by decide) (ldVal 8 10#5 3728#64)
-    (fun u h => h.1) (fun u h => h.2) (by unfold ldVal; rw [ha, hv, BitVec.setWidth_eq]; rfl) (fun _ => rfl)
+    (fun u h => h.1) (fun u h => h.2)
+        (by unfold ldVal; rw [ha, hv, BitVec.setWidth_eq]; rfl) (fun _ => rfl)
 
 theorem hM7 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 7 s)
@@ -185,7 +187,8 @@ theorem hM7 (e : Ent) (hok : e.Ok) (s0 s t : State)
   exact hM_ld I hI hCL hS4 hP hClean hDraws e hok s0 s t 7 hInv hR hav_33 hcyc
     IsaWitness.Forms.Impl.Forms.LoadStore.LdrImmU.data rfl (by decide +kernel) _ _ ks hc x33
     enc_33 64 64 false 10#5 1#5 0#64 prog_33 (by decide) (ldVal 8 10#5 0#64)
-    (fun u h => h.1) (fun u h => h.2) (by unfold ldVal; rw [ha, hv, BitVec.setWidth_eq]; rfl) (fun _ => rfl)
+    (fun u h => h.1) (fun u h => h.2)
+        (by unfold ldVal; rw [ha, hv, BitVec.setWidth_eq]; rfl) (fun _ => rfl)
 
 
 end HM

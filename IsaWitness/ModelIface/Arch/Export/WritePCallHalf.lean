@@ -2,7 +2,6 @@
 module
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePlanDistinct
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairXRegs
-public import IsaWitness.ModelIface.Arch.Export.WritePCallPlan
 public import IsaWitness.ModelIface.Arch.Interface.Defs.L6StorePlan
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairQRegs
 public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
@@ -55,11 +54,14 @@ theorem writePCallPlanHalf {s : State} {va : BitVec 64} {acc : AccessDescriptor}
     (hplain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (hal2 : isAligned va (n / 2) = true) (w : BitVec (n * 8)) :
     ∃ t : State, (Mem.Call.writeP va n acc true w).run s = .ok () t ∧ t.regs = s.regs := by
-  by_cases hq : inQuantity16 va n
-  · exact writePCallPlan I A M size planEq planOk little hgpr hplain hal2 hq w
   obtain ⟨hmmio, hwrapP, hdesc⟩ := planOk
   have hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false
       := by rw [hgpr]; rfl
+  by_cases hq : inQuantity16 va n
+  · obtain ⟨t, hok, hregs, -, -⟩ := storePairQ_regs s va acc n false w C plan I
+      (storeAcc_of_data ⟨A.data, A.write, A.read, A.plain⟩ hplain) M size hal2 hq planEq hmmio
+      hwrapP hdesc little hv
+    exact ⟨t, by simpa only [Mem.Call.run, Mem_set__1, Sail.BitVec.castWidth_eq] using hok, hregs⟩
   obtain ⟨t, hok, hregs⟩ := storePairX_regs s va acc n w C plan I
     (storeAcc_of_data ⟨A.data, A.write, A.read, A.plain⟩ hplain) M size hal2 hq scope planEq hmmio
     hwrapP hdesc little hv
@@ -87,7 +89,8 @@ theorem writePCallViewHalf {s : State} {va : BitVec 64} {acc : AccessDescriptor}
         (∀ pa, el0ReadPA? s x = some pa →
           (∀ p ∈ plan, p.1 ≠ pa) ∧ ∀ u ∈ plan.filterMap Prod.snd, ∀ i < 8, pa ≠ u.addr + i) →
         el0ReadByte? t x = el0ReadByte? s x) := by
-  obtain ⟨t, hr, hregs⟩ := writePCallPlanHalf I A M size scope planEq planOk little hgpr hplain hal2 w
+  obtain ⟨t, hr, hregs⟩ := writePCallPlanHalf I A M size scope planEq planOk little
+      hgpr hplain hal2 w
   have uniq := storePlan_distinct planEq (by omega)
   obtain ⟨hmmio, hwrapP, hdesc⟩ := planOk
   have hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false

@@ -85,6 +85,7 @@ theorem writeReady_normal {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
   have scope0 : InScope s va acc c := by
     simpa using scope 0 (by rcases size with h|h|h|h|h <;> omega)
   exact ⟨c, wPlan s va n, scope0, A, M, size, pairSize, scope, writePlan_normal hnl hw,
-    planOk_of_view hb hw, hb.littleEndian _, fun h => by simp [plain] at h, by omega, bit55_of (by omega)⟩
+    planOk_of_view hb hw, hb.littleEndian _, fun h => by simp [plain] at h, by omega,
+        bit55_of (by omega)⟩
 
 end IsaWitness.Release.Export.WriteReadyView
