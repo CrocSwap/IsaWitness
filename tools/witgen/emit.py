@@ -11,7 +11,11 @@ the emitter prints the registry rows (5th column = kind) for the purpose gate (W
 """
 import json, sys
 KINDS = {"synthesized", "recorded-EL0+contract-system", "replay"}
-FAMS = [("load", ["armLoadU", "loadUStep"], "siteLoadU loadBinds"),
+FAMS = [("loadSingle", ["armLoadSingle", "loadSingleStep"],
+         "SingleMode SingleCase loadSingleProg siteLoadSingle offsetAt loadBindsB"),
+        ("storeSingle", ["armStoreSingle", "storeSingleStep"],
+         "SingleMode SingleCase storeSingleProg siteStoreSingle offsetAt"),
+        ("load", ["armLoadU", "loadUStep"], "siteLoadU loadBinds"),
         ("store", ["armStoreU", "storeUStep"], "siteStoreU"),
         ("loadB", ["armLoadUB", "loadUStepB"], "siteLoadUB loadBindsB"),
         ("storeB", ["armStoreUB", "storeUStepB"], "siteStoreUB"),
@@ -84,14 +88,19 @@ def main():
                            "\npublic import IsaWitness.Release.Export.D2049.RatCarrier")
     if any(f[0] in ("viewN", "viewBN") for f in fams):
         hdr["IMPORTS"] += "\npublic import IsaWitness.Release.Export.LineCert.LdstUViewN"
+    if any(f[0].endswith("Single") for f in fams):
+        hdr["IMPORTS"] += "\npublic import IsaWitness.Release.Export.LineCert.LdstReg"
+    if any(f[0].endswith("Single") and spec[f[0]]["RN"] == 31 for f in fams):
+        hdr["IMPORTS"] += "\n" + B_IMPORTS
     body = fill(tpl["header"], hdr)
     rows = []
     has_load = any(f[0].startswith(("load", "ldp", "stp")) for f in fams)
     for i, (fam, names, _) in enumerate(fams):
         insts = spec[fam] if isinstance(spec[fam], list) else [spec[fam]]
         for j, inst in enumerate(insts):
-            blk = fill(tpl[fam], inst)
-            if fam in ("store", "storeB") and not has_load and i == 0:
+            key = fam + "Sp" if fam.endswith("Single") and inst["RN"] == 31 else fam
+            blk = fill(tpl[key], inst)
+            if fam in ("store", "storeB", "storeSingle") and not has_load and i == 0:
                 k = blk.index("private theorem")
                 blk = blk[:k] + tpl["hcanon"] + blk[k:]
             body += blk + ("\n" if fam.startswith(("load", "view")) else "")
@@ -112,4 +121,5 @@ def main():
     print("\n".join(rows))
 
 
-main()
+if __name__ == "__main__":
+    main()

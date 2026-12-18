@@ -4,8 +4,8 @@ Renders a 3-module state family <Name>.lean / <Name>Sys.lean / <Name>Start.lean 
 IscVarL (read-only page) or IscVarW (EL0-writable page) family, varying only data:
   code words at 0x48 (PC), one data slot (8 bytes at `dlo`, value `val`; with `val2`, a second
   8 bytes `val2` at `dlo + 8`, for pairs), the GPRs, SP_EL0.
-The system side (tables, sysregs) is the contract template's and is re-decided at the new
-state by the same proofs (Sys/Start depend on neither code, data nor GPRs).
+D2442 single transfers use one state module instantiating shared SynCore proofs.
+The other families keep the three template modules.
 
 usage: gen_state.py <srcdir> <spec.json> <outdir>
 spec = {"name": "SynLdr1", "rw": false, "words": ["0xf9400408", ...], "doc": "...",
@@ -16,6 +16,56 @@ import json, os, sys
 def once(t, a, b):
     assert t.count(a) == 1, ("template anchor not unique/absent", a[:60], t.count(a))
     return t.replace(a, b)
+
+def single_state(main, fam, sp, vec):
+    """Instantiate shared system proofs. Only the page and operand facts depend on this spec."""
+    head = main[:main.index("/-- Physical memory")]
+    head = head[:head.index("public import")] + (
+        "public import IsaWitness.Release.Export.SynCorePage\n") + head[head.index("/-!"):]
+    rw = "true" if fam == "IscVarW" else "false"
+    fields = """@[instance_reducible] def inputs : SynCore.Input where
+  pageByte := pageByte
+  gpr := #v[%s]
+  sp := %s
+  writable := %s
+
+def stS : State := @SynCore.stS inputs
+def byteC : PhysMem := @SynCore.byteC inputs
+
+theorem mem : memOf stS = byteC := @SynCore.mem inputs
+
+theorem cfgAt_low (i : Nat) (hi : i < 0x180) : cfgAt stS (BitVec.ofNat 64 i) = cfgAt stS 0#64 :=
+  @SynCore.cfgAt_low_F inputs ⟨i, hi⟩
+
+theorem readByte (i : Nat) (hi : i < 0x180) :
+    el0ReadByte? stS (BitVec.ofNat 64 i) = some (pageByte i) ∧
+      (el0FetchPA? stS (BitVec.ofNat 64 i)).isSome :=
+  @SynCore.readByte_F inputs ⟨i, hi⟩
+
+theorem normalLeaf (i : Nat) (hi : i < 0x180) :
+    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 i) :=
+  @SynCore.normalLeaf_F inputs ⟨i, hi⟩
+
+open IsaWitness.Std.Cycle.Proof
+
+theorem chip : ChipPremises stS := @SynCore.chip inputs
+theorem maintained : OsMaintainedPremises stS := @SynCore.maintained inputs
+theorem cfgScope : CfgScope stS := @SynCore.cfgScope inputs
+theorem seeReset_stS : seeReset stS = stS := @SynCore.seeReset_stS inputs
+theorem entryRun : IsaWitness.Release.Export.S3RebuildStart.EntryRun stS :=
+  @SynCore.entryRun inputs
+theorem userP : IsaWitness.Release.Export.CycleKeepsUserOk.userP stS := @SynCore.userP inputs
+theorem emu : ModelEmulatorOff stS := @SynCore.emu inputs
+theorem cfg0 : ∃ (c : Translate.Cfg) (acc : AccessDescriptor), ifetchAcc stS = some acc ∧
+    Translate.InScope stS stS.regs._PC acc c ∧ c.oaBits < 56 :=
+  @SynCore.cfg0 inputs
+theorem readDescDisjoint : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint stS :=
+  @SynCore.readDescDisjoint inputs
+
+""" % (vec, sp, rw)
+    regs = main[main.index("theorem pc"):main.index("/-- The per-byte")]
+    return head + fields + regs + "end IsaWitness.Release.Export." + fam + "\n"
+
 
 def render(src, spec):
     if spec.get("va"):   # D2286 A7: real VAs on W2b's tree tables
@@ -67,7 +117,7 @@ def render(src, spec):
                 "  else if 0x48 ≤ o ∧ o < %#x then\n" % cend)
     # GPRs.
     gpr = {int(k): v for k, v in spec.get("gpr", {}).items() if int(v, 0) != 0}
-    if gpr:
+    if gpr or "single" in spec:
         assert all(0 <= k < 31 for k in gpr)
         items = ["%s#64" % gpr.get(i, "0") for i in range(31)]
         rows = [", ".join(items[j:j + 6]) for j in range(0, 31, 6)]
@@ -84,7 +134,11 @@ def render(src, spec):
         main = once(main, "      _PC := 0x48#64\n",
                     "      _PC := 0x48#64\n      SP_EL0 := %s#64\n" % spec["sp"])
     out = {}
-    for suf, t in (("", main), ("Sys", sys_), ("Start", start)):
+    modules = [("", main), ("Sys", sys_), ("Start", start)]
+    if "single" in spec:
+        sp = spec["sp"] + "#64" if spec.get("sp") else "W11.st.regs.SP_EL0"
+        modules = [("", single_state(main, fam, sp, vec))]
+    for suf, t in modules:
         t = t.replace(fam, name)
         for i, l in enumerate(t.split("\n"), 1):
             assert len(l) <= 100, ("C6", name + suf, i, len(l))

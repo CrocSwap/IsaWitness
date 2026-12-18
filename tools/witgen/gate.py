@@ -161,6 +161,9 @@ def lint(paths):
 
 
 def encode(spec):
+    if "single" in spec:
+        import gen_arm
+        return hex(gen_arm.single(spec)[0])
     op = 0xf9000000 if spec["rw"] else 0xf9400000
     return "%#010x" % (op | ((spec["off"] // 8) << 10) | (spec["rn"] << 5) | spec["rt"])
 
@@ -266,6 +269,8 @@ def mutants(wg, src, work, build):
             w = copy.deepcopy(wspec)
             if "pair" in m:
                 fam = PAIR_FAM[m["pair"]]
+            elif "single" in m:
+                fam = "storeSingle" if m["rw"] else "loadSingle"
             else:
                 fam = ("store" if m["rw"] else "load") + ("B" if m["rn"] == 31 else "")
             for k in list(w):   # one family, at the mutant's arm (a W spec may carry more, rrT)
@@ -291,7 +296,8 @@ def mutants(wg, src, work, build):
                            check=True, stdout=subprocess.DEVNULL)
             subprocess.run([sys.executable, os.path.join(wg, "fixb.py"), d, m["name"], arm,
                             os.path.join(d, "D2049", m["name"] + "W.lean")], check=True)
-            mods = ["Release/Export/" + m["name"] + s for s in ("", "Sys", "Start", "Arm")]
+            suffixes = ("", "Arm") if "single" in m else ("", "Sys", "Start", "Arm")
+            mods = ["Release/Export/" + m["name"] + s for s in suffixes]
             mods.append("Release/Export/D2049/" + m["name"] + "W")
             failed_at = None
             for mod in mods:

@@ -13,3 +13,27 @@ IsaWitness.Release.Export.LineCert.loadBinds_of_view_n	IsaWitness.Release.Export
 IsaWitness.Release.Export.LineCert.loadBinds_of_view_n	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_n_sw	joint	pipeline LineCert.LdstUViewN LDRSW (dsz 32, regsz 64, sg true) at generated state SynLdr1 (D2286 Ph1 A2, D2157)	synthesized
 IsaWitness.Release.Export.LineCert.loadBindsB_of_view_n	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_n_b	joint	pipeline LineCert.LdstUViewN LDRB (dsz 8, regsz 32, sg false) at generated state SynLdrSp (D2286 Ph1 A2, D2157)	synthesized
 IsaWitness.Release.Export.LineCert.loadBindsB_of_view_n	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_n_sh64	joint	pipeline LineCert.LdstUViewN LDRSH X (dsz 16, regsz 64, sg true) at generated state SynLdrSp (D2286 Ph1 A2, D2157)	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdurW.w_armLoadSingle	joint	Phase 1 ldur x9, [x0, #-16] at SynLdur	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdurW.w_loadSingleStep	joint	Phase 1 ldur x9, [x0, #-16] at SynLdur	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynSturW.w_armStoreSingle	joint	Phase 1 stur x7, [x0, #-16] at SynStur	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynSturW.w_storeSingleStep	joint	Phase 1 stur x7, [x0, #-16] at SynStur	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrImmPreW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0, #-16]! at SynLdrImmPre	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrImmPreW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, #-16]! at SynLdrImmPre	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrImmPostW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0], #16 at SynLdrImmPost	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrImmPostW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0], #16 at SynLdrImmPost	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrImmPreW.w_armStoreSingle	joint	Phase 1 str x7, [x0, #-16]! at SynStrImmPre	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrImmPreW.w_storeSingleStep	joint	Phase 1 str x7, [x0, #-16]! at SynStrImmPre	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrImmPostW.w_armStoreSingle	joint	Phase 1 str x7, [x0], #16 at SynStrImmPost	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrImmPostW.w_storeSingleStep	joint	Phase 1 str x7, [x0], #16 at SynStrImmPost	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrPostSpW.w_armLoadSingle	joint	Phase 1 ldr x9, [sp], #16 at SynLdrPostSp	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrPostSpW.w_loadSingleStep	joint	Phase 1 ldr x9, [sp], #16 at SynLdrPostSp	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrPreSpW.w_armStoreSingle	joint	Phase 1 str w7, [sp, #-16]! at SynStrPreSp	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrPreSpW.w_storeSingleStep	joint	Phase 1 str w7, [sp, #-16]! at SynStrPreSp	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdurUW.w_armLoadSingle	joint	Phase 1 ldur x9, [x0, #-15] at SynLdurU	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdurUW.w_loadSingleStep	joint	Phase 1 ldur x9, [x0, #-15] at SynLdurU	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdurSpW.w_armLoadSingle	joint	Phase 1 ldur x9, [sp, #-16] at SynLdurSp	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdurSpW.w_loadSingleStep	joint	Phase 1 ldur x9, [sp, #-16] at SynLdurSp	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrRegNW.w_armStoreSingle	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrRegN	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrRegNW.w_storeSingleStep	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrRegN	synthesized
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrRegUW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0, w2, uxtw #3] at SynLdrRegU	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrRegUW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, w2, uxtw #3] at SynLdrRegU	synthesized
