@@ -31,7 +31,8 @@ private theorem exactFails : ¬ WriteNoAliasX tagged 0x100008#64 8 := by
   have inside := h.1 0x0100000000100008#64 (by decide) 0 (by decide) 0x22008 plain twin
   exact absurd inside (by unfold InFootX; decide)
 
-/-- T3 candidate for C1's exclusive, spare-capacity path. TCR_EL2 is W11's.
+/-- T3 witness (D2498) for C1's exclusive, spare-capacity path.
+A citing card claim needs its own evidence. TCR_EL2 is W11's.
 The table tree, heap, zero return address and zero TLS are model choices.
 The heap pointers are untagged. At the very same size store, the two EL0 reads
 reach one PA and distinguish the tag-aware frame from the original exact rule. -/
