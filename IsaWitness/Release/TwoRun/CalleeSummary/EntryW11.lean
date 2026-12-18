@@ -73,8 +73,10 @@ theorem os (db : DataMemoryBacked st) : OsMaintainedPremises st := by
   rw [step_S3MemHelpers.alignmentEnforced_of_regime (t := st)
     rfl (chip pc sp tls g m).noAArch32Above fc.v1 fc.regime]
   split
-  · exact (show some (_get_SCTLR_EL2_Type_A (Register.SCTLR_EL2.get W11.st.regs) == 1#1) = some false by decide +kernel)
-  · exact (show some (_get_SCTLR_EL1_Type_A (Register.SCTLR_EL1.get W11.st.regs) == 1#1) = some false by decide +kernel)
+  · exact (show some (_get_SCTLR_EL2_Type_A (Register.SCTLR_EL2.get W11.st.regs) == 1#1) =
+      some false by decide +kernel)
+  · exact (show some (_get_SCTLR_EL1_Type_A (Register.SCTLR_EL1.get W11.st.regs) == 1#1) =
+      some false by decide +kernel)
 
 theorem reset : seeReset st = st := by
   have h : (st).regs.bank_Int .SEE = -1 := rfl

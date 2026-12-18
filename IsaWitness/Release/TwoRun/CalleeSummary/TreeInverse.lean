@@ -68,7 +68,8 @@ private theorem path (x : BitVec 64) (fuel l p : Nat) (hp : (l,p) ∈ tabs)
     · simp [valid] at ok
 
 include L step in
-theorem decode [IsaWitness.ModelIface.ModelFacts.ForArch] (root : label c.tableBase0 = 0) (notag : c.tbi = false)
+theorem decode [IsaWitness.ModelIface.ModelFacts.ForArch]
+    (root : label c.tableBase0 = 0) (notag : c.tbi = false)
     {x : BitVec 64} (lo : x.getLsbD 55 = false)
     {alt : Alt} {pa : Nat} {attrs : Attrs} {ng gp : Bool}
     (ha : alt ∈ (translate c m ⟨false,true,false,true⟩ x).alts)

@@ -22,11 +22,14 @@ theorem outside : ¬ (summary Unit base).Region stA.regs.gpr[30] := by
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h
   omega
 
+/-- Hyp satisfiable, NOT deployment-realistic (TBI0=1 on GB10)
+This entry uses TBI0=0. It supplies no T3 deployment evidence. -/
 theorem hyp {real : Type} [SailReal real] [SailReal.Laws real]
     (pre : (summary Unit base).Pre stA) :
     Hyp I0 rfl real invF (summary Unit base) stA := by
   refine EntryW11.hyp (base + entry) Example.SP Example.TLS Example.gpr
     (IsaWitness.Release.Export.Waypoint.mkMem ram b) ?_ rfl pre dataBacked outside
-  exact entryFacts IsaWitness.Export.C2.cfgAtControlLocal IsaWitness.Export.S4.s4_fetchInstr Unit base
+  exact entryFacts IsaWitness.Export.C2.cfgAtControlLocal
+    IsaWitness.Export.S4.s4_fetchInstr Unit base
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine

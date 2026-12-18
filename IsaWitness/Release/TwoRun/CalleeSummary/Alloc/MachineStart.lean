@@ -16,7 +16,7 @@ set_option maxRecDepth 20000
 theorem pc : stA.regs._PC = 0xaaaad5d50cc8#64 := rfl
 theorem gpr : stA.regs.gpr = Example.M.gpr := rfl
 theorem sp : stA.regs.SP_EL0 = Example.SP := rfl
-theorem tls : IsaWitness.Release.Export.CalleeSummary.Alloc.tpidr stA = Example.TLS := rfl
+theorem tls : ArmFull.Register.TPIDR_EL0.get stA.regs = Example.TLS := rfl
 theorem el : stA.regs.PSTATE.EL = 0#2 := rfl
 theorem reset : seeReset stA = stA := EntryW11.reset _ _ _ _ _
 theorem quiet : QuietPend stA.regs := EntryW11.quiet _ _ _ _ _

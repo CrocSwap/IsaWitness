@@ -14,7 +14,7 @@ theorem loadView (r : BitVec 64 × Nat) (hr : r ∈ Example.e.loads) :
   fun j hj => (data r (List.mem_append_left _ hr) j hj).2.1
 
 theorem readingView : ReadingView (el0ReadByte? stA) Example.M (tpidr stA) := by
-  rw [tls]
+  rw [show tpidr stA = Example.TLS from tls]
   refine ⟨?_,?_,?_,?_,fun _ => ?_⟩
   · exact loadView (Example.TLS + 32#64,16) (by decide +kernel)
   · exact loadView (Example.SLOT,8) (by decide +kernel)
