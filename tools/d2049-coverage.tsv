@@ -39,3 +39,5 @@ IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049
 IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrRegUW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, w2, uxtw #3] at SynLdrRegU	synthesized
 IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdr32W.w_armLoadSingle	joint	Phase 1 ldr w9, [x0, x2, lsl #2] at SynLdr32	synthesized
 IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdr32W.w_loadSingleStep	joint	Phase 1 ldr w9, [x0, x2, lsl #2] at SynLdr32	synthesized
+IsaWitness.Release.Export.LdpRes.ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_ldp_ne0_exit_irq	joint	irqwitness coverage (reviewer-2 tracked item, V2g): InterruptOutcome arm, IRQ cycle (LtbSealIrqCycle.irqCycle, EL2) at LtbSealIrqWitness.stQ, card ldp x8, x11, [x1, #8], S3 start bundle startQ	synthesized
+IsaWitness.Release.Export.LdpRes.card_ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_card_ldp_ne0_exit_irq	joint	irqwitness coverage (reviewer-2 tracked item, V2g): InterruptOutcome arm, IRQ cycle at stQ, card word 0 (0xa940ac28)	synthesized
