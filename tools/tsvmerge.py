@@ -8,15 +8,21 @@ their whole text. A 3-way merge per key: a row added, changed or removed on one 
 theirs has go after their predecessor in theirs and after the rows ours appended there, so two appends merge
 as ours' rows then theirs'); a
 row both sides made identical is kept once; a key both sides added or changed DIFFERENTLY is a CONFLICT (exit 1,
-git-style markers around those rows only). A side that already holds a duplicate key, or a malformed row, makes the
-driver refuse (exit 1) and leave the file to the lander.
+git-style markers around those rows only). A side that already holds a duplicate key, a repeated comment line or a malformed row makes the
+driver refuse: it writes git's own 3-way text merge (git merge-file, with conflict markers) into the file and exits 1,
+since git itself does not text-merge after a failing driver (it would leave ours, without markers).
 
 Install once per repository (shared by its worktrees; land.sh's scratch merge reads it). Unset, git falls back to its
 ordinary text merge, as before:
   git config merge.isaw-tsv.name "IsaWitness keyed registry 3-way row merge"
   git config merge.isaw-tsv.driver "python3 tools/tsvmerge.py %O %A %B"
 usage: tsvmerge.py ANCESTOR OURS THEIRS  (the result is written to OURS)"""
+import subprocess
 import sys
+
+
+class Refuse(Exception):
+    pass
 
 
 def parse(p):
@@ -29,12 +35,10 @@ def parse(p):
         else:
             f = l.split("\t")
             if len(f) < 3:
-                sys.exit("tsvmerge: malformed row %r; leaving the text merge to the lander" % l[:80])
+                raise Refuse("malformed row %r" % l[:80])
             k = ("row", f[0])
         if k in rows:
-            if k[0] == "#":
-                continue
-            sys.exit("tsvmerge: duplicate key %r in one side; leaving the text merge to the lander" % k[1])
+            raise Refuse("duplicate %s %r in one side" % ("comment line" if k[0] == "#" else "key", k[1]))
         rows[k] = l
     return rows
 
@@ -68,7 +72,17 @@ def merge(ro, ra, rb):
 if __name__ == "__main__":
     if len(sys.argv) != 4:
         sys.exit(__doc__)
-    out, bad = merge(parse(sys.argv[1]), parse(sys.argv[2]), parse(sys.argv[3]))
+    try:
+        sides = [parse(a) for a in sys.argv[1:4]]
+    except Refuse as e:
+        # git does NOT text-merge after a failing driver: it leaves OURS in place without markers (reviewer-2 MED-1),
+        # so write git's own 3-way text merge (with conflict markers) into OURS ourselves, then report the conflict.
+        r = subprocess.run(["git", "merge-file", "-L", "ours", "-L", "base", "-L", "theirs",
+                            sys.argv[2], sys.argv[1], sys.argv[3]])
+        print("tsvmerge: refused (%s); wrote git's text merge%s into the file" %
+              (e, " with conflict markers" if r.returncode else ""), file=sys.stderr)
+        sys.exit(1)
+    out, bad = merge(*sides)
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.write("".join(l + "\n" for l in out))
     for k in bad:

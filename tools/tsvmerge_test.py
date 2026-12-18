@@ -70,6 +70,26 @@ def main():
         r, text = land_merge(repo, "y", "same")
         check("an identical row added on both sides is kept once", r.returncode == 0 and text.count(row("Y1")) == 1,
               f"rc {r.returncode}\n{text}")
+        # refusal (reviewer-2 MED-1): ours holds a duplicate key and theirs appends 3 rows; the driver must leave
+        # git's text merge with markers, theirs' rows inside them, never ours unchanged
+        g(repo, "checkout", "-q", "-b", "dupours", "main")
+        open(os.path.join(repo, REG), "a").write(row("D") + row("D", "W2"))
+        g(repo, "commit", "-q", "-am", "dupours"); g(repo, "checkout", "-q", "main")
+        branch("three", row("T1") + row("T2") + row("T3"))
+        r, text = land_merge(repo, "dupours", "three")
+        inside = text.split("<<<<<<<", 1)[-1].split(">>>>>>>", 1)[0] if "<<<<<<<" in text else ""
+        check("a refusal leaves git's text merge with markers, theirs' rows inside",
+              r.returncode != 0 and "tsvmerge: refused" in r.stdout + r.stderr
+              and all(row(k) in inside for k in ("T1", "T2", "T3")),
+              f"rc {r.returncode} {r.stdout}{r.stderr}\n{text}")
+        # a repeated comment line refuses too (reviewer-2 LOW-1: the merge must not collapse lines neither side changed)
+        g(repo, "checkout", "-q", "-b", "sep", "main")
+        open(os.path.join(repo, REG), "a").write("# ---\n" + row("S1") + "# ---\n")
+        g(repo, "commit", "-q", "-am", "sep"); g(repo, "checkout", "-q", "main")
+        r, text = land_merge(repo, "sep", "three")
+        check("a repeated comment line refuses into the text merge, both separators kept",
+              r.returncode != 0 and "duplicate comment line" in r.stdout + r.stderr and text.count("# ---\n") >= 2,
+              f"rc {r.returncode} {r.stdout}{r.stderr}\n{text}")
     finally:
         shutil.rmtree(t, ignore_errors=True)
     print("tsvmerge_test: " + ("OK" if not fails else f"{len(fails)} failures"))
