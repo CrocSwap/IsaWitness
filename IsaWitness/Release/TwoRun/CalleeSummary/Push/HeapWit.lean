@@ -219,8 +219,8 @@ theorem exclW : target.Exclusive heapW.geometry.roots := ⟨⟨_, rfl⟩, by dec
 theorem fastW : FastX heapW target [other] owner [ownO, borO] [v0, v1] M SP :=
   ⟨entryW, by decide, by decide +kernel⟩
 
-/-- The trace entry data. -/
-def eW : Ent := ⟨gpr, SP, 1#32, 2#64, 8#64, fun x => some (mem x)⟩
+/-- The trace entry data, at the nonzero load base `0xaaaad5a40000` (D2440). -/
+def eW : Ent := ⟨gpr, SP, 1#32, 2#64, 8#64, fun x => some (mem x), 0xaaaad5a40000#64⟩
 
 theorem okW : eW.Ok where
   rc1 := rfl
@@ -235,6 +235,8 @@ theorem okW : eW.Ok where
   vRc := by decide +kernel
   vN := by decide +kernel
   vC := by decide +kernel
+  hb := by unfold IsaWitness.Release.Export.KitPie.Aligned; decide
+  hl := by unfold IsaWitness.Release.Export.KitPie.LowImage; decide
 
 theorem lowW : LowVAs (bytesOf heapW.geometry) := by
   intro x hx

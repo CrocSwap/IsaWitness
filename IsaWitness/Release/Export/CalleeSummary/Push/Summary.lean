@@ -5,7 +5,8 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Ret
 /-!
 # `Release.Export.CalleeSummary.Push.Summary`: the C1 summary of `lean_byte_array_push` (D2309)
 
-The fast path (`0x2c8614`, 19 cycles, `Push.words`/`Push.Site`):
+The fast path (link address `0x2c8614`, at load base `b` the code runs at `KitPie.atB b 0x2c8614`;
+D2440: `summary b` for every base; 19 cycles, `Push.words`/`Push.Site`):
 - `Region`: exactly the visited PCs;
 - `Pre`: an exclusive-guard (`FastX`) heap reading (`PreAt`), EL0, the entry word's fetch
   translation in scope (`EntryFetch`), and trace entry data `Ent` with
@@ -20,10 +21,11 @@ namespace IsaWitness.Release.Export.CalleeSummary.Push
 open IsaWitness.Release.TwoRun.CalleeSummary
 set_option autoImplicit false
 
-/-- The PCs the fast path visits. -/
-def Region (pc : BitVec 64) : Prop :=
+/-- The PCs the fast path visits at load base `b`. -/
+def Region (b pc : BitVec 64) : Prop :=
   ∃ k < TwoRun.CalleeSummary.Push.fastLen,
-    pc = TwoRun.CalleeSummary.Push.entry + BitVec.ofNat 64 (4 * TwoRun.CalleeSummary.Push.idx k)
+    pc = KitPie.atB b TwoRun.CalleeSummary.Push.entry +
+      BitVec.ofNat 64 (4 * TwoRun.CalleeSummary.Push.idx k)
 
 /-- The entry word's fetch translation is in scope (`NextWordFacts.hcfg` at the entry; the
 caller's `BL` line gives it, `LineCert.nextWordFacts_of`). -/
@@ -32,24 +34,26 @@ def EntryFetch (s : State) : Prop :=
     IsaWitness.Std.UserView.ifetchAcc (seeReset s) = some acc ∧
     IsaWitness.Std.Translate.InScope (seeReset s) (seeReset s).regs._PC acc c ∧ c.oaBits < 56
 
-/-- The fast-path pre. -/
-def Pre (s : State) : Prop :=
+/-- The fast-path pre at load base `b` (the trace entry data's base is `b`). -/
+def Pre (b : BitVec 64) (s : State) : Prop :=
   PreAt FastX s ∧ s.regs.PSTATE.EL = 0#2 ∧ EntryFetch s ∧
-    ∃ e : TwoRun.CalleeSummary.Push.Ent, e.Ok ∧ e.RetOk ∧ TwoRun.CalleeSummary.Push.Inv e s 0 s
+    ∃ e : TwoRun.CalleeSummary.Push.Ent, e.b = b ∧ e.Ok ∧ e.RetOk ∧
+      TwoRun.CalleeSummary.Push.Inv e s 0 s
 
 /-- The bytes the fast path writes. -/
-def Footprint (s : State) (x : BitVec 64) : Prop :=
-  ∃ e : TwoRun.CalleeSummary.Push.Ent, e.Ok ∧ TwoRun.CalleeSummary.Push.Inv e s 0 s ∧ e.foot x
+def Footprint (b : BitVec 64) (s : State) (x : BitVec 64) : Prop :=
+  ∃ e : TwoRun.CalleeSummary.Push.Ent, e.b = b ∧ e.Ok ∧ TwoRun.CalleeSummary.Push.Inv e s 0 s ∧
+    e.foot x
 
-/-- **The C1 summary.** -/
-def summary : Summary where
-  entry := TwoRun.CalleeSummary.Push.entry
+/-- **The C1 summary** at load base `b` (D2440). -/
+def summary (b : BitVec 64) : Summary where
+  entry := KitPie.atB b TwoRun.CalleeSummary.Push.entry
   words := TwoRun.CalleeSummary.Push.words
   Site := TwoRun.CalleeSummary.Push.Site
-  Region := Region
-  Pre := Pre
+  Region := Region b
+  Pre := Pre b
   fuel := fun _ => TwoRun.CalleeSummary.Push.fastLen
   Post := PushedX
-  Footprint := Footprint
+  Footprint := Footprint b
 
 end IsaWitness.Release.Export.CalleeSummary.Push

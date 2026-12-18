@@ -34,16 +34,15 @@ theorem wr_miss {W : BitVec 64 → Option (BitVec 8)} {va x : BitVec 64} {n : Na
 
 /-- **No trace write touches the code.** -/
 theorem viewAt_code (h : e.Ok) (k i : Nat) (hi : i < codeLen) :
-    e.viewAt k (entry + BitVec.ofNat 64 i) = e.V (entry + BitVec.ofNat 64 i) := by
+    e.viewAt k (e.pc0 + BitVec.ofNat 64 i) = e.V (e.pc0 + BitVec.ofNat 64 i) := by
   have hcl : codeLen = 124 := rfl
-  have hx : (entry + BitVec.ofNat 64 i).toNat = entry.toNat + i := by
-    have : entry.toNat = 0x2c8614 := rfl
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat, this]
-    omega
-  have hxl : (entry + BitVec.ofNat 64 i).toNat < 2 ^ 55 := by
-    rw [hx]; have : entry.toNat = 0x2c8614 := rfl; omega
-  obtain ⟨-, room, -, ⟨sp1, sp2⟩, -, aL, -, dS, dO, -, -, -⟩ := h
-  have e0 : entry.toNat = 0x2c8614 := rfl
+  have e0 := e.pc0_toNat h
+  have eb := e.pc0_bound h
+  have hx : (e.pc0 + BitVec.ofNat 64 i).toNat = e.pc0.toNat + i := by
+    rw [e.pc0_add_toNat h (Nat.le_of_lt hi), e0]
+  have hxl : (e.pc0 + BitVec.ofNat 64 i).toNat < 2 ^ 55 := by
+    rw [hx, e0]; omega
+  obtain ⟨-, room, -, ⟨sp1, sp2⟩, -, aL, -, dS, dO, -, -, -, -, -⟩ := h
   have spm32 : (e.sp - 32#64).toNat = e.sp.toNat - 32 := by
     rw [BitVec.toNat_sub]; simp; omega
   have spm16 : (e.sp - 16#64).toNat = e.sp.toNat - 16 := by
@@ -72,13 +71,12 @@ theorem bit55_of_lt {x : BitVec 64} (h : x.toNat < 2 ^ 55) : x.getLsbD 55 = fals
   rw [BitVec.getLsbD]
   exact Nat.testBit_lt_two_pow h
 
-/-- The code addresses are low. -/
-theorem code_low (i : Nat) (hi : i < codeLen) :
-    (entry + BitVec.ofNat 64 i).getLsbD 55 = false := by
+/-- The code addresses are low (at the load base). -/
+theorem code_low (e : Ent) (h : e.Ok) (i : Nat) (hi : i < codeLen) :
+    (e.pc0 + BitVec.ofNat 64 i).getLsbD 55 = false := by
   apply bit55_of_lt
-  have : entry.toNat = 0x2c8614 := rfl
-  have hcl : codeLen = 124 := rfl
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, this]
+  have eb := e.pc0_bound h
+  rw [e.pc0_add_toNat h (Nat.le_of_lt hi)]
   omega
 
 section Mem
@@ -91,7 +89,7 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     (h1 : Step.Hop (seeReset s) sX) (h2 : Step.Hop sX (seeReset t))
     (hv : ∀ q : BitVec 64, q.getLsbD 55 = false →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q) :
-    Step.CodeImg (seeReset t) entry codeLen img ∧
+    Step.CodeImg (seeReset t) e.pc0 codeLen img ∧
       IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset t) ∧
       (∀ r ∈ e.stores, WriteNoAlias (seeReset t) r.1 r.2) ∧
       (∀ r ∈ e.stores, ∀ i < r.2,
@@ -105,7 +103,8 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     fun r hr i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h2.1 h2.2
       (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h1.1 h1.2 (hI.nl r hr i hi)),
     fun q => (h2.2 q).trans ((h1.2 q).trans (hI.cfg q))⟩
-  rw [hv _ (code_low i hi), hI.view _ (code_low i hi), Ent.viewAt_code hok, Ent.viewAt_code hok] <;>
+  rw [hv _ (code_low e hok i hi), hI.view _ (code_low e hok i hi), Ent.viewAt_code hok,
+    Ent.viewAt_code hok] <;>
     exact hi
 
 end Mem
