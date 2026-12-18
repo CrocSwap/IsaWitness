@@ -106,4 +106,36 @@ theorem w_el0_fetch_ok :
   repeat (first | refine ⟨s3V2Top_Facts, ?_⟩ | refine ⟨inferInstance, ?_⟩)
   exact ⟨_, _, c, acc, H', hcs, wr, hS, hal, t, hrun, hel⟩
 
+/-- D2049 joint witness of `CardFetchOk.fetch_mapped_of_allOk`: W11's state, whose fetch
+translation is the mapped arm (`CardFetchOk.allOk_of_el0` on its real cycle, which ends at EL0). -/
+theorem w_fetch_mapped_of_allOk :
+    Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
+    Exists fun {V : IsaWitness.Std.Prog → Prop} =>
+    Exists fun (I : IsaWitness.Forms.Api.Instance @Q V) =>
+    Exists fun (hI : I.data = IsaWitness.Forms.Export.data) =>
+    Exists fun [IsaWitness.Forms.Export.Inventory.MissingSysValid @Q V] =>
+    Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
+    (And IsaWitness.ModelIface.Arch.S3Fetch.Facts
+    (And IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts
+    (    Exists fun {inv : InventoryWitnesses} => Exists fun {u : IsaWitness.Std.State} =>
+    Exists fun {c : IsaWitness.Std.Translate.Cfg} => Exists fun {acc : AccessDescriptor} =>
+    And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u
+        c acc)
+    (And (u.regs._PC.toNat % 4 = 0)
+    (IsaWitness.Release.Export.CardFetchOk.FetchAllOk u c acc))))) := by
+  letI : Sail.SailReal Rat := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  haveI : Sail.SailReal.Laws Rat := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  obtain ⟨c, acc, H, hcs, wr, hS, -, -, -, -⟩ :=
+    IsaWitness.Release.Export.D2049.SvebKit25.w11Facts Rat
+  obtain ⟨t, hrun, hel⟩ := IsaWitness.Release.Export.D2049.SvebKit25.run_w11 Rat
+  have H' : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
+      IsaWitness.Release.Export.L6Retry.fullInventory
+      (seeReset IsaWitness.Release.L6.L3A.W11.st) c acc := by
+    rw [IsaWitness.Release.Export.SvebM1b.canon_eq_full]; exact H
+  have hal : (seeReset IsaWitness.Release.L6.L3A.W11.st).regs._PC.toNat % 4 = 0 := by
+    rw [IsaWitness.Release.Export.CycleKeepsUserSplitPLWitness.seeReset_st]; decide +kernel
+  have ok := IsaWitness.Release.Export.CardFetchOk.allOk_of_el0 I0 hI0 H' hcs wr hS hal hrun hel
+  exact ⟨_, _, I0, hI0, missingSysValid, inferInstance, inferInstance, inferInstance,
+    _, _, c, acc, H', hal, ok⟩
+
 end IsaWitness.Release.Export.D2049.IrqwV2f4Kit
