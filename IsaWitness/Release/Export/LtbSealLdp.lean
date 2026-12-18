@@ -19,6 +19,8 @@ public import IsaWitness.Release.Export.SvebLdpAvoid
 public import IsaWitness.Release.Export.SvebCardKit
 public import IsaWitness.Release.Export.SvebCycleFrame
 public import IsaWitness.Release.Export.S3RebuildCfg
+public import IsaWitness.Release.Export.SvebCycleTaken
+public import IsaWitness.Release.Export.SeeResetView
 
 /-!
 # The sealed card's first instruction at `LtbSealWitnessR2.stS` (D2504 S1-S3)
@@ -201,7 +203,9 @@ theorem ldp0_cycle (real : Type) [SailReal real] [SailReal.Laws real] :
       t.regs._PC = 0x84#64 ∧
       t.regs.gpr = (stS.regs.gpr.setIfInBounds 8 sealLR).setIfInBounds 11 0#64 ∧
       (∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? t q = el0ReadByte? stS q) ∧
-      (∀ q, cfgAt t q = cfgAt stS q) := by
+      (∀ q, cfgAt t q = cfgAt stS q) ∧
+      ∀ i, i < 0x180 → (el0ReadByte? t (BitVec.ofNat 64 i)).isSome ∧
+        (el0FetchPA? t (BitVec.ofNat 64 i)).isSome := by
   haveI := IsaWitness.Export.S3Fetch.facts
   haveI := IsaWitness.Release.Export.L6Retry.formsOpen
   haveI := IsaWitness.Release.missingSysStep_inst
@@ -253,7 +257,18 @@ theorem ldp0_cycle (real : Type) [SailReal real] [SailReal.Laws real] :
       IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor (by decide) (by decide)
       sealLR 0#64 ?_ hend readDescDisjoint hcfg)
   · obtain ⟨-, -, -, -, -, hpc, hg, hview⟩ := key
-    exact ⟨t, hc, by rw [hpc, pc]; rfl, hg, hview, hcfg⟩
+    obtain ⟨sX, ti1, c1, ti2, c2⟩ := SvebCycleTaken.cycle_taken B hav hcyc
+    rw [hst] at ti1 c1 c2
+    have c2' : ∀ va, cfgAt (seeReset t) va = cfgAt sX va := fun va => (c2 va).trans (c1 va).symm
+    refine ⟨t, hc, by rw [hpc, pc]; rfl, hg, hview, hcfg, fun i hi => ⟨?_, ?_⟩⟩
+    · have hlo : (BitVec.ofNat 64 i).getLsbD 55 = false := by
+        simp only [BitVec.getLsbD_ofNat]
+        simp [Nat.testBit_lt_two_pow (show i < 2 ^ 55 by omega)]
+      rw [hview _ hlo]
+      exact Option.isSome_of_eq_some (readByte i hi).1
+    · rw [← SeeResetView.el0FetchPA?_seeReset]
+      exact SvebCycleTaken.fetchPA_of_taken ti2 c2'
+        (SvebCycleTaken.fetchPA_of_taken ti1 c1 (readByte i hi).2)
   rintro s0 ⟨sF0, drawn0, reach⟩
   obtain ⟨-, -, hg⟩ := site_view hCL hS4 H reach readDescDisjoint
     (st := { s0 with regs := (Register.SEE.set Forms.LoadStore.LdpOffset.form.seeIndex s0.regs) })
