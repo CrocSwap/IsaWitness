@@ -353,8 +353,6 @@ IsaWitness.Release.Export.IscVarWd.layout	IsaWitness.Release.Export.IscVarWdSys	
 IsaWitness.Release.Export.IscVarWd.normalLeaf	IsaWitness.Release.Export.IscVarWdStart	legacy
 IsaWitness.Release.Export.IscVarWd.readByte	IsaWitness.Release.Export.IscVarWd	legacy
 IsaWitness.Release.Export.IscVarWd.readsBacked	IsaWitness.Release.Export.IscVarWdStart	legacy
-IsaWitness.Release.Export.KitBranch.bArm	IsaWitness.Release.Export.CardBranchArm	legacy
-IsaWitness.Release.Export.KitBranch.b_gpr_K	IsaWitness.Release.Export.KitBranchStep	legacy
 IsaWitness.Release.Export.KitBranch.b_prog_run_K	IsaWitness.Release.Export.KitBranchRun	legacy
 IsaWitness.Release.Export.KitBranch.b_userV1_K	IsaWitness.Release.Export.KitBranchFrame	legacy
 IsaWitness.Release.Export.KitBranch.bcondArm	IsaWitness.Release.Export.CardBranchArm	legacy
