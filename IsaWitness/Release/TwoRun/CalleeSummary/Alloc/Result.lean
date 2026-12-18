@@ -11,9 +11,10 @@ open IsaWitness.Release.Export.CalleeSummary.Alloc Rep
 open IsaWitness.Release.Export.CalleeSummary.Push (bytesOf')
 set_option autoImplicit false
 
-def chosen (s : State) : Ent :=
+/-- The entry data read from `s`, at load base `b` (D2440). -/
+def chosen (b : BitVec 64) (s : State) : Ent :=
   reading (machOf s (fun x => (el0ReadByte? s x).getD 0#8)) s.regs.SP_EL0 (tpidr s)
-    (el0ReadByte? s)
+    (el0ReadByte? s) b
 
 def AllocatedX (α : Type) (s t : State) : Prop :=
   ∀ (heap : Heap α) (root : Root) (caller : List Root) (pg : Page) (rest : List Page)

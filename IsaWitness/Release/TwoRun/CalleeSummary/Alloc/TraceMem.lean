@@ -39,18 +39,17 @@ theorem viewAt_out (k : Nat) {x : BitVec 64} (h : ¬ e.foot x) : e.viewAt k x = 
   | succ k ih => exact (stepV_out k _ h).trans ih
 
 theorem viewAt_code (h : e.Ok) (k i : Nat) (hi : i < codeLen) :
-    e.viewAt k (entry + BitVec.ofNat 64 i) = e.V (entry + BitVec.ofNat 64 i) :=
+    e.viewAt k (e.pc0 + BitVec.ofNat 64 i) = e.V (e.pc0 + BitVec.ofNat 64 i) :=
   viewAt_out k (h.code i hi)
 
 end Ent
 
 /-- The code addresses are low. -/
-theorem code_low (i : Nat) (hi : i < codeLen) :
-    (entry + BitVec.ofNat 64 i).getLsbD 55 = false := by
+theorem code_low (e : Ent) (h : e.Ok) (i : Nat) (hi : i < codeLen) :
+    (e.pc0 + BitVec.ofNat 64 i).getLsbD 55 = false := by
   apply Push.bit55_of_lt
-  have : entry.toNat = 0x310cc8 := rfl
-  have hcl : codeLen = 132 := rfl
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, this]
+  have eb := e.pc0_bound h
+  rw [e.pc0_add_toNat h (Nat.le_of_lt hi)]
   omega
 
 section Mem
@@ -63,7 +62,7 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     (h1 : Step.Hop (seeReset s) sX) (h2 : Step.Hop sX (seeReset t))
     (hv : ∀ q : BitVec 64, q.getLsbD 55 = false →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q) :
-    Step.CodeImg (seeReset t) entry codeLen img ∧
+    Step.CodeImg (seeReset t) e.pc0 codeLen img ∧
       IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset t) ∧
       (∀ r ∈ e.stores, WriteNoAlias (seeReset t) r.1 r.2) ∧
       (∀ r ∈ e.stores, ∀ i < r.2,
@@ -77,7 +76,8 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     fun r hr i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h2.1 h2.2
       (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h1.1 h1.2 (hI.nl r hr i hi)),
     fun q => (h2.2 q).trans ((h1.2 q).trans (hI.cfg q))⟩
-  rw [hv _ (code_low i hi), hI.view _ (code_low i hi), Ent.viewAt_code hok, Ent.viewAt_code hok] <;>
+  rw [hv _ (code_low e hok i hi), hI.view _ (code_low e hok i hi), Ent.viewAt_code hok,
+    Ent.viewAt_code hok] <;>
     exact hi
 
 end Mem

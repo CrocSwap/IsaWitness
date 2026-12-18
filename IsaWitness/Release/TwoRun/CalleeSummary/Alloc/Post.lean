@@ -36,10 +36,11 @@ theorem bytes_after (he : Entry heap root caller pg rest spec M sp tls)
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 
-theorem allocated_at (α : Type) {s t : State} (hok : (chosen s).Ok)
-    (hf : Inv (chosen s) s 27 t) : AllocatedX α s t := by
+theorem allocated_at (α : Type) {lb : BitVec 64} {s t : State} (hok : (chosen lb s).Ok)
+    (hf : Inv (chosen lb s) s 27 t) : AllocatedX α s t := by
   intro heap root caller pg rest spec m low mir he
-  have eq : chosen s = reading (machOf s m) s.regs.SP_EL0 (tpidr s) (el0ReadByte? s) := by
+  have eq : chosen lb s = reading (machOf s m) s.regs.SP_EL0 (tpidr s) (el0ReadByte? s) lb
+      := by
     apply reading_agree he
     intro x hx
     simp only [mir x hx]

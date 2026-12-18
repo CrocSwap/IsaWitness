@@ -143,9 +143,10 @@ theorem lastR (e : Ent) (hok : e.Ok) (hro : e.RetOk) (s0 : State) (h00 : Inv e s
   have hpcT : (seeReset t).regs._PC = e.g0[30] + BitVec.ofNat 64 0 := by
     rw [show (seeReset t).regs._PC = t.regs._PC from rfl, hpc]
     simp
-  have hpcS : (seeReset s).regs._PC = entry + BitVec.ofNat 64 100 := hT.1.1.1
+  have hpcS : (seeReset s).regs._PC = e.pc0 + BitVec.ofNat 64 100 := by
+    rw [show (seeReset s).regs._PC = s.regs._PC from rfl, hT.1.1.1, e.pcAt_lt (by decide)]; rfl
   have hrange : (seeReset t).regs._PC.getLsbD 55 = (seeReset s).regs._PC.getLsbD 55 := by
-    rw [hpcT, hpcS, code_low 100 (by decide)]
+    rw [hpcT, hpcS, code_low e hok 100 (by decide)]
     exact hro.low 0 (by decide)
   obtain ⟨hcode, hdesc⟩ := Step.next_code hci hcfg (k := 0) (by decide) hpcT hrange
   have hal : t.regs._PC.toNat % 4 = 0 := by rw [hpc]; exact hro.1
@@ -182,9 +183,10 @@ theorem pushRunR
       UserCycle real invF u t → ∃ e0 e1 e2 e3 : BitVec 8,
         CodeFetchView.codeWord e0 e1 e2 e3 = words (k + 1) ∧
         NextWordFacts invF (seeReset t) e0 e1 e2 e3 := fun k u t hk hT hc => by
-    obtain ⟨hw, hcl, hal, hlo1, hlo0⟩ := nextFacts k hk
+    obtain ⟨hw, hcl, hcl0, h4⟩ := nextFacts k hk
     exact hN_at I hI hCL hS4 hP hClean hDraws e hok s k u t hk (tinv_mh I hI hT) hc (staticN k
-        hk) hw hcl hal hlo1 hlo0
+        hk) hw hcl (e.pc0_al hok (by omega) h4) (code_low e hok _ (by omega))
+        (code_low e hok _ (by omega))
   have hS : ∀ (k : Nat) (u t : State) (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
       k + 1 < fastLen → TInv I hI (real := real) invF words Site (MH e s) k u → UserCycle real
           invF u t →

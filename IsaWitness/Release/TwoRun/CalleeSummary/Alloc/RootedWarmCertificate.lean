@@ -76,7 +76,9 @@ theorem rootedWarmCertificate
     {α : Type} {s t : State} {heap : Rep.Heap α} {root : Rep.Root} {caller : List Rep.Root}
     {pg : Rep.Page} {rest : List Rep.Page} {spec : Rep.ScalarCtor α} {m : ByteMap}
     {base : BitVec 64} {tail : List (BitVec 64)}
-    (hyp : Hyp I hI real invF (summary α) s)
+    {lb : BitVec 64} (hb : IsaWitness.Release.Export.KitPie.Aligned lb)
+    (hl : IsaWitness.Release.Export.KitPie.LowImage lb hiAlloc)
+    (hyp : Hyp I hI real invF (summary α lb) s)
     (low : LowVAs (bytesOf' heap)) (mir : Mirrors s m (bytesOf' heap))
     (he : Entry heap root caller pg rest spec (machOf s m) s.regs.SP_EL0 (tpidr s))
     (active : pg.active = base :: tail)
@@ -84,12 +86,12 @@ theorem rootedWarmCertificate
     let after := heap.allocateAtHead pg rest base tail spec
     let bytes := warmMap (machOf s m) s.regs.SP_EL0 (tpidr s)
     after.Related (machOf t bytes) ∧ Mirrors t bytes (bytesOf' after) ∧
-    (∀ r ∈ (chosen s).loads ++ (chosen s).stores, ∀ i < r.2,
+    (∀ r ∈ (chosen lb s).loads ++ (chosen lb s).stores, ∀ i < r.2,
       heap.permissions.readable (r.1 + BitVec.ofNat 64 i) ∧
       heap.permissions.writable (r.1 + BitVec.ofNat 64 i)) ∧
     t.regs.gpr[0] = base ∧ readLE bytes pg.base 8 = readLE m pg.base 8 ∧
-    Returns (summary α) s t ∧ Resumes real invF s t := by
-  have proof := holds I hI hCL hS4 hP hClean hDraws α hcanon
+    Returns (summary α lb) s t ∧ Resumes real invF s t := by
+  have proof := holds I hI hCL hS4 hP hClean hDraws α hcanon lb hb hl
   have result := (proof.2.1 s 27 t hyp (Nat.le_refl _) run).2 rfl
   have post : AllocatedX α s t := result.1.2.1
   obtain ⟨xs, hx, -, hm, hr, owner, -⟩ := post heap root caller pg rest spec m low mir he

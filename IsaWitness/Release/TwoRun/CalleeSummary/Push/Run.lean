@@ -123,58 +123,58 @@ theorem hMall (e : Ent) (hok : e.Ok) (s0 : State) (k : Nat) (s t : State)
   match k, hk with
   | 0, _ =>
     obtain ⟨h1, h2⟩ := hM0 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 1, _ =>
     obtain ⟨h1, h2⟩ := hM1 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 2, _ =>
     obtain ⟨h1, h2⟩ := hM2 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 3, _ =>
     obtain ⟨h1, h2⟩ := hM3 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 4, _ =>
     obtain ⟨h1, h2⟩ := hM4 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 5, _ =>
     obtain ⟨h1, h2⟩ := hM5 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 6, _ =>
     obtain ⟨h1, h2⟩ := hM6 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 7, _ =>
     obtain ⟨h1, h2⟩ := hM7 I hI hCL hS4 hP hClean hDraws e hok s0 s t (by rw [hpc]; rfl) hT hcyc
-    exact ⟨by rw [h1]; rfl, h2⟩
+    exact ⟨by rw [h1, e.pcAt_lt (by decide)]; rfl, h2⟩
   | 8, _ =>
     obtain ⟨h1, h2⟩ := hM8 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 9, _ =>
     obtain ⟨h1, h2⟩ := hM9 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 10, _ =>
     obtain ⟨h1, h2⟩ := hM10 I hI hCL hS4 hP hClean hDraws e hok s0 s t (by rw [hpc]; rfl) hT hcyc
-    exact ⟨by rw [h1]; rfl, h2⟩
+    exact ⟨by rw [h1, e.pcAt_lt (by decide)]; rfl, h2⟩
   | 11, _ =>
     obtain ⟨h1, h2⟩ := hM11 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 12, _ =>
     obtain ⟨h1, h2⟩ := hM12 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 13, _ =>
     obtain ⟨h1, h2⟩ := hM13 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 14, _ =>
     obtain ⟨h1, h2⟩ := hM14 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 15, _ =>
     obtain ⟨h1, h2⟩ := hM15 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 16, _ =>
     obtain ⟨h1, h2⟩ := hM16 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | 17, _ =>
     obtain ⟨h1, h2⟩ := hM17 I hI hCL hS4 hP hClean hDraws e hok s0 s t hT hcyc
-    exact ⟨by rw [h1, hpc]; rfl, h2⟩
+    exact ⟨by rw [h1, hpc]; exact e.pcAt_shift (by decide) (by decide) (by decide +kernel), h2⟩
   | k + 18, hk => simp only [fastLen] at hk; omega
 
 end HM

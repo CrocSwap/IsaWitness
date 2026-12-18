@@ -34,6 +34,9 @@ def img (i : Nat) : BitVec 8 := (word (i / 4)).extractLsb' (8 * (i % 4)) 8
 /-- The code length in bytes (31 words). -/
 abbrev codeLen : Nat := 124
 
+/-- The highest link address the fast path touches (the end of its code; D2440 `LowImage`). -/
+abbrev hiPush : Nat := 0x2c8614 + codeLen
+
 namespace Ent
 variable (e : Ent)
 
@@ -60,12 +63,54 @@ structure Ok : Prop where
   /-- The frame and the object are disjoint. -/
   disjSO : e.sp.toNat ≤ e.a.toNat ∨ e.a.toNat + 24 + e.c.toNat ≤ e.sp.toNat - 32
   /-- The code is disjoint from both. -/
-  disjCS : entry.toNat + codeLen ≤ e.sp.toNat - 32 ∨ e.sp.toNat ≤ entry.toNat
-  disjCO : entry.toNat + codeLen ≤ e.a.toNat ∨ e.a.toNat + 24 + e.c.toNat ≤ entry.toNat
+  disjCS : e.pc0.toNat + codeLen ≤ e.sp.toNat - 32 ∨ e.sp.toNat ≤ e.pc0.toNat
+  disjCO : e.pc0.toNat + codeLen ≤ e.a.toNat ∨ e.a.toNat + 24 + e.c.toNat ≤ e.pc0.toNat
   /-- The entry view holds the object's `m_rc`, size and capacity. -/
   vRc : ∀ j < 4, e.V (e.a + BitVec.ofNat 64 j) = some (le e.rc j)
   vN : ∀ j < 8, e.V (e.a + 8#64 + BitVec.ofNat 64 j) = some (le e.n j)
   vC : ∀ j < 8, e.V (e.a + 16#64 + BitVec.ofNat 64 j) = some (le e.c j)
+  /-- The load base (D2440): 4 KiB-aligned, and the image stays in the low half. -/
+  hb : KitPie.Aligned e.b
+  hl : KitPie.LowImage e.b hiPush
+
+/-- The entry PC's address at the load base: `b + 0x2c8614`, no wrap (D2440). -/
+theorem pc0_toNat (h : e.Ok) : e.pc0.toNat = e.b.toNat + 0x2c8614 :=
+  KitPie.atB_toNat h.hl (by decide)
+
+/-- The image at the load base stays in the low half. -/
+theorem pc0_bound (h : e.Ok) : e.b.toNat + 0x2c8614 + codeLen ≤ 2 ^ 55 := by
+  have := h.hl; unfold KitPie.LowImage hiPush at this; omega
+
+/-- Code byte `i`'s address at the load base, no wrap. -/
+theorem pc0_add_toNat (h : e.Ok) {i : Nat} (hi : i ≤ codeLen) :
+    (e.pc0 + BitVec.ofNat 64 i).toNat = e.b.toNat + 0x2c8614 + i := by
+  have he : entry.toNat = 0x2c8614 := rfl
+  have := KitPie.atB_ofNat_toNat (e := entry) (i := i) h.hl (by rw [he]; unfold hiPush; omega)
+  rw [he] at this
+  exact this
+
+/-- Word-aligned code addresses stay word-aligned at a 4 KiB-aligned base. -/
+theorem pc0_al (h : e.Ok) {j : Nat} (hj : j ≤ codeLen) (h4 : j % 4 = 0) :
+    (e.pc0 + BitVec.ofNat 64 j).toNat % 4 = 0 := by
+  rw [e.pc0_add_toNat h hj]
+  have := h.hb; unfold KitPie.Aligned at this
+  omega
+
+/-- The PC of a fast-path step at the load base. -/
+theorem pcAt_lt {k : Nat} (hk : k < fastLen) :
+    e.pcAt k = e.pc0 + BitVec.ofNat 64 (4 * idx k) := by
+  unfold Ent.pcAt
+  exact ite_eq_left_of_eq_true _ _ (eq_true hk)
+
+/-- A closed link-address PC step carries to the load base (D2440: PC-relative arithmetic is
+base-free). -/
+theorem pcAt_shift {k j : Nat} (hk : k < fastLen) (hj : j < fastLen) {d : BitVec 64}
+    (h : entry + BitVec.ofNat 64 (4 * idx k) + d = entry + BitVec.ofNat 64 (4 * idx j)) :
+    e.pcAt k + d = e.pcAt j := by
+  rw [e.pcAt_lt hk, e.pcAt_lt hj]
+  have := congrArg (e.b + ·) h
+  simp only [pc0, KitPie.atB, BitVec.add_assoc] at this ⊢
+  exact this
 
 end Ent
 
@@ -77,7 +122,7 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   extra : SvebM1b.ExtraKept s0.regs s.regs
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
   view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
-  code : Step.CodeImg (seeReset s) entry codeLen img
+  code : Step.CodeImg (seeReset s) e.pc0 codeLen img
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
   wr : ∀ r ∈ e.stores, ∀ i < r.2,
