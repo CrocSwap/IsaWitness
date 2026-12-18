@@ -30,7 +30,11 @@ private theorem gprBL {u : State} {g : Vector (BitVec 64) 31} {lr : VA}
 
 private theorem h0 (e : Ent) : (e.gAt 5)[0] = e.blk := by simp [Ent.gAt, Ent.stepG]
 private theorem h19 (e : Ent) : (e.gAt 5)[19] = e.blk := by simp [Ent.gAt, Ent.stepG, Ent.blk]
-private theorem h20 (e : Ent) : (e.gAt 5)[20] = e.g0[0] := by simp [Ent.gAt, Ent.stepG]
+theorem g5_20 (e : Ent) : (e.gAt 5)[20] = e.g0[0] := by simp [Ent.gAt, Ent.stepG]
+
+theorem g5_saved (e : Ent) (i : Nat) (lo : 24 ≤ i) (hi : i ≤ 28) :
+    (e.gAt 5)[i] = e.g0[i] := by
+  simp (disch := omega) only [Ent.gAt, Ent.stepG, Vector.getElem_setIfInBounds, ite_eq_right]
 
 section HM
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -115,7 +119,7 @@ theorem freeArgs (e : Ent) (hok : e.Ok) (s0 t u : State) (hpc : t.regs._PC = e.p
     exact hg
   exact ⟨(gprBL hg' ⟨0, by decide⟩ (by decide)).trans (h0 e),
     (gprBL hg' ⟨19, by decide⟩ (by decide)).trans (h19 e),
-    (gprBL hg' ⟨20, by decide⟩ (by decide)).trans (h20 e), hv⟩
+    (gprBL hg' ⟨20, by decide⟩ (by decide)).trans (g5_20 e), hv⟩
 
 end HM
 end IsaWitness.Release.Function.IsCanonical.RC

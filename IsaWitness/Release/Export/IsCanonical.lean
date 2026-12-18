@@ -8,6 +8,11 @@ public import IsaWitness.Release.Function.IsCanonical.SegB.LessCall
 public import IsaWitness.Release.Function.IsCanonical.RC.Initial
 public import IsaWitness.Release.Function.IsCanonical.RC.Args
 public import IsaWitness.Release.Function.IsCanonical.Tail.Output
+public import IsaWitness.Release.Function.IsCanonical.Card.Dispatch
+public import IsaWitness.Release.Function.IsCanonical.Card.Calls
+public import IsaWitness.Release.Function.IsCanonical.Card.Reads
+public import IsaWitness.Release.Function.IsCanonical.Card.Initial
+public import IsaWitness.Release.Function.IsCanonical.Main.Stack
 /-!
 # isCanonical trace certificates for the v2 image
 
