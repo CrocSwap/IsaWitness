@@ -4,9 +4,10 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Mem
 public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Site
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Mrs
 public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Branch
+public import IsaWitness.Release.TwoRun.CalleeSummary.Step.LoadR
 /-! Per-step site predicates of the Local trace (as `Alloc.Site`). The TLS read (28) requires
-the fine-grained trap off. Steps 24 and 25 (`ldr` register offset) are `True` until the
-register-offset load kit (concurrency, D2309 C3 R1-R6) gives `siteLoadR`. -/
+the fine-grained trap off. Steps 24 and 25 (`ldr` register offset, `UXTX`) are `siteLdR`
+(`Step.siteLoadR` and `Step.loadBindsR` of the 8 bytes at `X[Rn] + regOff`). -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.ModelIface.Model
 open IsaWitness.Forms.Impl IsaWitness.Release.Export.LineCert
@@ -29,6 +30,19 @@ def siteLdpSp (k : Nat) (x : Forms.LoadStore.LdpOffset.Fields) (off : BitVec 64)
   siteLdpB (words k) x (rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + off))
     (rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + off + 8#64)) u
 
+/-- The 8-byte value at `X[Rn] + regOff Rm UXTX sh`. -/
+def ldValR (Rn Rm : BitVec 5) (sh : Nat) (u : State) : BitVec 64 :=
+  (rdv 8 u (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 Rn u.regs +
+    Step.KitLoadReg.regOff Rm (IsaWitness.Forms.Impl.Forms.AddSubExtend.kind 3#3) sh
+      u.regs)).setWidth 64
+
+/-- A register-offset `ldr Xt, [Xn, Xm{, lsl #sh}]` site and its value binding. -/
+def siteLdR (k : Nat) (Rn Rm : BitVec 5) (sh : Nat) (u : State) : Prop :=
+  Step.siteLoadR (words k) Forms.LoadStore.LdrReg.form.seeIndex 64 Rn Rm
+      (IsaWitness.Forms.Impl.Forms.AddSubExtend.kind 3#3) sh u ∧
+    Step.loadBindsR (words k) Forms.LoadStore.LdrReg.form.seeIndex 64 64 false Rn Rm
+      (IsaWitness.Forms.Impl.Forms.AddSubExtend.kind 3#3) sh (ldValR Rn Rm sh u) u
+
 def Site : Nat → State → Prop
   | 0 => siteStpPre (words 0) x0
   | 1 => siteStpOff (words 1) x1
@@ -41,8 +55,8 @@ def Site : Nat → State → Prop
   | 16 => Step.siteCbz (words 16)
   | 17 => siteBl (words 17)
   | 21 => siteLd 21 Forms.LoadStore.LdrImmU.form.seeIndex 64 8#5 3584#64
-  | 24 => fun _ => True
-  | 25 => fun _ => True
+  | 24 => siteLdR 24 8#5 9#5 0
+  | 25 => siteLdR 25 8#5 10#5 3
   | 26 => Step.siteCbz (words 26)
   | 27 => siteLd 27 Forms.LoadStore.LdrImmU.form.seeIndex 64 0#5 0#64
   | 28 => fun u => siteReg (words 28) u ∧ Step.FgtTpidrOff u.regs
