@@ -41,6 +41,62 @@ private theorem slotByte (e : Ent) (hok : e.Ok) {i : Nat} (hi : i < 8) :
     KitMem.Untagged (e.gotA + BitVec.ofNat 64 i) :=
   imageByte (a := 0x45ae90#64) hok.hl (Nat.add_lt_add_left hi 0x45ae90)
 
+open IsaWitness.Std.Translate
+theorem loadFacts2 (e : Ent) (hok : e.Ok) (s0 s : State) (hInv : Inv e s0 2 s) :
+    KitLdpPost.baseVal 0#5 (seeReset s).regs + 4#64 = (e.blk + 4#64) ∧
+    ∀ j < 2, el0ReadByte? (seeReset s) ((e.blk + 4#64) + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.h j) := by
+  have ha : KitLdpPost.baseVal 0#5 (seeReset s).regs + 4#64 = (e.blk + 4#64) := by
+    rw [Step.baseVal_rd64 (by decide)]
+    show s.regs.gpr[0] + 4#64 = _
+    rw [hInv.gpr, e.g2_0]
+  have hr : ∀ j < 2, el0ReadByte? (seeReset s) ((e.blk + 4#64) + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.h j) := by
+    intro j hj
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
+    · exact headerRead e hok j hj
+    · have := hok.blkLo
+      simp only [ BitVec.toNat_add, BitVec.toNat_ofNat]
+      omega
+  exact ⟨ha, hr⟩
+
+theorem loadFacts3 (e : Ent) (hok : e.Ok) (s0 s : State) (hInv : Inv e s0 3 s) :
+    KitLdpPost.baseVal 10#5 (seeReset s).regs + 3728#64 = e.gotA ∧
+    ∀ j < 8, el0ReadByte? (seeReset s) (e.gotA + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.got j) := by
+  have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs + 3728#64 = e.gotA := by
+    rw [Step.baseVal_rd64 (by decide)]
+    show s.regs.gpr[10] + 3728#64 = _
+    exact (congrArg (· + 3728#64)
+        ((congrArg (fun g : Vector (BitVec 64) 31 => g[10]) hInv.gpr).trans e.g3_10)).trans
+      (BitVec.add_assoc e.b 0x45a000#64 3728#64)
+  have hr : ∀ j < 8, el0ReadByte? (seeReset s) (e.gotA + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.got j) := by
+    intro j hj
+    exact (hInv.view _ (slotByte e hok hj)).trans
+      ((e.viewAt_out 3 (hok.gotOut j hj)).trans (hok.rg j hj))
+  exact ⟨ha, hr⟩
+
+theorem loadFacts7 (e : Ent) (hok : e.Ok) (s0 s : State) (hInv : Inv e s0 7 s) :
+    KitLdpPost.baseVal 10#5 (seeReset s).regs + 0#64 = e.got ∧
+    ∀ j < 8, el0ReadByte? (seeReset s) (e.got + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.nv j) := by
+  have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs + 0#64 = e.got := by
+    rw [Step.baseVal_rd64 (by decide)]
+    show s.regs.gpr[10] + 0#64 = _
+    rw [hInv.gpr, e.g7_10]
+    rw [BitVec.add_zero]
+  have hr : ∀ j < 8, el0ReadByte? (seeReset s) (e.got + BitVec.ofNat 64 j) =
+      some (Push.Ent.le e.nv j) := by
+    intro j hj
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
+    · rw [e.viewAt_out _ (hok.nOut j hj)]
+      exact hok.rn j hj
+    · have := hok.gLo
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
+      omega
+  exact ⟨ha, hr⟩
+
 section HM
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
   (I : IsaWitness.Forms.Api.Instance Q V) (hI : I.data = IsaWitness.Forms.Export.data)
@@ -125,18 +181,8 @@ theorem hM2 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 2 s)
     (hcyc : UserCycle real invF s t) : t.regs._PC = s.regs._PC + 4#64 ∧ Inv e s0 3 t := by
   obtain ⟨hInv, hR, -⟩ := hT
-  have ha : KitLdpPost.baseVal 0#5 (seeReset s).regs + 4#64 = (e.blk + 4#64) := by
-    rw [Step.baseVal_rd64 (by decide)]
-    show s.regs.gpr[0] + 4#64 = _
-    rw [hInv.gpr, e.g2_0]
-  have hv : rdv 2 (seeReset s) (e.blk + 4#64) = e.h := by
-    apply rdv_eq
-    intro j hj
-    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
-    · exact headerRead e hok j hj
-    · have := hok.blkLo
-      simp only [ BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+  obtain ⟨ha, hr⟩ := loadFacts2 e hok s0 s hInv
+  have hv : rdv 2 (seeReset s) (e.blk + 4#64) = e.h := rdv_eq hr
   obtain ⟨ks, hc⟩ := cases_ldrh
   exact hM_ld I hI hCL hS4 hP hClean hDraws e hok s0 s t 2 hInv hR hav_28 hcyc
     IsaWitness.Forms.Impl.Forms.LoadStore.LdrhImmU.data rfl (by decide +kernel) _ _ ks hc x28
@@ -147,17 +193,8 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 3 s)
     (hcyc : UserCycle real invF s t) : t.regs._PC = s.regs._PC + 4#64 ∧ Inv e s0 4 t := by
   obtain ⟨hInv, hR, -⟩ := hT
-  have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs + 3728#64 = e.gotA := by
-    rw [Step.baseVal_rd64 (by decide)]
-    show s.regs.gpr[10] + 3728#64 = _
-    exact (congrArg (· + 3728#64)
-        ((congrArg (fun g : Vector (BitVec 64) 31 => g[10]) hInv.gpr).trans e.g3_10)).trans
-      (BitVec.add_assoc e.b 0x45a000#64 3728#64)
-  have hv : rdv 8 (seeReset s) e.gotA = e.got := by
-    apply rdv_eq
-    intro j hj
-    exact (hInv.view _ (slotByte e hok hj)).trans
-      ((e.viewAt_out 3 (hok.gotOut j hj)).trans (hok.rg j hj))
+  obtain ⟨ha, hr⟩ := loadFacts3 e hok s0 s hInv
+  have hv : rdv 8 (seeReset s) e.gotA = e.got := rdv_eq hr
   obtain ⟨ks, hc⟩ := Push.cases_ldr
   exact hM_ld I hI hCL hS4 hP hClean hDraws e hok s0 s t 3 hInv hR hav_29 hcyc
     IsaWitness.Forms.Impl.Forms.LoadStore.LdrImmU.data rfl (by decide +kernel) _ _ ks hc x29
@@ -169,20 +206,8 @@ theorem hM7 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 7 s)
     (hcyc : UserCycle real invF s t) : t.regs._PC = s.regs._PC + 4#64 ∧ Inv e s0 8 t := by
   obtain ⟨hInv, hR, -⟩ := hT
-  have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs + 0#64 = e.got := by
-    rw [Step.baseVal_rd64 (by decide)]
-    show s.regs.gpr[10] + 0#64 = _
-    rw [hInv.gpr, e.g7_10]
-    rw [BitVec.add_zero]
-  have hv : rdv 8 (seeReset s) e.got = e.nv := by
-    apply rdv_eq
-    intro j hj
-    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
-    · rw [e.viewAt_out _ (hok.nOut j hj)]
-      exact hok.rn j hj
-    · have := hok.gLo
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+  obtain ⟨ha, hr⟩ := loadFacts7 e hok s0 s hInv
+  have hv : rdv 8 (seeReset s) e.got = e.nv := rdv_eq hr
   obtain ⟨ks, hc⟩ := Push.cases_ldr
   exact hM_ld I hI hCL hS4 hP hClean hDraws e hok s0 s t 7 hInv hR hav_33 hcyc
     IsaWitness.Forms.Impl.Forms.LoadStore.LdrImmU.data rfl (by decide +kernel) _ _ ks hc x33
