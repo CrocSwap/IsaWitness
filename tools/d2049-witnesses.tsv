@@ -680,3 +680,5 @@ IsaWitness.Release.Export.T3NLaunch.readPage	IsaWitness.Release.Export.D2049.T3N
 IsaWitness.Release.Export.T3NLaunch.read_off	IsaWitness.Release.Export.D2049.T3NLaunchW.w_read_off	joint	surge T3N launch off-page view (D2470 T3 N5)
 IsaWitness.Release.Export.T3NLaunch.page_launch	IsaWitness.Release.Export.D2049.T3NLaunchW.w_page_launch	joint	surge T3N resident image bytes (D2470 T3 N5)
 IsaWitness.Release.Export.LdpMissing.exitOfMissing	IsaWitness.Release.Export.D2049.LtbDataJoint.joint	joint	D2479 generated word-zero LDP, readable code and unmapped X1+8
+IsaWitness.Release.Export.SvebNextR.fetchWord_eq_of_reads	IsaWitness.Release.Export.D2049.SvebKit31.w_fetchWord_eq_of_reads	joint	C17 sve-b D2376 3c-3 next word (real sealed state LtbSealWitnessR2.stS, PC 0x80: 4 reads, successful fetch)	synthesized
+IsaWitness.Release.Export.SvebNextR.hcfgR_of_codeLeaf	IsaWitness.Release.Export.D2049.SvebKit31.w_hcfgR_of_codeLeaf	joint	C17 sve-b D2376 3c-3 next word fetch walk (real sealed state, base 0x80, word 0, fetch ok)	synthesized
