@@ -1,0 +1,26 @@
+{
+ "kind": "synthesized",
+ "module": "IsaWitness.Release.Export.D2049.SynStrImmPreW",
+ "note": "Phase 1 str x7, [x0, #-16]! at SynStrImmPre",
+ "coverage": true,
+ "header": {
+  "MODNS": "IsaWitness.Release.Export.D2049.SynStrImmPreW",
+  "IMPORTS": "public import IsaWitness.Release.Export.SynStrImmPreArm\npublic import IsaWitness.Release.Export.KitLoadVal",
+  "DOC": "# Generated joint witnesses for `str x7, [x0, #-16]!` at `SynStrImmPre.stS`"
+ },
+ "storeSingle": "@arm:SynStrImmPre",
+ "negatives": [
+  {
+   "id": "StrImmPreMode",
+   "in": "shapeAt",
+   "replace": [
+    "SingleProg mode",
+    "SingleProg (.indexed 0xfffffffffffffff0#64 true)"
+   ],
+   "expect": [
+    "shapeAt"
+   ],
+   "why": "wrong access or writeback mode cannot match the decoded cases"
+  }
+ ]
+}

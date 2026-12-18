@@ -5,13 +5,13 @@ set -eu
 G=$(cd "$(dirname "$0")" && pwd); R=$(cd "$G/../.." && pwd); X=$R/IsaWitness/Release/Export
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 for s in SynLdr1 SynStr1 SynLdrSp SynStrSp SynLdpPost SynLdpPostSp SynLdpSp SynStpPre SynStpPreX \
-    SynStpOff; do
+    SynStpOff SynLdrReg SynStrReg SynLdur SynStur SynLdurU SynLdurSp SynStrRegN SynLdrRegU SynLdrImmPre SynLdrImmPost SynStrImmPre SynStrImmPost SynLdrPostSp SynStrPreSp; do
   python3 "$G/gen_state.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   python3 "$G/gen_arm.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   python3 - "$G/specs/${s}W.json" "$T/${s}Arm.emit.json" "$T/${s}W.spec.json" <<'PY'
 import json, sys
 s = json.load(open(sys.argv[1]))
-for fam in ("load", "store", "loadB", "storeB", "view", "viewB", "viewW", "viewBW",
+for fam in ("loadSingle", "storeSingle", "load", "store", "loadB", "storeB", "view", "viewB", "viewW", "viewBW",
             "ldpPost", "ldpB", "stpPre", "stpOff", "rrT"):
     if isinstance(s.get(fam), str):
         s[fam] = json.load(open(sys.argv[2]))
@@ -22,8 +22,19 @@ json.dump(s, open(sys.argv[3], "w"))
 PY
   python3 "$G/emit.py" "$G/ldstu.tpl.json" "$T/${s}W.spec.json" "$T/${s}W.lean" > "$T/${s}W.rows"
   python3 "$G/fixb.py" "$T" "$s" "${s}Arm" "$T/${s}W.lean"   # C17 fix B
-  for f in $s $s"Sys" $s"Start" $s"Arm"; do mv "$T/$f.lean" "$T/$f.out"; done
-  pairs="$s:$X/$s.lean ${s}Sys:$X/${s}Sys.lean ${s}Start:$X/${s}Start.lean ${s}Arm:$X/${s}Arm.lean"
+  pairs=""
+  if grep -q '"single"[[:space:]]*:' "$G/specs/$s.json"; then
+    mods="$s ${s}Arm"
+    for f in "${s}Sys" "${s}Start"; do
+      [ ! -e "$X/$f.lean" ] || { echo "OBSOLETE $f"; exit 1; }
+    done
+  else
+    mods="$s ${s}Sys ${s}Start ${s}Arm"
+  fi
+  for f in $mods; do
+    mv "$T/$f.lean" "$T/$f.out"
+    pairs="$pairs $f:$X/$f.lean"
+  done
   for p in $pairs; do
     f=${p%%:*}; dst=${p#*:}
     if [ "${1:-}" = --check ]; then cmp -s "$T/$f.out" "$dst" || { echo "STALE $dst"; exit 1; }

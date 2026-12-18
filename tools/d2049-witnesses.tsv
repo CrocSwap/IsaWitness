@@ -572,6 +572,10 @@ IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit	IsaWitness.R
 IsaWitness.Release.Export.S3RebuildFromFrame.kept	IsaWitness.Release.Export.D2049.AllocFrame.w_kept	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.rebuild	IsaWitness.Release.Export.D2049.AllocFrame.w_rebuild	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.hcfg	IsaWitness.Release.Export.D2049.AllocFrame.w_hcfg	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
+IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrRegW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0, x2, lsl #3] at SynLdrReg	synthesized
+IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrRegW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, x2, lsl #3] at SynLdrReg	synthesized
+IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrRegW.w_armStoreSingle	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrReg	synthesized
+IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrRegW.w_storeSingleStep	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrReg	synthesized
 IsaWitness.Release.Export.LtbSealWitnessCT0.fetchPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.fetchPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): code word 0
 IsaWitness.Release.Export.LtbSealWitnessCT0.readPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.readPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): VA 8
 IsaWitness.Release.Export.LtbSealWitnessCT0.tablesPublic_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.tablesPublic_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): pubMem True

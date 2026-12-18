@@ -1,0 +1,26 @@
+{
+ "kind": "synthesized",
+ "module": "IsaWitness.Release.Export.D2049.SynSturW",
+ "note": "Phase 1 stur x7, [x0, #-16] at SynStur",
+ "coverage": true,
+ "header": {
+  "MODNS": "IsaWitness.Release.Export.D2049.SynSturW",
+  "IMPORTS": "public import IsaWitness.Release.Export.SynSturArm\npublic import IsaWitness.Release.Export.KitLoadVal",
+  "DOC": "# Generated joint witnesses for `stur x7, [x0, #-16]` at `SynStur.stS`"
+ },
+ "storeSingle": "@arm:SynStur",
+ "negatives": [
+  {
+   "id": "SturMode",
+   "in": "shapeAt",
+   "replace": [
+    "SingleProg mode",
+    "SingleProg (.indexed 0xfffffffffffffff0#64 true)"
+   ],
+   "expect": [
+    "shapeAt"
+   ],
+   "why": "wrong access or writeback mode cannot match the decoded cases"
+  }
+ ]
+}

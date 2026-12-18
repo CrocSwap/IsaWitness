@@ -137,7 +137,7 @@ def apply(files, S, A):
             where = {"readByte": "Start", "backed": "Sys", "cfgAt_low": "Start"}.get(name, where)
             if name in ("readByte", "normalLeaf", "cfgAt_low"):
                 nonempty = "⟨⟨wit0, by decide⟩⟩"
-        mod = owner[where]
+        mod = S if name == "normalLeaf" and S + "Start" not in files else owner[where]
         t = files.get(mod)
         if t is None:
             continue
@@ -182,7 +182,7 @@ def apply(files, S, A):
             args = " ".join(amap[n] for _, n, _ in bs)
         # `∀ x ∈ E, L = none` (a membership binder of its own) is stated as the equivalent
         # Boolean `E.all (fun x => L.isNone) = true`
-        mall = (re.match(r"∀ (\w+) ∈ (.*),\s*(.*) = none$", body2, re.S)
+        mall = (re.match(r"∀ (\w+) ∈\s+(.*),\s*(.*) = none$", body2, re.S)
                 if mode == "subtype" else None)
         if mall:
             x, E, L = mall.group(1), mall.group(2).strip(), mall.group(3).strip()
@@ -249,6 +249,8 @@ if __name__ == "__main__":
     paths = {S: os.path.join(d, S + ".lean"), S + "Sys": os.path.join(d, S + "Sys.lean"),
              S + "Start": os.path.join(d, S + "Start.lean"), A: os.path.join(d, A + ".lean"),
              "W": W}
+    if not os.path.exists(paths[S + "Start"]):
+        del paths[S + "Start"], paths[S + "Sys"]
     files = {k: open(v).read() for k, v in paths.items()}
     for k, v in apply(files, S, A).items():
         open(paths[k], "w").write(v)

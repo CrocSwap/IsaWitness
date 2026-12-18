@@ -1,0 +1,26 @@
+{
+ "kind": "synthesized",
+ "module": "IsaWitness.Release.Export.D2049.SynLdrPostSpW",
+ "note": "Phase 1 ldr x9, [sp], #16 at SynLdrPostSp",
+ "coverage": true,
+ "header": {
+  "MODNS": "IsaWitness.Release.Export.D2049.SynLdrPostSpW",
+  "IMPORTS": "public import IsaWitness.Release.Export.SynLdrPostSpArm\npublic import IsaWitness.Release.Export.KitLoadVal",
+  "DOC": "# Generated joint witnesses for `ldr x9, [sp], #16` at `SynLdrPostSp.stS`"
+ },
+ "loadSingle": "@arm:SynLdrPostSp",
+ "negatives": [
+  {
+   "id": "LdrImmPostModeSp",
+   "in": "shapeAt",
+   "replace": [
+    "SingleProg mode",
+    "SingleProg (.indexed 16#64 false)"
+   ],
+   "expect": [
+    "shapeAt"
+   ],
+   "why": "wrong access or writeback mode cannot match the decoded cases"
+  }
+ ]
+}

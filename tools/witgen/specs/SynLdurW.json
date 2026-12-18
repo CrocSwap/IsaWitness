@@ -1,0 +1,26 @@
+{
+ "kind": "synthesized",
+ "module": "IsaWitness.Release.Export.D2049.SynLdurW",
+ "note": "Phase 1 ldur x9, [x0, #-16] at SynLdur",
+ "coverage": true,
+ "header": {
+  "MODNS": "IsaWitness.Release.Export.D2049.SynLdurW",
+  "IMPORTS": "public import IsaWitness.Release.Export.SynLdurArm\npublic import IsaWitness.Release.Export.KitLoadVal",
+  "DOC": "# Generated joint witnesses for `ldur x9, [x0, #-16]` at `SynLdur.stS`"
+ },
+ "loadSingle": "@arm:SynLdur",
+ "negatives": [
+  {
+   "id": "LdurMode",
+   "in": "shapeAt",
+   "replace": [
+    "SingleProg mode",
+    "SingleProg (.indexed 0xfffffffffffffff0#64 true)"
+   ],
+   "expect": [
+    "shapeAt"
+   ],
+   "why": "wrong access or writeback mode cannot match the decoded cases"
+  }
+ ]
+}
