@@ -217,7 +217,7 @@ private theorem el20_of_fetchReady [IsaWitness.ModelIface.Step.StepFacts]
 /-- **The pair read scope of an 8-aligned 16-byte LDP** at one state, from page backing and the
 load's machine scope: btypenext's `PairAlignedHalves.pairAligned_of_aligned` (which handles the
 second half past the first half's leaf update) fed by `alignedInScopeAtP_of_backed`. -/
-private theorem pairAligned_of_backed {s : State} {va : BitVec 64} (hb : DataMemoryBacked s)
+theorem pairAligned_of_backed {s : State} {va : BitVec 64} (hb : DataMemoryBacked s)
     (hms : ∀ (D : AccessDescriptor) (r : Regs), AccRegsOk r →
       MachineScope s (Mem.accGPR0 .MemOp_LOAD false false true D r))
     (hal : va.toNat % 8 = 0) (hn : va.toNat + 16 ≤ 2 ^ 55) :

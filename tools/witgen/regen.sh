@@ -65,4 +65,16 @@ for w in NextAtW PairW HeapW; do
       echo "($R/tools/d2049-witnesses.tsv)"; exit 1; }
   done < "$T/$w.rows"
 done
+# generated states with no W kit (their witnesses are hand-written kits: D2376 V2d-FU1 `SynLdpX`)
+for s in SynLdpX; do
+  python3 "$G/gen_state.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
+  python3 "$G/gen_arm.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
+  : > "$T/${s}W.lean"
+  python3 "$G/fixb.py" "$T" "$s" "${s}Arm" "$T/${s}W.lean"   # C17 fix B (no W module)
+  for f in $s ${s}Sys ${s}Start ${s}Arm; do
+    dst=$X/$f.lean
+    if [ "${1:-}" = --check ]; then cmp -s "$T/$f.lean" "$dst" || { echo "STALE $dst"; exit 1; }
+    else cp "$T/$f.lean" "$dst"; fi
+  done
+done
 echo "witgen: up to date"
