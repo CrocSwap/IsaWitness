@@ -5,10 +5,11 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.MachineContrast
 /-! N-W1 for C3 at the measured TBI setting (D2473(3), reviewer-2 (1)): `Hyp (summary Unit B)`
 holds at `DecRef.Machine.tagged`. That state has the W11 `TCR_EL2` with TBI0 = 1, as on GB10.
 `WriteNoAlias` is the tag-aware form (conc/tbi-frame), proved by `TreeInverse.noAliasTagged`.
-RAM, the table tree and the Example heap are model instances. This is the T3 candidate for C3
-and lands only with the tag-aware frame (Doug). It covers the Local path only
-(C3-OPEN W-Cover). `contrast` is the D2157 contrast at C3's own header store: there,
-`WriteNoAlias` holds and `WriteNoAliasX` fails on this machine. -/
+RAM, the table tree and the Example heap are model instances. This witness COUNTS AS T3 for C3
+(boss D2498, Doug; landed with the tag-aware frame on main 34ac83006). It covers the Local path
+only (C3-OPEN W-Cover): it does not cover Retire or Remote, and a citing claim must restrict its
+runs to the Local path and bring its own ladder evidence. `contrast` is the D2157 contrast at
+C3's own header store: there, `WriteNoAlias` holds and `WriteNoAliasX` fails on this machine. -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.Translate
 open IsaWitness.Release.Export.SveV1Closed IsaWitness.Release.Export.CalleeSummary
