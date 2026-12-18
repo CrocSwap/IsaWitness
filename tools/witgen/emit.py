@@ -100,7 +100,16 @@ def main():
         insts = spec[fam] if isinstance(spec[fam], list) else [spec[fam]]
         for j, inst in enumerate(insts):
             key = fam + "Sp" if fam.endswith("Single") and inst["RN"] == 31 else fam
-            blk = fill(tpl[key], inst)
+            block = tpl[key]
+            if key == "loadSingle":
+                bits = inst["DSZ"]
+                narrow = bits == 32
+                block = block.replace("@SITE_BIND@", tpl[f"loadSingle{bits}"])
+                inst = dict(inst, VIEW="rd, dis" if narrow else "-, -",
+                            OPEN="open ReadReadyView in\n" if narrow else "",
+                            LOADED=inst["EXPECT"] if narrow else inst["VALNAME"],
+                            RESULT=inst["EXPECT"] if narrow else inst["S"] + "." + inst["VALNAME"])
+            blk = fill(block, inst)
             if fam in ("store", "storeB", "storeSingle") and not has_load and i == 0:
                 k = blk.index("private theorem")
                 blk = blk[:k] + tpl["hcanon"] + blk[k:]

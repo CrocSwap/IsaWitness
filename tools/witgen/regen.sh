@@ -5,7 +5,7 @@ set -eu
 G=$(cd "$(dirname "$0")" && pwd); R=$(cd "$G/../.." && pwd); X=$R/IsaWitness/Release/Export
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 for s in SynLdr1 SynStr1 SynLdrSp SynStrSp SynLdpPost SynLdpPostSp SynLdpSp SynStpPre SynStpPreX \
-    SynStpOff SynLdrReg SynStrReg SynLdur SynStur SynLdurU SynLdurSp SynStrRegN SynLdrRegU SynLdrImmPre SynLdrImmPost SynStrImmPre SynStrImmPost SynLdrPostSp SynStrPreSp; do
+    SynStpOff SynLdrReg SynStrReg SynLdur SynStur SynLdurU SynLdurSp SynStrRegN SynLdrRegU SynLdrImmPre SynLdrImmPost SynStrImmPre SynStrImmPost SynLdrPostSp SynStrPreSp SynLdr32; do
   python3 "$G/gen_state.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   python3 "$G/gen_arm.py" "$X" "$G/specs/$s.json" "$T" > /dev/null
   python3 - "$G/specs/${s}W.json" "$T/${s}Arm.emit.json" "$T/${s}W.spec.json" <<'PY'
