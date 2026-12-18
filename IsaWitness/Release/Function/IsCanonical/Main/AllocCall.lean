@@ -119,13 +119,13 @@ theorem blTarget_alloc (e : Ent) (t : State)
 /-- **The allocator call through `callRule`**: at a card state `s` on segment A's `bl` (step 23),
 for a contract `C` satisfied at `allocAt e`, every `StepWithCallsW` from `s` is an ordinary non-BL
 step, a terminal, or returns to `pc + 4` with the contract's `ReturnFactsW`. -/
-theorem allocCall (e : Ent) (hok : e.Ok) (s0 : State) {lb : BitVec 64}
-    {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))} (s : CardSt (real := real) lb imgs)
+theorem allocCall (e : Ent) (hok : e.Ok) (s0 : State) {R : MapRef} {lb : BitVec 64}
+    {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))} (s : CardSt (real := real) R lb imgs)
     (hpc : s.1.regs._PC = e.pcAt 23)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 23 s.1)
-    {σ : Type} {content : CardSt (real := real) lb imgs → VA → Option (BitVec 8)}
+    {σ : Type} {content : CardSt (real := real) R lb imgs → VA → Option (BitVec 8)}
     {KW : VA → Prop} {Resv : CallViewW → Nat → Prop}
-    {Terminal : CardSt (real := real) lb imgs → Prop}
+    {Terminal : CardSt (real := real) R lb imgs → Prop}
     {calls : List (VA × Σ σ : Type, CallContractW σ)} {C : CallContractW σ} {g : σ}
     (hS : SatisfiesSafeW cardStep cardProj content KW Resv Terminal (allocAt e) C)
     (hres : ∀ u, InstrCycle real invF (seeReset s.1) u → Resv (userCallView u) C.stack)

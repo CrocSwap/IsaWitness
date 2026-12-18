@@ -31,17 +31,18 @@ section St
 variable {real : Type} [SailReal real] [SailReal.Laws real]
 
 /-- The composition's states: the card's cycle boundaries. -/
-abbrev CardSt (lb : BitVec 64) (imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))) : Type :=
-  {s : State // CardInv (real := real) lb imgs s}
+abbrev CardSt (R : MapRef) (lb : BitVec 64) (imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))) :
+    Type :=
+  {s : State // CardInv (real := real) R lb imgs s}
 
 /-- The composition's step: one user cycle. -/
-def cardStep {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
-    (a b : CardSt (real := real) lb imgs) : Prop :=
+def cardStep {R : MapRef} {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
+    (a b : CardSt (real := real) R lb imgs) : Prop :=
   UserCycle real invF a.1 b.1
 
 /-- The composition's view. -/
-def cardProj {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
-    (a : CardSt (real := real) lb imgs) : CallViewW :=
+def cardProj {R : MapRef} {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
+    (a : CardSt (real := real) R lb imgs) : CallViewW :=
   userCallView a.1
 
 theorem pc_seeReset (x : State) : (seeReset x).regs._PC = x.regs._PC := rfl
@@ -49,8 +50,9 @@ theorem pc_seeReset (x : State) : (seeReset x).regs._PC = x.regs._PC := rfl
 theorem sp_seeReset (x : State) : (seeReset x).regs.SP_EL0 = x.regs.SP_EL0 := rfl
 
 /-- **`BlEntryW` lifts** from `InstrCycle` at `seeReset s.1` to `cardStep` at `s`. -/
-theorem blEntryW_lift {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
-    {s : CardSt (real := real) lb imgs} {σ : Type} {Resv : CallViewW → Nat → Prop} {target : VA}
+theorem blEntryW_lift {R : MapRef} {lb : BitVec 64}
+    {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
+    {s : CardSt (real := real) R lb imgs} {σ : Type} {Resv : CallViewW → Nat → Prop} {target : VA}
     {C : CallContractW σ} {g : σ}
     (h : BlEntryW (InstrCycle real invF) userCallView Resv target C g (seeReset s.1)) :
     BlEntryW cardStep cardProj Resv target C g s :=

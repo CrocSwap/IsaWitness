@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Function.IsCanonical.RegCycle
 public import IsaWitness.Release.Export.CalleeSummary.Defs
+public import IsaWitness.Release.Export.ReadReadyView
 /-!
 # `Release.Function.IsCanonical.Card.CardInv`: the card's cycle-boundary invariant (D2496 Ph1 I3)
 
@@ -89,20 +90,46 @@ def CodeInv (lb : BitVec 64) (imgs : List (BitVec 64 × Nat × (Nat → BitVec 8
     Prop :=
   ∀ r ∈ imgs, Step.CodeImg (seeReset s) (IsaWitness.Release.Export.KitPie.atB lb r.1) r.2.1 r.2.2
 
+/-- The reference translation configuration and system registers of the process map. -/
+structure MapRef where
+  cfg0 : BitVec 64 → Option Translate.Cfg
+  sys0 : Regs
+
+/-- Every byte of `[va, va + n)` is untagged (below `2^55`). -/
+def LowRange (va : BitVec 64) (n : Nat) : Prop :=
+  ∀ j < n, KitMem.Untagged (va + BitVec.ofNat 64 j)
+
+/-- Every byte of `[va, va + n)` is EL0-writable. -/
+def WritableRange (s : State) (va : BitVec 64) (n : Nat) : Prop :=
+  ∀ j < n, (Translate.el0Write? s (va + BitVec.ofNat 64 j)).isSome
+
+/-- **The process map invariant** (D2497, pipeline/concurrency): descriptor reads disjoint, the
+configuration and system registers the reference's, EL0-writable low ranges unaliased (tag-aware
+`KitMem.WriteNoAlias`, TBI0 = 1), EL0-readable low bytes on Normal leaves (no Device mapping at
+EL0). Its preservation by every cycle is part of the S2.5 row. -/
+def MapInv (R : MapRef) (s : State) : Prop :=
+  IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s) ∧
+    (∀ q, Translate.cfgAt (seeReset s) q = R.cfg0 q) ∧ Agree sysLocs R.sys0 (seeReset s).regs ∧
+    (∀ va n, LowRange va n → WritableRange (seeReset s) va n →
+      KitMem.WriteNoAlias (seeReset s) va n) ∧
+    (∀ va, KitMem.Untagged va → (Translate.el0ReadPA? (seeReset s) va).isSome →
+      IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset s) va)
+
 /-- **The card's cycle-boundary invariant** at load base `lb`, with code images `imgs` (the card's
-own text and its callees' at `lb`, D2497). -/
-def CardInv (lb : BitVec 64) (imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))) (s : State) :
-    Prop :=
+own text and its callees' at `lb`, D2497) and process map `R`. -/
+def CardInv (R : MapRef) (lb : BitVec 64) (imgs : List (BitVec 64 × Nat × (Nat → BitVec 8)))
+    (s : State) : Prop :=
   (∃ (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State) (e0 e1 e2 e3 : BitVec 8),
     Start real invF s c acc (codeWord e0 e1 e2 e3) sF ∧
     NextWordFacts invF (seeReset s) e0 e1 e2 e3) ∧
     Register.BTypeNext.get (seeReset s).regs = 0#2 ∧
-    (seeReset s).regs.PSTATE.BTYPE = 0#2 ∧ QuietPend s.regs ∧ CodeInv lb imgs s
+    (seeReset s).regs.PSTATE.BTYPE = 0#2 ∧ QuietPend s.regs ∧ CodeInv lb imgs s ∧
+    MapInv R s
 
 /-- **`Ready … 0` at a callee's entry** from `CardInv` and the callee's `EntryFacts`. -/
 theorem ready_of_cardInv (C : Summary) (hE : EntryFacts real invF C) (u : State)
-    {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
-    (hC : CardInv (real := real) lb imgs u) (hpc : u.regs._PC = C.entry) (hpre : C.Pre u) :
+    {R : MapRef} {lb : BitVec 64} {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))}
+    (hC : CardInv (real := real) R lb imgs u) (hpc : u.regs._PC = C.entry) (hpre : C.Pre u) :
     Ready I hI (real := real) invF C.words C.Site 0 (seeReset u) := by
   obtain ⟨⟨c, acc, sF, e0, e1, e2, e3, B, N⟩, hbn, hbt, -⟩ := hC
   obtain ⟨⟨f0, f1, f2, f3, hw, N'⟩, hsite⟩ := hE u hpc hpre
