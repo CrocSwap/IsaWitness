@@ -585,3 +585,5 @@ IsaWitness.Release.Export.KitPie.atB_bit55	IsaWitness.Release.Export.D2049.KitPi
 IsaWitness.Release.Export.KitPie.atB_ofNat_toNat	IsaWitness.Release.Export.D2049.KitPieW.w_atB_ofNat_toNat	joint	surge KitPie (Doug D2440, base-parametric PIE)
 IsaWitness.Release.Export.KitPie.regionB_atB	IsaWitness.Release.Export.D2049.KitPieW.w_regionB_atB	joint	surge KitPie (Doug D2440, base-parametric PIE)
 IsaWitness.Release.Export.KitPie.pageOf_atB	IsaWitness.Release.Export.D2049.KitPieW.w_pageOf_atB	joint	surge KitPie (Doug D2440, base-parametric PIE)
+IsaWitness.Release.Export.SvebFetchLeaf.fetch_leaf_step	IsaWitness.Release.Export.D2049.SvebKit29w.w_fetch_leaf_step	joint	C17 sve-b D2376 3c-1 code-leaf step (stS VA 0 ok fetch; real AF step on the leaf for fetch_leaf_step)	synthesized
+IsaWitness.Release.Export.SvebFetchLeaf.fetchLeaf_of_taken	IsaWitness.Release.Export.D2049.SvebKit29b.w_fetchLeaf_of_taken	joint	C17 sve-b D2376 3c-1 code-leaf step (non-reflexive run sC to stS: hardware AF update of the fetch leaf; ok fetch at sC VA 0)	synthesized
