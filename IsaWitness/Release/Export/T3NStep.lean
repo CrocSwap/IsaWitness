@@ -39,7 +39,8 @@ structure Step (real : Type) [SailReal real] (s t : State) : Prop where
   post : Point t
   pre : Point s
   desc : descOk s.regs._PC = true
-  start : ∃ c acc f w, Start real fullInventory s c acc w f ∧ Initial w ∧ NoUpdate (seeReset s) c acc
+  start : ∃ c acc f w, Start real fullInventory s c acc w f ∧ Initial w ∧
+    NoUpdate (seeReset s) c acc
 
 theorem Step.guards {real : Type} [SailReal real] {s t : State} (h : Step real s t) :
     t.regs.PSTATE.EL = 0#2 ∧ (abiView t).gpr 29 = 0#64 ∧ (abiView t).mem 0 = none ∧
@@ -65,7 +66,7 @@ theorem three {real : Type} [SailReal real] [SailReal.Laws real]
     (B : Start real fullInventory launch c acc 0xd503201f#32 f)
     (q : QuietPend (seeReset launch).regs) :
     ∃ u v t, Step real launch u ∧ Step real u v ∧ Step real v t := by
-  have p : Point launch := ⟨⟨rfl, fun _ => rfl⟩, x29_launch, by decide +kernel, by decide +kernel, q⟩
+  have p : Point launch := ⟨⟨rfl, fun _ => rfl⟩, x29_launch, btype, btypeNext, q⟩
   have pc : launch.regs._PC = 0xffffe3b2e0c0#64 := pc_launch
   obtain ⟨u,h⟩ := takeStep B p .nop (a := 0x200c0)
     (by rw [pc]; exact checkEntry.1) (by rw [pc]; exact descEntry.1)

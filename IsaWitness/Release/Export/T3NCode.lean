@@ -21,7 +21,8 @@ private theorem atByte {s : State} (p : Page s) (i : Nat) (hi : i < 0x100) :
   rw [p.guard]
   simpa only [el0FetchPA?, p.cfg, hm] using readByte i hi
 
-theorem code0 {s : State} (p : Page s) : CodeAtPC s 0xffffe3b2e0c0#64 0x1f#8 0x20#8 0x03#8 0xd5#8 := by
+theorem code0 {s : State} (p : Page s) :
+    CodeAtPC s 0xffffe3b2e0c0#64 0x1f#8 0x20#8 0x03#8 0xd5#8 := by
   have b0 := atByte p 0xc0 (by decide)
   have b1 := atByte p 0xc1 (by decide)
   have b2 := atByte p 0xc2 (by decide)

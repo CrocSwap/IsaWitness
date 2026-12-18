@@ -56,7 +56,8 @@ theorem w_step : ∃ (real : Type) (_ : SailReal real) (s t : State), Step real 
 
 theorem w_step_mk : ∃ (real : Type) (_ : SailReal real) (s t : State),
     UserCycle real fullInventory s t ∧ Carry s t ∧ Point t ∧ Point s ∧ descOk s.regs._PC = true ∧
-    ∃ c acc f w, Start real fullInventory s c acc w f ∧ Initial w ∧ NoUpdate (seeReset s) c acc := by
+    ∃ c acc f w, Start real fullInventory s c acc w f ∧ Initial w ∧
+      NoUpdate (seeReset s) c acc := by
   obtain ⟨_,_,_,_,_,h⟩ := first Rat
   exact ⟨Rat,inferInstance,_,_,h.run,h.carry,h.post,h.pre,h.desc,h.start⟩
 
@@ -174,7 +175,8 @@ theorem w_noUpdate : ∃ s, Page s ∧ ∃ (real : Type) (_ : SailReal real), �
 
 theorem w_initial {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ w, Initial w ∧ ∃ s t f c acc, Start real fullInventory s c acc w f ∧
-      s.regs.PSTATE.BTYPE = 0#2 ∧ NoUpdate (seeReset s) c acc ∧ UserCycle real fullInventory s t := by
+      s.regs.PSTATE.BTYPE = 0#2 ∧ NoUpdate (seeReset s) c acc ∧
+      UserCycle real fullInventory s t := by
   obtain ⟨_,_,_,_,B,h⟩ := first real
   exact ⟨_,.nop,_,_,_,_,_,B,btype,page.noUpdate B mapped0,h.run⟩
 

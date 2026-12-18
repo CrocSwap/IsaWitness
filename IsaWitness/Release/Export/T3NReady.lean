@@ -59,7 +59,8 @@ theorem Carry.banks {s t : State} (h : Carry s t) :
 
 def descOk (v : BitVec 64) : Bool :=
   (cfgAt launch v).any fun c =>
-    decide (c.oaBits < 56) && (translate c byte fetchAccess v).reads.all (fun a => decide (a+8 ≤ 0x4000))
+    decide (c.oaBits < 56) &&
+    (translate c byte fetchAccess v).reads.all (fun a => decide (a+8 ≤ 0x4000))
 
 theorem descEntry : descOk 0xffffe3b2e0c0#64 = true ∧ descOk 0xffffe3b2e0c4#64 = true ∧
     descOk 0xffffe3b2e0c8#64 = true := by decide +kernel
