@@ -36,7 +36,7 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1800000
 
 /-- Walk reads stay backed along a `TakenInv` hop with the configuration kept. -/
-theorem readsBacked_taken {s e : State} (ti : TakenInv s e) (hc : ∀ x, cfgAt e x = cfgAt s x)
+private theorem readsBacked_taken {s e : State} (ti : TakenInv s e) (hc : ∀ x, cfgAt e x = cfgAt s x)
     (hb : ∀ (va : BitVec 64) (c : Cfg), cfgAt s va = some c → ∀ acc : Access,
       ∀ a ∈ (translate c (memOf s) acc va).reads, ∀ i < 8,
         (s.mem.get? (a + i)).isSome ∧ isMMIO (a + i) = false) :
