@@ -158,4 +158,13 @@ theorem readDescDisjoint : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint stA :=
     (fun q hq => (leaves_ok q hq).1)
     (fun p hp q hq => by have := tabs_lt p hp; have := leaves_ok q hq; omega)
 
+/-- Every walk read of every VA lies on a listed table page, which is backed RAM. -/
+theorem readsBacked (va : BitVec 64) (c : Cfg) (hc : cfgAt stA va = some c) (acc : Access) :
+    ∀ a ∈ (translate c (memOf stA) acc va).reads, ∀ i < 8,
+      (stA.mem.get? (a + i)).isSome ∧ isMMIO (a + i) = false := by
+  intro a ha i hi
+  obtain ⟨p, hp, h1, h2, h8⟩ := tree_reads (layout va c hc) _ _ a ha
+  have := tabs_lt p hp
+  exact backed (a + i) (by omega)
+
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine
