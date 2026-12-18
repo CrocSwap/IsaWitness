@@ -85,7 +85,7 @@ theorem hM16 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have low : (IsaWitness.Forms.Impl.Forms.Branch.Compare.target x16.imm19 s.regs).toNat <
       2 ^ 55 := by
     rw [htg, e.pc0_add_toNat hok (by decide)]
-    have := e.pc0_bound hok; have : codeLen = 132 := rfl; omega
+    have := e.pc0_bound hok; have : codeLen = 128 := rfl; omega
   obtain ⟨hp, hg, -, sx, ⟨sf, dr, reach⟩, hm⟩ :=
     cbz_gpr_K I hI hCL hS4 hP hClean hDraws H hcyc hel (words 16) hf (by decide +kernel)
       x16 enc_16 (hs _) low hend

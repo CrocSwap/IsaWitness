@@ -51,7 +51,7 @@ theorem ok : e.Ok where
   saved := by unfold Ent.Reads; decide +kernel
   fp := by unfold Ent.Reads; decide +kernel
   lr := by unfold Ent.Reads; decide +kernel
-  hb := by unfold IsaWitness.Release.Export.KitPie.Aligned; decide +kernel
+  hb := by decide +kernel
   hl := by unfold IsaWitness.Release.Export.KitPie.LowImage; decide +kernel
 
 theorem lowW : LowVAs (bytesOf' geom) := by
