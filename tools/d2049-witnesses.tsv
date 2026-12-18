@@ -664,3 +664,4 @@ IsaWitness.Std.MemModel.Bridge.FetchOnly.side	IsaWitness.Release.Export.D2049.Fe
 IsaWitness.Std.MemModel.Bridge.FetchOnly.bytes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
 IsaWitness.Std.MemModel.Bridge.FetchOnly.realizes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_realizes	joint	D2470 N4 walk and instruction-fetch log
 IsaWitness.Std.MemModel.Bridge.FetchOnly.conforms	IsaWitness.Release.Export.D2049.FetchOnlyW.w_conforms	joint	D2470 N4 walk and instruction-fetch log
+IsaWitness.Release.Export.T3NLaunch.Step.events	IsaWitness.Release.Export.D2049.T3NEventsW.w_events	joint	D2470 N4 launch non-updating fetch (linecert-fam)
