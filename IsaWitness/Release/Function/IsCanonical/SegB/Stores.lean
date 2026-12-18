@@ -223,11 +223,13 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [Step.baseVal_rd64 (by decide)]
     show s.regs.gpr[0] + 24#64 = _
     rw [hInv.gpr, e.g8_0]
+  have hslot : (e.blk + 24#64, 16) ∈ e.stores :=
+    List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
   have hna : KitMem.WriteNoAlias (seeReset s) (KitLdpPost.baseVal x34.Rn s.regs +
       IsaWitness.Forms.Impl.Forms.LoadStore.StpOffset.offset x34)
       (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) := by
     rw [hva, pbytes2_64]; exact hInv.wna (e.blk + 24#64, 16)
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
+        hslot
   obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffStepF I hI invF words Site hCL hS4 hP hClean
     hDraws 8 x34 s t (by decide +kernel) enc_34 rfl (by decide) (fun u h => h) hR hcyc
     hInv.rdd hna hcfg
@@ -236,8 +238,7 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
   rw [hva] at hfr hrb
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
     (fun q hq hnf => by
-      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.blk + 24#64, 16)
-          (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))),
+      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.blk + 24#64, 16) hslot),
         Step.el0ReadByte_seeReset])⟩
   · exact hgt.trans (hInv.gpr.trans (by simp only [Ent.gAt, Ent.stepG]))
   · rw [hspt, hInv.sp]
@@ -250,7 +251,7 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
           ((congrArg (fun g : Vector (BitVec 64) 31 => g[23]) hInv.gpr).trans e.g8_23)
     rw [pbytes2_64] at hfr
     refine viewWrite hok hInv (a := e.blk + 24#64) (n := 16)
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) (by decide)
+        hslot (by decide)
       _ ?_ hfr q hq
     intro j hj
     rw [hrb j (by rw [pbytes2_64]; exact hj), stp_byte _ _ _ hj, d1, d2]
