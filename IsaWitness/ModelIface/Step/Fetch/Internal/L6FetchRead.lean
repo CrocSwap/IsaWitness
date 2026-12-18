@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
-public import IsaWitness.ModelIface.Step.Export.L6FetchWalk
+public import IsaWitness.ModelIface.Step.Fetch.Internal.L6FetchWalk
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.Leak.FetchND.V3
@@ -25,17 +24,18 @@ private theorem payloadReadLog {s : State} {d : AddressDescriptor} {acc : Access
     (h3 : s.mem.get? (d.paddress.address.toNat + 3) = some b3) :
     Runs (PhysMemRead d 4 acc none) s (fun r t =>
       r.1 = CreatePhysMemRetStatus Fault.Fault_None ∧
-      t.regs.PSTATE.IL = s.regs.PSTATE.IL ∧ ReadLog s t) := by
+      t.regs.PSTATE.IL = s.regs.PSTATE.IL ∧ WordLog s t) := by
   simp only [isMMIO,Bool.or_eq_false_iff,beq_eq_false_iff_ne] at ram
   refine ⟨_,_,physMemRead4_ok d acc none ram.1 ram.2 h0 h1 h2 h3,rfl, rfl, ?_⟩
   refine ⟨[.memRead d.paddress.address.toNat 4 (some d.vaddress.toNat)
-    (AccessDescriptor_to_Access_kind acc) false],by simp,?_⟩
+    (.AK_ifetch ()) false],?_,?_,_,_,List.mem_singleton_self _⟩
+  · simp only [Array.toList_push,Option.map_some]
+    unfold AccessDescriptor_to_Access_kind
+    rw [StepInt.ifetchKind access]
   intro e he
   obtain rfl := List.mem_singleton.mp he
   have b := d.paddress.address.isLt
-  refine ⟨by omega,.inl ?_⟩
-  unfold AccessDescriptor_to_Access_kind
-  rw [StepInt.ifetchKind access]
+  exact ⟨by omega,.inl rfl⟩
 
 theorem fetchAtCut {s u : State} {acc : AccessDescriptor} {c : Cfg} {w : BitVec 32}
     (scope : InScope s s.regs._PC acc c) (access : accessOf acc true = fetchAccess)
@@ -51,7 +51,7 @@ theorem fetchAtCut {s u : State} {acc : AccessDescriptor} {c : Cfg} {w : BitVec 
     ∃ d t, AArch64_TranslateAddress s.regs._PC acc true 4 u = .ok d t ∧
       d.fault.statuscode = Fault.Fault_None ∧ Register.SPESampleInFlight.get t.regs = false ∧
       ReadLog u t ∧ ∀ v, Frame t v → Runs (PhysMemRead d 4 acc none) v (fun r z =>
-        r.1 = CreatePhysMemRetStatus Fault.Fault_None ∧ z.regs.PSTATE.IL = 0#1 ∧ ReadLog v z) := by
+        r.1 = CreatePhysMemRetStatus Fault.Fault_None ∧ z.regs.PSTATE.IL = 0#1 ∧ WordLog v z) := by
   obtain ⟨pa,upd,b0,b1,b2,b3,ok,ram,h0,h1,h2,h3,_⟩ :=
     fetchWord_physBytes s _ c scope.cfg aligned w view
   have sc := StepInt.scope_cut scope regs mem

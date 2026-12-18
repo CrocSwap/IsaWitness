@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
+public import IsaWitness.ModelIface.Step.Leak.Internal.L6WalkV3.Address
+public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
+public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -45,11 +48,17 @@ theorem walkRead {r : Translate.Result} {es : List Event}
 def ReadLog (s t : State) : Prop :=
   ∃ es, t.events.toList = s.events.toList ++ es ∧ ∀ e ∈ es, FetchRead e
 
-theorem ReadLog.trans {s t u : State} (a : ReadLog s t) (b : ReadLog t u) : ReadLog s u := by
+/-- The log contains an actual instruction payload as well as satisfying the read bounds. -/
+def WordLog (s t : State) : Prop :=
+  ∃ es, t.events.toList = s.events.toList ++ es ∧ (∀ e ∈ es, FetchRead e) ∧
+    ∃ pa va, Event.memRead pa 4 (some va) (.AK_ifetch ()) false ∈ es
+
+theorem ReadLog.beforeWord {s t u : State} (a : ReadLog s t) (b : WordLog t u) :
+    WordLog s u := by
   obtain ⟨xs,hx,p⟩ := a
-  obtain ⟨ys,hy,q⟩ := b
-  refine ⟨xs ++ ys,by rw [hy,hx,List.append_assoc],fun e h => ?_⟩
-  exact (List.mem_append.mp h).elim (p e) (q e)
+  obtain ⟨ys,hy,q,pa,va,h⟩ := b
+  refine ⟨xs ++ ys,by rw [hy,hx,List.append_assoc],?_,pa,va,List.mem_append_right _ h⟩
+  exact fun e he => (List.mem_append.mp he).elim (p e) (q e)
 
 theorem ReadLog.eq {s t : State} (e : t.events = s.events) : ReadLog s t :=
   ⟨[],by rw [e,List.append_nil],by simp⟩

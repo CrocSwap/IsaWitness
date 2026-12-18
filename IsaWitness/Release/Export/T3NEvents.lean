@@ -38,7 +38,7 @@ private theorem fetchLog {real : Type} [SailReal real] {s f sf x : State}
     {w : BitVec 32} {c : Cfg} {acc : AccessDescriptor} {draw : __InstrEnc × BitVec 32}
     (B : Start real fullInventory s c acc w f)
     (page : Page s) (desc : descOk s.regs._PC = true) (nu : NoUpdate (seeReset s) c acc)
-    (r : ReachExec (seeReset s) sf x draw w) : ReadLog (seeReset s) x := by
+    (r : ReachExec (seeReset s) sf x draw w) : WordLog (seeReset s) x := by
   haveI := IsaWitness.Export.S3Fetch.facts
   let fa : IsaWitness.ModelIface.Arch.S3Fetch.Facts := inferInstance
   let ec : IsaWitness.ModelIface.Step.S3ExecChain.Facts := inferInstance
@@ -85,11 +85,12 @@ private theorem fetchLog {real : Type} [SailReal real] {s f sf x : State}
   unfold NoUpdate at nu
   rw [fa.ifetchAcc_access H.hacc] at nu
   have hit : __FetchInstr m.regs._PC m = .ok (.__A64,w) sf := by rw [pcEq]; exact fetch
-  have log : ReadLog m sf := fetchReadLog scope cm wm host ready.1.off.mdscr.2
+  have log : WordLog m sf := fetchReadLog scope cm wm host ready.1.off.mdscr.2
     (hde_of_off ready.1.off) b (by rw [pcEq,mm]; exact nu) hit
   have pre : m.events = (seeReset s).events := same.2.2.2
   have post : x.events = sf.events := mid_events _ _ _ _ _ mid
-  exact (ReadLog.eq pre).trans (log.trans (ReadLog.eq post))
+  obtain ⟨es,e,h⟩ := log
+  exact ⟨es,by rw [post,e,pre],h⟩
 
 open IsaWitness.Std.BtiStep (bumps)
 private theorem bumpLog (ks : List Nat) (p : Prog) (x y : State)
@@ -154,7 +155,7 @@ private theorem bodyLog {real : Type} [SailReal real] [SailReal.Laws real]
     exact congrArg (fun a : State => a.events) (EStateM.Result.ok.inj h).2.symm
 
 private theorem cycleLog {real : Type} [SailReal real] [SailReal.Laws real] {s t : State}
-    (step : Step real s t) : ReadLog s t := by
+    (step : Step real s t) : WordLog s t := by
   obtain ⟨c,acc,f,w,B,i,nu⟩ := step.start
   obtain ⟨run,out,noex,_⟩ := step.run
   cases out with
@@ -191,7 +192,7 @@ private theorem cycleLog {real : Type} [SailReal real] [SailReal.Laws real] {s t
 theorem Step.events {real : Type} [SailReal real] [SailReal.Laws real] {s t : State}
     (step : Step real s t) :
     ∀ e ∈ t.events.toList.drop s.events.size, Thread.InRange e ∧ FetchOnly e := by
-  obtain ⟨es,eq,h⟩ := cycleLog step
+  obtain ⟨es,eq,h,_⟩ := cycleLog step
   rw [eq,← Array.length_toList,List.drop_left]
   intro e he
   have a := h e he
@@ -202,5 +203,14 @@ theorem Step.events {real : Type} [SailReal real] [SailReal.Laws real] {s t : St
     · exact ⟨b,rfl⟩
   | memWrite _ _ _ _ _ _ => exact False.elim a
   | _ => exact ⟨True.intro,True.intro⟩
+
+
+/-- Every such cycle actually logged a four-byte instruction read. -/
+theorem Step.payload {real : Type} [SailReal real] [SailReal.Laws real] {s t : State}
+    (step : Step real s t) : ∃ pa va, ConcurrencyInterfaceV1.Event.memRead pa 4 (some va)
+      (.AK_ifetch ()) false ∈ t.events.toList.drop s.events.size := by
+  obtain ⟨es,eq,_,h⟩ := cycleLog step
+  rw [eq,← Array.length_toList,List.drop_left]
+  exact h
 
 end IsaWitness.Release.Export.T3NLaunch

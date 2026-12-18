@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
-public import IsaWitness.ModelIface.Step.Export.L6FetchLog
+public import IsaWitness.ModelIface.Step.Fetch.Internal.L6FetchLog
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.Leak.FetchND.V3
@@ -25,7 +24,7 @@ theorem fetchReadLog {s t : State} {c : Cfg} {w : BitVec 32} {draw : __InstrEnc 
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
     (bound : ∀ a ∈ (translate c (memOf s) fetchAccess s.regs._PC).reads, a + 8 ≤ 2^64)
     (nu : ∀ a ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts, a.update = none)
-    (run : __FetchInstr s.regs._PC s = .ok draw t) : ReadLog s t := by
+    (run : __FetchInstr s.regs._PC s = .ok draw t) : WordLog s t := by
   obtain ⟨acc,c',desc,scope⟩ := sc.scope
   obtain rfl := Option.some.inj (cfg.symm.trans scope.cfg)
   obtain ⟨_,created,create,rfl,frame,access,tag,tx⟩ := ifetchAcc_run desc
@@ -52,7 +51,7 @@ theorem fetchReadLog {s t : State} {c : Cfg} {w : BitVec 32} {draw : __InstrEnc 
   obtain ⟨word,z,read,il,log⟩ := singleReadLog (s := u) al tag tx (fun v f =>
     fetchAtCut scope access hreg hmde hhde bound nu al sc.ready.legal view (f.1.trans ur)
       (f.2.1.trans (fr.2.1.trans frame.2.1)))
-  have result : Runs (__FetchInstr s.regs._PC) s (fun _ v => ReadLog s v) := by
+  have result : Runs (__FetchInstr s.regs._PC) s (fun _ v => WordLog s v) := by
     unfold __FetchInstr
     refine Runs.bind (Runs.quiet (Quiet.bv _ _) fun _ => ?_)
     refine Runs.bind (Runs.quiet (Quiet.bv _ _) fun _ => ?_)
@@ -71,7 +70,7 @@ theorem fetchReadLog {s t : State} {c : Cfg} {w : BitVec 32} {draw : __InstrEnc 
     refine Runs.bind (Runs.quiet (Quiet.intAt _) fun _ => ?_)
     refine Runs.bind ⟨z.regs.PSTATE,z,rfl,?_⟩
     simp only [il,BitVec.reduceBEq,Bool.false_eq_true,ite_false]
-    exact Runs.pure (Runs.pure ((ReadLog.eq (fr.2.2.1.trans frame.2.2.1)).trans log))
+    exact Runs.pure (Runs.pure ((ReadLog.eq (fr.2.2.1.trans frame.2.2.1)).beforeWord log))
   obtain ⟨_,_,eq,h⟩ := result
   rw [run] at eq
   cases eq

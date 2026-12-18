@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
-public import IsaWitness.ModelIface.Step.Export.L6FetchRead
+public import IsaWitness.ModelIface.Step.Fetch.Internal.L6FetchRead
 public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -51,9 +50,9 @@ theorem singleReadLog {s : State} {va : BitVec 64} {acc : AccessDescriptor}
       ∃ d t, AArch64_TranslateAddress va acc true 4 u = .ok d t ∧
         d.fault.statuscode = Fault.Fault_None ∧ Register.SPESampleInFlight.get t.regs = false ∧
         ReadLog u t ∧ ∀ v, Frame t v → Runs (PhysMemRead d 4 acc none) v (fun r z =>
-          r.1 = CreatePhysMemRetStatus Fault.Fault_None ∧ z.regs.PSTATE.IL = 0#1 ∧ ReadLog v z)) :
+          r.1 = CreatePhysMemRetStatus Fault.Fault_None ∧ z.regs.PSTATE.IL = 0#1 ∧ WordLog v z)) :
     Runs (AArch64_MemSingle_read va 4 acc true) s
-      (fun _ t => t.regs.PSTATE.IL = 0#1 ∧ ReadLog s t) := by
+      (fun _ t => t.regs.PSTATE.IL = 0#1 ∧ WordLog s t) := by
   unfold AArch64_MemSingle_read AArch64_MemSingle_read__1
   refine liftPost _ (Runs.bind (Runs.assert (by decide) ?_))
   refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1631) fun l _ h => ?_))
@@ -100,6 +99,6 @@ theorem singleReadLog {s : State} {va : BitVec 64} {acc : AccessDescriptor}
     · dsimp only
       have ok : IsFault__2 (CreatePhysMemRetStatus Fault.Fault_None) = false := rfl
       simp only [ok,Bool.false_eq_true,ite_false]
-      exact Runs.pure ⟨il,(ReadLog.eq (f.trans j).2.2.1).trans
-        (log.trans ((ReadLog.eq fy.2.2.1).trans last))⟩
+      exact Runs.pure ⟨il,(ReadLog.eq (f.trans j).2.2.1).beforeWord
+        (log.beforeWord ((ReadLog.eq fy.2.2.1).beforeWord last))⟩
 end IsaWitness.Std.Leak.FetchND.V3
