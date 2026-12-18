@@ -85,13 +85,30 @@ theorem pcAt_succ (e : Ent) {k : Nat} (hk : k + 1 < warmLen) :
   rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]
   congr 1
 
+/-- Every store range lies below `2 ^ 56` (D2473: modulo-tag footprints are exact there). -/
+theorem stores_bound (e : Ent) (h : e.Ok) : ∀ r ∈ e.stores, r.1.toNat + r.2 ≤ 2 ^ 56 := by
+  have := h.spLo
+  have := h.tlsLo
+  have := h.pgLo
+  have := h.baseLo
+  intro r hr
+  simp only [stores, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only <;> bv_omega
+
+/-- On an untagged address, a store's modulo-tag footprint is its exact one. -/
+theorem inFootX_of_inFoot (e : Ent) (h : e.Ok) {r : BitVec 64 × Nat} (hr : r ∈ e.stores)
+    {q : BitVec 64}
+    (hq : KitMem.Untagged q) (hf : KitMem.InFoot r.1 r.2 q) : KitMem.InFootX r.1 r.2 q :=
+  (KitMem.inFoot_iff_inFootX (Nat.lt_trans hq (by decide)) (e.stores_bound h r hr)).1 hf
+
 end Ent
 
 structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   gpr : s.regs.gpr = e.gAt k
   sp : s.regs.SP_EL0 = e.spAt k
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
-  view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
+  /-- The trajectory view, on untagged addresses (D2473). -/
+  view : ∀ q : BitVec 64, KitMem.Untagged q → el0ReadByte? (seeReset s) q = e.viewAt k q
   code : Step.CodeImg (seeReset s) e.pc0 codeLen img
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
@@ -102,5 +119,9 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   cfg : ∀ q, cfgAt (seeReset s) q = cfgAt (seeReset s0) q
   fgt : Step.FgtTpidrOff (seeReset s).regs
   tls : ArmFull.Register.TPIDR_EL0.get (seeReset s).regs = e.tls
+  /-- The memory frame since the entry (D2473): every low byte that is no tagged twin of a
+  store byte reads as at the entry. -/
+  fr : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+    el0ReadByte? (seeReset s) q = el0ReadByte? (seeReset s0) q
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc

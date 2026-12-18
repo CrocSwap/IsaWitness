@@ -62,7 +62,7 @@ theorem viewAt19_mAt (h : e.Ok) {m : ByteMap} {x : BitVec 64}
   have han : (e.a + e.n + 24#64).toNat = e.a.toNat + e.n.toNat + 24 := by
     rw [BitVec.toNat_add, BitVec.toNat_add]; simp; omega
   have nf : ∀ {va : BitVec 64} {k : Nat}, k ≤ 2 ^ 64 → ¬ (x - va).toNat < k →
-      ¬ KitMem.InFoot va k x := fun hk h hf => h ((lt_iff_inFoot hk).2 hf)
+      ¬ KitMem.InFootX va k x := fun hk h hf => h ((lt_iff_inFoot hk).2 hf)
   rw [viewAt19_eq, mAt]
   refine wr_writeLE (by omega) (fun j _ => rfl) (fun h4 => ?_)
   refine wr_writeLE (by omega) (fun j hj => by

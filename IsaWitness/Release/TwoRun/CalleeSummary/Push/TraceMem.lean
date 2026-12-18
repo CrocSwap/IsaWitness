@@ -79,6 +79,14 @@ theorem code_low (e : Ent) (h : e.Ok) (i : Nat) (hi : i < codeLen) :
   rw [e.pc0_add_toNat h (Nat.le_of_lt hi)]
   omega
 
+/-- The code addresses are untagged (D2473). -/
+theorem code_untagged (e : Ent) (h : e.Ok) (i : Nat) (hi : i < codeLen) :
+    KitMem.Untagged (e.pc0 + BitVec.ofNat 64 i) := by
+  unfold KitMem.Untagged
+  have eb := e.pc0_bound h
+  rw [e.pc0_add_toNat h (Nat.le_of_lt hi)]
+  omega
+
 section Mem
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
@@ -87,7 +95,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 next view on the trajectory. -/
 theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : Inv e s0 k s)
     (h1 : Step.Hop (seeReset s) sX) (h2 : Step.Hop sX (seeReset t))
-    (hv : ∀ q : BitVec 64, q.getLsbD 55 = false →
+    (hv : ∀ q : BitVec 64, KitMem.Untagged q →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q) :
     Step.CodeImg (seeReset t) e.pc0 codeLen img ∧
       IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset t) ∧
@@ -103,7 +111,7 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     fun r hr i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h2.1 h2.2
       (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h1.1 h1.2 (hI.nl r hr i hi)),
     fun q => (h2.2 q).trans ((h1.2 q).trans (hI.cfg q))⟩
-  rw [hv _ (code_low e hok i hi), hI.view _ (code_low e hok i hi), Ent.viewAt_code hok,
+  rw [hv _ (code_untagged e hok i hi), hI.view _ (code_untagged e hok i hi), Ent.viewAt_code hok,
     Ent.viewAt_code hok] <;>
     exact hi
 

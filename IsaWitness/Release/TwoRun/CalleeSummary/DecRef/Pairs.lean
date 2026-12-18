@@ -109,7 +109,10 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hk := Step.stpPreKeep I hI invF words Site hCL hS4 hP hClean hDraws 0 x0 s t
     (by decide +kernel) enc_0 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq hnf => by
+      rw [hfr q hq (by rw [Push.pbytes2_64]; exact hnf (e.sp - 64#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), hInv.gpr]; rfl
   · rw [hspt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hva]; rfl
@@ -125,8 +128,9 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
         Push.sdv _ _ (by decide), Push.sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← Push.pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 64#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← Push.pbytes2_64]; exact hf)))), hInv.view q hq]
       rfl
 
 /-- **Trace step 1** (`stp x24, x23, [sp, #16]`). -/
@@ -157,7 +161,10 @@ theorem hM1 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hk := Step.stpOffKeep I hI invF words Site hCL hS4 hP hClean hDraws 1 x1 s t
     (by decide +kernel) enc_1 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq hnf => by
+      rw [hfr q hq (by rw [Push.pbytes2_64]; exact hnf (e.sp - 48#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]; rfl
   · rw [hspt, hInv.sp]; simp [Ent.spAt]
@@ -174,8 +181,9 @@ theorem hM1 (e : Ent) (hok : e.Ok) (s0 s t : State)
         Push.sdv _ _ (by decide), Push.sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← Push.pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 48#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← Push.pbytes2_64]; exact hf)))), hInv.view q hq]
 
 /-- **Trace step 2** (`stp x22, x21, [sp, #32]`). -/
 theorem hM2 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -205,7 +213,10 @@ theorem hM2 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hk := Step.stpOffKeep I hI invF words Site hCL hS4 hP hClean hDraws 2 x2 s t
     (by decide +kernel) enc_2 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq hnf => by
+      rw [hfr q hq (by rw [Push.pbytes2_64]; exact hnf (e.sp - 32#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]; rfl
   · rw [hspt, hInv.sp]; simp [Ent.spAt]
@@ -222,8 +233,9 @@ theorem hM2 (e : Ent) (hok : e.Ok) (s0 s t : State)
         Push.sdv _ _ (by decide), Push.sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← Push.pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 32#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← Push.pbytes2_64]; exact hf)))), hInv.view q hq]
 
 /-- **Trace step 3** (`stp x20, x19, [sp, #48]`). -/
 theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -253,7 +265,10 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hk := Step.stpOffKeep I hI invF words Site hCL hS4 hP hClean hDraws 3 x3 s t
     (by decide +kernel) enc_3 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq hnf => by
+      rw [hfr q hq (by rw [Push.pbytes2_64]; exact hnf (e.sp - 16#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]; rfl
   · rw [hspt, hInv.sp]; simp [Ent.spAt]
@@ -270,8 +285,9 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
         Push.sdv _ _ (by decide), Push.sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← Push.pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 16#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← Push.pbytes2_64]; exact hf)))), hInv.view q hq]
 
 /-- **Trace step 44** (`ldp x29, x30, [sp], #64`): the caller's frame and link back. -/
 theorem hM44 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -290,7 +306,9 @@ theorem hM44 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs))
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 8#64)) s t (by decide +kernel) enc_44
     rfl (by decide) (by decide) (fun u h => h) hR hcyc
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hInv.gpr]
     have ha : KitLdpPost.baseVal 31#5 (seeReset s).regs = e.sp - 64#64 := hInv.sp
@@ -298,7 +316,7 @@ theorem hM44 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h1 : rdv 8 (seeReset s) (e.sp - 64#64) = e.g0[29] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.fp j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -306,7 +324,7 @@ theorem hM44 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.sp - 64#64 + 8#64) = e.g0[30] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · have h := hok.lr j hj
         rw [show e.sp - 64#64 + 8#64 = e.sp - 56#64 by bv_omega]
         exact h
@@ -322,7 +340,7 @@ theorem hM44 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [hInv.sp]
     show e.sp - 64#64 + 64#64 = e.sp
     bv_omega
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     exact (congrFun ((e.viewAt_succ 44).trans (e.stepV_44 _)) q).symm
 
 end HM

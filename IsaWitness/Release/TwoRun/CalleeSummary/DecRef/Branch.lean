@@ -172,7 +172,9 @@ theorem hM_bc (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
   have raw := raw_of B hav' hcyc
   obtain ⟨-, -, -, hcfg⟩ := Alloc.Inv.hops B raw hcyc
   refine ⟨hpc, Inv.next hok hInv B raw hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_) hc⟩
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_) hc⟩
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 /-- A `CBZ` step of the trace invariant. -/
@@ -204,7 +206,9 @@ theorem hM_cb (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
   have raw := raw_of B hav' hcyc
   obtain ⟨-, -, -, hcfg⟩ := Alloc.Inv.hops B raw hcyc
   refine ⟨hpc, Inv.next hok hInv B raw hcyc (by rw [hgt]; exact hInv.gpr.trans hg.symm)
-    (by rw [hkV.1.1]; exact hInv.sp.trans hsp.symm) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_) hc⟩
+    (by rw [hkV.1.1]; exact hInv.sp.trans hsp.symm) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_) hc⟩
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 /-- **Trace step 7** (`b.eq`, taken: `m_rc = 1`): to `dec + 24`. -/
@@ -353,6 +357,8 @@ theorem hM_bl (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
   obtain ⟨-, -, -, hcfg⟩ := Alloc.Inv.hops B raw hcyc
   refine ⟨hpc, Inv.next hok hInv B raw hcyc (by rw [hgt]; exact hg)
     (by rw [hkV.1.1]; exact hInv.sp.trans hsp.symm) hkV.2.2.2.2.1 hkV.2.2.2.2.2
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
     (fun q hq => ?_) hc⟩
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
@@ -396,7 +402,9 @@ theorem hM_ret (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s
   have raw := raw_of B hav hcyc
   obtain ⟨-, -, -, hcfg⟩ := Alloc.Inv.hops B raw hcyc
   refine ⟨by rw [hpc, hInv.gpr], Inv.next hok hInv B raw hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_) hc⟩
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_) hc⟩
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 /-- **Trace step 38** (`mi_free`'s `ret`): back to `lean_dec_ref_cold`, `e.b + retMf`. -/

@@ -137,7 +137,8 @@ theorem hM_st (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
     hDraws k D hdata hcf E see ks hc x hx dsz Rn Rt off hE hsl s t hR hcyc hInv.rdd
     (hInv.wna _ hmem) hcfg
   refine ⟨hpc, Inv.next hok hInv B hav' hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_) hls heq⟩
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_)
+    (fun q hq hnf => by rw [hfr q hq (hnf _ hmem), Step.el0ReadByte_seeReset]) hls heq⟩
   rw [hview]
   unfold Ent.wr
   by_cases h :
@@ -150,7 +151,9 @@ theorem hM_st (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
     conv => lhs; rw [hq']
     rw [hrb _ h, hbytes _ h]
   · simp only [h, ↓reduceIte]
-    rw [hfr q hq (fun hf => h ((Ent.lt_iff_inFoot hn).mpr hf)), hInv.view q hq]
+    rw [hfr q hq.low
+      (fun hf => h ((Ent.lt_iff_inFoot hn).mpr (e.inFootX_of_inFoot hok hmem hq hf))),
+      hInv.view q hq]
 
 /-- **Trace step 1** (`str x19, [sp, #16]`). -/
 theorem hM1 (e : Ent) (hok : e.Ok) (s0 s t : State)

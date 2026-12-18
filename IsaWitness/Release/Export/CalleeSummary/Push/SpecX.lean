@@ -41,7 +41,9 @@ def SharedX : Guard := fun heap target rest owner tail value M sp =>
 
 /-- **The push post** (every path): for every *exclusive* low entry reading of `s`, some heap
 related at `t` (mirrored on its bytes) holds the result `X0` as an exclusive live ByteArray with
-`value ++ [byte s]`, and keeps every other cell (`rest`) and every caller root (`tail`). -/
+`value ++ [byte s]`, and keeps every other cell (`rest`) and every caller root (`tail`).
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def PushedX (s t : State) : Prop :=
   ∀ (heap : BHeap) (target : BCell) (rest : List BCell) (owner : Root) (tail : List Root)
     (value : List (BitVec 8)) (m : ByteMap),

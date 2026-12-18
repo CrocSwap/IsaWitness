@@ -8,11 +8,6 @@ namespace IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine
 open IsaWitness.Std IsaWitness.Release.L6.L3A
 set_option autoImplicit false
 
-def restoreTcr (s : State) : State :=
-  { s with regs := { s.regs with
-      bank_BitVec_64 := s.regs.bank_BitVec_64.set .TCR_EL2
-        (W11.st.regs.bank_BitVec_64 .TCR_EL2) } }
-
-def tagged : State := restoreTcr stA
+abbrev tagged : State := stateFor true
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine

@@ -23,7 +23,7 @@ def loads : List (BitVec 64 × Nat) :=
   [(e.tls + 32#64, 16), (e.slot, 8), (e.pg + 8#64, 8), (e.base, 8),
     (e.pg + 16#64, 4), (e.sp - 16#64, 8), (e.sp - 32#64, 16)]
 
-def foot (x : BitVec 64) : Prop := ∃ r ∈ e.stores, InFoot r.1 r.2 x
+def foot (x : BitVec 64) : Prop := ∃ r ∈ e.stores, InFootX r.1 r.2 x
 
 def stepV (k : Nat) (W : BitVec 64 → Option (BitVec 8)) : BitVec 64 → Option (BitVec 8) :=
   match k with

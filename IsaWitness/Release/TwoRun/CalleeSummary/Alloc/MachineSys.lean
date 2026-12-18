@@ -22,15 +22,17 @@ private theorem ifN {c : Prop} [Decidable c] {α : Sort _} {x y : α} (h : ¬c) 
 
 /-! ## Memory -/
 
+variable {tg : Bool}
+
 theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x9000 ∨ (0x20000 ≤ x ∧ x < 0x26000) := by
   simp only [ram, tabEnd, leafEnd, List.mem_append, mem_span]
   omega
 
-theorem mem : memOf stA = b := by
+theorem mem : memOf (stateFor tg) = b := by
   funext x
-  change stA.mem.getD x 0 = _
+  change (stateFor tg).mem.getD x 0 = _
   simp only [Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
-  rw [stA, EntryW11.initial_mem, get?_mkMem]
+  rw [stateFor, EntryW11.initial_mem, get?_mkMem]
   split
   · rfl
   · rename_i h
@@ -39,9 +41,10 @@ theorem mem : memOf stA = b := by
     rw [ifN (by omega), ifN (by omega)]
     rfl
 
-theorem backed (x : Nat) (h : x < 0x9000 ∨ (0x20000 ≤ x ∧ x < 0x26000)) : BackedRam stA x := by
+theorem backed (x : Nat) (h : x < 0x9000 ∨ (0x20000 ≤ x ∧ x < 0x26000)) :
+    BackedRam (stateFor tg) x := by
   refine ⟨?_, ?_⟩
-  · rw [stA, EntryW11.initial_mem, get?_mkMem, ifP ((in_ram x).mpr h)]; rfl
+  · rw [stateFor, EntryW11.initial_mem, get?_mkMem, ifP ((in_ram x).mpr h)]; rfl
   · unfold isMMIO
     have hx : x >>> 16 = 0 ∨ x >>> 16 = 1 ∨ x >>> 16 = 2 := by
       rw [Nat.shiftRight_eq_div_pow]; omega
@@ -121,50 +124,52 @@ private theorem layout_of_ok {c : Cfg} (h : treeOk c = true) : TreeLayoutData c 
 
 set_option maxRecDepth 20000 in
 private theorem both :
-    (cfgAt stA 0#64).any treeOk = true ∧
-    (cfgAt stA 0xFFFF000000000000#64).any treeOk = true := by
-  decide +kernel
+    (cfgAt (stateFor tg) 0#64).any treeOk = true ∧
+    (cfgAt (stateFor tg) 0xFFFF000000000000#64).any treeOk = true := by
+  cases tg <;> decide +kernel
 
-private theorem half (va : BitVec 64) : (cfgAt stA va).any treeOk = true := by
-  rcases IsaWitness.ModelIface.Arch.L3A.Chain.halves stA va with h | h <;> rw [h]
-  · exact both.1
-  · exact both.2
+private theorem half (va : BitVec 64) : (cfgAt (stateFor tg) va).any treeOk = true := by
+  rcases IsaWitness.ModelIface.Arch.L3A.Chain.halves (stateFor tg) va with h | h <;> rw [h]
+  · exact (both (tg := tg)).1
+  · exact (both (tg := tg)).2
 
 /-- **The table pages and the leaf pages are pairwise disjoint** (reviewer-2 C2). -/
 theorem pagesDisjoint : List.Pairwise (fun a b : Nat => a + 4096 ≤ b ∨ b + 4096 ≤ a)
     (tabs.map Prod.snd ++ leaves) := by decide
 
 /-- **The tables are a tree at every VA.** -/
-theorem layout (va : BitVec 64) (c : Cfg) (hc : cfgAt stA va = some c) :
-    TreeLayout c (memOf stA) tabs leaves := by
-  have ok := half va
+theorem layout (va : BitVec 64) (c : Cfg) (hc : cfgAt (stateFor tg) va = some c) :
+    TreeLayout c (memOf (stateFor tg)) tabs leaves := by
+  have ok := half (tg := tg) va
   rw [hc] at ok
   rw [mem]
   exact layout_of_ok ok
 
-theorem total (va : BitVec 64) : (cfgAt stA va).isSome := by
-  have h := half va
-  cases e : cfgAt stA va <;> simp [e] at h ⊢
+theorem total (va : BitVec 64) : (cfgAt (stateFor tg) va).isSome := by
+  have h := half (tg := tg) va
+  cases e : cfgAt (stateFor tg) va <;> simp [e] at h ⊢
 
 set_option maxRecDepth 20000 in
-theorem dataBacked : DataMemoryBacked stA := by
-  refine dataMemoryBacked_of_tree stA tabs leaves total (fun va c h => .inr (layout va c h))
+theorem dataBacked : DataMemoryBacked (stateFor tg) := by
+  refine dataMemoryBacked_of_tree (stateFor tg) tabs leaves total
+    (fun va c h => .inr (layout va c h))
     (fun p hp => (tabs_lt p hp).2.1) (fun q hq => (leaves_ok q hq).1) ?_ ?_ ?_ ?_ ?_
   · intro p hp i hi; apply backed; have := tabs_lt p hp; omega
   · intro q hq i hi; apply backed; have := leaves_ok q hq; omega
   · intro q hq; have := leaves_ok q hq; omega
   · intro p hp q hq; have := tabs_lt p hp; have := leaves_ok q hq; omega
-  · intro k; rfl
+  · intro k; cases tg <;> rfl
 
-theorem readDescDisjoint : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint stA :=
-  readDescDisjoint_of_tree stA tabs leaves layout (fun p hp => (tabs_lt p hp).2.1)
+theorem readDescDisjoint : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (stateFor tg) :=
+  readDescDisjoint_of_tree (stateFor tg) tabs leaves layout (fun p hp => (tabs_lt p hp).2.1)
     (fun q hq => (leaves_ok q hq).1)
     (fun p hp q hq => by have := tabs_lt p hp; have := leaves_ok q hq; omega)
 
 /-- Every walk read of every VA lies on a listed table page, which is backed RAM. -/
-theorem readsBacked (va : BitVec 64) (c : Cfg) (hc : cfgAt stA va = some c) (acc : Access) :
-    ∀ a ∈ (translate c (memOf stA) acc va).reads, ∀ i < 8,
-      (stA.mem.get? (a + i)).isSome ∧ isMMIO (a + i) = false := by
+theorem readsBacked (va : BitVec 64) (c : Cfg) (hc : cfgAt (stateFor tg) va = some c)
+    (acc : Access) :
+    ∀ a ∈ (translate c (memOf (stateFor tg)) acc va).reads, ∀ i < 8,
+      ((stateFor tg).mem.get? (a + i)).isSome ∧ isMMIO (a + i) = false := by
   intro a ha i hi
   obtain ⟨p, hp, h1, h2, h8⟩ := tree_reads (layout va c hc) _ _ a ha
   have := tabs_lt p hp

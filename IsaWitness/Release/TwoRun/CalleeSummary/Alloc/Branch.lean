@@ -92,7 +92,9 @@ theorem hM16 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hu := cbz_userV1_K I hI hCL hS4 hP hClean hDraws H hcyc hel (words 16) hf
     (by decide +kernel) x16 enc_16 (hs _) hend
   refine ⟨?_, Inv.next hok hInv B raw hcyc (hg.trans hInv.gpr)
-    (hu.1.1.trans hInv.sp) hu.2.2.2.2.1 hu.2.2.2.2.2 (fun q hq => ?_)⟩
+    (hu.1.1.trans hInv.sp) hu.2.2.2.2.1 hu.2.2.2.2.2 (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm cfg q, Step.el0ReadByte_seeReset])⟩
   · rw [hp, ite_eq_right]
     · rfl
     change ¬ (s.regs.gpr[0] == 0#64) = true

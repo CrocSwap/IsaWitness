@@ -93,9 +93,9 @@ def viewAt : Nat → BitVec 64 → Option (BitVec 8)
   | 0 => e.V
   | k + 1 => e.stepV k (viewAt k)
 
-/-- `wr`'s range is the footprint `InFoot va n`. -/
+/-- `wr`'s range is the footprint `InFootX va n`. -/
 theorem lt_iff_inFoot {va x : BitVec 64} {n : Nat} (hn : n ≤ 2 ^ 64) :
-    (x - va).toNat < n ↔ InFoot va n x := by
+    (x - va).toNat < n ↔ InFootX va n x := by
   constructor
   · intro h
     refine ⟨(x - va).toNat, h, ?_⟩

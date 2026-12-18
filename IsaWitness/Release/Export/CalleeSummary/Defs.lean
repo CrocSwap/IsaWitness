@@ -79,9 +79,10 @@ register outside `gpr`/`SP_EL0`/`_PC`/flags; every cycle writes model-internal r
 def SysFrame (s t : State) : Prop := Agree sysLocs (seeReset s).regs (seeReset t).regs
 
 /-- The memory frame, in the kit's EL0 view (`KitMem.OwnWritesView`): every low EL0-readable byte
-outside the footprint reads the same at `t` as at `s`. -/
+that is no tagged twin of a footprint byte (`KitMem.TagClosed`, D2473: under `TBI0 = 1` a twin
+reads the written PA) reads the same at `t` as at `s`. -/
 def MemFrame (C : Summary) (s t : State) : Prop :=
-  KitMem.OwnWritesView s t (C.Footprint s)
+  KitMem.OwnWritesView s t (KitMem.TagClosed (C.Footprint s))
 
 /-- What a call entered at `s` promises at its return state `t`. -/
 def Returns (C : Summary) (s t : State) : Prop :=

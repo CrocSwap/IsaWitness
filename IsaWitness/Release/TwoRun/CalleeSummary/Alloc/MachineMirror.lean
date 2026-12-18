@@ -8,8 +8,9 @@ open IsaWitness.Std.Translate IsaWitness.Release.TwoRun.CalleeSummary.Rep
 open IsaWitness.Release.Export.CalleeSummary.Push (bytesOf')
 open Example
 set_option autoImplicit false
+variable {tg : Bool}
 
-theorem mirrors : Mirrors stA Example.mem (bytesOf' geom) := by
+theorem mirrors : Mirrors (stateFor tg) Example.mem (bytesOf' geom) := by
   intro x hx
   rcases hx with ⟨c,hc,hr⟩ | ⟨p,hp,hr | ⟨b,hb,hr⟩⟩ | ⟨r,hm,hr⟩
   · simp only [geom,List.mem_cons,List.not_mem_nil,or_false] at hc

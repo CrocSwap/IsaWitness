@@ -14,6 +14,13 @@ live ByteArray holding `value ++ [byte]`, in a heap related at the return state)
 
 Slow paths are NAMED OPEN obligations (`OpenNoRoom`, `OpenShared`): the same post from the entry
 facts with the fast-path guard replaced by its failure. They are never hypotheses.
+
+**Tag scope (D2473).** Every heap byte VA in the pre and post is `KitMem.Untagged` (`LowVAs`:
+below `2 ^ 55`, zero TBI tag), and so are the frame record and the return word (`Ok`, `RetOk`).
+Tagged caller pointers are outside this spec. The memory frame (`Defs.MemFrame`) is modulo the
+TBI tag: a tagged twin of a written byte may change. The store premise `WriteNoAlias` reads its
+footprint modulo the tag, so a tagged twin no longer refutes it under `TBI0 = 1` (its exact
+form, `WriteNoAliasX`, is refuted: the D2157 contrast).
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
@@ -90,7 +97,9 @@ def Shared : Guard := fun heap target rest owner tail value M sp =>
 /-- The pushed byte: the low byte of `W1`. -/
 def byte (s : State) : BitVec 8 := (s.regs.gpr[1]).truncate 8
 
-/-- A state's push entry under guard `G`: some heap, mirrored on its bytes, meets `G`. -/
+/-- A state's push entry under guard `G`: some heap, mirrored on its bytes, meets `G`.
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def PreAt (G : Guard) (s : State) : Prop :=
   ∃ (heap : BHeap) (target : BCell) (rest : List BCell) (owner : Root) (tail : List Root)
     (value : List (BitVec 8)) (m : ByteMap),
@@ -99,7 +108,9 @@ def PreAt (G : Guard) (s : State) : Prop :=
 
 /-- **The push post** (every path): for every entry reading of `s`, some heap related at `t`
 (mirrored on its bytes) holds the result `X0` as an exclusive live ByteArray with
-`value ++ [byte s]`, and keeps every other cell (`rest`) and every caller root (`tail`). -/
+`value ++ [byte s]`, and keeps every other cell (`rest`) and every caller root (`tail`).
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def Pushed (s t : State) : Prop :=
   ∀ (heap : BHeap) (target : BCell) (rest : List BCell) (owner : Root) (tail : List Root)
     (value : List (BitVec 8)) (m : ByteMap),

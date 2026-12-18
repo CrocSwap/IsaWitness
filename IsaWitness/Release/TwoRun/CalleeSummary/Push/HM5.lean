@@ -94,6 +94,8 @@ theorem hM18 (e : Ent) (hok : e.Ok) (s0 s t : State)
   obtain ⟨-, -, -, hcfg⟩ := Inv.hops B hav' hcyc
   refine ⟨?_, Inv.next hok hInv B hav' hcyc (by rw [hgt, hInv.gpr]; rfl)
     (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
     (fun h => absurd h (by decide)) (fun h => absurd h (by decide))⟩
   · rw [hpc, hInv.gpr]
     exact e.g19_hi 30 (by omega) (by omega)

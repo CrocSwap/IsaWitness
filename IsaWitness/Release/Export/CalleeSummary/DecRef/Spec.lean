@@ -20,6 +20,13 @@ Slow paths are NAMED OPEN obligations: `OpenRetire` (the last block of a page: `
 and `OpenRemote` (a page owned by another thread: `mi_free_generic_mt` / `mi_free_block_mt`).
 Shared (multi-threaded, atomic) counts, managed children and big naturals are outside the ported
 single-threaded scalar heap model, so no entry reading of this spec reaches them.
+
+**Tag scope (D2473).** Every heap byte VA in the pre and post is `KitMem.Untagged` (`LowVAs`:
+below `2 ^ 55`, zero TBI tag), and so are the frame record and the return word (`Ok`, `RetOk`).
+Tagged caller pointers are outside this spec. The memory frame (`Defs.MemFrame`) is modulo the
+TBI tag: a tagged twin of a written byte may change. The store premise `WriteNoAlias` reads its
+footprint modulo the tag, so a tagged twin no longer refutes it under `TBI0 = 1` (its exact
+form, `WriteNoAliasX`, is refuted: the D2157 contrast).
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
@@ -124,7 +131,9 @@ def freed {α : Type} (heap : Rep.Heap α) (pg : Page) (restPages : List Page) (
     pages := { pg with localFree := target.base :: pg.localFree } :: restPages }
 
 /-- A state's cold-release entry for value type `α` under guard `G`, with page-map slot
-`mapSlot`. -/
+`mapSlot`.
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def PreAt (α : Type) (mapSlot : BitVec 64) (G : Guard α) (s : State) : Prop :=
   ∃ (heap : Rep.Heap α) (pg : Page) (restPages : List Page) (target : Cell α)
     (restCells : List (Cell α)) (value : α) (owner : Root) (tail : List Root) (m : ByteMap),

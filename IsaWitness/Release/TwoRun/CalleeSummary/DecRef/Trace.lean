@@ -59,7 +59,7 @@ def loads : List (BitVec 64 × Nat) :=
     (e.sp - 16#64, 16), (e.sp - 32#64, 16), (e.sp - 48#64, 16), (e.sp - 64#64, 16)]
 
 /-- `x` is in a store target. -/
-def foot (x : BitVec 64) : Prop := ∃ r ∈ e.stores, InFoot r.1 r.2 x
+def foot (x : BitVec 64) : Prop := ∃ r ∈ e.stores, InFootX r.1 r.2 x
 
 /-- The view at step `k` holds `val` little-endian at `a`. -/
 def Reads {n : Nat} (k : Nat) (a : BitVec 64) (val : BitVec n) : Prop :=
@@ -130,13 +130,29 @@ theorem Conds.off {k : Nat} {s : State} (h7 : k ≠ 7) (h13 : k ≠ 13) (h30 : k
   ⟨fun h => absurd h h7, fun h => absurd h h13, fun h => absurd h h30, fun h => absurd h h36,
     fun h => absurd h h37⟩
 
+/-- Every store range lies below `2 ^ 56` (D2473: modulo-tag footprints are exact there). -/
+theorem Ent.stores_bound (e : Ent) (h : e.Ok) : ∀ r ∈ e.stores, r.1.toNat + r.2 ≤ 2 ^ 56 := by
+  have := h.spLo
+  have := h.aLo
+  have := h.pgLo
+  intro r hr
+  simp only [Ent.stores, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only <;> bv_omega
+
+/-- On an untagged address, a store's modulo-tag footprint is its exact one. -/
+theorem Ent.inFootX_of_inFoot (e : Ent) (h : e.Ok) {r : BitVec 64 × Nat} (hr : r ∈ e.stores)
+    {q : BitVec 64} (hq : KitMem.Untagged q) (hf : KitMem.InFoot r.1 r.2 q) :
+    KitMem.InFootX r.1 r.2 q :=
+  (KitMem.inFoot_iff_inFootX (Nat.lt_trans hq (by decide)) (e.stores_bound h r hr)).1 hf
+
 /-- **The Local trace invariant** at step `k` from the call entry `s0` (as `Alloc.Inv`, over two
 code images, with the branch flags). -/
 structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   gpr : s.regs.gpr = e.gAt k
   sp : s.regs.SP_EL0 = e.spAt k
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
-  view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
+  /-- The trajectory view, on untagged addresses (D2473). -/
+  view : ∀ q : BitVec 64, KitMem.Untagged q → el0ReadByte? (seeReset s) q = e.viewAt k q
   codeDec : Step.CodeImg (seeReset s) (e.b + entry) decLen imgDec
   codeMf : Step.CodeImg (seeReset s) (e.b + mfEntry) mfLen imgMf
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
@@ -149,6 +165,10 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   fgt : Step.FgtTpidrOff (seeReset s).regs
   tls : ArmFull.Register.TPIDR_EL0.get (seeReset s).regs = e.tls
   conds : Conds k s
+  /-- The memory frame since the entry (D2473): every low byte that is no tagged twin of a
+  store byte reads as at the entry. -/
+  fr : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+    el0ReadByte? (seeReset s) q = el0ReadByte? (seeReset s0) q
 
 theorem mfEntry_eq : mfEntry = entry + BitVec.ofNat 64 (4 * kMf) := by decide
 

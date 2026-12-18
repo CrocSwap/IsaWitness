@@ -78,6 +78,14 @@ def Ent.RetOk (e : Ent) : Prop :=
     ∀ j < 4, ¬ e.foot (e.g0[30] + BitVec.ofNat 64 j)
 
 omit I hI hCL hS4 hP hClean hDraws in
+theorem Ent.RetOk.untagged {e : Ent} (h : e.RetOk) (j : Nat) (hj : j < 4) :
+    KitMem.Untagged (e.g0[30] + BitVec.ofNat 64 j) := by
+  obtain ⟨-, h2, -⟩ := h
+  show _ < _
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]
+  omega
+
+omit I hI hCL hS4 hP hClean hDraws in
 theorem Ent.RetOk.low {e : Ent} (h : e.RetOk) (j : Nat) (hj : j < 4) :
     (e.g0[30] + BitVec.ofNat 64 j).getLsbD 55 = false := by
   apply Push.bit55_of_lt
@@ -126,7 +134,7 @@ theorem lastR (e : Ent) (hok : e.Ok) (hro : e.RetOk) (s0 : State) (h00 : Inv e s
     hT.1.2.trans ((Step.Keeps.of_hop h1).trans (Step.Keeps.of_hop h2))
   have hci : Step.CodeImg (seeReset t) e.g0[30] 4 (Step.img4 e0 e1 e2 e3) :=
     Step.CodeImg.keepK hK (fun i hi => by
-      rw [hInv.view _ (hro.low i hi), h00.view _ (hro.low i hi),
+      rw [hInv.view _ (hro.untagged i hi), h00.view _ (hro.untagged i hi),
         e.viewAt_out 27 (hro.2.2 i hi)]
       rfl) (Step.codeImg4 hca hfb)
   have hcfg : ∀ x, cfgAt (seeReset t) x = cfgAt (seeReset s) x := fun x => (h2.2 x).trans (h1.2 x)

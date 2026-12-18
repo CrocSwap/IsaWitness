@@ -78,21 +78,27 @@ theorem Inv.next {e : Ent} {s0 s t : State} {k : Nat} (hok : e.Ok) (hI : Inv e s
     (hg : t.regs.gpr = e.gAt (k + 1)) (hsp : t.regs.SP_EL0 = e.spAt (k + 1))
     (hvl : ∀ i : Fin 32, (t.regs._Z[i]).extractLsb' 0 128 = (s.regs._Z[i]).extractLsb' 0 128)
     (hx : SvebM1b.ExtraKept s.regs t.regs)
-    (hv : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? t q = e.viewAt (k + 1) q)
+    (hv : ∀ q : BitVec 64, KitMem.Untagged q → el0ReadByte? t q = e.viewAt (k + 1) q)
+    (hkeep : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+      el0ReadByte? t q = el0ReadByte? s q)
     (hls : k + 1 = 7 →
       IsaWitness.Forms.Impl.Forms.Conditional.holds 9#4 t.regs.PSTATE = true)
     (heq : k + 1 = 10 →
       IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 t.regs.PSTATE = true) :
     Inv e s0 (k + 1) t := by
   obtain ⟨sX, h1, h2, -⟩ := Inv.hops B hav hcyc
-  have hv' : ∀ q : BitVec 64, q.getLsbD 55 = false →
+  have hv' : ∀ q : BitVec 64, KitMem.Untagged q →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q := fun q hq => by
     rw [Step.el0ReadByte_seeReset]; exact hv q hq
+  have hfr : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+      el0ReadByte? (seeReset t) q = el0ReadByte? (seeReset s0) q := fun q hq hn => by
+    rw [Step.el0ReadByte_seeReset, hkeep q hq hn, ← Step.el0ReadByte_seeReset]
+    exact hI.fr q hq hn
   obtain ⟨hc, hr, hn, hw, hl, hf⟩ := Inv.memNext hok hI h1 h2 hv'
   have hA := next_agree B hav hcyc
   exact ⟨hg, hsp, fun i => (hvl i).trans (hI.vlow i), SvebM1b.extraKept_trans hI.extra hx,
     agree_comp hI.sys (agree_sys hA hx.2.2.2.1 hx.2.2.2.2), hv', hc, hr, hn, hw, hl, hf, hls,
-    heq⟩
+    heq, hfr⟩
 
 end Next
 end IsaWitness.Release.TwoRun.CalleeSummary.Push

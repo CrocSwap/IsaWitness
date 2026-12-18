@@ -104,7 +104,9 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
       hf (by decide +kernel) 8#5 (by decide) (hs.1 _) hs.2 hend
   obtain ⟨sp, tls, ro⟩ := mrsKeep I hI hS4 H (words 3) (by decide +kernel) 8#5 (by decide)
     (hs.1 _) hs.2 hc hf hend
-  refine ⟨hp, Inv.next hok hInv B raw hc ?_ (sp.trans hInv.sp) tls ro (fun q hq => ?_)⟩
+  refine ⟨hp, Inv.next hok hInv B raw hc ?_ (sp.trans hInv.sp) tls ro (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm cfg q, Step.el0ReadByte_seeReset])⟩
   · rw [hg, hInv.tls]
     change s.regs.gpr.setIfInBounds 8 e.tls = _
     rw [hInv.gpr]; rfl

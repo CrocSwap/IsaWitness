@@ -9,14 +9,15 @@ set_option autoImplicit false
 
 
 
-/-- **The memory frame.** -/
+/-- **The memory frame**, modulo the TBI tag (D2473: from `Inv.fr`). -/
 theorem memFrame [IsaWitness.ModelIface.Step.StepFacts] {e : Ent} {s t : State}
-    (h0 : Inv e s 0 s) (h27 : Inv e s 27 t) :
-    KitMem.OwnWritesView s t e.foot := by
+    (_h0 : Inv e s 0 s) (h27 : Inv e s 27 t) :
+    KitMem.OwnWritesView s t (KitMem.TagClosed e.foot) := by
   intro x hx hf
-  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s,
-    h27.view x hx, h0.view x hx, e.viewAt_out 27 hf]
-  rfl
+  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s]
+  refine h27.fr x hx (fun r hr hin => hf ?_)
+  obtain ⟨j, hj, htag⟩ := hin
+  exact ⟨r.1 + BitVec.ofNat 64 j, ⟨r, hr, j, hj, rfl⟩, htag⟩
 
 /-- **The system frame.** -/
 theorem sysFrame {e : Ent} {s t : State} (h27 : Inv e s 27 t) : SysFrame s t := h27.sys

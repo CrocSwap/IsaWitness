@@ -81,6 +81,8 @@ theorem hM_reg (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s
   obtain ⟨-, -, -, hcfg⟩ := Inv.hops B raw hcyc
   refine Inv.next hok hInv B raw hcyc (hgt.trans hg) (by rw [hspt, hInv.sp, hsp]) tls ro
     (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 theorem hM2 (e : Ent) (hok : e.Ok) (s0 s t : State)

@@ -20,8 +20,9 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 attribute [local instance] missingSysValid step_StepFacts
 
+variable {tg : Bool}
 variable (pc sp tls : BitVec 64) (g : Vector (BitVec 64) 31) (m : Std.ExtHashMap Nat (BitVec 8))
-local notation "st" => initial pc sp tls g m
+local notation "st" => initialAt tg pc sp tls g m
 
 theorem initial_mem : (st).mem = m := rfl
 
@@ -46,20 +47,20 @@ private theorem atomEq (a : Atom) (ha : a ∈ kernelMaintainedCfgAtoms) :
       intro ht
       subst k
       simp [kernelMaintainedCfgAtoms] at ha
-    simp only [initial,Atom.holds,RegMap.set,hk,ht,ite_false]
+    simp only [initialAt,Atom.holds,RegMap.set,hk,ht,ite_false]
   | _ => rfl
 
 theorem software : KernelMaintainedCfg (st).regs :=
-  ⟨fun a ha => (atomEq pc sp tls g m a ha).trans (W11.software.atoms a ha),
+  ⟨fun a ha => (atomEq (tg := tg) pc sp tls g m a ha).trans (W11.software.atoms a ha),
     W11.software.edscrNonDebug,W11.software.mair,by
       change EL0E0pd1Of W11.st.regs.FeatureImpl (W11.st.regs.bank_BitVec_64 .SCR_EL3)
         (W11.st.regs.bank_BitVec_64 .HCR_EL2) (W11.st.regs.bank_BitVec_64 .TCR_EL1)
-        untagged (W11.st.regs.bank_BitVec_32 .SCR)
+        (tcr tg) (W11.st.regs.bank_BitVec_32 .SCR)
       unfold EL0E0pd1Of
-      decide +kernel⟩
+      cases tg <;> decide +kernel⟩
 
 theorem off : Debug.Off st := by
-  have h := chip pc sp tls g m
+  have h := chip (tg := tg) pc sp tls g m
   exact debugOff_transport W11.off
     ⟨rfl,rfl,h.noAArch32Above,h.securityEncoding,h.aa64el0,h.census.pmuCounters⟩
     h.nonSecure (software pc sp tls g m) rfl rfl rfl rfl rfl
@@ -71,7 +72,7 @@ theorem os (db : DataMemoryBacked st) : OsMaintainedPremises st := by
   obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (db.cfg 0)
   obtain ⟨_,fc⟩ := arch_ArchFacts_Translate.cfgAt_facts hc
   rw [step_S3MemHelpers.alignmentEnforced_of_regime (t := st)
-    rfl (chip pc sp tls g m).noAArch32Above fc.v1 fc.regime]
+    rfl (chip (tg := tg) pc sp tls g m).noAArch32Above fc.v1 fc.regime]
   split
   · exact (show some (_get_SCTLR_EL2_Type_A (Register.SCTLR_EL2.get W11.st.regs) == 1#1) =
       some false by decide +kernel)

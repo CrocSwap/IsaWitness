@@ -94,7 +94,7 @@ theorem returns_of_fin (e : Ent) (hok : e.Ok) {s t : State} (h0 : Inv e s 0 s)
   refine ⟨⟨?_, pushedX_at e hok h0 h19, abiFrame h0 h19 hel, sysFrame h19, ?_, hbt, hqT⟩, hres⟩
   · rw [hpcT, hg0]
   · intro x hx hF
-    exact memFrame h0 h19 x hx (fun hf => hF ⟨e, rfl, hok, h0, hf⟩)
+    exact memFrame h0 h19 x hx (fun ⟨y, hy, ht⟩ => hF ⟨y, ⟨e, rfl, hok, h0, hy⟩, ht⟩)
 
 /-- **C1's run clauses** (`Holds`' first three). -/
 theorem holds_run (b : BitVec 64)

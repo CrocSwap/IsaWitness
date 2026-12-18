@@ -10,6 +10,7 @@ open IsaWitness.Std.Cycle IsaWitness.Std.Release IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView
 open IsaWitness.Release.Export.Waypoint IsaWitness.Release.Export.ReadReadyView
 set_option autoImplicit false
+variable {tg : Bool}
 set_option maxRecDepth 20000
 
 private def readCheck (x : BitVec 64) (v : BitVec 8) (c : Cfg) : Bool :=
@@ -18,7 +19,8 @@ private def readCheck (x : BitVec 64) (v : BitVec 8) (c : Cfg) : Bool :=
   | _ => false
 
 private theorem read_of {x : BitVec 64} {v : BitVec 8} {c : Cfg}
-    (hc : cfgAt stA x = some c) (h : readCheck x v c) : el0ReadByte? stA x = some v := by
+    (hc : cfgAt (stateFor tg) x = some c) (h : readCheck x v c) :
+    el0ReadByte? (stateFor tg) x = some v := by
   unfold readCheck at h
   split at h
   · rename_i p hr
@@ -27,7 +29,7 @@ private theorem read_of {x : BitVec 64} {v : BitVec 8} {c : Cfg}
     unfold el0ReadByte?
     rw [hc,mem]
     simp only [Bind.bind, Option.bind, hr, need, hm, Bool.not_false, ite_true, applyUpdate]
-    rw [stA, EntryW11.initial_mem, get?_mkMem, ite_eq_left ((in_ram p).mpr (.inr hp))]
+    rw [stateFor, EntryW11.initial_mem, get?_mkMem, ite_eq_left ((in_ram p).mpr (.inr hp))]
   · cases h
 
 private def codeCheck (c : Cfg) (i : Nat) : Bool :=
@@ -36,20 +38,21 @@ private def codeCheck (c : Cfg) (i : Nat) : Bool :=
     (okResult (translate c b ⟨true,false,false,true⟩ x)).isSome
 
 set_option maxHeartbeats 1800000 in
-private theorem code_ok : (cfgAt stA 0).any (fun c => (List.range codeLen).all (codeCheck c)) := by
-  decide +kernel
+private theorem code_ok :
+    (cfgAt (stateFor tg) 0).any (fun c => (List.range codeLen).all (codeCheck c)) := by
+  cases tg <;> decide +kernel
 
-theorem code : Step.CodeImg (seeReset stA) (base + entry) codeLen img := by
+theorem code : Step.CodeImg (seeReset (stateFor tg)) (base + entry) codeLen img := by
   rw [reset]
   intro i hi
-  have h := code_ok
-  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total 0)
+  have h := code_ok (tg := tg)
+  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total (tg := tg) 0)
   rw [hc] at h
   have ok := List.all_eq_true.mp (show (List.range codeLen).all (codeCheck c) = true from h)
     i (List.mem_range.mpr hi)
   simp only [codeCheck,Bool.and_eq_true,Bool.not_eq_true'] at ok
   obtain ⟨⟨lo,r⟩,f⟩ := ok
-  have hx := (cfgAt_sameVARange stA _ 0#64 (lo.trans (by decide))).trans hc
+  have hx := (cfgAt_sameVARange (stateFor tg) _ 0#64 (lo.trans (by decide))).trans hc
   refine ⟨read_of hx r, ?_, fun c' hc' => readsBacked _ c' hc' _⟩
   unfold el0FetchPA?
   rw [hx,mem]
@@ -66,12 +69,12 @@ private def dataCheck (c : Cfg) (x : BitVec 64) : Bool :=
   | none => false
 
 private theorem data_of {x : BitVec 64} {c : Cfg}
-    (hc : cfgAt stA 0 = some c) (h : dataCheck c x) :
-    x.getLsbD 55 = false ∧ el0ReadByte? stA x = some (Example.mem x) ∧
-    (el0Write? stA x).isSome ∧ NormalLeaf stA x := by
+    (hc : cfgAt (stateFor tg) 0 = some c) (h : dataCheck c x) :
+    x.getLsbD 55 = false ∧ el0ReadByte? (stateFor tg) x = some (Example.mem x) ∧
+    (el0Write? (stateFor tg) x).isSome ∧ NormalLeaf (stateFor tg) x := by
   simp only [dataCheck,Bool.and_eq_true,Bool.not_eq_true'] at h
   obtain ⟨⟨⟨lo,r⟩,w⟩,n⟩ := h
-  have hx := (cfgAt_sameVARange stA _ 0#64 (lo.trans (by decide))).trans hc
+  have hx := (cfgAt_sameVARange (stateFor tg) _ 0#64 (lo.trans (by decide))).trans hc
   refine ⟨lo,read_of hx r,?_,?_⟩
   · unfold el0Write?
     rw [hx,mem]
@@ -87,16 +90,16 @@ private def checkRanges (rs : List (BitVec 64 × Nat)) (c : Cfg) : Bool :=
   rs.all fun r => (List.range r.2).all fun i => dataCheck c (r.1 + BitVec.ofNat 64 i)
 
 set_option maxHeartbeats 1800000 in
-private theorem ranges_ok : (cfgAt stA 0).any
-    (checkRanges (Example.e.loads ++ Example.e.stores)) := by decide +kernel
+private theorem ranges_ok : (cfgAt (stateFor tg) 0).any
+    (checkRanges (Example.e.loads ++ Example.e.stores)) := by cases tg <;> decide +kernel
 
 theorem data (r : BitVec 64 × Nat) (hr : r ∈ Example.e.loads ++ Example.e.stores)
     (i : Nat) (hi : i < r.2) :
     let x := r.1 + BitVec.ofNat 64 i
-    x.getLsbD 55 = false ∧ el0ReadByte? stA x = some (Example.mem x) ∧
-      (el0Write? stA x).isSome ∧ NormalLeaf stA x := by
-  have h := ranges_ok
-  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total 0)
+    x.getLsbD 55 = false ∧ el0ReadByte? (stateFor tg) x = some (Example.mem x) ∧
+      (el0Write? (stateFor tg) x).isSome ∧ NormalLeaf (stateFor tg) x := by
+  have h := ranges_ok (tg := tg)
+  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total (tg := tg) 0)
   rw [hc] at h
   change checkRanges _ c = true at h
   exact data_of hc (List.all_eq_true.mp (List.all_eq_true.mp h r hr) i (List.mem_range.mpr hi))
@@ -106,17 +109,17 @@ private def regions : List (BitVec 64 × Nat) :=
     (Example.TLS + 32#64,16),(Example.SLOT,8)]
 
 set_option maxHeartbeats 2500000 in
-private theorem mirrorCheck : (cfgAt stA 0).any (fun c =>
+private theorem mirrorCheck : (cfgAt (stateFor tg) 0).any (fun c =>
     regions.all fun r => (List.range r.2).all fun i =>
       let x := r.1 + BitVec.ofNat 64 i
-      !x.getLsbD 55 && readCheck x (Example.mem x) c) := by decide +kernel
+      !x.getLsbD 55 && readCheck x (Example.mem x) c) := by cases tg <;> decide +kernel
 
 theorem heapBytes (a : BitVec 64) (n : Nat) (hr : (a,n) ∈
     [(Example.B1,64),(Example.B2,64),(Example.PG,32),(Example.SAVED,64),
     (Example.TLS + 32#64,16),(Example.SLOT,8)]) (x : BitVec 64)
-    (hx : Rep.InRegion a n x) : el0ReadByte? stA x = some (Example.mem x) := by
-  have h := mirrorCheck
-  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total 0)
+    (hx : Rep.InRegion a n x) : el0ReadByte? (stateFor tg) x = some (Example.mem x) := by
+  have h := mirrorCheck (tg := tg)
+  obtain ⟨c,hc⟩ := Option.isSome_iff_exists.mp (total (tg := tg) 0)
   rw [hc] at h
   simp only [Option.any,List.all_eq_true,List.mem_range,Bool.and_eq_true,Bool.not_eq_true'] at h
   unfold Rep.InRegion at hx
@@ -127,6 +130,6 @@ theorem heapBytes (a : BitVec 64) (n : Nat) (hr : (a,n) ∈
     omega
   dsimp only at ok
   rw [eq] at ok
-  exact read_of ((cfgAt_sameVARange stA x 0#64 (ok.1.trans (by decide))).trans hc) ok.2
+  exact read_of ((cfgAt_sameVARange (stateFor tg) x 0#64 (ok.1.trans (by decide))).trans hc) ok.2
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Machine

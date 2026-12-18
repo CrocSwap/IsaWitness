@@ -96,6 +96,20 @@ theorem pc0_al (h : e.Ok) {j : Nat} (hj : j ≤ codeLen) (h4 : j % 4 = 0) :
   have := h.hb; unfold KitPie.Aligned at this
   omega
 
+/-- Every store range lies below `2 ^ 56` (D2473: modulo-tag footprints are exact there). -/
+theorem stores_bound (h : e.Ok) : ∀ r ∈ e.stores, r.1.toNat + r.2 ≤ 2 ^ 56 := by
+  have := h.spLo
+  have := h.aLo
+  have := h.room
+  intro r hr
+  simp only [stores, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl <;> simp only <;> bv_omega
+
+/-- On an untagged address, a store's modulo-tag footprint is its exact one. -/
+theorem inFootX_of_inFoot (h : e.Ok) {r : BitVec 64 × Nat} (hr : r ∈ e.stores) {q : BitVec 64}
+    (hq : KitMem.Untagged q) (hf : KitMem.InFoot r.1 r.2 q) : KitMem.InFootX r.1 r.2 q :=
+  (KitMem.inFoot_iff_inFootX (Nat.lt_trans hq (by decide)) (e.stores_bound h r hr)).1 hf
+
 /-- The PC of a fast-path step at the load base. -/
 theorem pcAt_lt {k : Nat} (hk : k < fastLen) :
     e.pcAt k = e.pc0 + BitVec.ofNat 64 (4 * idx k) := by
@@ -121,7 +135,9 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   vlow : ∀ i : Fin 32, (s.regs._Z[i]).extractLsb' 0 128 = (s0.regs._Z[i]).extractLsb' 0 128
   extra : SvebM1b.ExtraKept s0.regs s.regs
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
-  view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
+  /-- The trajectory view, on untagged addresses (D2473: at a tagged twin of a written byte
+  the store frame says nothing). -/
+  view : ∀ q : BitVec 64, KitMem.Untagged q → el0ReadByte? (seeReset s) q = e.viewAt k q
   code : Step.CodeImg (seeReset s) e.pc0 codeLen img
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
@@ -132,5 +148,9 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   cfg : ∀ q, cfgAt (seeReset s) q = cfgAt (seeReset s0) q
   ls : k = 7 → IsaWitness.Forms.Impl.Forms.Conditional.holds 9#4 s.regs.PSTATE = true
   eq : k = 10 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = true
+  /-- The memory frame since the entry (D2473): every low byte that is no tagged twin of a
+  store byte reads as at the entry. -/
+  fr : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+    el0ReadByte? (seeReset s) q = el0ReadByte? (seeReset s0) q
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Push

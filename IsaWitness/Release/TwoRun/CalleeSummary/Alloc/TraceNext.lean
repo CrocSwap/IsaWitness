@@ -42,16 +42,22 @@ theorem Inv.next {e : Ent} {s0 s t : State} {k : Nat} (hok : e.Ok) (hI : Inv e s
     (hg : t.regs.gpr = e.gAt (k + 1)) (hsp : t.regs.SP_EL0 = e.spAt (k + 1))
     (ht : t.regs.bank_BitVec_64 .TPIDR_EL0 = s.regs.bank_BitVec_64 .TPIDR_EL0)
     (hr : t.regs.bank_BitVec_64 .TPIDRRO_EL0 = s.regs.bank_BitVec_64 .TPIDRRO_EL0)
-    (hv : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? t q = e.viewAt (k + 1) q) :
+    (hv : ∀ q : BitVec 64, KitMem.Untagged q → el0ReadByte? t q = e.viewAt (k + 1) q)
+    (hkeep : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+      el0ReadByte? t q = el0ReadByte? s q) :
     Inv e s0 (k + 1) t := by
   obtain ⟨sX, h1, h2, -⟩ := Inv.hops B raw hcyc
-  have hv' : ∀ q : BitVec 64, q.getLsbD 55 = false →
+  have hv' : ∀ q : BitVec 64, KitMem.Untagged q →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q := fun q hq => by
     rw [Step.el0ReadByte_seeReset]; exact hv q hq
+  have hfr : ∀ q : BitVec 64, q.getLsbD 55 = false → (∀ r ∈ e.stores, ¬ KitMem.InFoot r.1 r.2 q) →
+      el0ReadByte? (seeReset t) q = el0ReadByte? (seeReset s0) q := fun q hq hn => by
+    rw [Step.el0ReadByte_seeReset, hkeep q hq hn, ← Step.el0ReadByte_seeReset]
+    exact hI.fr q hq hn
   obtain ⟨hc, hd, hn, hw, hl, hf⟩ := Inv.memNext hok hI h1 h2 hv'
   have hA := agree_comp raw (agree_seeReset see_rebuildLocs t)
   refine ⟨hg, hsp, agree_comp hI.sys (Push.agree_sys hA ht hr), hv', hc, hd, hn, hw, hl, hf,
-    Step.fgt_congr ?_ ?_ ?_ hI.fgt, ht.trans hI.tls⟩
+    Step.fgt_congr ?_ ?_ ?_ hI.fgt, ht.trans hI.tls, hfr⟩
   · have := congrArg (fun r : Regs => r.FeatureImpl) (hA (.field .FeatureImpl) (by decide))
     simpa [Loc.copy] using this
   · have := congrArg (fun r : Regs => r.bank_BitVec_64 .SCR_EL3)

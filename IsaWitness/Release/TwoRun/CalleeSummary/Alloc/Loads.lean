@@ -82,7 +82,7 @@ theorem hM13 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [ha, BitVec.setWidth_eq]
     apply rdv_eq
     intro j hj
-    rw [hInv.view _ (Push.bit55_of_lt ?_)]
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.page j hj
     · have := hok.slotLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
@@ -106,7 +106,7 @@ theorem hM15 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [ha, BitVec.setWidth_eq]
     apply rdv_eq
     intro j hj
-    rw [hInv.view _ (Push.bit55_of_lt ?_)]
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.head j hj
     · have := hok.pgLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
@@ -131,7 +131,7 @@ theorem hM17 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [ha, BitVec.setWidth_eq]
     apply rdv_eq
     intro j hj
-    rw [hInv.view _ (Push.bit55_of_lt ?_)]
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.link j hj
     · have := hok.baseLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
@@ -155,7 +155,7 @@ theorem hM18 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [ha]
     congr 1; apply rdv_eq
     intro j hj
-    rw [hInv.view _ (Push.bit55_of_lt ?_)]
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.count j hj
     · have := hok.pgLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
@@ -181,7 +181,7 @@ theorem hM24 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [ha, BitVec.setWidth_eq]
     apply rdv_eq
     intro j hj
-    rw [hInv.view _ (Push.bit55_of_lt ?_)]
+    rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.saved j hj
     · have := hok.spLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]

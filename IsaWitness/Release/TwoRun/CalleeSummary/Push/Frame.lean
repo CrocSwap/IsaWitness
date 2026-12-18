@@ -23,11 +23,11 @@ variable (e : Ent)
 
 /-- The bytes push writes: the frame record `[sp - 32, sp - 8)`, the pushed byte and the size. -/
 def foot (x : BitVec 64) : Prop :=
-  KitMem.InFoot (e.sp - 32#64) 16 x ∨ KitMem.InFoot (e.sp - 16#64) 8 x ∨
-    KitMem.InFoot (e.a + e.n + 24#64) 1 x ∨ KitMem.InFoot (e.a + 8#64) 8 x
+  KitMem.InFootX (e.sp - 32#64) 16 x ∨ KitMem.InFootX (e.sp - 16#64) 8 x ∨
+    KitMem.InFootX (e.a + e.n + 24#64) 1 x ∨ KitMem.InFootX (e.a + 8#64) 8 x
 
 theorem wr_out {W : BitVec 64 → Option (BitVec 8)} {va x : BitVec 64} {n : Nat}
-    {f : Nat → BitVec 8} (hn : n ≤ 2 ^ 64) (h : ¬ KitMem.InFoot va n x) : wr W va n f x = W x := by
+    {f : Nat → BitVec 8} (hn : n ≤ 2 ^ 64) (h : ¬ KitMem.InFootX va n x) : wr W va n f x = W x := by
   unfold wr
   rw [if_neg (fun hh => h ((lt_iff_inFoot hn).1 hh))]
 
@@ -51,13 +51,20 @@ end Ent
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 
-/-- **The memory frame.** -/
-theorem memFrame {e : Ent} {s t : State} (h0 : Inv e s 0 s) (h19 : Inv e s 19 t) :
-    KitMem.OwnWritesView s t e.foot := by
+/-- **The memory frame**, modulo the TBI tag (D2473: from `Inv.fr`). -/
+theorem memFrame {e : Ent} {s t : State} (_h0 : Inv e s 0 s) (h19 : Inv e s 19 t) :
+    KitMem.OwnWritesView s t (KitMem.TagClosed e.foot) := by
   intro x hx hf
-  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s,
-    h19.view x hx, h0.view x hx, e.viewAt_out 19 hf]
-  rfl
+  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s]
+  refine h19.fr x hx (fun r hr hin => hf ?_)
+  obtain ⟨j, hj, htag⟩ := hin
+  refine ⟨r.1 + BitVec.ofNat 64 j, ?_, htag⟩
+  simp only [Ent.stores, List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl
+  · exact Or.inl ⟨j, hj, rfl⟩
+  · exact Or.inr (Or.inl ⟨j, hj, rfl⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨j, hj, rfl⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨j, hj, rfl⟩))
 
 /-- **The system frame.** -/
 theorem sysFrame {e : Ent} {s t : State} (h19 : Inv e s 19 t) : SysFrame s t := h19.sys

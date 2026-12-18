@@ -106,7 +106,10 @@ theorem hM_bcond (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e
   have hav' := SvebM1b.formAvoidsOkPL_append_left hav
   obtain ⟨-, -, -, hcfg⟩ := Inv.hops B hav' hcyc
   refine ⟨by rw [hpc, hholds]; rfl, Inv.next hok hInv B hav' hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_) hls heq⟩
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
+    hls heq⟩
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 /-- **Trace step 7** (`b.ls`, taken): to word 13. -/

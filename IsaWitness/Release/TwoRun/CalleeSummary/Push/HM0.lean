@@ -133,7 +133,10 @@ theorem hM_reg (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s
   have hav' := SvebM1b.formAvoidsOkPL_append_left hav
   obtain ⟨-, -, -, hcfg⟩ := Inv.hops B hav' hcyc
   refine Inv.next hok hInv B hav' hcyc (hgt.trans hg) (by rw [hspt, hInv.sp, hsp]) hk.1 hk.2
-    (fun q hq => ?_) hls heq
+    (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])
+    hls heq
   rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
 
 /-- **Trace step 2** (`mov x29, sp`). -/

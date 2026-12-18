@@ -151,14 +151,15 @@ theorem pcAt0 (b : BitVec 64) (s : State) : (chosen b s).pcAt 0 = b + entry := b
   rw [pcAt_split _ 0 (by decide), show entry + BitVec.ofNat 64 (4 * idx 0) = entry by decide]
   rfl
 
-/-- **The memory frame.** -/
+/-- **The memory frame**, modulo the TBI tag (D2473: from `Inv.fr`). -/
 theorem memFrame [IsaWitness.ModelIface.Step.StepFacts] {e : Ent} {s t : State}
-    (h0 : Inv e s 0 s) (h46 : Inv e s 46 t) :
-    KitMem.OwnWritesView s t e.foot := by
+    (_h0 : Inv e s 0 s) (h46 : Inv e s 46 t) :
+    KitMem.OwnWritesView s t (KitMem.TagClosed e.foot) := by
   intro x hx hf
-  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s,
-    h46.view x hx, h0.view x hx, e.viewAt_out 46 hf]
-  rfl
+  rw [← SeeResetView.el0ReadByte?_seeReset t, ← SeeResetView.el0ReadByte?_seeReset s]
+  refine h46.fr x hx (fun r hr hin => hf ?_)
+  obtain ⟨j, hj, htag⟩ := hin
+  exact ⟨r.1 + BitVec.ofNat 64 j, ⟨r, hr, j, hj, rfl⟩, htag⟩
 
 /-- **The system frame.** -/
 theorem sysFrame {e : Ent} {s t : State} (h46 : Inv e s 46 t) : SysFrame s t := h46.sys

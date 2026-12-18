@@ -13,19 +13,21 @@ open Sail ArmFull ArmFull.Functions
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
-theorem pc : stA.regs._PC = 0x102bfea4#64 := rfl
-theorem gpr : stA.regs.gpr = Example.M.gpr := rfl
-theorem sp : stA.regs.SP_EL0 = Example.SP := rfl
-theorem tls : ArmFull.Register.TPIDR_EL0.get stA.regs = Example.TLS := rfl
-theorem el : stA.regs.PSTATE.EL = 0#2 := rfl
-theorem reset : seeReset stA = stA := EntryW11.reset _ _ _ _ _
-theorem quiet : QuietPend stA.regs := EntryW11.quiet _ _ _ _ _
-theorem fgt : Step.FgtTpidrOff (seeReset stA).regs := by
+variable {tg : Bool}
+
+theorem pc : (stateFor tg).regs._PC = 0xaaaad5cffea4#64 := rfl
+theorem gpr : (stateFor tg).regs.gpr = Example.M.gpr := rfl
+theorem sp : (stateFor tg).regs.SP_EL0 = Example.SP := rfl
+theorem tls : ArmFull.Register.TPIDR_EL0.get (stateFor tg).regs = Example.TLS := rfl
+theorem el : (stateFor tg).regs.PSTATE.EL = 0#2 := rfl
+theorem reset : seeReset (stateFor tg) = (stateFor tg) := EntryW11.reset _ _ _ _ _
+theorem quiet : QuietPend (stateFor tg).regs := EntryW11.quiet _ _ _ _ _
+theorem fgt : Step.FgtTpidrOff (seeReset (stateFor tg)).regs := by
   rw [reset]
   right
-  decide +kernel
+  cases tg <;> decide +kernel
 
-private theorem chip : ChipPremises stA := EntryW11.chip _ _ _ _ _
+private theorem chip : ChipPremises (stateFor tg) := EntryW11.chip _ _ _ _ _
 
 private def goodAlt (alt : Translate.Alt) : Bool :=
   alt.update.isNone && match alt.outcome with
@@ -47,37 +49,38 @@ private def isIFetch : AccessType → Bool
   | _ => false
 
 private abbrev Conj (cc : Translate.Cfg) (aa : AccessDescriptor) : Prop :=
-  ((translate cc b (accessOf aa true) 0x102bfea4#64).alts.all goodAlt = true) ∧
-  ((translate cc b (accessOf aa true) 0x102bfea4#64).residuals.isEmpty = true) ∧
+  ((translate cc b (accessOf aa true) 0xaaaad5cffea4#64).alts.all goodAlt = true) ∧
+  ((translate cc b (accessOf aa true) 0xaaaad5cffea4#64).residuals.isEmpty = true) ∧
   (isIFetch aa.acctype = true) ∧
-  (runVal (AlignmentEnforced ()) stA = some false) ∧
-  (runVal (AArch64_S1Enabled cc.regime aa.acctype) stA = some true) ∧
+  (runVal (AlignmentEnforced ()) (stateFor tg) = some false) ∧
+  (runVal (AArch64_S1Enabled cc.regime aa.acctype) (stateFor tg) = some true) ∧
   (isSomeNS (some aa.ss) = true) ∧
-  (isSomeNS (runVal (CurrentSecurityState ()) stA) = true) ∧
-  (runVal (AArch64_GenerateDebugExceptions ()) stA = some true ∨ runVal
-      (AArch64_GenerateDebugExceptions ()) stA = some false) ∧
-  (runVal (HaltOnBreakpointOrWatchpoint ()) stA = some false) ∧
-  (_get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get stA.regs) = 0#1) ∧
+  (isSomeNS (runVal (CurrentSecurityState ()) (stateFor tg)) = true) ∧
+  (runVal (AArch64_GenerateDebugExceptions ()) (stateFor tg) = some true ∨ runVal
+      (AArch64_GenerateDebugExceptions ()) (stateFor tg) = some false) ∧
+  (runVal (HaltOnBreakpointOrWatchpoint ()) (stateFor tg) = some false) ∧
+  (_get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get (stateFor tg).regs) = 0#1) ∧
   (aa.el = EL0) ∧
   (aa.transactional = false ∧ aa.nonfault = false ∧ aa.firstfault = false ∧ aa.ls64 = false ∧
       aa.tagaccess = false ∧ aa.a32lsmd = false) ∧
-  Register.SEE.get stA.regs < 0 ∧ featureAt stA.regs .FEAT_LS64 = false ∧
+  Register.SEE.get (stateFor tg).regs < 0 ∧ featureAt (stateFor tg).regs .FEAT_LS64 = false ∧
   cc.oaBits < 56
 
 private def check : Option Translate.Cfg → Option AccessDescriptor → Bool
-  | some cc, some aa => decide (Conj cc aa)
+  | some cc, some aa => decide (Conj (tg := tg) cc aa)
   | _, _ => false
 
-private theorem checked : check (cfgAt stA 0x102bfea4#64) (ifetchAcc stA) = true := by
-  decide +kernel
+private theorem checked :
+    check (tg := tg) (cfgAt (stateFor tg) 0xaaaad5cffea4#64) (ifetchAcc (stateFor tg)) = true := by
+  cases tg <;> decide +kernel
 
 private theorem fetchScope {c : Translate.Cfg} {acc : AccessDescriptor}
-    (hc : cfgAt stA 0x102bfea4#64 = some c) (h : Conj c acc) :
-    InScope stA 0x102bfea4#64 acc c := by
+    (hc : cfgAt (stateFor tg) 0xaaaad5cffea4#64 = some c) (h : Conj (tg := tg) c acc) :
+    InScope (stateFor tg) 0xaaaad5cffea4#64 acc c := by
   obtain ⟨_, _, kind, _, onS1, ss, ns, gen, halt, mde, el, plain, _⟩ := h
   have secure : acc.ss = .SS_NonSecure := Option.some.inj (eq_of_isSomeNS ss)
-  refine ⟨hc, el, secure, .inr (.inl ?_), plain, onS1, rfl, rfl, chip.aa64el0,
-    chip.noAArch32Above, ?_, rfl, ⟨?_, halt⟩, ?_⟩
+  refine ⟨hc, el, secure, .inr (.inl ?_), plain, onS1, rfl, rfl, (chip (tg := tg)).aa64el0,
+    (chip (tg := tg)).noAArch32Above, ?_, rfl, ⟨?_, halt⟩, ?_⟩
   · cases e : acc.acctype <;> rw [e] at kind <;> first | rfl | cases kind
   · rw [secure]; exact eq_of_isSomeNS ns
   · rcases gen with g | g
@@ -88,19 +91,19 @@ private theorem fetchScope {c : Translate.Cfg} {acc : AccessDescriptor}
     simpa only [isMMIO, Bool.or_eq_false_iff, beq_eq_false_iff_ne] using And.intro present mmio
 
 /-- The entry's fetch configuration: in scope at the PC, output size below 56 bits. -/
-theorem cfg0 : ∃ (c : Translate.Cfg) (acc : AccessDescriptor), ifetchAcc stA = some acc ∧
-    Translate.InScope stA stA.regs._PC acc c ∧ c.oaBits < 56 := by
-  have h := checked
-  cases hc : cfgAt stA 0x102bfea4#64 <;> rw [hc] at h
+theorem cfg0 : ∃ (c : Translate.Cfg) (acc : AccessDescriptor), ifetchAcc (stateFor tg) = some acc ∧
+    Translate.InScope (stateFor tg) (stateFor tg).regs._PC acc c ∧ c.oaBits < 56 := by
+  have h := checked (tg := tg)
+  cases hc : cfgAt (stateFor tg) 0xaaaad5cffea4#64 <;> rw [hc] at h
   · cases h
   rename_i c
-  cases ha : ifetchAcc stA <;> rw [ha] at h
+  cases ha : ifetchAcc (stateFor tg) <;> rw [ha] at h
   · cases h
   rename_i acc
-  have facts : Conj c acc := of_decide_eq_true h
+  have facts : Conj (tg := tg) c acc := of_decide_eq_true h
   exact ⟨c, acc, rfl, by rw [pc]; exact fetchScope hc facts, facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
 
-theorem entryFetch : IsaWitness.Release.Export.CalleeSummary.Push.EntryFetch stA := by
+theorem entryFetch : IsaWitness.Release.Export.CalleeSummary.Push.EntryFetch (stateFor tg) := by
   unfold IsaWitness.Release.Export.CalleeSummary.Push.EntryFetch
   rw [reset]
   exact cfg0

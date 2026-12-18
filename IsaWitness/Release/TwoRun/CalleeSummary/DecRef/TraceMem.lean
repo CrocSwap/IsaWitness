@@ -51,9 +51,9 @@ theorem viewAt_codeMf (h : e.Ok) (k i : Nat) (hi : i < mfLen) :
 end Ent
 
 /-- The code addresses are low. -/
-theorem codeDec_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < decLen) :
-    (e.b + entry + BitVec.ofNat 64 i).getLsbD 55 = false := by
-  apply Push.bit55_of_lt
+theorem codeDec_untagged {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < decLen) :
+    KitMem.Untagged (e.b + entry + BitVec.ofNat 64 i) := by
+  apply KitMem.Untagged.of_lt
   have h0 : entry.toNat = 0x2bfea4 := rfl
   have hcl : decLen = 320 := rfl
   have hb := hok.bLo
@@ -64,9 +64,13 @@ theorem codeDec_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < decLen) :
     Nat.mod_eq_of_lt (by omega)]
   omega
 
-theorem codeMf_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < mfLen) :
-    (e.b + mfEntry + BitVec.ofNat 64 i).getLsbD 55 = false := by
-  apply Push.bit55_of_lt
+theorem codeDec_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < decLen) :
+    (e.b + entry + BitVec.ofNat 64 i).getLsbD 55 = false :=
+  (codeDec_untagged hok i hi).low
+
+theorem codeMf_untagged {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < mfLen) :
+    KitMem.Untagged (e.b + mfEntry + BitVec.ofNat 64 i) := by
+  apply KitMem.Untagged.of_lt
   have h0 : mfEntry.toNat = 0x2f17c8 := rfl
   have hcl : mfLen = 120 := rfl
   have hb := hok.bLo
@@ -77,6 +81,10 @@ theorem codeMf_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < mfLen) :
     Nat.mod_eq_of_lt (by omega)]
   omega
 
+theorem codeMf_low {e : Ent} (hok : e.Ok) (i : Nat) (hi : i < mfLen) :
+    (e.b + mfEntry + BitVec.ofNat 64 i).getLsbD 55 = false :=
+  (codeMf_untagged hok i hi).low
+
 section Mem
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts]
@@ -85,7 +93,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 next view on the trajectory. -/
 theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : Inv e s0 k s)
     (h1 : Step.Hop (seeReset s) sX) (h2 : Step.Hop sX (seeReset t))
-    (hv : ∀ q : BitVec 64, q.getLsbD 55 = false →
+    (hv : ∀ q : BitVec 64, KitMem.Untagged q →
       el0ReadByte? (seeReset t) q = e.viewAt (k + 1) q) :
     Step.CodeImg (seeReset t) (e.b + entry) decLen imgDec ∧
       Step.CodeImg (seeReset t) (e.b + mfEntry) mfLen imgMf ∧
@@ -103,9 +111,11 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hok : e.Ok) (hI : I
     fun r hr i hi => IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h2.1 h2.2
       (IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken h1.1 h1.2 (hI.nl r hr i hi)),
     fun q => (h2.2 q).trans ((h1.2 q).trans (hI.cfg q))⟩
-  · rw [hv _ (codeDec_low hok i hi), hI.view _ (codeDec_low hok i hi), Ent.viewAt_codeDec hok,
+  · rw [hv _ (codeDec_untagged hok i hi), hI.view _ (codeDec_untagged hok i hi),
+      Ent.viewAt_codeDec hok,
       Ent.viewAt_codeDec hok] <;> exact hi
-  · rw [hv _ (codeMf_low hok i hi), hI.view _ (codeMf_low hok i hi), Ent.viewAt_codeMf hok,
+  · rw [hv _ (codeMf_untagged hok i hi), hI.view _ (codeMf_untagged hok i hi),
+      Ent.viewAt_codeMf hok,
       Ent.viewAt_codeMf hok] <;> exact hi
 
 end Mem

@@ -89,8 +89,9 @@ theorem hM_ld (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
   obtain ⟨hpc, hgt, hkV, hrd⟩ := Step.loadStepRB I hI invF words Site hCL hS4 hP hClean hDraws k D
     hdata hcf E see ks hc x hx dsz regsz sg Rn Rt off hE hRt val hsl hbind s t hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B (raw_of B hav' hcyc) hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)⟩
-  rw [hrd q hq, hInv.view q hq, hview]
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])⟩
+  rw [hrd q hq.low, hInv.view q hq, hview]
 
 
 theorem hM_st (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0 k s)
@@ -125,7 +126,8 @@ theorem hM_st (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
     hDraws k D hdata hcf E see ks hc x hx dsz Rn Rt off hE hsl s t hR hcyc hInv.rdd
     (hInv.wna _ hmem) hcfg
   refine ⟨hpc, Inv.next hok hInv B (raw_of B hav' hcyc) hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)⟩
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    (fun q hq hnf => by rw [hfr q hq (hnf _ hmem), Step.el0ReadByte_seeReset])⟩
   rw [hview]
   unfold Push.Ent.wr
   by_cases h :
@@ -138,7 +140,9 @@ theorem hM_st (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
     conv => lhs; rw [hq']
     rw [hrb _ h, hbytes _ h]
   · simp only [h, ↓reduceIte]
-    rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot hn).mpr hf)), hInv.view q hq]
+    rw [hfr q hq.low
+      (fun hf => h ((Push.Ent.lt_iff_inFoot hn).mpr (e.inFootX_of_inFoot hok hmem hq hf))),
+      hInv.view q hq]
 
 
 end HM

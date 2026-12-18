@@ -47,7 +47,7 @@ theorem ldVal_of_reads {e : Ent} {s0 s : State} {k : Nat} (hInv : Inv e s0 k s) 
   congr 1
   apply rdv_eq
   intro j hj
-  rw [hInv.view _ (Push.bit55_of_lt ?_)]
+  rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
   · exact hr j (by rw [Nat.mul_div_cancel _ (by omega)]; exact hj)
   · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     omega

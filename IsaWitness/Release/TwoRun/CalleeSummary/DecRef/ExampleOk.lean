@@ -82,7 +82,7 @@ theorem ok : e.Ok where
 /-- Every heap byte of the instance is a low VA. -/
 theorem lowW : LowVAs (bytesOf' geom) := by
   intro x hx
-  apply Push.bit55_of_lt
+  apply IsaWitness.Release.Export.KitMem.Untagged.of_lt
   rcases hx with ⟨c, hc, hr⟩ | ⟨p, hp, hr | ⟨b, hb, hr⟩⟩ | ⟨r, hr', hr⟩
   · simp only [geom, List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl <;> exact Nat.lt_of_lt_of_le hr.2 (by decide)

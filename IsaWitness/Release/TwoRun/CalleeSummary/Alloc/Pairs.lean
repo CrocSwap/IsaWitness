@@ -97,7 +97,10 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have hk := Step.stpPreKeep I hI invF words Site hCL hS4 hP hClean hDraws 0 x0 s t
     (by decide +kernel) enc_0 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)⟩
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+    (fun q hq hnf => by
+      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.sp - 32#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])⟩
   · rw [hgt, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), hInv.gpr]; rfl
   · rw [hspt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hva]; rfl
   · show _ = Push.Ent.wr e.V (e.sp - 32#64) 16 (Push.Ent.le (e.g0[30] ++ e.g0[29])) q
@@ -112,8 +115,9 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
         sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Push.Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 32#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← pbytes2_64]; exact hf)))), hInv.view q hq]
       rfl
 
 theorem hM10 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -129,16 +133,17 @@ theorem hM10 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 10#5 u.regs + 8#64)) s t (by decide +kernel) enc_10 rfl
     (by decide) (by decide) (by decide) (by decide) (fun u h => h) hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ (by rw [hkV.1.1, hInv.sp]; rfl)
-    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)⟩
+    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])⟩
   · rw [hgt, hInv.gpr]
     have ha : KitLdpPost.baseVal 10#5 (seeReset s).regs = e.tls + 32#64 := by
       rw [Step.baseVal_rd64 (by decide)]
       show s.regs.gpr[10] = _
       rw [hInv.gpr, e.g10_10]
     rw [ha]
-    have hv : ∀ i < 16, (e.tls + 32#64 + BitVec.ofNat 64 i).getLsbD 55 = false := by
+    have hv : ∀ i < 16, KitMem.Untagged (e.tls + 32#64 + BitVec.ofNat 64 i) := by
       intro i hi
-      apply Push.bit55_of_lt
+      apply KitMem.Untagged.of_lt
       have := hok.tlsLo
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
@@ -150,14 +155,14 @@ theorem hM10 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.tls + 32#64 + 8#64) = e.heap := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.pairHi j hj
       · have := hok.tlsLo
         rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
         omega
     rw [h1, h2]
     rfl
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     rfl
 
 theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -176,7 +181,8 @@ theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs))
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 8#64)) s t (by decide +kernel) enc_25
     rfl (by decide) (by decide) (fun u h => h) hR hcyc
-  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)⟩
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])⟩
   · rw [hgt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hInv.gpr]
     show ((e.gAt 25).setIfInBounds 29 (rdv 8 (seeReset s)
       (KitLdpPost.baseVal 31#5 (seeReset s).regs))).setIfInBounds 30
@@ -186,7 +192,7 @@ theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h1 : rdv 8 (seeReset s) (e.sp - 32#64) = e.g0[29] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.fp j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -194,7 +200,7 @@ theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.sp - 32#64 + 8#64) = e.g0[30] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.lr j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -208,7 +214,7 @@ theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [hInv.sp]
     show e.sp - 32#64 + 32#64 = e.sp
     bv_omega
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     rfl
 
 theorem hM26 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -225,7 +231,9 @@ theorem hM26 (e : Ent) (hok : e.Ok) (s0 s t : State)
   have raw := raw_of B hav' hcyc
   obtain ⟨-, -, -, hcfg⟩ := Inv.hops B raw hcyc
   refine ⟨?_, Inv.next hok hInv B raw hcyc (by rw [hgt, hInv.gpr]; rfl)
-    (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)⟩
+    (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    (fun q _ _ => by
+      rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, Step.el0ReadByte_seeReset])⟩
   · rw [hpc, hInv.gpr]
     exact e.g26_30
   · rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq]

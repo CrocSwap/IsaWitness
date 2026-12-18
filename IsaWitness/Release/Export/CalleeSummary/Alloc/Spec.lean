@@ -18,6 +18,13 @@ image except word 6, `add x8, x8, #0, lsl #12` (TLS-LE relaxation; lean-runtime 
 OOM call word. The slow path is a NAMED OPEN obligation: `OpenGeneric` (empty active list:
 `_mi_malloc_generic`, which also covers page retirement/refill). Out-of-memory termination is
 outside it: its content claims a successful return, so it also asserts that memory is available.
+
+**Tag scope (D2473).** Every heap byte VA in the pre and post is `KitMem.Untagged` (`LowVAs`:
+below `2 ^ 55`, zero TBI tag), and so are the frame record and the return word (`Ok`, `RetOk`).
+Tagged caller pointers are outside this spec. The memory frame (`Defs.MemFrame`) is modulo the
+TBI tag: a tagged twin of a written byte may change. The store premise `WriteNoAlias` reads its
+footprint modulo the tag, so a tagged twin no longer refutes it under `TBI0 = 1` (its exact
+form, `WriteNoAliasX`, is refuted: the D2157 contrast).
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
@@ -96,7 +103,9 @@ def Empty {α : Type} (heap : Rep.Heap α) (root : Root) (callerTail : List Root
     (rest : List Page) (spec : ScalarCtor α) (M : Mach) (sp tls : BitVec 64) : Prop :=
   Entry heap root callerTail pg rest spec M sp tls ∧ pg.active = []
 
-/-- A state's allocation entry for value type `α` under guard `G`. -/
+/-- A state's allocation entry for value type `α` under guard `G`.
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def PreAt (α : Type) (G : Rep.Heap α → Root → List Root → Page → List Page → ScalarCtor α →
     Mach → BitVec 64 → BitVec 64 → Prop) (s : State) : Prop :=
   ∃ (heap : Rep.Heap α) (root : Root) (callerTail : List Root) (pg : Page) (rest : List Page)
@@ -106,7 +115,9 @@ def PreAt (α : Type) (G : Rep.Heap α → Root → List Root → Page → List 
 
 /-- **The allocation post** (every path): for every entry reading of `s`, some heap related at
 `t` holds `X0` as a fresh raw cell of the requested spec, held by a storage root in `X0`; every
-entry cell and every caller root (`callerTail`) is kept. -/
+entry cell and every caller root (`callerTail`) is kept.
+Tag scope (D2473): every heap byte VA is `KitMem.Untagged` (`LowVAs`); caller pointers with a
+nonzero TBI tag are out of scope. -/
 def Allocated (α : Type) (s t : State) : Prop :=
   ∀ (heap : Rep.Heap α) (root : Root) (callerTail : List Root) (pg : Page) (rest : List Page)
     (spec : ScalarCtor α) (m : ByteMap),

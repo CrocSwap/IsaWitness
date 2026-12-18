@@ -42,7 +42,7 @@ theorem viewAt46_mAt (h : e.Ok) {m : ByteMap} {x : BitVec 64}
   have al := h.aLo
   have pl := h.pgLo
   have nf : ∀ {va : BitVec 64} {k : Nat}, k ≤ 2 ^ 64 → ¬ (x - va).toNat < k →
-      ¬ KitMem.InFoot va k x := fun hk h hf => h ((Push.Ent.lt_iff_inFoot hk).2 hf)
+      ¬ KitMem.InFootX va k x := fun hk h hf => h ((Push.Ent.lt_iff_inFoot hk).2 hf)
   rw [viewAt46_eq, mAt, mStack]
   refine Push.wr_writeLE (by bv_omega) (fun j _ => rfl) (fun hA => ?_)
   refine Push.wr_writeLE (by bv_omega) (fun j _ => rfl) (fun hB => ?_)

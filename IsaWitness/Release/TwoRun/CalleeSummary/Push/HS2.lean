@@ -103,7 +103,7 @@ theorem rdX19 {e : Ent} {s0 s : State} {k : Nat} (hok : e.Ok) (hI : Inv e s0 k s
     (j : Nat) (hj : j < 8) :
     el0ReadByte? (seeReset s) (e.sp - 16#64 + BitVec.ofNat 64 j) = some (Ent.le e.g0[19] j) := by
   have := hok.spLo
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_x19 hok k j hk hj]
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_x19 hok k j hk hj]
   rw [BitVec.toNat_add, BitVec.toNat_sub]
   simp
   omega
@@ -114,7 +114,7 @@ theorem rdFP {e : Ent} {s0 s : State} {k : Nat} (hok : e.Ok) (hI : Inv e s0 k s)
     el0ReadByte? (seeReset s) (e.sp - 32#64 + BitVec.ofNat 64 j) =
       some (Ent.le (e.g0[30] ++ e.g0[29]) j) := by
   have := hok.spLo
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_fp hok k j hk hj]
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_fp hok k j hk hj]
   rw [BitVec.toNat_add, BitVec.toNat_sub]
   simp
   omega

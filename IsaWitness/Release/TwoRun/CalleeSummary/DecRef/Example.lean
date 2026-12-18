@@ -5,8 +5,9 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Post
 # `Release.TwoRun.CalleeSummary.DecRef.Example`: a concrete Local-path entry (D2049 data)
 
 The D2049 joint witness's data, in the style of `Alloc.Example`. A synthetic load base
-`B = 0x10000000`. Page `PG` is owned by `TLS` and has two allocated blocks. The target `B2` is
-held only by X0, with RC 1. The other block `B1` is owned by a stack slot `SLOT` below the frame.
+`B = 0xaaaad5a40000` (PIE-like, as C2). Page `PG` is owned by `TLS` and has two allocated
+blocks. The target `B2` is held only by X0, with RC 1. The other block `B1` is owned by a
+stack slot `SLOT` below the frame.
 The page map is `[B + mapSlot] = L1`, `[L1] = L2` and `[L2 + 0x80] = PG`: `B2 >>> 26 = 0` and
 page index `0x10`. The callee-saved registers are pairwise distinct, so the frame's
 store/reload order is actually tested.
@@ -17,7 +18,7 @@ open IsaWitness.Release.TwoRun.CalleeSummary.Rep
 namespace IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Example
 set_option autoImplicit false
 
-def B : BitVec 64 := 0x10000000#64
+def B : BitVec 64 := 0xaaaad5a40000#64
 def B1 : BitVec 64 := 0x100000#64
 def B2 : BitVec 64 := 0x100040#64
 def PG : BitVec 64 := 0x0F0000#64

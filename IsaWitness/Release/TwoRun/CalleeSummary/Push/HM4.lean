@@ -109,7 +109,8 @@ theorem rdv_fp {e : Ent} {s0 s : State} (hok : e.Ok) (hI : Inv e s0 17 s) :
   apply rdv_eq
   intro j hj
   have := hok.spLo
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_fp hok 17 j (by decide) (by omega), le_app_lo _ _ j hj]
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_fp hok 17 j (by decide) (by omega),
+    le_app_lo _ _ j hj]
   rw [BitVec.toNat_add, BitVec.toNat_sub]
   simp
   omega
@@ -123,7 +124,7 @@ theorem rdv_lr {e : Ent} {s0 s : State} (hok : e.Ok) (hI : Inv e s0 17 s) :
   have := hok.spLo
   rw [BitVec.add_assoc, show (8#64 : BitVec 64) + BitVec.ofNat 64 j = BitVec.ofNat 64 (8 + j) by
     apply BitVec.eq_of_toNat_eq; simp <;> omega]
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_fp hok 17 (8 + j) (by decide) (by omega),
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_fp hok 17 (8 + j) (by decide) (by omega),
     le_app_hi _ _ j hj]
   rw [BitVec.toNat_add, BitVec.toNat_sub]
   simp
@@ -206,6 +207,9 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (by decide +kernel) enc_0 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
   refine ⟨hpc, Inv.next hok hInv B hav' hcyc ?_ ?_ hk.1 hk.2 (fun q hq => ?_)
+    (fun q hq hnf => by
+      rw [hfr q hq (by rw [pbytes2_64]; exact hnf (e.sp - 32#64, 16) (by simp [Ent.stores])),
+        Step.el0ReadByte_seeReset])
     (fun h => absurd h (by decide)) (fun h => absurd h (by decide))⟩
   · rw [hgt, ite_eq_right_of_eq_false _ _ (eq_false (by decide)), hInv.gpr]; rfl
   · rw [hspt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hva]; rfl
@@ -221,8 +225,9 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
         sdv _ _ (by decide), hInv.gpr]
       rfl
     · simp only [h, ↓reduceIte]
-      rw [hfr q hq (fun hf => h ((Ent.lt_iff_inFoot (by decide)).mpr
-        (by rw [← pbytes2_64]; exact hf))), hInv.view q hq]
+      rw [hfr q hq.low (fun hf => h ((Ent.lt_iff_inFoot (by decide)).mpr
+        (e.inFootX_of_inFoot hok (r := (e.sp - 32#64, 16)) (by simp [Ent.stores]) hq
+          (by rw [← pbytes2_64]; exact hf)))), hInv.view q hq]
       rfl
 
 /-- **Trace step 3** (`ldp x8, x9, [x0, #8]`): size and capacity. -/
@@ -238,7 +243,8 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 0#5 u.regs + 16#64)) s t (by decide +kernel) enc_3 rfl
     (by decide) (by decide) (by decide) (by decide) (fun u h => h) hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B hav' hcyc ?_ (by rw [hkV.1.1, hInv.sp]; rfl)
-    hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_) (fun h => absurd h (by decide))
+    hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset]) (fun h => absurd h (by decide))
     (fun h => absurd h (by decide))⟩
   · rw [hgt, hInv.gpr]
     show ((e.gAt 3).setIfInBounds 8 (rdv 8 (seeReset s)
@@ -246,7 +252,7 @@ theorem hM3 (e : Ent) (hok : e.Ok) (s0 s t : State)
       (rdv 8 (seeReset s) (KitLdpPost.baseVal 0#5 (seeReset s).regs + 16#64)) = _
     rw [rdv_n hok hInv (by decide), rdv_c hok hInv (by decide)]
     rfl
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     rfl
 
 /-- **Trace step 17** (`ldp x29, x30, [sp], #32`): the frame pop. -/
@@ -266,6 +272,7 @@ theorem hM17 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 8#64)) s t (by decide +kernel) enc_24
     rfl (by decide) (by decide) (fun u h => h) hR hcyc
   refine ⟨hpc, Inv.next hok hInv B hav' hcyc ?_ ?_ hk.1 hk.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
     (fun h => absurd h (by decide)) (fun h => absurd h (by decide))⟩
   · rw [hgt, ite_eq_left_of_eq_true _ _ (eq_true (by decide)), hInv.gpr]
     show ((e.gAt 17).setIfInBounds 29 (rdv 8 (seeReset s)
@@ -280,7 +287,7 @@ theorem hM17 (e : Ent) (hok : e.Ok) (s0 s t : State)
     rw [hInv.sp]
     show e.sp - 32#64 + 32#64 = e.sp
     bv_omega
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     rfl
 
 end HM

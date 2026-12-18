@@ -80,14 +80,14 @@ theorem site_10 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 10 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.tls + 32#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.counter i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.pairLo i hi
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.tls + 32#64 + 8#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.heap i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.pairHi i hi
     · rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
       omega
@@ -129,14 +129,14 @@ theorem site_25 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 25 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 32#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[29] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.fp i hi
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 32#64 + 8#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[30] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.lr i hi
     · rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
       omega

@@ -64,11 +64,11 @@ theorem inv0 {s : State} (h : AtExample s) (hi : InvFacts s) : Inv (chosen bE s)
   rw [chosen_eq h]
   exact { gpr := h.gpr, sp := h.sp,
           sys := IsaWitness.Release.Export.TwoRunRegAgree.agree_refl _ _,
-          view := hi.view, code := hi.code, rdd := hi.rdd,
+          view := fun q hq => hi.view q hq.low, code := hi.code, rdd := hi.rdd,
           wna := by rw [Ent.stores_withV]; exact hi.wna,
           wr := by rw [Ent.stores_withV]; exact hi.wr,
           nl := by rw [Ent.loads_withV]; exact hi.nl,
-          cfg := fun _ => rfl, fgt := hi.fgt, tls := hi.tlsR }
+          cfg := fun _ => rfl, fgt := hi.fgt, tls := hi.tlsR, fr := fun _ _ _ => rfl }
 
 /-- **`PreAt Unit Warm`** at a state laid out as `Example` whose EL0 view mirrors `mem` on
 `geom`'s bytes. -/

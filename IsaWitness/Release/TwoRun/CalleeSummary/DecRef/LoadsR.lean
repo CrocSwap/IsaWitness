@@ -114,8 +114,10 @@ theorem hM_ldR (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s
     k D hdata hcf Dp see ks ks' hc x hx dsz regsz sg Rn Rt Rm ext sh hD hRn hRt val hsl hbind s t
     hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B (raw_of B hav' hcyc) hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_) hcd⟩
-  rw [hrd q hq, hInv.view q hq, hview]
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.2.2.2.2.1 hkV.2.2.2.2.2
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_) hcd⟩
+  rw [hrd q hq.low, hInv.view q hq, hview]
 
 /-- **Trace step 24** (register-offset `ldr`): `X8 := l2` from `l1Slot`. -/
 theorem hM24 (e : Ent) (hok : e.Ok) (s0 s t : State)
@@ -132,7 +134,7 @@ theorem hM24 (e : Ent) (hok : e.Ok) (s0 s t : State)
     unfold ldValR
     rw [ha]
     have h8 : rdv 8 (seeReset s) e.l1Slot = e.l2 := rdv_eq fun j hj => by
-      rw [hInv.view _ (Push.bit55_of_lt (by
+      rw [hInv.view _ (KitMem.Untagged.of_lt (by
         have := hok.l1Lo
         rw [BitVec.toNat_add, BitVec.toNat_ofNat]
         omega))]
@@ -163,7 +165,7 @@ theorem hM25 (e : Ent) (hok : e.Ok) (s0 s t : State)
     unfold ldValR
     rw [ha]
     have h8 : rdv 8 (seeReset s) e.l2Slot = e.pg := rdv_eq fun j hj => by
-      rw [hInv.view _ (Push.bit55_of_lt (by
+      rw [hInv.view _ (KitMem.Untagged.of_lt (by
         have := hok.l2Lo
         rw [BitVec.toNat_add, BitVec.toNat_ofNat]
         omega))]

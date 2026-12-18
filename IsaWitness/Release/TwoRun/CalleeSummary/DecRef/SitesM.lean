@@ -92,7 +92,7 @@ theorem site_ld64 {e : Ent} {s0 t : State} {k : Nat} (hI : Inv e s0 k t)
   have db : IsaWitness.Forms.Impl.LdstKit.dbytes 64 = 8 := by decide
   have hv : ∀ i < 8, el0ReadByte? (seeReset t) (addr + BitVec.ofNat 64 i) =
       some (Push.Ent.le v i) := fun i hi => by
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hr i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
@@ -128,7 +128,7 @@ theorem site_ld32 {e : Ent} {s0 t : State} {k : Nat} (hI : Inv e s0 k t)
   have db : IsaWitness.Forms.Impl.LdstKit.dbytes 32 = 4 := by decide
   have hv : ∀ i < 4, el0ReadByte? (seeReset t) (addr + BitVec.ofNat 64 i) =
       some (Push.Ent.le v i) := fun i hi => by
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hr i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
@@ -406,7 +406,7 @@ theorem site_24 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 24 t)
   have low := hok.l1Lo
   have hv : ∀ i < 8, el0ReadByte? (seeReset t) (e.l1Slot + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.l2 i) := fun i hi => by
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.l1R i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
@@ -446,7 +446,7 @@ theorem site_25 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 25 t)
   have low := hok.l2Lo
   have hv : ∀ i < 8, el0ReadByte? (seeReset t) (e.l2Slot + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.pg i) := fun i hi => by
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.l2R i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       omega
@@ -482,14 +482,14 @@ theorem site_41 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 41 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 16#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[20] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r20 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 8#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[19] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r19 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
@@ -539,14 +539,14 @@ theorem site_42 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 42 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 32#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[22] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r22 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 24#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[21] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r21 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
@@ -596,14 +596,14 @@ theorem site_43 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 43 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 48#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[24] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r24 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 40#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[23] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.r23 i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
@@ -654,14 +654,14 @@ theorem site_44 (e : Ent) (hok : e.Ok) (s0 t : State) (hI : Inv e s0 44 t)
   have l : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 64#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[29] i) := by
     intro i hi
-    rw [hI.view _ (bit55_of_lt ?_)]
+    rw [hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.fp i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega
   have h : ∀ i < 8, el0ReadByte? (seeReset t) (e.sp - 64#64 + 8#64 + BitVec.ofNat 64 i) =
       some (Push.Ent.le e.g0[30] i) := by
     intro i hi
-    rw [show e.sp - 64#64 + 8#64 = e.sp - 56#64 by bv_omega, hI.view _ (bit55_of_lt ?_)]
+    rw [show e.sp - 64#64 + 8#64 = e.sp - 56#64 by bv_omega, hI.view _ (KitMem.Untagged.of_lt ?_)]
     · exact hok.lr i (by omega)
     · rw [BitVec.toNat_add, BitVec.toNat_ofNat]
       bv_omega

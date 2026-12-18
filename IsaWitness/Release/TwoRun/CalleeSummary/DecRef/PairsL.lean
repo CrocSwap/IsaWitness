@@ -95,7 +95,8 @@ theorem hM41 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 48#64 + 8#64)) s t (by decide +kernel)
     enc_41 rfl (by decide +kernel) (by decide) (by decide) (fun u h => h) hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt])
-    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]
     have ha : KitLdpPost.baseVal 31#5 (seeReset s).regs = e.sp - 64#64 := hInv.sp
@@ -104,7 +105,7 @@ theorem hM41 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h1 : rdv 8 (seeReset s) (e.sp - 16#64) = e.g0[20] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r20 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -112,14 +113,14 @@ theorem hM41 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.sp - 8#64) = e.g0[19] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r19 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
         omega
     rw [h1, h2]
     exact (e.gAt_succ 41).symm
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     exact (congrFun ((e.viewAt_succ 41).trans (e.stepV_41 _)) q).symm
 
 /-- **Trace step 42** (`ldp x22, x21, [sp, #32]`): the saved `x22`, `x21` back. -/
@@ -136,7 +137,8 @@ theorem hM42 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 32#64 + 8#64)) s t (by decide +kernel)
     enc_42 rfl (by decide +kernel) (by decide) (by decide) (fun u h => h) hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt])
-    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]
     have ha : KitLdpPost.baseVal 31#5 (seeReset s).regs = e.sp - 64#64 := hInv.sp
@@ -145,7 +147,7 @@ theorem hM42 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h1 : rdv 8 (seeReset s) (e.sp - 32#64) = e.g0[22] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r22 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -153,14 +155,14 @@ theorem hM42 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.sp - 24#64) = e.g0[21] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r21 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
         omega
     rw [h1, h2]
     exact (e.gAt_succ 42).symm
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     exact (congrFun ((e.viewAt_succ 42).trans (e.stepV_42 _)) q).symm
 
 /-- **Trace step 43** (`ldp x24, x23, [sp, #16]`): the saved `x24`, `x23` back. -/
@@ -177,7 +179,8 @@ theorem hM43 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (fun u => rdv 8 u (KitLdpPost.baseVal 31#5 u.regs + 16#64 + 8#64)) s t (by decide +kernel)
     enc_43 rfl (by decide +kernel) (by decide) (by decide) (fun u h => h) hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ (by rw [hkV.1.1, hInv.sp]; simp [Ent.spAt])
-    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq => ?_)
+    hkV.2.2.2.2.1 hkV.2.2.2.2.2 (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset])
+    (fun q hq => ?_)
     (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hgt, hInv.gpr]
     have ha : KitLdpPost.baseVal 31#5 (seeReset s).regs = e.sp - 64#64 := hInv.sp
@@ -186,7 +189,7 @@ theorem hM43 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h1 : rdv 8 (seeReset s) (e.sp - 48#64) = e.g0[24] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r24 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
@@ -194,14 +197,14 @@ theorem hM43 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have h2 : rdv 8 (seeReset s) (e.sp - 40#64) = e.g0[23] := by
       apply rdv_eq
       intro j hj
-      rw [hInv.view _ (Push.bit55_of_lt ?_)]
+      rw [hInv.view _ (KitMem.Untagged.of_lt ?_)]
       · exact hok.r23 j hj
       · have := hok.spLo
         simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
         omega
     rw [h1, h2]
     exact (e.gAt_succ 43).symm
-  · rw [hrd q hq, hInv.view q hq]
+  · rw [hrd q hq.low, hInv.view q hq]
     exact (congrFun ((e.viewAt_succ 43).trans (e.stepV_43 _)) q).symm
 
 end HM

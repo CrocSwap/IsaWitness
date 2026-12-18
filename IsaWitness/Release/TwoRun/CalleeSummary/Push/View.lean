@@ -69,7 +69,7 @@ theorem base0 {e : Ent} {s0 s : State} {k : Nat} (hI : Inv e s0 k s) (hk : k ≤
 theorem Inv.rdHdr {e : Ent} {s0 s : State} {k : Nat} (hok : e.Ok) (hI : Inv e s0 k s)
     (hk : k ≤ 15) (i : Nat) (hi : i < 24) :
     el0ReadByte? (seeReset s) (e.a + BitVec.ofNat 64 i) = e.V (e.a + BitVec.ofNat 64 i) := by
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_hdr hok k i hk hi]
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_hdr hok k i hk hi]
   have := hok.aLo
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
@@ -192,7 +192,7 @@ theorem ldVal16 {e : Ent} {s0 s : State} (hok : e.Ok) (hI : Inv e s0 16 s) :
   apply rdv_eq
   intro j hj
   have := hok.spLo
-  rw [hI.view _ (bit55_of_lt ?_), e.viewAt_x19 hok 16 j (by decide) hj]
+  rw [hI.view _ (KitMem.Untagged.of_lt ?_), e.viewAt_x19 hok 16 j (by decide) hj]
   rw [BitVec.toNat_add, BitVec.toNat_sub]
   simp
   omega

@@ -110,8 +110,9 @@ theorem hM_ld (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0
   obtain ⟨hpc, hgt, hkV, hrd⟩ := Step.loadStepRB I hI invF words Site hCL hS4 hP hClean hDraws k D
     hdata hcf E see ks hc x hx dsz regsz sg Rn Rt off hE hRt val hsl hbind s t hR hcyc hInv.rdd hcfg
   refine ⟨hpc, Inv.next hok hInv B hav' hcyc (by rw [hgt, hInv.gpr, hg])
-    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_) hls heq⟩
-  rw [hrd q hq, hInv.view q hq, hview]
+    (by rw [hkV.1.1, hInv.sp, hsp]) hkV.1.2.2.2.2.2.2 hkV.2 (fun q hq => ?_)
+    (fun q hq _ => by rw [hrd q hq, Step.el0ReadByte_seeReset]) hls heq⟩
+  rw [hrd q hq.low, hInv.view q hq, hview]
 
 /-- **Trace step 8** (`ldr w8, [x0]`): `W8 := m_rc`. -/
 theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)

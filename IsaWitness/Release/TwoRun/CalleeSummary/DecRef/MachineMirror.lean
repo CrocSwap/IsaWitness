@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.MachineView
-/-! `stA`'s EL0 view mirrors `Example.mem` on every byte of `Example.geom` (C3 N-W1).
+/-! `(stateFor tg)`'s EL0 view mirrors `Example.mem` on every byte of `Example.geom` (C3 N-W1).
 Hyp satisfiable, NOT deployment-realistic (TBI0=1 on GB10). -/
 @[expose] public noncomputable section
 namespace IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Machine
@@ -9,8 +9,9 @@ open IsaWitness.Std.Translate IsaWitness.Release.TwoRun.CalleeSummary.Rep
 open IsaWitness.Release.Export.CalleeSummary.Push (bytesOf')
 open Example
 set_option autoImplicit false
+variable {tg : Bool}
 
-theorem mirrors : Mirrors stA Example.mem (bytesOf' geom) := by
+theorem mirrors : Mirrors (stateFor tg) Example.mem (bytesOf' geom) := by
   intro x hx
   rcases hx with ⟨c,hc,hr⟩ | ⟨p,hp,hr | ⟨b,hb,hr⟩⟩ | ⟨r,hm,hr⟩
   · simp only [geom,List.mem_cons,List.not_mem_nil,or_false] at hc
