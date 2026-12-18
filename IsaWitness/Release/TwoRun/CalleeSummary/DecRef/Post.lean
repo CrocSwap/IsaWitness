@@ -65,10 +65,74 @@ theorem viewAt46_mAt (h : e.Ok) {m : ByteMap} {x : BitVec 64}
 
 end Ent
 
-variable [IsaWitness.ModelIface.Step.StepFacts]
+/-- **The released heap at `mAt`**, from the trace data's agreement with an `Entry` reading. -/
+theorem released_mach {α : Type} {e : Ent} (hok : e.Ok) {heap : Heap α} {pg : Page}
+    {rest : List Page} {target : Cell α} {restCells : List (Cell α)} {value : α} {owner : Root}
+    {tail : List Root} {M : Mach} {sp mapSlot : BitVec 64}
+    (he : Entry heap pg rest target restCells value owner tail M sp mapSlot)
+    (hA : e.a = target.base) (hP : e.pg = pg.base) (hS : e.sp = sp)
+    (hH : e.head = pg.localFree.headD 0#64)
+    (hU : e.used.toNat = (pg.allocated restCells).length + 1) (g : Vector (BitVec 64) 31) :
+    (freed heap pg rest target restCells tail).Related ⟨e.mAt M.mem, g⟩ := by
+  have tm : target ∈ heap.cells := by rw [he.2.2.1]; exact List.mem_cons_self
+  have he0 := he
+  obtain ⟨rel, pages, -⟩ := he
+  have pm : pg ∈ heap.pages := by rw [pages]; exact List.mem_cons_self
+  have old := rel.pages pg pm
+  have fits := target.spec.request.fits
+  have hdr := target.spec.request.layout.headerFits
+  have mf := old.metadataFits
+  obtain ⟨r, hr, -, req⟩ := rel.pageMetadata pg pm
+  have dis := rel.cellsPrivate target tm r hr
+  rw [req] at dis
+  simp only [Region.Disjoint, Heap.cellRegion, Page.metadata] at dis
+  obtain ⟨sl1, sl2⟩ := hok.spLo
+  have al := hok.aLo
+  have pl := hok.pgLo
+  refine released he0 (e.mStack M.mem) (fun x away => ?_) ?_
+  · have h := away _ List.mem_cons_self
+    simp only [InRegion] at h
+    rw [← hS] at h
+    show e.mStack M.mem x = M.mem x
+    have t64 : (e.sp - 64#64).toNat = e.sp.toNat - 64 := by bv_omega
+    have t48 : (e.sp - 48#64).toNat = e.sp.toNat - 48 := by bv_omega
+    have t32 : (e.sp - 32#64).toNat = e.sp.toNat - 32 := by bv_omega
+    have t16 : (e.sp - 16#64).toNat = e.sp.toNat - 16 := by bv_omega
+    unfold Ent.mStack
+    rw [writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega),
+      writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega)]
+  · have p16 : (e.pg + 16#64).toNat = e.pg.toNat + 16 := by bv_omega
+    have p24 : (e.pg + 24#64).toNat = e.pg.toNat + 24 := by bv_omega
+    rw [← hA, ← hP] at dis
+    have ha8 : e.a.toNat + 8 ≤ e.pg.toNat ∨ e.pg.toNat + 32 ≤ e.a.toNat := by omega
+    rw [← hA, ← hP, ← hH]
+    refine ⟨?_, ?_, ?_, fun x away => ?_⟩
+    · show readLE (e.mAt M.mem) (e.pg + 24#64) 8 = e.a
+      unfold Ent.mAt
+      rw [readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
+        readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
+        readLE_writeLE _ _ _ _ (by omega)]
+    · show readLE (e.mAt M.mem) e.a 8 = e.head
+      unfold Ent.mAt
+      rw [readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
+        readLE_writeLE _ _ _ _ (by omega)]
+    · show (readLE (e.mAt M.mem) (e.pg + 16#64) 4).toNat = _
+      unfold Ent.mAt
+      rw [readLE_writeLE _ _ _ _ (by omega)]
+      bv_omega
+    · have h1 := away _ List.mem_cons_self
+      have h2 := away _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      have h3 := away _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+      simp only [InRegion] at h1 h2 h3
+      show e.mAt M.mem x = e.mStack M.mem x
+      unfold Ent.mAt
+      rw [writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega),
+        writeLE_out _ _ _ _ (by omega)]
+
 
 /-- **The Local path's post**: every low entry reading is released at the return. -/
-theorem released_at (α : Type) {b : BitVec 64} {s t : State} (hok : (chosen b s).Ok)
+theorem released_at [IsaWitness.ModelIface.Step.StepFacts] (α : Type) {b : BitVec 64} {s t : State}
+    (hok : (chosen b s).Ok)
     (h46 : Inv (chosen b s) s 46 t) : ReleasedX α (b + mapSlot) s t := by
   intro heap pg rest target restCells value owner tail m low mir he
   have eq : chosen b s = reading b (machOf s m) s.regs.SP_EL0
@@ -101,60 +165,11 @@ theorem released_at (α : Type) {b : BitVec 64} {s t : State} (hok : (chosen b s
     refine u.trans ?_
     simp only [Page.allocated, List.filter_cons, onPage, beq_self_eq_true, ite_true,
       List.length_cons]
-  -- the target's header misses the page metadata
-  have fits := target.spec.request.fits
-  have hdr := target.spec.request.layout.headerFits
-  have mf := old.metadataFits
-  obtain ⟨r, hr, -, req⟩ := rel.pageMetadata pg pm
-  have dis := rel.cellsPrivate target tm r hr
-  rw [req] at dis
-  simp only [Region.Disjoint, Heap.cellRegion, Page.metadata] at dis
   have hV : (chosen b s).V = el0ReadByte? s := rfl
   generalize chosen b s = e at hok h46 hA hP hS hH hU hV
-  obtain ⟨sl1, sl2⟩ := hok.spLo
-  have al := hok.aLo
-  have pl := hok.pgLo
   refine ⟨e.mAt m, fun x hx => ?_, ?_⟩
   · rw [← SeeResetView.el0ReadByte?_seeReset, h46.view x (low x hx)]
     exact e.viewAt46_mAt hok (fun _ => by rw [hV]; exact mir x hx)
-  refine released he0 (e.mStack m) (fun x away => ?_) ?_
-  · have h := away _ List.mem_cons_self
-    simp only [InRegion] at h
-    rw [← hS] at h
-    show e.mStack m x = m x
-    have t64 : (e.sp - 64#64).toNat = e.sp.toNat - 64 := by bv_omega
-    have t48 : (e.sp - 48#64).toNat = e.sp.toNat - 48 := by bv_omega
-    have t32 : (e.sp - 32#64).toNat = e.sp.toNat - 32 := by bv_omega
-    have t16 : (e.sp - 16#64).toNat = e.sp.toNat - 16 := by bv_omega
-    unfold Ent.mStack
-    rw [writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega),
-      writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega)]
-  · have p16 : (e.pg + 16#64).toNat = e.pg.toNat + 16 := by bv_omega
-    have p24 : (e.pg + 24#64).toNat = e.pg.toNat + 24 := by bv_omega
-    rw [← hA, ← hP] at dis
-    have ha8 : e.a.toNat + 8 ≤ e.pg.toNat ∨ e.pg.toNat + 32 ≤ e.a.toNat := by omega
-    rw [← hA, ← hP, ← hH]
-    refine ⟨?_, ?_, ?_, fun x away => ?_⟩
-    · show readLE (e.mAt m) (e.pg + 24#64) 8 = e.a
-      unfold Ent.mAt
-      rw [readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
-        readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
-        readLE_writeLE _ _ _ _ (by omega)]
-    · show readLE (e.mAt m) e.a 8 = e.head
-      unfold Ent.mAt
-      rw [readLE_writeLE_disjoint _ _ _ _ _ _ (by omega) (by omega),
-        readLE_writeLE _ _ _ _ (by omega)]
-    · show (readLE (e.mAt m) (e.pg + 16#64) 4).toNat = _
-      unfold Ent.mAt
-      rw [readLE_writeLE _ _ _ _ (by omega)]
-      bv_omega
-    · have h1 := away _ List.mem_cons_self
-      have h2 := away _ (List.mem_cons_of_mem _ List.mem_cons_self)
-      have h3 := away _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
-      simp only [InRegion] at h1 h2 h3
-      show e.mAt m x = e.mStack m x
-      unfold Ent.mAt
-      rw [writeLE_out _ _ _ _ (by omega), writeLE_out _ _ _ _ (by omega),
-        writeLE_out _ _ _ _ (by omega)]
+  exact released_mach hok he0 hA hP hS hH hU t.regs.gpr
 
 end IsaWitness.Release.TwoRun.CalleeSummary.DecRef
