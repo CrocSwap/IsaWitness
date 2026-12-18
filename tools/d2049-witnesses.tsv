@@ -547,6 +547,8 @@ IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export
 IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
 IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)
+IsaWitness.Release.Export.LineCert.line_run_H	IsaWitness.Release.Export.D2049.HeapW.w_line_run_H	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
+IsaWitness.Release.Export.LineCert.hstep_of_ldp	IsaWitness.Release.Export.D2049.HeapW.w_hstep_of_ldp	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcfg	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hal	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
 IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcls	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
@@ -564,3 +566,9 @@ IsaWitness.Release.Export.S3RebuildR.fetch_alts_cases	IsaWitness.Release.Export.
 IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort	joint	C17 irqwitness D2376 V2f (stF = stC with PC at VA 0x1000: invalid L3 PTE in a mapped chain, real level-3 translation fault; I0, every carrier; D2305 kind: synthesized)
 IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchFault_at	joint	C17 irqwitness D2376 V2f (real pre-fetch run from stF, poll false by kernel eval; D2305 kind: synthesized)
 IsaWitness.Release.Export.CardFetchOk.el0_fetch_ok	IsaWitness.Release.Export.D2049.IrqwV2f4Kit.w_el0_fetch_ok	joint	C17 irqwitness D2376 V2f-4 (W11 real ADD cycle from seeReset W11.st, ends at EL0; I0, every carrier; D2305 kind: synthesized)
+IsaWitness.Release.Export.CardFetchAbortEsr.fetchAbort_ec	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchAbort_ec	joint	C17 irqwitness D2376 V2f-2a (faulting fetch entry at stF, L3 invalid PTE; A64 latch; D2305 kind: synthesized)
+IsaWitness.Release.Export.CardFetchAbortEsr.el_ne0_fetchAbort_ec	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort_ec	joint	C17 irqwitness D2376 V2f-2a (faulting cycle from stF; I0, every carrier; D2305 kind: synthesized)
+IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort_exit	joint	C17 irqwitness D2376 V2f-2b-1 (faulting cycle from stF, L3 invalid PTE; I0, every carrier; D2305 kind: synthesized)
+IsaWitness.Release.Export.S3RebuildFromFrame.kept	IsaWitness.Release.Export.D2049.AllocFrame.w_kept	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
+IsaWitness.Release.Export.S3RebuildFromFrame.rebuild	IsaWitness.Release.Export.D2049.AllocFrame.w_rebuild	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
+IsaWitness.Release.Export.S3RebuildFromFrame.hcfg	IsaWitness.Release.Export.D2049.AllocFrame.w_hcfg	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)

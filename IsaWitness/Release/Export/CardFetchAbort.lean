@@ -113,7 +113,7 @@ theorem el_ne0_fetchAbort
   · exact absurd h hel
   · cases hs with
     | fetch _ s4 tE drawn hreach hseg _ hend =>
-      obtain ⟨tE', hbad, hout, -, entry, el, rec, hres, -, -, htake⟩ := hfail s4 drawn hreach
+      obtain ⟨tE', hbad, hout, -, entry, el, rec, hres, -, -, htake, -⟩ := hfail s4 drawn hreach
       have he : tE' = tE := by
         rw [hbad] at hseg; cases hseg; rfl
       subst he
