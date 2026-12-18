@@ -69,13 +69,17 @@ theorem ok_withV {e : Ent} {V' : BitVec 64 → Option (BitVec 8)} (h : e.Ok) (hv
   baseAl := h.baseAl
   baseLo := h.baseLo
   code := h.code
-  pairLo := reads_withV hv (e.tls + 32#64, 16) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.pairLo
-  pairHi := reads_withV hv (e.tls + 32#64, 16) (by simp [loads]) 8 (by simp) (fun j _ => shift8 _ j) h.pairHi
+  pairLo := reads_withV hv (e.tls + 32#64, 16)
+    (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.pairLo
+  pairHi := reads_withV hv (e.tls + 32#64, 16)
+    (by simp [loads]) 8 (by simp) (fun j _ => shift8 _ j) h.pairHi
   page := reads_withV hv (e.slot, 8) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.page
   head := reads_withV hv (e.pg + 8#64, 8) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.head
   link := reads_withV hv (e.base, 8) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.link
-  count := reads_withV hv (e.pg + 16#64, 4) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.count
-  saved := reads_withV hv (e.sp - 16#64, 8) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.saved
+  count := reads_withV hv (e.pg + 16#64, 4)
+    (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.count
+  saved := reads_withV hv (e.sp - 16#64, 8)
+    (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.saved
   fp := reads_withV hv (e.sp - 32#64, 16) (by simp [loads]) 0 (by simp) (fun j _ => by simp) h.fp
   lr := reads_withV hv (e.sp - 32#64, 16) (by simp [loads]) 8 (by simp) (fun j _ => shift8 _ j) h.lr
   hb := h.hb
