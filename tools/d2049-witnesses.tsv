@@ -691,4 +691,4 @@ IsaWitness.Release.Export.KitMem.inFoot_at	IsaWitness.Release.Export.D2049.KitMe
 IsaWitness.Release.Export.KitMem.untag_of_lt	IsaWitness.Release.Export.D2049.KitMemTbiW.w_untag_of_lt	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
 IsaWitness.Release.Export.KitMem.tagEq_iff_of_lt	IsaWitness.Release.Export.D2049.KitMemTbiW.w_tagEq_iff_of_lt	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
 IsaWitness.Release.Export.KitMem.inFoot_iff_inFootX	IsaWitness.Release.Export.D2049.KitMemTbiW.w_inFoot_iff_inFootX	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.writeNoAlias_of_X	IsaWitness.Release.Export.D2049.KitMemTbiW.w_writeNoAlias_of_X	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
+IsaWitness.Release.Export.KitMem.writeNoAlias_of_X	IsaWitness.Release.Export.D2049.KitMemNW.w_writeNoAlias_of_X_nonempty	joint	D2492 surge nonempty: WriteNoAliasX at stX (W11 with TBI0 = 0), va = 0x10, n = 1, EL0-readable (KitMemNW.hit)
