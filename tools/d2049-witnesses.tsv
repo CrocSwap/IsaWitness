@@ -708,3 +708,13 @@ IsaWitness.Release.Export.WriteReadyView.writePlan_normal	IsaWitness.Release.Exp
 IsaWitness.Release.Export.WriteReadyView.translate_write_eq	IsaWitness.Release.Export.D2049.HalfReady.wTranslate	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
 IsaWitness.Release.Export.WriteReadyView.writeReady_normal	IsaWitness.Release.Export.D2049.HalfReady.wReady	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
 IsaWitness.Release.Export.WriteReadyViewAF.store_writeReady_normal_af	IsaWitness.Release.Export.D2049.HalfAF.storeAF	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
+IsaWitness.Release.TwoRun.Dit.step	IsaWitness.Release.Export.D2049.CTDit.joint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.clear	IsaWitness.Release.Export.D2049.CTDit.clearJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.save16	IsaWitness.Release.Export.D2049.CTDit.saveJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.restore16	IsaWitness.Release.Export.D2049.CTDit.restoreJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.alu_inv	IsaWitness.Release.Export.D2049.CTDit.aluJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.ret_inv	IsaWitness.Release.Export.D2049.CTDit.retJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.Export.CTDit.ldp_inv	IsaWitness.Release.Export.D2049.CTDit.ldpJoint	joint	D2507 EL0 envelope
+IsaWitness.Release.TwoRun.Dit.ct0_writes	IsaWitness.Release.Export.D2049.CTDit.ct0Joint	joint	D2507 nonempty writes
+IsaWitness.Release.TwoRun.Dit.wrapper_writes	IsaWitness.Release.Export.D2049.CTDit.wrapperJoint	joint	D2507 nonempty writes
+IsaWitness.Release.TwoRun.Dit.xFp_safe	IsaWitness.Release.Export.D2049.CTDit.xJoint	joint	D2507 nonempty writes
