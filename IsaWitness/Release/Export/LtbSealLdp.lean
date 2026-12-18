@@ -31,10 +31,11 @@ it reads the 16 bytes at VA 8 of the sealed page: the seal record's saved LR (`s
 * `start_ldp0`: `S3Rebuild.Start` at `stS` (the entry premises, as `start_of_entry_W11`);
 * `ldp0_arm`: `CardMemArm.ldpArmB` with every hypothesis discharged (`SvebM1b.ldp_readReady`
   with `stS`'s `readByte`, `normalLeaf`, `readDescDisjoint`);
-* `ldp0_cycle`: the start and the successful user cycle `stS → t`: `__TopLevel` returns `ok` at `stS` (a cycle
-  start, `seeReset stS = stS`), `t` at EL0 with no exception, the PC at `0x84`, `x8 = sealLR`,
-  `x11 = 0`, the other GPRs kept, `UserKeptV1`, and the low-half EL0 read view and the translation
-  configuration kept (`SvebM1b.ldp_gprR`, `next_agree`).
+* `ldp0_cycle`: the start and the successful user cycle `stS → t`: `__TopLevel` returns `ok`
+  at `stS` (a cycle start, `seeReset stS = stS`), `t` at EL0 with no exception, the PC at `0x84`,
+  `x8 = sealLR`, `x11 = 0`, the other GPRs kept, the low-half EL0 read view and the translation
+  configuration kept (`SvebM1b.ldp_gprR`, `next_agree`), and every VA below `0x180` EL0-readable
+  and fetchable at `t` (`SvebCycleTaken.cycle_taken`).
 -/
 
 @[expose] public noncomputable section
