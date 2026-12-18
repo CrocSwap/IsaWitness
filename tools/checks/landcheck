@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""tools/checks/landcheck <branch>  (Doug D2452, rule 3 charter-named exception)
+
+Cheap, non-build pre-land admission check for IsaWitness candidates (target < 90 s).
+Runs WITHOUT holding land.lock in a throwaway detached worktree:
+  1. Merge <branch> onto current main (ff if descendant, else --no-ff with candidate author).
+  2. Installed admission hook (core.hooksPath/reference-transaction, R0/R1/R2).
+  3. rwcheck.py static (as committed at main: C1..C3, C6..C10, C11 static, C12..C16, C17 static, C18).
+  4. Zero-build witgen gates (gate.py lint --all, gate.py purpose, regen.sh --check).
+Writes an atomic JSON stamp under <stamp-dir>/<40-hex-commit>.json with
+  commit, main, checker, result (PASS|FAIL), timestamp, elapsed_s, checks, errors.
+land.sh refuses any candidate without a valid PASS stamp for its exact commit and checker.
+SECURITY NOTE (reviewer-2 LOW-1): the stamp is an UNTRUSTED prefilter only — land.sh still runs
+the full build, rwcheck land, admission hook, and update-ref. Never skip a full-land check because
+a stamp exists. verify_stamp intentionally does NOT require stamp['main'] == OLD so queued lands
+are not invalidated when main advances by an unrelated commit; checker_sha still invalidates on
+any tools/checks or hook change.
+
+Usage:
+  tools/checks/landcheck <branch-or-commit> [--repo DIR] [--stamp-dir DIR]
+  tools/checks/landcheck --verify <commit> <main> [--repo DIR] [--stamp-dir DIR]
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+DEFAULT_REPO = "/home/doug/fleet/repos/IsaWitness"
+DEFAULT_STAMP_DIR = "/home/doug/fleet/rw/land-store/landcheck"
+
+
+def git(repo, *args, check=True):
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed (rc {r.returncode}): {(r.stderr or r.stdout).strip()}")
+    return r
+
+
+def installed_hook(repo):
+    r = git(repo, "config", "--get", "core.hooksPath", check=False)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    p = Path(r.stdout.strip())
+    if not p.is_absolute():
+        p = Path(repo) / p
+    h = p / "reference-transaction"
+    return h if h.is_file() and os.access(h, os.X_OK) else None
+
+
+def checker_sha(repo, main_sha):
+    """Hash of the committed checker scripts at main_sha plus the installed hook."""
+    h = hashlib.sha256()
+    for rel in ("tools/checks/rwcheck.py", "tools/checks/landcheck"):
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{main_sha}:{rel}"], capture_output=True)
+        h.update(rel.encode() + b"\0")
+        if r.returncode == 0:
+            h.update(r.stdout)
+        else:
+            h.update(b"<missing>")
+        h.update(b"\0")
+    hook = installed_hook(repo)
+    h.update(b"hook\0")
+    if hook is not None:
+        h.update(hook.read_bytes())
+    else:
+        h.update(b"<none>")
+    return h.hexdigest()
+
+
+def verify_stamp(commit_sha, main_sha, repo, stamp_dir):
+    """Verify PASS stamp for exact commit_sha and main_sha's checker. Returns (ok, reason)."""
+    stamp_path = Path(stamp_dir) / f"{commit_sha}.json"
+    if not stamp_path.is_file():
+        return False, f"no stamp at {stamp_path}"
+    try:
+        data = json.loads(stamp_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        return False, f"corrupt stamp {stamp_path}: {e}"
+    if not isinstance(data, dict):
+        return False, f"malformed stamp {stamp_path}"
+    if data.get("commit") != commit_sha:
+        return False, f"stamp commit mismatch (got {data.get('commit')!r}, need {commit_sha})"
+    if data.get("result") != "PASS":
+        return False, f"stamp result is {data.get('result')!r} (need 'PASS')"
+    want_chk = checker_sha(repo, main_sha)
+    if data.get("checker") != want_chk:
+        return False, f"stamp checker stale (got {str(data.get('checker'))[:12]}, need {want_chk[:12]})"
+    return True, f"PASS ({stamp_path.name[:9]}, checker {want_chk[:12]})"
+
+
+def write_stamp(stamp_dir, commit_sha, payload):
+    d = Path(stamp_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    dst = d / f"{commit_sha}.json"
+    fd, tmp = tempfile.mkstemp(prefix=f".{commit_sha}.", suffix=".tmp", dir=str(d))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2, sort_keys=True)
+            f.write("\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, dst)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    return dst
+
+
+def run_landcheck(cand, repo, stamp_dir):
+    t0 = time.monotonic()
+    cand_sha = git(repo, "rev-parse", "--verify", f"{cand}^{{commit}}").stdout.strip()
+    main_sha = git(repo, "rev-parse", "--verify", "refs/heads/main").stdout.strip()
+    chk_sha = checker_sha(repo, main_sha)
+
+    checks = {}
+    errors = []
+    wt = Path(tempfile.mkdtemp(prefix="landcheck-wt-"))
+    chk_dir = Path(tempfile.mkdtemp(prefix="landcheck-chk-"))
+    try:
+        # 1. Throwaway detached worktree at main + merge candidate
+        git(repo, "worktree", "add", "-q", "--detach", str(wt), main_sha)
+        is_anc = git(wt, "merge-base", "--is-ancestor", main_sha, cand_sha, check=False).returncode == 0
+        if is_anc:
+            r_m = git(wt, "merge", "-q", "--ff-only", cand_sha, check=False)
+        else:
+            an = git(repo, "log", "-1", "--format=%an", cand_sha).stdout.strip() or "landcheck"
+            ae = git(repo, "log", "-1", "--format=%ae", cand_sha).stdout.strip() or "landcheck@fleet.local"
+            r_m = git(wt, "-c", f"user.name={an}", "-c", f"user.email={ae}",
+                      "merge", "-q", "--no-ff", "--no-edit",
+                      "-m", f"landcheck merge {cand} onto main", cand_sha, check=False)
+        if r_m.returncode != 0:
+            checks["merge"] = "FAIL"
+            errors.append(f"merge conflict: {(r_m.stderr or r_m.stdout).strip()[:300]}")
+        else:
+            checks["merge"] = "OK"
+            merged_sha = git(wt, "rev-parse", "HEAD").stdout.strip()
+
+            # 2. Installed admission hook (R0/R1/R2)
+            hook = installed_hook(repo)
+            if hook is not None:
+                r_adm = subprocess.run([sys.executable, str(hook), main_sha, merged_sha, "--repo", str(repo)],
+                                       capture_output=True, text=True, timeout=60)
+                if r_adm.returncode != 0:
+                    checks["admit"] = "FAIL"
+                    refused = [ln for ln in (r_adm.stdout + "\n" + r_adm.stderr).splitlines() if "REFUSED" in ln]
+                    msg = "; ".join(refused[:5]) if refused else (r_adm.stderr or r_adm.stdout).strip()[:300]
+                    errors.append(f"isaw-admit: {msg}")
+                else:
+                    checks["admit"] = "OK"
+            else:
+                checks["admit"] = "SKIP(no hook)"
+
+            # 3. rwcheck.py static (as committed at main_sha)
+            p_arch = subprocess.Popen(["git", "-C", str(repo), "archive", main_sha, "tools/checks"],
+                                      stdout=subprocess.PIPE)
+            p_tar = subprocess.Popen(["tar", "-x", "-C", str(chk_dir)], stdin=p_arch.stdout)
+            p_arch.stdout.close()
+            p_tar.wait()
+            p_arch.wait()
+            rwcheck = chk_dir / "tools" / "checks" / "rwcheck.py"
+            if rwcheck.is_file():
+                r_st = subprocess.run([sys.executable, str(rwcheck), "static", str(wt), "HEAD", main_sha],
+                                      cwd=str(wt), capture_output=True, text=True, timeout=180)
+                if r_st.returncode != 0:
+                    checks["static"] = "FAIL"
+                    rejs = [ln.strip() for ln in r_st.stdout.splitlines() if ln.startswith("REJECT")]
+                    msg = "; ".join(rejs[:6]) if rejs else (r_st.stderr or r_st.stdout).strip()[-300:]
+                    errors.append(f"rwcheck static: {msg}")
+                else:
+                    checks["static"] = "OK"
+            else:
+                checks["static"] = "FAIL"
+                errors.append("rwcheck.py missing at main")
+
+            # 4. Zero-build witgen gates (lint, purpose, regen --check)
+            wit_errs = []
+            gate = wt / "tools" / "witgen" / "gate.py"
+            if gate.is_file():
+                r_l = subprocess.run([sys.executable, str(gate), "lint", "--all", str(wt)],
+                                     cwd=str(wt), capture_output=True, text=True, timeout=60)
+                if r_l.returncode != 0:
+                    bad = [ln for ln in r_l.stdout.splitlines() if ln.startswith(("FAIL\t", "STALE\t"))]
+                    wit_errs.append("witgen lint: " + ("; ".join(bad[:4]) or f"rc={r_l.returncode}"))
+                reg = wt / "tools" / "d2049-witnesses.tsv"
+                purp = wt / "tools" / "witgen" / "purpose.tsv"
+                if reg.is_file() and purp.is_file():
+                    r_p = subprocess.run([sys.executable, str(gate), "purpose", str(reg), str(purp)],
+                                         cwd=str(wt), capture_output=True, text=True, timeout=60)
+                    if r_p.returncode != 0:
+                        bad = [ln for ln in r_p.stdout.splitlines() if ln.startswith("FAIL\t")]
+                        wit_errs.append("witgen purpose: " + ("; ".join(bad[:4]) or f"rc={r_p.returncode}"))
+            regen = wt / "tools" / "witgen" / "regen.sh"
+            if regen.is_file():
+                r_rg = subprocess.run(["bash", str(regen), "--check"],
+                                      cwd=str(wt), capture_output=True, text=True, timeout=120)
+                if r_rg.returncode != 0:
+                    bad = [ln for ln in r_rg.stdout.splitlines() if ln.startswith(("STALE", "MISSING"))]
+                    wit_errs.append("witgen regen --check: " + ("; ".join(bad[:4]) or f"rc={r_rg.returncode}"))
+            if wit_errs:
+                checks["witgen"] = "FAIL"
+                errors.extend(wit_errs)
+            else:
+                checks["witgen"] = "OK"
+    finally:
+        shutil.rmtree(wt, ignore_errors=True)
+        shutil.rmtree(chk_dir, ignore_errors=True)
+        git(repo, "worktree", "prune", check=False)
+
+    elapsed = round(time.monotonic() - t0, 2)
+    result = "PASS" if not errors else "FAIL"
+    payload = {
+        "commit": cand_sha,
+        "main": main_sha,
+        "checker": chk_sha,
+        "result": result,
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "elapsed_s": elapsed,
+        "checks": checks,
+        "errors": errors,
+    }
+    stamp_path = write_stamp(stamp_dir, cand_sha, payload)
+    print(f"landcheck: {result} {cand_sha[:9]} (main {main_sha[:9]}, {elapsed:.2f} s) -> {stamp_path}")
+    for k, val in checks.items():
+        print(f"  {k}: {val}")
+    for e in errors:
+        print(f"  ERROR: {e}")
+    return 0 if result == "PASS" else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Doug D2452 pre-land static checker and stamp verifier")
+    ap.add_argument("--verify", nargs=2, metavar=("COMMIT", "MAIN"),
+                    help="Verify PASS stamp for COMMIT against MAIN's checker")
+    ap.add_argument("candidate", nargs="?", help="Branch or commit to check")
+    ap.add_argument("--repo", default=os.environ.get("LANDCHECK_REPO", DEFAULT_REPO))
+    ap.add_argument("--stamp-dir", default=os.environ.get("LANDCHECK_DIR", DEFAULT_STAMP_DIR))
+    args = ap.parse_args()
+    if args.verify:
+        ok, msg = verify_stamp(args.verify[0], args.verify[1], args.repo, args.stamp_dir)
+        print(f"landcheck verify: {'OK' if ok else 'REFUSED'}: {msg}")
+        sys.exit(0 if ok else 1)
+    if not args.candidate:
+        ap.error("candidate branch/commit required unless --verify is used")
+    sys.exit(run_landcheck(args.candidate, args.repo, args.stamp_dir))
+
+
+if __name__ == "__main__":
+    main()

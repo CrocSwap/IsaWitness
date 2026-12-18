@@ -41,6 +41,9 @@ cd "$WT" || exit 2
 NEW=$(git rev-parse --verify -q "$CAND^{commit}") || { echo "land.sh: no commit $CAND"; exit 2; }
 OLD=$(git rev-parse HEAD)
 t0=$(date +%s)
+# D2452 (Doug, rule 3 charter-named exception): refuse any candidate without a valid landcheck PASS stamp
+# for this exact commit and main's committed checker (seconds-cheap; run tools/checks/landcheck <branch> first).
+LANDCHECK_DIR=${LANDCHECK_DIR:-/home/doug/fleet/rw/land-store/landcheck}
 verdict() { # result, detail
   local cur short
   cur=$(git -C "$REPO" rev-parse refs/heads/main)
@@ -105,6 +108,18 @@ if ! git diff --quiet "$OLD" "$NEW" -- model vendor lakefile.toml lake-manifest.
       cmd = "date -u -d " $2 " +%s"; cmd | getline b; close(cmd)
       if (now >= a && now < b) print "yes" }' "$WINDOWS" | head -1)
   [ "$inwin" = yes ] || { verdict REJECTED "touches model/vendor/lakefile/toolchain: needs a launch-1 window in $WINDOWS"; exit 1; }
+fi
+# D2452: verify PASS stamp using OLD's committed tools/checks/landcheck (if present at OLD).
+# UNTRUSTED prefilter only (reviewer-2 LOW-1): full land still runs every check below.
+if git -C "$REPO" cat-file -e "$OLD:tools/checks/landcheck" 2>/dev/null; then
+  LC_TMP=$(mktemp)
+  git -C "$REPO" show "$OLD:tools/checks/landcheck" > "$LC_TMP"
+  if ! lc_out=$(python3 "$LC_TMP" --verify "$NEW" "$OLD" --repo "$REPO" --stamp-dir "$LANDCHECK_DIR" 2>&1); then
+    rm -f "$LC_TMP"
+    verdict REJECTED "landcheck (D2452): ${lc_out} — run tools/checks/landcheck $CAND"
+    exit 1
+  fi
+  rm -f "$LC_TMP"
 fi
 ph pre
 
