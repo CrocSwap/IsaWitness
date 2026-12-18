@@ -13,7 +13,7 @@ open Sail ArmFull ArmFull.Functions
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
-theorem pc : stA.regs._PC = 0x310cc8#64 := rfl
+theorem pc : stA.regs._PC = 0xaaaad5d50cc8#64 := rfl
 theorem gpr : stA.regs.gpr = Example.M.gpr := rfl
 theorem sp : stA.regs.SP_EL0 = Example.SP := rfl
 theorem tls : IsaWitness.Release.Export.CalleeSummary.Alloc.tpidr stA = Example.TLS := rfl
@@ -47,8 +47,8 @@ private def isIFetch : AccessType → Bool
   | _ => false
 
 private abbrev Conj (cc : Translate.Cfg) (aa : AccessDescriptor) : Prop :=
-  ((translate cc b (accessOf aa true) 0x310cc8#64).alts.all goodAlt = true) ∧
-  ((translate cc b (accessOf aa true) 0x310cc8#64).residuals.isEmpty = true) ∧
+  ((translate cc b (accessOf aa true) 0xaaaad5d50cc8#64).alts.all goodAlt = true) ∧
+  ((translate cc b (accessOf aa true) 0xaaaad5d50cc8#64).residuals.isEmpty = true) ∧
   (isIFetch aa.acctype = true) ∧
   (runVal (AlignmentEnforced ()) stA = some false) ∧
   (runVal (AArch64_S1Enabled cc.regime aa.acctype) stA = some true) ∧
@@ -68,12 +68,12 @@ private def check : Option Translate.Cfg → Option AccessDescriptor → Bool
   | some cc, some aa => decide (Conj cc aa)
   | _, _ => false
 
-private theorem checked : check (cfgAt stA 0x310cc8#64) (ifetchAcc stA) = true := by
+private theorem checked : check (cfgAt stA 0xaaaad5d50cc8#64) (ifetchAcc stA) = true := by
   decide +kernel
 
 private theorem fetchScope {c : Translate.Cfg} {acc : AccessDescriptor}
-    (hc : cfgAt stA 0x310cc8#64 = some c) (h : Conj c acc) :
-    InScope stA 0x310cc8#64 acc c := by
+    (hc : cfgAt stA 0xaaaad5d50cc8#64 = some c) (h : Conj c acc) :
+    InScope stA 0xaaaad5d50cc8#64 acc c := by
   obtain ⟨_, _, kind, _, onS1, ss, ns, gen, halt, mde, el, plain, _⟩ := h
   have secure : acc.ss = .SS_NonSecure := Option.some.inj (eq_of_isSomeNS ss)
   refine ⟨hc, el, secure, .inr (.inl ?_), plain, onS1, rfl, rfl, chip.aa64el0,
@@ -91,7 +91,7 @@ private theorem fetchScope {c : Translate.Cfg} {acc : AccessDescriptor}
 theorem cfg0 : ∃ (c : Translate.Cfg) (acc : AccessDescriptor), ifetchAcc stA = some acc ∧
     Translate.InScope stA stA.regs._PC acc c ∧ c.oaBits < 56 := by
   have h := checked
-  cases hc : cfgAt stA 0x310cc8#64 <;> rw [hc] at h
+  cases hc : cfgAt stA 0xaaaad5d50cc8#64 <;> rw [hc] at h
   · cases h
   rename_i c
   cases ha : ifetchAcc stA <;> rw [ha] at h

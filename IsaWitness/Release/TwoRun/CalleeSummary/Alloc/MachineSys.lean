@@ -22,7 +22,7 @@ private theorem ifN {c : Prop} [Decidable c] {α : Sort _} {x y : α} (h : ¬c) 
 
 /-! ## Memory -/
 
-theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x6000 ∨ (0x20000 ≤ x ∧ x < 0x26000) := by
+theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x9000 ∨ (0x20000 ≤ x ∧ x < 0x26000) := by
   simp only [ram, tabEnd, leafEnd, List.mem_append, mem_span]
   omega
 
@@ -39,7 +39,7 @@ theorem mem : memOf stA = b := by
     rw [ifN (by omega), ifN (by omega)]
     rfl
 
-theorem backed (x : Nat) (h : x < 0x6000 ∨ (0x20000 ≤ x ∧ x < 0x26000)) : BackedRam stA x := by
+theorem backed (x : Nat) (h : x < 0x9000 ∨ (0x20000 ≤ x ∧ x < 0x26000)) : BackedRam stA x := by
   refine ⟨?_, ?_⟩
   · rw [stA, EntryW11.initial_mem, get?_mkMem, ifP ((in_ram x).mpr h)]; rfl
   · unfold isMMIO
@@ -50,11 +50,14 @@ theorem backed (x : Nat) (h : x < 0x6000 ∨ (0x20000 ≤ x ∧ x < 0x26000)) : 
 /-! ## The tree layout -/
 
 private theorem slot_mem {a : Nat} (h : slot a ≠ 0) : a ∈ slots := by
-  unfold slot at h; unfold slots
-  repeat' (split at h; · subst_vars; simp)
-  exact absurd rfl h
+  apply Classical.byContradiction
+  intro hn
+  simp only [slots, List.mem_cons, List.not_mem_nil, or_false, not_or] at hn
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := hn
+  simp only [slot, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, ite_false] at h
+  exact h rfl
 
-private theorem readDesc_off {ee : Bool} {a : Nat} (h8 : a % 8 = 0) (hl : a + 8 ≤ 0x6000)
+theorem readDesc_off {ee : Bool} {a : Nat} (h8 : a % 8 = 0) (hl : a + 8 ≤ 0x9000)
     (ha : a ∉ slots) : readDesc b ee a = 0#64 := by
   have hs : slot a = 0 := Classical.byContradiction fun h => ha (slot_mem h)
   have hz : ∀ i < 8, b (a + i) = 0#8 := by
@@ -82,9 +85,9 @@ private def treeOk (c : Cfg) : Bool :=
     tabs.contains (0, c.tableBase0) &&
     tabs.all (fun p => slots.all (fun a => !(decide (p.2 ≤ a ∧ a < p.2 + 4096)) || okSlot c p.1 a))
 
-private theorem tabs_lt : ∀ p ∈ tabs, p.1 ≤ 3 ∧ p.2 % 4096 = 0 ∧ p.2 + 4096 ≤ 0x6000 := by
+theorem tabs_lt : ∀ p ∈ tabs, p.1 ≤ 3 ∧ p.2 % 4096 = 0 ∧ p.2 + 4096 ≤ 0x9000 := by
   intro p hp; simp only [tabs, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 private theorem leaves_ok : ∀ q ∈ leaves, q % 4096 = 0 ∧ 0x20000 ≤ q ∧ q + 4096 ≤ 0x26000 := by
   intro q hq; simp only [leaves, List.mem_cons, List.not_mem_nil, or_false] at hq
