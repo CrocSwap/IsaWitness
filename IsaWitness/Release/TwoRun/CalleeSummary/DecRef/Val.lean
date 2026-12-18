@@ -5,11 +5,13 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.AluB
 public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.AluC
 public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.Inv
 public import IsaWitness.Release.Export.KitL1BitfieldVal
+public import IsaWitness.ModelIface.Arch.Export.KitBitfieldM32
 /-!
 # `Release.TwoRun.CalleeSummary.DecRef.Val`: register values of the Local trace (D2309 C3)
 
 The values the `AluA`/`AluB`/`AluC` words compute from a GPR file (`movX19Z_val`, `movX1_val`,
-`movX0_val`, `movzW21_val`, `lsrX8_val`, `lsrX9_val`, `ubfxX10_val`), and the trajectory GPRs
+`movX0_val`, `movzW21_val`, `lsrW9_val`, `lsrX8_val`, `lsrX9_val`,
+`ubfxX10_val`), and the trajectory GPRs
 they read (`Ent.gK_r : (e.gAt K)[r] = ...`, as `Alloc.GAt`).
 -/
 @[expose] public section
@@ -65,6 +67,50 @@ theorem movzW21_val (g : Vector (BitVec 64) 31) :
     KitL1.moveWideG .MoveWideOp_Z movzW21 g = 0xa0000000#64 := by
   simp (config := {decide := true}) only [KitL1.moveWideG, movzW21, Forms.MoveWide.moveResult,
     ite_false]
+
+/-- `bitfieldG` at a width `n = 32`, the masks cast to 32 bits. -/
+theorem bitfieldG_32 {n : Nat} (x : Forms.MaskImmediate.Fields) (h : n = 32) (wm tm : BitVec n)
+    (g : Vector (BitVec 64) 31) :
+    KitL1.bitfieldG false true x wm tm g =
+      BitVec.setWidth 64 (Forms.Bitfield.result false true (KitL1.operandG 32 x.Rd g)
+        (KitL1.operandG 32 x.Rn g) x.immr.toNat x.imms.toNat (h ▸ wm) (h ▸ tm)) := by
+  subst h
+  rfl
+
+theorem operandG_32 (src : BitVec 5) (g : Vector (BitVec 64) 31) (h : src.toNat < 31) :
+    KitL1.operandG 32 src g = g[src.toNat].setWidth 32 := by
+  show (if src.toNat = 31 then 0#32 else BitVec.extractLsb 31 0 (g[src.toNat]?.getD 0)) = _
+  simp only [show src.toNat ≠ 31 by omega, ↓reduceIte, Vector.getElem?_eq_getElem h,
+    Option.getD_some]
+  ext i hi
+  simp [BitVec.extractLsb]
+
+/-- `lsr wD, wN, #R` (UBFM `sf = 0`, `0 < R`): the 32-bit logical shift. -/
+theorem lsr32 (dst src : BitVec 32) (R S : Nat) (wm tm : BitVec 32) (h0 : 0 < R) (hR : R < 32)
+    (ht : tm = BitVec.allOnes 32 >>> R) (hwt : wm &&& tm = tm) :
+    Forms.Bitfield.result false true dst src R S wm tm = src >>> R := by
+  have hr : Forms.Bitfield.result false true dst src R S wm tm =
+      IsaWitness.ModelIface.Model.ROR src R &&& wm &&& tm := by
+    simp [Forms.Bitfield.result]
+  rw [hr, BitVec.and_assoc, hwt, ht, IsaWitness.ModelIface.KitBitfieldM.ror32 src R h0 hR]
+  ext i hi
+  have hA : ∀ j, (4294967295#32).getLsbD j = decide (j < 32) := fun j => by
+    rw [show (4294967295#32) = BitVec.allOnes 32 from rfl, BitVec.getLsbD_allOnes]
+  simp only [BitVec.getElem_and, BitVec.getElem_or, BitVec.getElem_ushiftRight,
+    BitVec.getElem_shiftLeft]
+  by_cases hik : i < 32 - R
+  · have h1 : R + i < 32 := by omega
+    simp [hik, hA, h1]
+  · have h1 : ¬ R + i < 32 := by omega
+    simp [hik, hA, h1, BitVec.getLsbD_of_ge src (R + i) (by omega)]
+
+theorem lsrW9_val (g : Vector (BitVec 64) 31) :
+    KitL1.bitfieldG false true lsrW9 lsrW9W lsrW9T g = ((g[8].setWidth 32) >>> 26).setWidth 64 := by
+  rw [bitfieldG_32 lsrW9 (by decide +kernel)]
+  rw [lsr32 _ _ _ _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)]
+  rw [operandG_32 _ g (by decide)]
+  simp [lsrW9]
 
 theorem lsrX8_val (g : Vector (BitVec 64) 31) :
     KitL1.bitfieldG false true lsrX8 lsrX8W lsrX8T g = g[8] >>> 13 := by

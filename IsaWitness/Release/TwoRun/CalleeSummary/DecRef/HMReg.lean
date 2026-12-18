@@ -12,7 +12,8 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Tls
 /-!
 # `Release.TwoRun.CalleeSummary.DecRef.HMReg`: the Local trace's plain register steps (D2309 C3)
 
-`hM4` (`mov x29, sp`), `hM8` (`mov x19, xzr`), `hM9` (`movz w21`), `hM14` (`lsr x8`), `hM15`
+`hM4` (`mov x29, sp`), `hM8` (`mov x19, xzr`), `hM9` (`movz w21`), `hM11` (`lsr w9`),
+`hM14` (`lsr x8`), `hM15`
 (`and x22`), `hM18` (`adrp x8`, at the load base: takes the step's PC), `hM19` (`lsr x9, x0`),
 `hM20` (`ubfx x10`), `hM22` (`mov x1, x0`), `hM23` (`and x9`), `hM39` (`mov x0, x19`): each from
 its `Alu*` step lemma through `hM_reg`, the value against `Ent.gAt` (`Val`).
@@ -121,6 +122,21 @@ theorem hM9 (e : Ent) (hok : e.Ok) (s0 s t : State)
     (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, movzW21_val, hInv.gpr]
   rfl
+
+/-- **Trace step 11**. -/
+theorem hM11 (e : Ent) (hok : e.Ok) (s0 s t : State)
+    (hT : TInv I hI (real := real) invF words Site (Inv e s0) 11 s)
+    (hcyc : UserCycle real invF s t) : t.regs._PC = s.regs._PC + 4#64 ∧ Inv e s0 12 t := by
+  obtain ⟨hInv, hR, -⟩ := hT
+  have hout := lsrW9Step I hI invF words Site hCL hS4 hP hClean hDraws 11 rfl (fun u h => h) s t
+    hR hcyc
+  refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 11 hInv hR hav_11 hcyc hout
+    ?_ (by simp [Ent.spAt]) (fun _ => rfl)
+    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+  rw [KitL1.gprVec_projRegs, lsrW9_val, hInv.gpr, e.g11_8]
+  show _ = (e.gAt 11).setIfInBounds 9 ((e.hi >>> 26).setWidth 64)
+  congr 2
+  simp
 
 /-- **Trace step 14**. -/
 theorem hM14 (e : Ent) (hok : e.Ok) (s0 s t : State)
