@@ -1540,6 +1540,59 @@ def core_busy(core, sample=1.0):
     return (b[0] - a[0]) / max(b[1] - a[1], 1)
 
 
+# D2447 (Doug YES, rule 4): a solo re-time that shared its core with another process is discarded and re-run (at most
+# RETIME_MAX_ATTEMPTS runs; if every run was contended, the fastest is kept and the log says so). The contention test
+# is the core's busy time during the run minus the CPU of our own lake/lean tree (wait4 rusage), as a share of wall.
+# Lean's own run_delay can't serve: the leader thread idles while worker threads elaborate (its run_delay is ~0), and
+# summed over its ~10 threads pinned to one core it is ~40% of wall on an IDLE core (self-queueing). The per-core
+# run_delay is still logged on every re-time line, as Doug asked. Measured on GB10 (3.6 s lean on one core):
+# idle 0.0-0.1%, nice-19 hog 26%, a 1 s unniced burst 21%.
+RETIME_FOREIGN_MAX = 0.05
+RETIME_MAX_ATTEMPTS = 3
+
+
+def core_busy_s(core):
+    """Seconds core `core` has spent non-idle since boot (/proc/stat user..steal, minus idle and iowait)."""
+    for line in Path("/proc/stat").read_text().splitlines():
+        f = line.split()
+        if f and f[0] == f"cpu{core}":
+            v = list(map(int, f[1:]))
+            return (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
+    return 0.0
+
+
+def core_run_delay_s(core):
+    """Total run-queue wait (s) of all tasks on `core` since boot, /proc/schedstat field 8 (run_delay)."""
+    try:
+        for line in Path("/proc/schedstat").read_text().splitlines():
+            f = line.split()
+            if f and f[0] == f"cpu{core}":
+                return int(f[8]) / 1e9
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0.0
+
+
+def solo_build(worktree, module, core, env, lake_dirs):
+    """One solo `lake build module` pinned to `core` with its traces removed. Returns (output, wall s,
+    foreign CPU share of wall, run_delay s on the core)."""
+    for lake in lake_dirs:
+        trace = lake / "build/lib/lean" / (module.replace(".", "/") + ".trace")
+        if trace.is_file():
+            trace.unlink()
+    with tempfile.TemporaryFile("w+") as out:
+        b0, d0, t0 = core_busy_s(core), core_run_delay_s(core), time.monotonic()
+        p = subprocess.Popen(["lake", "build", module], cwd=worktree, stdout=out, stderr=subprocess.STDOUT,
+                             text=True, env=env, preexec_fn=lambda c=core: os.sched_setaffinity(0, {c}))
+        _, status, ru = os.wait4(p.pid, 0)       # rusage covers lake and every lean it reaped
+        p.returncode = os.waitstatus_to_exitcode(status)
+        dt = time.monotonic() - t0
+        foreign = max(core_busy_s(core) - b0 - (ru.ru_utime + ru.ru_stime), 0.0) / max(dt, 1e-9)
+        delay = core_run_delay_s(core) - d0
+        out.seek(0)
+        return out.read(), dt, foreign, delay
+
+
 def retime_converted(worktree, log, parts, placed, tree=None):
     """D740 + D796 + D993: a module whose land time exceeds the C4 cap (converted from X925, or measured on an A725
     core under the full land load) is rebuilt solo on the reserved A725 cores 0-1 (D797) in parallel (one worker per
@@ -1585,31 +1638,45 @@ def retime_converted(worktree, log, parts, placed, tree=None):
                     cond.wait()
                 else:
                     return
-            busy = 0.0
-            for _ in range(30):
-                busy = core_busy(core)
-                if busy < 0.2:
-                    break
-            for lake in lake_dirs:
-                trace = lake / "build/lib/lean" / (ready.replace(".", "/") + ".trace")
-                if trace.is_file():
-                    trace.unlink()
-            t0 = time.monotonic()
             with log_lock:
                 was = placed.get(ready)
-            run = subprocess.run(
-                ["lake", "build", ready], cwd=worktree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                text=True, env=env, preexec_fn=lambda c=core: os.sched_setaffinity(0, {c}))
-            dt = time.monotonic() - t0
+            attempts = []                         # (output, wall, foreign share, run_delay, busy before)
+            for _ in range(RETIME_MAX_ATTEMPTS):
+                busy = 0.0
+                for _ in range(30):
+                    busy = core_busy(core)
+                    if busy < 0.2:
+                        break
+                attempts.append(solo_build(worktree, ready, core, env, lake_dirs) + (busy,))
+                if attempts[-1][2] <= RETIME_FOREIGN_MAX:
+                    break
+            clean = [a for a in attempts if a[2] <= RETIME_FOREIGN_MAX]
+            def took(a):
+                m = dict(BUILT.findall(a[0])).get(ready)
+                return seconds(m) if m is not None else float("inf")
+            keep = clean[0] if clean else min(attempts, key=took)
+            out, dt, foreign, delay, busy = keep
+            k = attempts.index(keep) + 1
             with log_lock:
                 with log.open("a") as w:
+                    for i, a in enumerate(attempts, 1):
+                        if a is not keep:      # no build output for a discarded run, so log_times never sees it
+                            w.write(f"$ lake build {ready}   # D2447 discarded solo re-time {i}/{len(attempts)} on "
+                                    f"core {core}: foreign CPU {a[2]:.1%} of {a[1]:.1f} s wall, run_delay "
+                                    f"{a[3]:.2f} s\n")
                     w.write(f"$ lake build {ready}   # D740/D796/D993 solo re-time on idle A725 core {core} "
-                            f"(busy {busy:.0%}; was {t:.1f} s on core {was})\n")
-                    w.write(run.stdout)
+                            f"(busy {busy:.0%}; was {t:.1f} s on core {was}; D2447 attempt {k}/{len(attempts)}, "
+                            f"foreign CPU {foreign:.1%}, run_delay {delay:.2f} s"
+                            # reviewer-2 LOW-1: retries run with a warm page cache, so show every attempt's wall time
+                            f"{'' if len(attempts) == 1 else '; walls ' + '/'.join(f'{a[1]:.1f}' for a in attempts) + ' s'}"
+                            f"{'' if clean else '; EVERY attempt contended, kept the fastest'})\n")
+                    w.write(out)
                 placed[ready] = core
                 new = log_times([log]).get(ready)
                 results[ready] = (f"{ready} {a725_seconds(t, parts.get(was) == A725_PART):.1f} -> "
-                                  f"{new if new is None else f'{new:.1f}'} A725-s on core {core} ({dt:.1f} s)")
+                                  f"{new if new is None else f'{new:.1f}'} A725-s on core {core} ({dt:.1f} s"
+                                  f"{'' if len(attempts) == 1 else f', attempt {k}/{len(attempts)}'}"
+                                  f"{'' if clean else ', all contended'})")
             with cond:
                 done.add(ready)
                 cond.notify_all()
@@ -1688,6 +1755,46 @@ def instance_values(worktree, tree, v, facts):
 
 
 D2049_TIMEOUT_S = 120
+# D2438(3) (Doug, rule 4): d2049_witness.lean's per-row result cache (see its D2438(3) block). The salt is the
+# checker's own bytes and the toolchain, so a changed checker or toolchain never reads old entries.
+D2049_CACHE = LAND_DIR / "c17-cache"
+# reviewer-2 conditions on the cache, as boss D2445 set them (the directory is writable by every agent's uid, so a
+# forged entry is possible): (a) every hit is re-checked until BOTH this instant has passed AND 10 lands with cache
+# counts are in lands.log; (b) after that, an exact random sample of D2049_VERIFY_SAMPLE hits per C17 run (a fresh
+# seed each run) is re-checked. A mismatch is a C17 FAIL either way. Changing these: rule 4.
+D2049_FULL_VERIFY_UNTIL = "2026-12-19T12:00:00Z"
+D2049_FULL_VERIFY_LANDS = 10
+D2049_VERIFY_SAMPLE = 5
+LANDS_LOG = LAND_DIR.parent / "lands.log"
+
+def d2049_full_verify():
+    if time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) < D2049_FULL_VERIFY_UNTIL:
+        return True
+    try:
+        n = sum(1 for l in LANDS_LOG.read_text(errors="ignore").splitlines() if "c17cache=" in l)
+    except OSError:
+        return True
+    return n < D2049_FULL_VERIFY_LANDS
+
+def d2049_cache_args(worktree):
+    tc = Path(worktree) / "lean-toolchain"
+    if not tc.exists():          # not a checkout (test plants): run uncached, write nothing to the land store
+        return []
+    salt = hashlib.sha256(D2049_TOOL.read_bytes() + tc.read_bytes()).hexdigest()
+    if d2049_full_verify():
+        verify = ["--cache-verify"]
+    else:
+        verify = ["--cache-verify-sample", str(D2049_VERIFY_SAMPLE), "--cache-seed", os.urandom(8).hex()]
+    return ["--cache", str(D2049_CACHE), "--cache-salt", salt] + verify
+
+def d2049_cache_stat(stderr):
+    for l in stderr.splitlines():          # totals over every C17 run of this land, for lands.log column 9
+        if l.startswith("CACHE\t"):
+            for kv in l.split("\t")[1:]:
+                k, _, n = kv.partition("=")
+                if n.isdigit():
+                    LAND_RUN.setdefault("c17cache", collections.Counter())[k] += int(n)
+    return next((l.replace("CACHE\t", "cache ").replace("\t", " ") for l in stderr.splitlines() if l.startswith("CACHE\t")), "")
 def d2049_cited_legacy_check(old_text, new_text):
     """Enforce shrink-only ratchet on tools/d2049-cited-legacy.txt (burn-5 LOW on D2274(4))."""
     def _rows(t):
@@ -1882,7 +1989,7 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     if alw.exists():
         allow = [ln.strip() for ln in alw.read_text().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL),
-           "--registry", str(reg), "--baseline", str(bas)]
+           "--registry", str(reg), "--baseline", str(bas)] + d2049_cache_args(worktree)
     if allowlist_changed:
         cmd += ["--check-all-rows"]
     elif changed_keys:
@@ -1914,7 +2021,8 @@ def d2049_witness_check(worktree, base, tree, v, facts):
     summ = [l for l in lines if l.startswith("SUMMARY\t")]
     if not summ:
         v["C17 d2049-witness"].append(f"d2049_witness.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
-    facts["D2049 witness (Lean)"] = f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
+    facts["D2049 witness (Lean)"] = (f"{summ[0] if summ else '?'} in {len(mods)} module(s), {time.monotonic() - t0:.1f} s"
+                                     f"{'; ' + d2049_cache_stat(r.stderr) if d2049_cache_stat(r.stderr) else ''}")
     d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, alw, v, facts)
     d2049_witgen_gates(worktree, v, facts)
 
@@ -2007,7 +2115,7 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
             pj = Path(td) / f"coverage-pass{j}.tsv"
             pj.write_text(text)
             cmd = ["lake", "env", "lean", "--run", str(D2049_TOOL), "--registry", str(pj),
-                   "--baseline", str(bas), "--check-keys", ",".join(claims)]
+                   "--baseline", str(bas), "--check-keys", ",".join(claims)] + d2049_cache_args(worktree)
             if allow:
                 cmd += ["--allowlist", ",".join(allow)]
             cmd += sorted(mods)
@@ -2033,7 +2141,7 @@ def d2049_coverage_check(worktree, wt, tree, changed_paths, mod_set, reg, bas, a
                 v["C17 d2049-coverage"].append(
                     f"coverage pass {j}: d2049_witness.lean exited rc {r.returncode} with no FAIL "
                     f"line: {r.stderr.strip()[:200]}")
-            summs.append(summ[0] if summ else "?")
+            summs.append((summ[0] if summ else "?") + (f" ({d2049_cache_stat(r.stderr)})" if d2049_cache_stat(r.stderr) else ""))
     facts["D2049 coverage (Lean)"] = (f"{len(claims)} claim(s), {len(passes)} pass(es): "
                                       f"{' | '.join(summs)}, {time.monotonic() - t0:.1f} s")
 
@@ -2385,7 +2493,9 @@ def main():
     facts.update(budget_checks(tree, times, v, c5_times))
     # D2438(1): wall seconds per land phase; land.sh copies this line into column 9 of lands.log. A measurement only.
     facts["phase times"] = (f"static={t1 - t0:.1f} generators={t2 - t1:.1f} build={t3 - t2:.1f} repair={t4 - t3:.1f} "
-                            f"C12inst={t5 - t4:.1f} C17={t6 - t5:.1f} budget={time.monotonic() - t6:.1f}")
+                            f"C12inst={t5 - t4:.1f} C17={t6 - t5:.1f} budget={time.monotonic() - t6:.1f}"
+                            + ("" if "c17cache" not in LAND_RUN else " c17cache=" + "/".join(
+                                f"{k}:{LAND_RUN['c17cache'][k]}" for k in ("hits", "misses", "verified", "mismatches"))))
     rc = report(v, facts, t0, f"land {sha}")
     # D1326: write measured rows even on C4/C5 reject (data is data; reject still rejects).
     if LAND_RUN.get("pending_rows") and all(k in {"C4 module-time", "C5 cold-budget"} for k, xs in v.items() if xs):
