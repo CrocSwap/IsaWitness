@@ -67,7 +67,7 @@ noncomputable def sC : State := { stS with mem := memSC }
 
 private theorem sC_mem : sC.mem = memSC := rfl
 
-private theorem get_sC (a : Nat) :
+theorem get_sC (a : Nat) :
     sC.mem.get? a = if a = 0x3001 then some vC else stS.mem.get? a := by
   rw [sC_mem, memSC, _root_.Std.ExtHashMap.get?_eq_getElem?,
     _root_.Std.ExtHashMap.getElem?_insert, _root_.Std.ExtHashMap.get?_eq_getElem?]
@@ -75,7 +75,7 @@ private theorem get_sC (a : Nat) :
   · rw [if_pos (by rw [h]; rfl), if_pos h]
   · rw [if_neg (by simp only [beq_iff_eq]; omega), if_neg h]
 
-private theorem memC : memOf sC = mClr := by
+theorem memC : memOf sC = mClr := by
   funext x
   have e := congrFun IsaWitness.Release.Export.IscSealWitness.mem x
   change sC.mem.getD x 0 = _
@@ -88,7 +88,7 @@ private theorem memC : memOf sC = mClr := by
   · rw [if_pos h, if_pos h, Option.getD_some, vC, h]
   · rw [if_neg h, if_neg h, e]
 
-private theorem cfg_sC (va : BitVec 64) : cfgAt sC va = cfgAt stS va :=
+theorem cfg_sC (va : BitVec 64) : cfgAt sC va = cfgAt stS va :=
   IsaWitness.Release.TwoRun.cfgAt_with_mem stS _ va
 
 private theorem cfg_any {va : BitVec 64} {c : Cfg} (h : cfgAt sC va = some c) :
