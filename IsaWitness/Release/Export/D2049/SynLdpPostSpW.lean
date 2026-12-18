@@ -25,22 +25,20 @@ open IsaWitness.ModelIface.Arch.Export.QuietPoll (QuietPend)
 namespace IsaWitness.Release.Export.SynLdpPostSp
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
 open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
-open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
-open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
-open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Arch.L3A.Tree IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.Release.Export.Waypoint
 open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std.Cycle.Proof
 
-private theorem readByte (i : Nat) (hi : i < 0x180) :
-    el0ReadByte? stS (BitVec.ofNat 64 i) = some (pageByte i) ∧
-      (el0FetchPA? stS (BitVec.ofNat 64 i)).isSome :=
-  readByte_F ⟨i, hi⟩
+private theorem readByte (a : Nat)
+    (hi : (0xffffe3bca048 ≤ a ∧ a < 0xffffe3bca050) ∨ (0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168)) :
+    el0ReadByte? stS (BitVec.ofNat 64 a) = some (pageByte a) ∧
+      (el0FetchPA? stS (BitVec.ofNat 64 a)).isSome :=
+  readByte_F ⟨a, hi⟩
 
-private theorem normalLeaf (i : Nat) (hi : i < 0x180) :
-    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 i) :=
-  normalLeaf_F ⟨i, hi⟩
+private theorem normalLeaf (a : Nat) (hi : 0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168) :
+    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 a) :=
+  normalLeaf_F ⟨a, hi⟩
 
 end IsaWitness.Release.Export.SynLdpPostSp
 
@@ -132,18 +130,18 @@ private theorem hcanon0 : ∀ f W, IsaWitness.Release.Export.L6Retry.fullInvento
 
 /-- The 16 bytes at the pair VA hold `loV`, `hiV`. -/
 private theorem page16 : ∀ i, i < 16 →
-    SynLdpPostSp.pageByte (336 + i) =
+    SynLdpPostSp.pageByte (0xffffe3a54150 + i) =
         (SvebM1b.pair16 SynLdpPostSp.loV SynLdpPostSp.hiV).extractLsb' (8 * i) 8 := by
   decide +kernel
 
 private theorem vaD (i : Nat) :
-    336#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (336 + i) := by
+    0xffffe3a54150#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0xffffe3a54150 + i) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
 private theorem baseD : KitLdpPost.baseVal SynLdpPostSpArm.fieldsP.Rn SynLdpPostSp.stS.regs =
-    336#64 := by decide +kernel
+    0xffffe3a54150#64 := by decide +kernel
 
 /-- **The pair view at `SynLdpPostSp.stS`**: the 16 bytes read hold `loV`, `hiV`. -/
 private theorem viewP :
@@ -152,8 +150,9 @@ private theorem viewP :
   ⟨SynLdpPostSp.readDescDisjoint,
     fun i hi => by
       rw [baseD, vaD]
-      exact (SynLdpPostSp.readByte (336 + i) (by omega)).1.trans (congrArg some (page16 i hi)),
-    fun i hi => by rw [baseD, vaD]; exact SynLdpPostSp.normalLeaf (336 + i) (by omega),
+      exact (SynLdpPostSp.readByte (0xffffe3a54150 + i) (by omega)).1.trans
+          (congrArg some (page16 i hi)),
+    fun i hi => by rw [baseD, vaD]; exact SynLdpPostSp.normalLeaf (0xffffe3a54150 + i) (by omega),
     by rw [baseD]; decide⟩
 
 private theorem hspA : SynLdpPostSpArm.fieldsP.Rn.toNat = 31 →
@@ -186,7 +185,7 @@ private theorem armP {real : Type} [SailReal real] [SailReal.Laws real] :
 private theorem quietP : QuietPend SynLdpPostSp.stS.regs := by
   unfold QuietPend; decide +kernel
 
-private theorem houtP : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
+private theorem houtP : ¬ SvebM1b.InLine 0xffffe3bca048#64 1 0#64 := by
   rintro ⟨k, hk, h⟩
   obtain rfl : k = 0 := by omega
   revert h; decide
@@ -194,9 +193,10 @@ private theorem houtP : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
 /-- **A user cycle at `SynLdpPostSp.stS`** (progress at the one-word line). -/
 private theorem cycP {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynLdpPostSp.stS t :=
-  LineCert.progress I0 hI0 _ (fun _ => pW) 1 siteE regsE 0x48#64 0#64
+  LineCert.progress I0 hI0 _ (fun _ => pW) 1 siteE regsE 0xffffe3bca048#64 0#64
     (fun _ => True) /- frame -/ houtP
-    armP (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0x48#64 SynLdpPostSp.stS
+    armP (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0xffffe3bca048#64
+        SynLdpPostSp.stS
     ⟨0, by decide, by decide⟩ SynLdpPostSp.pc (Or.inl ⟨0, by decide, by decide, rfl, readyP⟩) quietP
 
 end Closed
@@ -382,7 +382,7 @@ private theorem reachT {real : Type} [SailReal real] {inv : InventoryWitnesses}
     exact ⟨sF', sX, drawn, r⟩
   | exc cls h => exact absurd h (noExc cls)
 
-/-- **D2189 joint witness of `ReadReadyViewTc.ldp_readReadyT`**: the 16 bytes at `336` of
+/-- **D2189 joint witness of `ReadReadyViewTc.ldp_readReadyT`**: the 16 bytes at `0xffffe3a54150` of
 `SynLdpPostSp.stS`, at a reach state of its word. -/
 theorem w_ldp_readReadyT : ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
     IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
@@ -438,13 +438,13 @@ theorem w_ldp_readReadyT : ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
     arch_ArchFacts_Translate_L2_S1Top, arch_ArchFacts_Translate_L2_Tail,
     arch_ArchFacts_Fetch_FetchControl, cclF, s4F, _, _, SynLdpPostSp.stS, sF', sX,
     { sX with regs := ArmFull.Register.SEE.set 0 sX.regs }, c, acc, drawn, _, 0, H, r,
-    SynLdpPostSp.readDescDisjoint, rfl, rfl, 336#64,
-    fun i hi => by rw [vaD]; exact (SynLdpPostSp.readByte (336 + i) (by omega)).1 ▸ rfl,
+    SynLdpPostSp.readDescDisjoint, rfl, rfl, 0xffffe3a54150#64,
+    fun i hi => by rw [vaD]; exact (SynLdpPostSp.readByte (0xffffe3a54150 + i) (by omega)).1 ▸ rfl,
     fun i hi => by
       rw [vaD]
       exact SvebLeafFlags.normalLeaf_site cclF s4F H r
         (st := { sX with regs := ArmFull.Register.SEE.set 0 sX.regs }) (see := 0) rfl rfl
-        (SynLdpPostSp.normalLeaf (336 + i) (by omega)),
+        (SynLdpPostSp.normalLeaf (0xffffe3a54150 + i) (by omega)),
     by decide⟩
 
 end ReadyT

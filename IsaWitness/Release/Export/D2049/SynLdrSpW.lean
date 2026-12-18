@@ -31,22 +31,20 @@ open IsaWitness.ModelIface.Arch.Export.QuietPoll (QuietPend)
 namespace IsaWitness.Release.Export.SynLdrSp
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
 open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
-open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Release IsaWitness.ModelIface.Model
-open IsaWitness.Release.L6.L3A IsaWitness.Std.Leak IsaWitness.ModelIface.Step.Leak.L3A.Mapped
-open IsaWitness.ModelIface.Arch.L3A.Chain IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Arch.L3A.Tree IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.Release.Export.Waypoint
 open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std.Cycle.Proof
 
-private theorem readByte (i : Nat) (hi : i < 0x180) :
-    el0ReadByte? stS (BitVec.ofNat 64 i) = some (pageByte i) ∧
-      (el0FetchPA? stS (BitVec.ofNat 64 i)).isSome :=
-  readByte_F ⟨i, hi⟩
+private theorem readByte (a : Nat)
+    (hi : (0xffffe3bca048 ≤ a ∧ a < 0xffffe3bca050) ∨ (0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168)) :
+    el0ReadByte? stS (BitVec.ofNat 64 a) = some (pageByte a) ∧
+      (el0FetchPA? stS (BitVec.ofNat 64 a)).isSome :=
+  readByte_F ⟨a, hi⟩
 
-private theorem normalLeaf (i : Nat) (hi : i < 0x180) :
-    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 i) :=
-  normalLeaf_F ⟨i, hi⟩
+private theorem normalLeaf (a : Nat) (hi : 0xffffe3a54148 ≤ a ∧ a < 0xffffe3a54168) :
+    IsaWitness.Release.Export.ReadReadyView.NormalLeaf stS (BitVec.ofNat 64 a) :=
+  normalLeaf_F ⟨a, hi⟩
 
 end IsaWitness.Release.Export.SynLdrSp
 
@@ -91,13 +89,13 @@ attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Mem
   arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
 
 private theorem vaB (i : Nat) :
-    0x150#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0x150 + i) := by
+    0xffffe3a54150#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0xffffe3a54150 + i) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
 private theorem sp_base {s0 : State} (hsp : s0.regs.SP_EL0 = SynLdrSp.stS.regs.SP_EL0) :
-    KitLdpPost.baseVal 31#5 s0.regs + 0x50#64 = 0x150#64 := by
+    KitLdpPost.baseVal 31#5 s0.regs + 0x50#64 = 0xffffe3a54150#64 := by
   unfold KitLdpPost.baseVal
   simp only [show (31#5 : BitVec 5).toNat = 31 from rfl, ↓reduceIte]
   rw [hsp]
@@ -118,15 +116,15 @@ private theorem siteL {canon inv : InventoryWitnesses} {c : Translate.Cfg}
   intro st D hr hm
   rw [sp_base hsp]
   exact ReadReadyViewTc.ldr_readReadyT cclF s4F H reach SynLdrSp.readDescDisjoint hr hm
-    (fun i hi => by rw [vaB]; exact (SynLdrSp.readByte (0x150 + i) (by omega)).1 ▸ rfl)
+    (fun i hi => by rw [vaB]; exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by omega)).1 ▸ rfl)
     (fun i hi => by
       rw [vaB]
       exact SvebLeafFlags.normalLeaf_site cclF s4F H reach hr hm
-        (SynLdrSp.normalLeaf (0x150 + i) (by omega)))
+        (SynLdrSp.normalLeaf (0xffffe3a54150 + i) (by omega)))
     (by decide +kernel) false D
 
 private theorem page8 :
-    ∀ i, i < 8 → SynLdrSp.pageByte (0x150 + i) = SynLdrSp.dataV.extractLsb' (8 * i) 8 := by
+    ∀ i, i < 8 → SynLdrSp.pageByte (0xffffe3a54150 + i) = SynLdrSp.dataV.extractLsb' (8 * i) 8 := by
   decide +kernel
 
 /-- **The load value at `SynLdrSp.stS`**: the eight bytes at the load VA are `dataV`. -/
@@ -136,9 +134,9 @@ private theorem bindL {canon inv : InventoryWitnesses} {c : Translate.Cfg}
   intro s0 ⟨sF, drawn, reach⟩ st t1 v hr hm hp
   obtain ⟨rd, dis, -⟩ := SvebM1b.site_view cclF s4F H reach SynLdrSp.readDescDisjoint hr hm
   rw [sp_base (IscStoreSp.reachSp s4F H reach)] at hp
-  have hrd : ∀ i < 8, Translate.el0ReadByte? st (0x150#64 + BitVec.ofNat 64 i) =
-      some (SynLdrSp.pageByte (0x150 + i)) := fun i hi => by
-    rw [rd, vaB i]; exact (SynLdrSp.readByte (0x150 + i) (by omega)).1
+  have hrd : ∀ i < 8, Translate.el0ReadByte? st (0xffffe3a54150#64 + BitVec.ofNat 64 i) =
+      some (SynLdrSp.pageByte (0xffffe3a54150 + i)) := fun i hi => by
+    rw [rd, vaB i]; exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by omega)).1
   have pv := SvebM1b.plannedRead_view hp dis (fun i hi => by rw [hrd i hi]; rfl)
     (fun h => absurd h (by decide +kernel))
   have hv : v = SynLdrSp.dataV := SvebM1b.eq_of_bytes fun i hi => by
@@ -217,7 +215,7 @@ private theorem armL {real : Type} [SailReal real] [SailReal.Laws real] :
 private theorem quietL : QuietPend SynLdrSp.stS.regs := by
   unfold QuietPend; decide +kernel
 
-private theorem houtL : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
+private theorem houtL : ¬ SvebM1b.InLine 0xffffe3bca048#64 1 0#64 := by
   rintro ⟨k, hk, h⟩
   obtain rfl : k = 0 := by omega
   revert h; decide
@@ -225,9 +223,10 @@ private theorem houtL : ¬ SvebM1b.InLine 0x48#64 1 0#64 := by
 /-- **A user cycle at `SynLdrSp.stS`** (progress at the one-word line). -/
 private theorem cycL {real : Type} [SailReal real] [SailReal.Laws real] :
     ∃ t, UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynLdrSp.stS t :=
-  LineCert.progress I0 hI0 _ (fun _ => ldrW) 1 siteE regsE 0x48#64 0#64
+  LineCert.progress I0 hI0 _ (fun _ => ldrW) 1 siteE regsE 0xffffe3bca048#64 0#64
     (fun _ => True) /- frame -/ houtL
-    armL (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0x48#64 SynLdrSp.stS
+    armL (fun k hk => by obtain rfl : k = 0 := (by omega); decide +kernel) 0xffffe3bca048#64
+        SynLdrSp.stS
     ⟨0, by decide, by decide⟩ SynLdrSp.pc (Or.inl ⟨0, by decide, by decide, rfl, readyL⟩) quietL
 
 end Closed
@@ -392,7 +391,8 @@ theorem w_loadBindsB_of_view :
     SynLdrSp.readDescDisjoint, ldrW, seeL, 31#5, 0x50#64, SynLdrSp.dataV, by decide +kernel,
     fun i hi => by
       rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
-      exact (SynLdrSp.readByte (0x150 + i) (by omega)).1.trans (congrArg some (page8 i hi))⟩
+      exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by omega)).1.trans
+          (congrArg some (page8 i hi))⟩
 
 end View
 section ViewW
@@ -474,7 +474,7 @@ theorem w_loadBindsB_of_view_w :
     (SynLdrSp.dataV.setWidth 32), by decide +kernel,
     fun i hi => by
       rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
-      exact (SynLdrSp.readByte (0x150 + i) (by omega)).1.trans
+      exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by omega)).1.trans
         (congrArg some ((page8 i (by omega)).trans (low4 i hi)))⟩
 
 end ViewW
@@ -571,7 +571,7 @@ theorem w_loadBindsB_of_view_n_sw :
     (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 32 * 8)), by decide +kernel,
     fun i hi => by
       rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
-      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_sw] at hi; omega)).1.trans
+      exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by rw [nb_sw] at hi; omega)).1.trans
         (congrArg some ((page8 i (by rw [nb_sw] at hi; omega)).trans
           (low_sw i (by rw [nb_sw] at hi; exact hi))))⟩
 
@@ -669,7 +669,7 @@ theorem w_loadBindsB_of_view_n_b :
     (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 8 * 8)), by decide +kernel,
     fun i hi => by
       rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
-      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_b] at hi; omega)).1.trans
+      exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by rw [nb_b] at hi; omega)).1.trans
         (congrArg some ((page8 i (by rw [nb_b] at hi; omega)).trans
           (low_b i (by rw [nb_b] at hi; exact hi))))⟩
 
@@ -767,7 +767,7 @@ theorem w_loadBindsB_of_view_n_sh64 :
     (SynLdrSp.dataV.setWidth (IsaWitness.Forms.Impl.LdstKit.dbytes 16 * 8)), by decide +kernel,
     fun i hi => by
       rw [sp_base (s0 := SynLdrSp.stS) rfl, vaB]
-      exact (SynLdrSp.readByte (0x150 + i) (by rw [nb_sh64] at hi; omega)).1.trans
+      exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by rw [nb_sh64] at hi; omega)).1.trans
         (congrArg some ((page8 i (by rw [nb_sh64] at hi; omega)).trans
           (low_sh64 i (by rw [nb_sh64] at hi; exact hi))))⟩
 
@@ -802,7 +802,7 @@ private theorem reachT {real : Type} [SailReal real] {inv : InventoryWitnesses}
     exact ⟨sF', sX, drawn, r⟩
   | exc cls h => exact absurd h (noExc cls)
 
-/-- **D2189 joint witness of `ReadReadyViewTc.ldr_readReadyT`**: the 8 bytes at `0x150` of
+/-- **D2189 joint witness of `ReadReadyViewTc.ldr_readReadyT`**: the 8 bytes at `0xffffe3a54150` of
 `SynLdrSp.stS`, at a reach state of its word. -/
 theorem w_ldr_readReadyT : ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
     IsaWitness.ModelIface.Arch.S3Fetch.Facts ∧
@@ -858,13 +858,13 @@ theorem w_ldr_readReadyT : ∃ (_ : IsaWitness.ModelIface.ModelFacts.ForArch),
     arch_ArchFacts_Translate_L2_S1Top, arch_ArchFacts_Translate_L2_Tail,
     arch_ArchFacts_Fetch_FetchControl, cclF, s4F, _, _, SynLdrSp.stS, sF', sX,
     { sX with regs := ArmFull.Register.SEE.set 0 sX.regs }, c, acc, drawn, _, 0, H, r,
-    SynLdrSp.readDescDisjoint, rfl, rfl, 0x150#64,
-    fun i hi => by rw [vaB]; exact (SynLdrSp.readByte (0x150 + i) (by omega)).1 ▸ rfl,
+    SynLdrSp.readDescDisjoint, rfl, rfl, 0xffffe3a54150#64,
+    fun i hi => by rw [vaB]; exact (SynLdrSp.readByte (0xffffe3a54150 + i) (by omega)).1 ▸ rfl,
     fun i hi => by
       rw [vaB]
       exact SvebLeafFlags.normalLeaf_site cclF s4F H r
         (st := { sX with regs := ArmFull.Register.SEE.set 0 sX.regs }) (see := 0) rfl rfl
-        (SynLdrSp.normalLeaf (0x150 + i) (by omega)),
+        (SynLdrSp.normalLeaf (0xffffe3a54150 + i) (by omega)),
     by decide⟩
 
 /-- **D2189 joint witness of `ReadReadyViewTc.accScope_accGPR0T`**: the registers of

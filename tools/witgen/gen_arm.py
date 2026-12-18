@@ -6,14 +6,49 @@ usage: gen_arm.py <srcdir> <spec.json> <outdir>   (spec as gen_state.py's, plus 
 """
 import json, os, re, sys
 
+def _vas(spec):
+    """(code page VA, data page VA) of a real-VA spec: gen_vstate's one layout (C3)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_vstate
+    return gen_vstate.layout_vas(spec)
+
+
 def base_of(spec):
     """The base register's value at the generated state: `sp` for Rn = 31, else the GPR. A
-    mutant's `va_no_base` drops it (reviewer-2's planted case: the VA ignores the base)."""
+    mutant's `va_no_base` drops it (reviewer-2's planted case: the VA ignores the base). In
+    gen_vstate's real-VA mode (`va`), `sp` and the `ptr` GPRs are data-page relative."""
     rn = spec["rn"]
     if spec.get("va_no_base"):
         return 0
-    return (int(spec.get("sp", "0"), 0) if rn == 31
-            else int(spec.get("gpr", {}).get(str(rn), "0"), 0))
+    v = (int(spec.get("sp", "0"), 0) if rn == 31
+         else int(spec.get("gpr", {}).get(str(rn), "0"), 0))
+    if spec.get("va") and (rn == 31 or str(rn) in [str(k) for k in spec.get("ptr", [])]):
+        v += _vas(spec)[1]
+    return v
+
+
+def slot_of(spec):
+    """The data slot's VA: `dlo` (page 0) or, in real-VA mode, data page + `dlo`."""
+    return spec["dlo"] + (_vas(spec)[1] if spec.get("va") else 0)
+
+
+def pc_of(spec):
+    return _vas(spec)[0] + 0x48 if spec.get("va") else 0x48
+
+
+def va_pc(blk, spec):
+    """Real-VA mode: the copied hand block's PC-byte literals (`0x48 + k`, k < the code size)
+    become the real PC's, in the three forms the block uses them."""
+    if not spec.get("va"):
+        return blk
+    pc, n = pc_of(spec), 4 * len(spec["words"])
+    def f(m):
+        k = int(m.group(2), 16) - 0x48
+        return m.group(1) + "%#x" % (pc + k) + m.group(3) if 0 <= k < n else m.group(0)
+    blk = re.sub(r"(readByte )(0x[0-9a-f]+)( )", f, blk)
+    blk = re.sub(r"(BitVec\.ofNat 64 )(0x[0-9a-f]+)(\b)", f, blk)
+    blk = re.sub(r"(\(|\b)(0x[0-9a-f]+)(#64)", f, blk)
+    return re.sub(r", (show \()", r",\n    \1", blk)   # C6: one `show` per line
 
 
 def render(src, spec):
@@ -37,6 +72,7 @@ def render(src, spec):
     blk = blk.replace("0xf9400408#32", "%#010x#32" % word)
     asm = "ldr x%d, [%s, #%#x]" % (rt, "sp" if rn == 31 else "x%d" % rn, off)
     blk = blk.replace("`ldr x8, [x0, #8]`", "`%s`" % asm)
+    blk = va_pc(blk, spec)
     fields = ("/-- The fields of `%#010x`. -/\n"
               "def fieldsL : Forms.LoadStore.LdrImmU.Fields :=\n"
               "  { v := 1#1, imm12 := %d#12, Rn := %d#5, Rt := %d#5 }\n\n"
@@ -62,9 +98,9 @@ def render(src, spec):
             "B0": "%#04x" % (word & 0xff), "B1": "%#04x" % ((word >> 8) & 0xff),
             "B2": "%#04x" % ((word >> 16) & 0xff), "B3": "%#04x" % (word >> 24),
             "KS": "[4471, 4472, 4473]", "DSZ": 64, "REGSZ": 64, "SG": "false",
-            "RN": rn, "RT": rt, "OFF": "%#x" % off, "PC": "0x48", "ASM": asm,
+            "RN": rn, "RT": rt, "OFF": "%#x" % off, "PC": "%#x" % pc_of(spec), "ASM": asm,
             "VA": "%#x" % (off + base_of(spec))}
-    assert spec.get("mutant") or off + base_of(spec) == spec["dlo"], (
+    assert spec.get("mutant") or off + base_of(spec) == slot_of(spec), (
         "VA is not the data slot", spec["name"])
     return arm, out, emit
 
@@ -85,6 +121,8 @@ def render_store(src, spec):
     body = body.replace("0xf900a008#32", "%#010x#32" % word).replace("va140", "vaOff")
     va = off + base_of(spec)
     body = body.replace("`str x8, [x0, #0x140]`", "`%s`" % asm).replace("0x140", "%#x" % va)
+    if spec.get("va"):   # real-VA state: memory `b`, the real PC (gen_vstate)
+        body = c6code(va_pc(body.replace(name + ".byteC", name + ".b"), spec))
     fields = ("\n/-- The fields of `%#010x`. -/\n"
               "def fieldsW : Forms.LoadStore.StrImmU.Fields :=\n"
               "  { v := 1#1, imm12 := %d#12, Rn := %d#5, Rt := %d#5 }\n"
@@ -104,8 +142,8 @@ def render_store(src, spec):
             "B0": "%#04x" % (word & 0xff), "B1": "%#04x" % ((word >> 8) & 0xff),
             "B2": "%#04x" % ((word >> 16) & 0xff), "B3": "%#04x" % (word >> 24),
             "KS": "[4525, 4526, 4527]", "DSZ": 64, "RN": rn, "RT": rt, "OFF": "%#x" % off,
-            "PC": "0x48", "ASM": asm, "VA": "%#x" % (off + base_of(spec))}
-    assert spec.get("mutant") or off + base_of(spec) == spec["dlo"], (
+            "PC": "%#x" % pc_of(spec), "ASM": asm, "VA": "%#x" % (off + base_of(spec))}
+    assert spec.get("mutant") or off + base_of(spec) == slot_of(spec), (
         "VA is not the data slot", spec["name"])
     return arm, out, emit
 
@@ -206,6 +244,12 @@ def render_pair(src, spec):
     blk = blk.replace(k["st"], name)
     blk = re.sub(r"`(ldp|stp) [^`]*`", "`%s`" % k["asm"], blk)
     setup = setup.replace(k["st"], name)
+    if spec.get("va"):   # real-VA state: memory `b`, the real PC and write VA (gen_vstate)
+        blk = va_pc(blk.replace(name + ".byteC", name + ".b"), spec)
+        setup = va_pc(setup.replace(name + ".byteC", name + ".b"), spec)
+        if "VAW" in k["names"]:   # the hand store blocks write at 0x140 (= dlo)
+            assert spec["dlo"] == 0x140, spec["name"]
+            blk = re.sub(r"\b0x140\b", "%#x" % slot_of(spec), blk)
     setup = re.sub(r"/-- The fields of `0x[0-9a-f]+` \([^)]*\)\. -/\ndef \w+ : "
                    r"Forms\.LoadStore\.\w+\.Fields :=\n  \{[^}]*\}\n\n", "", setup)
     fields = ("\n/-- The fields of `%#010x`. -/\n"
@@ -241,10 +285,13 @@ def render_pair(src, spec):
                  "FIELDS": "fieldsP", "S": name, "WORD": "%#010x" % word,
                  "B0": "%#04x" % (word & 0xff), "B1": "%#04x" % ((word >> 8) & 0xff),
                  "B2": "%#04x" % ((word >> 16) & 0xff), "B3": "%#04x" % (word >> 24),
-                 "PC": "0x48", "ASM": k["asm"], "KS": k["ks"]})
+                 "PC": "%#x" % pc_of(spec), "ASM": k["asm"], "KS": k["ks"],
+                 "WVA": "%#x" % slot_of(spec)})
     for key in ("valname", "valname2", "dlo"):
         if key in spec:
             emit[key.upper()] = spec[key]
+    if spec.get("va"):
+        emit["DLO"] = "%#x" % slot_of(spec)
     return arm, out, emit
 
 if __name__ == "__main__":
