@@ -15,7 +15,8 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 attribute [local instance] missingSysValid
 
-/-- T3 candidate for the tag-aware KitMem frame (D2473(3)).
+/-- T3 witness (D2498) for C2 warm allocation with the tag-aware KitMem frame.
+A citing card claim needs its own evidence.
 W11 supplies TCR_EL2 with measured TBI0=1. RAM, the table tree and Example
 data are model instances. The two reads reach the same PA. The old exact-address
 WriteNoAliasX fails at that very store. -/
