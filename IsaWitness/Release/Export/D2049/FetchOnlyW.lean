@@ -21,8 +21,18 @@ theorem w_covered : ∃ e, FetchOnly e :=
 theorem w_log : ∃ es : List Sail.ConcurrencyInterfaceV1.Event, ∀ e ∈ es, FetchOnly e :=
   ⟨sample.log, ok⟩
 
-theorem w_realizes : ∃ (_ : Variant) (x : HwTrace), ∀ e ∈ x.log, FetchOnly e :=
+theorem w_variant_log : ∃ (_ : Variant) (x : HwTrace), ∀ e ∈ x.log, FetchOnly e :=
   ⟨Variant.el0Mixed, sample, ok⟩
+
+open IsaWitness.Std.Kit.Closure (M St)
+
+theorem w_logged_run : ∃ (p : M Unit) (s t : St), p s = .ok () t ∧
+    ∀ e ∈ t.events.toList.drop s.events.size, FetchOnly e := by
+  let s : St := { (default : St) with events := #[] }
+  let t := { s with events := sample.log.toArray }
+  refine ⟨fun _ => .ok () t, s, t, rfl, ?_⟩
+  change ∀ e ∈ sample.log.toArray.toList.drop 0, FetchOnly e
+  simpa using ok
 
 theorem w_conforms : ∃ (_ : ChipMemConfig) (E : Conformance.HwTrace → Prop),
     ∀ tr, E tr → ∃ x : HwTrace, tr = toIface x ∧ ∀ e ∈ x.log, FetchOnly e := by
