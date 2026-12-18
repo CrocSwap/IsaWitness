@@ -487,6 +487,151 @@ def checkOneClaim (axCache : IO.Ref (NameMap (Array Name)))
         logs := logs.push s!"OK\t{originMod}\t{claimKey}{viaStr}\twitness={witName} std3"
         return (logs, .ok)
 
+
+/-! D2438(3) (Doug, rule 4): per-row result cache. A row's result (`checkOneClaim`'s logs and status) is a
+function of its arguments and of the constants it reads; those constants, their values (axiom scan) and the
+data attached to them live in the import closures of the origin module, the claim's module and the witness's
+module. The key is: the checker salt (sha256 of this file + toolchain, from rwcheck), every argument, and a
+Merkle hash of `.olean`, `.olean.private` and `.olean.server` hashes over each of those closures. The full key
+text is stored and compared on read. Not cached: cited rows (`claim@args`: Meta-level `isDefEq` in
+applyCitedArgs), every FAIL, and anything mentioning heartbeats or an undetermined result. A miss runs the
+check. `--cache-verify` re-checks every hit and FAILs on a mismatch (the cache's own non-vacuity test). -/
+
+structure CacheCtx where
+  dir : System.FilePath
+  salt : String
+  verify : Bool
+  sampleK : Nat            -- boss D2445 (b): re-check the sampleK hits with the smallest hash(key ++ seed)
+  seed : String
+  pending : IO.Ref (Array (UInt64 × Name × String × Array String × String × MetaM (Array String × ClaimStatus)))
+  verified : IO.Ref Nat
+  mismatches : IO.Ref Nat
+  memo : IO.Ref (NameMap (Option String))
+  hits : IO.Ref Nat
+  misses : IO.Ref Nat
+  uncacheable : IO.Ref Nat
+
+def statusStr : ClaimStatus → String
+  | .ok => "ok" | .okGeneric => "okGeneric" | .openDebt => "openDebt"
+  | .baselineLegacy => "baselineLegacy" | .fail => "fail"
+
+def statusOf? : String → Option ClaimStatus
+  | "ok" => some .ok | "okGeneric" => some .okGeneric | "openDebt" => some .openDebt
+  | "baselineLegacy" => some .baselineLegacy | _ => none
+
+def hash128 (s : String) : String :=
+  let a := hash s
+  let b := hash ("d2438#" ++ s)
+  s!"{String.ofList (Nat.toDigits 16 a.toNat)}-{String.ofList (Nat.toDigits 16 b.toNat)}"
+
+/-- Merkle hash of module `m`'s import closure: its own `.olean{,.private,.server}.hash` files (Lake's content
+hashes) and the closure hashes of its imports. `none` (never cached) if the module or a `.olean.hash` is missing. -/
+partial def closureHash (env : Environment) (memo : IO.Ref (NameMap (Option String))) (m : Name) :
+    IO (Option String) := do
+  if let some h := (← memo.get).find? m then return h
+  let res ← (do
+    let some idx := env.getModuleIdx? m | return none
+    let olean ← findOLean m
+    let sysroot ← findSysroot
+    -- toolchain modules (Init, Std, Lean, Lake) carry no Lake .hash files; the salt names the toolchain
+    if olean.toString.startsWith (sysroot / "lib" / "lean").toString then
+      return some s!"toolchain:{m}"
+    let mut own := ""
+    for ext in [".hash", ".private.hash", ".server.hash"] do
+      let p : System.FilePath := olean.toString ++ ext
+      if ← p.pathExists then
+        own := own ++ ext ++ "=" ++ (← IO.FS.readFile p).trimAscii.toString ++ ";"
+      else if ext == ".hash" then
+        return none
+    let mut parts := #[own]
+    for imp in env.header.moduleData[idx.toNat]!.imports do
+      match ← closureHash env memo imp.module with
+      | some h => parts := parts.push s!"{imp.module}:{h}"
+      | none => return none
+    return some (hash128 ("|".intercalate parts.toList)) : IO (Option String))
+  memo.modify (·.insert m res)
+  return res
+
+def cacheable (logs : Array String) (st : ClaimStatus) : Bool :=
+  (match st with | .fail => false | _ => true) && logs.all fun l => !(l.startsWith "FAIL") && !((l.splitOn "heartbeat").length > 1)
+    && !((l.splitOn "undetermined").length > 1)
+
+def checkOneClaimC (cc? : Option CacheCtx) (axCache : IO.Ref (NameMap (Array Name)))
+    (originMod : Name) (viaAlias : Option Name) (claimKey : String)
+    (claimConst : Name) (citedArgs : List String) (regRow? : Option RegRow)
+    (baselineStatus? : Option String) (isCitedMod : Bool)
+    (citedLegacyAllow : List String)
+    (allowlist : List Name) (maxHB : Nat) (scanMode : Bool) :
+    MetaM (Array String × ClaimStatus) := do
+  let run := checkOneClaim axCache originMod viaAlias claimKey claimConst citedArgs regRow? baselineStatus?
+    isCitedMod citedLegacyAllow allowlist maxHB scanMode
+  let some cc := cc? | run
+  if !citedArgs.isEmpty then
+    cc.uncacheable.modify (· + 1); return (← run)
+  let env ← getEnv
+  let modOf (n : Name) : Option Name := (env.getModuleIdxFor? n).map (env.header.moduleNames[·.toNat]!)
+  let witMod? := regRow?.bind fun r => modOf r.witness.toName
+  let mut envParts : Array String := #[]
+  for (tag, m?) in [("origin", some originMod), ("claim", modOf claimConst), ("witness", witMod?)] do
+    match m? with
+    | none => envParts := envParts.push s!"{tag}=absent"
+    | some m =>
+      match ← closureHash env cc.memo m with
+      | some h => envParts := envParts.push s!"{tag}={m}:{h}"
+      | none => cc.uncacheable.modify (· + 1); return (← run)
+  let rowStr := match regRow? with
+    | some r => s!"{r.claimKey}\x1f{r.claimConst}\x1f{r.citedArgs}\x1f{r.witness}\x1f{r.kind}\x1f{r.note}"
+    | none => "none"
+  let key := "\x1e".intercalate [cc.salt, toString originMod, toString viaAlias, claimKey, toString claimConst,
+    toString citedArgs, rowStr, toString baselineStatus?, toString isCitedMod, toString citedLegacyAllow,
+    toString allowlist, toString maxHB, toString scanMode, "\x1f".intercalate envParts.toList]
+  let file := cc.dir / s!"{hash128 key}.row"
+  let cached? ← (do
+    if !(← file.pathExists) then return none
+    let parts := (← IO.FS.readFile file).splitOn "\x1d"
+    match parts with
+    | [k, st, ls] =>
+      if k != key then return none
+      let some s := statusOf? st | return none
+      return some ((if ls.isEmpty then #[] else (ls.splitOn "\x1c").toArray), s)
+    | _ => return none : IO (Option (Array String × ClaimStatus)))
+  match cached? with
+  | some (logs, st) =>
+    cc.hits.modify (· + 1)
+    if !cc.verify && cc.sampleK > 0 then
+      cc.pending.modify (·.push (hash (key ++ cc.seed), originMod, claimKey, logs, statusStr st, run))
+    if cc.verify then
+      cc.verified.modify (· + 1)
+      let (logs', st') ← run
+      if logs' != logs || statusStr st' != statusStr st then
+        cc.mismatches.modify (· + 1)
+        return (logs' ++ #[s!"FAIL\t{originMod}\t{claimKey}\tD2438 cache mismatch (cached {statusStr st}, re-checked {statusStr st'})"], .fail)
+    return (logs, st)
+  | none =>
+    cc.misses.modify (· + 1)
+    let (logs, st) ← run
+    if cacheable logs st then
+      IO.FS.createDirAll cc.dir
+      let tmp : System.FilePath := file.toString ++ s!".tmp{← IO.monoNanosNow}"
+      IO.FS.writeFile tmp (key ++ "\x1d" ++ statusStr st ++ "\x1d" ++ "\x1c".intercalate logs.toList)
+      IO.FS.rename tmp file
+    return (logs, st)
+
+/-- boss D2445 (b): at the end of a run, re-check the `sampleK` pending hits with the smallest seeded hash (an exact
+random sample, re-drawn by the per-run seed); a mismatch is a FAIL that counts toward the verdict. -/
+def cacheVerifySample (cc : CacheCtx) : MetaM (Array String × Nat) := do
+  let pend := (← cc.pending.get).qsort (fun a b => a.1 < b.1)
+  let mut out : Array String := #[]
+  let mut bad := 0
+  for (_, originMod, claimKey, logs, st, run) in pend.toList.take cc.sampleK do
+    cc.verified.modify (· + 1)
+    let (logs', st') ← run
+    if logs' != logs || statusStr st' != st then
+      cc.mismatches.modify (· + 1)
+      bad := bad + 1
+      out := out.push s!"FAIL\t{originMod}\t{claimKey}\tD2438 cache mismatch (sampled verify: cached {st}, re-checked {statusStr st'})"
+  return (out, bad)
+
 structure CliOpts where
   registry : Option System.FilePath := none
   baseline : Option System.FilePath := none
@@ -498,6 +643,11 @@ structure CliOpts where
   checkAllRows : Bool := false
   checkKeys : List String := []
   mods : List String := []
+  cacheDir : Option System.FilePath := none
+  cacheSalt : String := ""
+  cacheVerify : Bool := false
+  cacheVerifySample : Nat := 0
+  cacheSeed : String := ""
 
 partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   match args with
@@ -516,6 +666,11 @@ partial def parseArgs (args : List String) (o : CliOpts) : IO CliOpts := do
   | "--max-heartbeats" :: n :: rest =>
     parseArgs rest { o with maxHeartbeats := n.toNat?.getD 400000 }
   | "--scan" :: rest => parseArgs rest { o with scanMode := true }
+  | "--cache" :: d :: rest => parseArgs rest { o with cacheDir := some d }
+  | "--cache-salt" :: s :: rest => parseArgs rest { o with cacheSalt := s }
+  | "--cache-verify" :: rest => parseArgs rest { o with cacheVerify := true }
+  | "--cache-verify-sample" :: n :: rest => parseArgs rest { o with cacheVerifySample := n.toNat?.getD 5 }
+  | "--cache-seed" :: x :: rest => parseArgs rest { o with cacheSeed := x }
   | "--check-all-rows" :: rest => parseArgs rest { o with checkAllRows := true }
   | "--check-keys" :: s :: rest =>
     let ks := (s.splitOn ",").filter (!·.isEmpty)
@@ -551,6 +706,15 @@ def main (args : List String) : IO UInt32 := do
   let modNames := opts.mods.map String.toName
   let env ← importModules (modNames.map ({ module := · })).toArray {} (loadExts := false)
   let axCache ← IO.mkRef ({} : NameMap (Array Name))
+  let cc? : Option CacheCtx ← match opts.cacheDir with
+    | some d =>
+      if opts.cacheSalt.isEmpty then
+        throw (IO.userError "--cache needs --cache-salt")
+      pure (some { dir := d, salt := opts.cacheSalt, verify := opts.cacheVerify,
+                   sampleK := opts.cacheVerifySample, seed := opts.cacheSeed, pending := ← IO.mkRef #[],
+                   verified := ← IO.mkRef 0, mismatches := ← IO.mkRef 0, memo := ← IO.mkRef {},
+                   hits := ← IO.mkRef 0, misses := ← IO.mkRef 0, uncacheable := ← IO.mkRef 0 })
+    | none => pure none
   let ctx : Core.Context := { fileName := "<d2049_witness>", fileMap := default, maxHeartbeats := 0 }
   let act : MetaM (Nat × Nat × Nat × Nat × Nat × Array String) := do
     let mut allLogs : Array String := #[]
@@ -586,7 +750,7 @@ def main (args : List String) : IO UInt32 := do
         checked := checked + 1
         let key := c.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
-        let (logs, st) ← checkOneClaim axCache m none key c [] (byKey.get? key) (baseMap.get? key)
+        let (logs, st) ← checkOneClaimC cc? axCache m none key c [] (byKey.get? key) (baseMap.get? key)
           isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
@@ -608,7 +772,7 @@ def main (args : List String) : IO UInt32 := do
         checked := checked + 1
         let key := targetName.toString
         if byKey.contains key then usedKeys := usedKeys.insert key
-        let (logs, st) ← checkOneClaim axCache m (some aliasName) key targetName [] (byKey.get? key)
+        let (logs, st) ← checkOneClaimC cc? axCache m (some aliasName) key targetName [] (byKey.get? key)
           (baseMap.get? key) isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
         allLogs := allLogs ++ logs
         let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
@@ -624,7 +788,7 @@ def main (args : List String) : IO UInt32 := do
         | some idx => env.header.moduleNames[idx.toNat]!
         | none => `_unknown
       let isCited := !r.citedArgs.isEmpty || opts.citedMods.contains m
-      let (logs, st) ← checkOneClaim axCache m none r.claimKey r.claimConst r.citedArgs (some r)
+      let (logs, st) ← checkOneClaimC cc? axCache m none r.claimKey r.claimConst r.citedArgs (some r)
         (baseMap.get? r.claimConst.toString) isCited opts.citedLegacyAllow opts.allowlist opts.maxHeartbeats opts.scanMode
       allLogs := allLogs ++ logs
       let (o, b, g, f) := bump st openCnt baseCnt genCnt failed
@@ -634,9 +798,15 @@ def main (args : List String) : IO UInt32 := do
       for r in regRows do
         if !usedKeys.contains r.claimKey then
           allLogs := allLogs.push s!"WARN\tUNUSED\t{r.claimKey}\tunused registry row"
+    if let some cc := cc? then
+      let (vl, vf) ← cacheVerifySample cc
+      allLogs := allLogs ++ vl
+      failed := failed + vf
     return (checked, openCnt, baseCnt, genCnt, failed, allLogs)
   let ((checked, openCnt, baseCnt, genCnt, failed, logs), _) ← (act.run' {} {}).toIO ctx { env }
   for l in logs do IO.println l
   let totalFailed := failed + regErrs.size + baseErrs.size
   IO.println s!"SUMMARY\tchecked={checked}\topen={openCnt}\tbaseline={baseCnt}\tgeneric={genCnt}\tfailed={totalFailed}"
+  if let some cc := cc? then   -- stderr: stdout stays byte-identical to an uncached run
+    IO.eprintln s!"CACHE\thits={← cc.hits.get}\tmisses={← cc.misses.get}\tuncacheable={← cc.uncacheable.get}\tverified={← cc.verified.get}\tmismatches={← cc.mismatches.get}"
   return if totalFailed == 0 then 0 else 1
