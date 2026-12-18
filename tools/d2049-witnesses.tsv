@@ -674,3 +674,8 @@ IsaWitness.Release.Export.L6FetchFaultAt.reach_fetch_scope	IsaWitness.Release.Ex
 IsaWitness.Release.Export.CardFetchAbortExit.el2En_congr	IsaWitness.Release.Export.D2049.IrqwV2gKit.w_el2En_congr	joint	C17 irqwitness D2376 V2g G1: IscSealWitness.stS against itself (no AArch32 above EL0, FEAT_AA64EL0, decided)
 IsaWitness.Release.Export.LdpRes.ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_ldp_ne0_exit	joint	C17 irqwitness D2376 V2g: generated SynLdpA.stS (card ldp x9, x10, [x0, #8], x0 = 0x100000 unmapped), S3 start bundle (SynLdpAArm.startP) and the actual S3-classified run at every carrier, ending above EL0 (abortRun: CycleExc, no SEE retry, EL0 end contradicts ldp_res_of_cycle via el0ReadByte? none)
 IsaWitness.Release.Export.LdpRes.card_ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_card_ldp_ne0_exit	joint	C17 irqwitness D2376 V2g: same SynLdpA.stS run; word 0xa940a809 is cardLdpWords' second, its only fields SynLdpAArm.fieldsP (encode injective)
+IsaWitness.Release.Export.T3NLaunch.chkPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_chkPage	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.cfgAt_lowP	IsaWitness.Release.Export.D2049.T3NLaunchW.w_cfgAt_lowP	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.readPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readPage	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.read_off	IsaWitness.Release.Export.D2049.T3NLaunchW.w_read_off	joint	surge T3N launch off-page view (D2470 T3 N5)
+IsaWitness.Release.Export.T3NLaunch.page_launch	IsaWitness.Release.Export.D2049.T3NLaunchW.w_page_launch	joint	surge T3N resident image bytes (D2470 T3 N5)
