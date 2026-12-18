@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.MachineContrast
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.MachineHyp
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.MachineMirror
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.MachineReading
