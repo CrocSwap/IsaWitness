@@ -137,4 +137,25 @@ theorem read_off (va : BitVec 64) (hlow : va.toNat < 2 ^ 48)
         omega
       · cases hr
 
+/-- **The resident image bytes.** A byte resident at a VA below `2^48` is a code-page byte: the VA
+is `base + 0x12e000 + i` (base `0xffffe3a00000`; `0x12e000` is the entry's page offset in the
+image) and the byte is `codeByte i`. (Above `2^48`, TBI0 makes tagged aliases resident too.) -/
+theorem page_launch (va : BitVec 64) (b : BitVec 8) (hlow : va.toNat < 2 ^ 48)
+    (h : el0ReadByte? launch va = some b) :
+    ∃ i < 4096, va = 0xffffe3a00000#64 + BitVec.ofNat 64 (0x12e000 + i) ∧ b = codeByte i := by
+  by_cases hp : va.toNat / 4096 = 0xffffe3b2e
+  · have hva : va = BitVec.ofNat 64 (0xffffe3b2e000 + va.toNat % 4096) := by
+      apply BitVec.eq_of_toNat_eq
+      simp only [BitVec.toNat_ofNat]
+      omega
+    have hr := (readPage (va.toNat % 4096) (by omega)).1
+    rw [← hva, h] at hr
+    refine ⟨va.toNat % 4096, by omega, ?_, ?_⟩
+    · apply BitVec.eq_of_toNat_eq
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
+      omega
+    · simpa [pageByte] using hr
+  · rw [read_off va hlow hp] at h
+    cases h
+
 end IsaWitness.Release.Export.T3NLaunch

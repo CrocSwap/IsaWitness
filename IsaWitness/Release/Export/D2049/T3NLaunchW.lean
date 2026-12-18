@@ -61,4 +61,9 @@ theorem w_readPage : ∃ (i : Nat), i < 0x1000 := ⟨0xc0, by decide⟩
 theorem w_read_off : ∃ (va : BitVec 64), va.toNat < 2 ^ 48 ∧ va.toNat / 4096 ≠ 0xffffe3b2e :=
   ⟨0#64, by decide, by decide⟩
 
+/-- The entry VA is resident (`readPage` at offset `0xc0`). -/
+theorem w_page_launch :
+    ∃ (va : BitVec 64) (b : BitVec 8), va.toNat < 2 ^ 48 ∧ el0ReadByte? launch va = some b :=
+  ⟨_, _, by decide, (readPage 0xc0 (by decide)).1⟩
+
 end IsaWitness.Release.Export.D2049.T3NLaunchW
