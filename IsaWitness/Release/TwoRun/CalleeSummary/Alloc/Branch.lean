@@ -68,7 +68,7 @@ include hCL hS4 hP hClean hDraws
 open IsaWitness.Release.Export.KitBranch
 
 theorem hM16 (e : Ent) (hok : e.Ok) (s0 s t : State)
-    (pc : s.regs._PC = entry + 64#64)
+    (pc : s.regs._PC = e.pc0 + 64#64)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 16 s)
     (hcyc : UserCycle real invF s t) : t.regs._PC = s.regs._PC + 4#64 ∧ Inv e s0 17 t := by
   obtain ⟨hInv, hR, -⟩ := hT
@@ -77,11 +77,15 @@ theorem hM16 (e : Ent) (hok : e.Ok) (s0 s t : State)
   obtain ⟨-, -, -, cfg⟩ := Inv.hops B raw hcyc
   obtain ⟨_, _, H, hcs, hWR, hRS, hf, hel, hs, -⟩ := hR
   have hend := kit_hend_of (w := words 16) H hcs hWR hRS hcyc.1
+  have htg : IsaWitness.Forms.Impl.Forms.Branch.Compare.target x16.imm19 s.regs =
+      e.pc0 + BitVec.ofNat 64 108 := by
+    show s.regs._PC + _ = _
+    rw [pc, BitVec.add_assoc]
+    exact congrArg (e.pc0 + ·) (by decide +kernel)
   have low : (IsaWitness.Forms.Impl.Forms.Branch.Compare.target x16.imm19 s.regs).toNat <
       2 ^ 55 := by
-    show (s.regs._PC + _).toNat < _
-    rw [pc]
-    decide +kernel
+    rw [htg, e.pc0_add_toNat hok (by decide)]
+    have := e.pc0_bound hok; have : codeLen = 132 := rfl; omega
   obtain ⟨hp, hg, -, sx, ⟨sf, dr, reach⟩, hm⟩ :=
     cbz_gpr_K I hI hCL hS4 hP hClean hDraws H hcyc hel (words 16) hf (by decide +kernel)
       x16 enc_16 (hs _) low hend

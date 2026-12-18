@@ -85,9 +85,10 @@ theorem warmRun
       UserCycle real invF u t → ∃ e0 e1 e2 e3 : BitVec 8,
         CodeFetchView.codeWord e0 e1 e2 e3 = words (k + 1) ∧
         NextWordFacts invF (seeReset t) e0 e1 e2 e3 := fun k u t hk hT hc => by
-    obtain ⟨hw, hcl, hal, hlo1, hlo0⟩ := nextFacts k hk
+    obtain ⟨hw, hcl⟩ := nextFacts k hk
     exact hN_at I hI hCL hS4 hP hClean hDraws e hok s k u t hk (tinv_mh I hI hT) hc (warm_static
-        (k + 1) hk) hw hcl hal hlo1 hlo0
+        (k + 1) hk) hw hcl (e.pc0_al hok (by omega) (by omega)) (code_low e hok _ (by omega))
+        (code_low e hok _ (by omega))
   have hS : ∀ (k : Nat) (u t : State) (c : Translate.Cfg) (acc : AccessDescriptor) (sF : State),
       k + 1 < warmLen →
       TInv I hI (real := real) invF words Site (MH e s) k u → UserCycle real

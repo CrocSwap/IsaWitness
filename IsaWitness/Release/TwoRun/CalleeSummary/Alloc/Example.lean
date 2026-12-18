@@ -54,6 +54,6 @@ def gpr : Vector (BitVec 64) 31 :=
 
 def M : Mach := ⟨mem, gpr⟩
 
-def e : Ent := reading M SP TLS (fun x => some (mem x))
+def e : Ent := reading M SP TLS (fun x => some (mem x)) 0xaaaad5a40000#64
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Example

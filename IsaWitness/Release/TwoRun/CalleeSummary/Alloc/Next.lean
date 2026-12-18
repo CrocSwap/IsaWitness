@@ -67,12 +67,6 @@ open IsaWitness.Std.Translate
 
 def MP (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop := s.regs._PC = e.pcAt k ∧ Inv e s0 k s
 
-omit hCL hS4 hP hClean hDraws in
-theorem pcAt_lt (e : Ent) {k : Nat} (hk : k < warmLen) :
-    e.pcAt k = entry + BitVec.ofNat 64 (4 * k) := by
-  unfold Ent.pcAt
-  exact ite_eq_left_of_eq_true _ _ (eq_true hk)
-
 /-- **The next word's facts after step `k`.** -/
 theorem hN_at (e : Ent) (hok : e.Ok) (s0 : State) (k : Nat) (s t : State)
     (hk : k + 1 < warmLen) (hT : TInv I hI (real := real) invF words Site (MP e s0) k s)
@@ -80,18 +74,18 @@ theorem hN_at (e : Ent) (hok : e.Ok) (s0 : State) (k : Nat) (s t : State)
     (hw : CodeFetchView.codeWord (img (4 * (k + 1))) (img (4 * (k + 1) + 1))
       (img (4 * (k + 1) + 2)) (img (4 * (k + 1) + 3)) = words (k + 1))
     (hcl : 4 * (k + 1) + 3 < codeLen)
-    (hal : (entry + BitVec.ofNat 64 (4 * (k + 1))).toNat % 4 = 0)
-    (hlo1 : (entry + BitVec.ofNat 64 (4 * (k + 1))).getLsbD 55 = false)
-    (hlo0 : (entry + BitVec.ofNat 64 (4 * k)).getLsbD 55 = false) :
+    (hal : (e.pc0 + BitVec.ofNat 64 (4 * (k + 1))).toNat % 4 = 0)
+    (hlo1 : (e.pc0 + BitVec.ofNat 64 (4 * (k + 1))).getLsbD 55 = false)
+    (hlo0 : (e.pc0 + BitVec.ofNat 64 (4 * k)).getLsbD 55 = false) :
     ∃ e0 e1 e2 e3 : BitVec 8, CodeFetchView.codeWord e0 e1 e2 e3 = words (k + 1) ∧
       NextWordFacts invF (seeReset t) e0 e1 e2 e3 := by
   obtain ⟨⟨hpc, hInv⟩, hR, hq⟩ := hT
   obtain ⟨hpc', hInv'⟩ := hMall I hI hCL hS4 hP hClean hDraws e hok s0 k s t hk hpc
     ⟨hInv, hR, hq⟩ hc
-  have hpct : t.regs._PC = entry + BitVec.ofNat 64 (4 * (k + 1)) := by
-    rw [hpc', pcAt_lt e hk]
-  have hpcs : s.regs._PC = entry + BitVec.ofNat 64 (4 * k) := by
-    rw [hpc, pcAt_lt e (by omega)]
+  have hpct : t.regs._PC = e.pc0 + BitVec.ofNat 64 (4 * (k + 1)) := by
+    rw [hpc', e.pcAt_lt hk]
+  have hpcs : s.regs._PC = e.pc0 + BitVec.ofNat 64 (4 * k) := by
+    rw [hpc, e.pcAt_lt (by omega)]
   refine ⟨_, _, _, _, hw,
     Step.nextWordFacts_of_frame I hI invF words Site (fun _ _ h => h) k s t hR
     (frame I hI hCL hS4 hP hClean hDraws k s t (by omega) hR hc).1 hc
@@ -102,13 +96,13 @@ theorem hN_at (e : Ent) (hok : e.Ok) (s0 : State) (k : Nat) (s t : State)
     rw [hpct]
     exact hInv'.code.codeAt hcl
   · intro c hc' a ha i hi
-    have hcfg : Translate.cfgAt (seeReset t) (entry + BitVec.ofNat 64 (4 * (k + 1))) =
+    have hcfg : Translate.cfgAt (seeReset t) (e.pc0 + BitVec.ofNat 64 (4 * (k + 1))) =
         some c := by
-      rw [SvebViewKeep.cfgAt_sameHalf (seeReset t) _ (entry + BitVec.ofNat 64 (4 * k))
+      rw [SvebViewKeep.cfgAt_sameHalf (seeReset t) _ (e.pc0 + BitVec.ofNat 64 (4 * k))
         (by rw [hlo1, hlo0]), hInv'.cfg, ← hInv.cfg, ← hpcs]
       exact hc'
     have ha' : a ∈ (Translate.translate c (Translate.memOf (seeReset t))
-        IsaWitness.Std.UserView.fetchAccess (entry + BitVec.ofNat 64 (4 * (k + 1)))).reads := by
+        IsaWitness.Std.UserView.fetchAccess (e.pc0 + BitVec.ofNat 64 (4 * (k + 1)))).reads := by
       rw [← hpct]
       exact ha
     exact hInv'.code.backed (by omega) c hcfg a ha' i hi

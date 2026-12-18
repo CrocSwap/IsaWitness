@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Post
 public import IsaWitness.Release.Export.CalleeSummary.Push.Summary
+public import IsaWitness.Release.TwoRun.CalleeSummary.Pie
 /-!
 # `Release.TwoRun.CalleeSummary.Push.Holds`: C1 holds (D2309)
 
@@ -80,47 +81,48 @@ open IsaWitness.ModelIface.Arch.Export.QuietPoll (QuietPend)
 open IsaWitness.Release.Export.CalleeSummary.Push (summary)
 
 omit I hI hCL hS4 hP hClean hDraws in
-theorem pcAt0 (e : Ent) : e.pcAt 0 = entry := by
-  rw [pcAt_lt e (by decide)]; decide
+theorem pcAt0 (e : Ent) : e.pcAt 0 = e.pc0 := by
+  rw [e.pcAt_lt (by decide)]; exact BitVec.add_zero _
 
 omit hCL hS4 hP hClean hDraws in
 /-- A fast-path return meets `Returns` and `Resumes`. -/
 theorem returns_of_fin (e : Ent) (hok : e.Ok) {s t : State} (h0 : Inv e s 0 s)
     (hel : s.regs.PSTATE.EL = 0#2) (hf : FinR (real := real) e s t) :
-    Returns summary s t ∧ Resumes real invF s t := by
+    Returns (summary e.b) s t ∧ Resumes real invF s t := by
   obtain ⟨hpcT, h19, hqT, hbt, hres⟩ := hf
   have hg0 : s.regs.gpr = e.g0 := h0.gpr
   refine ⟨⟨?_, pushedX_at e hok h0 h19, abiFrame h0 h19 hel, sysFrame h19, ?_, hbt, hqT⟩, hres⟩
   · rw [hpcT, hg0]
   · intro x hx hF
-    exact memFrame h0 h19 x hx (fun hf => hF ⟨e, hok, h0, hf⟩)
+    exact memFrame h0 h19 x hx (fun hf => hF ⟨e, rfl, hok, h0, hf⟩)
 
 /-- **C1's run clauses** (`Holds`' first three). -/
-theorem holds_run
+theorem holds_run (b : BitVec 64)
     (hcanon : ∀ f W, invF f = some W →
       (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W) :
-    (∀ s, Hyp I hI real invF summary s →
-      ∃ t, RunG (UserCycle real invF) (summary.fuel s) s t ∧ Returns summary s t ∧
+    (∀ s, Hyp I hI real invF (summary b) s →
+      ∃ t, RunG (UserCycle real invF) ((summary b).fuel s) s t ∧ Returns (summary b) s t ∧
         Resumes real invF s t) ∧
-    (∀ s m t, Hyp I hI real invF summary s → m ≤ summary.fuel s → RunG (UserCycle real invF) m s t →
-      (m < summary.fuel s → summary.Region t.regs._PC) ∧
-        (m = summary.fuel s → Returns summary s t ∧ Resumes real invF s t)) ∧
-    summary.Region summary.entry := by
-  have run : ∀ s, Hyp I hI real invF summary s → ∃ e : Ent, e.Ok ∧ Inv e s 0 s ∧
+    (∀ s m t, Hyp I hI real invF (summary b) s → m ≤ (summary b).fuel s →
+      RunG (UserCycle real invF) m s t →
+      (m < (summary b).fuel s → (summary b).Region t.regs._PC) ∧
+        (m = (summary b).fuel s → Returns (summary b) s t ∧ Resumes real invF s t)) ∧
+    (summary b).Region (summary b).entry := by
+  have run : ∀ s, Hyp I hI real invF (summary b) s → ∃ e : Ent, e.b = b ∧ e.Ok ∧ Inv e s 0 s ∧
       s.regs.PSTATE.EL = 0#2 ∧
       (∃ t, RunG (UserCycle real invF) fastLen s t ∧ FinR (real := real) e s t) ∧
       (∀ t, RunG (UserCycle real invF) fastLen s t → FinR (real := real) e s t) ∧
       (∀ m, m < fastLen → ∀ t, RunG (UserCycle real invF) m s t → t.regs._PC = e.pcAt m) := by
-    rintro s ⟨hpc, ⟨-, hel, -, e, hok, hro, h0⟩, hR, hq, -⟩
+    rintro s ⟨hpc, ⟨-, hel, -, e, rfl, hok, hro, h0⟩, hR, hq, -⟩
     have hpc' : s.regs._PC = e.pcAt 0 := by rw [pcAt0]; exact hpc
-    exact ⟨e, hok, h0, hel, pushRunR I hI hCL hS4 hP hClean hDraws hcanon e hok hro s hpc'
+    exact ⟨e, rfl, hok, h0, hel, pushRunR I hI hCL hS4 hP hClean hDraws hcanon e hok hro s hpc'
       ⟨⟨hpc', h0⟩, hR, hq⟩⟩
-  refine ⟨fun s hH => ?_, fun s m t hH hm hrun => ?_, ⟨0, by decide, by decide⟩⟩
-  · obtain ⟨e, hok, h0, hel, ⟨t, hrun, hf⟩, -, -⟩ := run s hH
+  refine ⟨fun s hH => ?_, fun s m t hH hm hrun => ?_, ⟨0, by decide, (BitVec.add_zero _).symm⟩⟩
+  · obtain ⟨e, rfl, hok, h0, hel, ⟨t, hrun, hf⟩, -, -⟩ := run s hH
     exact ⟨t, hrun, returns_of_fin e hok h0 hel hf⟩
-  · obtain ⟨e, hok, h0, hel, -, hall, hpcs⟩ := run s hH
+  · obtain ⟨e, rfl, hok, h0, hel, -, hall, hpcs⟩ := run s hH
     refine ⟨fun hlt => ⟨m, hlt, ?_⟩, fun heq => ?_⟩
-    · rw [hpcs m hlt t hrun, pcAt_lt e hlt]
+    · rw [hpcs m hlt t hrun, e.pcAt_lt hlt]
     · subst heq
       exact returns_of_fin e hok h0 hel (hall t hrun)
 
@@ -157,8 +159,8 @@ theorem site_0 (e : Ent) (hok : e.Ok) (s : State) (hI : Inv e s 0 s)
 omit hP hClean hDraws in
 /-- **C1's entry facts**: the entry word's `NextWordFacts` (code image, `static_0`, `EntryFetch`)
 and `Site 0` (`site_0`). -/
-theorem entryFacts : EntryFacts real invF summary := by
-  rintro s hpc ⟨-, -, ⟨c, acc, hac, hin, hoa⟩, e, hok, -, h0⟩
+theorem entryFacts (b : BitVec 64) : EntryFacts real invF (summary b) := by
+  rintro s hpc ⟨-, -, ⟨c, acc, hac, hin, hoa⟩, e, rfl, hok, -, h0⟩
   have hw : CodeFetchView.codeWord (img 0) (img 1) (img 2) (img 3) = word 0 := by
     decide +kernel
   refine ⟨⟨img 0, img 1, img 2, img 3, hw, ?_⟩,
@@ -166,17 +168,17 @@ theorem entryFacts : EntryFacts real invF summary := by
   obtain ⟨hcls, hl, hi, he, h3, hr, hn1, hn2⟩ := static_0
   rw [← hw] at hcls hl hi he h3 hr hn1 hn2
   obtain ⟨f, h1, h2⟩ := hcls
-  have hpc' : (seeReset s).regs._PC = entry + BitVec.ofNat 64 0 := by
-    show s.regs._PC = _; rw [hpc]; decide
+  have hpc' : (seeReset s).regs._PC = e.pc0 + BitVec.ofNat 64 0 := by
+    show s.regs._PC = _; rw [hpc]; exact (BitVec.add_zero _).symm
   refine ⟨⟨c, acc, hac, hin, hoa⟩, ?_, ?_, ⟨f, h1, h2⟩, hl, hi, he, h3,
     fun f0 g a b => hr f0 g a b⟩
-  · rw [hpc']; decide
+  · rw [hpc']; exact e.pc0_al hok (by decide) (by decide)
   · rw [hpc']; exact h0.code.codeAt (k := 0) (by decide)
 
 omit hCL hS4 hP hClean hDraws in
 /-- **C1's footprint is EL0-writable** (`Inv.wr` at the entry). -/
-theorem footprintWritable : FootprintWritable I hI real invF summary := by
-  rintro s x - ⟨e, -, h0, hf⟩
+theorem footprintWritable (b : BitVec 64) : FootprintWritable I hI real invF (summary b) := by
+  rintro s x - ⟨e, -, -, h0, hf⟩
   have hw : (el0Write? (seeReset s) x).isSome := by
     rcases hf with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩
     · exact h0.wr (e.sp - 32#64, 16) (by simp [Ent.stores]) j hj
@@ -189,13 +191,14 @@ theorem footprintWritable : FootprintWritable I hI real invF summary := by
   obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.mp hw
   exact ⟨w.1, by simp [IsaWitness.Std.Leak.el0WritePA?, hw']⟩
 
-/-- **C1 holds** (D2309): `Push.summary` meets the callee contract. -/
+/-- **C1 holds** (D2309, base-parametric D2440): `Push.summary b` meets the callee contract at
+every 4 KiB-aligned load base `b` that keeps the image low (`PieHolds`). -/
 theorem holds
     (hcanon : ∀ f W, invF f = some W →
       (IsaWitness.Forms.Export.Inventory.canon I hI) f = some W) :
-    Holds I hI real invF summary :=
-  let ⟨h1, h2, h3⟩ := holds_run I hI hCL hS4 hP hClean hDraws hcanon
-  ⟨h1, h2, h3, entryFacts hCL hS4, footprintWritable I hI⟩
+    Pie.PieHolds I hI real invF summary hiPush := fun b _ _ =>
+  let ⟨h1, h2, h3⟩ := holds_run I hI hCL hS4 hP hClean hDraws b hcanon
+  ⟨h1, h2, h3, entryFacts hCL hS4 b, footprintWritable I hI b⟩
 
 end HM
 end IsaWitness.Release.TwoRun.CalleeSummary.Push

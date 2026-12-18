@@ -111,14 +111,12 @@ theorem staticN (k : Nat) (hk : k + 1 < fastLen) : LineCert.WordStatic (words (k
   | k + 18, hk => simp only [fastLen] at hk; omega
 
 omit I hI hCL hS4 hP hClean hDraws in
-/-- The next word's bytes, bounds, alignment and VA half (closed). -/
+/-- The next word's bytes, bounds and link alignment (closed; the VA facts at the load base are
+`Ent.pc0_al` and `code_low`). -/
 theorem nextFacts (k : Nat) (hk : k + 1 < fastLen) :
     CodeFetchView.codeWord (img (4 * idx (k + 1))) (img (4 * idx (k + 1) + 1))
       (img (4 * idx (k + 1) + 2)) (img (4 * idx (k + 1) + 3)) = words (k + 1) ∧
-    4 * idx (k + 1) + 3 < codeLen ∧
-    (entry + BitVec.ofNat 64 (4 * idx (k + 1))).toNat % 4 = 0 ∧
-    (entry + BitVec.ofNat 64 (4 * idx (k + 1))).getLsbD 55 = false ∧
-    (entry + BitVec.ofNat 64 (4 * idx k)).getLsbD 55 = false :=
+    4 * idx (k + 1) + 3 < codeLen ∧ 4 * idx k + 3 < codeLen ∧ (4 * idx (k + 1)) % 4 = 0 :=
   match k, hk with
   | 0, _ => by decide +kernel
   | 1, _ => by decide +kernel
@@ -231,9 +229,10 @@ theorem pushRun
     (fun k hk => havL I hI hCL hS4 hP hClean hDraws k hk)
     notEret
     (fun k s t hk hT hc => by
-      obtain ⟨hw, hcl, hal, hlo1, hlo0⟩ := nextFacts k hk
+      obtain ⟨hw, hcl, hcl0, h4⟩ := nextFacts k hk
       exact hN_at I hI hCL hS4 hP hClean hDraws e hok s0 k s t hk hT hc
-        (staticN k hk) hw hcl hal hlo1 hlo0)
+        (staticN k hk) hw hcl (e.pc0_al hok (by omega) h4) (code_low e hok _ (by omega))
+        (code_low e hok _ (by omega)))
     (fun k s t c acc sF hk hT hc B hbt =>
       hSall I hI hCL hS4 hP hClean hDraws e hok hret s0 k s t c acc sF hk hT hc B hbt)
     (fun k s t hk hpc hT hc =>

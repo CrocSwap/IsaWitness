@@ -71,10 +71,7 @@ omit I hI hCL hS4 hP hClean hDraws in
 theorem nextFacts (k : Nat) (hk : k + 1 < warmLen) :
     CodeFetchView.codeWord (img (4 * (k + 1))) (img (4 * (k + 1) + 1))
       (img (4 * (k + 1) + 2)) (img (4 * (k + 1) + 3)) = words (k + 1) ∧
-    4 * (k + 1) + 3 < codeLen ∧
-    (entry + BitVec.ofNat 64 (4 * (k + 1))).toNat % 4 = 0 ∧
-    (entry + BitVec.ofNat 64 (4 * (k + 1))).getLsbD 55 = false ∧
-    (entry + BitVec.ofNat 64 (4 * k)).getLsbD 55 = false :=
+    4 * (k + 1) + 3 < codeLen :=
   match k, hk with
   | 0, _ => by decide +kernel
   | 1, _ => by decide +kernel

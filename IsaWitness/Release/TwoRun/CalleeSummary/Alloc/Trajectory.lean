@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Code
+public import IsaWitness.Release.Export.KitPie
 @[expose] public section
 namespace IsaWitness.Release.TwoRun.CalleeSummary.Alloc
 set_option autoImplicit false
@@ -16,6 +17,8 @@ structure Ent where
   next : BitVec 64
   used : BitVec 32
   V : BitVec 64 → Option (BitVec 8)
+  /-- The load base (D2440): the code runs at `KitPie.atB b entry`. -/
+  b : BitVec 64
 
 namespace Ent
 variable (e : Ent)
@@ -54,8 +57,11 @@ def gAt : Nat → Vector (BitVec 64) 31
 
 def spAt (k : Nat) : BitVec 64 := if 1 ≤ k ∧ k ≤ 25 then e.sp - 32#64 else e.sp
 
+/-- The run address of the entry at load base `b`. -/
+abbrev pc0 : BitVec 64 := IsaWitness.Release.Export.KitPie.atB e.b entry
+
 def pcAt (k : Nat) : BitVec 64 :=
-  if k < warmLen then entry + BitVec.ofNat 64 (4 * k) else e.g0[30]
+  if k < warmLen then e.pc0 + BitVec.ofNat 64 (4 * k) else e.g0[30]
 
 end Ent
 

@@ -133,9 +133,10 @@ theorem lastR (e : Ent) (hok : e.Ok) (hro : e.RetOk) (s0 : State) (h00 : Inv e s
   have hpcT : (seeReset t).regs._PC = e.g0[30] + BitVec.ofNat 64 0 := by
     rw [show (seeReset t).regs._PC = t.regs._PC from rfl, hpc]
     simp
-  have hpcS : (seeReset s).regs._PC = entry + BitVec.ofNat 64 104 := hT.1.1.1
+  have hpcS : (seeReset s).regs._PC = e.pc0 + BitVec.ofNat 64 104 := by
+    rw [show (seeReset s).regs._PC = s.regs._PC from rfl, hT.1.1.1, e.pcAt_lt (by decide)]
   have hrange : (seeReset t).regs._PC.getLsbD 55 = (seeReset s).regs._PC.getLsbD 55 := by
-    rw [hpcT, hpcS, code_low 104 (by decide)]
+    rw [hpcT, hpcS, code_low e hok 104 (by decide)]
     exact hro.low 0 (by decide)
   obtain ⟨hcode, hdesc⟩ := Step.next_code hci hcfg (k := 0) (by decide) hpcT hrange
   have hal : t.regs._PC.toNat % 4 = 0 := by rw [hpc]; exact hro.1
