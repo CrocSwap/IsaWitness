@@ -13,12 +13,12 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.DecRef.ExampleState
 - `(chosen B s).Ok` and `RetOk`;
 - `Inv (chosen B s) s 0 s`, including both code images;
 - `LineCert.Ready`, `QuietPend`, and the return address outside the trace region.
-`B = 0x10000000` is `Example.e`'s load base.
+`B = 0xaaaad5a40000` (PIE-like) is `Example.e`'s load base.
 **Scope label (boss D2473): "Hyp satisfiable, NOT deployment-realistic (TBI0=1 on GB10)".**
-`stA` clears `TCR_EL2.TBI0`. Under the measured profile (TBI0 = 1) the tagged twin of a footprint
-VA reaches the same PA, so `KitMem.WriteNoAlias` (and so `Inv.wna`) cannot hold. This witness
-therefore shows `Hyp` is satisfiable. It does NOT count as T3 instance realism (D2464 R2) until
-the tag-aware frame (D2473(3), concurrency) lands. -/
+`stA` clears `TCR_EL2.TBI0`, so this witness shows only that `Hyp` is satisfiable. Since the
+tag-aware frame landed (D2473(3), 34ac83006), `KitMem.WriteNoAlias` holds under TBI0 = 1 as well;
+only the exact `WriteNoAliasX` fails there. The deployment-realistic witness is
+`StateWitT.hypWitT` (TBI0 = 1, same base) with the D2157 contrast `StateWitT.contrast`. -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle
 open IsaWitness.Release.Export.SveV1Closed IsaWitness.Release.Export.CalleeSummary
