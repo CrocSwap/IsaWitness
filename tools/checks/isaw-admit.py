@@ -59,6 +59,7 @@ import fnmatch, os, re, subprocess, sys, time
 
 ZERO = "0" * 40
 REF = "refs/heads/main"
+TAG_PREFIX = "refs/tags/v"   # D2467: versioned release tags are immutable once created
 INTEGRATOR = "launch-1"
 SUMS_T, REFSET_T, OWNERS_T = "docs/statements/SHA256SUMS", "docs/statements/SIGNED-REFSET.tsv", "tools/isaw-owners.tsv"
 APPROVALS_T = "tools/isaw-approvals.tsv"
@@ -466,17 +467,40 @@ def owner_check(repo, old, new, path, owners, creators):
     return [f"R1: {path}: changed by {', '.join(bad)}, not an owner ({', '.join(sorted(allowed))})"] if bad else []
 
 
+def check_tag_updates(repo, raw):
+    """D2467 (Doug): versioned release tags (refs/tags/v*) are immutable once created (no move, no delete)."""
+    bad = []
+    for o, n, r in raw:
+        if not r.startswith(TAG_PREFIX):
+            continue
+        cur = subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify", r],
+                             capture_output=True, text=True).stdout.strip()
+        eff_old = cur if (o == ZERO and cur) else o
+        if eff_old == ZERO:
+            continue
+        if n == ZERO:
+            bad.append(f"T0: {r}: release tags are immutable and cannot be deleted (D2467)")
+        elif n != eff_old:
+            bad.append(f"T0: {r}: release tags are immutable and cannot be moved ({eff_old[:11]} -> {n[:11]}, D2467)")
+    return bad
+
+
 def main():
     repo = "."   # a hook runs in the repository (GIT_DIR in the environment when set)
     args = sys.argv[1:]
     if "--repo" in args:
         k = args.index("--repo"); repo = args[k + 1]; del args[k:k + 2]
     t0 = time.perf_counter()
+    tag_bad = []
     if args and args[0] in ("preparing", "prepared", "committed", "aborted"):   # reference-transaction hook (git >= 2.46 adds preparing)
         if args[0] != "prepared":
             return 0
-        todo = [l.split() for l in sys.stdin.read().splitlines() if l.strip()]
-        todo = [(o, n) for o, n, r in todo if r == REF]
+        raw = [l.split() for l in sys.stdin.read().splitlines() if l.strip()]
+        try:
+            tag_bad = check_tag_updates(repo, raw)
+        except Exception as e:            # fail closed
+            tag_bad = [f"T0: tag check crashed: {type(e).__name__}: {e}"]
+        todo = [(o, n) for o, n, r in raw if r == REF]
         # `git update-ref REF NEW` without an old value reports old as zeros: use the ref's current value
         cur = subprocess.run(["git", "-C", repo, "rev-parse", "-q", "--verify", REF], capture_output=True, text=True).stdout.strip()
         todo = [(cur if o == ZERO and cur else o, n) for o, n in todo]
@@ -484,7 +508,7 @@ def main():
         todo = [(git(repo, "rev-parse", args[0]).strip(), git(repo, "rev-parse", args[1]).strip())]
     else:
         print(__doc__.split("\n\n")[-1]); return 2
-    bad = []
+    bad = list(tag_bad)
     for o, n in todo:
         try:
             bad += admit(repo, o, n)
@@ -493,7 +517,7 @@ def main():
     dt = time.perf_counter() - t0
     for x in bad:
         print(f"isaw-admit: REFUSED {x}", file=sys.stderr)
-    if todo:
+    if todo or tag_bad:
         print(f"isaw-admit: {'ADMITTED' if not bad else 'REFUSED'} {len(bad)} {dt:.2f} s", file=sys.stderr)
     return 1 if bad else 0
 
