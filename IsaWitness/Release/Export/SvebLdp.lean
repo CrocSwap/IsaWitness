@@ -56,6 +56,12 @@ theorem run_call {α : Type} (c : State → Call α) (k : α → Prog) (s : Stat
   show (do let s ← get; let v ← (c s).run; (k v).run) s = (k v).run t
   simp only [bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, h]
 
+private theorem run_call_error {α : Type} (c : State → Call α) (k : α → Prog) (s : State)
+    (e : Sail.Error ArmFull.exception) (t : State)
+    (h : (c s).run s = .error e t) : (Prog.call c k).run s = .error e t := by
+  show (do let s ← get; let v ← (c s).run; (k v).run) s = .error e t
+  simp only [bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, h]
+
 theorem run_peek {α : Type} (f : Regs → α) (k : α → Prog) (s : State) :
     (Prog.peek f k).run s = (k (f s.regs)).run s := rfl
 
@@ -79,6 +85,82 @@ def pairRegs (Rt Rt2 : BitVec 5) (v : BitVec (IsaWitness.Forms.Impl.LdstKit.pbyt
         h.1) r)
   if Register.SPESampleInFlight.get r2 then IsaWitness.Forms.Impl.LdstKit.speGPR r2 else r2
 
+/-- **The pair-load program by the read call's outcome.** At the post-draw state `st` (registers
+and memory of `s`) and drawn descriptor `D`: if the paired read returns `v` the program runs ok,
+writing `Xt`, `Xt2` from `v` (`pairRegs`); if the read fails with `e`, the program fails with `e`
+at the same state. -/
+theorem pairLoad_cases (Rn Rt Rt2 : BitVec 5) (off : BitVec 64) (hRn : Rn.toNat ≠ 31)
+    (s : State) (hlse : featureAt s.regs .FEAT_LSE2 = true)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure) :
+    ∃ (st : State) (D : AccessDescriptor), st.regs = s.regs ∧ st.mem = s.mem ∧
+      (∀ (v : BitVec (IsaWitness.Forms.Impl.LdstKit.pbytes2 64 * 8)) (t1 : State),
+        (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 Rn s.regs + off)
+          (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+          (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D s.regs)
+          true)).run st = .ok v t1 →
+        ∃ t, (IsaWitness.Forms.Impl.LdstKit.pairLoadProg 64 false Rn Rt Rt2 off false false false
+            false true).run s = .ok () t ∧ t.mem = t1.mem ∧
+          t.regs = pairRegs Rt Rt2 v t1.regs) ∧
+      (∀ (e : Sail.Error ArmFull.exception) (t1 : State),
+        (Call.mem (Mem.Call.readP (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 Rn s.regs + off)
+          (IsaWitness.Forms.Impl.LdstKit.pbytes2 64)
+          (IsaWitness.Forms.Impl.Mem.accGPR0 .MemOp_LOAD false false true D s.regs)
+          true)).run st = .error e t1 →
+        (IsaWitness.Forms.Impl.LdstKit.pairLoadProg 64 false Rn Rt Rt2 off false false false false
+          true).run s = .error e t1) := by
+  obtain ⟨s1, h1, r1, m1⟩ := run_bump 4456 s
+  obtain ⟨s2, h2, r2, m2⟩ := run_bump 4457 s1
+  obtain ⟨s3, h3, r3, m3⟩ := run_bump 4458 s2
+  obtain ⟨D, s4, h4, r4, m4⟩ := run_choose 769 _ hpure s3
+  obtain ⟨s5, h5, r5, m5⟩ := run_skip IsaWitness.Forms.Impl.Mem.accSites s4
+  have e5 : s5.regs = s.regs := by rw [r5, r4, r3, r2, r1]
+  have f5 : s5.mem = s.mem := by rw [m5, m4, m3, m2, m1]
+  refine ⟨s5, D, e5, f5, fun v t1 hc => ?_, fun e t1 hc => ?_⟩
+  · obtain ⟨s6, h6, r6, m6⟩ := run_bump 739 t1
+    obtain ⟨s7, h7, r7, m7⟩ := run_skip IsaWitness.Forms.Impl.LdstKit.regime0Sites s6
+    obtain ⟨s8, h8, r8, m8⟩ := run_bump 667 s7
+    have e8 : s8.regs = t1.regs := by rw [r8, r7, r6]
+    have f8 : s8.mem = t1.mem := by rw [m8, m7, m6]
+    refine ⟨{ s8 with regs := pairRegs Rt Rt2 v t1.regs }, ?_, f8, rfl⟩
+    · unfold IsaWitness.Forms.Impl.LdstKit.pairLoadProg
+      rw [h1, h2, h3]
+      unfold IsaWitness.Forms.Impl.Mem.accGPRProg
+      rw [h4, h5]
+      rw [run_peek]
+      unfold IsaWitness.Forms.Impl.LdstKit.baseProg
+      rw [ite_eq_right_of_eq_false _ _ (eq_false hRn), run_peek, run_test]
+      have hl : (featureAt s5.regs .FEAT_LSE2 && !false) = true := by rw [e5, hlse]; rfl
+      rw [ite_eq_left_of_eq_true _ _ (eq_true hl)]
+      rw [run_call _ _ _ v t1 (by rw [e5]; exact hc)]
+      unfold IsaWitness.Forms.Impl.LdstKit.bigEndProg
+      rw [(h6 _), (h7 _), (h8 _), run_peek, e8]
+      unfold IsaWitness.Forms.Impl.LdstKit.setPair IsaWitness.Forms.Impl.LdstKit.wbTail
+          IsaWitness.Forms.Impl.LdstKit.speTail IsaWitness.Forms.Impl.LdstKit.setX
+      rw [ite_eq_right_of_eq_false _ _ (eq_false Bool.false_ne_true), ite_eq_right_of_eq_false _ _
+        (eq_false Bool.false_ne_true), run_setRegs, run_setRegs, run_test]
+      dsimp only
+      rw [← e8]
+      split
+      · rename_i hs
+        rw [run_setRegs]
+        simp only [pairRegs, e8] at hs ⊢
+        simp only [hs, ↓reduceIte]
+        rfl
+      · rename_i hs
+        simp only [pairRegs, e8] at hs ⊢
+        simp only [Bool.not_eq_true] at hs
+        simp only [hs, Bool.false_eq_true, ↓reduceIte]
+        rfl
+  · unfold IsaWitness.Forms.Impl.LdstKit.pairLoadProg
+    rw [h1, h2, h3]
+    unfold IsaWitness.Forms.Impl.Mem.accGPRProg
+    rw [h4, h5, run_peek]
+    unfold IsaWitness.Forms.Impl.LdstKit.baseProg
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hRn), run_peek, run_test]
+    have hl : (featureAt s5.regs .FEAT_LSE2 && !false) = true := by rw [e5, hlse]; rfl
+    rw [ite_eq_left_of_eq_true _ _ (eq_true hl)]
+    exact run_call_error _ _ _ e t1 (by rw [e5]; exact hc)
+
 theorem pairLoad_run (Rn Rt Rt2 : BitVec 5) (off : BitVec 64) (hRn : Rn.toNat ≠ 31)
     (s : State) (hlse : featureAt s.regs .FEAT_LSE2 = true)
     (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
@@ -93,49 +175,10 @@ theorem pairLoad_run (Rn Rt Rt2 : BitVec 5) (off : BitVec 64) (hRn : Rn.toNat �
       (IsaWitness.Forms.Impl.LdstKit.pairLoadProg 64 false Rn Rt Rt2 off false false false false
           true).run s =
         .ok () t ∧ t.mem = t1.mem ∧ t.regs = pairRegs Rt Rt2 v t1.regs := by
-  obtain ⟨s1, h1, r1, m1⟩ := run_bump 4456 s
-  obtain ⟨s2, h2, r2, m2⟩ := run_bump 4457 s1
-  obtain ⟨s3, h3, r3, m3⟩ := run_bump 4458 s2
-  obtain ⟨D, s4, h4, r4, m4⟩ := run_choose 769 _ hpure s3
-  obtain ⟨s5, h5, r5, m5⟩ := run_skip IsaWitness.Forms.Impl.Mem.accSites s4
-  have e5 : s5.regs = s.regs := by rw [r5, r4, r3, r2, r1]
-  have f5 : s5.mem = s.mem := by rw [m5, m4, m3, m2, m1]
-  obtain ⟨v, t1, hc, hP⟩ := hcall s5 D e5 f5
-  obtain ⟨s6, h6, r6, m6⟩ := run_bump 739 t1
-  obtain ⟨s7, h7, r7, m7⟩ := run_skip IsaWitness.Forms.Impl.LdstKit.regime0Sites s6
-  obtain ⟨s8, h8, r8, m8⟩ := run_bump 667 s7
-  have e8 : s8.regs = t1.regs := by rw [r8, r7, r6]
-  have f8 : s8.mem = t1.mem := by rw [m8, m7, m6]
-  refine ⟨s5, v, t1, { s8 with regs := pairRegs Rt Rt2 v t1.regs }, e5, f5, hP, ?_, f8, rfl⟩
-  · unfold IsaWitness.Forms.Impl.LdstKit.pairLoadProg
-    rw [h1, h2, h3]
-    unfold IsaWitness.Forms.Impl.Mem.accGPRProg
-    rw [h4, h5]
-    rw [run_peek]
-    unfold IsaWitness.Forms.Impl.LdstKit.baseProg
-    rw [ite_eq_right_of_eq_false _ _ (eq_false hRn), run_peek, run_test]
-    have hl : (featureAt s5.regs .FEAT_LSE2 && !false) = true := by rw [e5, hlse]; rfl
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hl)]
-    rw [run_call _ _ _ v t1 (by rw [e5]; exact hc)]
-    unfold IsaWitness.Forms.Impl.LdstKit.bigEndProg
-    rw [(h6 _), (h7 _), (h8 _), run_peek, e8]
-    unfold IsaWitness.Forms.Impl.LdstKit.setPair IsaWitness.Forms.Impl.LdstKit.wbTail
-        IsaWitness.Forms.Impl.LdstKit.speTail IsaWitness.Forms.Impl.LdstKit.setX
-    rw [ite_eq_right_of_eq_false _ _ (eq_false Bool.false_ne_true), ite_eq_right_of_eq_false _ _
-      (eq_false Bool.false_ne_true), run_setRegs, run_setRegs, run_test]
-    dsimp only
-    rw [← e8]
-    split
-    · rename_i hs
-      rw [run_setRegs]
-      simp only [pairRegs, e8] at hs ⊢
-      simp only [hs, ↓reduceIte]
-      rfl
-    · rename_i hs
-      simp only [pairRegs, e8] at hs ⊢
-      simp only [Bool.not_eq_true] at hs
-      simp only [hs, Bool.false_eq_true, ↓reduceIte]
-      rfl
+  obtain ⟨st, D, e, f, hok, -⟩ := pairLoad_cases Rn Rt Rt2 off hRn s hlse hpure
+  obtain ⟨v, t1, hc, hP⟩ := hcall st D e f
+  obtain ⟨t, ht, hm, hr⟩ := hok v t1 hc
+  exact ⟨st, v, t1, t, e, f, hP, ht, hm, hr⟩
 
 /-- The `LdpOffset` program at the fields `x`: `pairLoadProg` for 64-bit, no write-back. -/
 def ldpProg (x : Forms.LoadStore.LdpOffset.Fields) : Prog :=
