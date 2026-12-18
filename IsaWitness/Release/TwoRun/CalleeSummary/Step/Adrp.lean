@@ -12,9 +12,13 @@ user view's `pc`, so it is a `Step.nzcvStep` / `Step.regKeep` instance, like `Pu
   page displacement `0x182000`), `encode_adrpX8`;
 * `adrpX8_val`: at `pc = 0x2f17c8` the value is `0x473000`; `adrpX8_val_base`: at
   `pc = base + 0x2f17c8` (4 KiB-aligned `base`) it is `base + 0x473000` (`KitL1.adrpU_page`);
+* `adrpX8_val_aslr`: the base form at a nonzero 4 KiB-aligned load base (`0xaaaad5a40000`), so
+  the base path is exercised (reviewer-2 MED-1: the signer is PIE, so a run's `pc` is
+  `loadBase + 0x2f17c8`, never the bare link address);
 * `adrpX8Step` (PC + 4, `X8 := addrRelU`, flags/SP/TLS kept, reach and memory), `adrpX8Keep`
-  (vector halves, `ExtraKept`), `adrpX8At` (`adrpX8Step` with `X8 := 0x473000` when the step's
-  `_PC` is `0x2f17c8`; EL0 from `Ready`).
+  (vector halves, `ExtraKept`), `adrpX8At` (`adrpX8Step` with `X8 := base + 0x473000` when the
+  step's `_PC` is `base + 0x2f17c8` for a 4 KiB-aligned load `base`; EL0 from `Ready`). A
+  link-address model is its `base = 0` instance.
 -/
 @[expose] public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.UserView
@@ -53,6 +57,13 @@ theorem adrpX8_val_base (u : UserRegs) (base : BitVec 64) (h : u.pc = base + 0x2
     (hb : base.toNat % 4096 = 0) :
     KitL1.addrRelU true adrpX8O u = base + 0x473000#64 := by
   rw [KitL1.adrpU_page adrpX8O u base 0x2f17c8#64 h hb, adrpX8_page]
+
+/-- `adrpX8_val_base` at a nonzero (ASLR-style) load base: its hypotheses hold and the value is
+`0xaaaad5eb3000`. -/
+theorem adrpX8_val_aslr :
+    KitL1.addrRelU true adrpX8O
+        { projRegs default with pc := 0xaaaad5a40000#64 + 0x2f17c8#64 } = 0xaaaad5eb3000#64 :=
+  (adrpX8_val_base _ 0xaaaad5a40000#64 rfl (by decide)).trans (by decide)
 
 section Adrp
 variable {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
@@ -139,17 +150,19 @@ theorem adrpX8Keep (k : Nat) (hwk : words k = 0xd0000c08#32)
     (KitL1.addrRel_hWg true adrpX8O) KitL1.userNZCV (KitL1.addrRel_hWf_keep true adrpX8O)
     (KitL1.addrRel_hK true adrpX8O) (KitL1.addrRel_hWx true adrpX8O) hsl s t hR hcyc
 
-/-- **`adrpX8Step` at `_PC = 0x2f17c8`**: `X8 := 0x473000` (EL0 from `Ready`). -/
+/-- **`adrpX8Step` at `_PC = base + 0x2f17c8`** (a 4 KiB-aligned load `base`; the signer is
+PIE): `X8 := base + 0x473000` (EL0 from `Ready`). -/
 theorem adrpX8At (k : Nat) (hwk : words k = 0xd0000c08#32)
     (hsl : ∀ u, Site k u → siteReg (words k) u) (s t : State)
     (hR : Ready I hI (real := real) inv words Site k (seeReset s))
-    (hcyc : UserCycle real inv s t) (hpc : s.regs._PC = 0x2f17c8#64) :
-    RegOut (words k) s t 8 0x473000#64 (KitL1.userNZCV (projRegs s)) := by
+    (hcyc : UserCycle real inv s t) (base : BitVec 64) (hb : base.toNat % 4096 = 0)
+    (hpc : s.regs._PC = base + 0x2f17c8#64) :
+    RegOut (words k) s t 8 (base + 0x473000#64) (KitL1.userNZCV (projRegs s)) := by
   have h := adrpX8Step I hI inv words Site hCL hS4 hP hClean hDraws k hwk hsl s t hR hcyc
   obtain ⟨-, -, -, -, -, -, -, hel, -⟩ := hR
   have hel' : s.regs.PSTATE.EL = 0#2 := hel
-  have hu : (projRegs s).pc = 0x2f17c8#64 := by simp [projRegs, hel', hpc]
-  rwa [adrpX8_val _ hu] at h
+  have hu : (projRegs s).pc = base + 0x2f17c8#64 := by simp [projRegs, hel', hpc]
+  rwa [adrpX8_val_base _ base hu hb] at h
 
 end Adrp
 end IsaWitness.Release.TwoRun.CalleeSummary.Step
