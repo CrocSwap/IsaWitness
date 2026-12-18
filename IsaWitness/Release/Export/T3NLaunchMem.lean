@@ -54,7 +54,8 @@ theorem in_ram (x : Nat) : x ∈ ram ↔ x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0
     · exact .inr ⟨x - 0x20000, by omega, by omega⟩
 
 /-- Off `ram`, `byte` is zero: no table slot (all below `0x4000`) and not the code page. -/
-theorem byte_off (x : Nat) (h : ¬ (x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000))) : byte x = 0#8 := by
+private theorem byte_off (x : Nat) (h : ¬ (x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 0x21000))) :
+    byte x = 0#8 := by
   unfold byte
   have hf : tableSlots.find? (fun (a, _) => a ≤ x ∧ x < a + 8) = none := by
     rw [List.find?_eq_none]
@@ -198,7 +199,7 @@ private theorem faults08 :
   decide +kernel
 
 /-- An EL0 data read of `va` is `none` when every configuration's walk faults. -/
-theorem read_none (va : BitVec 64) (h : (cfgAt launch va).all (readFaults va) = true) :
+private theorem read_none (va : BitVec 64) (h : (cfgAt launch va).all (readFaults va) = true) :
     el0ReadByte? launch va = none := by
   unfold el0ReadByte?
   rw [mem]
