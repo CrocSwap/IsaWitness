@@ -14,7 +14,7 @@ public import IsaWitness.Release.TwoRun.CalleeSummary.Step.Branch
 field count), `hM26` (`cbz x0`, not taken: the page), `hM30` (`b.ne`, not taken: owner),
 `hM37` (`b.eq`, not taken: `used - 1 ≠ 0`), `hM40` (`cbz x19`, taken). Each takes the step's PC
 (`Ent.pcAt`, at the load base `e.b`); a taken branch lands at `Ent.pcAt (k + 1)`, the others at
-`PC + 4`.
+`PC + 4`. `hM17` (`bl mi_free`): to `mi_free`, `X30 := e.b + retMf`.
 -/
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Std.Cycle IsaWitness.Std.UserView
@@ -52,6 +52,14 @@ theorem tgtZ_split (e : Ent) (k : Nat) (hk : k < fastLen) (s : State)
   show s.regs._PC + _ = _
   rw [hpc, pcAt_split e k hk, BitVec.add_assoc]
 
+/-- A `BL` target from an in-trace step. -/
+theorem tgtL_split (e : Ent) (k : Nat) (hk : k < fastLen) (s : State)
+    (hpc : s.regs._PC = e.pcAt k) (imm : BitVec 26) :
+    IsaWitness.Forms.Impl.Forms.Branch.BL.target imm s.regs =
+      e.b + (entry + BitVec.ofNat 64 (4 * idx k) + sign_extend (imm +++ 0#2) 64) := by
+  show s.regs._PC + _ = _
+  rw [hpc, pcAt_split e k hk, BitVec.add_assoc]
+
 /-- `e.b` plus an image offset is low. -/
 theorem low_of (e : Ent) (hok : e.Ok) (C : BitVec 64) (hC : C.toNat < 0x473e08) :
     (e.b + C).toNat < 2 ^ 55 := by
@@ -62,6 +70,11 @@ theorem low_of (e : Ent) (hok : e.Ok) (C : BitVec 64) (hC : C.toNat < 0x473e08) 
 theorem Ent.stepG_7 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 7 g = g := rfl
 theorem Ent.stepG_13 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 13 g = g := rfl
 theorem Ent.stepG_16 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 16 g = g := rfl
+theorem Ent.stepG_17 (e : Ent) (g : Vector (BitVec 64) 31) :
+    e.stepG 17 g = g.set 30 (e.b + retMf) (by decide) := by
+  show g.setIfInBounds 30 (e.b + retMf) = _
+  ext i hi
+  simp only [Vector.getElem_setIfInBounds, Vector.getElem_set]
 theorem Ent.stepG_26 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 26 g = g := rfl
 theorem Ent.stepG_30 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 30 g = g := rfl
 theorem Ent.stepG_37 (e : Ent) (g : Vector (BitVec 64) 31) : e.stepG 37 g = g := rfl
@@ -301,6 +314,58 @@ theorem hM40 (e : Ent) (hok : e.Ok) (s0 s t : State) (hpc : s.regs._PC = e.pcAt 
     rfl
   · rw [htg]
     exact congrArg (e.b + ·) (by decide +kernel)
+
+/-- A `BL` step of the trace invariant: `X30 := PC + 4`. -/
+theorem hM_bl (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e s0 k s)
+    (x : BitVec 26)
+    (hcf : classifyForm (words k) = some IsaWitness.Forms.Impl.Forms.Branch.BL.form)
+    (hx : IsaWitness.Forms.Impl.Forms.Branch.BL.encode x = words k)
+    (hsb : ∀ u, Site k u → siteBl (words k) u)
+    (hlow : (IsaWitness.Forms.Impl.Forms.Branch.BL.target x s.regs).toNat < 2 ^ 55)
+    (hR : Ready I hI (real := real) invF words Site k (seeReset s))
+    (hav : FormAvoidsOkPL @scallPT userPcall invF
+      (IsaWitness.Release.Export.S3RebuildCfg.rebuildAvoid ++ btLocs) (words k))
+    (hcyc : UserCycle real invF s t)
+    (hg : s.regs.gpr.set 30 (s.regs._PC + 4#64) (by decide) = e.gAt (k + 1))
+    (hsp : e.spAt (k + 1) = e.spAt k)
+    (hview : ∀ q, e.viewAt (k + 1) q = e.viewAt k q) (hc : Conds (k + 1) t) :
+    t.regs._PC = IsaWitness.Forms.Impl.Forms.Branch.BL.target x s.regs ∧
+      Inv e s0 (k + 1) t := by
+  obtain ⟨c0, acc0, H0, hcs, hWR, hRS, hf, hel, hsite, -⟩ := id hR
+  have hend := kit_hend_of (w := words k) H0 hcs hWR hRS hcyc.1
+  obtain ⟨hpc, hgt, -, sExec, ⟨sF, drawn, reach⟩, hm⟩ := bl_gpr_K I hI hCL hS4 hP hClean
+    hDraws H0 hcyc hel (words k) hf hcf x hx (hsb _ hsite) hlow hend
+  have hkV := bl_userV1_K I hI hCL hS4 hP hClean hDraws H0 hcyc hel (words k) hf hcf x hx
+    (hsb _ hsite) hend
+  obtain ⟨_, _, H, -⟩ := id hR
+  obtain ⟨c, acc, sF', B⟩ := start_of_ready I hI invF words Site k s hR
+  have hav' := SvebM1b.formAvoidsOkPL_append_left hav
+  have raw := raw_of B hav' hcyc
+  obtain ⟨-, -, -, hcfg⟩ := Alloc.Inv.hops B raw hcyc
+  refine ⟨hpc, Inv.next hok hInv B raw hcyc (by rw [hgt]; exact hg)
+    (by rw [hkV.1.1]; exact hInv.sp.trans hsp.symm) hkV.2.2.2.2.1 hkV.2.2.2.2.2
+    (fun q hq => ?_) hc⟩
+  rw [Step.bytes_of_reach hCL hS4 H reach hInv.rdd hm hcfg q, hInv.view q hq, hview]
+
+/-- **Trace step 17** (`bl mi_free`): to `mi_free`, `X30 := e.b + retMf`. -/
+theorem hM17 (e : Ent) (hok : e.Ok) (s0 s t : State) (hpc : s.regs._PC = e.pcAt 17)
+    (hT : TInv I hI (real := real) invF words Site (Inv e s0) 17 s)
+    (hcyc : UserCycle real invF s t) : t.regs._PC = e.pcAt 18 ∧ Inv e s0 18 t := by
+  obtain ⟨hInv, hR, -⟩ := hT
+  have htg := tgtL_split e 17 (by decide) s hpc 0xc607#26
+  have hp := hpc.trans (pcAt_split e 17 (by decide))
+  have hv : e.b + (entry + BitVec.ofNat 64 (4 * idx 17)) + 4#64 = e.b + retMf := by
+    rw [BitVec.add_assoc]
+    exact congrArg (e.b + ·) (by decide +kernel)
+  have h := hM_bl I hI hCL hS4 hP hClean hDraws e hok s0 s t 17 hInv 0xc607#26
+    (by decide +kernel) (by decide +kernel) (fun _ h => h)
+    (by rw [htg]; exact low_of e hok _ (by decide +kernel)) hR hav_17 hcyc
+    (by rw [hInv.gpr, hp, hv]
+        exact (e.stepG_17 (e.gAt 17)).symm) (by simp [Ent.spAt]) (fun _ => rfl)
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))
+  refine ⟨?_, h.2⟩
+  rw [h.1, htg, pcAt_split e 18 (by decide)]
+  exact congrArg (e.b + ·) (by decide +kernel)
 
 end HM
 
