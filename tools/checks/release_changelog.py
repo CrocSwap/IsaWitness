@@ -50,7 +50,26 @@ def build_lean_path(store: Path, extra_paths=None):
     return ":".join(parts)
 
 
-def snapshot_store(store: Path, modules, lean_bin="lean", chunk_size=120, extra_lean_paths=None):
+
+def compile_env_diff(td: Path, lean_bin="lean") -> Path:
+    c_path = td / "env_diff.c"
+    exe_path = td / "env_diff"
+    r1 = subprocess.run(
+        [lean_bin, "-c", str(c_path), str(ENV_DIFF_LEAN)],
+        capture_output=True, text=True, timeout=120,
+    )
+    if r1.returncode != 0:
+        raise RuntimeError(f"lean -c env_diff.lean failed (rc={r1.returncode}):\n{r1.stderr}\n{r1.stdout}")
+    leanc_bin = str(Path(lean_bin).with_name("leanc")) if "/" in lean_bin else "leanc"
+    r2 = subprocess.run(
+        [leanc_bin, "-O2", str(c_path), "-o", str(exe_path)],
+        capture_output=True, text=True, timeout=120,
+    )
+    if r2.returncode != 0:
+        raise RuntimeError(f"leanc env_diff.c failed (rc={r2.returncode}):\n{r2.stderr}\n{r2.stdout}")
+    return exe_path
+
+def snapshot_store(store: Path, modules, lean_bin="lean", chunk_size=15, extra_lean_paths=None, env_diff_exe=None):
     if not modules:
         return {}, set()
     env = os.environ.copy()
@@ -61,17 +80,28 @@ def snapshot_store(store: Path, modules, lean_bin="lean", chunk_size=120, extra_
 
     rows = {}
     non_std3_axioms = set()
+    counter = [0]
     with tempfile.TemporaryDirectory(prefix="envdiff-") as td:
-        for i in range(0, len(modules), chunk_size):
-            chunk = modules[i:i + chunk_size]
-            out_tsv = Path(td) / f"c{i}.tsv"
+        exe = Path(env_diff_exe) if env_diff_exe else compile_env_diff(Path(td), lean_bin=lean_bin)
+        queue = [modules[i:i + chunk_size] for i in range(0, len(modules), chunk_size)]
+        while queue:
+            chunk = queue.pop(0)
+            idx = counter[0]
+            counter[0] += 1
+            out_tsv = Path(td) / f"c{idx}.tsv"
+            cmd = [str(exe), str(out_tsv), *chunk]
             r = subprocess.run(
-                [lean_bin, "--run", str(ENV_DIFF_LEAN), str(out_tsv), *chunk],
+                cmd,
                 env=env, capture_output=True, text=True, timeout=300,
             )
+            if r.returncode in (-9, 137) and len(chunk) > 1:
+                mid = len(chunk) // 2
+                queue.insert(0, chunk[mid:])
+                queue.insert(0, chunk[:mid])
+                continue
             if r.returncode != 0:
                 raise RuntimeError(
-                    f"env_diff.lean failed on {store} (chunk {i}, rc={r.returncode}):\n{r.stderr}\n{r.stdout}"
+                    f"env_diff.lean failed on {store} (chunk {idx}, mods={chunk}, rc={r.returncode}):\n{r.stderr}\n{r.stdout}"
                 )
             lines = out_tsv.read_text(encoding="utf-8").splitlines()
             for ln in lines[1:]:
@@ -228,8 +258,30 @@ def main():
         old_mods = discover_export_modules(old_s)
         new_mods = discover_export_modules(new_s)
 
-    old_rows, old_ax = snapshot_store(old_s, old_mods, lean_bin=args.lean)
-    new_rows, new_ax = snapshot_store(new_s, new_mods, lean_bin=args.lean)
+    def _artifact_sig(store: Path, mod: str):
+        base = store / ".lake/build/lib/lean" / mod.replace(".", "/")
+        tr = base.with_suffix(".trace")
+        ol = base.with_suffix(".olean")
+        if not (tr.is_file() and ol.is_file()):
+            return None
+        return (
+            hashlib.sha256(tr.read_bytes()).hexdigest(),
+            hashlib.sha256(ol.read_bytes()).hexdigest(),
+        )
+
+    common = set(old_mods) & set(new_mods)
+    unchanged = set()
+    for m in common:
+        s_old = _artifact_sig(old_s, m)
+        if s_old is not None and s_old == _artifact_sig(new_s, m):
+            unchanged.add(m)
+
+    old_scan = [m for m in old_mods if m not in unchanged]
+    new_scan = [m for m in new_mods if m not in unchanged]
+    with tempfile.TemporaryDirectory(prefix="envdiff-bin-") as btd:
+        exe = compile_env_diff(Path(btd), lean_bin=args.lean) if (old_scan or new_scan) else None
+        old_rows, old_ax = snapshot_store(old_s, old_scan, lean_bin=args.lean, env_diff_exe=exe)
+        new_rows, new_ax = snapshot_store(new_s, new_scan, lean_bin=args.lean, env_diff_exe=exe)
     diff = diff_snapshots(old_mods, new_mods, old_rows, new_rows, old_ax, new_ax)
     md = render_markdown(diff, args.old_tag, args.new_tag, args.old_rev, args.new_rev)
     out_p = Path(args.out)
