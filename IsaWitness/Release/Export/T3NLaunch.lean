@@ -11,7 +11,8 @@ image d69f2a75 at a realistic load base (recording c: base `0xffffe3a00000`, ent
 - Registers: the GB10 VHE host witness `vheWitness (-1)`. Its TCR_EL2 has HA = HD = 1, T0SZ = 16
   and a 4 KiB granule; TCR2_EL2 = 0, so HAFT (bit 11) is clear.
 - W11's MDSCR_EL1, plus the four PAuth enables in SCTLR_EL2 (EnIA, EnIB, EnDA, EnDB).
-- PC at the entry; SP_EL0 = `0xfffffffffdf0` (recording c).
+- PC at the entry; SP_EL0 = `0xfffffffffdf0` (recording c); PSTATE.SSBS = 1 (Linux
+  `start_thread` under GB10's Spectre-v4 policy, measured 1 after exec; `linuxLaunch.init`).
 - Memory: a 4-level TTBR0 chain at PA `0x0-0x3fff` maps VA page `0xffffe3b2e000`
   (L0 `0x1ff`, L1 `0x1ff`, L2 `0x11d`, L3 `0x12e`) to PA `0x20000`. The leaf is read-only,
   AF = 1, DBM clear.
@@ -193,7 +194,8 @@ def launch : State :=
   let bank := (s.regs.bank_BitVec_64.set .MDSCR_EL1 0x1000#64).set .SCTLR_EL2
     (sctlrPac (s.regs.bank_BitVec_64 .SCTLR_EL2))
   { s with
-    regs := { s.regs with bank_BitVec_64 := bank, SP_EL0 := sp0, _PC := entry }
+    regs := { s.regs with bank_BitVec_64 := bank, SP_EL0 := sp0, _PC := entry
+                          PSTATE := { s.regs.PSTATE with SSBS := 1#1 } }
     mem := ram.foldl (fun m x => m.insert x (byte x)) ∅ }
 
 /-! ## Register facts (`decide +kernel`) -/
@@ -211,6 +213,8 @@ theorem code_entry :
 theorem pc_launch : launch.regs._PC = entry := by decide +kernel
 
 theorem el0_launch : launch.regs.PSTATE.EL = 0#2 := by decide +kernel
+
+theorem ssbs_launch : launch.regs.PSTATE.SSBS = 1#1 := by decide +kernel
 
 /-- TCR_EL2: HA (39) = HD (40) = 1, T0SZ = 16. -/
 theorem tcr_launch : let t := launch.regs.bank_BitVec_64 .TCR_EL2
