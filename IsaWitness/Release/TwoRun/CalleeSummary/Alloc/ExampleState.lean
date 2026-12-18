@@ -2,7 +2,8 @@
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.OkView
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.ChosenView
-public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.ExampleOk
+public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.HeapWit
+public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Summary
 public import IsaWitness.Release.Export.TwoRunRegAgree
 /-! N-W1 for C2 (boss D2471/D2472, ct0): the machine part of `summary`'s `Pre` at a concrete
 entry `State` laid out as `Example` (registers, TLS, and the load windows' bytes), at `Example.e`'s
@@ -15,6 +16,8 @@ open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.ModelIface.Model IsaWitn
 open IsaWitness.Release.Export.KitMem
 open IsaWitness.Release.Export IsaWitness.Release.Export.CalleeSummary
 open IsaWitness.Release.TwoRun.CalleeSummary.Rep
+open IsaWitness.Release.Export.CalleeSummary.Alloc (Warm)
+open IsaWitness.Release.Export.CalleeSummary.Push (bytesOf')
 open IsaWitness.Release.Export.CalleeSummary.Alloc (tpidr)
 set_option autoImplicit false
 
@@ -66,5 +69,25 @@ theorem inv0 {s : State} (h : AtExample s) (hi : InvFacts s) : Inv (chosen bE s)
           wr := by rw [Ent.stores_withV]; exact hi.wr,
           nl := by rw [Ent.loads_withV]; exact hi.nl,
           cfg := fun _ => rfl, fgt := hi.fgt, tls := hi.tlsR }
+
+/-- **`PreAt Unit Warm`** at a state laid out as `Example` whose EL0 view mirrors `mem` on
+`geom`'s bytes. -/
+theorem preAt {s : State} (h : AtExample s)
+    (hm : IsaWitness.Release.TwoRun.CalleeSummary.Mirrors s mem (bytesOf' geom)) :
+    IsaWitness.Release.Export.CalleeSummary.Alloc.PreAt Unit Warm s := by
+  refine ⟨geom, owner, [aliasSlot], page, [], spec, mem, lowW, hm, ?_⟩
+  have hM : machOf s mem = M := by
+    show (⟨mem, s.regs.gpr⟩ : Mach) = ⟨mem, gpr⟩
+    rw [show s.regs.gpr = gpr from h.gpr]
+  rw [hM, h.sp, h.tls]
+  exact warm
+
+/-- **`summary Unit bE`'s `Pre`** at a state laid out as `Example`. -/
+theorem pre {s : State} (h : AtExample s) (hi : InvFacts s)
+    (hm : IsaWitness.Release.TwoRun.CalleeSummary.Mirrors s mem (bytesOf' geom))
+    (hel : s.regs.PSTATE.EL = 0#2)
+    (hf : IsaWitness.Release.Export.CalleeSummary.Push.EntryFetch s) :
+    (summary Unit bE).Pre s :=
+  ⟨preAt h hm, hel, hf, (chosen_ok h).1, (chosen_ok h).2, inv0 h hi⟩
 
 end IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Example
