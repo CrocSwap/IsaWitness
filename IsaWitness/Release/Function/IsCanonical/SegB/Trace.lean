@@ -121,7 +121,7 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
   wr : ∀ r ∈ e.stores, ∀ i < r.2,
     (el0Write? (seeReset s) (r.1 + BitVec.ofNat 64 i)).isSome
-  nl : ∀ r ∈ e.loads, ∀ i < r.2,
+  nl : ∀ r ∈ e.loads ++ e.stores, ∀ i < r.2,
     IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset s) (r.1 + BitVec.ofNat 64 i)
   cfg : ∀ q, cfgAt (seeReset s) q = cfgAt (seeReset s0) q
   /-- The memory frame since the entry (D2473). -/

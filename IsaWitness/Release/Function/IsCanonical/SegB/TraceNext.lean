@@ -52,7 +52,7 @@ theorem Inv.memNext {e : Ent} {s0 s t sX : State} {k : Nat} (hI : Inv e s0 k s)
       (∀ r ∈ e.stores, WriteNoAlias (seeReset t) r.1 r.2) ∧
       (∀ r ∈ e.stores, ∀ i < r.2,
         (el0Write? (seeReset t) (r.1 + BitVec.ofNat 64 i)).isSome) ∧
-      (∀ r ∈ e.loads, ∀ i < r.2, IsaWitness.Release.Export.ReadReadyView.NormalLeaf (seeReset t)
+      (∀ r ∈ e.loads ++ e.stores, ∀ i < r.2, ReadReadyView.NormalLeaf (seeReset t)
         (r.1 + BitVec.ofNat 64 i)) ∧
       ∀ q, cfgAt (seeReset t) q = cfgAt (seeReset s0) q := by
   refine ⟨Step.CodeImg.keep h1 h2 (fun i hi => ?_) hI.code, h2.rdd (h1.rdd hI.rdd),

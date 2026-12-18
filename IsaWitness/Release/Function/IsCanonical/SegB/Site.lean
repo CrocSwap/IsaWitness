@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Function.IsCanonical.Mem3
 public import IsaWitness.Release.Function.IsCanonical.SegB.StpW
+public import IsaWitness.Release.TwoRun.CalleeSummary.Step.StpOffHalf
 public import IsaWitness.Release.TwoRun.CalleeSummary.Alloc.Site
 /-!
 # `Release.Function.IsCanonical.SegB.Site`: segment B's words, load programs and sites (I3b)
@@ -44,12 +45,12 @@ def siteLd (k : Nat) (see : Int) (dsz regsz : Nat) (Rn : BitVec 5) (off : BitVec
 
 /-- **Segment B's sites**, per trace step. -/
 def Site : Nat → State → Prop
-  | 0 => siteStpOff (words 0) x26
+  | 0 => Step.siteStpOffHalf (words 0) x26
   | 2 => siteLd 2 Forms.LoadStore.LdrhImmU.form.seeIndex 16 32 0#5 4#64
   | 3 => siteLd 3 Forms.LoadStore.LdrImmU.form.seeIndex 64 64 10#5 3728#64
   | 6 => siteStpOffW (words 6) x32
   | 7 => siteLd 7 Forms.LoadStore.LdrImmU.form.seeIndex 64 64 10#5 0#64
-  | 8 => siteStpOff (words 8) x34
+  | 8 => Step.siteStpOffHalf (words 8) x34
   | 9 => siteBl (words 9)
   | k => siteReg (words k)
 

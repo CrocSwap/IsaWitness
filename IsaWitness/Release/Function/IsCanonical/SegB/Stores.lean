@@ -135,10 +135,10 @@ theorem hM0 (e : Ent) (hok : e.Ok) (s0 s t : State)
       IsaWitness.Forms.Impl.Forms.LoadStore.StpOffset.offset x26)
       (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) := by
     rw [hva, pbytes2_64]; exact hInv.wna (e.blk + 8#64, 16) (List.Mem.head _)
-  obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffStepF I hI invF words Site hCL hS4 hP hClean
+  obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffHalfStepF I hI invF words Site hCL hS4 hP hClean
     hDraws 0 x26 s t (by decide +kernel) enc_26 rfl (by decide) (fun u h => h) hR hcyc
     hInv.rdd hna hcfg
-  have hk := Step.stpOffKeep I hI invF words Site hCL hS4 hP hClean hDraws 0 x26 s t
+  have hk := Step.stpOffHalfKeep I hI invF words Site hCL hS4 hP hClean hDraws 0 x26 s t
     (by decide +kernel) enc_26 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
@@ -199,7 +199,7 @@ theorem hM6 (e : Ent) (hok : e.Ok) (s0 s t : State)
     have d2 : IsaWitness.Forms.Impl.LdstKit.storeData 32 x32.Rt2 s.regs = e.h.setWidth 32 := by
       exact (sdw s.regs 9#5 (by decide)).trans
           ((congrArg (BitVec.setWidth 32)
-            ((congrArg (fun g : Vector (BitVec 64) 31 => g[9]) hInv.gpr).trans e.g6_9)).trans (by simp))
+        ((congrArg (fun g : Vector (BitVec 64) 31 => g[9]) hInv.gpr).trans e.g6_9)).trans (by simp))
     rw [pbytes2_32] at hfr
     refine viewWrite hok hInv (a := e.blk) (n := 8) (List.Mem.tail _ (List.Mem.head _)) (by decide)
       _ ?_ hfr q hq
@@ -230,10 +230,10 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
       (IsaWitness.Forms.Impl.LdstKit.pbytes2 64) := by
     rw [hva, pbytes2_64]; exact hInv.wna (e.blk + 24#64, 16)
         hslot
-  obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffStepF I hI invF words Site hCL hS4 hP hClean
+  obtain ⟨hpc, hgt, hspt, hfr, hrb⟩ := Step.stpOffHalfStepF I hI invF words Site hCL hS4 hP hClean
     hDraws 8 x34 s t (by decide +kernel) enc_34 rfl (by decide) (fun u h => h) hR hcyc
     hInv.rdd hna hcfg
-  have hk := Step.stpOffKeep I hI invF words Site hCL hS4 hP hClean hDraws 8 x34 s t
+  have hk := Step.stpOffHalfKeep I hI invF words Site hCL hS4 hP hClean hDraws 8 x34 s t
     (by decide +kernel) enc_34 rfl (by decide) (fun u h => h) hR hcyc
   rw [hva] at hfr hrb
   refine ⟨hpc, Inv.next hok hInv B raw hcyc ?_ ?_ hk.2.2.2.2.1 hk.2.2.2.2.2 (fun q hq => ?_)
