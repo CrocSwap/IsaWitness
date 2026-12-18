@@ -120,5 +120,37 @@ theorem AllocMeta.stable (ha : AllocMeta v lo n m t P live)
     · rw [(maps x hx).2]
     · simp [hx]
 
+namespace Transport
+
+theorem read_eq (a : VA) (k : Nat)
+    (h : ∀ i, i < k → w.mem (addr a i) = v.mem (addr a i)) :
+    readLE w a k = readLE v a k :=
+  Meta.read_eq a k h
+
+theorem word_eq (a : VA)
+    (h : ∀ i, i < 8 → w.mem (addr a i) = v.mem (addr a i)) :
+    rd64 w a = rd64 v a :=
+  Meta.word_eq a h
+
+theorem map_eq {x : VA}
+    (h : ∀ a, MapWord v m x a → w.mem a = v.mem a) :
+    pageOf w m x = pageOf v m x ∧ ∀ a, MapWord w m x a ↔ MapWord v m x a :=
+  Meta.map_eq h
+
+theorem chain_keep {bs : List VA} {hd : VA} (hc : Chain v hd bs)
+    (hw : ∀ b ∈ bs, rd64 w b = rd64 v b) : Chain w hd bs :=
+  Meta.chain_keep hc hw
+
+theorem advance (a : VA) (i j : Nat) :
+    addr (addr a i) j = addr a (i + j) :=
+  Meta.advance a i j
+
+theorem page_keep {q : PageS} (hq : q ∈ P)
+    (h : ∀ a, privMeta v lo n m t P a → w.mem a = v.mem a)
+    (hp : PageMeta v q.g q.free q.loc q.alloc) : PageMeta w q.g q.free q.loc q.alloc :=
+  Meta.page_keep hq h hp
+
+end Transport
+
 end IsaWitness.Release.TwoRun.CalleeSummary.Meta
 end
