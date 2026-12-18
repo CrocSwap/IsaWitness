@@ -570,3 +570,6 @@ IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit	IsaWitness.R
 IsaWitness.Release.Export.S3RebuildFromFrame.kept	IsaWitness.Release.Export.D2049.AllocFrame.w_kept	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.rebuild	IsaWitness.Release.Export.D2049.AllocFrame.w_rebuild	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
 IsaWitness.Release.Export.S3RebuildFromFrame.hcfg	IsaWitness.Release.Export.D2049.AllocFrame.w_hcfg	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
+IsaWitness.Release.Export.KitL1.addrRel_hWf_keep	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_addrRel_hWf_keep	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
+IsaWitness.Release.Export.KitL1.pageOf_add	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_pageOf_add	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
+IsaWitness.Release.Export.KitL1.adrpU_page	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_adrpU_page	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
