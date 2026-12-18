@@ -111,31 +111,39 @@ theorem hM_bcond (e : Ent) (hok : e.Ok) (s0 s t : State) (k : Nat) (hInv : Inv e
 
 /-- **Trace step 7** (`b.ls`, taken): to word 13. -/
 theorem hM7 (e : Ent) (hok : e.Ok) (s0 s t : State)
-    (hpc : s.regs._PC = entry + 28#64)
+    (hpc : s.regs._PC = e.pc0 + 28#64)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 7 s)
-    (hcyc : UserCycle real invF s t) : t.regs._PC = entry + 52#64 ∧ Inv e s0 8 t := by
+    (hcyc : UserCycle real invF s t) : t.regs._PC = e.pc0 + 52#64 ∧ Inv e s0 8 t := by
   obtain ⟨hInv, hR, -⟩ := hT
-  have htg : IsaWitness.Forms.Impl.Forms.Branch.Cond.target xBls.imm19 s.regs = entry + 52#64 := by
+  have htg : IsaWitness.Forms.Impl.Forms.Branch.Cond.target xBls.imm19 s.regs = e.pc0 + 52#64 := by
     show s.regs._PC + _ = _
-    rw [hpc]
-    decide +kernel
+    rw [hpc, BitVec.add_assoc]
+    exact congrArg (e.pc0 + ·) (by decide +kernel)
   have h := hM_bcond I hI hCL hS4 hP hClean hDraws e hok s0 s t 7 hInv xBls
-    (by decide +kernel) enc_7 (fun u h => h) (by rw [htg]; decide +kernel) (hInv.ls rfl) hR hav_7
+    (by decide +kernel) enc_7 (fun u h => h)
+    (by
+      rw [htg, e.pc0_add_toNat hok (by decide)]
+      have := e.pc0_bound hok; have : codeLen = 124 := rfl; omega)
+    (hInv.ls rfl) hR hav_7
     hcyc rfl rfl (fun _ => rfl) (fun h => absurd h (by decide)) (fun h => absurd h (by decide))
   exact ⟨h.1.trans htg, h.2⟩
 
 /-- **Trace step 10** (`b.eq`, taken): to word 18. -/
 theorem hM10 (e : Ent) (hok : e.Ok) (s0 s t : State)
-    (hpc : s.regs._PC = entry + 60#64)
+    (hpc : s.regs._PC = e.pc0 + 60#64)
     (hT : TInv I hI (real := real) invF words Site (Inv e s0) 10 s)
-    (hcyc : UserCycle real invF s t) : t.regs._PC = entry + 72#64 ∧ Inv e s0 11 t := by
+    (hcyc : UserCycle real invF s t) : t.regs._PC = e.pc0 + 72#64 ∧ Inv e s0 11 t := by
   obtain ⟨hInv, hR, -⟩ := hT
-  have htg : IsaWitness.Forms.Impl.Forms.Branch.Cond.target xBeq.imm19 s.regs = entry + 72#64 := by
+  have htg : IsaWitness.Forms.Impl.Forms.Branch.Cond.target xBeq.imm19 s.regs = e.pc0 + 72#64 := by
     show s.regs._PC + _ = _
-    rw [hpc]
-    decide +kernel
+    rw [hpc, BitVec.add_assoc]
+    exact congrArg (e.pc0 + ·) (by decide +kernel)
   have h := hM_bcond I hI hCL hS4 hP hClean hDraws e hok s0 s t 10 hInv xBeq
-    (by decide +kernel) enc_15 (fun u h => h) (by rw [htg]; decide +kernel) (hInv.eq rfl) hR hav_15
+    (by decide +kernel) enc_15 (fun u h => h)
+    (by
+      rw [htg, e.pc0_add_toNat hok (by decide)]
+      have := e.pc0_bound hok; have : codeLen = 124 := rfl; omega)
+    (hInv.eq rfl) hR hav_15
     hcyc rfl rfl (fun _ => rfl) (fun h => absurd h (by decide)) (fun h => absurd h (by decide))
   exact ⟨h.1.trans htg, h.2⟩
 

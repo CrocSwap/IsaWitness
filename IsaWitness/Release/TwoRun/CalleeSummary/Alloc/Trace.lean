@@ -14,6 +14,9 @@ open IsaWitness.Release.Export IsaWitness.Release.Export.CalleeSummary
 set_option autoImplicit false
 
 open Push.Ent (le)
+/-- The image's link-address end (D2440 `LowImage` bound). -/
+abbrev hiAlloc : Nat := 0x310cc8 + codeLen
+
 namespace Ent
 
 def Reads {n : Nat} (e : Ent) (k : Nat) (a : BitVec 64) (val : BitVec n) : Prop :=
@@ -31,7 +34,7 @@ structure Ok (e : Ent) : Prop where
   pgLo : e.pg.toNat + 20 ≤ 2 ^ 55
   baseAl : e.base.toNat % 8 = 0
   baseLo : e.base.toNat + 8 ≤ 2 ^ 55
-  code : ∀ i < codeLen, ¬ e.foot (entry + BitVec.ofNat 64 i)
+  code : ∀ i < codeLen, ¬ e.foot (e.pc0 + BitVec.ofNat 64 i)
   pairLo : e.Reads 10 (e.tls + 32#64) e.counter
   pairHi : e.Reads 10 (e.tls + 32#64 + 8#64) e.heap
   page : e.Reads 13 e.slot e.pg
@@ -41,6 +44,46 @@ structure Ok (e : Ent) : Prop where
   saved : e.Reads 24 (e.sp - 16#64) e.g0[19]
   fp : e.Reads 25 (e.sp - 32#64) e.g0[29]
   lr : e.Reads 25 (e.sp - 32#64 + 8#64) e.g0[30]
+  hb : IsaWitness.Release.Export.KitPie.Aligned e.b
+  hl : IsaWitness.Release.Export.KitPie.LowImage e.b hiAlloc
+
+theorem pc0_toNat (e : Ent) (h : e.Ok) : e.pc0.toNat = e.b.toNat + 0x310cc8 :=
+  KitPie.atB_toNat h.hl (by decide)
+
+theorem pc0_bound (e : Ent) (h : e.Ok) : e.b.toNat + 0x310cc8 + codeLen ≤ 2 ^ 55 := by
+  have := h.hl; unfold KitPie.LowImage hiAlloc at this; omega
+
+theorem pc0_add_toNat (e : Ent) (h : e.Ok) {i : Nat} (hi : i ≤ codeLen) :
+    (e.pc0 + BitVec.ofNat 64 i).toNat = e.b.toNat + 0x310cc8 + i := by
+  have he : entry.toNat = 0x310cc8 := rfl
+  have := KitPie.atB_ofNat_toNat (e := entry) (i := i) h.hl
+    (by rw [he]; unfold hiAlloc; omega)
+  rw [he] at this
+  exact this
+
+/-- Word-aligned code addresses stay word-aligned at a 4 KiB-aligned base. -/
+theorem pc0_al (e : Ent) (h : e.Ok) {j : Nat} (hj : j ≤ codeLen) (h4 : j % 4 = 0) :
+    (e.pc0 + BitVec.ofNat 64 j).toNat % 4 = 0 := by
+  rw [e.pc0_add_toNat h hj]
+  have := h.hb; unfold KitPie.Aligned at this
+  omega
+
+/-- The PC of a warm-path step at the load base. -/
+theorem pcAt_lt (e : Ent) {k : Nat} (hk : k < warmLen) :
+    e.pcAt k = e.pc0 + BitVec.ofNat 64 (4 * k) := by
+  unfold Ent.pcAt
+  exact ite_eq_left_of_eq_true _ _ (eq_true hk)
+
+theorem pcAt0 (e : Ent) : e.pcAt 0 = e.pc0 := by
+  rw [e.pcAt_lt (by decide)]; exact BitVec.add_zero _
+
+/-- A fall-through step advances the warm-path PC by one word at any load base. -/
+theorem pcAt_succ (e : Ent) {k : Nat} (hk : k + 1 < warmLen) :
+    e.pcAt k + 4#64 = e.pcAt (k + 1) := by
+  rw [e.pcAt_lt (by omega), e.pcAt_lt hk, BitVec.add_assoc]
+  congr 1
+  rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]
+  congr 1
 
 end Ent
 
@@ -49,7 +92,7 @@ structure Inv (e : Ent) (s0 : State) (k : Nat) (s : State) : Prop where
   sp : s.regs.SP_EL0 = e.spAt k
   sys : Agree sysLocs (seeReset s0).regs (seeReset s).regs
   view : ∀ q : BitVec 64, q.getLsbD 55 = false → el0ReadByte? (seeReset s) q = e.viewAt k q
-  code : Step.CodeImg (seeReset s) entry codeLen img
+  code : Step.CodeImg (seeReset s) e.pc0 codeLen img
   rdd : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint (seeReset s)
   wna : ∀ r ∈ e.stores, WriteNoAlias (seeReset s) r.1 r.2
   wr : ∀ r ∈ e.stores, ∀ i < r.2,

@@ -25,9 +25,9 @@ private theorem read_inside {m n : ByteMap} {r : Region} {a : BitVec 64} {k : Na
 /-- The machine reading of any entry heap is fixed by its mirrored bytes, even for an
 empty free list (the next pointer is needed only in the nonempty case). -/
 theorem reading_agree (he : Entry heap root caller pg rest spec M sp tls)
-    (m : ByteMap) (V : BitVec 64 → Option (BitVec 8))
+    (m : ByteMap) (V : BitVec 64 → Option (BitVec 8)) {lb : BitVec 64}
     (agree : ∀ x, bytesOf' heap x → m x = M.mem x) :
-    reading ⟨m, M.gpr⟩ sp tls V = reading M sp tls V := by
+    reading ⟨m, M.gpr⟩ sp tls V lb = reading M sp tls V lb := by
   obtain ⟨rel, -, -, pages, -, -, -, -, sel, -, thread, slot, -, -⟩ := he
   obtain ⟨r, hr, -, cr⟩ := thread
   obtain ⟨u, hu, -, cu⟩ := slot

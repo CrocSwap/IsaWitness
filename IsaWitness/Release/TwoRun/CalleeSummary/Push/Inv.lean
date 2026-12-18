@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.TwoRun.CalleeSummary.Push.Code
 public import IsaWitness.Release.Export.KitMem
+public import IsaWitness.Release.Export.KitPie
 /-!
 # `Release.TwoRun.CalleeSummary.Push.Inv`: the push fast path's trajectory (D2309 C1)
 
@@ -15,7 +16,8 @@ open IsaWitness.Release.Export
 open IsaWitness.Release.Export.KitMem
 set_option autoImplicit false
 
-/-- `lean_byte_array_push`'s entry PC (signer `07fea54d`). -/
+/-- `lean_byte_array_push`'s entry link address (signer `07fea54d`); at load base `b` the
+entry PC is `KitPie.atB b entry` (D2440). -/
 abbrev entry : BitVec 64 := 0x2c8614#64
 
 /-- The fast path's entry data. -/
@@ -30,12 +32,17 @@ structure Ent where
   c : BitVec 64
   /-- The entry EL0 byte view. -/
   V : BitVec 64 → Option (BitVec 8)
+  /-- The load base (D2440): the code runs at `KitPie.atB b entry`. -/
+  b : BitVec 64
 
 namespace Ent
 variable (e : Ent)
 
 /-- The object. -/
 abbrev a : BitVec 64 := e.g0[0]
+
+/-- The entry PC at the load base. -/
+abbrev pc0 : BitVec 64 := KitPie.atB e.b entry
 
 /-- The GPR write of trace step `k`. -/
 def stepG (k : Nat) (g : Vector (BitVec 64) 31) : Vector (BitVec 64) 31 :=
@@ -62,7 +69,7 @@ def spAt (k : Nat) : BitVec 64 := if 1 ≤ k ∧ k ≤ 17 then e.sp - 32#64 else
 
 /-- The PC at the start of trace step `k` (the return address after the `ret`). -/
 def pcAt (k : Nat) : BitVec 64 :=
-  if k < fastLen then entry + BitVec.ofNat 64 (4 * idx k) else e.g0[30]
+  if k < fastLen then e.pc0 + BitVec.ofNat 64 (4 * idx k) else e.g0[30]
 
 /-- A view with the `n` bytes `f 0, …, f (n-1)` written at `va`. -/
 def wr (W : BitVec 64 → Option (BitVec 8)) (va : BitVec 64) (n : Nat) (f : Nat → BitVec 8) :
