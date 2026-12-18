@@ -5,7 +5,7 @@ public import IsaWitness.Release.Export.CalleeSummary.DecRef.Spec
 # `Release.TwoRun.CalleeSummary.DecRef.Guards`: the Local path's machine facts (D2309 C3)
 
 From an `Entry` reading (and `Local` for the page count), the facts the Local trace tests:
-- `x0`: `X0` holds the target's base (the owned root in `X0`, `RootRelated`, unique ids);
+- `x0Base`: `X0` holds the target's base (the owned root in `X0`, `RootRelated`, unique ids);
 - `rc`: the header's 32-bit `m_rc` word is `1` (`CountsRelated` of a live cell, one owned
   credit);
 - `hi_other` / `hi_tag`: the header's upper 32-bit word `W` at `base + 4` has `m_other = 0`
@@ -36,7 +36,7 @@ private theorem cellRel
   he.1.cells target (target_mem he)
 
 /-- `X0` is the target's base. -/
-theorem x0 (he : Entry heap pg restPages target restCells value owner tail M sp mapSlot) :
+theorem x0Base (he : Entry heap pg restPages target restCells value owner tail M sp mapSlot) :
     M.gpr.get ⟨0, by decide⟩ = target.base := by
   have tm := target_mem he
   obtain ⟨rel, -, -, -, -, -, -, roots, -, ref, ticket, -⟩ := he
