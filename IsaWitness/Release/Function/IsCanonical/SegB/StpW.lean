@@ -96,7 +96,7 @@ variable (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
 include hCL hS4 hP hClean hDraws
 
 /-- **The STP offset step with its byte view** at index `k`, any base: `LineCert.stpPreStep`'s
-registers, and the 16-byte write of `Xt`, `Xt2` at `base + imm` in the EL0 view. -/
+registers, and the 8-byte write of `Wt`, `Wt2` at `base + imm` in the EL0 view. -/
 theorem stpOffWStepF (k : Nat) (x : IsaWitness.Forms.Impl.Forms.LoadStore.StpOffset.Fields)
     (s t : State)
     (hcf : classifyForm (words k) = some IsaWitness.Forms.Impl.Forms.LoadStore.StpOffset.form)

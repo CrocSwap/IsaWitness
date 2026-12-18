@@ -112,8 +112,8 @@ theorem blTarget_less (e : Ent) (t : State)
   · next h => exact (h (by decide +kernel)).elim
 
 /-- **The lessThanBit call through `callRule`**: at a card state `s` on segment B's `bl` (step 9),
-for a contract `C` satisfied at `lessAt e`, every `StepWithCallsW` from `s` is an ordinary non-BL
-step, a terminal, or returns to `pc + 4` with the contract's `ReturnFactsW`. -/
+for a contract `C` satisfied at `lessAt e`, every `StepWithCallsW` from `s` is an ordinary
+step without a contracted BL, a terminal, or returns to `pc + 4` with the contract's `ReturnFactsW`. -/
 theorem lessCall (e : Ent) (hok : e.Ok) (hspAl : e.sp.toNat % 16 = 0) (s0 : State) {R : MapRef} {lb : BitVec 64}
     {imgs : List (BitVec 64 × Nat × (Nat → BitVec 8))} (s : CardSt (real := real) R lb imgs)
     (hpc : s.1.regs._PC = e.pcAt 9)
