@@ -68,7 +68,7 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 entry or the fetch's own instruction abort. In the abort arm the entry returns to `u.PC`
 (`AArch64_TakeException el rec u.PC 0`), the receipt is from the pre-fetch state `s4` (which is
 `u` off the fetch prelude's writes), and the user register projection is `u`'s. -/
-theorem el_ne0_fetchAbort
+theorem el_ne0_fetchAbort_poll
     (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
     (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
     (hS : S3RunScope real @LandScopeQ357S inv u)
@@ -77,7 +77,8 @@ theorem el_ne0_fetchAbort
       (Translate.accessOf acc true) u.regs._PC).alts, alt.outcome = .fault k lvl)
     {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
     (hel : s'.regs.PSTATE.EL ≠ 0#2) :
-    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ((¬ (∃ req s0 s1, cycleDraws u = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1)) ∧
+      (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s')) ∨
     ∃ (s4 tE : State) (drawn : __InstrEnc × BitVec 32),
       ReachFetch u s4 drawn ∧
       (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 =
@@ -88,17 +89,22 @@ theorem el_ne0_fetchAbort
         fetchEntryFp.restore s4.regs entry.regs = s4.regs ∧
         AArch64_TakeException el rec u.regs._PC 0 entry =
           .error (.User (.Error_ExceptionTaken ())) tE := by
-  obtain ⟨req, s0, hd, htaken | ⟨s1, htpi⟩⟩ :=
-    IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
-  · obtain ⟨t, hcatch, cls, hP, hInt, -⟩ :=
-      htaken (do resetCheck; (userBody (real := real) : SailM Unit))
-    have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
-    rw [htop] at hrun
-    simp only [bind, EStateM.bind, hd] at hrun
-    simp only [bind] at hcatch
-    rw [hcatch] at hrun
-    cases hrun
-    exact .inl ⟨cls, hP, hInt⟩
+  by_cases hp : (∃ req s0 s1, cycleDraws u = .ok req s0 ∧
+      TakePendingInterrupts req s0 = .ok false s1)
+  rotate_left
+  · obtain ⟨req, s0, hd, htaken | ⟨s1, htpi⟩⟩ :=
+      IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
+    · obtain ⟨t, hcatch, cls, hP, hInt, -⟩ :=
+        htaken (do resetCheck; (userBody (real := real) : SailM Unit))
+      have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
+      rw [htop] at hrun
+      simp only [bind, EStateM.bind, hd] at hrun
+      simp only [bind] at hcatch
+      rw [hcatch] at hrun
+      cases hrun
+      exact .inl ⟨hp, cls, hP, hInt⟩
+    · exact absurd ⟨req, s0, s1, hd, htpi⟩ hp
+  obtain ⟨req, s0, s1, hd, htpi⟩ := hp
   obtain ⟨t, hrun', -, hcase, -, -⟩ :=
     s3_body_of_notTaken_proved real inv u c acc H hCfg wr hS hd htpi
   have ht : s' = t := (EStateM.Result.ok.inj (hrun.symm.trans hrun')).2
@@ -123,6 +129,29 @@ theorem el_ne0_fetchAbort
     | undefined sF sX _ _ drawn w _ _ _ hexec _ _ _ _ _ => exact absurd hexec (noExec sF sX drawn w)
   · obtain ⟨sF, sX, drawn, w, -, -, -, -, -, -, hexec, -⟩ := hr
     exact absurd hexec (noExec sF sX drawn w)
+
+/-- Projection forgetting the interrupt poll. -/
+theorem el_ne0_fetchAbort
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (hal : u.regs._PC.toNat % 4 = 0)
+    (hall : ∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf u)
+      (Translate.accessOf acc true) u.regs._PC).alts, alt.outcome = .fault k lvl)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ∃ (s4 tE : State) (drawn : __InstrEnc × BitVec 32),
+      ReachFetch u s4 drawn ∧
+      (__FetchInstr u.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      ExceptionOutcomeFrom fetchEntryFp .instrAbort s4 tE ∧ SyncEnd tE s' ∧
+      projRegs s' = projRegs u ∧
+      ∃ (entry : State) (el : BitVec 2) (rec : ExceptionRecord),
+        fetchEntryFp.restore s4.regs entry.regs = s4.regs ∧
+        AArch64_TakeException el rec u.regs._PC 0 entry =
+          .error (.User (.Error_ExceptionTaken ())) tE := by
+  exact Or.imp And.right id (el_ne0_fetchAbort_poll I hI H hCfg wr hS hal hall hrun hel)
 
 end IsaWitness.Release.Export.CardFetchAbort
 end

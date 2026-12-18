@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Release.Export.D2049.LtbDataArm
 public import IsaWitness.Release.Export.LdpMissing
+public import IsaWitness.Release.Export.SvebViewKeep
 /-! D2479. Card word zero fetches successfully. Its LDP cannot read X1 + 8.
 The real cycle leaves EL0. Classification of the exit belongs to the card. -/
 @[expose] public noncomputable section
@@ -45,5 +46,57 @@ theorem abortRun (real : Type) [SailReal real] [SailReal.Laws real] :
     (by decide +kernel) rfl (by decide +kernel) (by decide) (by decide +kernel)
     (by change (el0ReadByte? stS 0x100008#64).isSome = false; rw [missing]; rfl)
   exact ⟨c, acc, sF, t, B, run, ne⟩
+
+private noncomputable def misses (x : BitVec 64) : Bool :=
+  (cfgAt stS 0#64).all fun c =>
+    (okResult (translate c byteC ⟨false,true,false,true⟩ x)).isNone
+private theorem test :
+    (List.range 32).all (fun i => misses (0x100008#64 + BitVec.ofNat 64 i)) = true := by
+  decide +kernel
+
+theorem absent : ∀ i < 32,
+    el0ReadByte? stS (0x100008#64 + BitVec.ofNat 64 i) = none := by
+  intro i hi
+  have h := List.all_eq_true.mp test i (List.mem_range.mpr hi)
+  unfold misses at h
+  have hc : cfgAt stS (0x100008#64 + BitVec.ofNat 64 i) = cfgAt stS 0#64 :=
+    SvebViewKeep.cfgAt_sameHalf _ _ _ (by
+      rw [show 0x100008#64 + BitVec.ofNat 64 i = BitVec.ofNat 64 (0x100008 + i) from
+        (BitVec.ofNat_add 0x100008 i).symm]
+      simp only [BitVec.getLsbD_ofNat]
+      simp [Nat.testBit_lt_two_pow (show 0x100008 + i < 2 ^ 55 by omega)])
+  unfold el0ReadByte?
+  rw [hc, LtbData.mem]
+  cases e : cfgAt stS 0#64 with
+  | none => rfl
+  | some c =>
+    rw [e] at h
+    simp only [Option.all_some, Option.isNone_iff_eq_none] at h
+    simp [h]
+
+/-- Walk descriptors for the 35 instruction fetches are backed RAM. -/
+theorem backed : ∀ j < 35, ∀ c, cfgAt stS (0x48#64 + BitVec.ofNat 64 (4 * j)) = some c →
+    ∀ a ∈ (translate c (memOf stS) fetchAccess
+      (0x48#64 + BitVec.ofNat 64 (4 * j))).reads, ∀ i < 8,
+    (stS.mem.get? (a + i)).isSome ∧ isMMIO (a + i) = false := by
+  intro j hj c hc a ha i hi
+  have lay := @SynCore.layout_F inputs ⟨(0x48#64 + BitVec.ofNat 64 (4 * j), c), hc⟩
+  obtain ⟨l, hl, _, bound, _⟩ := IsaWitness.ModelIface.Arch.L3A.Chain.chain_reads lay _ _ a ha
+  unfold IsaWitness.Release.L6.L3A.W11.tbM at bound
+  exact @SynCore.backed_F inputs ⟨a + i, by omega⟩
+
+theorem w_absent : ∃ i : Nat, i < 32 := ⟨31, by decide⟩
+
+/-- At word zero the walk actually reads a descriptor. Use its last byte. -/
+theorem w_backed : ∃ j < 35, ∃ c : Translate.Cfg,
+    cfgAt stS (0x48#64 + BitVec.ofNat 64 (4 * j)) = some c ∧ ∃ a,
+    a ∈ (translate c (memOf stS) fetchAccess
+      (0x48#64 + BitVec.ofNat 64 (4 * j))).reads ∧ ∃ i : Nat, i < 8 := by
+  let c := (cfgAt stS 0x48#64).get (by decide +kernel)
+  let reads := (translate c byteC fetchAccess 0x48#64).reads
+  have h : reads ≠ [] := by unfold reads c; decide +kernel
+  refine ⟨0, by decide, c, rfl, reads.head h, ?_, 7, by decide⟩
+  rw [LtbData.mem]
+  exact List.head_mem h
 
 end IsaWitness.Release.Export.LtbDataExit
