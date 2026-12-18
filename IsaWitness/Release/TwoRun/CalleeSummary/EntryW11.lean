@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CalleeSummary.EntryMachine
 public import IsaWitness.Release.TwoRun.CalleeSummary.EntryReady
 public import IsaWitness.Release.L6.L3A.W11.Debug
 public import IsaWitness.Release.TwoRun.CoreFrameOff
@@ -19,17 +20,10 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 attribute [local instance] missingSysValid step_StepFacts
 
-def initial (pc sp tls : BitVec 64) (g : Vector (BitVec 64) 31)
-    (m : Std.ExtHashMap Nat (BitVec 8)) : State :=
-  let r := { W11.st.regs with
-    _PC := pc
-    SP_EL0 := sp
-    gpr := g
-    bank_BitVec_64 := W11.st.regs.bank_BitVec_64.set .TPIDR_EL0 tls }
-  { W11.st with regs := r, mem := m }
-
 variable (pc sp tls : BitVec 64) (g : Vector (BitVec 64) 31) (m : Std.ExtHashMap Nat (BitVec 8))
 local notation "st" => initial pc sp tls g m
+
+theorem initial_mem : (st).mem = m := rfl
 
 theorem chip : ChipPremises st := by
   have h := W11.chip
