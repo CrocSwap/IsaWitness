@@ -1434,7 +1434,7 @@ here; at claim level it is a deployment fact (M0'-CFG row 10, D1700: `INIT_SCTLR
 `arch/arm64/include/asm/sysreg.h:863`, has no `SCTLR_ELx_A`; SCTLR_EL2 under VHE). Debug is quiet
 (`H`), so no watchpoint fires. `hlow` keeps both 8-byte halves of an aligned pair in the TTBR0
 range, where `TwoRunLdpScope.pairAligned_of_backed` puts them in scope. -/
-theorem ldp_ne0_exit
+theorem ldp_ne0_exit_poll
     (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
     (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
     (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
@@ -1455,7 +1455,8 @@ theorem ldp_ne0_exit
       IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
     {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
     (hel : s'.regs.PSTATE.EL ≠ 0#2) :
-    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ((¬ (∃ req s0 s1, cycleDraws u = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1)) ∧
+      (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s')) ∨
     ∃ (el : BitVec 2) (rec : ExceptionRecord), (el = 1#2 ∨ el = 2#2) ∧
       rec.exceptype = .Exception_DataAbort ∧ s'.regs.PSTATE.EL = el ∧
       el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
@@ -1468,17 +1469,22 @@ theorem ldp_ne0_exit
         q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
         p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
         p.regs.FeatureImpl = u.regs.FeatureImpl := by
-  obtain ⟨req, s0, hd, htaken | ⟨s1, htpi⟩⟩ :=
-    IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
-  · obtain ⟨t, hcatch, cls, hP, hInt, -⟩ :=
-      htaken (do resetCheck; (userBody (real := real) : SailM Unit))
-    have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
-    rw [htop] at hrun
-    simp only [bind, EStateM.bind, hd] at hrun
-    simp only [bind] at hcatch
-    rw [hcatch] at hrun
-    cases hrun
-    exact .inl ⟨cls, hP, hInt⟩
+  by_cases hp : (∃ req s0 s1, cycleDraws u = .ok req s0 ∧
+      TakePendingInterrupts req s0 = .ok false s1)
+  rotate_left
+  · obtain ⟨req, s0, hd, htaken | ⟨s1, htpi⟩⟩ :=
+      IsaWitness.Export.S3Interrupt.s3_partInterrupt inv u c acc H
+    · obtain ⟨t, hcatch, cls, hP, hInt, -⟩ :=
+        htaken (do resetCheck; (userBody (real := real) : SailM Unit))
+      have htop := IsaWitness.Cycle.Proof.S3V2Top.Leaves.topLevel_eq real u H.ready.cfg.debugOff
+      rw [htop] at hrun
+      simp only [bind, EStateM.bind, hd] at hrun
+      simp only [bind] at hcatch
+      rw [hcatch] at hrun
+      cases hrun
+      exact .inl ⟨hp, cls, hP, hInt⟩
+    · exact absurd ⟨req, s0, s1, hd, htpi⟩ hp
+  obtain ⟨req, s0, s1, hd, htpi⟩ := hp
   obtain ⟨t, hrun', -, hcase, -, -⟩ :=
     s3_body_of_notTaken_proved real inv u c acc H hCfg wr hS hd htpi
   have ht : s' = t := (EStateM.Result.ok.inj (hrun.symm.trans hrun')).2
@@ -1647,8 +1653,83 @@ theorem ldp_ne0_exit
     rw [hsee] at hno
     cases hno
 
+/-- Projection forgetting the interrupt poll. -/
+theorem ldp_ne0_exit
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (host : ∀ y c', Translate.cfgAt u y = some c' → c'.regime = .Regime_EL20)
+    (hbt : u.regs.PSTATE.BTYPE = 0#2)
+    (hal : u.regs._PC.toNat % 4 = 0) {w : BitVec 32}
+    (hword : IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w)
+    (hcf : classifyForm w = some IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form)
+    (x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields)
+    (hx : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w)
+    (hsf : x.sf = 1#1) (hne : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.ovLDP x = false)
+    (hRn : x.Rn.toNat ≠ 31)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
+    (hlow : (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_DataAbort ∧ s'.regs.PSTATE.EL = el ∧
+      el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
+        ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+      s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
+      s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
+      Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
+      projRegs s' = projRegs u ∧ (∀ va, Translate.cfgAt s' va = Translate.cfgAt u va) ∧
+      ∃ (p : State) (q : EntryQ) (d : EntryDraws),
+        q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
+        p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
+        p.regs.FeatureImpl = u.regs.FeatureImpl := by
+  exact Or.imp And.right id (ldp_ne0_exit_poll I hI hCL hS4 H hCfg wr hS sep host hbt hal
+    hword hcf x hx hsf hne hRn hpure hlow hrun hel)
+
 /-- **D2376 V2g, card form.** `ldp_ne0_exit` at any of the card's `ldp` words
 (`card_ldp_words`), with the read address `Xn + off` below `2^55`. -/
+theorem card_ldp_ne0_exit_poll
+    (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (sep : IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (host : ∀ y c', Translate.cfgAt u y = some c' → c'.regime = .Regime_EL20)
+    (hbt : u.regs.PSTATE.BTYPE = 0#2)
+    (hal : u.regs._PC.toNat % 4 = 0) {w : BitVec 32}
+    (hword : IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w) (hw : w ∈ cardLdpWords)
+    (hpure : (Undef.model ModelGen.AccessDescriptor).Pure)
+    (hlow : ∀ x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields,
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w →
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+        IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    ((¬ (∃ req s0 s1, cycleDraws u = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1)) ∧
+      (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s')) ∨
+    ∃ (el : BitVec 2) (rec : ExceptionRecord), (el = 1#2 ∨ el = 2#2) ∧
+      rec.exceptype = .Exception_DataAbort ∧ s'.regs.PSTATE.EL = el ∧
+      el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
+        ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+      s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
+      s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
+      Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
+      projRegs s' = projRegs u ∧ (∀ va, Translate.cfgAt s' va = Translate.cfgAt u va) ∧
+      ∃ (p : State) (q : EntryQ) (d : EntryDraws),
+        q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
+        p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
+        p.regs.FeatureImpl = u.regs.FeatureImpl := by
+  obtain ⟨hcf, x, hx, hsf, hne, hRn⟩ := card_ldp_words w hw
+  exact ldp_ne0_exit_poll I hI hCL hS4 H hCfg wr hS sep host hbt hal hword hcf x hx hsf hne
+    (by omega) hpure (hlow x hx) hrun hel
+
+/-- Projection forgetting the interrupt poll. -/
 theorem card_ldp_ne0_exit
     (hCL : IsaWitness.Std.ArchFacts.CfgAtControlLocal)
     (hS4 : IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
@@ -1680,9 +1761,8 @@ theorem card_ldp_ne0_exit
         q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
         p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
         p.regs.FeatureImpl = u.regs.FeatureImpl := by
-  obtain ⟨hcf, x, hx, hsf, hne, hRn⟩ := card_ldp_words w hw
-  exact ldp_ne0_exit I hI hCL hS4 H hCfg wr hS sep host hbt hal hword hcf x hx hsf hne
-    (by omega) hpure (hlow x hx) hrun hel
+  exact Or.imp And.right id (card_ldp_ne0_exit_poll I hI hCL hS4 H hCfg wr hS sep host hbt hal
+    hword hw hpure hlow hrun hel)
 
 end LdpExitCard
 

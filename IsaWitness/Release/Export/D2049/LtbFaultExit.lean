@@ -44,4 +44,9 @@ theorem emu : ModelEmulatorOff stF := by
   unfold ModelEmulatorOff
   decide +kernel
 
+theorem readAt : ∀ x : BitVec 64, el0ReadByte? stF x = el0ReadByte? LtbWitness.stC x := by
+  intro x
+  unfold el0ReadByte?
+  rw [cfgAt_stF, memOf_stF, mem_stF]
+
 end IsaWitness.Release.Export.LtbFaultExit

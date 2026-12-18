@@ -157,7 +157,7 @@ last conjunct states that level at the cycle start `u`: `EL2Enabled` reads only 
 `SPSR_ELx` is the entry's saved PSR from a `Reads` query at a state whose `PSTATE.BTYPE`,
 `PSTATE.nRW` and features are the cycle start's (so `EntryReadsView.psr_btype_of_reads` gives
 the saved BTYPE = `u.PSTATE.BTYPE` under FEAT_BTI). -/
-theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
+theorem el_ne0_fetchAbort_exit_poll [IsaWitness.ModelIface.Step.StepFacts]
     (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
     (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
     (hS : S3RunScope real @LandScopeQ357S inv u)
@@ -166,7 +166,8 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
       (Translate.accessOf acc true) u.regs._PC).alts, alt.outcome = .fault k lvl)
     {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
     (hel : s'.regs.PSTATE.EL ≠ 0#2) :
-    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ((¬ (∃ req s0 s1, cycleDraws u = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1)) ∧
+      (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s')) ∨
     ∃ (el : BitVec 2), (el = 1#2 ∨ el = 2#2) ∧ s'.regs.PSTATE.EL = el ∧
       s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
       s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
@@ -183,7 +184,7 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
           ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
         el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
           ((Register.HCR_EL2.get u.regs).getLsbD 27) false := by
-  rcases IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort (H := H) (hCfg := hCfg)
+  rcases IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort_poll (H := H) (hCfg := hCfg)
       (wr := wr) (hS := hS) (hal := hal) (hall := hall) (hrun := hrun) (hel := hel)
     with hirq | ⟨s4, tE, drawn, hRF, hF, hout, hend, hproj, -⟩
   · exact .inl hirq
@@ -264,6 +265,35 @@ theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
       have sc := scr_of_restore hrest (by decide) (by decide)
       rw [htgt, h3, h4, el2En_congr H.ready.noAArch32Above H.ready.aa64el0 (pe.2.2.trans ft4)
         (sc.1.trans (by rw [hR4]; rfl))]⟩
+
+/-- Projection forgetting the interrupt poll. -/
+theorem el_ne0_fetchAbort_exit [IsaWitness.ModelIface.Step.StepFacts]
+    (H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv u c acc)
+    (hCfg : CfgScope u) (wr : WitnessedRetry inv u c acc)
+    (hS : S3RunScope real @LandScopeQ357S inv u)
+    (hal : u.regs._PC.toNat % 4 = 0)
+    (hall : ∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf u)
+      (Translate.accessOf acc true) u.regs._PC).alts, alt.outcome = .fault k lvl)
+    {s' : State} (hrun : (__TopLevel (real := real) () : SailM Unit) u = .ok () s')
+    (hel : s'.regs.PSTATE.EL ≠ 0#2) :
+    (∃ cls, (cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls u s') ∨
+    ∃ (el : BitVec 2), (el = 1#2 ∨ el = 2#2) ∧ s'.regs.PSTATE.EL = el ∧
+      s'.regs.bank_BitVec_64 (elrOf el) = u.regs._PC ∧
+      s'.regs._PC.extractLsb' 7 2 = 0#2 ∧
+      Register.HCR_EL2.get s'.regs = Register.HCR_EL2.get u.regs ∧
+      projRegs s' = projRegs u ∧
+      (Translate.runVal (TranslationRegime EL0) u = some .Regime_EL20 →
+        ∀ x, Translate.el0ReadByte? s' x = Translate.el0ReadByte? u x ∧
+          Translate.el0FetchPA? s' x = Translate.el0FetchPA? u x) ∧
+      ∃ (p : State) (q : EntryQ) (d : EntryDraws) (rec : ExceptionRecord),
+        q.Reads el rec 0 p ∧ s'.regs.bank_BitVec_64 (spsrOf el) = entrySpsr q rec d ∧
+        p.regs.PSTATE.BTYPE = u.regs.PSTATE.BTYPE ∧ p.regs.PSTATE.nRW = u.regs.PSTATE.nRW ∧
+        p.regs.FeatureImpl = u.regs.FeatureImpl ∧
+        el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled p).1
+          ((Register.HCR_EL2.get u.regs).getLsbD 27) false ∧
+        el = IsaWitness.Std.Exception.abortTarget (IsaWitness.Std.Regime.el2Enabled u).1
+          ((Register.HCR_EL2.get u.regs).getLsbD 27) false := by
+  exact Or.imp And.right id (el_ne0_fetchAbort_exit_poll I hI H hCfg wr hS hal hall hrun hel)
 
 end card
 
