@@ -54,11 +54,16 @@ theorem AllocMeta.priv_subset {Q : List PageS} {other : List (VA × Nat)}
     (hp : AllocMeta v lo n m t P live) (hq : AllocMeta v lo n m t Q other)
     (nz : ∀ p ∈ P, p.g.base ≠ 0#64) {a : VA}
     (ha : privMeta v lo n m t P a) : privMeta v lo n m t Q a := by
-  obtain ⟨_, _, arena, pages, _, structs, _⟩ := hp
+  obtain ⟨_, _, arena, pages, blocks, _⟩ := hp
   have same (p : PageS) (h : p ∈ P) :
       ∃ q ∈ Q, p.g = q.g ∧ p.free = q.free ∧ p.loc = q.loc := by
-    have hs : p.g.InStruct p.g.base := ⟨0, by decide, by simp⟩
-    obtain ⟨q, hq', e⟩ := hq.2.1 _ _ (arena p h _ (.inl hs)) (structs p h _ hs) (nz p h)
+    have page := pages p h
+    have hb : p.g.block 0 ∈ p.g.blocks :=
+      List.mem_map.mpr ⟨0, List.mem_range.mpr page.2.2.1, rfl⟩
+    have hi : p.g.InBlockAt (p.g.block 0) (p.g.block 0) :=
+      ⟨0, Nat.lt_of_lt_of_le (by decide) page.2.1, by simp⟩
+    obtain ⟨q, hq', e⟩ := hq.2.1 _ _ (arena p h _ (.inr ⟨_, hb, hi⟩))
+      (blocks p h _ hb _ hi) (nz p h)
     exact ⟨q, hq', page_unique (pages p h) (hq.2.2.2.1 q hq') e.symm⟩
   rcases ha with hm | ⟨p, h, hs⟩ | ⟨p, h, b, hb, hi⟩ | ht
   · exact .inl hm

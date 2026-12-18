@@ -103,7 +103,7 @@ theorem AllocMeta.stable (ha : AllocMeta v lo n m t P live)
   have es := word_eq (addr heap 320) (fun i hi => h _ (.inr (.inr (.inr (.inr
     ⟨heap, tls, i, hi, advance _ _ _⟩)))))
   constructor
-  · refine ⟨nd, ?_, arena, fun q hq => page_keep hq h (pages q hq), ?_, ?_,
+  · refine ⟨nd, ?_, arena, fun q hq => page_keep hq h (pages q hq), ?_, structs,
       ⟨heap, pg, et.trans tls, es.trans slot, ok⟩, hl, hn⟩
     · intro x p hx
       rw [(maps x hx).1]
@@ -111,9 +111,6 @@ theorem AllocMeta.stable (ha : AllocMeta v lo n m t P live)
     · intro q hq b hb a ha
       rw [(maps a (arena q hq a (.inr ⟨b, hb, ha⟩))).1]
       exact blocks q hq b hb a ha
-    · intro q hq a ha
-      rw [(maps a (arena q hq a (.inl ha))).1]
-      exact structs q hq a ha
   · funext a
     apply propext
     unfold privMeta
