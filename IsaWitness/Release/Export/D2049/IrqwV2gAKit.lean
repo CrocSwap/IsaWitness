@@ -1,0 +1,451 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.Export.LdpRes
+public import IsaWitness.Release.Export.DrawsPure
+public import IsaWitness.Release.Export.SynLdpAArm
+public import IsaWitness.Release.Export.S3HypFullGBundles
+public import IsaWitness.Release.Export.D2049.S3HypFullGRows
+public import IsaWitness.Release.Export.IscSealWitnessV2Sys
+public import IsaWitness.Release.Export.SveV1Closed
+public import IsaWitness.Release.Export.CardCycle
+public import IsaWitness.Release.Export.CardNoRetry
+public import IsaWitness.Release.Export.CodeFetchView
+public import IsaWitness.Release.Export.D2049.RatCarrier
+public import IsaWitness.ModelIface.Step.Export.L6SyncEnd
+import IsaWitness.ModelIface.Arch.Export.L6EntryFlags
+@[expose] public noncomputable section
+set_option autoImplicit false
+/-!
+# `Release.Export.D2049.IrqwV2gAKit`: D2049 witnesses of `LdpRes.ldp_ne0_exit` and
+`LdpRes.card_ldp_ne0_exit` (D2376 V2g)
+
+At the generated `SynLdpA.stS` (`ldp x9, x10, [x0, #8]` at `0x48`, the card's `lessThanBit` word
+1; `x0 = 0x100000`, so the pair read at VA `0x100008` is not mapped): the S3 start bundle
+(`SynLdpAArm.startP`) and the cycle S3 classifies (`s3ClassifiedScopedV2_proved`), for every
+carrier. The cycle ends above EL0 (`abortRun`): an exception outcome is above EL0
+(`CardCycle.cycleExc_el_ne0`); a SEE retry is excluded (`CardNoRetry.not_noTargetRetry`, the
+reached word is the fetched `ldp`, a non-raiser); and a cycle ending at EL0 would be a user cycle,
+whose pair bytes `LdpRes.ldp_res_of_cycle` puts in the EL0 read view, but `el0ReadByte?` at
+`0x100008` is `none` (decided). So both exits' premises hold jointly at one real state, with the
+actual run.
+-/
+namespace IsaWitness.Release.Export.D2049.IrqwV2gAKit
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
+open IsaWitness.Export Sail ArmFull ArmFull.Functions IsaWitness.Std.Leak
+open IsaWitness.Release.Export.S3Rebuild IsaWitness.Release.Export.S3RebuildStart
+open IsaWitness.Release.Export.SveV1Closed
+open IsaWitness.Forms.Impl
+
+attribute [local instance] missingSysValid modelFacts_ForArch modelFacts_Kit_Memory_Security
+  arch_ArchFacts_Translate arch_ArchFacts_Translate_PropsWalk arch_ArchFacts_Fetch_FetchWord
+  step_S3ExecSet step_S3ExecChain step_S3MemHelpers arch_S3Fetch modelFacts_Add_PairReads
+  arch_ArchFacts_Translate_L2_TopAddr arch_ArchFacts_Translate_L2_TopFull
+  arch_ArchFacts_Translate_L2_TopFrame arch_ArchFacts_Translate_WpDet
+  arch_ArchFacts_Translate_L2_Loop arch_ArchFacts_Translate_L2_Pre arch_ArchFacts_Translate_L2_AFDB
+  arch_ArchFacts_Translate_L2_Igp arch_ArchFacts_Translate_L2_S1Top arch_ArchFacts_Translate_L2_Tail
+  arch_ArchFacts_Fetch_FetchTransport arch_ArchFacts_Fetch_FetchControl s3V2Top_Facts s3V2Top_Leaves
+  arch_ArchFacts_Exception_RestoreAlg arch_ArchFacts_Exception_RestoreCompose
+  arch_ArchFacts_Exception_RestoreComposeMono modelFacts_Model_EndOfDecode
+  arch_ArchFacts_Debug_Off_Pmu step_UserEndFrame modelFacts_Model_LocFrame_Restore step_S3Undef
+  arch_S3ProfileOff arch_S3Interrupt step_S3SyncEnd step_StepFacts
+  arch_ArchFacts_Debug_Config arch_ArchFacts_Exception_AbortHandoff_Part1
+  arch_ArchFacts_Exception_EntryCatchRuns arch_ArchFacts_Exception_EntryIesbObserved
+  arch_ArchFacts_Exception_EntryInterruptRoutes arch_ArchFacts_Exception_IntHookEl0
+  arch_Fetch_Receipt_Lo32_Open
+
+local instance : IsaWitness.Cycle.Proof.S3V2Top.Facts
+    IsaWitness.Release.Export.L6Retry.fullInventory :=
+  s3V2Facts_of_remaining IsaWitness.Release.Export.L6Retry.fullInstance rfl
+
+set_option maxRecDepth 40000
+
+/-- The configuration is EL2&0's. -/
+private def isEL20 (c : Translate.Cfg) : Bool :=
+  match c.regime with
+  | .Regime_EL20 => true
+  | _ => false
+
+private theorem isEL20_regime (c' : Translate.Cfg) (h : isEL20 c' = true) :
+    c'.regime = .Regime_EL20 := by
+  unfold isEL20 at h
+  revert h
+  generalize c'.regime = g
+  cases g <;> simp
+
+set_option maxHeartbeats 1800000 in
+/-- Both of `SynLdpA.stS`'s configurations (low and high VA halves) are EL2&0. -/
+private theorem host_A :
+    ∀ (x : BitVec 64) (c' : Translate.Cfg), Translate.cfgAt SynLdpA.stS x = some c' →
+    c'.regime = .Regime_EL20 := by
+  have b : ((Translate.cfgAt SynLdpA.stS 0#64).all isEL20 &&
+      (Translate.cfgAt SynLdpA.stS 0xFFFF000000000000#64).all isEL20) = true := by
+    decide +kernel
+  intro x c' hc
+  rcases IsaWitness.ModelIface.Arch.L3A.Chain.halves SynLdpA.stS x with h | h <;> rw [h] at hc <;>
+    rw [hc] at b <;> simp only [Option.all_some, Bool.and_eq_true] at b
+  · exact isEL20_regime c' b.1
+  · exact isEL20_regime c' b.2
+
+section Encode
+open Forms.LoadStore.LdpOffset
+set_option maxHeartbeats 2000000
+
+private theorem field_sf (x : Fields) : (encode x).extractLsb' 31 1 = x.sf := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate 1 (rcases i with _ | i; · simp (config := {decide := true}))
+  omega
+
+private theorem field_imm7 (x : Fields) : (encode x).extractLsb' 15 7 = x.imm7 := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate 7 (rcases i with _ | i; · simp (config := {decide := true}))
+  omega
+
+private theorem field_rt2 (x : Fields) : (encode x).extractLsb' 10 5 = x.Rt2 := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate 5 (rcases i with _ | i; · simp (config := {decide := true}))
+  omega
+
+private theorem field_rn (x : Fields) : (encode x).extractLsb' 5 5 = x.Rn := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate 5 (rcases i with _ | i; · simp (config := {decide := true}))
+  omega
+
+private theorem field_rt (x : Fields) : (encode x).extractLsb' 0 5 = x.Rt := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate 5 (rcases i with _ | i; · simp (config := {decide := true}))
+  omega
+
+/-- `LdpOffset.encode` is injective (its five fields are bit ranges of the word). -/
+private theorem encode_inj' : Function.Injective encode := by
+  intro x y h
+  have h1 := field_sf x
+  rw [h, field_sf] at h1
+  have h2 := field_imm7 x
+  rw [h, field_imm7] at h2
+  have h3 := field_rt2 x
+  rw [h, field_rt2] at h3
+  have h4 := field_rn x
+  rw [h, field_rn] at h4
+  have h5 := field_rt x
+  rw [h, field_rt] at h5
+  cases x; cases y; simp_all
+
+end Encode
+
+theorem encodeA : Forms.LoadStore.LdpOffset.encode IsaWitness.Release.Export.SynLdpAArm.fieldsP =
+    0xa940a809#32 := by decide +kernel
+
+theorem nonRaiserA :
+    IsaWitness.Release.Export.CardNoRetry.NonRaiserWord 0xa940a809#32 = true := by
+  decide +kernel
+
+/-- The EL0 read translation of VA `0x100008` under a configuration misses (over `byteC`). -/
+private def nchk : Option Translate.Cfg → Bool
+  | some cc => (Translate.okResult (Translate.translate cc SynLdpA.byteC
+      ⟨false, true, false, true⟩ 0x100008#64)).isNone
+  | none => true
+
+set_option maxHeartbeats 1800000 in
+private theorem nchkA : nchk (Translate.cfgAt SynLdpA.stS 0#64) = true := by
+  decide +kernel
+
+set_option maxHeartbeats 1800000 in
+/-- The pair read's first byte, at VA `0x100008`, is not in the EL0 read view. -/
+theorem unmapped :
+    (IsaWitness.Std.Translate.el0ReadByte? SynLdpA.stS
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64
+        IsaWitness.Release.Export.SynLdpAArm.fieldsP.Rn SynLdpA.stS.regs +
+      Forms.LoadStore.LdpOffset.offset IsaWitness.Release.Export.SynLdpAArm.fieldsP +
+      BitVec.ofNat 64 0)).isSome = false := by
+  have hva : IsaWitness.Forms.Impl.Forms.AddSubShift.rd64
+        IsaWitness.Release.Export.SynLdpAArm.fieldsP.Rn SynLdpA.stS.regs +
+      Forms.LoadStore.LdpOffset.offset IsaWitness.Release.Export.SynLdpAArm.fieldsP +
+      BitVec.ofNat 64 0 = 0x100008#64 := by decide +kernel
+  rw [hva]
+  have hlow : Translate.cfgAt SynLdpA.stS 0x100008#64 = Translate.cfgAt SynLdpA.stS 0#64 :=
+    IsaWitness.Release.Export.SvebViewKeep.cfgAt_sameHalf SynLdpA.stS _ _ (by decide)
+  have h := nchkA
+  unfold IsaWitness.Std.Translate.el0ReadByte?
+  rw [hlow, SynLdpA.mem]
+  rcases hc : Translate.cfgAt SynLdpA.stS 0#64 with _ | cc
+  · rfl
+  rw [hc] at h
+  simp only [nchk, Option.isNone_iff_eq_none] at h
+  simp [h]
+
+/-- The fetch at `SynLdpA.stS` is mapped and reads the `ldp` word. -/
+theorem fetchA : fetchWord? SynLdpA.stS SynLdpA.stS.regs._PC = some 0xa940a809#32 := by
+  rw [← IsaWitness.Release.Export.SynLdpAArm.hwP]
+  exact IsaWitness.Release.Export.CodeFetchView.fetchWord_of_code
+    IsaWitness.Release.Export.SynLdpAArm.codeP
+
+set_option maxHeartbeats 1800000 in
+/-- Every word a cycle from `seeReset SynLdpA.stS` reaches and decodes is the fetched `ldp`, a
+non-raiser. -/
+private theorem hwordA :
+    ∀ (sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32) (f : Form),
+    ReachExec (seeReset SynLdpA.stS) sF sX drawn w → classifyForm w = some f →
+      f ∉ IsaWitness.Forms.Export.SeeClean.seeRaiserForms18 := by
+  letI := IsaWitness.Release.Export.D2049.RatCarrier.ratReal
+  haveI := IsaWitness.Release.Export.D2049.RatCarrier.ratLaws
+  haveI := IsaWitness.Export.S3Fetch.facts
+  obtain ⟨c, acc, sF, B⟩ := IsaWitness.Release.Export.SynLdpAArm.startP Rat
+  have hst := SynLdpA.seeReset_stS
+  have H := B.H
+  rw [hst] at H
+  have hIn : Translate.InScope SynLdpA.stS SynLdpA.stS.regs._PC acc c := by
+    cases H.tr <;> assumption
+  have sc : IsaWitness.ModelIface.Arch.S3Fetch.FetchScopeF (seeReset SynLdpA.stS) := by
+    rw [hst]
+    exact ⟨H.ready.el0, H.ready.aarch64, H.hnoIllegal, by rw [SynLdpA.pc]; decide,
+      H.ready.cfg.debugOff.mdscr.1, ⟨acc, c, H.hacc, hIn⟩⟩
+  have hfw : fetchWord? (seeReset SynLdpA.stS) (seeReset SynLdpA.stS).regs._PC =
+      some 0xa940a809#32 := by
+    rw [hst]; exact fetchA
+  rintro sF' sX drawn w f ⟨s4, hRF, hF, -⟩ hf
+  obtain ⟨sF'', h⟩ := IsaWitness.Cycle.Proof.S3V2.PartFetch.fetch_ok_of_reach B.H hRF hfw sc
+  rw [h] at hF
+  cases hF
+  exact IsaWitness.Release.Export.CardNoRetry.nonRaiser_of_word nonRaiserA f hf
+
+set_option maxHeartbeats 1800000 in
+/-- **The aborting `ldp` cycle.** At every carrier: the S3 start bundle at `SynLdpA.stS`, and its
+cycle, which ends above EL0. -/
+theorem abortRun (real : Type) [SailReal real] [SailReal.Laws real] :
+    ∃ (c : Translate.Cfg) (acc : AccessDescriptor) (sF t : State),
+      Start real IsaWitness.Release.Export.L6Retry.fullInventory SynLdpA.stS c acc
+        0xa940a809#32 sF ∧
+      (__TopLevel (real := real) () : SailM Unit) SynLdpA.stS = .ok () t ∧
+      t.regs.PSTATE.EL ≠ 0#2 := by
+  haveI := IsaWitness.Export.S3Fetch.facts
+  obtain ⟨c, acc, sF, B⟩ := IsaWitness.Release.Export.SynLdpAArm.startP real
+  have hst := SynLdpA.seeReset_stS
+  obtain ⟨-, t, hrun, hout, -⟩ := IsaWitness.Std.Cycle.Proof.s3ClassifiedScopedV2_proved real
+    IsaWitness.Release.Export.L6Retry.fullInventory _ c acc B.H B.hcs B.hWR B.hRS
+  refine ⟨c, acc, sF, t, B, by rw [← hst]; exact hrun, ?_⟩
+  intro h0
+  rcases hout with hout | hnr
+  · have huc : UserCycle real IsaWitness.Release.Export.L6Retry.fullInventory SynLdpA.stS t :=
+      ⟨hrun, hout, fun cls hc => IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0 hc h0, h0⟩
+    have H' : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
+        IsaWitness.Release.Export.L6Retry.fullInventory (seeReset SynLdpA.stS) c acc := by
+      rw [IsaWitness.Release.Export.SvebM1b.canon_eq_full]; exact B.H
+    have hres := IsaWitness.Release.Export.LdpRes.ldp_res_of_cycle I0 hI0 C2.cfgAtControlLocal
+      S4.s4_fetchInstr H' (by rw [hst]; exact SynLdpA.readDescDisjoint)
+      (by rw [hst]; exact host_A) (by rw [hst]; exact SynLdpA.btype) huc 0xa940a809#32
+      B.hfetch IsaWitness.Release.Export.SynLdpAArm.clsP
+      IsaWitness.Release.Export.SynLdpAArm.fieldsP encodeA rfl (by decide +kernel) (by decide)
+      IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor (by rw [hst]; decide +kernel)
+      0 (by decide)
+    rw [hst, unmapped] at hres
+    cases hres
+  · exact absurd hnr (IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry
+      (fun _ _ h => h) hwordA)
+
+set_option maxHeartbeats 1800000 in
+/-- D2049 joint witness of `LdpRes.ldp_ne0_exit`: the aborting `ldp x9, x10, [x0, #8]` cycle at
+`SynLdpA.stS` (`abortRun`), at every carrier. -/
+theorem w_ldp_ne0_exit :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
+    Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
+    Exists fun {V : IsaWitness.Std.Prog → Prop} =>
+    Exists fun (I : IsaWitness.Forms.Api.Instance (fun {α} => Q) V) =>
+    Exists fun (hI : I.data = IsaWitness.Forms.Export.data) =>
+    Exists fun [IsaWitness.Forms.Export.Inventory.MissingSysValid (fun {α} => Q) V] =>
+    Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
+    And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Fetch.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Interrupt.Facts)
+    (And (IsaWitness.ModelIface.Step.S3SyncEnd.Facts)
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Leaves)
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI))
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts)
+    (And (IsaWitness.ModelIface.Arch.L6EntryFlags.Facts)
+    (And (IsaWitness.ModelIface.Step.L6SyncEnd.Facts)
+    (Exists fun {inv : IsaWitness.Std.Cycle.InventoryWitnesses} =>
+    Exists fun {u : IsaWitness.Std.State} =>
+    Exists fun {c : IsaWitness.Std.Translate.Cfg} =>
+    Exists fun {acc : ArmFull.AccessDescriptor} =>
+    And (IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts)
+    (And (IsaWitness.ModelIface.Step.S3ExecSet.Facts)
+    (And (IsaWitness.ModelIface.Step.S3ExecChain.Facts)
+    (And (IsaWitness.ModelIface.Step.S3MemHelpers.Facts)
+    (And (IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Straddle.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts)
+    (And (IsaWitness.ModelIface.Step.S3Undef.Facts)
+    (And (IsaWitness.ModelIface.Step.StepFacts)
+    (And (IsaWitness.ModelIface.Arch.L6EntryVlow.Facts)
+    (And (IsaWitness.ModelIface.Step.S3DataAbort.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3El3Traps.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts)
+    (And (IsaWitness.ModelIface.Step.S3WriteP.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts)
+    (And (IsaWitness.ModelIface.Step.S3Straddle.Facts)
+    (And (IsaWitness.ModelIface.Step.S3CallSub.Facts)
+    (And (IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts)
+    (And (IsaWitness.ModelIface.Step.UserEndFrame.Facts)
+    (And (IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (And (IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv
+      u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.CfgScope u)
+    (And (IsaWitness.Std.Cycle.Proof.WitnessedRetry inv u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S)
+      inv u)
+    (And (IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (And (∀ (y : BitVec 64) (c' : IsaWitness.Std.Translate.Cfg), IsaWitness.Std.Translate.cfgAt u
+      y = some c' → c'.regime = ArmFull.Regime.Regime_EL20)
+    (And (u.regs.PSTATE.BTYPE = 0#2)
+    (And (u.regs._PC.toNat % 4 = 0)
+    (Exists fun {w : BitVec 32} =>
+    And (IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w)
+    (And (IsaWitness.Std.Cycle.classifyForm w = some
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.form)
+    (Exists fun (x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields) =>
+    And (IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w)
+    (And (x.sf = 1#1)
+    (And (IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.ovLDP x = false)
+    (And (x.Rn.toNat ≠ 31)
+    (And ((IsaWitness.Std.Undef.model IsaWitness.Std.ModelGen.AccessDescriptor).Pure)
+    (And ((IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    (Exists fun {s' : IsaWitness.Std.State} =>
+    And ((ArmFull.Functions.__TopLevel (real := real) () : SailM Unit) u = EStateM.Result.ok
+      () s')
+    (s'.regs.PSTATE.EL ≠ 0#2)))))))))))))))))))))))))))))))))))))))))))))))))))))) := by
+  intro real _ _
+  obtain ⟨c, acc, sF, t, B, hrun, hel⟩ := abortRun real
+  have hst := SynLdpA.seeReset_stS
+  have H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
+      IsaWitness.Release.Export.L6Retry.fullInventory SynLdpA.stS c acc := by
+    rw [IsaWitness.Release.Export.SvebM1b.canon_eq_full, ← hst]; exact B.H
+  have wr := B.hWR
+  have hS := B.hRS
+  rw [hst] at wr hS
+  exact ⟨@IsaWitness.Std.Cycle.Proof.CensusEncQV2, IsaWitness.Release.Export.L6Retry.quiet, I0,
+    hI0, missingSysValid, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, _, SynLdpA.stS, c, acc, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance,
+    C2.cfgAtControlLocal, S4.s4_fetchInstr, H, SynLdpA.cfgScope, wr, hS,
+    SynLdpA.readDescDisjoint, host_A, SynLdpA.btype, by rw [SynLdpA.pc]; decide, _, fetchA,
+    IsaWitness.Release.Export.SynLdpAArm.clsP, IsaWitness.Release.Export.SynLdpAArm.fieldsP,
+    encodeA, rfl, by decide +kernel, by decide,
+    IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor, by decide +kernel, t, hrun, hel⟩
+
+set_option maxHeartbeats 1800000 in
+/-- D2049 joint witness of `LdpRes.card_ldp_ne0_exit`: the same cycle; its word is the card's
+`lessThanBit` word 1, whose only fields are `SynLdpAArm.fieldsP` (`encode` is injective). -/
+theorem w_card_ldp_ne0_exit :
+    ∀ {real : Type} [Sail.SailReal real] [Sail.SailReal.Laws real],
+    Exists fun {Q : ∀ {α : Type}, IsaWitness.Std.State → IsaWitness.Std.Call α → Prop} =>
+    Exists fun {V : IsaWitness.Std.Prog → Prop} =>
+    Exists fun (I : IsaWitness.Forms.Api.Instance (fun {α} => Q) V) =>
+    Exists fun (hI : I.data = IsaWitness.Forms.Export.data) =>
+    Exists fun [IsaWitness.Forms.Export.Inventory.MissingSysValid (fun {α} => Q) V] =>
+    Exists fun [IsaWitness.ModelIface.ModelFacts.ForArch] =>
+    And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Fetch.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Interrupt.Facts)
+    (And (IsaWitness.ModelIface.Step.S3SyncEnd.Facts)
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Leaves)
+    (And (IsaWitness.Cycle.Proof.S3V2Top.Facts (IsaWitness.Forms.Export.Inventory.canon I hI))
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts)
+    (And (IsaWitness.ModelIface.Arch.L6EntryFlags.Facts)
+    (And (IsaWitness.ModelIface.Step.L6SyncEnd.Facts)
+    (Exists fun {inv : IsaWitness.Std.Cycle.InventoryWitnesses} =>
+    Exists fun {u : IsaWitness.Std.State} =>
+    Exists fun {c : IsaWitness.Std.Translate.Cfg} =>
+    Exists fun {acc : ArmFull.AccessDescriptor} =>
+    And (IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.Security.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Facts.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.PropsWalk.Facts)
+    (And (IsaWitness.ModelIface.Step.S3ExecSet.Facts)
+    (And (IsaWitness.ModelIface.Step.S3ExecChain.Facts)
+    (And (IsaWitness.ModelIface.Step.S3MemHelpers.Facts)
+    (And (IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3Straddle.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreLocal.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts)
+    (And (IsaWitness.ModelIface.Step.S3Undef.Facts)
+    (And (IsaWitness.ModelIface.Step.StepFacts)
+    (And (IsaWitness.ModelIface.Arch.L6EntryVlow.Facts)
+    (And (IsaWitness.ModelIface.Step.S3DataAbort.Facts)
+    (And (IsaWitness.ModelIface.Arch.S3El3Traps.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreUnaligned.Facts)
+    (And (IsaWitness.ModelIface.Step.S3WriteP.Facts)
+    (And (IsaWitness.ModelIface.Arch.ArchFacts.Fetch.Internal.Receipt.Transport.Facts)
+    (And (IsaWitness.ModelIface.Step.S3Straddle.Facts)
+    (And (IsaWitness.ModelIface.Step.S3CallSub.Facts)
+    (And (IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts)
+    (And (IsaWitness.ModelIface.Step.UserEndFrame.Facts)
+    (And (IsaWitness.Std.ArchFacts.CfgAtControlLocal)
+    (And (IsaWitness.Std.Cycle.s4_fetchInstr_stmt)
+    (And (IsaWitness.Std.Cycle.Proof.S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I hI) inv
+      u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.CfgScope u)
+    (And (IsaWitness.Std.Cycle.Proof.WitnessedRetry inv u c acc)
+    (And (IsaWitness.Std.Cycle.Proof.S3RunScope real (@IsaWitness.Std.Cycle.Proof.LandScopeQ357S)
+      inv u)
+    (And (IsaWitness.Cycle.Proof.L6.L3A.ReadDescDisjoint u)
+    (And (∀ (y : BitVec 64) (c' : IsaWitness.Std.Translate.Cfg), IsaWitness.Std.Translate.cfgAt u
+      y = some c' → c'.regime = ArmFull.Regime.Regime_EL20)
+    (And (u.regs.PSTATE.BTYPE = 0#2)
+    (And (u.regs._PC.toNat % 4 = 0)
+    (Exists fun {w : BitVec 32} =>
+    And (IsaWitness.Std.UserView.fetchWord? u u.regs._PC = some w)
+    (And (w ∈ IsaWitness.Release.Export.LdpRes.cardLdpWords)
+    (And ((IsaWitness.Std.Undef.model IsaWitness.Std.ModelGen.AccessDescriptor).Pure)
+    (And (∀ (x : IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.Fields),
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.encode x = w →
+      (IsaWitness.Forms.Impl.Forms.AddSubShift.rd64 x.Rn u.regs +
+      IsaWitness.Forms.Impl.Forms.LoadStore.LdpOffset.offset x).toNat + 16 ≤ 2 ^ 55)
+    (Exists fun {s' : IsaWitness.Std.State} =>
+    And ((ArmFull.Functions.__TopLevel (real := real) () : SailM Unit) u = EStateM.Result.ok
+      () s')
+    (s'.regs.PSTATE.EL ≠ 0#2)))))))))))))))))))))))))))))))))))))))))))))))))) := by
+  intro real _ _
+  obtain ⟨c, acc, sF, t, B, hrun, hel⟩ := abortRun real
+  have hst := SynLdpA.seeReset_stS
+  have H : S3HypFullG (IsaWitness.Forms.Export.Inventory.canon I0 hI0)
+      IsaWitness.Release.Export.L6Retry.fullInventory SynLdpA.stS c acc := by
+    rw [IsaWitness.Release.Export.SvebM1b.canon_eq_full, ← hst]; exact B.H
+  have wr := B.hWR
+  have hS := B.hRS
+  rw [hst] at wr hS
+  exact ⟨@IsaWitness.Std.Cycle.Proof.CensusEncQV2, IsaWitness.Release.Export.L6Retry.quiet, I0,
+    hI0, missingSysValid, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, _, SynLdpA.stS, c, acc, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance,
+    C2.cfgAtControlLocal, S4.s4_fetchInstr, H, SynLdpA.cfgScope, wr, hS,
+    SynLdpA.readDescDisjoint, host_A, SynLdpA.btype, by rw [SynLdpA.pc]; decide, _, fetchA,
+    by decide, IsaWitness.Release.Export.DrawsPure.pure_AccessDescriptor,
+    fun x hx => by
+      obtain rfl := encode_inj' (hx.trans encodeA.symm)
+      decide +kernel, t, hrun, hel⟩
+
+end IsaWitness.Release.Export.D2049.IrqwV2gAKit

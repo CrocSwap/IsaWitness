@@ -37,7 +37,7 @@ open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Model
 open IsaWitness.ModelIface.Arch.S3Fetch
 
 /-- An observed entry at vector offset `0` lands on a synchronous slot: PC bits [8:7] are `0`. -/
-private theorem receiptBits0 {s t : State} {el : BitVec 2} {rec : ExceptionRecord}
+theorem receiptBits0 {s t : State} {el : BitVec 2} {rec : ExceptionRecord}
     {ret : BitVec 64} {sub : SubFootprints} (receipt : Iesb.Receipt sub el rec ret 0 s t) :
     t.regs._PC.extractLsb' 7 2 = 0#2 := by
   obtain ⟨q, _, read, _, _, _, pc, _⟩ := receipt
@@ -49,7 +49,7 @@ private theorem receiptBits0 {s t : State} {el : BitVec 2} {rec : ExceptionRecor
   split <;> split <;> rfl
 
 /-- `HCR_EL2` is outside a restored footprint that does not overlap it. -/
-private theorem hcr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.restore fp a b = a)
+theorem hcr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.restore fp a b = a)
     (h : ∀ w ∈ fp, w.overlaps (.bBitVec_64 .HCR_EL2) = false) :
     Register.HCR_EL2.get b = Register.HCR_EL2.get a := by
   have hA := IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Restore.Facts.agree_of_restore hr h
@@ -85,7 +85,7 @@ private theorem scr_of_restore {fp : Footprint} {a b : Regs} (hr : Footprint.res
     (congrArg Register.SCR.get (A1 _ (List.mem_singleton_self _)).symm).trans rfl⟩
 
 /-- `EL2Enabled`'s value (no AArch32 above EL0) reads only `FeatureImpl` and `SCR_EL3`. -/
-private theorem el2En_congr [IsaWitness.ModelIface.ModelFacts.ForArch] {a b : State}
+theorem el2En_congr [IsaWitness.ModelIface.ModelFacts.ForArch] {a b : State}
     (h32 : IsaWitness.Std.Regime.noAArch32Above b.regs)
     (h64 : featureAt b.regs .FEAT_AA64EL0 = true)
     (hf : a.regs.FeatureImpl = b.regs.FeatureImpl)
