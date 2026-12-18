@@ -42,12 +42,21 @@ private theorem atomEq (a : Atom) (ha : a ∈ kernelMaintainedCfgAtoms) :
       intro hk
       subst k
       simp [kernelMaintainedCfgAtoms] at ha
-    simp only [initial,Atom.holds,RegMap.set,hk,ite_false]
+    have ht : k ≠ .TCR_EL2 := by
+      intro ht
+      subst k
+      simp [kernelMaintainedCfgAtoms] at ha
+    simp only [initial,Atom.holds,RegMap.set,hk,ht,ite_false]
   | _ => rfl
 
 theorem software : KernelMaintainedCfg (st).regs :=
   ⟨fun a ha => (atomEq pc sp tls g m a ha).trans (W11.software.atoms a ha),
-    W11.software.edscrNonDebug,W11.software.mair,W11.software.e0pd1⟩
+    W11.software.edscrNonDebug,W11.software.mair,by
+      change EL0E0pd1Of W11.st.regs.FeatureImpl (W11.st.regs.bank_BitVec_64 .SCR_EL3)
+        (W11.st.regs.bank_BitVec_64 .HCR_EL2) (W11.st.regs.bank_BitVec_64 .TCR_EL1)
+        untagged (W11.st.regs.bank_BitVec_32 .SCR)
+      unfold EL0E0pd1Of
+      decide +kernel⟩
 
 theorem off : Debug.Off st := by
   have h := chip pc sp tls g m
