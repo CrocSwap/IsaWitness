@@ -2361,17 +2361,31 @@ def main():
     v, facts, tree = static_checks(a.worktree, "HEAD", base)
     t1 = time.monotonic()
     runs = generated_land(a.worktree, v)
-    facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s ({runs} distinct command(s))"
+    t2 = time.monotonic()
+    facts["static checks"] = f"{t1 - t0:.2f} s; generators {t2 - t1:.2f} s ({runs} distinct command(s))"
+    # D2441 (6) (Doug, rule 4): violations are only ever added, so a static/generator violation already fixes the
+    # verdict at REJECTED: stop here instead of building. The violation list then holds the static ones only.
+    if any(v.values()):
+        facts["fail-fast (D2441)"] = "static/generator violation(s): build, D791 repair, C12, C17 and budget not run"
+        facts["phase times"] = f"static={t1 - t0:.1f} generators={t2 - t1:.1f}"
+        return report(v, facts, t0, f"land {git(a.worktree, 'rev-parse', '--short', 'HEAD').strip()}")
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v, tree))
+    t3 = time.monotonic()
     if not v["C4 module-time"]:
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
+    t4 = time.monotonic()
     instance_values(a.worktree, tree, v, facts)
+    t5 = time.monotonic()
     d2049_witness_check(a.worktree, base, tree, v, facts)
+    t6 = time.monotonic()
     times, c5_times, keys = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v, c5_times))
+    # D2438(1): wall seconds per land phase; land.sh copies this line into column 9 of lands.log. A measurement only.
+    facts["phase times"] = (f"static={t1 - t0:.1f} generators={t2 - t1:.1f} build={t3 - t2:.1f} repair={t4 - t3:.1f} "
+                            f"C12inst={t5 - t4:.1f} C17={t6 - t5:.1f} budget={time.monotonic() - t6:.1f}")
     rc = report(v, facts, t0, f"land {sha}")
     # D1326: write measured rows even on C4/C5 reject (data is data; reject still rejects).
     if LAND_RUN.get("pending_rows") and all(k in {"C4 module-time", "C5 cold-budget"} for k, xs in v.items() if xs):
