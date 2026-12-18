@@ -91,7 +91,7 @@ theorem hM4 (e : Ent) (hok : e.Ok) (s0 s t : State)
     s t hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 4 hInv hR hav_4 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [Push.movX29_val, hInv.gpr]
   show _ = (e.gAt 4).setIfInBounds 29 (e.sp - 64#64)
   congr 1
@@ -106,7 +106,7 @@ theorem hM8 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 8 hInv hR hav_8 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, movX19Z_val, hInv.gpr]
   rfl
 
@@ -119,7 +119,7 @@ theorem hM9 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 9 hInv hR hav_9 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, movzW21_val, hInv.gpr]
   rfl
 
@@ -132,7 +132,7 @@ theorem hM11 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 11 hInv hR hav_11 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, lsrW9_val, hInv.gpr, e.g11_8]
   show _ = (e.gAt 11).setIfInBounds 9 ((e.hi >>> 26).setWidth 64)
   congr 2
@@ -147,7 +147,7 @@ theorem hM14 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 14 hInv hR hav_14 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, lsrX8_val, hInv.gpr, e.g14_8]
   rfl
 
@@ -160,7 +160,7 @@ theorem hM15 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 15 hInv hR hav_15 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, IsaWitness.ModelIface.SailEq.zeroExtend_eq]
   show s.regs.gpr.setIfInBounds 22 (s.regs.gpr[8] &&& 0x7f8#64) = _
   rw [hInv.gpr, e.g15_8]
@@ -175,7 +175,7 @@ theorem hM19 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 19 hInv hR hav_19 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, lsrX9_val, hInv.gpr, e.g19_0]
   rfl
 
@@ -188,7 +188,7 @@ theorem hM20 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 20 hInv hR hav_20 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, ubfxX10_val, hInv.gpr, e.g20_0]
   rfl
 
@@ -201,7 +201,7 @@ theorem hM22 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 22 hInv hR hav_22 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, movX1_val, hInv.gpr, e.g22_0]
   rfl
 
@@ -214,7 +214,7 @@ theorem hM23 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 23 hInv hR hav_23 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, IsaWitness.ModelIface.SailEq.zeroExtend_eq]
   show s.regs.gpr.setIfInBounds 9 (s.regs.gpr[9] &&& 0x3ffffffff8#64) = _
   rw [hInv.gpr, e.g23_9]
@@ -229,7 +229,7 @@ theorem hM39 (e : Ent) (hok : e.Ok) (s0 s t : State)
     hR hcyc
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 39 hInv hR hav_39 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [KitL1.gprVec_projRegs, movX0_val, hInv.gpr, e.g39_19]
   rfl
 
@@ -247,7 +247,7 @@ theorem hM18 (e : Ent) (hok : e.Ok) (s0 s t : State) (hpc : s.regs._PC = e.pcAt 
     s t hR hcyc e.b hok.bAl hpc'
   refine ⟨hout.1, hM_reg I hI hCL hS4 hP hClean hDraws e hok s0 s t 18 hInv hR hav_18 hcyc hout
     ?_ (by simp [Ent.spAt]) (fun _ => rfl)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   rw [hInv.gpr]
   rfl
 

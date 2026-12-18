@@ -94,7 +94,7 @@ theorem hM28 (e : Ent) (hok : e.Ok) (s0 s t : State)
   obtain ⟨sp, tls, ro⟩ := mrsKeep I hI hS4 H (words 28) (by decide +kernel) 9#5 (by decide)
     (hs.1 _) hs.2 hc hf hend
   refine ⟨hp, Inv.next hok hInv B raw hc ?_ (sp.trans hInv.sp) tls ro (fun q hq => ?_)
-    (Conds.off (by decide) (by decide) (by decide) (by decide))⟩
+    (Conds.off (by decide) (by decide) (by decide) (by decide) (by decide))⟩
   · rw [hg, hInv.tls]
     change s.regs.gpr.setIfInBounds 9 e.tls = _
     rw [hInv.gpr]; rfl

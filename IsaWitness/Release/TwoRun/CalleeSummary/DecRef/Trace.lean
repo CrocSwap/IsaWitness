@@ -116,17 +116,19 @@ structure Ok : Prop where
 end Ent
 
 /-- The flag conditions at the four `b.cond`: `b.eq` taken (7); `b.hi`, `b.ne`, `b.eq` not
-(13, 30, 37). -/
+(13, 30, 37); and `Z = 0` from `subs` (35) carried over the `str` (36) to the `b.eq`. -/
 structure Conds (k : Nat) (s : State) : Prop where
   eq7 : k = 7 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = true
   hi13 : k = 13 → IsaWitness.Forms.Impl.Forms.Conditional.holds 8#4 s.regs.PSTATE = false
   ne30 : k = 30 → IsaWitness.Forms.Impl.Forms.Conditional.holds 1#4 s.regs.PSTATE = false
+  eq36 : k = 36 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = false
   eq37 : k = 37 → IsaWitness.Forms.Impl.Forms.Conditional.holds 0#4 s.regs.PSTATE = false
 
-/-- Off the four branch steps the flag conditions are vacuous. -/
+/-- Off the flag steps the flag conditions are vacuous. -/
 theorem Conds.off {k : Nat} {s : State} (h7 : k ≠ 7) (h13 : k ≠ 13) (h30 : k ≠ 30)
-    (h37 : k ≠ 37) : Conds k s :=
-  ⟨fun h => absurd h h7, fun h => absurd h h13, fun h => absurd h h30, fun h => absurd h h37⟩
+    (h36 : k ≠ 36) (h37 : k ≠ 37) : Conds k s :=
+  ⟨fun h => absurd h h7, fun h => absurd h h13, fun h => absurd h h30, fun h => absurd h h36,
+    fun h => absurd h h37⟩
 
 /-- **The Local trace invariant** at step `k` from the call entry `s0` (as `Alloc.Inv`, over two
 code images, with the branch flags). -/
