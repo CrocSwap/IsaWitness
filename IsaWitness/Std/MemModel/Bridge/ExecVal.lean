@@ -16,6 +16,10 @@ For a log `log` run from memory `m` (`bytesOfLog cls log m`), the candidate exec
 The premises are on the log: every logged write with a value is an event (`Covered`, i.e. no
 unclassified write such as a hardware translation-table update changes memory), and every access
 lies below `2 ^ 64` (`InRange`), so byte addresses do not wrap.
+
+`exec_val_ttw` also permits unclassified translation-table writes that
+touch no classified byte in the log. Both statements use the same replay
+induction, with agreement required only at classified bytes.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1
@@ -122,31 +126,96 @@ theorem applyEvent_write (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat) (va
     applyEvent m (.memWrite pa size va kd (some v) tag) =
       (writeList pa size v).foldl (fun m p => m.insert p.1 p.2) m := rfl
 
-/-- Main lemma: every read byte of `bytesOfLog cls log m` holds the replay of the byte writes
-before it, on `memFn m`. -/
-theorem goodFrom_bytesOfLog : ∀ (log : List (Sail.ConcurrencyInterfaceV1.Event))
-    (m : Std.ExtHashMap Nat (BitVec 8)) (acc inst : Nat),
-    (∀ e ∈ log, Covered cls e) → (∀ e ∈ log, InRange e) →
-    GoodFrom (memFn m) (bytesOfLog cls log m acc inst)
-  | [], _, _, _, _, _ => fun j h => absurd h (by simp [bytesOfLog])
-  | e :: es, m, acc, inst, hc, hr => by
-    have hc' : ∀ e ∈ es, Covered cls e := fun x hx => hc x (List.mem_cons_of_mem _ hx)
-    have hr' : ∀ e ∈ es, InRange e := fun x hx => hr x (List.mem_cons_of_mem _ hx)
-    have hce := hc e (List.mem_cons_self ..)
-    have hre := hr e (List.mem_cons_self ..)
+/-- A classified read or write touches byte `a` of its physical range.
+Include classified writes without a value, even though they emit no byte events. -/
+def Touches (cls : AccCls) (e : Sail.ConcurrencyInterfaceV1.Event) (a : Nat) : Prop :=
+  match e with
+  | .memRead pa n _ kd _ | .memWrite pa n _ kd _ _ =>
+    (cls kd).isSome ∧ pa ≤ a ∧ a < pa + n
+  | _ => False
+
+/-- Allow an unclassified valued translation-table write only when its bytes
+are disjoint from every classified access anywhere in this one log.
+This concerns byte separation alone. It does not validate a descriptor update. -/
+def CoveredTTW (cls : AccCls) (log : List Sail.ConcurrencyInterfaceV1.Event) : Prop :=
+  ∀ e ∈ log, Covered cls e ∨
+    match e with
+    | .memWrite pa n _ (.AK_ttw _) (some _) _ =>
+      ∀ a, pa ≤ a → a < pa + n → ∀ x ∈ log, ¬ Touches cls x a
+    | _ => False
+
+theorem coveredTTW_of_covered {cls : AccCls} {log : List Sail.ConcurrencyInterfaceV1.Event}
+    (hc : ∀ e ∈ log, Covered cls e) : CoveredTTW cls log :=
+  fun e he => .inl (hc e he)
+
+/-- The replay only needs to agree with Sail at classified physical bytes. -/
+private def Agrees (cls : AccCls) (log : List Sail.ConcurrencyInterfaceV1.Event)
+    (f : Addr → BitVec 8) (m : Std.ExtHashMap Nat (BitVec 8)) : Prop :=
+  ∀ e ∈ log, ∀ a, a < 2 ^ 64 → Touches cls e a → f (BitVec.ofNat 64 a) = memFn m (BitVec.ofNat 64 a)
+
+private theorem replay_at {f g : Addr → BitVec 8} (l : List BAcc) (a : Addr)
+    (ha : f a = g a) : bReplay f l a = bReplay g l a := by
+  induction l generalizing f g with
+  | nil => exact ha
+  | cons b bs ih =>
+    simp only [bReplay, List.foldl_cons]
+    apply ih
+    split
+    · simp [ha]
+    · exact ha
+
+private theorem skip_bytes (l : List (Nat × BitVec 8)) (m : Std.ExtHashMap Nat (BitVec 8))
+    (a : Nat) (outside : ∀ p ∈ l, p.1 ≠ a) :
+    (l.foldl (fun m p => m.insert p.1 p.2) m).getD a 0 = m.getD a 0 := by
+  induction l generalizing m with
+  | nil => rfl
+  | cons p ps ih =>
+    rw [List.foldl_cons, ih _ (fun q hq => outside q (List.mem_cons_of_mem _ hq))]
+    simp [Std.ExtHashMap.getD_insert, outside p (List.mem_cons_self ..)]
+
+private theorem read_agree (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat)
+    (f : Addr → BitVec 8) (hr : pa + size ≤ 2 ^ 64)
+    (h : ∀ a, pa ≤ a → a < pa + size → f (BitVec.ofNat 64 a) = memFn m (BitVec.ofNat 64 a))
+    (k : Explicit_access_kind) (acc inst : Nat) :
+    GoodFrom f (bytesOfAccess false (readList m pa size) k acc inst) := by
+  intro j hj rd
+  have hv : j < size := by simpa [bytesOfAccess, readList] using hj
+  refine Eq.trans (replay_at _ _ ?_) (GoodFrom.reads m pa size hr k acc inst j hj rd)
+  simpa only [bytesOfAccess, readList, List.getElem_map, List.getElem_range] using
+    h (pa + j) (by omega) (by omega)
+
+/-- Induct on the remaining events, keeping the original log fixed so
+that the same separation condition applies on either side of a write. -/
+private theorem goodFrom_ttw_aux (cls : AccCls) (log : List Sail.ConcurrencyInterfaceV1.Event)
+    (hc : CoveredTTW cls log) (hr : ∀ e ∈ log, InRange e) :
+    ∀ (es : List Sail.ConcurrencyInterfaceV1.Event) (m : Std.ExtHashMap Nat (BitVec 8))
+      (acc inst : Nat) (f : Addr → BitVec 8), es ⊆ log → Agrees cls log f m →
+      GoodFrom f (bytesOfLog cls es m acc inst)
+  | [], _, _, _, _, _, _ => fun j h => absurd h (by simp [bytesOfLog])
+  | e :: es, m, acc, inst, f, sub, eq => by
+    have rest : es ⊆ log := fun _ hx => sub (List.mem_cons_of_mem _ hx)
+    have he := sub (List.mem_cons_self ..)
+    have hre := hr e he
     have same : ∀ acc inst, applyEvent m e = m →
-        GoodFrom (memFn m) (bytesOfLog cls es (applyEvent m e) acc inst) := by
-      intro acc inst h; rw [h]; exact goodFrom_bytesOfLog es m acc inst hc' hr'
+        GoodFrom f (bytesOfLog cls es (applyEvent m e) acc inst) := by
+      intro a i h
+      rw [h]
+      exact goodFrom_ttw_aux cls log hc hr es m a i f rest eq
     cases e with
     | memRead pa size va kd tag =>
       cases kd with
-      | AK_ifetch u => exact goodFrom_bytesOfLog es m acc (inst + 1) hc' hr'
+      | AK_ifetch u => exact goodFrom_ttw_aux cls log hc hr es m acc (inst + 1) f rest eq
       | _ =>
         simp only [bytesOfLog]
         split
-        · refine GoodFrom.append (GoodFrom.reads m pa size hre _ _ _) ?_
-          rw [bReplay_reads]; exact goodFrom_bytesOfLog es m _ _ hc' hr'
-        · exact goodFrom_bytesOfLog es m _ _ hc' hr'
+        · rename_i k hk
+          have bound : pa + size ≤ 2 ^ 64 := hre
+          refine GoodFrom.append (read_agree m pa size f bound ?_ k acc inst) ?_
+          · intro a lo hi
+            exact eq _ he a (by omega) ⟨by rw [hk]; rfl, lo, hi⟩
+          · rw [bReplay_reads]
+            exact goodFrom_ttw_aux cls log hc hr es m _ _ f rest eq
+        · exact goodFrom_ttw_aux cls log hc hr es m _ _ f rest eq
     | memWrite pa size va kd val tag =>
       cases val with
       | none => exact same acc inst rfl
@@ -154,11 +223,48 @@ theorem goodFrom_bytesOfLog : ∀ (log : List (Sail.ConcurrencyInterfaceV1.Event
         simp only [bytesOfLog]
         split
         · refine GoodFrom.append (GoodFrom.writes _ _ _ _ _) ?_
-          rw [bReplay_writes m _ (writeList_lt pa size v hre),
-            ← applyEvent_write m pa size va kd v tag]
-          exact goodFrom_bytesOfLog es _ _ _ hc' hr'
-        · rename_i hn; simp [Covered, hn] at hce
+          apply goodFrom_ttw_aux cls log hc hr es _ _ _ _ rest
+          intro x hx a ha touch
+          refine Eq.trans (replay_at _ _ (eq x hx a ha touch)) ?_
+          rw [bReplay_writes m _ (writeList_lt pa size v hre), applyEvent_write]
+        · rename_i hk
+          have skip := (hc _ he).resolve_left (by simp [Covered, hk])
+          cases kd with
+          | AK_ttw u =>
+            apply goodFrom_ttw_aux cls log hc hr es _ _ _ _ rest
+            intro x hx a ha touch
+            rw [eq x hx a ha touch, applyEvent_write, memFn, memFn, toNat_ofNat_lt ha]
+            symm
+            apply skip_bytes
+            intro p hp hpa
+            simp only [writeList, List.mem_ofFn] at hp
+            obtain ⟨i, rfl⟩ := hp
+            change pa + i.val = a at hpa
+            exact skip a (by omega) (by omega) x hx touch
+          | _ => exact False.elim skip
     | _ => exact same acc inst rfl
+
+/-- Main lemma: every read byte of `bytesOfLog cls log m` holds the replay of the byte writes
+before it, on `memFn m`. -/
+theorem goodFrom_bytesOfLog : ∀ (log : List (Sail.ConcurrencyInterfaceV1.Event))
+    (m : Std.ExtHashMap Nat (BitVec 8)) (acc inst : Nat),
+    (∀ e ∈ log, Covered cls e) → (∀ e ∈ log, InRange e) →
+    GoodFrom (memFn m) (bytesOfLog cls log m acc inst)
+  | log, m, acc, inst, hc, hr =>
+    goodFrom_ttw_aux cls log (coveredTTW_of_covered hc) hr log m acc inst (memFn m)
+      (fun _ h => h) (fun _ _ _ _ _ => rfl)
+
+/-- Replay faithfulness under byte separation of unclassified walk writes. -/
+theorem toExec_val_ttw (log : List (Sail.ConcurrencyInterfaceV1.Event))
+    (m : Std.ExtHashMap Nat (BitVec 8)) (hc : CoveredTTW cls log)
+    (hr : ∀ e ∈ log, InRange e) (i : Fin (bytesOfLog cls log m 0 0).length) :
+    evVal (memFn m) (.inl i) = (bytesOfLog cls log m 0 0)[i].val := by
+  by_cases hw : (bytesOfLog cls log m 0 0)[i].isWrite = true
+  · simp only [evVal, hw, ite_true]
+  · have rd : (bytesOfLog cls log m 0 0)[i].isWrite = false := by simpa using hw
+    rw [evVal_read _ i rd]
+    exact goodFrom_ttw_aux cls log hc hr log m 0 0 (memFn m)
+      (fun _ h => h) (fun _ _ _ _ _ => rfl) i i.isLt rd
 
 /-- **Read-value faithfulness.** In the candidate execution of a covered, in-range log run from
 memory `m`, every event's value (for a read: the value of the write it reads from) is the byte
@@ -166,11 +272,23 @@ Sail wrote or read. -/
 theorem toExec_val (log : List (Sail.ConcurrencyInterfaceV1.Event))
     (m : Std.ExtHashMap Nat (BitVec 8)) (hc : ∀ e ∈ log, Covered cls e)
     (hr : ∀ e ∈ log, InRange e) (i : Fin (bytesOfLog cls log m 0 0).length) :
-    evVal (memFn m) (.inl i) = (bytesOfLog cls log m 0 0)[i].val := by
-  by_cases hw : (bytesOfLog cls log m 0 0)[i].isWrite = true
-  · simp only [evVal, hw, if_true]
-  · have hw : (bytesOfLog cls log m 0 0)[i].isWrite = false := by simpa using hw
-    rw [evVal_read _ i hw]
-    exact goodFrom_bytesOfLog cls log m 0 0 hc hr i i.isLt hw
+    evVal (memFn m) (.inl i) = (bytesOfLog cls log m 0 0)[i].val :=
+  toExec_val_ttw cls log m (coveredTTW_of_covered hc) hr i
 
 end IsaWitness.Std.MemModel.Bridge.Thread
+
+namespace IsaWitness.Std.MemModel.Bridge
+open Thread
+set_option autoImplicit false
+
+/-- On one in-range Sail log, every byte event selected by `armCls` has
+its Sail value. Unclassified valued writes must be isolated table walks.
+This gives no isolation across logs or PEs and no value statement for
+instruction fetches or table-walk reads. -/
+theorem exec_val_ttw (log : List Sail.ConcurrencyInterfaceV1.Event)
+    (m : Std.ExtHashMap Nat (BitVec 8)) (hc : CoveredTTW armCls log)
+    (hr : ∀ e ∈ log, InRange e) (i : Fin (bytesOfLog armCls log m 0 0).length) :
+    evVal (memFn m) (.inl i) = (bytesOfLog armCls log m 0 0)[i].val :=
+  toExec_val_ttw armCls log m hc hr i
+
+end IsaWitness.Std.MemModel.Bridge
