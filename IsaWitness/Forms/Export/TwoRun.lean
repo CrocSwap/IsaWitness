@@ -21,9 +21,24 @@ public import IsaWitness.Forms.TwoRun.SFlagsCond
 public import IsaWitness.Forms.TwoRun.Store
 public import IsaWitness.Forms.TwoRun.StoreIn
 
+public import IsaWitness.Forms.TwoRun.SEorShift
+public import IsaWitness.Forms.TwoRun.SExtract
+public import IsaWitness.Forms.TwoRun.SMadd
+public import IsaWitness.Forms.TwoRun.SSubs
+public import IsaWitness.Forms.TwoRun.SVectorEor
+
 /-!
 # [X] `Forms.Export.TwoRun`: the Forms two-run rules (D1634)
 
 The program-level two-run rules of the instruction classes and the decoder lift
 (`Forms.TwoRun.decode_pair`), for Release to state against the Grades interface.
 -/
+
+public section
+namespace IsaWitness.Forms.Export.InstructionFacts.TwoRun.LoadPair
+export _root_.IsaWitness.Forms.TwoRun (sldpOffset_decode_pair_at)
+end IsaWitness.Forms.Export.InstructionFacts.TwoRun.LoadPair
+
+namespace IsaWitness.Forms.Export.InstructionFacts.TwoRun.SAluImm
+export _root_.IsaWitness.Forms.TwoRun (sccmpImm_decode_pair)
+end IsaWitness.Forms.Export.InstructionFacts.TwoRun.SAluImm

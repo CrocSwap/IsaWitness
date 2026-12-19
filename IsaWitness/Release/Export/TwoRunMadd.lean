@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Forms.TwoRun.SMadd
+public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.Release.Export.FormsStepLeadingCountMul
 import IsaWitness.Release.TwoRun.PrivateOperands
 import IsaWitness.ModelIface.Core.Export.RealCarrier

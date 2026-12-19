@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Forms.TwoRun.SVectorEor
+public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.Release.TwoRun.DecodeNoErr
 public section
 namespace IsaWitness.Release.TwoRun.Simd

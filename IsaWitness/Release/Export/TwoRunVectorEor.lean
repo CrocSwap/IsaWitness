@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.VectorEorWord
-public import IsaWitness.Forms.TwoRun.SVectorEor
+public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.Release.Export.FormsStepVectorLogicalReg
 import IsaWitness.Release.Export.InstructionFacts.TwoRun.MappedAlu
 import IsaWitness.ModelIface.Core.Export.RealCarrier
