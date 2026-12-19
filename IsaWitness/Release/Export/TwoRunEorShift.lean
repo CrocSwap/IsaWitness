@@ -23,8 +23,9 @@ theorem eorShiftInput : ModelFacts.Model.LocFrame.Alg.Facts ∧ ∃ _er : Event 
     Loc.field .FeatureImpl ∈ pub ∧ SInvOccIndep sinv ∧
     (∀ s, sinv s → sinv { s with regs := Register.SEE.set form.seeIndex s.regs }) ∧
     ∃ real : Type, Exists fun [SailReal real] => ∃ x : Fields,
-      (∀ v s, sinv s → sinv { s with regs :=
-        IsaWitness.Forms.Impl.Forms.AddSubShift.writeX64 x.Rd v s.regs }) ∧
+      (∀ v s, sinv s → sinv { s with
+        regs :=
+          IsaWitness.Forms.Impl.Forms.AddSubShift.writeX64 x.Rd v s.regs }) ∧
       ∃ (_pc : Int) (s t : State), UserReady form s ∧ UserReady form t ∧
         SLow ⟨aluLab pub pubMem, sinv⟩ s t := by
   obtain ⟨R, ⟨inst⟩⟩ := Core.Export.realCarrier

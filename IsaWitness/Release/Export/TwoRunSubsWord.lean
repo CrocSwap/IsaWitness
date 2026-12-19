@@ -15,8 +15,9 @@ theorem subsShiftWordInput : ∀ {real : Type} [SailReal real] [SailReal.Laws re
     ∃ (I : State → Prop) (pub : List Loc) (_ : Nat → Prop) (R : State → Prop)
       (x : Impl.Forms.AddSubShift.Fields), Impl.Forms.AddSubShift.bad x = false ∧
       Loc.field .FeatureImpl ∈ pub ∧ Loc.field ._PC ∈ pub ∧ SInvOccIndep I ∧
-      (∀ s, I s → I { s with regs :=
-        Register.SEE.set Impl.Forms.AddSubShift.Subs.form.seeIndex s.regs }) ∧
+      (∀ s, I s → I { s with
+        regs :=
+          Register.SEE.set Impl.Forms.AddSubShift.Subs.form.seeIndex s.regs }) ∧
       (∀ s, I s → I { s with regs := Impl.Forms.AddSubShift.writeResult true true x s.regs }) ∧
       (∀ s, I s → haltedAt s.regs = false) ∧
       (∃ s, I s ∧ R s) ∧
@@ -35,10 +36,12 @@ theorem subsExtendWordInput : ∀ {real : Type} [SailReal real] [SailReal.Laws r
       (x : Impl.Forms.AddSubExtend.Subs.Fields),
         Impl.Forms.AddSubExtend.bad (Impl.Forms.AddSubExtend.Subs.operands x) = false ∧
       Loc.field .FeatureImpl ∈ pub ∧ Loc.field ._PC ∈ pub ∧ SInvOccIndep I ∧
-      (∀ s, I s → I { s with regs :=
-        Register.SEE.set Impl.Forms.AddSubExtend.Subs.form.seeIndex s.regs }) ∧
-      (∀ s, I s → I { s with regs :=
-        Impl.Forms.AddSubExtend.writeResult true true
+      (∀ s, I s → I { s with
+        regs :=
+          Register.SEE.set Impl.Forms.AddSubExtend.Subs.form.seeIndex s.regs }) ∧
+      (∀ s, I s → I { s with
+        regs :=
+          Impl.Forms.AddSubExtend.writeResult true true
           (Impl.Forms.AddSubExtend.Subs.operands x) s.regs }) ∧
       (∀ s, I s → haltedAt s.regs = false) ∧
       (∃ s, I s ∧ R s) ∧

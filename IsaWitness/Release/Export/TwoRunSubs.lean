@@ -21,8 +21,9 @@ theorem subsShiftInput : ModelFacts.Model.LocFrame.Alg.Facts ∧ ∃ _er : Event
     (∀ s, sinv s → sinv { s with regs := Register.SEE.set form.seeIndex s.regs }) ∧
     ∃ real : Type, Exists fun [SailReal real] =>
       ∃ x : IsaWitness.Forms.Impl.Forms.AddSubShift.Fields,
-      (∀ s, sinv s → sinv { s with regs :=
-        IsaWitness.Forms.Impl.Forms.AddSubShift.writeResult true true x s.regs }) ∧
+      (∀ s, sinv s → sinv { s with
+        regs :=
+          IsaWitness.Forms.Impl.Forms.AddSubShift.writeResult true true x s.regs }) ∧
       ∃ (_pc : Int) (s t : State), UserReady form s ∧ UserReady form t ∧
         SLow ⟨aluLab pub pubMem, sinv⟩ s t := by
   obtain ⟨R, ⟨inst⟩⟩ := Core.Export.realCarrier
@@ -39,8 +40,9 @@ theorem subsExtendInput : ModelFacts.Model.LocFrame.Alg.Facts ∧ ∃ _er : Even
     (∀ s, sinv s → sinv { s with regs := Register.SEE.set form.seeIndex s.regs }) ∧
     ∃ real : Type, Exists fun [SailReal real] =>
       ∃ x : IsaWitness.Forms.Impl.Forms.AddSubExtend.Subs.Fields,
-      (∀ s, sinv s → sinv { s with regs :=
-        IsaWitness.Forms.Impl.Forms.AddSubExtend.writeResult true true (operands x) s.regs }) ∧
+      (∀ s, sinv s → sinv { s with
+        regs :=
+          IsaWitness.Forms.Impl.Forms.AddSubExtend.writeResult true true (operands x) s.regs }) ∧
       ∃ (_pc : Int) (s t : State), UserReady form s ∧ UserReady form t ∧
         SLow ⟨aluLab pub pubMem, sinv⟩ s t := by
   obtain ⟨R, ⟨inst⟩⟩ := Core.Export.realCarrier

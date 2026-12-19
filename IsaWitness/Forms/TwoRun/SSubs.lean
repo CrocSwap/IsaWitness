@@ -55,11 +55,12 @@ theorem ssubsExtend_decode_pair (hstep : Forms.AddSubExtend.Subs.data.Step)
     (hsinvSee : ∀ s, sinv s →
       sinv { s with regs := Register.SEE.set Forms.AddSubExtend.Subs.form.seeIndex s.regs })
     (real : Type) [SailReal real] (x : Forms.AddSubExtend.Subs.Fields)
-    (hw : ∀ s, sinv s → sinv { s with regs :=
-      Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x) s.regs })
+    (hw : ∀ s, sinv s → sinv { s with
+      regs :=
+        Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x) s.regs })
     (pc : Int) {s s' : State}
     (hu : UserReady Forms.AddSubExtend.Subs.form s)
-      (hu' : UserReady Forms.AddSubExtend.Subs.form s')
+    (hu' : UserReady Forms.AddSubExtend.Subs.form s')
     (hs : SLow ⟨aluLab pub pubMem, sinv⟩ s s') :
     SPairAt er ⟨aluLab pub pubMem, sinv⟩
       ((⟨aluLab pub pubMem, sinv⟩ : SLab).drop (Loc.nzcv :: xFp x.Rd)) (fun _ _ => True)
