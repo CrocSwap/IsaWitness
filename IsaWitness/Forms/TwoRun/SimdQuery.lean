@@ -33,7 +33,8 @@ theorem el2Path {k : Bool → Prog} (hk : P (k v.active)) :
 
 theorem hostPath {k : Bool → Prog} (hk : P (k v.isHost)) :
     P (askHost k) := by
-  let inner := askEL2 fun enabled => if enabled then testRegs hostBits (k true) (k false) else k false
+  let inner := askEL2 fun enabled =>
+    if enabled then testRegs hostBits (k true) (k false) else k false
   have hi (e : v.vhe = true) : P inner := by
     apply el2Path C
     cases a : v.active

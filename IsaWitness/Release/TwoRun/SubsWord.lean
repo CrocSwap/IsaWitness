@@ -18,7 +18,8 @@ theorem aluWord_subsShift (x : Impl.Forms.AddSubShift.Fields)
     (hx : Impl.Forms.AddSubShift.bad x = false)
     (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
     (hocc : SInvOccIndep I)
-    (hsee : ∀ s, I s → I { s with regs := Register.SEE.set Impl.Forms.AddSubShift.Subs.form.seeIndex s.regs })
+    (hsee : ∀ s, I s → I { s with regs :=
+      Register.SEE.set Impl.Forms.AddSubShift.Subs.form.seeIndex s.regs })
     (hw : ∀ s, I s → I { s with regs := Impl.Forms.AddSubShift.writeResult true true x s.regs })
     (hhalt : ∀ s, I s → haltedAt s.regs = false)
     (hR : ∀ s, R s → UserReady Impl.Forms.AddSubShift.Subs.form s ∧ s.regs.PSTATE.BTYPE = 0#2) :
@@ -45,8 +46,11 @@ theorem aluWord_subsExtend (x : Impl.Forms.AddSubExtend.Subs.Fields)
     (hx : Impl.Forms.AddSubExtend.bad (Impl.Forms.AddSubExtend.Subs.operands x) = false)
     (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
     (hocc : SInvOccIndep I)
-    (hsee : ∀ s, I s → I { s with regs := Register.SEE.set Impl.Forms.AddSubExtend.Subs.form.seeIndex s.regs })
-    (hw : ∀ s, I s → I { s with regs := Impl.Forms.AddSubExtend.writeResult true true (Impl.Forms.AddSubExtend.Subs.operands x) s.regs })
+    (hsee : ∀ s, I s → I { s with regs :=
+      Register.SEE.set Impl.Forms.AddSubExtend.Subs.form.seeIndex s.regs })
+    (hw : ∀ s, I s → I { s with regs :=
+      Impl.Forms.AddSubExtend.writeResult true true
+        (Impl.Forms.AddSubExtend.Subs.operands x) s.regs })
     (hhalt : ∀ s, I s → haltedAt s.regs = false)
     (hR : ∀ s, R s → UserReady Impl.Forms.AddSubExtend.Subs.form s ∧ s.regs.PSTATE.BTYPE = 0#2) :
     SPairM Leak.eraseValue ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
@@ -58,7 +62,8 @@ theorem aluWord_subsExtend (x : Impl.Forms.AddSubExtend.Subs.Fields)
   refine decodeExecute_spair_of_srule_R Impl.Forms.AddSubExtend.Subs.data.encode x hpc
     (fun s _ hr => (hR s hr).1) hhalt ?_ ?_
   · intro pc s e t _ hr he
-    have hp : NoFailProg ((Impl.Forms.AddSubExtend.execSpec true true Impl.Forms.AddSubExtend.Subs.operands).prog x) :=
+    have hp : NoFailProg
+      ((Impl.Forms.AddSubExtend.execSpec true true Impl.Forms.AddSubExtend.Subs.operands).prog x) :=
       by
       change NoFailProg (Impl.Forms.AddSubExtend.execProg true true _)
       simp only [Impl.Forms.AddSubExtend.execProg, hx, Bool.false_eq_true, ↓reduceIte]

@@ -41,7 +41,8 @@ theorem ssubsShift_decode_pair (hstep : Forms.AddSubShift.Subs.data.Step)
     (Forms.AddSubShift.execSpec true true) [] rfl hf hocc hsinvSee real x
     (Loc.nzcv :: xFp x.Rd) (Forms.AddSubShift.writeResult true true x)
     (Forms.AddSubShift.result_frames true true x) (flagsMiss x.Rd) ?_ hw pc hu hu' hs
-  change Forms.AddSubShift.execProg true true x = _ ∨ ∃ ks, Forms.AddSubShift.execProg true true x = _
+  change Forms.AddSubShift.execProg true true x = _ ∨
+    ∃ ks, Forms.AddSubShift.execProg true true x = _
   unfold Forms.AddSubShift.execProg
   split
   · exact .inl rfl
@@ -54,19 +55,25 @@ theorem ssubsExtend_decode_pair (hstep : Forms.AddSubExtend.Subs.data.Step)
     (hsinvSee : ∀ s, sinv s →
       sinv { s with regs := Register.SEE.set Forms.AddSubExtend.Subs.form.seeIndex s.regs })
     (real : Type) [SailReal real] (x : Forms.AddSubExtend.Subs.Fields)
-    (hw : ∀ s, sinv s → sinv { s with regs := Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x) s.regs })
+    (hw : ∀ s, sinv s → sinv { s with regs :=
+      Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x) s.regs })
     (pc : Int) {s s' : State}
-    (hu : UserReady Forms.AddSubExtend.Subs.form s) (hu' : UserReady Forms.AddSubExtend.Subs.form s')
+    (hu : UserReady Forms.AddSubExtend.Subs.form s)
+      (hu' : UserReady Forms.AddSubExtend.Subs.form s')
     (hs : SLow ⟨aluLab pub pubMem, sinv⟩ s s') :
     SPairAt er ⟨aluLab pub pubMem, sinv⟩
       ((⟨aluLab pub pubMem, sinv⟩ : SLab).drop (Loc.nzcv :: xFp x.Rd)) (fun _ _ => True)
       (__DecodeA64 (real := real) pc (Forms.AddSubExtend.Subs.data.encode x) : SailM Unit)
       (__DecodeA64 (real := real) pc (Forms.AddSubExtend.Subs.data.encode x)) s s' := by
   refine sregisterResult_decode_pair Forms.AddSubExtend.Subs.data rfl hstep
-    (Forms.AddSubExtend.execSpec true true Forms.AddSubExtend.Subs.operands) [] rfl hf hocc hsinvSee real x
-    (Loc.nzcv :: xFp x.Rd) (Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x))
-    (Forms.AddSubExtend.frames true true (Forms.AddSubExtend.Subs.operands x)) (flagsMiss x.Rd) ?_ hw pc hu hu' hs
-  change Forms.AddSubExtend.execProg true true (Forms.AddSubExtend.Subs.operands x) = _ ∨ ∃ ks, Forms.AddSubExtend.execProg true true (Forms.AddSubExtend.Subs.operands x) = _
+    (Forms.AddSubExtend.execSpec true true Forms.AddSubExtend.Subs.operands)
+      [] rfl hf hocc hsinvSee real x
+    (Loc.nzcv :: xFp x.Rd)
+      (Forms.AddSubExtend.writeResult true true (Forms.AddSubExtend.Subs.operands x))
+    (Forms.AddSubExtend.frames true true (Forms.AddSubExtend.Subs.operands x))
+      (flagsMiss x.Rd) ?_ hw pc hu hu' hs
+  change Forms.AddSubExtend.execProg true true (Forms.AddSubExtend.Subs.operands x) = _ ∨
+    ∃ ks, Forms.AddSubExtend.execProg true true (Forms.AddSubExtend.Subs.operands x) = _
   unfold Forms.AddSubExtend.execProg
   split
   · exact .inl rfl

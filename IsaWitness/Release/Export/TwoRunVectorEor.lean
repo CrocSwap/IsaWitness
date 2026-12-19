@@ -35,7 +35,8 @@ private theorem mappedGranted : Simd.Granted (Simd.view start.regs) := by
   have h1 : (Simd.view start.regs).isHost = true := by decide +kernel
   have h2 : (if (Simd.view start.regs).fpen then (Simd.view start.regs).deny2
     else (Simd.view start.regs).tfp) = false := by decide +kernel
-  have h3 : ((Simd.view start.regs).el3 && (Simd.view start.regs).deny3) = false := by decide +kernel
+  have h3 : ((Simd.view start.regs).el3 && (Simd.view start.regs).deny3) = false :=
+    by decide +kernel
   have hs : (Simd.view start.regs).streamingMode = false := by decide +kernel
   exact ⟨fun a => by rw [h1] at a; contradiction,
     fun _ => h2, h3,
