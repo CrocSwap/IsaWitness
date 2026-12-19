@@ -1,69 +1,74 @@
 /-
 Axiom closure of the shipped cone for tools/checks/rwcheck.py (Doug D2588, charter H1).
-Input: one argument, a file listing every module of the shipped cone (Release.Signed, every *.Export.* module and
-their import closure, vendored model included), one per line. Run with `lake env` after the land's build.
-
-For each module this reads the axiom table Lean itself writes into the module's .olean when it compiles it
-(Lean.collectAxioms' exportedAxiomsExt: one row per exported constant, with every axiom its type and body reach
-through any module, private declarations included). Every constant must depend on no axiom other than propext,
-Classical.choice and Quot.sound; an `axiom` declared in the cone fails (it depends on itself). Fail closed: a
-module with exported constants but no table, or a constant missing from its module's table, is an offender.
-Private constants are covered through the exported constants that use them.
-
-Output: `BAD<TAB>module<TAB>constant<TAB>axioms` per offender (the first 200), then
-`ok <constants> constant(s) in <modules> module(s), <offenders> offender(s); axioms used: <list>`.
-Exit 1 on any offender.
+Input: one argument, a file listing root modules (Release.Signed and *.Export.* modules), one per line. Run with
+`lake env` after the land's build. The roots are imported together and every constant declared in their import
+closure (Lean's own Init/Std/Lean/Lake excluded; vendored model and private declarations included) is checked:
+the constants its type and value reach are walked from the imported bodies (the same walk as Lean.collectAxioms,
+with one shared cache; the per-module tables stored in .olean files are not trusted). Only propext,
+Classical.choice and Quot.sound may be reached; a declared axiom in the cone fails (it reaches itself).
+Output: `BAD<TAB>module<TAB>constant<TAB>names` per offender (the first 200), then
+`ok <constants> constant(s), <offenders> offender(s); used: <list>, cache <n>`; exit 1 on any offender.
+If the roots cannot be imported together (two modules declare the same name) it prints `CONFLICT<TAB>message` and
+exits 3; rwcheck then partitions the roots and checks each part in its own process.
 -/
 import Lean
 
 open Lean
 
-def allowedAxioms : List String := ["propext", "Classical.choice", "Quot.sound"]
+def allowedNames : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-unsafe def main (args : List String) : IO UInt32 := do
-  let [list] := args | throw (IO.userError "usage: lean --run axiom_closure.lean <file listing cone modules>")
-  let mods := (← IO.FS.lines list).filter (!·.isEmpty) |>.map String.toName
-  if mods.isEmpty then throw (IO.userError "axiom_closure: no modules")
+def coreRoots : List Name := [`Init, `Lean, `Std, `Lake]
+
+abbrev WalkM := StateM (Std.HashMap Name NameSet)
+
+partial def closureOf (env : Environment) (c : Name) : WalkM NameSet := do
+  if let some s := (← get)[c]? then return s
+  modify (·.insert c {})
+  let mut acc : NameSet := {}
+  let (deps, self) := match env.find? c with
+    | some (.axiomInfo v)  => (v.type.getUsedConstants, true)
+    | some (.defnInfo v)   => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+    | some (.thmInfo v)    => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+    | some (.opaqueInfo v) => (v.type.getUsedConstants ++ v.value.getUsedConstants, false)
+    | some (.ctorInfo v)   => (v.type.getUsedConstants, false)
+    | some (.recInfo v)    => (v.type.getUsedConstants, false)
+    | some (.inductInfo v) => (v.type.getUsedConstants ++ v.ctors.toArray, false)
+    | _                    => (#[], false)
+  if self then acc := acc.insert c
+  for d in deps do
+    let s ← closureOf env d
+    if !s.isEmpty then acc := s.foldl (·.insert ·) acc
+  modify (·.insert c acc)
+  return acc
+
+def main (args : List String) : IO UInt32 := do
+  let [list] := args | throw (IO.userError "usage: lean --run axiom_closure.lean <file listing root modules>")
+  let roots := (← IO.FS.lines list).filter (!·.isEmpty) |>.map String.toName
   initSearchPath (← findSysroot)
-  let mut bad : Array String := #[]
-  let mut nbad := 0
+  let r ← (importModules (roots.map ({ module := · })) {}).toBaseIO
+  let env ← match r with
+    | .ok env => pure env
+    | .error e =>
+      if ((toString e).splitOn "environment already contains").length ≥ 2 then
+        IO.println s!"CONFLICT\t{e}"; return 3
+      throw e
+  let mut cache : Std.HashMap Name NameSet := {}
   let mut n := 0
-  let mut used : Std.HashSet String := {}
-  for m in mods do
-    let f ← findOLean m
-    unless ← f.pathExists do
-      throw (IO.userError s!"axiom_closure: {m}: no .olean at {f} (build first)")
-    let (d, region) ← CompactedRegion.read (α := ModuleData) f #[]
-    let mut table : Option (Array (Name × Array Name)) := none
-    for (extName, es) in d.entries do
-      if extName.toString.endsWith "exportedAxiomsExt" then
-        table := some (unsafeCast es)
-    let mut lines : Array String := #[]
-    let mut localBad := 0
-    let mut seen : Std.HashSet Name := {}
-    match table with
-    | none =>
-      if d.constNames.size > 0 then
-        localBad := localBad + 1
-        lines := lines.push s!"BAD\t{m}\t*\tno axiom table in {f} ({d.constNames.size} constant(s))"
-    | some rows =>
-      for (c, axs) in rows do
-        seen := seen.insert c
-        let offending := axs.filter (fun a => !allowedAxioms.contains a.toString)
-        for a in axs do used := used.insert a.toString
-        unless offending.isEmpty do
-          localBad := localBad + 1
-          lines := lines.push s!"BAD\t{m}\t{c}\t{offending.toList}"
-      for c in d.constNames do
-        unless seen.contains c do
-          localBad := localBad + 1
-          lines := lines.push s!"BAD\t{m}\t{c}\tnot in the module's axiom table"
-    n := n + d.constNames.size
-    nbad := nbad + localBad
-    for l in lines do
-      if bad.size < 200 then bad := bad.push l
-    let _ := region  -- regions stay mapped until exit (names in them may still be referenced)
+  let mut nbad := 0
+  let mut bad : Array String := #[]
+  let mut used : NameSet := {}
+  for (c, _) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? c | continue
+    let m := env.header.moduleNames[idx.toNat]!
+    if coreRoots.contains m.getRoot then continue
+    n := n + 1
+    let (s, cache') := (closureOf env c).run cache
+    cache := cache'
+    let off := s.toList.filter (fun a => !allowedNames.contains a)
+    used := s.foldl (·.insert ·) used
+    unless off.isEmpty do
+      nbad := nbad + 1
+      if bad.size < 200 then bad := bad.push s!"BAD\t{m}\t{c}\t{off}"
   for b in bad do IO.println b
-  let usedList := used.toArray.qsort (· < ·)
-  IO.println s!"ok {n} constant(s) in {mods.size} module(s), {nbad} offender(s); axioms used: {usedList.toList}"
+  IO.println s!"ok {n} constant(s), {nbad} offender(s); used: {used.toList}, cache {cache.size}"
   return if nbad > 0 then 1 else 0

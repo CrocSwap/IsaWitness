@@ -2340,31 +2340,61 @@ AXIOM_TOOL = Path(__file__).resolve().parent / "axiom_closure.lean"
 
 
 def axiom_closure(worktree, tree, v, facts):
-    """H1 (Doug D2588, charter H1): Lean axiom closure of the shipped cone (Release.Signed, every *.Export.* module
-    and their import closure). axiom_closure.lean reads the axiom table Lean wrote into each built .olean; any
-    constant depending on an axiom other than propext, Classical.choice, Quot.sound is a violation. Fails closed:
-    a run that does not print its `ok` line is a violation."""
+    """H1 (Doug D2588, charter H1): axiom closure of the shipped cone (Release.Signed, every *.Export.* module and
+    their import closure). axiom_closure.lean walks every constant's type and value; any constant reaching a name
+    other than propext, Classical.choice, Quot.sound is a violation. Fails closed: a part that does not print its
+    `ok` line is a violation. If two modules of the cone declare the same name, the roots cannot be imported
+    together: the roots are split by which of the two modules their import closure contains, each part is checked
+    in its own process (parts run in parallel), and the conflict is reported as a fact."""
     cone, roots = shipped_cone(tree)
     if not roots:
         facts["H1 axiom closure"] = "no shipped cone (no Release.Signed, no *.Export.* module)"
         return
     t0 = time.monotonic()
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", prefix="h1-cone-", delete=False) as fh:
-        fh.write("\n".join(sorted(cone)) + "\n")
-        listing = fh.name
-    try:
-        r = subprocess.run(["lake", "env", "lean", "--run", str(AXIOM_TOOL), listing], cwd=worktree,
-                           capture_output=True, text=True)
-    finally:
-        os.unlink(listing)
-    lines = r.stdout.splitlines()
-    v["H1 axiom-closure"] += [l[4:].replace("\t", ": ", 1).replace("\t", " uses ", 1) for l in lines if l.startswith("BAD\t")]
-    done = [l for l in lines if l.startswith("ok ")]
-    if not done:
-        v["H1 axiom-closure"].append(f"axiom_closure.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:300]}")
-    elif r.returncode != 0 and not v["H1 axiom-closure"]:
-        v["H1 axiom-closure"].append(f"axiom_closure.lean exited rc {r.returncode}: {done[0]}")
-    facts["H1 axiom closure"] = f"{done[0][3:] if done else '?'}; {len(roots)} root(s), {time.monotonic() - t0:.1f} s"
+    closure = {r: import_closure(tree, r) | {r} for r in roots}
+    conflict_re = re.compile(r"import (\S+) failed, environment already contains '[^']*' from (\S+)")
+    pending, results, conflicts, procs = [sorted(roots)], [], [], []
+
+    def start(part):
+        fh = tempfile.NamedTemporaryFile("w", suffix=".txt", prefix="h1-roots-", delete=False)
+        fh.write("\n".join(part) + "\n"); fh.close()
+        p = subprocess.Popen(["lake", "env", "lean", "--run", str(AXIOM_TOOL), fh.name], cwd=worktree,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        return (part, fh.name, p)
+
+    while pending or procs:
+        while pending and len(procs) < 3:
+            procs.append(start(pending.pop()))
+        part, name, p = procs.pop(0)
+        out, err = p.communicate()
+        os.unlink(name)
+        lines = out.splitlines()
+        conf = [l for l in lines if l.startswith("CONFLICT\t")]
+        if p.returncode == 3 and conf:
+            m = conflict_re.search(conf[0])
+            a, b = (m.group(1), m.group(2)) if m else (None, None)
+            with_b = [r for r in part if b in closure[r]]
+            rest = [r for r in part if b not in closure[r]]
+            conflicts.append(conf[0][9:])
+            if not m or not with_b or not rest:
+                v["H1 axiom-closure"].append(f"cannot split the import conflict: {conf[0][9:300]}")
+                continue
+            pending += [with_b, rest]
+            continue
+        v["H1 axiom-closure"] += [l[4:].replace("\t", ": ", 1).replace("\t", " reaches ", 1)
+                                  for l in lines if l.startswith("BAD\t")]
+        done = [l for l in lines if l.startswith("ok ")]
+        if not done:
+            v["H1 axiom-closure"].append(f"axiom_closure.lean did not finish (rc {p.returncode}): {err.strip()[:300]}")
+        elif p.returncode != 0 and not any(l.startswith("BAD\t") for l in lines):
+            v["H1 axiom-closure"].append(f"axiom_closure.lean exited rc {p.returncode}: {done[0]}")
+        else:
+            results.append(done[0][3:].split(";")[0])
+    v["H1 axiom-closure"] = list(dict.fromkeys(v["H1 axiom-closure"]))
+    facts["H1 axiom closure"] = (f"{len(results)} part(s) [{' | '.join(results)}]; {len(roots)} root(s), "
+                                 f"{time.monotonic() - t0:.1f} s")
+    if conflicts:
+        facts["H1 import conflicts (report only)"] = "; ".join(c[:200] for c in conflicts[:3])
 
 
 def budget_report(tree, times, c5_times=None):
