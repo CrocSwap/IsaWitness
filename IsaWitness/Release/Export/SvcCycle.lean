@@ -18,7 +18,7 @@ public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.
 public import IsaWitness.ModelIface.Arch.Export.Vector81
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.SvcCallEntry
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.SvcCallEntry
 public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.BtiEntryCtx
 
 open IsaWitness.Release.Export.FormInventory
@@ -160,7 +160,8 @@ theorem hostBodyFrame (x : Forms.System.Svc.Fields) (s : State) (ready : CycleEx
     fun va => hU.see_same_cfgAt va same.1
   obtain ⟨t, call, low, kept, post, ec, lv, cf, mm⟩ := hostCallFrame x.imm16 v hv (same.1 ▸ frame)
     ((ev va0).trans hc) ((regime_of_cfgEq hc (ev va0)).trans hreg)
-  refine ⟨t, ?_, low, by rw [same.1] at kept; exact kept, by rw [same.1] at post; exact post, ec, lv,
+  refine ⟨t, ?_, low, by rw [same.1] at kept; exact kept,
+    by rw [same.1] at post; exact post, ec, lv,
     fun va => (cf va).trans (ev va),
     mm.trans same.2.1⟩
   change (AArch64_CheckForSVCTrap x.imm16 >>= fun _ =>
@@ -347,7 +348,8 @@ theorem svcCycle_af
     subst e
     exact ⟨altF, inAF, hmX.trans hmF⟩
   have bx : x.regs.PSTATE.BTYPE = 0#2 := (reachExec_btype hCL hS4 H atX).trans hbt
-  obtain ⟨z, run, low, gp, ⟨ne, ep, pc⟩, ecZ, levZ, cfZ, memZ⟩ : ∃ t, (cs.prog real d.fields).run x =
+  obtain ⟨z, run, low, gp, ⟨ne, ep, pc⟩, ecZ, levZ, cfZ, memZ⟩ :
+      ∃ t, (cs.prog real d.fields).run x =
       .error (.User (.Error_ExceptionTaken ())) t ∧ t.regs._PC.extractLsb' 0 9 = 0#9 ∧
       t.regs.gpr = x.regs.gpr ∧ HostExit x.regs._PC t ∧
       ((Boundary.entryEsr t).toNat >>> 26) % 64 = 21 ∧
