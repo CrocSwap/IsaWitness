@@ -160,7 +160,8 @@ theorem hostBodyFrame (x : Forms.System.Svc.Fields) (s : State) (ready : CycleEx
     fun va => hU.see_same_cfgAt va same.1
   obtain ⟨t, call, low, kept, post, ec, lv, cf, mm⟩ := hostCallFrame x.imm16 v hv (same.1 ▸ frame)
     ((ev va0).trans hc) ((regime_of_cfgEq hc (ev va0)).trans hreg)
-  refine ⟨t, ?_, low, by rw [same.1] at kept; exact kept, by rw [same.1] at post; exact post, ec, lv, fun va => (cf va).trans (ev va),
+  refine ⟨t, ?_, low, by rw [same.1] at kept; exact kept, by rw [same.1] at post; exact post, ec, lv,
+    fun va => (cf va).trans (ev va),
     mm.trans same.2.1⟩
   change (AArch64_CheckForSVCTrap x.imm16 >>= fun _ =>
     AArch64_CallSupervisor x.imm16 >>= fun _ => pure ()) s = _
