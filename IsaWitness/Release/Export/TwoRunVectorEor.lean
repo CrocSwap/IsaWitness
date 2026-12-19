@@ -76,12 +76,14 @@ theorem vectorWordInput : ∃ (I : State → Prop) (real : Type), Exists fun [Sa
       (∀ s, I s → I { s with regs := Register.SEE.set form.seeIndex s.regs }) ∧
       (∀ z s, I s → I { s with regs := IsaWitness.Forms.Impl.SimdReg.updateZ (dst x) z s.regs }) ∧
       (∀ s, I s → Simd.view s.regs = v) ∧ (∀ s, I s → haltedAt s.regs = false) ∧
+      (∃ s, I s ∧ R s) ∧
       ∀ s, R s → UserReady form s ∧ s.regs.PSTATE.BTYPE = 0#2 := by
   obtain ⟨real, ⟨inst⟩⟩ := Core.Export.realCarrier
   refine ⟨fun s => Simd.view s.regs = Simd.view start.regs ∧ haltedAt s.regs = false, real, inst,
     [.field .FeatureImpl, .field ._PC], fun _ => True, fun s => s = start,
     ⟨0, 1, 2, 0⟩, Simd.view start.regs, mappedGranted, by simp, by simp, fun _ _ h => h,
-    fun _ h => h, fun _ _ h => h, fun _ h => h.1, fun _ h => h.2, ?_⟩
+    fun _ h => h, fun _ _ h => h, fun _ h => h.1, fun _ h => h.2,
+    ⟨start, ⟨rfl, (aluBase_stepInv 0).halt _ mappedAlu.1⟩, rfl⟩, ?_⟩
   rintro _ rfl
   exact ⟨(aluBase_stepInv 0).ready (by decide) rfl mappedAlu.1 mappedAlu.2, mappedAlu.1.2.2.1⟩
 
