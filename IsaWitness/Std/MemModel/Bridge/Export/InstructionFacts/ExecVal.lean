@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Bridge.ExecVal
+public import IsaWitness.Std.MemModel.Bridge.ExecTTWWitness
 
 public section
 namespace IsaWitness.Std.MemModel.Bridge.Export.InstructionFacts.ExecVal
