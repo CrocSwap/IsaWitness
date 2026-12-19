@@ -24,8 +24,6 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         insertion inside a frozen declaration. Rows of NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
-  C6 line-length        no line of any module is longer than 100 characters, except a line that is only
-                        indentation and one identifier token too long to fit at indentation 8 (D615/D616)
   C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`; no
                         definition in it contains a tactic proof or names a theorem proved by more than rfl (D589)
                         (export modules [X] are not foundational and may hold proofs)
@@ -34,7 +32,7 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C9 model-rule         (D592) outside the model-interface namespace, no `unfold`/`delta`/simp-/rw-family call names an
                         ArmFull constant, and no `open`/`export` names ArmFull (textual)
   C2t tooling           (D651) modules of NAMESPACES kind `tooling` [T] hold meta code (syntax/macro/elab/tactics)
-                        and supporting lemmas. C1 and C6 apply; C7 does not; C3 counts them as private (in the
+                        and supporting lemmas. C1 applies and C6 reports; C7 does not; C3 counts them as private (in the
                         denominator, never foundational); importing one never makes it foundational. A [T] module
                         imports only external roots, foundational modules, other [T] modules and (only to step the
                         model) the vendored model; never private code of any namespace, nor export modules. Any
@@ -66,6 +64,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         *.Export.* module and their import closure, vendored model included) depends only on propext,
                         Classical.choice and Quot.sound: tools/checks/axiom_closure.lean reads the axiom table Lean
                         writes into each built .olean (Lean.collectAxioms' per-module table), failing closed
+  C6 line-length        Report only (Doug D2638). Count lines over 100 characters, except indentation and
+                        one identifier token too long to fit at indentation 8 (D615/D616).
   Reported, never gated (Doug D2588): per-module build times (A725-seconds, D579), modules over 60 A725-s, and the
                         cold-build estimate (critical path, total over capacity, simulated schedule; D814/D870).
                         C4 (module time), C5/C5w (cold budget) and C17 (D2049 witness registration) are not land
@@ -537,13 +537,14 @@ def static_checks(repo, ref, base, ns_text=None):
     tooling = {m for m in code if tree.kind(m) == TOOLING}
     model_tools = model_tooling(tree, tooling)
     measure, nonrfl, suffixes = {}, None, None
+    lengths = []
     for m in code:
         text = tree.source(m)
         rows = text.split("\n")
         measure[m] = (len(rows) - (rows[-1] == ""), sum(1 for c in text if not c.isspace()), len(DECL.findall(text)))
         long = [i + 1 for i, r in enumerate(rows) if too_long(r)]
         if long:
-            v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
+            lengths.append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
     for m in sorted(code):
         row, mine_found = ns.row(m), m in found
         if not tree.is_module[m]:
@@ -631,7 +632,10 @@ def static_checks(repo, ref, base, ns_text=None):
         if share > THIN_MAX:
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
     signed_check(repo, ref, tree, found, v, facts)
-    instance_check(tree, ns, found, v, facts)
+    instance_check(tree, ns, found, v, facts, lengths)
+    facts["C6 line-length (report only, D2638)"] = (
+        f"{len(lengths)} module(s) with long lines" + "".join(f"\n    {msg}" for msg in sorted(lengths)[:8])
+        + ("\n    ..." if len(lengths) > 8 else ""))
     duplicate_names(tree, code, locals().get("old"), v, facts)
     reachability(repo, ref, tree, code, locals().get("old"), v, facts)
     banned_tactics(tree, code, v, facts)
@@ -1234,7 +1238,7 @@ def vacuity_lint(tree, code, v, facts):
     )
 
 
-def instance_check(tree, ns, found, v, facts):
+def instance_check(tree, ns, found, v, facts, lengths):
     """C12-instance (D602). Modules of `instance` rows: a `module` header, no import all; imports only
     <Release prefix>.Card, foundational modules and the package's own modules; items: layout (namespace, section,
     end, open of anything but the model), literal-data def/abbrev/instance, and theorem/example proved by decide/rfl
@@ -1261,7 +1265,7 @@ def instance_check(tree, ns, found, v, facts):
         text = strip_comments(tree.body[m].decode("utf-8", "replace"))
         long = [i + 1 for i, r in enumerate(tree.source(m).split("\n")) if too_long(r)]
         if long:
-            v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
+            lengths.append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
         starts = [x.start() for x in TOP.finditer(text)] + [len(text)]
         for a, b in zip(starts, starts[1:]):
             item = text[a:b].strip()
