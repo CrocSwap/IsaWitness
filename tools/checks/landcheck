@@ -7,7 +7,7 @@ Runs WITHOUT holding land.lock in a throwaway detached worktree:
   1. Merge <branch> onto current main (ff if descendant, else --no-ff with candidate author).
   2. Installed admission hook (core.hooksPath/reference-transaction, R0/R1/R2).
   3. rwcheck.py static (as committed at main: C1..C3, C6..C10, C11 static, C12..C16, C17 static, C18).
-  4. Zero-build witgen gates (gate.py lint --all, gate.py purpose, regen.sh --check).
+  (4. the witgen gates were C17; retired by Doug D2588.)
 Writes an atomic JSON stamp under <stamp-dir>/<40-hex-commit>.json with
   commit, main, checker, result (PASS|FAIL), timestamp, elapsed_s, checks, errors.
 land.sh refuses any candidate without a valid PASS stamp for its exact commit and checker.
@@ -182,35 +182,7 @@ def run_landcheck(cand, repo, stamp_dir):
                 checks["static"] = "FAIL"
                 errors.append("rwcheck.py missing at main")
 
-            # 4. Zero-build witgen gates (lint, purpose, regen --check)
-            wit_errs = []
-            gate = wt / "tools" / "witgen" / "gate.py"
-            if gate.is_file():
-                r_l = subprocess.run([sys.executable, str(gate), "lint", "--all", str(wt)],
-                                     cwd=str(wt), capture_output=True, text=True, timeout=60)
-                if r_l.returncode != 0:
-                    bad = [ln for ln in r_l.stdout.splitlines() if ln.startswith(("FAIL\t", "STALE\t"))]
-                    wit_errs.append("witgen lint: " + ("; ".join(bad[:4]) or f"rc={r_l.returncode}"))
-                reg = wt / "tools" / "d2049-witnesses.tsv"
-                purp = wt / "tools" / "witgen" / "purpose.tsv"
-                if reg.is_file() and purp.is_file():
-                    r_p = subprocess.run([sys.executable, str(gate), "purpose", str(reg), str(purp)],
-                                         cwd=str(wt), capture_output=True, text=True, timeout=60)
-                    if r_p.returncode != 0:
-                        bad = [ln for ln in r_p.stdout.splitlines() if ln.startswith("FAIL\t")]
-                        wit_errs.append("witgen purpose: " + ("; ".join(bad[:4]) or f"rc={r_p.returncode}"))
-            regen = wt / "tools" / "witgen" / "regen.sh"
-            if regen.is_file():
-                r_rg = subprocess.run(["bash", str(regen), "--check"],
-                                      cwd=str(wt), capture_output=True, text=True, timeout=120)
-                if r_rg.returncode != 0:
-                    bad = [ln for ln in r_rg.stdout.splitlines() if ln.startswith(("STALE", "MISSING"))]
-                    wit_errs.append("witgen regen --check: " + ("; ".join(bad[:4]) or f"rc={r_rg.returncode}"))
-            if wit_errs:
-                checks["witgen"] = "FAIL"
-                errors.extend(wit_errs)
-            else:
-                checks["witgen"] = "OK"
+            # Doug D2588: step 4 (witgen lint/purpose/regen gates, part of C17) is retired; C17 is not a land check.
     finally:
         shutil.rmtree(wt, ignore_errors=True)
         shutil.rmtree(chk_dir, ignore_errors=True)

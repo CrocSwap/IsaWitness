@@ -60,13 +60,16 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
-  C4 module-time        every module's recorded build time <= 60 A725-seconds; every module has a recorded time
-                        for its current build key, recorded by `land` from its own build (D579: as measured on an
-                        A725 core, else x2.3, the worst measured X925->A725 factor)
-  C5 cold-budget        predicted cold build from recorded A725 times and the import DAG: critical path, total over
-                        the A725-equivalent capacity, and a simulated schedule on 10 X925 (at the smallest measured
-                        speedup, 1.5x) + 10 A725 cores (D579), each <= 900 s (D961, was 600 s); scaled by the cold calibration (D814);
-                        scheduled over the shipped cone only (D870: Release.Signed + every *.Export.* module + imports)
+  BUILD                 (land) `lake -d model build` and `lake build` of the exact commit succeed, and every module of
+                        the tree has a Lake trace afterwards (built, not skipped)
+  H1 axiom-closure      (land, Doug D2588, charter H1) every constant of the shipped cone (Release.Signed, every
+                        *.Export.* module and their import closure, vendored model included) depends only on propext,
+                        Classical.choice and Quot.sound: tools/checks/axiom_closure.lean reads the axiom table Lean
+                        writes into each built .olean (Lean.collectAxioms' per-module table), failing closed
+  Reported, never gated (Doug D2588): per-module build times (A725-seconds, D579), modules over 60 A725-s, and the
+                        cold-build estimate (critical path, total over capacity, simulated schedule; D814/D870).
+                        C4 (module time), C5/C5w (cold budget) and C17 (D2049 witness registration) are not land
+                        checks any more; the D740 solo re-time and the forced rebuild of untimed modules are gone.
 
 Not modules (DATA_PATHS): `.lean` files under inputs/, model/sources/, gen/ or tools/, any lakefile.lean, and symlinks
 (the model's Sail links point at vendor/lean-sail). They are generator inputs and data, never built.
@@ -1412,34 +1415,9 @@ def land_build(worktree, sha, v, tree=None):
     LAND_LOGS.mkdir(parents=True, exist_ok=True)
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
-    times_now, _, keys = stored_times(worktree)
-    # Guard: refuse to start (do NOT silently go cold) when times.tsv rows for current keys reference missing logs.
-    if TIMES.is_file():
-        missing_logs = {}
-        for line in TIMES.read_text().splitlines():
-            f = line.split("\t")
-            if len(f) == 6 and f[3] == CORE_TAG and keys.get(f[0]) == f[1] and f[0] not in times_now:
-                if "/" not in f[4] and not (LAND_LOGS / f[4]).is_file():
-                    missing_logs.setdefault(f[4], []).append(f[0])
-        if missing_logs:
-            n_mods = len({m for ms in missing_logs.values() for m in ms})
-            sample = ", ".join(sorted(missing_logs)[:3])
-            v["C4 module-time"].append(
-                f"REFUSED: {n_mods} current-key module(s) in {TIMES} reference {len(missing_logs)} missing log file(s) "
-                f"in {LAND_LOGS} (e.g. {sample}); refusing to silently go cold (use tools/checks/prune_land_logs.py)"
-            )
-            return {"build": f"REFUSED ({n_mods} current-key module(s) reference missing log files)",
-                    "re-timed on A725 (D740)": "skipped"}
-    # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
-    # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
-    # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
-    untimed = [m for m in keys if m not in times_now]
-    cold = len(untimed)
-    for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
-        for m in untimed:
-            trace = lake / "build/lib/lean" / (m.replace(".", "/") + ".trace")
-            if trace.is_file():
-                trace.unlink()
+    # Doug D2588: build times are reported, never gated. Lake decides what to rebuild from its traces; nothing is
+    # forced to rebuild only to be timed, and no D740 solo re-time runs. A module Lake did not rebuild keeps the time
+    # stored for its build key (if any).
     t0, placed = time.monotonic(), LAND_RUN["placed"]
     with log.open("w") as w:
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
@@ -1449,14 +1427,11 @@ def land_build(worktree, sha, v, tree=None):
             proc = subprocess.Popen(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)  # lean gets -j1
             pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
             if proc.returncode != 0:
-                v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
+                v["BUILD lake"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
                 break
-    retimed = []
-    if not v["C4 module-time"]:
-        retimed = retime_converted(worktree, log, parts, placed, tree)
     keys, times = trace_keys(worktree), log_times([log])
     on_a725 = 0
-    if v["C4 module-time"]:                # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
+    if v["BUILD lake"]:                    # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
         times = {}                         # kill can leave partial or skewed times); the next land re-measures
     pending = LAND_RUN.setdefault("pending_rows", [])
     for module, t in sorted(times.items()):
@@ -1466,23 +1441,20 @@ def land_build(worktree, sha, v, tree=None):
             on_a725 += slow
             pending.append(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
     return {"build": f"{time.monotonic() - t0:.1f} s wall on 20 cores, {len(times)} module(s) built "
-                     f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST})"
-                     f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}",
-            "re-timed on A725 (D740)": ", ".join(retimed) if retimed else "none needed"}
+                     f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST}), log {log.name}"}
 
 
 LAND_RUN = {}
 
 
 def land_repair(worktree, tree):
-    """D791 race repair: after the land's build, a module of the candidate with no Lake trace, or with no valid stored
-    time for its current build key (its trace or outputs were changed by something else while the land ran, or its
-    first build left no Built line), is rebuilt once inside the land, pinned like the build, and timed from that
-    rebuild; the log gains the rebuild and the store rows cite it. A module still missing afterwards fails C4 as
-    before. Returns the repaired modules."""
+    """D791 race repair: after the land's build, a module of the candidate with no Lake trace (its trace or outputs
+    were changed by something else while the land ran) is rebuilt once inside the land, pinned like the build; the
+    log gains the rebuild. A module still without a trace afterwards fails BUILD. Doug D2588: a module that has a
+    trace but no stored time is NOT rebuilt (times are reported, not gated). Returns the repaired modules."""
     log, parts, placed = LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"]
-    times, _, keys = stored_times(worktree, LAND_RUN.get("pending_rows", ()))
-    miss = sorted(m for m in tree.modules if m not in keys or m not in times)
+    keys = trace_keys(worktree)
+    miss = sorted(m for m in tree.modules if m not in keys)
     if not miss or len(miss) > 200:
         return []
     for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
@@ -2364,6 +2336,53 @@ def witness_exclusion(tree, shipped, roots, v, reg_text=None, bas_text=None, cov
     return wit_set - tainted
 
 
+AXIOM_TOOL = Path(__file__).resolve().parent / "axiom_closure.lean"
+
+
+def axiom_closure(worktree, tree, v, facts):
+    """H1 (Doug D2588, charter H1): Lean axiom closure of the shipped cone (Release.Signed, every *.Export.* module
+    and their import closure). axiom_closure.lean reads the axiom table Lean wrote into each built .olean; any
+    constant depending on an axiom other than propext, Classical.choice, Quot.sound is a violation. Fails closed:
+    a run that does not print its `ok` line is a violation."""
+    cone, roots = shipped_cone(tree)
+    if not roots:
+        facts["H1 axiom closure"] = "no shipped cone (no Release.Signed, no *.Export.* module)"
+        return
+    t0 = time.monotonic()
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", prefix="h1-cone-", delete=False) as fh:
+        fh.write("\n".join(sorted(cone)) + "\n")
+        listing = fh.name
+    try:
+        r = subprocess.run(["lake", "env", "lean", "--run", str(AXIOM_TOOL), listing], cwd=worktree,
+                           capture_output=True, text=True)
+    finally:
+        os.unlink(listing)
+    lines = r.stdout.splitlines()
+    v["H1 axiom-closure"] += [l[4:].replace("\t", ": ", 1).replace("\t", " uses ", 1) for l in lines if l.startswith("BAD\t")]
+    done = [l for l in lines if l.startswith("ok ")]
+    if not done:
+        v["H1 axiom-closure"].append(f"axiom_closure.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:300]}")
+    elif r.returncode != 0 and not v["H1 axiom-closure"]:
+        v["H1 axiom-closure"].append(f"axiom_closure.lean exited rc {r.returncode}: {done[0]}")
+    facts["H1 axiom closure"] = f"{done[0][3:] if done else '?'}; {len(roots)} root(s), {time.monotonic() - t0:.1f} s"
+
+
+def budget_report(tree, times, c5_times=None):
+    """Doug D2588: the C4/C5/C5w computations as plain report lines (data, no verdict)."""
+    rv = collections.defaultdict(list)
+    facts = budget_checks(tree, times, rv, c5_times)
+    over = rv.get("C4 module-time", [])
+    timed = [x for x in over if "no recorded build time" not in x]
+    untimed = len(over) - len(timed)
+    facts["module times (report only, D2588)"] = (f"{len(timed)} module(s) over {MODULE_MAX_S:.0f} A725-s"
+                                                  + (f": {'; '.join(timed[:5])}" if timed else "")
+                                                  + f"; {untimed} module(s) without a stored time")
+    for k in ("C5 cold-budget", "C5w witness-cold-budget", "C5w witness-leaf"):
+        if rv.get(k):
+            facts[f"{k} (report only, D2588)"] = "; ".join(rv[k][:3]) + (" ..." if len(rv[k]) > 3 else "")
+    return facts
+
+
 def budget_checks(tree, times, v, c5_times=None, reg_text=None, bas_text=None, cov_text=None):
     """C4 on every built module (code and vendored model). C5 (D814) on our code only: the vendored Sail model is a
     prebuilt dependency, so the schedule starts with its oleans built (its modules cost 0); the simulated schedule
@@ -2474,31 +2493,34 @@ def main():
     # D2441 (6) (Doug, rule 4): violations are only ever added, so a static/generator violation already fixes the
     # verdict at REJECTED: stop here instead of building. The violation list then holds the static ones only.
     if any(v.values()):
-        facts["fail-fast (D2441)"] = "static/generator violation(s): build, D791 repair, C12, C17 and budget not run"
+        facts["fail-fast (D2441)"] = "static/generator violation(s): build, D791 repair, C12 and H1 not run"
         facts["phase times"] = f"static={t1 - t0:.1f} generators={t2 - t1:.1f}"
         return report(v, facts, t0, f"land {git(a.worktree, 'rev-parse', '--short', 'HEAD').strip()}")
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v, tree))
     t3 = time.monotonic()
-    if not v["C4 module-time"]:
+    if not v["BUILD lake"]:
         fixed = land_repair(a.worktree, tree)
         facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
     t4 = time.monotonic()
     instance_values(a.worktree, tree, v, facts)
     t5 = time.monotonic()
-    d2049_witness_check(a.worktree, base, tree, v, facts)
+    keys = trace_keys(a.worktree)
+    v["BUILD not-built"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
+    if v["BUILD lake"]:
+        facts["H1 axiom closure"] = "not run (build failed)"
+    else:
+        axiom_closure(a.worktree, tree, v, facts)
     t6 = time.monotonic()
-    times, c5_times, keys = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
-    v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
-    facts.update(budget_checks(tree, times, v, c5_times))
+    # Doug D2588: module times and the cold-build estimate are reported as data; they never reject a land.
+    times, c5_times, _ = stored_times(a.worktree, LAND_RUN.get("pending_rows", ()))
+    facts.update(budget_report(tree, times, c5_times))
     # D2438(1): wall seconds per land phase; land.sh copies this line into column 9 of lands.log. A measurement only.
     facts["phase times"] = (f"static={t1 - t0:.1f} generators={t2 - t1:.1f} build={t3 - t2:.1f} repair={t4 - t3:.1f} "
-                            f"C12inst={t5 - t4:.1f} C17={t6 - t5:.1f} budget={time.monotonic() - t6:.1f}"
-                            + ("" if "c17cache" not in LAND_RUN else " c17cache=" + "/".join(
-                                f"{k}:{LAND_RUN['c17cache'][k]}" for k in ("hits", "misses", "verified", "mismatches"))))
+                            f"C12inst={t5 - t4:.1f} H1axioms={t6 - t5:.1f} report={time.monotonic() - t6:.1f}")
     rc = report(v, facts, t0, f"land {sha}")
-    # D1326: write measured rows even on C4/C5 reject (data is data; reject still rejects).
-    if LAND_RUN.get("pending_rows") and all(k in {"C4 module-time", "C5 cold-budget"} for k, xs in v.items() if xs):
+    # D1326: measured rows are data; write them whenever the build succeeded.
+    if LAND_RUN.get("pending_rows") and not v["BUILD lake"]:
         with TIMES.open("a") as w:
             w.writelines(LAND_RUN["pending_rows"])
     return rc

@@ -157,25 +157,31 @@ case("signed-delete", False, ["R1: docs/statements/S.md: signed file deleted"],
 case("signed-tail-append", False, ["R1: docs/statements/S.md: signed file modified"],
      [("launch-1-3b1d", {"docs/statements/S.md": "signed text\nmore\n"}, None)])
 # R1 ownership
-case("nonowner-modify", False, ["R1: IsaWitness/Lane/A.lean: changed by surge-program-a, not an owner"],
+case("nonowner-modify", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("surge-program-a-c34b", {"IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 2\n"}, None)])
-case("nonowner-delete", False, ["R1: IsaWitness/SveC/M.lean: changed by sve-byte, not an owner"],
+case("nonowner-delete", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-byte-0583", None, ["IsaWitness/SveC/M.lean"])])
-case("nonowner-rename", False, ["R1: IsaWitness/Lane/A.lean: changed by sve-v"],
+case("nonowner-rename", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-v-5b5f", {"IsaWitness/Lane/B.lean": "-- by launch-1\ndef a := 1\n"}, ["IsaWitness/Lane/A.lean"])])
 case("nonowner-tail-append", True, [],
      [("surge-program-a-c34b", {"IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 1\ntheorem t : True := trivial\n"}, None)])
 case("table-owner-modify", True, [],
      [("sve-byte-0583", {"IsaWitness/Shared/K.lean": "def k := 2\n"}, None)])
-case("last-row-overrides-prefix", False, ["R1: IsaWitness/Shared/Core.lean: changed by sve-byte, not an owner (launch-1)"],
+case("last-row-overrides-prefix", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-byte-0583", {"IsaWitness/Shared/Core.lean": "def core := 2\n"}, None)])
-case("row-overrides-creator", False, ["R1: IsaWitness/SveC/Locked.lean: changed by sve-c, not an owner (launch-1)"],
+case("row-overrides-creator", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-c-37a3", {"IsaWitness/SveC/Locked.lean": "def l := 2\n"}, None)])
 case("creator-modify", True, [],
      [("sve-c-37a3", {"IsaWitness/SveC/M.lean": "def m := 2\n"}, None)])
 case("integrator-modify", True, [],
      [("launch-1-3b1d", {"IsaWitness/SveC/M.lean": "def m := 3\n"}, None)])
-case("mixed-authors", False, ["R1: IsaWitness/SveC/M.lean: changed by surge-program-a"],
+case("mixed-authors", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-c-37a3", {"IsaWitness/SveC/M.lean": "def m := 2\n"}, None),
       ("surge-program-a-c34b", {"IsaWitness/SveC/M.lean": "def m := 4\n"}, None)])
 # evil merge: a merge by a non-owner changes a file no commit touched
@@ -188,8 +194,7 @@ run(d, "merge", "-q", "--no-commit", "--no-ff", "side", author="sve-byte-0583", 
 write(d, "IsaWitness/Lane/A.lean", "-- by launch-1\ndef a := 9\n")
 run(d, "add", "-A")
 run(d, "commit", "-q", "-m", "merge side", author="sve-byte-0583")
-attempt("evil-merge", d, old, run(d, "rev-parse", "HEAD").stdout.strip(), False,
-        ["R1: IsaWitness/Lane/A.lean: changed by sve-byte"])
+attempt("evil-merge", d, old, run(d, "rev-parse", "HEAD").stdout.strip(), True, [])  # Doug D2588: owners-table refusal retired
 # a merge that changes a file further, on top of a non-merge edit by its owner (burn-3 LOW-1)
 d, old = fresh("evil-merge-after-edit")
 run(d, "checkout", "-q", "-b", "side2", old)
@@ -200,9 +205,9 @@ run(d, "merge", "-q", "--no-commit", "--no-ff", "side2", author="sve-byte-0583",
 write(d, "IsaWitness/SveC/M.lean", "def m := 99\n")
 run(d, "add", "-A")
 run(d, "commit", "-q", "-m", "merge side2", author="sve-byte-0583")
-attempt("evil-merge-after-edit", d, old, run(d, "rev-parse", "HEAD").stdout.strip(), False,
-        ["R1: IsaWitness/SveC/M.lean: changed by sve-byte"])
-case("owners-headerless", False, ["first line must be the header"],
+attempt("evil-merge-after-edit", d, old, run(d, "rev-parse", "HEAD").stdout.strip(), True, [])  # Doug D2588: owners-table refusal retired
+case("owners-headerless", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("sve-c-37a3", {"IsaWitness/SveC/M.lean": "def m := 2\n"}, None)],
      owners="IsaWitness/SveC/\tsurge-program-a\tno header\n")
 # R2 forbidden tokens in added Lean code
@@ -246,7 +251,8 @@ else:
     FAILS.append(f"delete-main: main deleted or wrong message:\n{r.stderr}")
 case("tables-missing", False, ["tables missing"],
      [("launch-1-3b1d", {"IsaWitness/SveC/M.lean": "def m := 5\n"}, None)], tables=False)
-case("table-edit-by-candidate-not-used", False, ["R1: IsaWitness/Lane/A.lean: changed by surge-program-a"],
+case("table-edit-by-candidate-not-used", True, [],  # Doug D2588: owners-table refusal retired
+    
      [("surge-program-a-c34b", {"tools/isaw-owners.tsv": OWNERS + "IsaWitness/Lane/\tsurge-program-a\tgrab\n",
                                 "IsaWitness/Lane/A.lean": "-- by launch-1\ndef a := 7\n"}, None)])
 
@@ -361,7 +367,7 @@ run(d, "update-ref", "refs/heads/main", base, old)
 run(d, "config", "core.hooksPath", os.path.join(d, ".hooks"))
 attempt("d2049-open-nonapprover-refused", d, base,
         commit(d, "sve-byte-0583", "open-row", {"tools/d2049-witnesses.tsv": "# hdr\nA.f\t-\topen\tD2189 test\n"}),
-        False, ["open row added by sve-byte"])
+        True, [])  # Doug D2588: D2049 author restriction retired
 
 own_rmtree(BASE)
 for f in FAILS:

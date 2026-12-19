@@ -13,12 +13,13 @@ Read from the OLD tip (a candidate cannot change the rules it is judged by):
                          module column is filled in).
   check-signed:          OLD's docs/statements/check-signed.sh is run on NEW's docs/statements (when the
                          land changes that tree); a non-zero exit refuses the land.
-  tools/isaw-owners.tsv  pattern<TAB>lanes<TAB>note
+  tools/isaw-owners.tsv  (Doug D2588: no longer read; ownership is enforced for signed files only)
+                         pattern<TAB>lanes<TAB>note
                          pattern: a path, a directory prefix ending in `/`, or an fnmatch glob;
                          lanes: comma list of agent roles (author name without the -xxxx suffix).
                          The LAST matching row decides (later, more specific rows override earlier
                          prefixes); a path no row matches falls back to its creator lane.
-SHA256SUMS, SIGNED-REFSET.tsv and the owners table must exist at OLD; otherwise every update is refused.
+SHA256SUMS and SIGNED-REFSET.tsv must exist at OLD; otherwise every update is refused.
 
   tools/isaw-approvals.tsv  (Doug option (a), boss 19:03Z) commit<TAB>file<TAB>old_sha256<TAB>new_sha256<TAB>doug<TAB>reason
                          one row per signed file a commit may change: the exact commit (40 hex), the signed
@@ -36,12 +37,7 @@ Rules on OLD..NEW:
         names it with new_sha256 at NEW (or no longer names it, for `-`). check-signed still runs;
       - tools/isaw-approvals.tsv: append-only. Modified only by a pure tail append whose new rows are
         well formed, by commits of boss or the integrator only; deleted, retyped or rewritten: refused;
-      - else a pure tail append (OLD's bytes are a prefix of NEW's, D1486): allowed;
-      - else every author of a commit in OLD..NEW that changed the file (each non-merge commit touching
-        it, and each merge whose version of the file differs from every parent's) must be an owner:
-        the integrator launch-1, plus the lanes
-        of the last matching owners row, or, when no row matches, the lane that created the file (its
-        first adding commit's author).
+      - any other file: allowed, whoever changed it (Doug D2588: the owners-table refusal is retired).
   R2  no line added to a .lean file (comments, string, raw-string and char literals excluded) contains
       the word sorry, sorryAx, admit, axiom, opaque, implemented_by, extern, native_decide or unsafe.
 Changing check-signed.sh or an existing signed set needs Doug's explicit yes: launch-1 lands that one
@@ -345,9 +341,8 @@ def admit(repo, old, new):
     if subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", old, new]).returncode != 0:
         return [f"R0: {new[:11]} does not descend from {old[:11]} (history rewrite)"]
     signed = signed_set(repo, old)
-    owners = read_table(repo, old, OWNERS_T, 2)
-    if signed is None or owners is None:
-        return [f"tables missing at {old[:11]}: {SUMS_T}, {REFSET_T} and {OWNERS_T} must exist (land them first)"]
+    if signed is None:
+        return [f"tables missing at {old[:11]}: {SUMS_T} and {REFSET_T} must exist (land them first)"]
     v += check_signed(repo, old, new)
     changes = git(repo, "diff", "--name-status", "--no-renames", "-z", old, new).split("\0")
     pairs = list(zip(changes[0::2], changes[1::2]))
@@ -381,12 +376,8 @@ def admit(repo, old, new):
                 if added:
                     v.append(f"R1: {D2049_BASE_T}: shrink-only ratchet violated ({len(added)} added/modified row(s), e.g. {added[0][:100]!r})")
             continue
-        if path == D2049_ALLOW_T:
-            if st[0] in "MDT":
-                authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", path).splitlines() if a}
-                if authors - APPROVERS:
-                    v.append(f"R1: {D2049_ALLOW_T}: modified by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
-            continue
+        # Doug D2588: the D2049 allowlist / witness-table author restrictions are ownership refusals on unsigned
+        # files and are retired; ownership is enforced for signed files only.
         if path == D2049_WIT_T and st[0] in "AM":
             ol = set()
             if st[0] == "M":
@@ -394,9 +385,6 @@ def admit(repo, old, new):
             nl = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines()
             new_open = [ln for ln in nl if ln.strip() and not ln.strip().startswith("#") and ln not in ol and len(ln.split("\t")) >= 3 and ln.split("\t")[2].strip() == "open"]
             if new_open:
-                authors = {lane(a) for a in git(repo, "log", "--format=%an", f"{old}..{new}", "--", path).splitlines() if a}
-                if authors - APPROVERS:
-                    v.append(f"R1: {D2049_WIT_T}: open row added by {', '.join(sorted(authors - APPROVERS))} (only {', '.join(sorted(APPROVERS))})")
                 for ln in new_open:
                     cols = ln.split("\t")
                     note = cols[3] if len(cols) >= 4 else ""
@@ -424,15 +412,8 @@ def admit(repo, old, new):
                     v.append(f"R1: {path}: signed file {'deleted' if st[0] == 'D' else 'modified'} ({why})")
                 # no owner check for a signed file (the approval decides), but an added .lean line still
                 # faces R2 below: Doug approves a sha, not a token-free text (burn-3 MED 19:30Z)
-            elif st[0] == "M":
-                ob = git(repo, "cat-file", "blob", f"{old}:{path}", text=False)
-                nb = git(repo, "cat-file", "blob", f"{new}:{path}", text=False)
-                if nb.startswith(ob):
-                    pass   # D1486 pure tail append; added lines still face R2
-                else:
-                    v += owner_check(repo, old, new, path, owners, creators)
-            else:
-                v += owner_check(repo, old, new, path, owners, creators)
+            # Doug D2588: any other file may be changed by anyone (no owners-table refusal; D783 "make the change
+            # yourself"). owner_check is no longer called.
         if st[0] in "AMT" and path.endswith(".lean"):
             src = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace")
             bad = sorted(lean_code_lines(src) & added_lines(repo, old, new, path))

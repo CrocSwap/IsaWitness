@@ -1,6 +1,13 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# tools/checks/land.sh CANDIDATE [NOTE]  (D578/D993: the land of the rewrite; local only, nothing pushed, rule 1)
+# tools/checks/land.sh [--dry-run] CANDIDATE [NOTE]  (D578/D993: the land of the rewrite; local only, nothing pushed, rule 1)
+#
+# Doug D2588 (constitution review): land = full Lake build of the exact commit + soundness/layering checks.
+#   --dry-run runs the entire land path (lock, landcheck stamp, merge, admission hook, seed, build, every rwcheck
+#   check) on CANDIDATE and stops before any ref update, printing the same verdict (logged as DRYRUN-*).
+#   Seeding: when ~/fleet/rw/integ/IsaWitness is clean and its HEAD tree equals the candidate's merged tree, the
+#   scratch .lake is seeded from that checkout (Lake traces still verify every module); otherwise from main's.
+#   No launch-1 windows (D783) and no "only launch-1 changes tools/checks" rule.
 #
 # Lands CANDIDATE (a branch or commit of the IsaWitness repo) onto refs/heads/main:
 #   1. one land at a time (flock); the permanent land worktree ($WT) must be on `main` and clean;
@@ -8,8 +15,7 @@
 #      .lake (hard-linked read-only .olean/.ilean/.c/.hash; real copies for in-place .trace/.json).
 #      $WT and its build outputs are NEVER touched during a candidate build;
 #   3. rwcheck.py land runs on $SCRATCH, with base = the old tip, using the checker AS COMMITTED AT THE OLD TIP
-#      (a candidate cannot change the checks it is judged by; a change to tools/checks/ needs rule 4: Doug's yes,
-#      and is landed only by the check owner, launch-1);
+#      (a candidate cannot change the checks it is judged by; a change to tools/checks/ needs Doug's yes);
 #   4. ADMITTED: refs/heads/main moves (update-ref, old value checked), $SCRATCH/.lake/build is locked a-w,
 #      and $SCRATCH is atomically swapped in as $WT. REJECTED: $SCRATCH is deleted; $WT is untouched.
 # Every land is logged in $LANDLOG. There is no flag that skips a check.
@@ -23,7 +29,9 @@
 set -uo pipefail
 # D801/D810: the enforcer marks land runs by the absolute path in the process args; re-exec under it.
 [ "$0" = /home/doug/fleet/rw/land.sh ] || exec /home/doug/fleet/rw/land.sh "$@"
-CAND=${1:?usage: land.sh CANDIDATE [NOTE]}
+DRY=""
+if [ "${1:-}" = --dry-run ]; then DRY=1; shift; fi
+CAND=${1:?usage: land.sh [--dry-run] CANDIDATE [NOTE]}
 NOTE=${2:-}
 REPO=/home/doug/fleet/repos/IsaWitness
 WT=/home/doug/fleet/rw/IsaWitness-rewrite
@@ -33,7 +41,7 @@ OWNER=launch-1-3b1d
 TP=$(date +%s.%N); PH=""; CHECKED=""; DOOMED=""
 ph() { local t; t=$(date +%s.%N); PH="$PH${PH:+ }$1=$(awk -v a="$TP" -v b="$t" 'BEGIN{printf "%.1f", b-a}')"; TP=$t; }  # D2438(1)
 exec 9> /home/doug/fleet/rw/land.lock
-flock -w 480 9 || { echo "land.sh: lock busy >8 min (D2025: stay under runreq 10-min cap); retry"; exit 3; }  # D783: lands queue on the lock, no windows
+flock -w 480 9 || { echo "land.sh: lock busy >8 min; retry"; exit 3; }  # D783: lands queue on the lock, no windows
 ph lock
 cd "$WT" || exit 2
 [ "$(git branch --show-current)" = main ] || { echo "land.sh: $WT is not on main"; exit 2; }
@@ -50,9 +58,11 @@ verdict() { # result, detail
   short=$(git -C "$REPO" rev-parse --short refs/heads/main)
   local rp=""
   [ -n "$CHECKED" ] && rp=$(sed -n 's/^  phase times: //p' /home/doug/fleet/rw/land-store/last.txt | tail -1)
-  printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" "$cur" "$1" \
+  local res=$1
+  [ -n "$DRY" ] && res="DRYRUN-$1"
+  printf '%s\t%s\t%s\t%s\t%s\t%s s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$CAND" "$OLD" "$cur" "$res" \
     "$(( $(date +%s) - t0 ))" "$2" "$NOTE" "$PH${rp:+ | rwcheck: $rp}" >> "$LANDLOG"
-  echo "land.sh: $1 $CAND (main $short) $2"
+  echo "land.sh: $res $CAND (main $short) $2"
 }
 # D993: always clean up scratch tree on exit/reject; keep $WT/.lake/build read-only (D925).
 # D2438(2): under the lock, only RENAME the doomed trees (old $WT, $SCRATCH) to unique paths; release the lock; then delete.
@@ -98,17 +108,7 @@ fi
 [ -d "$WT/.lake/build" ] && chmod -R a-w "$WT/.lake/build" 2>/dev/null || true
 [ -d "$WT/model/.lake/build" ] && chmod -R a-w "$WT/model/.lake/build" 2>/dev/null || true
 
-# A candidate that touches the model, the vendored Sail library, a lakefile or the toolchain rebuilds a large
-# cone (up to the whole model, all 20 cores): it lands only inside a launch-1 window of windows.tsv (D598).
-WINDOWS=/home/doug/fleet/sprint/rewrite/windows.tsv
-if ! git diff --quiet "$OLD" "$NEW" -- model vendor lakefile.toml lake-manifest.json lean-toolchain; then
-  now=$(date -u +%s)
-  inwin=$(awk -F'\t' -v now="$now" 'NR > 1 && $4 == "launch-1" {
-      cmd = "date -u -d " $1 " +%s"; cmd | getline a; close(cmd)
-      cmd = "date -u -d " $2 " +%s"; cmd | getline b; close(cmd)
-      if (now >= a && now < b) print "yes" }' "$WINDOWS" | head -1)
-  [ "$inwin" = yes ] || { verdict REJECTED "touches model/vendor/lakefile/toolchain: needs a launch-1 window in $WINDOWS"; exit 1; }
-fi
+# Doug D2588 (D783: no windows): model/vendor/lakefile/toolchain changes land like any other change.
 # D2452: verify PASS stamp using OLD's committed tools/checks/landcheck (if present at OLD).
 # UNTRUSTED prefilter only (reviewer-2 LOW-1): full land still runs every check below.
 if git -C "$REPO" cat-file -e "$OLD:tools/checks/landcheck" 2>/dev/null; then
@@ -135,12 +135,7 @@ else
     || { git merge --abort 2>/dev/null || true; verdict REJECTED "merge conflict"; exit 1; }
 fi
 CAND_HEAD=$(git rev-parse HEAD)
-# Rule 4: the checks change only by a land of the check tool, from its owner. Judged on the merge RESULT (D801
-# fix): a branch that merged an older rewrite carries an older tools/checks but changes nothing once merged.
-if ! git diff --quiet "$OLD" "$CAND_HEAD" -- tools/checks; then
-  others=$(git log --format=%an "$OLD..$NEW" -- tools/checks | grep -vx "$OWNER" | sort -u | tr '\n' ' ')
-  [ -z "$others" ] || { verdict REJECTED "tools/checks changed by $others(rule 4: only $OWNER lands check changes)"; exit 1; }
-fi
+# Doug D2588 (D783 "make the change yourself"): anyone may land a tools/checks change; it is judged by OLD's checker.
 ph merge
 # D2441 (7): the hook's verdict on this exact update, before any build (it runs again, enforcing, at update-ref)
 HOOK=$(git -C "$REPO" config --get core.hooksPath)/reference-transaction
@@ -183,8 +178,19 @@ for dirpath, _, filenames in os.walk(root):
             os.chmod(p, stat.S_IMODE(fst.st_mode) | stat.S_IWUSR)
 PY_SEED
 }
-seed_lake "$WT/.lake" "$SCRATCH/.lake"
-seed_lake "$WT/model/.lake" "$SCRATCH/model/.lake"
+# Doug D2588: seed from the shared integ checkout when it is clean and its HEAD is the candidate commit (or has
+# exactly the merged tree), so a candidate already built there is not built twice. Lake's traces still decide what
+# is up to date: anything that differs (e.g. a merge with newer main) is rebuilt.
+INTEG=/home/doug/fleet/rw/integ/IsaWitness
+SEED="$WT"
+IHEAD=$(git -C "$INTEG" rev-parse -q --verify HEAD 2>/dev/null)
+if [ -d "$INTEG/.lake" ] && [ -n "$IHEAD" ] && [ -z "$(git -C "$INTEG" status --porcelain --untracked-files=no 2>/dev/null)" ] \
+   && { [ "$IHEAD" = "$NEW" ] || [ "$(git -C "$INTEG" rev-parse "$IHEAD^{tree}")" = "$(git rev-parse 'HEAD^{tree}')" ]; }; then
+  SEED="$INTEG"
+fi
+seed_lake "$SEED/.lake" "$SCRATCH/.lake"
+seed_lake "$SEED/model/.lake" "$SCRATCH/model/.lake"
+PH="$PH seedfrom=$([ "$SEED" = "$INTEG" ] && echo integ || echo main)"
 ph seed
 
 CHK=$(mktemp -d)
@@ -194,6 +200,12 @@ python3 "$CHK/tools/checks/rwcheck.py" land "$REPO" "$SCRATCH" "$OLD" | tee /hom
 rc=${PIPESTATUS[0]}
 rm -rf "$CHK"
 CHECKED=1; ph check
+if [ -n "$DRY" ]; then                         # Doug D2588: stop before any ref update; same verdict
+  if [ "$rc" -eq 0 ]; then
+    verdict ADMITTED "$(tail -1 /home/doug/fleet/rw/land-store/last.txt) (dry run: main not moved)"; exit 0
+  fi
+  verdict REJECTED "$(grep -E '^REJECT' /home/doug/fleet/rw/land-store/last.txt | tr '\n' ';' | cut -c1-300) (dry run)"; exit 1
+fi
 if [ "$rc" -eq 0 ]; then
   if ! upd=$(git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" 2>&1); then
     # D2441 (7): say which: the hook refused (main still at OLD) or main really moved
