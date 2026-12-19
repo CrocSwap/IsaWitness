@@ -13,7 +13,7 @@ form, any instruction address) lifts to the cycle's decode step `__DecodeExecute
 "not halted" and is preserved by the decoder. Instances for ADD, ADDS, SUB and SUBS (immediate):
 from the ALU label `aluLab pub pubMem` to the same minus the written footprint. These are the
 `hdec` premises of `instructionExecute_spairAt` for a fetched word that is one of these forms (the
-error label is the input label). Not a CT0 claim.
+error label is the input label).
 -/
 
 public section

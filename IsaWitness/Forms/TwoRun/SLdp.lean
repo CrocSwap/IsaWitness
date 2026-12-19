@@ -7,14 +7,16 @@ public import IsaWitness.Forms.LoadStore.Table0
 # `Forms.TwoRun.SLdp`: state-invariant two-run rule for `LdpOffset` (D1712 WS7)
 
 State-invariant two-run rule for 32/64-bit signed-offset load-pair (`Forms.LoadStore.LdpOffset`),
-taking the `FEAT_LSE2 = true` `Mem.Call.readP` branch of `LdstKit.pairLoadProg`, dropping both
+taking the `FEAT_LSE2 = true` `Std.Mem.Call.readP` branch of `LdstKit.pairLoadProg`, dropping both
 `xFp x.Rt` and `xFp x.Rt2` from `pub`, with a call-scoped `SPairAtE` read premise discharged in
 `Release.TwoRun.MemReadPProof`.
 -/
 
 public section
 namespace IsaWitness.Forms.TwoRun
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.ModelIface.Model IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.Std (Prog Loc Call Agree FormData State UserReady
+  Exc btiFault featureAt Ctx Atom)
 open IsaWitness.ModelIface LdstKit Regime BtiStep Mem Forms.AddSubShift
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
@@ -131,8 +133,8 @@ theorem spairE_pairLoadProg_at_ns {S : SLab} {E : State → State → Prop}
       ∀ s s' : State, SLow S s s' →
         va = (if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs) + offset →
         SPairAtE er E S (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
     (hexc : SPairM er S S S Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
     (hundef : SUndefPair er S) :
@@ -154,7 +156,7 @@ theorem spairE_pairLoadProg_at_ns {S : SLab} {E : State → State → Prop}
   let body (base : BitVec 64) (acc : AccessDescriptor) : Prog :=
     Prog.test (fun s => featureAt s.regs .FEAT_LSE2 && !false)
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.readP (if (!false) = true then base + offset else base)
+          (Std.Mem.Call.readP (if (!false) = true then base + offset else base)
             (pbytes2 dsz) acc true))
         fun full => bigEndProg fun be =>
           setPair dsz false rtU Rt Rt2
@@ -162,10 +164,10 @@ theorem spairE_pairLoadProg_at_ns {S : SLab} {E : State → State → Prop}
             (halves dsz be (Model.BitVec.castWidth full)).snd
             (wbTail Rn false false (base + offset)))
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!false) = true then base + offset else base) 0) (pbytes dsz) acc))
         fun d1 => .call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!false) = true then base + offset else base) (↑(pbytes dsz) : Int))
             (pbytes dsz) acc))
           fun d2 => setPair dsz false rtU Rt Rt2
@@ -185,13 +187,13 @@ theorem spairE_pairLoadProg_at_ns {S : SLab} {E : State → State → Prop}
     rw [hlse s hs.2.1, hlse s' hs.2.2]
     simp only [Bool.not_false, Bool.and_true, ↓reduceIte]
     show SPairAtE er E ((S.drop (xFp Rt)).drop (xFp Rt2)) (fun _ _ => True)
-      (do let full ← (Std.Call.mem (Mem.Call.readP (base + offset) (pbytes2 dsz) acc true)).run
+      (do let full ← (Std.Call.mem (Std.Mem.Call.readP (base + offset) (pbytes2 dsz) acc true)).run
           (bigEndProg fun be =>
             setPair dsz false rtU Rt Rt2
               (halves dsz be (Model.BitVec.castWidth full)).fst
               (halves dsz be (Model.BitVec.castWidth full)).snd
               (wbTail Rn false false (base + offset))).run)
-      (do let full ← (Std.Call.mem (Mem.Call.readP (base + offset) (pbytes2 dsz) acc true)).run
+      (do let full ← (Std.Call.mem (Std.Mem.Call.readP (base + offset) (pbytes2 dsz) acc true)).run
           (bigEndProg fun be =>
             setPair dsz false rtU Rt Rt2
               (halves dsz be (Model.BitVec.castWidth full)).fst
@@ -254,8 +256,8 @@ theorem spairE_pairLoadProg_at {S : SLab} {E : State → State → Prop}
       ∀ s s' : State, SLow S s s' →
         va = (if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs) + offset →
         SPairAtE er E S (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
     (hexc : SPairM er S S S Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
     (hundef : SUndefPair er S) :
@@ -290,9 +292,9 @@ theorem sldpOffset_decode_pair_at_ns
           Forms.LoadStore.LdpOffset.offset x →
         SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
           (Std.Call.mem
-            (Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
+            (Std.Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
           (Std.Call.mem
-            (Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
+            (Std.Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
           s s')
     (hexc : SPairM er ⟨aluLab pub pubMem, sinv⟩ ⟨aluLab pub pubMem, sinv⟩
       ⟨aluLab pub pubMem, sinv⟩ Eq
@@ -418,9 +420,9 @@ theorem sldpOffset_decode_pair_at
           Forms.LoadStore.LdpOffset.offset x →
         SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
           (Std.Call.mem
-            (Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
+            (Std.Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
           (Std.Call.mem
-            (Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
+            (Std.Mem.Call.readP va (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
           s s')
     (hexc : SPairM er ⟨aluLab pub pubMem, sinv⟩ ⟨aluLab pub pubMem, sinv⟩
       ⟨aluLab pub pubMem, sinv⟩ Eq

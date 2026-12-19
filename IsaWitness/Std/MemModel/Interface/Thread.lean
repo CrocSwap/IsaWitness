@@ -77,14 +77,14 @@ namespace IsaWitness.Std.MemModel.Conformance
 set_option autoImplicit false
 @[expose] public section
 
-/-- Abstract hardware run record (chip-agnostic, aligned with OSWitness `RealRun`
+/-- Abstract hardware run record (chip-agnostic, aligned with the deployment
     at the event-trace boundary; refined by AX-bridge `O-B3a`). -/
 structure HwRun where
   /-- Event carrier of the run. -/
   carrier : Type
   /-- Candidate execution extracted by the architectural thread semantics. -/
   exec : CandidateExec carrier
-  /-- Single-threaded run predicate (aligned with `OSWitness.Deploy.SingleThread`). -/
+  /-- Single-threaded run predicate (supplied by the deployment). -/
   singleThreaded : Prop
 
 /-- Named L1 realization predicate (`O-B3a`; content refined by AX-bridge):
@@ -94,7 +94,7 @@ def Realizes (v : Variant) (x : HwRun) (ex : CandidateExec x.carrier) : Prop :=
 
 /-- **C2 Generic L1 Hardware Conformance Premise** (D1629/D1631, statement only,
     no axiom, chip-agnostic): for any admissible chip config `C` and deployment
-    execution predicate `Executes` (opaque parameter, G-exec-gated in OSWitness),
+    execution predicate `Executes` (opaque parameter),
     every executed run is realized by a `Cat.Consistent C.variant` execution. -/
 def Conforms (C : ChipMemConfig) (Executes : HwRun → Prop) : Prop :=
   ∀ x : HwRun, Executes x →
@@ -102,7 +102,7 @@ def Conforms (C : ChipMemConfig) (Executes : HwRun → Prop) : Prop :=
       Realizes C.variant x ex ∧ Cat.Consistent C.variant ex
 
 /-- **OPEN Obligation O-B3a (AX-bridge)**: the abstract `HwRun` / `Realizes`
-    interface faithfully refines `OSWitness.Deploy.RealRun` for every executed
+    interface faithfully refines the concrete execution relation for every executed
     run under `v`. -/
 def BridgeRealizesObligation (v : Variant) (Executes : HwRun → Prop) : Prop :=
   ∀ x : HwRun, Executes x → Realizes v x x.exec
@@ -117,7 +117,7 @@ def BridgeSinglePEObligation (v : Variant) (Executes : HwRun → Prop) : Prop :=
 def BridgeUserSCRunObligation (v : Variant) (UserCycleSCRun : HwRun → Prop) : Prop :=
   ∀ x : HwRun, SinglePE.Sequential v x.exec → UserCycleSCRun x
 
-/-- **OPEN Obligation O-Linux (OSWitness)**: Linux kernel/env atomicity
+/-- **OPEN Obligation O-Linux**: Linux kernel/env atomicity
     combines whole Sail user cycles with atomic kernel/env steps to discharge
     the target `SeqAArch64Memory` conclusion. -/
 def LinuxStepAtomicityObligation (Executes UserCycleSCRun SeqAArch64Memory : HwRun → Prop) : Prop :=

@@ -3,7 +3,7 @@ module
 public import IsaWitness.Release.Export.Observed.Exit
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Release
-open IsaWitness.Cycle.Proof.L6.L5A
+open IsaWitness.Cycle.Proof.User.Lanes
 namespace IsaWitness.Release.Observed
 set_option autoImplicit false
 @[expose] public noncomputable section

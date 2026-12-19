@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.CycleFrame.Defs
 public import IsaWitness.ModelIface.Arch.Interface.S3Fetch
 public import IsaWitness.Cycle.Interface.CycleStmt
 public import IsaWitness.ModelIface.Step.Shims
@@ -21,14 +22,6 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.ModelIface.Arch.S3Fetch
 namespace IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
-
-/-- The encoding and word `userPrefix` draws (fixed labels 7637 / 7638). -/
-@[expose] noncomputable def prefixDrawn (cs : oracleChoiceSource.α) : __InstrEnc × BitVec 32 :=
-  ([__InstrEnc.__A64, __InstrEnc.__A32, __InstrEnc.__T16, __InstrEnc.__T32].get
-      (oracleChoiceSource.chooseAt
-        (Primitive.fin [__InstrEnc.__A32, __InstrEnc.__T16, __InstrEnc.__T32].length)
-        ((ChoiceLabel.site 7637).child 0) cs),
-    oracleChoiceSource.chooseAt (Primitive.bitvector 32) (ChoiceLabel.site 7638) cs)
 
 /-- Single run: under `EdesrZero`, `userPrefix` returns `prefixDrawn` and sets `EDSCR.PipeAdv`. -/
 theorem userPrefix_run [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts] (s : State)
@@ -56,13 +49,6 @@ theorem pipe_frames : Footprint.Frames [.bBitVec_32 ._EDSCR] (pipeReg.set ()) :=
       ._EDSCR (r.bank_BitVec_32 ._EDSCR) = r.bank_BitVec_32 := by
     funext k; simp only [RegMap.set]; by_cases hk : k = ._EDSCR <;> simp [hk]
   rw [h]
-
-/-- The register update of `userFetchAddr`. -/
-@[expose] def fetchAddrSet (r : Regs) : Regs :=
-  { r with ShouldAdvanceIT := false, ShouldAdvanceSS := true }
-
-/-- The footprint of `fetchAddrSet`. -/
-@[expose] def fetchAddrFp : Footprint := [.field .ShouldAdvanceIT, .field .ShouldAdvanceSS]
 
 /-- Single run: in AArch64, `userFetchAddr` returns `_PC` and applies `fetchAddrSet`. -/
 theorem userFetchAddr_run' [hF : IsaWitness.ModelIface.Arch.S3Fetch.Facts] (s : State)

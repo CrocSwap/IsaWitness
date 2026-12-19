@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.BtiStep.Defs
 public import IsaWitness.Forms.TwoRun.Low
 public import IsaWitness.Forms.Common.Data2
 
@@ -18,9 +19,6 @@ namespace IsaWitness.Forms.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
-
-/-- No branch-target fault is pending on these registers. -/
-@[expose] def NoBti (r : Regs) : Prop := ∀ s : State, s.regs = r → btiFault s = false
 
 variable [A : Facts] {er : Event → Event}
 

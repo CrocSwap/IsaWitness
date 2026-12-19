@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CyclePubOKDefs
 public import IsaWitness.Release.TwoRun.CyclePubEnd
 
 /-!
-# `Release.TwoRun.CyclePubOK`: public sets for the label-changing instruction step (CT0 A5a)
+# `Release.TwoRun.CyclePubOK`: public sets for the label-changing instruction step
 
 `CyclePubOK pub`: every per-location premise of `instructionExecute_spair_step` on a label's
 public set `pub` (EDSCR, fetch address, ambient, condition flags, mid footprint, end footprint,
@@ -14,7 +15,7 @@ no SIMD low half; PC, the end and step reads and `ShouldAdvanceSS` public).
   keeps `CyclePubOK` (no register overlaps a location the step needs public).
 
 So every label of a straight-line run that starts at `cyclePubE` and drops each written register
-is `CyclePubOK`. Not a CT0 claim.
+is `CyclePubOK`.
 -/
 
 public section
@@ -22,20 +23,6 @@ namespace IsaWitness.Release.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Step.TwoRun (fetchAddrFp condFp midRestFp endFp endReads ssReads)
 set_option autoImplicit false
-
-/-- The per-location premises of the instruction step on a public set. -/
-structure CyclePubOK (pub : List Loc) : Prop where
-  no : ∀ l ∈ pub, (Loc.bBitVec_32 ._EDSCR).overlaps l = false
-  fpA : ∀ l ∈ pub, l ∈ fetchAddrFp ∨ ∀ w ∈ fetchAddrFp, w.overlaps l = false
-  amb : ∀ l ∈ pub, ∀ w ∈ CycleAmbient, w.overlaps l = false
-  cond : ∀ l ∈ pub, ∀ v ∈ condFp, v.overlaps l = false
-  rest : ∀ l ∈ pub, l ∈ midRestFp ∨ ∀ v ∈ midRestFp, v.overlaps l = false
-  vlow : ∀ l ∈ pub, Forms.TwoRun.isVlow l = false
-  fpE : ∀ l ∈ pub, l ∈ endFp ∨ ∀ w ∈ endFp, w.overlaps l = false
-  pc : Loc.field ._PC ∈ pub
-  reads : ∀ l ∈ endReads, l ∈ pub
-  en : ∀ l ∈ ssReads, l ∈ pub
-  ss : Loc.field .ShouldAdvanceSS ∈ pub
 
 /-- `cyclePubE` (every general-purpose register public) meets the premises. -/
 theorem cyclePubOK_cyclePubE : CyclePubOK cyclePubE := by

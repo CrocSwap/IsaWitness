@@ -1,11 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.Export.Observed.Roles
-public import IsaWitness.Cycle.Export.L6SimdStructL5A
-public import IsaWitness.Cycle.Interface.L6Entry
+public import IsaWitness.Cycle.Export.UserSimdStructL5A
+public import IsaWitness.Cycle.Interface.UserEntry
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Release
-open IsaWitness.Cycle.Proof.L6.L5A
+open IsaWitness.Cycle.Proof.User.Lanes
 namespace IsaWitness.Release.Observed
 set_option autoImplicit false
 @[expose] public noncomputable section

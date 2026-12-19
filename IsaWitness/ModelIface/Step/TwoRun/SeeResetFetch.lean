@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.SeeResetFetch.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair
 import IsaWitness.ModelIface.Step.Projection.Internal.ScopedCallGraph
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 
 /-!
-# `ModelIface.Step.TwoRun.SeeResetFetch`: `SEE`-independence of fetch-readiness queries (CT0 O3)
+# `ModelIface.Step.TwoRun.SeeResetFetch`: `SEE`-independence of fetch-readiness queries
 
 Proves that changing only `Register.SEE` (in particular `seeReset`, `Register.SEE.set (-1)`)
 leaves `cfgAt`, `ifetchAcc`, and `InScope` unchanged.
@@ -24,10 +25,6 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 16000
 set_option linter.unusedSectionVars false
 
-/-- Two states agree on everything except possibly `Register.SEE`. -/
-def SeeEq (s1 s2 : State) : Prop :=
-  s2 = { s1 with regs := Register.SEE.set (Register.SEE.get s2.regs) s1.regs }
-
 theorem seeEq_symm {s1 s2 : State} (h : SeeEq s1 s2) : SeeEq s2 s1 := by
   rw [h]
   cases s1 with | mk r1 cs oc m tg cc so ev =>
@@ -41,14 +38,6 @@ theorem seeEq_symm {s1 s2 : State} (h : SeeEq s1 s2) : SeeEq s2 s1 := by
 theorem seeEq_seeReset (s : State) : SeeEq s { s with regs := Register.SEE.set (-1) s.regs } := by
   unfold SeeEq
   simp [Register.SEE, Regs.ref_Int, RegMap.set]
-
-/-- `m` is invariant under arbitrary changes to `Register.SEE`. -/
-structure SeeIndep {α : Type} (m : SailM α) : Prop where
-  run : ∀ s1 s2 a t1, SeeEq s1 s2 → m s1 = .ok a t1 →
-    ∃ t2, m s2 = .ok a t2 ∧ SeeEq t1 t2
-
-def SeeIndepE {ε α : Type} (m : SailME ε α) : Prop :=
-  SeeIndep (ExceptT.run m)
 
 theorem siPure {α : Type} (a : α) : SeeIndep (pure a : SailM α) :=
   ⟨fun _ s2 _ _ hs hr => by cases hr; exact ⟨s2, rfl, hs⟩⟩

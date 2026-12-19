@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Memory
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
-public import IsaWitness.Cycle.Interface.L6Boundary
+public import IsaWitness.Cycle.Interface.Boundary
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

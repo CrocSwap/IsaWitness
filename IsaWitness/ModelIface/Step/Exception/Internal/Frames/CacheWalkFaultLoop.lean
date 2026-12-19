@@ -2,6 +2,9 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop.Snapshot
+public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop.Faults
+public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop.Controls
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultRead
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultWrite
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultAlign
@@ -145,11 +148,6 @@ local macro "frame_tac" : tactic => `(tactic| repeat (first
 set_option maxHeartbeats 200000
 set_option maxRecDepth 4000
 
-/-- Returned stage-one faults and the normal descriptor carry the result separately. -/
-def HostStageOnePost (acc : AccessDescriptor) (r : FaultRecord × AddressDescriptor) : Prop :=
-  (r.1.statuscode = .Fault_None → IsFault r.2 = false) ∧
-    (r.1.statuscode ≠ .Fault_None → TranslationFaultShape r.1 ∧ r.1.access = acc)
-
 private theorem OkE.iteWith {ε α : Type} {a b : SailME ε α} {s : State}
     {p : α → State → Prop} {e : ε → State → Prop} {cond : Prop} [Decidable cond]
     (yes : cond → OkE a s p e) (no : ¬cond → OkE b s p e) : OkE (if cond then a else b) s p e := by
@@ -211,13 +209,6 @@ private theorem memSwap_fault_frame (f : FaultRecord) (old new : BitVec 64) (ee 
   · exact OkE.pure ⟨rfl, g5⟩
 
 
-abbrev Snapshot (s t : State) : Prop := walkSnapshot t = walkSnapshot s
-
-/-- Verbatim from `Arch.Translate.Defs.L2.Loop` (not in the Arch interface). -/
-abbrev S1Tup := AccessDescriptor × AddressDescriptor × BitVec 128 × FaultRecord × BitVec 128 ×
-    BitVec 128 × Bool ×
-  Bool × TTWState
-
 private theorem frameLift {ε α : Type} {a : SailM α} {s : State}
     {q : α → Prop} {returned : ε → State → Prop}
     (frame : Preserves walkSnapshot a) (post : OkAt a s (fun v _ => q v)) :
@@ -275,10 +266,6 @@ private theorem WalkResult.permission {f actual : FaultRecord} {acc : AccessDesc
 private theorem WalkResult.loop {f : FaultRecord} {acc : AccessDescriptor} (h : WalkResult acc f) :
     LoopFault acc f :=
   ⟨h.1, h.2.2.elim Or.inl (fun code => .inr ⟨h.2.1, code⟩)⟩
-
-/-- TLB modelling and Realm Management Extension are disabled through the host walk. -/
-def WalkOff (s : State) : Prop :=
-  Register.__tlb_enabled.get s.regs = false ∧ featureAt s.regs .FEAT_RME = false
 
 theorem WalkOff.keep {s t : State} (off : WalkOff s) (frame : Snapshot s t) : WalkOff t :=
   ⟨(snapshotTlb frame).trans off.1, (snapshotRme frame).trans off.2⟩

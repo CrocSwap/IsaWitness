@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
-public import IsaWitness.Cycle.Interface.L6MemFetch
+public import IsaWitness.Cycle.Interface.UserMemFetch
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Cycle

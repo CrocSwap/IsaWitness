@@ -3,7 +3,7 @@ module
 public import IsaWitness.Cycle.Export.SveV1.C
 public import IsaWitness.Chip.Export.SveV1.V.Entry
 import IsaWitness.Release.Export.SveV1.Step
-import IsaWitness.Release.Export.L6SvePoll
+import IsaWitness.Release.Export.UserSvePoll
 import IsaWitness.ModelIface.Step.Export.SveV1.C
 import IsaWitness.ModelIface.Step.Export.S3Prefix
 import IsaWitness.ModelIface.Step.Export.S3SyncEnd

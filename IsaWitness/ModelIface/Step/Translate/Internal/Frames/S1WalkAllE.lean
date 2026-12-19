@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkStageOneFrame
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.LoopBodies
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.LoopBodies
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Step.Shims

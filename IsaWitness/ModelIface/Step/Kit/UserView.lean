@@ -15,7 +15,7 @@ noncomputable section
 /-!
 # `IsaWitness.Std.Kit.UserView` — The ONE EL0 User-View Projection (L1, v2.1 FROZEN)
 
-Shared by L4 (`CertiFFI.Contract.OS.*`), IM v5 (`FlatState`), and L6 (`simulate_visit_generic`).
+This projection gives the EL0 register and memory view of a model state.
 Imports ONLY L0 (`ArmFull` / `IsaWitness.Std.State`) + `IsaWitness.Std.Kit.Translate.Internal.View`
     (`wmm-1`).
 Zero OS, chip, TBI, IM-step, or recording imports.
@@ -37,7 +37,7 @@ open IsaWitness.Std.Translate (el0ReadByte?)
 
 set_option autoImplicit false
 
-/-! ## Basic projection lemmas (for L1/L6 consumers) -/
+/-! ## Basic projection lemmas -/
 
 theorem projRegs_congr {m1 m2 : State} (h : m1.regs = m2.regs) :
     projRegs m1 = projRegs m2 := by

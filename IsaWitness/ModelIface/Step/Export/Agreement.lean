@@ -95,4 +95,4 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.RowReplay
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemReadRows00Part00
 
 /-! [X] Umbrella export for Step Agreement, ConcreteMemory, ConcreteTranslation, and
-ConcreteSystem scope/agreement modules (l6-2/pr6, C14 reachability). -/
+ConcreteSystem scope/agreement modules. -/

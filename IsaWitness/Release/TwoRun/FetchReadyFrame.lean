@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.FetchReadyFrameDefs
 public import IsaWitness.Release.TwoRun.GprScope
 public import IsaWitness.Release.TwoRun.CycleFetchPair
 
@@ -11,7 +12,7 @@ public import IsaWitness.Release.TwoRun.CycleFetchPair
 * `debugOff_seeSet'` / `debugOff_writeX64'`: `Debug.Off` is kept by the same writes with no further
   premise (the debug and profiling queries read neither register: `SeeScope.off_See`,
   `GprScope.debugOff_gpr`), superseding `CoreFrameOff`'s versions.
-Not a CT0 claim.
+
 -/
 
 public section
@@ -22,10 +23,6 @@ open IsaWitness.Std.Kit.Closure.WKeep (W)
 open IsaWitness.ModelIface.Step.TwoRun (fetchInstrRegs)
 open IsaWitness.Release.TwoRun.GprScope (gprAll)
 set_option autoImplicit false
-
-/-- The general registers after `writeX64 d x` over `r`. -/
-def gprOf (d : BitVec 5) (x : BitVec 64) (r : Regs) : Vector (BitVec 64) 31 :=
-  if d.toNat = 31 then r.gpr else r.gpr.setIfInBounds d.toNat x
 
 theorem writeX64_gprOf (d : BitVec 5) (x : BitVec 64) (r : Regs) :
     Forms.Impl.Forms.AddSubShift.writeX64 d x r = { r with gpr := gprOf d x r } := by

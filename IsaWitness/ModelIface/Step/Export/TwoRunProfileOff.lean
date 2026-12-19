@@ -8,5 +8,5 @@ public import IsaWitness.ModelIface.Step.TwoRun.PmuRetired
 
 Re-exports `ModelIface.Step.TwoRun.ProfileOff` (register predicate `ProfOffR`, the `Quiet` and
 draw-state facts for `SPEBranch` and `BRBEBranch`) for `Release.TwoRun.RetOff`, and
-`ModelIface.Step.TwoRun.PmuRetired` (`pmuInstRetired_choice_agree`, CT0 O6).
+`ModelIface.Step.TwoRun.PmuRetired` (`pmuInstRetired_choice_agree`).
 -/

@@ -20,7 +20,9 @@ Writeback (`wbTail`) writes a public value (`base + offset`, or public `Undef.bi
 
 public section
 namespace IsaWitness.Forms.TwoRun
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.ModelIface.Model IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.Std (Prog Loc Call Agree Form FormData Undef
+  State UserReady Exc btiFault featureAt Ctx Atom)
 open IsaWitness.ModelIface LdstKit Regime BtiStep Mem Forms.AddSubShift
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
@@ -246,8 +248,8 @@ theorem spairE_loadProg_at_ns {S : SLab} {E : State → State → Prop}
         va = (let b := if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs
               if post then b else b + offset) →
         SPairAtE er E S (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.read va (dbytes dsz) acc)).run
-          (Std.Call.mem (Mem.Call.read va (dbytes dsz) acc)).run s s')
+          (Std.Call.mem (Std.Mem.Call.read va (dbytes dsz) acc)).run
+          (Std.Call.mem (Std.Mem.Call.read va (dbytes dsz) acc)).run s s')
     (hexc : SPairM er S S S Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
     (hundef : SUndefPair er S)
@@ -266,7 +268,7 @@ theorem spairE_loadProg_at_ns {S : SLab} {E : State → State → Prop}
     exact ⟨hsys l hl, xFp_misses (hnoGpr l hl)⟩
   let body (base : BitVec 64) (acc : AccessDescriptor) : Prog :=
     .call (fun _ => Std.Call.mem
-        (Mem.Call.read (if post then base else base + offset) (dbytes dsz) acc))
+        (Std.Mem.Call.read (if post then base else base + offset) (dbytes dsz) acc))
       fun d => setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d))
         (wbTail Rn wb wbU (base + offset))
   have hbody : ∀ (base : BitVec 64) (acc : AccessDescriptor),
@@ -277,11 +279,11 @@ theorem spairE_loadProg_at_ns {S : SLab} {E : State → State → Prop}
           (body base acc).run (body base acc).run s s' := by
     intro base acc hacc s s' hs hbase
     show SPairAtE er E (S.drop (xFp Rt)) (fun _ _ => True)
-      (do let d ← (Std.Call.mem (Mem.Call.read (if post then base else base + offset)
+      (do let d ← (Std.Call.mem (Std.Mem.Call.read (if post then base else base + offset)
             (dbytes dsz) acc)).run
           (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d))
             (wbTail Rn wb wbU (base + offset))).run)
-      (do let d ← (Std.Call.mem (Mem.Call.read (if post then base else base + offset)
+      (do let d ← (Std.Call.mem (Std.Mem.Call.read (if post then base else base + offset)
             (dbytes dsz) acc)).run
           (setX Rt (loadVal dsz regsize signed (Model.BitVec.castWidth d))
             (wbTail Rn wb wbU (base + offset))).run) s s'
@@ -356,8 +358,8 @@ theorem swbLoad_decode_pair_at_ns {f : Form} (d : FormData f) (hl : d.lawful = f
         va = (let b := if (Rn x).toNat = 31 then s.regs.SP_EL0 else rd64 (Rn x) s.regs
               if post then b else b + offset x) →
         SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.read va (dbytes (dsz x)) acc)).run
-          (Std.Call.mem (Mem.Call.read va (dbytes (dsz x)) acc)).run s s')
+          (Std.Call.mem (Std.Mem.Call.read va (dbytes (dsz x)) acc)).run
+          (Std.Call.mem (Std.Mem.Call.read va (dbytes (dsz x)) acc)).run s s')
     (hexc : SPairM er ⟨aluLab pub pubMem, sinv⟩ ⟨aluLab pub pubMem, sinv⟩
       ⟨aluLab pub pubMem, sinv⟩ Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
@@ -475,8 +477,8 @@ theorem spairE_pairLoadProg_wb_at_ns {S : SLab} {E : State → State → Prop}
         va = (let b := if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs
               if !post then b + offset else b) →
         SPairAtE er E S (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 dsz) acc true)).run s s')
     (hexc : SPairM er S S S Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
     (hundef : SUndefPair er S)
@@ -496,7 +498,7 @@ theorem spairE_pairLoadProg_wb_at_ns {S : SLab} {E : State → State → Prop}
   let body (base : BitVec 64) (acc : AccessDescriptor) : Prog :=
     Prog.test (fun s => featureAt s.regs .FEAT_LSE2 && !false)
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.readP (if (!post) = true then base + offset else base)
+          (Std.Mem.Call.readP (if (!post) = true then base + offset else base)
             (pbytes2 dsz) acc true))
         fun full => bigEndProg fun be =>
           setPair dsz false rtU Rt Rt2
@@ -504,10 +506,10 @@ theorem spairE_pairLoadProg_wb_at_ns {S : SLab} {E : State → State → Prop}
             (halves dsz be (Model.BitVec.castWidth full)).snd
             (wbTail Rn wb wbU (base + offset)))
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!post) = true then base + offset else base) 0) (pbytes dsz) acc))
         fun d1 => .call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!post) = true then base + offset else base) (↑(pbytes dsz) : Int))
             (pbytes dsz) acc))
           fun d2 => setPair dsz false rtU Rt Rt2
@@ -527,14 +529,14 @@ theorem spairE_pairLoadProg_wb_at_ns {S : SLab} {E : State → State → Prop}
     rw [hlse s hs.2.1, hlse s' hs.2.2]
     simp only [Bool.not_false, Bool.and_true, ↓reduceIte]
     show SPairAtE er E ((S.drop (xFp Rt)).drop (xFp Rt2)) (fun _ _ => True)
-      (do let full ← (Std.Call.mem (Mem.Call.readP
+      (do let full ← (Std.Call.mem (Std.Mem.Call.readP
             (if (!post) = true then base + offset else base) (pbytes2 dsz) acc true)).run
           (bigEndProg fun be =>
             setPair dsz false rtU Rt Rt2
               (halves dsz be (Model.BitVec.castWidth full)).fst
               (halves dsz be (Model.BitVec.castWidth full)).snd
               (wbTail Rn wb wbU (base + offset))).run)
-      (do let full ← (Std.Call.mem (Mem.Call.readP
+      (do let full ← (Std.Call.mem (Std.Mem.Call.readP
             (if (!post) = true then base + offset else base) (pbytes2 dsz) acc true)).run
           (bigEndProg fun be =>
             setPair dsz false rtU Rt Rt2
@@ -607,8 +609,8 @@ theorem spairLoad_decode_pair_at_ns {f : Form} (d : FormData f) (hl : d.lawful =
         va = (let b := if (Rn x).toNat = 31 then s.regs.SP_EL0 else rd64 (Rn x) s.regs
               if !post then b + offset x else b) →
         SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 (dsz x)) acc true)).run
-          (Std.Call.mem (Mem.Call.readP va (pbytes2 (dsz x)) acc true)).run s s')
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 (dsz x)) acc true)).run
+          (Std.Call.mem (Std.Mem.Call.readP va (pbytes2 (dsz x)) acc true)).run s s')
     (hexc : SPairM er ⟨aluLab pub pubMem, sinv⟩ ⟨aluLab pub pubMem, sinv⟩
       ⟨aluLab pub pubMem, sinv⟩ Eq
       (Std.Call.exc Exc.spAlignmentFault).run (Std.Call.exc Exc.spAlignmentFault).run)
@@ -732,14 +734,16 @@ theorem spairE_pairLoadProg_sw_at_ns {S : SLab} {E : State → State → Prop}
       ∀ s s' : State, SLow S s s' →
         va = (if Rn.toNat = 31 then s.regs.SP_EL0 else rd64 Rn s.regs) + offset →
         SPairAtE er E S (fun _ _ => True)
-          (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va 0)
+          (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt va 0)
                 (pbytes dsz) acc)).run
-              let d2 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va (↑(pbytes dsz) : Int))
+              let d2 ← (Std.Call.mem (
+                  Std.Mem.Call.read (Model.BitVec.addInt va (↑(pbytes dsz) : Int))
                 (pbytes dsz) acc)).run
               pure (d1, d2))
-          (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va 0)
+          (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt va 0)
                 (pbytes dsz) acc)).run
-              let d2 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va (↑(pbytes dsz) : Int))
+              let d2 ← (Std.Call.mem (
+                  Std.Mem.Call.read (Model.BitVec.addInt va (↑(pbytes dsz) : Int))
                 (pbytes dsz) acc)).run
               pure (d1, d2)) s s')
     (hexc : SPairM er S S S Eq
@@ -763,7 +767,7 @@ theorem spairE_pairLoadProg_sw_at_ns {S : SLab} {E : State → State → Prop}
   let body (base : BitVec 64) (acc : AccessDescriptor) : Prog :=
     Prog.test (fun s => featureAt s.regs .FEAT_LSE2 && !true)
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.readP (if (!false) = true then base + offset else base)
+          (Std.Mem.Call.readP (if (!false) = true then base + offset else base)
             (pbytes2 dsz) acc true))
         fun full => bigEndProg fun be =>
           setPair dsz true rtU Rt Rt2
@@ -771,10 +775,10 @@ theorem spairE_pairLoadProg_sw_at_ns {S : SLab} {E : State → State → Prop}
             (halves dsz be (Model.BitVec.castWidth full)).snd
             (wbTail Rn false false (base + offset)))
       (.call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!false) = true then base + offset else base) 0) (pbytes dsz) acc))
         fun d1 => .call (fun _ => Std.Call.mem
-          (Mem.Call.read (Model.BitVec.addInt
+          (Std.Mem.Call.read (Model.BitVec.addInt
             (if (!false) = true then base + offset else base) (↑(pbytes dsz) : Int))
             (pbytes dsz) acc))
           fun d2 => setPair dsz true rtU Rt Rt2
@@ -802,17 +806,17 @@ theorem spairE_pairLoadProg_sw_at_ns {S : SLab} {E : State → State → Prop}
       | ok a u1 => dsimp only; cases c2 u1 <;> rfl
       | error e u1 => rfl
     show SPairAtE er E ((S.drop (xFp Rt)).drop (xFp Rt2)) (fun _ _ => True)
-      (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt (base + offset) 0)
+      (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt (base + offset) 0)
             (pbytes dsz) acc)).run
-          let d2 ← (Std.Call.mem (Mem.Call.read
+          let d2 ← (Std.Call.mem (Std.Mem.Call.read
             (Model.BitVec.addInt (base + offset) (↑(pbytes dsz) : Int)) (pbytes dsz) acc)).run
           (setPair dsz true rtU Rt Rt2
             (Model.BitVec.castWidth (n := dsz / 8 * 8) (Model.BitVec.castWidth d1))
             (Model.BitVec.castWidth (n := dsz / 8 * 8) (Model.BitVec.castWidth d2))
             (wbTail Rn false false (base + offset))).run)
-      (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt (base + offset) 0)
+      (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt (base + offset) 0)
             (pbytes dsz) acc)).run
-          let d2 ← (Std.Call.mem (Mem.Call.read
+          let d2 ← (Std.Call.mem (Std.Mem.Call.read
             (Model.BitVec.addInt (base + offset) (↑(pbytes dsz) : Int)) (pbytes dsz) acc)).run
           (setPair dsz true rtU Rt Rt2
             (Model.BitVec.castWidth (n := dsz / 8 * 8) (Model.BitVec.castWidth d1))
@@ -876,15 +880,15 @@ theorem sldpswOffset_decode_pair_at_ns
         va = (if x.Rn.toNat = 31 then s.regs.SP_EL0 else rd64 x.Rn s.regs) +
           Forms.LoadStore.LdpswOffset.offset x →
         SPairAtE er Err ⟨aluLab pub pubMem, sinv⟩ (fun _ _ => True)
-          (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va 0)
+          (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt va 0)
                 (pbytes (Forms.LoadStore.LdpswOffset.dsz x)) acc)).run
-              let d2 ← (Std.Call.mem (Mem.Call.read
+              let d2 ← (Std.Call.mem (Std.Mem.Call.read
                 (Model.BitVec.addInt va (↑(pbytes (Forms.LoadStore.LdpswOffset.dsz x)) : Int))
                 (pbytes (Forms.LoadStore.LdpswOffset.dsz x)) acc)).run
               pure (d1, d2))
-          (do let d1 ← (Std.Call.mem (Mem.Call.read (Model.BitVec.addInt va 0)
+          (do let d1 ← (Std.Call.mem (Std.Mem.Call.read (Model.BitVec.addInt va 0)
                 (pbytes (Forms.LoadStore.LdpswOffset.dsz x)) acc)).run
-              let d2 ← (Std.Call.mem (Mem.Call.read
+              let d2 ← (Std.Call.mem (Std.Mem.Call.read
                 (Model.BitVec.addInt va (↑(pbytes (Forms.LoadStore.LdpswOffset.dsz x)) : Int))
                 (pbytes (Forms.LoadStore.LdpswOffset.dsz x)) acc)).run
               pure (d1, d2)) s s')

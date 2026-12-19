@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.LdpScopeDefs
 public import IsaWitness.Release.TwoRun.PairReadScopeAF
 public import IsaWitness.Release.TwoRun.MemReadPProofW
 public import IsaWitness.ModelIface.Step.Export.GprsScope
@@ -20,7 +21,6 @@ It survives every state change inside the LDP step:
   access-flag write; `pairReadScope_applyUpdate`, `tablesPublic_applyUpdate`, with the walk
   endianness shared by all configurations, `cfgAtSharedWalkControls`).
 The EL2&0 regime moves with the configuration (`GprsScope.regime_of_cfgAt`, `el20_of_cfgAt`).
-This is the `I`-part conjunct CT0 adds at the LDP words' step start (`ltbS k`, words 0, 1, 12, 15).
 -/
 
 public section
@@ -29,10 +29,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness
 open IsaWitness.Release.TwoRun IsaWitness.Std.Mem.Store IsaWitness.ModelIface.Step.TwoRun
 open IsaWitness.ModelIface.Step.Export.GprsScope
 set_option autoImplicit false
-
-/-- The LDP read scope of `va` at `s`. -/
-@[expose] def LdpScope (pubMem : Nat → Prop) (va : BitVec 64) (s : State) : Prop :=
-  LoadReady pubMem s ∧ AccRegsOk s.regs ∧ PairAlignedInScopeAtP va 16 true s
 
 /-- A configuration of the LDP's `va`. -/
 theorem cfg_of_ldpScope {pubMem : Nat → Prop} {va : BitVec 64} {s : State}

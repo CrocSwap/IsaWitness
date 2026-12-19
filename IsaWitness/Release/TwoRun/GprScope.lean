@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.L6ZScope
-public import IsaWitness.ModelIface.Step.Export.L6ResetFetch
+public import IsaWitness.Release.TwoRun.GprScopeDefs
+public import IsaWitness.ModelIface.Step.Export.UserZScope
+public import IsaWitness.ModelIface.Step.Export.UserResetFetch
 public import IsaWitness.Release.TwoRun.CoreFrame
 
 /-!
@@ -10,8 +11,8 @@ public import IsaWitness.Release.TwoRun.CoreFrame
 `gprAll` is the register file's general-register vector as one register. `write_keep` /
 `#prop_gen` show that the debug, profiling, security, stage-1 and instruction-fetch queries never
 read it, so a write to it keeps `ifetchAcc` (`ifetchAcc_gpr`), `InScope` (`inScope_gpr`, with
-`cfgAt` kept) and `Debug.Off` (`debugOff_gpr`). As `ModelIface.Step.Export.L6ZScope` for `_Z`.
-Not a CT0 claim.
+`cfgAt` kept) and `Debug.Off` (`debugOff_gpr`).
+
 -/
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -28,11 +29,6 @@ set_option maxHeartbeats 4000000
 set_option maxRecDepth 20000
 
 namespace IsaWitness.Release.TwoRun.GprScope
-
-/-- The general-register vector `X0 … X30` as one register. -/
-def gprAll : RegisterRef Regs (Vector (BitVec 64) 31) where
-  get r := r.gpr
-  set v r := { r with gpr := v }
 
 write_keep GprKeep : gprAll
 

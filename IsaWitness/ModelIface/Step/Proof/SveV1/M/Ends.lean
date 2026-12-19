@@ -1,10 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.OrderedCutV3Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.OrderedCutV3Defs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L4.IrqNoDataV3
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.SyncEndNoDataV3
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.EventsPrefix
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.CycleExplicitV3Compat
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.EventsPrefix
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
 public import IsaWitness.Cycle.Interface.SveV1.MExit
 
 public section
@@ -53,7 +53,7 @@ theorem retireEvents (pre : Quiet dataVATraceV3 s x) (body : EventsPrefix x z)
   exact pre.around body ⟨δ, eq, by rw [← eventDelta_of_append eq]; exact empty⟩
 
 open IsaWitness.Chip IsaWitness.Chip.GB10 Cycle Exception.SvcDecode
-variable [IsaWitness.ModelIface.Arch.L6IrqEvents.Facts]
+variable [IsaWitness.ModelIface.Arch.UserIrqEvents.Facts]
 
 theorem pollEvents {c : Translate.Cfg} {acc : AccessDescriptor} {req : InterruptReq}
     (H : FetchHyp s c acc) (matched : MatchesChipFull gb10 s.regs)

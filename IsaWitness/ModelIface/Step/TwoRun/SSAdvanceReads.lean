@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.SSAdvanceReads.Defs
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAdapterAgreement
 
 /-!
@@ -26,11 +27,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 variable [IsaWitness.ModelIface.Step.StepFacts]
-
-/-- The registers `SSAdvance` reads (no `NZCV`; of PSTATE only `EL`, `nRW`, `SS`). -/
-@[expose] def ssReads : List Loc :=
-  regimeReads ++ [.pstate .SS, .bBitVec_64 .MDCR_EL2, .bBitVec_64 .MDSCR_EL1,
-    .bBitVec_32 ._HDCR, .bBitVec_32 ._HCR]
 
 theorem ssClosed : ClosedRL (Agree ssReads)
     (fun {α : Type} (p : SailM α) => ActionRequires ssReads p) :=

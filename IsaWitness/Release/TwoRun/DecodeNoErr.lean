@@ -1,19 +1,21 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.DecodeNoErrDefs
 public import IsaWitness.Base.Interface.FormValid
-public import IsaWitness.Release.TwoRun.RetOffR
+public import IsaWitness.Release.TwoRun.BranchFrame
+public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 
 /-!
-# `Release.TwoRun.DecodeNoErr`: a decode that cannot fail (the `hnoerr` premises, CT0)
+# `Release.TwoRun.DecodeNoErr`: a decode that cannot fail (the `hnoerr` premises)
 
-The cycle decode rules (`decodeExecute_spair_of_srule_R`, `ret_decodeExecute_spair_offR`,
+The cycle decode rules (`decodeExecute_spair_of_srule_R`, `the register return rule`,
 `ldp_decodeExecute_spair`) take `hnoerr`: the word's decode does not fail from a start state.
 * `NoFailProg p`: an effect program with no `raise`, every draw pure (`Undef.Pure`) and every
   call succeeding; `NoFailProg.run_ok`: such a program returns normally from every state.
 * `decode_ok_of_step` / `decode_noerr_of_step`: by a form's step theorem (`FormData.Step`), at
   a `UserReady` state where a case's context holds and that case's program cannot fail, the
   word's decode returns normally (so it does not fail).
-Not a CT0 claim.
+
 -/
 
 public section
@@ -21,19 +23,6 @@ namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.ModelIface.Model IsaWitness.Std
 set_option autoImplicit false
-
-/-- An effect program that cannot fail: no `raise`, pure draws, calls that succeed. -/
-inductive NoFailProg : Prog → Prop where
-  | done : NoFailProg .done
-  | setRegs {g fp k} : NoFailProg k → NoFailProg (.setRegs g fp k)
-  | bump {site k} : NoFailProg k → NoFailProg (.bump site k)
-  | skip {ks k} : NoFailProg k → NoFailProg (.skip ks k)
-  | peek {α} {f : Regs → α} {k} : (∀ v, NoFailProg (k v)) → NoFailProg (.peek f k)
-  | choose {α site} {u : Undef α} {k} : u.Pure → (∀ v, NoFailProg (k v)) →
-      NoFailProg (.choose site u k)
-  | test {c t e} : NoFailProg t → NoFailProg e → NoFailProg (.test c t e)
-  | call {α} {c : State → Call α} {k} : (∀ s, ∃ v t, (c s).run s = .ok v t) →
-      (∀ v, NoFailProg (k v)) → NoFailProg (.call c k)
 
 theorem occLabel_ok (n : Nat) (s : State) :
     ∃ l t, (PreSail.occLabel n : SailM ChoiceLabel) s = .ok l t := ⟨_, _, rfl⟩

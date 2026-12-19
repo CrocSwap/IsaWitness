@@ -164,7 +164,7 @@ def GuardedRequires (G : State → Prop) (reads : List Loc) {α : Type} (p : Sai
 
 /-- **D2278(3)**: `__CycleEnd ()` under `PmeOff` is a function of `cycReads`.
 
-This is a per-cycle-end lemma. Using it across two CT0 runs needs the runs to agree on its inputs:
+This is a per-cycle-end lemma. Using it across two runs needs the runs to agree on its inputs:
 the trace-determined PMU, SPE and BRBE state (`traceReads`) and the observables are ambient
 (`CycleAmbient`, not in `cyclePubP`), so that use needs a two-run invariant that this state agrees,
 kept by every step and every cycle end (pending Doug, reviewer-2 C1/C2 2026-12-17). -/

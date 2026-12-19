@@ -2,12 +2,12 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.L6ReadCallPlan
+public import IsaWitness.ModelIface.Arch.Memory.Internal.UserReadCallPlan
 
 /-!
 # `ModelIface.Arch.Export.SvebReadPlan`: the planned read contract, exported (D1746 M1b B1b)
 
-`ReadCallPlan` (Memory/Defs/L6ReadPlan) is proved internally by `readCallPlan_holds`; this module
+`ReadCallPlan` (Memory/Defs/UserReadPlan) is proved internally by `readCallPlan_holds`; this module
 re-exports it unchanged, so a Release module can obtain the successful read run (existence) that
 `readFrameOfPlan` and `readCallPlan_regs` take as a hypothesis.
 -/

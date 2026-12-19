@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Cycle.Interface.ProgramRun
+public import IsaWitness.Cycle.Interface.InstrCycle
 public import IsaWitness.Cycle.Interface.S3.Hyp
 /-!
 # `FormAvoids` from per-form facts (M1a P5-3, Doug D1746)

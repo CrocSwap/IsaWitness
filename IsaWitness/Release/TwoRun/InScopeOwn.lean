@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Export.HalfA2
-public import IsaWitness.ModelIface.Step.Export.L6FetchPayload
+public import IsaWitness.ModelIface.Step.Export.UserFetchPayload
 
 /-!
 # `Release.TwoRun.InScopeOwn`: an EL2&0 translation's `InScope` at a new state

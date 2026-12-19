@@ -8,7 +8,7 @@ public import IsaWitness.Release.TwoRun.CycleMid
 `retired_spair`: `PMUEvent PMU_EVENT_INST_RETIRED` (after the form, in `userBody`) pairs with
 itself, like `userMid`'s `PMU_EVENT_INST_SPEC` step: it is `Debug.Quiet` with debug off at EL0
 (`pmu_quiet`), nothing public overlaps `CycleAmbient`, and the OPEN premise `QuietChoicePair`
-covers its draws. Not a CT0 claim.
+covers its draws.
 -/
 
 public section

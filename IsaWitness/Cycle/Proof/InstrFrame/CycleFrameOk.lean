@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Proof.InstrFrame.CycleFrame
-public import IsaWitness.Cycle.Interface.ProgramRunUserOk
+public import IsaWitness.Cycle.Interface.UserCycleOk
 /-!
 # The cycle frame along the cycle's own results (M1a P5-4, Doug D1746; option 1 + 2b)
 

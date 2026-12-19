@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CycleFetchAtDefs
 public import IsaWitness.Release.TwoRun.CycleInstr
 
 /-!
@@ -13,7 +14,7 @@ public import IsaWitness.Release.TwoRun.CycleInstr
   and `SFetchPairAt` with `P := True`, with the results' property `P` from a single-run fact
   `hP`.
 * `instructionExecute_spair_fetchAt`: `instructionExecute_spair_pubE` with `SFetchPairAt`.
-Not a CT0 claim.
+
 -/
 
 public section
@@ -23,12 +24,6 @@ open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Step.TwoRun
 open IsaWitness.ModelIface.Arch.S3Fetch (pipeReg setReg)
 set_option autoImplicit false
-
-/-- OPEN (named, D1678 b1, narrowed): the fetch at each state's own `_PC` pairs. -/
-@[expose] def SFetchPairAt (er : Event → Event) (S Se S' : SLab)
-    (P : __InstrEnc × BitVec 32 → Prop) : Prop :=
-  ∀ s s', SLow S s s' → SPairAt er Se S' (fun a b => a = b ∧ P a)
-    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) (__FetchInstr s'.regs._PC) s s'
 
 variable {er : Event → Event}
 

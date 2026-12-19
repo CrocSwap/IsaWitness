@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Interface.L6WaitEntry
+public import IsaWitness.ModelIface.Step.Interface.UserWaitEntry
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.Base
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Receipts
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CyclePubEndDefs
 public import IsaWitness.Release.TwoRun.CyclePub
 public import IsaWitness.Release.TwoRun.CycleEndOcc
 
@@ -20,11 +21,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness
 open IsaWitness.ModelIface.Step.TwoRun (fetchAddrFp condFp midRestFp endFp endReads ssReads)
 set_option autoImplicit false
 set_option maxRecDepth 100000
-
-/-- `cyclePub` plus the cycle end's reads. -/
-@[expose] noncomputable def cyclePubE : List Loc :=
-  cyclePub ++ endReads ++
-    [.pstate .SS, .bBitVec_64 .MDCR_EL2, .bBitVec_32 ._HDCR, .field .ShouldAdvanceSS]
 
 theorem cyclePub_sub_E : ∀ l ∈ cyclePub, l ∈ cyclePubE := fun l hl => by
   simp only [cyclePubE, List.mem_append]; exact Or.inl (Or.inl hl)

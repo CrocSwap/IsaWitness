@@ -1,24 +1,17 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.TwoRun.CycleDecLdpW
+public import IsaWitness.Release.TwoRun.CycleDecLdpR
+public import IsaWitness.Release.TwoRun.MemReadPProofW
 public import IsaWitness.Release.TwoRun.MemReadDecodePX
 
-/-!
-# `Release.TwoRun.CycleDecLdpX`: the LDP cycle decode rules for a non-SP base, no `hexc` / `hundef`
-
-`ldp_decodeExecute_spairRX` / `ldp_decodeExecute_spairWX`: `ldp_decodeExecute_spairR` /
-`ldp_decodeExecute_spairW` with `hRn31 : x.Rn.toNat ≠ 31` in place of `hexc` and `hundef`, through
-`DecodePX.sldpOffset_decode_pair_at_ns_PX`. `hexc` (the SP-alignment fault pairing) is
-unsatisfiable at labels whose invariant pins EL0, since the fault's exception entry leaves EL0
-before it throws: the R/W rules are vacuous there (D2049, reviewer-2 HIGH). These are the rules for
-the CT0 LDP words (`Rn ∈ {0, 1}`). Not a CT0 claim.
--/
+/-! Paired load from a non-SP base. Excluding SP avoids the alignment exception
+whose entry can change EL before reporting the fault. -/
 
 public section
 namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.TwoRun
-open IsaWitness.ModelIface.Step.TwoRun IsaWitness.Std.Grades
+open IsaWitness.ModelIface.Step.TwoRun IsaWitness.Std.Leak
 open IsaWitness.Forms IsaWitness.Forms.TwoRun IsaWitness.Forms.Impl
 open IsaWitness.Release.FormsStep.LoadStorePair
 open IsaWitness.ModelIface.Step.TwoRun.WalkCongr
@@ -46,7 +39,7 @@ theorem ldp_decodeExecute_spairRX
       ∀ s s' : State, SLow ⟨aluLab pub pubMem, I⟩ s s' →
         va = (if x.Rn.toNat = 31 then s.regs.SP_EL0 else Impl.Forms.AddSubShift.rd64 x.Rn s.regs) +
           Impl.Forms.LoadStore.LdpOffset.offset x →
-        SPairAtE gradeEraseValue (FaultPostRel pubMem) ⟨aluLab pub pubMem, I⟩ (fun _ _ => True)
+        SPairAtE eraseValue (FaultPostRel pubMem) ⟨aluLab pub pubMem, I⟩ (fun _ _ => True)
           (Std.Call.mem (Mem.Call.readP va
             (Impl.LdstKit.pbytes2 (Impl.Forms.LoadStore.LdpOffset.dsz x)) acc true)).run
           (Std.Call.mem (Mem.Call.readP va
@@ -61,7 +54,7 @@ theorem ldp_decodeExecute_spairRX
     (hnoerr : ∀ (pc : Int) s e t, I s → R s →
       (__DecodeA64 (real := real) pc (Impl.Forms.LoadStore.LdpOffset.data.encode x) :
         SailM Unit) s = .error e t → False) :
-    SPairM gradeEraseValue
+    SPairM eraseValue
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩ ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       (((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rt)).drop
         (Impl.LdstKit.xFp x.Rt2)) Eq
@@ -76,7 +69,7 @@ theorem ldp_decodeExecute_spairRX
         (IsaWitness.Forms.TwoRun.SpeIdle.of_pub (hsys _ IsaWitness.Forms.TwoRun.subclass_mem))
         hlse P hP hocc hsinvSee hsinvS real x hreadP hRn31 hRn hsinv1 hsinv2 pc hu hu' hs
 
-/-- `ldp_decodeExecute_spairW` for a non-SP base, with neither `hexc` nor `hundef`. -/
+/-- Paired read for a non-SP base with per-state load readiness. -/
 theorem ldp_decodeExecute_spairWX
     {pub : List Loc} {pubMem : Nat → Prop} {I R : State → Prop}
     (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
@@ -110,7 +103,7 @@ theorem ldp_decodeExecute_spairWX
     (hnoerr : ∀ (pc : Int) s e t, I s → R s →
       (__DecodeA64 (real := real) pc (Impl.Forms.LoadStore.LdpOffset.data.encode x) :
         SailM Unit) s = .error e t → False) :
-    SPairM gradeEraseValue
+    SPairM eraseValue
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩ ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       (((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rt)).drop
         (Impl.LdstKit.xFp x.Rt2)) Eq

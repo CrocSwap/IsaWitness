@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.MemReadProof
-public import IsaWitness.Release.Export.ReadReadyView
-public import IsaWitness.Release.Export.CodeFetchView
+public import IsaWitness.Release.Interface.NormalLeaf
+public import IsaWitness.Release.Interface.InstructionBytes
 public import IsaWitness.ModelIface.Arch.Export.QuietPoll
 public import IsaWitness.Forms.Export.TwoRun
 
@@ -18,7 +18,6 @@ shifted-register ALU or `UBFM` word makes besides its result are a `SEE` write (
   `cfgAt_eq_of_regs_eq`), so the views are (`*_seeSet`, `*_writeX64`, `*_sameRegs`).
 * Register-field facts (`BttNotReset`, `EdesrZero`, `QuietPend`, `ProfInv`, `featureAt`,
   `Debug.UserCtx`) are kept by the `SEE` write and the `X[d]` write.
-Not a CT0 claim.
 -/
 
 public section

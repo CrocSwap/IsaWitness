@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
+public import IsaWitness.ModelIface.Step.TwoRun.OccPair.Defs
 
 /-!
 # `ModelIface.Step.TwoRun.OccPair`: two-run choice agreement with unrelated data values (G4 TPI)
@@ -29,14 +30,6 @@ set_option linter.unusedSimpArgs false
 namespace IsaWitness.ModelIface.Step.TwoRun
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-
-/-- Two successful runs from `V`-agreeing states with equal choice inputs end `V`-agreeing, with
-equal choice inputs and `Rv`-related values. -/
-def CPair {α β : Type} (V : List Loc) (Rv : α → β → Prop) (p : SailM α) (q : SailM β) : Prop :=
-  ∀ s₁ s₂, Agree V s₁.regs s₂.regs → s₁.choiceState = s₂.choiceState →
-    s₁.choiceOcc = s₂.choiceOcc → ∀ v₁ t₁ v₂ t₂, p s₁ = .ok v₁ t₁ → q s₂ = .ok v₂ t₂ →
-    Rv v₁ v₂ ∧ Agree V t₁.regs t₂.regs ∧ t₁.choiceState = t₂.choiceState ∧
-      t₁.choiceOcc = t₂.choiceOcc
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem cpair_mono {α β : Type} {V : List Loc} {R R' : α → β → Prop} {p : SailM α} {q : SailM β}
@@ -130,9 +123,6 @@ theorem cpair_readReg {α : Type} {V : List Loc} {R : α → α → Prop} (r : R
   obtain ⟨rfl, rfl⟩ := h₂
   exact ⟨hR _ _ ha, ha, hc, ho⟩
 
-/-- `PSTATE` values agreeing on `EL` and `nRW` (the only `PSTATE` fields a draw may depend on). -/
-def PsEq (a b : ProcState) : Prop := a.EL = b.EL ∧ a.nRW = b.nRW
-
 theorem cpair_readPstate {V : List Loc} (hel : Loc.pstate .EL ∈ V) (hnrw : Loc.pstate .nRW ∈ V) :
     CPair V PsEq (readReg Register.PSTATE : SailM ProcState) (readReg Register.PSTATE) :=
   cpair_readReg _ fun _ _ ha =>
@@ -150,12 +140,7 @@ theorem cpair_bind_chooseAt {V : List Loc} {γ δ : Type} {R : γ → δ → Pro
     (l : ChoiceLabel)
     {f : q.reflect → SailM γ} {g : q.reflect → SailM δ} (hk : ∀ a, CPair V R (f a) (g a)) :
     CPair V R (PreSail.chooseAt q l >>= f) (PreSail.chooseAt q l >>= g) :=
-  cpair_bind (cpair_chooseAt q l) (fun a b h => h ▸ hk a)
-
-/-- A per-run keep: every successful run leaves registers, `choiceState` and `choiceOcc` as they
-were. -/
-def Keep {α : Type} (p : SailM α) : Prop :=
-  ∀ s v t, p s = .ok v t → queryInputs t = queryInputs s
+  cpair_bind (cpair_chooseAt q l) (fun a _ h => h ▸ hk a)
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem keep_pure {α : Type} (a : α) : Keep (pure a : SailM α) := by

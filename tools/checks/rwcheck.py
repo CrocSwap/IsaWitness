@@ -637,6 +637,7 @@ def static_checks(repo, ref, base, ns_text=None):
     banned_tactics(tree, code, v, facts)
     vacuity_lint(tree, code, v, facts)
     retired_names_check(tree, code, v, facts)
+    boundary_check(tree, locals().get("old"), v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -1095,6 +1096,47 @@ def _c16_p_to_p(ty):
         if hb and hb == concl:
             return True
     return False
+
+
+def boundary_check(tree, old, v, facts):
+    """C19 (Doug D2533/D2543/D2544/D2546): IsaWitness layering boundary check.
+    Mandatory fail-closed check: compares true (mode, oid) pairs from git ls-tree -rz
+    and passes exact exceptions + validated external word pins to iw_boundary.scan_entry."""
+    t0 = time.monotonic()
+    import importlib.util
+    mod_path = Path(__file__).resolve().parent / "iw_boundary.py"
+    if not mod_path.is_file():
+        v["C19 boundary"].append("tools/checks/iw_boundary.py missing (fail-closed)")
+        facts["layering boundary (C19)"] = f"MISSING CHECKER; {time.monotonic() - t0:.2f} s"
+        return
+    try:
+        spec = importlib.util.spec_from_file_location("iw_boundary", mod_path)
+        iw_b = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(iw_b)
+        word_pins = iw_b.load_word_pins()
+        exceptions = iw_b.load_exceptions()
+    except Exception as exc:
+        v["C19 boundary"].append(f"tools/checks/iw_boundary.py failed to load (fail-closed): {exc}")
+        facts["layering boundary (C19)"] = f"LOAD ERROR; {time.monotonic() - t0:.2f} s"
+        return
+
+    cur_entries = iw_b.ls_tree_entries(tree.repo, tree.ref)
+    if old is not None:
+        old_entries = iw_b.ls_tree_entries(old.repo, old.ref)
+        targets = [(p, m, o) for p, (m, o) in sorted(cur_entries.items()) if old_entries.get(p) != (m, o)]
+    else:
+        targets = [(p, m, o) for p, (m, o) in sorted(cur_entries.items())]
+
+    oids = [o for _, _, o in targets]
+    blobs = tree.blobs(oids) if oids else {}
+    hits = 0
+    for p, mode, oid in targets:
+        data = blobs.get(oid, b"")
+        issues = iw_b.scan_entry(p, data, mode, word_pins=word_pins, exceptions=exceptions)
+        if issues:
+            hits += 1
+            v["C19 boundary"].append(f"{p}: {', '.join(issues)}")
+    facts["layering boundary (C19)"] = f"{len(targets)} file(s) scanned, {hits} violation(s); {time.monotonic() - t0:.2f} s"
 
 
 def retired_names_check(tree, code, v, facts, retired_text=None):

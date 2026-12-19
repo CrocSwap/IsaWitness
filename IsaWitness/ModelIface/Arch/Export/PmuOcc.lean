@@ -5,7 +5,7 @@ public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.PmuOcc
 /-!
 # IsaWitness.ModelIface.Arch.Export.PmuOcc
 
-[X] (CT0 T6(3) G4): under `Debug.Off`, `Debug.UserCtx` and no `FEAT_PMUv3_ICNTR`, `PMUEvent ev`
+[X]: under `Debug.Off`, `Debug.UserCtx` and no `FEAT_PMUv3_ICNTR`, `PMUEvent ev`
 succeeds and keeps `choiceState` and `choiceOcc` (`pmuEvent_keeps_choice`), so two runs agree
 on them with no register agreement (`pmuEvent_choice_agreeOff`). The proof is
 `Arch.Debug.Internal.Off.PmuOcc.pmu_quietOcc`.

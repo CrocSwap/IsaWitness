@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CycleFetchPairDefs
 public import IsaWitness.Release.TwoRun.CycleFetchAt
 public import IsaWitness.Release.TwoRun.MemReadProof
 public import IsaWitness.ModelIface.Step.Export.TwoRunFetch
@@ -9,7 +10,7 @@ public import IsaWitness.Release.Export.SveV1.Step
 # `Release.TwoRun.CycleFetchPair`: discharge of `SFetchPairAt` (D1678 b1)
 
 Discharges `tworun`'s narrowed cycle fetch premise `SFetchPairAt eraseValue S S S (fun _ => True)`
-(and its `gradeEraseValue` twin) for AArch64 EL0 normal-return instruction fetch on backed public
+for AArch64 EL0 normal-return instruction fetch on backed public
 code memory under `TablesPublic S.lab.pubMem`, `UserContentRegsEq`, and software step off.
 
 ## Honest Claim Scope
@@ -31,7 +32,7 @@ code memory under `TablesPublic S.lab.pubMem`, `UserContentRegsEq`, and software
 public section
 namespace IsaWitness.Release.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Translate
-open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Leak IsaWitness.Std.Grades
+open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Leak
 open IsaWitness.Std.Regime IsaWitness.Std.UserView IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -224,32 +225,6 @@ private theorem cfgAt_eq_of_userContentRegsEq {s₁ s₂ : State}
 
 /-! ## Single-state fetch preconditions & `SFetchPairAt` discharge -/
 
-/-- Single-state preconditions for AArch64 EL0 normal-return instruction fetch on backed public
-code memory. -/
-structure FetchReady (pubMem : Nat → Prop) (s : State) : Prop where
-  aligned : s.regs._PC.toNat % 4 = 0
-  a64 : s.regs.PSTATE.nRW = 0#1
-  legal : s.regs.PSTATE.IL = 0#1
-  el0 : s.regs.PSTATE.EL = EL0
-  no32 : noAArch32Above s.regs
-  secValid : SecurityEncodingValid s.regs
-  nonSecure : security0 s.regs = .SS_NonSecure
-  ssOff : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1
-  mdeOff : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1
-  hdeOff : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1
-  tlbOff : Register.__tlb_enabled.get s.regs = false
-  rmeOff : featureAt s.regs .FEAT_RME = false
-  lse2On : featureAt s.regs .FEAT_LSE2 = true
-  tables : TablesPublic pubMem { s with regs := fetchInstrRegs s.regs none }
-  inScope : ∃ acc c pa upd,
-    ifetchAcc s = some acc ∧
-    acc.acctype = .AccessType_IFETCH ∧
-    c.regime = .Regime_EL20 ∧
-    InScope { s with regs := fetchInstrRegs s.regs none } s.regs._PC acc c ∧
-    okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, upd) ∧
-    ∀ i < 4, isMMIO (pa + i) = false ∧ pubMem (pa + i) ∧
-      ((applyUpdate c.ee s.mem upd).get? (pa + i)).isSome
-
 /-- Discharge of `SFetchPairAt eraseValue S S S (fun _ => True)` with the exact post-fetch
 `(c, pa, upd, gp)` witnesses passed to `hsinvF` (strictly easier to instantiate than the
 unqualified `hsinvF` in `sFetchPairAt_discharged`). -/
@@ -346,20 +321,6 @@ theorem sFetchPairAt_discharged {S : SLab}
     SFetchPairAt eraseValue S S S (fun _ => True) :=
   sFetchPairAt_discharged_ok hpcPub huregs hfetch hinvF
     (fun s t c _ upd hs _ _ hr hm hc => hsinvF s t _ c upd hs hr hm hc)
-
-/-- `gradeEraseValue` twin of `sFetchPairAt_discharged` (over-quantified `hsinvF`; prefer the
-`_ok` form; no witness exists for this form). -/
-theorem sFetchPairAt_discharged_grade {S : SLab}
-    (hpcPub : Loc.field ._PC ∈ S.lab.pub)
-    (huregs : ∀ s₁ s₂, SLow S s₁ s₂ → UserContentRegsEq s₁.regs s₂.regs)
-    (hfetch : ∀ s, S.sinv s → FetchReady S.lab.pubMem s)
-    (hinvF : ∀ r gp, S.lab.inv r → S.lab.inv (fetchInstrRegs r gp))
-    (hsinvF : ∀ s t gp (c : Cfg) upd, S.sinv s → t.regs = fetchInstrRegs s.regs gp →
-      t.mem = applyUpdate c.ee s.mem upd → t.choiceState = s.choiceState → S.sinv t) :
-    SFetchPairAt gradeEraseValue S S S (fun _ => True) := by
-  have h := sFetchPairAt_discharged hpcPub huregs hfetch hinvF hsinvF
-  have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
-  rwa [← her]
 
 /-- Compatibility specialization for `S.lab.pub = cyclePubE` (over-quantified `hsinvF`; prefer
 `sFetchPairAt_cyclePubE_ok`; no witness exists for this form). -/

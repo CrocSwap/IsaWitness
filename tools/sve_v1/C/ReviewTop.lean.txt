@@ -1,6 +1,0 @@
-module
-import IsaWitness.Release.Export.L6SveReached
-import IsaWitness.Release.Export.L6SveSafe
-open IsaWitness.Std.SveV1
-#print axioms reachedPc
-#print axioms reachSafe

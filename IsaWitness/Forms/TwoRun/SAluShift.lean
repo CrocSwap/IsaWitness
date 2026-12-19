@@ -10,17 +10,16 @@ public import IsaWitness.Forms.Bitfield.Table0
 # `Forms.TwoRun.SAluShift`: state-invariant taint rules for shifted ALU/shift & `RET` (D1712)
 
 Provides state-invariant (`SLab` / `SPairAt`) taint-propagating two-run rules for the 7 register
-ALU/shift forms used in `Secp256k1.Words.lessThanBit` (`ADD`, `SUB`, `AND`, `BIC`, `ORN`, `ORR`
-shifted-register, and `UBFM`/`LSR`) plus the `SLab` lift of `RET` (`sret_decode_pair`).
-
-Because secret operands are allowed (only `Rd` leaves the output public set `S.drop (xFp Rd)`),
-these rules compose with `Release.TwoRun.LoadTableInv` and `TwoRunLoadDischarged` for constant-time
-straight-line functions operating on secret limbs.
+ALU and shift forms (`ADD`, `SUB`, `AND`, `BIC`, `ORN`, `ORR` shifted-register and `UBFM`/`LSR`)
+and the `SLab` lift of `RET` (`sret_decode_pair`). The rules admit secret operands.
+Only the destination register leaves the output public set `S.drop (xFp Rd)`.
 -/
 
 public section
 namespace IsaWitness.Forms.TwoRun
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.ModelIface.Model IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.Std (Loc Footprint Form FormData State UserReady featureAt
+  Atom)
 open IsaWitness.ModelIface LdstKit Regime BtiStep
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false

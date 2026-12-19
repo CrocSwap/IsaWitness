@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.OccPair
 public import IsaWitness.ModelIface.Step.TwoRun.TpiPoll
 public import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
 /-!
-# `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads (CT0 T6(3) G4)
+# `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads
 
 The `TwoRun.CycleChoice` frames (`takePending_false_choice_agree`, `pmuInstSpec_choice_agree`,
 `spePre_choice_agree`, `pmuInstRetired_choice_agree`) assume `Agree pollLocs` or `Agree midLocs`,

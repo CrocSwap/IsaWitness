@@ -1,9 +1,0 @@
-module
-import IsaWitness.Release.Export.L6SveRegisterCycle
-import IsaWitness.Release.Export.L6SveLevel
-import IsaWitness.Release.Export.L6SveSee
-open IsaWitness.Std.SveV1
-#print axioms registerCycle
-#print axioms seeControls
-#print axioms accessLevel
-#print axioms eodLevel

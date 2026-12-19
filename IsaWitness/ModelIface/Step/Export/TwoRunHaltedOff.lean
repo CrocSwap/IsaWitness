@@ -5,7 +5,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.HaltedOffTR
 /-!
 # [X] `ModelIface.Step.Export.TwoRunHaltedOff`: `hhalt` from `Debug.Off`
 
-Re-exports `haltedAt_false_of_debugOff` for `Release.Export.CT0LdpKit` (D2122 E3).
+Re-exports `haltedAt_false_of_debugOff` for paired load instructions.
 -/
 
 public section

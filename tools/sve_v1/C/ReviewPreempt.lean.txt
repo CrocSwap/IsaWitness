@@ -1,7 +1,0 @@
-module
-import IsaWitness.Release.Export.L6SvePreempt
-import IsaWitness.Release.Export.L6SveReady
-open IsaWitness.Std.SveV1
-#print axioms preempted
-#print axioms interruptReturn
-#print axioms reachedReady

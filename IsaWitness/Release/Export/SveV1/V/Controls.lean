@@ -3,7 +3,7 @@ module
 public import IsaWitness.Cycle.Export.SveV1.V.Prefix
 public import IsaWitness.Release.Export.SveV1.V.Trap
 public import IsaWitness.ModelIface.Step.Export.SveV1.V.End
-import IsaWitness.ModelIface.Arch.Export.L6EntryFlags
+import IsaWitness.ModelIface.Arch.Export.UserEntryFlags
 import IsaWitness.Release.Export.SveV1.Step
 import IsaWitness.ModelIface.Step.Export.C2
 import IsaWitness.ModelIface.Step.Export.S3MemHelpers
@@ -51,7 +51,7 @@ theorem abortUserControls {s f x z final : State} {c : Translate.Cfg}
   obtain ⟨ps, pc, _⟩ := fetchView H reach
   obtain ⟨levels, before, rec, same, q, d, reads, saved, status, _⟩ := abortEntry trace
   have pre : before.regs.PSTATE = s.regs.PSTATE := by rw [same]; exact ps
-  have flags := IsaWitness.ModelIface.Arch.L6EntryFlags.Facts.entrySpsrNzcv
+  have flags := IsaWitness.ModelIface.Arch.UserEntryFlags.Facts.entrySpsrNzcv
     before q.psr q rec d (by rw [pre]; exact H.ready.aarch64) reads.1 rfl
   rw [pre] at flags
   obtain ⟨bank, level, _⟩ := endControls idle done

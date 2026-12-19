@@ -1,10 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
+public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 public import IsaWitness.ModelIface.Step.Shims
 
 /-!
@@ -838,15 +839,6 @@ theorem memRead_aligned_pair
   · rw [hbf₂.2.2.1, hev₂, f₂.2.2.1]
 
 /-! ## Data-abort fault branch for aligned EL0 GPR `Mem_read` (D1678 WS4, MED-1a) -/
-
-/-- Exception-entry premises for a faulting EL0 data load
-(matching `S3DataAbort.dataAbort_take_log`). -/
-structure DataAbortReady (s : State) : Prop where
-  phase : IsaWitness.Std.UserView.CycleExecReady s
-  lcfg : IsaWitness.Std.Exception.EntryLivenessConfig s.regs
-  noTme : featureAt s.regs .FEAT_TME = false
-  noNv2 : featureAt s.regs .FEAT_NV2 = false
-  notT16 : s.regs.«__ThisInstrEnc» ≠ .__T16
 
 theorem dataAbortReady_of_regs_eq {s t : State} (h : t.regs = s.regs) (d : DataAbortReady s) :
     DataAbortReady t where

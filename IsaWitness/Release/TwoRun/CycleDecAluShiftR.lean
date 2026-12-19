@@ -8,14 +8,14 @@ public import IsaWitness.Release.Export.FormsStepDataProcImm
 /-!
 # `Release.TwoRun.CycleDecAluShiftR`: satisfiable cycle decode rules for the register ALU forms
 
-`CycleDecAluShift` asks `∀ s, sinv s → UserReady form s` and `sinv` closed under the decode's
+The old rules required `∀ s, sinv s → UserReady form s` and `sinv` closed under the decode's
 `SEE := form.seeIndex` write (`hsinvSee`). `UserReady` contains `SEE < form.seeIndex`, so the two
 together hold only for an empty `sinv`: those rules are sound but unusable. Here the start label
 is `⟨aluLab pub pubMem, I ∧ R⟩`, where `R` gives `UserReady` and need not survive the decode, and
 the end label is the `I` label minus `Rd`. The error label is the start label, which is
 harmless since `hnoerr` says the word's decode never fails from a start state (as in
 `ldp_decodeExecute_spair`). Instances: `ADD`, `SUB`, `AND`, `BIC`, `ORN`, `ORR` (shifted
-register) and `UBFM`. These are the `hdec` premises at those words. Not a CT0 claim.
+register) and `UBFM`. These are the `hdec` premises at those words.
 -/
 
 public section

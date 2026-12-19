@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 `debugOff_of_regs`: a state with the registers of a `Debug.Off` state is `Debug.Off`, whatever its
 memory, tags and events (the debug and profiling queries are register reads, `RegisterQuery`, as
 in `CycleReads.stepReady_same_regs`). Used across the fetch's access-flag update.
-Not a CT0 claim.
+This states no timing guarantee.
 -/
 
 public section

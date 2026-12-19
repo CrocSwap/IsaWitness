@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEntryEpilogue
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 
 public section
 open Sail ArmFull ArmFull.Functions

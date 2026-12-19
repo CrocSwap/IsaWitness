@@ -27,7 +27,7 @@ public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.El0User
 public import IsaWitness.ModelIface.Step.Entry.Internal.InterruptSError
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddressBase
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 
 public section
 end

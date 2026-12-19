@@ -15,11 +15,11 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPhysicalFrame
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchStepFrame
 public import IsaWitness.ModelIface.Step.Frame.Internal.BookScope
 public import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePacFrames.F07
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePacFrames.F08
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePacFrames.F09
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePacFrames.F10
-public import IsaWitness.ModelIface.Step.Leak.Internal.LeakKey
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.CyclePacFrames.F07
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.CyclePacFrames.F08
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.CyclePacFrames.F09
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.CyclePacFrames.F10
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.LeakKey
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.S1WalkAllE
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.S1WalkFacts
 

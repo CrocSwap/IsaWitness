@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Prefix
 public import IsaWitness.ModelIface.Step.Interface.S3Prefix
-import IsaWitness.ModelIface.Step.Cycle.Internal.L6Observed
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserObserved
 
 public section
 open Sail ArmFull ArmFull.Functions
@@ -17,7 +17,7 @@ variable {s m f x : State} {c : Translate.Cfg} {acc : AccessDescriptor}
 
 theorem reachObserved (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w) :
     cycleA64Word s = some w :=
-  IsaWitness.ModelIface.Step.Cycle.Internal.L6Observed.word_of_reach
+  IsaWitness.ModelIface.Step.Cycle.Internal.UserObserved.word_of_reach
     H.ready.aarch64 H.hnoReset H.ready.cfg.debugOff H.ready.cfg.cycleReady.edesrZero reach
 
 variable [fa : IsaWitness.ModelIface.Arch.S3Fetch.Facts]

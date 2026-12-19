@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.AddSubImm.Defs
 public import IsaWitness.Forms.TwoRun.BtiStep
 public import IsaWitness.Forms.AddSubImm.Table0
 public import IsaWitness.Forms.TwoRun.Decode
@@ -87,11 +88,6 @@ open IsaWitness.Forms.Impl.Forms.AddSubImm
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 
 variable [A : Facts] {er : Event → Event}
-
-/-- The label of the ALU class rules: public locations `pub`, public bytes `pubMem`, invariant: no
-pending branch-target fault. -/
-@[expose] def aluLab (pub : List Loc) (pubMem : Nat → Prop) : Lab :=
-  { pub := pub, pubMem := pubMem, inv := NoBti }
 
 /-- The class rule over the case list, every side condition discharged: from `aluLab pub` to
 `aluLab pub` minus the written footprint. -/

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.PmuOff
 public import IsaWitness.Release.TwoRun.CycleMid
 
 /-!
@@ -10,7 +11,7 @@ counters disabled). Under it `PMUEvent e` returns the state unchanged (`pmuEvent
 is a `QuietChoicePair` for any label whose state invariant gives `PmuOff`
 (`quietChoicePair_of_id`, `pmuEvent_quietChoicePair`). This discharges the OPEN
 `QuietChoicePair` premises for `PMU_EVENT_INST_SPEC` and `PMU_EVENT_INST_RETIRED` of the
-instruction step under the operator rule "no perf counting on the machine while the signer runs".
+instruction step under the operator rule "no perf counting on the machine during execution".
 -/
 
 public section
@@ -18,12 +19,6 @@ namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.TwoRun
 set_option autoImplicit false
-
-/-- PMU counting off and no SPE sample in flight. -/
-@[expose] def PmuOff (r : Regs) : Prop :=
-  Register.SPESampleInFlight.get r = false ∧
-    _get_PMCR_EL0_Type_E (Register.PMCR_EL0.get r) = 0#1 ∧
-    _get_MDCR_EL2_Type_HPME (Register.MDCR_EL2.get r) = 0#1
 
 private theorem readReg_ok' {α : Type} (r : RegisterRef Regs α) (s : State) :
     readReg r s = .ok (r.get s.regs) s := by

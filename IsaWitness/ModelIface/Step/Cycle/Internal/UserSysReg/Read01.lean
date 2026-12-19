@@ -1,0 +1,48 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Cycle.Internal.UserSysReg.Tactic
+
+@[expose] public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Step.SysReg.Projected
+
+namespace IsaWitness.ModelIface.Step.SysReg.Projected.Read01
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+set_option Elab.async false
+
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+  [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+  [IsaWitness.ModelIface.Step.S3ExecSet.Facts]
+
+#sysreg_proj_gt ArmFull.Functions.CNTHVS_CTL_EL2_SysRegRead_1d2ef372c8b0dab1
+#sysreg_proj_gt ArmFull.Functions.CNTHV_CVAL_EL2_SysRegRead_aa1abdb084701418
+#sysreg_proj_gt ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0
+#sysreg_proj_gt ArmFull.Functions.ID_AA64ISAR0_EL1_SysRegRead_bbc5747e80790ed5
+#sysreg_proj_gt ArmFull.Functions.ID_AA64PFR0_EL1_SysRegRead_f36f783e888272fe
+#sysreg_proj_gt ArmFull.Functions.ID_AA64PFR1_EL1_SysRegRead_99547bac83e88d23
+#sysreg_proj_gt ArmFull.Functions.ID_MMFR5_EL1_SysRegRead_aa9b432015ad78b6
+#sysreg_proj_gt ArmFull.Functions.MDCCSR_EL0_SysRegRead_01ce581683168bc2
+#sysreg_proj_gt ArmFull.Functions.RVBAR_EL3_SysRegRead_d57b9abefb0ea569
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_013cb2536335679a
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2014e793fb76aa0b
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2199824cc2c1b975
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2f720274e00b27d8
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_56d1d9f5e0f84f06
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_67458b6de4d2f083
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_6a3366c40ed33a8b
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_87ded94d106ff97e
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_8c7e069d9db6465d
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_8d4f3607df002a1e
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_9b069b7382cb8ace
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_b7b783651f33ef8d
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_bdb381032f2d5abe
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_c542f9553bc934d3
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_ca2e4c8f2660e4c2
+#sysreg_proj_gt ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_d29d0353b14cc20b
+
+end IsaWitness.ModelIface.Step.SysReg.Projected.Read01

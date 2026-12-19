@@ -3,7 +3,7 @@
 module
 public import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveEquiv
 public import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveScopeLift
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.L6TopAddr
+public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.UserTopAddr
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Loop
 
 @[expose] public noncomputable section
@@ -759,7 +759,7 @@ theorem s1translate_class {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTW
     (hk : TranslateKind acc.acctype) (aligned : Bool)
     (f : FaultRecord) (hf : f.statuscode = Fault.Fault_None) (t : State) (ht : t.regs = s0.regs) (hm
         : t.mem = s.mem) :
-    Runs (AArch64_S1Translate f c.regime va aligned acc) t (L6.S1PostClass s va acc aligned c f
+    Runs (AArch64_S1Translate f c.regime va aligned acc) t (User.S1PostClass s va acc aligned c f
         t) := by
   rw [funext (Loop.StageLoopBodies.s1_source f c.regime va aligned acc)]
   refine Runs.run ?_
@@ -805,12 +805,12 @@ theorem s1translate_class {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTW
   by_cases hv : c.vaOutOfRange (accessOf acc aligned) va = true
   · simp only [hv, ite_true]
     refine RunsE.bind (RunsE.liftFrame FrameOk.unkAD fun ad t14 g14 => RunsE.pure ?_)
-    exact L6.S1PostClass.early (by simp [hv]) (G13.trans g14) _ rfl rfl rfl rfl rfl
+    exact User.S1PostClass.early (by simp [hv]) (G13.trans g14) _ rfl rfl rfl rfl rfl
   simp only [hv, Bool.false_eq_true, ite_false]
   by_cases he : c.e0pd = true
   · simp only [he, ite_true]
     refine RunsE.bind (RunsE.liftFrame FrameOk.unkAD fun ad t14 g14 => RunsE.pure ?_)
-    exact L6.S1PostClass.early (by simp [he]) (G13.trans g14) _ rfl rfl rfl rfl rfl
+    exact User.S1PostClass.early (by simp [he]) (G13.trans g14) _ rfl rfl rfl rfl rfl
   simp only [he, Bool.false_eq_true, ite_false]
   have htme : ∀ u : State, HaveTME () u = .ok (featureAt u.regs .FEAT_TME) u := fun u => by
     unfold HaveTME; exact Exception.isFeatureImplemented_run _ _
@@ -849,7 +849,7 @@ theorem s1translate_class {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTW
   by_cases hepd : c.epd = true
   · refine RunsE.bind (s1loop_epdV2 H I ⟨_,
       hvf⟩ aligned hepd _ _ _ _ _ _ _ _ _ t23 hsL fun ad t' g => ?_)
-    exact L6.S1PostClass.early (by simp [hepd]) (GL.trans g) _ rfl rfl rfl rfl rfl
+    exact User.S1PostClass.early (by simp [hepd]) (GL.trans g) _ rfl rfl rfl rfl rfl
   have hepf : c.epd = false := Bool.eq_false_iff.mpr hepd
   have hpre : (c.epd || c.vaOutOfRange (accessOf acc
       aligned) va || c.e0pd) = false := by simp [hepf, hvf, hef]
@@ -859,7 +859,7 @@ theorem s1translate_class {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTW
     (fun H' => accTTE_ok H' acc) ?_)
   · intro k l t' evs ad hw hfe hl
     rw [hmo] at hw hl
-    exact L6.S1PostClass.walkErr hpre hw (by simpa using GL.ev.trans hfe) hl _ (faultCode_eq
+    exact User.S1PostClass.walkErr hpre hw (by simpa using GL.ev.trans hfe) hl _ (faultCode_eq
         k) rfl rfl rfl rfl
   · intro x u hx
     obtain ⟨lvl, a, d, tp, p, f2, af, db, evs, cas, hw, hlog, hleaf, hpr, hf2, hfault, hflags, hfu,
@@ -932,7 +932,7 @@ theorem fullTranslate_class {s : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTWP
     (aligned : Bool) (t : State) (ht : t.regs = s.regs) (hm : t.mem = s.mem) :
     Runs (AArch64_FullTranslate va acc aligned) t (fun ad u =>
       let R := translate c (memOf s) (accessOf acc aligned) va
-      ∃ alt ∈ R.alts, ∃ evs, FullOut s va acc c alt.outcome ad ∧ L6.classAt alt.outcome ad ∧
+      ∃ alt ∈ R.alts, ∃ evs, FullOut s va acc c alt.outcome ad ∧ User.classAt alt.outcome ad ∧
           FrameUpd c.ee (leafBase acc R t) u evs alt.update ∧
         memAccesses evs = accessesOf R alt.update) := by
   have hreg : EvalTo (TranslationRegime acc.el) s c.regime := by
@@ -962,7 +962,7 @@ theorem fullTranslate_class {s : State} {va : BitVec 64} {c : Cfg} {wp0 : S1TTWP
   · rename_i pa a nG gp ho
     obtain ⟨hn, hag⟩ := hout
     have hfin : ∀ u', Frame u u' → (∃ alt ∈ R.alts, ∃ evs, FullOut s va acc c alt.outcome ipa ∧
-        L6.classAt alt.outcome ipa ∧
+        User.classAt alt.outcome ipa ∧
         FrameUpd c.ee (leafBase acc R
             t) u' evs alt.update ∧ memAccesses evs = accessesOf R alt.update) :=
       fun u' g =>
@@ -1002,7 +1002,7 @@ theorem translateAddress_with_classV2 {s : State} {va : BitVec 64} {acc : Access
     (aligned : Bool) (size : Int) :
     Runs (AArch64_TranslateAddress va acc aligned size) s (fun ad u =>
       let R := translate c (memOf s) (accessOf acc aligned) va
-      ∃ alt ∈ R.alts, ∃ evs, Agrees s va acc c alt.outcome ad ∧ L6.classAt alt.outcome ad ∧
+      ∃ alt ∈ R.alts, ∃ evs, Agrees s va acc c alt.outcome ad ∧ User.classAt alt.outcome ad ∧
         FrameUpd c.ee (leafBase acc R s) u evs alt.update ∧
         memAccesses evs = accessesOf R alt.update ∧
         (∀ k l, alt.outcome = .fault k l → ad.fault.secondstage = false ∧ ad.fault.gpcf.gpf =

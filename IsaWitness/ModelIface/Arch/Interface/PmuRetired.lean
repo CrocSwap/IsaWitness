@@ -8,7 +8,7 @@ public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.ModelIface.Core.Interface.Model
 
 /-!
-# [F] `ModelIface.Arch.PmuRetired`: `PMUEvent INST_RETIRED` without the instruction counter (CT0 O6)
+# [F] `ModelIface.Arch.PmuRetired`: `PMUEvent INST_RETIRED` without the instruction counter
 
 `PMUEvent ev` ends with `IncrementInstructionCounter` when `ev = INST_RETIRED` and
 `FEAT_PMUv3_ICNTR` is implemented; that call branches on `PMICNTR_EL0` (a `CycleAmbient`

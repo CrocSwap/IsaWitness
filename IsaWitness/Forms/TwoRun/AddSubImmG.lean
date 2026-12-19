@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.AddSubImmG.Defs
 public import IsaWitness.Forms.TwoRun.AddSubImmBr
 public import IsaWitness.Forms.TwoRun.BranchGcs
 
@@ -16,9 +17,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness
 open IsaWitness.Forms.Impl.Forms.AddSubImm
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
-
-/-- The label with invariant `GcsInv`. -/
-@[expose] def gcsLab (pub : List Loc) (pubMem : Nat → Prop) : Lab := {pub, pubMem, inv := GcsInv}
 
 variable [A : Facts] {er : Event → Event}
 

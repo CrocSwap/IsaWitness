@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CycleMidDefs
 public import IsaWitness.Release.TwoRun.CycleFrame
 public import IsaWitness.ModelIface.Step.Export.TwoRunCycle
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
@@ -26,12 +27,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness
 open IsaWitness.ModelIface.Step.TwoRun (midRest midRestFp midRest_frames midRest_agree
   condSet condFp cond_frames midState midCond userMid_run' midState_events)
 set_option autoImplicit false
-
-/-- OPEN premise: two `S`-low runs of `x` that both succeed end with equal occurrence counters and
-keep the state invariant. -/
-@[expose] def QuietChoicePair {α : Type} (S : SLab) (x : SailM α) : Prop :=
-  ∀ (s s' t t' : State) (a b : α), SLow S s s' → x s = .ok a t → x s' = .ok b t' →
-    t.choiceOcc = t'.choiceOcc ∧ S.sinv t ∧ S.sinv t'
 
 /-- A step that is `Debug.Quiet` in both runs pairs with itself (`CycleAmbient` secret). -/
 theorem quiet_spair [IsaWitness.ModelIface.ModelFacts.ForArch]

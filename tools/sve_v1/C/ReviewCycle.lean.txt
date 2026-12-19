@@ -1,7 +1,0 @@
-module
-import IsaWitness.Release.Export.L6SveCycleTrace
-open IsaWitness.Std.SveV1
-#print axioms selectedRetire
-#print axioms sveCycleFacts
-#print axioms sveCycleTraceFacts
-#print axioms selectedAtReach

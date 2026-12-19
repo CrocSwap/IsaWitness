@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.Defs.L6StorePlan
+public import IsaWitness.ModelIface.Arch.Interface.Defs.UserStorePlan
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairQRegs
 public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreReadback

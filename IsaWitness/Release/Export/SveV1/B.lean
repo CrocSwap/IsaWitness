@@ -19,8 +19,8 @@ theorem selectedWord {k : DeltaKey} {w : BitVec 32} {floor : Option Int} {s : St
     WordResult (inventory bytePrograms k) w s :=
   wordOfSelection (registerFacts bytePrograms) byteStepFacts hit ready
 
-theorem Libc.decodedAt {pc : Nat} {w : BitVec 32} {k : DeltaKey}
-    (site : (pc, w, k) ∈ Libc.sites) {s : State} (ready : Ready k s) :
+theorem Libc.decodedAt {w : BitVec 32} {k : DeltaKey}
+    (site : Libc.Site w k) {s : State} (ready : Ready k s) :
     WordResult (inventory bytePrograms k) w s :=
   Libc.wordAt byteStepFacts site ready
 

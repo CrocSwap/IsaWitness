@@ -15,7 +15,7 @@ with the fetch pairing (`SFetchPair`, OPEN), the decode pairing for fetched valu
 per-form rules' job: `decodeExecute_spair'`, `decodeBody_spair_of_form`), the exception entry
 (`hexc`, OPEN), the draw-pairing premises (`QuietChoicePair`, OPEN) and the label conditions of
 the step lemmas. `instructionExecute_spair_pubE`: at a label whose public set is `cyclePubE`,
-the public-set conditions are discharged (`cyclePubE_joint`). Not a CT0 claim.
+the public-set conditions are discharged (`cyclePubE_joint`).
 -/
 
 public section

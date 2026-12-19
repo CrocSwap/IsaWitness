@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.QuietEdscr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 
 /-!
-# The quiet PMU / SPE hooks keep `EDSCR` (CT0 T6 (3) gap G2)
+# The quiet PMU / SPE hooks keep `EDSCR`
 
 `PMUEvent ev` (every event, every path: the counter loop, a counter overflow setting
 `PMOVSSET_EL0` and the PMU interrupt line, the instruction counter) and `SPEPreExecution` never

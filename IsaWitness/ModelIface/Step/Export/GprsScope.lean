@@ -17,8 +17,7 @@ configuration), the EL2&0 regime, `MemPremises`, `StepReady` and `DataAbortReady
 `stepReady_See` / `dataAbortReady_See` (a `SEE` write, from `SeeScope.off_See`) and
 `el20_of_cfgAt` (the EL0 regime read off a configuration). Used for the LDP step's frames
 (`Release.TwoRun.LdpScope`).
-Not a CT0 claim; D2049 witness owed (`o9b_spairY_nonvacuous` at `stK`, after repin): the
-rules here are OPEN in `docs/ct/CT0-O9B-LDP-OPEN.md` until that witness is reviewed. -/
+Timing claims remain open pending review of an occupied instance. -/
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section

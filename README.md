@@ -1,4 +1,4 @@
-![IsaWitness wordmark with gold circuit traces branching from a green silicon die](docs/assets/isawitness-banner.jpg)
+# IsaWitness
 
 **Prove things about Arm machine code against the real architecture, without carrying the whole architecture in every proof.**
 

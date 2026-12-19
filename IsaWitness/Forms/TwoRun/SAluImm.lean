@@ -10,7 +10,7 @@ public import IsaWitness.Forms.AddressRelative.Table0
 # `Forms.TwoRun.SAluImm`: `SLab` rules for `AddSubImm`, `MoveWide`, `AddressRelative` (D1760 B1-WS1)
 
 Theorem-only (zero `def`s per C2/C7). Provides state-invariant (`SLab` / `SPairAt`) two-run rules
-for the 9 immediate / PC-relative ALU forms used in `Scalar.isCanonical` and `FE_*`/`Scalar_*`:
+for nine immediate and PC-relative ALU forms.
 * `AddSubImm` (`Add`, `Adds`, `Sub`, `Subs`): taint-dropping (`S.drop (resultFootprint S x)`) and
   public-preserving (`_pub`, when source `Rn`/`SP_EL0` is in `pub`).
 * `MoveWide` (`Movz`, `Movk`, `Movn`): taint-dropping (`S.drop (xFp x.Rd)`) and public-preserving
@@ -21,7 +21,8 @@ for the 9 immediate / PC-relative ALU forms used in `Scalar.isCanonical` and `FE
 
 public section
 namespace IsaWitness.Forms.TwoRun
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.ModelIface.Model IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.Std (Loc Agree Footprint State UserReady)
 open IsaWitness.ModelIface LdstKit Regime BtiStep
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false

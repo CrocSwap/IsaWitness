@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionPmuAgreementDefs
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
@@ -51,26 +52,15 @@ set_option maxRecDepth 24000
 
 public section
 
-@[expose] def enableReads : List Loc :=
-  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
-    [.bBool .SPESampleInFlight,
-     .bBitVec_64 .SPESampleEvents,
-     .bBitVec_64 .MDCR_EL2,
-     .bBitVec_64 .PMCR_EL0,
-     .bInt .NUM_PMU_COUNTERS,
-     .field .PMUEventAccumulator,
-     .bVector_BitVec_64_32 .PMEVTYPER_EL0,
-     .bVector_BitVec_32_31 ._PMEVTYPER]
-
-def EnableAgreement {α : Type} (p : SailM α) : Prop := ActionRequires enableReads p
-
 theorem enableAgreementClosed : ClosedRL (Agree enableReads) @EnableAgreement :=
   actionRequires_closed enableReads
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem useEnableRegimeReads {V : List Loc} (h : ∀ l ∈ enableReads, l ∈ V) :
     ∀ l ∈ regimeReads, l ∈ V :=
   fun l m => h l (List.mem_append_left _ (List.mem_append_left _ m))
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem useEnablePStateReads {V : List Loc} (h : ∀ l ∈ enableReads, l ∈ V) :
     ∀ l ∈ Mem.CallFootprintCore.allPStateLocs, l ∈ V :=
   fun l m => h l (List.mem_append_left _ (List.mem_append_right _ m))
@@ -287,6 +277,7 @@ macro "pmu_step" : tactic => `(tactic| repeat'
   | ev_unfold_head
   | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem getCounterExact :
     GetNumEventCounters () = (readReg Register.NUM_PMU_COUNTERS : SailM Int) := by
   unfold GetNumEventCounters __IMPDEF_integer ImpDefInt
@@ -354,6 +345,7 @@ private theorem perfSample_agreement (event : BitVec 16) : EnableAgreement (perf
   unfold perfSample
   pmu_step
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem pmuBindIf {α β : Type} {c : Prop} [Decidable c] (x y : SailM α) (k : α → SailM β) :
     ((if c then x else y) >>= k) = (if c then x >>= k else y >>= k) := by
   split <;> rfl
@@ -369,6 +361,7 @@ private theorem brbInstrDisabled :
              sail_ite_apply]
   cases haveAArch64 st.regs <;> rfl
 
+omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem pmuUnitSuffix (p : SailM Unit) : (p >>= fun _ => pure ()) = p := by
   have h : (fun _ : Unit => (pure () : SailM Unit)) = pure := by
     funext u

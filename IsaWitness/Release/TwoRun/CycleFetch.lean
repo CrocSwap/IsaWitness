@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CodePublicAt
 public import IsaWitness.Release.TwoRun.MemReadProof
 
 /-!
@@ -11,7 +12,7 @@ tables in `pubMem`) with the translation controls public, the EL0 fetch view (`e
 memory (`CodePublicAt`, the code is public: a condition on the label's `pubMem`, not a model
 premise). The translation is equal (`cfgAtControlLocal`, `readSetLocal` over the public table
 bytes), hence the physical address and leaf update; the byte read after the update agrees on
-`pubMem` (`applyUpdate_get?_agree`). Not a CT0 claim.
+`pubMem` (`applyUpdate_get?_agree`).
 -/
 
 public section
@@ -19,11 +20,6 @@ namespace IsaWitness.Release.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.UserView
 open IsaWitness.Std.Translate
 set_option autoImplicit false
-
-/-- The physical byte an EL0 fetch of `va` reads in `s` is public memory. -/
-@[expose] def CodePublicAt (pubMem : Nat → Prop) (s : State) (va : BitVec 64) : Prop :=
-  ∀ c pa u, cfgAt s va = some c →
-    okResult (translate c (memOf s) fetchAccess va) = some (pa, u) → pubMem pa
 
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 

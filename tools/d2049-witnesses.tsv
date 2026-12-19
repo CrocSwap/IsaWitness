@@ -1,721 +1,168 @@
-# D2049 witness registry (Doug D2189): claim_key<TAB>witness_const<TAB>kind<TAB>note
-# kind: joint | cited | open (open rows require D<digits> ruling id and boss/launch-1 author)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.mem	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.off	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.user	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.btt	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.edesrZero	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetFrame.emulatorOff	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_featureAt	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_implParams	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_census	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_profInv	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_quietPend	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_brbeOffR	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_pstate	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_viewKeep	IsaWitness.Release.Export.CT0RetCard.retFrame_witness	joint	D2122 (B) CT0RetCard: real RET step at st0 true (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bank64	IsaWitness.Release.Export.CT0RetCard.retFrame_bank64_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bank32	IsaWitness.Release.Export.CT0RetCard.retFrame_bank32_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bank128	IsaWitness.Release.Export.CT0RetCard.retFrame_bank128_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bankVB32	IsaWitness.Release.Export.CT0RetCard.retFrame_bankVB32_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bankIntId	IsaWitness.Release.Export.CT0RetCard.retFrame_bankIntId_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bankSignal	IsaWitness.Release.Export.CT0RetCard.retFrame_bankSignal_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool	IsaWitness.Release.Export.CT0RetCard.retFrame_bankBool_witness	joint	D2122 (B) CT0RetCard: real RET step + bank entry off retFp (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetStepInv.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInv_of_parts_witness	joint	D2122 (B) CT0RetCard: I := RetBase (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retWord_spairP	IsaWitness.Release.Export.CT0RetCard.retWord_spairP_witness	joint	D2122 (B) CT0RetCard: real-independent (RetBase, cyclePubP, retX) (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.RetStepInvF.of_parts	IsaWitness.Release.Export.CT0RetCard.retStepInvF_of_parts_witness	joint	D2049 (2) (b) CT0RetCard: I := RetBase ∧ FEAT_BRBE = false (irqwitness)
-IsaWitness.Release.Export.CT0RetCard.retWord_spairPF	IsaWitness.Release.Export.CT0RetCard.retWord_spairPF_witness	joint	D2049 (2) (b) CT0RetCard: real-independent (RetBase ∧ FEAT_BRBE = false, cyclePubP, retX) (irqwitness)
-IsaWitness.Release.Export.SvebM1b.normAddr_id	IsaWitness.Release.Export.D2049.SvebKit.w_normAddr_id	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.rd64_of	IsaWitness.Release.Export.D2049.SvebKit.w_rd64_of	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.idx_of	IsaWitness.Release.Export.D2049.SvebKit.w_idx_of	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.V.castWidth_toNat	IsaWitness.Release.Export.D2049.SvebKit.w_castWidth_toNat	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.P.castWidth_toNatP	IsaWitness.Release.Export.D2049.SvebKit.w_castWidth_toNat	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.ubfm_masks_get	IsaWitness.Release.Export.D2049.SvebKit.w_ubfm_masks_get	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.addSub_hW	IsaWitness.Release.Export.D2049.SvebKit.w_addSub_hW	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.V.addSub_wr	IsaWitness.Release.Export.D2049.SvebKit.w_addSub_hW	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.writeX64_gpr	IsaWitness.Release.Export.D2049.SvebKit.w_writeX64_gpr	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.kit_addSub_prog	IsaWitness.Release.Export.D2049.SvebKit.w_kit_addSub_prog	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.kit_logical_prog	IsaWitness.Release.Export.D2049.SvebKit.w_kit_logical_prog	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebViewKeep.cfgAt_sameHalf	IsaWitness.Release.Export.D2049.SvebKit.w_cfgAt_sameHalf	joint	sve-b batch 1
-IsaWitness.Release.Export.SvebM1b.U.castWidth_toNat0'	IsaWitness.Release.Export.D2049.SvebKit.w_castWidth_toNat	joint	sve-b batch 1
-IsaWitness.Release.Export.IscSealWitness.backed	IsaWitness.Release.Export.D2049.SvebKit2.w_backed	joint	sve-b batch 2
-IsaWitness.Release.Export.IscSealWitness.byteC_tables	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_131072	joint	sve-b batch 2
-IsaWitness.Release.Export.IscSealWitness.cfgAt_low	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b batch 2
-IsaWitness.Release.Export.IscSealWitness.normalLeaf	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b batch 2
-IsaWitness.Release.Export.IscSealWitness.readByte	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebAbiView.abiView_pc	IsaWitness.Release.Export.D2049.SvebKit2.w_abiView_pc	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebAbiView.read64_of_bytes	IsaWitness.Release.Export.D2049.SvebKit2.w_read64_of_bytes	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebAbiView.readLE_of_bytes	IsaWitness.Release.Export.D2049.SvebKit2.w_readLE_of_bytes	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebCycleTaken.perms_step	IsaWitness.Release.Export.D2049.SvebKit2.w_perms_step	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.P.pairRegs_gpr	IsaWitness.Release.Export.D2049.SvebKit2.w_pairRegs_gpr	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.U.lsr_wr_gen	IsaWitness.Release.Export.D2049.SvebKit2.w_lsr_wr_gen	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.V.logical_wr	IsaWitness.Release.Export.D2049.SvebKit2.w_logical_wr	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.agree_writeX64	IsaWitness.Release.Export.D2049.SvebKit2.w_agree_writeX64	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.agree_pairRegs	IsaWitness.Release.Export.D2049.SvebKit2.w_agree_pairRegs	joint	sve-b batch 2
-IsaWitness.Release.Export.SvebM1b.el0_seeReset	IsaWitness.Release.Export.D2049.SvebKit3.w_el0_seeReset	joint	sve-b batch 3
-IsaWitness.Release.Export.SvebM1b.cfg_of_seeAgree	IsaWitness.Release.Export.D2049.SvebKit3.w_cfg_of_seeAgree	joint	sve-b batch 3
-IsaWitness.Release.Export.SvebM1b.canon_eq_full	IsaWitness.Release.Export.D2049.SvebKit3.w_canon_eq_full	joint	sve-b batch 3
-IsaWitness.Release.Export.SvebM1b.userKept_c	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_el	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_n	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_sp	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_v	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_vlow	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.userKept_z	IsaWitness.Release.Export.D2049.SvebKit4.w_userKept	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.gpr_avoids_ambient	IsaWitness.Release.Export.D2049.SvebKit4.w_gpr_avoids_ambient	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.gpr_avoids_endFp	IsaWitness.Release.Export.D2049.SvebKit4.w_gpr_avoids_endFp	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.gpr_of_projRegs	IsaWitness.Release.Export.D2049.SvebKit4.w_gpr_of_projRegs	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.gpr_of_ambient	IsaWitness.Release.Export.D2049.SvebKit4.w_gpr_of_ambient	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.gpr_of_endAgree	IsaWitness.Release.Export.D2049.SvebKit4.w_gpr_of_endAgree	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.logical_hW	IsaWitness.Release.Export.D2049.SvebKit4.w_logical_hW	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.logical_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_logical_hWg	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.sub_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_sub_hWg	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.addAsr_hWg	IsaWitness.Release.Export.D2049.SvebKit4.w_addAsr_hWg	joint	sve-b batch 4
-IsaWitness.Release.Export.SvebM1b.kit_bitfield_prog	IsaWitness.Release.Export.D2049.SvebKit4.w_kit_bitfield_prog	joint	sve-b batch 4
-IsaWitness.Release.Export.LineCert.runG_snoc	IsaWitness.Release.Export.D2049.LineCert.w_runG_snoc	joint	pipeline LineCert (P-f)
-IsaWitness.Release.Export.LineCert.runG_unsnoc	IsaWitness.Release.Export.D2049.LineCert.w_runG_unsnoc	joint	pipeline LineCert (P-f)
-IsaWitness.Release.Export.LineCert.line_prefix	IsaWitness.Release.Export.D2049.LineCert.w_line_prefix	joint	pipeline LineCert (P-f)
-IsaWitness.Release.Export.LineCert.line_all	IsaWitness.Release.Export.D2049.LineCert.w_line_all	joint	pipeline LineCert (P-f)
-IsaWitness.Release.Export.LineCert.line_fromR	IsaWitness.Release.Export.D2049.LineCert.w_line_fromR	joint	pipeline LineCert (P-f)
-IsaWitness.Release.Export.LineCert.lineInit	IsaWitness.Release.Export.D2049.PairW.w_lineInit	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.readyInit	IsaWitness.Release.Export.D2049.PairW.w_readyInit	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.start_of_ready	IsaWitness.Release.Export.D2049.LineCertS3.w_start_of_ready	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.ready_of_start	IsaWitness.Release.Export.D2049.PairW.w_ready_of_start	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.siteReg_of	IsaWitness.Release.Export.D2049.LineCertS3.w_siteReg_of	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.siteLdp_of_view	IsaWitness.Release.Export.D2049.LineCertS3.w_siteLdp_of_view	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.armLdp	IsaWitness.Release.Export.D2049.LineCertS3.w_armLdp	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.armRet	IsaWitness.Release.Export.D2049.LineCertS3.w_armRet	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.armBl	IsaWitness.Release.Export.D2049.LineCertS3.w_armBl	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.progress	IsaWitness.Release.Export.D2049.LineCertS3.w_progress	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.ldpStep	IsaWitness.Release.Export.D2049.LineCertS3.w_ldpStep	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.line_run	IsaWitness.Release.Export.D2049.LineCertS3.w_line_run	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.line_run_all	IsaWitness.Release.Export.D2049.LineCertS3.w_line_run_all	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.retStep	IsaWitness.Release.Export.D2049.LineCertS3Ret.w_retStep	joint	pipeline LineCert S3 at stK true, PC 0x108 (P-f Phase 2); TODO: switch to the real word-34 state when T6 reaches it
-IsaWitness.Release.Export.LineCert.blStep	IsaWitness.Release.Export.D2049.LineCertS3Bl.w_blStep	joint	pipeline LineCert S3 at IscVarBl.stS (bl #+8) (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.nextWordFacts_of	IsaWitness.Release.Export.D2049.LineCertS3.w_nextWordFacts_of	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.LineCert.rebuild_of_next	IsaWitness.Release.Export.D2049.LineCertS3.w_rebuild_of_next	joint	pipeline LineCert S3 at stK true (P-f Phase 2)
-IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady	IsaWitness.Release.Export.CT0FetchWord.fetch_eq_of_fetchReady_witness	joint	D2122 T6 (2b) CT0FetchWord: real fetch at stK true, PC 0x80 (irqwitness)
-IsaWitness.Release.Export.SvebM1b.form_mem_filter	IsaWitness.Release.Export.D2049.SvebKit5.w_form_mem_filter	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_ret	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_ret	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.calls_of_retL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_retL	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.calls_of_btiL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_btiL	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_of_checkL	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_of_checkL	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_append_left	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_append_left	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.formAvoidsOkPL_mem	IsaWitness.Release.Export.D2049.SvebKit5.w_formAvoidsOkPL_mem	joint	sve-b batch 5
-IsaWitness.Release.Export.SvebM1b.calls_of_memL	IsaWitness.Release.Export.D2049.SvebKit5.w_calls_of_memL	joint	sve-b batch 5
-IsaWitness.Release.Export.IscSealWitness.layout	IsaWitness.Release.Export.D2049.SvebKit6.w_layout	joint	sve-b batch 6
-IsaWitness.Release.Export.IscSealWitness.readsBacked	IsaWitness.Release.Export.D2049.SvebKit6.w_readsBacked	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebViewKeep.dom_of_taken	IsaWitness.Release.Export.D2049.SvebKit6.w_dom_of_taken	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebCycleTaken.reads_of_taken	IsaWitness.Release.Export.D2049.SvebKit6.w_reads_of_taken	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebCycleTaken.fetchPA_of_taken	IsaWitness.Release.Export.D2049.SvebKit6.w_fetchPA_of_taken	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_of_taken	IsaWitness.Release.Export.D2049.SvebKit6.w_normalLeaf_of_taken	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebViewKeep.readDesc_of_taken	IsaWitness.Release.Export.D2049.SvebKit6.w_readDesc_of_taken	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebCycleTaken.fetch_ok_step	IsaWitness.Release.Export.D2049.SvebKit6.w_fetch_ok_step	joint	sve-b batch 6
-IsaWitness.Release.Export.SvebAbiView.abiView_congr	IsaWitness.Release.Export.D2049.SvebKit6.w_abiView_congr	joint	sve-b batch 6
-IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off	IsaWitness.Release.Export.CT0EpilogueCard.epilogueReady_of_off_witness	joint	D2122 T6 (2c) CT0EpilogueCard: Off/UserCtx/chip NonSecureCycle at stK true (irqwitness)
-IsaWitness.Release.Export.IscSealWitnessV2.backed	IsaWitness.Release.Export.D2049.SvebKit2.w_backed	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.byteC_tables	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_131072	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.cfgAt_low	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.readByte	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.normalLeaf	IsaWitness.Release.Export.D2049.SvebKit2.w_lt_384	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.layout	IsaWitness.Release.Export.D2049.SvebKitV2.w_layout	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.IscSealWitnessV2.readsBacked	IsaWitness.Release.Export.D2049.SvebKitV2.w_readsBacked	joint	sve-b Step B v2 seal witness
-IsaWitness.Release.Export.CT0LdpCard.ldpWord_card	IsaWitness.Release.Export.CT0LdpCard.ldpWord_card_witness	joint	C17 ct-m3; start label at stK: ldpWord_card_start
-IsaWitness.Release.Export.CT0LdpCard.readPAs_keep	IsaWitness.Release.Export.CT0LdpCard.readPAs_keep_witness	joint	C17 ct-m3
-IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs	IsaWitness.Release.Export.CT0LdpCard.stepReady_same_regs_witness	joint	C17 ct-m3
-IsaWitness.Release.Export.S3HypFullGWitness.nextK	IsaWitness.Release.Export.S3HypFullGWitness.cardInv_witness	joint	shared S3HypFullG witness (boss 10:05Z, surge): CardInv at the real fullInventory
-IsaWitness.Release.Export.S3HypFullGWitness.start_stK	IsaWitness.Release.Export.S3HypFullGWitness.start_stK_witness	joint	shared S3HypFullG witness (boss 10:05Z, surge): CardInv at the real fullInventory
-IsaWitness.Release.Export.SvebM1b.site_mem	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_mem_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.site_bti	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_bti_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.site_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.site_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.reach_regs	IsaWitness.Release.Export.D2049.S3HypFullGRows.reach_regs_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.reach_el0ReadByte	IsaWitness.Release.Export.D2049.S3HypFullGRows.reach_el0ReadByte_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.cycle_el0ReadByte	IsaWitness.Release.Export.D2049.S3HypFullGRows.cycle_el0ReadByte_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.hti_of_s3	IsaWitness.Release.Export.D2049.S3HypFullGRows.hti_of_s3_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebLeafFlags.normalLeaf_site	IsaWitness.Release.Export.D2049.S3HypFullGRows.normalLeaf_site_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.ldp_arm	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_arm_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.ldp_readReady	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_readReady_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.ldp_value_of_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.ldp_value_of_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.plannedRead_view	IsaWitness.Release.Export.D2049.S3HypFullGRows.plannedRead_view_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.ret_prog_run_K	IsaWitness.Release.Export.D2049.S3HypFullGRows.ret_prog_run_K_witness	joint	shared S3HypFullG witness at IscSealWitness.stS (surge, boss 10:05Z)
-IsaWitness.Release.Export.SvebM1b.ret_arm	IsaWitness.Release.Export.D2049.S3HypFullGRet.ret_arm_witness	joint	at LineCertS3Ret.stR; reach non-empty: S3HypFullGRet.stRBundle (surge; reviewer-2 10:43Z, D2157)
-IsaWitness.Release.Export.SvebM1b.eq_of_bytes	IsaWitness.Release.Export.D2049.S3HypFullGRows.eq_of_bytes_witness	joint	surge: SvebSiteFrame is pulled into C17 by the S3HypFullG rows
-IsaWitness.Release.Export.SvebM1b.ldp_gpr	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_gpr	joint	C17 sve-b batch 10
-IsaWitness.Release.Export.SvebM1b.ldp_gprR	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_gprR	joint	C17 sve-b batch 10
-IsaWitness.Release.Export.SvebM1b.ldp_agreeR	IsaWitness.Release.Export.D2049.SvebKit10.w_ldp_agreeR	joint	C17 sve-b batch 10
-IsaWitness.Release.Export.SvebM1b.hend_of	IsaWitness.Release.Export.D2049.SvebKit9.w_hend_of	joint	C17 sve-b batch 9
-IsaWitness.Release.Export.SvebM1b.kit_hend_of	IsaWitness.Release.Export.D2049.SvebKit9.w_hend_of	joint	C17 sve-b batch 9
-IsaWitness.Release.Export.SvebM1b.btype_end_splitPL	IsaWitness.Release.Export.D2049.SvebKit9.w_btype_end_splitPL	joint	C17 sve-b batch 9
-IsaWitness.Release.Export.SvebM1b.regForm_gpr	IsaWitness.Release.Export.D2049.SvebKit9.w_regForm_gpr	joint	C17 sve-b batch 9
-IsaWitness.Release.Export.SvebM1b.regForm_gprR	IsaWitness.Release.Export.D2049.SvebKit9.w_regForm_gpr	joint	C17 sve-b batch 9
-IsaWitness.Release.Export.SvebCycleTaken.cycle_taken	IsaWitness.Release.Export.D2049.SvebKit8.w_cycle_taken	joint	C17 sve-b batch 8
-IsaWitness.Release.Export.SvebM1b.next_btype_s3	IsaWitness.Release.Export.D2049.SvebKit8.w_next_btype_s3	joint	C17 sve-b batch 8
-IsaWitness.Release.Export.SvebM1b.next_btype	IsaWitness.Release.Export.D2049.SvebKit8.w_next_btype	joint	C17 sve-b batch 8
-IsaWitness.Release.Export.SvebM1b.userKept_intro	IsaWitness.Release.Export.D2049.SvebKit7.w_userKept_intro	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.stepSafe_line	IsaWitness.Release.Export.D2049.SvebKit7.w_stepSafe_line	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.line_entryToReturn	IsaWitness.Release.Export.D2049.SvebKit7.w_line_entryToReturn	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.kit_btiCases_shape	IsaWitness.Release.Export.D2049.SvebKit7.w_kit_btiCases_shape	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.kit_guardedCases_shape	IsaWitness.Release.Export.D2049.SvebKit7.w_kit_guardedCases_shape	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.reachFetchHyp	IsaWitness.Release.Export.D2049.SvebKit7.w_reachFetchHyp	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.kit_hfw_of_fetch	IsaWitness.Release.Export.D2049.SvebKit7.w_hfw_of_fetch	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.SvebM1b.ret_bti_witness	IsaWitness.Release.Export.D2049.SvebKit7.w_ret_bti_witness	joint	C17 sve-b batch 7; FLAG reviewer-2 (via surge 10:58Z): conclusion is over all w at W11.st; its reach domain is non-empty only at w = 0x91000000 (ADD, userCycle_w11), not at a RET word; RET-site BTI is S3HypFullGRet.ret_arm_witness at stR
-IsaWitness.Release.Export.SvebM1b.next_btypeNext	IsaWitness.Release.Export.D2049.SvebKit7.w_next_btypeNext	joint	C17 sve-b batch 7
-IsaWitness.Release.Export.MemModelMPWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.rf_src	IsaWitness.Release.Export.MemModelD2049W1.mp_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.po_ord	IsaWitness.Release.Export.MemModelD2049W1.mp_po	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.co_tid	IsaWitness.Release.Export.MemModelD2049W1.mp_co	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.lift_same	IsaWitness.Release.Export.MemModelD2049W1.mp_sm	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.rf_total	IsaWitness.Release.Export.MemModelD2049W1.mp_R	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.key_rank	IsaWitness.Release.Export.MemModelD2049W1.mp_key_rank	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelD2049W1.mp_rank_eq_loc	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelMPWitness.trans_ord	IsaWitness.Release.Export.MemModelD2049W1.mp_trans_ord	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.conc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.conc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rf_src	IsaWitness.Release.Export.MemModelD2049W1.conc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.po_ord	IsaWitness.Release.Export.MemModelD2049W1.conc_po	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.co_tid	IsaWitness.Release.Export.MemModelD2049W1.conc_co	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.fr_ord	IsaWitness.Release.Export.MemModelD2049W1.conc_fr	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.lift_same	IsaWitness.Release.Export.MemModelD2049W1.conc_sm	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rf_total	IsaWitness.Release.Export.MemModelD2049W1.conc_R	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.key_rank	IsaWitness.Release.Export.MemModelD2049W1.conc_key_rank	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelD2049W1.conc_rank_eq_loc	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.trans_ord	IsaWitness.Release.Export.MemModelD2049W1.conc_trans_ord	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.lift_step	IsaWitness.Release.Export.MemModelD2049W1.conc_lift_step	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrencyWitness.transGen_head	IsaWitness.Release.Export.MemModelD2049W1.conc_transGen	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.llsc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.llsc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rf_src	IsaWitness.Release.Export.MemModelD2049W1.llsc_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.po_ord	IsaWitness.Release.Export.MemModelD2049W1.llsc_po	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.co_tid	IsaWitness.Release.Export.MemModelD2049W1.llsc_co	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.fr_ord	IsaWitness.Release.Export.MemModelD2049W1.llsc_fr	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.lift_same	IsaWitness.Release.Export.MemModelD2049W1.llsc_sm	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rf_total	IsaWitness.Release.Export.MemModelD2049W1.llsc_R	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rmw_src	IsaWitness.Release.Export.MemModelD2049W1.llsc_rmw	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.key_rank	IsaWitness.Release.Export.MemModelD2049W1.llsc_key_rank	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelLLSCWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelD2049W1.llsc_rank_eq_loc	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.rf_ord	IsaWitness.Release.Export.MemModelD2049W1.seq_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.rf_val	IsaWitness.Release.Export.MemModelD2049W1.seq_rf	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.po_ord	IsaWitness.Release.Export.MemModelD2049W1.seq_po	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.co_tid	IsaWitness.Release.Export.MemModelD2049W1.seq_co	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.rf_total	IsaWitness.Release.Export.MemModelD2049W1.seq_R	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.isW_or_R_of_R	IsaWitness.Release.Export.MemModelD2049W1.seq_R	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.isW_or_R_of_W	IsaWitness.Release.Export.MemModelD2049W1.seq_W	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.ext_read	IsaWitness.Release.Export.MemModelD2049W1.seq_ext_read	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.loc_ev	IsaWitness.Release.Export.MemModelD2049W1.seq_loc_ev	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.reader_sees_data	IsaWitness.Release.Export.MemModelD2049W1.seq_reader_sees_data	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.trans_ord	IsaWitness.Release.Export.MemModelD2049W1.seq_trans_ord	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.lift_rank	IsaWitness.Release.Export.MemModelD2049W1.seq_lift_rank	joint	Lane CO D2049 batch 1 (boss 084521): concrete exec of the witness module
-IsaWitness.Release.Export.MemModelConcurrency.drf_sc_run	IsaWitness.Release.Export.MemModelD2049W2.mp_drf_sc	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelConcurrency.local_drf_run	IsaWitness.Release.Export.MemModelD2049W2.mp_local_drf	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelConcurrency.runMT_multiPE	IsaWitness.Release.Export.MemModelD2049W2.mp_runMT	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelConcurrency.crossAgentForward_of_atomic_drf	IsaWitness.Release.Export.MemModelD2049W2.conc_atomic_drf	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelConcurrency.lxsx_run_atomic	IsaWitness.Release.Export.MemModelD2049W2.llsc_lxsx	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelConcurrency.runMTX_multiPE	IsaWitness.Release.Export.MemModelD2049W2.llsc_runMTX	joint	Lane CO D2049 batch 2 (boss 084521): Lane CO witness run
-IsaWitness.Release.Export.MemModelSeqlockRun.conformsRunMTA_of_bar	IsaWitness.Release.Export.MemModelD2049W2.seq_conformsBar	joint	Lane CO D2049 batch 2: hand-built run family (Bar.Exec, exec_runB); Sail C2 premise remains W1/W3/W4 (burn-5 N1)
-IsaWitness.Release.Export.MemModelSeqlockRun.seqlock_run_pass_sail	IsaWitness.Release.Export.MemModelD2049W3.seq_pass_sail	joint	Lane CO D2049 batch 3 (boss 084521): hand-built rule-13 seqlock run (MemModelSeqlockRunWitness); Sail premise remains W1/W3/W4
-IsaWitness.Release.Export.MemModelSeqlockRun.vdso_seqlock_snapshot	IsaWitness.Release.Export.MemModelD2049W3.seq_snapshot	joint	Lane CO D2049 batch 3 (boss 084521): hand-built rule-13 seqlock run (MemModelSeqlockRunWitness); Sail premise remains W1/W3/W4
-IsaWitness.Release.Export.MemModelSeqlockRun.vdso_seqlock_snapshot_section	IsaWitness.Release.Export.MemModelD2049W3.seq_section	joint	Lane CO D2049 batch 3 (boss 084521): hand-built rule-13 seqlock run (MemModelSeqlockRunWitness); Sail premise remains W1/W3/W4
-IsaWitness.Release.Export.MemModelConcurrency.crossAgentForward_of_drf	IsaWitness.Release.Export.MemModelD2049W4.mp_crossAgentForward_drf	joint	Lane CO D2049 batch 4 (boss 084521): hand-built MP run; StepForward hb proved (mp_hcompat); Sail premise remains W3
-IsaWitness.Release.Export.MemModelConcurrencyWitness.rank_key	IsaWitness.Release.Export.MemModelD2049W5.conc_rank_key	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.locRel_iff	IsaWitness.Release.Export.MemModelD2049W5.seq_locRel_iff	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
-IsaWitness.Release.Export.MemModelSeqlockRunWitness.rank_eq_loc	IsaWitness.Release.Export.MemModelD2049W5.seq_rank_eq_loc	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
-IsaWitness.Release.Export.MemModelRun.memAt_succ	IsaWitness.Release.Export.MemModelD2049W5.run_memAt_succ	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
-IsaWitness.Release.Export.MemModelRun.endMemG_toIface	IsaWitness.Release.Export.MemModelD2049W5.run_endMemG_toIface	joint	Lane CO D2049 batch 5 (boss 084521): hand-built Lane CO witness run
-IsaWitness.Release.Export.MemModelMPWitness.sameLoc_loc	IsaWitness.Release.Export.MemModelD2049W6.mp_sameLoc	joint	Lane CO D2049 batch 6 (boss 084521): hand-built Lane CO witness run, non-tag sameLoc arm
-IsaWitness.Release.Export.MemModelConcurrencyWitness.sameLoc_loc	IsaWitness.Release.Export.MemModelD2049W6.conc_sameLoc	joint	Lane CO D2049 batch 6 (boss 084521): hand-built Lane CO witness run, non-tag sameLoc arm
-IsaWitness.Release.Export.CT0NsCard.nonSecure_seeSet	IsaWitness.Release.Export.CT0NsCard.nonSecure_seeSet_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0NsCard.nonSecure_writeX64	IsaWitness.Release.Export.CT0NsCard.nonSecure_writeX64_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0NsCard.nonSecure_retFrame	IsaWitness.Release.Export.CT0NsCard.nonSecure_retFrame_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0NsCard.aluStepInv_and	IsaWitness.Release.Export.CT0NsCard.aluStepInv_and_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok	IsaWitness.Release.Export.CT0NsCard.spairM_diag_ok_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0NsCard.spairM_diag_err	IsaWitness.Release.Export.CT0NsCard.spairM_diag_err_witness	joint	D2122 T6 (2c) CT0NsCard: NonSecureCycle keep pieces (irqwitness)
-IsaWitness.Release.Export.CT0HundCard.fetchPrefix_ok	IsaWitness.Release.Export.CT0HundCard.fetchPrefix_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.pmuEvent_ok	IsaWitness.Release.Export.CT0HundCard.pmuEvent_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.spePre_ok	IsaWitness.Release.Export.CT0HundCard.spePre_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.userMid_eq	IsaWitness.Release.Export.CT0HundCard.userMid_eq_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.decodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.decodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_add	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_add_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_sub	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_sub_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_and	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_and_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_bic	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_bic_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orn	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orn_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orr	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_orr_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_ubfm	IsaWitness.Release.Export.CT0HundCard.aluDecodeExecute_ok_ubfm_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.retDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
-IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok	IsaWitness.Release.Export.CT0HundCard.ldpDecodeExecute_ok_witness	joint	C17 irqwitness D2122 T6 (2a) hund; at stK true
+# D2049 claim_key, witness_const, kind, note and optional purpose.
 IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok	IsaWitness.ModelIface.Step.TryCatchOk.sailTryCatch_of_ok_witness	joint	C17 irqwitness D2122 T6 (2e)
-IsaWitness.ModelIface.Step.DebugOffAgree.debugOff_of_agree	IsaWitness.Release.Export.CT0EpilogueCard.debugOff_of_agree_witness	joint	C17 irqwitness: stK true and its pipeReg write (bookKeep_pipeReg); reviewer-2 11:03Z
-IsaWitness.Release.Export.SvebM1b.hcfg_next	IsaWitness.Release.Export.D2049.SvebKit11.w_hcfg_next	joint	C17 sve-b batch 11
-IsaWitness.Release.TwoRun.FetchViewKeep.fetch_viewKeep	IsaWitness.Release.TwoRun.FetchViewKeepWitness.fetch_viewKeep_joint	joint	D2122 T6 (3) G1: real fetch at LtbCt0Witness.stK true (upd = none); AF-write branch at IscVarWAF.stAF in fetch_viewKeep_witness_af (surge; reviewer-2 12:15Z)
-IsaWitness.Release.Export.SvebM1b.ret_gpr_K	IsaWitness.Release.Export.D2049.SvebKit12.w_ret_gpr_K	joint	C17 sve-b batch 12
-IsaWitness.Release.Export.SvebM1b.ret_gpr_KR	IsaWitness.Release.Export.D2049.SvebKit12.w_ret_gpr_KR	joint	C17 sve-b batch 12
-IsaWitness.Release.Export.QuietOff.pmuEvent_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.pmuEvent_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
-IsaWitness.Release.Export.QuietOff.spePre_keeps_off	IsaWitness.Release.Export.QuietEdscrWitness.spePre_keeps_off_joint	joint	T6(3) G2b ct-m3; real run at stK true
-IsaWitness.ModelIface.Step.DebugOffRegs.debugOff_of_regs	IsaWitness.Release.Export.DebugOffRegsWitness.debugOff_of_regs_witness	joint	C17 irqwitness: stK true and stK true with a memory byte rewritten (same regs)
-IsaWitness.Release.Export.CycleKeepsUser.agree_emu	IsaWitness.Release.Export.D2049.CardP1Rrv.agree_emu_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.agree_nRW	IsaWitness.Release.Export.D2049.CardP1Rrv.agree_nRW_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.agree_tstate	IsaWitness.Release.Export.D2049.CardP1Rrv.agree_tstate_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.agree_comp	IsaWitness.Release.Export.D2049.CardP1Rrv.agree_comp_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.agree_seeReset	IsaWitness.Release.Export.D2049.CardP1Rrv.agree_seeReset_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.answers_unique	IsaWitness.Release.Export.D2049.CardP1Rrv.answers_unique_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.census_of_agree	IsaWitness.Release.Export.D2049.CardP1Rrv.census_of_agree_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.kmc_of_agree	IsaWitness.Release.Export.D2049.CardP1Rrv.kmc_of_agree_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.midLocs_end	IsaWitness.Release.Export.D2049.CardP1Rrv.midLocs_end_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.nonSecure_of_agree	IsaWitness.Release.Export.D2049.CardP1Rrv.nonSecure_of_agree_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.secEnc_of_agree	IsaWitness.Release.Export.D2049.CardP1Rrv.secEnc_of_agree_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.bit55_of	IsaWitness.Release.Export.D2049.CardP1Rrv.bit55_of_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.byte_toNat	IsaWitness.Release.Export.D2049.CardP1Rrv.byte_toNat_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.accScope_accGPR0	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_accGPR0_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.AccScope.el0	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.AccScope.kind	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.AccScope.nonsecure	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.AccScope.plain	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.AccScope.mk._flat_ctor	IsaWitness.Release.Export.D2049.CardP1Rrv.accScope_flat_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.unalignedReadOk_of_normal	IsaWitness.Release.Export.D2049.CardP1Rrv.unalignedReadOk_of_normal_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.translate_unaligned_eq	IsaWitness.Release.Export.D2049.CardP1Rrv.translate_unaligned_eq_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.readDescDisjoint_congr	IsaWitness.Release.Export.D2049.CardP1Rrv.readDescDisjoint_congr_witness	joint	D2049 P1 card-interface: real state IscSealWitness.stS (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.aa64el0	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.aarch64	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.curSS	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.debugQuiet	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.execEL0	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.noA32	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.noSPE	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.s1on	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_s1on_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.MachineScope.mk._flat_ctor	IsaWitness.Release.Export.D2049.CardP1Rrv.machineScope_flat_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.inScope_of_view	IsaWitness.Release.Export.D2049.CardP1Rrv.inScope_of_view_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.readAt_of_view	IsaWitness.Release.Export.D2049.CardP1Rrv.readAt_of_view_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.readPlan_of_view	IsaWitness.Release.Export.D2049.CardP1Rrv.readPlan_of_view_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.planOk_of_view	IsaWitness.Release.Export.D2049.CardP1Rrv.planOk_of_view_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.viewPlan_outside	IsaWitness.Release.Export.D2049.CardP1Rrv.viewPlan_outside_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.readReady_of_view	IsaWitness.Release.Export.D2049.CardP1Rrv.readReady_of_view_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.ReadReadyView.readReady_congr	IsaWitness.Release.Export.D2049.CardP1Rrv.readReady_congr_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CodeFetchView.codeAtPC_of_codeAt	IsaWitness.Release.Export.D2049.CardP1Rrv.codeAtPC_of_codeAt_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CodeFetchView.fetchByte_of_read	IsaWitness.Release.Export.D2049.CardP1Rrv.fetchByte_of_read_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CodeFetchView.fetchWord_of_code	IsaWitness.Release.Export.D2049.CardP1Rrv.fetchWord_of_code_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CodeFetchView.hfw_of_code	IsaWitness.Release.Export.D2049.CardP1Rrv.hfw_of_code_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CodeFetchView.hfw_of_codeAt	IsaWitness.Release.Export.D2049.CardP1Rrv.hfw_of_codeAt_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CycleKeepsUser.cycleKeeps_gen	IsaWitness.Release.Export.D2049.CardP1Rrv.cycleKeeps_gen_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.CycleKeepsUser.mid_facts	IsaWitness.Release.Export.D2049.CardP1Rrv.mid_facts_witness	joint	D2049 P1 card-interface: real state LtbCt0Witness.stK true / W11 start (surge)
-IsaWitness.Release.Export.S3Rebuild.Start.H	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hcs	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hWR	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hRS	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hRT	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hfetch	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hK	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.hP	IsaWitness.Release.Export.D2049.SvebKit13.w_start	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.Start.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_start_mk	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_agree	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_cfgCarry	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_kept	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_noStep	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_noIllegal	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_mem	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.next_dataBacked	IsaWitness.Release.Export.D2049.SvebKit13.w_next	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.next_noReset	IsaWitness.Release.Export.D2049.SvebKit13.w_next_noReset	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.aarch64	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.hnoReset	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.noTx	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.el0	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.seeClean	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.hnoIllegal	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.EntryRun.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_entryRun_mk	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.h357	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcfg	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.himp	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcode	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hldxp	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hesb	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hal	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hcls	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit13.w_nextWordFacts_mk	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.runVal_bigEndian_nv2	IsaWitness.Release.Export.D2049.SvebKit13.w_bigEndPre	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.bigEndian_nv2_run	IsaWitness.Release.Export.D2049.SvebKit13.w_bigEndPre	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.runPremises_entry	IsaWitness.Release.Export.D2049.SvebKit13.w_runPremises	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.see_rebuildLocs	IsaWitness.Release.Export.D2049.SvebKit13.w_see_rebuildLocs	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.word_of_startG	IsaWitness.Release.Export.D2049.SvebKit13.w_word_of_startG	joint	C17 sve-b batch 13 (card-interface)
-IsaWitness.Release.Export.S3Rebuild.s3Rebuild	IsaWitness.Release.Export.D2049.SvebKit14.w_s3Rebuild	joint	C17 sve-b batch 14 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull	IsaWitness.Release.Export.D2049.SvebKit14.w_s3RebuildFull	joint	C17 sve-b batch 14 (card-interface)
-IsaWitness.Release.Export.S3RebuildStart.start_of_entry	IsaWitness.Release.Export.D2049.SvebKit14.w_start_of_entry	joint	C17 sve-b batch 14 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.dataBacked_of_taken	IsaWitness.Release.Export.D2049.SvebKit14.w_dataBacked_of_taken	joint	C17 sve-b batch 14 (card-interface)
-IsaWitness.Release.Export.S3RebuildMem.littleEndian_of_agree	IsaWitness.Release.Export.D2049.SvebKit14.w_littleEndian_of_agree	joint	C17 sve-b batch 14 (card-interface)
-IsaWitness.Release.Export.LineCert.ready_pair	IsaWitness.Release.Export.D2049.PairW.w_ready_pair	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.hprog_of_line	IsaWitness.Release.Export.D2049.PairW.w_hprog_of_line	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.hup_of_line	IsaWitness.Release.Export.D2049.PairW.w_hup_of_line	joint	pipeline LineCert.Pair (P3a): ready_pair at the real CT0 pair stK true / stK false under SvebKit16.labK (reviewer-2 MED-1); hprog/hup at LineCertS3 s0; A1b: readyInit/lineInit/ready_of_start chained at stK true with Site := siteK (the LDP site, siteLdp_of_view) and Regs := regs1	synthesized
-IsaWitness.Release.Export.LineCert.armLoadU	IsaWitness.Release.Export.D2049.SynLdr1W.w_armLoadU	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.loadUStep	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadUStep	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.armStoreU	IsaWitness.Release.Export.D2049.SynStr1W.w_armStoreU	joint	pipeline LineCert.LdstU at generated state SynStr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.storeUStep	IsaWitness.Release.Export.D2049.SynStr1W.w_storeUStep	joint	pipeline LineCert.LdstU at generated state SynStr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.armLoadUB	IsaWitness.Release.Export.D2049.SynLdrSpW.w_armLoadUB	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.loadUStepB	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadUStepB	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.armStoreUB	IsaWitness.Release.Export.D2049.SynStrSpW.w_armStoreUB	joint	pipeline LineCert.LdstUB at generated state SynStrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.storeUStepB	IsaWitness.Release.Export.D2049.SynStrSpW.w_storeUStepB	joint	pipeline LineCert.LdstUB at generated state SynStrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.loadBinds_of_view	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.loadBindsB_of_view	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.loadBinds_of_view_w	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_w	joint	pipeline LineCert.LdstU at generated state SynLdr1 (D2305 D1)	synthesized
-IsaWitness.Release.Export.LineCert.loadBinds_of_view_n	IsaWitness.Release.Export.D2049.SynLdr1W.w_loadBinds_of_view_n_b	joint	pipeline LineCert.LdstUViewN LDRB (dsz 8, regsz 32, sg false) at generated state SynLdr1 (D2286 Ph1 A2, D2157)	synthesized
-IsaWitness.Release.Export.LineCert.loadBindsB_of_view_n	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_n_sw	joint	pipeline LineCert.LdstUViewN LDRSW, sign bit 0 (dsz 32, regsz 64, sg true) at generated state SynLdrSp (D2286 Ph1 A2, D2157)	synthesized
-IsaWitness.Release.Export.LineCert.loadBindsB_of_view_w	IsaWitness.Release.Export.D2049.SynLdrSpW.w_loadBindsB_of_view_w	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.ReadReadyViewTc.ldr_readReadyT	IsaWitness.Release.Export.D2049.SynLdrSpW.w_ldr_readReadyT	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.ReadReadyViewTc.accScope_accGPR0T	IsaWitness.Release.Export.D2049.SynLdrSpW.w_accScope_accGPR0T	joint	pipeline LineCert.LdstUB at generated state SynLdrSp (D2286 Ph1.3)	synthesized
-IsaWitness.Release.Export.LineCert.armLdpB	IsaWitness.Release.Export.D2049.SynLdpSpW.w_armLdpB	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.ldpStepB	IsaWitness.Release.Export.D2049.SynLdpSpW.w_ldpStepB	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.siteLdpB_of_view	IsaWitness.Release.Export.D2049.SynLdpSpW.w_siteLdpB_of_view	joint	pipeline LineCert.LdpStp at generated state SynLdpSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.armStpPre	IsaWitness.Release.Export.D2049.SynStpPreW.w_armStpPre	joint	pipeline LineCert.LdpStp at generated state SynStpPre (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.stpPreStep	IsaWitness.Release.Export.D2049.SynStpPreW.w_stpPreStep	joint	pipeline LineCert.LdpStp at generated state SynStpPre (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.armStpOff	IsaWitness.Release.Export.D2049.SynStpOffW.w_armStpOff	joint	pipeline LineCert.LdpStp at generated state SynStpOff (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.stpOffStep	IsaWitness.Release.Export.D2049.SynStpOffW.w_stpOffStep	joint	pipeline LineCert.LdpStp at generated state SynStpOff (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.armLdpPost	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_armLdpPost	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.ldpPostStep	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_ldpPostStep	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.siteLdpPost_of_view	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_siteLdpPost_of_view	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.ReadReadyViewTc.ldp_readReadyT	IsaWitness.Release.Export.D2049.SynLdpPostSpW.w_ldp_readReadyT	joint	pipeline LineCert.LdpStp at generated state SynLdpPostSp (D2286 Ph1.4)	synthesized
-IsaWitness.Release.Export.LineCert.nextWordFacts_at	IsaWitness.Release.Export.D2049.NextAtW.w_nextWordFacts_at	joint	pipeline LineCert.NextAt nextWordFacts_at at LineCertS3's registered instance (concurrency Ph3 C)	synthesized
-IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_keeps_choice	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_keeps_choice_witness	joint	C17 G4 P2: stK true, Off+UserCtx+ICNTR=0, real PMUEvent run
-IsaWitness.ModelIface.Step.ChoiceAgreeOff.pmuEvent_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.pmuEvent_choice_agreeOff_witness	joint	C17 G4 P2: stK true vs stK false, real runs
-IsaWitness.ModelIface.Step.ChoiceAgreeOff.spePre_choice_agreeOff	IsaWitness.Release.Export.G4ChoiceOffWitness.spePre_choice_agreeOff_witness	joint	C17 G4 P3: stK true vs stK false, real runs
-IsaWitness.ModelIface.Step.TpiChoiceOff.takePending_false_choice_agreeOff	IsaWitness.Release.Export.G4TpiWitness.takePending_false_choice_agreeOff_witness	joint	C17 G4 TPI: stK true vs stI (PSTATE.I flipped), real .ok false runs
-IsaWitness.Release.Export.LtbSealWitnessR2.backed	IsaWitness.Release.Export.D2049.CardP1Seal.backed_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.byteC_tables	IsaWitness.Release.Export.D2049.CardP1Seal.byteC_tables_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.cfgAt_low	IsaWitness.Release.Export.D2049.CardP1Seal.cfgAt_low_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.readByte	IsaWitness.Release.Export.D2049.CardP1Seal.readByte_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.normalLeaf	IsaWitness.Release.Export.D2049.CardP1Seal.normalLeaf_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.layout	IsaWitness.Release.Export.D2049.CardP1Seal.layout_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.LtbSealWitnessR2.readsBacked	IsaWitness.Release.Export.D2049.CardP1Seal.readsBacked_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.OsMaintainedSeeReset.osMaintained_seeReset	IsaWitness.Release.Export.D2049.CardP1Seal.osMaintained_seeReset_witness	joint	D2049 P1 card-interface: LtbSealWitnessR2.stS (surge)
-IsaWitness.Release.Export.CycleKeepsUser.retire_edscr	IsaWitness.Release.Export.D2049.CardP1Rrv.retire_edscr_witness	joint	D2049 P1 card-interface: LtbCt0Witness.stK true, retirement PMU event + epilogue (surge)
-IsaWitness.ModelIface.Step.SetDataVALow.setDataVA_low	IsaWitness.Release.Export.D2049.RetReadyVacuous.setDataVA_low_witness	joint	D2157 basis of ret_gpr (deleted 51bfe7bad): model step of RetReadyVacuous, real run at stK true (surge)
-IsaWitness.Release.Export.S3Rebuild.s3Rebuild_chain	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3Rebuild_chain_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
-IsaWitness.Release.Export.S3Rebuild.s3Rebuild_twice	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3Rebuild_twice_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
-IsaWitness.Release.Export.S3RebuildMem.s3RebuildFull_twice	IsaWitness.Release.Export.D2049.S3RebuildTwice.s3RebuildFull_twice_witness	joint	D2049 P1: CT0 line at LtbCt0Witness.stK true, two real user cycles (surge)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.nonSecure	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.lse2	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.syncCfg	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.noMteStoreOnly	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.pmuUserOff	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.intCfg	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.noMTE2	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.gcsEnRes0	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_gcsEnRes0	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.esm	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_esm	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.pien	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_pien	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_mk	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rLocs_avoid	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_rLocs	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rLocs_sub	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_rLocs	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.tc_sub	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_tc	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.extra_sub	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_extra	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs_sub	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_rebuildLocs	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.avoidLocs_sub	IsaWitness.Release.Export.D2049.SvebKit15.w_mem_avoidLocs	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rLocs_end	IsaWitness.Release.Export.D2049.SvebKit15.w_rLocs_end	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.extraLocs_end	IsaWitness.Release.Export.D2049.SvebKit15.w_extraLocs_end	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs_end	IsaWitness.Release.Export.D2049.SvebKit15.w_rebuildLocs_end	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rLocs_reach	IsaWitness.Release.Export.D2049.SvebKit15.w_rLocs_reach	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.extraLocs_reach	IsaWitness.Release.Export.D2049.SvebKit15.w_extraLocs_reach	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rebuildLocs_reach	IsaWitness.Release.Export.D2049.SvebKit15.w_rebuildLocs_reach	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.pstate_IL_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.pstate_SS_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.pstate_EL_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.cfgAt_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgAt_of_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.cfgCarry_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_of_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.cfgCarry_of_hyp	IsaWitness.Release.Export.D2049.SvebKit15.w_cfgCarry_of_hyp	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.disjoint_of_check	IsaWitness.Release.Export.D2049.SvebKit15.w_disjoint_of_check	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.forall_append	IsaWitness.Release.Export.D2049.SvebKit15.w_forall_append	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.formAvoidsOkPL_locs_anti	IsaWitness.Release.Export.D2049.SvebKit15.w_formAvoidsOkPL_locs_anti	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.noAlignCheck_of_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_noAlignCheck_of_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.formAvoidsOkPL_rebuild_of_check	IsaWitness.Release.Export.D2049.SvebKit15.w_formAvoidsOkPL_rebuild_of_check	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.calls_of_bti	IsaWitness.Release.Export.D2049.SvebKit15.w_calls_of_bti	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.rebuild_agree	IsaWitness.Release.Export.D2049.SvebKit15.w_rebuild_agree	joint	C17 sve-b batch 15 (card-interface)
-IsaWitness.Release.TwoRun.low_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_low_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.slow_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_slow_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.slow_seeReset_same	IsaWitness.Release.Export.D2049.SvebKit16.w_slow_seeReset_same	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.hsee_of_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_hsee_of_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.hsee_of_seeReset_same	IsaWitness.Release.Export.D2049.SvebKit16.w_hsee_of_seeReset_same	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.hseeR_of_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_hseeR_of_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.fetchReady_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_fetchReady	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.fetchReady_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_fetchReady	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.tablesPublic_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_tablesPublic	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunLdpScope.machineScope_of_ready	IsaWitness.Release.Export.D2049.SvebKit16.w_machineScope_of_ready	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunLdpScope.ldpScope_of_ready	IsaWitness.Release.Export.D2049.SvebKit16.w_ldpScope_of_ready	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.walkRegsEq_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_walkRegsEq	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.agree_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_agree_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.see_mem_drop_xFp	IsaWitness.Release.Export.D2049.SvebKit16.w_see_mem_drop_xFp	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.TwoRun.inScope_seeReset	IsaWitness.Release.Export.D2049.SvebKit16.w_inScope_seeReset	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bankBool	IsaWitness.Release.Export.D2049.SvebKit16b.w_agree_bankBool	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bankSignal	IsaWitness.Release.Export.D2049.SvebKit16b.w_agree_bankSignal	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bank64	IsaWitness.Release.Export.D2049.SvebKit16b.w_agree_bank64	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bank32	IsaWitness.Release.Export.D2049.SvebKit16b.w_agree_bank32	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bank128	IsaWitness.Release.Export.D2049.SvebKit16b.w_agree_bank128	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bankVecBool32	IsaWitness.Release.Export.D2049.SvebKit16c.w_agree_bankVecBool32	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunRegAgree.agree_bankOptIrq	IsaWitness.Release.Export.D2049.SvebKit16c.w_agree_bankOptIrq	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunCycleKeep.agree_pstate	IsaWitness.Release.Export.D2049.SvebKit16c.w_agree_pstate	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunCycleKeep.cycle_keeps_outside	IsaWitness.Release.Export.D2049.SvebKit16c.w_cycle_keeps_outside	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunCycleKeep.enc_a64	IsaWitness.Release.Export.D2049.SvebKit16c.w_next	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunCycleKeep.feat_keep	IsaWitness.Release.Export.D2049.SvebKit16c.w_next	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.TwoRunCycleKeep.regime_keep	IsaWitness.Release.Export.D2049.SvebKit16c.w_regime_keep	joint	C17 sve-b batch 16 (card-interface)
-IsaWitness.Release.Export.EntryReadsView.views_seeReset	IsaWitness.Release.Export.D2049.SvebKit17.w_stepFacts	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.SeeResetView.el0FetchPA?_seeReset	IsaWitness.Release.Export.D2049.SvebKit17.w_stepFacts	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.SeeResetView.el0ReadByte?_seeReset	IsaWitness.Release.Export.D2049.SvebKit17.w_stepFacts	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.readByte_stK	IsaWitness.Release.Export.D2049.SvebKit17.w_readByte_stK	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.byteK_agree	IsaWitness.Release.Export.D2049.SvebKit17.w_byteK_agree	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.mem_stK_agree	IsaWitness.Release.Export.D2049.SvebKit17.w_byteK_agree	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.mem_stK_low	IsaWitness.Release.Export.D2049.SvebKit17.w_mem_stK_low	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.readPA_stK	IsaWitness.Release.Export.D2049.SvebKit17.w_readPA_stK	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.LtbCt0Witness.limbPAs	IsaWitness.Release.Export.D2049.SvebKit17.w_limbPAs	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.AbiBytes.read64_bytes	IsaWitness.Release.Export.D2049.SvebKit17.w_read64_bytes	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.AbiBytes.readLE_spec	IsaWitness.Release.Export.D2049.SvebKit17.w_readLE_spec	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.SeeResetView.codeAtPC_seeReset	IsaWitness.Release.Export.D2049.SvebKit17.w_codeAtPC_seeReset	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.CanonDraws.canon_seeClean	IsaWitness.Release.Export.D2049.SvebKit17.w_canon_seeClean	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.CanonDraws.canon_drawsSafe	IsaWitness.Release.Export.D2049.SvebKit17.w_canon_drawsSafe	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.UserMidThisInstr.userMid_thisInstr	IsaWitness.Release.Export.D2049.SvebKit17.w_userMid_thisInstr	joint	C17 sve-b batch 17 (card-interface)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.mte4PAuth2	IsaWitness.Release.Export.D2049.SvebKit18.w_mte4PAuth2	joint	C17 sve-b batch 18 (CfgCarry feature-flipped)
-IsaWitness.Release.Export.S3RebuildCfg.CfgCarry.ls64Dep	IsaWitness.Release.Export.D2049.SvebKit18.w_ls64Dep	joint	C17 sve-b batch 18 (CfgCarry feature-flipped)
-IsaWitness.Release.Export.EntryReadsView.psr_dit_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
-IsaWitness.Release.Export.EntryReadsView.psr_btype_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
-IsaWitness.Release.Export.EntryReadsView.psr_ssbs_of_reads	IsaWitness.Release.Export.D2049.SvebKit19.w_psr_of_reads	joint	C17 sve-b batch 19 (real IRQ entry Reads)
-IsaWitness.Release.Export.CT0T6.ct0V_of_words	IsaWitness.Release.Export.CT0T6Joint.ct0V_of_words_witness	joint	C17 irqwitness: D2122 T6(3) at N = 1, LDP card word wW, labels LX/DX/EW over pubX (pubBound), stK true/false entries
-IsaWitness.Release.Export.S3Rebuild.NextWordFacts.hretry	IsaWitness.Release.Export.D2049.RetryNop.nextWordFacts_hretry_witness	joint	D2049: NOP at LtbCt0Witness.stK true with the first card word patched (surge)
-IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_of_agree	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_of_agree_witness	joint	C17 irqwitness: stK true, LDP card word (x1 pair at 0x48), s = t
-IsaWitness.Release.Export.LdpFactsAgree.ldpReadFacts_fetch	IsaWitness.Release.Export.LdpFactsAgreeWitness.ldpReadFacts_fetch_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80, t = stK true with the walk AF update
-IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub	IsaWitness.Release.Export.CT0CycleEnd.cycleEnd_obsPub_witness	joint	D2278(3) ct-m3; s0,t0 differ in X0 and NZCV, PMU cycle counting on (PMCCNTR=5)
-IsaWitness.Release.Export.ObsKeepFacts.implParams_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.implParams_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
-IsaWitness.Release.Export.ObsKeepFacts.census_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.census_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
-IsaWitness.Release.Export.ObsKeepFacts.featureAt_of_obsKeep	IsaWitness.Release.Export.ObsKeepFactsWitness.featureAt_of_obsKeep_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
-IsaWitness.Release.Export.ObsKeepFacts.featureAt_congr	IsaWitness.Release.Export.ObsKeepFactsWitness.featureAt_congr_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
-IsaWitness.Release.Export.ObsKeepFacts.agree_pstate	IsaWitness.Release.Export.ObsKeepFactsWitness.agree_pstate_witness	joint	C17 irqwitness: stK true vs tB (fetch bookkeeping, InGuardedPage flipped; non-identity)
-IsaWitness.Release.Export.LineCert.runG_append	IsaWitness.Release.Export.D2049.Loop.w_runG_append	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.runG_split	IsaWitness.Release.Export.D2049.Loop.w_runG_split	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.runG_prefix	IsaWitness.Release.Export.D2049.Loop.w_runG_prefix	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.counted_exists	IsaWitness.Release.Export.D2049.Loop.w_counted_exists	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.counted_all	IsaWitness.Release.Export.D2049.Loop.w_counted_all	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_run	IsaWitness.Release.Export.D2049.Loop.w_loop_run	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_run_all	IsaWitness.Release.Export.D2049.Loop.w_loop_run_all	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_variant	IsaWitness.Release.Export.D2049.Loop.w_loop_variant	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_prefix	IsaWitness.Release.Export.D2049.Loop.w_loop_prefix	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_prefix_exists	IsaWitness.Release.Export.D2049.Loop.w_loop_prefix_exists	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.cost_mono	IsaWitness.Release.Export.D2049.Loop.w_cost_mono	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.positive	IsaWitness.Release.Export.D2049.Loop.w_rule_positive	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.ranking	IsaWitness.Release.Export.D2049.Loop.w_rule_ranking	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.progress	IsaWitness.Release.Export.D2049.Loop.w_rule_progress	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.iterate	IsaWitness.Release.Export.D2049.Loop.w_rule_iterate	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.frames	IsaWitness.Release.Export.D2049.Loop.w_rule_frames	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.frameRefl	IsaWitness.Release.Export.D2049.Loop.w_rule_frameRefl	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.frameTrans	IsaWitness.Release.Export.D2049.Loop.w_rule_frameTrans	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.LoopRule.mk._flat_ctor	IsaWitness.Release.Export.D2049.Loop.w_rule_mk	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_then_exit	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.LineCert.loop_then_exit_all	IsaWitness.Release.Export.D2049.LoopExit.w_loop_then_exit_all	joint	surge Ph2 loop rule, synthesized countdown (D2305)
-IsaWitness.Release.Export.CardCycle.noExc_of_el0	IsaWitness.Release.Export.D2049.SvebKit20.w_noExc_of_el0	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
-IsaWitness.Release.Export.CardCycle.userCycle_of_el0	IsaWitness.Release.Export.D2049.SvebKit20.w_userCycle_of_el0	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
-IsaWitness.Release.Export.CardCycle.el0_iff_userCycle	IsaWitness.Release.Export.D2049.SvebKit20.w_el0_iff_userCycle	joint	C17 sve-b batch 20 D2189 P1 (W11 user cycle on Rat)
-IsaWitness.Release.Export.CardProgress.noNmi_of_intCfg	IsaWitness.Release.Export.D2049.SvebKit21.w_noNmi_of_intCfg	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CardExitHcr.routeQuiet_of_quietPend	IsaWitness.Release.Export.D2049.SvebKit21.w_routeQuiet_of_quietPend	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CardProgress.quiet_cycleTakePending	IsaWitness.Release.Export.D2049.SvebKit21.w_quiet_cycleTakePending	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CardNoRetry.nonRaiser_of_word	IsaWitness.Release.Export.D2049.SvebKit21.w_nonRaiser_of_word	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CardJoinKit.formAvoidsOkPL_append_drop	IsaWitness.Release.Export.D2049.SvebKit21.w_formAvoidsOkPL_append_drop	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CallRule.callEnd_iff_callStop	IsaWitness.Release.Export.D2049.SvebKit21.w_callEnd_iff_callStop	joint	C17 sve-b batch 21 D2189 P1 (W11, IscVarBl bl, lessThanBit word 0)
-IsaWitness.Release.Export.CardJoinKit.host_of_rebuildAgree	IsaWitness.Release.Export.D2049.SvebKit22.w_host_of_rebuildAgree	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
-IsaWitness.Release.Export.CallRule.blStep_pc	IsaWitness.Release.Export.D2049.SvebKit22.w_blStep_pc	joint	C17 sve-b batch 22 D2189 P1 (W11 rebuild agree, IscVarBl bl under userCallView)
-IsaWitness.Release.Export.CardCycle.cycleExc_el_ne0	IsaWitness.Release.Export.D2049.SvebKit23.w_cycleExc_el_ne0	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 exception cycle at stSvcAF)
-IsaWitness.Release.Export.CardNoRetry.not_noTargetRetry	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetry	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
-IsaWitness.Release.Export.CardNoRetryG.not_noTargetRetryG	IsaWitness.Release.Export.D2049.SvebKit23.w_not_noTargetRetryG	joint	C17 sve-b batch 23 D2189 P1 (SVC #0 reach at stSvcAF; I0 for G)
-IsaWitness.Release.Export.CardNoRetry.noSee_of_nonRaiser	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiser	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
-IsaWitness.Release.Export.CardNoRetryG.noSee_of_nonRaiserG	IsaWitness.Release.Export.D2049.SvebKit24.w_noSee_of_nonRaiserG	joint	C17 sve-b batch 24 D2189 P1 (BC.cond UNDEFINED at W11.st; I0 for G)
-IsaWitness.Release.Export.CardCore.progress_of_code	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_of_code	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
-IsaWitness.Release.Export.CardCore.progress_core	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_core	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
-IsaWitness.Release.Export.CardNoRetryG.progress_of_codeG	IsaWitness.Release.Export.D2049.SvebKit25.w_progress_of_codeG	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
-IsaWitness.Release.Export.CardJoinKit.userCycle_of_run	IsaWitness.Release.Export.D2049.SvebKit25.w_userCycle_of_run	joint	C17 sve-b batch 25 D2189 P1 (W11 ADD cycle progress facts; I0 for G)
-IsaWitness.Release.Export.CardRegArm.regArm	IsaWitness.Release.Export.D2049.SvebKit26.w_regArm	joint	C17 sve-b batch 26 D2189 P1 (W11 ADD register arm)
-IsaWitness.Release.Export.CardExitHcr.el_ne0_irq	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_irq	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
-IsaWitness.Release.Export.CardExitHcr.el_ne0_interrupt_hcr	IsaWitness.Release.Export.D2049.SvebKit27.w_el_ne0_interrupt_hcr	joint	C17 sve-b batch 27 D2189 P1 (IRQ cycle from LtbIrqWitness.stP; I0)
-IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_obsKeep	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_obsKeep_witness	joint	C17 irqwitness: s = stK true, t = tB (InGuardedPage flipped, tB_ne), LDP card word, wordCore wW
-IsaWitness.Release.Export.LdpFactsObs.ldpReadFacts_fetchObs	IsaWitness.Release.Export.LdpFactsObsWitness.ldpReadFacts_fetchObs_witness	joint	C17 irqwitness: real fetch of stK true at PC 0x80 (fetchInstrRegs + walk AF update), wordCore wW
-IsaWitness.Release.Export.LineCert.FetchReadyOfReady.fetchReady_of_ready	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_of_ready	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
-IsaWitness.Release.Export.LineCert.FetchReadyOfReady.fetchReady_of_s3	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_of_s3	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
-IsaWitness.Release.Export.LineCert.fetchReady_pair	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchReady_pair	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
-IsaWitness.Release.Export.LineCert.fetchSide_of_fetchReady	IsaWitness.Release.Export.D2049.FetchReadyW.w_fetchSide_of_fetchReady	joint	surge P3a, CT0 entry stK k at pubMem = CT0 pubK (pair: stK true/false)
-IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok	IsaWitness.Release.Export.Waypoint.CardEntry.leaves_ok_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.layout	IsaWitness.Release.Export.Waypoint.CardEntry.layout_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.backed	IsaWitness.Release.Export.Waypoint.CardEntry.backed_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt	IsaWitness.Release.Export.Waypoint.CardEntry.tabs_lt_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafB_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked	IsaWitness.Release.Export.Waypoint.CardEntry.readsBacked_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA	IsaWitness.Release.Export.Waypoint.CardEntry.normalLeafA_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange	IsaWitness.Release.Export.Waypoint.CardEntry.fetchRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.readRange	IsaWitness.Release.Export.Waypoint.CardEntry.readRange_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.objARead	IsaWitness.Release.Export.Waypoint.CardEntry.objARead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch	IsaWitness.Release.Export.Waypoint.CardEntry.codeFetch_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.codeRead	IsaWitness.Release.Export.Waypoint.CardEntry.codeRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.CardEntry.objBRead	IsaWitness.Release.Export.Waypoint.CardEntry.objBRead_witness	joint	D2349 recorded card entry (l6-contract): hypotheses at the recorded entry
-IsaWitness.Release.Export.Waypoint.Rec.mk.inj	IsaWitness.Release.Export.Waypoint.Rec.mk_inj_witness	joint	D2349 Waypoint.Rec injectivity (l6-contract)
-IsaWitness.Release.Export.LineCert.line_run_H	IsaWitness.Release.Export.D2049.HeapW.w_line_run_H	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
-IsaWitness.Release.Export.LineCert.hstep_of_ldp	IsaWitness.Release.Export.D2049.HeapW.w_hstep_of_ldp	joint	pipeline LineCert.Heap (A6): line_run_H at the card's two-word LDP line, slot 0x48 holding 0 carried by hstep_of_ldp at both words	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcfg	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hal	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hcls	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hldxp	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.himp	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hesb	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.h357	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hword	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_hword	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.hretry	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_hretry	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.NextWordFactsR.mk._flat_ctor	IsaWitness.Release.Export.D2049.SvebKit28.w_nextWordFactsR_mk	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.wordPrem_of_reads	IsaWitness.Release.Export.D2049.SvebKit28.w_wordPrem_of_reads	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.s3RebuildR	IsaWitness.Release.Export.D2049.SvebKit28.w_s3RebuildR	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.okResult_alts	IsaWitness.Release.Export.D2049.SvebKit28.w_okResult_alts	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.S3RebuildR.fetch_alts_cases	IsaWitness.Release.Export.D2049.SvebKit28.w_fetch_alts_cases	joint	C17 sve-b D2376 s3RebuildR (card-interface)	synthesized
-IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort	joint	C17 irqwitness D2376 V2f (stF = stC with PC at VA 0x1000: invalid L3 PTE in a mapped chain, real level-3 translation fault; I0, every carrier; D2305 kind: synthesized)
-IsaWitness.Release.Export.L6FetchFaultAt.fetchFault_at	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchFault_at	joint	C17 irqwitness D2376 V2f (real pre-fetch run from stF, poll false by kernel eval; D2305 kind: synthesized)
-IsaWitness.Release.Export.CardFetchOk.el0_fetch_ok	IsaWitness.Release.Export.D2049.IrqwV2f4Kit.w_el0_fetch_ok	joint	C17 irqwitness D2376 V2f-4 (W11 real ADD cycle from seeReset W11.st, ends at EL0; I0, every carrier; D2305 kind: synthesized)
-IsaWitness.Release.Export.CardFetchOk.allOk_of_el0	IsaWitness.Release.Export.D2049.IrqwV2f4Kit.w_el0_fetch_ok	joint	C17 irqwitness D2376 V3a-1 (sve-b): same hypotheses as el0_fetch_ok; W11 real ADD cycle from seeReset W11.st, ends at EL0
-IsaWitness.Release.Export.CardFetchOk.fetch_mapped_of_allOk	IsaWitness.Release.Export.D2049.IrqwV2f4Kit.w_fetch_mapped_of_allOk	joint	C17 irqwitness D2376 V3a-1 (sve-b): W11 seeReset st, fetch translation mapped (allOk_of_el0 on its EL0-ending real cycle)
-IsaWitness.Release.Export.CardFetchAbortEsr.fetchAbort_ec	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_fetchAbort_ec	joint	C17 irqwitness D2376 V2f-2a (faulting fetch entry at stF, L3 invalid PTE; A64 latch; D2305 kind: synthesized)
-IsaWitness.Release.Export.CardFetchAbortEsr.el_ne0_fetchAbort_ec	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort_ec	joint	C17 irqwitness D2376 V2f-2a (faulting cycle from stF; I0, every carrier; D2305 kind: synthesized)
-IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort_exit	joint	C17 irqwitness D2376 V2f-2b-1 (faulting cycle from stF, L3 invalid PTE; I0, every carrier; D2305 kind: synthesized)
-IsaWitness.Release.Export.S3RebuildFromFrame.kept	IsaWitness.Release.Export.D2049.AllocFrame.w_kept	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
-IsaWitness.Release.Export.S3RebuildFromFrame.rebuild	IsaWitness.Release.Export.D2049.AllocFrame.w_rebuild	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
-IsaWitness.Release.Export.S3RebuildFromFrame.hcfg	IsaWitness.Release.Export.D2049.AllocFrame.w_hcfg	joint	C17 C2 cycle frame (CT0 LDP or W11 ADD, every carrier)
-IsaWitness.Release.Export.LineCert.armLoadSingle	IsaWitness.Release.Export.D2049.SynLdrRegW.w_armLoadSingle	joint	Phase 1 ldr x9, [x0, x2, lsl #3] at SynLdrReg	synthesized
-IsaWitness.Release.Export.LineCert.loadSingleStep	IsaWitness.Release.Export.D2049.SynLdrRegW.w_loadSingleStep	joint	Phase 1 ldr x9, [x0, x2, lsl #3] at SynLdrReg	synthesized
-IsaWitness.Release.Export.LineCert.armStoreSingle	IsaWitness.Release.Export.D2049.SynStrRegW.w_armStoreSingle	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrReg	synthesized
-IsaWitness.Release.Export.LineCert.storeSingleStep	IsaWitness.Release.Export.D2049.SynStrRegW.w_storeSingleStep	joint	Phase 1 str x7, [x0, w2, sxtw #3] at SynStrReg	synthesized
-IsaWitness.Release.Export.LtbSealWitnessCT0.fetchPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.fetchPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): code word 0
-IsaWitness.Release.Export.LtbSealWitnessCT0.readPA_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.readPA_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): VA 8
-IsaWitness.Release.Export.LtbSealWitnessCT0.tablesPublic_stS	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.tablesPublic_stS_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): pubMem True
-IsaWitness.Release.Export.CT0FetchScope.inScope_fetchInstrRegs	IsaWitness.Release.Export.LtbSealWitnessCT0Witness.inScope_fetchInstrRegs_witness	joint	C17 ct0 D2427 (LtbSealWitness.stS, condA joint witness): stS fetch at PC (cfg0), SveV1 step supplier
-IsaWitness.Release.Export.KitL1.addrRel_hWf_keep	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_addrRel_hWf_keep	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
-IsaWitness.Release.Export.KitL1.pageOf_add	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_pageOf_add	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
-IsaWitness.Release.Export.KitL1.adrpU_page	IsaWitness.Release.Export.D2049.KitL1AdrpW.w_adrpU_page	joint	surge KitL1Adrp (boss 23:52Z, C3 adrp)
-IsaWitness.Release.Export.KitPie.atB_toNat	IsaWitness.Release.Export.D2049.KitPieW.w_atB_toNat	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.KitPie.atB_low	IsaWitness.Release.Export.D2049.KitPieW.w_atB_low	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.KitPie.atB_bit55	IsaWitness.Release.Export.D2049.KitPieW.w_atB_bit55	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.KitPie.atB_ofNat_toNat	IsaWitness.Release.Export.D2049.KitPieW.w_atB_ofNat_toNat	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.KitPie.regionB_atB	IsaWitness.Release.Export.D2049.KitPieW.w_regionB_atB	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.KitPie.pageOf_atB	IsaWitness.Release.Export.D2049.KitPieW.w_pageOf_atB	joint	surge KitPie (Doug D2440, base-parametric PIE)
-IsaWitness.Release.Export.SvebFetchLeaf.fetch_leaf_step	IsaWitness.Release.Export.D2049.SvebKit29w.w_fetch_leaf_step	joint	C17 sve-b D2376 3c-1 code-leaf step (stS VA 0 ok fetch; real AF step on the leaf for fetch_leaf_step)	synthesized
-IsaWitness.Release.Export.SvebFetchLeaf.fetchLeaf_of_taken	IsaWitness.Release.Export.D2049.SvebKit29b.w_fetchLeaf_of_taken	joint	C17 sve-b D2376 3c-1 code-leaf step (non-reflexive run sC to stS: hardware AF update of the fetch leaf; ok fetch at sC VA 0)	synthesized
-IsaWitness.Release.Export.SvebCodeLeaf.codeLeafOK_of_code	IsaWitness.Release.Export.D2049.SvebKit30.w_codeLeafOK_of_code	joint	C17 sve-b D2376 3c-2 code-leaf entry (real sealed state LtbSealWitnessR2.stS, card at 0x80)	synthesized
-IsaWitness.Release.Export.SvebCodeLeaf.codeLeafOK_of_taken	IsaWitness.Release.Export.D2049.SvebKit30.w_codeLeafOK_of_taken	joint	C17 sve-b D2376 3c-2 code-leaf kept (non-reflexive run sC to stS, AF update of the fetch leaf)	synthesized
-IsaWitness.Release.Export.LdpRes.ldp_res_of_prog_ok	IsaWitness.Release.Export.D2049.IrqwV2dKit.w_ldp_res_of_prog_ok	joint	C17 irqwitness D2376 V2d (ldp x8, x9, [x0, #8] at IscSealWitness.stS: crossing pair at VA 8; I0, every carrier)
-IsaWitness.Release.Export.LdpRes.ldp_res_of_cycle	IsaWitness.Release.Export.D2049.IrqwFu1Kit.w_ldp_res_of_cycle	joint	C17 irqwitness D2376 V2d-FU1 (user cycle of ldp x8, x9, [x0, #0x10] at the generated SynLdpX.stS, x0 = 0x143: misaligned pair read at VA 0x153, the byte-by-byte branch; I0, every carrier)
-IsaWitness.Release.Export.SvebM1b.pairLoad_cases	IsaWitness.Release.Export.D2049.IrqwFu1Kit.w_pairLoad_cases	joint	C17 irqwitness D2376 V2d (SvebLdp pair-load case split: ldp x8, x9, [x0, #0x10] at the generated SynLdpX.stS, FEAT_LSE2; DrawsPure)
-IsaWitness.Release.Export.TwoRunLdpScope.pairAligned_of_backed	IsaWitness.Release.Export.D2049.IrqwV2dKit.w_pairAligned_of_backed	joint	C17 irqwitness D2376 V2d (aligned pair scope at LtbCt0Witness.stK true: dataBacked, machineScope_of_ready via fetchReady_stK; va 0)
-IsaWitness.Release.Export.T3NLaunch.layout	IsaWitness.Release.Export.D2049.T3NLaunchW.w_layout	joint	surge T3N launch (D2469 T3)
-IsaWitness.Release.Export.T3NLaunch.backed	IsaWitness.Release.Export.D2049.T3NLaunchW.w_backed	joint	surge T3N launch (D2469 T3)
-IsaWitness.Release.Export.T3NLaunch.cfgAt_low	IsaWitness.Release.Export.D2049.T3NLaunchW.w_cfgAt_low	joint	surge T3N launch start (D2470 T3)
-IsaWitness.Release.Export.T3NLaunch.readByte	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readByte	joint	surge T3N launch start (D2470 T3)
-IsaWitness.Release.Export.T3NLaunch.normalLeaf	IsaWitness.Release.Export.D2049.T3NLaunchW.w_normalLeaf	joint	surge T3N launch start (D2470 T3)
-IsaWitness.Release.Export.T3NLaunch.readsBacked	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readsBacked	joint	surge T3N launch start (D2470 T3)
-IsaWitness.Release.Export.T3NLaunch.advance	IsaWitness.Release.Export.D2049.T3NStepW.w_advance	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.code0	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.code2	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.code1	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.mk._flat_ctor	IsaWitness.Release.Export.D2049.T3NStepW.w_carry_mk	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.fp	IsaWitness.Release.Export.D2049.T3NStepW.w_carry_fp	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.pc	IsaWitness.Release.Export.D2049.T3NStepW.w_carry	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.btype	IsaWitness.Release.Export.D2049.T3NStepW.w_carry	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.mem	IsaWitness.Release.Export.D2049.T3NStepW.w_carry	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.ctrl	IsaWitness.Release.Export.D2049.T3NStepW.w_carry	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Initial.carry	IsaWitness.Release.Export.D2049.T3NStepW.w_initial	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.zeroArm	IsaWitness.Release.Export.D2049.T3NStepW.w_zeroArm	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.next2	IsaWitness.Release.Export.D2049.T3NStepW.w_next2	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.next1	IsaWitness.Release.Export.D2049.T3NStepW.w_next1	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.nop_arm	IsaWitness.Release.Export.D2049.T3NStepW.w_nop_arm	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.nop_case	IsaWitness.Release.Export.D2049.T3NStepW.w_nop_case	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.after	IsaWitness.Release.Export.D2049.T3NStepW.w_after	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.fetch	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.reset	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.noUpdate	IsaWitness.Release.Export.D2049.T3NStepW.w_noUpdate	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.mk._flat_ctor	IsaWitness.Release.Export.D2049.T3NStepW.w_page_mk	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.same	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.guard	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Page.cfg	IsaWitness.Release.Export.D2049.T3NStepW.w_page	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.banks	IsaWitness.Release.Export.D2049.T3NStepW.w_carry	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.quiet	IsaWitness.Release.Export.D2049.T3NStepW.w_quiet	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.data	IsaWitness.Release.Export.D2049.T3NStepW.w_data	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Carry.scope	IsaWitness.Release.Export.D2049.T3NStepW.w_scope	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.carry	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.mk._flat_ctor	IsaWitness.Release.Export.D2049.T3NStepW.w_step_mk	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.run	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.desc	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.quiet	IsaWitness.Release.Export.D2049.T3NStepW.w_point	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.guards	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.three	IsaWitness.Release.Export.D2049.T3NStepW.w_three	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.start	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.pre	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Step.post	IsaWitness.Release.Export.D2049.T3NStepW.w_step	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.mk._flat_ctor	IsaWitness.Release.Export.D2049.T3NStepW.w_point_mk	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.fp	IsaWitness.Release.Export.D2049.T3NStepW.w_point	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.takeStep	IsaWitness.Release.Export.D2049.T3NStepW.w_takeStep	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.bt	IsaWitness.Release.Export.D2049.T3NStepW.w_point	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.page	IsaWitness.Release.Export.D2049.T3NStepW.w_point	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Point.bn	IsaWitness.Release.Export.D2049.T3NStepW.w_point	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Initial.arm	IsaWitness.Release.Export.D2049.T3NStepW.w_arm	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.pc	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Initial.runs	IsaWitness.Release.Export.D2049.T3NStepW.w_runs	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.mk._flat_ctor	IsaWitness.Release.Export.D2049.T3NStepW.w_body_mk	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.fp	IsaWitness.Release.Export.D2049.T3NStepW.w_body_fp	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.next	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.mem	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.branch	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.ctrl	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Release.Export.T3NLaunch.Body.inst	IsaWitness.Release.Export.D2049.T3NStepW.w_body	joint	D2470 N4 launch NOP and MOVZ cycles (linecert-fam)
-IsaWitness.Std.MemModel.Bridge.FetchOnly.covered	IsaWitness.Release.Export.D2049.FetchOnlyW.w_covered	joint	D2470 N4 walk and instruction-fetch log
-IsaWitness.Std.MemModel.Bridge.FetchOnly.side	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
-IsaWitness.Std.MemModel.Bridge.FetchOnly.bytes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_log	joint	D2470 N4 walk and instruction-fetch log
-IsaWitness.Std.MemModel.Bridge.FetchOnly.realizes	IsaWitness.Release.Export.D2049.FetchOnlyW.w_variant_log	joint	D2470 N4 walk and instruction-fetch log
-IsaWitness.Std.MemModel.Bridge.FetchOnly.conforms	IsaWitness.Release.Export.D2049.FetchOnlyW.w_conforms	joint	D2470 N4 walk and instruction-fetch log
-IsaWitness.Release.Export.T3NLaunch.Step.events	IsaWitness.Release.Export.D2049.T3NEventsW.w_events	joint	D2470 N4 launch non-updating fetch (linecert-fam)
-IsaWitness.Release.Export.L6L5CProjections.dataAbort_level	IsaWitness.Release.Export.D2049.IrqwDalKit.w_dataAbort_level	joint	C17 irqwitness D2376 V2g G1 (launch-1 owner): IscSealWitness.stS execute state (S3 start bundle reach, SEE-set, SvebM1b.site_mem ExecW), stage-1 level-3 Fault_Translation of a GPR load, actual AArch64_Abort run via S3DataAbort.dataAbort_take
-IsaWitness.Release.Export.T3NLaunch.Step.payload	IsaWitness.Release.Export.D2049.T3NEventsW.w_payload	joint	D2470 N4 launch non-updating fetch (linecert-fam)
-IsaWitness.Std.MemModel.Bridge.FetchOnly.hwISA	IsaWitness.Release.Export.D2049.FetchOnlyW.w_logged_run	joint	D2470 successful run with walk and fetch
-IsaWitness.Release.Export.CardFetchAbortExit.receiptBits0	IsaWitness.Release.Export.D2049.IrqwV2gKit.w_receiptBits0	joint	C17 irqwitness D2376 V2g: entry receipt of an actual data abort (S3DataAbort.dataAbort_take) at IscSealWitness.stS execute state (site_mem ExecW), stage-1 level-3 Fault_Translation GPR load
-IsaWitness.Release.Export.CardFetchAbortExit.hcr_of_restore	IsaWitness.Release.Export.D2049.IrqwV2gKit.w_hcr_of_restore	joint	C17 irqwitness D2376 V2g: empty footprint, restore is the identity, at IscSealWitness.stS regs
-IsaWitness.Release.Export.L6FetchFaultAt.reach_fetch_scope	IsaWitness.Release.Export.D2049.IrqwV2gKit.w_reach_fetch_scope	joint	C17 irqwitness D2376 V2g: V2f fetch-fault bundle (IrqwV2fKit.w_fetchFault_at: LtbFaultWitness.stF S3HypFullG, reach, aligned PC)
-IsaWitness.Release.Export.CardFetchAbortExit.el2En_congr	IsaWitness.Release.Export.D2049.IrqwV2gKit.w_el2En_congr	joint	C17 irqwitness D2376 V2g G1: IscSealWitness.stS against itself (no AArch32 above EL0, FEAT_AA64EL0, decided)
-IsaWitness.Release.Export.LdpRes.ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_ldp_ne0_exit	joint	C17 irqwitness D2376 V2g: generated SynLdpA.stS (card ldp x9, x10, [x0, #8], x0 = 0x100000 unmapped), S3 start bundle (SynLdpAArm.startP) and the actual S3-classified run at every carrier, ending above EL0 (abortRun: CycleExc, no SEE retry, EL0 end contradicts ldp_res_of_cycle via el0ReadByte? none)
-IsaWitness.Release.Export.LdpRes.card_ldp_ne0_exit	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_card_ldp_ne0_exit	joint	C17 irqwitness D2376 V2g: same SynLdpA.stS run; word 0xa940a809 is cardLdpWords' second, its only fields SynLdpAArm.fieldsP (encode injective)
-IsaWitness.Release.Export.T3NLaunch.chkPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_chkPage	joint	surge T3N launch off-page view (D2470 T3 N5)
-IsaWitness.Release.Export.T3NLaunch.cfgAt_lowP	IsaWitness.Release.Export.D2049.T3NLaunchW.w_cfgAt_lowP	joint	surge T3N launch off-page view (D2470 T3 N5)
-IsaWitness.Release.Export.T3NLaunch.readPage	IsaWitness.Release.Export.D2049.T3NLaunchW.w_readPage	joint	surge T3N launch off-page view (D2470 T3 N5)
-IsaWitness.Release.Export.T3NLaunch.read_off	IsaWitness.Release.Export.D2049.T3NLaunchW.w_read_off	joint	surge T3N launch off-page view (D2470 T3 N5)
-IsaWitness.Release.Export.T3NLaunch.page_launch	IsaWitness.Release.Export.D2049.T3NLaunchW.w_page_launch	joint	surge T3N resident image bytes (D2470 T3 N5)
-IsaWitness.Release.Export.LdpMissing.exitOfMissing	IsaWitness.Release.Export.D2049.LtbDataJoint.joint	joint	D2479 generated word-zero LDP, readable code and unmapped X1+8
-IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort_poll	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort	joint	D2483 same inputs as IsaWitness.Release.Export.CardFetchAbort.el_ne0_fetchAbort, retains poll evidence in interrupt conclusion
-IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit_poll	IsaWitness.Release.Export.D2049.IrqwV2fKit.w_el_ne0_fetchAbort_exit	joint	D2483 same inputs as IsaWitness.Release.Export.CardFetchAbortExit.el_ne0_fetchAbort_exit, retains poll evidence in interrupt conclusion
-IsaWitness.Release.Export.LdpRes.ldp_ne0_exit_poll	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_ldp_ne0_exit	joint	D2483 same inputs as IsaWitness.Release.Export.LdpRes.ldp_ne0_exit, retains poll evidence in interrupt conclusion
-IsaWitness.Release.Export.LdpRes.card_ldp_ne0_exit_poll	IsaWitness.Release.Export.D2049.IrqwV2gAKit.w_card_ldp_ne0_exit	joint	D2483 same inputs as IsaWitness.Release.Export.LdpRes.card_ldp_ne0_exit, retains poll evidence in interrupt conclusion
-IsaWitness.Release.Export.SvebNextR.fetchWord_eq_of_reads	IsaWitness.Release.Export.D2049.SvebKit31.w_fetchWord_eq_of_reads	joint	C17 sve-b D2376 3c-3 next word (real sealed state LtbSealWitnessR2.stS, PC 0x80: 4 reads, successful fetch)	synthesized
-IsaWitness.Release.Export.SvebNextR.hcfgR_of_codeLeaf	IsaWitness.Release.Export.D2049.SvebKit31.w_hcfgR_of_codeLeaf	joint	C17 sve-b D2376 3c-3 next word fetch walk (real sealed state, base 0x80, word 0, fetch ok)	synthesized
-IsaWitness.Release.Export.KitMem.tagInterior_le	IsaWitness.Release.Export.D2049.KitMemTbiW.w_tagInterior_le	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.le_tagClosed	IsaWitness.Release.Export.D2049.KitMemTbiW.w_le_tagClosed	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.Untagged.of_lt	IsaWitness.Release.Export.D2049.KitMemTbiW.w_untagged_of_lt	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.Untagged.low	IsaWitness.Release.Export.D2049.KitMemTbiW.w_untagged_low	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.inFoot_of_inFootX	IsaWitness.Release.Export.D2049.KitMemTbiW.w_inFoot_of_inFootX	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.inFoot_at	IsaWitness.Release.Export.D2049.KitMemTbiW.w_inFoot_at	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.untag_of_lt	IsaWitness.Release.Export.D2049.KitMemTbiW.w_untag_of_lt	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.tagEq_iff_of_lt	IsaWitness.Release.Export.D2049.KitMemTbiW.w_tagEq_iff_of_lt	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.inFoot_iff_inFootX	IsaWitness.Release.Export.D2049.KitMemTbiW.w_inFoot_iff_inFootX	joint	D2473/D2484 concurrency tag-aware KitMem (concrete untagged point; WriteNoAliasX at n = 0)
-IsaWitness.Release.Export.KitMem.writeNoAlias_of_X	IsaWitness.Release.Export.D2049.KitMemNW.w_writeNoAlias_of_X_nonempty	joint	D2492 surge nonempty: WriteNoAliasX at stX (W11 with TBI0 = 0), va = 0x10, n = 1, EL0-readable (KitMemNW.hit)
-IsaWitness.Release.Export.LtbDataExit.absent	IsaWitness.Release.Export.LtbDataExit.w_absent	joint	D2486 last of the 32 missing right operand bytes
-IsaWitness.Release.Export.LtbDataExit.backed	IsaWitness.Release.Export.LtbDataExit.w_backed	joint	D2486 word zero fetch at stS, byte 7 of the first walk descriptor
-IsaWitness.Release.Export.KitBranch.bArm	IsaWitness.Release.Export.D2049.SynBW.w_bArm	joint	D2496 surge Ph1 B: b #+16 at real-VA generated state SynB (W2b rx page)	synthesized
-IsaWitness.Release.Export.KitBranch.b_gpr_K	IsaWitness.Release.Export.D2049.SynBW.w_b_gpr_K	joint	D2496 surge Ph1 B: b #+16 at real-VA generated state SynB and a real user cycle	synthesized
-IsaWitness.Release.Export.S3EntryOfFrame.entry_of_frame	IsaWitness.Release.Export.D2049.LtbSealLdpW.w_entry_of_frame	joint	D2504 surge S4: the ldp cycle at the sealed entry LtbSealWitnessR2.stS (card word 0)
-IsaWitness.Release.Export.KitStp.stpOffHalf_mem	IsaWitness.Release.Export.D2049.HalfMem.half_mem	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.KitStp.stpOffHalf_gpr	IsaWitness.Release.Export.D2049.HalfGpr.half_gpr	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.KitStore.writePCallHalf_post	IsaWitness.Release.Export.D2049.HalfReady.wCall	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.writePlan_normal	IsaWitness.Release.Export.D2049.HalfReady.wPlan	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.translate_write_eq	IsaWitness.Release.Export.D2049.HalfReady.wTranslate	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyView.writeReady_normal	IsaWitness.Release.Export.D2049.HalfReady.wReady	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.Export.WriteReadyViewAF.store_writeReady_normal_af	IsaWitness.Release.Export.D2049.HalfAF.storeAF	joint	D2496 pair store at SynStpOff via generated state and line certificate	synthesized
-IsaWitness.Release.TwoRun.Dit.step	IsaWitness.Release.Export.D2049.CTDit.joint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.clear	IsaWitness.Release.Export.D2049.CTDit.clearJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.save16	IsaWitness.Release.Export.D2049.CTDit.saveJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.restore16	IsaWitness.Release.Export.D2049.CTDit.restoreJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.alu_inv	IsaWitness.Release.Export.D2049.CTDit.aluJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.ret_inv	IsaWitness.Release.Export.D2049.CTDit.retJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.Export.CTDit.ldp_inv	IsaWitness.Release.Export.D2049.CTDit.ldpJoint	joint	D2507 EL0 envelope
-IsaWitness.Release.TwoRun.Dit.ct0_writes	IsaWitness.Release.Export.D2049.CTDit.ct0Joint	joint	D2507 nonempty writes
-IsaWitness.Release.TwoRun.Dit.wrapper_writes	IsaWitness.Release.Export.D2049.CTDit.wrapperJoint	joint	D2507 nonempty writes
-IsaWitness.Release.TwoRun.Dit.xFp_safe	IsaWitness.Release.Export.D2049.CTDit.xJoint	joint	D2507 nonempty writes
-IsaWitness.Release.TwoRun.Dit.Shim.pair_offset	IsaWitness.Release.Export.D2049.CTEnvelope.lastSlot	joint	D2502 STP -512
+IsaWitness.Forms.Impl.Forms.ScalarFP.Effects.refineResult.eq_def	IsaWitness.Release.Export.UserAccess.refineResult_returns_witness	joint	D2544 pure return of 1 satisfies equality to 1.
+IsaWitness.Release.FormsStepAll.formsStep_all	IsaWitness.Release.Export.InstructionFacts.FormsStepAll.absEntry	joint	D2544 scalar integer ABS table entry
+IsaWitness.Release.canonSeeClean_of_fullData	IsaWitness.Release.Export.InstructionFacts.fullTable	joint	D2544 full census inventory
+IsaWitness.Release.esbFormOk_of_fullData	IsaWitness.Release.Export.InstructionFacts.fullTable	joint	D2544 full census inventory
+IsaWitness.Release.s3V2Facts_of_remaining	IsaWitness.Release.Export.InstructionFacts.fullTableSteps	joint	D2544 full census inventory and closed step facts
+IsaWitness.Release.s3V2Leaves_of_remaining	IsaWitness.Std.SveV1.stepSupplier	joint	D2544 closed step facts
+IsaWitness.Release.Export.WalkCongr.cfgAt_eq_of_walkRegsEq_closed	IsaWitness.Release.InstructionOccupancy.walk	joint	D2554 synthetic instruction input walk
+IsaWitness.Release.Observed.vec	IsaWitness.Release.InstructionOccupancy.vector	joint	D2554 synthetic instruction input vector
+IsaWitness.Std.SveV1.Libc.liveKey	IsaWitness.Release.InstructionOccupancy.cntbSite	joint	D2554 synthetic instruction input cntbSite
+IsaWitness.Std.SveV1.Libc.selectedAt	IsaWitness.Release.InstructionOccupancy.cntbSite	joint	D2554 synthetic instruction input cntbSite
+IsaWitness.Std.SveV1.accessPath	IsaWitness.Release.InstructionOccupancy.cntbBody	joint	D2554 synthetic instruction input cntbBody
+IsaWitness.Std.SveV1.cntbSelected	IsaWitness.Release.InstructionOccupancy.cntbReady	joint	D2554 synthetic instruction input cntbReady
+IsaWitness.Std.SveV1.dupSelected	IsaWitness.Release.InstructionOccupancy.dupReady	joint	D2554 synthetic instruction input dupReady
+IsaWitness.Std.SveV1.gb10_noSME	IsaWitness.Release.InstructionOccupancy.chip	joint	D2554 synthetic instruction input chip
+IsaWitness.Std.SveV1.gb10_sve	IsaWitness.Release.InstructionOccupancy.chip	joint	D2554 synthetic instruction input chip
+IsaWitness.Std.SveV1.loadDistinct	IsaWitness.Release.InstructionOccupancy.twoLanes	joint	D2554 synthetic instruction input twoLanes
+IsaWitness.Std.SveV1.loadFinishRun	IsaWitness.Release.InstructionOccupancy.loadRegister	joint	D2554 synthetic instruction input loadRegister
+IsaWitness.Std.SveV1.loadRowCount	IsaWitness.Release.InstructionOccupancy.twoRows	joint	D2554 synthetic instruction input twoRows
+IsaWitness.Std.SveV1.maskOfSelection	IsaWitness.Release.InstructionOccupancy.selected	joint	D2554 synthetic instruction input selected
+IsaWitness.Std.SveV1.ptrueSelected	IsaWitness.Release.InstructionOccupancy.ptrueReady	joint	D2554 synthetic instruction input ptrueReady
+IsaWitness.Std.SveV1.selectedWord	IsaWitness.Release.InstructionOccupancy.selectedReady	joint	D2554 synthetic instruction input selectedReady
+IsaWitness.Std.SveV1.storeFinishRun	IsaWitness.Release.InstructionOccupancy.storeRegister	joint	D2554 synthetic instruction input storeRegister
+IsaWitness.Std.SveV1.whileloSelected	IsaWitness.Release.InstructionOccupancy.whileloReady	joint	D2554 synthetic instruction input whileloReady
+IsaWitness.Std.SveV1.cntbPath	IsaWitness.Release.InstructionOccupancy.cntbPathInput	joint	D2554 mapped cycle-ready state matching GB10
+IsaWitness.Std.SveV1.dupPath	IsaWitness.Release.InstructionOccupancy.dupPathInput	joint	D2554 mapped cycle-ready state matching GB10
+IsaWitness.Std.SveV1.ptruePath	IsaWitness.Release.InstructionOccupancy.ptruePathInput	joint	D2554 mapped cycle-ready state matching GB10
+IsaWitness.Std.SveV1.whileloPath	IsaWitness.Release.InstructionOccupancy.whileloPathInput	joint	D2554 mapped cycle-ready state matching GB10
+IsaWitness.Release.Instruction.Atomic.mappedCasLeaf	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.casAlternative	joint	D2549 mapped compare-and-swap translation has an alternative
+IsaWitness.Release.Instruction.Atomic.mapped_chunks	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.casAlternative	joint	D2549 mapped compare-and-swap translation has an alternative
+IsaWitness.Release.Instruction.Translation.Scope357.ordinary_calls	IsaWitness.Release.Export.InstructionFacts.Instruction.Translation.Scope357.ordinaryCallWitness	joint	D2549 BRK has ordinary calls
+IsaWitness.Release.Instruction.Atomic.storeBytes_get_inside	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.byteStore	joint	D2549 one-byte store at offset zero
+IsaWitness.Release.TwoRun.AluWord.aluWord_add	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_add	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_and	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_and	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_bic	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_bic	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_orn	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_orn	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_orr	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_orr	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_sub	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_add	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.aluWord_ubfm	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.w_ubfm	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.isSome_applyUpdate_mono	IsaWitness.Release.Export.InstructionFacts.TwoRun.PairReadScopeAF.mappedByte	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.readDesc_applyUpdate_ne	IsaWitness.Release.Export.InstructionFacts.TwoRun.PairReadScopeAF.distinctDescriptors	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.agree_fetchInstrRegs	IsaWitness.Release.Export.InstructionFacts.TwoRun.agreePc	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.applyUpdate_get?_agree	IsaWitness.Release.Export.InstructionFacts.TwoRun.updatePublic	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.applyUpdate_memOf_hit	IsaWitness.Release.Export.InstructionFacts.TwoRun.updateByte	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.btiFault_of_btype	IsaWitness.Release.Export.InstructionFacts.TwoRun.seeWrite	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.cfgAt_sameRegs	IsaWitness.Release.Export.InstructionFacts.TwoRun.sameRegisters	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.codeAtPC_congr	IsaWitness.Release.Export.InstructionFacts.TwoRun.sameTranslation	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.descAddr_mod8	IsaWitness.Release.Export.InstructionFacts.TwoRun.tableAlignment	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.el0FetchPA?_congr	IsaWitness.Release.Export.InstructionFacts.TwoRun.sameTranslation	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.el0ReadByte?_congr	IsaWitness.Release.Export.InstructionFacts.TwoRun.sameTranslation	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.normalLeaf_congr	IsaWitness.Release.Export.InstructionFacts.TwoRun.sameTranslation	joint	D2554 mapped primitive
+IsaWitness.Std.SveV1.fetchView	IsaWitness.Release.InstructionOccupancy.fetchViewInput	joint	D2554 synthetic mapped cycle with interrupt poll and fetch
+IsaWitness.Std.SveV1.retireBanks	IsaWitness.Release.InstructionOccupancy.retireBanksInput	joint	D2554 synthetic mapped cycle with interrupt poll and fetch
+IsaWitness.Std.SveV1.sameExecInput	IsaWitness.Release.InstructionOccupancy.sameExecPair	joint	D2554 synthetic mapped cycle with interrupt poll and fetch
+IsaWitness.Std.SveV1.sveFetchFrame	IsaWitness.Release.InstructionOccupancy.sveFetchFrameInput	joint	D2554 synthetic mapped cycle with interrupt poll and fetch
+IsaWitness.Std.SveV1.sveWalkFrame	IsaWitness.Release.InstructionOccupancy.sveWalkFrameInput	joint	D2554 synthetic mapped cycle with interrupt poll and fetch
+IsaWitness.Release.Instruction.Atomic.atomic_aligned_frame	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.alignedCompare	joint	D2554 synthetic writable page with execution entry
+IsaWitness.Release.Instruction.Atomic.atomic_mismatch_frame	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.mismatchCompare	joint	D2554 synthetic writable page with execution entry
+IsaWitness.Release.Instruction.Atomic.visible_after_taken	IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.visibleByte	joint	D2554 synthetic writable page with execution entry
+IsaWitness.Release.Instruction.Lanes.read_terminal	IsaWitness.Release.Export.InstructionFacts.Instruction.Lanes.terminalEntry	joint	D2554 synthetic writable page with execution entry
+IsaWitness.Release.Export.UserAccess.FpOnly.bind	IsaWitness.Release.Export.UserAccess.bindEffects	joint	D2554 alternate followed by underflow marker
+IsaWitness.Release.Export.UserAccess.FpOnly.ite	IsaWitness.Release.Export.UserAccess.chooseEffects	joint	D2554 tiny rounding and underflow alternatives
+IsaWitness.Cycle.Proof.User.Effects.WalkBytesKept.of_zero	IsaWitness.Release.Export.UserZero.occupiedWalk	joint	D2554 four descriptor reads disjoint from changed byte
+IsaWitness.Cycle.Proof.User.Effects.CodeBytesKept.of_zero	IsaWitness.Release.Export.UserZero.occupiedCode	joint	D2554 successful fetch adjacent to changed byte
+IsaWitness.Std.Leak.TypedMem.readSame	IsaWitness.Release.Export.UserEntryExamples.sameReadState	joint	D2554 execution state with unchanged registers and memory
+IsaWitness.Std.SveV1.seeControls	IsaWitness.Release.Export.UserEntryExamples.changeSee	joint	D2554 set execution SEE to one
+IsaWitness.Std.SveV1.dataSizeEq	IsaWitness.Release.Export.UserEntryExamples.byteRows	joint	D2554 two consecutive byte loads
+IsaWitness.Std.SveV1.gateCases	IsaWitness.Release.Export.UserGateExamples.matchedGate	joint	D2554 ordinary gate on matched synthetic machine
+IsaWitness.Std.SveV1.gb10VectorLengths	IsaWitness.Release.Export.UserGateExamples.matchedLengths	joint	D2554 matched synthetic register bank
+IsaWitness.Std.SveV1.reachEvents	IsaWitness.Release.Export.UserReachExamples.reachedView	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Std.SveV1.reachedPc	IsaWitness.Release.Export.UserReachExamples.reached	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Std.SveV1.reachedMatch	IsaWitness.Release.Export.UserReachExamples.matched	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Std.SveV1.reachedReady	IsaWitness.Release.Export.UserReachExamples.reached	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Std.SveV1.reachQuiet	IsaWitness.Release.Export.UserReachExamples.reachedView	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Std.SveV1.reachedPhase	IsaWitness.Release.Export.UserReachExamples.reached	joint	D2554 concrete reach from mapped instruction fetch
+IsaWitness.Release.Export.UserEntry.entryMemQuiet	IsaWitness.Release.Export.EntrySplitOccupancy.takeInput	joint	D2554 synthetic exception and split read
+IsaWitness.Release.Export.UserEntry.pacFail_proj	IsaWitness.Release.Export.EntrySplitOccupancy.pacInput	joint	D2554 synthetic exception and split read
+IsaWitness.Release.Instruction.Lanes.Split.cleared_fault	IsaWitness.Release.Export.EntrySplitOccupancy.clearedAlt	joint	D2554 synthetic exception and split read
+IsaWitness.Release.Instruction.Lanes.Split.low_read	IsaWitness.Release.Export.EntrySplitOccupancy.lowFacts	joint	D2554 synthetic exception and split read
+IsaWitness.Release.Instruction.Lanes.Split.ready	IsaWitness.Release.Export.EntrySplitOccupancy.readyFacts	joint	D2554 synthetic exception and split read
+IsaWitness.Release.Export.LaneFault.ld1LanePost	IsaWitness.Release.Export.LaneFault.ld1LanePost_sat	joint	D2554 synthetic lane fault
+IsaWitness.Release.Export.LaneFault.ld2Lane	IsaWitness.Release.Export.LaneFault.ld2Lane_sat	joint	D2554 synthetic lane fault
+IsaWitness.Release.Export.LaneFault.ld3Lane	IsaWitness.Release.Export.LaneFault.ld3Lane_sat	joint	D2554 synthetic lane fault
+IsaWitness.Release.Export.LaneFault.ld4Lane	IsaWitness.Release.Export.LaneFault.ld4Lane_sat	joint	D2554 synthetic lane fault
+IsaWitness.Release.Export.LaneFault.changedBeforeFault	IsaWitness.Release.Export.LaneFault.changedBeforeFault_sat	joint	D2554 synthetic lane fault
+IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.el20State_distinct_secret_pair	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.publicWithoutX0	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.ldpScope_applyUpdate	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.walk	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.ldpScope_regs_mem	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.same	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.ldpScope_see	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.see	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.ldpScope_writeX64	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.write	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairAlignedHalves.pairAligned_of_aligned	IsaWitness.Release.Export.InstructionFacts.TwoRun.PairAlignedHalves.aligned	joint	D2554 mapped primitive
+IsaWitness.Release.Instruction.Syndrome.abort_projection_terminal	IsaWitness.Release.Export.InstructionFacts.Instruction.Lanes.terminalEntry	joint	D2554 data abort at execution entry
+IsaWitness.Release.Instruction.Syndrome.abort_ready_terminal	IsaWitness.Release.Export.UserFaultExamples.readyAbort	joint	D2554 data store access with execution frame
+IsaWitness.Release.Instruction.Syndrome.alignmentAbort_projection	IsaWitness.Release.Export.UserFaultExamples.unalignedAccess	joint	D2554 odd virtual address with strong invariant
+IsaWitness.Release.Instruction.Syndrome.spAlignmentFault_projection	IsaWitness.Release.Export.UserFaultExamples.stackEntry	joint	D2554 stack fault execution entry
+IsaWitness.Release.Instruction.Syndrome.writeFault_pair_projection	IsaWitness.Release.Export.UserFaultExamples.writePair	joint	D2554 unmapped second page with nonempty fault outcomes
+IsaWitness.ModelIface.Arch.L3A.Tree.readDescDisjoint_of_tree	IsaWitness.Release.Export.InstructionFacts.Instruction.Translation.TreeDisjoint.treeInput	joint	D2554 concrete four-table layout with a disjoint data page
+IsaWitness.Release.TwoRun.RetPrecise.gcsPushSites_off	IsaWitness.Release.Export.InstructionFacts.TwoRun.noGcs	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.SLab.le_invSwap	IsaWitness.Release.Export.InstructionFacts.TwoRun.swapLabel	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.agree_list_of_restoreAmb	IsaWitness.Release.Export.InstructionFacts.TwoRun.restoreList	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.agree_of_restoreAmb	IsaWitness.Release.Export.InstructionFacts.TwoRun.restorePc	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.brbeOffR_agreeB	IsaWitness.Release.Export.InstructionFacts.TwoRun.branchRegisters	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.cycleDraws_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.drawFacts	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.cyclePub_sub_E	IsaWitness.Release.Export.InstructionFacts.TwoRun.pcInCycle	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.cyclePub_sub_P	IsaWitness.Release.Export.InstructionFacts.TwoRun.pcEnd	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.faultPostRel_of_slow	IsaWitness.Release.Export.InstructionFacts.TwoRun.lowPc	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.quiet_pairM	IsaWitness.Release.Export.InstructionFacts.TwoRun.quietUnit	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.resetCheck_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.resetLabel	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.see_mem_writes	IsaWitness.Release.Export.InstructionFacts.TwoRun.retFacts	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.userFetchAddr_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.addressInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.userPrefix_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.prefixInput	joint	D2554 mapped primitive
+IsaWitness.Std.SveV1.abortFar	IsaWitness.Release.Export.FarOccupancy.abortInput	joint	D2554 data abort on the unmapped second page
+IsaWitness.Std.SveV1.abortEndFar	IsaWitness.Release.Export.FarOccupancy.abortEndInput	joint	D2554 data abort on the unmapped second page
+IsaWitness.Release.TwoRun.SPairAt.of_assoc	IsaWitness.Release.Export.InstructionFacts.TwoRun.assocInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.profOffInv_of_off	IsaWitness.Release.Export.InstructionFacts.TwoRun.profileInput	joint	D2554 mapped primitive
+IsaWitness.Std.SveV1.abortSaved	IsaWitness.Release.SveEntryOccupancy.abortSaved	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Std.SveV1.trapBanks	IsaWitness.Release.SveEntryOccupancy.trap	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Std.SveV1.trapControls	IsaWitness.Release.SveEntryOccupancy.trap	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Std.SveV1.loadTakenZ	IsaWitness.Release.SveEntryOccupancy.loadTakenZ	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Std.SveV1.loadExecTakenZ	IsaWitness.Release.SveEntryOccupancy.loadExecTakenZ	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Std.SveV1.byteFaultEntry	IsaWitness.Release.SveEntryOccupancy.byteFaultEntry	joint	D2555 SVE exception entry using a synthetic L1 state
+IsaWitness.Release.TwoRun.addShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.addInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.subShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.subInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.andShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.andInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.bicShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.bicInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.ornShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.ornInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.orrShift_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.orrInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.ubfm_decode_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodeNoErrAlu.ubfmInput	joint	D2554 mapped EL0 with legal operands and SEE at minus one
+IsaWitness.Release.TwoRun.debugOff_seeSet'	IsaWitness.Release.Export.InstructionFacts.TwoRun.FetchReadyFrame.see	joint	D2554 synthetic EL0 backed code and table pages
+IsaWitness.Release.TwoRun.debugOff_writeX64'	IsaWitness.Release.Export.InstructionFacts.TwoRun.FetchReadyFrame.write	joint	D2554 synthetic EL0 backed code and table pages
+IsaWitness.Release.TwoRun.fetchReady_seeSet	IsaWitness.Release.Export.InstructionFacts.TwoRun.FetchReadyFrame.frame	joint	D2554 synthetic EL0 backed code and table pages
+IsaWitness.Release.TwoRun.FetchReadySame.fetchReady_same_regs_mem	IsaWitness.Release.Export.InstructionFacts.TwoRun.FetchReadySame.same	joint	D2554 synthetic EL0 backed code and table pages
+IsaWitness.Release.TwoRun.InScopeOwn.inScope_of_own	IsaWitness.Release.Export.InstructionFacts.TwoRun.InScopeOwn.own	joint	D2554 synthetic EL0 backed code and table pages
+IsaWitness.Std.SveV1.topLevelOfInterrupt	IsaWitness.Release.Export.UserInterruptExamples.topLevelOfInterruptWitness	joint	D2559 CNTP interrupt taken on a mapped EL0 state
+IsaWitness.Std.SveV1.interruptEvents	IsaWitness.Release.Export.UserInterruptExamples.interruptEventsWitness	joint	D2559 CNTP interrupt taken on a mapped EL0 state
+IsaWitness.Release.TwoRun.AluWord.AluStepInv.and	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.AluStepInv.joint	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.AluWord.AluStepInv.ready	IsaWitness.Release.Export.InstructionFacts.TwoRun.AluWord.AluStepInv.readyInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.el20_transfer	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.regime	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.pairAligned_transfer	IsaWitness.Release.Export.InstructionFacts.TwoRun.LdpScope.transfer	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.translate_corr	IsaWitness.Release.Export.InstructionFacts.TwoRun.PairReadScopeAF.readAlternative	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.translate_reads_eq10	IsaWitness.Release.Export.InstructionFacts.TwoRun.PairReadScopeAF.descriptorBits	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.applyUpdate_memOf_ne	IsaWitness.Release.Export.InstructionFacts.TwoRun.outsideUpdate	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.memReadP_spairAtE_dischargedWH	IsaWitness.Release.Export.InstructionFacts.TwoRun.pairedRead	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.sret_decode_pair_offP	IsaWitness.Release.Export.InstructionFacts.TwoRun.preciseInput	joint	D2554 mapped primitive
+IsaWitness.Std.Leak.TypedMem.readTraceReady	IsaWitness.Release.Export.WalkExamples.readTraceReady	joint	D2559 trace suppliers
+IsaWitness.Std.Leak.TypedMem.completeRead	IsaWitness.Release.Export.WalkExamples.completeRead	joint	D2559 full read suppliers
+IsaWitness.Std.Leak.TypedMem.Access.walkRequestV3	IsaWitness.Release.Export.WalkExamples.walkRequestV3	joint	D2559 mapped GPR translation
+IsaWitness.Std.Leak.TypedMem.read_in_walk	IsaWitness.Release.Export.WalkExamples.read_in_walk	joint	D2559 actual descriptor read
+IsaWitness.Std.Leak.TypedMem.ReadOpenV2.corrected	IsaWitness.Release.Export.WalkExamples.corrected	joint	D2559 complete trace contract
+IsaWitness.Release.TwoRun.fetchReady_seeReset	IsaWitness.Release.Export.InstructionFacts.TwoRun.readyForReset	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.sFetchPairAt_cyclePubE_ok	IsaWitness.Release.Export.InstructionFacts.TwoRun.fetchStrong	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.sFetchPairAt_cyclePubE_ok_weak	IsaWitness.Release.Export.InstructionFacts.TwoRun.fetchWeak	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.takePending_spair_instr	IsaWitness.Release.Export.InstructionFacts.TwoRun.pendingInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.tpiChoicePair_discharged	IsaWitness.Release.Export.InstructionFacts.TwoRun.pollInput	joint	D2554 mapped primitive
+IsaWitness.Release.Export.AbortEntry.dataAbort_ec	IsaWitness.Release.Export.AbortEntry.dataAbort_ec_sat	joint	D2560 lower EL data abort through userEnd
+IsaWitness.Release.Export.AbortEntry.ditSsbs	IsaWitness.Release.Export.AbortEntry.ditSsbs_sat	joint	D2560 lower EL data abort through userEnd
+IsaWitness.Release.TwoRun.fetchAt_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.fetchAddress	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.retired_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.retireInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.userEnd_spair_discharged	IsaWitness.Release.Export.InstructionFacts.TwoRun.endInput	joint	D2554 mapped primitive
+IsaWitness.Release.Export.ReadWalkFrame.el0ReadByte_eq	IsaWitness.Release.Export.ReadWalkFrame.inputs	joint	D2560 mapped byte and faulting read translation on the next page
+IsaWitness.Release.TwoRun.decodeExecute_spair_of_sruleE_R	IsaWitness.Release.Export.InstructionFacts.TwoRun.decodeEInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.decodeExecute_spair_of_srule_R	IsaWitness.Release.Export.InstructionFacts.TwoRun.decodeInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.userMid_spair	IsaWitness.Release.Export.InstructionFacts.TwoRun.midInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.LdpScope.cfg_of_ldpScope	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.scopeInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.afStep_self_leaf	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.leafInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.PairReadScopeAF.translate_read_update_spec	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.updateInput	joint	D2554 mapped primitive
+IsaWitness.Release.TwoRun.DecodePX.sldpOffset_decode_pair_at_ns_PX	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodePX.nonSpInput	joint	D2554 mapped primitive

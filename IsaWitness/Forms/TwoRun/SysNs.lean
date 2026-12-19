@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.SysNs.Defs
 public import IsaWitness.Forms.TwoRun.Load
 public import IsaWitness.Base.Tools.STwoRun
 
@@ -18,26 +19,21 @@ sample in flight in any `sinv` state. The access-control reads never look at
 public section
 namespace IsaWitness.Forms.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
-open IsaWitness.ModelIface LdstKit Regime BtiStep Mem Forms.AddSubShift
+open IsaWitness.ModelIface IsaWitness.Forms.Impl.LdstKit Regime BtiStep
+open IsaWitness.Forms.Impl.Mem IsaWitness.Forms.Impl.Forms.AddSubShift
 set_option autoImplicit false
 
-/-- `SPESampleSubclass`, the one entry of `sysReads` that only the SPE tail reads. -/
-@[expose] def subclassLoc : Loc := .bBitVec_8 .SPESampleSubclass
-
-/-- `sysReads` without `SPESampleSubclass`. -/
-@[expose] def sysReadsNs : List Loc :=
-  [.field .FeatureImpl, .field .SP_EL0, .field .TSTATE, .bBool .SPESampleInFlight] ++
-    sys64.map Loc.bBitVec_64
+private theorem sys64_eq : IsaWitness.Std.LdstKit.sys64 = sys64 := rfl
 
 theorem sysReadsNs_sub : ∀ l ∈ sysReadsNs, l ∈ sysReads := by
   intro l hl
-  simp only [sysReadsNs, sysReads, List.mem_append, List.mem_cons, List.not_mem_nil,
+  simp only [sysReadsNs, sysReads, sys64_eq, List.mem_append, List.mem_cons, List.not_mem_nil,
     or_false] at hl ⊢
   rcases hl with (h | h | h | h) | h <;> simp [h]
 
 theorem sysReads_split : ∀ l ∈ sysReads, l = subclassLoc ∨ l ∈ sysReadsNs := by
   intro l hl
-  simp only [sysReadsNs, sysReads, subclassLoc, List.mem_append, List.mem_cons,
+  simp only [sysReadsNs, sysReads, sys64_eq, subclassLoc, List.mem_append, List.mem_cons,
     List.not_mem_nil, or_false] at hl ⊢
   rcases hl with (h | h | h | h | h) | h <;> simp [h]
 

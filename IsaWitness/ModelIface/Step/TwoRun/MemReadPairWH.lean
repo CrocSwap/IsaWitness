@@ -7,23 +7,9 @@ public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeTranslate
 /-!
 # `ModelIface.Step.TwoRun.MemReadPairWH`: `MemReadPairW` on `WalkRegsEqHDE` (O11-load, HDE)
 
-Add-only `WalkRegsEqHDE` counterpart of `MemReadPairW`: the related pair's walk registers agree
-except `_EDSCR` outside `HDE` and the halted status (`EdscrHdeCore`), as at CT0's `ltbS` labels
-(`o13b_ltbS`). The translations pair by `walkLeak_of_releaseControls_weakHDE`, which also asks the
-second run's release controls (`hmde₂`, `hhde₂`, `htlb₂`, `hrme₂`). Original text follows.
-
-
-`memSingleRead_qty_pairW` / `memSingleRead_qty_fault_pairW` are `MemReadPair`'s
-`memSingleRead_qty_pair` / `memSingleRead_qty_fault_pair` with the register premise
-`UserContentRegsEq s₁.regs s₂.regs` weakened to `WalkCongr.WalkRegsEq s₁.regs s₂.regs`. The two
-runs' translations are paired by `walkLeak_of_releaseControls_weak` (launch-1's O11 fetch tool)
-instead of `walkLeak_of_releaseControls`; that is the only use of the register premise in the
-proof, which is otherwise `memSingleRead_qty_pair`'s verbatim. The output keeps the walk
-registers equal (`WalkRegsEq t₁.regs t₂.regs` follows from `t₁.regs = s₁.regs`).
-
-`UserContentRegsEq` is not available at labels whose public list omits `_EDSCR` (`cyclePubE`,
-the CT0 chain), so the LDP read pair at those labels needs this form. The private byte-level
-helpers of `MemReadPair` are restated (TODO dedupe with MemReadPair).
+The paired walk registers agree on `_EDSCR` only at `HDE` and the halted status
+(`EdscrHdeCore`). The translation proof uses `walkLeak_of_releaseControls_weakHDE`
+and the second run's release controls (`hmde₂`, `hhde₂`, `htlb₂`, `hrme₂`).
 -/
 
 @[expose] public noncomputable section

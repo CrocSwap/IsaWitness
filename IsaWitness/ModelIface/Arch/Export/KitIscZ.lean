@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 /-!
 # `ModelIface.Arch.Export.KitIscZ`: the model's Z bit `IsZeroBit` at 64 bits (D2496 Ph1)
 
-For the `tst` (`ANDS` immediate) word of `Release.Function.IsCanonical`, whose flags are
+For the `tst` (`ANDS` immediate) instruction, whose flags are
 `Forms.LogicalImm.flags` over the result (C9: a Release module cannot unfold `IsZeroBit`):
 
 * `isZeroBit64`: `IsZeroBit r` is `r == 0` at 64 bits.

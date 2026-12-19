@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.CycleDecode.Defs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 public import IsaWitness.Base.Tools.STwoRun
 
@@ -12,7 +13,6 @@ public import IsaWitness.Base.Tools.STwoRun
   the model's own retry `ExecuteA64`) pairs, given pairings of the body and of the retry.
 * `decodeExecute_spair`: `__DecodeExecute .__A64 w` pairs when neither run is halted (it is then
   `decodeRun w`: `decodeExecuteA64`). The body pairing is the per-form rules' job (b2.2).
-Not a CT0 claim.
 -/
 
 public section
@@ -46,11 +46,6 @@ theorem SPairAt.tryCatch {α β : Type} {Se Se₂ S' : SLab} {V : α → β → 
       | _ => exact ⟨rfl, ho, hle _ _ hl⟩
 
 variable {real : Type} [SailReal real]
-
-/-- The decode body: `__DecodeA64` at the current `_PC`. -/
-@[expose] noncomputable def decodeBody (w : BitVec 32) : SailM Unit := do
-  let pc ← (( do readReg _PC ) : SailM (BitVec 64))
-  __DecodeA64 (real := real) (BitVec.toNat pc) w
 
 /-- The model's decode run pairs, given its body and its `SEE` retry pair. -/
 theorem decodeRun_spair {S Se Se₂ S' : SLab} (w : BitVec 32) (hle : Se.Le Se₂)

@@ -11,7 +11,7 @@ noncomputable section
 /-!
 # `IsaWitness.Std.Kit.UserView` — The ONE EL0 User-View Projection (L1, v2.1 FROZEN)
 
-Shared by L4 (`CertiFFI.Contract.OS.*`), IM v5 (`FlatState`), and L6 (`simulate_visit_generic`).
+The register and byte projections share a single EL0 state representation.
 Imports ONLY L0 (`ArmFull` / `IsaWitness.Std.State`) + `IsaWitness.Std.Kit.Translate.Internal.View`
 (`wmm-1`).
 Zero OS, chip, TBI, IM-step, or recording imports.
@@ -50,15 +50,14 @@ structure UserRegs where
   c         : BitVec 1                   -- PSTATE.C (or SPSR_ELx[29] at EL ≠ 0)
   v         : BitVec 1                   -- PSTATE.V (or SPSR_ELx[28] at EL ≠ 0)
 
-/-- The ONE EL0 user-view projection target shared by L4, IM v5, and L6.
+/-- EL0 user-view projection target.
     `mem va = none` iff `IsaWitness.Std.Translate.el0ReadByte? m va = none`
     (covering faults, out-of-v1-scope configs, MMIO pages, and PAs outside model memory). -/
 structure UserView where
   regs : UserRegs
   mem  : BitVec 64 → Option (BitVec 8)
 
-/-- Flat logical EL0 state (boss-placed in L1 leaf so `CertiFFI.Contract.Interface` and IM v5
-    share it without circular imports). -/
+/-- Flat logical EL0 state. -/
 structure FlatState where
   regs : UserRegs
   mem  : BitVec 64 → BitVec 8
@@ -98,7 +97,7 @@ def projRegs (m : State) : UserRegs :=
 noncomputable def projMem (m : State) (va : BitVec 64) : Option (BitVec 8) :=
   el0ReadByte? m va
 
-/-- THE ONE projection shared by L4, IM v5, and L6. -/
+/-- Project the EL0 registers and memory. -/
 noncomputable def proj (m : State) : UserView :=
   ⟨projRegs m, projMem m⟩
 

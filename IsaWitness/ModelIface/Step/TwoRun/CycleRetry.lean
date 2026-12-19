@@ -10,7 +10,6 @@ public import IsaWitness.ModelIface.Step.TwoRun.CycleDecode
 * `executeA64_spair`: so the retry pairs when the decode body pairs from the error-end label and
   neither run is halted there; this discharges `decodeExecute_spair`'s `hretry`.
 * `decodeExecute_spair'`: `decodeExecute_spair` with `hretry` so discharged.
-Not a CT0 claim.
 -/
 
 public section

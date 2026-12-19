@@ -19,7 +19,7 @@ public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemReadNoSee
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MsrHelpers
 public import IsaWitness.ModelIface.Step.Entry.Internal.InterruptEntryLiveness
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchEntryLiveness
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1WalkQueries
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1WalkQueries
 public import IsaWitness.ModelIface.Step.UserView.El0ReleaseQueries
 
 /-! [X] Umbrella export for Step Half-A PR2

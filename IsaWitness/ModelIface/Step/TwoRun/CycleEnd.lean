@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.CycleEnd.Defs
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
@@ -22,51 +23,6 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-- `AArch32_ITAdvance` as a register function. -/
-@[expose] noncomputable def itAdv (r : Regs) : Regs :=
-  if Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb r.PSTATE.IT 2 0) == 0b000#3 then
-    { r with PSTATE := { r.PSTATE with IT := 0b00000000#8 } }
-  else
-    let it := Sail.BitVec.updateSubrange r.PSTATE.IT 4 0
-      ((Sail.BitVec.extractLsb r.PSTATE.IT 4 0) <<< 1)
-    { r with PSTATE := { r.PSTATE with IT := it } }
-
-/-- Step 1 of `endCoreFn`: clear `InGuardedPage`. -/
-@[expose] noncomputable def endIGPf (r : Regs) : Regs := Register.InGuardedPage.set false r
-
-/-- Step 2 of `endCoreFn`: `PSTATE.BTYPE := BTypeNext` unless ERET, then `BTypeNext := 0`. -/
-@[expose] noncomputable def endBTf (r : Regs) : Regs :=
-  let eret := Sail.BitVec.castWidth (m := 20) (Sail.BitVec.extractLsb
-    (Register.__ThisInstr.get r) 31 12) == 0b11010110100111110000#20
-  let r2 := if !eret then { r with PSTATE := { r.PSTATE with BTYPE := r.BTypeNext } } else r
-  { r2 with BTypeNext := 0b00#2 }
-
-/-- Step 3 of `endCoreFn`: advance `_PC` by the instruction length unless a branch was taken. -/
-@[expose] noncomputable def endPCf (r : Regs) : Regs :=
-  if !(Register.__BranchTaken.get r) then
-    let pc := Sail.BitVec.extractLsb (BitVec.addInt r._PC
-      (fdiv_int (if Register.__ThisInstrEnc.get r == __InstrEnc.__T16 then 16 else 32) 8)) 63 0
-    { r with _PC := pc }
-  else r
-
-/-- Step 4 of `endCoreFn`: the IT advance. -/
-@[expose] noncomputable def endITf (r : Regs) : Regs :=
-  if Register.ShouldAdvanceIT.get r then itAdv r else r
-
-/-- `userEndCore` as a register function (`userEndCore_run'`). -/
-@[expose] noncomputable def endCoreFn (r : Regs) : Regs :=
-  let r1 := Register.InGuardedPage.set false r
-  let eret := Sail.BitVec.castWidth (m := 20) (Sail.BitVec.extractLsb
-    (Register.__ThisInstr.get r1) 31 12) == 0b11010110100111110000#20
-  let r2 := if !eret then { r1 with PSTATE := { r1.PSTATE with BTYPE := r1.BTypeNext } } else r1
-  let r3 := { r2 with BTypeNext := 0b00#2 }
-  let r4 := if !(Register.__BranchTaken.get r3) then
-      let pc := Sail.BitVec.extractLsb (BitVec.addInt r3._PC
-        (fdiv_int (if Register.__ThisInstrEnc.get r3 == __InstrEnc.__T16 then 16 else 32) 8)) 63 0
-      { r3 with _PC := pc }
-    else r3
-  if Register.ShouldAdvanceIT.get r4 then itAdv r4 else r4
 
 /-- `endCoreFn` is the four steps in order. -/
 theorem endCoreFn_steps (r : Regs) : endCoreFn r = endITf (endPCf (endBTf (endIGPf r))) := rfl
@@ -119,11 +75,7 @@ theorem userEndCore_run' (s : State) :
     userEndCore s = .ok () { s with regs := endCoreFn s.regs } :=
   userEndCore_runGS s
 
-/-- What `userEndCore` writes. -/
-@[expose] def endFp : Footprint :=
-  [.bBool .InGuardedPage, .pstate .BTYPE, .pstate .IT, .field .BTypeNext, .field ._PC]
-
-/-- `endFp` is l6-prove's single-run `UserEndFrame.userEndFp`. -/
+/-- `endFp` is the single-run footprint `UserEndFrame.userEndFp`. -/
 theorem endFp_eq : endFp = IsaWitness.ModelIface.Step.UserEndFrame.userEndFp := rfl
 
 theorem endCore_frames : endFp.Frames endCoreFn := by
@@ -170,8 +122,6 @@ theorem endSS (r : Regs) : (endCoreFn r).ShouldAdvanceSS = r.ShouldAdvanceSS := 
   repeat' split
   all_goals rfl
 
-/-- Every state component but the registers and `choiceOcc`. -/
-@[expose] noncomputable def nonOcc (s : State) := (s.mem, s.tags, s.events, s.choiceState)
 set_option maxRecDepth 100000 in
 open IsaWitness.Std.Kit.Core.ObservationFrame in
 source_projection_frame ss_nonOcc : SSAdvance () using nonOcc
@@ -209,11 +159,6 @@ theorem endBTN (r : Regs) : (endCoreFn r).BTypeNext = 0#2 := by
   simp only [endCoreFn, itAdv]
   repeat' split
   all_goals first | rfl | simp_all
-
-/-- What `userEndCore` reads. -/
-@[expose] def endReads : List Loc :=
-  [.bBitVec_32 .__ThisInstr, .field .BTypeNext, .pstate .BTYPE, .pstate .IT, .field .__BranchTaken,
-    .field ._PC, .field .__ThisInstrEnc, .field .ShouldAdvanceIT]
 
 theorem endCore_agree {r r' : Regs} (h : Agree endReads r r') :
     Agree endFp (endCoreFn r) (endCoreFn r') := by

@@ -56,10 +56,8 @@ factors as follows
 * `StepInt.CycleSplit`: `StepInt.cycleDraws`
     (the draws at sites 7639 / 7640 and `Halted`, outside any catch, as in the model),
   then, under `StepInt.topHandler`, `TakePendingInterrupts`: `true` is the interrupt branch
-      (L6 consumes it as an interrupt
-  visit; OPEN, owner exception library / surge: from EL0 its run is the entry of `IrqEntryV2` or the
-      FIQ / SError
-  analogues); `false` runs the `Branchtypetaken = RESET` check (literal; skipped under
+  (the EL0 entry proof for IRQ, FIQ and SError remains open).
+  `false` runs the `Branchtypetaken = RESET` check (literal; skipped under
       `BttNotReset`) and
   `__InstructionExecute ()`.
 * `UserStep`: `__InstructionExecute ()` is `StepInt.userPrefix` (draws, `EDSCR`, `EDESR`),
@@ -84,8 +82,7 @@ Readiness: `Debug.Off s` (burn-5; its `noHalt.edscr` gives `Halted () = false`),
     (burn-5:
 EL0, nRW = 0, no AArch32 above, security encoding valid; for the OFF frames),
 `CycleReady s.regs` (math-1 v2.5b: emulator termination off, `EDESR = 0`), `BttNotReset s.regs`
-    (initial fact:
-CertiFFI `ExecEntryContract.btt_not_reset`; preserved by `BttPreserved`).
+    (an initial premise preserved by `BttPreserved`).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

@@ -42,3 +42,6 @@ docs/statements/s4-H5/amended/SignedProps.lean.txt	7e60f137414da71504e2f46743890
 docs/statements/s4-H5/s4-H5.diff	89ec03dd204aeb0a0ff04ae0175039146f900051cbd7c053ce3a632054d7ad6d	
 # [F] data-move amendment (Doug D925, 2026-12-14): docs/statements/f-datamove-D925/ (subset landed in D928).
 docs/statements/f-datamove-D925/d915_combined.diff	2b997847c1c5b0a9d4392dc7f58931e25477e44c06c5ecdf54d7d77d809d7179	
+
+# D2544 coordinated layering cut (Doug D2533/D2543/D2544, D-LAYERCUT-1218): docs/statements/d2544-layercut/ (53 [F] Interface modules moved/renamed/removed).
+docs/statements/d2544-layercut/d2544-layercut.diff	e118a54d881331a195858374bfd1cc243321e9c88fed1fdf673825524f74d9ae	

@@ -3,21 +3,13 @@ module
 public import IsaWitness.Release.TwoRun.CycleDecLdpX
 public import IsaWitness.Release.TwoRun.MemReadPProofWH
 
-/-!
-# `Release.TwoRun.CycleDecLdpXH`: `ldp_decodeExecute_spairWX` on `WalkRegsEqHDE`
-
-`ldp_decodeExecute_spairWXH` is `CycleDecLdpX.ldp_decodeExecute_spairWX` (LDP X-pair signed offset,
-non-SP base, no `hexc` / `hundef`) with `hwalk` giving `WalkCongr.WalkRegsEqHDE` in place of
-`WalkRegsEq`, through `MemReadPProofWH`. At CT0's `ltbS` labels related pairs agree on walk
-registers only up to `_EDSCR` outside `HDE` and the halted status (`o13b_ltbS`).
-Not a CT0 claim; D2049 witness owed (`docs/ct/CT0-O9B-LDP-HEXC.md`).
--/
+/-! Non-SP load pairing using only the walk-relevant bits of the debug register. -/
 
 public section
 namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.TwoRun
-open IsaWitness.ModelIface.Step.TwoRun IsaWitness.Std.Grades
+open IsaWitness.ModelIface.Step.TwoRun IsaWitness.Std.Leak
 open IsaWitness.Forms IsaWitness.Forms.TwoRun IsaWitness.Forms.Impl
 open IsaWitness.Release.FormsStep.LoadStorePair
 open IsaWitness.ModelIface.Step.TwoRun.WalkCongr
@@ -27,7 +19,7 @@ variable {real : Type} [SailReal real]
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg.Facts]
 
-/-- `ldp_decodeExecute_spairWX` with `hwalk` giving `WalkRegsEqHDE` (CT0's `o13b_ltbS`). -/
+/-- `ldp_decodeExecute_spairWX` with `hwalk` giving `WalkRegsEqHDE`. -/
 theorem ldp_decodeExecute_spairWXH
     {pub : List Loc} {pubMem : Nat → Prop} {I R : State → Prop}
     (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
@@ -61,7 +53,7 @@ theorem ldp_decodeExecute_spairWXH
     (hnoerr : ∀ (pc : Int) s e t, I s → R s →
       (__DecodeA64 (real := real) pc (Impl.Forms.LoadStore.LdpOffset.data.encode x) :
         SailM Unit) s = .error e t → False) :
-    SPairM gradeEraseValue
+    SPairM eraseValue
       ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩ ⟨aluLab pub pubMem, fun s => I s ∧ R s⟩
       (((⟨aluLab pub pubMem, I⟩ : SLab).drop (Impl.LdstKit.xFp x.Rt)).drop
         (Impl.LdstKit.xFp x.Rt2)) Eq

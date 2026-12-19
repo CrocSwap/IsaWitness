@@ -1,5 +1,0 @@
-{"name": "CardEntry",
- "waypoint": "CardEntry.wp.txt",
- "doc": "the v2 signer's first post-seal lessThanBit card entry (recorded, D2293)",
- "pages": [{"va": "0xffffe3bca000", "perm": "rx"}, {"va": "0xffffe4337000", "perm": "rw"},
-           {"va": "0xffffe3a54000", "perm": "r"}, {"va": "0xfffffffff000", "perm": "rw"}]}

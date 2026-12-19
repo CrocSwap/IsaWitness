@@ -3,7 +3,7 @@ from pathlib import Path
 
 root = Path('IsaWitness/Cycle')
 src = (root/'Proof/S3V2/ReachExec.lean').read_text()
-upd = (root/'Proof/L6/L3A/ExecUpdate.lean').read_text()
+upd = (root/'Proof/User/Translation/ExecUpdate.lean').read_text()
 def cut(start, stop, text=src):
     i = text.index(start)
     return text[i:text.index(stop,i)]
@@ -66,6 +66,6 @@ out=out.replace('  [hBE : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.BigEndi
 out=out.replace('  [hReg : IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts]\n','')
 # Keep the update and the initial-to-execute configuration equality for ST1B readback.
 out += 'theorem fetchTaken' + args + ' :\n'
-transport = cut('    TakenInv s sX ∧', 'end IsaWitness.Cycle.Proof.L6.L3A', upd)
+transport = cut('    TakenInv s sX ∧', 'end IsaWitness.Cycle.Proof.User.Translation', upd)
 out += transport.replace('fetchInstr_ok_facts_v2 hCL hf.singleAlt', 'fetchInstrOk fa.singleAlt')
 (root/'Export/SveV1/V.lean').write_text(out+'end IsaWitness.Std.SveV1\n')

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.CycleDraws.Defs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 public import IsaWitness.Cycle.Interface.CycleStmt
 
@@ -19,12 +20,6 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 namespace IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
-
-/-- The request `cycleDraws` returns: every `take_*` set, `iesb_req` drawn at site 7640. -/
-@[expose] def cycleReq (cs : oracleChoiceSource.α) : InterruptReq :=
-  { take_SE := true, take_vSE := true, take_IRQ := true, take_vIRQ := true, take_FIQ := true,
-    take_vFIQ := true,
-    iesb_req := oracleChoiceSource.chooseAt Primitive.bool ((ChoiceLabel.site 7640).child 6) cs }
 
 /-- Single run: `cycleDraws` returns `cycleReq` of the choice state, state unchanged. -/
 theorem cycleDraws_run [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts] (s : State) :

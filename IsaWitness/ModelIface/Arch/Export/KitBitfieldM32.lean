@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 # `ModelIface.Arch.Export.KitBitfieldM32`: `ROR` at 32 bits (D2309 C3)
 
 The 32-bit twin of `KitBitfieldM.ror64`, for the 32-bit bitfield words (`lsr wD, wN, #r`, UBFM
-`sf = 0`) of `Release.TwoRun.CalleeSummary.DecRef` (C9: a Release module cannot unfold `ROR`):
+`sf = 0`) (C9: a Release module cannot unfold `ROR`):
 
 * `ror32`: `ROR v r` for `0 < r < 32` is `v >>> r ||| v <<< (32 - r)`.
 -/

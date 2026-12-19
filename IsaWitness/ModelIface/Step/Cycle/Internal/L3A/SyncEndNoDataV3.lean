@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.L3A.NoDataV3
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.NoDataV3
 public import IsaWitness.Cycle.Interface.Outcome
 
 @[expose] public noncomputable section

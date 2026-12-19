@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.CycleMid.Defs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
 public import IsaWitness.Cycle.Interface.CycleStmt
 
@@ -23,12 +24,6 @@ namespace IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Run.Facts]
-
-/-- The condition `__DefaultCond enc` returns from `s`. -/
-@[expose] noncomputable def condVal (enc : __InstrEnc) (s : State) : BitVec 4 :=
-  match (__DefaultCond enc : SailM (BitVec 4)) s with
-  | .ok c _ => c
-  | .error _ _ => 0
 
 /-- Single run: `__DefaultCond` returns `condVal` and bumps site 7631 once. -/
 theorem defaultCond_run (enc : __InstrEnc) (s : State) :
@@ -94,16 +89,6 @@ section frames
 omit [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Run.Facts]
 
-/-- The public part of `userMid`'s bookkeeping for an A64 word `w`. -/
-@[expose] def midRest (w : BitVec 32) (r : Regs) : Regs :=
-  Register.__ThisInstr.set w (Register.__ThisInstrEnc.set .__A64
-    (Register.__ExclusiveMonitorSet.set false (Register.__BranchTaken.set false r)))
-
-/-- The footprint of `midRest`. -/
-@[expose] def midRestFp : Footprint :=
-  [.field .__BranchTaken, .bBool .__ExclusiveMonitorSet, .field .__ThisInstrEnc,
-    .bBitVec_32 .__ThisInstr]
-
 theorem rm_set_set {κ α : Type} [DecidableEq κ] (f : RegMap κ α) (k : κ) (a b : α) :
     (f.set k a).set k b = f.set k b := by
   funext j; simp only [RegMap.set]; by_cases hj : j = k <;> simp [hj]
@@ -125,16 +110,6 @@ theorem midRest_agree (w : BitVec 32) (r r' : Regs) :
       Register.__ExclusiveMonitorSet, Register.__BranchTaken, Regs.ref_Bool, Regs.ref_BitVec_32,
       rm_set_set, RegMap.set] <;>
     first | rfl | (congr 1; funext k; by_cases hk : k = _ <;> simp_all)
-
-/-- The `__currentCond` write. -/
-@[expose] def condSet (c : BitVec 4) (r : Regs) : Regs := Register.__currentCond.set c r
-
-/-- The footprint of `condSet`. -/
-@[expose] def condFp : Footprint := [.bBitVec_4 .__currentCond]
-
-/-- `userMid`'s state before `SPEPreExecution`, from the state after the PMU event. -/
-@[expose] def midState (w : BitVec 32) (u : State) (c : BitVec 4) : State :=
-  { u with regs := condSet c (midRest w u.regs), choiceOcc := (bumpState 7631 u).choiceOcc }
 
 theorem cond_frames (c : BitVec 4) : condFp.Frames (condSet c) := by
   intro r
@@ -161,8 +136,6 @@ theorem userMid_run' [IsaWitness.ModelIface.ModelFacts.ForArch]
       SPEPreExecution () (midState w u (condVal .__A64 (midFlags u)))) s :=
   userMid_run .__A64 w s h
 
-/-- The drawn condition of `userMid`, from the state after the PMU event. -/
-@[expose] noncomputable def midCond (u : State) : BitVec 4 := condVal .__A64 (midFlags u)
 end frames
 
 end IsaWitness.ModelIface.Step.TwoRun

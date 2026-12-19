@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.ReadWalkVA
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.CycleExplicitV3Compat
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Memory
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.ReadWalkVA
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Memory
 
 public section
 namespace IsaWitness.Std.SveV1

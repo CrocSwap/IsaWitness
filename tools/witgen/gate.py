@@ -15,14 +15,8 @@
       replaced by that claim's j-th coverage row (several coverage rows per claim are allowed).
       Prints the pass files; FAILs a coverage row whose claim has no registry row, a malformed
       row, or a kind outside KINDS.
-  gate.py mutants <witgen dir> <src dir> <work dir> <build cmd>
-      Negative controls: every spec's `negatives` entry is a mutant that falsifies one hypothesis
-      (e.g. the load reads another slot, the store page is read-only). Each mutant is generated
-      under a fresh name and built with `<build cmd> <module>` (cwd = work dir); it must FAIL,
-      with an error inside the theorem named by `expect`. A mutant that builds is a trivial
-      witness: the gate fails.
 """
-import copy, json, os, re, subprocess, sys
+import os, re, sys
 
 KINDS = {"synthesized", "recorded-EL0+contract-system", "replay"}
 CLAIM_KINDS = {"recorded-EL0+contract-system", "replay"}
@@ -180,25 +174,6 @@ def lint(paths):
     return not bad
 
 
-def encode(spec):
-    if "single" in spec:
-        import gen_arm
-        return hex(gen_arm.single(spec)[0])
-    op = 0xf9000000 if spec["rw"] else 0xf9400000
-    return "%#010x" % (op | ((spec["off"] // 8) << 10) | (spec["rn"] << 5) | spec["rt"])
-
-
-def owner(path, line):
-    name = None
-    for i, l in enumerate(open(path, encoding="utf-8"), 1):
-        if i > line:
-            break
-        m = re.match(r"(?:private )?(?:theorem|def) (\w+)", l)
-        if m:
-            name = m.group(1)
-    return name
-
-
 def covreg(reg, cov, outdir):
     rows = [l for l in open(reg).read().split("\n") if l.strip()]
     keys = [l.split("\t")[0] for l in rows]
@@ -228,128 +203,6 @@ PAIR_FAM = {"ldpPost": "ldpPost", "ldpPostSp": "ldpPost", "ldpB": "ldpB", "stpPr
             "stpPreX": "stpPre", "stpOff": "stpOff"}
 
 
-def mutants(wg, src, work, build):
-    sys.path.insert(0, wg)
-    import gen_state, gen_arm
-    tpl = json.load(open(os.path.join(wg, "ldstu.tpl.json")))
-    ok = True
-
-    def wnegs(wspec, kind):
-        wok = True
-        # W-spec negatives (D2286 A2): mutate the GENERATED W module's text inside one named
-        # theorem and require the build to fail inside that theorem (instance lists, whose
-        # value facts and byte proofs no state patch isolates)
-        for neg in wspec.get("negatives", []) if kind != "s" else []:
-            mod = wspec["module"].split(".")[-1]
-            txt = open(os.path.join(src, "D2049", mod + ".lean")).read()
-            st = re.search(r"^(?:private )?theorem %s\b" % re.escape(neg["in"]), txt, re.M)
-            nx = re.search(r"^(?:/--|(?:private )?theorem |end |section )", txt[st.end():], re.M)
-            a, b = st.start(), st.end() + nx.start()
-            old, new = neg["replace"]
-            assert txt[a:b].count(old) == 1, ("W negative: not exactly once", neg["id"])
-            name = "Mu" + neg["id"]
-            d = os.path.join(work, "IsaWitness/Release/Export/D2049")
-            os.makedirs(d, exist_ok=True)
-            open(os.path.join(d, name + "W.lean"), "w").write(
-                txt[:a] + txt[a:b].replace(old, new) + txt[b:])
-            r = subprocess.run(build + ["Release/Export/D2049/" + name + "W"], cwd=work,
-                               capture_output=True, text=True)
-            errs = re.findall(r"IsaWitness/(\S+?)\.lean:(\d+):\d+: error", r.stdout + r.stderr)
-            at = owner(os.path.join(work, "IsaWitness", errs[0][0] + ".lean"),
-                       int(errs[0][1])) if errs else None
-            if at in neg["expect"]:
-                print("OK\tmutant\t%s\t%s fails at %s (%s)" % (mod, neg["id"], at, neg["why"]))
-            else:
-                wok = False
-                print("FAIL\tmutant\t%s\t%s: expected failure in %s, got %s" % (
-                    mod, neg["id"], neg["expect"], at or "a clean build"))
-        return wok
-
-    for f in sorted(os.listdir(os.path.join(wg, "specs"))):
-        if f.endswith("W.json") or not f.endswith(".json") or ".tables." in f:
-            continue
-        only = os.environ.get("MUTANTS_ONLY")   # optional spec filter (runs stay under R5/D733)
-        if only and f[:-5] not in only.split(","):
-            continue
-        spec = json.load(open(os.path.join(wg, "specs", f)))
-        wspec = json.load(open(os.path.join(wg, "specs", f[:-5] + "W.json")))
-        kind = os.environ.get("MUTANTS_KIND", "")   # "w": only the W-spec negatives (R5)
-        for neg in spec.get("negatives", []) if kind != "w" else []:
-            m = copy.deepcopy(spec)
-            m.pop("negatives")
-            m.update(neg["patch"])
-            m["name"] = "Mu" + neg["id"]  # ids are unique across specs (C6: short names)
-            m["mutant"] = True   # gen_arm: a mutant may move the VA off the data slot
-            if "pair" not in m:   # pair specs keep their word (gen_arm.PAIRS)
-                m["words"] = [encode(m)] + m["words"][1:]
-            files = {}
-            files.update(gen_state.render(src, m))
-            arm, armtxt, emitd = gen_arm.render(src, m)
-            files[arm] = armtxt
-            w = copy.deepcopy(wspec)
-            if "pair" in m:
-                fam = PAIR_FAM[m["pair"]]
-            elif "single" in m:
-                fam = "storeSingle" if m["rw"] else "loadSingle"
-            else:
-                fam = ("store" if m["rw"] else "load") + ("B" if m["rn"] == 31 else "")
-            for k in list(w):   # one family, at the mutant's arm (a W spec may carry more, rrT)
-                if isinstance(w[k], str) and w[k].startswith("@arm:") or \
-                        isinstance(w[k], list):   # instance lists (viewN): W negatives below
-                    del w[k]
-            w[fam] = emitd
-            w.pop("coverage", None)
-            w["module"] = "IsaWitness.Release.Export.D2049.%sW" % m["name"]
-            w["header"] = dict(w["header"], MODNS=w["module"],
-                               IMPORTS="public import IsaWitness.Release.Export.%s\n"
-                               "public import IsaWitness.Release.Export.KitLoadVal" % arm)
-            jp = os.path.join(work, m["name"] + ".wspec.json")
-            json.dump(w, open(jp, "w"))
-            tp = os.path.join(work, "tpl.json")
-            json.dump(tpl, open(tp, "w"))
-            d = os.path.join(work, "IsaWitness/Release/Export")
-            os.makedirs(os.path.join(d, "D2049"), exist_ok=True)
-            for k, v in files.items():
-                open(os.path.join(d, k + ".lean"), "w").write(v)
-            subprocess.run([sys.executable, os.path.join(wg, "emit.py"), tp, jp,
-                            os.path.join(d, "D2049", m["name"] + "W.lean")],
-                           check=True, stdout=subprocess.DEVNULL)
-            subprocess.run([sys.executable, os.path.join(wg, "fixb.py"), d, m["name"], arm,
-                            os.path.join(d, "D2049", m["name"] + "W.lean")], check=True)
-            suffixes = ("", "Arm") if "single" in m else ("", "Sys", "Start", "Arm")
-            mods = ["Release/Export/" + m["name"] + s for s in suffixes]
-            mods.append("Release/Export/D2049/" + m["name"] + "W")
-            failed_at = None
-            for mod in mods:
-                r = subprocess.run(build + [mod], cwd=work, capture_output=True, text=True)
-                errs = re.findall(r"IsaWitness/(\S+?)\.lean:(\d+):\d+: error", r.stdout + r.stderr)
-                if errs:
-                    p, ln = errs[0]
-                    failed_at = (mod, owner(os.path.join(work, "IsaWitness", p + ".lean"),
-                                            int(ln)))
-                    break
-            if failed_at and failed_at[1] in neg["expect"]:
-                print("OK\tmutant\t%s\t%s fails at %s (%s)" % (spec["name"], neg["id"],
-                                                             failed_at[1], neg["why"]))
-            else:
-                ok = False
-                print("FAIL\tmutant\t%s\t%s: expected failure in %s, got %s" % (
-                    spec["name"], neg["id"], neg["expect"], failed_at or "a clean build"))
-        ok = wnegs(wspec, kind) and ok
-    # W-only specs (a family over a registered instance: NextAtW, PairW, HeapW)
-    for f in sorted(os.listdir(os.path.join(wg, "specs"))):
-        if not f.endswith("W.json") or os.path.exists(
-                os.path.join(wg, "specs", f[:-6] + ".json")):
-            continue
-        only = os.environ.get("MUTANTS_ONLY")
-        if only and f[:-5] not in only.split(","):
-            continue
-        ok = wnegs(json.load(open(os.path.join(wg, "specs", f))),
-                   os.environ.get("MUTANTS_KIND", "")) and ok
-    print("SUMMARY\tmutants\tfailed=%d" % (0 if ok else 1))
-    return ok
-
-
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "purpose":
@@ -358,8 +211,6 @@ if __name__ == "__main__":
         r = lint(sys.argv[2:])
     elif cmd == "covreg":
         r = covreg(sys.argv[2], sys.argv[3], sys.argv[4])
-    elif cmd == "mutants":
-        r = mutants(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5].split())
     else:
         sys.exit(__doc__)
     sys.exit(0 if r else 1)

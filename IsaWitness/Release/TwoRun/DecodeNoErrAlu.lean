@@ -5,14 +5,14 @@ public import IsaWitness.Release.Export.FormsStepDataProcRegA
 public import IsaWitness.Release.Export.FormsStepDataProcImm
 
 /-!
-# `Release.TwoRun.DecodeNoErrAlu`: the ALU/shift words' decode cannot fail (CT0)
+# `Release.TwoRun.DecodeNoErrAlu`: the ALU/shift words' decode cannot fail
 
 For the card's `ADD`, `SUB`, `AND`, `BIC`, `ORN`, `ORR` (shifted register) and `UBFM` words: when
 the fields are valid (`bad x = false`: shift ≠ `0b11`, and `imm6 < 32` when `sf = 0`; for `UBFM`
 not `wrongFields` and the masks exist; `decide` at a concrete word) the decode returns normally
 from every `UserReady` state with no branch-target fault after the `SEE` write (`hbf`;
 `btiFault_of_btype` gives it from `BTYPE = 0`). So `hnoerr` holds there.
-Not a CT0 claim.
+
 -/
 
 public section

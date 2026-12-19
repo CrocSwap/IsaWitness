@@ -9,8 +9,8 @@ import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2
 public section
 
 /-! [X] (D856, Release input) The signed card facts C2a `CfgAtControlLocal` and C2b
-`TranslationStable`, proved by `Step.Fetch.Internal.ArchFactsProof.{C2a, C2}` (the v10 proofs as
-ported by l6-2) over `StepFacts`. Imported only by Release (C8). -/
+`TranslationStable`, proved by `Step.Fetch.Internal.ArchFactsProof.{C2a, C2}`
+over `StepFacts`. Imported only by Release (C8). -/
 set_option autoImplicit false
 
 namespace IsaWitness.Export.C2
