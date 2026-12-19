@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Translate.Proof.UpdateByte
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
@@ -58,24 +59,6 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
     IsaWitness.Std.Translate
 open IsaWitness.Std.Translate.Proof
 
-private theorem applyUpdate_get?_congr' (ee : Bool) (a b : Std.ExtHashMap Nat (BitVec 8))
-    (update : Option LeafUpdate) (pa : Nat) (agree : a[pa]? = b[pa]?) :
-    (applyUpdate ee a update)[pa]? = (applyUpdate ee b update)[pa]? := by
-  cases update with
-  | none => exact agree
-  | some u =>
-    unfold applyUpdate
-    generalize List.range 8 = l
-    induction l generalizing a b with
-    | nil => exact agree
-    | cons i l ih =>
-      simp only [List.foldl_cons]
-      apply ih
-      simp only [Std.ExtHashMap.getElem?_insert]
-      split
-      · rfl
-      · exact agree
-
 private theorem applyPlanLeaves_eq_fold (ee : Bool) (plan : List (Nat × Option LeafUpdate))
     (mem : Std.ExtHashMap Nat (BitVec 8)) :
     (plan.filterMap Prod.snd).foldl (fun m u => applyUpdate ee m (some u)) mem =
@@ -100,7 +83,7 @@ private theorem storeFold_getElem?_outside (ee : Bool) (values : Nat → BitVec 
     simp only [List.zipIdx_cons, List.foldl_cons]
     apply ih _ _ _ (fun q hq => outside q (List.mem_cons_of_mem _ hq))
     rw [Std.ExtHashMap.getElem?_insert, ite_eq_right (by simpa using outside p List.mem_cons_self)]
-    exact applyUpdate_get?_congr' ee _ _ p.2 key agree
+    exact IsaWitness.Std.Translate.UpdateByte.applyUpdate_get?_congr ee _ _ p.2 key agree
 
 theorem storeFold_outside_data (ee : Bool) (values : Nat → BitVec 8)
     (plan : List (Nat × Option LeafUpdate)) (key : Nat) (mem : Std.ExtHashMap Nat (BitVec 8))

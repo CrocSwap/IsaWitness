@@ -3,26 +3,12 @@ module
 public import IsaWitness.Release.TwoRun.MemReadPProof
 public import IsaWitness.Release.TwoRun.MemReadProofP
 
-/-!
-# `Release.TwoRun.MemReadPProofY`: the LDP memory-read discharge at `LoadTableInv ∧ Y` (CT0 O9b)
-
-`memReadP_spairAtE_dischargedY`: `MemReadPProof.memReadP_spairAtE_discharged` with the state
-invariant `LoadTableInv r₀ pubMem ∧ Y`, for any `Y` kept by states with the same registers and
-memory (`hYeq`) and by a translation walk's leaf update (`hYup`, the hardware access-flag write of
-an alternative of a read walk at a configured VA). These are the two facts `LoadTableInv` has
-(`loadTableInv_of_regs_mem_eq`, `loadTableInv_applyUpdate`). A normal read outcome keeps the
-registers and applies the walk's update (one alternative, or two for the half-width split), so
-`Y` holds after it. The proof is `memReadP_spairAtE_discharged`'s, with `Y` carried at each output
-point. The alignment premise is `MemReadProofP.PairAlignedInScopeAtP` (launch-1's
-`AccRegsOk`-guarded predicate; the unguarded `PairAlignedInScopeAt` is unsatisfiable). With
-`CycleDecLdpR.ldp_decodeExecute_spairR` this gives the LDP decode step at a scope `Y` that carries
-the card's alignment facts. Not a CT0 claim.
--/
+/-! Preserve an additional state predicate across a paired load and its table updates. -/
 
 public section
 namespace IsaWitness.Release.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Translate
-open IsaWitness.Std.Mem.Store IsaWitness.Std.Leak IsaWitness.Std.Grades
+open IsaWitness.Std.Mem.Store IsaWitness.Std.Leak
 open IsaWitness.Forms.TwoRun IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
 
@@ -44,7 +30,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
     (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv },
       fun s => LoadTableInv r₀ pubMem s ∧ Y s⟩ s₁ s₂)
     (hb₁ : PairAlignedInScopeAtP va n tag s₁) (hb₂ : PairAlignedInScopeAtP va n tag s₂) :
-    SPairAtE gradeEraseValue (FaultPostRel pubMem)
+    SPairAtE eraseValue (FaultPostRel pubMem)
       ⟨{ pub := pub, pubMem := pubMem, inv := inv }, fun s => LoadTableInv r₀ pubMem s ∧ Y s⟩
       (fun _ _ => True)
       (Call.mem (Mem.Call.readP va n acc true)).run
@@ -57,7 +43,6 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
     simpa [Loc.copy, Register.SEE] using this
   have huregs : UserContentRegsEq s₁.regs s₂.regs :=
     userContentRegsEq_of_sysBaseline hs.2.1.1.baseline hs.2.2.1.baseline hseeEq
-  have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
   by_cases hqty : inQuantity16 va n
   · -- Single 16B/8B aligned-quantity read
     obtain ⟨c₁, I₁, hback₁⟩ := (hb₁.2 D r hr).1 hqty
@@ -95,11 +80,11 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
       ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
         hcs₁, hcs₂, hocc', halt, htm₁, htm₂⟩ |
       ⟨fault, t₁, t₂, es₁, es₂, _, _, hmr₁, hmr₂, hev₁, hev₂, heveq, _, _, _, _, hmp⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
-      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩,
+      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, heveq⟩,
         ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
           fun pa hp => by rw [htm₁, htm₂]; exact applyUpdate_get?_agree hs.1.mem alt.update pa hp,
           hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩, ?_, ?_⟩⟩
@@ -116,12 +101,12 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
           (loadTableInv_applyUpdate I₂.cfg halt₂ hs.2.2.1),
           hYeq { s₂ with mem := applyUpdate c₁.ee s₂.mem alt.update } t₂ hr₂ htm₂
             (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg hA.write halt₂)⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
       refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
-        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
+        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
   · -- 2x aligned half-width split (`¬inQuantity16 va n`)
     obtain ⟨c₁, c₂, I₁, hback₁, hsec₁⟩ := (hb₁.2 D r hr).2 hqty
@@ -209,7 +194,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
       ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt₁, alt₂, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
         hcs₁, hcs₂, hocc', halt₁, halt₂, htm₁, htm₂⟩ |
       ⟨fault, t₁, t₂, es₁, es₂, hmr₁, hmr₂, hev₁, hev₂, heveq, hmp⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
@@ -244,7 +229,7 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
         J₁.cfg hA.write halt₂
       have hY₂'' := hYup _ _ _ _ _ hlt₂' (hYup _ _ _ _ _ hs.2.2.1 hs.2.2.2 I₂.cfg hA.write halt₁₂)
         J₂.cfg hA.write halt₂₂
-      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩,
+      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, heveq⟩,
         ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
           fun pa hp => by rw [htm₁, htm₂]; exact hmem₁₂ pa hp,
           hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩,
@@ -258,12 +243,12 @@ theorem memReadP_spairAtE_dischargedY {pub : List Loc} {pubMem : Nat → Prop} {
               alt₂.update) }) hr₂ htm₂ hlt₂'',
             hYeq { s₂ with mem := (applyUpdate c₂.ee (applyUpdate c₁.ee s₂.mem alt₁.update)
               alt₂.update) } t₂ hr₂ htm₂ hY₂''⟩⟩⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
       refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
-        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
+        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
 
 

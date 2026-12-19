@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.SpeQueryAgreement
+public import IsaWitness.ModelIface.Step.PollPubAgreementDefs
 
 /-! `ActionRequires pollPubReads` for the interrupt-poll callees that steer a choice draw
 (`HaveFeatNMI`, `SCTLR_read__1`, `IsHCRXEL2Enabled`; G4 TPI). `pollPubReads` is `speReads` plus the
@@ -23,14 +24,6 @@ set_option maxRecDepth 24000
 open Regime SimdAccess
 
 @[expose] public section
-
-/-- The poll's control reads that may steer a choice draw. -/
-def pollPubReads : List Loc :=
-  SpeQuery.speReads ++
-    [.bBitVec_64 .SCTLR_EL1, .bBitVec_64 .SCTLR_EL2, .bBitVec_64 .SCTLR_EL3,
-     .bBitVec_64 .HCRX_EL2, .bBitVec_32 ._HCR]
-
-def PollActionAgreement {α : Type} (p : SailM α) : Prop := ActionRequires pollPubReads p
 
 theorem pollClosed : ClosedRL (Agree pollPubReads) @PollActionAgreement :=
   actionRequires_closed pollPubReads

@@ -11,7 +11,7 @@ same error `e` in both runs: the body's pairing ends errors with equal exception
 itself. In AArch64 (`UsingAArch32` answers `false`) an `SEE` / `UNDEFINED` / `UNPREDICTABLE`
 exception takes `AArch64_UndefinedFault` (`Exc.undefinedFault`, an exception entry: OPEN premise
 `hexc`, the rule library's `Call.exc` pattern); a taken exception returns; any other is rethrown.
-Not a CT0 claim.
+
 -/
 
 public section

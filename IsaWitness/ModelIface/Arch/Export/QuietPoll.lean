@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.QuietPollDefs
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive
 public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHook
@@ -33,15 +34,6 @@ set_option maxRecDepth 30000
 set_option maxHeartbeats 1900000
 
 namespace IsaWitness.ModelIface.Arch.Export.QuietPoll
-
-/-- No interrupt is pending at `r`: no physical GIC interrupt, and no virtual interrupt for
-EL0's regime (`TGE = 1`, or none of `AMO`/`IMO`/`FMO` routes one). -/
-def QuietPend (r : Regs) : Prop :=
-  Register.__GIC_Pending.get r = none ∧
-    (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get r) = 1#1 ∨
-      (_get_HCR_EL2_Type_AMO (Register.HCR_EL2.get r) = 0#1 ∧
-        _get_HCR_EL2_Type_IMO (Register.HCR_EL2.get r) = 0#1 ∧
-        _get_HCR_EL2_Type_FMO (Register.HCR_EL2.get r) = 0#1))
 
 private def ZeroOn (P : IsaWitness.Std.State → Prop) (m : SailM (Bool × Bool × Bool)) : Prop :=
   ∀ st v fin, P st → m st = .ok v fin → v = (false, false, false)

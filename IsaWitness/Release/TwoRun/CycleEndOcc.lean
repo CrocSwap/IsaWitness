@@ -14,7 +14,7 @@ debug configuration, not `NZCV`) and `ShouldAdvanceSS ∈ pub` (both runs take t
 branch). The `S.sinv` half is
 the caller's state-invariant obligation, not a model premise: `hsinv`, invariance under the
 `userEnd` effect (`endCoreFn` on the registers, memory/tags/events/`choiceState` kept).
-`userEnd_spair_discharged` is `userEnd_spair` with that premise removed. Not a CT0 claim.
+`userEnd_spair_discharged` is `userEnd_spair` with that premise removed.
 -/
 
 public section

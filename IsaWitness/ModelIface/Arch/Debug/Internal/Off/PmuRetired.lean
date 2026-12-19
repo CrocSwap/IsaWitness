@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.PmuRetired
 public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.Pmu
 
-/-! # `Arch.Debug.Internal.Off.PmuRetired`: proof of `ModelIface.Arch.PmuRetired.Facts` (CT0 O6).
+/-! # `Arch.Debug.Internal.Off.PmuRetired`: proof of `ModelIface.Arch.PmuRetired.Facts`.
 Both sides by `drive_interface`; under `Debug.Off` no SPE sample is in flight, and the counter
 loop keeps `FeatureImpl` (`pmu2_facts`), so the instruction-counter guard is false at its end. -/
 

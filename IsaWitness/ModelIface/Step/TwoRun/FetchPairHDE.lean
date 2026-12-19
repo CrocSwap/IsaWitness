@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
-import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeTranslate
 
 /-!

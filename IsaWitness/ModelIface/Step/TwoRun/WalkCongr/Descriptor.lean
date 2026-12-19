@@ -1,10 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Descriptor.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Devices
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1TranslateQueries2
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Descriptor
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Descriptor
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -36,10 +37,6 @@ theorem walkOff_transfer {s1 s2 : IsaWitness.Std.State} (h : WalkRegsEq s1.regs 
   have htlb : Register.__tlb_enabled.get s2.regs = Register.__tlb_enabled.get s1.regs :=
     (h.bBool .__tlb_enabled rfl).symm
   exact ⟨htlb.trans off.1, (featureAt_congr h.feat.symm .FEAT_RME).trans off.2⟩
-
-/-- Scoped single-run congruence plus scope preservation for `SailME`. -/
-def WalkScopedE {ε α : Type} (scope : IsaWitness.Std.State → Prop) (m : SailME ε α) : Prop :=
-  WalkCongrOn scope (ExceptT.run m) ∧ KeepsScope scope (ExceptT.run m)
 
 theorem congrToOn {α : Type} {scope : IsaWitness.Std.State → Prop} {m : SailM α}
     (h : WalkCongr m) : WalkCongrOn scope m := congrToScoped h

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.L4.EntryNoDataV3
-public import IsaWitness.ModelIface.Arch.Interface.L6IrqEvents
+public import IsaWitness.ModelIface.Arch.Interface.UserIrqEvents
 public import IsaWitness.Cycle.Interface.CycleStmt
 
 @[expose] public noncomputable section
@@ -13,7 +13,7 @@ namespace IsaWitness.ModelIface.Step.Cycle.L4
 set_option autoImplicit false
 
 theorem takePending_noDataV3 [IsaWitness.ModelIface.Step.StepFacts]
-    [irq : IsaWitness.ModelIface.Arch.L6IrqEvents.Facts]
+    [irq : IsaWitness.ModelIface.Arch.UserIrqEvents.Facts]
     {s t : State} {req : InterruptReq} {ex : exception}
     (hExec : CycleExecReady s) (hInt : CycleInterruptEntryConfig s.regs)
     (hr : TakePendingInterrupts req s = .error (.User ex) t) :

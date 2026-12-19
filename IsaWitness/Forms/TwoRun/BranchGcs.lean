@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.BranchGcs.Defs
 public import IsaWitness.Forms.TwoRun.BranchQuiet
 
 /-!
@@ -17,9 +18,6 @@ open IsaWitness.ModelIface IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness
 open IsaWitness.Forms.Impl
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
-
-/-- The branch invariant with the guarded control stack not implemented. -/
-@[expose] def GcsInv (r : Regs) : Prop := BrInv r ∧ featureAt r .FEAT_GCS = false
 
 theorem gcsPushAt_off {r : Regs} (h : featureAt r .FEAT_GCS = false) :
     Forms.Branch.gcsPushAt r = false := by

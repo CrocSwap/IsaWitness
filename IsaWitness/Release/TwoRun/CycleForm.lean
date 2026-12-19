@@ -10,7 +10,7 @@ public import IsaWitness.Release.TwoRun.CycleFrame
 at the same address) and the word's decode pairs at that address: `decodeBody_spair`.
 `decodeBody_spair_of_form`: the premise in the shape the per-form decoder rules give it
 (`sdecode_pair` and its instances: a pair of `UserReady` states at a fixed `pc`), with the state
-invariant giving `UserReady` and the word encoding the form's fields. Not a CT0 claim.
+invariant giving `UserReady` and the word encoding the form's fields.
 -/
 
 public section

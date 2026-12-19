@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CyclePubDefs
 public import IsaWitness.Release.TwoRun.CycleMid
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.Forms.Export.TwoRun
@@ -26,11 +27,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Step.TwoRun (fetchAddrFp condFp midRestFp)
 set_option autoImplicit false
 set_option maxRecDepth 100000
-
-/-- One concrete public register set for the C6 cycle and the load/ALU rules. -/
-@[expose] noncomputable def cyclePub : List Loc :=
-  (List.finRange 31).map Loc.gpr ++ [.field ._PC, .bBitVec_64 .MDSCR_EL1] ++
-    Forms.TwoRun.readyLocs ++ Forms.TwoRun.sysReadsNs ++ ArchFacts.translationControlLocs
 
 theorem cyclePub_edscr : ∀ l ∈ cyclePub, (Loc.bBitVec_32 ._EDSCR).overlaps l = false := by
   decide

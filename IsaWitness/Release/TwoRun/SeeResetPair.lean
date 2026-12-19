@@ -2,14 +2,14 @@
 module
 public import IsaWitness.Release.TwoRun.CyclePubOK
 public import IsaWitness.Release.TwoRun.CycleFetchPair
-public import IsaWitness.Cycle.Interface.ProgramRunUser
+public import IsaWitness.Cycle.Interface.SeeReset
 public import IsaWitness.ModelIface.Step.Export.TwoRunFetch
 public import IsaWitness.ModelIface.Step.Export.TwoRunSeeReset
 
 /-!
-# `Release.TwoRun.SeeResetPair`: SEE-reset two-run pairing (CT0 O3 `hsee`)
+# `Release.TwoRun.SeeResetPair`: SEE-reset two-run pairing
 
-Discharges the per-index SEE-reset obligation of `ct0V_chain` / `ct0V_chain_CR`:
+Discharges the per-index SEE-reset obligation:
 `∀ i, i < N → ∀ s s', SLow (L i) s s' → SLow (L₀ i) (seeReset s) (seeReset s')`.
 
 `seeReset s` sets only `Register.SEE := -1` (an identical constant in both runs), so:
@@ -19,9 +19,8 @@ Discharges the per-index SEE-reset obligation of `ct0V_chain` / `ct0V_chain_CR`:
 - `cfgAt_seeReset`, `ifetchAcc_seeReset`, `inScope_seeReset`, `tablesPublic_seeReset`, and
   `fetchReady_seeReset` preserve fetch-readiness across `seeReset`.
 - `slow_seeReset` / `hsee_of_seeReset` / `hsee_of_seeReset_same` / `hseeR_of_seeReset` lift this
-  to `SLow` (and `SLow ∧ WalkRegsEq` for `CT0VR`).
+  to `SLow` (and `SLow ∧ WalkRegsEq`).
 
-Not a CT0 claim.
 -/
 
 public section
@@ -174,7 +173,7 @@ theorem slow_seeReset_same {S : SLab}
     {s s' : State} (hs : SLow S s s') : SLow S (seeReset s) (seeReset s') :=
   slow_seeReset (fun _ h => h) (fun _ h => h) hinv hsinv hs
 
-/-- CT0 O3 (`hsee`): per-index SEE-reset pairing for `ct0V_chain` / `ct0V_chain_CR`. -/
+/-- Per-index SEE-reset pairing. -/
 theorem hsee_of_seeReset {L L₀ : Nat → SLab} {N : Nat}
     (hpub : ∀ i, i < N → ∀ l ∈ (L₀ i).lab.pub, l ∈ (L i).lab.pub)
     (hmem : ∀ i, i < N → ∀ a, (L₀ i).lab.pubMem a → (L i).lab.pubMem a)
@@ -190,7 +189,7 @@ theorem hsee_of_seeReset_same {L : Nat → SLab} {N : Nat}
     ∀ i, i < N → ∀ s s', SLow (L i) s s' → SLow (L i) (seeReset s) (seeReset s') :=
   fun i hi _ _ hs => slow_seeReset_same (hinv i hi) (hsinv i hi) hs
 
-/-- Option-B / `CT0VR` twin: preserves both `SLow` and `WalkRegsEq` across `seeReset`. -/
+/-- Preserves both `SLow` and `WalkRegsEq` across `seeReset`. -/
 theorem hseeR_of_seeReset {L L₀ : Nat → SLab} {N : Nat}
     (hpub : ∀ i, i < N → ∀ l ∈ (L₀ i).lab.pub, l ∈ (L i).lab.pub)
     (hmem : ∀ i, i < N → ∀ a, (L₀ i).lab.pubMem a → (L i).lab.pubMem a)

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.RunOk.Defs
 public import IsaWitness.Forms.TwoRun.Quiet
 
 /-!
@@ -13,19 +14,6 @@ public section
 namespace IsaWitness.Forms.TwoRun
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun
 set_option autoImplicit false
-
-/-- `Quiet` with no reachable `raise`. -/
-inductive QuietOk (I : Regs → Prop) : Prog → Prop where
-  | done : QuietOk I .done
-  | setRegs {g fp k} : QuietOk I k → QuietOk I (.setRegs g fp k)
-  | bump {site k} : QuietOk I k → QuietOk I (.bump site k)
-  | skip {ks k} : QuietOk I k → QuietOk I (.skip ks k)
-  | peek {α} {f : Regs → α} {k} : (∀ v, QuietOk I (k v)) → QuietOk I (.peek f k)
-  | test {c t e} : QuietOk I t → QuietOk I e → QuietOk I (.test c t e)
-  | testF {c t e} : (∀ s : State, I s.regs → c s = false) → QuietOk I e →
-      QuietOk I (.test c t e)
-  | testT {c t e} : (∀ s : State, I s.regs → c s = true) → QuietOk I t →
-      QuietOk I (.test c t e)
 
 theorem skipSites_ok : ∀ (ks : List Nat) (s : State),
     ∃ t, (skipSites ks : SailM Unit) s = .ok () t ∧ t.regs = s.regs

@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Translate.Proof.UpdateByte
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchLocal
 public import IsaWitness.ModelIface.Core.Interface.Roots
@@ -36,24 +37,6 @@ theorem applyUpdate_get?_outside (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8))
       rw [ih _ (fun j h => hl j (List.mem_cons_of_mem _ h)), Std.ExtHashMap.getElem?_insert]
       simp [outside u rfl i (hl i List.mem_cons_self)]
 
-
-private theorem applyUpdate_get?_congr (ee : Bool) (a b : Std.ExtHashMap Nat (BitVec 8))
-    (update : Option LeafUpdate) (pa : Nat) (agree : a[pa]? = b[pa]?) :
-    (applyUpdate ee a update)[pa]? = (applyUpdate ee b update)[pa]? := by
-  cases update with
-  | none => exact agree
-  | some u =>
-    unfold applyUpdate
-    generalize List.range 8 = l
-    induction l generalizing a b with
-    | nil => exact agree
-    | cons i l ih =>
-      simp only [List.foldl_cons]
-      apply ih
-      simp only [Std.ExtHashMap.getElem?_insert]
-      split
-      · rfl
-      · exact agree
 
 private theorem projMem_eq_bind (s : State) (va : BitVec 64) :
     projMem s va = (cfgAt s va).bind (fun c =>
@@ -99,6 +82,6 @@ theorem projMem_fetch_update {s t : State} {va : BitVec 64} {ee : Bool} {update 
       simp only [Option.bind_some]
       congr 1
       funext _
-      exact applyUpdate_get?_congr c.ee t.mem s.mem u pa agree
+      exact IsaWitness.Std.Translate.UpdateByte.applyUpdate_get?_congr c.ee t.mem s.mem u pa agree
 
 end IsaWitness.Std.UserView

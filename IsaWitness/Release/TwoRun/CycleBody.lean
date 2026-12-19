@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CycleBodyDefs
 public import IsaWitness.Release.TwoRun.CycleHandler
 
 /-!
@@ -11,7 +12,7 @@ address, `__FetchInstr`, the mid step, `__DecodeExecute` and the retired-instruc
 the end step. It pairs when each step pairs. The fetch pairing (`SFetchPair`, OPEN) relates equal
 results satisfying `P` (e.g. the A64 encoding of a word a rule form covers), which the mid and
 decode pairings may assume. Errors end at one label `E`; the handler starts from the body's error
-label `Se`. Not a CT0 claim.
+label `Se`.
 -/
 
 public section
@@ -20,12 +21,6 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Step.TwoRun
 set_option autoImplicit false
-
-/-- OPEN (named, D1678 b1): the fetch at a public `_PC` pairs, with results satisfying `P`. -/
-@[expose] def SFetchPair (er : Event → Event) (S Se S' : SLab)
-    (P : __InstrEnc × BitVec 32 → Prop) : Prop :=
-  ∀ pc : BitVec 64, SPairM er S Se S' (fun a b => a = b ∧ P a)
-    (__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) (__FetchInstr pc)
 
 variable {er : Event → Event} {real : Type} [SailReal real]
 

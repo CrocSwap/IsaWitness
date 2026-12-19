@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.BranchQuiet.Defs
 public import IsaWitness.Forms.TwoRun.Quiet
 public import IsaWitness.Forms.Branch.Data
 
@@ -19,10 +20,6 @@ open IsaWitness.ModelIface IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness
 open IsaWitness.Forms.Impl
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false
-
-/-- The branch invariant: BTYPE clear; SPE and BRBE not implemented. -/
-@[expose] def BrInv (r : Regs) : Prop :=
-  r.PSTATE.BTYPE = 0#2 ∧ featureAt r .FEAT_SPE = false ∧ featureAt r .FEAT_BRBE = false
 
 theorem brInv_noBti {r : Regs} (h : BrInv r) : NoBti r := by
   intro s hs
@@ -115,8 +112,5 @@ theorem quietForm_decode_pair (f : Form) (d : FormData f) (hd : Export.data f = 
       (Export.reads_ok f d hd c hc real x) (Export.framesOk f d hd c hc real x)
       (Export.writes_ok f d hd c hc real x) (hq c hc real x))
     pc hu hu' hs
-
-/-- The branch label: policy `pub`, `pubMem`; invariant `BrInv`. -/
-@[expose] def brLab (pub : List Loc) (pubMem : Nat → Prop) : Lab := {pub, pubMem, inv := BrInv}
 
 end IsaWitness.Forms.TwoRun

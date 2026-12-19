@@ -7,9 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 /-!
 # `Arch.Exception.Internal.EntrySpsrBits`: the SPSR an exception entry saves carries DIT and SSBS
 
-Thin interface for CertiFFI (l6-prove; as `EntrySpsrBtype`): moved verbatim from phasec
-`Generic/Card/LessThanBit/ResumeUser.lean` (F4: `psr_dit`, `psr_ssbs`, `entrySpsr_bit`), exported
-by `Arch.Export.EntrySpsrBits`: the entry PSR has `PSTATE.DIT` in bit 24 and `PSTATE.SSBS` in
+The entry PSR has `PSTATE.DIT` in bit 24 and `PSTATE.SSBS` in
 bit 12 (zero without the feature), and the saved SPSR keeps every bit outside 2, 3, 10, 11.
 -/
 

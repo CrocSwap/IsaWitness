@@ -14,9 +14,8 @@ instead of `walkLeak_of_releaseControls`; that is the only use of the register p
 proof, which is otherwise `memSingleRead_qty_pair`'s verbatim. The output keeps the walk
 registers equal (`WalkRegsEq t₁.regs t₂.regs` follows from `t₁.regs = s₁.regs`).
 
-`UserContentRegsEq` is not available at labels whose public list omits `_EDSCR` (`cyclePubE`,
-the CT0 chain), so the LDP read pair at those labels needs this form. The private byte-level
-helpers of `MemReadPair` are restated (TODO dedupe with MemReadPair).
+This weaker premise covers labels whose public register list omits `_EDSCR`.
+The proof restates the private byte-level helpers of `MemReadPair`.
 -/
 
 @[expose] public noncomputable section

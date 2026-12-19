@@ -1,8 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Core.Banks
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Core.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Oracle
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -32,78 +34,6 @@ open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Kit.Closure
 set_option autoImplicit false
 set_option maxHeartbeats 400000
 set_option linter.unusedSectionVars false
-
-/-! ## Explicit finite register membership predicates for `WalkRegsEq` -/
-
-def inWalkBank64 : Bank_BitVec_64 → Bool
-  | .HCR_EL2 | .SCR_EL3 | .TCR_EL1 | .TCR_EL2 | .TCR2_EL1 | .TCR2_EL2
-  | .SCTLR_EL1 | .SCTLR_EL2 | .SCTLR2_EL1 | .SCTLR2_EL2
-  | .MAIR_EL1 | .MAIR_EL2 | .PIR_EL1 | .PIRE0_EL1 | .PIR_EL2 | .PIRE0_EL2
-  | .ID_AA64MMFR0_EL1 | .ID_AA64MMFR1_EL1 | .ID_AA64MMFR2_EL1 | .ID_AA64MMFR3_EL1
-  | .TTBR0_NS | .TTBR1_NS | .TTBR0_S | .TTBR1_S
-  | .HCRX_EL2 | .MAIR2_EL1 | .MAIR2_EL2
-  | .TCR_EL3 | .SCTLR_EL3 | .MAIR_EL3 | .TTBR0_EL3 | .HTTBR | .VTCR_EL2 | .VTTBR
-  | .MDSCR_EL1 | .MDCCSR_EL0
-  | .MPAM0_EL1 | ._MPAM1_EL1 | .MPAM2_EL2 | ._MPAM3_EL3 | .MPAMHCR_EL2 | .MPAMIDR_EL1
-  | .MPAMSM_EL1 | .MPAMVPM0_EL2 | .MPAMVPM1_EL2 | .MPAMVPM2_EL2 | .MPAMVPM3_EL2
-  | .MPAMVPM4_EL2 | .MPAMVPM5_EL2 | .MPAMVPM6_EL2 | .MPAMVPM7_EL2
-  | .MPAMVPMV_EL2
-  | .MECID_P0_EL2 | .MECID_P1_EL2 | .VMECID_P_EL2
-  | .MECID_A0_EL2 | .MECID_A1_EL2 | .VMECID_A_EL2 | .MECID_RL_A_EL3
-  | .MAIR2_EL3 | .PIR_EL3 | .SCTLR2_EL3
-  | .POR_EL0 | .POR_EL1 | .POR_EL2 | .POR_EL3
-  | .OSLSR_EL1 | .OSDLR_EL1 | .MDCR_EL2 | .MDCR_EL3
-  | ._SDER32_EL3 | .SDER32_EL2 | .DBGPRCR_EL1 => true
-  | _ => false
-
-def inWalkBank128 : Bank_BitVec_128 → Bool
-  | ._TTBR0_EL1 | ._TTBR1_EL1 | ._TTBR0_EL2 | .TTBR1_EL2 | ._VTTBR_EL2 => true
-  | _ => false
-
-def inWalkBank32 : Bank_BitVec_32 → Bool
-  | .NSACR | ._HCR | .SCR | ._EDSCR | ._DBGPRCR | ._DBGOSDLR | .GICC_CTLR => true
-  | _ => false
-
-def inWalkBank2 : Bank_BitVec_2 → Bool
-  | .__impdef_TG0 | .__impdef_TG1 => true
-  | _ => false
-
-def inWalkBankInt : Bank_Int → Bool
-  | .__supported_pa_size | .__block_bbm_implemented | .SEE => true
-  | _ => false
-
-def inWalkBankBool : Bank_Bool → Bool
-  | .__tlb_enabled | .InGuardedPage | .SPESampleInFlight | .__apply_effective_shareability => true
-  | _ => false
-
-def inWalkBankVecBool32 : Bank_Vector_Bool_32 → Bool
-  | .SPESampleCounterPending | .SPESampleCounterValid => true
-  | _ => false
-
-def inWalkBankOptIrq : Bank_Option_InterruptID → Bool
-  | .__GIC_Active | .__GIC_Pending => true
-
-def inWalkBankSignal : Bank_Signal → Bool
-  | .DBGEN | .SPIDEN | .RLPIDEN | .RTPIDEN => true
-  | _ => false
-
-/-- Finite register-agreement relation for `AArch64_TranslateAddress` single-run congruence. -/
-structure WalkRegsEq (r1 r2 : Regs) : Prop where
-  pstate : publicPstate r1.PSTATE = publicPstate r2.PSTATE
-  feat : r1.FeatureImpl = r2.FeatureImpl
-  variant : r1.VariantImplemented = r2.VariantImplemented
-  tstate : r1.TSTATE = r2.TSTATE
-  b64 : ∀ reg, inWalkBank64 reg = true → r1.bank_BitVec_64 reg = r2.bank_BitVec_64 reg
-  b128 : ∀ reg, inWalkBank128 reg = true → r1.bank_BitVec_128 reg = r2.bank_BitVec_128 reg
-  b32 : ∀ reg, inWalkBank32 reg = true → r1.bank_BitVec_32 reg = r2.bank_BitVec_32 reg
-  b2 : ∀ reg, inWalkBank2 reg = true → r1.bank_BitVec_2 reg = r2.bank_BitVec_2 reg
-  bInt : ∀ reg, inWalkBankInt reg = true → r1.bank_Int reg = r2.bank_Int reg
-  bBool : ∀ reg, inWalkBankBool reg = true → r1.bank_Bool reg = r2.bank_Bool reg
-  bVecBool32 : ∀ reg, inWalkBankVecBool32 reg = true →
-    r1.bank_Vector_Bool_32 reg = r2.bank_Vector_Bool_32 reg
-  bOptIrq : ∀ reg, inWalkBankOptIrq reg = true →
-    r1.bank_Option_InterruptID reg = r2.bank_Option_InterruptID reg
-  bSignal : ∀ reg, inWalkBankSignal reg = true → r1.bank_Signal reg = r2.bank_Signal reg
 
 theorem walkRegsEq_refl (r : Regs) : WalkRegsEq r r :=
   ⟨rfl, rfl, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
@@ -155,23 +85,6 @@ theorem walkRegsEq_userContentOf {r1 r2 : Regs} (h : WalkRegsEq r1 r2) :
 
 /-! ## Single-run register + `pubMem` congruence relation & combinators -/
 
-/-- Two states agree on `WalkRegsEq`, non-memory non-register fields (`choiceState`, `choiceOcc`,
-`tags`, `cycleCount`, `sailOutput`, `events`), and all memory bytes in `pubMem`. -/
-structure SamePub (pubMem : Nat → Prop) (s1 s2 : State) : Prop where
-  regs : WalkRegsEq s1.regs s2.regs
-  choiceState : s1.choiceState = s2.choiceState
-  choiceOcc : s1.choiceOcc = s2.choiceOcc
-  tags : s1.tags = s2.tags
-  cycleCount : s1.cycleCount = s2.cycleCount
-  sailOutput : s1.sailOutput = s2.sailOutput
-  events : s1.events = s2.events
-  mem : ∀ pa, pubMem pa → s1.mem.get? pa = s2.mem.get? pa
-
-/-- Two states have identical non-register state (`mem`, `events`, `choiceState`, `choiceOcc`,
-`sailOutput`, `cycleCount`) and registers related by `WalkRegsEq`. -/
-def SameNonReg (s1 s2 : State) : Prop :=
-  WalkRegsEq s1.regs s2.regs ∧ { s1 with regs := s2.regs } = s2
-
 theorem samePub_of_sameNonReg {pubMem : Nat → Prop} {s1 s2 : State} (h : SameNonReg s1 s2) :
     SamePub pubMem s1 s2 := by
   rcases h with ⟨hreg, hrest⟩
@@ -194,28 +107,6 @@ theorem eventDelta_split {s u t : State} {es1 es2 : List Event}
   have h12 : t.events.toList = s.events.toList ++ (es1 ++ es2) := by
     rw [h2, h1, List.append_assoc]
   rw [eventDelta_of_append h12, eventDelta_of_append h1, eventDelta_of_append h2]
-
-/-- Single-run register + `pubMem` congruence of `m` under state invariant `scope`.
-Wrapped as a `structure` (not a bare Pi-type) so `intro` in `walk_congr_step` never unfolds it. -/
-structure WalkCongrOn (scope : State → Prop) {α : Type} (m : SailM α) : Prop where
-  appends : ∀ (s1 t1 : State) (a : α), scope s1 → m s1 = .ok a t1 →
-    ∃ es, t1.events.toList = s1.events.toList ++ es
-  run : ∀ (pubMem : Nat → Prop) (s1 s2 t1 : State) (a : α),
-    scope s1 → SamePub pubMem s1 s2 → m s1 = .ok a t1 →
-    (∀ pa ∈ (eventDelta s1 t1).flatMap readBytes, pubMem pa) →
-    ∃ t2, m s2 = .ok a t2 ∧ SamePub pubMem t1 t2
-
-/-- Unscoped single-run register + `pubMem` congruence. -/
-def WalkCongr {α : Type} (m : SailM α) : Prop :=
-  WalkCongrOn (fun _ => True) m
-
-/-- Early-return (`SailME`) single-run congruence. -/
-def WalkCongrE {ε α : Type} (m : SailME ε α) : Prop :=
-  WalkCongr (ExceptT.run m)
-
-/-- Scoped early-return (`SailME`) single-run congruence. -/
-def ScopedCongrE (scope : State → Prop) {ε α : Type} (m : SailME ε α) : Prop :=
-  WalkCongrOn scope (ExceptT.run m)
 
 theorem congrToScoped {scope : State → Prop} {α : Type} {m : SailM α}
     (h : WalkCongr m) : WalkCongrOn scope m :=

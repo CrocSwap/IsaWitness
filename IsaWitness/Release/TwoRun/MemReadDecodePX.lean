@@ -1,29 +1,16 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Forms.Export.TwoRun
-public import IsaWitness.Release.TwoRun.MemReadDecodeP
 
-/-!
-# `Release.TwoRun.MemReadDecodePX`: the LDP decode pairing without `hexc` / `hundef` (`Rn ≠ 31`)
-
-`MemReadDecodeP.spairE_pairLoadProg_at_ns_P` and `sldpOffset_decode_pair_at_ns_P` take
-* `hexc`: the SP-alignment fault pairing, with the error state at the start label. The fault is an
-  exception entry (`AArch64_TakeException` leaves EL0, then throws), so at any label whose state
-  invariant pins EL0 (CT0's `LtbCoreM`, `Debug.UserCtx`) `hexc` has no satisfying pair, and the
-  rules are vacuous there (D2049; reviewer-2 HIGH). `hexc` is used only on the `Rn = 31` branch.
-* `hundef`: every draw (`SUndefPair`, all model generators), where the program draws only
-  `.model .AccessDescriptor` (`accGPRProg`), `.bits` (`setPair`, unknown halves) and
-  `.range 0 2` (`ldpOverlap`).
-The `X` copies here take `hRn31 : Rn.toNat ≠ 31` in place of `hexc` (the branch is dead) and prove
-the three draw pairings for every label (`spair_draw`: a draw reads only the choice state and
-leaves the state unchanged), so neither premise remains.
--/
+/-! Pair a load with a non-SP base. The base restriction excludes the SP alignment fault
+whose exception entry can change the current execution level. -/
 
 public section
 namespace IsaWitness.Release.TwoRun.DecodePX
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
-open IsaWitness.ModelIface LdstKit Regime BtiStep Mem Forms.AddSubShift
+open IsaWitness.ModelIface IsaWitness.Forms.Impl.LdstKit Regime IsaWitness.Forms.Impl.BtiStep
+open IsaWitness.Forms.Impl.Mem IsaWitness.Forms.Impl.Forms.AddSubShift
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 open IsaWitness.Forms.TwoRun IsaWitness.Release.TwoRun
 set_option autoImplicit false
@@ -288,11 +275,11 @@ theorem sldpOffset_decode_pair_at_ns_PX
       (__DecodeA64 (real := real) pc (Forms.LoadStore.LdpOffset.data.encode x)) s s' := by
   let S : SLab := ⟨aluLab pub pubMem, sinv⟩
   let S' : SLab := (S.drop (xFp x.Rt)).drop (xFp x.Rt2)
-  have hxb1 : ∀ w ∈ xFp x.Rt, ∀ l ∈ BtiStep.btiReads, w.overlaps l = false :=
-    fun w hw l hl => xFp_misses (by intro i e; subst e; simp [BtiStep.btiReads] at hl) w hw
-  have hxb2 : ∀ w ∈ xFp x.Rt2, ∀ l ∈ BtiStep.btiReads, w.overlaps l = false :=
-    fun w hw l hl => xFp_misses (by intro i e; subst e; simp [BtiStep.btiReads] at hl) w hw
-  have hsb : ∀ w ∈ speFp, ∀ l ∈ BtiStep.btiReads, w.overlaps l = false := by decide
+  have hxb1 : ∀ w ∈ xFp x.Rt, ∀ l ∈ btiReads, w.overlaps l = false :=
+    fun w hw l hl => xFp_misses (by intro i e; subst e; simp [btiReads] at hl) w hw
+  have hxb2 : ∀ w ∈ xFp x.Rt2, ∀ l ∈ btiReads, w.overlaps l = false :=
+    fun w hw l hl => xFp_misses (by intro i e; subst e; simp [btiReads] at hl) w hw
+  have hsb : ∀ w ∈ speFp, ∀ l ∈ btiReads, w.overlaps l = false := by decide
   have hbti : featureAt s.regs .FEAT_BTI = featureAt s'.regs .FEAT_BTI :=
     FeatureGate.feature_agree .FEAT_BTI hs.1.regs hf
   let b := featureAt s.regs .FEAT_BTI

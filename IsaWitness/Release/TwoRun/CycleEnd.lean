@@ -15,7 +15,7 @@ reads (`endReads`: `__ThisInstr`, `BTypeNext`, `PSTATE.BTYPE`/`IT`, `__BranchTak
 each public location is inside or disjoint from `endFp`. OPEN premise `QuietChoicePair S userEnd`:
 the software-step bookkeeping (`SSAdvance`) may draw, so equal `choiceOcc` after the step and
 `S.sinv` of the results are assumed, as for the PMU/SPE steps (dischargeable by the same
-reads-frame bridge, `Release.TwoRun.CycleChoice`). Not a CT0 claim for the cycle.
+reads-frame bridge, `Release.TwoRun.CycleChoice`).
 -/
 
 public section

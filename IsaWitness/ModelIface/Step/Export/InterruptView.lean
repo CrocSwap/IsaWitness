@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 public import IsaWitness.Cycle.Interface.Kit
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelConfig
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.LevelConfig
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.Cycle.Interface.Outcome
-public import IsaWitness.Cycle.Interface.ProgramRunUser
+public import IsaWitness.Cycle.Interface.SeeReset
 
 /-!
 # An interrupt entry keeps the EL0 view (Phase C X, entry frame E2)

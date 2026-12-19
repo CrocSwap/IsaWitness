@@ -3,7 +3,7 @@ module
 public import IsaWitness.Release.Interface.SveV1.JV2
 public import IsaWitness.Forms.Export.SveV1.B
 public import IsaWitness.Release.Export.SveV1.B
-public import IsaWitness.Release.Export.L6SveReady
+public import IsaWitness.Release.Export.UserSveReady
 public import IsaWitness.Cycle.Export.SveV1.M
 public import IsaWitness.ModelIface.Step.Export.SveV1.M
 public import IsaWitness.UserView.Export.SveV1.V

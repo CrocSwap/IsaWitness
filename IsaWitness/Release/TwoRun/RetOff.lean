@@ -21,9 +21,6 @@ profiling calls are discharged:
   with itself when nothing public overlaps `CycleAmbient` (the `Lab` form of `quiet_spair`).
 * `branchProfilePair_profOff`: `BranchProfilePair` at any label whose invariant implies
   `ProfOffR` and survives `CycleAmbient` changes, with `speReads` and `PMSIDR_EL1` public.
-* `sret_decode_pair_off`, `ret_decodeExecute_spair_off`: RET at `⟨pub, pubMem, ProfOffInv⟩`,
-  premises as `ret_decodeExecute_spair` minus `ProfilePair`, plus `speReads ⊆ pub`,
-  `PMSIDR_EL1 ∈ pub` and `pub` disjoint from `CycleAmbient`.
 * `cyclePubP`: `cyclePubE` plus the SPE controls, with the joint cycle-frame conditions.
 -/
 
@@ -329,48 +326,6 @@ theorem profOffInv_frames {fp : Footprint} {g : Regs → Regs} (fr : fp.Frames g
   ⟨profInv_frames fr hb hf h.1, profOffR_agree h.2 fun l hl =>
     A.agree_of_frames fr (fun w hw => hs w hw l hl) r l (List.mem_singleton_self l)⟩
 
-/-- RET at `⟨pub, pubMem, ProfOffInv⟩`, any `sinv` kept by RET: the decoder pair with no profiling
-premise. -/
-theorem sret_decode_pair_off (hstep : Impl.Forms.Branch.RET.data.Step)
-    {pub : List Loc} {pubMem : Nat → Prop} {sinv : State → Prop}
-    (hf : Loc.field .FeatureImpl ∈ pub)
-    (hvl : ∀ l ∈ pub, isVlow l = false)
-    (hR : ∀ l ∈ Impl.Forms.Branch.RET.data.reads, l ∈ pub)
-    (hspe : ∀ l ∈ speReads, l ∈ pub) (hpm : Loc.bBitVec_64 .PMSIDR_EL1 ∈ pub)
-    (hamb : ∀ l ∈ pub, ∀ w ∈ CycleAmbient, w.overlaps l = false)
-    (real : Type) [SailReal real] (x : Impl.Forms.Branch.RET.data.Fields) (pc : Int)
-    (hok : ∀ s t, UserReady Impl.Forms.Branch.RET.form s → sinv s →
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x) : SailM Unit) s =
-        .ok () t → sinv t)
-    (herr : ∀ s e t, UserReady Impl.Forms.Branch.RET.form s → sinv s →
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x) : SailM Unit) s =
-        .error e t → sinv t)
-    {s s' : State} (hu : UserReady Impl.Forms.Branch.RET.form s)
-    (hu' : UserReady Impl.Forms.Branch.RET.form s')
-    (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := ProfOffInv }, sinv⟩ s s') :
-    SPairAt er ⟨{ pub := pub, pubMem := pubMem, inv := ProfOffInv }, sinv⟩
-      ⟨{ pub := pub, pubMem := pubMem, inv := ProfOffInv }, sinv⟩ (fun _ _ => True)
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x) : SailM Unit)
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x)) s s' :=
-  have hw : ∀ w ∈ retWritesP, isVlow w = false := by decide
-  have hwb : ∀ w ∈ retWritesP,
-      w.overlaps (.pstate .BTYPE) = false ∧ w.overlaps (.field .FeatureImpl) = false := by decide
-  have hws : ∀ w ∈ retWritesP, ∀ l ∈ speReads, w.overlaps l = false := by decide
-  SPairAt.ofPairAt
-    (quietPBForm_decode_pair Impl.Forms.Branch.RET.form Impl.Forms.Branch.RET.data rfl retWritesP_ok
-      rfl hstep
-      hR (closed_of_noVlow hvl hw)
-      (fun _ _ fr hsub _ h => profOffInv_frames fr (fun w hm => (hwb w (hsub w hm)).1)
-        (fun w hm => (hwb w (hsub w hm)).2) (fun w hm => hws w (hsub w hm)) h)
-      (branchProfilePair_profOff (L := ⟨pub, pubMem, ProfOffInv⟩) (fun _ h => h.2) hspe hpm hamb
-        (fun _ _ h hr => profOffInv_amb h hr))
-      (quietPB_btiCases (fun _ h => h.1) _ _ _ (quietPB_RET (fun _ h => h.1)))
-      (btiCases_ctx _ _ _ hf) real x pc hu hu' hs.1)
-    (fun _ t h => hok s t hu hs.2.1 h)
-    (fun _ t' h => hok s' t' hu' hs.2.2 h)
-    (fun e t h => herr s e t hu hs.2.1 h)
-    (fun e' t' h => herr s' e' t' hu' hs.2.2 h)
-
 end discharge
 
 section cycle
@@ -396,31 +351,6 @@ theorem aluLab_le_profOff {pub : List Loc} {pubMem : Nat → Prop} {sinv : State
     (h : ∀ s, sinv s → ProfOffInv s.regs) :
     SLab.Le ⟨aluLab pub pubMem, sinv⟩ ⟨⟨pub, pubMem, ProfOffInv⟩, sinv⟩ :=
   SLab.le_invSwap h
-
-/-- RET: the cycle's decode step at the profiling-off label, public set unchanged, with no
-profiling premise (`ret_decodeExecute_spair` without `ProfilePair`). -/
-theorem ret_decodeExecute_spair_off {pub : List Loc} {pubMem : Nat → Prop} {sinv : State → Prop}
-    (hf : Loc.field .FeatureImpl ∈ pub) (hpc : Loc.field ._PC ∈ pub)
-    (hvl : ∀ l ∈ pub, isVlow l = false)
-    (hR : ∀ l ∈ Impl.Forms.Branch.RET.data.reads, l ∈ pub)
-    (hspe : ∀ l ∈ speReads, l ∈ pub) (hpm : Loc.bBitVec_64 .PMSIDR_EL1 ∈ pub)
-    (hamb : ∀ l ∈ pub, ∀ w ∈ CycleAmbient, w.overlaps l = false)
-    (hhalt : ∀ s, sinv s → haltedAt s.regs = false)
-    (hready : ∀ s, sinv s → UserReady Impl.Forms.Branch.RET.form s)
-    (x : Impl.Forms.Branch.RET.data.Fields)
-    (hok : ∀ (pc : Int) s t, UserReady Impl.Forms.Branch.RET.form s → sinv s →
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x) : SailM Unit) s =
-        .ok () t → sinv t)
-    (herr : ∀ (pc : Int) s e t, UserReady Impl.Forms.Branch.RET.form s → sinv s →
-      (__DecodeA64 (real := real) pc (Impl.Forms.Branch.RET.data.encode x) : SailM Unit) s =
-        .error e t → sinv t) :
-    SPairM er ⟨⟨pub, pubMem, ProfOffInv⟩, sinv⟩ ⟨⟨pub, pubMem, ProfOffInv⟩, sinv⟩
-      ⟨⟨pub, pubMem, ProfOffInv⟩, sinv⟩ Eq
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Branch.RET.data.encode x))
-      (__DecodeExecute (real := real) .__A64 (Impl.Forms.Branch.RET.data.encode x)) :=
-  decodeExecute_spair_of_srule Impl.Forms.Branch.RET.data.encode x hpc hready hhalt
-    fun pc _ _ hu hu' hs =>
-      sret_decode_pair_off step_ret hf hvl hR hspe hpm hamb real x pc (hok pc) (herr pc) hu hu' hs
 
 end cycle
 

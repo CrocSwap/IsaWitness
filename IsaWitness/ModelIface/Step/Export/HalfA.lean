@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePacDispatchA
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchFaultRecordFrame
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchGranuleFrame
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryPrefix
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryPrefix
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames
 
 /-! [X] Umbrella export for Step Half-A PR1
 (Agreement, Translate, Exception, Fetch, Leak.Walk). -/

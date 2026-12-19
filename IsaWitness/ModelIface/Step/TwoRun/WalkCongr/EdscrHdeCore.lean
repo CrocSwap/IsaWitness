@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeCore.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.WeakPair
 public import IsaWitness.ModelIface.Step.TwoRun.SeeResetFetch
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
@@ -30,17 +31,6 @@ set_option maxRecDepth 16000
 set_option linter.unusedSectionVars false
 
 /-! ## `WalkRegsEqHDE` and `Debug.Off` HDE equality -/
-
-/-- Whether `EDSCR.STATUS` (bits [5:0]) encodes a non-halted PE state (1 or 2). -/
-def edscrNonHalted (v : BitVec 32) : Bool :=
-  (_get_EDSCR_Type_STATUS v == 0b000001#6) || (_get_EDSCR_Type_STATUS v == 0b000010#6)
-
-/-- `WalkRegsEq` minus full `_EDSCR` equality, keeping `EDSCR.HDE` (bit 14) and
-`edscrNonHalted` (bits [5:0] ∈ {1, 2}) equal — the exact `_EDSCR` facts read by the EL0 walk. -/
-def WalkRegsEqHDE (r1 r2 : Regs) : Prop :=
-  WalkRegsEq r1 (Register._EDSCR.set (Register._EDSCR.get r1) r2) ∧
-  _get_EDSCR_Type_HDE (Register._EDSCR.get r1) = _get_EDSCR_Type_HDE (Register._EDSCR.get r2) ∧
-  edscrNonHalted (Register._EDSCR.get r1) = edscrNonHalted (Register._EDSCR.get r2)
 
 private theorem regMap_set_self_eh {K : Type} [DecidableEq K] {V : Type} (m : RegMap K V) (k : K) :
     m.set k (m k) = m := by
@@ -170,14 +160,6 @@ theorem walkRegsEqHDE_set_pipeAdv (r : Regs) (b : BitVec 1) :
 
 /-! ## `EdscrHdeEq` and `EdscrHdeIndep` combinators -/
 
-/-- Two states agree on everything except possibly non-`HDE` bits of `Register._EDSCR`. -/
-def EdscrHdeEq (s1 s2 : State) : Prop :=
-  s2 = { s1 with regs := Register._EDSCR.set (Register._EDSCR.get s2.regs) s1.regs } ∧
-  _get_EDSCR_Type_HDE (Register._EDSCR.get s1.regs) =
-    _get_EDSCR_Type_HDE (Register._EDSCR.get s2.regs) ∧
-  edscrNonHalted (Register._EDSCR.get s1.regs) =
-    edscrNonHalted (Register._EDSCR.get s2.regs)
-
 theorem edscrHdeEq_symm {s1 s2 : State} (h : EdscrHdeEq s1 s2) : EdscrHdeEq s2 s1 := by
   refine ⟨?_, h.2.1.symm, h.2.2.symm⟩
   rw [h.1]
@@ -188,17 +170,6 @@ theorem edscrHdeEq_symm {s1 s2 : State} (h : EdscrHdeEq s1 s2) : EdscrHdeEq s2 s
       congr 1
       funext k
       by_cases hk : k = ._EDSCR <;> simp [hk, RegMap.set]
-
-/-- `m` is invariant under arbitrary changes to non-`HDE` bits of `Register._EDSCR` on `scope`. -/
-structure EdscrHdeIndepOn (scope : State → Prop) {α : Type} (m : SailM α) : Prop where
-  run : ∀ s1 s2 a t1, scope s1 → EdscrHdeEq s1 s2 → m s1 = .ok a t1 →
-    ∃ t2, m s2 = .ok a t2 ∧ EdscrHdeEq t1 t2
-
-abbrev EdscrHdeIndep {α : Type} (m : SailM α) : Prop :=
-  EdscrHdeIndepOn (fun _ => True) m
-
-def EdscrHdeIndepE {ε α : Type} (m : SailME ε α) : Prop :=
-  EdscrHdeIndep (ExceptT.run m)
 
 theorem ehToOn {scope : State → Prop} {α : Type} {m : SailM α}
     (h : EdscrHdeIndep m) : EdscrHdeIndepOn scope m :=

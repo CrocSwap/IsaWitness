@@ -8,7 +8,7 @@ import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrBtype
 /-!
 # `Arch.Export.EntrySpsrBtype`: the SPSR an exception entry saves carries BTYPE
 
-Thin interface for CertiFFI `ResumeUser` (boss thin-interface rework): the entry PSR has
+The entry PSR has
 `PSTATE.BTYPE` in bits 11:10 (zero without FEAT_BTI), the saved SPSR keeps them, and so from an
 AArch64 state with `PSTATE.BTYPE = 0` the saved SPSR has BTYPE zero (ERET restores BTYPE = 0).
 -/

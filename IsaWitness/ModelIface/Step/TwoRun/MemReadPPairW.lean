@@ -13,8 +13,7 @@ weakened to `WalkCongr.WalkRegsEq s₁.regs s₂.regs`. The proofs are verbatim 
 `MemReadPairW`'s weak single reads; the remaining register use, the big-endian check's oracle
 sites (`regime0Sites`: `FEAT_*` bits and `SCR_EL3`), reads only walk registers
 (`regime0Sites_eq_of_walkRegsEq`). `UserContentRegsEq` is unavailable at labels whose public list
-omits `_EDSCR` (`cyclePubE`, the CT0 chain). The private helpers of `MemReadPPair` are restated
-(TODO dedupe with MemReadPPair).
+omits `_EDSCR`. The proof restates the private helpers of `MemReadPPair`.
 -/
 
 @[expose] public noncomputable section

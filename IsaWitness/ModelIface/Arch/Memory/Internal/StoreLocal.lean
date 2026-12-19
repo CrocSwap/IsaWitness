@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Proof.UpdateByte
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
@@ -349,25 +350,6 @@ theorem okResult_update_leaf (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec
     exact ⟨r, lv, d, t, hw⟩
   · cases hu
 
--- private: Step.Supply.Arch.Memory.Internal.StoreLocal declares the same name (C13); used only here
-private theorem applyUpdate_get?_congr' (ee : Bool) (a b : Std.ExtHashMap Nat (BitVec 8))
-    (update : Option LeafUpdate) (pa : Nat) (agree : a[pa]? = b[pa]?) :
-    (applyUpdate ee a update)[pa]? = (applyUpdate ee b update)[pa]? := by
-  cases update with
-  | none => exact agree
-  | some u =>
-    unfold applyUpdate
-    generalize List.range 8 = l
-    induction l generalizing a b with
-    | nil => exact agree
-    | cons i l ih =>
-      simp only [List.foldl_cons]
-      apply ih
-      simp only [Std.ExtHashMap.getElem?_insert]
-      split
-      · rfl
-      · exact agree
-
 /-- **S4'** holds. -/
 theorem storeLocality'_holds : StoreLocality' := by
   intro s s' W us x c hcfg hv hmem hc hreads hpa
@@ -481,7 +463,7 @@ theorem storeLocality'_holds : StoreLocality' := by
               rw [hT _ rfl, ht, h1] at h2
               simp only [Option.some.injEq, Prod.mk.injEq] at h2
               rw [← h2.2]
-              exact applyUpdate_get?_congr' _ _ _ _ _ hsame
+              exact IsaWitness.Std.Translate.UpdateByte.applyUpdate_get?_congr _ _ _ _ _ hsame
             · exact absurd he (hleaf u' hu')
           · have hout : ∀ w, (w = u ∨ w = u2) → UserView.OutsideLeafWrite w pa := by
               intro w hw U hU i hi he

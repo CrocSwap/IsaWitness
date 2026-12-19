@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.PairReadScopeAFDefs
 public import IsaWitness.Release.TwoRun.MemReadPProofY
 public import IsaWitness.Release.TwoRun.TablesPres
 public import IsaWitness.ModelIface.Arch.Export.C3
@@ -141,9 +142,6 @@ private theorem walkFrom_ok_spec (c : Cfg) (m : PhysMem) (va : BitVec 64) :
 
 
 /-! ## Bit-10 invariance of the descriptor functions -/
-
-/-- `x` and `y` agree on every bit but 10 (AF). -/
-@[expose] def Bits10 (x y : Nat) : Prop := ∀ k, k ≠ 10 → x.testBit k = y.testBit k
 
 theorem field_eq10 {x y : Nat} (h : Bits10 x y) {hi lo : Nat} (h10 : 10 < lo ∨ hi < 10) :
     field x hi lo = field y hi lo := by
@@ -507,17 +505,6 @@ theorem leafUpdate_noaf (a : Nat) (d : BitVec 64) : leafUpdate a d false false =
   have hdef : leafUpdate a d false false =
       if (d != d) = true then some { addr := a, old := d, new := d } else none := rfl
   rw [hdef]; simp
-
-/-- `t` is `s` with access flags set: the same registers; every aligned descriptor equal up to
-bit 10, with AF never cleared; every present byte kept; every changed descriptor fully present. -/
-@[expose] def AFStep (ee : Bool) (s t : State) : Prop :=
-  t.regs = s.regs ∧
-  (∀ a, a % 8 = 0 → Bits10 (readDesc (memOf t) ee a).toNat (readDesc (memOf s) ee a).toNat ∧
-    ((readDesc (memOf s) ee a).toNat.testBit 10 = true →
-      (readDesc (memOf t) ee a).toNat.testBit 10 = true)) ∧
-  (∀ x, (s.mem.get? x).isSome = true → (t.mem.get? x).isSome = true) ∧
-  (∀ a, a % 8 = 0 → readDesc (memOf t) ee a = readDesc (memOf s) ee a ∨
-    ∀ j < 8, (t.mem.get? (a + j)).isSome = true)
 
 theorem afStep_refl (ee : Bool) (s : State) : AFStep ee s s :=
   ⟨rfl, fun _ _ => ⟨fun _ _ => rfl, id⟩, fun _ h => h, fun _ _ => .inl rfl⟩

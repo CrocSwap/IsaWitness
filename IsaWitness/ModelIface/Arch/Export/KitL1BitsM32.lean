@@ -7,8 +7,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 /-!
 # `ModelIface.Arch.Export.KitL1BitsM32`: `AddWithCarry` flags at 32 bits (D2309 C3)
 
-The 32-bit twins of `KitL1BitsM.awc64_snd` / `zbit64`, for the 32-bit `subs`/`cmp` words of
-`Release.TwoRun.CalleeSummary.DecRef` (C9: a Release module cannot unfold `AddWithCarry`; the sum
+The 32-bit twins of `KitL1BitsM.awc64_snd` / `zbit64`, for the 32-bit `subs`/`cmp` words
+ (C9: a Release module cannot unfold `AddWithCarry`; the sum
 `KitL1BitsM.awc32` is restated here privately: C8 bars importing an export module):
 
 * `awc32_snd`: the flags of `AddWithCarry x y c` at 32 bits, in the model's form, over the sum;

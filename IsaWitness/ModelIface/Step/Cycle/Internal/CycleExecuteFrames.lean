@@ -2,6 +2,8 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames.Defs
+public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames.Bookkeeping
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress
 public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
@@ -34,48 +36,6 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
 
 namespace IsaWitness.Std.UserView.CycleExecuteFrames
-
-def instructionTemps : List Loc :=
-  [.field .__BranchTaken, .bBool .__ExclusiveMonitorSet, .field .__ThisInstrEnc,
-   .bBitVec_32 .__ThisInstr, .bBitVec_4 .__currentCond,
-   .bBool .__InstructionStep, .field .BTypeCompatible, .bBool .InGuardedPage]
-
-/-- The writable bookkeeping fields that do not affect the readiness queries. -/
-def bookkeepingReg : RegisterRef Regs Regs where
-  get := id
-  set := fun replacement original => { original with
-    PMUEventAccumulator := replacement.PMUEventAccumulator
-    SPESampleOpType := replacement.SPESampleOpType
-    __BranchTaken := replacement.__BranchTaken
-    __ThisInstrEnc := replacement.__ThisInstrEnc
-    BTypeCompatible := replacement.BTypeCompatible
-    bank_Bool := original.bank_Bool
-      |>.set .__last_branch_valid (replacement.bank_Bool .__last_branch_valid)
-      |>.set .SPESampleSubclassValid (replacement.bank_Bool .SPESampleSubclassValid)
-      |>.set .SPESamplePreviousBranchAddressValid (replacement.bank_Bool
-        .SPESamplePreviousBranchAddressValid)
-      |>.set .__ExclusiveMonitorSet (replacement.bank_Bool .__ExclusiveMonitorSet)
-      |>.set .__InstructionStep (replacement.bank_Bool .__InstructionStep)
-      |>.set .InGuardedPage (replacement.bank_Bool .InGuardedPage)
-    bank_BitVec_2 := original.bank_BitVec_2
-      |>.set .SPESampleClass (replacement.bank_BitVec_2 .SPESampleClass)
-    bank_BitVec_4 := original.bank_BitVec_4
-      |>.set .__currentCond (replacement.bank_BitVec_4 .__currentCond)
-    bank_BitVec_8 := original.bank_BitVec_8
-      |>.set .SPESampleSubclass (replacement.bank_BitVec_8 .SPESampleSubclass)
-    bank_BitVec_32 := original.bank_BitVec_32
-      |>.set .__ThisInstr (replacement.bank_BitVec_32 .__ThisInstr)
-    bank_BitVec_64 := original.bank_BitVec_64
-      |>.set .SPESampleEvents (replacement.bank_BitVec_64 .SPESampleEvents)
-      |>.set .PMICNTR_EL0 (replacement.bank_BitVec_64 .PMICNTR_EL0)
-      |>.set .PMOVSSET_EL0 (replacement.bank_BitVec_64 .PMOVSSET_EL0)
-      |>.set .PMOVSCLR_EL0 (replacement.bank_BitVec_64 .PMOVSCLR_EL0)
-      |>.set .PMCCNTR_EL0 (replacement.bank_BitVec_64 .PMCCNTR_EL0)
-    bank_Vector_BitVec_64_32 := original.bank_Vector_BitVec_64_32
-      |>.set .SPESampleAddress (replacement.bank_Vector_BitVec_64_32 .SPESampleAddress)
-      |>.set .PMEVCNTR_EL0 (replacement.bank_Vector_BitVec_64_32 .PMEVCNTR_EL0)
-    bank_Vector_Bool_32 := original.bank_Vector_Bool_32
-      |>.set .SPESampleAddressValid (replacement.bank_Vector_Bool_32 .SPESampleAddressValid) }
 
 write_keep BookKeep : bookkeepingReg
 
@@ -113,9 +73,6 @@ theorem stepReady_bookkeeping (s : State) (r : Regs) (h : StepReady s) :
       (BookAuto.ArmFull.Functions.BranchRecordAllowed _))
       s r h.off.brbeOff
 
-def readinessDebug (s : State) : BitVec 32 × BitVec 64 × BitVec 64 :=
-  (Register._EDSCR.get s.regs, Register.BRBFCR_EL1.get s.regs, Register.BRBTS_EL1.get s.regs)
-
 source_projection_frame spePre_readinessDebug : fun (_ : Unit) => SPEPreExecution () using
   readinessDebug
 
@@ -140,9 +97,6 @@ private theorem ambientPatch {before after : Regs} (frame : Footprint.restore Cy
         List.foldl_cons, List.foldl_nil, Loc.copy, ed', br', bt', LocAlg.regmap_set_self]
       footprint_frame_ext
     _ = after := by rw [rev, Exception.restore_self]
-
-/-- The implementation and security control observations used by the downstream epilogue. -/
-def cycleConfig (r : Regs) := (r.FeatureImpl, Register.SCR_EL3.get r)
 
 theorem cycleConfig_eq (r : Regs) : cycleConfig r = (r.FeatureImpl, Register.SCR_EL3.get r) := by
   unfold cycleConfig
@@ -189,12 +143,6 @@ theorem spePre_ready (s : State) (h : StepReady s) :
     ∃ t, SPEPreExecution () s = .ok () t ∧ StepReady t := by
   obtain ⟨t, result, ready, _⟩ := spePre_ready_config s h
   exact ⟨t, result, ready⟩
-
-def midFlags (s : State) : State :=
-  W Register.__ExclusiveMonitorSet false (W Register.__BranchTaken false s)
-
-def recordInstr (s : State) (enc : __InstrEnc) (opcode : BitVec 32) (cond : BitVec 4) : State :=
-  W Register.__currentCond cond (W Register.__ThisInstr opcode (W Register.__ThisInstrEnc enc s))
 
 private theorem midFlags_ready (s : State) (h : StepReady s) : StepReady (midFlags s) := by
   have same : W bookkeepingReg (midFlags s).regs s = midFlags s := by

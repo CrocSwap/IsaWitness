@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Chip.Interface.SveV1.BI
-public import IsaWitness.Cycle.Interface.L6Entry
+public import IsaWitness.Cycle.Interface.UserEntry
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.SveV1
 open IsaWitness.Std.Release IsaWitness.Std.Exception.SvcDecode
 namespace IsaWitness.Release.Observed.Sve

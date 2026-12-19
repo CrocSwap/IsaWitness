@@ -9,7 +9,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
   to the same value and state (the handler is not entered).
 
 Model-level step for `Release.TwoRun.BodyOk` (rwcheck C9: the model's `sailTryCatch` is unfolded
-here, in the model-interface namespace). Not a CT0 claim.
+here, in the model-interface namespace). This states no timing guarantee.
 -/
 
 public section

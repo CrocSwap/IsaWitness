@@ -58,7 +58,7 @@ def installed_hook(repo):
 def checker_sha(repo, main_sha):
     """Hash of the committed checker scripts at main_sha plus the installed hook."""
     h = hashlib.sha256()
-    for rel in ("tools/checks/rwcheck.py", "tools/checks/landcheck"):
+    for rel in ("tools/checks/rwcheck.py", "tools/checks/iw_boundary.py", "tools/checks/iw_boundary_exceptions.json", "tools/checks/landcheck"):
         r = subprocess.run(["git", "-C", str(repo), "show", f"{main_sha}:{rel}"], capture_output=True)
         h.update(rel.encode() + b"\0")
         if r.returncode == 0:

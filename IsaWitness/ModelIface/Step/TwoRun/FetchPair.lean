@@ -1,10 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.FetchPair.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
-import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1TranslateQueries2
-import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM
-import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1TranslateQueries2
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.MPAM
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Translate
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Devices
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.MPAM
@@ -1397,20 +1398,6 @@ private theorem fetchInstr_exact_of_parts (s : State) (aligned : s.regs._PC.toNa
   rw [bind_okS hread]
   rw [bind_okS (legalFetch_exact t hlegal)]
   rfl
-
-/-- Register update of `__FetchInstr` on normal return: sets `BTypeCompatible := false`,
-`__InstructionStep := false`, and (when `leaf` is present) `InGuardedPage := gp`. -/
-def fetchInstrRegs (r : Regs) (gp : Option Bool) : Regs :=
-  let r1 := Register.__InstructionStep.set false (Register.BTypeCompatible.set false r)
-  match gp with
-  | none => r1
-  | some b => Register.InGuardedPage.set b r1
-
-/-- Guarded-page bit written to `InGuardedPage` by a leaf fetch translation. -/
-def fetchInstrGp (R : Translate.Result) : Option Bool :=
-  match R.leaf with
-  | none => none
-  | some (_, _, d, _) => some d[50]
 
 /-- `fetchInstrRegs _ none` preserves `UserContentRegsEq`. -/
 theorem userContentRegsEq_fetchInstrRegs_none {r₁ r₂ : Regs} (h : UserContentRegsEq r₁ r₂) :

@@ -29,7 +29,7 @@ open IsaWitness.Std.Kit.Core.ObservationFrame
 namespace IsaWitness.Std.Debug.Off
 set_option maxRecDepth 100000
 
-/-! # `PMUEvent` keeps `choiceOcc` under `Off`, `UserCtx` and no `FEAT_PMUv3_ICNTR` (CT0 T6(3) G4)
+/-! # `PMUEvent` keeps `choiceOcc` under `Off`, `UserCtx` and no `FEAT_PMUv3_ICNTR`
 
 `pmu_quiet` keeps `choiceState` (through `CsKeep`); this file adds `choiceOcc`, which only
 `occLabel` writes. `PMUEvent__2` and `SPEEvent` keep it on every result (`pmu2_occ`, `spe_occ`,

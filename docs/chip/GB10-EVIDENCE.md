@@ -11,7 +11,7 @@ FEATURE-SOURCES section. The original `FEATURE-SOURCES.md` was never committed a
 Part 1 names several things that are **not on IsaWitness main**: `GB10.VheWitness`,
 `scripts/vhe-witness-premise-report.sh`, `chip/scripts/probe-el0-mode.c`, `gen/GenGB10Data.lean`
 (the generator itself; `GB10Data.lean` cites it), the R3 evidence packet
-(`input-manifest.json`), and the CertiFFI paths (CertiFFI is archived). These are evidence
+(`input-manifest.json`), and the archived client paths. These are evidence
 records only, and no theorem on main depends on them.
 
 ---
@@ -100,108 +100,11 @@ satisfies the model's bound of 31 counters.
 [X925 TRM](https://developer.arm.com/documentation/102807/0001/) ·
 [A725 TRM](https://developer.arm.com/documentation/107652/0001/)
 
-### VHE non-vacuity witness
+### Deployment premises
 
-`GB10.VheWitness` uses PE 0 (A725 r0p1). Its feature bits and model-visible
-ID masks come from that PE's `CoreProfile`. It loads the observed MIDR and
-REVIDR, sets the documented debug counts (6, 4, 2) and a 40-bit PA, and
-selects six PMU event counters from the A725 integration options. The exact
-deployed PMU count and the model slots for unmeasured features are explicit
-MODEL-WITNESS-CHOICE values. From the built chip package, run
-`scripts/vhe-witness-premise-report.sh` to list these choices. The report
-reads the typed inputs to the witness and lists each unmeasured feature by
-its frozen Sail name.
-
-The host controls use the exact Ubuntu 7.0.0-1019-nvidia source
-(`7.0.0-1019.19~24.04.2`) and the signed deployment masks in
-`release/configuration/ReleaseProfile/GB10/Canonical.lean` at
-CertiFFI `6e5d61b3ff0711693ff5f1c5ac1b2d77954495fb`.
-
-| Host register | Evidence-backed value or mask | Source |
-| --- | --- | --- |
-| HCR_EL2 | `0x0000000488000038` host word | `asm/kvm_arm.h:106`, `kernel/hyp-stub.S:104`, and VHE KVM restore |
-| TCR_EL2 | mask `0x18a803a70000ffbf`, value `0x000001a200003510` | D242, D252, D253, D257. VHE uses IPS[34:32] = 2 and DS[59] = 0. |
-| SCTLR_EL2 | mask `0x000000c0030d501f`, value `0x000000000004501d` | D33, D242, D252, D253 |
-| MAIR_EL2 | `0x000000040044ffff` | D46 and `arch/arm64/mm/proc.S:74–79` in the non-MTE path |
-
-The host T1SZ field has **KERNEL-DOC** evidence. In the exact kernel build,
-`CONFIG_ARM64_4K_PAGES=y` and `CONFIG_ARM64_VA_BITS=48`. The observed boot
-config SHA256 is
-`2f1e5c968baa001a34c47bf95dcf2b0b83e0cc93228c809637ef8035c5f50e23`.
-`arch/arm64/include/asm/memory.h:55–64` derives `VA_BITS_MIN = VA_BITS`
-for this config. `arch/arm64/mm/proc.S:500–521` includes
-`TCR_T1SZ(VA_BITS_MIN)` in the boot TCR word.
-`arch/arm64/include/asm/pgtable-hwdef.h:232` sets the six-bit slice
-[21:16] to `64 - VA_BITS_MIN = 16`. The VHE transition in
-`arch/arm64/kernel/hyp-stub.S:104–143` programs HCR E2H/TGE and
-transfers the TCR from the EL12 source to the VHE host view. The
-host view accessed as `tcr_el1` at EL2 maps to the effective
-`TCR_EL2` bank for EL2&0. The EL1&0 regime uses the guest/context
-`TCR_EL1` bank and needs its own T1SZ evidence if selected.
-`vheKernelTcrT1sz` carries the additional mask `0x003f0000` and
-value `0x00100000` separately from the signed mask.
-`vheTcr_txsz` derives T0SZ = T1SZ = 16 from both inputs.
-
-The witness takes its unconstrained TCR host bits from the documented
-48-bit boot recipe (4 KiB upper granule, kernel walk attributes, AS/A1
-and request flags). It completes SCTLR from the VHE boot write
-`0x0200002034f4d91d`, clears SPAN for PAN and sets the BTI bits. These
-whole-word completions and the CPTR_EL2 SVE-enabled context are
-MODEL-WITNESS-CHOICE, since EL0 cannot attest the final privileged words.
-The observed boot log records successful VHE initialization.
-[Ubuntu exact source publication](https://api.launchpad.net/1.0/ubuntu/+archive/primary/+sourcepub/18735479)
-
-The witness completes `SCR_EL3` with the existing signed example's
-`0x30501` under the chip mask. Guest EL1/EL12 and firmware-owned EL3
-bank values are separate MODEL-WITNESS-CHOICE completions. The MAIR
-encoding census checks the selected EL2 value and explicitly zeroed
-inactive MAIR banks. The absent BRBE and RME features leave their
-record-count and GPT controls irrelevant to this witness.
-
-### Debug and branch-recording witness
-
-Arm specifies EDSCR.STATUS `0b000010` for a PE in Non-debug state, also
-the cold-reset status. The witness uses that condition to model the
-deployment's no-halting-debug-event window. Its entire EDSCR word is
-MODEL-WITNESS-CHOICE. EL0 cannot attest the live external debug word.
-[Arm EDSCR](https://support.arm.com/documentation/111107/2026-06/External-Registers/EDSCR--External-Debug-Status-and-Control-Register)
-
-Both GB10 core profiles exclude FEAT_BRBE. Arm specifies MDCR_EL3.SBRBE
-as RES0 when FEAT_BRBE is absent. The witness therefore records the
-two-bit mask separately from the MODEL-WITNESS-CHOICE completion of the
-remaining MDCR_EL3 bits.
-[Arm register description for MDCR_EL3](https://www.dflund.se/~getz/ARM/SysReg/AArch64-mdcr_el3.html)
-
-### EL0 load/store controls
-
-The signed SCTLR_EL2 mask above covers SA [3] and SA0 [4], both set.
-The exact Ubuntu kernel source tag for this boot resolves to
-`ae07646a606b3f18707246b0762464452cb40cbe`. Its `arch/arm64/mm/proc.S`
-loads `INIT_SCTLR_EL1_MMU_ON`, which includes `SCTLR_ELx_SA` and
-`SCTLR_EL1_SA0`. With E2H set, the VHE host's SCTLR_EL1 access targets
-the effective SCTLR_EL2 bank. `gb10_vhe_spBad` applies this SA0 evidence
-to the Sail alignment check. The inactive SCTLR_EL1 word remains the
-typed MODEL-WITNESS-CHOICE in the existing VHE witness.
-[Exact Ubuntu kernel source](https://git.launchpad.net/~canonical-kernel/ubuntu/+source/linux-nvidia/+git/noble/tree/arch/arm64/mm/proc.S?id=ae07646a606b3f18707246b0762464452cb40cbe)
-
-Linux `start_thread` sets `PSR_MODE_EL0t` for an AArch64 process. Its
-mode value is zero, including the SP selector at bit 0. On the stock
-`7.0.0-1019-nvidia` boot, the read-only probe below observed low mode
-bits `0x00` on a fresh AArch64 child pinned to each of CPUs 0–19.
-The probe reads only its own child through `PTRACE_GETREGSET`.
-[Exact Linux start_thread](https://git.launchpad.net/~canonical-kernel/ubuntu/+source/linux-nvidia/+git/noble/tree/arch/arm64/include/asm/processor.h?id=ae07646a606b3f18707246b0762464452cb40cbe) ·
-[Exact EL0t mode constant](https://git.launchpad.net/~canonical-kernel/ubuntu/+source/linux-nvidia/+git/noble/tree/arch/arm64/include/uapi/asm/ptrace.h?id=ae07646a606b3f18707246b0762464452cb40cbe)
-
-```sh
-scratch=$(mktemp -d)
-cc -O2 -Wall -Wextra -Werror chip/scripts/probe-el0-mode.c -o "$scratch/probe"
-"$scratch/probe"
-```
-
-Both physical core types have FEAT_MPAM and FEAT_MPAMv1p1 and lack
-FEAT_MPAMv0p1 and FEAT_TME in the source-backed core table.
-`gb10_tmeFlag_off` derives the access descriptor's transaction flag
-for every value of the model's `TSTATE` field.
+Kernel configuration, host masks and virtualization witnesses belong to a
+separate deployment review. The historical discussion appears at this path
+in commit `7491de19b`. A chip profile alone cannot establish those values.
 
 ### MPAM on GB10
 
@@ -283,7 +186,7 @@ Its HCE, APK and API bits have no firmware row here.
 - **GB10 v1 named residual `x925SpeculativeAt`.** The speculative-AT
   class remains undecided on every X925 PE because the corpus lacks a
   complete Cortex-X925 errata notice. The L2 premise report lists the
-  residual for `CertiFFI.Contract.OS.Tlb.Linux.GB10`. The X925
+  residual for the deployment TLB contract. The X925
   break-before-make classification stays post-release.
 - Cortex-A725 errata notice SDEN-2832921 issue 12 covers r0p0–r0p2. Its
   complete errata table contains no repeat-TLBI, speculative-AT or BBM
@@ -386,7 +289,7 @@ undecided.
 | Serial console base `0x16a00000` | `.mmioBase .serialConsole 379584512` = `0x16a00000` | MATCH |
 | Boot-log "SSBS not fully self-synchronizing" workaround (2026-12-16) | `x925Errata` 3324334 and `a725Errata` 3456106 (the per-core IDs of Linux erratum 3194386) | MATCH |
 | TLB organization (cited to FEATURE-SOURCES.md) | `x925Tlb`, `a725Tlb` | **NOT SOURCED** (see Part 3). No theorem on main reads `tlbBank` |
-| VHE witness, host registers, SCR_EL3, EDSCR, MDCR_EL3, MPAM defaults, EL0 mode | not in `GB10Data` (witness-side, from the CertiFFI-era tree) | not checkable on main |
+| VHE witness, host registers, SCR_EL3, EDSCR, MDCR_EL3, MPAM defaults, EL0 mode | not in `GB10Data` (witness-side, from the archived client tree) | not checkable on main |
 
 ## Root boot-log read, 2026-12-16 (Doug, boss D2043)
 

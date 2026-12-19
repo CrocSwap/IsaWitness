@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.CyclePrologueDefs
 public import IsaWitness.Base.Tools.STwoRun
 public import IsaWitness.ModelIface.Step.Export.TwoRunCycle
 
@@ -18,7 +19,7 @@ This module pairs the prologue, one step at a time, on the state-invariant layer
   return `()`, emit nothing and keep their states (single run: `resetCheck_run`).
 * `takePending_spair_instr` (Doug D1698): the interrupt poll, paired only for cycles whose outcome
   is `.instr` in BOTH runs, i.e. both polls returned `false`. No branch is paired: an
-  interrupt-taking cycle is a kernel event in the run decomposition (OSWitness `AsyncEvent`), not a
+  interrupt-taking cycle is a kernel event in the run decomposition, not a
   program step. Claim condition `CC-TR-IRQPUBLIC` (D1698): the interrupt schedule (at which program
   step an interrupt is taken) is the same in both runs, chosen by the environment independently of
   the secret. The kernel handler is outside the claim (the OS contract preserves the program
@@ -54,13 +55,6 @@ theorem resetCheck_spair {er : Event → Event} {S Se : SLab}
   unfold SPairAt
   rw [resetCheck_run s (hbtt s h.2.1), resetCheck_run s' (hbtt s' h.2.2)]
   exact ⟨rfl, ⟨[], [], by simp, by simp, rfl⟩, h⟩
-
-/-- OPEN premise: two `S`-low polls that both return `false` leave equal choice state and
-occurrence counters, and keep the state invariant. -/
-@[expose] def TpiChoicePair (S : SLab) (req : InterruptReq) : Prop :=
-  ∀ s s' t t' : State, SLow S s s' → TakePendingInterrupts req s = .ok false t →
-    TakePendingInterrupts req s' = .ok false t' →
-    t.choiceState = t'.choiceState ∧ t.choiceOcc = t'.choiceOcc ∧ S.sinv t ∧ S.sinv t'
 
 /-- The interrupt poll on `.instr` cycles (D1698): when both runs' polls return `false`, they
 return the same value, emit nothing, and end `SLow S`. -/

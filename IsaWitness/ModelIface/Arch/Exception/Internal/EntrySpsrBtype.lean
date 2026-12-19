@@ -7,9 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 /-!
 # `Arch.Exception.Internal.EntrySpsrBtype`: the SPSR an exception entry from EL0 saves carries BTYPE
 
-Thin interface for CertiFFI (boss, thin-interface rework): moved verbatim from phasec
-`Generic/Card/LessThanBit/ResumeUser.lean` (tworun P1, `psr_btype`, `entrySpsr_btype`), plus the
-combined `entrySpsr_btype_zero` (exported by `Arch.Export.EntrySpsrBtype`): from an AArch64
+The combined `entrySpsr_btype_zero` (exported by `Arch.Export.EntrySpsrBtype`): from an AArch64
 state with `PSTATE.BTYPE = 0`, the SPSR saved by the entry has bits 11:10 zero, so ERET
 restores BTYPE = 0.
 -/

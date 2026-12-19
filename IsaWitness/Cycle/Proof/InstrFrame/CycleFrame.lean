@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Cycle.Proof.InstrFrame.Phases
 public import IsaWitness.Cycle.Proof.InstrFrame.Prog
-public import IsaWitness.Cycle.Interface.ProgramRun
+public import IsaWitness.Cycle.Interface.InstrCycle
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 /-!
 # The frame of a whole S3 `.instr` cycle (M1a P5-2a, Doug D1746)

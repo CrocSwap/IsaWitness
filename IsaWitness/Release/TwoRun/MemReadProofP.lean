@@ -1,77 +1,19 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Export.TwoRunMemReadP
 public import IsaWitness.Release.TwoRun.MemReadProof
 public import IsaWitness.Release.TwoRun.MemReadPProof
 
-/-!
-# `Release.TwoRun.MemReadProofP`: non-vacuous `r`-restricted load scope predicates
-
-Fixes the Reviewer-2 / btypenext HIGH vacuity finding on `AlignedInScopeAt` and
-`PairAlignedInScopeAt` (which quantified over unconstrained `r : Regs`, making `InScope.nonsecure`
-impossible for `r` with `FEAT_RME = false, EL3 = false`).
-
-Add-only replacement predicates:
-* `AccRegsOk r`: `security0 r = .SS_NonSecure ∧ tmeFlag r = false` (the exact `r`-dependencies
-  of `InScope` through `Mem.accGPR0`).
-* `AlignedInScopeAtP` / `PairAlignedInScopeAtP`: restrict `∀ (D : AccessDescriptor) (r : Regs)`
-  to `AccRegsOk r`.
-* `memRead_spairAtE_dischargedP`, `memRead_two_spairAtE_dischargedP`,
-  `memReadP_spairAtE_dischargedP`: drop-in discharged read-pair theorems taking
-  `∃ D r, acc = Mem.accGPR0 .MemOp_LOAD false false tag D r ∧ AccRegsOk r`.
--/
+/-! Guarded single, sequential and paired reads for non-secure access descriptors. -/
 
 public section
 namespace IsaWitness.Release.TwoRun
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.Translate
 open IsaWitness.Std.UserView IsaWitness.Std.Leak IsaWitness.Std.Mem
-open IsaWitness.Std.Mem.Store IsaWitness.Std.Grades
+open IsaWitness.Std.Mem.Store
 open IsaWitness.ModelIface.Step.TwoRun IsaWitness.Forms.TwoRun
 set_option autoImplicit false
-
-/-- Registers `r` produce a non-secure, non-transactional EL0 load `AccessDescriptor`
-(the exact `r`-dependencies of `InScope` through `Mem.accGPR0`). -/
-@[expose] def AccRegsOk (r : Regs) : Prop :=
-  security0 r = .SS_NonSecure ∧ tmeFlag r = false
-
-/-- Non-vacuous `r`-restricted aligned in-scope domain predicate (replaces vacuous
-`AlignedInScopeAt`). -/
-@[expose] def AlignedInScopeAtP (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
-  isAligned va n = true ∧
-  ∀ (D : AccessDescriptor) (r : Regs), AccRegsOk r →
-    let acc := Mem.accGPR0 .MemOp_LOAD false false tag D r
-    ∃ c, InScope s va acc c ∧
-      ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
-        ∀ pa a g p, alt.outcome = .ok pa a g p →
-          (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
-          (∀ i < n, ((applyUpdate c.ee s.mem alt.update).get? (pa + i)).isSome)
-
-/-- Non-vacuous `r`-restricted pair-aligned in-scope domain predicate (replaces vacuous
-`PairAlignedInScopeAt`). -/
-@[expose] def PairAlignedInScopeAtP (va : BitVec 64) (n : Nat) (tag : Bool) (s : State) : Prop :=
-  isAligned va (n / 2) = true ∧
-  ∀ (D : AccessDescriptor) (r : Regs), AccRegsOk r →
-    let acc := Mem.accGPR0 .MemOp_LOAD false false tag D r
-    (inQuantity16 va n →
-      ∃ c, InScope s va acc c ∧
-        ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
-          ∀ pa a g p, alt.outcome = .ok pa a g p →
-            (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
-            (∀ i < n, ((applyUpdate c.ee s.mem alt.update).get? (pa + i)).isSome)) ∧
-    (¬inQuantity16 va n →
-      ∃ c₁ c₂, InScope s va acc c₁ ∧
-        (∀ alt ∈ (translate c₁ (memOf s) (accessOf acc true) va).alts,
-          ∀ pa a g p, alt.outcome = .ok pa a g p →
-            (∀ i < n / 2, isMMIO (pa + i) = false) ∧ pa + n / 2 ≤ 2 ^ 56 ∧
-            (∀ i < n / 2, ((applyUpdate c₁.ee s.mem alt.update).get? (pa + i)).isSome)) ∧
-        ∀ alt₁ ∈ (translate c₁ (memOf s) (accessOf acc true) va).alts,
-          let va₂ := Sail.BitVec.addInt va (n / 2 : Nat)
-          let s' : State := { s with mem := applyUpdate c₁.ee s.mem alt₁.update }
-          InScope s' va₂ acc c₂ ∧
-            ∀ alt₂ ∈ (translate c₂ (memOf s') (accessOf acc true) va₂).alts,
-              ∀ pa a g p, alt₂.outcome = .ok pa a g p →
-                (∀ i < n / 2, isMMIO (pa + i) = false) ∧ pa + n / 2 ≤ 2 ^ 56 ∧
-                (∀ i < n / 2, ((applyUpdate c₂.ee s'.mem alt₂.update).get? (pa + i)).isSome))
 
 theorem memRead_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs}
     {inv : Regs → Prop}
@@ -84,7 +26,7 @@ theorem memRead_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r
     {s₁ s₂ : State}
     (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩ s₁ s₂)
     (hb₁ : AlignedInScopeAtP va n tag s₁) (hb₂ : AlignedInScopeAtP va n tag s₂) :
-    SPairAtE gradeEraseValue (FaultPostRel pubMem)
+    SPairAtE eraseValue (FaultPostRel pubMem)
       ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩
       (fun _ _ => True)
       (Call.mem (Mem.Call.read va n acc)).run
@@ -131,7 +73,7 @@ theorem memRead_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r
     ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
       hcs₁, hcs₂, hocc', halt, htm₁, htm₂⟩ |
     ⟨fault, t₁, t₂, es₁, es₂, _, _, hmr₁, hmr₂, hev₁, hev₂, heveq, _, _, _, _, hmp⟩
-  · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+  · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
       (Mem_read va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₁)
       (Mem_read va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₂)
     rw [hmr₁, hmr₂]
@@ -139,8 +81,7 @@ theorem memRead_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r
       ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
         fun pa hp => by rw [htm₁, htm₂]; exact applyUpdate_get?_agree hs.1.mem alt.update pa hp,
         hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩, ?_, ?_⟩⟩
-    · have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
-      rw [← her]; exact heveq
+    · exact heveq
     · exact loadTableInv_of_regs_mem_eq
         (s := { s₁ with mem := applyUpdate c₁.ee s₁.mem alt.update }) hr₁ htm₁
         (loadTableInv_applyUpdate I₁.cfg halt hs.2.1)
@@ -150,14 +91,13 @@ theorem memRead_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r
       exact loadTableInv_of_regs_mem_eq
         (s := { s₂ with mem := applyUpdate c₁.ee s₂.mem alt.update }) hr₂ htm₂
         (loadTableInv_applyUpdate I₂.cfg halt₂ hs.2.2)
-  · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+  · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
       (Mem_read va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₁)
       (Mem_read va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₂)
     rw [hmr₁, hmr₂]
     refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
       hev₁, hev₂, ?_⟩, fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
-    have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
-    simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]
+    simp only [List.map_append, List.map_cons, List.map_nil, heveq]
 
 /-- Two sequential aligned EL0 GPR reads (`Mem_read va₁ n acc` then `Mem_read va₂ n acc`, used by
 `LDPSW`): discharged from `memRead_pair_both` + `memRead_spairAtE_discharged`, preserving `regs`
@@ -177,7 +117,7 @@ theorem memRead_two_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop
       AlignedInScopeAtP va₂ n tag u)
     (hc₂' : ∀ u : State, LoadTableInv r₀ pubMem u → u.regs = s₂.regs →
       AlignedInScopeAtP va₂ n tag u) :
-    SPairAtE gradeEraseValue (FaultPostRel pubMem)
+    SPairAtE eraseValue (FaultPostRel pubMem)
       ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩
       (fun _ _ => True)
       (do let d1 ← (Call.mem (Mem.Call.read va₁ n acc)).run
@@ -226,7 +166,6 @@ theorem memRead_two_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop
     (hs.2.1.memPrem s₁ hs.2.1.baseline) (hs.2.2.memPrem s₂ hs.2.2.baseline)
     (hs.2.1.abortReady s₁ hs.2.1.baseline) (hs.2.2.abortReady s₂ hs.2.2.baseline)
     hn hb₁.1 hbackedOk
-  have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
   rcases hpair with
     ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
       hcs₁, hcs₂, hocc', halt, htm₁, htm₂⟩ |
@@ -246,17 +185,17 @@ theorem memRead_two_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop
       ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
         fun pa hp => by rw [htm₁, htm₂]; exact applyUpdate_get?_agree hs.1.mem alt.update pa hp,
         hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩, hlt₁, hlt₂⟩
-    have hstep1 : SResRelE gradeEraseValue (FaultPostRel pubMem)
+    have hstep1 : SResRelE eraseValue (FaultPostRel pubMem)
         ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩
         (fun _ _ => True) s₁ s₂
         ((Call.mem (Mem.Call.read va₁ n (Mem.accGPR0 .MemOp_LOAD false false tag D r))).run s₁)
         ((Call.mem (Mem.Call.read va₁ n
           (Mem.accGPR0 .MemOp_LOAD false false tag D r))).run s₂) := by
-      show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+      show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read va₁ n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₁)
         (Mem_read va₁ n (Mem.accGPR0 .MemOp_LOAD false false tag D r) s₂)
       rw [hmr₁, hmr₂]
-      exact ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩, ht⟩
+      exact ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, heveq⟩, ht⟩
     have hstep2 := memRead_spairAtE_dischargedP hctl hsee va₂ n tag hn
       (Mem.accGPR0 .MemOp_LOAD false false tag D r) ⟨D, r, rfl, hrOk⟩ ht
       (hc₂ t₁ hlt₁ hr₁) (hc₂' t₂ hlt₂ hr₂)
@@ -273,15 +212,15 @@ theorem memRead_two_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop
     have hbind₂ : ((Call.mem (Mem.Call.read va₁ n
         (Mem.accGPR0 .MemOp_LOAD false false tag D r))).run s₂) = .ok v₂ t₂ := hmr₂
     simp only [EStateM.bind, hbind₁, hbind₂]
-    exact SResRelE.prefix ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩
+    exact SResRelE.prefix ⟨es₁, es₂, hev₁, hev₂, heveq⟩
       (SPairAtE.bind hstep2 (fun _ _ u₁ u₂ _ hu => ⟨trivial, SameObs.nil rfl rfl, hu⟩))
-  · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+  · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
       (EStateM.bind (Mem_read va₁ n (Mem.accGPR0 .MemOp_LOAD false false tag D r)) _ s₁)
       (EStateM.bind (Mem_read va₁ n (Mem.accGPR0 .MemOp_LOAD false false tag D r)) _ s₂)
     simp only [EStateM.bind, hmr₁, hmr₂]
     refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
       hev₁, hev₂, ?_⟩, fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
-    simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]
+    simp only [List.map_append, List.map_cons, List.map_nil, heveq]
 
 /-! ## Non-vacuity witness: distinct secret in `X0` -/
 theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {r₀ : Regs}
@@ -295,7 +234,7 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
     {s₁ s₂ : State}
     (hs : SLow ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩ s₁ s₂)
     (hb₁ : PairAlignedInScopeAtP va n tag s₁) (hb₂ : PairAlignedInScopeAtP va n tag s₂) :
-    SPairAtE gradeEraseValue (FaultPostRel pubMem)
+    SPairAtE eraseValue (FaultPostRel pubMem)
       ⟨{ pub := pub, pubMem := pubMem, inv := inv }, LoadTableInv r₀ pubMem⟩
       (fun _ _ => True)
       (Call.mem (Mem.Call.readP va n acc true)).run
@@ -308,7 +247,6 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
     simpa [Loc.copy, Register.SEE] using this
   have huregs : UserContentRegsEq s₁.regs s₂.regs :=
     userContentRegsEq_of_sysBaseline hs.2.1.baseline hs.2.2.baseline hseeEq
-  have her : eraseValue = gradeEraseValue := funext eraseValue_eq_gradeEraseValue
   by_cases hqty : inQuantity16 va n
   · -- Single 16B/8B aligned-quantity read
     obtain ⟨c₁, I₁, hback₁⟩ := (hb₁.2 D r hrOk).1 hqty
@@ -346,11 +284,11 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
       ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
         hcs₁, hcs₂, hocc', halt, htm₁, htm₂⟩ |
       ⟨fault, t₁, t₂, es₁, es₂, _, _, hmr₁, hmr₂, hev₁, hev₂, heveq, _, _, _, _, hmp⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
-      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩,
+      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, heveq⟩,
         ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
           fun pa hp => by rw [htm₁, htm₂]; exact applyUpdate_get?_agree hs.1.mem alt.update pa hp,
           hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩, ?_, ?_⟩⟩
@@ -363,12 +301,12 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
         exact loadTableInv_of_regs_mem_eq
           (s := { s₂ with mem := applyUpdate c₁.ee s₂.mem alt.update }) hr₂ htm₂
           (loadTableInv_applyUpdate I₂.cfg halt₂ hs.2.2)
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
       refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
-        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
+        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
   · -- 2x aligned half-width split (`¬inQuantity16 va n`)
     obtain ⟨c₁, c₂, I₁, hback₁, hsec₁⟩ := (hb₁.2 D r hrOk).2 hqty
@@ -456,7 +394,7 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
       ⟨v₁, t₁, v₂, t₂, es₁, es₂, alt₁, alt₂, hmr₁, hmr₂, hev₁, hev₂, heveq, hr₁, hr₂,
         hcs₁, hcs₂, hocc', halt₁, halt₂, htm₁, htm₂⟩ |
       ⟨fault, t₁, t₂, es₁, es₂, hmr₁, hmr₂, hev₁, hev₂, heveq, hmp⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
@@ -487,7 +425,7 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
           (Sail.BitVec.addInt va (n / 2 : Nat))).alts := by
         rw [htrMemEq₂]; exact halt₂
       have hlt₂'' := loadTableInv_applyUpdate J₂.cfg halt₂₂ hlt₂'
-      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, by rw [← her]; exact heveq⟩,
+      refine ⟨trivial, ⟨es₁, es₂, hev₁, hev₂, heveq⟩,
         ⟨⟨hr₁ ▸ hr₂ ▸ hs.1.regs, hcs₁.trans (hs.1.choice.trans hcs₂.symm), hocc',
           fun pa hp => by rw [htm₁, htm₂]; exact hmem₁₂ pa hp,
           hr₁ ▸ hs.1.inv, hr₂ ▸ hs.1.inv'⟩,
@@ -497,12 +435,12 @@ theorem memReadP_spairAtE_dischargedP {pub : List Loc} {pubMem : Nat → Prop} {
           loadTableInv_of_regs_mem_eq
             (s := { s₂ with mem := (applyUpdate c₂.ee (applyUpdate c₁.ee s₂.mem alt₁.update)
               alt₂.update) }) hr₂ htm₂ hlt₂''⟩⟩
-    · show SResRelE gradeEraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
+    · show SResRelE eraseValue (FaultPostRel pubMem) _ (fun _ _ => True) s₁ s₂
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₁)
         (Mem_read__1 va n (Mem.accGPR0 .MemOp_LOAD false false tag D r) true s₂)
       rw [hmr₁, hmr₂]
       refine ⟨rfl, ⟨es₁ ++ [.takeException (some fault)], es₂ ++ [.takeException (some fault)],
-        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, ← her, heveq]⟩,
+        hev₁, hev₂, by simp only [List.map_append, List.map_cons, List.map_nil, heveq]⟩,
         fun pa hp => hmp pa (memOf_low hs.1 hp)⟩
 
 

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeDevices.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeLeavesB3
 import IsaWitness.ModelIface.Arch.Interface.Defs.Census.C27bSelect
 import IsaWitness.ModelIface.Step.Projection.Internal.ScopedCallGraph
@@ -226,13 +227,6 @@ theorem edscrHdeIndepOn_congr {scope : State → Prop} {α : Type} {a b : SailM 
     rw [heq s1 hsc] at hr
     obtain ⟨t2, h2, hst⟩ := hb.run s1 s2 v t1 hsc hs hr
     exact ⟨t2, by rw [heq s2 (htransfer s1 s2 hs hsc)]; exact h2, hst⟩⟩
-
-structure EhScoped (scope : State → Prop) {α : Type} (m : SailM α) : Prop where
-  indep : EdscrHdeIndepOn scope m
-  keeps : KeepsScope scope m
-
-def EhScopedE (scope : State → Prop) {ε α : Type} (m : SailME ε α) : Prop :=
-  EhScoped scope (ExceptT.run m)
 
 theorem ehScopedPure {scope : State → Prop} {α : Type} (a : α) :
     EhScoped scope (pure a : SailM α) :=

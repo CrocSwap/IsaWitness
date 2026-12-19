@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Shims
-import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Regime
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 @[expose] public noncomputable section

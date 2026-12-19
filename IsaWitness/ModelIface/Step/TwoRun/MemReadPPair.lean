@@ -11,9 +11,8 @@ acc true` with `n = 8 ∨ n = 16`, `isAligned va (n / 2) = true`, `acc.acctype =
 * **`inQuantity16 va n = true`** (`memReadP_qty_pair_both`): single `AArch64_MemSingle_read__1`
   of width `n` with `pair = true` (normal-return backed RAM or translation-faulting Data Abort).
 * **`inQuantity16 va n = false`** (`memReadP_cross_pair_both`): two consecutive half-width
-  `AArch64_MemSingle_read__1` calls at `va` and `va + (n / 2)` (e.g. 8-byte-aligned 64-bit `LDP`
-  at `x0 + 8` / `x0 + 24` in `Secp256k1.Words.lessThanBit`), covering normal-return, first-half
-  Data Abort, and second-half Data Abort.
+  `AArch64_MemSingle_read__1` calls at `va` and `va + (n / 2)`. This covers a normal return
+  and a Data Abort in either half.
 -/
 
 @[expose] public noncomputable section

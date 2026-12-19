@@ -79,7 +79,7 @@ pinned. For IMPDEF answers that gives three requirements, and option A meets the
    per-PE state, and L2 states GB10's answers as a per-core table: `impDefOf s.regs ∈ gb10ImpDefs` where
    `gb10ImpDefs = [x925, a725]`. A program that migrates between core types sees one member of that set in each
    cycle. Where both cores agree (expected for FP trapping; to be measured), the set is a singleton for that field.
-3. **Within one cycle the answer is fixed**, because no model function writes the register. Across cycles L6 may
+3. **Within one cycle the answer is fixed**, because no model function writes the register. Across cycles a client may
    assume only membership in the chip's set, never equality between two cycles.
 
 ## 4. Thin interface
@@ -146,7 +146,7 @@ L1 work once the answers are parameters:
 * Statements: the ScalarFP exit statement is unchanged in shape (D387's relation already covers both branches), but
   it is now proved for every answer: a new version with a witness for each value.
 * L2: `gb10_fpTrappedException_unreachable`: on a state with `Gb10ImpDef`, no scalar FP instruction ends in EC 0x2C.
-  That lets a later L2/L6 statement drop the cumulative-bit arm for GB10 without touching L1.
+  That lets a later chip-specific statement drop the cumulative-bit arm for GB10 without touching L1.
 
 ## 6. Full-path estimate
 
@@ -213,8 +213,8 @@ Generalising is optional per group: after v12-1 nothing is hidden any more, whic
   one batch so Doug signs once.
 * **Model provenance (D-MODEL-PROVENANCE).** Each bump repeats the accepted procedure: committed patch, regeneration
   by `regen.sh`, `check.py`, Isla re-run. That fixed cost per bump is why this design has two bumps, not thirteen.
-* **L6 / CertiFFI.** The IM needs the same record as a parameter of its step relation, with the chip's answer set.
-  That is L6 work in CertiFFI and not part of G3; the interface in section 4 is what it would import.
+* A downstream step relation can take the same record as a parameter and use the chip's answer set.
+  Section 4 describes the interface for that purpose.
 
 ## 8. Decisions needed
 

@@ -11,7 +11,7 @@ No premises. `userEnd` writes `BTypeNext := 0` and nothing after the write touch
 
 * `userEnd_ok_btypeNext`: `userEnd u = .ok () t → BTypeNext t = 0`.
 * `instructionExecute_ok_btypeNext`: `__InstructionExecute u = .ok () t → BTypeNext t = 0`. This
-  covers every resume target (OSWitness `Resume` contains such a run).
+  covers every resume target.
 * `normalEnd_btypeNext`: a top-level cycle that completed normally (`NormalEnd`: the draws, the
   interrupt poll returned `false`, then `resetCheck; userBody` returned) ends with `BTypeNext = 0`.
 * `topLevel_cases`: under `Debug.Off`, a successful `__TopLevel` cycle is `NormalEnd`, or the poll

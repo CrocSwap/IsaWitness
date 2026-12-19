@@ -1,19 +1,19 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.TypedMonitorTraceV3
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.TypedMemDefs
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.NoSveTraceEq
-public import IsaWitness.ModelIface.Step.Leak.Internal.L6DataTrace.AbortNoOk
-public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.WalkEventX
-public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Frames
-public import IsaWitness.ModelIface.Step.Leak.Internal.StxrFail.Insn
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMonitorTraceV3
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.AbortNoOk
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.WalkEventX
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Frames
+public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Insn
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
 
 /-!
 # Monitor address check: no SME/DCZero/GCS write (Lane CO, O-StxrFail scoped route)
 
-`monitorAddress_traceV3` (`L6MonitorWalk`) with the walk property strengthened from
+`monitorAddress_traceV3` (`UserMonitorWalk`) with the walk property strengthened from
 `dataVATraceV3 = []` to `WalkEventX` (`WalkEventV3` and no SME/DCZero/GCS write). The walk
 property comes from `translateAddress_walkEventX` (`StxrFail.WalkEventX`, an instance of the CT
 lane's generic walk closure `translateAddress_walkEventP`).

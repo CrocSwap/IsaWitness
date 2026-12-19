@@ -102,4 +102,4 @@ counts, and a check that the conjuncts of each definition add up to its whole bo
   `excludes` cell lists what `cfgAt` rejects, from that definition's doc comment.
 * Hypotheses of `wholeCycleV2` outside the five named groups (`SysDispatchResidual`, an open proof obligation
   and not a signed premise) are not rows.
-* L2 (GB10) facts and L4/L6 premises are out of scope (G4 and later rows).
+* L2 (GB10) facts and deployment and execution premises are out of scope (G4 and later rows).

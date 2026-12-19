@@ -7,20 +7,10 @@ public import IsaWitness.ModelIface.Step.TwoRun.MemReadPairWH
 /-!
 # `ModelIface.Step.TwoRun.MemReadPPairWH`: `MemReadPPairW` on `WalkRegsEqHDE` (O11-load, HDE)
 
-Add-only `WalkRegsEqHDE` counterpart of `MemReadPPairW` over `MemReadPairWH`, with the second
-run's release controls; `regime0Sites` reads no `_EDSCR` bit (`regime0Sites_eq_of_walkRegsEqHDE`).
-Original text follows.
-
-
-`memReadP_qty_pair_bothW` / `memReadP_cross_pair_bothW` are `MemReadPPair`'s
-`memReadP_qty_pair_both` / `memReadP_cross_pair_both` (both alignment geometries; normal return,
-first- and second-half Data Abort) with the register premise `UserContentRegsEq s₁.regs s₂.regs`
-weakened to `WalkCongr.WalkRegsEq s₁.regs s₂.regs`. The proofs are verbatim with
-`MemReadPairW`'s weak single reads; the remaining register use, the big-endian check's oracle
-sites (`regime0Sites`: `FEAT_*` bits and `SCR_EL3`), reads only walk registers
-(`regime0Sites_eq_of_walkRegsEq`). `UserContentRegsEq` is unavailable at labels whose public list
-omits `_EDSCR` (`cyclePubE`, the CT0 chain). The private helpers of `MemReadPPair` are restated
-(TODO dedupe with MemReadPPair).
+The two runs use `WalkRegsEqHDE` and the single reads from `MemReadPairWH`.
+The second run must satisfy its release controls. The endian check via `regime0Sites`
+reads no `_EDSCR` bit (`regime0Sites_eq_of_walkRegsEqHDE`). This covers both alignment
+geometries, normal return and Data Abort in either half.
 -/
 
 @[expose] public noncomputable section

@@ -9,7 +9,7 @@ The readiness atoms read only implementation parameters, feature flags and syste
 `SEE` or the general-purpose registers, so they are kept by `Register.SEE.set v` and by
 `AddSubShift.writeX64 d x` (the frames of an ALU/UBFM step's decode prefix and write-back):
 `implParams_seeSet`, `implParams_writeX64`, `census_seeSet`, `census_writeX64`.
-Not a CT0 claim.
+
 -/
 
 public section

@@ -7,8 +7,7 @@ public import IsaWitness.ModelIface.Decode.FormsStep.LoadStoreRegKit
 /-!
 # `ModelIface.Decode.Export.KitExtendM`: the `UXTX`/`LSL` register offset (D2458)
 
-For the register-offset loads of `Release.TwoRun.CalleeSummary` (C3 `DecRef` steps 24/25, through
-`Step.LdrRegKit.regOff`; C9: a Release module cannot unfold the model's extend):
+Register-offset loads use an extended register operand.
 
 * `regValue_uxtx`: `LoadStoreRegKit.regValue .ExtendType_UXTX sh v = v <<< sh` for a 64-bit `v`
   and `sh ≤ 4` (`Forms.AddSubExtend.regValue` is the same definition: equal by `rfl`).

@@ -21,7 +21,8 @@ written footprint (`Rd`, and `NZCV` for the flag-setting forms) leaves the publi
 
 public section
 namespace IsaWitness.Forms.TwoRun
-open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.ModelIface.Model IsaWitness.Std.TwoRun IsaWitness.Forms.Impl
+open IsaWitness.Std (Prog Loc Footprint Form FormData State UserReady)
 open IsaWitness.ModelIface LdstKit Regime BtiStep
 open IsaWitness.ModelIface.ModelFacts.Model.LocFrame.Alg (Facts)
 set_option autoImplicit false

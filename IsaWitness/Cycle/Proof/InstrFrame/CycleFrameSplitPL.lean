@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Proof.InstrFrame.CycleFrameSplit
-public import IsaWitness.Cycle.Interface.ProgramRunUserSplitPL
+public import IsaWitness.Cycle.Interface.UserCycleSplitPL
 /-!
 # The cycle frame with per-update program writes (M1a P5-6b, Doug D1746, D1772.1 E1)
 

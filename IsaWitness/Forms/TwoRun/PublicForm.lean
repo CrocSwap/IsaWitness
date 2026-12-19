@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Forms.TwoRun.PublicForm.Defs
 public import IsaWitness.Forms.TwoRun.Public
 public import IsaWitness.Forms.TwoRun.Decode
 public import IsaWitness.Forms.Table.Reads
@@ -56,11 +57,6 @@ theorem overlaps_eq {w l : Loc} (h : w.overlaps l = true) :
   · right; left; simp only [beq_iff_eq] at h; subst h; exact ⟨_, rfl, rfl⟩
   · right; right; simp only [beq_iff_eq] at h; subst h; exact ⟨_, rfl, rfl⟩
   · left; simpa only [beq_iff_eq] using h
-
-/-- Is the location the low 128 bits of a vector register? -/
-@[expose] def isVlow : Loc → Bool
-  | .vlow _ => true
-  | _ => false
 
 omit A in
 /-- `hclosed` when neither the public set nor the write set holds a `vlow` location. -/

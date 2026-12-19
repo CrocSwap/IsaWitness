@@ -12,7 +12,7 @@ public import IsaWitness.ModelIface.Step.Interface.Ready
 * `RetStepInv I`: what `RET`'s decode step needs of the start label's `I` part: `I` kept along
   `RetFrame`, and the per-state readiness facts (`StepReady`, `ProfOffInv`, implementation
   parameters, census).
-Definitions only. Not a CT0 claim.
+Definitions only.
 -/
 
 @[expose] public section

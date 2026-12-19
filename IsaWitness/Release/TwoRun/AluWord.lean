@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Release.TwoRun.AluWordDefs
 public import IsaWitness.Release.TwoRun.CycleDecAluShiftR
 public import IsaWitness.Release.TwoRun.DecodeNoErrAlu
 public import IsaWitness.Release.TwoRun.DecodeNoErr
@@ -24,23 +25,6 @@ open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.TwoRun
 open IsaWitness.Forms IsaWitness.Forms.TwoRun
 namespace IsaWitness.Release.TwoRun.AluWord
 set_option autoImplicit false
-
-/-- The closure record of an ALU word with destination `d` (single-run, relative; no pairs). -/
-structure AluStepInv (I : State → Prop) (d : BitVec 5) : Prop where
-  occ : SInvOccIndep I
-  see : ∀ (v : Int) (s : State), I s → I { s with regs := Register.SEE.set v s.regs }
-  wx : ∀ (v : BitVec 64) (s : State), I s →
-    I { s with regs := Impl.Forms.AddSubShift.writeX64 d v s.regs }
-  user : ∀ s, I s → Debug.UserCtx s
-  off : ∀ s, I s → Debug.Off s
-  btype : ∀ s, I s → s.regs.PSTATE.BTYPE = 0#2
-  impl : ∀ s, I s → ImplementationParametersWellFormed s.regs
-  census : ∀ s, I s → CensusReady s.regs
-
-/-- The readiness base: exactly the record's per-state facts. -/
-def AluBase (s : State) : Prop :=
-  Debug.UserCtx s ∧ Debug.Off s ∧ s.regs.PSTATE.BTYPE = 0#2 ∧
-    ImplementationParametersWellFormed s.regs ∧ CensusReady s.regs
 
 /-- `Debug.Off` depends on registers, memory, tags and events only. -/
 private theorem off_occ {s t : State} (hr : t.regs = s.regs) (hm : t.mem = s.mem)

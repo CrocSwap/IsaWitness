@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 public import IsaWitness.ModelIface.Arch.Interface.PmuRetired
 
 /-!
-# `ModelIface.Step.TwoRun.PmuRetired`: draw agreement for `PMUEvent INST_RETIRED` (CT0 O6)
+# `ModelIface.Step.TwoRun.PmuRetired`: draw agreement for `PMUEvent INST_RETIRED`
 
 `pmuInstRetired_choice_agree`: the INST_RETIRED copy of `pmuInstSpec_choice_agree`, for states
 with `Debug.Off`, `Debug.UserCtx` and `FEAT_PMUv3_ICNTR` not implemented, where the action runs as

@@ -1,3 +1,1 @@
-# D2274(4) / boss 18:04Z: shrink-only cited-legacy debt list (delete once C1 callRule witness lands).
-# Adding rows to this file is forbidden by rwcheck C17.
-IsaWitness.Release.Export.CallRule.callRule
+# D2274(4) shrink-only cited legacy debt.

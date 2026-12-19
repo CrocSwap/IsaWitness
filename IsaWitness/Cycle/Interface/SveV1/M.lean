@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Arch.Interface.SveV1.M
 public import IsaWitness.Cycle.Interface.SveV1.C
-public import IsaWitness.Cycle.Interface.L6MemFetch
+public import IsaWitness.Cycle.Interface.UserMemFetch
 public import IsaWitness.UserView.Interface.SveV1.V
 
 @[expose] public noncomputable section

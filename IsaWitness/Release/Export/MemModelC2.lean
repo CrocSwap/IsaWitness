@@ -42,7 +42,7 @@ Sail cycle from `x`'s initial state with `x`'s memory is the hardware's run (`Us
 The two conjuncts differ in strength (reviewer-2). Conjunct 1 (an `rf`-total realizing execution
 that is `Sequential`) is proved from C2 and O-B3b. Conjunct 2 (`SeqAArch64Memory tr`) is O-Linux
 (`hLinux`) applied at the run-level predicate `RunSC`; it is NOT proved from C2, and
-`SeqAArch64Memory` is the caller's predicate until OSWitness instantiates it
+`SeqAArch64Memory` is the caller's predicate until the deployment instantiates it
 (`docs/memmodel/O-LINUX.md`). -/
 theorem seqAArch64_memory_of_sail {real : Type} [Sail.SailReal real] (C : ChipMemConfig)
     (Executes SeqAArch64Memory : Conformance.HwTrace → Prop)

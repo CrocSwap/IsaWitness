@@ -8,7 +8,7 @@ import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrBits
 /-!
 # `Arch.Export.EntrySpsrBits`: the SPSR an exception entry saves carries DIT and SSBS
 
-Thin interface for CertiFFI `ResumeUser` (F4; as `Arch.Export.EntrySpsrBtype`): the entry PSR has
+The entry PSR has
 `PSTATE.DIT` in bit 24 and `PSTATE.SSBS` in bit 12 (zero without FEAT_DIT / FEAT_SSBS), and the
 saved SPSR keeps the PSR's bit `k` for `k ∉ {2, 3, 10, 11}`, so ERET restores DIT and SSBS.
 -/
