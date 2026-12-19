@@ -38,6 +38,7 @@ Rules on OLD..NEW:
       - tools/isaw-approvals.tsv: append-only. Modified only by a pure tail append whose new rows are
         well formed, by commits of boss or the integrator only; deleted, retyped or rewritten: refused;
       - any other file: allowed, whoever changed it (Doug D2588: the owners-table refusal is retired).
+  (Doug D2588: the D2049 baseline/witness-table rules are retired with C17.)
   R2  no line added to a .lean file (comments, string, raw-string and char literals excluded) contains
       the word sorry, sorryAx, admit, axiom, opaque, implemented_by, extern, native_decide or unsafe.
 Changing check-signed.sh or an existing signed set needs Doug's explicit yes: launch-1 lands that one
@@ -354,43 +355,8 @@ def admit(repo, old, new):
         v.append(f"R1: {e} (at {old[:11]}: no change of a signed file is approved)")
     names = None
     for st, path in pairs:
-        if path == D2049_BASE_T:
-            if st[0] in "DT":
-                v.append(f"R1: {D2049_BASE_T}: shrink-only baseline cannot be deleted or retyped")
-            elif st[0] == "M":
-                ol = [ln for ln in git(repo, "cat-file", "blob", f"{old}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
-                nl = [ln for ln in git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines() if ln.strip() and not ln.strip().startswith("#")]
-                oset = set(ol)
-                nset = set(nl)
-                added = []
-                for ln in nl:
-                    if ln in oset:
-                        continue
-                    # Boss D-OVERNIGHT (12:28Z): allow strictly monotonic legacy -> known-vacuous
-                    # tightening on an existing (claim, mod) row (replacing, not duplicating, the legacy row).
-                    cols = ln.split("\t")
-                    old_leg = f"{cols[0]}\t{cols[1]}\tlegacy" if len(cols) == 3 else None
-                    if len(cols) == 3 and cols[2] == "known-vacuous" and old_leg in oset and old_leg not in nset and nl.count(ln) == 1:
-                        continue
-                    added.append(ln)
-                if added:
-                    v.append(f"R1: {D2049_BASE_T}: shrink-only ratchet violated ({len(added)} added/modified row(s), e.g. {added[0][:100]!r})")
-            continue
-        # Doug D2588: the D2049 allowlist / witness-table author restrictions are ownership refusals on unsigned
-        # files and are retired; ownership is enforced for signed files only.
-        if path == D2049_WIT_T and st[0] in "AM":
-            ol = set()
-            if st[0] == "M":
-                ol = set(git(repo, "cat-file", "blob", f"{old}:{path}", text=False).decode("utf-8", "replace").splitlines())
-            nl = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace").splitlines()
-            new_open = [ln for ln in nl if ln.strip() and not ln.strip().startswith("#") and ln not in ol and len(ln.split("\t")) >= 3 and ln.split("\t")[2].strip() == "open"]
-            if new_open:
-                for ln in new_open:
-                    cols = ln.split("\t")
-                    note = cols[3] if len(cols) >= 4 else ""
-                    if not RULING_RE.search(note):
-                        v.append(f"R1: {D2049_WIT_T}: open row missing Doug ruling id D<digits>: {ln[:100]!r}")
-            continue
+        # Doug D2588: the D2049 baseline shrink-only ratchet and witness-table row rules belonged to C17 (witness
+        # registration), which is no longer a land check; these tables are ordinary files now.
         if path == APPROVALS_T:
             if st[0] in "MDT":
                 v += approvals_edit(repo, old, new, st)
