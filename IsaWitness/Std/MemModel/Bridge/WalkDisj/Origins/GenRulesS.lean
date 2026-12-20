@@ -2,7 +2,6 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.GenRules
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.SupplyPred
-public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Spine
 
 @[expose] public noncomputable section
 /-!

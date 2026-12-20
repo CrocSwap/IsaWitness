@@ -889,7 +889,8 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
     -- the fetch rule (`Spine.lean`: `__FetchInstr` returns the A64 encoding from `OEL0`)
     if as[4]!.consumeMData.getAppFn.isConstOf ``ArmFull.Functions.__FetchInstr &&
         (← getMode).1 == eE then
-      if let some pf ← (try applyLem ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_fetch_bind t α catch _ => pure none) then
+      if (← getEnv).contains `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_fetch_bind then
+       if let some pf ← (try applyLem `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_fetch_bind t α catch _ => pure none) then
         return pf
     if (← builderPost? as[4]!).isSome then
       let saved ← buildCache.get

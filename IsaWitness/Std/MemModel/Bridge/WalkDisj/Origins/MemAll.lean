@@ -25,6 +25,8 @@ open IsaWitness.ModelIface.Arch.Interface.OriginsSupply
 namespace IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
 set_option autoImplicit false
 
+private abbrev ofS (hSup : OriginsSupply) {α : Type} {p : M α} (h : OrigS OEL0S OEL0S OEL0S p) : Orig OEL0 OEL0 p := orig_oel0_of_oel0S hSup (orig_of_origS h)
+
 /-! ## 1. `AArch64_MemSingle_read__1` for `accReadOrFetchNFB` (IFETCH + NF/FF + data reads) -/
 
 private theorem orig_physMemRead_at_or_ifetch
@@ -221,13 +223,13 @@ theorem orig_memSingle_read_all (hNF : SupplySveNfTranslate) (deps : MemSingleRe
 
 /-! ## 2. `MemNF_read` (SVE LDNF1/LDFF1 wrapper around `MemSingleNF_read`) -/
 
-private theorem memSingleNFDeps_inst : MemSingleNFDeps where
+private theorem memSingleNFDeps_inst (hSup : OriginsSupply) : MemSingleNFDeps where
   origUndefBV l n := by unfold undefined_bitvector_at; exact orig_chooseAt _ l ors_EE
-  origUndefStatus l := Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ()
-  origNoFault acc := Gen.ArmFull.Functions.NoFault__1 acc
-  origCU u := Gen.ArmFull.Functions.ConstrainUnpredictableBool u
-  origUnkBits n := Gen.ArmFull.Functions.__UNKNOWN_bits n
-  origIsExtSync st w d sz acc := Gen.ArmFull.Functions.IsExternalAbortTakenSynchronously st w d sz acc
+  origUndefStatus l := ofS hSup (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ())
+  origNoFault acc := ofS hSup (Gen.ArmFull.Functions.NoFault__1 acc)
+  origCU u := ofS hSup (Gen.ArmFull.Functions.ConstrainUnpredictableBool u)
+  origUnkBits n := ofS hSup (Gen.ArmFull.Functions.__UNKNOWN_bits n)
+  origIsExtSync st w d sz acc := ofS hSup (Gen.ArmFull.Functions.IsExternalAbortTakenSynchronously st w d sz acc)
   mrTagChecked va acc := (RLDirect.ArmFull.Functions.AArch64_AccessIsTagChecked va acc).1
   mrCheckTag d acc pt := (RLDirect.ArmFull.Functions.AArch64_CheckTag d acc pt).1
 
@@ -239,7 +241,7 @@ private theorem orig_assert_bindE' {ε α : Type} (c : Bool) (msg : String)
     exact orig_throw _
   · exact hf rfl
 
-private theorem orig_memSingleNF_read_any (address : BitVec 64) (size : Nat)
+private theorem orig_memSingleNF_read_any (hSup : OriginsSupply) (address : BitVec 64) (size : Nat)
     (accdesc : AccessDescriptor) (aligned : Bool)
     (hacc : accReadOrFetchNFB accdesc = true)
     (hpage : address.toNat % 4096 + size ≤ 4096) :
@@ -254,7 +256,7 @@ private theorem orig_memSingleNF_read_any (address : BitVec 64) (size : Nat)
       rcases if_or_rw_of_readOrFetch hacc with h | h
       · exact (hif h).elim
       · exact h
-    exact orig_memSingleNF_read hNF memSingleNFDeps_inst address size accdesc aligned haccNF hrw hpage
+    exact orig_memSingleNF_read hSup.2.1 (memSingleNFDeps_inst hSup) address size accdesc aligned haccNF hrw hpage
 
 private theorem forInIntE_orig {ε β : Type} (r : IntRange) (b0 : β)
     (f : (i : Int) → i ∈ r → β → SailME ε (ForInStep β))
@@ -288,35 +290,35 @@ private theorem forInIntE_orig {ε β : Type} (r : IntRange) (b0 : β)
       · exact orig_pure _ ors_EE
   exact key _ b0 r.start (by simp) (Nat.le_refl _)
 
-theorem orig_memNF_read (hNF : SupplySveNfTranslate) (address : BitVec 64) (size : Nat) (accdesc : AccessDescriptor)
+theorem orig_memNF_read (hSup : OriginsSupply) (address : BitVec 64) (size : Nat) (accdesc : AccessDescriptor)
     (hacc : accReadOrFetchNFB accdesc = true) :
     Orig OEL0 OEL0 (MemNF_read address size accdesc) := by
   unfold MemNF_read
   refine runSME origClosedE _ ?_
-  refine bindE origClosedE _ _ (bindE origClosedE _ _ (liftE origClosedE _ (orig_occ _ ors_EE)) (fun l => liftE origClosedE _ (Gen.ArmFull.Functions.undefined_Constraint l ()))) (fun _ => ?_)
+  refine bindE origClosedE _ _ (bindE origClosedE _ _ (liftE origClosedE _ (orig_occ _ ors_EE)) (fun l => liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.undefined_Constraint l ())))) (fun _ => ?_)
   refine orig_assert_bindE' _ _ _ (fun hsz_b => ?_)
   have hsz := size_cases_of_assert_all size hsz_b
   refine bindE origClosedE _ _ (bindE origClosedE _ _ (liftE origClosedE _ (orig_occ _ ors_EE)) (fun l => mapE origClosedE _ _ (liftE origClosedE _ (by unfold undefined_bitvector_at; exact orig_chooseAt _ l ors_EE)))) (fun vn => ?_)
   refine bindE origClosedE _ _ (bindE origClosedE _ _ (liftE origClosedE _ (orig_occ _ ors_EE)) (fun l => liftE origClosedE _ (by unfold undefined_bool_at; exact orig_chooseAt _ l ors_EE))) (fun bad0 => ?_)
-  refine bindE origClosedE _ _ (iteE origClosedE _ _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.AlignmentEnforced ())) (pureE origClosedE _)) (fun w1 => ?_)
+  refine bindE origClosedE _ _ (iteE origClosedE _ _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.AlignmentEnforced ()))) (pureE origClosedE _)) (fun w1 => ?_)
   refine iteE origClosedE _ _ _
-    (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.__UNKNOWN_bits _))) (fun _ => pureE origClosedE _)) ?_
-  refine bindE origClosedE _ _ ?_ (fun _ => bindE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.BigEndian _)) (fun _ => pureE origClosedE _))
+    (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.__UNKNOWN_bits _)))) (fun _ => pureE origClosedE _)) ?_
+  refine bindE origClosedE _ _ ?_ (fun _ => bindE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.BigEndian _))) (fun _ => pureE origClosedE _))
   by_cases hat : (!(IsAligned__1 address size || (size == 1))) = true
   · rw [ite_eq_left hat]
-    refine bindE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any address 1 accdesc _ hacc (by omega))) (fun w3 => ?_)
+    refine bindE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any hSup address 1 accdesc _ hacc (by omega))) (fun w3 => ?_)
     refine iteE origClosedE _ _ _
-      (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.__UNKNOWN_bits _))) (fun w4 =>
+      (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.__UNKNOWN_bits _)))) (fun w4 =>
         bindE origClosedE _ _ (throwSME origClosedE _) (fun _ => pureE origClosedE _))) ?_
     refine bindE origClosedE _ _ (iteE origClosedE _ _ _
-      (bindE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.ConstrainUnpredictable _)) (fun c =>
+      (bindE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.ConstrainUnpredictable _))) (fun c =>
         orig_assert_bindE' _ _ _ (fun _ => pureE origClosedE _)))
       (pureE origClosedE _)) (fun al2 => ?_)
     refine bindE origClosedE _ _ ?_ (fun _ => pureE origClosedE _)
     refine bindE origClosedE _ _ (forInIntE_orig _ _ _ (fun i _ st => ?_)) (fun _ => pureE origClosedE _)
-    refine bindE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any (BitVec.addInt address i) 1 accdesc al2 hacc (by omega))) (fun w5 => ?_)
+    refine bindE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any hSup (BitVec.addInt address i) 1 accdesc al2 hacc (by omega))) (fun w5 => ?_)
     refine iteE origClosedE _ _ _
-      (bindE origClosedE _ _ (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.__UNKNOWN_bits _))) (fun _ => throwSME origClosedE _)) (fun _ => pureE origClosedE _))
+      (bindE origClosedE _ _ (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.__UNKNOWN_bits _)))) (fun _ => throwSME origClosedE _)) (fun _ => pureE origClosedE _))
       (pureE origClosedE _)
   · rw [ite_eq_right hat]
     have hpage : address.toNat % 4096 + size ≤ 4096 := by
@@ -328,9 +330,9 @@ theorem orig_memNF_read (hNF : SupplySveNfTranslate) (address : BitVec 64) (size
       rcases hor with hal | h1
       · exact page_bound_of_isAligned address size hsz hal
       · subst h1; omega
-    refine bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any address size accdesc _ hacc hpage))) (fun w7 => ?_)
+    refine bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (orig_memSingleNF_read_any hSup address size accdesc _ hacc hpage))) (fun w7 => ?_)
     refine iteE origClosedE _ _ _
-      (bindE origClosedE _ _ (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (Gen.ArmFull.Functions.__UNKNOWN_bits _))) (fun _ => throwSME origClosedE _)) (fun _ => pureE origClosedE _))
+      (bindE origClosedE _ _ (bindE origClosedE _ _ (mapE origClosedE _ _ (liftE origClosedE _ (ofS hSup (Gen.ArmFull.Functions.__UNKNOWN_bits _)))) (fun _ => throwSME origClosedE _)) (fun _ => pureE origClosedE _))
       (pureE origClosedE _)
 
 /-! ## 3. `AArch64_TagMemZero`, `AArch64_DataMemZero`, and `AArch64_MemZero` (ALL `cachetype`, ZERO `noMTE`!) -/
@@ -700,33 +702,33 @@ private theorem orig_bind_noret_all {A B : OPred} {α β : Type} (p : M α) (f :
     (hp : Orig A OFF p) (hmrf : ∀ a, MemReify (f a)) : Orig A B (p >>= f) :=
   orig_bind OFF p f hp (fun a => ⟨hmrf a, fun _ _ _ h => False.elim h⟩)
 
-private theorem orig_physMemTagWrite (d : AddressDescriptor) (a : AccessDescriptor) (t : BitVec 4) :
+private theorem orig_physMemTagWrite (hSup : OriginsSupply) (d : AddressDescriptor) (a : AccessDescriptor) (t : BitVec 4) :
     Orig OEL0 OEL0 (PhysMemTagWrite d a t) := by
   unfold PhysMemTagWrite
-  exact orig_bind OEL0 _ _ (orig_occ _ ors_EE) (fun l => Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ())
+  exact orig_bind OEL0 _ _ (orig_occ _ ors_EE) (fun l => ofS hSup (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ()))
 
 /-- `AArch64_TagMemZero` satisfies `Orig OEL0 OEL0` for `DCZero` with arbitrary `tagaccess` (ZERO `noMTE`). -/
-theorem orig_tagMemZero (origAbort : ∀ va f, Orig OTT OFF (AArch64_Abort va f))
+theorem orig_tagMemZero (hSup : OriginsSupply) (origAbort : ∀ va f, Orig OTT OFF (AArch64_Abort va f))
     (regval vaddress : BitVec 64) (accdesc_in : AccessDescriptor) (size : Int)
     (hacc : accDcTagB accdesc_in = true) (hzero : accdesc_in.acctype = .AccessType_DCZero) :
     Orig OEL0 OEL0 (AArch64_TagMemZero regval vaddress accdesc_in size) := by
-  have hmr_us : ∀ l u, MemReify (undefined_PhysMemRetStatus l u) := fun l _ => (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ()).1
-  have hmr_af : ∀ a, MemReify (AlignmentFault a) := fun a => (Gen.ArmFull.Functions.AlignmentFault a).1
+  have hmr_us : ∀ l u, MemReify (undefined_PhysMemRetStatus l u) := fun l _ => (orig_of_origS (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ())).1
+  have hmr_af : ∀ a, MemReify (AlignmentFault a) := fun a => (orig_of_origS (Gen.ArmFull.Functions.AlignmentFault a)).1
   have hmr_ab : ∀ va f, MemReify (AArch64_Abort va f) := fun va f => (origAbort va f).1
   have hmr_ta : ∀ el, MemReify (AArch64_AllocationTagAccessIsEnabled el) := fun el => (RLDirect.ArmFull.Functions.AArch64_AllocationTagAccessIsEnabled el).1
   have hmr_tr : ∀ va a al sz, MemReify (AArch64_TranslateAddress va a al sz) := fun va a al sz => (translateAddress_sideSync va a al sz).1
   have hmr_dbg : ∀ f, MemReify (IsDebugException f) := fun f => (orig_isDebug_ott f).1
-  have hmr_ptw : ∀ d a t, MemReify (PhysMemTagWrite d a t) := fun d a t => (orig_physMemTagWrite d a t).1
-  have hmr_ew : ∀ st d sz a, MemReify (HandleExternalWriteAbort st d sz a) := fun st d sz a => (Gen.ArmFull.Functions.HandleExternalWriteAbort st d sz a).1
+  have hmr_ptw : ∀ d a t, MemReify (PhysMemTagWrite d a t) := fun d a t => (orig_physMemTagWrite hSup d a t).1
+  have hmr_ew : ∀ st d sz a, MemReify (HandleExternalWriteAbort st d sz a) := fun st d sz a => (orig_of_origS (Gen.ArmFull.Functions.HandleExternalWriteAbort st d sz a)).1
   unfold AArch64_TagMemZero
   dsimp only
-  refine orig_bind OEL0 _ _ (orig_bind OEL0 _ _ (orig_occ _ ors_EE) (fun l => Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ())) (fun memstatus => ?_)
+  refine orig_bind OEL0 _ _ (orig_bind OEL0 _ _ (orig_occ _ ors_EE) (fun l => ofS hSup (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ()))) (fun memstatus => ?_)
   refine orig_assert_bind _ _ _ (by mr_auto) (fun _ => ?_)
   by_cases hal : IsAligned__1 vaddress TAG_GRANULE = true
   · simp only [hal, Bool.not_true, Bool.false_eq_true, ite_false, pure_bind]
     refine orig_haveMTE2_false_bind_all _ (fun _ _ _ h => h) (fun _ => by mr_auto) ?_
     simp only [Bool.false_eq_true, ite_false, pure_bind]
-    refine orig_translateAddress_dcTag_bind hDC vaddress accdesc_in size hacc hzero _ (fun _ => by mr_auto)
+    refine orig_translateAddress_dcTag_bind hSup.2.2.1 vaddress accdesc_in size hacc hzero _ (fun _ => by mr_auto)
       (fun memaddrdesc hflt => ?_) (fun hs memaddrdesc hnf _ _ => ?_)
     · rw [ite_eq_left hflt]
       refine orig_bind_noret_all _ _ ?_ (fun _ => by mr_auto)
@@ -741,12 +743,12 @@ theorem orig_tagMemZero (origAbort : ∀ va f, Orig OTT OFF (AArch64_Abort va f)
       unfold IntRange.forIn'
       refine orig_intLoop_inv ors_EE (fun _ _ => True) _ _ (fun _ _ _ => by mr_auto)
         (fun _ _ _ _ => ⟨?_, fun _ _ _ _ _ r _ _ => by cases r <;> trivial⟩) _ _ _ trivial
-      refine orig_bind OEL0 _ _ (orig_physMemTagWrite _ _ _) (fun w4 => ?_)
-      refine orig_ite (IsFault__2 w4 = true) _ _ (fun _ => orig_bind OEL0 _ _ (Gen.ArmFull.Functions.HandleExternalWriteAbort _ _ _ _) (fun _ => orig_pure _ ors_EE)) (fun _ => orig_pure _ ors_EE)
+      refine orig_bind OEL0 _ _ (orig_physMemTagWrite hSup _ _ _) (fun w4 => ?_)
+      refine orig_ite (IsFault__2 w4 = true) _ _ (fun _ => orig_bind OEL0 _ _ (ofS hSup (Gen.ArmFull.Functions.HandleExternalWriteAbort _ _ _ _)) (fun _ => orig_pure _ ors_EE)) (fun _ => orig_pure _ ors_EE)
   · have hna : (!IsAligned__1 vaddress TAG_GRANULE) = true := by simp [hal]
     simp only [hna, ite_true]
     refine orig_bind_noret_all _ _ ?_ (fun _ => by mr_auto)
-    exact orig_bind OEL0 _ _ (Gen.ArmFull.Functions.AlignmentFault _) (fun w0 =>
+    exact orig_bind OEL0 _ _ (ofS hSup (Gen.ArmFull.Functions.AlignmentFault _)) (fun w0 =>
       orig_weaken _ (origAbort _ w0) (fun _ _ _ h => oel0_idle h) (fun _ _ _ h => h))
 
 /-- `AArch64_DataMemZero` for `accDcTagB` (arbitrary `tagaccess`, ZERO `noMTE`). -/
@@ -897,10 +899,10 @@ private theorem align_bits_page_bound (regval : BitVec 64) (bs : BitVec 4)
     | (exfalso; revert hle; decide)
     | exact align_bits_page_bound_sz regval _ (by decide) (by decide) (by decide)
 
-private theorem createAccDescDCZero_orig (tagaccess tagchecked : Bool) :
+private theorem createAccDescDCZero_orig (hSup : OriginsSupply) (tagaccess tagchecked : Bool) :
     Orig OEL0 OEL0 (CreateAccDescDCZero tagaccess tagchecked) := by
   unfold CreateAccDescDCZero
-  refine orig_bind OEL0 _ _ (Gen.ArmFull.Functions.NewAccDesc _) (fun ad => ?_)
+  refine orig_bind OEL0 _ _ (ofS hSup (Gen.ArmFull.Functions.NewAccDesc _)) (fun ad => ?_)
   refine orig_bind OEL0 _ _ ?_ (fun _ => orig_pure _ ors_EE)
   refine orig_haveTME_false_bind_all _ (fun _ _ _ h => h) (fun b => by
     cases b
@@ -931,19 +933,19 @@ private theorem createAccDescDCZero_post (tagaccess tagchecked : Bool) :
   decide
 
 /-- `AArch64_MemZero` satisfies `Orig OEL0 OEL0` for ALL `cachetype` (ZERO `noMTE`). -/
-theorem orig_memZero (hDC : SupplyDcTagTranslate) (ddeps : DataMemZeroDeps) (regval : BitVec 64) (cachetype : CacheType) :
+theorem orig_memZero (hSup : OriginsSupply) (ddeps : DataMemZeroDeps) (regval : BitVec 64) (cachetype : CacheType) :
     Orig OEL0 OEL0 (AArch64_MemZero regval cachetype) := by
-  have hmr_cad : ∀ ta tc, MemReify (CreateAccDescDCZero ta tc) := fun ta tc => (createAccDescDCZero_orig ta tc).1
+  have hmr_cad : ∀ ta tc, MemReify (CreateAccDescDCZero ta tc) := fun ta tc => (createAccDescDCZero_orig hSup ta tc).1
   have hmr_tmz : ∀ rv va a sz, MemReify (AArch64_TagMemZero rv va a sz) := fun rv va a sz => by
     unfold AArch64_TagMemZero; dsimp only
-    have hmr_us : ∀ l u, MemReify (undefined_PhysMemRetStatus l u) := fun l _ => (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ()).1
-    have hmr_af : ∀ a, MemReify (AlignmentFault a) := fun a => (Gen.ArmFull.Functions.AlignmentFault a).1
+    have hmr_us : ∀ l u, MemReify (undefined_PhysMemRetStatus l u) := fun l _ => (orig_of_origS (Gen.ArmFull.Functions.undefined_PhysMemRetStatus l ())).1
+    have hmr_af : ∀ a, MemReify (AlignmentFault a) := fun a => (orig_of_origS (Gen.ArmFull.Functions.AlignmentFault a)).1
     have hmr_ab : ∀ va f, MemReify (AArch64_Abort va f) := fun va f => (ddeps.setDeps.origAbort va f).1
     have hmr_ta : ∀ el, MemReify (AArch64_AllocationTagAccessIsEnabled el) := fun el => (RLDirect.ArmFull.Functions.AArch64_AllocationTagAccessIsEnabled el).1
     have hmr_tr : ∀ va a al sz, MemReify (AArch64_TranslateAddress va a al sz) := fun va a al sz => (translateAddress_sideSync va a al sz).1
     have hmr_dbg : ∀ f, MemReify (IsDebugException f) := fun f => (orig_isDebug_ott f).1
-    have hmr_ptw : ∀ d a t, MemReify (PhysMemTagWrite d a t) := fun d a t => (orig_physMemTagWrite d a t).1
-    have hmr_ew : ∀ st d sz a, MemReify (HandleExternalWriteAbort st d sz a) := fun st d sz a => (Gen.ArmFull.Functions.HandleExternalWriteAbort st d sz a).1
+    have hmr_ptw : ∀ d a t, MemReify (PhysMemTagWrite d a t) := fun d a t => (orig_physMemTagWrite hSup d a t).1
+    have hmr_ew : ∀ st d sz a, MemReify (HandleExternalWriteAbort st d sz a) := fun st d sz a => (orig_of_origS (Gen.ArmFull.Functions.HandleExternalWriteAbort st d sz a)).1
     mr_auto
   have hmr_dmz : ∀ rv va a sz, MemReify (AArch64_DataMemZero rv va a sz) := fun rv va a sz => by
     unfold AArch64_DataMemZero; dsimp only
@@ -971,7 +973,7 @@ theorem orig_memZero (hDC : SupplyDcTagTranslate) (ddeps : DataMemZeroDeps) (reg
   simp only [Bool.false_eq_true, ite_false]
   refine orig_bind_post (CreateAccDescDCZero _ _) _
     (fun acc => accDcTagB acc = true ∧ acc.acctype = .AccessType_DCZero)
-    (createAccDescDCZero_orig _ _)
+    (createAccDescDCZero_orig hSup _ _)
     (fun s m u hu _ a t ht => createAccDescDCZero_post _ _ s m u hu a t ht)
     (fun _ => by mr_auto) (fun acc ⟨hacc, hzero⟩ => ?_)
   let sz : Nat := Sail.Int.toNatChecked (4 *i (2 ^i (_get_DCZID_EL0_Type_BS w0).toNat))
@@ -979,12 +981,12 @@ theorem orig_memZero (hDC : SupplyDcTagTranslate) (ddeps : DataMemZeroDeps) (reg
   have hdata : Orig OEL0 OEL0 (if ((BEq.beq cachetype CacheType.CacheType_Data) || (BEq.beq cachetype CacheType.CacheType_Data_Tag)) = true
       then AArch64_DataMemZero regval vaddr acc sz else pure ()) :=
     orig_ite (((BEq.beq cachetype CacheType.CacheType_Data) || (BEq.beq cachetype CacheType.CacheType_Data_Tag)) = true) _ _
-      (fun _ => orig_dataMemZero_tag hDC ddeps regval vaddr acc sz hacc hzero (by omega) (by
+      (fun _ => orig_dataMemZero_tag hSup.2.2.1 ddeps regval vaddr acc sz hacc hzero (by omega) (by
         have h := align_bits_page_bound regval (_get_DCZID_EL0_Type_BS w0) hle
         simpa [vaddr, sz] using h))
       (fun _ => orig_pure () ors_EE)
   refine orig_ite (((BEq.beq cachetype CacheType.CacheType_Tag) || (BEq.beq cachetype CacheType.CacheType_Data_Tag)) = true) _ _
-    (fun _ => orig_bind OEL0 _ _ (orig_tagMemZero ddeps.setDeps.origAbort regval vaddr acc sz hacc hzero) (fun _ => hdata))
+    (fun _ => orig_bind OEL0 _ _ (orig_tagMemZero hSup ddeps.setDeps.origAbort regval vaddr acc sz hacc hzero) (fun _ => hdata))
     (fun _ => hdata)
 
 end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins

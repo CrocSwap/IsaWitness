@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.RegsSameGen
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C000
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.GenRulesS
 public noncomputable section
 /-!
 # D2731: Statistical profiling is off at `OEL0` (using `RegsSame` over the SPE cone)
@@ -141,5 +142,16 @@ theorem orig_speOff_bind {B : OPred} {β : Type} (k : Bool → M β)
     (hk : Orig OEL0 B (k false)) :
     Orig OEL0 B ((StatisticalProfilingEnabled () : M Bool) >>= k) :=
   orig_speEnabled_bind k spe_false hq hmrk hk
+
+
+/-- The `OrigS OEL0S` rule `Origins/Gen.lean` uses for `StatisticalProfilingEnabled () >>= k`. -/
+theorem origS_speOff_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hq : OrigS OEL0S OEL0S OEL0S (StatisticalProfilingEnabled () : M Bool))
+    (hmrk : ∀ b : Bool, MemReify (k b))
+    (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((StatisticalProfilingEnabled () : M Bool) >>= k) :=
+  origS_bind_post OEL0S _ k (· = false)
+    (fun s m u a t hu hside h => spe_false s m u hu.2 hside a t h)
+    hq hmrk (fun a ha => ha ▸ hk)
 
 end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
