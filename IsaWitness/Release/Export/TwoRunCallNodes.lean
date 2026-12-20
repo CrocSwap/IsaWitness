@@ -1,0 +1,105 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Release.Export.TwoRunMachineTop
+
+/-! The scalar memory calls of a form's program, as nodes of a replay: from the actual state
+alone, a store either completes with its exact effect or takes a data abort before any user data
+is written; a load either completes with the bytes of its translation or takes a data abort. The
+abort carries the saved user view and the readiness to finish the cycle. -/
+
+public noncomputable section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.ModelIface.Model IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Mem.Store
+open IsaWitness.Std.UserView IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Step.Export.PairRetrySupply
+open IsaWitness.ModelIface.Step.Export.ScalarLdpSupply
+open IsaWitness.Release.Export.TwoRunPairRetry
+open IsaWitness.Release.TwoRun.Store
+open IsaWitness.Std.Kit.Closure.UserOnly (ReadBacked)
+
+namespace IsaWitness.Release.Export.TwoRunCallNodes
+set_option autoImplicit false
+
+/-- What a scalar data access needs of the actual state. -/
+structure Profile (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (c : Cfg) :
+    Prop where
+  scope : InScope s va acc c
+  gpr : acc.acctype = .AccessType_GPR
+  memory : MemPremises s
+  width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16
+  quantity : inQuantity16 va n
+  little : runVal (BigEndian acc.acctype) s = some false
+  ready : CycleExecReady s
+  frame : ExecFrame s.regs
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+  [IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
+  [IsaWitness.ModelIface.Arch.UserEntryVlow.Facts]
+  [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+
+/-- A scalar store node. -/
+theorem write_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Profile s va n acc c) (store : StoreAcc acc) (value : BitVec (n * 8))
+    (ram : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56) :
+    (∃ fin, (IsaWitness.Std.Mem.Call.write va n acc value).run s = .ok () fin ∧
+      StorePost s (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va)
+        c.ee n (Sail.BitVec.castWidth (Sail.BitVec.castWidth value : BitVec (n * 8))) fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.write va n acc value).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s c acc (IsAligned__1 va n) va tE ∧
+      AbortUserProjectionReady s c acc (IsAligned__1 va n) va tE) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entry := dataAbort_entry_projection (c := c) (acc := acc)
+    (aligned := IsAligned__1 va n) (va := va) p.ready p.frame p.scope.aarch64 hdata
+    (fun _ _ => rfl)
+  have run : (IsaWitness.Std.Mem.Call.write va n acc value).run s =
+      Mem_set__2 va n acc false false (Sail.BitVec.castWidth value) s := by
+    unfold IsaWitness.Std.Mem.Call.run
+    unfold Mem_set
+    rfl
+  rw [run]
+  exact memSet2_scalar_dichotomy p.scope store p.gpr p.memory _ p.width p.quantity p.little ram
+    entry
+
+/-- A scalar load node. -/
+theorem read_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Profile s va n acc c) (data : DataLoadAcc acc)
+    (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (ram : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {s with mem := applyUpdate c.ee s.mem alt.update}) :
+    (∃ value fin, (IsaWitness.Std.Mem.Call.read va n acc).run s =
+        .ok (Sail.BitVec.castWidth value) fin ∧
+      ReadPost s (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va) c.ee n value fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.read va n acc).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s c acc (IsAligned__1 va n) va tE ∧
+      AbortUserProjectionReady s c acc (IsAligned__1 va n) va tE) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entry := dataAbort_entry_projection (c := c) (acc := acc)
+    (aligned := IsAligned__1 va n) (va := va) p.ready p.frame p.scope.aarch64 hdata
+    (fun _ _ => rfl)
+  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
+    rcases p.width with h | h | h | h | h <;> subst h <;> rfl
+  have run : (IsaWitness.Std.Mem.Call.read va n acc).run s =
+      (Sail.BitVec.castWidth <$> Mem_read__2 va n acc false false) s := by
+    unfold IsaWitness.Std.Mem.Call.run
+    unfold Mem_read ArmFull.assert
+    simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
+    rfl
+  rw [run]
+  rcases memRead2_scalar_dichotomy p.scope data p.gpr unordered p.memory p.width p.quantity
+      p.little ram entry with ⟨value, fin, ok, post⟩ | ⟨tE, err, w, t⟩
+  · refine .inl ⟨value, fin, ?_, post⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [ok]
+  · refine .inr ⟨tE, ?_, w, t⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [err]
+
+end IsaWitness.Release.Export.TwoRunCallNodes
