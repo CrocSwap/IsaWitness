@@ -252,6 +252,26 @@ theorem origS_haveRME_bind {B : OPred} {β : Type} (k : Bool → M β)
     OrigS OEL0S OEL0S B ((HaveRME () : M Bool) >>= k) :=
   origS_noRme_bind k hmr hk
 
+theorem origS_noLS64_V_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((IsFeatureImplemented .FEAT_LS64_V : M Bool) >>= k) :=
+  origS_featFalse_bind .FEAT_LS64_V k (fun _ h => h.noLS64_V) hmr hk
+
+theorem origS_noLS64_ACCDATA_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((IsFeatureImplemented .FEAT_LS64_ACCDATA : M Bool) >>= k) :=
+  origS_featFalse_bind .FEAT_LS64_ACCDATA k (fun _ h => h.noLS64_ACCDATA) hmr hk
+
+theorem origS_haveFeatLS64_V_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveFeatLS64_V () : M Bool) >>= k) :=
+  origS_noLS64_V_bind k hmr hk
+
+theorem origS_haveFeatLS64_ACCDATA_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveFeatLS64_ACCDATA () : M Bool) >>= k) :=
+  origS_noLS64_ACCDATA_bind k hmr hk
+
 /-! ## Postconditions of a step (`OrigPost`) -/
 
 theorem origS_bind_post_gen {B : OPred} {α β : Type} (p : M α) (f : α → M β) (Q : α → Prop)

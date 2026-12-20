@@ -1034,7 +1034,9 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
           (``ArmFull.Feature.FEAT_SME, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noSME_bind),
           (``ArmFull.Feature.FEAT_SME2, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noSME2_bind),
           (``ArmFull.Feature.FEAT_GCS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noGCS_bind),
-          (``ArmFull.Feature.FEAT_MOPS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noMOPS_bind)
+          (``ArmFull.Feature.FEAT_MOPS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noMOPS_bind),
+          (``ArmFull.Feature.FEAT_LS64_V, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noLS64_V_bind),
+          (``ArmFull.Feature.FEAT_LS64_ACCDATA, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_noLS64_ACCDATA_bind)
         ]
         for (fnm, rnm) in featRules do
           if fArg.isConstOf fnm then
@@ -1049,6 +1051,8 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
         (``ArmFull.Functions.HaveFeatMOPS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatMOPS_bind),
         (``ArmFull.Functions.HaveTHExt, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveTHExt_bind),
         (``ArmFull.Functions.HaveFeatLS64, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatLS64_bind),
+        (``ArmFull.Functions.HaveFeatLS64_V, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatLS64_V_bind),
+        (``ArmFull.Functions.HaveFeatLS64_ACCDATA, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatLS64_ACCDATA_bind),
         (``ArmFull.Functions.HaveRME, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveRME_bind),
         (``ArmFull.Functions.HaveGCS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveGCS_bind)
       ]

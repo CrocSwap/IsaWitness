@@ -423,6 +423,16 @@ theorem orig_noMOPS_bind {B : OPred} {β : Type} (k : Bool → M β)
     Orig OEL0 B ((IsFeatureImplemented .FEAT_MOPS : M Bool) >>= k) :=
   orig_featFalse_bind .FEAT_MOPS k (fun _ h => h.noMOPS) hmr hk
 
+theorem orig_noLS64_V_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : Orig OEL0 B (k false)) :
+    Orig OEL0 B ((IsFeatureImplemented .FEAT_LS64_V : M Bool) >>= k) :=
+  orig_featFalse_bind .FEAT_LS64_V k (fun _ h => h.noLS64_V) hmr hk
+
+theorem orig_noLS64_ACCDATA_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : Orig OEL0 B (k false)) :
+    Orig OEL0 B ((IsFeatureImplemented .FEAT_LS64_ACCDATA : M Bool) >>= k) :=
+  orig_featFalse_bind .FEAT_LS64_ACCDATA k (fun _ h => h.noLS64_ACCDATA) hmr hk
+
 /-! ## Decidable `accInScopeB` and `OrigPost` for `CreateAccDesc*` builders -/
 
 def translateKindB : AccessType → Bool
