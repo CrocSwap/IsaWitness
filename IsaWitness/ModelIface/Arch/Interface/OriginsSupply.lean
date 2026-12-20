@@ -134,8 +134,33 @@ def SupplyDcTagTranslate : Prop :=
         SupplyDcTagEvidence c (memOf s) acc va o up ∧
         (∀ lu, up = some lu → lu.addr ∈ R.reads)
 
+/-- Evidence accompanying a `SupplyDcScopeTag` (`tagaccess = false`) translation result
+(matches `UserCacheWalkUpdate.DcEvidence`). -/
+def SupplyDcEvidence (c : Cfg) (m : PhysMem) (acc : AccessDescriptor) (va : BitVec 64)
+    (o : Translate.Outcome) (u : Option LeafUpdate) : Prop :=
+  (∀ lu, u = some lu → ∃ ac alt, alt ∈ (translate c m ac va).alts ∧ alt.update = some lu) ∧
+  (acc.acctype = .AccessType_DCZero → ∀ pa ats ng gp, o = .ok pa ats ng gp →
+    ∃ alt ∈ (translate c m (accessOf acc true) va).alts, alt.outcome = o) ∧
+  (∀ k l, o = .fault k l → l ≤ 3)
+
+/-- Statement of `UserCacheWalkUpdate.cache_walk_update_logged` over `SupplyDcScopeTag` + `tagaccess = false`. -/
+def SupplyDcTranslate : Prop :=
+  ∀ (s : State) (va : BitVec 64) (acc : AccessDescriptor) (size : Int) (c : Cfg),
+    SupplyDcScopeTag s va acc c → acc.tagaccess = false →
+    ∃ ad u,
+      AArch64_TranslateAddress va acc true size s = .ok ad u ∧
+      let R := translate c (memOf s) (accessOf acc true) va
+      ∃ o up evs,
+        Agrees s va acc c o ad ∧
+        u.regs = s.regs ∧
+        u.mem = applyUpdate c.ee s.mem up ∧
+        u.events.toList = s.events.toList ++ evs ∧
+        memAccesses evs = accessesOf R up ∧
+        SupplyDcEvidence c (memOf s) acc va o up ∧
+        (∀ lu, up = some lu → lu.addr ∈ R.reads)
+
 /-- Bundled translation-supply Prop for `memmodel-bridge` (`OEL0S := OriginsSupply ∧ OEL0`). -/
 def OriginsSupply : Prop :=
-  SupplyTranslateEquiv ∧ SupplySveNfTranslate ∧ SupplyDcTagTranslate
+  SupplyTranslateEquiv ∧ SupplySveNfTranslate ∧ SupplyDcTagTranslate ∧ SupplyDcTranslate
 
 end IsaWitness.ModelIface.Arch.Interface.OriginsSupply
