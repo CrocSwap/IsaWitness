@@ -29,6 +29,10 @@
 set -uo pipefail
 # D801/D810: the enforcer marks land runs by the absolute path in the process args; re-exec under it.
 [ "$0" = /home/doug/fleet/rw/land.sh ] || exec /home/doug/fleet/rw/land.sh "$@"
+# D2718: keep the whole land (including semantic checks) under the fleet cap.
+if [[ $(</proc/self/cgroup) != */fleet.slice/fleet-land.slice/* ]]; then
+  exec systemd-run --user --scope --quiet --slice=fleet-land.slice /bin/bash "$0" "$@"
+fi
 DRY=""
 if [ "${1:-}" = --dry-run ]; then DRY=1; shift; fi
 CAND=${1:?usage: land.sh [--dry-run] CANDIDATE [NOTE]}
