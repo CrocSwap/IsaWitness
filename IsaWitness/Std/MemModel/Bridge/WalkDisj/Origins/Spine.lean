@@ -32,7 +32,7 @@ theorem origS_fetch_bind {E B C : OPred} {β : Type} (hEO : OImp E OEL0) (pc : B
     (hmrk : ∀ r, MemReify (k r)) (hk : ∀ i, OrigS E B C (k (.__A64, i))) :
     OrigS E E C ((__FetchInstr pc : M _) >>= k) :=
   origS_bind_post B _ k (fun r => r.1 = .__A64)
-    (fun s m u r t hu h => EL0.fetch_a64 pc u (el0_of_oel0 (hEO s m u hu)) r t h) hf hmrk
+    (fun s m u r t hu _ h => EL0.fetch_a64 pc u (el0_of_oel0 (hEO s m u hu)) r t h) hf hmrk
     (fun r hr => by
       obtain ⟨e, i⟩ := r
       simp only at hr

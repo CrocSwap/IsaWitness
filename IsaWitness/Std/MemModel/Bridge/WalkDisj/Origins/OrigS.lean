@@ -137,7 +137,7 @@ theorem origS_throwAllE {E B : OPred} {α : Type} (e : Sail.Error ArmFull.except
 /-- `p >>= f` where `f a` is needed only at the values `R a` that `p` returns from `A`. -/
 theorem origS_bind_gen {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f : α → M β)
     (R : α → Prop) (hp : OrigS E A B p) (hmrf : ∀ a, MemReify (f a))
-    (hR : ∀ s m u a t, A s m u → p u = .ok a t → R a)
+    (hR : ∀ s m u a t, A s m u → Side armCls u.mem m (newEvents u (p u)) → p u = .ok a t → R a)
     (hf : ∀ a, R a → OrigS E B C (f a)) : OrigS E A C (p >>= f) := by
   refine ⟨⟨mr_bind p f hp.1.1 hmrf, fun s m u hu hside => ?_⟩, fun s m u hu hside e' t' he hse => ?_⟩
   · obtain ⟨dp, hep, hmp⟩ := hp.1.1 u
@@ -149,15 +149,15 @@ theorem origS_bind_gen {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f 
       rw [hpu] at h1
       exact ⟨h1.1, (fun _ _ h => by cases h), h1.2.2⟩
     | ok a t =>
-      have hfa := hf a (hR s m u a t hu hpu)
       rw [bind_ok hpu] at hside ⊢
       rw [hpu] at hep hmp; dsimp only [finSt] at hep hmp
-      obtain ⟨df, hef, hmf⟩ := hfa.1.1 t
+      obtain ⟨df, hef, hmf⟩ := hmrf a t
       have htot : (finSt (f a t)).events.toList = u.events.toList ++ (dp ++ df) := by
         rw [hef, hep, List.append_assoc]
       have hntot : newEvents u (f a t) = dp ++ df := newEvents_of htot
       have hnf : newEvents t (f a t) = df := newEvents_of hef
       rw [hntot, side_append] at hside
+      have hfa := hf a (hR s m u a t hu (by rw [hnp]; exact hside.1) hpu)
       have h1 := hp.1.2 s m u hu (by rw [hnp]; exact hside.1)
       have hB : B s (replayWrites dp m) t := by rw [← hnp]; exact h1.2.1 a t hpu
       have hside_f : Side armCls t.mem (replayWrites dp m) (newEvents t (f a t)) := by
@@ -182,15 +182,15 @@ theorem origS_bind_gen {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f 
       rw [hpu] at h1
       exact h1
     | ok a t =>
-      have hfa := hf a (hR s m u a t hu hpu)
       rw [bind_ok hpu] at hside he ⊢
       rw [hpu] at hep hmp; dsimp only [finSt] at hep hmp
-      obtain ⟨df, hef, hmf⟩ := hfa.1.1 t
+      obtain ⟨df, hef, hmf⟩ := hmrf a t
       have htot : (finSt (f a t)).events.toList = u.events.toList ++ (dp ++ df) := by
         rw [hef, hep, List.append_assoc]
       have hntot : newEvents u (f a t) = dp ++ df := newEvents_of htot
       have hnf : newEvents t (f a t) = df := newEvents_of hef
       rw [hntot, side_append] at hside
+      have hfa := hf a (hR s m u a t hu (by rw [hnp]; exact hside.1) hpu)
       have h1 := hp.1.2 s m u hu (by rw [hnp]; exact hside.1)
       have hB : B s (replayWrites dp m) t := by rw [← hnp]; exact h1.2.1 a t hpu
       have hside_f : Side armCls t.mem (replayWrites dp m) (newEvents t (f a t)) := by
@@ -201,12 +201,14 @@ theorem origS_bind_gen {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f 
 
 theorem origS_bind {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f : α → M β)
     (hp : OrigS E A B p) (hf : ∀ a, OrigS E B C (f a)) : OrigS E A C (p >>= f) :=
-  origS_bind_gen B p f (fun _ => True) hp (fun a => (hf a).1.1) (fun _ _ _ _ _ _ _ => trivial)
+  origS_bind_gen B p f (fun _ => True) hp (fun a => (hf a).1.1) (fun _ _ _ _ _ _ _ _ => trivial)
     (fun a _ => hf a)
 
 /-- `p >>= f` with a postcondition `Q` of `p`'s values from `A`. -/
 theorem origS_bind_post {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f : α → M β)
-    (Q : α → Prop) (hq : ∀ s m u a t, A s m u → p u = .ok a t → Q a) (hp : OrigS E A B p)
+    (Q : α → Prop)
+    (hq : ∀ s m u a t, A s m u → Side armCls u.mem m (newEvents u (p u)) → p u = .ok a t → Q a)
+    (hp : OrigS E A B p)
     (hmrf : ∀ a, MemReify (f a)) (hf : ∀ a, Q a → OrigS E B C (f a)) : OrigS E A C (p >>= f) :=
   origS_bind_gen B p f Q hp hmrf hq hf
 
@@ -214,7 +216,7 @@ theorem origS_bind_post {E A C : OPred} (B : OPred) {α β : Type} (p : M α) (f
 `OSee E B (k a)` at the values `Q a`. -/
 theorem osee_bind_post {E A B : OPred} {α β : Type} (p : M α) (k : α → M β) (Q : α → Prop)
     (hpO : Orig A B p) (hpS : OSee E A p) (hmrk : ∀ a, MemReify (k a))
-    (hq : ∀ s m u a t, A s m u → p u = .ok a t → Q a)
+    (hq : ∀ s m u a t, A s m u → Side armCls u.mem m (newEvents u (p u)) → p u = .ok a t → Q a)
     (hk : ∀ a, Q a → OSee E B (k a)) : OSee E A (p >>= k) := by
   intro s m u hu hside e' t' he hse
   obtain ⟨dp, hep, hmp⟩ := hpO.1 u
@@ -239,7 +241,8 @@ theorem osee_bind_post {E A B : OPred} {α β : Type} (p : M α) (k : α → M �
     have hB : B s (replayWrites dp m) t := by rw [← hnp]; exact h1.2.1 a t hpu
     have hside_f : Side armCls t.mem (replayWrites dp m) (newEvents t (k a t)) := by
       rw [hnf, hmp]; exact hside.2
-    have h2 := hk a (hq s m u a t hu hpu) s (replayWrites dp m) t hB hside_f e' t' he hse
+    have h2 := hk a (hq s m u a t hu (by rw [hnp]; exact hside.1) hpu) s (replayWrites dp m) t hB
+      hside_f e' t' he hse
     rw [hntot, replayWrites_append, ← hnf]
     exact h2
 
@@ -248,7 +251,7 @@ theorem osee_bind_post {E A B : OPred} {α β : Type} (p : M α) (k : α → M �
 keeps `OSee` from `B` at those values. -/
 theorem origS_of_orig_bind {E A B C : OPred} {α β : Type} (p : M α) (k : α → M β) (Q : α → Prop)
     (hO : Orig A C (p >>= k)) (hpO : Orig A B p) (hpN : NoSEE p) (hmrk : ∀ a, MemReify (k a))
-    (hq : ∀ s m u a t, A s m u → p u = .ok a t → Q a)
+    (hq : ∀ s m u a t, A s m u → Side armCls u.mem m (newEvents u (p u)) → p u = .ok a t → Q a)
     (hk : ∀ a, Q a → OSee E B (k a)) : OrigS E A C (p >>= k) :=
   ⟨hO, osee_bind_post p k Q hpO (osee_of_nosee hpN) hmrk hq hk⟩
 
@@ -363,7 +366,7 @@ theorem origS_runME_ni {E A B : OPred} {α : Type}
     OrigS E A B (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run
   refine origS_bind_post B _ _ (fun r => ∀ e, r = .error (.inl e) → EL0.seeErr e = false)
-    (fun _ _ u r t _ h e he => by subst he; exact hni u e t h) hm (fun r => ?_) (fun r hr => ?_)
+    (fun _ _ u r t _ _ h e he => by subst he; exact hni u e t h) hm (fun r => ?_) (fun r hr => ?_)
   · rcases r with (e | e) | e
     · exact mr_throw _
     · exact (orig_pure (A := B) (B := B) _ hB).1
