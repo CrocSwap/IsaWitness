@@ -270,6 +270,134 @@ theorem readP_pair {r r' s : State} {va : BitVec 64} {n : Nat} {accR accA : Acce
   · rw [ref] at errR
     cases errR
 
+/-! Pair calls that cross a 16-byte quantity at an address aligned to half the pair: two half
+accesses. An abort on the high half comes after the low half is done. -/
+
+/-- What a crossing pair access needs of the actual state. -/
+structure Cross (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (c : Cfg) :
+    Prop where
+  scope : InScope s va acc c
+  gpr : acc.acctype = .AccessType_GPR
+  memory : MemPremises s
+  width : n = 8 ∨ n = 16
+  aligned : isAligned va (n / 2) = true
+  crosses : ¬ inQuantity16 va n
+  little : runVal (BigEndian acc.acctype) s = some false
+  ready : CycleExecReady s
+  frame : ExecFrame s.regs
+
+/-- A crossing store-pair node: both halves stored, or an abort before any data byte, or the low
+half stored and an abort on the high half. -/
+theorem writeX_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Cross s va n acc c) (store : StoreAcc acc) (value : BitVec (n * 8))
+    (firstRam : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < readHalf n, isMMIO (pa + i) = false) ∧ pa + readHalf n ≤ 2 ^ 56)
+    (second : ∀ (low : BitVec (8 * readHalf n)) t,
+      StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t →
+      InScope t (BitVec.addInt va (readHalf n)) acc c ∧ CycleExecReady t ∧
+        ∀ alt ∈ (translate c (memOf t) (accessOf acc true) (BitVec.addInt va (readHalf n))).alts,
+          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            (∀ i < readHalf n, isMMIO (pa + i) = false) ∧ pa + readHalf n ≤ 2 ^ 56) :
+    (∃ fin mid, ∃ (low high : BitVec (8 * readHalf n)),
+      (IsaWitness.Std.Mem.Call.writeP va n acc true value).run s = .ok () fin ∧
+      (∀ j < readHalf n, low.extractLsb' (8 * j) 8 =
+        (Sail.BitVec.castWidth value : BitVec (n * 8)).extractLsb' (8 * j) 8) ∧
+      (∀ j < readHalf n, high.extractLsb' (8 * j) 8 =
+        (Sail.BitVec.castWidth value : BitVec (n * 8)).extractLsb' (8 * (readHalf n + j)) 8) ∧
+      StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low mid ∧
+      StorePost mid (translate c (memOf mid) (accessOf acc true) (BitVec.addInt va (readHalf n)))
+        c.ee (readHalf n) high fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.writeP va n acc true value).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      ((DataAbortWitness s c acc true va tE ∧ AbortUserProjectionReady s c acc true va tE) ∨
+        ∃ (low : BitVec (8 * readHalf n)) (mid : State),
+          (∀ j < readHalf n, low.extractLsb' (8 * j) 8 =
+            (Sail.BitVec.castWidth value : BitVec (n * 8)).extractLsb' (8 * j) 8) ∧
+          StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low mid ∧
+          DataAbortWitness mid c acc true (BitVec.addInt va (readHalf n)) tE ∧
+          AbortUserProjectionReady mid c acc true (BitVec.addInt va (readHalf n)) tE)) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entryLow : DataAbortEntryMem (AbortUserProjectionReady s c acc true va) s c acc true va :=
+    dataAbort_entry_projection p.ready p.frame p.scope.aarch64 hdata (fun _ _ => rfl)
+  have entryHigh : ∀ (low : BitVec (8 * readHalf n)) t,
+      (∀ j < readHalf n, low.extractLsb' (8 * j) 8 =
+        (Sail.BitVec.castWidth value : BitVec (n * 8)).extractLsb' (8 * j) 8) →
+      StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t →
+      DataAbortEntryMem (AbortUserProjectionReady t c acc true (BitVec.addInt va (readHalf n)))
+        t c acc true (BitVec.addInt va (readHalf n)) := by
+    intro low t _ post
+    obtain ⟨scope2, ready2, _⟩ := second low t post
+    obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
+    exact dataAbort_entry_projection ready2 (regs ▸ p.frame) scope2.aarch64 hdata
+      (fun _ _ => rfl)
+  rw [run_writeP]
+  exact memSet2_pairAlignedCross_retry
+    (terminalLow := AbortUserProjectionReady s c acc true va)
+    (terminalHigh := fun {n} _ mid tE =>
+      AbortUserProjectionReady mid c acc true (BitVec.addInt va (readHalf n)) tE)
+    p.scope store p.memory p.gpr _ p.width p.aligned p.crosses p.little firstRam
+    (fun low t post => let h := second low t post; ⟨h.1, h.2.2⟩) entryLow entryHigh
+
+/-- A crossing load-pair node: both halves loaded, or an abort on either half. -/
+theorem readX_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Cross s va n acc c) (data : DataLoadAcc acc)
+    (firstBacking : ∀ alt ∈ (translate c (memOf s) (accessOf acc true) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < readHalf n, isMMIO (pa + i) = false) ∧ pa + readHalf n ≤ 2 ^ 56 ∧
+          ReadBacked (readHalf n) pa {s with mem := applyUpdate c.ee s.mem alt.update})
+    (second : ∀ (low : BitVec (readHalf n * 8)) t,
+      ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t →
+      InScope t (BitVec.addInt va (readHalf n)) acc c ∧ CycleExecReady t ∧
+        ∀ alt ∈ (translate c (memOf t) (accessOf acc true) (BitVec.addInt va (readHalf n))).alts,
+          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            (∀ i < readHalf n, isMMIO (pa + i) = false) ∧ pa + readHalf n ≤ 2 ^ 56 ∧
+              ReadBacked (readHalf n) pa {t with mem := applyUpdate c.ee t.mem alt.update}) :
+    (∃ fin mid, ∃ (low high : BitVec (readHalf n * 8)),
+      (IsaWitness.Std.Mem.Call.readP va n acc true).run s =
+        .ok (Sail.BitVec.castWidth
+          (Sail.BitVec.castWidth (high +++ low) : BitVec (n * 8))) fin ∧
+      fin.regs = s.regs ∧
+      ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low mid ∧
+      ReadPost mid (translate c (memOf mid) (accessOf acc true) (BitVec.addInt va (readHalf n)))
+        c.ee (readHalf n) high fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.readP va n acc true).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      ((DataAbortWitness s c acc true va tE ∧ AbortUserProjectionReady s c acc true va tE) ∨
+        ∃ (low : BitVec (readHalf n * 8)) (mid : State),
+          ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low mid ∧
+          DataAbortWitness mid c acc true (BitVec.addInt va (readHalf n)) tE ∧
+          AbortUserProjectionReady mid c acc true (BitVec.addInt va (readHalf n)) tE)) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entryLow : DataAbortEntryMem (AbortUserProjectionReady s c acc true va) s c acc true va :=
+    dataAbort_entry_projection p.ready p.frame p.scope.aarch64 hdata (fun _ _ => rfl)
+  have entryHigh : ∀ (low : BitVec (readHalf n * 8)) t,
+      ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t →
+      DataAbortEntryMem (AbortUserProjectionReady t c acc true (BitVec.addInt va (readHalf n)))
+        t c acc true (BitVec.addInt va (readHalf n)) := by
+    intro low t post
+    obtain ⟨scope2, ready2, _⟩ := second low t post
+    obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
+    exact dataAbort_entry_projection ready2 (regs ▸ p.frame) scope2.aarch64 hdata
+      (fun _ _ => rfl)
+  have width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by have := p.width; omega
+  rw [run_readP va n acc true s width]
+  rcases memRead2_pairAlignedCross_retry
+      (terminalLow := AbortUserProjectionReady s c acc true va)
+      (terminalHigh := fun {n} _ mid tE =>
+        AbortUserProjectionReady mid c acc true (BitVec.addInt va (readHalf n)) tE)
+      p.scope data p.memory p.width p.aligned p.crosses p.gpr p.little firstBacking
+      (fun low t post => let h := second low t post; ⟨h.1, h.2.2⟩) entryLow entryHigh with
+    ⟨value, fin, mid, low, high, ok, regs, val, post1, post2⟩ | ⟨tE, err, term⟩
+  · refine .inl ⟨fin, mid, low, high, ?_, regs, post1, post2⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [ok, val]
+  · refine .inr ⟨tE, ?_, term⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [err]
+
 /-! The descriptor of an EL0 general-purpose access keeps six fields of its drawn value. None of
 them is read by the access premises, so two runs with different draws meet the same nodes. -/
 
