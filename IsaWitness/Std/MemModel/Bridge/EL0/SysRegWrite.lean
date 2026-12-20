@@ -78,7 +78,7 @@ elab "zchain1" : tactic => withMainContext do
       let g ← getMainGoal
       let (_, g) ← (← g.assert `hnR (mkNot c) hn).intro1P
       replaceMainGoal [g]
-      evalTactic (← `(tactic| rw [if_neg $(mkIdent `hnR)]))
+      evalTactic (← `(tactic| rw [ite_cond_eq_false _ _ (eq_false $(mkIdent `hnR))]))
     else if x.isAppOfArity ``ite 5 then
       evalTactic (← `(tactic| refine iteE zpClosedE _ _ _ ?_ ?_))
     else if x.isAppOfArity ``Bind.bind 6 && (hasMIte x || hasJP) then
@@ -123,9 +123,7 @@ meta partial def jpLemma (R : ZRefs) (t : Expr) (j : FVarId) : TacticM Expr := d
   R.jpCache.modify (·.insert j pf)
   let saved ← getGoals
   setGoals [pg]
-  let t0 ← IO.monoMsNow
   let left ← zchainList R
-  IO.eprintln s!"zjp {d.userName.eraseMacroScopes}: {(← IO.monoMsNow) - t0} ms, {left.length} left"
   R.parkedRef.modify (· ++ left)
   setGoals saved
   return pf
@@ -149,7 +147,6 @@ meta partial def zchainList (R : ZRefs) : TacticM (List MVarId) := do
     setGoals [g]
     try evalTactic (← `(tactic| extract_lets)) catch _ => pure ()
     let main ← getMainGoal
-    let t0 ← IO.monoMsNow
     let isJP ← main.withContext do
       let t ← instantiateMVars (← main.getType)
       pure <| match runArg? t with
@@ -159,18 +156,14 @@ meta partial def zchainList (R : ZRefs) : TacticM (List MVarId) := do
         if isJP then zhypT R else evalTactic (← `(tactic| zchain1))
         pure true
       catch _ => pure false
-    let dt := (← IO.monoMsNow) - t0
-    if dt > 2000 then IO.eprintln s!"zchain1 slow {dt} ms ok={ok}"
     if ok then work := (← getGoals) ++ work else left := left ++ [main]
   return left
 end
 
 elab "zchain" : tactic => do
-  let t0 ← IO.monoMsNow
   let R : ZRefs := ⟨← IO.mkRef {}, ← IO.mkRef []⟩
   let left0 ← zchainList R
   let left := left0 ++ (← R.parkedRef.get)
-  logInfo m!"zchain: {left.length} left ({(← IO.monoMsNow) - t0} ms)"
   setGoals left
 
 /-! ## The RMR writes do not return from EL0 -/
@@ -270,7 +263,5 @@ theorem Gen.ArmFull.Functions.AArch64_SysRegWrite (op0 op1 crn crm op2 t : Int) 
   unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
   refine runSME zpClosedE _ ?_
   zchain
-
-#print axioms Gen.ArmFull.Functions.AArch64_SysRegWrite
 
 end IsaWitness.Std.MemModel.Bridge.EL0
