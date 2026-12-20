@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Bridge.EL0.Pred
+public import IsaWitness.Std.MemModel.Bridge.EL0.Cone.C019
 public import IsaWitness.Std.MemModel.Bridge.Covered.Export
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Export
 public import IsaWitness.Std.MemModel.Bridge.ExecRun
