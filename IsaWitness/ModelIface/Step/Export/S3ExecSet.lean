@@ -24,4 +24,16 @@ instance facts
   cycleExecReady_frames_value :=
     IsaWitness.ModelIface.Step.S3ExecSet.cycleExecReady_frames_value_pf
 
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
+
+theorem cycleExecReady_of_agree
+    [IsaWitness.ModelIface.ModelFacts.ForArch]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
+    {s : State} {r : Regs}
+    (hkeep : Agree (S3Narrow.branchReads ++ readyEqLocs) s.regs r)
+    (hbtt : BttNotReset r) (phase : CycleExecReady s) :
+    CycleExecReady { s with regs := r } :=
+  IsaWitness.ModelIface.Step.S3ExecSet.cycleExecReady_of_agree_pf hkeep hbtt phase
+
 end IsaWitness.Export.S3ExecSet
