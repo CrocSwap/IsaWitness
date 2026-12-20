@@ -989,4 +989,214 @@ theorem orig_memZero (hSup : OriginsSupply) (ddeps : DataMemZeroDeps) (regval : 
     (fun _ => orig_bind OEL0 _ _ (orig_tagMemZero hSup ddeps.setDeps.origAbort regval vaddr acc sz hacc hzero) (fun _ => hdata))
     (fun _ => hdata)
 
+
+private theorem addInt_toNat_eq (pa : BitVec 56) (k : Nat) (hlt : pa.toNat + k < 2 ^ 56) :
+    (BitVec.addInt pa (k : Int)).toNat = pa.toNat + k := by
+  simp only [BitVec.addInt, BitVec.toNat_add, BitVec.toNat_ofInt]
+  have hcast : ((k : Int) % (2 ^ 56 : Nat)).toNat = k := by omega
+  rw [hcast, Nat.mod_eq_of_lt hlt]
+
+private theorem addInt1_toNat_eq (pa : BitVec 56) (hlt : pa.toNat + 1 < 2 ^ 56) :
+    (BitVec.addInt pa 1).toNat = pa.toNat + 1 := by
+  simpa using addInt_toNat_eq pa 1 hlt
+
+private theorem size_cases_of_assert (size : Nat)
+    (h : ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) = true) :
+    size = 1 ∨ size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16 := by
+  simp only [Bool.or_eq_true, beq_iff_eq] at h
+  omega
+
+/-- `MemReify` closure for `IntRange.forIn'.loop`. -/
+
+private theorem bind_assoc_orig {A B : OPred} {α β γ : Type}
+    (p : M α) (f : α → M β) (g : β → M γ)
+    (h : Orig A B (p >>= fun a => f a >>= g)) :
+    Orig A B ((p >>= f) >>= g) := by
+  have he : ((p >>= f) >>= g) = (p >>= fun a => f a >>= g) := by
+    funext s; simp only [Bind.bind, EStateM.bind]; cases p s <;> rfl
+  rw [he]; exact h
+
+private theorem bind_pure_orig {A B : OPred} {α β : Type} (a : α) (f : α → M β)
+    (h : Orig A B (f a)) : Orig A B ((pure a : M α) >>= f) := h
+
+
+
+theorem orig_memSingle_read_nf (hNF : SupplySveNfTranslate) (deps : MemSingleReadDeps)
+    (address : BitVec 64) (size : Nat) (accdesc_in : AccessDescriptor)
+    (aligned ispair : Bool)
+    (hacc : accInScopeNFB accdesc_in = true)
+    (hdata : accdesc_in.acctype ≠ .AccessType_IFETCH)
+    (hrw : accdesc_in.read = true ∨ accdesc_in.write = true) :
+    Orig OEL0 OEL0 (AArch64_MemSingle_read__1 address size accdesc_in aligned ispair) := by
+  have hmr_phys : ∀ d sz a, MemReify (PhysMemRead d sz a none) := fun d sz a =>
+    (SSDirect.ArmFull.Functions.PhysMemRead d sz a none).1
+  have hmr_tr : ∀ va a al sz, MemReify (AArch64_TranslateAddress va a al sz) := fun va a al sz =>
+    (translateAddress_sideSync va a al sz).1
+  have hmr_ubv : ∀ l n, MemReify (undefined_bitvector_at l n) := fun l n => (deps.origUndefBV l n).1
+  have hmr_ub : ∀ l u, MemReify (undefined_bool_at l u) := fun l _ => (deps.origUndefBool l).1
+  have hmr_us : ∀ l u, MemReify (undefined_PhysMemRetStatus l u) := fun l _ => (deps.origUndefStatus l).1
+  have hmr_lse2 : ∀ u, MemReify (HaveLSE2Ext u) := fun _ => deps.origHaveLSE2.1
+  have hmr_ab : ∀ va f, MemReify (AArch64_Abort va f) := fun va f => (deps.origAbort va f).1
+  have hmr_af : ∀ a, MemReify (AlignmentFault a) := fun a => (deps.origAlignFault a).1
+  have hmr_cu : ∀ u, MemReify (ConstrainUnpredictableBool u) := fun u => (deps.origCU u).1
+  have hmr_imp : ∀ s, MemReify (__IMPDEF_boolean s) := fun s => (deps.origImpdef s).1
+  have hmr_er : ∀ st d sz a, MemReify (HandleExternalReadAbort st d sz a) := fun st d sz a => (deps.origExtRead st d sz a).1
+  have hmr_tc := deps.mrTagChecked
+  have hmr_ft := deps.mrFailTx
+  have hmr_ct := deps.mrCheckTag
+  have hmr_tf := deps.mrTagFault
+  have hmr_sp := deps.mrSpeLS
+  have hmr_tx := deps.mrMemHasTx
+  -- Step-by-step closure of `AArch64_MemSingle_read__1`
+  unfold AArch64_MemSingle_read__1
+  refine orig_assert_bind _ _ _ ?_ (fun hsz_b => ?_); · mr_auto
+  have hsz := size_cases_of_assert size hsz_b
+  refine orig_bind OEL0 _ _ (mapG origClosedE _ _ (orig_bind OEL0 _ _ (orig_occ _ ors_EE) (fun l => deps.origUndefBV l _))) (fun vn => ?_)
+  refine orig_bind OEL0 _ _ deps.origHaveLSE2 (fun w0 => ?_)
+  -- Factor the post-alignment continuation once we have `hpage : address.toNat % 4096 + size ≤ 4096`
+  suffices hpost : address.toNat % 4096 + size ≤ 4096 → _ by
+    refine orig_ite _ _ _ (fun _ => ?_) (fun _ => ?_)
+    · refine bind_assoc_orig _ _ _ ?_
+      unfold AllInAlignedQuantity
+      refine bind_assoc_orig _ _ _ ?_
+      refine orig_assert_bind _ _ _ ?_ (fun _ => ?_); · mr_auto
+      refine bind_pure_orig _ _ ?_
+      refine orig_assert_bind _ _ _ ?_ (fun hal => hpost (page_bound_of_allInAligned16 address size hsz hal)); mr_auto
+    · refine orig_assert_bind _ _ _ ?_ (fun hal => hpost (page_bound_of_isAligned address size hsz hal)); mr_auto
+  intro hpage
+  -- HaveMTE2Ext = false -> accdesc = accdesc_in
+  refine orig_haveMTE2_and_bind accdesc_in.tagchecked _ (oimp_refl OEL0) ?_ ?_; · intro _; mr_auto
+  simp only [Bool.false_eq_true, ite_false]
+  refine bind_pure_orig _ _ ?_
+  -- AArch64_TranslateAddress
+  refine orig_translateAddress_nf_bind hNF address accdesc_in aligned size hacc _ ?_ ?_; · intro _; mr_auto
+  intro hs memaddrdesc hpf
+  -- Case on IsFault memaddrdesc
+  by_cases hflt : IsFault memaddrdesc = true
+  · rw [ite_eq_left hflt]
+    exact orig_bind OFF _ _ (oel0At_of_oel0_off (deps.origAbort _ _)) (fun _ =>
+      ⟨by mr_auto, fun _ _ _ h => h.elim⟩)
+  · have hnf : IsFault memaddrdesc = false := Bool.eq_false_iff.mpr hflt
+    rw [ite_eq_right hflt]
+    obtain ⟨hpa_mod, hpage_ok⟩ := hpf hnf
+    have hpa_lt : memaddrdesc.paddress.address.toNat + size ≤ 2 ^ 56 := by
+      have := memaddrdesc.paddress.address.isLt
+      omega
+    have hbytes : ∀ a, memaddrdesc.paddress.address.toNat ≤ a →
+        a < memaddrdesc.paddress.address.toNat + size → IsEl0ReadByte hs a := by
+      intro a hlo hhi
+      have hi : address.toNat % 4096 + (a - memaddrdesc.paddress.address.toNat) < 4096 := by omega
+      have h1 := (hpage_ok hdata hrw (a - memaddrdesc.paddress.address.toNat) hi).1
+      rwa [Nat.add_sub_cancel' hlo] at h1
+    -- HaveTME = false
+    refine orig_haveTME_bind _ oel0At_to_oel0 ?_ ?_; · intro _; mr_auto
+    simp only [Bool.false_eq_true, ite_false]
+    -- HaveMTE2Ext = false
+    refine orig_haveMTE2_and_bind accdesc_in.tagchecked _ oel0At_to_oel0 ?_ ?_; · intro _; mr_auto
+    simp only [Bool.false_eq_true, ite_false]
+    -- SPESampleInFlight = false
+    refine orig_readIdle_bind _ (fun _ _ _ h => oel0_idle h.2) ?_ ?_; · intro _; mr_auto
+    simp only [Bool.false_eq_true, ite_false]
+    -- atomic + memstatus
+    refine orig_bind (OEL0At hs) _ _ (orig_bind (OEL0At hs) _ _ (orig_occ _ (ors_at hs)) (fun l => oel0At_of_oel0 (deps.origUndefBool l))) (fun atomic0 => ?_)
+    refine orig_bind (OEL0At hs) _ _ (orig_ite _ _ _ (fun _ => orig_pure _ (ors_at hs)) (fun _ =>
+      orig_ite _ _ _ (fun _ =>
+        orig_bind (OEL0At hs) _ _ (orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origCU _)) (fun _ => orig_pure _ (ors_at hs))) (fun _ => orig_pure _ (ors_at hs))) (fun _ =>
+        orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origAlignFault _)) (fun _ => orig_bind OFF _ _ (oel0At_of_oel0_off (deps.origAbort _ _)) (fun _ => orig_pure _ (fun _ _ _ _ h _ => h.elim)))) (fun _ => orig_pure _ (ors_at hs))))
+      (fun _ => orig_ite _ _ _ (fun _ => orig_pure _ (ors_at hs)) (fun _ => oel0At_of_oel0 (deps.origImpdef _))))) (fun atomic => ?_)
+    refine orig_bind (OEL0At hs) _ _ (orig_bind (OEL0At hs) _ _ (orig_occ _ (ors_at hs)) (fun l => oel0At_of_oel0 (deps.origUndefStatus l))) (fun memstatus0 => ?_)
+    -- Now the 3 PhysMemRead branches!
+    refine orig_weaken _ ?_ (oimp_refl (OEL0At hs)) (oel0At_to_oel0 (hs := hs))
+    refine orig_ite _ _ _ (fun _ => ?_) (fun _ => ?_)
+    · -- Branch 1: single atomic PhysMemRead of `size` bytes
+      refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_physMemRead_at memaddrdesc size accdesc_in none hs hbytes)) (fun w16 => ?_)
+      refine orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origExtRead _ _ _ _)) (fun _ => orig_pure _ (ors_at hs))) (fun _ => orig_pure _ (ors_at hs))
+    · refine orig_ite _ _ _ (fun _ => ?_) (fun _ => ?_)
+      · -- Branch 2: aligned pair (two halfsize PhysMemReads)
+        refine orig_assert_bind _ _ _ ?_ (fun hsz816 => ?_); · mr_auto
+        have hhalf : Sail.Int.toNatChecked (Int.ediv size 2) = size / 2 := by
+          simp only [Bool.or_eq_true, beq_iff_eq] at hsz816
+          rcases hsz816 with rfl | rfl <;> decide
+        have hhalf_pos : size = 8 ∨ size = 16 := by
+          simp only [Bool.or_eq_true, beq_iff_eq] at hsz816; exact hsz816
+        refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_bind (OEL0At hs) _ _ (orig_occ _ (ors_at hs)) (fun l => oel0At_of_oel0 (deps.origUndefBV l _)))) (fun _ => ?_)
+        refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_bind (OEL0At hs) _ _ (orig_occ _ (ors_at hs)) (fun l => oel0At_of_oel0 (deps.origUndefBV l _)))) (fun _ => ?_)
+        refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_physMemRead_at memaddrdesc _ accdesc_in none hs (fun a hlo hhi => hbytes a hlo (by omega)))) (fun _ => ?_)
+        refine orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origExtRead _ _ _ _)) (fun _ => ?_)) (fun _ => ?_)
+        all_goals
+          refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_physMemRead_at _ _ accdesc_in none hs (fun a hlo hhi => ?_))) (fun _ => ?_)
+          · dsimp only at hlo hhi
+            rw [show (BitVec.addInt memaddrdesc.paddress.address (Sail.Int.toNatChecked (Int.ediv size 2) : Int)).toNat = memaddrdesc.paddress.address.toNat + size / 2 by rw [hhalf]; exact addInt_toNat_eq memaddrdesc.paddress.address (size / 2) (by omega)] at hlo hhi
+            exact hbytes a (by omega) (by omega)
+          · refine orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origExtRead _ _ _ _)) (fun _ => orig_pure _ (ors_at hs))) (fun _ => orig_pure _ (ors_at hs))
+      · -- Branch 3: byte-by-byte loop `for i in [0 : size - 1 : 1]i`
+        refine orig_bind (OEL0At hs) _ _ ?_ (fun _ => orig_pure _ (ors_at hs))
+        refine orig_bind (OEL0At hs) _ _ ?_ (fun _ => orig_pure _ (ors_at hs))
+        show Orig (OEL0At hs) (OEL0At hs) (IntRange.forIn' _ _ _)
+        unfold IntRange.forIn'
+        have hup : Sail.Int.toNatChecked ((size : Int) -i 1) = size - 1 := by
+          rcases hsz with rfl | rfl | rfl | rfl | rfl <;> decide
+        refine orig_intLoop_inv (ors_at hs)
+          (fun i lv => 0 ≤ i ∧ i ≤ size ∧ (i < size → lv.1.paddress.address.toNat = memaddrdesc.paddress.address.toNat + i.toNat))
+          _ _ ?_ (fun i hi lv hinv => ?_) _ _ _ ⟨by dsimp; omega, by dsimp; omega, fun _ => by simp⟩
+        · intro _ _ _; mr_auto
+        obtain ⟨hi0, hisz, hpa_cur⟩ := hinv
+        have hi_lt : i.toNat < size := by
+          simp only [Membership.mem] at hi
+          have hhi := hi.1.2
+          rw [hup] at hhi
+          omega
+        have hpa_cur1 : lv.1.paddress.address.toNat = memaddrdesc.paddress.address.toNat + i.toNat := hpa_cur (by omega)
+        have hbyte_i : ∀ a, lv.1.paddress.address.toNat ≤ a → a < lv.1.paddress.address.toNat + 1 → IsEl0ReadByte hs a := by
+          intro a hlo hhi
+          exact hbytes a (by omega) (by omega)
+        have hstep_orig : Orig (OEL0At hs) (OEL0At hs) (do
+            let w__19 ← PhysMemRead lv.1 1 accdesc_in none
+            if (IsFault__2 w__19.1 : Bool) then HandleExternalReadAbort w__19.1 lv.1 1 accdesc_in else pure ()
+            pure (ForInStep.yield ({ lv.1 with paddress := { lv.1.paddress with address := BitVec.addInt lv.1.paddress.address 1 } },
+              w__19.1, Sail.BitVec.updateSubrange lv.2.2 (Sail.Int.toNatChecked ((8 *i i) +i 7))
+                (Sail.Int.toNatChecked (8 *i i)) (Sail.BitVec.castWidth w__19.2)))) := by
+          refine orig_bind (OEL0At hs) _ _ (orig_physMemRead_at lv.1 1 accdesc_in none hs hbyte_i) (fun w19 => ?_)
+          refine orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origExtRead _ _ _ _)) (fun _ => orig_pure _ (ors_at hs))) (fun _ => orig_pure _ (ors_at hs))
+        refine ⟨hstep_orig, fun _ _ _ _ _ r t hr => ?_⟩
+        -- Extract that `r` is `.yield` with `paddress.address = BitVec.addInt lv.1.paddress.address 1`
+        dsimp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at hr
+        cases hp1 : PhysMemRead lv.1 1 accdesc_in none _ with
+        | error _ _ => rw [hp1] at hr; cases hr
+        | ok w19 t1 =>
+          rw [hp1] at hr; dsimp only at hr
+          by_cases hf2 : IsFault__2 w19.1 = true
+          · rw [ite_eq_left hf2] at hr; dsimp only [EStateM.bind] at hr
+            cases hp2 : HandleExternalReadAbort w19.1 lv.1 1 accdesc_in t1 with
+            | error _ _ => rw [hp2] at hr; cases hr
+            | ok _ t2 =>
+              rw [hp2] at hr; dsimp only [EStateM.bind, EStateM.pure] at hr
+              simp only [EStateM.Result.ok.injEq] at hr
+              rcases hr with ⟨rfl, _⟩
+              dsimp only
+              refine ⟨by omega, by omega, fun hi_next => ?_⟩
+              rw [addInt1_toNat_eq lv.1.paddress.address (by omega), hpa_cur1]
+              omega
+          · rw [ite_eq_right hf2] at hr; dsimp only [EStateM.bind, EStateM.pure] at hr
+            simp only [EStateM.Result.ok.injEq] at hr
+            rcases hr with ⟨rfl, _⟩
+            dsimp only
+            refine ⟨by omega, by omega, fun hi_next => ?_⟩
+            rw [addInt1_toNat_eq lv.1.paddress.address (by omega), hpa_cur1]
+            omega
+
+
+theorem orig_memSingle_read_nf_b (hNF : SupplySveNfTranslate) (deps : MemSingleReadDeps)
+    (address : BitVec 64) (size : Nat) (accdesc_in : AccessDescriptor)
+    (aligned ispair : Bool) (hacc : accDataReadNFB accdesc_in = true) :
+    Orig OEL0 OEL0 (AArch64_MemSingle_read__1 address size accdesc_in aligned ispair) := by
+  simp only [accDataReadNFB, accInScopeNFB', Bool.and_eq_true, Bool.not_eq_true',
+    Bool.or_eq_true] at hacc
+  refine orig_memSingle_read_nf hNF deps address size accdesc_in aligned ispair ?_ ?_ hacc.2
+  · simp only [accInScopeNFB, Bool.and_eq_true, Bool.not_eq_true']
+    refine ⟨⟨⟨⟨⟨⟨hacc.1.1.1.1.1.1.1.1, hacc.1.1.1.1.1.1.1.2⟩, ?_⟩, hacc.1.1.1.1.1.2⟩,
+      hacc.1.1.1.1.2⟩, hacc.1.1.1.2⟩, hacc.1.1.2⟩
+    cases h : accdesc_in.acctype <;> simp [translateKindB, h] at hacc ⊢
+  · intro heq; rw [heq] at hacc; exact Bool.noConfusion hacc.1.2
+
 end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins

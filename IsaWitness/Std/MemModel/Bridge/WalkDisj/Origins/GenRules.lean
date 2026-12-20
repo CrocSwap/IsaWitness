@@ -575,6 +575,29 @@ def accInScopeNFB' (acc : AccessDescriptor) : Bool :=
 def accReadOrFetchNFB (acc : AccessDescriptor) : Bool :=
   accInScopeNFB' acc && ((acc.acctype == .AccessType_IFETCH) || acc.read || acc.write)
 
+def accDataReadNFB (acc : AccessDescriptor) : Bool :=
+  accInScopeNFB' acc && !(acc.acctype == .AccessType_IFETCH) && (acc.read || acc.write)
+
+theorem accDataReadNFB_of_dataReadB {acc : AccessDescriptor} (h : accDataReadB acc = true) :
+    accDataReadNFB acc = true := by
+  simp only [accDataReadB, accInScopeB, accDataReadNFB, accInScopeNFB',
+    Bool.and_eq_true, Bool.not_eq_true', Bool.or_eq_true] at h ⊢
+  exact ⟨⟨⟨⟨⟨⟨⟨⟨h.1.1.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.1.1.2⟩, h.1.1.1.1.1.1.1.1.2⟩,
+    h.1.1.1.1.1.1.1.2⟩, h.1.1.1.1.2⟩, h.1.1.1.2⟩, h.1.1.2⟩, h.1.2⟩, h.2⟩
+
+theorem accDataReadNFB_of_dataWriteB {acc : AccessDescriptor} (h : accDataWriteB acc = true) :
+    accDataReadNFB acc = true :=
+  accDataReadNFB_of_dataReadB (accDataReadB_of_writeB h)
+
+theorem accInScopeNFB'_of_dataReadNFB {acc : AccessDescriptor} (h : accDataReadNFB acc = true) :
+    accInScopeNFB' acc = true := by
+  simp only [accDataReadNFB, Bool.and_eq_true] at h; exact h.1.1
+
+theorem accReadOrFetchNFB_of_dataReadNFB {acc : AccessDescriptor} (h : accDataReadNFB acc = true) :
+    accReadOrFetchNFB acc = true := by
+  simp only [accDataReadNFB, accReadOrFetchNFB, Bool.and_eq_true, Bool.or_eq_true] at h ⊢
+  exact ⟨h.1.1, h.2.elim (Or.inl ∘ Or.inr) Or.inr⟩
+
 def accDcB' (acc : AccessDescriptor) : Bool :=
   (acc.el == EL0) && (acc.ss == SecurityState.SS_NonSecure) &&
   !acc.read &&

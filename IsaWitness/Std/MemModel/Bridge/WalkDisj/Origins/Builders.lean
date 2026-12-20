@@ -338,11 +338,11 @@ theorem CreateAccDescSVENF (contiguous tagchecked : Bool) :
   have hu2 : OEL0 s m v2 := ⟨hu.1, hu.2.1, originRegsEq_of_regs (hr2.trans hr1) hu.2.2.1, hu.2.2.2⟩
   have htx := tme_branch_false hu2 h4
   cases h
-  simp [accReadOrFetchNFB, accInScopeNFB', translateKindB, ha1, ha2, ha3, htx, ha7, ha8, ha9]; rfl
+  simp [accDataReadNFB, accInScopeNFB', translateKindB, ha1, ha2, ha3, htx, ha7, ha8, ha9]; rfl
 
 theorem CreateAccDescSVEFF (contiguous tagchecked : Bool) :
     OrigPost (ArmFull.Functions.CreateAccDescSVEFF contiguous tagchecked : M AccessDescriptor)
-      (fun a => accReadOrFetchNFB a = true) := by
+      (fun a => accDataReadNFB a = true) := by
   intro s m st hu a t h
   unfold ArmFull.Functions.CreateAccDescSVEFF at h
   obtain ⟨ad, v1, h1, h⟩ := ok_bind h

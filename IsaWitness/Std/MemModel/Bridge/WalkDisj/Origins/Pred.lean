@@ -185,7 +185,7 @@ structure OriginControls (s : State) : Prop where
   noMOPS : featureAt s.regs .FEAT_MOPS = false
   noLS64_V : featureAt s.regs .FEAT_LS64_V = false
   noLS64_ACCDATA : featureAt s.regs .FEAT_LS64_ACCDATA = false
-  gcsEl0Off : featureAt s.regs .FEAT_EL3 = true ∧
+  gcsEl0Off : featureAt s.regs .FEAT_AA64EL3 = true ∧
     _get_SCR_EL3_Type_GCSEn (Register.SCR_EL3.get s.regs) = 0#1
 
 /-! ## State predicates `OEL0`, `OTT`, `OFF` and core `Orig` property -/

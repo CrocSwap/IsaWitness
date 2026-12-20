@@ -289,6 +289,22 @@ meta partial def checkDescHyp (predName : Name) (d goal e ty : Expr) : MetaM (Op
           l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
         if ← isDefEq l.appArg! d then
           return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataWriteB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB_of_dataReadB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB_of_dataWriteB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'_of_dataReadNFB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataReadNFB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB) d) (mkConst ``Bool.true))])
   return none
 
 meta partial def okDescPf (predName : Name) (d : Expr) : MetaM (Option Expr) := withConfig (fun c => { c with zetaDelta := true }) do
@@ -452,6 +468,7 @@ meta def sideEq (body : Expr) : MetaM Expr := do
   if ← isDefEq lhs rhs then return ← mkEqRefl lhs
   for pn in [``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB,
              ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB',
+             ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB,
              ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB,
              ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB,
              ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB,
@@ -502,6 +519,8 @@ meta def sideEq (body : Expr) : MetaM Expr := do
         ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB
       else if lhs.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB 1 then
         ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB
+      else if lhs.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB 1 then
+        ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB
       else if lhs.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' 1 then
         ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'
       else if lhs.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDcB' 1 then
