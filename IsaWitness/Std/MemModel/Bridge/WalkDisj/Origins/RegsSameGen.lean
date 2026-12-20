@@ -489,6 +489,9 @@ elab "#rs_direct " root:ident " [" idx:num,* "]" : command => do
   let order := IsaWitness.Std.Kit.Closure.callOrder (← getEnv) root.getId
   runDirect (idx.getElems.filterMap fun i => order[i.getNat]?)
 
+/-- `#rs_direct_fn f`: `RegsSame` of `f` itself (its callees must be proved). -/
+elab "#rs_direct_fn " f:ident : command => runDirect #[f.getId] 0
+
 /-- `RLDirect.f` for the positions `a ≤ i < b` of the call order of `root`. -/
 elab "#rs_direct_range " root:ident a:num b:num skip:num* : command => do
   let order := IsaWitness.Std.Kit.Closure.callOrder (← getEnv) root.getId

@@ -591,4 +591,15 @@ elab "#pk_direct_check " root:ident n:num : command => do
 /-- `#pk_direct_fn f`: `PCKeep` of `f` itself (its callees must be proved). -/
 elab "#pk_direct_fn " f:ident : command => runDirect #[f.getId] 0
 
+/-- `pk_prove`: a `PCKeep p` goal, by the generator (callees from `PKDirect`). -/
+elab "pk_prove" : tactic => Lean.Elab.Tactic.withMainContext do
+  let g ← Lean.Elab.Tactic.getMainGoal
+  let ty ← whnfR (← instantiateMVars (← g.getType))
+  unless ty.isAppOfArity RL 2 do throwError "pk_prove: not a PCKeep goal: {ty}"
+  buildCache.set {}
+  let pf ← withConfig (fun c => { c with zetaDelta := false }) (build ty.appArg! (ty.getArg! 0))
+  unless ← isDefEq (← inferType pf) ty do throwError "pk_prove: proof type mismatch"
+  g.assign pf
+  Lean.Elab.Tactic.replaceMainGoal []
+
 end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.PCKeepDirect

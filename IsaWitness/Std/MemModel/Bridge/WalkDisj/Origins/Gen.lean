@@ -638,6 +638,48 @@ meta def niRunLemmas : List (Name × Name) :=
    (``ArmFull.sailUntilFuelM, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_untilE),
    (``ArmFull.sailWhileFuelM, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_whileE)]
 
+/-- `e` without its head lets and beta-redexes. -/
+meta partial def zetaHead (e : Expr) : Expr :=
+  match e.consumeMData with
+  | .letE _ _ v b _ => zetaHead (b.instantiate1 v)
+  | .app (.lam _ _ b _) v => zetaHead (b.instantiate1 v)
+  | e => e
+
+/-- `HDE F = HDE w` (`EdscrRMW.lean`) for `F` built from `w` by `updateSubrange`s away from bit 14,
+through the `_update_EDSCR_Type_*` field updaters (unfolded); `none` otherwise (an `HDE` write). -/
+meta partial def hdeChain (w F : Expr) : MetaM (Option Expr) := do
+  let F := zetaHead F
+  if F == w then
+    return some (← mkEqRefl (mkApp (mkConst ``ArmFull.Functions._get_EDSCR_Type_HDE) w))
+  if F.isAppOfArity ``Sail.BitVec.updateSubrange 5 then
+    let G := F.getArg! 1; let hi := F.getArg! 2; let lo := F.getArg! 3; let y := F.getArg! 4
+    let some hin ← evalNat hi | return none
+    let some lon ← evalNat lo | return none
+    unless (hin < 14 || 15 ≤ lon) && lon ≤ hin do return none
+    let some hG ← hdeChain w G | return none
+    let c := mkAppN (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `hde_updateSubrange)) #[G, hi, lo, y]
+    let d1 := (← whnfD (← inferType c)).bindingDomain!
+    let c := mkApp c (← mkDecideProof d1)
+    let d2 := (← whnfD (← inferType c)).bindingDomain!
+    let c := mkApp c (← mkDecideProof d2)
+    return some (← mkEqTrans c hG)
+  if let some n := F.getAppFn.constName? then
+    if n.components.getLast!.toString.startsWith "_update_EDSCR_Type_" then
+      if let some F' ← unfoldDefinition? F then return ← hdeChain w F'
+  return none
+
+/-- `RegsSame q` for a register read or a step with an `RSDirect` lemma. -/
+meta def rsPf (q : Expr) : MetaM (Option Expr) := do
+  let q := q.consumeMData
+  if q.isAppOfArity ``Sail.ConcurrencyInterfaceV1.PreSail.readReg 6 then
+    return some (mkApp2 (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `rs_readReg)) (q.getArg! 2) (q.getArg! 5))
+  if q.isAppOfArity ``ArmFull.readReg 2 then
+    return some (mkApp2 (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `rs_readReg)) (q.getArg! 0) (q.getArg! 1))
+  let some c := q.getAppFn.constName? | return none
+  let nm := `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `RSDirect ++ c
+  unless (← getEnv).contains nm do return none
+  return some (mkAppN (mkConst nm q.getAppFn.constLevels!) q.getAppArgs)
+
 mutual
 /-- A proof of a rule's hypothesis `∀ xs, ZLog q` (or `soloEvent e = true`). -/
 meta partial def solve (T : Expr) : MetaM Expr := do
@@ -884,6 +926,66 @@ meta partial def buildUni (t α : Expr) : MetaM Expr := do
   | some ex => throw ex
   | none => throwError "direct: no uniform mode for {(← ppExpr a)} {(← ppExpr b)}"
 
+/-- `EDSCR_read () >>= fun w => …EDSCR_write (F w)…`, a read-modify-write that keeps `EDSCR.HDE`
+(`EdscrRMW.lean`; active when it is imported): the write directly, followed by `k`, or after a
+step `q` that keeps the registers. -/
+meta partial def edscrRMW? (t α : Expr) : MetaM (Option Expr) := do
+  unless (← getEnv).contains (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_edscr_rmw) do return none
+  let (ma, mb) ← getMode
+  unless ma == eE do return none
+  let as := t.getAppArgs
+  unless as[4]!.consumeMData.isAppOfArity ``ArmFull.Functions.EDSCR_read 1 do return none
+  let .lam wn wty gb _ := as[5]!.consumeMData | return none
+  let post := fun (pf : Expr) => do
+    if mb == eE then return pf
+    mkAppM (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_weaken) #[t, pf, ← impPf eE eE, ← impPf eE mb]
+  withLocalDeclD wn wty fun w => do
+    let B := zetaHead (gb.instantiate1 w)
+    if B.isAppOfArity ``ArmFull.Functions.EDSCR_write 1 then
+      let some hw ← hdeChain w B.appArg! | return none
+      let f ← mkLambdaFVars #[w] B.appArg!
+      let hf ← mkLambdaFVars #[w] hw
+      let hmr ← buildMR t α
+      return some (← post (mkAppN (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_edscr_rmw)) #[eE, f, hf, hmr]))
+    unless B.isAppOfArity ``Bind.bind 6 do return none
+    let bs := B.getAppArgs
+    let p := zetaHead bs[4]!
+    if p.isAppOfArity ``ArmFull.Functions.EDSCR_write 1 then
+      let k := bs[5]!
+      if k.containsFVar w.fvarId! then return none
+      let some hw ← hdeChain w p.appArg! | return none
+      let f ← mkLambdaFVars #[w] p.appArg!
+      let hf ← mkLambdaFVars #[w] hw
+      let hmr ← buildMR t α
+      let hk ← buildFun k bs[2]! bs[3]! id
+      return some (mkAppN (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_edscr_rmw_k)) #[eE, mb, bs[3]!, f, hf, k, hmr, hk])
+    if p.containsFVar w.fvarId! then return none
+    let .lam xn xty xb _ := bs[5]!.consumeMData | return none
+    let some hqr ← rsPf p | return none
+    withLocalDeclD xn xty fun x => do
+      let W := zetaHead (xb.instantiate1 x)
+      -- the write, possibly followed by `k`
+      let (F, k?) ←
+        if W.isAppOfArity ``ArmFull.Functions.EDSCR_write 1 then pure (W.appArg!, none)
+        else if W.isAppOfArity ``Bind.bind 6 &&
+            (zetaHead (W.getArg! 4)).isAppOfArity ``ArmFull.Functions.EDSCR_write 1 then
+          pure ((zetaHead (W.getArg! 4)).appArg!, some (W.getArg! 5, W.getArg! 3))
+        else return none
+      let some hw ← hdeChain w F | return none
+      let f ← mkLambdaFVars #[w, x] F
+      let hf ← mkLambdaFVars #[w, x] hw
+      let hq ← withMode (eE, eE) (build p bs[2]!)
+      let hmr ← buildMR t α
+      match k? with
+      | none =>
+        return some (← post (mkAppN (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_edscr_rmw_mid))
+          #[eE, bs[2]!, p, hq, hqr, f, hf, hmr]))
+      | some (k, β) =>
+        if k.containsFVar w.fvarId! || k.containsFVar x.fvarId! then return none
+        let hk ← buildFun k (mkConst ``Unit) β id
+        return some (mkAppN (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `origS_edscr_rmw_mid_k))
+          #[eE, mb, bs[2]!, β, p, hq, hqr, f, hf, k, hmr, hk])
+
 /-- `build` without the cache. -/
 meta partial def buildCore (t α : Expr) : MetaM Expr := do
   if (← getMode).1 == eNI then return ← buildNI t α
@@ -901,6 +1003,7 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
   let some n := t.getAppFn.constName? | failHead t
   if n == ``Bind.bind && t.getAppNumArgs == 6 then
     let as := t.getAppArgs
+    if let some pf ← edscrRMW? t α then return pf
     if (as[4]!.consumeMData.isAppOf ``ArmFull.assert ||
         as[4]!.consumeMData.isAppOf ``Sail.ConcurrencyInterfaceV1.PreSail.assert) then
       let saved ← buildCache.get
@@ -1484,8 +1587,24 @@ meta def ensureLemma (f : Name) (m : Expr × Expr) : MetaM Bool := do
       let (lps, ty, pf) ← withMode m (proveFn f)
       pure (some (lps, ty, pf))
     catch _ => pure none)
+  -- a cached proof that leaked a branch hypothesis: once more with a branch-scoped cache
+  let r ← match r with
+    | some (_, ty, pf) =>
+      if (← instantiateMVars pf).hasFVar || (← instantiateMVars ty).hasFVar then
+        let p0 ← preciseRef.get
+        buildCache.set {}; depsCache.set {}; usedRef.set #[]
+        preciseRef.set true
+        let r2 ← (try
+            let (lps, ty, pf) ← withMode m (proveFn f)
+            pure (some (lps, ty, pf))
+          catch _ => pure none)
+        preciseRef.set p0
+        pure r2
+      else pure r
+    | none => pure none
   buildCache.set c; needPre.set np; modeRef.set old; depsCache.set dc; usedRef.set ur
   let some (lps, ty, pf) := r | return false
+  if (← instantiateMVars pf).hasFVar || (← instantiateMVars ty).hasFVar then return false
   let env0 ← getEnv
   try
     addDecl (.thmDecl { name := nm, levelParams := lps, type := ty, value := pf })
@@ -1634,6 +1753,17 @@ elab "#o_direct_range " root:ident a:num b:num skip:num* : command => do
     if sk.contains (a.getNat + i) then Name.anonymous else f
   runDirect fs a.getNat
 
+/-- `mr_prove`: a `MemReify p` goal, by `buildMR`. -/
+elab "mr_prove" : tactic => Lean.Elab.Tactic.withMainContext do
+  let g ← Lean.Elab.Tactic.getMainGoal
+  let ty ← instantiateMVars (← g.getType)
+  let p := ty.appArg!
+  let α := (← whnfR (← inferType p)).appArg!
+  let pf ← buildMR p α
+  unless ← isDefEq (← inferType pf) ty do throwError "mr_prove: proof type mismatch"
+  g.assign pf
+  Lean.Elab.Tactic.replaceMainGoal []
+
 /-- `z_prove`: close a goal `ZP A B p` with the generator. -/
 elab "o_prove" : tactic => Lean.Elab.Tactic.withMainContext do
   let g ← Lean.Elab.Tactic.getMainGoal
@@ -1681,5 +1811,37 @@ elab "#o_hb " k:num : command => hbOverride.set (some k.getNat)
 
 /-- `#o_direct_fn f`: prove the lemmas of `f` alone (its callees' lemmas must be in scope). -/
 elab "#o_direct_fn " f:ident : command => runDirect #[f.getId] 0
+
+/-- `#o_keep_fn f`: `f` in keep mode only, even when it has lemmas in other modes (a rule loaded
+later, such as the `EDSCR` read-modify-write of `EdscrRMW.lean`, can make keep provable). -/
+elab "#o_keep_fn " f:ident : command => do
+  ensureRef.set ensureLemma
+  if (← getEnv).contains (modePfx (eE, eE) ++ f.getId) then return
+  -- precise mode: a branch-scoped cache, so no cached proof leaks a branch hypothesis
+  preciseRef.set true
+  let (r, b, k) ← proveIn1 f.getId (eE, eE) fnHeartbeats
+  preciseRef.set false
+  ensureRef.set (fun _ _ => pure false)
+  match r with
+  | none => logInfo m!"o_keep: {f.getId} ({b} ms build, {k} ms kernel)"
+  | some why => logError m!"o_keep: {f.getId} fails: {why}"
+
+/-- `#o_mode_fn f U` (or `N`, `X`), optionally `deep`: `f` in that mode only, whatever lemmas
+it has in other modes; nothing if it has one in that mode. -/
+elab "#o_mode_fn " f:ident md:ident deep:("deep")? : command => do
+  ensureRef.set ensureLemma
+  let m ← match md.getId.toString with
+    | "U" => pure (eT, eT) | "N" => pure (eT, eF) | "X" => pure (eE, eT)
+    | s => throwError "o_mode_fn: mode {s}: U, N or X"
+  if (← getEnv).contains (modePfx m ++ f.getId) then return
+  -- with `deep`, callees without a lemma in the mode they are called in are proved on demand
+  ensureRef.set (if deep.isSome then ensureLemma else fun _ _ => pure false)
+  preciseRef.set true
+  let (r, b, k) ← proveIn1 f.getId m fnHeartbeats
+  preciseRef.set false
+  ensureRef.set (fun _ _ => pure false)
+  match r with
+  | none => logInfo m!"o_mode: {f.getId} {md.getId} ({b} ms build, {k} ms kernel)"
+  | some why => logError m!"o_mode: {f.getId} {md.getId} fails: {why}"
 
 end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Direct
