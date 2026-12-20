@@ -67,10 +67,11 @@ private theorem midState_ready {s : State} (ready : StepReady s) (w : BitVec 32)
 
 /-- With profiling off, the specification PMU event and the inactive
 SPE hook preserve subclass and event fields through the actual userMid. -/
-theorem userMid_subclass {s t : State} {w : BitVec 32} (ready : StepReady s)
+theorem userMid_fields {s t : State} {w : BitVec 32} (ready : StepReady s)
     (mid : userMid .__A64 w s = .ok () t) :
     Register.SPESampleSubclass.get t.regs = Register.SPESampleSubclass.get s.regs ∧
-    Register.SPESampleEvents.get t.regs = Register.SPESampleEvents.get s.regs := by
+    Register.SPESampleEvents.get t.regs = Register.SPESampleEvents.get s.regs ∧
+    Register.__BranchTaken.get t.regs = false ∧ Register.__ThisInstr.get t.regs = w := by
   obtain ⟨u,pmu,live⟩ := pmu_ready s ready PMU_EVENT_INST_SPEC
   have kept := pmuIdle _ ready.off.speIdle pmu
   rw [userMid_run' w s ready.cycle.emulatorOff] at mid
@@ -83,7 +84,14 @@ theorem userMid_subclass {s t : State} {w : BitVec 32} (ready : StepReady s)
     EStateM.pure] at mid
   cases mid
   rw [regs]
-  exact ⟨congrArg Prod.fst kept, congrArg Prod.snd kept⟩
+  exact ⟨congrArg Prod.fst kept, congrArg Prod.snd kept,rfl,rfl⟩
+
+theorem userMid_subclass {s t : State} {w : BitVec 32} (ready : StepReady s)
+    (mid : userMid .__A64 w s = .ok () t) :
+    Register.SPESampleSubclass.get t.regs = Register.SPESampleSubclass.get s.regs ∧
+    Register.SPESampleEvents.get t.regs = Register.SPESampleEvents.get s.regs := by
+  obtain ⟨subclass,events,_⟩ := userMid_fields ready mid
+  exact ⟨subclass,events⟩
 
 end IsaWitness.ModelIface.Step.TwoRun
 end

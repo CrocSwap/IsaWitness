@@ -186,5 +186,16 @@ theorem reachFrame {s f m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
   · rw [fr]; change Register.SPESampleSubclass.get a.regs = _; rw [ar]; rfl
   · rw [fr]; change Register.SPESampleEvents.get a.regs = _; rw [ar]; rfl
 
+/-- On reaching the decoder the pending branch flag is clear and the
+instruction register contains the fetched word, independent of the draws. -/
+theorem reachWord {s f m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {d : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (h : FetchHyp s c acc) (reach : ReachExec s f m d w) :
+    Register.__BranchTaken.get m.regs = false ∧ Register.__ThisInstr.get m.regs = w := by
+  obtain ⟨a,rf,fetch,mid⟩ := reach
+  have fa : IsaWitness.ModelIface.Arch.S3Fetch.Facts := inferInstance
+  obtain ⟨_,ready,_⟩ := fetchInstrOk fa.singleAlt IsaWitness.Export.S4.s4_fetchInstr h rf fetch
+  exact (IsaWitness.ModelIface.Step.TwoRun.userMid_fields ready.1 mid).2.2
+
 end IsaWitness.Release.Export.TwoRunReachExec
 end
