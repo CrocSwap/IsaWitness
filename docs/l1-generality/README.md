@@ -106,9 +106,9 @@ counts, and a check that the conjuncts of each definition add up to its whole bo
 
 ## Open proof obligations
 
-Proof obligations still to discharge, as opposed to signed premises. They are hypotheses of the theorems that use
-them, never axioms, and they are not rows of the table. A card that consumes one is "done except" that obligation
-until it is discharged.
+Proof obligations, open or discharged, as opposed to signed premises. They are hypotheses of the theorems that use
+them, never axioms, and they are not rows of the table. A card that consumes an OPEN one is "done except" that
+obligation until it is discharged; a DISCHARGED row names the theorem that proves it.
 
 | Name | Status | Exact statement | Where | Owner | Discharge plan | Consumers | Decision |
 |------|--------|-----------------|-------|-------|----------------|-----------|----------|
