@@ -77,7 +77,7 @@ private theorem bind_err' {α β : Type} {m : SailM α} {k : α → SailM β} {s
   | error e' u => rw [hm] at h; injection h with he hu; subst he; subst hu; exact Or.inl rfl
 
 /-- Fetch + `userMid` prefix inside `userBody`'s `sailTryCatch`. -/
-def userFetchToMid : SailM (__InstrEnc × BitVec 32) := do
+@[expose] def userFetchToMid : SailM (__InstrEnc × BitVec 32) := do
   let pc ← userFetchAddr
   let fetched ← __FetchInstr pc
   userMid fetched.1 fetched.2
@@ -85,7 +85,7 @@ def userFetchToMid : SailM (__InstrEnc × BitVec 32) := do
 
 /-- Async interrupt outcome: `TakePendingInterrupts` either returned `true` (`TopInterrupted`)
 or raised an exception caught by `topHandler` before `resetCheck; userBody` ran. -/
-def AsyncInterruptOutcome (s t : State) : Prop :=
+@[expose] def AsyncInterruptOutcome (s t : State) : Prop :=
   TopInterrupted s t ∨
   ∃ (req : InterruptReq) (s0 u : State) (e : exception),
     cycleDraws s = .ok req s0 ∧
@@ -95,7 +95,7 @@ def AsyncInterruptOutcome (s t : State) : Prop :=
 /-- Fetch/pre-decode fault outcome: no pending interrupt; `resetCheck; userPrefix` raised to
 `topHandler`, OR `resetCheck; userPrefix` succeeded and `userFetchToMid` raised `.User e`
 (caught by `execHandler` + `userEnd`, or propagating to `topHandler`). -/
-def FetchStageFault (s t : State) : Prop :=
+@[expose] def FetchStageFault (s t : State) : Prop :=
   ∃ (req : InterruptReq) (s0 s1 : State),
     cycleDraws s = .ok req s0 ∧
     TakePendingInterrupts req s0 = .ok false s1 ∧
@@ -111,7 +111,7 @@ def FetchStageFault (s t : State) : Prop :=
 /-- `__DecodeExecute` (or post-exec `PMUEvent`/`userEnd`) exception outcome: fetch and `userMid`
 succeeded with `(enc, word)` at state `m`, and `__DecodeExecute enc word` (or `PMUEvent`/`userEnd`)
 raised `.User e`, handled by `execHandler` + `userEnd` or `topHandler`. -/
-def DecodeExecFault (real : Type) [SailReal real] (s t : State) : Prop :=
+@[expose] def DecodeExecFault (real : Type) [SailReal real] (s t : State) : Prop :=
   ∃ (req : InterruptReq) (s0 s1 s2 s3 : State) (drawn : __InstrEnc × BitVec 32)
     (pc : BitVec 64) (s4 s5 m : State) (fetched : __InstrEnc × BitVec 32),
     cycleDraws s = .ok req s0 ∧
@@ -132,7 +132,7 @@ def DecodeExecFault (real : Type) [SailReal real] (s t : State) : Prop :=
         userEnd r = .error (.User e') v ∧ topHandler e' v = .ok () t))
 
 /-- Normal instruction commit through the complete `machineTop` pipeline, with `BTypeNext = 0`. -/
-def NormalInstrCommit (real : Type) [SailReal real] (s t : State) : Prop :=
+@[expose] def NormalInstrCommit (real : Type) [SailReal real] (s t : State) : Prop :=
   ∃ (req : InterruptReq) (s0 s1 s2 s3 : State) (drawn : __InstrEnc × BitVec 32)
     (pc : BitVec 64) (s4 s5 m x r : State) (fetched : __InstrEnc × BitVec 32),
     cycleDraws s = .ok req s0 ∧

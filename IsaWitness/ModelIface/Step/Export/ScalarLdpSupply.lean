@@ -15,7 +15,7 @@ namespace IsaWitness.ModelIface.Step.Export.ScalarLdpSupply
 export IsaWitness.Std.Translate.Proof
   (memRead2_scalar_dichotomy memRead2_pairQuantity_dichotomy
    memSet2_scalar_dichotomy memSet2_pairQuantity_dichotomy
-   SavedUserSpsr AbortUserProjection AbortUserProjectionReady
+   SavedUserSpsr savedUserSpsr_of_reads AbortUserProjection AbortUserProjectionReady
    dataAbort_entry_projection abortUserProjection_through_userEnd)
 
 end IsaWitness.ModelIface.Step.Export.ScalarLdpSupply
