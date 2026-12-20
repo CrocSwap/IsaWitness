@@ -69,15 +69,12 @@ theorem agreeAt_trans_pf {l : Loc} {a b c : Regs}
     (h1 : LocAlg.AgreeAt l a b) (h2 : LocAlg.AgreeAt l b c) : LocAlg.AgreeAt l a c :=
   LocAlg.agreeAt_trans h1 h2
 
-theorem cycleExecReady_frames_value_pf (fp : Footprint) (g : Regs → Regs)
-    (fr : Footprint.Frames fp g) (s : State)
-    (hd : ∀ k ∈ S3Narrow.branchReads ++ readyEqLocs, ∀ l' ∈ fp, LocAlg.overlap k l' = false)
-    (hbtt : BttNotReset (g s.regs)) (phase : CycleExecReady s) :
-    CycleExecReady { s with regs := g s.regs } := by
-  let r : Regs := g s.regs
+theorem cycleExecReady_of_agree_pf
+    {s : State} {r : Regs}
+    (hkeep : Agree (S3Narrow.branchReads ++ readyEqLocs) s.regs r)
+    (hbtt : BttNotReset r) (phase : CycleExecReady s) :
+    CycleExecReady { s with regs := r } := by
   let t : State := { s with regs := r }
-  have hkeep : ∀ k ∈ S3Narrow.branchReads ++ readyEqLocs, LocAlg.AgreeAt k s.regs r :=
-    agree_of_disjoint_pf fr hd s.regs
   have agree : Agree S3Narrow.branchReads s.regs r :=
     fun k hk => hkeep k (List.mem_append_left _ hk)
   have kr : ∀ k ∈ readyEqLocs, k.copy s.regs r = r :=
@@ -183,5 +180,12 @@ theorem cycleExecReady_frames_value_pf (fp : Footprint) (g : Regs → Regs)
   · show NonSecureCycle r
     unfold NonSecureCycle Regime.haveEL at *
     simpa only [fe, eqScr] using security
+
+theorem cycleExecReady_frames_value_pf (fp : Footprint) (g : Regs → Regs)
+    (fr : Footprint.Frames fp g) (s : State)
+    (hd : ∀ k ∈ S3Narrow.branchReads ++ readyEqLocs, ∀ l' ∈ fp, LocAlg.overlap k l' = false)
+    (hbtt : BttNotReset (g s.regs)) (phase : CycleExecReady s) :
+    CycleExecReady { s with regs := g s.regs } := by
+  exact cycleExecReady_of_agree_pf (agree_of_disjoint_pf fr hd s.regs) hbtt phase
 
 end IsaWitness.ModelIface.Step.S3ExecSet
