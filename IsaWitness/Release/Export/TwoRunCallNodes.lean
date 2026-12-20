@@ -145,6 +145,50 @@ theorem read_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor
     unfold EStateM.map
     rw [err]
 
+/-- A scalar load node against a successful reference load of the same address and width. The
+two descriptors and configurations may differ. If the bytes the two translations reach are equal,
+the actual load returns the reference value or takes a data abort. -/
+theorem read_pair {r r' s : State} {va : BitVec 64} {n : Nat} {accR accA : AccessDescriptor}
+    {cR cA : Cfg} (pr : Profile r va n accR cR) (ps : Profile s va n accA cA)
+    (dataR : DataLoadAcc accR) (dataA : DataLoadAcc accA)
+    (unorderedR : (accR.acqsc || accR.acqpc || accR.relsc) = false)
+    (unorderedA : (accA.acqsc || accA.acqpc || accA.relsc) = false)
+    (ramR : ∀ alt ∈ (translate cR (memOf r) (accessOf accR (IsAligned__1 va n)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {r with mem := applyUpdate cR.ee r.mem alt.update})
+    (ramA : ∀ alt ∈ (translate cA (memOf s) (accessOf accA (IsAligned__1 va n)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {s with mem := applyUpdate cA.ee s.mem alt.update})
+    {vR : BitVec (n * 8)}
+    (ref : (IsaWitness.Std.Mem.Call.read va n accR).run r = .ok vR r')
+    (same : ∀ value fin valueR,
+      ReadPost s (translate cA (memOf s) (accessOf accA (IsAligned__1 va n)) va) cA.ee n value
+        fin →
+      ReadPost r (translate cR (memOf r) (accessOf accR (IsAligned__1 va n)) va) cR.ee n valueR
+        r' → value = valueR) :
+    (∃ value fin, (IsaWitness.Std.Mem.Call.read va n accA).run s = .ok vR fin ∧
+      ReadPost s (translate cA (memOf s) (accessOf accA (IsAligned__1 va n)) va) cA.ee n value
+        fin ∧
+      ReadPost r (translate cR (memOf r) (accessOf accR (IsAligned__1 va n)) va) cR.ee n value
+        r') ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.read va n accA).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s cA accA (IsAligned__1 va n) va tE ∧
+      AbortUserProjectionReady s cA accA (IsAligned__1 va n) va tE) := by
+  rcases read_node pr dataR unorderedR ramR with ⟨valueR, finR, okR, postR⟩ | ⟨tE, errR, _, _⟩
+  · rw [ref] at okR
+    injection okR with ev es
+    subst es
+    rcases read_node ps dataA unorderedA ramA with ⟨value, fin, ok, post⟩ | abort
+    · have e := same value fin valueR post postR
+      subst e
+      exact .inl ⟨value, fin, by rw [ok, ev], post, postR⟩
+    · exact .inr abort
+  · rw [ref] at errR
+    cases errR
+
 /-! The descriptor of an EL0 general-purpose access keeps six fields of its drawn value. None of
 them is read by the access premises, so two runs with different draws meet the same nodes. -/
 
