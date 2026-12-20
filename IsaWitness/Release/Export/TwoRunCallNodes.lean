@@ -171,6 +171,105 @@ theorem read_pair {r r' s : State} {va : BitVec 64} {n : Nat} {accR accA : Acces
   · rw [ref] at errR
     cases errR
 
+/-! Pair calls that stay inside one 16-byte quantity: one translation, one access. -/
+
+/-- A store-pair node inside one quantity. -/
+theorem writeP_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Profile s va n acc c) (store : StoreAcc acc) (value : BitVec (n * 8))
+    (width : n = 8 ∨ n = 16)
+    (ram : ∀ alt ∈ (translate c (memOf s) (accessOf acc (isAligned va (n / 2))) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56) :
+    (∃ fin, (IsaWitness.Std.Mem.Call.writeP va n acc true value).run s = .ok () fin ∧
+      PairPost s (translate c (memOf s) (accessOf acc (isAligned va (n / 2))) va)
+        c.ee n (Sail.BitVec.castWidth (Sail.BitVec.castWidth value : BitVec (n * 8))) fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.writeP va n acc true value).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s c acc (isAligned va (n / 2)) va tE ∧
+      AbortUserProjectionReady s c acc (isAligned va (n / 2)) va tE) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entry := dataAbort_entry_projection (c := c) (acc := acc)
+    (aligned := isAligned va (n / 2)) (va := va) p.ready p.frame p.scope.aarch64 hdata
+    (fun _ _ => rfl)
+  rw [run_writeP]
+  exact memSet2_pairQuantity_dichotomy p.scope store p.gpr p.memory _ width p.quantity p.little
+    ram entry
+
+/-- A load-pair node inside one quantity. -/
+theorem readP_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    (p : Profile s va n acc c) (data : DataLoadAcc acc)
+    (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false) (width : n = 8 ∨ n = 16)
+    (ram : ∀ alt ∈ (translate c (memOf s) (accessOf acc (isAligned va (n / 2))) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {s with mem := applyUpdate c.ee s.mem alt.update}) :
+    (∃ value fin, (IsaWitness.Std.Mem.Call.readP va n acc true).run s =
+        .ok (Sail.BitVec.castWidth value) fin ∧
+      ReadPost s (translate c (memOf s) (accessOf acc (isAligned va (n / 2))) va) c.ee n value
+        fin) ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.readP va n acc true).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s c acc (isAligned va (n / 2)) va tE ∧
+      AbortUserProjectionReady s c acc (isAligned va (n / 2)) va tE) := by
+  have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [p.gpr]; rfl
+  have entry := dataAbort_entry_projection (c := c) (acc := acc)
+    (aligned := isAligned va (n / 2)) (va := va) p.ready p.frame p.scope.aarch64 hdata
+    (fun _ _ => rfl)
+  rw [run_readP va n acc true s p.width]
+  rcases memRead2_pairQuantity_dichotomy p.scope data p.gpr unordered p.memory width p.quantity
+      p.little ram entry with ⟨value, fin, ok, post⟩ | ⟨tE, err, w, t⟩
+  · refine .inl ⟨value, fin, ?_, post⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [ok]
+  · refine .inr ⟨tE, ?_, w, t⟩
+    show EStateM.map _ _ s = _
+    unfold EStateM.map
+    rw [err]
+
+/-- A load-pair node inside one quantity against a successful reference load pair. -/
+theorem readP_pair {r r' s : State} {va : BitVec 64} {n : Nat} {accR accA : AccessDescriptor}
+    {cR cA : Cfg} (pr : Profile r va n accR cR) (ps : Profile s va n accA cA)
+    (dataR : DataLoadAcc accR) (dataA : DataLoadAcc accA)
+    (unorderedR : (accR.acqsc || accR.acqpc || accR.relsc) = false)
+    (unorderedA : (accA.acqsc || accA.acqpc || accA.relsc) = false) (width : n = 8 ∨ n = 16)
+    (ramR : ∀ alt ∈ (translate cR (memOf r) (accessOf accR (isAligned va (n / 2))) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {r with mem := applyUpdate cR.ee r.mem alt.update})
+    (ramA : ∀ alt ∈ (translate cA (memOf s) (accessOf accA (isAligned va (n / 2))) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {s with mem := applyUpdate cA.ee s.mem alt.update})
+    {vR : BitVec (n * 8)}
+    (ref : (IsaWitness.Std.Mem.Call.readP va n accR true).run r = .ok vR r')
+    (same : ∀ value fin valueR,
+      ReadPost s (translate cA (memOf s) (accessOf accA (isAligned va (n / 2))) va) cA.ee n value
+        fin →
+      ReadPost r (translate cR (memOf r) (accessOf accR (isAligned va (n / 2))) va) cR.ee n valueR
+        r' → value = valueR) :
+    (∃ value fin, (IsaWitness.Std.Mem.Call.readP va n accA true).run s = .ok vR fin ∧
+      ReadPost s (translate cA (memOf s) (accessOf accA (isAligned va (n / 2))) va) cA.ee n value
+        fin ∧
+      ReadPost r (translate cR (memOf r) (accessOf accR (isAligned va (n / 2))) va) cR.ee n value
+        r') ∨
+    (∃ tE, (IsaWitness.Std.Mem.Call.readP va n accA true).run s =
+        .error (.User (.Error_ExceptionTaken ())) tE ∧
+      DataAbortWitness s cA accA (isAligned va (n / 2)) va tE ∧
+      AbortUserProjectionReady s cA accA (isAligned va (n / 2)) va tE) := by
+  rcases readP_node pr dataR unorderedR width ramR with
+    ⟨valueR, finR, okR, postR⟩ | ⟨tE, errR, _, _⟩
+  · rw [ref] at okR
+    injection okR with ev es
+    subst es
+    rcases readP_node ps dataA unorderedA width ramA with ⟨value, fin, ok, post⟩ | abort
+    · have e := same value fin valueR post postR
+      subst e
+      exact .inl ⟨value, fin, by rw [ok, ev], post, postR⟩
+    · exact .inr abort
+  · rw [ref] at errR
+    cases errR
+
 /-! The descriptor of an EL0 general-purpose access keeps six fields of its drawn value. None of
 them is read by the access premises, so two runs with different draws meet the same nodes. -/
 
