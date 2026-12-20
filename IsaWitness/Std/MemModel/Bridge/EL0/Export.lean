@@ -11,8 +11,11 @@ public noncomputable section
 # D2721 step d (`EL0/Export.lean`): EL0 no-NV2/SPE export to `machineTop` and `HwISA`
 
 Takes `hTop : ZP EL0 TT (ArmFull.Functions.__TopLevel (real := real) () : M Unit)` as an explicit
-hypothesis (discharged by the EL0 generator cone chunk once `SysReg` closes; zero `sorry`, zero
-stubs, standard axioms `[propext, Classical.choice, Quot.sound]` only) and proves:
+hypothesis: the ONE OPEN L1 proof obligation of D (D2743), registered in
+`docs/l1-generality/README.md` (Open proof obligations); not a premise, not an axiom. The `EL0/Cone`
+chunks prove every function below `__InstructionExecute` (with `AArch64_SysRegWrite` in
+`EL0/SysRegWrite.lean`); discharging `hTop` needs the `ZP` error-state extension. Zero `sorry`, zero
+stubs, standard axioms `[propext, Classical.choice, Quot.sound]` only. Proves:
 
 1. `machineTop_el0`: `ZP EL0 TT (IsaWitness.Std.Cycle.machineTop real)`.
 2. `sepWrite_nv2b_false`: every `Covered.SepWrite` event has `nv2b e = false`.
