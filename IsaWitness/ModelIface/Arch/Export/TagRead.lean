@@ -10,7 +10,8 @@ both addresses to be the same canonical address. -/
 namespace IsaWitness.Std.Translate
 set_option autoImplicit false
 
-private theorem canonicalLow {c : Cfg} {m : PhysMem} {v : BitVec 64} {a : Access}
+/-- With top-byte ignore disabled, a successful low translation has a zero top byte. -/
+theorem canonicalLow {c : Cfg} {m : PhysMem} {v : BitVec 64} {a : Access}
     {pa : Nat} {u : Option LeafUpdate} (bits : c.iaBits ≤ 56) (off : c.tbi = false)
     (low : v.getLsbD 55 = false) (h : okResult (translate c m a v) = some (pa,u)) :
     v.toNat < 2 ^ 56 := by
