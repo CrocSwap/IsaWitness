@@ -144,7 +144,7 @@ theorem readFrame {value : BitVec (n * 8)}
   obtain ⟨alt,chosen,_,_,_,_,_,regs,mem,_⟩ := post
   exact action cfg data chosen (controlOfRegs regs) (by intros; rw [mem])
 
-private theorem successPA {alt : Alt} {attrs ng gp}
+theorem successPA {alt : Alt} {attrs ng gp}
     (data : (acc.acctype == .AccessType_IFETCH) = false)
     (chosen : alt ∈ (translate c (memOf s) (accessOf acc true) va).alts)
     (ok : alt.outcome = .ok pa attrs ng gp) :
