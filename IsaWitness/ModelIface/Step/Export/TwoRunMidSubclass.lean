@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.CycleMid
+public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
+public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -92,6 +94,66 @@ theorem userMid_subclass {s t : State} {w : BitVec 32} (ready : StepReady s)
     Register.SPESampleEvents.get t.regs = Register.SPESampleEvents.get s.regs := by
   obtain ⟨subclass,events,_⟩ := userMid_fields ready mid
   exact ⟨subclass,events⟩
+
+/-- Retirement preserves the inactive SPE scratch fields and the debug
+pipe register. All three lie inside the coarse cycle footprint. -/
+theorem retireFields [hUE : IsaWitness.ModelIface.Step.UserEndFrame.Facts]
+    [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
+    {z u t : State} (ready : CycleExecReady z)
+    (pmu : PMUEvent PMU_EVENT_INST_RETIRED z = .ok () u) (done : userEnd u = .ok () t) :
+    Register.SPESampleSubclass.get t.regs = Register.SPESampleSubclass.get z.regs ∧
+    Register.SPESampleEvents.get t.regs = Register.SPESampleEvents.get z.regs ∧
+    Register._EDSCR.get t.regs = Register._EDSCR.get z.regs := by
+  obtain ⟨step,ns⟩ := ready
+  have kept := pmuIdle _ step.off.speIdle pmu
+  obtain ⟨_,run,live⟩ := pmu_ready z step PMU_EVENT_INST_RETIRED
+  rw [pmu] at run
+  cases run
+  obtain ⟨_,run,_,_,_,_,regs⟩ :=
+    Debug.Off.pmu_quiet z step.off step.user PMU_EVENT_INST_RETIRED
+  rw [pmu] at run
+  cases run
+  have feat : u.regs.FeatureImpl = z.regs.FeatureImpl := by
+    have := congrArg Regs.FeatureImpl regs
+    simpa [Footprint.restore, CycleAmbient, Loc.copy] using this
+  have scr : Register.SCR_EL3.get u.regs = Register.SCR_EL3.get z.regs := by
+    have := congrFun (congrArg Regs.bank_BitVec_64 regs) .SCR_EL3
+    simpa [Footprint.restore, CycleAmbient, Loc.copy, RegMap.set] using this
+  have ns' : NonSecureCycle u.regs := by
+    unfold NonSecureCycle Regime.haveEL at ns ⊢
+    rw [scr]
+    simp only [featureAt, feat] at ns ⊢
+    exact ns
+  have last := hUE.userEnd_agree u t live.off.speIdle (fun _ =>
+    ⟨ns'.1,ns'.2.1,ns'.2.2,live.user.noAArch32Above,live.user.aa64el0,
+      by rw [live.user.el0]; exact fun h => absurd h (by decide),live.off.mdscr.1⟩) done
+  refine ⟨Eq.trans ?_ (congrArg Prod.fst kept), Eq.trans ?_ (congrArg Prod.snd kept),
+    Eq.trans ?_ (hSE.pmu_edscr _ _ _ _ pmu)⟩
+  · have h := last (.bBitVec_8 .SPESampleSubclass) (by decide +kernel)
+    simpa [Loc.copy, subclass] using (congrArg Register.SPESampleSubclass.get (h _ (.head _))).symm
+  · have h := last (.bBitVec_64 .SPESampleEvents) (by decide +kernel)
+    simpa [Loc.copy, subclass] using (congrArg Register.SPESampleEvents.get (h _ (.head _))).symm
+  · have h := last (.bBitVec_32 ._EDSCR) (by decide +kernel)
+    simpa [Loc.copy] using (congrArg Register._EDSCR.get (h _ (.head _))).symm
+
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- Applying the pipe update twice with an unchanged external channel
+has the same effect as applying it once. -/
+theorem pipeStable {r q : Regs}
+    (ed : Register._EDSCR.get q = _update_EDSCR_Type_PipeAdv (Exception.edscrB r) 1#1)
+    (md : Register.MDCCSR_EL0.get q = Register.MDCCSR_EL0.get r) :
+    _update_EDSCR_Type_PipeAdv (Exception.edscrB q) 1#1 =
+      _update_EDSCR_Type_PipeAdv (Exception.edscrB r) 1#1 := by
+  unfold Exception.edscrB
+  rw [ed, md]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [Exception.edscrB, _update_EDSCR_Type_PipeAdv, Sail.BitVec.updateSubrange,
+    Sail.BitVec.updateSubrange', BitVec.getLsbD_and, BitVec.getLsbD_or]
+  have idem : ∀ x y a b v : Bool,
+      (x && (y && (x && (y && v || a) || b) || a) || b) = (x && (y && v || a) || b) :=
+    by decide
+  exact idem _ _ _ _ _
 
 end IsaWitness.ModelIface.Step.TwoRun
 end
