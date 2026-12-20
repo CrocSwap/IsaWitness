@@ -7,4 +7,4 @@ set_option Elab.async false
 set_option maxRecDepth 100000
 
 #o_soft
-#o_direct_range ArmFull.Functions.__TopLevel 5000 6000
+#o_direct_range ArmFull.Functions.__TopLevel 5000 6000 5571 5827

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C020
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C015c
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.SysRegRead
 public noncomputable section
 /-!

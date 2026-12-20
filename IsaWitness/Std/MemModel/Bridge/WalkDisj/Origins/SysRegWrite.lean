@@ -23,12 +23,6 @@ open IsaWitness.Std.MemModel.Bridge.EL0
 
 namespace IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
 
-#o_soft
-#o_hb 5000000
-#o_direct_fn ArmFull.Functions.HFGRTR_EL2_SysRegWrite_fa73b98f16c9efee
-#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4
-#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite
-#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt
 
 theorem origS_bindE_EX {ε α β : Type} (x : ExceptT ε M α) (f : α → ExceptT ε M β)
     (hx : OrigS OEL0S OEL0S OEL0S x.run)
@@ -144,6 +138,26 @@ elab "mr_direct" : tactic => withMainContext do
     throwError "mr_direct: expected MemReify, got {t}"
   let pf ← Direct.buildMR (t.getArg! 1) (t.getArg! 0)
   closeMainGoal `mr_direct pf
+
+#o_soft
+#o_hb 5000000
+theorem Gen.ArmFull.Functions.HFGRTR_EL2_SysRegWrite_fa73b98f16c9efee
+    (el : BitVec 2) (op0 : BitVec 2) (op1 : BitVec 3) (CRn : BitVec 4)
+    (op2 : BitVec 3) (CRm : BitVec 4) (t : Int) :
+    OrigS OEL0S OEL0S OEL0S
+      (_root_.ArmFull.Functions.HFGRTR_EL2_SysRegWrite_fa73b98f16c9efee el op0 op1 CRn op2 CRm t) := by
+  unfold _root_.ArmFull.Functions.HFGRTR_EL2_SysRegWrite_fa73b98f16c9efee
+  simp only [bind_assoc, pure_bind]
+  refine origS_readPSTATE_bind _ (fun _ => by mr_direct) (fun w hEL _ => ?_)
+  refine origS_bind OEL0S _ _ (origS_readReg _ ors_oel0S) (fun _ => ?_)
+  refine origS_bind OEL0S _ _ (Gen.ArmFull.Functions.EDSCR_read ()) (fun _ => ?_)
+  refine origS_bind OEL0S _ _ (origS_readReg _ ors_oel0S) (fun _ => ?_)
+  simp (config := { decide := true }) only [hEL, ite_true]
+  exact origS_throw _ (othrowOK_E _ _)
+
+#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4
+#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite
+#o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt
 
 elab "oleaf" : tactic => do
   let t ← instantiateMVars (← getMainTarget)

@@ -1,5 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C015c
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C016
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C017
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C018
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C019
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C020
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.SysOps
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.ConeClose1
 public noncomputable section
 /-!
@@ -373,6 +380,7 @@ run_cmd do
   runDirect todo 0
 
 #o_hb 5000000
+#o_direct_range ArmFull.Functions.__TopLevel 17074 17077
 #o_mode_fn ArmFull.Functions.__DecodeA64 X
 #o_mode_fn ArmFull.Functions.AArch64_UndefinedFault N
 #o_mode_fn ArmFull.Functions.ExecuteA64 X

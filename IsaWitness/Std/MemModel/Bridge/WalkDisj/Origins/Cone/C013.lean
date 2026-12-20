@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Gen
-public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.SysRegWrite
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C012
 
 set_option Elab.async false
 set_option maxRecDepth 100000

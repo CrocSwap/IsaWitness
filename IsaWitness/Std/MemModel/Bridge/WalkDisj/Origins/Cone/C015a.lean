@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Gen
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Cone.C015
+public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.SysRegWrite
 
 set_option Elab.async false
 set_option maxRecDepth 100000
