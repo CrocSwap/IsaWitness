@@ -1255,10 +1255,6 @@ meta def proveIn (f : Name) (m : Expr × Expr) : CommandElabM (Option String × 
   match r.1 with
   | some why =>
     if (why.splitOn "free variables").length > 1 then
-      hypNoCacheRef.set true
-      let r1 ← proveIn1 f m (4 * hb)
-      hypNoCacheRef.set false
-      if r1.1.isNone then return r1
       -- a cached proof leaked a branch hypothesis: scope the cache to each branch, then track
       -- the hypotheses each proof uses
       preciseRef.set true
