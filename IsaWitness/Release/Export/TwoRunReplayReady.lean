@@ -4,7 +4,7 @@ public import IsaWitness.Release.Export.TwoRunReachExec
 public import IsaWitness.Release.Export.TwoRunMachineTop
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.InstrFrame.Phases
 import IsaWitness.Cycle.Export.S3V2Surge
-import IsaWitness.ModelIface.Step.Export.S3ExecSet
+import IsaWitness.ModelIface.Step.Export.TwoRunSpeReady
 import IsaWitness.ModelIface.Step.Export.S3SyncEnd
 import IsaWitness.ModelIface.Step.Export.UserEndFrame
 import IsaWitness.ModelIface.Step.Export.RetWriteKeep
@@ -51,7 +51,8 @@ theorem finishFramed {z : State} (ready : CycleExecReady z)
 
 def integerWrites : List Loc :=
   BtiStep.seeFootprint ++ LdstKit.ldstWrites ++
-    [.nzcv,.field ._PC,.field .BTypeNext,.field .__BranchTaken,.field .Branchtypetaken]
+    [.nzcv,.field ._PC,.field .BTypeNext,.field .__BranchTaken,.field .Branchtypetaken,
+     .bBool .SPESamplePreviousBranchAddressValid]
 
 private def syncLocs : List Loc :=
   [.field .FeatureImpl,.bInt .__max_implemented_sveveclen,.bInt .__max_implemented_smeveclen]
@@ -113,9 +114,20 @@ theorem ofKeeps {s t : State} (entry : CycleExecReady s) (frame : ExecFrame s.re
     apply kept l _ l (.head _)
     intro w hw
     simpa using List.all_eq_true.mp (List.all_eq_true.mp sep l hl) w hw
-  have controls : Agree (S3Narrow.branchReads ++ readyEqLocs) s.regs t.regs :=
-    outside (by decide +kernel)
-  have stay := IsaWitness.Export.S3ExecSet.cycleExecReady_of_agree controls btt entry
+  have stay : CycleExecReady {s with regs := t.regs} := by
+    apply IsaWitness.Export.TwoRunSpeReady.ofAgree entry btt
+    intro l hl sep
+    apply kept l _ l (.head _)
+    let direct := BtiStep.seeFootprint ++ LdstKit.ldstWrites ++
+      [.nzcv,.field ._PC,.field .BTypeNext,.field .__BranchTaken,.field .Branchtypetaken]
+    have dis : (S3Narrow.branchReads ++ readyEqLocs).all
+        (fun k => direct.all (fun w => !w.overlaps k)) = true := by decide +kernel
+    intro w hw
+    have split : w ∈ direct ++ [.bBool .SPESamplePreviousBranchAddressValid] := hw
+    rcases List.mem_append.mp split with old | flag
+    · simpa using List.all_eq_true.mp (List.all_eq_true.mp dis l hl) w old
+    · rw [List.mem_singleton.mp flag]
+      exact sep
   have enc := outside (ls := [.field .__ThisInstrEnc,.field .ShouldAdvanceIT]) (by decide +kernel)
   refine ⟨⟨IsaWitness.Export.RetWriteKeep.stepReady_same_regs (s := {s with regs := t.regs}) rfl stay.1,stay.2⟩,
     ⟨sync frame.1 (outside (by decide +kernel)),?_⟩,?_,?_⟩
