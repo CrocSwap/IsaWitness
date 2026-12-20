@@ -42,26 +42,28 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
     IsaWitness.Std.Translate
 open IsaWitness.Std.Translate.Proof
 
-theorem attrs_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) (hv : ValidUpdates m
+theorem attrs_guarded_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) (hv : ValidUpdates m
     c us)
     (acc : Access) (va : BitVec 64) :
     (translate c (applyUs c.ee m us) acc va).reads = (translate c m acc va).reads ∧
       UserTranslation.okAttrs (translate c (applyUs c.ee m us) acc va) =
-        UserTranslation.okAttrs (translate c m acc va) := by
+        UserTranslation.okAttrs (translate c m acc va) ∧
+      UserView.okGuarded (translate c (applyUs c.ee m us) acc va) =
+        UserView.okGuarded (translate c m acc va) := by
   obtain ⟨herr, hok⟩ := walk_after_updates c m us hv va us m (fun _ h => h) (fun x _ => .inl rfl)
     (fun _ _ h => h) (fun r lv a d t h => ⟨d, h, .inl rfl⟩)
   change (∀ r e, _ → c.walkFrom (applyUs c.ee m us) va 4 c.startLevel c.tableBase0 {} = _) at herr
   change (∀ r lv a d t, _ → ∃ d', c.walkFrom (applyUs c.ee m us) va 4 c.startLevel c.tableBase0 {} =
       _ ∧ _) at hok
   rcases translate_cases c m acc va with hc | ⟨hc, r, k, l, hw⟩ | ⟨hc, r, lv, a, d, t, hw⟩
-  · rw [translate_noleaf c _ acc va hc, translate_noleaf c _ acc va hc]; exact ⟨rfl, rfl⟩
+  · rw [translate_noleaf c _ acc va hc, translate_noleaf c _ acc va hc]; exact ⟨rfl, rfl, rfl⟩
   · rw [translate_walkErr c _ acc va hc (herr r (k, l) hw), translate_walkErr c _ acc va hc hw]
-    exact ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl, rfl⟩
   · obtain ⟨d', hw', hd'⟩ := hok r lv a d t hw
     rcases hd' with rfl | ⟨u, hu, hua, hdu⟩
     · have ht : translate c (applyUs c.ee m us) acc va = translate c m acc va := by
         unfold translate; rw [hw', hw]
-      rw [ht]; exact ⟨rfl, rfl⟩
+      rw [ht]; exact ⟨rfl, rfl, rfl⟩
     · -- the leaf's own descriptor carries an update of `us`
       have hrd := walkFrom_leaf_read c m va 4 _ _ _ lv a d t (by rw [hw])
       rw [hw] at hrd
@@ -98,11 +100,20 @@ theorem attrs_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) (hv :
       have hk1 : (FaultKind.permission == FaultKind.alignment) = false := rfl
       have hk2 : (FaultKind.alignment == FaultKind.alignment) = true := rfl
       cases al' <;> cases idv' <;> cases pf' <;> cases afw <;> cases afw' <;> cases dbw' <;>
-        simp only [UserTranslation.okAttrs, hat, fAlts, okAltOf, hout, hk1, hk2, Bool.false_eq_true, ↓reduceIte,
+        simp only [UserTranslation.okAttrs, UserView.okGuarded, hfl 50 (by omega) (by omega), hat, fAlts, okAltOf, hout, hk1, hk2, Bool.false_eq_true, ↓reduceIte,
             List.flatMap_cons,
           List.flatMap_nil, List.map_cons, List.map_nil, List.cons_append, List.nil_append,
               List.append_nil,
-          Bool.false_and, Bool.true_and]
+          Bool.false_and, Bool.true_and, and_self]
+
+theorem attrs_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) (hv : ValidUpdates m
+    c us)
+    (acc : Access) (va : BitVec 64) :
+    (translate c (applyUs c.ee m us) acc va).reads = (translate c m acc va).reads ∧
+      UserTranslation.okAttrs (translate c (applyUs c.ee m us) acc va) =
+        UserTranslation.okAttrs (translate c m acc va) := by
+  have h := attrs_guarded_after_updates c m us hv acc va
+  exact ⟨h.1,h.2.1⟩
 
 end IsaWitness.Std.Mem.Store
 end
