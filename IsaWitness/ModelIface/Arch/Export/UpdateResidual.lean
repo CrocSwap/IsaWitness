@@ -52,9 +52,8 @@ theorem noResidual_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) 
   change (∀ r lv a d t, _ → ∃ d', c.walkFrom (applyUs c.ee m us) va 4 c.startLevel c.tableBase0 {} =
       _ ∧ _) at hok
   rcases translate_cases c m acc va with hc | ⟨hc, r, k, l, hw⟩ | ⟨hc, r, lv, a, d, t, hw⟩
-  · rw [translate_noleaf c _ acc va hc]; rfl
+  · rw [translate_noleaf c _ acc va hc]
   · rw [translate_walkErr c _ acc va hc (herr r (k, l) hw)]
-    rfl
   · obtain ⟨d', hw', hd'⟩ := hok r lv a d t hw
     rcases hd' with rfl | ⟨u, hu, hua, hdu⟩
     · have ht : translate c (applyUs c.ee m us) acc va = translate c m acc va := by
@@ -93,9 +92,9 @@ theorem noResidual_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) 
         cases c.ha <;> simp
       rw [he] at clean
       rw [he', settled]
-      cases al' <;> cases idv' <;> cases dbw' <;> simp_all only [Bool.true_and,
-        Bool.false_and, Bool.and_false, Bool.false_eq_true, ↓reduceIte, List.nil_append,
-        List.cons_append, List.cons_ne_nil]
+      simp only [List.append_eq_nil_iff] at clean
+      simp only [List.append_eq_nil_iff, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+      exact ⟨⟨clean.1.1,rfl⟩,clean.2⟩
 
 end IsaWitness.Std.Mem.Store
 end
