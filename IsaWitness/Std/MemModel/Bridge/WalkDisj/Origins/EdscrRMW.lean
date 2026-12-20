@@ -26,7 +26,8 @@ set_option autoImplicit false
 /-! ## Bit facts -/
 
 /-- An update of bits `[lo, lo + n)` away from bit 14 keeps `HDE`. -/
-theorem hde_updateSubrange' (v : BitVec 32) (lo n : Nat) (y : BitVec n) (h : lo + n ≤ 14 ∨ 15 ≤ lo) :
+theorem hde_updateSubrange' (v : BitVec 32) (lo n : Nat) (y : BitVec n)
+    (h : lo + n ≤ 14 ∨ 15 ≤ lo) :
     _get_EDSCR_Type_HDE (Sail.BitVec.updateSubrange' v lo n y) = _get_EDSCR_Type_HDE v := by
   apply BitVec.eq_of_getLsbD_eq
   intro j hj
@@ -154,7 +155,8 @@ theorem origS_edscr_rmw_k {E B : OPred} {β : Type} (f : BitVec 32 → BitVec 32
     OrigS E OEL0S B (EDSCR_read () >>= fun w => (EDSCR_write (f w) : M Unit) >>= k) := by
   refine origS_read_dep _ edscrRd (fun w => (EDSCR_write (f w) : M Unit) >>= k)
     (fun u => by rw [bind_ok (edscr_read_run u)]) hmr (fun a => ?_)
-  refine origS_bind OEL0S _ _ (origS_weaken _ (origS_edscr_write a (f a) (hf a)) ?_ (oimp_refl _)) hk
+  refine origS_bind OEL0S _ _
+    (origS_weaken _ (origS_edscr_write a (f a) (hf a)) ?_ (oimp_refl _)) hk
   intro s m u ⟨hu, ha⟩
   exact ⟨hu, ha ▸ hde_edscrRd u⟩
 
@@ -172,7 +174,8 @@ theorem origS_edscr_rmw_mid {E : OPred} {γ : Type} (q : M γ) (hq : OrigS E OEL
     (hqr : RegsSame q) (f : BitVec 32 → γ → BitVec 32)
     (hf : ∀ w x, _get_EDSCR_Type_HDE (f w x) = _get_EDSCR_Type_HDE w)
     (hmr : MemReify (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit))) :
-    OrigS E OEL0S OEL0S (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit)) := by
+    OrigS E OEL0S OEL0S
+      (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit)) := by
   refine origS_read_dep _ edscrRd (fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit))
     (fun u => by rw [bind_ok (edscr_read_run u)]) hmr (fun a => ?_)
   exact origS_bind (OEL0SW a) _ _ (origS_keepW q hq hqr a)
@@ -182,9 +185,11 @@ theorem origS_edscr_rmw_mid {E : OPred} {γ : Type} (q : M γ) (hq : OrigS E OEL
 theorem origS_edscr_rmw_mid_k {E B : OPred} {γ β : Type} (q : M γ) (hq : OrigS E OEL0S OEL0S q)
     (hqr : RegsSame q) (f : BitVec 32 → γ → BitVec 32)
     (hf : ∀ w x, _get_EDSCR_Type_HDE (f w x) = _get_EDSCR_Type_HDE w) (k : Unit → M β)
-    (hmr : MemReify (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit) >>= k))
+    (hmr : MemReify
+      (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit) >>= k))
     (hk : ∀ x, OrigS E OEL0S B (k x)) :
-    OrigS E OEL0S B (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit) >>= k) := by
+    OrigS E OEL0S B
+      (EDSCR_read () >>= fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit) >>= k) := by
   refine origS_read_dep _ edscrRd (fun w => q >>= fun x => (EDSCR_write (f w x) : M Unit) >>= k)
     (fun u => by rw [bind_ok (edscr_read_run u)]) hmr (fun a => ?_)
   exact origS_bind (OEL0SW a) _ _ (origS_keepW q hq hqr a)

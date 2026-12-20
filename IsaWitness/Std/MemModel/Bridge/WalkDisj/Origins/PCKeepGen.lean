@@ -21,12 +21,16 @@ meta def RL : Name := ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.PCKeep
 
 meta def leafLemmas : List (Name × Name) :=
   [(``EStateM.throw, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_throw),
-   (``Sail.ConcurrencyInterfaceV1.PreSail.readReg, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_readReg),
-   (``Sail.ConcurrencyInterfaceV1.PreSail.occLabel, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_occ),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.readReg,
+     ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_readReg),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.occLabel,
+     ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_occ),
    (``Sail.ConcurrencyInterfaceV1.PreSail.chooseAt,
      ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_chooseAt),
-   (``Sail.ConcurrencyInterfaceV1.PreSail.choose, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_choose),
-   (``Sail.ConcurrencyInterfaceV1.PreSail.logEvent, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_log),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.choose,
+     ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_choose),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.logEvent,
+     ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.pk_log),
    (``ite, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.iteG),
    (``dite, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.diteG),
    (``Functor.map, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.mapG),
@@ -38,7 +42,8 @@ meta def leafLemmas : List (Name × Name) :=
    (``WellFounded.Nat.fix, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.natFixG),
    (``ArmFull.sailUntilFuelM, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.untilG),
    (``ArmFull.sailWhileFuelM, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.whileG),
-   (``Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.runME),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run,
+     ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.runME),
    (``ArmFull.SailME.run, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.runSME),
    (``Eq.ndrec_symm, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.ndrecG)]
 
@@ -153,7 +158,8 @@ meta partial def provNoRet (t : Expr) : MetaM (Option Expr) := do
     return some (mkConst (O ++ `noret_endOfInstruction))
   if t.isAppOfArity ``EStateM.throw 4 then
     return some (mkAppN (mkConst (O ++ `noret_throw)) #[t.getArg! 2, t.getArg! 3])
-  if fn.isConstOf ``ArmFull.sailThrow || fn.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.sailThrow then
+  if fn.isConstOf ``ArmFull.sailThrow ||
+      fn.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.sailThrow then
     if let some t' ← unfoldDefinition? t then return ← provNoRet t'
     return none
   if t.isAppOfArity ``ite 5 then
@@ -517,7 +523,8 @@ meta def runDirect (fs : Array Name) (pos0 : Nat := 0) : CommandElabM Unit := do
   let mut proved : Nat := 0; let mut buildMs : Nat := 0; let mut kernelMs : Nat := 0
   let mut failed : Array String := #[]
   for (f, i) in fs.zipIdx do
-    if (← getEnv).contains (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.PKDirect ++ f) then continue
+    if (← getEnv).contains (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.PKDirect ++ f) then
+      continue
     if f.isAnonymous then
       failed := failed.push s!"{pos0 + i}\tskipped"
       continue

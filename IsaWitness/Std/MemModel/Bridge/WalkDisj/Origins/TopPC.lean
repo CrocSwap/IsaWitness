@@ -126,7 +126,8 @@ theorem createAccDescIFetch_post :
   exact ⟨⟨h2, h3, h1 ▸ Or.inr (Or.inl rfl), h4, h5, h6, h7, h8, h9⟩, h1, hr, hw⟩
 
 theorem origS_readPSTATE_bindF {C : OPred} {β : Type} (k : ProcState → M β)
-    (hmr : ∀ w, MemReify (k w)) (hk : ∀ w : ProcState, w.nRW = 0#1 → OrigS OEL0S OEL0Fetch C (k w)) :
+    (hmr : ∀ w, MemReify (k w))
+    (hk : ∀ w : ProcState, w.nRW = 0#1 → OrigS OEL0S OEL0Fetch C (k w)) :
     OrigS OEL0S OEL0Fetch C ((readReg Register.PSTATE : M ProcState) >>= k) :=
   origS_bind_post OEL0Fetch _ k (fun w => w.nRW = 0#1)
     (fun s m u a t hu _ h => by
