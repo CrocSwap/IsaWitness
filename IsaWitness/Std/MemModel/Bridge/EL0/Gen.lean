@@ -405,6 +405,8 @@ meta def sideEq (body : Expr) : MetaM Expr := do
           | (exfalso; simp (config := { zetaDelta := true }) only [beq_iff_eq, bne_iff_ne, ne_eq,
               Bool.not_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
               decide_eq_true_eq] at *; done)
+          | (exfalso; simp_all (config := { zetaDelta := true }) [ArmFull.Functions.EL0,
+              ArmFull.Functions.EL1, ArmFull.Functions.EL2, ArmFull.Functions.EL3]; done)
           | (intro _ _; simp_all (config := { zetaDelta := true }); done)
           | (simp_all (config := { zetaDelta := true }); done)
           | (simp (config := { zetaDelta := true }) only [Bool.and_eq_true, Nat.ble_eq, Bool.or_eq_true, beq_iff_eq,
@@ -518,6 +520,20 @@ meta def scopedCache {γ : Type} (x : MetaM γ) : MetaM γ := do
   let saved ← buildCache.get
   try x finally buildCache.set saved
 
+/-- Scope the cache to each branch of an `if` (`#z` retry for a cache leak across branches). -/
+meta initialize branchScopeRef : IO.Ref Bool ← IO.mkRef false
+
+/-- The branch hypotheses (`if`/`dite` conditions) introduced so far: a proof that uses one is
+not cached, since the other branch would reuse it out of scope. -/
+meta initialize branchHyps : IO.Ref (Std.HashSet FVarId) ← IO.mkRef {}
+
+/-- Keep proofs that use a branch hypothesis out of the cache (the retry for a leak). -/
+meta initialize hypNoCacheRef : IO.Ref Bool ← IO.mkRef false
+
+/-- Run `x` with a branch-scoped cache when `branchScopeRef` is set. -/
+meta def bScope {γ : Type} (x : MetaM γ) : MetaM γ := do
+  if ← branchScopeRef.get then scopedCache x else x
+
 mutual
 /-- A proof of a rule's hypothesis `∀ xs, ZLog q` (or `soloEvent e = true`). -/
 meta partial def solve (T : Expr) : MetaM Expr := do
@@ -619,7 +635,9 @@ meta partial def buildFun (f γ β : Expr) (k : Expr → Expr) : MetaM Expr := d
   if let .lam nm _ body bi := f then
     if !body.hasLooseBVars then
       return .lam nm γ (← build (k body) β) bi
-  withLocalDeclD `a γ fun a => do mkLambdaFVars #[a] (← build (k (f.beta #[a])) β)
+  withLocalDeclD `a γ fun a => do
+    if ← isProp γ then branchHyps.modify (·.insert a.fvarId!)
+    mkLambdaFVars #[a] (← build (k (f.beta #[a])) β)
 
 /-- A proof of `ZLog α t`, memoized: Sail bodies share subterms (a DAG), and walking them
 as trees is exponential on the reset functions. A key holds the free variables it needs, so a
@@ -630,7 +648,9 @@ meta partial def build (t α : Expr) : MetaM Expr := do
   if !(← preciseRef.get) then
     if let some pf := (← buildCache.get).get? (key, α) then return pf
     let pf ← buildUni t α
-    buildCache.modify (·.insert (key, α) pf)
+    let bh ← branchHyps.get
+    unless (← hypNoCacheRef.get) && !bh.isEmpty && pf.hasAnyFVar bh.contains do
+      buildCache.modify (·.insert (key, α) pf)
     return pf
   if let some pf := (← buildCache.get).get? (key, α) then
     let deps := ((← depsCache.get).get? (key, α)).getD #[]
@@ -857,14 +877,17 @@ meta partial def buildDirect (n : Name) (t α : Expr) : MetaM (Option Expr) := d
     let (ma, mb) ← getMode
     return some (mkAppN (cv `zp_throw) #[ma, mb, α, as[3]!])
   if n == ``ite && k == 5 then
-    let hp ← withLocalDeclD `hc as[1]! fun h => do mkLambdaFVars #[h] (← build as[3]! α)
+    let hp ← withLocalDeclD `hc as[1]! fun h => do
+      branchHyps.modify (·.insert h.fvarId!)
+      mkLambdaFVars #[h] (← bScope (build as[3]! α))
     let hq ← withLocalDeclD `hc (mkNot as[1]!) fun h => do
-      mkLambdaFVars #[h] (← build as[4]! α)
+      branchHyps.modify (·.insert h.fvarId!)
+      mkLambdaFVars #[h] (← bScope (build as[4]! α))
     let (ma, mb) ← getMode
     return some (mkAppN (c `zp_ite) #[ma, mb, α, as[1]!, as[2]!, as[3]!, as[4]!, hp, hq])
   if n == ``dite && k == 5 then
-    let hp ← buildFun as[3]! as[1]! α id
-    let hq ← buildFun as[4]! (mkNot as[1]!) α id
+    let hp ← bScope (buildFun as[3]! as[1]! α id)
+    let hq ← bScope (buildFun as[4]! (mkNot as[1]!) α id)
     return some (mkAppN (c `diteG)
       ((← closArgs) ++ #[α, as[1]!, as[2]!, as[3]!, as[4]!, hp, hq]))
   return none
@@ -954,9 +977,11 @@ meta partial def buildRun (t α : Expr) : MetaM Expr := do
   let xa := x.getAppArgs
   if n == ``ite && xa.size == 5 then
     let hp ← withLocalDeclD `hc xa[1]! fun h => do
-      mkLambdaFVars #[h] (← build (runOf xa[3]!) (exc ta[2]!))
+      branchHyps.modify (·.insert h.fvarId!)
+      mkLambdaFVars #[h] (← bScope (build (runOf xa[3]!) (exc ta[2]!)))
     let hq ← withLocalDeclD `hc (mkNot xa[1]!) fun h => do
-      mkLambdaFVars #[h] (← build (runOf xa[4]!) (exc ta[2]!))
+      branchHyps.modify (·.insert h.fvarId!)
+      mkLambdaFVars #[h] (← bScope (build (runOf xa[4]!) (exc ta[2]!)))
     let (ma, mb) ← getMode
     return mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.zp_iteE)
       #[ma, mb, ε, ta[2]!, xa[1]!, xa[2]!, xa[3]!, xa[4]!, hp, hq]
@@ -1180,16 +1205,20 @@ meta def fnHeartbeats : Nat := 400000
 /-- Length of a failure reason in the report. -/
 meta def msgLen : Nat := 600
 
+/-- A heartbeat multiplier for every function (`#z_hb`), for probing one function. -/
+meta initialize hbOverride : IO.Ref (Option Nat) ← IO.mkRef none
+
 /-- Report failures as warnings (probes), not errors. -/
 meta initialize softRef : IO.Ref Bool ← IO.mkRef false
 
 elab "#z_soft" : command => softRef.set true
 
+
 /-- `proveIn`, once. -/
 meta def proveIn1 (f : Name) (m : Expr × Expr) (hb : Nat := fnHeartbeats) :
     CommandElabM (Option String × Nat × Nat) := do
   let t0 ← IO.monoNanosNow
-  buildCache.set {}; depsCache.set {}; usedRef.set #[]
+  buildCache.set {}; depsCache.set {}; usedRef.set #[]; branchHyps.set {}
   let r ← liftTermElabM <|
     (fun x => tryCatchRuntimeEx (Except.ok <$> x) (fun ex => pure (Except.error ex))) <|
     withTheReader Core.Context
@@ -1219,12 +1248,19 @@ meta def proveIn1 (f : Name) (m : Expr × Expr) (hb : Nat := fnHeartbeats) :
 meta def proveIn (f : Name) (m : Expr × Expr) : CommandElabM (Option String × Nat × Nat) := do
   preciseRef.set false
   -- the system-register dispatchers are one large case split each
-  let hb := if f == ``ArmFull.Functions.AArch64_SysRegWrite || f == ``ArmFull.Functions.AArch64_SysRegRead
+  let hb := if let some k := (← hbOverride.get) then k * fnHeartbeats else if f.toString.startsWith "ArmFull.Functions.AArch64_SysReg" ||
+      f.toString.startsWith "ArmFull.Functions.AArch64_AutoGen_SysReg"
     then 4 * fnHeartbeats else fnHeartbeats
   let r ← proveIn1 f m hb
   match r.1 with
   | some why =>
     if (why.splitOn "free variables").length > 1 then
+      hypNoCacheRef.set true
+      let r1 ← proveIn1 f m (4 * hb)
+      hypNoCacheRef.set false
+      if r1.1.isNone then return r1
+      -- a cached proof leaked a branch hypothesis: scope the cache to each branch, then track
+      -- the hypotheses each proof uses
       preciseRef.set true
       let r2 ← proveIn1 f m hb
       preciseRef.set false
@@ -1335,5 +1371,11 @@ elab "#z_direct_check " root:ident n:num : command => do
   unless count == n.getNat do
     throwError "z_direct_check: {count} monadic functions, expected {n.getNat}"
   logInfo m!"z_direct_check: all {count} monadic functions of {root.getId} proved"
+
+/-- `#z_hb k`: give every function `k` times the heartbeat budget. -/
+elab "#z_hb " k:num : command => hbOverride.set (some k.getNat)
+
+/-- `#z_direct_fn f`: prove the lemmas of `f` alone (its callees' lemmas must be in scope). -/
+elab "#z_direct_fn " f:ident : command => runDirect #[f.getId] 0
 
 end IsaWitness.Std.MemModel.Bridge.EL0.Direct
