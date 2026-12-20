@@ -145,4 +145,40 @@ theorem read_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor
     unfold EStateM.map
     rw [err]
 
+/-! The descriptor of an EL0 general-purpose access keeps six fields of its drawn value. None of
+them is read by the access premises, so two runs with different draws meet the same nodes. -/
+
+section Descriptor
+open IsaWitness.Std.Mem (accGPR0)
+
+theorem accGPR0_gpr (op : MemOp) (nt tc : Bool) (D : AccessDescriptor) (r : Regs) :
+    (accGPR0 op nt false tc D r).acctype = .AccessType_GPR := rfl
+
+theorem accGPR0_store (nt tc : Bool) (D : AccessDescriptor) (r : Regs) :
+    StoreAcc (accGPR0 .MemOp_STORE nt false tc D r) :=
+  ⟨.inl rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+
+theorem accGPR0_load (nt tc : Bool) (D : AccessDescriptor) (r : Regs) :
+    DataLoadAcc (accGPR0 .MemOp_LOAD nt false tc D r) :=
+  ⟨.inl rfl, rfl, rfl, ⟨rfl, rfl, rfl⟩⟩
+
+theorem accGPR0_unordered (op : MemOp) (nt tc : Bool) (D : AccessDescriptor) (r : Regs) :
+    ((accGPR0 op nt false tc D r).acqsc || (accGPR0 op nt false tc D r).acqpc ||
+      (accGPR0 op nt false tc D r).relsc) = false := rfl
+
+/-- The translation request does not depend on the draw. -/
+theorem accGPR0_access (op : MemOp) (nt tc : Bool) (D D' : AccessDescriptor) (r : Regs)
+    (al : Bool) :
+    accessOf (accGPR0 op nt false tc D r) al = accessOf (accGPR0 op nt false tc D' r) al := rfl
+
+/-- The scope of an access does not depend on the draw. -/
+theorem accGPR0_scope {s : State} {va : BitVec 64} {c : Cfg} (op : MemOp) (nt tc : Bool)
+    (D D' : AccessDescriptor) (r : Regs)
+    (h : InScope s va (accGPR0 op nt false tc D r) c) :
+    InScope s va (accGPR0 op nt false tc D' r) c := by
+  cases h
+  constructor <;> assumption
+
+end Descriptor
+
 end IsaWitness.Release.Export.TwoRunCallNodes
