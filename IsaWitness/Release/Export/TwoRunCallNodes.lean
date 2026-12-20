@@ -57,23 +57,13 @@ theorem run_read (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (s : State)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) :
     (IsaWitness.Std.Mem.Call.read va n acc).run s =
       (Sail.BitVec.castWidth <$> Mem_read__2 va n acc false false) s := by
-  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
-    rcases width with h | h | h | h | h <;> subst h <;> rfl
-  unfold IsaWitness.Std.Mem.Call.run
-  unfold Mem_read ArmFull.assert
-  simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
-  rfl
+  rcases width with h | h | h | h | h <;> subst h <;> rfl
 
 theorem run_readP (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair : Bool) (s : State)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) :
     (IsaWitness.Std.Mem.Call.readP va n acc pair).run s =
       (Sail.BitVec.castWidth <$> Mem_read__2 va n acc pair false) s := by
-  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
-    rcases width with h | h | h | h | h <;> subst h <;> rfl
-  unfold IsaWitness.Std.Mem.Call.run
-  unfold Mem_read__1 ArmFull.assert
-  simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
-  rfl
+  rcases width with h | h | h | h | h <;> subst h <;> rfl
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
   [IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
@@ -125,15 +115,7 @@ theorem read_node {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor
   have entry := dataAbort_entry_projection (c := c) (acc := acc)
     (aligned := IsAligned__1 va n) (va := va) p.ready p.frame p.scope.aarch64 hdata
     (fun _ _ => rfl)
-  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
-    rcases p.width with h | h | h | h | h <;> subst h <;> rfl
-  have run : (IsaWitness.Std.Mem.Call.read va n acc).run s =
-      (Sail.BitVec.castWidth <$> Mem_read__2 va n acc false false) s := by
-    unfold IsaWitness.Std.Mem.Call.run
-    unfold Mem_read ArmFull.assert
-    simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
-    rfl
-  rw [run]
+  rw [run_read va n acc s p.width]
   rcases memRead2_scalar_dichotomy p.scope data p.gpr unordered p.memory p.width p.quantity
       p.little ram entry with ⟨value, fin, ok, post⟩ | ⟨tE, err, w, t⟩
   · refine .inl ⟨value, fin, ?_, post⟩
