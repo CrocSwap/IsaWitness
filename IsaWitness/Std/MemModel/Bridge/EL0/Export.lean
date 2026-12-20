@@ -14,8 +14,10 @@ public noncomputable section
 Takes `hTop : ZP EL0 TT (ArmFull.Functions.__TopLevel (real := real) () : M Unit)` as an explicit
 hypothesis: the ONE OPEN L1 proof obligation of D (D2743), registered in
 `docs/l1-generality/README.md` (Open proof obligations); not a premise, not an axiom. The `EL0/Cone`
-chunks prove every function below `__InstructionExecute` (with `AArch64_SysRegWrite` in
-`EL0/SysRegWrite.lean`); discharging `hTop` needs the `ZP` error-state extension. Zero `sorry`, zero
+chunks (`#z_soft`: no completeness claim) prove, on the spine, `AArch64_SysRegWrite` keep
+(`EL0/SysRegWrite.lean`) and exit-mode lemmas up to `__TryDecodeExecute`; `__DecodeExecute` (SEE
+retry handler), `__InstructionExecute` and `__TopLevel` are open, and discharging `hTop` needs the `ZP`
+error-state extension. Zero `sorry`, zero
 stubs, standard axioms `[propext, Classical.choice, Quot.sound]` only. Proves:
 
 1. `machineTop_el0`: `ZP EL0 TT (IsaWitness.Std.Cycle.machineTop real)`.
