@@ -200,19 +200,57 @@ meta partial def buildNI (target : Expr) : MetaM Expr := do
       -- Matcher / split / unfold inside ExceptT.run
       if let some info ← getMatcherInfo? n then
         let ta := t.getAppArgs; let run := t.getAppFn
-        let wrap := fun (y : Expr) => mkApp target.appFn! (mkAppN run #[ta[0]!, ta[1]!, ta[2]!, y])
         let ma := x.getAppArgs
-        let discrs := ma[info.getFirstDiscrPos : info.getFirstDiscrPos + info.numDiscrs].toArray
-        let alts := ma[info.getFirstAltPos : info.getFirstAltPos + info.numAlts].toArray
-        let motive ← withLocalDeclsD (discrs.mapIdx fun i d => (Name.mkSimple s!"d{i}", fun _ => inferType d)) fun ds => do
-          let x' := mkAppN x.getAppFn (ma.extract 0 info.getFirstDiscrPos ++ ds ++ alts)
-          mkLambdaFVars ds (wrap x')
-        let altPfs ← alts.mapM fun alt =>
-          lambdaTelescope alt fun ys body => do
-            mkLambdaFVars ys (← buildNI (wrap body))
-        let fn0 := mkConst n (Level.zero :: x.getAppFn.constLevels!.tail!)
-        let pr := mkAppN fn0 (ma.extract 0 info.getMotivePos ++ #[motive] ++ discrs ++ altPfs)
-        return pr
+        let np := info.numParams; let nd := info.numDiscrs; let na := info.numAlts
+        let params := ma[:np].toArray; let motive := ma[np]!
+        let discrs := ma[np+1:np+1+nd].toArray; let alts := ma[np+1+nd:np+1+nd+na].toArray
+        let extra := ma[np+1+nd+na:].toArray
+        let wrap := fun (y : Expr) => mkApp target.appFn! (mkAppN run #[ta[0]!, ta[1]!, ta[2]!, mkAppN y extra])
+        let lvls := x.getAppFn.constLevels!
+        let lvls' := match info.uElimPos? with | some i => lvls.set i Level.zero | none => lvls
+        let mk := fun (ds : Array Expr) => mkAppN (mkConst n lvls) (params ++ #[motive] ++ ds ++ alts)
+        let motive' ← forallTelescope (← inferType motive) fun ds _ => do
+          mkLambdaFVars ds (wrap (mk ds))
+        if info.overlaps.isEmpty then
+          let mApp := mkAppN (mkConst n lvls') (params ++ #[motive'] ++ discrs)
+          let altTys ← forallBoundedTelescope (← inferType mApp) na fun hs _ => hs.mapM inferType
+          let mut pfs := #[]
+          for i in [0:na] do
+            pfs := pfs.push (← forallTelescope altTys[i]! fun fs _ => do
+              mkLambdaFVars fs (← buildNI (wrap (mkAppN alts[i]! fs).headBeta)))
+          return mkAppN mApp pfs
+        else
+          let eqns ← Match.getEquationsFor n
+          let sApp := mkAppN (mkConst eqns.splitterName lvls') (params ++ #[motive'] ++ discrs)
+          let altTys ← forallBoundedTelescope (← inferType sApp) na fun hs _ => hs.mapM inferType
+          let lam ← withLocalDeclD `y (← inferType (mk discrs)) fun y => do
+            mkLambdaFVars #[y] (wrap y)
+          let mut pfs := #[]
+          for i in [0:na] do
+            pfs := pfs.push (← forallTelescope altTys[i]! fun fs body => do
+              let tgt ← whnfCore body
+              let some lhs := findMatcherApp n (np + 1 + nd + na) tgt
+                | throwError "buildNI: no matcher in case {i} of {n}"
+              let c ← mkConstWithFreshMVarLevels eqns.eqnNames[i]!
+              let (mvs, _, eqTy) ← forallMetaTelescope (← inferType c)
+              let some (_, l, r) := eqTy.eq? | throwError "buildNI: equation {eqns.eqnNames[i]!}"
+              for lv in l.getAppFn.constLevels!, lw in lhs.getAppFn.constLevels! do
+                discard <| isLevelDefEq lv lw
+              for j in [0:l.getAppNumArgs] do
+                let a := l.getArg! j; let b := lhs.getArg! j
+                let free ← if a.isMVar then (fun x => !x) <$> a.mvarId!.isAssigned else pure false
+                if free then a.mvarId!.assign b
+                else discard <| isDefEq a b
+              for mv in mvs do
+                unless ← mv.mvarId!.isAssigned do
+                  let ty ← instantiateMVars (← inferType mv)
+                  let some h ← fs.findM? (fun f => do isDefEq (← inferType f) ty)
+                    | throwError "buildNI: equation hypothesis {eqns.eqnNames[i]!}"
+                  mv.mvarId!.assign h
+              let pf ← buildNI (wrap (← instantiateMVars r).headBeta)
+              let eq ← instantiateMVars (mkAppN c mvs)
+              mkLambdaFVars fs (← mkEqMPR (← mkCongrArg lam eq) pf))
+          return mkAppN sApp pfs
       if let some x' ← unfoldDefinition? x then
         let ta := t.getAppArgs; let run := t.getAppFn
         return ← buildNI (mkApp target.appFn! (mkAppN run #[ta[0]!, ta[1]!, ta[2]!, x']))
@@ -574,21 +612,23 @@ meta def runDirect (fs : Array Name) (pos0 : Nat := 0) : CommandElabM Unit := do
     | .ok (lps, ty, pf) =>
       let nm := `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.NoSEEGen ++ f
       let d : TheoremVal := { name := nm, levelParams := lps, type := ty, value := pf }
+      let env0 ← getEnv
       let r2 ← observing (liftCoreM (addDecl (.thmDecl d)))
       let t2 ← IO.monoNanosNow
       kernelMs := kernelMs + (t2 - t1) / 1000000
       match r2 with
       | .ok _ => proved := proved + 1
       | .error ex =>
+        setEnv env0
         let why := (← ex.toMessageData.toString).take msgLen |>.replace "\n" " "
         failed := failed.push s!"{f}\tkernelfail\t{why}"
     | .error ex =>
       let why := (← ex.toMessageData.toString).take msgLen |>.replace "\n" " "
       failed := failed.push s!"{f}\tfail\t{why}"
   if failed.isEmpty then
-    logInfo m!"rl_direct: {proved} proved ({buildMs} ms build, {kernelMs} ms kernel)"
+    logInfo m!"nosee_direct: {proved} proved ({buildMs} ms build, {kernelMs} ms kernel)"
   else
-    logInfo m!"nosee_direct: {proved} proved, {failed.size} not:\n{"\n".intercalate failed.toList}"
+    logError m!"nosee_direct: {proved} proved, {failed.size} not:\n{"\n".intercalate failed.toList}"
 
 /-- `RLDirect.f` for the functions at the given positions of the call order of `root`. -/
 elab "#nosee_direct " root:ident " [" idx:num,* "]" : command => do
