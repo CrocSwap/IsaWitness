@@ -24,7 +24,7 @@ open IsaWitness.Std.MemModel.Bridge.EL0
 namespace IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
 
 #o_soft
-#o_hb 2000000
+#o_hb 5000000
 #o_direct_fn ArmFull.Functions.HFGRTR_EL2_SysRegWrite_fa73b98f16c9efee
 #o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4
 #o_direct_fn ArmFull.Functions.AArch64_AutoGen_SysRegWrite
@@ -177,7 +177,7 @@ elab "ochain1" : tactic => withMainContext do
         && ((← getLCtx).findFromUserName? `hop).isSome then
       let n := `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
       evalTactic (← `(tactic| refine $(mkIdent (n ++ `origS_bindE_noret)) _ _
-        ($(mkIdent (n ++ `origS_liftE_noret)) _ ($(mkIdent (n ++ `rx_noret)) _ _ $(mkIdent `hop) _ _ _)) (fun _ => by mr_direct)))
+        ($(mkIdent (n ++ `origS_liftE_noret)) _ ($(mkIdent (n ++ `os_rx_noret)) _ _ $(mkIdent `hop) _ _ _)) (fun _ => by mr_direct)))
     else if x.isAppOfArity ``Bind.bind 6 && ((x.getArg! 4).find?
         (·.isConstOf ``ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt)).isSome
         && ((← getLCtx).findFromUserName? `hOS_eq).isSome then
@@ -324,19 +324,19 @@ macro "oel" : tactic => `(tactic| (
     ArmFull.Functions.EL3, Bool.false_and, Bool.and_false, ite_false, ite_true, pure_bind,
     bind_assoc, Bool.false_eq_true]))
 
-theorem rmr1_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
+theorem os_rmr1_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
     OrigS OEL0S OEL0S OFF (RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6 el a b c d e t : M Unit) := by
   unfold RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6
   oel
   exact origS_throw _ (othrowOK_E _ _)
 
-theorem rmr3_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
+theorem os_rmr3_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
     OrigS OEL0S OEL0S OFF (RMR_EL3_SysRegWrite_d2303115883d7964 el a b c d e t : M Unit) := by
   unfold RMR_EL3_SysRegWrite_d2303115883d7964
   oel
   exact origS_throw _ (othrowOK_E _ _)
 
-theorem rmr2_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
+theorem os_rmr2_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
     OrigS OEL0S OEL0S OFF (RMR_EL2_SysRegWrite_fb0b01388c042301 el a b c d e t : M Unit) := by
   unfold RMR_EL2_SysRegWrite_fb0b01388c042301
   simp only [bind_assoc, pure_bind]
@@ -355,7 +355,7 @@ macro "odisp" : tactic => `(tactic| (
     Bool.false_and, Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or, ite_true, ite_false,
     beq_self_eq_true, bind_assoc, pure_bind, Bool.false_eq_true]))
 
-theorem rx_noret (el : BitVec 2) (op1 : Int) (hop : (op1 = 6 ∨ op1 = 4) ∨ op1 = 0) (t : Int)
+theorem os_rx_noret (el : BitVec 2) (op1 : Int) (hop : (op1 = 6 ∨ op1 = 4) ∨ op1 = 0) (t : Int)
     (rx : Bool) (tx : BitVec 64) :
     OrigS OEL0S OEL0S OFF (AArch64_AutoGen_SysRegWriteRestoringXt el (integer_subrange 3 1 0)
       (integer_subrange op1 2 0) (integer_subrange 12 3 0) (integer_subrange 2 2 0)
@@ -370,13 +370,13 @@ theorem rx_noret (el : BitVec 2) (op1 : Int) (hop : (op1 = 6 ∨ op1 = 4) ∨ op
     rcases hop with (rfl | rfl) | rfl
     · have e : integer_subrange (6 : Int) 2 0 = 6#3 := rfl
       rw [e]; odisp
-      exact origS_bind_noret _ _ (rmr3_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
+      exact origS_bind_noret _ _ (os_rmr3_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
     · have e : integer_subrange (4 : Int) 2 0 = 4#3 := rfl
       rw [e]; odisp
-      exact origS_bind_noret _ _ (rmr2_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
+      exact origS_bind_noret _ _ (os_rmr2_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
     · have e : integer_subrange (0 : Int) 2 0 = 0#3 := rfl
       rw [e]; odisp
-      exact origS_bind_noret _ _ (rmr1_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
+      exact origS_bind_noret _ _ (os_rmr1_noret _ _ _ _ _ _ _) (fun _ => by mr_auto)
   · dsimp only
     unfold sailThrow
     split
