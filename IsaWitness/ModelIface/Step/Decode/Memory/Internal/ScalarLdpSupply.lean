@@ -363,7 +363,7 @@ private theorem factor_ok_ite' {ε σ α : Type} (c : Prop) [Decidable c] (a b :
 
 private theorem bit_id (b : BitVec 1) : Bit b = b := by revert b; decide
 
-private theorem savedUserSpsr_of_reads [IsaWitness.ModelIface.Step.StepFacts]
+theorem savedUserSpsr_of_reads [IsaWitness.ModelIface.Step.StepFacts]
     [hFlags : IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
     {s : State} {el : BitVec 2} {rec : ExceptionRecord} {off : Int}
     {q : EntryQ} {d : EntryDraws}
