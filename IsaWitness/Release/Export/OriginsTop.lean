@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Export
+public import IsaWitness.Std.MemModel.Bridge.Export.Origins
 public import IsaWitness.ModelIface.Arch.Export.OriginsSupply
 
 public section
