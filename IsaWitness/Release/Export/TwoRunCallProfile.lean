@@ -5,7 +5,8 @@ public import IsaWitness.Release.TwoRun.InScopeOwn
 public import IsaWitness.Release.TwoRun.MemReadPProof
 public import IsaWitness.ModelIface.Step.Export.GprsScope
 public import IsaWitness.ModelIface.Step.Export.RetWriteKeep
-public import IsaWitness.ModelIface.Arch.LoadStore.Pair
+public import IsaWitness.ModelIface.Arch.Export.InstructionFacts.LoadStore.Pair
+public import IsaWitness.ModelIface.Step.Export.DebugOffRegs
 
 /-! What a memory call node needs of its state, from control facts of that state. The access
 descriptor is the EL0 general-purpose one computed from the state's own registers, for any draw.
@@ -16,7 +17,6 @@ open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
 open IsaWitness.Std.UserView IsaWitness.Std.Mem.Store IsaWitness.Std.Cycle.Proof
 open IsaWitness.Forms.Impl.Mem (accGPR0)
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit.Closure.WKeep
-open IsaWitness.Std.Exception.Drive (Same)
 namespace IsaWitness.Release.Export.TwoRunCallProfile
 open IsaWitness.Release.Export.TwoRunCallNodes
 set_option autoImplicit false
@@ -66,37 +66,27 @@ theorem Controls.see (ctl : Controls s c) (see : Int) : Controls (W Register.SEE
   little := ctl.little
   frame := ctl.frame
 
-/-- A state with the same registers, memory, tags and events keeps the control facts. -/
-theorem Controls.same {t : State} (ctl : Controls s c) (same : Same s t) : Controls t c := by
-  obtain ⟨r, m, g, e⟩ := same
-  have answers {α : Type} {q : SailM α} {v : α} (h : Debug.Answers q s v) :
-      Debug.Answers q t v := fun u hu => h u ⟨hu.1.trans r, hu.2.1.trans m, hu.2.2.1.trans g,
-    hu.2.2.2.trans e⟩
-  obtain ⟨word, edscr, hde, tda, status⟩ := ctl.off.noHalt.edscr
-  refine {
-    ready := ⟨IsaWitness.Export.RetWriteKeep.stepReady_same_regs r ctl.ready.1,
-      by rw [r]; exact ctl.ready.2⟩
-    off := ⟨by rw [r]; exact ctl.off.mdscr,
-      ⟨⟨word, answers edscr, hde, tda, status⟩, answers ctl.off.noHalt.edeccr,
-        by rw [r]; exact ctl.off.noHalt.edecr⟩,
-      answers ctl.off.speOff, by rw [r]; exact ctl.off.speIdle,
-      by rw [r]; exact answers ctl.off.brbeOff⟩
-    rme := by rw [r]; exact ctl.rme
-    nonsecure := by rw [r]; exact ctl.nonsecure
-    plain := by rw [r]; exact ctl.plain
-    regime := ctl.regime
-    stage1 := by rw [r]; exact ctl.stage1
-    memory := ⟨by rw [r]; exact ctl.memory.lse2, by rw [r]; exact ctl.memory.noMTE2,
-      (runVal_regs (alignmentEnforced_det s ctl.ready.1.user.el0) r).trans
-        ctl.memory.noAlignCheck⟩
-    little := by rw [r]; exact ctl.little
-    frame := by rw [r]; exact ctl.frame }
+/-- A state with the same registers keeps the control facts. -/
+theorem Controls.same {t : State} (ctl : Controls s c) (r : t.regs = s.regs) : Controls t c where
+  ready := ⟨IsaWitness.Export.RetWriteKeep.stepReady_same_regs r ctl.ready.1,
+    by rw [r]; exact ctl.ready.2⟩
+  off := IsaWitness.ModelIface.Step.DebugOffRegs.debugOff_of_regs r ctl.off
+  rme := by rw [r]; exact ctl.rme
+  nonsecure := by rw [r]; exact ctl.nonsecure
+  plain := by rw [r]; exact ctl.plain
+  regime := ctl.regime
+  stage1 := by rw [r]; exact ctl.stage1
+  memory := ⟨by rw [r]; exact ctl.memory.lse2, by rw [r]; exact ctl.memory.noMTE2,
+    (runVal_regs (alignmentEnforced_det s ctl.ready.1.user.el0) r).trans
+      ctl.memory.noAlignCheck⟩
+  little := by rw [r]; exact ctl.little
+  frame := by rw [r]; exact ctl.frame
 
-/-- The control facts at the state a memory call of an access program runs from: the decoder
-input after its `SEE` write, with only the occurrence counters advanced. -/
+/-- The control facts at the state a memory call of an access program runs from: its registers
+are the decoder input's after the `SEE` write. Memory, tags, events and counters are free. -/
 theorem Controls.atCall {t : State} (ctl : Controls s c) (see : Int)
-    (same : Same (W Register.SEE see s) t) : Controls t c :=
-  (ctl.see see).same same
+    (r : t.regs = Register.SEE.set see s.regs) : Controls t c :=
+  (ctl.see see).same r
 
 /-- The access is in scope. -/
 theorem scope (ctl : Controls s c) (cfg : cfgAt s va = some c) (walk : WalkPresent s c va)
