@@ -47,14 +47,14 @@ theorem origS_translateAddress_dc (va : BitVec 64) (acc : AccessDescriptor) (siz
     (hacc : accDcB acc = true) :
     OrigS OEL0S OEL0S OEL0S (AArch64_TranslateAddress va acc true size) := by
   refine ⟨orig_oel0S_of_supply' (translateAddress_sideSync va acc true size).1
-    (fun hSup => orig_translateAddress_dc hSup.2.2.2 va acc size hacc), ?_⟩
+    (fun hSup => orig_translateAddress_dc hSup.2.2.2.1 va acc size hacc), ?_⟩
   intro s m u hu hside e t herr _
   obtain ⟨hel, hns, hk, hplain⟩ := dcKind_of_b hacc
   obtain ⟨hSup, hctrl, hdis, hregs, hinv⟩ := hu
   obtain ⟨c, hc⟩ := hctrl.cfgAll va
   have hDc := dcScope_of_oel0 ⟨hctrl, hdis, hregs, hinv⟩ hc hel hns hk hplain
   obtain ⟨ad, t_ref, _, _, _, hsync, _, _, _, _, _, _, _, _⟩ :=
-    translateAddress_dc_side_origins hSup.2.2.2 (s := s) hDc hplain.2.2.2.2.1 hside
+    translateAddress_dc_side_origins hSup.2.2.2.1 (s := s) hDc hplain.2.2.2.2.1 hside
   rw [hsync] at herr
   cases herr
 

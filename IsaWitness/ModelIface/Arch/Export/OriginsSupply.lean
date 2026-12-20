@@ -3,6 +3,7 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.OriginsSupply
 public import IsaWitness.ModelIface.Arch.Origins.SveNfTranslate
 public import IsaWitness.ModelIface.Arch.Origins.DcTagTranslate
+public import IsaWitness.ModelIface.Arch.Origins.GprTagTranslate
 public import IsaWitness.ModelIface.Arch.Origins.CacheWalkLogged
 public import IsaWitness.ModelIface.Arch.Proof.SveV1.L.Access
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
@@ -130,8 +131,22 @@ private theorem supplyDcTranslate : SupplyDcTranslate := by
     IsaWitness.ModelIface.Arch.Origins.CacheWalkLogged.cache_walk_update_logged hDc size
   exact ⟨ad, u, hrun, o, up, evs, hAg, hregs, hmem, hevs, hma, hEv, fun lu h => (hlu lu h).1⟩
 
+private theorem supplyGprTagTranslate : SupplyGprTagTranslate := by
+  intro s va acc size c hS
+  have hGpr : IsaWitness.ModelIface.Arch.Origins.GprTag.GprTagScope s va acc c := {
+    cfg := hS.cfg, el0 := hS.el0, nonsecure := hS.nonsecure,
+    kind := hS.kind, plain := hS.plain,
+    s1on := hS.s1on, execEL0 := hS.execEL0, aarch64 := hS.aarch64,
+    aa64el0 := hS.aa64el0, noA32 := hS.noA32, curSS := hS.curSS,
+    noSPE := hS.noSPE, debugQuiet := hS.debugQuiet, descMem := hS.descMem
+  }
+  obtain ⟨ad, u, hrun, o, up, evs, hAg, hregs, hmem, _, hevs, _, hma, hEv, hlu⟩ :=
+    IsaWitness.ModelIface.Arch.Origins.GprTag.gpr_tag_translate_logged hGpr size
+  exact ⟨ad, u, hrun, o, up, evs, hAg, hregs, hmem, hevs, hma, hEv, fun lu h => (hlu lu h).1⟩
+
 /-- Full `OriginsSupply` proof in `modeliface-arch` (0 `sorry`, 0 `noMTE`, standard axioms). -/
 theorem originsSupply : OriginsSupply :=
-  ⟨supplyTranslateEquiv, supplySveNfTranslate, supplyDcTagTranslate, supplyDcTranslate⟩
+  ⟨supplyTranslateEquiv, supplySveNfTranslate, supplyDcTagTranslate, supplyDcTranslate,
+    supplyGprTagTranslate⟩
 
 end IsaWitness.ModelIface.Arch.Export.OriginsSupply
