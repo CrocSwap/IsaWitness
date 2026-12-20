@@ -4,6 +4,7 @@ public import IsaWitness.Release.Export.UserSveReady
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.InstrFrame.Reach
 public import IsaWitness.ModelIface.Arch.Export.C3
 public import IsaWitness.ModelIface.Arch.Export.UserAttrs
+import IsaWitness.ModelIface.Step.Export.TwoRunMidSubclass
 import IsaWitness.ModelIface.Step.Export.C2
 import IsaWitness.ModelIface.Step.Export.S3ExecChain
 import IsaWitness.ModelIface.Step.Export.S3MemHelpers
@@ -109,16 +110,37 @@ structure ReachFrame (s m : State) (c : Translate.Cfg) : Prop where
   guarded : Register.InGuardedPage.get m.regs = fetchGuarded s s.regs._PC
   pipe : Register._EDSCR.get m.regs =
     _update_EDSCR_Type_PipeAdv (IsaWitness.Std.Exception.edscrB s.regs) 1#1
+  compatible : Register.BTypeCompatible.get m.regs = false
+  subclass : Register.SPESampleSubclass.get m.regs = Register.SPESampleSubclass.get s.regs
+  events : Register.SPESampleEvents.get m.regs = Register.SPESampleEvents.get s.regs
+
+/-- Normalize the external debug bits and the pipe-advance flag before comparing. -/
+def pipeValue (r : Regs) : BitVec 32 :=
+  _update_EDSCR_Type_PipeAdv (IsaWitness.Std.Exception.edscrB r) 1#1
+
+theorem ReachFrame.pipe_eq {s m s' m' : State} {c c' : Translate.Cfg}
+    (h : ReachFrame s m c) (h' : ReachFrame s' m' c')
+    (eq : pipeValue s.regs = pipeValue s'.regs) :
+    Register._EDSCR.get m.regs = Register._EDSCR.get m'.regs :=
+  h.pipe.trans (eq.trans h'.pipe.symm)
+
+theorem pipeValue_eq {r r' : Regs}
+    (debug : Register._EDSCR.get r = Register._EDSCR.get r')
+    (comm : Register.MDCCSR_EL0.get r = Register.MDCCSR_EL0.get r') :
+    pipeValue r = pipeValue r' := by
+  unfold pipeValue IsaWitness.Std.Exception.edscrB
+  rw [debug,comm]
 
 private theorem midFields {f m : State}
     (frame : Footprint.restore userMidFp f.regs m.regs = f.regs) :
     projRegs m = projRegs f ∧ m.regs.PSTATE = f.regs.PSTATE ∧ m.regs._PC = f.regs._PC ∧
     Register.InGuardedPage.get m.regs = Register.InGuardedPage.get f.regs ∧
-    Register._EDSCR.get m.regs = Register._EDSCR.get f.regs := by
+    Register._EDSCR.get m.regs = Register._EDSCR.get f.regs ∧
+    Register.BTypeCompatible.get m.regs = Register.BTypeCompatible.get f.regs := by
   unfold projRegs
   rw [← frame]
   simp only [userMidFp, Footprint.restore, List.foldl_cons, List.foldl_nil, Loc.copy]
-  exact ⟨rfl,trivial,trivial,rfl,rfl⟩
+  exact ⟨rfl,trivial,trivial,rfl,rfl,rfl⟩
 
 /-- The real prefix, successful A64 fetch and userMid preserve the user
 view. Hidden reads outside reachFp agree. The guard bit and debug pipe
@@ -136,8 +158,10 @@ theorem reachFrame {s f m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
   obtain ⟨_,same,live,mem,_,_,_,frame⟩ := Facts.userMid_step f .__A64 w ready
   rw [mid] at same
   cases same
-  obtain ⟨proj,ps,pc,guard,pipe⟩ := midFields frame
-  refine ⟨live,proj.trans ?_,ps.trans ?_,pc.trans ?_,?_,?_,agree,guard.trans ?_,pipe.trans ?_⟩
+  obtain ⟨proj,ps,pc,guard,pipe,compat⟩ := midFields frame
+  obtain ⟨subclass,events⟩ := IsaWitness.ModelIface.Step.TwoRun.userMid_subclass ready.1 mid
+  refine ⟨live,proj.trans ?_,ps.trans ?_,pc.trans ?_,?_,?_,agree,guard.trans ?_,pipe.trans ?_,
+    compat.trans ?_,subclass.trans ?_,events.trans ?_⟩
   · have first : projRegs f = projRegs a := by unfold projRegs; rw [fr]; rfl
     rw [first]; unfold projRegs; rw [ar]; rfl
   · rw [fr]; change a.regs.PSTATE = _; rw [ar]; rfl
@@ -158,6 +182,9 @@ theorem reachFrame {s f m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
     unfold fetchGuarded el0FetchGuarded? memOf
     rw [pa', cfg, am]
   · rw [fr]; change Register._EDSCR.get a.regs = _; rw [ar]; rfl
+  · rw [fr]; rfl
+  · rw [fr]; change Register.SPESampleSubclass.get a.regs = _; rw [ar]; rfl
+  · rw [fr]; change Register.SPESampleEvents.get a.regs = _; rw [ar]; rfl
 
 end IsaWitness.Release.Export.TwoRunReachExec
 end
