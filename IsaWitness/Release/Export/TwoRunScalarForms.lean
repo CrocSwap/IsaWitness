@@ -50,6 +50,62 @@ theorem strImmU_decode (x : StrImmU.Fields) (s : State) (d : AccessDescriptor)
   rw [ha, hc]
   rfl
 
+/-- The unsigned-offset half-word store as a scalar transfer. -/
+@[expose] def strhimmu (x : StrhImmU.Fields) : Transfer :=
+  ⟨StrhImmU.form, [4543, 4544, 4545, 4463, 4464], x.Rn, x.Rt, StrhImmU.offset x, StrhImmU.dsz x⟩
+
+theorem strhimmu_decode (x : StrhImmU.Fields) (s : State) (d : AccessDescriptor)
+    (va : BitVec 64) (acc : AccessDescriptor)
+    (h : Prepared (strhimmu x) .MemOp_STORE s d va acc)
+    {real : Type} [SailReal real] (pc : Int) :
+    (__DecodeA64 (real := real) pc (StrhImmU.data.encode x) : SailM Unit) s =
+      (do let _ ← (strhimmu x).write va acc s
+          speTail.run : SailM Unit) ((strhimmu x).before s) := by
+  refine Eq.trans (decodeWithBumps [4543, 4544, 4545] StrhImmU.data
+    (fun b y => EodCases.eodW b (StrhImmU.execSpec.prog y)) rfl rfl step_StrhImmU
+    real x pc s h.ready) ?_
+  change (EodCases.eodW _ (StrhImmU.execSpec.prog x)).run _ = _
+  have hb : btiFault (advance [4543, 4544, 4545] (seen StrhImmU.form s)) = false := h.bti
+  rw [eodRun _ _ _ hb]
+  unfold StrhImmU.execSpec
+  dsimp only
+  unfold storeUProg
+  rw [bumpRun, bumpRun]
+  erw [accessRun x.Rn (x.Rn.toNat != 31) ((strhimmu x).start s) d h.drawn h.sp]
+  rw [peekRun]
+  have ha : base x.Rn ((strhimmu x).start s) + StrhImmU.offset x = va := h.address
+  have hc : descriptor (x.Rn.toNat != 31) d ((strhimmu x).start s) = acc := h.access
+  rw [ha, hc]
+  rfl
+
+/-- The unsigned-offset byte store as a scalar transfer. -/
+@[expose] def strbimmu (x : StrbImmU.Fields) : Transfer :=
+  ⟨StrbImmU.form, [4534, 4535, 4536, 4463, 4464], x.Rn, x.Rt, StrbImmU.offset x, StrbImmU.dsz x⟩
+
+theorem strbimmu_decode (x : StrbImmU.Fields) (s : State) (d : AccessDescriptor)
+    (va : BitVec 64) (acc : AccessDescriptor)
+    (h : Prepared (strbimmu x) .MemOp_STORE s d va acc)
+    {real : Type} [SailReal real] (pc : Int) :
+    (__DecodeA64 (real := real) pc (StrbImmU.data.encode x) : SailM Unit) s =
+      (do let _ ← (strbimmu x).write va acc s
+          speTail.run : SailM Unit) ((strbimmu x).before s) := by
+  refine Eq.trans (decodeWithBumps [4534, 4535, 4536] StrbImmU.data
+    (fun b y => EodCases.eodW b (StrbImmU.execSpec.prog y)) rfl rfl step_StrbImmU
+    real x pc s h.ready) ?_
+  change (EodCases.eodW _ (StrbImmU.execSpec.prog x)).run _ = _
+  have hb : btiFault (advance [4534, 4535, 4536] (seen StrbImmU.form s)) = false := h.bti
+  rw [eodRun _ _ _ hb]
+  unfold StrbImmU.execSpec
+  dsimp only
+  unfold storeUProg
+  rw [bumpRun, bumpRun]
+  erw [accessRun x.Rn (x.Rn.toNat != 31) ((strbimmu x).start s) d h.drawn h.sp]
+  rw [peekRun]
+  have ha : base x.Rn ((strbimmu x).start s) + StrbImmU.offset x = va := h.address
+  have hc : descriptor (x.Rn.toNat != 31) d ((strbimmu x).start s) = acc := h.access
+  rw [ha, hc]
+  rfl
+
 /-- The stored value of a scalar transfer, at the width of its memory call. -/
 @[expose] noncomputable def storeValue (a : Transfer) (s : State) : BitVec (dbytes a.width * 8) :=
   Sail.BitVec.castWidth
@@ -68,83 +124,84 @@ open IsaWitness.Std.Exception IsaWitness.Release.Export.TwoRunMachineTop in
 open IsaWitness.ModelIface.Step.Export.PairRetrySupply in
 open IsaWitness.ModelIface.Step.Export.ScalarLdpSupply in
 open IsaWitness.Release.Export.TwoRunPairRetry in
-/-- A machine cycle that fetches an unsigned-offset `STR` (any width) either commits with the
-exact store followed by the profiling tail, or takes a data abort before any user data is
-written, with the full saved user view. -/
-theorem machineTop_strImmU_dichotomy
+/-- A machine cycle whose word decodes to one scalar store and the profiling tail either commits
+with the exact store, or takes a data abort before any user data is written, with the full saved
+user view. -/
+theorem machineTop_scalarTransfer_store
     [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
     [IsaWitness.ModelIface.Arch.UserEntryVlow.Facts]
     [IsaWitness.ModelIface.Step.S3SyncEnd.Facts]
     [IsaWitness.ModelIface.Step.UserEndFrame.Facts]
-    (x : StrImmU.Fields) {real : Type} [SailReal real]
+    (a : Transfer) {word : BitVec 32} {real : Type} [SailReal real]
     {s s0 s1 s2 s3 s4 s5 m : State}
     {req : InterruptReq} {drawn : __InstrEnc × BitVec 32} {pc va : BitVec 64}
-    {d acc : AccessDescriptor} {c : Cfg}
+    {acc : AccessDescriptor} {c : Cfg}
     (hoff : Debug.Off s)
     (hdraws : cycleDraws s = .ok req s0)
     (htpi : TakePendingInterrupts req s0 = .ok false s1)
     (hreset : resetCheck s1 = .ok () s2)
     (hpre : userPrefix s2 = .ok drawn s3)
     (haddr : userFetchAddr s3 = .ok pc s4)
-    (hfetch : __FetchInstr pc s4 = .ok (.__A64, StrImmU.data.encode x) s5)
-    (hmid : userMid .__A64 (StrImmU.data.encode x) s5 = .ok () m)
+    (hfetch : __FetchInstr pc s4 = .ok (.__A64, word) s5)
+    (hmid : userMid .__A64 (word) s5 = .ok () m)
     (hnoHalt : Halted () m = .ok false m)
-    (h : Prepared (strimmu x) .MemOp_STORE m d va acc)
-    (scope : InScope ((strimmu x).before m) va acc c) (store : StoreAcc acc)
+    (dec : (__DecodeA64 (real := real) m.regs._PC.toNat word : SailM Unit) m =
+      (do let _ ← a.write va acc m
+          speTail.run : SailM Unit) (a.before m))
+    (scope : InScope (a.before m) va acc c) (store : StoreAcc acc)
     (gpr : acc.acctype = .AccessType_GPR)
-    (memory : MemPremises ((strimmu x).before m))
-    (width : dbytes (strimmu x).width = 1 ∨ dbytes (strimmu x).width = 2 ∨
-      dbytes (strimmu x).width = 4 ∨ dbytes (strimmu x).width = 8 ∨
-      dbytes (strimmu x).width = 16)
-    (quantity : inQuantity16 va (dbytes (strimmu x).width))
-    (little : runVal (BigEndian acc.acctype) ((strimmu x).before m) = some false)
-    (ready : CycleExecReady ((strimmu x).before m))
-    (frame : ExecFrame ((strimmu x).before m).regs)
-    (hNoIT : Register.ShouldAdvanceIT.get ((strimmu x).before m).regs = false)
-    (hA64 : ((strimmu x).before m).regs.«__ThisInstrEnc» = .__A64)
-    (ram : ∀ alt ∈ (translate c (memOf ((strimmu x).before m))
-        (accessOf acc (IsAligned__1 va (dbytes (strimmu x).width))) va).alts,
+    (memory : MemPremises (a.before m))
+    (width : dbytes a.width = 1 ∨ dbytes a.width = 2 ∨
+      dbytes a.width = 4 ∨ dbytes a.width = 8 ∨
+      dbytes a.width = 16)
+    (quantity : inQuantity16 va (dbytes a.width))
+    (little : runVal (BigEndian acc.acctype) (a.before m) = some false)
+    (ready : CycleExecReady (a.before m))
+    (frame : ExecFrame (a.before m).regs)
+    (hNoIT : Register.ShouldAdvanceIT.get (a.before m).regs = false)
+    (hA64 : (a.before m).regs.«__ThisInstrEnc» = .__A64)
+    (ram : ∀ alt ∈ (translate c (memOf (a.before m))
+        (accessOf acc (IsAligned__1 va (dbytes a.width))) va).alts,
       ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < dbytes (strimmu x).width, isMMIO (pa + i) = false) ∧
-          pa + dbytes (strimmu x).width ≤ 2 ^ 56)
+        (∀ i < dbytes a.width, isMMIO (pa + i) = false) ∧
+          pa + dbytes a.width ≤ 2 ^ 56)
     (hCommitEnd : ∀ fin y,
-      StorePost ((strimmu x).before m)
-        (translate c (memOf ((strimmu x).before m))
-          (accessOf acc (IsAligned__1 va (dbytes (strimmu x).width))) va)
-        c.ee (dbytes (strimmu x).width) (Sail.BitVec.castWidth (storeValue (strimmu x) m)) fin →
+      StorePost (a.before m)
+        (translate c (memOf (a.before m))
+          (accessOf acc (IsAligned__1 va (dbytes a.width))) va)
+        c.ee (dbytes a.width) (Sail.BitVec.castWidth (storeValue a m)) fin →
       speTail.run fin = .ok () y →
       ∃ r t, PMUEvent PMU_EVENT_INST_RETIRED y = .ok () r ∧ userEnd r = .ok () t) :
     (∃ fin y r t,
       machineTop real s = .ok () t ∧
-      StorePost ((strimmu x).before m)
-        (translate c (memOf ((strimmu x).before m))
-          (accessOf acc (IsAligned__1 va (dbytes (strimmu x).width))) va)
-        c.ee (dbytes (strimmu x).width) (Sail.BitVec.castWidth (storeValue (strimmu x) m)) fin ∧
+      StorePost (a.before m)
+        (translate c (memOf (a.before m))
+          (accessOf acc (IsAligned__1 va (dbytes a.width))) va)
+        c.ee (dbytes a.width) (Sail.BitVec.castWidth (storeValue a m)) fin ∧
       speTail.run fin = .ok () y ∧
       PMUEvent PMU_EVENT_INST_RETIRED y = .ok () r ∧
       userEnd r = .ok () t) ∨
     (∃ tE t, machineTop real s = .ok () t ∧ userEnd tE = .ok () t ∧
-      DataAbortWitness ((strimmu x).before m) c acc
-        (IsAligned__1 va (dbytes (strimmu x).width)) va tE ∧
-      AbortUserProjection ((strimmu x).before m) c acc
-        (IsAligned__1 va (dbytes (strimmu x).width)) va t) := by
-  have dec := strImmU_decode x m d va acc h (real := real) m.regs._PC.toNat
+      DataAbortWitness (a.before m) c acc
+        (IsAligned__1 va (dbytes a.width)) va tE ∧
+      AbortUserProjection (a.before m) c acc
+        (IsAligned__1 va (dbytes a.width)) va t) := by
   have hdata : (acc.acctype == .AccessType_IFETCH) = false := by rw [gpr]; rfl
   have hEntry := dataAbort_entry_projection (c := c) (acc := acc)
-    (aligned := IsAligned__1 va (dbytes (strimmu x).width)) (va := va) ready frame
+    (aligned := IsAligned__1 va (dbytes a.width)) (va := va) ready frame
     scope.aarch64 hdata (fun _ _ => rfl)
-  rcases memSet2_scalar_dichotomy scope store gpr memory (storeValue (strimmu x) m) width
+  rcases memSet2_scalar_dichotomy scope store gpr memory (storeValue a m) width
       quantity little ram hEntry with ⟨fin, hok, hpost⟩ | ⟨tE, herr, hw, hprojR⟩
   · obtain ⟨y, hy, _, _⟩ := prog_pureNoMem_run
       (PureNoMem.test (PureNoMem.setRegs PureNoMem.done) PureNoMem.done) fin
     have hy' : speTail.run fin = .ok () y := hy
     obtain ⟨r, t, hpmu, hend⟩ := hCommitEnd fin y hpost hy'
-    have hdec : (__DecodeA64 (real := real) m.regs._PC.toNat (StrImmU.data.encode x) :
+    have hdec : (__DecodeA64 (real := real) m.regs._PC.toNat (word) :
         SailM Unit) m = .ok () y := by
       rw [dec]
-      show EStateM.bind ((strimmu x).write va acc m) (fun _ => speTail.run) _ = _
+      show EStateM.bind (a.write va acc m) (fun _ => speTail.run) _ = _
       unfold EStateM.bind
       rw [write_eq, hok]
       exact hy'
@@ -152,10 +209,10 @@ theorem machineTop_strImmU_dichotomy
       machineTop_of_decodeA64_ok hoff hdraws htpi hreset hpre haddr hfetch hmid hnoHalt hdec
         hpmu hend, hpost, hy', hpmu, hend⟩
   · obtain ⟨t, hend, hproj⟩ := abortUserProjection_through_userEnd hprojR hNoIT hA64
-    have hdec : (__DecodeA64 (real := real) m.regs._PC.toNat (StrImmU.data.encode x) :
+    have hdec : (__DecodeA64 (real := real) m.regs._PC.toNat (word) :
         SailM Unit) m = .error (.User (.Error_ExceptionTaken ())) tE := by
       rw [dec]
-      show EStateM.bind ((strimmu x).write va acc m) (fun _ => speTail.run) _ = _
+      show EStateM.bind (a.write va acc m) (fun _ => speTail.run) _ = _
       unfold EStateM.bind
       rw [write_eq, herr]
     exact Or.inr ⟨tE, t,
