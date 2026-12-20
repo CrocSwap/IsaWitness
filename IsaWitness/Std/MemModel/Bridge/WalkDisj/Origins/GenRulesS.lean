@@ -46,6 +46,8 @@ theorem ows_SS_of {α : Type} {r : RegisterRef ArmFull.Regs α} {v : α}
     (h : OWS OEL0 OEL0 r v) : OWS OEL0S OEL0S r v :=
   ⟨fun s m u hu => ⟨hu.1, h.1 s m u hu.2⟩, h.2⟩
 
+theorem ors_ST : ORS OEL0S OTT := fun s m u t h hr => ors_ET s m u t h.2 hr
+
 /-! ## `OSee` of a register read followed by `k` -/
 
 /-- `p` returns `g u` and keeps the state: `OSee` of `p >>= k` from `OSee` of `k` at the values
