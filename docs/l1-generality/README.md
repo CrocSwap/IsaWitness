@@ -103,3 +103,13 @@ counts, and a check that the conjuncts of each definition add up to its whole bo
 * Hypotheses of `wholeCycleV2` outside the five named groups (`SysDispatchResidual`, an open proof obligation
   and not a signed premise) are not rows.
 * L2 (GB10) facts and deployment and execution premises are out of scope (G4 and later rows).
+
+## Open proof obligations
+
+Proof obligations still to discharge, as opposed to signed premises. They are hypotheses of the theorems that use
+them, never axioms, and they are not rows of the table. A card that consumes one is "done except" that obligation
+until it is discharged.
+
+| Name | Status | Exact statement | Where | Owner | Discharge plan | Consumers | Decision |
+|------|--------|-----------------|-------|-------|----------------|-----------|----------|
+| `hTop` (EL0 cycle keeps no valued NV2/SPE writes) | OPEN | `hTop : IsaWitness.Std.MemModel.Bridge.EL0.ZP IsaWitness.Std.MemModel.Bridge.EL0.EL0 IsaWitness.Std.MemModel.Bridge.EL0.TT (ArmFull.Functions.__TopLevel (real := real) () : IsaWitness.Std.Kit.Closure.M Unit)` | Explicit hypothesis of the five `machineTop_*` theorems in `IsaWitness/Std/MemModel/Bridge/EL0/Export.lean` (first at line 44) | concurrency-5e08, sve-b-bc8c | Extend `ZP` with an error-state invariant (a throw from `EL0` leaves the state in `EL0` unless the exception was taken), with matching `tryCatch` and bind rules in `EL0/Pred.lean` and the generator, then rebuild the cone. Every function below `__InstructionExecute` is already proved by the `EL0/Cone` chunks, `AArch64_SysRegWrite` included (`EL0/SysRegWrite.lean`). The two remaining are `__InstructionExecute` and `__TopLevel`: the SEE retry handler of `__DecodeExecute`, and callees that take an exception before execute | the layer-above 1d trace-shape coverage (D2713/D2730) and the entry cards (D2721/D2722), which carry it as an explicit input | D2743 |
