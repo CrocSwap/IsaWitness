@@ -24,7 +24,7 @@ instance facts
   cycleExecReady_frames_value :=
     IsaWitness.ModelIface.Step.S3ExecSet.cycleExecReady_frames_value_pf
 
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
+open ArmFull IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
 theorem cycleExecReady_of_agree
     [IsaWitness.ModelIface.ModelFacts.ForArch]
