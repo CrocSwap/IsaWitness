@@ -19,6 +19,28 @@ Every term is checked by the kernel (`addDecl`); a failure fails the module.
 -/
 open Lean Meta Elab Command
 
+namespace IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
+
+theorem origPost_true {α : Type} (p : ArmFull.SailM α) : OrigPost p (fun _ => True) :=
+  fun _ _ _ _ _ _ _ => trivial
+
+theorem origPost_ite_same {α : Type} {c : Prop} [Decidable c] {t e : ArmFull.SailM α} {Q : α → Prop}
+    (ht : OrigPost t Q) (he : OrigPost e Q) :
+    OrigPost (if c then t else e) Q := by
+  split
+  · exact ht
+  · exact he
+
+theorem origPost_ite {α : Type} {c : Prop} [Decidable c] {t e : ArmFull.SailM α} {Qt Qe : α → Prop}
+    (ht : OrigPost t Qt) (he : OrigPost e Qe) :
+    OrigPost (if c then t else e) (fun a => (c → Qt a) ∧ (¬ c → Qe a)) := by
+  intro s m u hu a t' h
+  split at h
+  · exact ⟨fun _ => ht s m u hu a t' h, fun hnc => absurd ‹c› hnc⟩
+  · exact ⟨fun hc => absurd hc ‹¬ c›, fun _ => he s m u hu a t' h⟩
+
+end IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
+
 namespace IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Direct
 
 meta def RL : Name := ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.OrigS
@@ -190,8 +212,36 @@ meta initialize sideLog : IO.Ref (Array Format) ← IO.mkRef #[]
 meta initialize preTable : IO.Ref (Std.HashMap Name (Array (Nat × Name))) ← IO.mkRef {}
 
 /-- The `Post` lemma of a builder application `p`, if `p`'s head is a `CreateAccDesc*`. -/
-meta def builderPost? (p : Expr) : MetaM (Option Expr) := do
+meta partial def builderPost? (p : Expr) : MetaM (Option Expr) := do
   let p := p.consumeMData
+  if p.isAppOfArity ``ite 5 then
+    let c := p.getArg! 1; let inst := p.getArg! 2; let t := p.getArg! 3; let e := p.getArg! 4
+    let pt? ← builderPost? t
+    let pe? ← builderPost? e
+    match pt?, pe? with
+    | some pt, some pe =>
+      let tyt ← whnfR (← inferType pt)
+      let tye ← whnfR (← inferType pe)
+      let α := tyt.getArg! 0
+      let qt := tyt.getArg! 2
+      let qe := tye.getArg! 2
+      if ← isDefEq qt qe then
+        return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origPost_ite_same)
+          #[α, c, inst, t, e, qt, pt, pe])
+      else
+        return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origPost_ite)
+          #[α, c, inst, t, e, qt, qe, pt, pe])
+    | some pt, none =>
+      if e.consumeMData.isAppOfArity ``Pure.pure 4 then
+        let tyt ← whnfR (← inferType pt)
+        let α := tyt.getArg! 0
+        let qt := tyt.getArg! 2
+        let pe := mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origPost_true) #[α, e]
+        let qe := mkLambda `a .default α (mkConst ``True)
+        return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origPost_ite)
+          #[α, c, inst, t, e, qt, qe, pt, pe])
+      return none
+    | _, _ => return none
   let some n := p.getAppFn.constName? | return none
   let lem := `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Builders ++ Name.mkSimple n.getString!
   unless n.getPrefix == `ArmFull.Functions && (← getEnv).contains lem do return none
@@ -200,44 +250,54 @@ meta def builderPost? (p : Expr) : MetaM (Option Expr) := do
 /-- A proof of `okDescb d = true` from the local context: a hypothesis `okDescb d' = true` or
 `d'.acctype = t` (a builder post) with `d'` equal to `d` up to let-bound variables, or `d`'s
 own access type when it reduces to a constant. -/
+meta partial def checkDescHyp (predName : Name) (d goal e ty : Expr) : MetaM (Option Expr) := do
+  if ty.isAppOfArity ``And 2 then
+    let a := ty.getArg! 0; let b := ty.getArg! 1
+    if let some pf ← checkDescHyp predName d goal (mkAppN (mkConst ``And.left) #[a, b, e]) a then
+      return some pf
+    return ← checkDescHyp predName d goal (mkAppN (mkConst ``And.right) #[a, b, e]) b
+  if let some (_, l, r) := ty.eq? then
+    if r.isConstOf ``Bool.true then
+      if l.isAppOfArity predName 1 then
+        if ← isDefEq l.appArg! d then
+          return some (← mkExpectedTypeHint e goal)
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB_of_writeB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB_of_readB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB_of_writeB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'_of_inScopeB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'_of_readOrFetch) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataReadB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB) d) (mkConst ``Bool.true))])
+      if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB &&
+          l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
+        if ← isDefEq l.appArg! d then
+          return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataWriteB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+  return none
+
 meta partial def okDescPf (predName : Name) (d : Expr) : MetaM (Option Expr) := withConfig (fun c => { c with zetaDelta := true }) do
   let goal ← mkEq (mkApp (mkConst predName) d) (mkConst ``Bool.true)
   for decl in ← getLCtx do
     if decl.isImplementationDetail then continue
     let ty ← instantiateMVars decl.type
-    if let some (_, l, r) := ty.eq? then
-      if r.isConstOf ``Bool.true then
-        if l.isAppOfArity predName 1 then
-          if ← isDefEq l.appArg! d then
-            return some (← mkExpectedTypeHint decl.toExpr goal)
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB_of_writeB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB_of_readB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB_of_writeB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'_of_inScopeB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB' &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accInScopeNFB'_of_readOrFetch) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataReadB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadB) d) (mkConst ``Bool.true))])
-        if predName == ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB &&
-            l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB 1 then
-          if ← isDefEq l.appArg! d then
-            return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataWriteB) #[d, ← mkExpectedTypeHint decl.toExpr (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataWriteB) d) (mkConst ``Bool.true))])
+    if let some pf ← checkDescHyp predName d goal decl.toExpr ty then
+      return some pf
   return none
 
 /-- The access type every normal result of a descriptor computation has, if one is found:
@@ -409,11 +469,12 @@ meta def sideEq (body : Expr) : MetaM Expr := do
           | (intro _ _; assumption)
           | (exfalso; simp (config := { zetaDelta := true }) only [beq_iff_eq, bne_iff_ne, ne_eq,
               Bool.not_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-              decide_eq_true_eq] at *; done)
+              decide_eq_true_eq, ArmFull.Functions.EL0, ArmFull.Functions.EL1,
+              ArmFull.Functions.EL2, ArmFull.Functions.EL3, beq_self_eq_true] at *; done)
           | (exfalso; simp_all (config := { zetaDelta := true }) [ArmFull.Functions.EL0,
               ArmFull.Functions.EL1, ArmFull.Functions.EL2, ArmFull.Functions.EL3]; done)
           | (intro _ _; simp_all (config := { zetaDelta := true }); done)
-          | (simp_all (config := { zetaDelta := true }); done)
+          | (simp_all (config := { zetaDelta := true, decide := true }); done)
           | (simp (config := { zetaDelta := true }) only [Bool.and_eq_true, Nat.ble_eq, Bool.or_eq_true, beq_iff_eq,
               Sail.Int.toNatChecked, Sail.BitVec.length,
               show ∀ a b : Int, a.ediv b = a / b from fun _ _ => rfl] at *
@@ -881,6 +942,11 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
         (``ArmFull.Functions.HaveMTE2Ext, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveMTE2Ext_bind),
         (``ArmFull.Functions.HaveSME, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveSME_bind),
         (``ArmFull.Functions.HaveSME2, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveSME2_bind),
+        (``ArmFull.Functions.HaveGCS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveGCS_bind),
+        (``ArmFull.Functions.HaveFeatMOPS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatMOPS_bind),
+        (``ArmFull.Functions.HaveTHExt, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveTHExt_bind),
+        (``ArmFull.Functions.HaveFeatLS64, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveFeatLS64_bind),
+        (``ArmFull.Functions.HaveRME, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveRME_bind),
         (``ArmFull.Functions.HaveGCS, ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_haveGCS_bind)
       ]
       for (hnm, rnm) in haveRules do
@@ -926,6 +992,15 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
   if n == ``ArmFull.sailTryCatch && t.getAppNumArgs == 3 then
     if let some pf ← applyLem ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_sailTryCatch t α then return pf
   if let some pf ← buildDirect n t α then return pf
+  if n == ``ArmFull.Functions.AArch64_TranslateAddress && t.getAppNumArgs == 4 then
+    let dcLem := `IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Gen.ArmFull.Functions.AArch64_TranslateAddress_dc
+    if (← getEnv).contains dcLem && (← getMode).1 == eE then
+      let acc := t.getArg! 1
+      if (← okDescPf ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDcB' acc).isSome then
+        if let some pf ← (try withMode (eE, eE) (applyLem dcLem t α) catch _ => pure none) then
+          if (← getMode).2 == eE then return pf
+          return mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.origS_weaken)
+            #[eE, eE, eE, (← getMode).2, eE, α, t, pf, ← impPf eE eE, ← impPf eE (← getMode).2]
   if let some pf ← calleePf n t α then return pf
   for (h, lem) in leafLemmas do
     if h == n then
@@ -1225,11 +1300,15 @@ meta partial def buildMatch (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
     for decl in ← getLCtx do
       if decl.isImplementationDetail || decl.isLet then continue
       let ty ← instantiateMVars decl.type
-      if let some (_, l, _) := ty.eq? then
-        if (l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
-            l.isAppOfArity ``ArmFull.Functions.IsSEE 1) &&
-            dfv.any (fun x => ty.containsFVar x.fvarId!) then
-          gens := gens.push decl.toExpr
+      let isGen :=
+        if ty.isAppOf ``And then true
+        else match ty.eq? with
+          | some (_, l, _) =>
+            l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
+            l.isAppOfArity ``ArmFull.Functions.IsSEE 1
+          | none => false
+      if isGen && dfv.any (fun x => ty.containsFVar x.fvarId!) then
+        gens := gens.push decl.toExpr
   let gTys ← gens.mapM fun g => do instantiateMVars (← inferType g)
   let motive' ← forallTelescope (← inferType motive) fun ds _ => do
     let mut body ← rl α (wrap' (mkAppN (mkConst n lvls) (params ++ #[motive] ++ ds ++ alts)))
@@ -1292,11 +1371,15 @@ meta partial def buildSplit (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
     for decl in ← getLCtx do
       if decl.isImplementationDetail || decl.isLet then continue
       let ty ← instantiateMVars decl.type
-      if let some (_, l, _) := ty.eq? then
-        if (l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
-            l.isAppOfArity ``ArmFull.Functions.IsSEE 1) &&
-            dfv.any (fun x => ty.containsFVar x.fvarId!) then
-          gens := gens.push decl.toExpr
+      let isGen :=
+        if ty.isAppOf ``And then true
+        else match ty.eq? with
+          | some (_, l, _) =>
+            l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
+            l.isAppOfArity ``ArmFull.Functions.IsSEE 1
+          | none => false
+      if isGen && dfv.any (fun x => ty.containsFVar x.fvarId!) then
+        gens := gens.push decl.toExpr
   let gTys ← gens.mapM inferType
   let motive' ← forallTelescope (← inferType motive) fun ds _ => do
     let mut body ← rl α (wrap' (mk ds))

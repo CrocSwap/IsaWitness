@@ -24,9 +24,10 @@ theorem AArch64_TranslateAddress (va : BitVec 64) (acc : AccessDescriptor)
     exact hacc)
 
 theorem AArch64_TranslateAddress_dc (va : BitVec 64) (acc : AccessDescriptor)
-    (size : Int) (hacc : accDcB' acc = true) :
-    OrigS OEL0S OEL0S OEL0S (_root_.ArmFull.Functions.AArch64_TranslateAddress va acc true size) :=
-  origS_translateAddress_dc va acc size (by
+    (aligned : Bool) (size : Int) (hal : aligned = true) (hacc : accDcB' acc = true) :
+    OrigS OEL0S OEL0S OEL0S (_root_.ArmFull.Functions.AArch64_TranslateAddress va acc aligned size) := by
+  subst hal
+  exact origS_translateAddress_dc va acc size (by
     simp only [accDcB', accDcB, Bool.and_eq_true, Bool.or_eq_true] at hacc ⊢
     exact hacc)
 

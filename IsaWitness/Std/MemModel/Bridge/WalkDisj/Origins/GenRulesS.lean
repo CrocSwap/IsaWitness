@@ -207,11 +207,6 @@ theorem origS_noMOPS_bind {B : OPred} {β : Type} (k : Bool → M β)
     OrigS OEL0S OEL0S B ((IsFeatureImplemented .FEAT_MOPS : M Bool) >>= k) :=
   origS_featFalse_bind .FEAT_MOPS k (fun _ h => h.noMOPS) hmr hk
 
-theorem origS_haveRME_bind {B : OPred} {β : Type} (k : Bool → M β)
-    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
-    OrigS OEL0S OEL0S B ((HaveRME () : M Bool) >>= k) :=
-  origS_noRme_bind k hmr hk
-
 theorem origS_haveTME_bind_gen {B : OPred} {β : Type} (k : Bool → M β)
     (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
     OrigS OEL0S OEL0S B ((HaveTME () : M Bool) >>= k) :=
@@ -236,6 +231,26 @@ theorem origS_haveGCS_bind {B : OPred} {β : Type} (k : Bool → M β)
     (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
     OrigS OEL0S OEL0S B ((HaveGCS () : M Bool) >>= k) :=
   origS_noGCS_bind k hmr hk
+
+theorem origS_haveFeatMOPS_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveFeatMOPS () : M Bool) >>= k) :=
+  origS_noMOPS_bind k hmr hk
+
+theorem origS_haveTHExt_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveTHExt () : M Bool) >>= k) :=
+  origS_noTHE_bind k hmr hk
+
+theorem origS_haveFeatLS64_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveFeatLS64 () : M Bool) >>= k) :=
+  origS_noLS64_bind k hmr hk
+
+theorem origS_haveRME_bind {B : OPred} {β : Type} (k : Bool → M β)
+    (hmr : ∀ b, MemReify (k b)) (hk : OrigS OEL0S OEL0S B (k false)) :
+    OrigS OEL0S OEL0S B ((HaveRME () : M Bool) >>= k) :=
+  origS_noRme_bind k hmr hk
 
 /-! ## Postconditions of a step (`OrigPost`) -/
 
