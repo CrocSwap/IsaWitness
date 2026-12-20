@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.OriginsSupply
 public import IsaWitness.ModelIface.Arch.Origins.SveNfTranslate
 public import IsaWitness.ModelIface.Arch.Origins.DcTagTranslate
-public import IsaWitness.ModelIface.Arch.Export.UserCacheWalkUpdate
+public import IsaWitness.ModelIface.Arch.Origins.CacheWalkLogged
 public import IsaWitness.ModelIface.Arch.Proof.SveV1.L.Access
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
@@ -127,7 +127,7 @@ private theorem supplyDcTranslate : SupplyDcTranslate := by
     noSPE := hS.noSPE, debugQuiet := hS.debugQuiet, descMem := hS.descMem
   }
   obtain ⟨ad, u, hrun, o, up, evs, hAg, hregs, hmem, _, hevs, _, hma, hEv, hlu⟩ :=
-    IsaWitness.ModelIface.Arch.Export.UserCacheWalkUpdate.cache_walk_update_logged hDc size
+    IsaWitness.ModelIface.Arch.Origins.CacheWalkLogged.cache_walk_update_logged hDc size
   exact ⟨ad, u, hrun, o, up, evs, hAg, hregs, hmem, hevs, hma, hEv, fun lu h => (hlu lu h).1⟩
 
 /-- Full `OriginsSupply` proof in `modeliface-arch` (0 `sorry`, 0 `noMTE`, standard axioms). -/
