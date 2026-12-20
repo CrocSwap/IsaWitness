@@ -94,7 +94,7 @@ theorem noResidual_after_updates (c : Cfg) (m : PhysMem) (us : List LeafUpdate) 
       rw [he', settled]
       simp only [List.append_eq_nil_iff] at clean
       simp only [List.append_eq_nil_iff, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
-      exact ⟨⟨clean.1.1,rfl⟩,clean.2⟩
+      exact ⟨⟨clean.1.1,trivial⟩,clean.2⟩
 
 end IsaWitness.Std.Mem.Store
 end
