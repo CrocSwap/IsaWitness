@@ -32,6 +32,49 @@ structure Profile (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor
   ready : CycleExecReady s
   frame : ExecFrame s.regs
 
+/-! The memory calls of a program are the model's flagged accesses, so every scalar, in-quantity
+pair and crossing pair dichotomy applies at a call node. -/
+
+theorem run_write (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (v : BitVec (n * 8))
+    (s : State) : (IsaWitness.Std.Mem.Call.write va n acc v).run s =
+      Mem_set__2 va n acc false false (Sail.BitVec.castWidth v) s := by
+  unfold IsaWitness.Std.Mem.Call.run
+  unfold Mem_set
+  rfl
+
+theorem run_writeP (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair : Bool)
+    (v : BitVec (n * 8)) (s : State) : (IsaWitness.Std.Mem.Call.writeP va n acc pair v).run s =
+      Mem_set__2 va n acc pair false (Sail.BitVec.castWidth v) s := by
+  unfold IsaWitness.Std.Mem.Call.run
+  unfold Mem_set__1
+  rfl
+
+theorem run_writePO (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair hi : Bool)
+    (v : BitVec (n * 8)) (s : State) : (IsaWitness.Std.Mem.Call.writePO va n acc pair hi v).run s =
+      Mem_set__2 va n acc pair hi v s := rfl
+
+theorem run_read (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (s : State)
+    (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) :
+    (IsaWitness.Std.Mem.Call.read va n acc).run s =
+      (Sail.BitVec.castWidth <$> Mem_read__2 va n acc false false) s := by
+  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
+    rcases width with h | h | h | h | h <;> subst h <;> rfl
+  unfold IsaWitness.Std.Mem.Call.run
+  unfold Mem_read ArmFull.assert
+  simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
+  rfl
+
+theorem run_readP (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (pair : Bool) (s : State)
+    (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) :
+    (IsaWitness.Std.Mem.Call.readP va n acc pair).run s =
+      (Sail.BitVec.castWidth <$> Mem_read__2 va n acc pair false) s := by
+  have size : (((((n == 1) || (n == 2)) || (n == 4)) || (n == 8)) || (n == 16)) = true := by
+    rcases width with h | h | h | h | h <;> subst h <;> rfl
+  unfold IsaWitness.Std.Mem.Call.run
+  unfold Mem_read__1 ArmFull.assert
+  simp only [size, ↓reduceIte, bind, EStateM.bind, pure, EStateM.pure]
+  rfl
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
   [IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
   [IsaWitness.ModelIface.Arch.UserEntryVlow.Facts]
