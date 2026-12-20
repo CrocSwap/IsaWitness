@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.AtomicStoreByte
 public import IsaWitness.Release.Export.TwoRunCallNodes
 public import IsaWitness.ModelIface.Step.Export.UserFaultConfig
 public import IsaWitness.ModelIface.Arch.Export.C3
@@ -154,9 +155,9 @@ theorem successPA {alt : Alt} {attrs ng gp}
   cases alt; simp only at ok; simp [ok]
 
 /-- The excluded span starts at the successful translation's physical address. -/
-theorem storeFrame {value : BitVec (8 * n)}
+theorem pairFrame {value : BitVec (8 * n)}
     (cfg : cfgAt s va = some c) (data : (acc.acctype == .AccessType_IFETCH) = false)
-    (post : StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee n value t) :
+    (post : PairPost s (translate c (memOf s) (accessOf acc true) va) c.ee n value t) :
     ∃ pa, (okResult (translate c (memOf s) (accessOf acc true) va)).map Prod.fst = some pa ∧
       ActionFrame s t c va acc pa n := by
   obtain ⟨alt,chosen,p,a,g,b,ok,regs,mem,_⟩ := post
@@ -166,6 +167,41 @@ theorem storeFrame {value : BitVec (8 * n)}
     rw [mem]
     exact IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts.storeBytes_getElem?_out
       (hMF := inferInstance) _ p value x hx
+
+/-- The excluded span starts at the successful translation's physical address. -/
+theorem storeFrame {value : BitVec (8 * n)}
+    (cfg : cfgAt s va = some c) (data : (acc.acctype == .AccessType_IFETCH) = false)
+    (post : StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee n value t) :
+    ∃ pa, (okResult (translate c (memOf s) (accessOf acc true) va)).map Prod.fst = some pa ∧
+      ActionFrame s t c va acc pa n := by
+  apply pairFrame cfg data (value := value)
+  obtain ⟨alt,chosen,p,a,g,b,ok,regs,mem,_,_,rest⟩ := post
+  exact ⟨alt,chosen,p,a,g,b,ok,regs,mem,rest⟩
+
+/-- Physical byte frame for the paired store, including addresses with
+no user mapping. Only the data span and selected leaf may change. -/
+theorem pairPost_physFrame {r : Result} {ee : Bool} {v : BitVec (8 * n)}
+    (post : PairPost s r ee n v t) :
+    ∃ alt ∈ r.alts, ∃ p a g b, alt.outcome = .ok p a g b ∧ t.regs = s.regs ∧
+      (∀ j < n, t.mem.get? (p + j) = some (v.extractLsb' (8 * j) 8)) ∧
+      (∀ q : Nat, ¬ (p ≤ q ∧ q < p + n) →
+        (∀ lu, alt.update = some lu → ¬ (lu.addr ≤ q ∧ q < lu.addr + 8)) →
+        t.mem.get? q = s.mem.get? q) := by
+  obtain ⟨alt,chosen,p,a,g,b,ok,regs,mem,_⟩ := post
+  refine ⟨alt,chosen,p,a,g,b,ok,regs,?_,?_⟩
+  · intro j hj
+    rw [mem]
+    exact IsaWitness.Release.Instruction.Atomic.storeBytes_get_inside _ p v j hj
+  · intro q outside descriptor
+    rw [mem, Std.ExtHashMap.get?_eq_getElem?,
+      IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts.storeBytes_getElem?_out
+        (hMF := inferInstance) _ p v q (by intro i hi; omega),
+      ← Std.ExtHashMap.get?_eq_getElem?]
+    cases eq : alt.update with
+    | none => rfl
+    | some u =>
+      have away := descriptor u eq
+      exact IsaWitness.Export.C3.updateBytesFrame _ _ _ _ (by omega)
 
 /-- A fault reaches the exception entry with no store span. Any AF
 update chosen by the walk is retained, including on permission faults. -/
