@@ -178,12 +178,14 @@ theorem no_fetchFault_of_word {s t : State} {c : Translate.Cfg} {acc : AccessDes
   simp only [bind, EStateM.bind, fetch, mid, pure, EStateM.pure] at bad
   cases bad
 
-/-- The actual fetch may fault on any retry. In the residual-free
-translation profile the fault has no leaf update. -/
-theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
-    (p : SaveProfile s) (h : FetchHyp s c acc) (aligned : s.regs._PC.toNat % 4 = 0)
-    (host : c.regime = .Regime_EL20) (fault : FetchStageFault s t) :
-    SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
+private theorem fetchCases {s m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {d : __InstrEnc × BitVec 32} (h : FetchHyp s c acc)
+    (aligned : s.regs._PC.toNat % 4 = 0) (reach : ReachFetch s m d) :
+    (∃ w, fetchWord? s s.regs._PC = some w) ∨
+    (FetchScopeNS m ∧ cfgAt m m.regs._PC = some c ∧
+     (∀ a ∈ (translate c (memOf m) fetchAccess m.regs._PC).alts, ∃ k l, a.outcome = .fault k l) ∧
+     (∀ a ∈ (translate c (memOf m) fetchAccess m.regs._PC).alts,
+        ∀ k l, a.outcome = .fault k l → a.update = none)) := by
   have fa : Arch.S3Fetch.Facts := inferInstance
   have access := fa.ifetchAcc_access h.hacc
   have noRes := h.noResidual
@@ -195,21 +197,67 @@ theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDes
         some (pa,a.update) := by
       rw [← access, okResult, eq]
       cases a; simp only at ok; simp [ok]
-    exact (no_fetchFault_of_word h aligned
-      (fa.fetchWord_readWordLE s _ c pa a.update sc.cfg aligned result mmio back) fault).elim
+    exact .inl ⟨_,fa.fetchWord_readWordLE s _ c pa a.update sc.cfg aligned result mmio back⟩
   | fault k l sc _ allFault =>
-    obtain ⟨d,m,e,u,reach,bad,rest⟩ := fetchPrefix h.exec.1 fault
-    obtain ⟨ready,mem,_,regs⟩ := Step.S3ExecChain.Facts.reachFetch_step h.exec reach
+    obtain ⟨_,mem,_,regs⟩ := Step.S3ExecChain.Facts.reachFetch_step h.exec reach
     have pc : m.regs._PC = s.regs._PC := by rw [regs]; rfl
     have configs := fun v => fa.cfgAt_pref s m
       (_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1) v regs
     have cfg : cfgAt m m.regs._PC = some c := by rw [configs, pc]; exact sc.cfg
     have same := prefixFrame h.exec.1 reach
     have fscope : Arch.S3Fetch.FetchScopeF s :=
-      ⟨p.el,h.ready.aarch64,h.hnoIllegal,aligned,h.ready.cfg.debugOff.mdscr.1,acc,c,h.hacc,sc⟩
+      ⟨h.ready.el0,h.ready.aarch64,h.hnoIllegal,aligned,h.ready.cfg.debugOff.mdscr.1,acc,c,h.hacc,sc⟩
     obtain ⟨el,a64,il,al,ss,scope⟩ := fa.fetchScopeF_of_same same
       (fa.fetchScopeF_ss _ true (fa.fetchScopeF_it _ false (fa.fetchScopeF_pipe s fscope)))
     have scopeM : FetchScopeNS m := ⟨el,a64,il,al,ss,scope⟩
+    have tr : translate c (memOf m) fetchAccess m.regs._PC =
+        translate c (memOf s) (accessOf acc true) s.regs._PC := by
+      unfold memOf; rw [pc,mem,access]
+    rw [← tr] at allFault noRes
+    exact .inr ⟨scopeM,cfg,(fun a ha => ⟨k,l,allFault a ha⟩),
+      fun a ha i j eq => fa.faultNoUpdate _ _ _ _ a i j ha eq noRes⟩
+
+/-- The actual successful fetch identifies the word at the original PC. -/
+theorem word_of_fetch {s m f : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    {d fetched : __InstrEnc × BitVec 32} (h : FetchHyp s c acc)
+    (aligned : s.regs._PC.toNat % 4 = 0) (reach : ReachFetch s m d)
+    (fetch : __FetchInstr s.regs._PC m = .ok fetched f) :
+    fetched.1 = .__A64 ∧ fetchWord? s s.regs._PC = some fetched.2 := by
+  rcases fetchCases h aligned reach with ⟨w,word⟩ | ⟨scope,cfg,faults,noUpd⟩
+  · obtain ⟨_,_,_,reach',fetch',_⟩ := fetchSuccess h reach aligned word
+    obtain ⟨req,s0,s1,s2,s3,draw,poll,reset,pre,addr⟩ := reach
+    obtain ⟨_,_,_,_,_,draw',poll',reset',pre',addr'⟩ := reach'
+    rw [draw] at draw'; cases draw'
+    rw [poll] at poll'; cases poll'
+    rw [reset] at reset'; cases reset'
+    rw [pre] at pre'; cases pre'
+    rw [addr] at addr'; cases addr'
+    rw [fetch] at fetch'; cases fetch'
+    exact ⟨rfl,word⟩
+  · obtain ⟨ready,_,_,regs⟩ := Step.S3ExecChain.Facts.reachFetch_step h.exec reach
+    have pc : m.regs._PC = s.regs._PC := by rw [regs]; rfl
+    have quiet := Arch.S3El3Traps.catchQuiet_of_off m m ready.1.off ⟨rfl,rfl,rfl,rfl⟩
+    obtain ⟨_,bad,_⟩ := Arch.S3Fetch.fetchFault_entry_cut_lvl m ready.1.user
+      (Arch.S3Fetch.Facts.haltedAt_of_off ready.1.off) scope.softwareStepOff
+      ready.1.off.speIdle quiet scope c cfg faults noUpd
+      (by rw [regs]; exact h.syncCfg) ready.2 (by rw [regs]; rfl)
+    rw [pc,fetch] at bad
+    cases bad
+
+/-- The actual fetch may fault on any retry. In the residual-free
+translation profile the fault has no leaf update. -/
+theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (p : SaveProfile s) (h : FetchHyp s c acc) (aligned : s.regs._PC.toNat % 4 = 0)
+    (host : c.regime = .Regime_EL20) (fault : FetchStageFault s t) :
+    SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
+  obtain ⟨d,m,e,u,reach,bad,rest⟩ := fetchPrefix h.exec.1 fault
+  rcases fetchCases h aligned reach with ⟨w,word⟩ | ⟨scopeM,cfg,faults,noUpd⟩
+  · exact (no_fetchFault_of_word h aligned word fault).elim
+  · have fa : Arch.S3Fetch.Facts := inferInstance
+    obtain ⟨ready,mem,_,regs⟩ := Step.S3ExecChain.Facts.reachFetch_step h.exec reach
+    have pc : m.regs._PC = s.regs._PC := by rw [regs]; rfl
+    have configs := fun v => fa.cfgAt_pref s m
+      (_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1) v regs
     have pm : SaveProfile m := by
       constructor <;> rw [regs]
       · exact p.el
@@ -217,14 +265,7 @@ theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDes
       · exact p.ssbs
       · exact p.bti
       · exact p.zero
-    have tr : translate c (memOf m) fetchAccess m.regs._PC =
-        translate c (memOf s) (accessOf acc true) s.regs._PC := by
-      unfold memOf; rw [pc,mem,access]
-    rw [← tr] at allFault noRes
-    obtain ⟨z,y,fetch,done,saved,config,bytes⟩ := faultEntry pm ready scopeM cfg host
-      (fun a ha => ⟨k,l,allFault a ha⟩)
-      (fun a ha i j eq => by
-        exact fa.faultNoUpdate _ _ _ _ a i j ha eq noRes)
+    obtain ⟨z,y,fetch,done,saved,config,bytes⟩ := faultEntry pm ready scopeM cfg host faults noUpd
       (by rw [regs]; exact h.syncCfg) (by rw [regs]; rfl)
     rw [pc] at fetch
     simp only [bind, EStateM.bind, fetch, EStateM.Result.error.injEq, Error.User.injEq] at bad
