@@ -24,6 +24,10 @@ open IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins
 namespace IsaWitness.Release.Export.OriginsTop
 set_option autoImplicit false
 
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
+variable [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+
 /-- **D2758 / D2782**: unconditional `Orig` theorem for `ArmFull.Functions.__TopLevel` from EL0
 with D2782's `NoGICFetch` at `u.regs._PC` (`OriginsSupply` discharged). -/
 theorem orig_topLevel_noGIC (real : Type) [SailReal real] :

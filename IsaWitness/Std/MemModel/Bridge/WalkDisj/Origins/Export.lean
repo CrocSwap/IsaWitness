@@ -65,6 +65,8 @@ theorem orig_topLevel_oel0Fetch (real : Type) [SailReal real] :
     Orig OEL0Fetch OTT (__TopLevel (real := real) () : M Unit) :=
   orig_topLevel_fetch GenX.ArmFull.Functions.ExecuteA64
 
+open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Cycle
+  IsaWitness.Std.MemModel.Bridge.Thread in
 /-- **D2758 / D2782**: `HwISA` event-origin theorem for `machineTop`, taking `OriginsSupply`
 (discharged in `IsaWitness.Release.Export.OriginsTop`) and D2782's `NoGICFetch` at `s0.regs._PC`. -/
 theorem machineTop_hwISA_origins_supply (real : Type) [SailReal real]
