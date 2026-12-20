@@ -189,8 +189,8 @@ theorem spe_false (s : St) (hs : EL0 s) (a : Bool) (t : St)
 
 /-- The rule `EL0/Gen.lean` uses for `StatisticalProfilingEnabled () >>= k` from `EL0`. -/
 theorem zp_speOff_bind {B : St → Prop} {β : Type} (k : Bool → M β)
-    (hq : ZP EL0 EL0 (StatisticalProfilingEnabled () : M Bool)) (hk : ZP EL0 B (k false)) :
-    ZP EL0 B ((StatisticalProfilingEnabled () : M Bool) >>= k) :=
+    (hq : ZPS EL0 EL0 (StatisticalProfilingEnabled () : M Bool)) (hk : ZPS EL0 B (k false)) :
+    ZPS EL0 B ((StatisticalProfilingEnabled () : M Bool) >>= k) :=
   zp_speEnabled_bind k spe_false hq hk
 
 end IsaWitness.Std.MemModel.Bridge.EL0

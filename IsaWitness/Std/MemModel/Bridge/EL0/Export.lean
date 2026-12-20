@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Std.MemModel.Bridge.EL0.Pred
-public import IsaWitness.Std.MemModel.Bridge.EL0.Cone.C019
+public import IsaWitness.Std.MemModel.Bridge.EL0.Top
 public import IsaWitness.Std.MemModel.Bridge.Covered.Export
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Export
 public import IsaWitness.Std.MemModel.Bridge.ExecRun
@@ -12,14 +12,13 @@ public noncomputable section
 # D2721 step d (`EL0/Export.lean`): EL0 no-NV2/SPE export to `machineTop` and `HwISA`
 
 Takes `hTop : ZP EL0 TT (ArmFull.Functions.__TopLevel (real := real) () : M Unit)` as an explicit
-hypothesis: the ONE OPEN L1 proof obligation of D (D2743), registered in
-`docs/l1-generality/README.md` (Open proof obligations); not a premise, not an axiom. The `EL0/Cone`
-chunks (`#z_soft`: no completeness claim) prove, on the spine, `AArch64_SysRegWrite` keep
-(`EL0/SysRegWrite.lean`) and exit-mode lemmas up to `__TryDecodeExecute`; `__DecodeExecute` (SEE
-retry handler), `__InstructionExecute` and `__TopLevel` are open, and discharging `hTop` needs the `ZP`
-error-state extension. Zero `sorry`, zero
+hypothesis, so the export signatures stay fixed; `hTop_el0` discharges it (D2743), so a consumer passes
+`hTop_el0 real`. `hTop_el0` comes from `ZPS` (`EL0/Pred.lean`: `ZP` plus "an SEE error is raised only
+from an `EL0` state"), proved through the `EL0/Cone` chunks and `EL0/Top.lean` (`__DecodeExecute`, whose
+SEE handler retries from that `EL0` state, then `__InstructionExecute` and `__TopLevel`). Zero `sorry`, zero
 stubs, standard axioms `[propext, Classical.choice, Quot.sound]` only. Proves:
 
+0. `hTop_el0`: `ZP EL0 TT (__TopLevel ())`, the `hTop` input of the theorems below.
 1. `machineTop_el0`: `ZP EL0 TT (IsaWitness.Std.Cycle.machineTop real)`.
 2. `sepWrite_nv2b_false`: every `Covered.SepWrite` event has `nv2b e = false`.
 3. `hwISA_el0_nv2b`: under `HwISA p x s0 m'` and `EL0 s0`, every event in `x.log` satisfies
@@ -44,6 +43,11 @@ open IsaWitness.Std.MemModel.Bridge.WalkDisj
 set_option autoImplicit false
 
 namespace IsaWitness.Std.MemModel.Bridge.EL0
+
+/-- `hTop` (D2743): from an `EL0` state `__TopLevel` keeps no valued NV2/SPE writes and ends in
+`TT`. Pass it as the `hTop` argument of the theorems below. -/
+theorem hTop_el0 (real : Type) [SailReal real] : ZP EL0 TT (__TopLevel (real := real) () : M Unit) :=
+  zp_of_zps (GenX.ArmFull.Functions.__TopLevel ())
 
 /-- Lifting `ZP EL0 TT` from `__TopLevel` to `IsaWitness.Std.Cycle.machineTop real`. -/
 theorem machineTop_el0 (real : Type) [SailReal real]

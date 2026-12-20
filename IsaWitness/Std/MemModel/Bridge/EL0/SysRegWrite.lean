@@ -38,7 +38,7 @@ elab "zleaf" : tactic => do
   if hasMIte t then throwError "zleaf: has a monadic if"
   evalTactic (← `(tactic| z_prove))
 
-/-- The computation `x` of a goal `ZP A B (ExceptT.run x)`, if it has that form. -/
+/-- The computation `x` of a goal `ZPS A B (ExceptT.run x)`, if it has that form. -/
 meta def runArg? (t : Expr) : Option Expr :=
   let p := t.getAppArgs.back!
   if p.isAppOf ``ExceptT.run then some p.getAppArgs.back! else none
@@ -50,7 +50,7 @@ elab "zchain1" : tactic => withMainContext do
   match runArg? t with
   | none =>
     if t.getAppArgs.back!.isAppOf ``ArmFull.SailME.run then
-      evalTactic (← `(tactic| refine runSME zpClosedE _ ?_))
+      evalTactic (← `(tactic| refine runSME zpClosedE _ ?_ zp_throwAllE))
     else evalTactic (← `(tactic| zleaf))
   | some x =>
     let x := x.headBeta
@@ -98,11 +98,11 @@ meta def mkZPLike (t p : Expr) : MetaM Expr := do
   let bis ← forallTelescope (← inferType t.getAppFn) fun xs _ => xs.mapM (·.fvarId!.getBinderInfo)
   let targs := t.getAppArgs
   let lastE := (List.range bis.size).reverse.find? (fun i => bis[i]!.isExplicit) |>.getD 0
-  mkAppOptM ``ZP ((List.range bis.size).toArray.map fun i =>
+  mkAppOptM ``ZPS ((List.range bis.size).toArray.map fun i =>
     if i == lastE then some p else if bis[i]!.isExplicit then some targs[i]! else none)
 
 mutual
-/-- The lemma `∀ a, ZP A B (j a).run` for the join point `j`, proved on first use, in `j`'s own
+/-- The lemma `∀ a, ZPS A B (j a).run` for the join point `j`, proved on first use, in `j`'s own
 context (so the proof is in scope wherever `j` is). -/
 meta partial def jpLemma (R : ZRefs) (t : Expr) (j : FVarId) : TacticM Expr := do
   if let some pf := (← R.jpCache.get).get? j then return pf
@@ -128,7 +128,7 @@ meta partial def jpLemma (R : ZRefs) (t : Expr) (j : FVarId) : TacticM Expr := d
   setGoals saved
   return pf
 
-/-- A goal `ZP A B (ExceptT.run (j xs))`, `j` a join point: its lemma. -/
+/-- A goal `ZPS A B (ExceptT.run (j xs))`, `j` a join point: its lemma. -/
 meta partial def zhypT (R : ZRefs) : TacticM Unit := withMainContext do
   let t ← instantiateMVars (← getMainTarget)
   let some x := runArg? t | throwError "zhyp: not a run"
@@ -169,13 +169,13 @@ elab "zchain" : tactic => do
 /-! ## The RMR writes do not return from EL0 -/
 
 theorem zp_bindE_noret {A B : St → Prop} {ε α β : Type} (x : ExceptT ε M α) (f : α → ExceptT ε M β)
-    (h : ZP A FF x.run) : ZP A B (x >>= f).run := by
-  show ZP A B (x.run >>= ExceptT.bindCont f)
+    (h : ZPS A FF x.run) : ZPS A B (x >>= f).run := by
+  show ZPS A B (x.run >>= ExceptT.bindCont f)
   exact zp_bind_noret _ _ h
 
-theorem zp_liftE_noret {A : St → Prop} {ε α : Type} (m : M α) (h : ZP A FF m) :
-    ZP A FF (liftM m : ExceptT ε M α).run := by
-  show ZP A FF (m >>= fun a => pure (Except.ok a))
+theorem zp_liftE_noret {A : St → Prop} {ε α : Type} (m : M α) (h : ZPS A FF m) :
+    ZPS A FF (liftM m : ExceptT ε M α).run := by
+  show ZPS A FF (m >>= fun a => pure (Except.ok a))
   exact zp_bind_noret _ _ h
 
 set_option hygiene false in
@@ -189,25 +189,25 @@ macro "zel" : tactic => `(tactic| (
     bind_assoc, Bool.false_eq_true]))
 
 theorem rmr1_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
-    ZP EL0 FF (RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6 el a b c d e t : M Unit) := by
+    ZPS EL0 FF (RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6 el a b c d e t : M Unit) := by
   unfold RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6
   zel
-  exact zp_throw _
+  exact zp_throw _ (throwOK_E _)
 
 theorem rmr3_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
-    ZP EL0 FF (RMR_EL3_SysRegWrite_d2303115883d7964 el a b c d e t : M Unit) := by
+    ZPS EL0 FF (RMR_EL3_SysRegWrite_d2303115883d7964 el a b c d e t : M Unit) := by
   unfold RMR_EL3_SysRegWrite_d2303115883d7964
   zel
-  exact zp_throw _
+  exact zp_throw _ (throwOK_E _)
 
 theorem rmr2_noret (el : BitVec 2) (a b c d e : _) (t : Int) :
-    ZP EL0 FF (RMR_EL2_SysRegWrite_fb0b01388c042301 el a b c d e t : M Unit) := by
+    ZPS EL0 FF (RMR_EL2_SysRegWrite_fb0b01388c042301 el a b c d e t : M Unit) := by
   unfold RMR_EL2_SysRegWrite_fb0b01388c042301
   simp only [bind_assoc, pure_bind]
   refine zp_bind EL0 _ _ (zp_readReg _ rs_EE) (fun _ => ?_)
   zel
   zel
-  exact zp_throw _
+  exact zp_throw _ (throwOK_E _)
 
 set_option hygiene false in
 /-- Evaluate the system-register dispatch on concrete RMR operands. -/
@@ -221,11 +221,11 @@ macro "zdisp" : tactic => `(tactic| (
 
 theorem rx_noret (el : BitVec 2) (op1 : Int) (hop : (op1 = 6 ∨ op1 = 4) ∨ op1 = 0) (t : Int)
     (rx : Bool) (tx : BitVec 64) :
-    ZP EL0 FF (AArch64_AutoGen_SysRegWriteRestoringXt el (integer_subrange 3 1 0)
+    ZPS EL0 FF (AArch64_AutoGen_SysRegWriteRestoringXt el (integer_subrange 3 1 0)
       (integer_subrange op1 2 0) (integer_subrange 12 3 0) (integer_subrange 2 2 0)
       (integer_subrange 0 3 0) t rx tx : M Unit) := by
-  unfold AArch64_AutoGen_SysRegWriteRestoringXt sailTryCatch
-  refine zp_tryCatch imp_ET _ _ ?_ (fun x => ?_)
+  unfold AArch64_AutoGen_SysRegWriteRestoringXt
+  refine zp_sailTryCatch imp_ET _ _ ?_ (fun u hu => ?_) (fun u hu => ?_)
   · have e0 : integer_subrange (3 : Int) 1 0 = 3#2 := rfl
     have e1 : integer_subrange (12 : Int) 3 0 = 12#4 := rfl
     have e2 : integer_subrange (2 : Int) 2 0 = 2#3 := rfl
@@ -241,16 +241,20 @@ theorem rx_noret (el : BitVec 2) (op1 : Int) (hop : (op1 = 6 ∨ op1 = 4) ∨ op
     · have e : integer_subrange (0 : Int) 2 0 = 0#3 := rfl
       rw [e]; zdisp
       exact zp_bind_noret _ _ (rmr1_noret _ _ _ _ _ _ _)
-  · rcases x with _ | u <;> try exact zp_throw _
-    dsimp only
+  · dsimp only
     unfold sailThrow
     split
-    · exact zp_bind TT _ _ (by z_prove) (fun _ => zp_throw _)
-    · exact zp_throw _
+    · exact zp_bind TT _ _ (by z_prove) (fun _ => zp_throw _ (throwOK_N _ _ hu))
+    · exact zp_throw _ (throwOK_N _ _ hu)
+  · dsimp only
+    unfold sailThrow
+    split
+    · exact zp_bind EL0 _ _ (by z_prove) (fun _ => zp_throw _ (throwOK_E _))
+    · exact zp_throw _ (throwOK_E _)
 
 set_option maxHeartbeats 0 in
 theorem Gen.ArmFull.Functions.AArch64_SysRegWrite (op0 op1 crn crm op2 t : Int) :
-    ZP EL0 EL0 (_root_.ArmFull.Functions.AArch64_SysRegWrite op0 op1 crn crm op2 t : M Unit) := by
+    ZPS EL0 EL0 (_root_.ArmFull.Functions.AArch64_SysRegWrite op0 op1 crn crm op2 t : M Unit) := by
   by_cases hR : (((((op0 == 3) && ((crn == (BitVec.toNat 0xC#4)) : Bool)) &&
       (((op1 == 6) || (op1 == 4)) || (op1 == 0))) && (op2 == 2)) && (crm == 0)) = true
   · simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at hR
@@ -258,10 +262,10 @@ theorem Gen.ArmFull.Functions.AArch64_SysRegWrite (op0 op1 crn crm op2 t : Int) 
     have h12 : crn = 12 := by rw [hc]; rfl
     subst h12
     unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
-    refine runSME zpClosedE _ ?_
+    refine runSME zpClosedE _ ?_ zp_throwAllE
     zchain
   unfold _root_.ArmFull.Functions.AArch64_SysRegWrite
-  refine runSME zpClosedE _ ?_
+  refine runSME zpClosedE _ ?_ zp_throwAllE
   zchain
 
 end IsaWitness.Std.MemModel.Bridge.EL0

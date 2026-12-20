@@ -20,7 +20,7 @@ open Lean Meta Elab Command
 
 namespace IsaWitness.Std.MemModel.Bridge.EL0.Direct
 
-meta def RL : Name := ``IsaWitness.Std.MemModel.Bridge.EL0.ZP
+meta def RL : Name := ``IsaWitness.Std.MemModel.Bridge.EL0.ZPS
 
 /-- State predicates of the modes. -/
 meta def eE : Expr := mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.EL0
@@ -92,6 +92,9 @@ meta def leafLemmas : List (Name × Name) :=
    (``ArmFull.sailWhileFuelM, ``IsaWitness.Std.MemModel.Bridge.EL0.whileG),
    (``Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run, ``IsaWitness.Std.MemModel.Bridge.EL0.runME),
    (``ArmFull.SailME.run, ``IsaWitness.Std.MemModel.Bridge.EL0.runSME),
+   (``Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run,
+     ``IsaWitness.Std.MemModel.Bridge.EL0.zp_runME_ni),
+   (``ArmFull.SailME.run, ``IsaWitness.Std.MemModel.Bridge.EL0.zp_runSME_ni),
    (``Eq.ndrec_symm, ``IsaWitness.Std.MemModel.Bridge.EL0.ndrecG)]
 
 /-- Where callee lemmas are looked up. -/
@@ -106,7 +109,20 @@ meta partial def toEStateM (t : Expr) : MetaM Expr := do
   | none => throwError "direct: not an EStateM computation: {t}"
 
 meta def rlWith (m : Expr × Expr) (α e : Expr) : Expr := mkApp4 (mkConst RL) m.1 m.2 α e
-meta def rl (α e : Expr) : MetaM Expr := do return rlWith (← getMode) α e
+/-- The goal-kind marker of the no-inl pass (`NI`, D2743): the mode `(eNI, eNI)`. -/
+meta def eNI : Expr := mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.NI
+
+/-- `NI e` for `e : M (Except (Sail.Error _ ⊕ β) γ)`, `α = Except (Sail.Error _ ⊕ β) γ`. -/
+meta def niGoal (α e : Expr) : MetaM Expr := do
+  let α' ← whnfR α
+  unless α'.isAppOfArity ``Except 2 do throwError "direct: NI at a non-Except type {α}"
+  let ε ← whnfR (α'.getArg! 0)
+  unless ε.isAppOfArity ``Sum 2 do throwError "direct: NI at error type {ε}"
+  return mkApp3 (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.NI) (ε.getArg! 1) (α'.getArg! 1) e
+
+meta def rl (α e : Expr) : MetaM Expr := do
+  let m ← getMode
+  if m.1 == eNI then niGoal α e else return rlWith m α e
 
 meta def failHead (e : Expr) : MetaM α := do
   let k := match e.getAppFn with
@@ -534,6 +550,28 @@ meta initialize hypNoCacheRef : IO.Ref Bool ← IO.mkRef false
 meta def bScope {γ : Type} (x : MetaM γ) : MetaM γ := do
   if ← branchScopeRef.get then scopedCache x else x
 
+/-- Rules of the no-inl pass inside `ExceptT.run`, by head. -/
+meta def niRunLemmas : List (Name × Name) :=
+  [(``Bind.bind, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_bindE),
+   (``Pure.pure, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_pureE),
+   (``ite, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_iteE),
+   (``dite, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_diteE),
+   (``MonadExcept.throw, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throw),
+   (``MonadExceptOf.throw, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throw),
+   (``throwThe, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throw),
+   (``ArmFull.SailME.throw, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throwSME),
+   (``ExceptT.lift, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_liftE),
+   (``MonadLiftT.monadLift, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_monadLiftE),
+   (``MonadLift.monadLift, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_monadLiftE),
+   (``liftM, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_monadLiftE),
+   (``Functor.map, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_mapE),
+   (``ForIn.forIn, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_forInIntE),
+   (``ForIn.forIn, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_forInListE),
+   (``IntRange.forIn'.loop, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_intLoopE),
+   (``ArmFull.sailUntilFuelM, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_untilE),
+   (``ArmFull.sailWhileFuelM, ``IsaWitness.Std.MemModel.Bridge.EL0.ni_whileE)]
+
+
 mutual
 /-- A proof of a rule's hypothesis `∀ xs, ZLog q` (or `soloEvent e = true`). -/
 meta partial def solve (T : Expr) : MetaM Expr := do
@@ -544,6 +582,10 @@ meta partial def solve (T : Expr) : MetaM Expr := do
       if body.isAppOfArity RL 4 then
         let a ← instantiateMVars (body.getArg! 0); let b ← instantiateMVars (body.getArg! 1)
         withMode (a, b) (build body.appArg! body.appFn!.appArg!)
+      else if body.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.NI 3 then
+        let p ← instantiateMVars body.appArg!
+        let α := (← toEStateM (← inferType p)).appArg!
+        withMode (eNI, eNI) (build p α)
       else if body.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.RS 2 then
         let a := body.getArg! 0; let b := body.getArg! 1
         if a == eE && b == eT then pure (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.rs_ET)
@@ -586,6 +628,8 @@ meta partial def solve (T : Expr) : MetaM Expr := do
           pure c
         else throwError "direct: no WS {a} {b}"
       else if body.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.Imp 2 then impPf (body.getArg! 0) (body.getArg! 1)
+      else if body.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.ThrowOK 2 then
+        throwOKPf (← instantiateMVars (body.getArg! 0)) (body.getArg! 1)
       else if body.isAppOf ``Eq then do
         let pf ← sideEq body
         noteUsed pf
@@ -600,6 +644,38 @@ meta partial def solve (T : Expr) : MetaM Expr := do
         pure pf
       else throwError "direct: unexpected subgoal {body}"
     mkLambdaFVars xs pf
+
+/-- `ThrowOK a e`: any throw from `EL0`, else `e` is not an SEE error (by evaluation, or by a
+handler hypothesis in context). -/
+meta partial def throwOKPf (a e : Expr) : MetaM Expr := do
+  if a == eE then return mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.throwOK_E) e
+  if a == eF then return mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.throwOK_F) e
+  let e ← instantiateMVars e
+  let lhs := mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.seeErr) e
+  let ty ← mkEq lhs (mkConst ``Bool.false)
+  -- by evaluation: `isDefEq` is not used, it can claim this for a bound `e`
+  let v ← withConfig (fun c => { c with zetaDelta := true }) (whnfD lhs)
+  let h ← if v.isConstOf ``Bool.false then pure (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.false))
+    else
+      -- a handler hypothesis `IsSEE u = false` (or `seeErr x = false`) for this exception
+      let mut found : Option Expr := none
+      let ez ← zetaReduce e
+      for d in ← getLCtx do
+        if d.isImplementationDetail then continue
+        let dt ← instantiateMVars d.type
+        let some (_, l, r) := dt.eq? | continue
+        unless r.isConstOf ``Bool.false do continue
+        let l ← zetaReduce l
+        if l.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.seeErr 1 && l.appArg! == ez then
+          found := some d.toExpr; break
+        if l.isAppOfArity ``ArmFull.Functions.IsSEE 1 && ez.isAppOfArity ``Sail.Error.User 2 &&
+            ez.appArg! == l.appArg! then
+          found := some d.toExpr; break
+      match found with
+      | some h => pure h
+      | none => throwError "direct: a throw of a possibly-SEE error {← ppExpr e} outside EL0"
+  return mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.throwOK_N) #[a, e,
+    ← mkExpectedTypeHint h ty]
 
 /-- Apply lemma `lem` to the goal `ZLog α t`; solve its remaining hypotheses. -/
 meta partial def applyLem (lem : Name) (t α : Expr) : MetaM (Option Expr) := do
@@ -702,6 +778,7 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
       (fun ex => throwError m!"[let {n}] {ex.toMessageData}")
   if let .app (.lam n ty b _) v := t then return ← buildLet n ty v b α
   let t ← whnfCore t
+  if (← getMode).1 == eNI then return ← buildNI t α
   if t.isAppOfArity ``ExceptT.run 4 then return ← buildRun t α
   if t.getAppFn.isFVar then
     if let some pf ← fromLocal t then return pf
@@ -726,6 +803,12 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
     if isSpeEnabled as[4]! && (← getMode).1 == eE &&
         (← getEnv).contains `IsaWitness.Std.MemModel.Bridge.EL0.zp_speOff_bind then
       if let some pf ← applyLem `IsaWitness.Std.MemModel.Bridge.EL0.zp_speOff_bind t α then
+        return pf
+    -- `EL0/Top.lean` proves the fetch rule (`__FetchInstr` returns the A64 encoding from `EL0`)
+    if as[4]!.consumeMData.getAppFn.isConstOf ``ArmFull.Functions.__FetchInstr &&
+        (← getMode).1 == eE &&
+        (← getEnv).contains `IsaWitness.Std.MemModel.Bridge.EL0.zp_fetch_bind then
+      if let some pf ← applyLem `IsaWitness.Std.MemModel.Bridge.EL0.zp_fetch_bind t α then
         return pf
     if (← builderPost? as[4]!).isSome then
       let saved ← buildCache.get
@@ -758,11 +841,14 @@ meta partial def buildCore (t α : Expr) : MetaM Expr := do
     throwError "direct: pure in mode {← ppExpr (← getMode).1} {← ppExpr (← getMode).2}"
   if n == ``EStateM.tryCatch then
     if let some pf ← applyLem ``IsaWitness.Std.MemModel.Bridge.EL0.zp_tryCatch t α then return pf
+  if n == ``ArmFull.sailTryCatch && t.getAppNumArgs == 3 then
+    if let some pf ← applyLem ``IsaWitness.Std.MemModel.Bridge.EL0.zp_sailTryCatch t α then
+      return pf
   if let some pf ← buildDirect n t α then return pf
   if let some pf ← calleePf n t α then return pf
   for (h, lem) in leafLemmas do
     if h == n then
-      if let some pf ← applyLem lem t α then return pf
+      if let some pf ← (try applyLem lem t α catch _ => pure none) then return pf
   buildSplitting t α id
 
 /-- A callee's lemma in a mode that implies the goal's, weakened. -/
@@ -854,9 +940,12 @@ meta partial def fromLocal (t : Expr) : MetaM (Option Expr) := do
     if d.isImplementationDetail then continue
     let ok ← forallTelescope d.type fun ys body => do
       let body ← whnfR (← instantiateMVars body).headBeta
-      if !body.isAppOfArity RL 4 then return false
       let (a, b) ← getMode
-      unless body.getArg! 0 == a && body.getArg! 1 == b do return false
+      if a == eNI then
+        if !body.isAppOfArity ``IsaWitness.Std.MemModel.Bridge.EL0.NI 3 then return false
+      else
+        if !body.isAppOfArity RL 4 then return false
+        unless body.getArg! 0 == a && body.getArg! 1 == b do return false
       let u := body.appArg!
       return u.getAppFn == h && u.getAppArgs == ys && ys.size == as.size
     if ok then return some (mkAppN d.toExpr as)
@@ -875,7 +964,7 @@ meta partial def buildDirect (n : Name) (t α : Expr) : MetaM (Option Expr) := d
     return ← applyLem ``IsaWitness.Std.MemModel.Bridge.EL0.zp_writeReg t α
   if n == ``EStateM.throw && k == 4 then
     let (ma, mb) ← getMode
-    return some (mkAppN (cv `zp_throw) #[ma, mb, α, as[3]!])
+    return some (mkAppN (cv `zp_throw) #[ma, mb, α, as[3]!, ← throwOKPf ma as[3]!])
   if n == ``ite && k == 5 then
     let hp ← withLocalDeclD `hc as[1]! fun h => do
       branchHyps.modify (·.insert h.fvarId!)
@@ -904,6 +993,8 @@ meta partial def buildSplitting (t α : Expr) (wrap : Expr → Expr) : MetaM Exp
       !(n.toString.endsWith "_unary") && !(inlineOK.contains n)) then
     if let some pf ← falsePf then
       let (ma, mb) ← getMode
+      if ma == eNI then
+        return ← mkAppOptM ``IsaWitness.Std.MemModel.Bridge.EL0.ni_false #[none, none, some (wrap t), some pf]
       return mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.EL0.zp_false) #[ma, mb, α, wrap t, pf]
   if noUnfold.contains n then throwError "direct: no rule applies to {n}"
   if n.getPrefix == `ArmFull.Functions && !n.isInternal && !(n.toString.endsWith "_unary")
@@ -919,6 +1010,33 @@ meta partial def buildSplitting (t α : Expr) (wrap : Expr → Expr) : MetaM Exp
     return ← tryCatchRuntimeEx (build (wrap t') α)
       (fun ex => throwError m!"{n} > {ex.toMessageData}")
   failHead t
+
+/-- `NI t` (the no-inl pass): `t` an early-return block's run, or an `M` throw used at an
+`ExceptT` type. -/
+meta partial def buildNI (t α : Expr) : MetaM Expr := do
+  if t.getAppFn.isFVar then
+    if let some pf ← fromLocal t then return pf
+    if let some v ← t.getAppFn.fvarId!.getValue? then
+      return ← build (mkAppN v t.getAppArgs).headBeta α
+  if t.isAppOfArity ``ExceptT.run 4 then
+    let ta := t.getAppArgs
+    let run := t.getAppFn
+    let x ← whnfCore ta[3]!
+    let wrap := fun (y : Expr) => mkAppN run #[ta[0]!, ta[1]!, ta[2]!, y]
+    let t' := wrap x
+    if x.getAppFn.isFVar then
+      if let some pf ← fromLocal x then return pf
+    let some n := x.getAppFn.constName? | failHead x
+    for (h, lem) in niRunLemmas do
+      if h == n then
+        if let some pf ← (try applyLem lem t' α catch _ => pure none) then return pf
+    if mThrows.contains n || n == ``EStateM.throw then
+      if let some pf ← applyLem ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throwM t' α then return pf
+    return ← buildSplitting x α wrap
+  let some n := t.getAppFn.constName? | failHead t
+  if mThrows.contains n || n == ``EStateM.throw then
+    if let some pf ← applyLem ``IsaWitness.Std.MemModel.Bridge.EL0.ni_throwM t α then return pf
+  buildSplitting t α id
 
 /-- `ZLog α (ExceptT.run x)`: the rules of the `ExceptT` layer, by the head of `x`. -/
 meta partial def buildRun (t α : Expr) : MetaM Expr := do
@@ -1012,8 +1130,8 @@ meta partial def buildMatch (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
   let wrap' := fun (y : Expr) => wrap (mkAppN y extra)
   let lvls := e.getAppFn.constLevels!
   let lvls' := match info.uElimPos? with | some i => lvls.set i Level.zero | none => lvls
-  -- access-type hypotheses that mention a discriminant variable are generalized with it, so a
-  -- case sees them at its pattern (as `match h : x with` would)
+  -- access-type and `IsSEE` hypotheses that mention a discriminant variable are generalized with
+  -- it, so a case sees them at its pattern (as `match h : x with` would)
   let dfv := discrs.filter (·.isFVar)
   let mut gens : Array Expr := #[]
   if !dfv.isEmpty then
@@ -1021,7 +1139,8 @@ meta partial def buildMatch (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
       if decl.isImplementationDetail || decl.isLet then continue
       let ty ← instantiateMVars decl.type
       if let some (_, l, _) := ty.eq? then
-        if l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 &&
+        if (l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
+            l.isAppOfArity ``ArmFull.Functions.IsSEE 1) &&
             dfv.any (fun x => ty.containsFVar x.fvarId!) then
           gens := gens.push decl.toExpr
   let gTys ← gens.mapM fun g => do instantiateMVars (← inferType g)
@@ -1078,8 +1197,8 @@ meta partial def buildSplit (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
   let lvls := e.getAppFn.constLevels!
   let lvls' := match info.uElimPos? with | some i => lvls.set i Level.zero | none => lvls
   let mk := fun (ds : Array Expr) => mkAppN (mkConst n lvls) (params ++ #[motive] ++ ds ++ alts)
-  -- access-type hypotheses that mention a discriminant variable are generalized with it, so a
-  -- case sees them at its pattern (as `match h : x with` would)
+  -- access-type and `IsSEE` hypotheses that mention a discriminant variable are generalized with
+  -- it, so a case sees them at its pattern (as `match h : x with` would)
   let dfv := discrs.filter (·.isFVar)
   let mut gens : Array Expr := #[]
   if !dfv.isEmpty then
@@ -1087,7 +1206,8 @@ meta partial def buildSplit (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
       if decl.isImplementationDetail || decl.isLet then continue
       let ty ← instantiateMVars decl.type
       if let some (_, l, _) := ty.eq? then
-        if l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 &&
+        if (l.isAppOfArity ``ArmFull.AccessDescriptor.acctype 1 ||
+            l.isAppOfArity ``ArmFull.Functions.IsSEE 1) &&
             dfv.any (fun x => ty.containsFVar x.fvarId!) then
           gens := gens.push decl.toExpr
   let gTys ← gens.mapM inferType
@@ -1102,7 +1222,8 @@ meta partial def buildSplit (n : Name) (info : MatcherInfo) (e α : Expr) (wrap 
     mkLambdaFVars #[y] (← rl α (wrap (mkAppN y extra)))
   let mut pfs := #[]
   for i in [0:na] do
-    pfs := pfs.push (← forallTelescope altTys[i]! fun fs0 body0 => do
+    pfs := pfs.push (← forallBoundedTelescope altTys[i]! (some eqns.splitterMatchInfo.altNumParams[i]!)
+        fun fs0 body0 => do
      forallBoundedTelescope (← whnfCore body0) gens.size fun hgs body => do
       let fs := fs0 ++ hgs
       -- the matcher at this case's patterns, from `motive' pats`

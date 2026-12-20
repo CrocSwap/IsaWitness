@@ -23,11 +23,18 @@ set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.deprecated false
 
+/-- A Sail error is an SEE ("see encoding") redirection, the one exception the top-level loop
+catches and retries (`__DecodeExecute`). -/
+@[expose] def seeErr : Sail.Error ArmFull.exception → Bool
+  | .User u => ArmFull.Functions.IsSEE u
+  | _ => false
+
 /-- The rules of a property that the generic lemmas below use. -/
 structure ClosedCore (P : ∀ {α : Type}, M α → Prop) : Prop where
   pure : ∀ {α : Type} (a : α), P (pure a : M α)
   bind : ∀ {α β : Type} (p : M α) (f : α → M β), P p → (∀ a, P (f a)) → P (p >>= f)
-  throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), P (EStateM.throw e : M α)
+  throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), seeErr e = false →
+    P (EStateM.throw e : M α)
   chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel),
     P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
 
@@ -116,19 +123,20 @@ theorem mapE {ε α β : Type} (f : α → β) (x : ExceptT ε M α) (hx : P x.r
   cases r <;> exact C.pure _
 
 theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α) (hm :
-    P m.run) :
+    P m.run) (ht : ∀ e : Sail.Error ArmFull.exception, P (EStateM.throw e : M α)) :
     P (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run
   refine C.bind _ _ hm (fun r => ?_)
   rcases r with (e | e) | e
-  · exact C.throw _
+  · exact ht _
   · exact C.pure _
   · exact C.pure _
 
-theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P (ArmFull.SailME.run
+theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m))
+    (ht : ∀ e : Sail.Error ArmFull.exception, P (EStateM.throw e : M α)) : P (ArmFull.SailME.run
     m) := by
   unfold ArmFull.SailME.run
-  exact runME C m hm
+  exact runME C m hm ht
 
 theorem throwSME {ε α : Type} (e : ε) : P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε
     α)) := by
@@ -141,13 +149,13 @@ theorem assertG (b : Bool) (msg : String) : P (Sail.ConcurrencyInterfaceV1.PreSa
     Unit) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.assert
   cases b
-  · exact C.throw _
+  · exact C.throw _ rfl
   · exact C.pure _
 
 theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) :
     P (Sail.ConcurrencyInterfaceV1.PreSail.internal_pick_at l xs : M α) := by
   cases xs with
-  | nil => exact C.throw _
+  | nil => exact C.throw _ rfl
   | cons a rest =>
     show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx =>
         pure ((a :: rest).get idx))
@@ -156,7 +164,7 @@ theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) :
 theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
     P (Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at l lo hi : M Int) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at
-  refine iteG C _ _ _ ?_ (C.throw _)
+  refine iteG C _ _ _ ?_ (C.throw _ rfl)
   exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
 theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) :=
@@ -283,10 +291,10 @@ theorem sqrtG {R : Type} [SailReal R] (x : R) : P (ArmFull.sqrt_real x : M R) :=
   unfold ArmFull.sqrt_real
   split
   · exact C.pure _
-  · exact C.throw _
+  · exact C.throw _ rfl
 
 theorem fuelOutG {α : Type} : P (ArmFull.loopFuelExhausted () : M α) := by
-  unfold ArmFull.loopFuelExhausted; exact C.throw _
+  unfold ArmFull.loopFuelExhausted; exact C.throw _ rfl
 
 theorem untilG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
     (hc : ∀ a, P (cond a)) (hf : ∀ a, P (f a)) : P (ArmFull.sailUntilFuelM fuel cond init f) := by
