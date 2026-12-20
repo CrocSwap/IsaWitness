@@ -1,6 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.S3ExecSet
+public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecSet
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
 import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
@@ -61,7 +65,7 @@ theorem ofAgree {s : State} {r : Regs} (entry : CycleExecReady s) (btt : BttNotR
   have ready : CycleExecReady t :=
     ⟨⟨off, ⟨h.user.el0, h.user.aarch64, h.user.noAArch32Above, h.user.securityEncoding,
       h.user.aa64el0, h.user.pmuCounters⟩, ⟨h.cycle.emulatorOff, h.cycle.edesrZero⟩, h.btt⟩, entry.2⟩
-  apply IsaWitness.Export.S3ExecSet.cycleExecReady_of_agree (s := t) (r := r) _ btt ready
+  apply IsaWitness.ModelIface.Step.S3ExecSet.cycleExecReady_of_agree_pf (s := t) (r := r) _ btt ready
   intro l hl
   by_cases eq : l = flag
   · subst l
