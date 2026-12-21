@@ -18,7 +18,7 @@ python3 -B gen_ldst_routes.py
 python3 -B c6wrap.py "$D/SimdSegments.lean" "$D"/SimdSegments/*.lean "$D/LdstSegments.lean" "$D"/LdstSegments/*.lean
 # C7: definitions and rfl facts to Interface/ (foundational), proofs stay private
 python3 -B fsplit.py "$D" $(cd "$D" && ls SimdSegments/S*.lean LdstSegments/S*.lean | sed 's/\.lean$//') SimdSegments LdstSegments
-python3 -B c6wrap.py "$D/SimdSegments.lean" "$D/LdstSegments.lean" "$D/Internal/SimdSegments.lean" "$D/Internal/LdstSegments.lean"
+python3 -B c6wrap.py "$D/SimdSegments.lean" "$D/LdstSegments.lean" "$D/Data/SimdSegments.lean" "$D/Data/LdstSegments.lean"
 # DecodeFacts (foundational statements) and its [X] instance
 python3 -B gen_facts.py
 python3 -B c6wrap.py "$D/Interface/Facts.lean" "$D/Export.lean"

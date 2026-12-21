@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Decode.Internal.SimdSegments
+public import IsaWitness.ModelIface.Decode.Data.SimdSegments
 public import IsaWitness.ModelIface.Decode.SimdSegments.S00
 public import IsaWitness.ModelIface.Decode.SimdSegments.S01
 public import IsaWitness.ModelIface.Decode.SimdSegments.S02

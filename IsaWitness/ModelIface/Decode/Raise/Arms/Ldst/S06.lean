@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Decode.Raise.Ctx
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S06
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S06
 public import IsaWitness.ModelIface.Decode.Raise.Special
 
 /-! S7c: every clause of `IsaWitness.ModelIface.Decode.LdstSegments.S06`

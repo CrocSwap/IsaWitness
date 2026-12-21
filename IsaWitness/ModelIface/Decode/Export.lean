@@ -3,8 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Decode.Interface.Facts
-public import IsaWitness.ModelIface.Decode.Internal.SimdSegments
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments
+public import IsaWitness.ModelIface.Decode.Data.SimdSegments
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments
 import IsaWitness.ModelIface.Decode.FixedBits
 import IsaWitness.ModelIface.Decode.Binding
 import IsaWitness.ModelIface.Decode.SimdRouting

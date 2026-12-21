@@ -133,20 +133,20 @@ def split(root, rel, split_set):
     prelude, cmds, trailer = blocks(lines)
     iface = [c for c in cmds if not is_proof(c)]
     proofs = [c for c in cmds if is_proof(c)]
-    imod = f"{NS}.Internal.{rel.replace('/', '.')}"
+    imod = f"{NS}.Data.{rel.replace('/', '.')}"
 
     def data_imports(dep, seen):
         if dep in seen: return []
         seen.add(dep)
         if dep in split_set:
-            return [f"{NS}.Internal.{dep.replace('/', '.')}"] if split_set[dep] else []
+            return [f"{NS}.Data.{dep.replace('/', '.')}"] if split_set[dep] else []
         if (root / "Interface" / (dep + ".lean")).exists():
             return [f"{NS}.Interface.{dep.replace('/', '.')}"]
         if not (root / (dep + ".lean")).exists():
             return []
         out = []
         for d in re.findall(r"^(?:public )?import (\S+)$", (root / (dep + ".lean")).read_text(), re.M):
-            if d.startswith(NS + ".Interface.") or d.startswith(NS + ".Internal."): out.append(d)
+            if d.startswith(NS + ".Interface.") or d.startswith(NS + ".Data."): out.append(d)
             elif d.startswith(NS + "."): out += data_imports(d[len(NS) + 1:].replace(".", "/"), seen)
             else: out.append(d)
         return out
@@ -155,7 +155,7 @@ def split(root, rel, split_set):
         out = []
         for l in pre:
             m = re.match(r"^((?:public )?import )(\S+)$", l)
-            if m and m.group(2).startswith(NS + ".") and not m.group(2).startswith(NS + ".Interface.") and not m.group(2).startswith(NS + ".Internal."):
+            if m and m.group(2).startswith(NS + ".") and not m.group(2).startswith(NS + ".Interface.") and not m.group(2).startswith(NS + ".Data."):
                 dep = m.group(2)[len(NS) + 1:].replace(".", "/")
                 for d in data_imports(dep, set()):
                     line = f"{m.group(1)}{d}"
@@ -170,7 +170,7 @@ def split(root, rel, split_set):
         if base not in ipre: ipre.insert(k + 1, base)
     ppre = list(prelude)
     flat = lambda cs: [l for c in cs for l in c]
-    ipath = root / "Internal" / (rel + ".lean")
+    ipath = root / "Data" / (rel + ".lean")
     if not iface:
         return 0, len(proofs), None
 
@@ -241,7 +241,7 @@ def redirect_moved(root, moved):
         t = f.read_text(); n = t
         for rel in moved:
             old = f"{NS}.{rel.replace('/', '.')}"
-            n = re.sub(rf"^((?:public )?import ){re.escape(old)}$", rf"\g<1>{NS}.Internal.{rel.replace('/', '.')}", n, flags=re.M)
+            n = re.sub(rf"^((?:public )?import ){re.escape(old)}$", rf"\g<1>{NS}.Data.{rel.replace('/', '.')}", n, flags=re.M)
         if n != t: f.write_text(n)
 
 
@@ -255,5 +255,5 @@ if __name__ == "__main__":
     for rel in rels:
         i, p, m = split(root, rel, split_set)
         if m: moved.append(m)
-        print(f"{rel}: {i} to Internal, {p} proofs kept" + (" (moved whole)" if m else ""))
+        print(f"{rel}: {i} to Data, {p} proofs kept" + (" (moved whole)" if m else ""))
     redirect_moved(root, moved)

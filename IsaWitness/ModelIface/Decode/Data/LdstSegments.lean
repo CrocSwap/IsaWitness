@@ -5,15 +5,15 @@ module
 public import IsaWitness.ModelIface.Decode.Interface.LdstSegments
 public import ArmFull
 public import IsaWitness.ModelIface.Core.Interface.Vocab
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S00
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S01
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S02
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S03
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S04
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S05
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S06
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S07
-public import IsaWitness.ModelIface.Decode.Internal.LdstSegments.S08
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S00
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S01
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S02
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S03
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S04
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S05
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S06
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S07
+public import IsaWitness.ModelIface.Decode.Data.LdstSegments.S08
 
 @[expose] public section
 
