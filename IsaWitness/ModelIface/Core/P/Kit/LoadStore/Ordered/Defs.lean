@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.Ordered.D
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Ordered.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
 
 @[expose] public section
 

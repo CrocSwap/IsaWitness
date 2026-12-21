@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Core.Defs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair.Scope
-public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop.Controls
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.Walk.Pair.Scope
+public import IsaWitness.ModelIface.Step.Exception.Frames.CacheWalkFaultLoop.Controls
 
 @[expose] public noncomputable section
 namespace IsaWitness.ModelIface.Step.TwoRun.WalkCongr

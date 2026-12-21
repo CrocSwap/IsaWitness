@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
@@ -44,7 +44,7 @@ public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Base.Interface.FormClass
 public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
@@ -87,7 +87,7 @@ public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.WKeep
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs

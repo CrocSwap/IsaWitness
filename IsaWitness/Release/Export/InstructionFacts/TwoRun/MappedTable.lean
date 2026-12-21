@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.Walk.Regime
 public import IsaWitness.Release.TwoRun.CycleBaseline
 public import IsaWitness.Release.Export.UserSplitReady
 import IsaWitness.Release.Export.SveV1.Step
@@ -164,7 +165,7 @@ private theorem el20_translationRegime {t : State}
   have hready0 := IsaWitness.Release.Instruction.Lanes.Split.ready
   have hrme : featureAt t.regs .FEAT_RME = false := by
     rw [sys_feat_eq h]; exact hready0.2.1
-  rw [IsaWitness.Std.Leak.WalkRegime.runVal_regime t hrme]
+  rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.Walk.Regime.runVal_regime t hrme]
   have hscr3 : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get start.regs :=
     sys_b64_eq h .SCR_EL3 (by decide) (by decide) (by decide) (by decide)
   have hhcr2 : Register.HCR_EL2.get t.regs = Register.HCR_EL2.get start.regs :=

@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.ModelFn
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Ok0
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Ok1
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Ok2
@@ -11,9 +12,9 @@ public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Ok5
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Ok6
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Det
+import IsaWitness.ModelIface.Arch.Translate.Internal.Det
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
 
 /-!
 # The two VA halves share the stage 1 walk controls

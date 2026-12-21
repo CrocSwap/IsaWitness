@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Memory.Internal.StorePair
+import IsaWitness.ModelIface.Arch.Memory.Defs.StorePairAlign
 public import IsaWitness.Arch.Interface.Memory.Store
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreStmt
@@ -194,4 +196,45 @@ theorem storeFold_at (ee : Bool) (values : Nat → BitVec 8) :
       congr 2
       omega
 
+open Mem.Store
+theorem writeLane {s : State} {va : BitVec 64} {n k len : Nat} {c : Cfg}
+    {plan : List (Nat × Option LeafUpdate)} {acc : AccessDescriptor}
+    (A : StoreAcc acc)
+    (hplan : ArchExport.Mem.Store.writePlan s va n = some plan)
+    (hcfg : ∀ i < n, cfgAt s (va + BitVec.ofNat 64 i) = some c)
+    (ok : ArchExport.Mem.Store.PlanOk s va acc n plan)
+    (pos : 0 < len) (bound : k + len ≤ n)
+    (qty : inQuantity16 (va + BitVec.ofNat 64 k) len) (small : len ≤ 16) :
+    ∃ pa u, okResult (translate c (memOf s) (accessOf acc true) (va + BitVec.ofNat 64 k)) =
+      some (pa,u) ∧ (∀ i < len, isMMIO (pa + i) = false) ∧ pa + len ≤ 2 ^ 56 ∧
+      ∀ i < len, (pa + i, u) ∈ plan := by
+  have fit := inQuantity16_toNat qty pos small
+  have pl : writePlan s va n = some plan := by
+    unfold writePlan writeAt?
+    unfold ArchExport.Mem.Store.writePlan ArchExport.Mem.Store.writeAt? at hplan
+    exact hplan
+  have entry := writeEntry pl hcfg (i := k) (by omega)
+  obtain ⟨pa,u,ep⟩ : ∃ pa u, plan.getD k (0,none) = (pa,u) := ⟨_,_,rfl⟩
+  rw [ep] at entry
+  have mem (i : Nat) (hi : i < len) : (pa + i,u) ∈ plan := by
+    have tr := (translateLaneQ s _ c _ (hcfg k (by omega)) pa u entry i (by omega)).2
+    have e := writeEntry pl hcfg (i := k + i) (by omega)
+    rw [lane_add, tr, Option.some.injEq] at e
+    rw [e, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [write_length pl]; omega),
+      Option.getD_some]
+    exact List.getElem_mem _
+  refine ⟨pa,u,?_,fun i hi => ok.1 (pa + i,u) (mem i hi),?_,mem⟩
+  · have ac : accessOf acc true = { fetch := false, read := false, write := true, aligned := true } := by
+      unfold accessOf
+      rw [A.read,A.write]
+      rcases A.gpr with h | h <;> rw [h] <;> rfl
+    rw [ac]
+    cases eq : isAligned va n <;> rw [eq] at entry
+    · rw [translate_aligned_irrel c (memOf s) false false true _ _ true entry]
+      exact entry
+    exact entry
+  · have h : pa + (len - 1) + 1 ≤ 2 ^ 56 := ok.2.1 (pa + (len - 1),u) (mem (len - 1) (by omega))
+    omega
+
 end IsaWitness.Std.Leak.PlanProof
+end

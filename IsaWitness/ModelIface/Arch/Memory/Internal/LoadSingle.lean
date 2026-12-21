@@ -2,6 +2,8 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Arch.Translate.Internal.Run
+import IsaWitness.ModelIface.Arch.Memory.Internal.LoadChunk
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.LoadSingle

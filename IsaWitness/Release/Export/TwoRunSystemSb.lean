@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 public import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.Release.Export.FormsStepSysSimple
 public import IsaWitness.ModelIface.Decode.Export.FormsStepSysSimple
@@ -22,6 +23,8 @@ set_option autoImplicit false
 set_option maxRecDepth 6000
 set_option maxHeartbeats 1800000
 namespace IsaWitness.Release.Export.TwoRunSystemSb
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+  (cycleEpilogueReady_iff)
 
 /-- The A64 encoding of `SB` (Speculation Barrier): `0xD50330FF`. -/
 @[expose] def sbWord : BitVec 32 := 0xD50330FF#32

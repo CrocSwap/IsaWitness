@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Descriptor
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeDevices.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeLeavesB3
 import IsaWitness.ModelIface.Arch.Interface.Defs.Census.C27bSelect

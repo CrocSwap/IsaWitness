@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
+public import IsaWitness.ModelIface.Step.Frame.SeeKeep
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
 
 public noncomputable section
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.Translate

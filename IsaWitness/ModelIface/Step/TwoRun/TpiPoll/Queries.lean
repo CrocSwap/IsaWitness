@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 public import IsaWitness.ModelIface.Step.TwoRun.OccPair
-public import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
 public import IsaWitness.ModelIface.Step.TwoRun.TpiPoll.PublicQuery
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

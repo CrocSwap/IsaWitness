@@ -1,10 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.OrderedCutV3Defs
-public import IsaWitness.ModelIface.Step.Cycle.Internal.L4.IrqNoDataV3
-public import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.SyncEndNoDataV3
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.EventsPrefix
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
+public import IsaWitness.ModelIface.Arch.Interface.UserIrqEvents
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.OrderedCutV3Defs
+import IsaWitness.ModelIface.Step.Cycle.Internal.L4.IrqNoDataV3
+import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.SyncEndNoDataV3
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.EventsPrefix
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
 public import IsaWitness.Cycle.Interface.SveV1.MExit
 
 public section

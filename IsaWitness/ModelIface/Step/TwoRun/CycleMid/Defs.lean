@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Base.Interface.Run
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames.Defs
+public import IsaWitness.ModelIface.Step.Cycle.CycleExecuteFrames.Defs
 
 @[expose] public noncomputable section
 namespace IsaWitness.ModelIface.Step.TwoRun

@@ -2,10 +2,10 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Translate.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.S1Translate
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Regime
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.LeakKey
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Regime
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.LeakKey
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive

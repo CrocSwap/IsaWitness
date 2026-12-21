@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleProof
 public import IsaWitness.Release.TwoRun.CycleBodyDefs
 public import IsaWitness.Release.TwoRun.CycleHandler
 
@@ -99,7 +100,7 @@ theorem instructionExecute_spair {S S1 S1' S2 S3 S4 S5 S' Se E : SLab}
     (hend : SPairM er S5 E S' Eq userEnd userEnd) :
     SPairM er S E S' Eq (__InstructionExecute (real := real) () : SailM Unit)
       (__InstructionExecute (real := real) ()) := by
-  rw [userStep real, stepInt_userPrefix, stepInt_userFetchAddr, stepInt_userMid,
+  rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleProof.userStep real, stepInt_userPrefix, stepInt_userFetchAddr, stepInt_userMid,
     stepInt_execHandler, stepInt_userEnd]
   exact body_spair _ _ _ _ _ hle hpre hfa hfetch hmid hdec hret hh hend
 

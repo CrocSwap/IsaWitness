@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Chip.Interface.Discharge
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedCore
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedCore
 
 @[expose] public noncomputable section
 namespace IsaWitness.Std.SveV1.UpperWitness

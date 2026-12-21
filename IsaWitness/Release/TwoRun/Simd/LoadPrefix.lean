@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.Release.TwoRun.Simd.LoadDefs
 public import IsaWitness.Release.TwoRun.Simd.Access
 
@@ -37,7 +38,7 @@ theorem prefix_run (rn : BitVec 5) (s : State) (h : FPAccess s.regs)
       (readStart rn s) := by
   rw [fpen_run _ _ h, Prog.run_bump, Prog.run_bump]
   change (Mem.accASIMDProg _ _ _ _).run (descriptorStart s) = _
-  rw [Mem.accASIMDProg_run, descriptor_regs]
+  rw [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.AccDescASIMD.Facts.accASIMDProg_run, descriptor_regs]
   have hr : (skipState (Mem.accVectorSites s.regs) (bumpState 769 (descriptorStart s))).regs =
       s.regs := (skipState_regs _ _).trans (descriptor_regs s)
   rw [base_run rn _ (by rw [hr]; exact ha), hr]

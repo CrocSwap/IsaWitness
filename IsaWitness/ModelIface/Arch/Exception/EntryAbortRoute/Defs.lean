@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryAbortRoute.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
+import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.EntryAbortRoute` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Exception.EntryAbortRoute`). -/

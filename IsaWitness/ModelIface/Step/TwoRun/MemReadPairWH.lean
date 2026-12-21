@@ -1,5 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
+import IsaWitness.ModelIface.Step.Kit.ArchAliases
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Translate
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeTranslate
@@ -766,5 +771,91 @@ theorem memSingleRead_qty_fault_pairWH
       rw [ht₁mem, ht₂mem, hent₁mem, hent₂mem]; exact hm⟩
   · rw [ht₁ev, hent₁ev, Array.toList_push, walk₁.2.2.1, f₁.2.2.1, List.append_assoc]
   · rw [ht₂ev, hent₂ev, Array.toList_push, walk₂.2.2.1, f₂.2.2.1, List.append_assoc]
+
+/-- Pair a successful aligned GPR store walk using the same public-table argument as a read. -/
+theorem storeWalk_pairWH
+    {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop}
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (hmde₂ : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₂.regs) = 0#1)
+    (hhde₂ : _get_EDSCR_Type_HDE (Register._EDSCR.get s₂.regs) = 0#1)
+    (htlb₂ : Register.__tlb_enabled.get s₂.regs = false)
+    (hrme₂ : featureAt s₂.regs .FEAT_RME = false)
+    (hwregs : WalkRegsEqHDE s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
+
+    (gpr : acc.acctype = AccessType.AccessType_GPR)
+    (ok : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+      ∃ pa a g p, alt.outcome = .ok pa a g p ∧ (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56) :
+    ∃ ad m₁ m₂ es₁ es₂,
+      AArch64_TranslateAddress va acc true (n : Int) s₁ = .ok ad m₁ ∧
+      AArch64_TranslateAddress va acc true (n : Int) s₂ = .ok ad m₂ ∧
+      IsFault ad = false ∧
+      (∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false) ∧
+      ad.paddress.address.toNat + n ≤ 2 ^ 56 ∧
+      m₁.events.toList = s₁.events.toList ++ es₁ ∧ m₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      m₁.regs = s₁.regs ∧ m₂.regs = s₂.regs ∧
+      m₁.choiceState = s₁.choiceState ∧ m₂.choiceState = s₂.choiceState ∧
+      m₁.choiceOcc = m₂.choiceOcc := by
+  obtain ⟨ad₁, m₁, htr₁, alt₁, halt₁, evs₁, hag₁, walk₁, hacc₁⟩ :=
+    translateAddress I₁ (Or.inl gpr) true (n : Int)
+  obtain ⟨ad₂, m₂, htr₂, alt₂, halt₂, evs₂, hag₂, walk₂, _⟩ :=
+    translateAddress I₂ (Or.inl gpr) true (n : Int)
+  have hdb₁ : leafBase acc (translate c (memOf s₁) (accessOf acc true) va) s₁ = s₁ := by
+    unfold leafBase; split
+    · exact regsAt_data (by rw [gpr]; rfl) _ _
+    · rfl
+  have hdb₂ : leafBase acc (translate c (memOf s₂) (accessOf acc true) va) s₂ = s₂ := by
+    unfold leafBase; split
+    · exact regsAt_data (by rw [gpr]; rfl) _ _
+    · rfl
+  rw [hdb₁] at walk₁
+  rw [hdb₂] at walk₂
+  -- Walk reads agree on s₁ and s₂ (from TablesPublic + hmem)
+  have hreadsAgree : ∀ pa ∈ (eventDelta s₁ m₁).flatMap readBytes, memOf s₁ pa = memOf s₂ pa := by
+    intro pa hpa
+    rw [eventDelta_of_appends walk₁.2.2.1] at hpa
+    obtain ⟨a, ha, i, hi, rfl⟩ := readBytes_mem_of_memAccesses hacc₁
+      (fun x hx => translate_alt_update_addr_mem c (memOf s₁) (accessOf acc true) va halt₁ hx) hpa
+    simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
+    rw [hmem (a + i) (htab a ha i hi)]
+  have hWL : WalkLeakDeterminedWeakHDE (fun s =>
+      runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
+      _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
+      _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1 ∧
+      Register.__tlb_enabled.get s.regs = false ∧ featureAt s.regs .FEAT_RME = false) :=
+    walkLeak_of_releaseControls_weakHDE (fun s =>
+        runVal (TranslationRegime EL0) s = some .Regime_EL20 ∧
+        _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 ∧
+        _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1 ∧
+        Register.__tlb_enabled.get s.regs = false ∧ featureAt s.regs .FEAT_RME = false)
+      (fun _ h => h.1) (fun _ h => h.2.1) (fun _ h => h.2.2.1) (fun _ h => h.2.2.2.1)
+      (fun _ h => h.2.2.2.2)
+
+  obtain ⟨_, f⟩ := cfgAt_facts I₁.cfg
+  obtain ⟨_, g⟩ := cfgAt_facts I₂.cfg
+  have reg : c.regime = .Regime_EL20 := Option.some.inj (f.regime.symm.trans hreg)
+  obtain ⟨had, ev, _, _, occ, _⟩ := hWL
+    ⟨hreg, hmde, hhde, htlb, hrme⟩ ⟨reg ▸ g.regime, hmde₂, hhde₂, htlb₂, hrme₂⟩
+    I₁.el0 hwregs hcs hocc htr₁ htr₂ hreadsAgree
+  subst ad₂
+  rw [eventDelta_of_appends walk₁.2.2.1, eventDelta_of_appends walk₂.2.2.1] at ev
+  obtain ⟨pa, _, _, _, result, ram, bound⟩ := ok alt₁ halt₁
+  rw [result] at hag₁
+  obtain ⟨_, status, addr, _, _⟩ := hag₁
+  refine ⟨_, _, _, _, _, htr₁, htr₂, ?_, ?_, ?_, walk₁.2.2.1, walk₂.2.2.1, ev, walk₁.1,
+    walk₂.1, walk₁.2.2.2.1, walk₂.2.2.2.1, occ⟩
+  · unfold IsFault; rw [status]; rfl
+  · rw [addr]; exact ram
+  · rw [addr]; exact bound
 
 end IsaWitness.ModelIface.Step.TwoRun.MemReadPairWH

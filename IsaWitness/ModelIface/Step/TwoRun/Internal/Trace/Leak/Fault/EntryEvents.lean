@@ -80,7 +80,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesbControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.Base.Interface.EndOfDecode
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg

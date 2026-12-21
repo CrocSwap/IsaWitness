@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Read
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Registers
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Shape
@@ -30,6 +31,8 @@ set_option maxHeartbeats 2000000
 set_option autoImplicit false
 open IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort
 namespace IsaWitness.Release.SveEntryOccupancy
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+  (cycleEndRouting_iff cycleEpilogueReady_iff userEnd_ok_of_ready)
 
 private theorem entryAt (s before : State) (addr : BitVec 64) (fault : FaultRecord)
     (ready : CycleExecReady s) (frame : ExecFrame s.regs) (sameRegs : before.regs = s.regs)

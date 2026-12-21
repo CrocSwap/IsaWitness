@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.Run
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.MemReadCross
 public import IsaWitness.Release.Export.UserSplitFault
@@ -43,7 +44,7 @@ theorem high_read {u : State} (r : u.regs = start.regs) (m : u.mem = initial.mem
     (va := 0x1000#64) (acc := simd) memory (by decide) rfl false (by
       intro st _
       simp only [Bool.false_eq_true, ↓reduceIte, align, Bool.not_true]
-      exact IsaWitness.Std.Translate.Proof.Runs.pure ⟨rfl, ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩⟩)
+      exact IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.Run.pure ⟨rfl, ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩⟩)
     (by unfold inQuantity16; decide +kernel) tr
   exact ⟨t,Leak.read_eight_error err,done⟩
 

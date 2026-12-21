@@ -1,7 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Agreement
+public import IsaWitness.ModelIface.Step.Kit.EvKnownI
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.TwoRun.SSAdvanceReads.Defs
-public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAdapterAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAdapterAgreement
 
 /-!
 # `ModelIface.Step.TwoRun.SSAdvanceReads`: `SSAdvance` reads only `ssReads` (C6 2a.4b)

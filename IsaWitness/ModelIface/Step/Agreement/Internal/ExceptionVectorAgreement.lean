@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionReadSets
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.VectorEnableAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionLengthAgreement
@@ -593,10 +594,6 @@ theorem maybeZeroGprUppers_agreement {V : List Loc} (gs : ∀ i, Loc.gpr i ∈ V
 
 end
 
-
-@[expose] public def vectorReads : List Loc :=
-  ((((lengthReads ++ enableReads) ++ [.field .«_ZA», .field .«_FFR»]) ++
-    List.ofFn (n := 32) Loc.z) ++ List.ofFn (n := 16) Loc.p) ++ List.ofFn (n := 31) Loc.gpr
 
 private theorem memLength {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) :
     ∀ l ∈ lengthReads, l ∈ V :=

@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Singl
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single.Defs
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Align
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
 public import IsaWitness.ModelIface.Core.P.Kit.AddSubShift.Core.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.AddSubShift.Core.Lemmas
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic

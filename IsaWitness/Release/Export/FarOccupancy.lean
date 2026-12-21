@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 public import IsaWitness.Release.Export.UserSveFar
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.RamDefs
 import IsaWitness.Release.Export.UserWriteFaultExample
@@ -24,6 +25,8 @@ open IsaWitness.Release.Instruction.Atomic.Synthetic (st entry chipMatch)
 open IsaWitness.Release.Export.UserFaultExamples (nextPage nextFault)
 open IsaWitness.ModelIface.Step.Leak.L3A.Mapped (config storeAcc)
 namespace IsaWitness.Release.Export.FarOccupancy
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+  (cycleEndRouting_iff cycleEpilogueReady_iff userEnd_ok_of_ready)
 set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 2000000

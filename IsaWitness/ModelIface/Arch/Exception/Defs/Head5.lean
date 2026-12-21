@@ -1,9 +1,9 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Seg5
+import IsaWitness.ModelIface.Arch.Exception.Internal.Seg5
 public import IsaWitness.ModelIface.Arch.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Exception.Internal.PreEq
+import IsaWitness.ModelIface.Arch.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Tail
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.Head5` (charter H6: definition-only

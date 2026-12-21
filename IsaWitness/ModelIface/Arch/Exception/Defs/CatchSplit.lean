@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Pre
+import IsaWitness.ModelIface.Arch.Exception.Internal.Pre
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.CatchSplit` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Exception.Internal.CatchSplit`). -/

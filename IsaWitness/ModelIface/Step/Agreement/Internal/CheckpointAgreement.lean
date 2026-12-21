@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionReadSets
 public import IsaWitness.ModelIface.Step.Agreement.Internal.VectorLengthAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.VectorEnableAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
@@ -777,11 +778,6 @@ public theorem failTransactionBody_agreement {V : List Loc}
     | (ev_head BranchTo; exact branch _)
     | (ev_head EndOfInstruction; exact finishInstruction_agreement)
     | (ev_head PreSail.writeReg; first | exact staticTxnRestore _ | exact bank64_agreement _ _)
-
-/-- Raw PSTATE reads in the restore are covered by both query sets. -/
-@[expose] public def checkpointReads : List Loc :=
-  (lengthReads ++ enableReads) ++
-    (([.field .TSTATE, .field .«_FFR»] ++ List.ofFn (n := 32) Loc.z) ++ List.ofFn (n := 16) Loc.p)
 
 /-- The actual restore, including the width assertion and its error result. -/
 public theorem restoreCheckpoint_agreement {V : List Loc} (mem : ∀ l ∈ checkpointReads, l ∈ V) :

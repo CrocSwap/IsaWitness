@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeDevices
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.LoopBodies
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1Translate
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.LoopBodies
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1Translate
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame

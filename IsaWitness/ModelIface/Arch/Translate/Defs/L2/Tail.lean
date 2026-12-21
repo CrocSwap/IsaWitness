@@ -1,10 +1,11 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.StageTail
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
+import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.Perms
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L4.Disch
+import IsaWitness.ModelIface.Arch.Translate.Internal.L4.Disch
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L2.Tail` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.L2.Tail`). -/

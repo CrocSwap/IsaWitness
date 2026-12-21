@@ -1,7 +1,9 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.WalkLoopBodies
+public import IsaWitness.ModelIface.Arch.Translate.Defs.WalkEnv
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Loop0
+import IsaWitness.ModelIface.Arch.Translate.Internal.Loop0
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.Loop1` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.Loop1`). -/

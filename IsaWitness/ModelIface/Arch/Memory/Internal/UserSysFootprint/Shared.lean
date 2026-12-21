@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.Defs.UserSysFootprint
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Internal.HintFootprint.Shared
@@ -180,25 +181,6 @@ local macro "def_field_leaf" thm:ident reg:ident fld:ident ty:term : command =>
     | _ => rfl)
 
 def_field_leaf writeReg_fZT0 Register._ZT0 «_ZT0» (BitVec 512)
-
-omit hMF in
-/-- `hintWrites` plus the EL0 system-operation writes (access-check traps, PAR / fault syndromes,
-  SME state). -/
-def userSysWrites : List Loc :=
-  hintWrites ++ [.bBitVec_128 ._PAR_EL1,
-    .bBitVec_64 .PAR_S,
-    .bBitVec_64 .HDFGRTR_EL2,
-    .bBitVec_64 .VTCR_EL2,
-    .bVector_BitVec_64_16 .ICH_LR_EL2,
-    .field .«_ZT0»,
-    .bBitVec_64 .BRBINFINJ_EL1,
-    .bBitVec_64 .PAR_NS,
-    .bBitVec_64 .BRBSRCINJ_EL1,
-    .bBitVec_64 .BRBTGTINJ_EL1]
-
-omit hMF in
-def userSysOutside : State → { l : Loc // ∀ w ∈ userSysWrites, w.overlaps l = false } → Regs :=
-  outside userSysWrites
 
 theorem userSys_sub_hint : ∀ w ∈ hintWrites, w ∈ userSysWrites := fun _ hw =>
     List.mem_append_left _ hw

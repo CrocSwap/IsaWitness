@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Interface.SveV1.MCalls
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

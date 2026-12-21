@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPPair
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPairW
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPairWH
@@ -39,7 +40,7 @@ theorem regime0Sites_eq_of_walkRegsEqHDE {r₁ r₂ : Regs} (hw : WalkRegsEqHDE 
     IsaWitness.Std.SimdAccess.secureEL2
   simp only [hf, hs]
 
-private theorem bigEndState_choiceOcc_eq {t₁ t₂ : State}
+theorem bigEndState_choiceOcc_eq {t₁ t₂ : State}
     (hwregs : WalkRegsEqHDE t₁.regs t₂.regs) (hocc : t₁.choiceOcc = t₂.choiceOcc) :
     (LdstKit.bigEndState t₁).choiceOcc = (LdstKit.bigEndState t₂).choiceOcc := by
   have hregSites : LdstKit.regime0Sites t₁.regs = LdstKit.regime0Sites t₂.regs :=
@@ -76,7 +77,7 @@ private theorem foldl_insert_get?_agree (ee : Bool) (u : LeafUpdate) (is : List 
     · rfl
     · simpa only [Std.ExtHashMap.get?_eq_getElem?] using h a ha
 
-private theorem applyUpdate_get?_agree_step {m₁ m₂ : Std.ExtHashMap Nat (BitVec 8)}
+theorem applyUpdate_get?_agree_step {m₁ m₂ : Std.ExtHashMap Nat (BitVec 8)}
     {pubMem : Nat → Prop} (ee : Bool) (h : ∀ pa, pubMem pa → m₁.get? pa = m₂.get? pa)
     (u : Option LeafUpdate) :
     ∀ pa, pubMem pa → (applyUpdate ee m₁ u).get? pa = (applyUpdate ee m₂ u).get? pa := by

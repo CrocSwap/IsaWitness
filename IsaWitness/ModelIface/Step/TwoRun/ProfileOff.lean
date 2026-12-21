@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.ProfileOffDefs
-public import IsaWitness.ModelIface.Step.Agreement.Internal.SpeQueryAgreement
-public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
+import IsaWitness.ModelIface.Step.Agreement.Internal.SpeQueryAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 
 /-!

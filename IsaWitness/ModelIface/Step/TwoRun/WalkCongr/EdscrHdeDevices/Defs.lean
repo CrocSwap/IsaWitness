@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.EdscrHdeCore.Defs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair.Scope
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.Walk.Pair.Scope
 
 @[expose] public noncomputable section
 namespace IsaWitness.ModelIface.Step.TwoRun.WalkCongr

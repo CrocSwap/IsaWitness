@@ -5,9 +5,9 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptLevel
-public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Exception.Internal.BranchPc
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptLevel
+import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
+import IsaWitness.ModelIface.Arch.Exception.Internal.BranchPc
 public import IsaWitness.ModelIface.Arch.Exception.AbortSyncTargetFrame
 public import IsaWitness.ModelIface.Arch.Exception.AbortSErrorOffsetFrame
 public import IsaWitness.ModelIface.Arch.Exception.AbortGPCQueryFrame

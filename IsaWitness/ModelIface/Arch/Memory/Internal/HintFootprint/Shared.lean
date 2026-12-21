@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.Defs.UserSysFootprint
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared
@@ -40,20 +41,6 @@ theorem outside_mono {ws ws' : List Loc} (sub : ∀ w ∈ ws, w ∈ ws') {α : T
         by
   intro s; funext ⟨l, hl⟩
   exact congrFun (h s) ⟨l, fun w hw => hl w (sub w hw)⟩
-
-omit hMF in
-/-- `memCallWrites` plus the hint-only state: the event register, the WFE/WFI sleep flags, and the
-deferred-SError
-syndrome registers ESB updates (`DISR_EL1`, `VDISR_EL2`, `HCR_EL2.VSE`, their AArch32 views, and the
-dormant control register). None of them is a user location. -/
-def hintWrites : List Loc :=
-  memCallWrites ++ [.bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
-    .bBitVec_64 .DISR_EL1, .bBitVec_64 .VDISR_EL2, .bBitVec_64 .HCR_EL2,
-    .bBitVec_32 ._DISR, .bBitVec_32 ._VDISR, .bBitVec_32 ._HCR, .bBitVec_32 ._DormantCtlReg]
-
-omit hMF in
-def hintOutside : State → { l : Loc // ∀ w ∈ hintWrites, w.overlaps l = false } → Regs :=
-  outside hintWrites
 
 theorem takeException_hint (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) :
     ObservationFrame.Preserves hintOutside (AArch64_TakeException el rec ret off) :=

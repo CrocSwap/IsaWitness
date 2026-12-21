@@ -1,8 +1,8 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Reads
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryValueFrames
+import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Reads
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryValueFrames
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.PostValuesEarly` (charter H6:

@@ -6,7 +6,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Debug.Defs.Off.Base
-public import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopOk
 public import IsaWitness.ModelIface.Core.Tools.FootprintProjection
 

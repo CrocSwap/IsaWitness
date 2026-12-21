@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
-public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionPmuAgreement
-public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionSErrorAgreement
-public import IsaWitness.ModelIface.Step.Agreement.Internal.FlagQueryAgreement
+public import IsaWitness.ModelIface.Step.CycleReadsDefs
+import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
+import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionPmuAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionSErrorAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.FlagQueryAgreement
 public import IsaWitness.ModelIface.Step.TwoRun.CyclePending
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice.Reads
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice.PmuShape

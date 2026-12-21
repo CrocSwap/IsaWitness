@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Arch.Memory.Internal.LoadChunk
 public import IsaWitness.ModelIface.Arch.Memory.Defs.UserReadPlan
 public import IsaWitness.ModelIface.Arch.Memory.Internal.LoadRead2
 public import IsaWitness.ModelIface.Arch.Memory.Internal.ReadPlanCore

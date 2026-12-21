@@ -1,7 +1,8 @@
 module
+public import IsaWitness.ModelIface.Arch.Exception.Defs.IrqTarget
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Irq
+import IsaWitness.ModelIface.Arch.Exception.Internal.Irq
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.Fiq` (charter H6: definition-only module;
   the proofs stay in `IsaWitness.Std.Arch.Exception.Internal.Fiq`). -/

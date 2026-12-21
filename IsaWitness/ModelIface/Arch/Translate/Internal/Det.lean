@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.ModelFn
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.Defs.Det
@@ -310,12 +311,6 @@ meta def isDrawProg (e : Lean.Expr) : Bool :=
       | _ => false
     | none => false).isSome
 
-/-- The last name component of an expression's head constant. -/
-meta def headLast (e : Lean.Expr) : String :=
-  match e.getAppFn.constName? with
-  | some (.str _ last) => last
-  | _ => ""
-
 /-- Head-normalize both programs of a `DetH` goal (beta / zeta / iota / projections; with `delta`,
 also unfold the
 head definition). Fails if nothing changes. -/
@@ -351,12 +346,6 @@ elab "eval_norm" : tactic => do
     if x == args[1]! then throwError "eval_norm: no progress at {x.getAppFn}"
     Lean.Elab.Tactic.replaceMainGoal [← g.replaceTargetDefEq (Lean.mkAppN ty.getAppFn (args.set! 1
         x))]
-
-/-- Is this a model function (one `det_tac` may cache or inline)? -/
-meta def isModelFn (e : Lean.Expr) : Bool :=
-  match e.getAppFn.constName? with
-  | some n => n.getPrefix == `ArmFull.Functions || n.getPrefix == `ArmFull
-  | none => false
 
 /-- One syntactic evaluation step on an `EvalTo` goal, dispatched on the program head; a model call
 is unfolded only

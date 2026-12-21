@@ -3,7 +3,7 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.AFDB
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Assemble
+import IsaWitness.ModelIface.Arch.Translate.Internal.Assemble
 public import IsaWitness.ModelIface.Arch.Translate.Defs.PropsUpd
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L2.AFDB` (charter H6: definition-only

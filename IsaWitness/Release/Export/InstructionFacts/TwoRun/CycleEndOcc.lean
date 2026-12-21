@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 public import IsaWitness.Release.TwoRun.CycleEndOcc
 public import IsaWitness.ModelIface.Step.Export.UserMappedPage
 import IsaWitness.ModelIface.Core.Export.TwoRunFacts
@@ -22,6 +23,8 @@ import IsaWitness.Release.TwoRun.CyclePubEnd
 
 public section
 namespace IsaWitness.Release.Export.InstructionFacts.TwoRun
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+  (cycleEpilogueReady_iff)
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.TwoRun IsaWitness.Std.UserView
 open IsaWitness.ModelIface IsaWitness.Release.TwoRun

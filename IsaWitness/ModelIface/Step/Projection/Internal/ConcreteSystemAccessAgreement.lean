@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionReadSets
 public import IsaWitness.ModelIface.Step.Agreement.Internal.CheckpointAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
@@ -355,8 +356,6 @@ theorem accessCheck_agreement {V : List Loc} {M : State → State → Prop}
   cases denied
   · exact ActionAgreement.pure ()
   · exact failure
-
-@[expose] def failTransactionReads : List Loc := checkpointReads ++ branchReads
 
 theorem failTransactionFull_agreement {V : List Loc} (mem : ∀ l ∈ failTransactionReads, l ∈ V)
     (cause : TMFailure) (retry interrupt : Bool) (reason : BitVec 15) :

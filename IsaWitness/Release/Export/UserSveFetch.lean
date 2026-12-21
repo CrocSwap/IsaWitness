@@ -1,11 +1,21 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV3Compat
+public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.EventsPrefix
+import IsaWitness.ModelIface.Step.Export.UserCycleEvents
 public import IsaWitness.ModelIface.Step.Export.SveV1.M
 public import IsaWitness.ModelIface.Step.Export.UserFetchPayload
 
 public section
 open Sail ArmFull ArmFull.Functions
 namespace IsaWitness.Std.SveV1
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV3Compat
+  (dataVATraceV3_append)
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.EventsPrefix
+  (eventDelta_of_append of_append trans eventDelta_append)
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
+  (cycleEpilogueReady_iff)
 open Cycle UserView Translate Leak Leak.FetchND.V3
 open IsaWitness.ModelIface.Arch.S3Fetch
 set_option autoImplicit false
@@ -66,11 +76,11 @@ theorem reachEvents (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w)
   have eq : m.events = s.events := same.2.2.2
   rw [eq] at log
   obtain ⟨⟨ys, endLog⟩, _, endQuiet⟩ :=
-    IsaWitness.ModelIface.Step.Cycle.L3A.userMid_noDataV3 mid
-  have post : EventsPrefix f x := EventsPrefix.of_append endLog
-  have pre := EventsPrefix.of_append log
-  refine ⟨pre.trans post, ?_⟩
-  rw [pre.eventDelta_append post, dataVATraceV3_append, eventDelta_of_append log,
+    IsaWitness.ModelIface.Step.Export.UserCycleEvents.midTrace mid
+  have post : EventsPrefix f x := of_append endLog
+  have pre := of_append log
+  refine ⟨trans pre post, ?_⟩
+  rw [eventDelta_append pre post, dataVATraceV3_append, eventDelta_of_append log,
     quiet, endQuiet, List.append_nil]
 
 theorem reachQuiet (H : FetchHyp s c acc) (reach : ReachExec s f x drawn w)

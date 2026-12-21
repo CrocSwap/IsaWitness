@@ -2,11 +2,13 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleNoMEDefs
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.Cycle.Interface.SveV1.C
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

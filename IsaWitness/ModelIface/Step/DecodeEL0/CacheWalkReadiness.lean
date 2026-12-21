@@ -2,7 +2,10 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
+public import IsaWitness.ModelIface.Step.CacheWalkFrameDefs
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.ModelIface.Core.Interface.Roots
+import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 
 /-! Step port, subset: only `walkReg`/`walkReg_eq` (verbatim from v10
     DecodeEL0.CacheWalkReadiness), the

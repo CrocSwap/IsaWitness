@@ -9,6 +9,12 @@ public noncomputable section
 namespace IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk
 set_option autoImplicit false
 
+open IsaWitness.Std.Translate in
+theorem leafUpdate_source [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
+    {a : Nat} {d : BitVec 64} {af db : Bool} {u : LeafUpdate}
+    (h : leafUpdate a d af db = some u) : u.addr = a ∧ u.old = d :=
+  ⟨(leafUpdate_bits h).1, (leafUpdate_bits h).2.1⟩
+
 theorem readDesc_congr :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] {m m' : IsaWitness.Std.Translate.PhysMem}
       (ee : Bool) {a : Nat},

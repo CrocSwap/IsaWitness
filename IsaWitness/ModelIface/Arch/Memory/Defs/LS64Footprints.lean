@@ -2,12 +2,14 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintCore
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames
-public import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemLoad64B
-public import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemStore64B
-public import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemStore64BRet
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames
+import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemLoad64B
+import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemStore64B
+import IsaWitness.ModelIface.Arch.Memory.Internal.LS64Footprints.MemStore64BRet
 
 /-!
 # Proved `CallFootprint`s for the FEAT_LS64 memory calls

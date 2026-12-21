@@ -5,8 +5,8 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Fetch.V22
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
+import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

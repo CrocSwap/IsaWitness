@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
+import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
 public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 

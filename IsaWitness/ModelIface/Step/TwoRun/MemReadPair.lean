@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Interface.Observation
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair.Defs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 public import IsaWitness.ModelIface.Step.Shims
 
 /-!

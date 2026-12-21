@@ -4,9 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescASIMD
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamASIMD
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamASIMD
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
 
 @[expose] public noncomputable section
 

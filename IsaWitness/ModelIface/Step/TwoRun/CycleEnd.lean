@@ -1,8 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.Cycle.Defs.CycleBtt
 public import IsaWitness.ModelIface.Step.TwoRun.CycleEnd.Defs
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-!

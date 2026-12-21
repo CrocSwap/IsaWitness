@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionReadSets
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
@@ -50,11 +51,6 @@ set_option maxHeartbeats 900000
 open Regime SimdAccess
 
 public section
-
-@[expose] def enableReads : List Loc :=
-  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
-    [.bBitVec_64 .CPACR_EL1, .bBitVec_64 .CPTR_EL2, .bBitVec_64 .CPTR_EL3,
-     .bBitVec_32 .NSACR, .bBitVec_32 ._CPACR, .bBitVec_32 ._HCPTR]
 
 def EnableAgreement {α : Type} (p : SailM α) : Prop := ActionRequires enableReads p
 

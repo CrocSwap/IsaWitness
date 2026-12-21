@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchStmt
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Fetch
 public import IsaWitness.ModelIface.Arch.Fetch.V22
-public import IsaWitness.ModelIface.Arch.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Debug.Internal.OffStmt
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

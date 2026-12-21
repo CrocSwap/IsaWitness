@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Ends
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePending
-public import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.MidNoDataV3
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
+import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePending
+import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.MidNoDataV3
 public import IsaWitness.ModelIface.Arch.Interface.S3Fetch
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Step.Interface.S3ExecChain

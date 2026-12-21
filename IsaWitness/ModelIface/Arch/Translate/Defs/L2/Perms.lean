@@ -1,10 +1,12 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.TabPerms
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L4Hyp
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L4.OP
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L4.MA
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Assemble
+import IsaWitness.ModelIface.Arch.Translate.Internal.Assemble
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L2.Perms` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.L2.Perms`). -/

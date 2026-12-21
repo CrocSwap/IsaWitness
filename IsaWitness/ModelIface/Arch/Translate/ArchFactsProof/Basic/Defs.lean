@@ -1,7 +1,7 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.ArchFacts
+import IsaWitness.ModelIface.Arch.Translate.Internal.ArchFacts
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.ArchFactsProof.Basic` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.ArchFactsProof.Basic`). -/

@@ -1,8 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.LeakKey
+public import IsaWitness.ModelIface.Step.Kit.ArchAliases
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
-public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
+import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1TranslateQueries2
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.MPAM
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames

@@ -5,11 +5,11 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Pre
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Pre
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
 public import IsaWitness.ModelIface.Arch.Fetch.FetchControl
-public import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
+import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

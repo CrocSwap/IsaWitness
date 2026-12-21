@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align.Defs
 public import IsaWitness.ModelIface.Core.P.Model.SimdAccess
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
 public import IsaWitness.ModelIface.Core.P.Base.Regs.SP
 public import IsaWitness.ModelIface.Core.P.Model.AlwaysErr
 

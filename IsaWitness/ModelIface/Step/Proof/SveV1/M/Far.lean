@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Syndrome
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
 
