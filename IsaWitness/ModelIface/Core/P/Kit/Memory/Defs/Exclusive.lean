@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.Exclusive
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Exclusive
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 
 @[expose] public section
 

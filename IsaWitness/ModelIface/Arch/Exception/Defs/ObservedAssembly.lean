@@ -1,12 +1,12 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.PcValue
-public import IsaWitness.ModelIface.Arch.Exception.Internal.PstateValues
+import IsaWitness.ModelIface.Arch.Exception.Internal.PcValue
+import IsaWitness.ModelIface.Arch.Exception.Internal.PstateValues
 public import IsaWitness.ModelIface.Arch.Exception.Defs.SpsrValues
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EsrTrace
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Only
-public import IsaWitness.ModelIface.Arch.Exception.Internal.MemTags
+import IsaWitness.ModelIface.Arch.Exception.Internal.MemTags
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.ObservedAssembly` (charter H6:
   definition-only module; the proofs stay in

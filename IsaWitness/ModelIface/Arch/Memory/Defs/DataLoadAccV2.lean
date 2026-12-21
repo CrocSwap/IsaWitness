@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveKinds
+public import IsaWitness.ModelIface.Arch.KitTranslate.SveKindsDefs
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std

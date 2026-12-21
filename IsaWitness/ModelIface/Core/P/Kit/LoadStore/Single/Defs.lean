@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Align
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
 public import IsaWitness.ModelIface.Core.P.Kit.AddSubShift.Core.Defs
 
 @[expose] public section

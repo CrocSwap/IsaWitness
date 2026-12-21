@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Arch.Proof.SveV1.L.Upper
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 @[expose] public noncomputable section

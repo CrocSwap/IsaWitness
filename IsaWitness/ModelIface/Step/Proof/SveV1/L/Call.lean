@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.ReadWalkVA
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedQuantities
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.ReadWalkVA
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedQuantities
 
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

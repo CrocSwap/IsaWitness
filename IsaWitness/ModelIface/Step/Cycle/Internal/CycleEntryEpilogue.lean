@@ -57,7 +57,7 @@ public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Base.Interface.FormClass
 public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs

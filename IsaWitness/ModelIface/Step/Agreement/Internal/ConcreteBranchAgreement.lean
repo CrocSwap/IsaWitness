@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionReadSets
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.Base.Interface.Features
@@ -53,21 +54,6 @@ set_option maxRecDepth 24000
 open Regime SimdAccess
 
 @[expose] public section
-
-@[expose] def branchReads : List Loc :=
-  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
-    [.bBitVec_64 .BRBFCR_EL1, .bBitVec_64 .MDCR_EL3, .bBitVec_64 .BRBCR_EL1,
-     .bBitVec_64 .BRBCR_EL2, .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2, .bBitVec_64 .TCR_EL3,
-     .bBitVec_64 .MDCR_EL2, .bBitVec_64 .PMBLIMITR_EL1, .bBitVec_64 .PMBSR_EL1,
-     .bBitVec_64 .PMSCR_EL1, .bBitVec_64 .PMSCR_EL2,
-     .bBitVec_64 .SPESamplePreviousBranchAddress,
-     .bBool .SPESamplePreviousBranchAddressValid,
-     .bVector_BitVec_64_32 .SPESampleAddress,
-     .bVector_Bool_32 .SPESampleAddressValid,
-     .bBitVec_8 .SPESampleSubclass,
-     .bBitVec_64 .SPESampleEvents,
-     .bBitVec_64 .PMSIDR_EL1,
-     .bBool .SPESampleInFlight]
 
 def BranchActionAgreement {α : Type} (p : SailM α) : Prop := ActionRequires branchReads p
 

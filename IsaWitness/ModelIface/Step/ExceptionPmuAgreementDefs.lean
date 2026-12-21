@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Kit.ArchAliases
 public import IsaWitness.ModelIface.Step.ExceptionSErrorAgreementDefs
 
 @[expose] public noncomputable section

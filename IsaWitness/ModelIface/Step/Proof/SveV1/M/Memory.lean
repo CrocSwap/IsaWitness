@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.SyncEndNoDataV3
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Cycle.Internal.L3A.SyncEndNoDataV3
 public import IsaWitness.Cycle.Interface.SveV1.M
 
 @[expose] public noncomputable section

@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Def
 import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
 public import ArmFull
 public import Lean
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public meta import Lean
 
 public section

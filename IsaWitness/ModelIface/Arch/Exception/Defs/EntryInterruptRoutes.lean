@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryInte
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntryLiveness
 public import IsaWitness.ModelIface.Arch.Exception.Defs.IntHook
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryProfileOwner
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryProfileOwner
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.EntryInterruptRoutes` (charter H6:

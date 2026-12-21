@@ -2,9 +2,11 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreStmt
+public import IsaWitness.ModelIface.Arch.Memory.Defs.MemPlanStmt
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
+import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreCross
 
 /-! Definitions of `IsaWitness.Std.Arch.Memory.Internal.PlanLocality` (charter H6: definition-only

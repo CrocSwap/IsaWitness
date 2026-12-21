@@ -4,9 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames
 public import IsaWitness.ModelIface.Arch.Memory.Defs.LS64Footprints
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

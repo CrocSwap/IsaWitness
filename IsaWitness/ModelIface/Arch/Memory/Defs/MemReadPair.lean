@@ -5,8 +5,8 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.MemReadPair
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Memory.Internal.ReadPlanCore
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Memory.Internal.ReadPlanCore
+import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
 
 /-! Definitions of `IsaWitness.Std.Arch.Memory.Internal.MemReadPair` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Memory.Internal.MemReadPair`). -/

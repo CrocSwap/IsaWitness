@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsUpd
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsUpd
 
 /-!
 # C3a: a hardware update is a flag update of the 8-aligned descriptor the walk read

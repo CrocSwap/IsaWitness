@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt

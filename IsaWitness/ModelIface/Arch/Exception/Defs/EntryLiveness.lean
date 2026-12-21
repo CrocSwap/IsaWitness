@@ -8,30 +8,30 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryLive
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Exception.Defs.EntryLiveness
 public import IsaWitness.Arch.Interface.Exception.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesb
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryHeadRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySErrorRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySyncRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryHeadRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySErrorRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySyncRuns
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntryReportRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReadRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorOffsetFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReadRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorOffsetFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Trace
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostPstate
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostPstate
 public import IsaWitness.ModelIface.Arch.Exception.Defs.RdFrames
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl1Frame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl2Frame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl3Frame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySaveFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl1Frame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl2Frame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportEl3Frame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySaveFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveFrame
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.EntryLiveness` (charter H6:
   definition-only module; the proofs stay in

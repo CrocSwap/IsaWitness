@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Exception.Defs.MzVL
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Internal.Entry
@@ -155,36 +156,6 @@ def mzL (target_el : (BitVec 2)) : SailM Bool := do
                   else (pure false) ) : SailM Bool )
                 ArmFull.assert w__11 "sail-inputs/03-v8_base.sail:9463.63-9463.64"
                 (IsFPEnabled EL0)))
-
-omit hMF in
-def mzVL : SailM Int := do
-  let w__13 ← (( do readReg PSTATE ) : SailM ProcState )
-  let w__14 ← (( do (IsSVEEnabled w__13.EL) ) : SailM Bool )
-  if (w__14 : Bool) then (CurrentVL_read ()) else (pure (128))
-
-omit hMF in
-def mzZloop (VL : Int) : SailM Unit := do
-  let loop_n_lower : Nat := 0
-  let loop_n_upper : Nat := 31
-  (do
-    let mut loop_vars := ()
-    for n in [loop_n_lower:loop_n_upper:1]i do
-      let () := loop_vars
-      loop_vars ← do
-        let w__16 ← (( do (ConstrainUnpredictableBool Unpredictable_SVEZEROUPPER) ) :
-          SailM Bool )
-        if (w__16 : Bool)
-        then
-          (do
-            let w__17 ← (( do readReg _Z ) : SailM (Vector (BitVec 2048) 32) )
-            let w__18 ← (( do readReg _Z ) : SailM (Vector (BitVec 2048) 32) )
-            writeReg _Z (vectorUpdate w__17 (Sail.Int.toNatChecked (n))
-              (Sail.BitVec.castWidth (m := 2048) (Sail.BitVec.zeroExtend
-                (Sail.BitVec.extractLsb
-                  (GetElem?.getElem! w__18 (Sail.Int.toNatChecked (n)))
-                  (Sail.Int.toNatChecked ((VL -i 1))) 0) MAX_VL))))
-        else (pure (()))
-    (pure loop_vars))
 
 omit hMF in
 def mzRest (VL : Int) : SailM Unit := do

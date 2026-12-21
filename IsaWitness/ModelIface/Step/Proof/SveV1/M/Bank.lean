@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleExecuteFrames.Defs
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Memory
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.Cycle.Interface.Boundary
 
 public noncomputable section

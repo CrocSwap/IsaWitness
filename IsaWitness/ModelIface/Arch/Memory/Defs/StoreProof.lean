@@ -4,8 +4,8 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreProof
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreStmt
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemReadP
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemSet2
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemReadP
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintFrames.MemSet2
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.TopFull
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.S1Top
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.Loop
@@ -24,23 +24,23 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
-public import IsaWitness.ModelIface.Arch.Translate.Internal.WpProj
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Translate.Internal.S1Walk
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
+import IsaWitness.ModelIface.Arch.Translate.Internal.WpProj
+import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Translate.Internal.S1Walk
+import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
 public import IsaWitness.ModelIface.Arch.DecodeLocal
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Arith
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L4.AccTTW
+import IsaWitness.ModelIface.Arch.Translate.Internal.Arith
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
+import IsaWitness.ModelIface.Arch.Translate.Internal.L4.AccTTW
 public import IsaWitness.ModelIface.Arch.Translate.Defs.PropsUpd
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.CAS
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageLoopBodies
+import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageLoopBodies
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.Arch.Interface.Translate.Equiv
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsUpd
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.CAS
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsUpd
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.CAS
+import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
 public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Arch.Fetch.V22

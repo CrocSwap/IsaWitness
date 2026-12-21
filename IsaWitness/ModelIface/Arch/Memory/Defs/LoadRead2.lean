@@ -4,9 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Memory.Internal.LoadSingle
+import IsaWitness.ModelIface.Arch.Memory.Internal.LoadSingle
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StorePair
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Memory.Internal.StoreUnaligned
 
 /-! Definitions of `IsaWitness.Std.Arch.Memory.Internal.LoadRead2` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Memory.Internal.LoadRead2`). -/

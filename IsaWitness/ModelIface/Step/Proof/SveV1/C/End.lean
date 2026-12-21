@@ -2,15 +2,17 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
+public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
 public import IsaWitness.Cycle.Interface.SveV1.C
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

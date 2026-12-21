@@ -1,7 +1,7 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesb
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Trace
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.EntrySegment` (charter H6:

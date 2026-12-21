@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Ec.Defs
 import IsaWitness.ModelIface.Arch.Exception.Ec.Defs
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Stmts
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Exception.Internal.Stmts
+import IsaWitness.ModelIface.Arch.Exception.Internal.Drive
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

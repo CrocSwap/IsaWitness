@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDF
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.SIMDFP.Defs
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.SIMDFP.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
 public import IsaWitness.ModelIface.Core.P.Kit.SimdVectorStore
 
 @[expose] public noncomputable section

@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L4Hyp
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
@@ -24,22 +25,6 @@ parameters `wp0` it
 read), the run is from a state with `s`'s registers (`s0`), and the run's own walk parameters `w`
 agree with `wp0`
 on `wpProj`. They are independent: each is proved in its own module. -/
-
-omit hMF in
-/-- The common hypotheses of the L4 value obligations. -/
-structure L4Hyp (s s0 : State) (va : BitVec 64) (c : Cfg) (wp0 w : S1TTWParams) : Prop where
-  facts : CfgFacts s va c wp0
-  regs : s.regs = s0.regs
-  proj : wpProj w = wpProj wp0
-  /-- `GetS1TTWParams` sets `disch := if d128 = 1 then TCR2.DisCHn else 0` (outside `wpProj`;
-    discharged by wmm-1). -/
-  disch : w.disch = 0#1
-  /-- The machine executes at EL0 in AArch64 with no AArch32 Exception level above (from `InScope`,
-    d2.6.1). -/
-  exec : s0.regs.PSTATE.EL = EL0 ∧ s0.regs.PSTATE.nRW = 0#1 ∧ featureAt s0.regs .FEAT_AA64EL0 = true
-      ∧
-    (featureAt s0.regs .FEAT_AA32EL1 = false ∧ featureAt s0.regs .FEAT_AA32EL2 = false ∧
-      featureAt s0.regs .FEAT_AA32EL3 = false)
 
 /-- Block descriptors: the model's `BlockDescSupported` is the spec's `blockOK`. -/
 @[expose] def StBlock : Prop := ∀ s s0 va c wp0 w, L4Hyp s s0 va c wp0 w →

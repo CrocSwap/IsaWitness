@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveEquiv
-public import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveScopeLift
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.UserTopAddr
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Loop
+import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveEquiv
+import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveScopeLift
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.UserTopAddr
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Loop
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

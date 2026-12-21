@@ -5,12 +5,12 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.S1Top
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Alt
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Alt
+import IsaWitness.ModelIface.Arch.Translate.Internal.Loop.StageTail
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.Tail
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L4.Disch
-public import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L4.AccTTE
+import IsaWitness.ModelIface.Arch.Translate.Internal.L4.Disch
+import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
+import IsaWitness.ModelIface.Arch.Translate.Internal.L4.AccTTE
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L2.S1Top` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.L2.S1Top`). -/

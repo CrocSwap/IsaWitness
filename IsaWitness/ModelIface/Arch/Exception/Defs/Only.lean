@@ -1,11 +1,11 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Prefix
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Step1
-public import IsaWitness.ModelIface.Arch.Exception.Internal.PreEq
-public import IsaWitness.ModelIface.Arch.Exception.Internal.NoUserTail
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Catch
+import IsaWitness.ModelIface.Arch.Exception.Internal.Prefix
+import IsaWitness.ModelIface.Arch.Exception.Internal.Step1
+import IsaWitness.ModelIface.Arch.Exception.Internal.PreEq
+import IsaWitness.ModelIface.Arch.Exception.Internal.NoUserTail
+import IsaWitness.ModelIface.Arch.Exception.Internal.Catch
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Only
 

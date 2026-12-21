@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.Cycle.Interface.SveV1.C
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 public noncomputable section

@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Apache-2.0
 -/
 module
-public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleFetchScope
+import IsaWitness.ModelIface.Step.Fetch.Internal.CycleFetchScope
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run

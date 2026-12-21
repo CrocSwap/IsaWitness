@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.ForStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Step.TwoRun.CycleMid.Defs
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
 public import IsaWitness.Cycle.Interface.CycleStmt
 
 /-!

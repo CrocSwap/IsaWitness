@@ -5,7 +5,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamASIMD
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamEL0
 
 @[expose] public section
 

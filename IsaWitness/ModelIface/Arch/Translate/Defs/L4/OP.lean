@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L4Stmt
+import IsaWitness.ModelIface.Arch.Translate.Internal.L4Stmt
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L4.OP` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.L4.OP`). -/

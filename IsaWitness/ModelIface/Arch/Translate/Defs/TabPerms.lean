@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
+import IsaWitness.ModelIface.Arch.Translate.Internal.Frames
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.TabPerms` (charter H6: definition-only
   module; the proofs stay in `IsaWitness.Std.Arch.Translate.Internal.TabPerms`). -/

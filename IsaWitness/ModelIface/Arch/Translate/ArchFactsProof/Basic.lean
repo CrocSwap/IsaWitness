@@ -1,9 +1,10 @@
 module
+public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic.Defs
 import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic.Defs
-public import IsaWitness.ModelIface.Arch.Translate.Internal.ArchFacts
+import IsaWitness.ModelIface.Arch.Translate.Internal.ArchFacts
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std.Translate
 
 public noncomputable section

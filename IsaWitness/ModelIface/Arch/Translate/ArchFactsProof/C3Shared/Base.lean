@@ -4,9 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Det
+import IsaWitness.ModelIface.Arch.Translate.Internal.Det
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic
-public import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
 
 /-!
 # The two VA halves share the stage 1 walk controls

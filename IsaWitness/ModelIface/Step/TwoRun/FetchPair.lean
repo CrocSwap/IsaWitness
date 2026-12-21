@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.FetchPair.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
-public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
+import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1TranslateQueries2
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.MPAM
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.TranslateFrames

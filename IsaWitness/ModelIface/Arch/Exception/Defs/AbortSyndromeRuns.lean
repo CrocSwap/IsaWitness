@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.AbortSyndromeRuns
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.AbtP
+import IsaWitness.ModelIface.Arch.Exception.Internal.AbtP
 public import IsaWitness.ModelIface.Arch.Debug.Defs.Off.Base
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.AbortSyndromeRuns` (charter H6:

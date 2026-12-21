@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Prefix
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Arch.Interface.S3Interrupt
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 

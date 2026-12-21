@@ -3,8 +3,8 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntrySegment
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Trace
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EsrVal
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EcCongr
+import IsaWitness.ModelIface.Arch.Exception.Internal.EsrVal
+import IsaWitness.ModelIface.Arch.Exception.Internal.EcCongr
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.EsrTrace` (charter H6: definition-only

@@ -73,7 +73,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw

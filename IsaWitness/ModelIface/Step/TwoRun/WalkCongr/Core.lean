@@ -1,10 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.Walk.Pair.Scope
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Core.Banks
 public import IsaWitness.ModelIface.Step.TwoRun.WalkCongr.Core.Defs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Oracle
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Oracle
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Shims
 

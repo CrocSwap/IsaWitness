@@ -2,7 +2,9 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
+public import IsaWitness.ModelIface.Core.Interface.Agreement
+public import IsaWitness.Cycle.Interface.S3.CensusDefs
+import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features

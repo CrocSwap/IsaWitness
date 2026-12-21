@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Frame.SeeKeep
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
@@ -39,8 +40,6 @@ set_option maxHeartbeats 4000000
 set_option maxRecDepth 20000
 
 namespace IsaWitness.Std.UserView.SeeScope
-
-write_keep SeeKeep : Register.SEE
 
 #prop_gen ArmFull.Functions.StatisticalProfilingEnabled SeeKeep SeeAuto by write_keep_inst_tac
   SeeKeep SeeAuto

@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntrySegment
-public import IsaWitness.ModelIface.Arch.Exception.Internal.FieldRun
+import IsaWitness.ModelIface.Arch.Exception.Internal.FieldRun
 public import IsaWitness.ModelIface.Arch.Exception.Feat
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr

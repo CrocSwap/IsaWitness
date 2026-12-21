@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.ModelFn
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.Defs.Det
@@ -351,12 +352,6 @@ elab "eval_norm" : tactic => do
     if x == args[1]! then throwError "eval_norm: no progress at {x.getAppFn}"
     Lean.Elab.Tactic.replaceMainGoal [← g.replaceTargetDefEq (Lean.mkAppN ty.getAppFn (args.set! 1
         x))]
-
-/-- Is this a model function (one `det_tac` may cache or inline)? -/
-meta def isModelFn (e : Lean.Expr) : Bool :=
-  match e.getAppFn.constName? with
-  | some n => n.getPrefix == `ArmFull.Functions || n.getPrefix == `ArmFull
-  | none => false
 
 /-- One syntactic evaluation step on an `EvalTo` goal, dispatched on the program head; a model call
 is unfolded only

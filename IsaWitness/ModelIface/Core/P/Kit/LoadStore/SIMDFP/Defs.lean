@@ -2,10 +2,11 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.P.Kit.Memory.Defs.AccDescASIMD
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDFP.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
 public import IsaWitness.ModelIface.Core.P.Kit.SimdVectorStore
 
 @[expose] public noncomputable section

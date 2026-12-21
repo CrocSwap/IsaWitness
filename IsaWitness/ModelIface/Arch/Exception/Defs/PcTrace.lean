@@ -2,9 +2,9 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntrySegment
-public import IsaWitness.ModelIface.Arch.Exception.Internal.BranchPc
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Reads
+import IsaWitness.ModelIface.Arch.Exception.Internal.BranchPc
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Reads
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Drive
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr

@@ -106,7 +106,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForStep
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
-public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.DeadDraw
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame

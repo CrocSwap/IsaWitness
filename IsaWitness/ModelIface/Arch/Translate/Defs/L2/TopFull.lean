@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.TopFull
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.S1Top
 
 /-! Definitions of `IsaWitness.Std.Arch.Translate.Internal.L2.TopFull` (charter H6: definition-only

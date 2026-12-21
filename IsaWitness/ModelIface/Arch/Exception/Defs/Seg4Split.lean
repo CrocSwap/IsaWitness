@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg4Split
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Seg5Eq
+import IsaWitness.ModelIface.Arch.Exception.Internal.Seg5Eq
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Vo
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Spsr
 public import IsaWitness.ModelIface.Core.Tools.NoUser

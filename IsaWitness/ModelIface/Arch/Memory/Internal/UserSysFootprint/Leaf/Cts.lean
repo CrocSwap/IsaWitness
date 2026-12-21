@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintCore
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 -- Track B leaf frame: proved once here, cited by exact root from the lane's frames.

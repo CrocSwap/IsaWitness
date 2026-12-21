@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryRepo
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Exception.Defs.EntryReportRuns
 public import IsaWitness.ModelIface.Arch.Exception.Defs.RepSplit
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Irq
+import IsaWitness.ModelIface.Arch.Exception.Internal.Irq
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Svc
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySecurityState
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySecurityState
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Internal.EntryReportRuns` (charter H6:
   definition-only module; the proofs stay in

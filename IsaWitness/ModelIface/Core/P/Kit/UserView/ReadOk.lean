@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.UserView.ReadOk
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.GcsPush
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.GcsPush
 public import IsaWitness.ModelIface.Core.P.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk.Part0
 public import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk.Part1

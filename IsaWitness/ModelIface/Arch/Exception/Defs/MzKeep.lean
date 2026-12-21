@@ -1,10 +1,10 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.MzSplit
+import IsaWitness.ModelIface.Arch.Exception.Internal.MzSplit
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Head5
-public import IsaWitness.ModelIface.Arch.Exception.Internal.LoopInv
-public import IsaWitness.ModelIface.Arch.Exception.Internal.FieldRun
+import IsaWitness.ModelIface.Arch.Exception.Internal.LoopInv
+import IsaWitness.ModelIface.Arch.Exception.Internal.FieldRun
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 

@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.BigEndian.Defs
 import IsaWitness.ModelIface.Core.P.Kit.LoadStore.BigEndian.Defs
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AtomicReads
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AtomicReads
 public import IsaWitness.ModelIface.Core.P.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 

@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Exception.Internal.MzKeep
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveRuns
+public import IsaWitness.ModelIface.Arch.Exception.Defs.MzVL
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Exception.Internal.MzKeep
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySveRuns
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 @[expose] public noncomputable section

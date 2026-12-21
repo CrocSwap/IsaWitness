@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Stmts
+import IsaWitness.ModelIface.Arch.Exception.Internal.Stmts
 public import IsaWitness.ModelIface.Arch.Exception.Defs.Drive
 
 /-! Definitions of `IsaWitness.Std.Arch.Exception.Ec` (charter H6: definition-only module; the

@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.TwoRun.CycleEnd
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
 public import IsaWitness.ModelIface.Step.TwoRun.SSAdvanceReads
 
 /-!

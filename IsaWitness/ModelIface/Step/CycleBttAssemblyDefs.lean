@@ -9,7 +9,7 @@
       (userEnd_keeps + Debug.Off preserved, hw-1 offKept, OPEN (b)). -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Defs.CycleBtt
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleUsable
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleUsable
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
