@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Interface.UserWaitEntry
 public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxTrapEntry
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.WaitWfe
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.WaitWfi
 

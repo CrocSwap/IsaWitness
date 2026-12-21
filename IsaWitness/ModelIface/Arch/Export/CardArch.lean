@@ -7,6 +7,7 @@ public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.ModelIface.Arch.Translate.PropsDefs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.ArchFactsProof.Witness
 import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
 import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
 import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
