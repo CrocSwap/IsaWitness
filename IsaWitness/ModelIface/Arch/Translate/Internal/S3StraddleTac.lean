@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-import IsaWitness.ModelIface.Arch.Translate.Internal.Det
+public import IsaWitness.ModelIface.Arch.Translate.Internal.Det
 public import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared.Eval
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
