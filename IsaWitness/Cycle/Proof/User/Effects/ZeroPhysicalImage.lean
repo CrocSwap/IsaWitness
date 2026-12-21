@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Cycle.Proof.User.Effects.ZeroImageCondition
 public import IsaWitness.ModelIface.Step.Interface.S3Zva
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreProof
 
 /-!
 # User Lane L2 (M6 V3ZeroData): `ZeroPhysicalImage` (D1043, v10 `Cycle.Proof.ZeroPhysicalImage`)

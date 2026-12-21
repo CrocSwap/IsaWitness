@@ -3,9 +3,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.IntHookEl0
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntrySError
 
 public import IsaWitness.ModelIface.Step.Shims
 

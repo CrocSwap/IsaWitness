@@ -12,7 +12,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorHalves
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.SIMDFP
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Sequence
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescASIMD
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.UserView.ReadOk

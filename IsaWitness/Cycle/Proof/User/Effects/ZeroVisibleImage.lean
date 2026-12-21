@@ -3,7 +3,7 @@ module
 public import IsaWitness.Cycle.Proof.User.Translation.WalkFold
 public import IsaWitness.Cycle.Proof.User.Effects.ZeroPhysicalImage
 public import IsaWitness.Cycle.Interface.UserMemFetch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 
 /-!

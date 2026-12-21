@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Decode.FormsStep.BranchKit
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
 
 /-!
 # `ModelIface.Decode.FormsStep.SysHltHint`: Step lemmas for Hlt and Hint (2 forms)

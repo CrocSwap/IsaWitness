@@ -2,27 +2,27 @@
 module
 public import IsaWitness.ModelIface.Arch.Memory.AtomicDefs
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.Atomic
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Atomic
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFull
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Tail
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.S1Top
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Loop
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Igp
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.AFDB
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Atomic
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopAddr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFull
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Loop
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Pre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.AFDB
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Igp
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.S1Top
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Tail
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord

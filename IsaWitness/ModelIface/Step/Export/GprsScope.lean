@@ -3,7 +3,7 @@ module
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
 import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreUnaligned
 
 /-! # `ModelIface.Step.Export.GprsScope`: general-purpose register writes keep the load scope
 

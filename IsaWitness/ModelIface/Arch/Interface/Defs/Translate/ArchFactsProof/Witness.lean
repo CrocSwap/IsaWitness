@@ -5,14 +5,14 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.Arch.Interface.Translate.View
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.Arch.Interface.Memory.Store
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprintCore
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Stmts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Stmts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section

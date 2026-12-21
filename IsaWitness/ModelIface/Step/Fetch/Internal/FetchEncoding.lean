@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 public import IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Head5
 
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Step.Shims

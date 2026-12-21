@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Fetch
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3FetchKeep
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3FetchScope
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.MpamIFetch
 import IsaWitness.ModelIface.Arch.Exception.Internal.S3InterruptEdscr
 import IsaWitness.ModelIface.Arch.Exception.Internal.Entry
 import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix

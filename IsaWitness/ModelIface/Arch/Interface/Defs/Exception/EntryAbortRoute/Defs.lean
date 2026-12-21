@@ -4,13 +4,13 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.AbortSyndromeRuns
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Stmts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Abt
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Stmts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import ArmFull
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Walk
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Walk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Walk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.Arch.Interface.Debug
@@ -19,11 +19,11 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.Equiv
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.View
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section

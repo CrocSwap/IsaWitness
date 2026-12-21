@@ -2,15 +2,15 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Endian
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.Base.Interface.EndOfDecode

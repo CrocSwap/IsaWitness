@@ -5,7 +5,7 @@ public import ArmFull.DefsP.T0_3
 public import ArmFull.DefsP.T1
 public import ArmFull.Fn.M0246
 public import IsaWitness.Arch.Interface.Exception.Entry
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Shims
 public import Sail.Common

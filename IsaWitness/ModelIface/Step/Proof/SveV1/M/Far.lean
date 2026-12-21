@@ -4,7 +4,7 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogueLevel
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Syndrome
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Receipt.Transport
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

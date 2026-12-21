@@ -10,8 +10,8 @@ public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Drive
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.AbortSyndromeRuns
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 

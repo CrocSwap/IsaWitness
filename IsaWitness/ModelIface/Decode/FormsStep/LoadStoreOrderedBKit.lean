@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Ordered
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.WbDecode
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescAtomicEL0
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

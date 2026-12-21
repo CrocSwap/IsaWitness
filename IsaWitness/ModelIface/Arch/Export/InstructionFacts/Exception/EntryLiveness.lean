@@ -8,7 +8,7 @@ public import ArmFull.Fn.M0246
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryLiveness
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Exception.Defs.EntryLiveness
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads

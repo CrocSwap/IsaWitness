@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Step.Shims
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 public import IsaWitness.ModelIface.Step.Interface.Ready
 import IsaWitness.ModelIface.Step.Cycle.Internal.SeeFramesDebugOff
 

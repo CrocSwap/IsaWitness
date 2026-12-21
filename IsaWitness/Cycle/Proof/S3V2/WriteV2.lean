@@ -14,15 +14,15 @@ public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 public import IsaWitness.ModelIface.Step.Interface.S3MemSet
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Receipt.Transport
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

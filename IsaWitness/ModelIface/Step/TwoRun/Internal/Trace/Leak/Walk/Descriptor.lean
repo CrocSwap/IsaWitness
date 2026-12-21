@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Pair
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Devices
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Endian
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

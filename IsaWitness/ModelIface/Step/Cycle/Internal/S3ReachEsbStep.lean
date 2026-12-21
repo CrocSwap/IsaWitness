@@ -8,7 +8,7 @@ public import IsaWitness.ModelIface.Arch.Interface.S3ReachEsb
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2aClosure
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3MemHelpers
 

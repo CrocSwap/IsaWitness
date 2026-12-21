@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Decode.Memory.ExclusiveMonitorNoMEDefs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusiveMonitor
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.ExclusiveMonitor
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.ExclusiveMonitor
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.Base.Interface.EndOfDecode
@@ -27,10 +27,10 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.AccDesc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescAtomicEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs

@@ -8,14 +8,14 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.Equiv
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.View
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
 public import ArmFull
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.Loop
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk

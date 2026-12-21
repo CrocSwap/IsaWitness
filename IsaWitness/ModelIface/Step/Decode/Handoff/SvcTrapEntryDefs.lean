@@ -3,12 +3,12 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.BranchTargetEntry
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.UndefEntry
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.UndefEntry
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Abt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Irq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Svc
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.UndefEntry
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features

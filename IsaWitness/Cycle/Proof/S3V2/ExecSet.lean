@@ -6,7 +6,7 @@ module
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.RunOK
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.Arch.Interface.Facts

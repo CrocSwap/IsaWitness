@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Interface.S3DcVa
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.S3PacWpDet
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 public import IsaWitness.ModelIface.Step.Shims

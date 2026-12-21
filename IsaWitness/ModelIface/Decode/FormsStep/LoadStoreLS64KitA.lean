@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.LS64V
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Branch.GcsPlan.Hcrx
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Ordered
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.RangeTransfer
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1

@@ -3,9 +3,9 @@ module
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S3FetchKeep
 public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntrySecurityState
 public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 

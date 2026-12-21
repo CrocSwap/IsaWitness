@@ -5,7 +5,7 @@ public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Memory.Store
 public import IsaWitness.Release.Export.UserSplitImageDefs
 public import IsaWitness.ModelIface.Step.Export.UserMappedPage
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.LoadRead2
 
 @[expose] public noncomputable section
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.IntHookEl0
 public import IsaWitness.Arch.Interface.Debug
 
 /-!

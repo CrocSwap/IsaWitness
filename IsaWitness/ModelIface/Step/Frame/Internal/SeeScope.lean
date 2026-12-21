@@ -8,8 +8,8 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreUnaligned
 
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddressBase
 public import IsaWitness.ModelIface.Step.Shims

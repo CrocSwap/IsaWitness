@@ -5,12 +5,12 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePost
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -48,12 +48,12 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEndRoute
 public import IsaWitness.ModelIface.Step.Shims
 

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Proof.User.Translation.LastPhysical
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreLocal
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView

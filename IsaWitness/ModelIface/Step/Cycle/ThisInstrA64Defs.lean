@@ -3,8 +3,8 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.Arch.Interface.Exception.Drive
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -31,7 +31,7 @@ public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Svc
 public import IsaWitness.ModelIface.Step.Shims
 
 @[expose] public noncomputable section

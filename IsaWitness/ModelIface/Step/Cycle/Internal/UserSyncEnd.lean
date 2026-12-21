@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.Interface.UserSyncEnd
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePost
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEndRoute
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame

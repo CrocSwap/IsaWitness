@@ -13,7 +13,7 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.UndefEntry
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Shims

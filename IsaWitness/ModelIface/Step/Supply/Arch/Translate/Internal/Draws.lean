@@ -1,7 +1,7 @@
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
 @[expose] public section

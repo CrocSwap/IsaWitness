@@ -7,7 +7,7 @@ public import IsaWitness.Cycle.Proof.S3V2.SeeRetryInv
 public import IsaWitness.Cycle.Proof.S3V2.SeeRetryAboveCert
 public import IsaWitness.Cycle.Proof.S7Sound
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 public import IsaWitness.ModelIface.Step.Interface.SeeRetryDecode
 
 public noncomputable section

@@ -3,13 +3,13 @@ module
 public import IsaWitness.ModelIface.Arch.Fetch.Receipt.Lo32Defs
 public import IsaWitness.ModelIface.Arch.Interface.UserIrqEvents
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptRoutes
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortHandoff
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.IntHookEl0
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryInterruptRoutes
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryCatchRuns
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Exception.Internal.S3InterruptMain
 import IsaWitness.ModelIface.Arch.Exception.Internal.S3InterruptTransport

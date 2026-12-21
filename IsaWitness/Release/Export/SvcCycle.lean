@@ -18,7 +18,7 @@ public import IsaWitness.ModelIface.Step.Export.UserSvcObserver
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 public import IsaWitness.ModelIface.Arch.Export.Vector81
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Receipt.Transport
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.SvcCallEntry
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.BtiEntryCtx

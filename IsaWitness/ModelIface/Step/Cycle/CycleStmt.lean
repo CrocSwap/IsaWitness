@@ -6,10 +6,10 @@ public import IsaWitness.Base.Interface.ReadinessCycle
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Drive
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
 public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
 public import IsaWitness.Base.Interface.MemCall

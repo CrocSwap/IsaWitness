@@ -15,15 +15,15 @@ public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Arch.Fetch.Receipt.Lo32Defs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptRoutes
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryCatchRuns
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbObserved
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryInterruptRoutes
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.IntHookEl0
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import Sail.Common

@@ -13,7 +13,7 @@ public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import ArmFull
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.ModelIface.Core.Interface.Model

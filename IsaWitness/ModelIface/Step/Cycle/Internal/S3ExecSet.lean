@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 

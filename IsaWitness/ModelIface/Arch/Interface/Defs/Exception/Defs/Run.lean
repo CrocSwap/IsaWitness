@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section

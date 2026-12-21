@@ -2,10 +2,10 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

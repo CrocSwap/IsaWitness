@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Decode.LdstSegments
 public import IsaWitness.ModelIface.Decode.FixedBits
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.EodCases
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime

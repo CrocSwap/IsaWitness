@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Memory.AtomicDefs
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.Atomic
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Atomic
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots

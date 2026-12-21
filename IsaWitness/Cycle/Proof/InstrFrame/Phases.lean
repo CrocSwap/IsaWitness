@@ -5,7 +5,7 @@ public import IsaWitness.Cycle.Proof.S3V2.Top
 public import IsaWitness.Cycle.Proof.S7DecodeAgrees
 public import IsaWitness.Cycle.Proof.SveV1.C.Body
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.Pmu
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Restore
 /-!
 # The phases of an S3 `.instr` cycle (M1a P5-1, Doug D1746)

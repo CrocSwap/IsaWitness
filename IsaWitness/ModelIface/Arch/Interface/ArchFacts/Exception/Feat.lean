@@ -1,7 +1,7 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch

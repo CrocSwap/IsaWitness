@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.Pmu
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

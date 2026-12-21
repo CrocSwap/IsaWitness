@@ -4,7 +4,7 @@ public import ArmFull.Defs
 public import ArmFull.DefsP.T0_3
 public import ArmFull.DefsP.T1
 public import IsaWitness.Base.Interface.MemCall
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreOrd
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreOrd
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.OrderedCutV3Defs
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TraceBytes

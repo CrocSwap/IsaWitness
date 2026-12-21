@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.El0User
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 public import IsaWitness.Base.Interface.Readiness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 
 public import IsaWitness.ModelIface.Step.Shims

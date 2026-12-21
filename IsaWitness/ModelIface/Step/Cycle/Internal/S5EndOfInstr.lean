@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.S5
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePost
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEndRoute
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 

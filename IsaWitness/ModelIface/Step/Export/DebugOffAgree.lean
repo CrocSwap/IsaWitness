@@ -5,7 +5,7 @@ public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import ArmFull.Fn.M0024
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-!

@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
 public import IsaWitness.ModelIface.Core.Tools.Quiet
 public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]

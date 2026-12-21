@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchTargetNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BtiNoME
 public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryCatchRuns
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 
 public import IsaWitness.ModelIface.Step.Shims
 

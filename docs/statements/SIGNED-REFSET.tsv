@@ -45,3 +45,6 @@ docs/statements/f-datamove-D925/d915_combined.diff	2b997847c1c5b0a9d4392dc7f5893
 
 # D2544 coordinated layering cut (Doug D2533/D2543/D2544, D-LAYERCUT-1218): docs/statements/d2544-layercut/ (53 [F] Interface modules moved/renamed/removed).
 docs/statements/d2544-layercut/d2544-layercut.diff	e118a54d881331a195858374bfd1cc243321e9c88fed1fdf673825524f74d9ae	
+
+# D3100 (Doug) D2913 Interface module moves and consumer imports.
+docs/statements/d3100-interface/D2913.diff	ec95650082a9fe41c6f0fa1c4d010a17482c18984f972ed55965f30fb520c4c2	

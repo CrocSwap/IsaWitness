@@ -5,10 +5,10 @@ module
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.Arch.Interface.Facts
 
 @[expose] public noncomputable section

@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Step.Interface.S3Pac
 public import IsaWitness.ModelIface.Arch.Interface.S3PacWpDet
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Dispatch
 
 public section

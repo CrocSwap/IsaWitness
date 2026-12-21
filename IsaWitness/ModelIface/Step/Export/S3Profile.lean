@@ -5,7 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Interface.S3Profile
 public import IsaWitness.ModelIface.Arch.Interface.S3ProfileOff
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Profile
 
 public section

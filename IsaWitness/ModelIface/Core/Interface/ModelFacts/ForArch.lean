@@ -10,8 +10,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Branch.GcsPlan
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.BtiEffects
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Core.FuelLoops
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Core.PreservesOn
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.Internal.IsbProfileRun
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.Internal.SysTablePmu
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.IsbProfileRun
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.SysTablePmu
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.GprResult
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Align
@@ -27,10 +27,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.SIMD
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.WbDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Writeback
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.GcsPush
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ScalarFP.EffectBounds
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength

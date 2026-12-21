@@ -3,9 +3,9 @@ module
 public import IsaWitness.Release.TwoRun.CycleMidDefs
 public import IsaWitness.Release.TwoRun.CycleFrame
 public import IsaWitness.ModelIface.Step.Export.TwoRunCycle
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePre
 
 /-!
 # `Release.TwoRun.CycleMid`: pairing `userMid` (C6 piece 2a.3, D1678)

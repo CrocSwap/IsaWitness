@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView

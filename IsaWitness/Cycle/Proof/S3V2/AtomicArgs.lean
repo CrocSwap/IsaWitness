@@ -7,15 +7,15 @@ public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Cycle.Proof.S3V2.MemArgs
 public import IsaWitness.Cycle.Proof.S3V2.RunOK
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
 public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
 public import IsaWitness.Arch.Interface.Facts
 

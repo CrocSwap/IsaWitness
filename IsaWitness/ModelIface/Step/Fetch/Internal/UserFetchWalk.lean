@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.UserFetchWalkDefs
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreProof
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

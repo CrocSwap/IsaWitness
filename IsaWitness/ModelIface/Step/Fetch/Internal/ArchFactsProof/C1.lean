@@ -3,17 +3,17 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Dispatch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Det
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -62,10 +62,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Acc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTable
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess

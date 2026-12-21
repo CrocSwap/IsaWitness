@@ -13,7 +13,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Devices
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Descriptor
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
 public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection

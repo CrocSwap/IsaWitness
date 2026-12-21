@@ -4,8 +4,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSErrorEntry
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.UndefEntry
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.UndefEntry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortHandoff
 
 
 public import IsaWitness.ModelIface.Step.Shims

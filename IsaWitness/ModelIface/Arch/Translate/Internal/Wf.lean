@@ -1,6 +1,6 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.Defs.Wf
 import IsaWitness.ModelIface.Arch.Translate.Defs.Wf

@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
 public import IsaWitness.ModelIface.Step.CyclePrefixDefs
 public import IsaWitness.ModelIface.Step.Shims

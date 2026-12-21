@@ -48,7 +48,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Cor
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.AddSubShift.Core.Lemmas
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.SysTableRows
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
 public import IsaWitness.ModelIface.Arch.Interface.Defs.LoadStore.Pair.Defs
 public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
@@ -66,7 +66,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFra
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Debug.Defs.SysTablePmu
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.Internal.SysTablePmu
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.SysTablePmu
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases.Defs
@@ -92,11 +92,11 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Mem
 public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.GcsPush
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
 public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
 public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver

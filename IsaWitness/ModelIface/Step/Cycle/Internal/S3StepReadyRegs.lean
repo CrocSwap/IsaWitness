@@ -3,8 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProfilingRead
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Step.Shims

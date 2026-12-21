@@ -9,7 +9,7 @@ public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.TranslateFault
 import IsaWitness.ModelIface.Arch.Exception.Internal.Walk
 import IsaWitness.ModelIface.Arch.Translate.Internal.Run
 public import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception

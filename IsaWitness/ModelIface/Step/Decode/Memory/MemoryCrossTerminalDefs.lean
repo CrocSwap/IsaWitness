@@ -1,13 +1,13 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Decode.Memory.LoadDataDefs
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadCross
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.MemReadCross
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchLocal
@@ -28,14 +28,14 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreCross
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreProof
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadSingle
-import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.LoadSingle
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreCross
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
-import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.LoadSingle
+import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.LoadSingle
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreCross
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreLocal
+import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.StoreLocal
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreUnaligned
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
@@ -47,26 +47,26 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsUpd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Det
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
-import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
-import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Endian
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.AFDB
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Igp
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Loop
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Pre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.S1Top
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Tail
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopAddr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFull
+import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Wf
+import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Features
@@ -133,14 +133,14 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Gcs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Atomic
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Exclusive
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescAtomicEL0
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Atomic
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Exclusive
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.GcsPush
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
 public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
 public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver

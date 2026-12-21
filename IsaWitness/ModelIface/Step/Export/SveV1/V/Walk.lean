@@ -6,8 +6,8 @@ public import IsaWitness.Cycle.Interface.Kit
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 

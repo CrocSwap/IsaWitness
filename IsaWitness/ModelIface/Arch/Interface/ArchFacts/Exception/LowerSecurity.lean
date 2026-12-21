@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Translate.View
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch

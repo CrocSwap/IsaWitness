@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedWriteTrace.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.StoreDoneCutSat
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedWriteTraceV3
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreOrd
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreOrd
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std

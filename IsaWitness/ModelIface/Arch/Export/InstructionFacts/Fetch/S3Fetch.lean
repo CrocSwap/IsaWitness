@@ -22,21 +22,21 @@ public import IsaWitness.ModelIface.Arch.Fetch.S3FetchDefs
 public import IsaWitness.ModelIface.Arch.Fetch.S4ExcFramesDefs
 public import IsaWitness.ModelIface.Arch.Fetch.S4FramesDefs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryAbortRoute
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryReportRuns
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortTarget
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbObserved
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryLiveness
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryReportRuns
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntrySecurityState
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.TranslateFault
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.MpamIFetch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopAddr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Abt
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.V22
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode

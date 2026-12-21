@@ -7,11 +7,11 @@ public import IsaWitness.Cycle.Proof.S3V2.EarlyEnd
 public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Cycle.Proof.S3V2.MemArgs
 public import IsaWitness.Cycle.Proof.S3V2.MemState
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Receipt.Transport
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 

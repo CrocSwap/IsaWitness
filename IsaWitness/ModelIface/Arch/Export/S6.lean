@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Arch.Exception.S6FramesDefs
 public import IsaWitness.Cycle.Interface.S6
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntrySecurityState
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePost
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePre
 import IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
 import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception
 import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpePostOfPre

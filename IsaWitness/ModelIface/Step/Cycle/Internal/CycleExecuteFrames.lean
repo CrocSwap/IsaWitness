@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames.Defs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleExecuteFrames.Bookkeeping
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress
 public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePre
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePmuFrame
 public import IsaWitness.ModelIface.Core.Tools.FootprintFrame
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame

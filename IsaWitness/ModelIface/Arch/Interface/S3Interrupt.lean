@@ -2,10 +2,10 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.Model
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesbControl
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.IntHook
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesbControl
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.IntHook
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryLiveness
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Iesb

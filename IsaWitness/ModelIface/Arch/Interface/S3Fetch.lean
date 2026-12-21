@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.V22

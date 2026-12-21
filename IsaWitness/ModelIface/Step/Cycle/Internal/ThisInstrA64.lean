@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Step.Cycle.ThisInstrA64Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.Arch.Interface.Exception.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -34,7 +34,7 @@ public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Svc
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
 public import IsaWitness.ModelIface.Step.Shims
 

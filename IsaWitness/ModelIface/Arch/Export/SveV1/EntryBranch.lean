@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts

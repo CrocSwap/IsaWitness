@@ -5,13 +5,13 @@ module
 public import IsaWitness.ModelIface.Step.Interface.S3ExecChain
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.Pmu
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Off.SpePre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 import IsaWitness.ModelIface.Step.Cycle.Internal.CyclePmuFrame
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3SpePreFrame

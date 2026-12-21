@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.GcsPush
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.GcsPush
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 @[expose] public noncomputable section

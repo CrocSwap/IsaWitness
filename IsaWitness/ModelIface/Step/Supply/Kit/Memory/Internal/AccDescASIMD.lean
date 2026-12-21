@@ -4,13 +4,13 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Supply.Model.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescASIMD
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamASIMD
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescASIMD
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamASIMD.Facts]

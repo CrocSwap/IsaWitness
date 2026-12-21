@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryInterruptLevel
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryInterruptLevel
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbLevel
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptRoutes

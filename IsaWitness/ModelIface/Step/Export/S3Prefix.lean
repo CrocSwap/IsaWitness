@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Interface.S3Prefix
 public import IsaWitness.ModelIface.Step.Shims
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3Prefix
 
 public section

@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
 
 @[expose] public section
 open Sail ArmFull ArmFull.Functions

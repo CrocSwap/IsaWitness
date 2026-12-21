@@ -3,9 +3,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Ordered
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Atomic
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Exclusive
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescAtomicEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Atomic
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Exclusive
 @[expose] public section
 
 /-!

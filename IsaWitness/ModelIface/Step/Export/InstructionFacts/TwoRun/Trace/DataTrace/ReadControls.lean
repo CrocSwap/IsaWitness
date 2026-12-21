@@ -13,8 +13,8 @@ public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Cycle.Interface.Kit
 public import IsaWitness.Cycle.Interface.Vocab
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.Vocab

@@ -14,9 +14,9 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Sequ
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.WbDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Writeback
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescASIMD
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore

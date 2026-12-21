@@ -2,7 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.Internal.IsbProfileRun
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Debug.IsbProfileRun
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAgreement
 
 public import IsaWitness.ModelIface.Step.Shims

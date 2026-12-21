@@ -4,8 +4,8 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import ArmFull
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Stmts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Stmts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs

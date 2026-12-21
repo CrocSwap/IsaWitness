@@ -6,13 +6,13 @@ public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Transport
 public import IsaWitness.ModelIface.Arch.Exception.Internal.Entry
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptRoutes
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryInterruptRoutes
 public import IsaWitness.ModelIface.Arch.Exception.Internal.BranchAddrCongr
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReadRuns
 public import IsaWitness.ModelIface.Arch.Exception.Internal.SpsrValues
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.TopFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 
 @[expose] public noncomputable section

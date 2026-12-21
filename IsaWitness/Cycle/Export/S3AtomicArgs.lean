@@ -4,14 +4,14 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
 public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 import IsaWitness.Cycle.Proof.S3V2.AtomicArgs
 

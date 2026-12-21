@@ -10,7 +10,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecSet
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.PacEntry
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

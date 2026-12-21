@@ -2,7 +2,7 @@
 module
 public import IsaWitness.Cycle.Proof.User.Translation.LastPhysicalByte
 public import IsaWitness.Cycle.Proof.User.Translation.AsyncReadOutside
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreLocal
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView

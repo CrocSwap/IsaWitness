@@ -11,25 +11,25 @@ public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaul
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultTTE
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultPermission
 public import
-    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves
+    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Frames.CacheWalkFaultLeaves
 public import
-    IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultLeaves
+    IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Frames.CacheWalkFaultLeaves
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.AbortSyndromeRuns
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Walk
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Walk
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Walk
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Abt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Irq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Svc
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Walk
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Walk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -68,10 +68,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Com
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import
-    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultFlow
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultFlow
+    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Frames.CacheWalkFaultFlow
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Frames.CacheWalkFaultFlow
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.AFDB
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
@@ -80,13 +80,13 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.AFDB
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsUpd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Det
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Endian
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.WpDet
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Regime
@@ -95,9 +95,9 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Acc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
@@ -110,13 +110,13 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.S1Top
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.Igp
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.Loop
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Igp
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Loop
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.L2.Tail
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL

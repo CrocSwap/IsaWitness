@@ -29,10 +29,10 @@ public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
 public import IsaWitness.ModelIface.Core.Tools.NoReturn
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

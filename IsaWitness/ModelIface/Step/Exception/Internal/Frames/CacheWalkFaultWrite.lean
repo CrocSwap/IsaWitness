@@ -6,9 +6,9 @@ public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFram
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryRestore
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryRestore
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RestoreCompose
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

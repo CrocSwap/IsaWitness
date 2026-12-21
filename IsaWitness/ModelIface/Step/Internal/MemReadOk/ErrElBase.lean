@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Internal.MemReadOk.NoUserLeaves
 public import IsaWitness.ModelIface.Step.Internal.MemReadOk.NoUserTakeExc
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-!

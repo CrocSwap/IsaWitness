@@ -6,7 +6,7 @@ public import ArmFull.DefsP.T1
 public import IsaWitness.Arch.Interface.Memory.Store
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Translate.Spec
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreUnaligned
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Core.Interface.Vocab

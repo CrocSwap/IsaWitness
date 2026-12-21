@@ -6,7 +6,7 @@ public import IsaWitness.Cycle.Interface.Kit
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.LevelConfig
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.Arch.Interface.Exception.Iesb
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.Cycle.Interface.Outcome
 /-!
 # [X] An interrupt entry keeps the EL0 configuration (lane W, export)

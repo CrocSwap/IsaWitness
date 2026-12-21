@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEndRoute
 public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Draws
 
 public import IsaWitness.ModelIface.Step.Shims
 

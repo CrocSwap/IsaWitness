@@ -6,7 +6,7 @@ import IsaWitness.ModelIface.Arch.Translate.Internal.Run
 import IsaWitness.ModelIface.Arch.Memory.Internal.LoadChunk
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.LoadSingle
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.LoadSingle
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.LoadSingleRaw
 public import IsaWitness.ModelIface.Arch.Memory.Defs.MemPlanStmt

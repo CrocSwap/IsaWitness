@@ -4,12 +4,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.Arch.Interface.Facts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprintCore
 public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
 public import IsaWitness.ModelIface.Step.Kit.ArchAliases
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

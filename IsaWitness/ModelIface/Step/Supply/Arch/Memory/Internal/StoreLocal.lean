@@ -1,9 +1,9 @@
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreLocal
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StorePair
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreLocal
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.StoreLocal
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section

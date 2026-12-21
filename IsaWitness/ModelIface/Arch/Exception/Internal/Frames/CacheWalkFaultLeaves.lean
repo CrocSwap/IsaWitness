@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import
-    IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultLeaves
+    IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Frames.CacheWalkFaultLeaves
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Translate.Internal.Wf
 import IsaWitness.ModelIface.Arch.Translate.Internal.Decode

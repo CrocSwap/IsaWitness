@@ -13,23 +13,23 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Spsr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Tail
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Vo
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Pre
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Seg5
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Catch
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.CatchSplit
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Head5
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Obs
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Only
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Pre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.PreEq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg4Split
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Seg5
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg5Eq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Spsr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Trace
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Vo
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
@@ -80,9 +80,9 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDra
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Tools.ReadCongr.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.OffStmt
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode

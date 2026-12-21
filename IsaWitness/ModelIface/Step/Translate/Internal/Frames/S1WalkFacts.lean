@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.S1WalkAllE
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Wf
 
 public import IsaWitness.ModelIface.Step.Shims
 

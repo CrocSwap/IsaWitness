@@ -5,14 +5,14 @@ public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.ModelIface.Step.UserFetchPayloadDefs
 public import IsaWitness.ModelIface.Step.Shims
 import IsaWitness.ModelIface.Step.Internal.UserFetchPayloadDefs
-import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.S3TypedWalkTraceV3
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
 import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.StoreProof
 
 /-! Non-MMIO instruction payload reads do not contribute explicit data events. -/
 

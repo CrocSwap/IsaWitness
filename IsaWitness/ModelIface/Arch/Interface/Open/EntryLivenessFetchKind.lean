@@ -15,7 +15,7 @@ public import IsaWitness.Arch.Interface.Exception.EntryLiveness
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Arch.Interface.Translate.Spec
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryAbortRoute.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch

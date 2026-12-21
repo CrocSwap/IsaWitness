@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesbControl
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesbControl
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Core.Tools.NoUser

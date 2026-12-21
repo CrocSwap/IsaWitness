@@ -6,7 +6,7 @@ public import IsaWitness.Cycle.Proof.User.Translation.ExecUpdate
 public import IsaWitness.Cycle.Proof.S3V2.PartMid
 public import IsaWitness.Cycle.Proof.S3V2.MemState
 public import IsaWitness.Cycle.Interface.UserMemFetch
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 
 @[expose] public noncomputable section
 open IsaWitness.Std.Cycle.Proof IsaWitness.Std.Cycle.Proof.S3V2

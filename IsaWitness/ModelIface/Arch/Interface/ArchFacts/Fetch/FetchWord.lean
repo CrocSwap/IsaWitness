@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Translate.View
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Props
 public import IsaWitness.Arch.Interface.Translate.Props
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
@@ -12,7 +12,7 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Wf
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.V22

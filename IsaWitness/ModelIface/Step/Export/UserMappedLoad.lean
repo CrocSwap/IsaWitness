@@ -10,7 +10,7 @@ public import ArmFull.DefsP.T0_3
 public import ArmFull.DefsP.T1
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Base.Interface.MemCall
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.LoadRead2
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Memory.Defs.MemPlanStmt
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.Vocab

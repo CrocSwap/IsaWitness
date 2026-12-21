@@ -10,7 +10,7 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
 import IsaWitness.ModelIface.Step.CyclePrefixDefs
 import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 
 public section
 noncomputable section

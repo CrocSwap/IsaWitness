@@ -5,8 +5,8 @@ public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.Cycle.Proof.S3V2.SeeRetry
 public import IsaWitness.Cycle.Proof.CensusSee
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 import IsaWitness.Cycle.Proof.S3V2.TakenInv
 
 @[expose] public noncomputable section

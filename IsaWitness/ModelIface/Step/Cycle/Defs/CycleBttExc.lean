@@ -2,7 +2,7 @@
   before its BranchTo. -/
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Post5Split
 
 @[expose] public section
 

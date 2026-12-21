@@ -4,7 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.Arch.Interface.Exception.Entry
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
@@ -12,14 +12,14 @@ public import ArmFull
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Tail
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Pre
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Pre
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Seg5
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Seg5
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Spsr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Vo
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg4Split
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
-import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames

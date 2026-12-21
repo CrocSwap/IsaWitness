@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryPrefix.Defs
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
@@ -15,24 +15,24 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Spsr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Tail
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Vo
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Pre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Seg5
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Catch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.CatchSplit
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Head5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Obs
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Only
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.PreEq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg4Split
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Seg5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Seg5Eq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Spsr
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Trace
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Vo
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Features
@@ -96,11 +96,11 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbControl
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesbControl
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbControl
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryIesbControl
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntrySError
 
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbSuffix
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryIesbSuffix
 public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section

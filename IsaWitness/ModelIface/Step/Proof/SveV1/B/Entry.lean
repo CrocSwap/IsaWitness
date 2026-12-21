@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Descriptor
 public import IsaWitness.ModelIface.Step.Interface.SveV1.BBase
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Align
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.AccDescASIMD
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 

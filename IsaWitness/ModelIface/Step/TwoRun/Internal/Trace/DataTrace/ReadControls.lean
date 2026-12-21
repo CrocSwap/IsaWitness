@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.ReadOpen
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 
 @[expose] public noncomputable section

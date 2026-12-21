@@ -5,7 +5,7 @@ module
 public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Entry
 public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.View

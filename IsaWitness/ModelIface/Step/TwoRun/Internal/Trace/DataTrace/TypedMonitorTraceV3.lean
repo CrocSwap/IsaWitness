@@ -3,7 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedSingleNoSve
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.OrderedCutCall
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusiveMonitor
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.ExclusiveMonitor
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

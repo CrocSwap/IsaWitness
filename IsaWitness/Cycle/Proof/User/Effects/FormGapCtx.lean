@@ -2,8 +2,8 @@
 module
 public import IsaWitness.Cycle.Proof.User.RegisterProjection
 public import IsaWitness.Cycle.Proof.S3V2.Class
-import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCompose
 
 /-! # User L2 (M9) Preserve the original decode projection across a SEE retry. -/
 

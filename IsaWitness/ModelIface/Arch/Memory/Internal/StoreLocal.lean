@@ -2,7 +2,7 @@ module
 public import IsaWitness.ModelIface.Arch.Translate.Proof.UpdateByte
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.StoreLocal
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreLocal
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreLocal
