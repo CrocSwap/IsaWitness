@@ -1,5 +1,21 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.StageTail
+public import IsaWitness.ModelIface.Arch.Translate.Defs.Walk
+public import IsaWitness.ModelIface.Arch.Translate.Defs.TabPerms
+public import IsaWitness.ModelIface.Arch.Translate.Defs.Run
+public import IsaWitness.ModelIface.Arch.Translate.Defs.Loop1
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L4Hyp
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L4.OP
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L4.MA
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.Perms
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.Loop
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.AFDB
+public import IsaWitness.ModelIface.Arch.KitTranslate.SveKindsDefs
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
+public import IsaWitness.Arch.Interface.Translate.Spec
+public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
@@ -253,7 +269,7 @@ theorem walk_presentV2 {acc : AccessDescriptor} (I : InScopeV2NF s va acc c)
   · have := (hd 0 (by omega)).2.2; simpa using this
   · have := (hd i hi).1; rw [hm]; exact Option.isSome_iff_exists.mp this
 
-theorem s1loopV2 (H : L4Hyp s s0 va c wp0 w) {acc : AccessDescriptor} (I : InScopeV2NF s va acc c)
+private theorem s1loopV2 (H : L4Hyp s s0 va c wp0 w) {acc : AccessDescriptor} (I : InScopeV2NF s va acc c)
     (hk : TranslateKind acc.acctype) (aligned : Bool)
     (hpre : (c.epd || c.vaOutOfRange (accessOf acc true) va || c.e0pd) = false)
     (da : AccessDescriptor) (dip : AddressDescriptor) (desc : BitVec 128) (f : FaultRecord) (md nd :
