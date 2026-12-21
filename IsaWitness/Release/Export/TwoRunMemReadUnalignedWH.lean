@@ -20,7 +20,7 @@ open IsaWitness.ModelIface.Step.TwoRun.MemReadPPairWH.Crossing
 set_option autoImplicit false
 
 /-- Normal RAM at each byte, for either value of the alignment attribute. -/
-def PairByteScope (va : BitVec 64) (acc : AccessDescriptor) (s : State) : Prop :=
+@[expose] def PairByteScope (va : BitVec 64) (acc : AccessDescriptor) (s : State) : Prop :=
   ∀ i < 16, ∀ flag : Bool, let addr := va + BitVec.ofNat 64 i
     ∃ c, InScope s addr acc c ∧
       ∀ alt ∈ (translate c (memOf s) (accessOf acc flag) addr).alts,
