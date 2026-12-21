@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Debug.ConfigAnswers
 public import ArmFull.Defs
 public import ArmFull.DefsP.G_2
 public import ArmFull.DefsP.T0_3
@@ -28,13 +29,13 @@ theorem edscr_answers :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : IsaWitness.Std.State),
       IsaWitness.Std.Debug.Answers (ArmFull.Functions.EDSCR_read Unit.unit) s
         (IsaWitness.Std.Exception.edscrB s.regs) :=
-  @_root_.IsaWitness.Std.Debug.edscr_answers
+  fun [_] => @_root_.IsaWitness.Std.Debug.edscr_answers
 
 theorem edeccr_answers :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : IsaWitness.Std.State),
       IsaWitness.Std.Debug.Answers (ArmFull.Functions.EDECCR_read Unit.unit) s
         (Sail.BitVec.slice (ArmFull.Register.OSECCR_EL1.get s.regs) (0 : Nat) (32 : Nat)) :=
-  @_root_.IsaWitness.Std.Debug.edeccr_answers
+  fun [_] => @_root_.IsaWitness.Std.Debug.edeccr_answers
 
 theorem branchRecordAllowed_el0 :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] (s : IsaWitness.Std.State),

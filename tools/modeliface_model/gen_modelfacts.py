@@ -24,7 +24,7 @@ SRC_REL = E("MF_SRC", "IsaWitness/ModelIface/Core/P")                    # theor
 SRC_MOD = SRC_REL.replace("/", ".") + "."
 V10_PFX = E("MF_V10_PREFIX", "IsaWitness.Std.")                            # v10 defining-module prefix of rel
 # MF_SRC_MAP="v10prefix=relprefix;...": extra v10 prefixes whose modules live under MF_SRC at relprefix
-# (l6-2 LeakFacts: "IsaWitness.Std.Cycle.Proof.=Pilot."). MF_V10_PREFIX maps to "" as before.
+# (consumer LeakFacts: "IsaWitness.Std.Cycle.Proof.=Pilot."). MF_V10_PREFIX maps to "" as before.
 SRC_MAP = [(V10_PFX, "")] + [tuple(x.split("=", 1)) for x in E("MF_SRC_MAP", "").split(";") if "=" in x]
 
 
@@ -628,7 +628,7 @@ if _tsrc.is_dir():
     in_tools = [(n, _where(n, m)) for n, m in in_tools]
 (OUT / TOOLOUT / f"{STEM}-in-tools.tsv").write_text(
     "fact\ttools module\n" + "".join(f"{n}\t{m}\n" for n, m in sorted(in_tools)))
-# Import map for consumer ports (l6-2, D694): each v10 IsaWitness.Std.<rel> module that Core.P or
+# Import map for consumer ports (consumer, D694): each v10 IsaWitness.Std.<rel> module that Core.P or
 # the Tools map knows -> the rewrite modules that replace it: its ModelFacts class module, its
 # ModelDefs def closure (<rel>, <rel>.Defs), and the Core.Tools modules holding its tools facts.
 _src_of = {n: mod for mod, ns_ in want.items() for n in ns_}

@@ -1,4 +1,7 @@
 module
+public import IsaWitness.ModelIface.Arch.Debug.ConfigAnswers
+public import IsaWitness.ModelIface.Arch.Memory.Defs.StorePairAlign
+public import IsaWitness.ModelIface.Arch.Memory.Defs.Atomic
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
 public import IsaWitness.ModelIface.Arch.Memory.AtomicDefs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Open
@@ -224,9 +227,9 @@ IsaWitness.ModelIface.Arch.ArchFacts.Census.C27bSelect.Facts where
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts where
-  edeccr_answers := @IsaWitness.Std.Debug.edeccr_answers hMF
+  edeccr_answers := @IsaWitness.Std.Debug.edeccr_answers
   edscrHaltFields := @IsaWitness.Std.Debug.edscrHaltFields hMF
-  edscr_answers := @IsaWitness.Std.Debug.edscr_answers hMF
+  edscr_answers := @IsaWitness.Std.Debug.edscr_answers
 
 open IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -964,16 +967,8 @@ IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StorePair.Facts where
       hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
       hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
       hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
-  inQuantity16_of := @IsaWitness.Std.Mem.Store.inQuantity16_of hMF hTranslateInternalL2TopAddr
-      hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
-      hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB
-      hTranslateInternalL2Igp hTranslateInternalL2S1Top hTranslateInternalL2Tail
-      hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
-  inQuantity16_of_aligned := @IsaWitness.Std.Mem.Store.inQuantity16_of_aligned hMF
-      hTranslateInternalL2TopAddr hTranslateInternalL2TopFull hTranslateInternalL2TopFrame
-      hTranslateInternalWpDet hTranslateInternalL2Loop hTranslateInternalL2Pre
-      hTranslateInternalL2AFDB hTranslateInternalL2Igp hTranslateInternalL2S1Top
-      hTranslateInternalL2Tail hFetchFetchTransport hFetchFetchControl hFetchFetchWord hPR
+  inQuantity16_of := @IsaWitness.Std.Mem.Store.inQuantity16_of
+  inQuantity16_of_aligned := @IsaWitness.Std.Mem.Store.inQuantity16_of_aligned
   inScope_transport := @IsaWitness.Std.Mem.Store.inScope_transport hMF hTranslateInternalL2TopAddr
       hTranslateInternalL2TopFull hTranslateInternalL2TopFrame hTranslateInternalWpDet
       hTranslateInternalL2Loop hTranslateInternalL2Pre hTranslateInternalL2AFDB

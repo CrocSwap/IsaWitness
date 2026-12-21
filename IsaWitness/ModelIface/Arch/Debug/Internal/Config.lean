@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Debug.ConfigAnswers
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Debug.Internal.OffStmt
@@ -37,20 +38,7 @@ theorem edscrHaltFields (raw : BitVec 32) (channel : BitVec 2) :
       Sail.BitVec.extractLsb, Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange',
       BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft]
 
-theorem edscr_answers (s : State) :
-    Answers (EDSCR_read ()) s (Exception.edscrB s.regs) := by
-  intro t same
-  rw [← same.1]
-  exact ⟨t, Exception.edscr_read_run t, rfl, rfl, rfl, rfl⟩
 
-theorem edeccr_answers (s : State) :
-    Answers (EDECCR_read ()) s (BitVec.slice (Register.OSECCR_EL1.get s.regs) 0 32) := by
-  intro t same
-  rw [← same.1]
-  refine ⟨t, ?_, rfl, rfl, rfl, rfl⟩
-  change EStateM.Result.ok (Sail.BitVec.updateSubrange (Register._EDECCR.get t.regs) 31 0
-    (BitVec.slice (Register.OSECCR_EL1.get t.regs) 0 32)) t = _
-  rw [Exception.upd_full32]
 
 private theorem elUsing_noAA32_run (s : State) (el : BitVec 2)
     (h32 : haveAArch32EL s.regs el = false) :

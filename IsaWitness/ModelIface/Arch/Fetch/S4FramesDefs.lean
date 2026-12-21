@@ -29,7 +29,7 @@ NEW (SPRINT-90, CHEAP-60, D796/D782, cycle-design; private to ModelIface.Arch): 
 proof `Cycle/Proof/S4Fetch` cites that rewrite does not have: three v10 definitions (verbatim,
 made non-private) and a Facts class stating eleven v10 lemmas verbatim (from `UserView.Fetch`,
 `UserView.Entry`, `UserView.Decode.Handoff`, `UserView.Cycle`, `Cycle/Proof/Fetch*`). The closed
-instance comes when those UserView modules land (l6-2).
+instance comes when those UserView modules land.
 -/
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 include hMF

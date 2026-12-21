@@ -2,7 +2,6 @@
 module
 public import ArmFull.Defs
 public import ArmFull.DefsP.T1
-public import ArmFull.Fn.M0144
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Translate.Spec
 public import IsaWitness.Arch.Interface.Translate.View
@@ -20,7 +19,6 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsUpd
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
@@ -99,36 +97,6 @@ theorem addInt_natCast :
         (HAdd.hAdd.{0, 0, 0} va (BitVec.ofNat (64 : Nat) k)) :=
   @_root_.IsaWitness.Std.Mem.Store.addInt_natCast
 
-theorem alignBits16_toNat :
-    ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-      [hTranslateInternalL2TopAddr :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-      [hTranslateInternalL2TopFull :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
-      [hTranslateInternalL2TopFrame :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
-      [hTranslateInternalWpDet :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
-      [hTranslateInternalL2Loop :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
-      [hTranslateInternalL2Pre :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
-      [hTranslateInternalL2AFDB :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
-      [hTranslateInternalL2Igp :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
-      [hTranslateInternalL2S1Top :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
-      [hTranslateInternalL2Tail :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
-      [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-      [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-      [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-      [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] (x : BitVec (64 : Nat)),
-      Eq.{1} (ArmFull.Functions.Align_bits x (16 : Int)).toNat
-        (HMul.hMul.{0, 0, 0} (HDiv.hDiv.{0, 0, 0} x.toNat (16 : Nat)) (16 : Nat)) :=
-  @_root_.IsaWitness.Std.Mem.Store.alignBits16_toNat
-
 theorem applyUpdate_isSome :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
       [hTranslateInternalL2TopAddr :
@@ -163,104 +131,6 @@ theorem applyUpdate_isSome :
             (Std.ExtHashMap.get?.{0, 0} (IsaWitness.Std.Translate.applyUpdate ee M u) x))
           Bool.true :=
   @_root_.IsaWitness.Std.Mem.Store.applyUpdate_isSome
-
-theorem inQuantity16_of :
-    ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-      [hTranslateInternalL2TopAddr :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-      [hTranslateInternalL2TopFull :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
-      [hTranslateInternalL2TopFrame :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
-      [hTranslateInternalWpDet :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
-      [hTranslateInternalL2Loop :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
-      [hTranslateInternalL2Pre :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
-      [hTranslateInternalL2AFDB :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
-      [hTranslateInternalL2Igp :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
-      [hTranslateInternalL2S1Top :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
-      [hTranslateInternalL2Tail :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
-      [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-      [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-      [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-      [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] {va : BitVec (64 : Nat)}
-      {n : Nat},
-      LE.le.{0} (HAdd.hAdd.{0, 0, 0} (HMod.hMod.{0, 0, 0} va.toNat (16 : Nat)) n) (16 : Nat) →
-        LE.le.{0} (1 : Nat) n → IsaWitness.Std.Mem.Store.inQuantity16 va n :=
-  @_root_.IsaWitness.Std.Mem.Store.inQuantity16_of
-
-theorem inQuantity16_of_aligned :
-    ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-      [hTranslateInternalL2TopAddr :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-      [hTranslateInternalL2TopFull :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
-      [hTranslateInternalL2TopFrame :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
-      [hTranslateInternalWpDet :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
-      [hTranslateInternalL2Loop :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
-      [hTranslateInternalL2Pre :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
-      [hTranslateInternalL2AFDB :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
-      [hTranslateInternalL2Igp :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
-      [hTranslateInternalL2S1Top :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
-      [hTranslateInternalL2Tail :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
-      [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-      [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-      [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-      [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] {va : BitVec (64 : Nat)}
-      {n : Nat},
-      Or (Eq.{1} n (1 : Nat))
-          (Or (Eq.{1} n (2 : Nat))
-            (Or (Eq.{1} n (4 : Nat)) (Or (Eq.{1} n (8 : Nat)) (Eq.{1} n (16 : Nat))))) →
-        Eq.{1} (IsaWitness.Std.Mem.Store.isAligned va n) Bool.true →
-          IsaWitness.Std.Mem.Store.inQuantity16 va n :=
-  @_root_.IsaWitness.Std.Mem.Store.inQuantity16_of_aligned
-
-theorem inQuantity16_toNat :
-    ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-      [hTranslateInternalL2TopAddr :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-      [hTranslateInternalL2TopFull :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFull.Facts]
-      [hTranslateInternalL2TopFrame :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopFrame.Facts]
-      [hTranslateInternalWpDet :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts]
-      [hTranslateInternalL2Loop :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts]
-      [hTranslateInternalL2Pre :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Pre.Facts]
-      [hTranslateInternalL2AFDB :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.AFDB.Facts]
-      [hTranslateInternalL2Igp :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Igp.Facts]
-      [hTranslateInternalL2S1Top :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.S1Top.Facts]
-      [hTranslateInternalL2Tail :
-        IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Tail.Facts]
-      [hFetchFetchTransport : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-      [hFetchFetchControl : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-      [hFetchFetchWord : IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-      [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] {va : BitVec (64 : Nat)}
-      {n : Nat},
-      IsaWitness.Std.Mem.Store.inQuantity16 va n →
-        LE.le.{0} (1 : Nat) n →
-          LE.le.{0} n (16 : Nat) →
-            LE.le.{0} (HAdd.hAdd.{0, 0, 0} (HMod.hMod.{0, 0, 0} va.toNat (16 : Nat)) n) (16 : Nat) :=
-  @_root_.IsaWitness.Std.Mem.Store.inQuantity16_toNat
 
 theorem inScope_transport :
     ∀ [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
