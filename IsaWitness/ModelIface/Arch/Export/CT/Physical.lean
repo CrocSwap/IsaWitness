@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Translate.Internal.Bytes
 public import IsaWitness.ModelIface.Arch.Interface.CT.Physical
 public import IsaWitness.Arch.Interface.Translate.View
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch

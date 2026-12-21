@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
+public import IsaWitness.ModelIface.Step.Kit.ArchAliases
 public import IsaWitness.ModelIface.Step.TwoRun.MemReadPair
 
 /-!
