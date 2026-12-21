@@ -16,17 +16,20 @@ classifications. No firmware register value or timing guarantee follows from the
   3324334 and 3692980 affect r0p0/p1, fixed r0p2. The latter establishes a
   loaded-value address prefetch engine. Its documented workaround disables the
   affected engine. Fixing the privilege bug alone would not establish absence.
-* Arm Cortex-A725 SDEN-2832921 v7 p.17, 3456106 (r0p0/p1)
-  https://documentation-service.arm.com/static/670009971669c0388dca9c78?token=#page=17
+* Arm Cortex-A725 SDEN-2832921 issue 13 §5.3.9 pp.21–22, 3456106 (r0p0/p1/p2, open)
+  https://documentation-service.arm.com/static/6b210ba17235231c84ebd04e?token=#page=21
   Both SSBS notices concern writing zero. Arm prescribes SB after writes in
   privileged software and recommends hiding direct access from EL0.
-* A725 TRM 107652_0001_04 §§8.5, 9, A.1.12, A.7.7
+* A725 TRM 107652_0001_04 §§8.5, 9, A.1.12, A.1.17, A.7.7
   https://documentation-service.arm.com/static/665741a0876c8d213b785bf5
   Describes load VA/PC, store VA and L2 VA/PC prediction. No explicit exclusion
   of additional loaded-value predictors. Bit 21 is the broad hardware PF disable.
-* X925 TRM 102807_0001_05 §§8.5, A.5.4
+* X925 TRM 102807_0001_05 §§8.5, A.1.16, A.5.4
   https://documentation-service.arm.com/static/665741bb876c8d213b78610b
-  VA/PA prediction. Both TRMs describe DIT instruction timing. Neither supplies
+  VA/PA prediction. Both auxiliary register sections allow reading
+  S3_0_C15_C8_1 at EL1 subject to EL2 TIDCP trapping. Interpret bit 41
+  only on X925 under 3692980. A read is a snapshot, not retention evidence.
+  Both TRMs describe DIT instruction timing. Neither supplies
   an engine-disable guarantee for DIT. Do not infer absence from silence.
 -/
 
