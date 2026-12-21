@@ -96,7 +96,10 @@ A725_PART, X925_PART, CORE_TAG = "0xd87", "0xd85", "a725eq"
 X925_TO_A725_WORST, X925_SPEEDUP_MIN = 2.3, 1.5
 FAST_CORES, SLOW_CORES = 10, 10
 LAST_CORE = 0                                         # D689: placed on only when the other A725 cores are busy
-LAND_DIR = Path("/home/doug/fleet/rw/land-store")    # land-owned, outside every worktree (review #1)
+_DEFAULT_LAND_DIR = Path("/home/doug/fleet/rw/land-store")
+LAND_DIR = Path(os.environ["ISAW_LAND_STORE"]) if os.environ.get("ISAW_LAND_STORE") else (
+    _DEFAULT_LAND_DIR if _DEFAULT_LAND_DIR.parent.is_dir() else Path(tempfile.gettempdir()) / "isaw-land-store"
+)    # configurable via ISAW_LAND_STORE (D2881); defaults to land-store on GB10 or temp dir elsewhere
 TIMES, LAND_LOGS = LAND_DIR / "times.tsv", LAND_DIR / "logs"
 DATA_PATHS = ("inputs/", "model/sources/", "gen/", "tools/")
 DATA_NAMES = {"lakefile.lean"}
@@ -1386,16 +1389,19 @@ def trace_keys(worktree):
 
 
 def core_parts():
-    """cpu number -> CPU part, from /proc/cpuinfo; refuse if the machine is not 10 A725 + 10 X925."""
+    """cpu number -> CPU part, from /proc/cpuinfo; None on non-GB10 / non-Linux hosts (D2881: report-only)."""
+    cpuinfo = Path("/proc/cpuinfo")
+    if not cpuinfo.is_file():
+        return None
     part, cur = {}, None
-    for line in Path("/proc/cpuinfo").read_text().splitlines():
+    for line in cpuinfo.read_text(errors="replace").splitlines():
         if line.startswith("processor"):
             cur = int(line.split(":")[1])
         elif line.startswith("CPU part") and cur is not None:
             part[cur] = line.split(":")[1].strip()
     kinds = collections.Counter(part.values())
     if kinds.get(A725_PART) != SLOW_CORES or kinds.get(X925_PART) != FAST_CORES:
-        raise SystemExit(f"rwcheck: expected {SLOW_CORES} A725 + {FAST_CORES} X925 cores, found {dict(kinds)}")
+        return None
     return part
 
 
@@ -1471,7 +1477,10 @@ def land_build(worktree, sha, v, tree=None):
             w.flush()
             env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}   # Lake's job pool = all cores;
             proc = subprocess.Popen(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)  # lean gets -j1
-            pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+            if parts is not None:
+                pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+            else:
+                proc.wait()
             if proc.returncode != 0:
                 v["BUILD lake"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
                 break
@@ -1479,6 +1488,9 @@ def land_build(worktree, sha, v, tree=None):
     on_a725 = 0
     if v["BUILD lake"]:                    # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
         times = {}                         # kill can leave partial or skewed times); the next land re-measures
+    if parts is None:
+        return {"build": f"{time.monotonic() - t0:.1f} s wall, {len(times)} module(s) built "
+                         f"(non-GB10 host: core pinning/A725 timing skipped), log {log.name}"}
     pending = LAND_RUN.setdefault("pending_rows", [])
     for module, t in sorted(times.items()):
         if module in keys:
@@ -1513,14 +1525,18 @@ def land_repair(worktree, tree):
         w.flush()
         env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
         proc = subprocess.Popen(["lake", "build", *miss], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
-        pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+        if parts is not None:
+            pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+        else:
+            proc.wait()
     keys, built = trace_keys(worktree), log_times([log])
-    pending = LAND_RUN.setdefault("pending_rows", [])
-    for m in miss:
-        if m in keys and m in built:
-            core = placed.get(m, -1)
-            pending.append(f"{m}\t{keys[m]}\t{a725_seconds(built[m], parts.get(core) == A725_PART):.3f}\t{CORE_TAG}\t"
-                           f"{log.name}\t{core}\n")
+    if parts is not None:
+        pending = LAND_RUN.setdefault("pending_rows", [])
+        for m in miss:
+            if m in keys and m in built:
+                core = placed.get(m, -1)
+                pending.append(f"{m}\t{keys[m]}\t{a725_seconds(built[m], parts.get(core) == A725_PART):.3f}\t{CORE_TAG}\t"
+                               f"{log.name}\t{core}\n")
     return miss
 
 
@@ -1724,6 +1740,8 @@ def stored_times(worktree, extra_rows=()):
     build key takes the best (lowest) recorded row across times.tsv + current land; C4 keeps the latest row."""
     keys, out_c4, out_c5 = trace_keys(worktree), {}, {}
     parts = core_parts()
+    if parts is None:
+        return out_c4, out_c5, keys
     logs = {}
     all_lines = (TIMES.read_text().splitlines() if TIMES.is_file() else []) + [r.rstrip("\n") for r in extra_rows]
     for line in all_lines:

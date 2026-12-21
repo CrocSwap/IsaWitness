@@ -149,11 +149,9 @@ def is_lexical_exempt(path: str) -> bool:
 
 def load_word_pins(pins_path: str | Path | None = None) -> frozenset[str]:
     explicit = pins_path or os.environ.get("ISAW_C19_WORD_PINS")
-    path = Path(explicit) if explicit else Path("/home/doug/fleet/rw/land-store/c19-word-pins.sha256")
+    path = Path(explicit) if explicit else (Path(__file__).resolve().parent / "c19-word-pins.sha256")
     if not path.is_file():
-        if explicit:
-            raise ValueError(f"configured word-pin file missing: {path}")
-        return frozenset()
+        raise ValueError(f"C19 word-pin file missing (fail-closed): {path}")
     out = set()
     for ln in path.read_text(encoding="utf-8").splitlines():
         s = ln.strip().split("#", 1)[0].strip()

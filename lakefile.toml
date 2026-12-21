@@ -3,8 +3,6 @@
 # the checks in tools/checks/ (rwcheck.py), which every commit from R3 on passes.
 name = "IsaWitness"
 version = "0.1.0"
-enableArtifactCache = false
-restoreAllArtifacts = false
 defaultTargets = ["IsaWitness.ModelIface", "IsaWitness.Base", "IsaWitness.Forms", "IsaWitness.Arch", "IsaWitness.Cycle", "IsaWitness.UserView", "IsaWitness.Chip", "IsaWitness.Tactics", "IsaWitness.Release", "IsaWitness.Shim", "IsaWitness.Std.MemModel"]
 moreLeanArgs = ["-j1", "-M12288"]
 

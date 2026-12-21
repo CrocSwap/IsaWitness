@@ -1,7 +1,5 @@
 name = "IsaWitnessModel"
 version = "0.1.0"
-enableArtifactCache = false
-restoreAllArtifacts = false
 defaultTargets = ["ArmFull", "Sail"]
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
 
