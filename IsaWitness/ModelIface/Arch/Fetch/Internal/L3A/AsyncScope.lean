@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 import IsaWitness.ModelIface.Arch.Translate.Internal.Facts
 import IsaWitness.ModelIface.Arch.Translate.Internal.Det
 public import IsaWitness.ModelIface.Arch.Fetch.FetchTransport
