@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.Facts
 import IsaWitness.ModelIface.Step.Export.C2
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs
 public import IsaWitness.Release.Export.TwoRunFaultProjection
@@ -105,7 +106,7 @@ private theorem faultEntry {s : State} (p : SaveProfile s) (ready : CycleExecRea
   have rme : featureAt u.regs .FEAT_RME = false :=
     (congrArg (fun r : Regs => featureAt r .FEAT_RME) frame).trans ready.2.1
   have cfgU : cfgAt u s.regs._PC = some c := (cfgAt_fetchFrame frame _).trans cfg
-  obtain ⟨_, facts⟩ := _root_.IsaWitness.Std.Translate.Proof.cfgAt_facts cfgU
+  obtain ⟨_, facts⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.Facts.cfgAt_facts cfgU
   have cfgZ (v : BitVec 64) : cfgAt z v = cfgAt s v :=
     (Leak.AtEL.cfgAt_receipt el0 a64 rme (by rw [← host]; exact facts.regime) lvl receipt v).trans
       (cfgAt_fetchFrame frame v)

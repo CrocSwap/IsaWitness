@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleProof
 public import IsaWitness.Release.TwoRun.CycleFetchAtDefs
 public import IsaWitness.Release.TwoRun.CycleInstr
 
@@ -19,6 +20,8 @@ public import IsaWitness.Release.TwoRun.CycleInstr
 
 public section
 namespace IsaWitness.Release.TwoRun
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleProof
+  (userStep)
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.TwoRun
 open IsaWitness.ModelIface.Step.TwoRun

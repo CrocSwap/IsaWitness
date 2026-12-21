@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk
 import IsaWitness.Release.Export.InstructionFacts.Instruction.Atomic.AtomicStoreByte
 public import IsaWitness.Release.Export.TwoRunCallNodes
 public import IsaWitness.ModelIface.Step.Export.UserFaultConfig
@@ -44,7 +45,8 @@ private theorem alternatives {a : Access} {alt : Alt}
       (leaf : leafUpdate addr d c.ha db = some u) :
       ∃ b, (b = true → c.dbmWritable u.old.toNat = true) ∧
         leafUpdate u.addr u.old c.ha b = some u := by
-    obtain ⟨addrEq,oldEq,_⟩ := leafUpdate_bits (hMF := inferInstance) leaf
+    obtain ⟨addrEq,oldEq⟩ :=
+      IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk.leafUpdate_source leaf
     rw [addrEq,oldEq]
     exact ⟨db,allow,leaf⟩
   rcases facts.translate_cases c (memOf s) a va with

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly
 public import IsaWitness.Cycle.Export.InstrFramePhases
 public import IsaWitness.Cycle.Interface.SeeReset
 import IsaWitness.Release.Instruction.Atomic.Synthetic.Ready
@@ -17,6 +18,8 @@ import IsaWitness.ModelIface.Arch.Export.SpePre
 
 public section
 namespace IsaWitness.Release.Export.EntryA64
+open IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly
+  (exec_to_end)
 open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std.Cycle.InstrFrame

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk
 import IsaWitness.ModelIface.Arch.Export.ArchFacts
 import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.Release.TwoRun.MemReadProofP
@@ -166,7 +167,8 @@ private theorem start16_pa_backed16 :
 
 theorem sameWalk : translate config (memOf start16) (accessOf loadAcc true) 0#64 =
       translate config (memOf start) (accessOf loadAcc true) 0#64 := by
-    refine IsaWitness.Std.Translate.readSetLocal config (accessOf loadAcc true) 0#64
+    refine IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk.readSetLocal
+      config (accessOf loadAcc true) 0#64
       (memOf start) (memOf start16)
       fun a ha i hi => ?_
     have hsome := (loadScope.descMem a ha i hi).1

@@ -20,6 +20,12 @@ public noncomputable section
 namespace IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly
 set_option autoImplicit false
 
+theorem exec_to_end [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] {s : IsaWitness.Std.State}
+    (entry : IsaWitness.Std.UserView.CycleExecReady s) :
+    IsaWitness.Std.UserView.StepInt.CycleEpilogueReady s :=
+  IsaWitness.Std.UserView.exec_to_end entry
+
 theorem entry_epilogue_of_exec :
     ∀ [IsaWitness.ModelIface.Step.StepFacts]
       [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] {s t : IsaWitness.Std.State}
