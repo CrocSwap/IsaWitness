@@ -12,7 +12,7 @@ public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.AbortSyndromeRuns
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Svc
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Core.Interface.Vocab

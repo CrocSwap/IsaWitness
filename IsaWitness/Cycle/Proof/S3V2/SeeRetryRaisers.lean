@@ -9,7 +9,7 @@ public import IsaWitness.Cycle.Proof.S3V2.SeeRetryArms
 public import IsaWitness.Cycle.Proof.S7Sound
 public import IsaWitness.Forms.Api
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Decode.Interface.SimdFallthrough
 public import IsaWitness.ModelIface.Step.Interface.SeeRetryDecode
 

@@ -16,7 +16,7 @@ public import IsaWitness.Arch.Interface.Exception.Iesb
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.UndefEntry
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Exception.Defs.EntryReportRuns
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots

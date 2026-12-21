@@ -3,7 +3,7 @@ module
 public import IsaWitness.Cycle.Proof.User.RegisterProjection
 public import IsaWitness.Cycle.Proof.S3V2.StraddleWriteP
 public import IsaWitness.Cycle.Proof.S3V2.WriteV2Base
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadSingle
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadSingle
 
 @[expose] public noncomputable section
 open Sail ArmFull ArmFull.Functions IsaWitness.ModelIface.Model

@@ -12,7 +12,7 @@ import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.S3TypedWalkTra
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
 import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
 
 /-! Non-MMIO instruction payload reads do not contribute explicit data events. -/
 

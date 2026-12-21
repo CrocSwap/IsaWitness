@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDF
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy

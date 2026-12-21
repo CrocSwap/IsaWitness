@@ -5,7 +5,7 @@ public import IsaWitness.ModelIface.Arch.Export.BranchProfOff
 public import IsaWitness.Forms.Export
 public import IsaWitness.Release.TwoRun.CycleDecRet
 public import IsaWitness.Release.TwoRun.CyclePubEnd
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 
 /-!
 # `Release.TwoRun.RetOff`: RET's cycle decode step with profiling off, no profiling premise (M3)

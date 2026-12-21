@@ -9,7 +9,7 @@ public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Shims
 public import Sail.ConcurrencyInterfaceV1

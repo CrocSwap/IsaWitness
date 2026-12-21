@@ -3,62 +3,62 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Tools.ShimFact
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.NoUserFrames
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Census.C27bSelect
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.AbortEntryLevel
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.BranchTargetEntry
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryAbortRoute
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.DataAbortRecord
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCuts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbControl
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbSuffix
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptLevel
-public import
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.DataAbortRecord
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbControl
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbSuffix
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptLevel
+import
   IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptRoutes
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryProfileOwner
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryReportRuns
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryRestore
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
-public import
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryProfileOwner
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryReportRuns
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryRestore
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
+import
   IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultFlow
-public import
+import
   IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHook
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.UndefEntry
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Walk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHook
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.UndefEntry
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Walk
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.LowerSecurity
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchLocal
@@ -66,42 +66,42 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTranspor
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.V22
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.LoadStore.Pair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Atomic
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusiveMonitor
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusivePayload
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadSingle
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadCross
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadPair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.PlanLocality
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ReadPlanCore
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreCross
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreOrd
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePairU
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Atomic
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusiveMonitor
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusivePayload
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadSingle
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadCross
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadPair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.PlanLocality
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ReadPlanCore
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreCross
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreOrd
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePairU
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Shadow.DebugLimit
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.SysTableRows
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Proof.FetchPhysical
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForStep

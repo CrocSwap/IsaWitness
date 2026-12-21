@@ -9,13 +9,13 @@ public import IsaWitness.Cycle.Proof.S3V2.TakenInv
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Step.Interface.S3ExecChain
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers

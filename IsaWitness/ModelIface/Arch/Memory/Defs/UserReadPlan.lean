@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreProof
 public import IsaWitness.ModelIface.Arch.Memory.Defs.MemPlanStmt
 public import IsaWitness.ModelIface.Arch.Memory.Defs.StoreStmt
 

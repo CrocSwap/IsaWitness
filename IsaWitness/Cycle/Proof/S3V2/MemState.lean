@@ -9,12 +9,12 @@ public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
 public import IsaWitness.Arch.Interface.Facts
 
 @[expose] public noncomputable section

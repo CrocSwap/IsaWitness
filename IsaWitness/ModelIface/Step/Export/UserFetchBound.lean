@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Step.Fetch.UserFetchWalkDefs
 public import IsaWitness.ModelIface.Arch.Interface.S3DcTranslate
 public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Step.Fetch.Internal.UserFetchLog
 @[expose] public noncomputable section

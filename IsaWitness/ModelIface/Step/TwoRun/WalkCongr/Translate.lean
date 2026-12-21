@@ -8,7 +8,7 @@ import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.LeakKey
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr

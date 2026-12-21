@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedCore
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedStore.Defs
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedLoadScope.Defs
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedScope
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
 
 @[expose] public noncomputable section
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
