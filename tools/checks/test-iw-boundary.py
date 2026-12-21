@@ -73,7 +73,7 @@ def test_unit_plants():
         check(f"IsaWitness/Release/TwoRun/{name}.lean", "def x := 1", "upper")
         check("IsaWitness/ModelIface/Step/TwoRun/New.lean", f"namespace {name}", "upper")
 
-    # 3b. D2941 Option 1 narrow Step/Release-Export TwoRun module-path exemption + negative-control plants
+    # 3b. D2956 Option 1 narrow Step/Release-Export TwoRun module-path exemption + negative-control plants
     # Positive controls: legitimate Step.TwoRun / Step.Export.InstructionFacts.TwoRun paths in allowed callers
     check("IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/Trace/Foo.lean",
           "namespace IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Foo", "ok")
@@ -99,12 +99,18 @@ def test_unit_plants():
               "import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Foo", "pair-review")
     # Negative controls: non-Step-module-path TwoRun tokens inside Step/ and Release/Export/ MUST STILL BE REJECTED
     for caller in [
+        "IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/Trace/Foo.lean",
         "IsaWitness/ModelIface/Step/Export/UserFoo.lean",
         "IsaWitness/ModelIface/Step/Cycle/Foo.lean",
         "IsaWitness/Release/Export/UserFoo.lean",
     ]:
         check(caller, "import IsaWitness.Release.TwoRun.SturAbort", "pair-review")
         check(caller, "import IsaWitness.Forms.TwoRun.Load", "pair-review")
+        check(caller, "export _root_.IsaWitness.ModelIface.Step.TwoRun.SPairAt (tryCatch)", "ok")
+        check(caller, "import Other.IsaWitness.ModelIface.Step.TwoRun.X", "pair-review")
+        check(caller, "import Other._root_.IsaWitness.ModelIface.Step.TwoRun.X", "pair-review")
+        check(caller, "import IsaWitness.ModelIface.Step.TwoRun'", "pair-review")
+        check(caller, "import IsaWitness.ModelIface.Step.TwoRun.OtherTwoRun", "pair-review")
         check(caller, "namespace TwoRun", "pair-review")
         check(caller, "def helperTwoRun := 0", "pair-review")
         check(caller, "-- see Release.TwoRun.Foo", "pair-review")

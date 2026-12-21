@@ -106,13 +106,13 @@ TWORUN_FILE_RE = re.compile(
 TWORUN_PREFIXES = (
     "IsaWitness/Forms/TwoRun/",
     "IsaWitness/ModelIface/Step/TwoRun/",
-    "IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/",
     "IsaWitness/Release/TwoRun/",
     "IsaWitness/Base/",
 )
 # Legitimate Step-layer TwoRun module/declaration paths allowed inside Step/ and Release/Export/
 STEP_TWORUN_REF_RE = re.compile(
-    r"\bIsaWitness\.ModelIface\.Step\.(?:Export\.InstructionFacts\.)?TwoRun(?:\.[A-Za-z0-9_]+)*\b"
+    r"(?<![\w.'])(?:_root_\.)?IsaWitness\.ModelIface\.Step\."
+    r"(?:Export\.InstructionFacts\.)?TwoRun(?![\w'])"
 )
 STEP_TWORUN_CALLER_PREFIXES = (
     "IsaWitness/ModelIface/Step/",
@@ -304,11 +304,11 @@ def scan_entry(
     # 7. Misplaced TwoRun references in .lean files
     if path.endswith(".lean") and "TwoRun" in s:
         if not TWORUN_FILE_RE.match(path) and not path.startswith(TWORUN_PREFIXES):
-            s_tworun = (
-                STEP_TWORUN_REF_RE.sub("", s)
-                if path.startswith(STEP_TWORUN_CALLER_PREFIXES)
-                else s
-            )
+            s_tworun = s
+            if path.startswith(STEP_TWORUN_CALLER_PREFIXES):
+                # Remove only the recognized directory prefix, never the file body.
+                s_tworun = s.removeprefix("IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/")
+                s_tworun = STEP_TWORUN_REF_RE.sub("", s_tworun)
             if "TwoRun" in s_tworun:
                 issues.add("pair-review")
 
