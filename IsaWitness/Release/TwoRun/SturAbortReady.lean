@@ -39,7 +39,7 @@ private theorem cfgSeed : KernelMaintainedCfg seed.regs := by
 
 private theorem quiet : Debug.Off seed := by
   refine ⟨off.mdscr, ⟨⟨2#32, ?_, rfl, rfl, .inr rfl⟩, ?_, off.noHalt.edecr⟩,
-    speOff_of_regs usr secure cfgSeed, rfl, brbeOff_of_regs usr secure cfgSeed⟩
+    IsaWitness.ModelIface.Step.Export.UserDebugRegisters.speOff_of_regs usr secure cfgSeed, rfl, IsaWitness.ModelIface.Step.Export.UserDebugRegisters.brbeOff_of_regs usr secure cfgSeed⟩
   · intro t h
     refine ⟨t, ?_, rfl, rfl, rfl, rfl⟩
     change EStateM.Result.ok (Sail.BitVec.updateSubrange (Register._EDSCR.get t.regs) 30 29

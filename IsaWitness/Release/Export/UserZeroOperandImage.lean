@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroOperandImage
 public import IsaWitness.ModelIface.Step.Export.UserDcZvaB
 import IsaWitness.Release.Export.SveV1.Step
 import IsaWitness.Release.S3V2Wiring
@@ -48,7 +49,7 @@ theorem dcZva_block_of_scope_closed {sX s t : State} (el op0 : BitVec 2) (op1 : 
     (h : DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc el op0 op1 crn op2 crm x.toNat s = .ok () t) :
     ∃ u1 acc, u1.regs = s.regs ∧ u1.mem = s.mem ∧ u1.tags = s.tags ∧
       ZeroBlockImage u1 t (rd64 x s.regs) acc :=
-  IsaWitness.Std.Leak.dcZva_block_of_scope el op0 op1 crn op2 crm x
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroOperandImage.dcZva_block_of_scope el op0 op1 crn op2 crm x
     hel0 h32 h64 mte tme hCreate hScope hAbortNoOk hBytes h
 
 end IsaWitness.Release.Export.UserZeroOperandImage

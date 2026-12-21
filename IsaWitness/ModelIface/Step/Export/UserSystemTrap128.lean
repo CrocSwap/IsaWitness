@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapClasses
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapClasses
 
 noncomputable section
 @[expose] public section

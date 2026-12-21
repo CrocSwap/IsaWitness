@@ -17,7 +17,7 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1700000
 
-open IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Step.S3DcVa
+open IsaWitness.Std.Cycle.Proof IsaWitness.ModelIface.Step.Export.UserDebugRegisters
 
 
 

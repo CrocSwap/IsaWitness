@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Shims
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegFp
 public import IsaWitness.ModelIface.Step.Interface.S3UserSysCallsTSub
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegNonFp
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.SysRegNonFp
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpA
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpB

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.LoadData
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.Cycle.Export.UserReadMap
 public import IsaWitness.ModelIface.Step.Export.UserAtomicTranslation
@@ -44,7 +45,7 @@ theorem atomic_lane_zero [IsaWitness.ModelIface.Step.StepFacts]
   have ac : accessOf acc true = ⟨false, true, true, true⟩ := by
     unfold accessOf; rw [atom.gpr, atom.read, atom.write]; rfl
   rw [ac] at ha
-  rcases dataTranslation_cases c (memOf s) ⟨false, true, true, true⟩ va rfl with
+  rcases IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.LoadData.dataTranslation_cases c (memOf s) ⟨false, true, true, true⟩ va rfl with
     ⟨b, _, _, _, _, one, _⟩ | bad
   · rw [one, List.mem_singleton] at ha
     subst b

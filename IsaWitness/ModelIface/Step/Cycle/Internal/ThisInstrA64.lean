@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.ThisInstrA64Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.Arch.Interface.Exception.Drive
@@ -37,9 +38,12 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 public section
+
 
 /-! The A64-encoding atom (boss decision on census row 632, Doug option (a)). Not a `CensusReady`
     field:
@@ -58,15 +62,15 @@ namespace IsaWitness.Std.UserView
 open IsaWitness.Std.UserView.StepInt
 open IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 
-/-- The current instruction's encoding is A64. -/
-def StepInt.ThisInstrA64 (r : Regs) : Prop := r.«__ThisInstrEnc» = .__A64
 
 theorem StepInt.thisInstrA64_iff {r : Regs} :
     StepInt.ThisInstrA64 r ↔ r.«__ThisInstrEnc» = .__A64 := Iff.rfl
 
+
 theorem StepInt.ThisInstrA64.not_t16 {r : Regs} (h : StepInt.ThisInstrA64 r) :
     r.«__ThisInstrEnc» ≠ .__T16 := by
   rw [h]; intro e; cases e
+
 
 /-- `__SetThisInstrDetails __A64` establishes the atom. -/
 theorem setThisInstrDetails_a64 (opcode : BitVec 32) (cond : BitVec 4) {s t : State} {u : Unit}
@@ -77,6 +81,7 @@ theorem setThisInstrDetails_a64 (opcode : BitVec 32) (cond : BitVec 4) {s t : St
   simp only [__SetThisInstrDetails, bind, EStateM.bind, writeReg] at h
   cases h
   rfl
+
 
 /-- In the fetch scope (AArch64: `nRW = 0`, translation in scope), a successful `__FetchInstr`
     returns the A64
@@ -92,6 +97,7 @@ theorem fetchInstr_a64 [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Op
   cases h
   rfl
 
+
 /-- The invariant of every user step: the encoding fetched in the fetch scope, written by
 `__SetThisInstrDetails` as `__InstructionExecute` does, gives `StepInt.ThisInstrA64`. -/
 theorem userStep_thisInstrA64 [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
@@ -104,6 +110,7 @@ theorem userStep_thisInstrA64 [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchC
   rw [fetchInstr_a64 scope view hf] at hs
   exact setThisInstrDetails_a64 w cond hs
 
+
 /-- **E5 with the atom.** -/
 theorem exceptionClassLowerA64 :
     ∀ (e : Exception) (ec : Nat) (el : BitVec 2) (s : State), ecLower e = some ec →
@@ -112,15 +119,18 @@ theorem exceptionClassLowerA64 :
       QueryD (AArch64_ExceptionClass e el) s ((ec : Int), 1#1) :=
   fun e ec el s hec hlt hU hA => exceptionClassLowerV2 e ec el s hec hlt hU hA.not_t16
 
+
 /-- `thisInstrLength_keeps` with the atom. -/
 theorem thisInstrLength_keeps_a64 (t : State) (h : StepInt.ThisInstrA64 t.regs) :
     Keeps (ThisInstrLength ())
     t 32 :=
   thisInstrLength_keeps t h.not_t16
 
+
 /-- `nextInstrAddr_keeps` with the atom. -/
 theorem nextInstrAddr_keeps_a64 (t : State) (h : StepInt.ThisInstrA64 t.regs) :
     Keeps (NextInstrAddr 64) t (t.regs._PC + 4) :=
   nextInstrAddr_keeps t h.not_t16
+
 
 end IsaWitness.Std.UserView

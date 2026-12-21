@@ -2,12 +2,24 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandKit
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandPrefix
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandImage
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroLoopV3T
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroMemTyped
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroDataAbort
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
+public import IsaWitness.ModelIface.Arch.Interface.Open.DcTranslate
+public import IsaWitness.ModelIface.Step.Interface.S3Zva
+public import IsaWitness.ModelIface.Step.Cycle.UserDcZva.ZeroPhysicalImageDefs
+public import IsaWitness.ModelIface.Step.Cycle.UserDcZva.ZeroDataImageDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.OrderedCutV3Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TraceBytes
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.WalkEventV3
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3
+public import IsaWitness.ModelIface.Step.Cycle.UserDcZva.ZeroPhysV3Defs
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandKit
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandPrefix
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroOperandImage
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroLoopV3T
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroMemTyped
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroDataAbort
 
 /-!
 # [X] User Lane L3B (`M7 DcZvaV3`) Batch 2 exports (D1046)

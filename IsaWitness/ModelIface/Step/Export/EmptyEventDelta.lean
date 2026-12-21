@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroPhysV3
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.ModelIface.Step.Cycle.UserDcZva.ZeroPhysV3Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroPhysV3
 
 namespace IsaWitness.ModelIface.Step.Export.EmptyEventDelta
 open IsaWitness.Std IsaWitness.Std.Leak

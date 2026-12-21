@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.ThisInstrA64
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.VectorBits81
 public import IsaWitness.Release.Export.FormInventory
 public import IsaWitness.Cycle.Export.UserCycleParts
@@ -14,13 +15,13 @@ public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.SvcDecoded
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.Entry.EntryReturnEnd
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.S3V2.Top
 public import IsaWitness.ModelIface.Step.Export.UserSvcObserver
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleAssembly
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleEpilogue
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue
 public import IsaWitness.ModelIface.Arch.Export.Vector81
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.SvcCallEntry
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.BtiEntryCtx
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.SvcCallEntry
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.BtiEntryCtx
 
 open IsaWitness.Release.Export.FormInventory
 open IsaWitness.Forms.Impl
@@ -88,11 +89,11 @@ theorem hostCallFrame [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
       (t.regs.PSTATE.EL = EL1 ∨ t.regs.PSTATE.EL = EL2) ∧
       (∀ va, Translate.cfgAt t va = Translate.cfgAt s va) ∧ t.mem = s.mem := by
   obtain ⟨next, entry, ⟨rec, kind, pa, step⟩, same, routed⟩ :=
-    Decode.svc_handoff_with_record imm s ready.1.user
-      (StepInt.thisInstrA64_iff.mpr frame.2) ready.2 ready.1.off.mdscr.1
-  have ctx := Decode.branchTargetEntry_ctx s entry same ready.1.user ready.1.off
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.SvcCallEntry.svc_handoff_with_record imm s ready.1.user
+      (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.ThisInstrA64.thisInstrA64_iff.mpr frame.2) ready.2 ready.1.off.mdscr.1
+  have ctx := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.BtiEntryCtx.branchTargetEntry_ctx s entry same ready.1.user ready.1.off
     ready.2.1 frame.1.2.1
-  have quiet := Decode.catchQuiet_of_off s entry ready.1.off same
+  have quiet := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.BtiEntryCtx.catchQuiet_of_off s entry ready.1.off same
   let el := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
   have levels : el = EL1 ∨ el = EL2 := by
     unfold el
@@ -121,9 +122,9 @@ theorem hostCallFrame [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
     rw [IsaWitness.Std.Regime.el2Enabled_run]
     exact ⟨_, by rw [← he]⟩
   have ep : CycleEpilogueReady t := by
-    obtain ⟨idle, ss⟩ := (cycleEpilogueReady_iff t).1
-      (entry_epilogue_of_exec ready src levels route)
-    exact ⟨idle, fun h => (cycleEndRouting_iff t).1 (ss h)⟩
+    obtain ⟨idle, ss⟩ := (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue.cycleEpilogueReady_iff t).1
+      (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleAssembly.entry_epilogue_of_exec ready src levels route)
+    exact ⟨idle, fun h => (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleEpilogue.cycleEndRouting_iff t).1 (ss h)⟩
   have outcome : ExceptionOutcome .svc entry t :=
     ⟨el, rec, _, 0, levels, by rw [kind]; rfl, ht, obs, fun h => by rw [kind] at h; cases h⟩
   have hE := hU.see_same_ready same.1 same.2.1 same.2.2.1 same.2.2.2 ready

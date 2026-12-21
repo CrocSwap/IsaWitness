@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3
 public import IsaWitness.ModelIface.Step.Export.UserDcZvaA
 import IsaWitness.Release.Export.SveV1.Step
 
@@ -22,7 +23,7 @@ theorem physMemWrite_dcZeroV3_closed (ad : AddressDescriptor) (acc : AccessDescr
     (h : PhysMemWrite ad 1 acc none v s = .ok ret t) :
     t.regs = s.regs ∧ EventsPrefixZva s t ∧
       dataVATraceV3 (eventDelta s t) = [] ∧ NoSveDataZva s t :=
-  IsaWitness.Std.Leak.physMemWrite_dcZeroV3 ad acc v hk s t ret h
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.physMemWrite_dcZeroV3 ad acc v hk s t ret h
 
 /-- Sail-closed `forIn` loop invariant for DCZero physical byte writes. -/
 theorem dz_forInV3_closed {β : Type} (range : IntRange) (init : β)
@@ -34,7 +35,7 @@ theorem dz_forInV3_closed {β : Type} (range : IntRange) (init : β)
     (hrun : (forIn range init body : SailM β) s = .ok res t) :
     t.regs = R ∧ EventsPrefixZva s t ∧
       dataVATraceV3 (eventDelta s t) = [] ∧ NoSveDataZva s t :=
-  IsaWitness.Std.Leak.dz_forInV3 range init body R hb s res t hs hrun
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.dz_forInV3 range init body R hb s res t hs hrun
 
 end IsaWitness.Release.Export.UserZeroPhysV3Closed
 end

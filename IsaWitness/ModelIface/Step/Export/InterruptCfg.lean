@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 public import IsaWitness.Cycle.Interface.Kit
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.LevelConfig
-public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.LevelConfig
+import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.Arch.Interface.Exception.Iesb
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 public import IsaWitness.Cycle.Interface.Outcome
 /-!
 # [X] An interrupt entry keeps the EL0 configuration (lane W, export)

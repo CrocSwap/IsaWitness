@@ -5,7 +5,7 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Step.TwoRun.ProfileOff
 public import IsaWitness.ModelIface.Step.TwoRun.OccPair
 public import IsaWitness.ModelIface.Step.TwoRun.TpiPoll
-public import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
+import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
 /-!
 # `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads
 

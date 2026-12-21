@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope
 public import IsaWitness.Release.TwoRun.LdpScopeDefs
 public import IsaWitness.Release.TwoRun.PairReadScopeAF
 public import IsaWitness.Release.TwoRun.MemReadPProofW
@@ -108,13 +109,13 @@ theorem ldpScope_see {pubMem : Nat → Prop} {va : BitVec 64} {s : State} (see :
   obtain ⟨hL, hacc, hp⟩ := h
   refine ⟨LoadReady.mk ?_ (el20_transfer hc (cfgAt_set_see s see va) hL.el20)
     hL.mde hL.hde hL.tlbOff hL.rmeOff
-    (IsaWitness.Std.UserView.SeeScope.memPremises_See see hL.memPrem)
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.memPremises_See see hL.memPrem)
     (dataAbortReady_See see hL.abortReady), hacc, ?_⟩
   · intro x c' acc hc'
     exact hL.tables x c' acc ((cfgAt_set_see s see x).symm.trans hc')
   · refine pairAligned_transfer (s := s) rfl (fun x acc c hI => ?_) (fun m x acc c hI => ?_) hp
-    · exact IsaWitness.Std.UserView.SeeScope.inScope_See see hI
-    · exact IsaWitness.Std.UserView.SeeScope.inScope_See (s := { s with mem := m }) see hI
+    · exact IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.inScope_See see hI
+    · exact IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.inScope_See (s := { s with mem := m }) see hI
 
 /-- `LdpScope` survives a GPR write. -/
 theorem ldpScope_writeX64 {pubMem : Nat → Prop} {va : BitVec 64} {s : State} (d : BitVec 5)

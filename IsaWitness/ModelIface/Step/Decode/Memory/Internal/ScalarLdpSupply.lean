@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.ScalarLdpSupplyDefs
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairRetrySupply
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
 public import IsaWitness.ModelIface.Arch.Interface.UserEntryFlags
@@ -7,6 +8,7 @@ public import IsaWitness.ModelIface.Arch.Interface.UserEntryVlow
 public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
 public import IsaWitness.Cycle.Interface.Kit
+
 
 /-!
 # D2713 E-IW Part 2: Unified Scalar/Pair-Quantity Dichotomies & Fault Projections (`ScalarLdpSupply`)
@@ -102,6 +104,7 @@ theorem memRead2_scalar_dichotomy {terminal : State → Prop} {s : State}
         (translateData_fault_taken_with_mem (n := n) scope (.inl gpr) (IsAligned__1 va n)
           faults entry)
 
+
 /-- **2-way dichotomy for non-crossing pair (`inQuantity16`) `Mem_read__2`** (`pair = true`,
 `n ∈ {8,16}`): commits with exact `ReadPost`, or aborts with `DataAbortWitness` + `terminal`. -/
 theorem memRead2_pairQuantity_dichotomy {terminal : State → Prop} {s : State}
@@ -157,6 +160,7 @@ theorem memRead2_pairQuantity_dichotomy {terminal : State → Prop} {s : State}
         (translateData_fault_taken_with_mem (n := n) scope (.inl gpr) (isAligned va (n / 2))
           faults entry)
 
+
 /-- **2-way dichotomy for scalar non-crossing (`inQuantity16`) `Mem_set__2`** (`pair = false`,
 `n ∈ {1,2,4,8,16}`): commits with exact `StorePost`, or aborts with `DataAbortWitness` + `terminal`. -/
 theorem memSet2_scalar_dichotomy {terminal : State → Prop} {s : State}
@@ -211,6 +215,7 @@ theorem memSet2_scalar_dichotomy {terminal : State → Prop} {s : State}
         scope store memory noHalves value false width quantity little
         (translateData_fault_taken_with_mem (n := n) scope (.inl gpr) (IsAligned__1 va n)
           faults entry))
+
 
 /-- **2-way dichotomy for non-crossing pair (`inQuantity16`) `Mem_set__2`** (`pair = true`,
 `n ∈ {8,16}`): commits with exact `StorePost`, or aborts with `DataAbortWitness` + `terminal`. -/
@@ -269,58 +274,13 @@ theorem memSet2_pairQuantity_dichotomy {terminal : State → Prop} {s : State}
           (translateData_fault_taken_with_mem (n := n) scope (.inl gpr) (isAligned va (n / 2))
             faults entry)))
 
+
 end QuantityDichotomy
 
 /-! ## 2. Full user-register + physical-memory fault projection (arbitrary target EL1/EL2) -/
 
-/-- Saved user PSTATE bits in `spsr` (`NZCV`, `IL`, plus `DIT`, `SSBS`, `BTYPE` when enabled). -/
-def SavedUserSpsr (r : Regs) (spsr : BitVec 64) : Prop :=
-  spsr.extractLsb' 31 1 = r.PSTATE.N ∧
-  spsr.extractLsb' 30 1 = r.PSTATE.Z ∧
-  spsr.extractLsb' 29 1 = r.PSTATE.C ∧
-  spsr.extractLsb' 28 1 = r.PSTATE.V ∧
-  spsr.extractLsb' 20 1 = r.PSTATE.IL ∧
-  (featureAt r .FEAT_DIT = true → spsr.extractLsb' 24 1 = r.PSTATE.DIT) ∧
-  (featureAt r .FEAT_SSBS = true → spsr.extractLsb' 12 1 = r.PSTATE.SSBS) ∧
-  (featureAt r .FEAT_BTI = true → spsr.extractLsb' 10 2 = r.PSTATE.BTYPE ∨ spsr.extractLsb' 10 2 = 0#2)
 
-/-- Full user-state + physical-memory projection of a synchronous data abort from `s` into `t`
-at target exception level `el ∈ {EL1, EL2}` (no fixed handoff EL). -/
-def AbortUserProjection (s : State) (c : Cfg) (acc : AccessDescriptor) (aligned : Bool)
-    (va : BitVec 64) (t : State) : Prop :=
-  ∃ (el : BitVec 2) (alt : Alt),
-    (el = 1#2 ∨ el = 2#2) ∧
-    alt ∈ (translate c (memOf s) (accessOf acc aligned) va).alts ∧
-    (∃ kind level, alt.outcome = .fault kind level) ∧
-    t.regs.PSTATE.EL = el ∧
-    t.regs.bank_BitVec_64 (elrOf el) = s.regs._PC ∧
-    SavedUserSpsr s.regs (t.regs.bank_BitVec_64 (spsrOf el)) ∧
-    (∀ i : Fin 31, t.regs.gpr[i] = s.regs.gpr[i]) ∧
-    t.regs.SP_EL0 = s.regs.SP_EL0 ∧
-    t.regs.bank_BitVec_64 .TPIDR_EL0 = s.regs.bank_BitVec_64 .TPIDR_EL0 ∧
-    t.regs.bank_BitVec_64 .TPIDRRO_EL0 = s.regs.bank_BitVec_64 .TPIDRRO_EL0 ∧
-    t.regs.FPCR = s.regs.FPCR ∧
-    t.regs.FPSR = s.regs.FPSR ∧
-    (∀ i : Fin 32, (t.regs._Z[i]).extractLsb' 0 128 = (s.regs._Z[i]).extractLsb' 0 128) ∧
-    t.mem = applyUpdate c.ee s.mem alt.update ∧
-    t.tags = s.tags ∧
-    (∀ q : Nat, (∀ lu, alt.update = some lu → ¬ (lu.addr ≤ q ∧ q < lu.addr + 8)) →
-      t.mem.get? q = s.mem.get? q)
 
-/-- `AbortUserProjection` together with `userEnd` epilogue readiness (so `userEnd` can run
-immediately after `execHandler` catches `Error_ExceptionTaken ()`). -/
-def AbortUserProjectionReady (s : State) (c : Cfg) (acc : AccessDescriptor) (aligned : Bool)
-    (va : BitVec 64) (tE : State) : Prop :=
-  AbortUserProjection s c acc aligned va tE ∧
-  Register.ShouldAdvanceIT.get tE.regs = Register.ShouldAdvanceIT.get s.regs ∧
-  tE.regs.«__ThisInstrEnc» = s.regs.«__ThisInstrEnc» ∧
-  Register.SPESampleInFlight.get tE.regs = false ∧
-  (tE.regs.ShouldAdvanceSS = true →
-    featureAt tE.regs .FEAT_RME = false ∧ haveEL tE.regs EL3 = true ∧
-    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get tE.regs) = 1#1 ∧
-    noAArch32Above tE.regs ∧ featureAt tE.regs .FEAT_AA64EL0 = true ∧
-    (tE.regs.PSTATE.EL = EL2 → el2At tE.regs = true) ∧
-    _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get tE.regs) = 0#1)
 
 private theorem extract_update_disjoint (x : BitVec 64) (lo w i n : Nat) (y : BitVec n)
     (h : i + n ≤ lo ∨ lo + w ≤ i) (hbound : lo + w ≤ 64) :
@@ -336,12 +296,14 @@ private theorem extract_update_disjoint (x : BitVec 64) (lo w i n : Nat) (y : Bi
   · have ho : ¬ lo + j - i < n := by omega
     simp [he, ho, BitVec.getLsbD_of_ge y _ (by omega : n ≤ lo + j - i)]
 
+
 private theorem extract_update_cond (x : BitVec 64) (lo w i n : Nat) (y : BitVec n)
     (p : Prop) [Decidable p] (h : i + n ≤ lo ∨ lo + w ≤ i) (hbound : lo + w ≤ 64) :
     (if p then Sail.BitVec.updateSubrange' x i n y else x).extractLsb' lo w = x.extractLsb' lo w := by
   split
   · exact extract_update_disjoint x lo w i n y h hbound
   · rfl
+
 
 private theorem extract_update_hit (x : BitVec 64) (lo w : Nat) (y : BitVec w)
     (hbound : lo + w ≤ 64) :
@@ -356,12 +318,15 @@ private theorem extract_update_hit (x : BitVec 64) (lo w : Nat) (y : BitVec w)
     Nat.add_sub_cancel_left, he]
   simp [hj, show j < 64 by omega]
 
+
 private theorem factor_ok_ite' {ε σ α : Type} (c : Prop) [Decidable c] (a b : α) (s : σ) :
     (if c then (EStateM.Result.ok a s : EStateM.Result ε σ α) else .ok b s) =
       .ok (if c then a else b) s := by
   split <;> rfl
 
+
 private theorem bit_id (b : BitVec 1) : Bit b = b := by revert b; decide
+
 
 theorem savedUserSpsr_of_reads [IsaWitness.ModelIface.Step.StepFacts]
     [hFlags : IsaWitness.ModelIface.Arch.UserEntryFlags.Facts]
@@ -425,12 +390,14 @@ theorem savedUserSpsr_of_reads [IsaWitness.ModelIface.Step.StepFacts]
         | rw [extract_update_cond _ _ _ _ _ _ _ (by decide) (by decide)]
         | rw [extract_update_disjoint _ _ _ _ _ _ (by decide) (by decide)]
 
+
 private theorem loc_of_restore {fp : Footprint} {l : Loc}
     (hd : ∀ w ∈ fp, LocAlg.overlap l w = false) {a b : Regs}
     (h : Footprint.restore fp a b = a) : l.copy b a = a := by
   have e := LocAlg.copy_restore_comm hd b a b
   rw [h, LocAlg.copy_self, h] at e
   exact e
+
 
 private theorem entryFp_disjoint_user (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2) :
     (∀ i : Fin 31, ∀ w ∈ entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe),
@@ -489,6 +456,7 @@ private theorem entryFp_disjoint_user (el : BitVec 2) (hel : el = 1#2 ∨ el = 2
         (fun w => !LocAlg.overlap (.field .FPSR) w) = true := by decide +kernel
       simpa using List.all_eq_true.mp h w hw
 
+
 private theorem applyUpdate_get?_outside' (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8))
     (u : Option LeafUpdate) (q : Nat)
     (h : ∀ lu, u = some lu → ¬ (lu.addr ≤ q ∧ q < lu.addr + 8)) :
@@ -516,6 +484,7 @@ private theorem applyUpdate_get?_outside' (ee : Bool) (m : Std.ExtHashMap Nat (B
         simp only [Bool.false_eq_true, ↓reduceIte, ← Std.ExtHashMap.get?_eq_getElem?]
         exact ih acc (by omega) hacc
     exact go 8 m (Nat.le_refl 8) rfl
+
 
 /-- **Discharges `DataAbortEntryMem (AbortUserProjectionReady ...)`** under `CycleExecReady s` and
 `ExecFrame s.regs` (no fixed handoff EL: supports both EL1 and EL2 targets, projecting `ELR`,
@@ -572,6 +541,7 @@ theorem dataAbort_entry_projection [IsaWitness.ModelIface.Step.StepFacts]
     hGpr, hSp, hTls, hTlsRo, hFpcr, hFpsr, hV, hMemFinal, hTagsFinal, fun q hq => by
       rw [hMemFinal]; exact applyUpdate_get?_outside' c.ee s.mem alt.update q hq⟩,
     hIT, hEnc, hSpe, hSS⟩
+
 
 /-- Lifts `AbortUserProjectionReady` across `userEnd` (when `execHandler` catches
 `Error_ExceptionTaken ()` inside `machineTop`), producing `userEnd tE = .ok () t` with ALL
@@ -647,5 +617,6 @@ theorem abortUserProjection_through_userEnd
     fun i => (keepV i).trans (hV i),
     hEoi.memPreserved.trans hMem, hEoi.tagsPreserved.trans hTags,
     fun q hq => by rw [hEoi.memPreserved]; exact hFrame q hq⟩
+
 
 end IsaWitness.Std.Translate.Proof

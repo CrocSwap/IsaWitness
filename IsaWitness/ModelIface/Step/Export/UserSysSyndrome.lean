@@ -2,8 +2,9 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapClasses
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.UserSysIss
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapClasses
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.UserSysIss
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

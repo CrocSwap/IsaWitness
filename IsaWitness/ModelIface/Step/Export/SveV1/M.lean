@@ -10,7 +10,7 @@ public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Prefix
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Ends
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Descriptor
 public import IsaWitness.ModelIface.Step.Proof.SveV1.M.Physical
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
 
 public section
 namespace IsaWitness.Std.SveV1

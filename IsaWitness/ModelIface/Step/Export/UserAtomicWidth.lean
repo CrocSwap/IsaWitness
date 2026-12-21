@@ -1,7 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
+public import ArmFull.DefsP.T1
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import ArmFull.Fn.M1094
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
 
 @[expose] public noncomputable section
 open Sail ArmFull ArmFull.Functions IsaWitness.Std

@@ -1,8 +1,17 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Internal.UserStoreStepsDefs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedWriteTrace
+public import IsaWitness.Base.Interface.ByteLog
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.FaultCutDefs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.StoreDoneCutSat.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedCore
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedStore.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedRun.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.MappedWriteTrace.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.WalkV3.Scope.Defs
+public import IsaWitness.ModelIface.Step.UserStoreStepsDefs
+import IsaWitness.ModelIface.Step.Internal.UserStoreStepsDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedWriteTrace
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Retain the translation trace and the final physical write of an aligned data store. -/

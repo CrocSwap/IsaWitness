@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope
 public import IsaWitness.Arch.Interface.Translate.Equiv
 public import IsaWitness.Arch.Interface.Memory.Store
 public import IsaWitness.Release.Export.UserSplitImageDefs
@@ -39,18 +40,18 @@ theorem scope (va : BitVec 64) (valid : (cfgAt initial va).isSome) (reads : safe
     (on : runVal (AArch64_S1Enabled (cfg va).regime simd.acctype) initial = some true) :
     InScope initial va simd (cfg va) where
   cfg := by unfold cfg; cases e : cfgAt initial va <;> simp_all
-  el0 := store_scope.el0
-  nonsecure := store_scope.nonsecure
+  el0 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.el0
+  nonsecure := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.nonsecure
   kind := .inr (.inr rfl)
-  plain := store_scope.plain
+  plain := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.plain
   s1on := on
   execEL0 := rfl
   aarch64 := rfl
   aa64el0 := by decide +kernel
   noA32 := by decide +kernel
-  curSS := store_scope.curSS
+  curSS := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.curSS
   noSPE := rfl
-  debugQuiet := store_scope.debugQuiet
+  debugQuiet := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.debugQuiet
   descMem := by
     intro a ha i hi
     rw [initial_mem] at ha

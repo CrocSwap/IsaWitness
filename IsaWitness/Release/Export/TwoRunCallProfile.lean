@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope
 public import IsaWitness.Release.Export.TwoRunCallNodes
 public import IsaWitness.Release.TwoRun.InScopeOwn
 public import IsaWitness.Release.TwoRun.MemReadPProof
@@ -73,7 +74,7 @@ theorem Controls.see (ctl : Controls s c) (see : Int) : Controls (W Register.SEE
     ctl.ready.2⟩
   regime := ctl.regime
   stage1 := ctl.stage1
-  memory := SeeScope.memPremises_See see ctl.memory
+  memory := IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.memPremises_See see ctl.memory
   little := ctl.little
   frame := ctl.frame
 

@@ -2,12 +2,14 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.S3Pac.StripDefs
 public import IsaWitness.ModelIface.Step.Interface.S3DcVa
 public import IsaWitness.ModelIface.Arch.Interface.S3PacWpDet
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.PacAddressQueries
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -28,13 +30,14 @@ variable [hWpDet : IsaWitness.ModelIface.Arch.S3PacWpDet.Facts]
 -- `Strip` keeps registers, memory and tags on every successful return (generated from the model
 -- source).
 source_success_projection_frame strip_regsMemTags :
+
   (fun (addr : BitVec 64) (data : Bool) => Strip addr data) using
+
     (fun (s : SequentialState Regs oracleChoiceSource) => (s.regs, s.mem, s.tags))
+
 
 /-! ## Returning runs that keep registers -/
 
-def RetP {α : Type} (m : SailM α) (s : IsaWitness.Std.State) (P : α → Prop) : Prop :=
-  ∃ v t, m s = .ok v t ∧ t.regs = s.regs ∧ P v
 
 theorem retP_bind {α β : Type} {m : SailM α} {f : α → SailM β} {s : IsaWitness.Std.State}
     {P : α → Prop} {Q : β → Prop}
@@ -43,8 +46,10 @@ theorem retP_bind {α β : Type} {m : SailM α} {f : α → SailM β} {s : IsaWi
   obtain ⟨w, u, hr', hu, hq⟩ := k v t hp ht
   exact ⟨w, u, by simp only [bind, EStateM.bind, hr]; exact hr', hu.trans ht, hq⟩
 
+
 theorem retP_pure {α : Type} (v : α) (s : IsaWitness.Std.State) {P : α → Prop} (h : P v) :
     RetP (pure v : SailM α) s P := ⟨v, s, rfl, rfl, h⟩
+
 
 theorem retP_assert {β : Type} {c : Bool} (msg : String) {f : Unit → SailM β} {s :
   IsaWitness.Std.State}
@@ -54,8 +59,10 @@ theorem retP_assert {β : Type} {c : Bool} (msg : String) {f : Unit → SailM β
   obtain ⟨w, u, h, hu, hq⟩ := k
   exact ⟨w, u, by rw [← h]; rfl, hu, hq⟩
 
+
 theorem retP_pstate (s : IsaWitness.Std.State) :
     RetP (readReg Register.PSTATE) s (fun p => p = s.regs.PSTATE) := ⟨_, s, rfl, rfl, rfl⟩
+
 
 theorem retP_draw (n w : Nat) (s : IsaWitness.Std.State) :
     RetP (do let l ← PreSail.occLabel n; undefined_bitvector_at l w) s (fun _ => True) := by
@@ -64,15 +71,10 @@ theorem retP_draw (n w : Nat) (s : IsaWitness.Std.State) :
     (fun _ _ => ⟨_, rfl⟩) s
   exact ⟨v, t, hr, h1, trivial⟩
 
+
 /-! ## The TxSZ window -/
 
-def minTx (r : Regs) (tgx : TGx) (ds : BitVec 1) : Int :=
-  if (featureAt r .FEAT_LVA && (tgx == .TGx_64KB)) || (ds == 1#1) then 12 else 16
 
-def maxTx (r : Regs) (tgx : TGx) : Int :=
-  if featureAt r .FEAT_TTST then
-    match tgx with | .TGx_4KB => 48 | .TGx_16KB => 48 | .TGx_64KB => 47
-  else 39
 
 theorem minTx_run (regime : Regime) (tgx : TGx) (ds : BitVec 1) (s : IsaWitness.Std.State) :
     AArch64_S1MinTxSZ regime 0#1 ds tgx s = .ok (minTx s.regs tgx ds) s := by
@@ -80,17 +82,21 @@ theorem minTx_run (regime : Regime) (tgx : TGx) (ds : BitVec 1) (s : IsaWitness.
     Bind.bind, EStateM.bind, pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte,
     BitVec.reduceBEq, Bool.and_false, minTx]
 
+
 theorem maxTx_run (tgx : TGx) (s : IsaWitness.Std.State) :
     AArch64_MaxTxSZ tgx s = .ok (maxTx s.regs tgx) s := by
   simp only [AArch64_MaxTxSZ, HaveSmallTranslationTableExt, feature_run, Bind.bind, EStateM.bind,
     pure, EStateM.pure, maxTx]
   rfl
 
+
 theorem minTx_ge (r : Regs) (tgx : TGx) (ds : BitVec 1) : 12 ≤ minTx r tgx ds := by
   unfold minTx; split <;> decide
 
+
 theorem maxTx_le (r : Regs) (tgx : TGx) : maxTx r tgx ≤ 48 := by
   unfold maxTx; split <;> cases tgx <;> decide
+
 
 /-- Inside the model's window the effective TxSZ is the raw field (no fault, no clamp). -/
 theorem pacEffectiveTxSZ_window (regime : Regime) (wp : S1TTWParams) (s : IsaWitness.Std.State)
@@ -117,6 +123,7 @@ theorem pacEffectiveTxSZ_window (regime : Regime) (wp : S1TTWParams) (s : IsaWit
     liftM, monadLift, MonadLift.monadLift, Functor.map,
     minAt, maxAt, noFault, low, high, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
 
+
 /-! ## `CalculateBottomPACBit` -/
 
 theorem security0_nonSecure {r : Regs} (h : NonSecureCycle r) : IsaWitness.Std.Mem.security0 r
@@ -125,6 +132,7 @@ theorem security0_nonSecure {r : Regs} (h : NonSecureCycle r) : IsaWitness.Std.M
   unfold IsaWitness.Std.Mem.security0
   simp [h1, h2]
   exact h3
+
 
 /-- At an EL0 non-secure state whose `cfgAt` is defined at the selected half, the bottom PAC bit is
   `64 - TxSZ` with
@@ -187,12 +195,14 @@ theorem bottomPACBit_window (top : BitVec 1) (s0 s : IsaWitness.Std.State) (hs :
   try dsimp only
   constructor <;> omega
 
+
 /-! ## `EffectiveMTX` at EL0 -/
 
 theorem retP_bindT {α β : Type} {m : SailM α} {f : α → SailM β} {s : IsaWitness.Std.State}
     {Q : β → Prop} (h : RetP m s (fun _ => True)) (k : ∀ v t, t.regs = s.regs → RetP (f v) t Q) :
     RetP (m >>= f) s Q :=
   retP_bind h fun v t _ ht => k v t ht
+
 
 theorem effectiveMTX_el0 (address : BitVec 64) (isInstr : Bool) (s : IsaWitness.Std.State)
     (no32 : IsaWitness.Std.Regime.noAArch32Above s.regs) :
@@ -230,11 +240,9 @@ theorem effectiveMTX_el0 (address : BitVec 64) (isInstr : Bool) (s : IsaWitness.
       | refine retP_bindT (retP_bindT ⟨_, _, vhe _, rfl, trivial⟩ fun _ _ _ => ?_) fun _ _ _ => ?_
       | split)
 
+
 /-! ## `Strip` -/
 
-/-- The translation half `Strip` consults: bit 55 of the pointer (as the model computes it). -/
-def stripHalf (addr : BitVec 64) : BitVec 1 := BitVec.setWidth 1 (BitVec.join1 [BitVec.access addr
-  55])
 
 
 /-- `Strip` returns at an EL0 non-secure call state whose `cfgAt` is defined at both halves. -/
@@ -279,13 +287,9 @@ theorem strip_returns (addr : BitVec 64) (data : Bool) (s : IsaWitness.Std.State
         refine retP_assert _ (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega) ?_
         exact retP_pure _ _ trivial
 
+
 /-! ## The call -/
 
-/-- The configuration premise `Strip ptr` uses: `cfgAt` is defined at the translation half that bit
-  55 of `ptr`
-selects (under `DataMemoryBacked sX` it is `hB.cfg _`). -/
-def StripCfgAt (sX : IsaWitness.Std.State) (ptr : BitVec 64) : Prop :=
-  (cfgAt sX (BitVec.replicateBits (stripHalf ptr) 64)).isSome
 
 /-- **`XPACI`/`XPACD`/`XPACLRI` at an EL0 call state.** `Strip` returns and writes nothing, so the
   call keeps
@@ -306,6 +310,7 @@ theorem pacStrip_runOK2 {W : Footprint} {sX u : IsaWitness.Std.State} {ptr : Bit
   rw [hrun]
   exact sI_same u t (congrArg Prod.fst hf) (congrArg (fun x => x.2.1) hf) (congrArg (fun x => x.2.2)
     hf) hI
+
 
 
 end IsaWitness.ModelIface.Step.S3Pac

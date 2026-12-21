@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.Dit.Run
+public import Sail.Common
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Cycle.Internal.Dit.Run
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false

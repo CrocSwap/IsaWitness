@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttCuts
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
@@ -56,9 +57,12 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEndRoute
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 public section
+
 
 /-! The model's epilogue after a retired instruction or a taken exception. -/
 
@@ -74,14 +78,6 @@ set_option Elab.async false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 20000
 
-/-- The debug-routing facts used when the step-advance flag is set. -/
-def StepInt.CycleEndRouting (s : State) : Prop :=
-  featureAt s.regs .FEAT_RME = false ∧
-  haveEL s.regs EL3 = true ∧
-  _get_SCR_EL3_Type_NS (Register.SCR_EL3.get s.regs) = 1#1 ∧
-  noAArch32Above s.regs ∧ featureAt s.regs .FEAT_AA64EL0 = true ∧
-  (s.regs.PSTATE.EL = EL2 → el2At s.regs = true) ∧
-  _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1
 
 theorem cycleEndRouting_iff (s : State) : StepInt.CycleEndRouting s ↔
   (featureAt s.regs .FEAT_RME = false ∧
@@ -91,17 +87,16 @@ theorem cycleEndRouting_iff (s : State) : StepInt.CycleEndRouting s ↔
     (s.regs.PSTATE.EL = EL2 → el2At s.regs = true) ∧
     _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1) := Iff.rfl
 
-/-- The sample and software-step readiness required by the actual epilogue. -/
-def StepInt.CycleEpilogueReady (s : State) : Prop :=
-  Register.SPESampleInFlight.get s.regs = false ∧
-    (s.regs.ShouldAdvanceSS = true → StepInt.CycleEndRouting s)
+
 
 theorem cycleEpilogueReady_iff (s : State) : StepInt.CycleEpilogueReady s ↔
     Register.SPESampleInFlight.get s.regs = false ∧
       (s.regs.ShouldAdvanceSS = true → StepInt.CycleEndRouting s) := Iff.rfl
 
+
 private def endControl (s : State) : Bool × Prop :=
   (s.regs.ShouldAdvanceSS, StepInt.CycleEndRouting s)
+
 
 private theorem itAdvance_run (s : State) :
     Runs (AArch32_ITAdvance ()) s (fun _ t => endControl t = endControl s) := by
@@ -113,11 +108,13 @@ private theorem itAdvance_run (s : State) :
   · intro _
     exact ⟨(), _, rfl, rfl⟩
 
+
 private def coreAdvance : SailM Unit := do
   let advance ← readReg Register.ShouldAdvanceIT
   if advance then AArch32_ITAdvance () else pure ()
   let _ ← readReg Register.ShouldAdvanceSS
   pure ()
+
 
 private theorem coreAdvance_run (s : State) :
     Runs coreAdvance s (fun _ t => endControl t = endControl s) := by
@@ -135,6 +132,7 @@ private theorem coreAdvance_run (s : State) :
         Runs (readReg Register.ShouldAdvanceSS >>= fun _ => pure ()) s
           (fun _ t => endControl t = endControl s))
 
+
 private def corePC : SailM Unit := do
   writeReg Register.BTypeNext 0#2
   let tookBranch ← readReg Register.__BranchTaken
@@ -144,6 +142,7 @@ private def corePC : SailM Unit := do
     writeReg Register._PC (Sail.BitVec.extractLsb (BitVec.addInt pc (fdiv_int bytes 8)) 63 0)
   else pure ()
   coreAdvance
+
 
 private theorem corePC_run (s : State) :
     Runs corePC s (fun _ t => endControl t = endControl s) := by
@@ -164,6 +163,7 @@ private theorem corePC_run (s : State) :
     simpa only [pure_bind] using (Runs.mono (coreAdvance_run start)
       fun _ _ eq => (show endControl _ = endControl s from eq))
 
+
 private theorem userEndCore_run (s : State) :
     Runs userEndCore s (fun _ t => endControl t = endControl s) := by
   let start : State := {s with regs := Register.InGuardedPage.set false s.regs}
@@ -178,6 +178,7 @@ private theorem userEndCore_run (s : State) :
   · intro _
     exact Runs.mono (corePC_run start) fun _ _ eq => eq
 
+
 theorem userEnd_ok {s : State} (idle : Register.SPESampleInFlight.get s.regs = false)
     (step : ∀ t, userEndCore s = .ok () t → t.regs.ShouldAdvanceSS = true →
       ∃ u, SSAdvance () t = .ok () u) :
@@ -191,6 +192,7 @@ theorem userEnd_ok {s : State} (idle : Register.SPESampleInFlight.get s.regs = f
   split
   · exact step _ core ‹_›
   · exact ⟨_, rfl⟩
+
 
 /-- The epilogue succeeds after either a normal instruction or a taken exception in a ready state.
     -/
@@ -209,10 +211,12 @@ theorem userEnd_ok_of_ready {s : State} (ready : StepInt.CycleEpilogueReady s) :
   cases value
   exact ⟨u, advanced⟩
 
+
 theorem userEnd_noModelError {s : State} (ready : StepInt.CycleEpilogueReady s) :
     NoME userEnd s := by
   obtain ⟨u, ok⟩ := userEnd_ok_of_ready ready
   exact noME_of_ok ok
+
 
 end IsaWitness.Std.UserView
 end

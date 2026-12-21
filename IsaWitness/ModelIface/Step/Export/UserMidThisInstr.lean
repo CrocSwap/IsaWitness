@@ -6,7 +6,7 @@ public import IsaWitness.Cycle.Interface.CycleStmt
 public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserMidThisInstr
 
 public section

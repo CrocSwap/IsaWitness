@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.NoDataV3
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.FlatLEProps
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.WBMapProps
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.NoDataV3
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.FlatLEProps
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.WBMapProps
 
 /-!
 # [X] User Lane L3A Step-side exports (D1044)

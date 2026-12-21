@@ -1,9 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.PairRetrySupplyDefs
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairTerminal
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryLoadTerminal
 public import IsaWitness.ModelIface.Step.Shims
+
 
 /-!
 # D2711 E-IW Pair + Abort-Mem Supply (`PairRetrySupply`)
@@ -38,31 +40,7 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 /-! ## 1. `DataAbortWitness` & `DataAbortEntryMem`: exact pre-abort memory + walk descriptor update -/
 
-/-- Concrete data-abort witness: an actual faulting translation alternative `alt`, a matching
-`FaultRecord` with `fault.access = acc`, the exact pre-abort state `before` (`before.regs = s.regs`
-and `before.mem = applyUpdate c.ee s.mem alt.update`), and `AArch64_Abort va fault before` taking
-the exception to `final`. -/
-def DataAbortWitness (s : State) (c : Cfg) (acc : AccessDescriptor)
-    (aligned : Bool) (va : BitVec 64) (final : State) : Prop :=
-  ∃ (fault : FaultRecord) (before : State) (alt : Alt),
-    alt ∈ (translate c (memOf s) (accessOf acc aligned) va).alts ∧
-    (∃ kind level, alt.outcome = .fault kind level) ∧
-    Exception.TranslationFaultShape fault ∧ fault.access = acc ∧
-    before.regs = s.regs ∧ before.mem = applyUpdate c.ee s.mem alt.update ∧
-    AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final
 
-/-- Data-abort entry predicate carrying the exact pre-abort state `before` (`before.regs = s.regs`
-and `before.mem = applyUpdate c.ee s.mem alt.update` for a faulting `alt` of the translation),
-with `AArch64_Abort` determining `ELR` and exception target EL (no fixed EL1 assumption). -/
-def DataAbortEntryMem (terminal : State → Prop) (s : State) (c : Cfg) (acc : AccessDescriptor)
-    (aligned : Bool) (va : BitVec 64) : Prop :=
-  ∀ (fault : FaultRecord) (before : State) (alt : Alt),
-    alt ∈ (translate c (memOf s) (accessOf acc aligned) va).alts →
-    (∃ kind level, alt.outcome = .fault kind level) →
-    Exception.TranslationFaultShape fault → fault.access = acc →
-    before.regs = s.regs → before.mem = applyUpdate c.ee s.mem alt.update →
-    ∃ final, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final ∧
-      terminal final
 
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 theorem dataAbortEntryMem_mono {t1 t2 : State → Prop} {s : State} {c : Cfg}
@@ -72,6 +50,7 @@ theorem dataAbortEntryMem_mono {t1 t2 : State → Prop} {s : State} {c : Cfg}
   intro fault before alt halt hfault hsh hacc hregs hmem
   obtain ⟨final, habort, ht1⟩ := h fault before alt halt hfault hsh hacc hregs hmem
   exact ⟨final, habort, hm final ht1⟩
+
 
 theorem translateData_fault_taken_with_mem {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
@@ -120,6 +99,7 @@ theorem translateData_fault_taken_with_mem {terminal : State → Prop} {s : Stat
     ⟨ad.fault, beforeAbort, alt, memberS, ⟨kind, level, outcome⟩, shape, access, regsBefore, memBefore,
       aborted⟩, done⟩
 
+
 /-- Single aligned half-store with exact `StorePost` on `.ok` and concrete `DataAbortWitness` +
 `terminal` on `.error`. -/
 theorem storeHalf_with_mem {terminal : State → Prop} {s : State} {va : BitVec 64}
@@ -157,6 +137,7 @@ theorem storeHalf_with_mem {terminal : State → Prop} {s : State} {va : BitVec 
           obtain ⟨ad, u, htr, hflt, final, hab, hw, ht⟩ :=
             translateData_fault_taken_with_mem scope (.inl gpr) true faults entry cut hfr
           exact ⟨ad, u, htr, hflt, final, hab, hw, ht⟩))
+
 
 /-- Single aligned half-load with exact `ReadPost` on `.ok` and concrete `DataAbortWitness` +
 `terminal` on `.error`. -/
@@ -201,6 +182,7 @@ theorem readHalf_with_mem {terminal : State → Prop} {s : State} {va : BitVec 6
             translateData_fault_taken_with_mem scope (.inl gpr) true faults entry cut hfr
           exact ⟨ad, u, htr, hflt, final, hab, hw, ht⟩)
     exact Or.inr ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault], terminalAt⟩
+
 
 /-! ## 2. Strengthened split-STP and split-LDP 3-way dichotomies -/
 
@@ -339,6 +321,7 @@ theorem set2_alignedPairCross_with_post {terminal : State → Prop} {s : State}
     all_goals simp (disch := omega) only [readHalf, Int.toNatChecked_of_nonneg, ediv2] at hj ⊢ <;>
       omega
 
+
 /-- **3-way split-STP dichotomy (D2711)**:
 1. Full commit (`.ok () final`): both halves written with exact low/high byte equalities and
    exact `StorePost`s (`s → mid → final`).
@@ -456,6 +439,7 @@ theorem memSet2_pairAlignedCross_retry
       exact Or.inl ⟨u, after, completed, t, low, Sail.BitVec.castWidth high, hlow, hhighCast, post1, post2⟩
     · exact Or.inr ⟨final, herr, Or.inr ⟨low, t, hlow, post1, hw, hth⟩⟩
 
+
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem normalOrTakenWith_map' {α β : Type} {terminal : State → Prop} {m : SailM α}
     {s : State} {P : α → State → Prop} (f : α → β)
@@ -465,6 +449,7 @@ private theorem normalOrTakenWith_map' {α β : Type} {terminal : State → Prop
   · exact Or.inl ⟨f a, t, by simp only [Functor.map, EStateM.map, hrun], a, rfl, hp⟩
   · exact Or.inr ⟨t, by simp only [Functor.map, EStateM.map, herr], ht⟩
 
+
 omit [IsaWitness.ModelIface.Step.StepFacts] in
 private theorem readPost_after {s s' s'' : State} {r : Result} {ee : Bool} {n : Nat}
     {v : BitVec (n * 8)} (post : ReadPost s r ee n v s') (fr : Frame s' s'') :
@@ -473,6 +458,7 @@ private theorem readPost_after {s s' s'' : State} {r : Result} {ee : Bool} {n : 
   obtain ⟨frr, frm, -, frc, frcy, fro, frt⟩ := fr
   exact ⟨alt, halt, pa, a, g, p, hok, frr.trans hr, frm.trans hm, hb,
     frc.trans hc, frcy.trans hcy, fro.trans ho, frt.trans ht⟩
+
 
 /-- Aligned crossing pair read carrying exact `low`/`high` returned halves, `Frame exit final`, and
 value equality `value = Sail.BitVec.castWidth (high +++ low)` on `.ok`. -/
@@ -611,6 +597,7 @@ theorem read2_alignedPairCross_with_post {terminal : State → Prop} {s : State}
     (frame_bigEndState after).1.trans finalRegs, low, high, after, hval,
     frame_bigEndState after, hpost⟩
 
+
 /-- **3-way split-LDP dichotomy (D2711)**:
 1. Full commit (`.ok value final`): `value = Sail.BitVec.castWidth (high +++ low)`, `final.regs = s.regs`,
    and exact `ReadPost`s `s → mid` (`low`) and `mid → final` (`high`) directly at the actual
@@ -716,6 +703,7 @@ theorem memRead2_pairAlignedCross_retry
       exact Or.inl ⟨val, u, completed, same.trans regs, t, post1, post2⟩
     · exact Or.inr ⟨final, herr, Or.inr ⟨low, t, post1, hw, hth⟩⟩
 
+
 end WithStepFacts
 
 /-! ## 3. Physical-level `StorePost` and `ReadPost` frames (TBI / pre-translation / unmapped) -/
@@ -731,6 +719,7 @@ private theorem foldl_insert_outside (l : List (Nat × BitVec 8))
     have hne : p.1 ≠ q := h p (List.mem_cons_self ..)
     simp [Std.ExtHashMap.get?_eq_getElem?, Std.ExtHashMap.getElem?_insert, hne]
 
+
 private theorem foldl_insert_mem (l : List (Nat × BitVec 8))
     (m : Std.ExtHashMap Nat (BitVec 8)) (p : Nat × BitVec 8)
     (hnd : (l.map Prod.fst).Nodup) (hm : p ∈ l) :
@@ -744,6 +733,7 @@ private theorem foldl_insert_mem (l : List (Nat × BitVec 8))
     · rw [foldl_insert_outside xs _ p.1 (fun y hy heq => hnd.1 (List.mem_map.2 ⟨y, hy, heq⟩))]
       simp [Std.ExtHashMap.get?_eq_getElem?]
     · exact ih _ hnd.2 hm'
+
 
 private theorem applyUpdate_get?_outside (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8))
     (u : Option LeafUpdate) (q : Nat)
@@ -773,6 +763,7 @@ private theorem applyUpdate_get?_outside (ee : Bool) (m : Std.ExtHashMap Nat (Bi
       have hno := hout lu rfl
       omega
 
+
 private theorem storeBytes_get?_outside {n : Nat} (m : Std.ExtHashMap Nat (BitVec 8))
     (pa : Nat) (v : BitVec (8 * n)) (q : Nat) (hout : ¬ (pa ≤ q ∧ q < pa + n)) :
     (storeBytes m pa v).get? q = m.get? q := by
@@ -783,6 +774,7 @@ private theorem storeBytes_get?_outside {n : Nat} (m : Std.ExtHashMap Nat (BitVe
   obtain ⟨i, rfl⟩ := hp
   have := i.isLt
   omega
+
 
 private theorem storeBytes_get?_inside {n : Nat} (m : Std.ExtHashMap Nat (BitVec 8))
     (pa : Nat) (v : BitVec (8 * n)) (j : Nat) (hj : j < n) :
@@ -815,6 +807,7 @@ private theorem storeBytes_get?_inside {n : Nat} (m : Std.ExtHashMap Nat (BitVec
     exact ⟨⟨j, hj⟩, rfl⟩
   exact foldl_insert_mem _ m (pa + j, v.extractLsb' (8 * j) 8) hnd hm
 
+
 /-- **Physical-level `StorePost` frame**: for EVERY physical address `q` (including hidden,
 unmapped, or TBI-aliased bytes — no `el0ReadByte?` readability assumption!), `StorePost` writes
 exact `v` bytes at `[pa, pa + n)` and leaves every other byte outside any leaf update `alt.update`
@@ -834,6 +827,7 @@ theorem storePost_physFrame {s s' : State} {r : Result} {ee : Bool} {n : Nat} {v
   · intro q hout hdesc
     rw [hmem, storeBytes_get?_outside _ pa v q hout, applyUpdate_get?_outside ee s.mem alt.update q hdesc]
 
+
 /-- **Physical-level `ReadPost` frame**: for EVERY physical address `q` outside any leaf update
 `alt.update`, `ReadPost` leaves `s'.mem.get? q = s.mem.get? q` and `s'.regs = s.regs`. -/
 theorem readPost_physFrame {s s' : State} {r : Result} {ee : Bool} {n : Nat} {v : BitVec (n * 8)}
@@ -845,6 +839,7 @@ theorem readPost_physFrame {s s' : State} {r : Result} {ee : Bool} {n : Nat} {v 
   refine ⟨alt, halt, pa, a, g, p, hok, hregs, ?_⟩
   intro q hdesc
   rw [hmem, applyUpdate_get?_outside ee s.mem alt.update q hdesc]
+
 
 /-- **Split-STP physical byte characterization**: composing low-half `StorePost` (`s → mid` at
 `pa1`) and high-half `StorePost` (`mid → fin` at `pa2`) with disjoint lanes and descriptor updates
@@ -876,6 +871,7 @@ theorem storePost_split_phys {s mid fin : State} {r1 r2 : Result} {ee : Bool} {h
   · intro q ho1q ho2q hd1 hd2
     rw [hout2 q ho2q hd2, hout1 q ho1q hd1]
 
+
 /-- **VA-level migration-safe repeated-prefix absorption (D2711)** (consumes VA readback and
 outside-lane equalities directly, with no `StorePost` or PA-frame premise in its signature;
 deriving those VA facts from physical posts across migration remains separate):
@@ -906,5 +902,6 @@ theorem splitStore_prefixAbsorb_va {h : Nat} {low high : BitVec (8 * h)}
     cases hlo : lowLane q with
     | some j => rw [hfin'_lo q j hhi hlo, hfin_lo q j hhi hlo]
     | none => rw [hfin'_out q hhi hlo, hfin_out q hhi hlo, hpre q hlo]
+
 
 end IsaWitness.Std.Translate.Proof

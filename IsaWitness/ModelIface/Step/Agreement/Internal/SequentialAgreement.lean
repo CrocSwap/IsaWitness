@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Agreement.SequentialAgreementDefs
 public import IsaWitness.ModelIface.Step.ProjStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
@@ -9,10 +10,12 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Interface.Agreement
 
+
 /-! Agreement for Sail actions with equal non-register state and an extensible register view. -/
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
@@ -24,7 +27,6 @@ set_option maxHeartbeats 900000
 
 @[expose] public section
 
-@[expose] abbrev SameNonRegs : State → State → Prop := IsaWitness.ModelIface.SameNonRegs
 
 theorem sameNonRegs_regs (s t : State) (r r' : Regs) (h : SameNonRegs s t) :
     SameNonRegs { s with regs := r } { t with regs := r' } := by
@@ -32,17 +34,20 @@ theorem sameNonRegs_regs (s t : State) (r r' : Regs) (h : SameNonRegs s t) :
   have eq := @congrArg State State { s with regs := t.regs } t (fun u => { u with regs := r' }) h
   exact eq
 
+
 theorem sameNonRegs_bump (site : Nat) (s t : State) (h : SameNonRegs s t) :
     SameNonRegs (bumpState site s) (bumpState site t) ∧ nextLabel site s = nextLabel site t := by
   change { s with regs := t.regs } = t at h
   have labels := @congrArg State ChoiceLabel { s with regs := t.regs } t (nextLabel site) h
   exact ⟨congrArg (bumpState site) h, labels⟩
 
+
 theorem sameNonRegs_skip (ks : List Nat) (s t : State) (h : SameNonRegs s t) :
     SameNonRegs (skipState ks s) (skipState ks t) := by
   induction ks generalizing s t with
   | nil => exact h
   | cons k ks ih => exact ih _ _ (sameNonRegs_bump k s t h).1
+
 
 private theorem logEvent_congr {V : List Loc} (event : Sail.ConcurrencyInterfaceV1.Event)
     (s t : State)
@@ -55,13 +60,16 @@ private theorem logEvent_congr {V : List Loc} (event : Sail.ConcurrencyInterface
   exact eq
 
 
+
 theorem ActionAgreement.pure {α : Type} {V : List Loc} {M : State → State → Prop} (a : α) :
     ActionAgreement V M (pure a) :=
   fun _ _ agree hm => ⟨rfl, agree, hm⟩
 
+
 theorem ActionAgreement.throw {α : Type} {V : List Loc} {M : State → State → Prop}
     (e : Sail.Error exception) : ActionAgreement (α := α) V M (throw e) :=
   fun _ _ agree hm => ⟨rfl, agree, hm⟩
+
 
 theorem ActionAgreement.bind {α β : Type} {V : List Loc} {M : State → State → Prop}
     {first : SailM α} {next : α → SailM β}
@@ -83,11 +91,13 @@ theorem ActionAgreement.bind {α β : Type} {V : List Loc} {M : State → State 
     | error err' v =>
       simpa only [Bind.bind, EStateM.bind, hs, ht, ResRel] using h
 
+
 private theorem writeByte_agreement {V : List Loc} (addr : Nat) (byte : BitVec 8) :
     ActionAgreement V SameNonRegs (PreSail.writeByte addr byte : SailM PUnit) := by
   intro s t ha hm
   exact ⟨rfl, ha, @congrArg State State { s with regs := t.regs } t
     (fun u => { u with mem := u.mem.insert addr byte }) hm⟩
+
 
 private theorem ActionAgreement.tryCatch {α : Type} {V : List Loc} {p : SailM α}
     {handle : Sail.Error exception → SailM α}
@@ -109,6 +119,7 @@ private theorem ActionAgreement.tryCatch {α : Type} {V : List Loc} {p : SailM �
       simp only [EStateM.tryCatch, hs, ht]
       change ResRel V SameNonRegs (handle err u) (handle err w)
       exact k err u w a m
+
 
 theorem agreeClosed (V : List Loc) :
     ClosedRL (Agree V) (fun {α : Type} (p : SailM α) => ActionAgreement V SameNonRegs p) where
@@ -134,10 +145,12 @@ theorem agreeClosed (V : List Loc) :
   tryCatch := fun _ _ => ActionAgreement.tryCatch
 
 
+
 theorem actionRequires_run {α : Type} {reads V : List Loc} {p : SailM α}
     (h : ActionRequires reads p) (mem : ∀ l ∈ reads, l ∈ V) : ActionAgreement V SameNonRegs p :=
   (show ∀ V, (∀ l ∈ reads, l ∈ V) → ActionAgreement V SameNonRegs p by
     simpa only [ActionRequires] using h) V mem
+
 
 theorem actionRequires_closed (reads : List Loc) : ClosedRL (Agree reads)
     (fun {α : Type} (p : SailM α) => ActionRequires reads p) where
@@ -193,6 +206,7 @@ theorem actionRequires_closed (reads : List Loc) : ClosedRL (Agree reads)
     intro V mem
     exact (agreeClosed V).tryCatch p handle (actionRequires_run hp mem)
       (fun err => actionRequires_run (hh err) mem)
+
 
 end
 

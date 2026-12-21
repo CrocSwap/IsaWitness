@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3
 import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.Release.Export.FormsStepSveCntd
 public import IsaWitness.ModelIface.Step.Export.UserCycleEvents
@@ -142,7 +143,7 @@ theorem cntd_ok {real : Type} [SailReal real] {cs : Case Fields} (hc : cs ∈ da
 theorem cntd_noDataV3 {real : Type} [SailReal real] {cs : Case Fields}
     (hc : cs ∈ data.cases) {x : Fields} {s t : State} (h : (cs.prog real x).run s = .ok () t) :
     EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = [] :=
-  noDataV3_of_events_eq (cntd_ok hc h).1
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_of_events_eq (cntd_ok hc h).1
 
 /-- Even replacing every vector and predicate bit leaves the GPR result of
 a successful CNTD unchanged. The vector and predicate banks are preserved. -/

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.WalkV3.Address
 
 namespace IsaWitness.ModelIface.Step.Export.UserWalkV3
 public section

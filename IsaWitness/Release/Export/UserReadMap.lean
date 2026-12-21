@@ -1,5 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadControls
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CoupleReadP
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.FlatDescRead
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.TypedReadDoneV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.TypedReadDone
 public import IsaWitness.Release.Export.UserReadMapDefs
 public import IsaWitness.Release.Export.UserReadExec
 public import IsaWitness.ModelIface.Step.Export.UserDataCut
@@ -28,7 +33,7 @@ theorem ReadOpenV2.corrected (o : ReadTraceOpen) : ReadContract ReadDescDisjoint
   singleV3 := o.singleV3
   singleV2 := o.singleV2
   readExec := TypedMem.readExec
-  controls := readControls
+  controls := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadControls.readControls
   memory := memPremises_of_execInvW'
   same := readSame
   align := readAlign
@@ -54,7 +59,7 @@ theorem ReadOpenV2.memRead_doneCut {s t : State} {va : BitVec 64} {n : Nat} {acc
     (inv : ExecInvW W sX s) :
     ExecInvW W sX t ∧ MemDoneCut s t [(false, va, n)] [] ∧
       ∀ i < n, el0ReadByte? s (va + BitVec.ofNat 64 i) = some (v.extractLsb' (8 * i) 8) :=
-  ReadContract.memRead_doneCut (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.TypedReadDone.memRead_doneCut (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
 
 theorem ReadOpenV2.memRead_doneCutV3 {s t : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {pair :
@@ -65,7 +70,7 @@ theorem ReadOpenV2.memRead_doneCutV3 {s t : State} {va : BitVec 64} {n : Nat}
     (inv : ExecInvW W sX s) :
     ExecInvW W sX t ∧ MemFaultCutV3 s t [(false, va, n)] (accBytes [(false, va, n)]).length [] ∧
       ∀ i < n, el0ReadByte? s (va + BitVec.ofNat 64 i) = some (v.extractLsb' (8 * i) 8) :=
-  ReadContract.memRead_doneCutV3 (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.TypedReadDoneV3.memRead_doneCutV3 (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
 
 theorem ReadOpenV2.memRead_descCut {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {pair :
@@ -76,7 +81,7 @@ theorem ReadOpenV2.memRead_descCut {s t : State} {va : BitVec 64} {n : Nat} {acc
     (inv : ExecInvW W sX s) :
     ExecInvW W sX t ∧ ReadDescDisjoint t ∧ MemDoneCut s t [(false, va, n)] [] ∧
       ∀ i < n, el0ReadByte? s (va + BitVec.ofNat 64 i) = some (v.extractLsb' (8 * i) 8) :=
-  ReadContract.memRead_descCut (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.FlatDescRead.memRead_descCut (ReadOpenV2.corrected o) hw ha ram mem host wb hR hdis hrun inv
 
 theorem ReadOpenV2.coupleReadP {H : Handler} {s t f g : State} {va : BitVec 64} {n : Nat}
     {pair : Bool} {v u : BitVec (n * 8)} {op : State → Call (BitVec (n * 8))}
@@ -91,7 +96,7 @@ theorem ReadOpenV2.coupleReadP {H : Handler} {s t f g : State} {va : BitVec 64} 
     (next : ExecInvW W sX t → ReadDescDisjoint t →
       CutCoupled H plainAccsR plainWritesR (k v) t g) :
     CutCoupled H plainAccsR plainWritesR (.call op k) s f :=
-  ReadContract.coupleReadP (ReadOpenV2.corrected o) hw ha ram mem host wb
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CoupleReadP.coupleReadP (ReadOpenV2.corrected o) hw ha ram mem host wb
     realOp flatOp ready dis inv real flat value agree next
 
 end IsaWitness.Std.Leak.TypedMem

@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import ArmFull.Fn.M0170
 public import IsaWitness.ModelIface.Core.Interface.Vocab
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpA
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpB
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpC
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpA
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpB
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT.FpcrImpC
 
 public section
 namespace IsaWitness.ModelIface.Step.CoreFpSupport

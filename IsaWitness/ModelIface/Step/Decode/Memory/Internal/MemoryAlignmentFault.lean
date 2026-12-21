@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryAlignmentFaultDefs
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
 public import IsaWitness.ModelIface.Step.Kit.FrameTac2
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
@@ -184,8 +185,10 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreData
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness.Std.Regime
@@ -194,12 +197,10 @@ open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness
 namespace IsaWitness.Std.Translate.Proof
 set_option autoImplicit false
 
-/-- The hardware quantity test used by the LSE2 alignment paths. -/
-def inQuantity16Flag (va : BitVec 64) (n : Nat) : Bool :=
-  Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16
 
 theorem inQuantity16Flag_iff (va : BitVec 64) (n : Nat) :
     inQuantity16Flag va n = true ↔ inQuantity16 va n := Iff.rfl
+
 
 private theorem quantity16_run (va : BitVec 64) (n : Nat) (bound : n ≤ 16) (s : State) :
     AllInAlignedQuantity va n 16 s = .ok (inQuantity16Flag va n) s := by
@@ -207,6 +208,7 @@ private theorem quantity16_run (va : BitVec 64) (n : Nat) (bound : n ≤ 16) (s 
   have checked : ((n : Int) ≤b 16) = true := by simp; omega
   rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ s = .ok () s by rw [checked]; rfl)]
   rfl
+
 
 /-- Ordered accesses consult SCTLR.nAA after the LSE2 check.
 Exclusive and atomic accesses use the same quantity test without the SCTLR read. -/
@@ -248,6 +250,7 @@ theorem unalignedLse2_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
     simp only [Bool.not_true, Bool.false_eq_true, ite_false, pure_bind]
     exact Runs.bind ⟨inQuantity16Flag va n, t, quantity16_run va n bound t, Runs.pure ⟨rfl, frame⟩⟩
 
+
 private theorem alignmentGpc_record (s : State) :
     Runs (GPCNoFault ()) s (fun record t => record.gpf = .GPCF_None ∧ Frame s t) := by
   unfold GPCNoFault
@@ -256,6 +259,7 @@ private theorem alignmentGpc_record (s : State) :
     step_frame_tac2
   refine Runs.bind (Runs.frameOk (FrameOk.bind (FrameOk.occ 883) draw) fun _ t frame => ?_)
   exact Runs.pure ⟨rfl, frame⟩
+
 
 /-- The exact model alignment record has the data-abort input fields. -/
 theorem alignmentFault_record (acc : AccessDescriptor) (s : State) (noLs64 : acc.ls64 = false) :
@@ -271,6 +275,7 @@ theorem alignmentFault_record (acc : AccessDescriptor) (s : State) (noLs64 : acc
           change (0 : Int) ≤ 3; decide, rfl, effect.1, noLs64⟩,
     rfl, outer.trans effect.2⟩
 
+
 theorem alignmentAbort_taken {s : State} (acc : AccessDescriptor) (va : BitVec 64)
     (noLs64 : acc.ls64 = false)
     (entry : DataAbortEntry s acc) :
@@ -282,12 +287,7 @@ theorem alignmentAbort_taken {s : State} (acc : AccessDescriptor) (va : BitVec 6
   exact ⟨final, (bind_okS record).trans taken⟩
 
 
-def alignmentAbortGuard (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor)
-    (pair : Bool) : Prop :=
-  ∀ t, Frame s t →
-    Runs (if !IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
-      then AArch64_UnalignedAccessFaults acc va n else pure false)
-      t (fun flag u => flag = true ∧ Frame t u)
+
 
 private theorem memRead2_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} (pair highFirst : Bool)
@@ -316,6 +316,7 @@ private theorem memRead2_alignmentFault_taken {s : State} {va : BitVec 64} {n : 
   obtain ⟨final, taken⟩ := alignmentAbort_taken acc va noLs64 (entry cut (ready.trans cutFrame).1)
   exact ⟨final, IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
 
+
 /-- An alignment fault observed at the actual load guard takes the real DataAbort. -/
 theorem memRead_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (guard : alignmentAbortGuard s va n acc false)
@@ -326,6 +327,7 @@ theorem memRead_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat} {acc
   obtain ⟨t, taken⟩ := memRead2_alignmentFault_taken false false guard noLs64 entry
   exact ⟨t, by simp only [Mem_read, sizeOK, ArmFull.assert, PreSail.assert, ite_true, pure_bind,
     Functor.map, EStateM.map, taken]⟩
+
 
 /-- An alignment fault observed at the actual store guard takes the real DataAbort. -/
 theorem memSet2_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
@@ -352,6 +354,7 @@ theorem memSet2_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat} {acc
   simp only [ite_true]
   obtain ⟨final, taken⟩ := alignmentAbort_taken acc va noLs64 (entry cut (ready.trans cutFrame).1)
   exact ⟨final, IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
+
 
 end IsaWitness.Std.Translate.Proof
 

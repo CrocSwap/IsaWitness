@@ -3,9 +3,9 @@ module
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecSet
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3StepReadyRegs
 import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 

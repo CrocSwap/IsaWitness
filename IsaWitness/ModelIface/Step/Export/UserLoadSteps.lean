@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedLoadRun
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedLoadRun
 public import IsaWitness.ModelIface.Step.Shims
 
 @[expose] public noncomputable section

@@ -1,12 +1,14 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.FaultCutCompose
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ByteWrites
 public import IsaWitness.ModelIface.Step.Export.UserDataCut
 public import IsaWitness.ModelIface.Step.Export.UserDataTrace
 
 /-! # User L2 (A25) Little-endian images of committed byte prefixes. -/
 
 @[expose] public noncomputable section
-open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Translate
+open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Translate IsaWitness.Std.ByteLog
 namespace IsaWitness.Release.Export.UserCut
 set_option autoImplicit false
 
@@ -25,7 +27,7 @@ theorem lastWrite_bytes (a : BitVec 64) (v : BitVec m) (n : Nat)
     have addr : (a + BitVec.ofNat 64 n).toNat = a.toNat + n := by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega),
         Nat.mod_eq_of_lt (by omega)]
-    rw [byteWrites_succ, lastWrite_split, ih (by omega)]
+    rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ByteWrites.byteWrites_succ, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.FaultCutCompose.lastWrite_split, ih (by omega)]
     by_cases h : a + BitVec.ofNat 64 n = q
     · have eq : q.toNat = a.toNat + n := h ▸ addr
       have inside : a.toNat ≤ q.toNat ∧ q.toNat < a.toNat + (n + 1) := by omega
@@ -84,7 +86,7 @@ theorem pairRangeImage {a c : BitVec 64} {v : BitVec m} {w : BitVec j} {r : Nat}
     simpa only [byteWrites, ← List.map_take, List.take_range, List.length_map,
       List.length_range, Nat.min_eq_left (show W.length - n ≤ r by omega)] using take.symm
   have frame := cut.1.frame q lo b hb
-  rw [eq, lastWrite_split, lastWrite_bytes _ _ _ (by omega),
+  rw [eq, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.FaultCutCompose.lastWrite_split, lastWrite_bytes _ _ _ (by omega),
     lastWrite_bytes _ _ _ (by omega)] at frame
   by_cases before : q.toNat < c.toNat
   · have out : ¬ (c.toNat ≤ q.toNat ∧ q.toNat < c.toNat + (W.length - n)) := by omega

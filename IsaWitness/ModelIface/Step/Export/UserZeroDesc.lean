@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.ZeroDescSat
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.ZeroDescSat
 
 namespace IsaWitness.ModelIface.Step.Export.UserZeroDesc
 public section

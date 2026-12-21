@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Internal.UserSplitVectorDefs
+public import IsaWitness.ModelIface.Step.UserSplitVectorDefs
+import IsaWitness.ModelIface.Step.Internal.UserSplitVectorDefs
 public import IsaWitness.ModelIface.Step.Kit.SimdControlFacts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedScope
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedScope
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDStructureLane
 
 @[expose] public noncomputable section

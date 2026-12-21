@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal
 public import IsaWitness.Release.TwoRun.SturAbortReady
 import IsaWitness.Release.Export.UserWriteFaultExample
 public import IsaWitness.Release.Export.UserReadAlignProjection
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.Internal.MemoryStoreTerminal
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryStoreTerminal
 import IsaWitness.ModelIface.Arch.Export.UserEntryVlow
 import IsaWitness.ModelIface.Arch.Export.UserEntryFlags
 import IsaWitness.ModelIface.Step.Export.S3DataAbort
@@ -48,8 +49,8 @@ private theorem abortWrite (s : State) (acc : AccessDescriptor)
       CycleEpilogueReady t ∧ projRegs t = projRegs s := by
   have ad := abort_ready_terminal rd.1 rd.2 (acc := acc)
     (by rcases store.gpr with e|e <;> rw [e] <;> rfl) s rfl
-  have tf := translateData_fault_taken_with_terminal (n := 8) scope store.gpr true faults ad
-  obtain ⟨t,h,k⟩ := memSet2_data_quantity_fault_taken_with_terminal
+  have tf := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.translateData_fault_taken_with_terminal (n := 8) scope store.gpr true faults ad
+  obtain ⟨t,h,k⟩ := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryStoreTerminal.memSet2_data_quantity_fault_taken_with_terminal
     (n := 8) scope store M (by rcases store.gpr with e|e <;> rw [e] <;> rfl)
     w false (.inr (.inr (.inr (.inl rfl)))) (by unfold inQuantity16; decide +kernel) little tf
   exact ⟨t, by simpa only [Mem.Call.run, Mem_set, Sail.BitVec.castWidth_eq] using h,k⟩

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Dit.Run
 public import IsaWitness.Release.Export.TwoRunSystemAccess
 import IsaWitness.ModelIface.Core.Export.RealCarrier
 
@@ -41,7 +42,7 @@ theorem msr_dit_step {real : Type} [SailReal real] (t : BitVec 5) (pc : Int) (s 
   refine Eq.trans (IsaWitness.Export.MissingSys.step_msr (real := real) 1 3 4 2 5 t pc s _
     hu rfl (Msr.extra_ok.encode_mask ⟨1,3,4,2,5,t⟩)) ?_
   have hc := sysAccess_idle v hi 3 3 4 2 5 t 0
-  have hr := SysTable.Dit.write t v
+  have hr := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Dit.Run.write t v
     ⟨hu.el0, hu.aarch64, hu.noAArch32Above, hu.securityEncoding, hu.aa64el0, hu.census.pmuCounters⟩
   change (let w := skipState ([2897] ++ SysTable.pmuMaskSites v.regs ++ [2898, 2899]) v
           let x := Forms.AddSubShift.rd64 t w.regs

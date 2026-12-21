@@ -2,8 +2,11 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3CallSub.Exc
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
+public import IsaWitness.ModelIface.Arch.Interface.S3TakeExcSveSme
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3CallSub.Exc
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

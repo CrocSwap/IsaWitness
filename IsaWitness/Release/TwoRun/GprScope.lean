@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddress
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase
 public import IsaWitness.Release.TwoRun.GprScopeDefs
 public import IsaWitness.ModelIface.Step.Export.UserZScope
 public import IsaWitness.ModelIface.Step.Export.UserResetFetch
@@ -53,7 +55,7 @@ write_keep GprKeep : gprAll
 
 theorem ifetchAcc_gpr (s : State) (g : Vector (BitVec 64) 31) :
     ifetchAcc (W gprAll g s) = ifetchAcc s := by
-  simpa only [ifetchAcc] using IsaWitness.Std.UserView.CycleAddress.runVal_write
+  simpa only [ifetchAcc] using IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase.runVal_write
     ((GprKeep.iff _).1 (GprAuto.ArmFull.Functions.CreateAccDescIFetch ())) g s
 
 theorem inScope_gpr {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
@@ -66,20 +68,20 @@ theorem inScope_gpr {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : C
     kind := hs.kind
     plain := hs.plain
     s1on := by
-      simpa only [IsaWitness.Std.UserView.CycleAddress.runVal_write
+      simpa only [IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase.runVal_write
         ((GprKeep.iff _).1 (GprAuto.ArmFull.Functions.AArch64_S1Enabled _ _))] using hs.s1on
     execEL0 := hs.execEL0
     aarch64 := hs.aarch64
     aa64el0 := hs.aa64el0
     noA32 := hs.noA32
     curSS := by
-      simpa only [IsaWitness.Std.UserView.CycleAddress.runVal_write
+      simpa only [IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase.runVal_write
         ((GprKeep.iff _).1 (GprAuto.ArmFull.Functions.CurrentSecurityState _))] using hs.curSS
     noSPE := hs.noSPE
     debugQuiet := by
-      rw [IsaWitness.Std.UserView.CycleAddress.runVal_write
+      rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase.runVal_write
         ((GprKeep.iff _).1 (GprAuto.ArmFull.Functions.AArch64_GenerateDebugExceptions _)),
-        IsaWitness.Std.UserView.CycleAddress.runVal_write
+        IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddressBase.runVal_write
         ((GprKeep.iff _).1 (GprAuto.ArmFull.Functions.HaltOnBreakpointOrWatchpoint _))]
       exact hs.debugQuiet
     descMem := hs.descMem }
@@ -87,7 +89,7 @@ theorem inScope_gpr {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : C
 private theorem answers_gpr {α : Type} {f : SailM α} {s : State} {v : α}
     (g : Vector (BitVec 64) 31) (hk : GprKeep f) (ha : Debug.Answers f s v) :
     Debug.Answers f (W gprAll g s) v :=
-  IsaWitness.Std.UserView.CycleAddress.answers_write ((GprKeep.iff f).1 hk) s g ha
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Fetch.CycleAddress.answers_write ((GprKeep.iff f).1 hk) s g ha
 
 theorem debugOff_gpr {s : State} (g : Vector (BitVec 64) 31) (h : Debug.Off s) :
     Debug.Off (W gprAll g s) where

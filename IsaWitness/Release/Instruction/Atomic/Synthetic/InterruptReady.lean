@@ -23,7 +23,7 @@ theorem pendingOff : Debug.Off pending := by
   have ctx : Debug.UserCtx pending :=
     ⟨rfl, rfl, user.noAArch32Above, user.securityEncoding, user.aa64el0, user.pmuCounters⟩
   refine ⟨off.mdscr, ⟨⟨2#32, ?_, rfl, rfl, .inr rfl⟩, ?_, off.noHalt.edecr⟩,
-    speOff_of_regs ctx secure pendingSoftware, rfl, brbeOff_of_regs ctx secure pendingSoftware⟩
+    IsaWitness.ModelIface.Step.Export.UserDebugRegisters.speOff_of_regs ctx secure pendingSoftware, rfl, IsaWitness.ModelIface.Step.Export.UserDebugRegisters.brbeOff_of_regs ctx secure pendingSoftware⟩
   · intro t h
     refine ⟨t, ?_, rfl, rfl, rfl, rfl⟩
     change EStateM.Result.ok (Sail.BitVec.updateSubrange (Register._EDSCR.get t.regs) 30 29

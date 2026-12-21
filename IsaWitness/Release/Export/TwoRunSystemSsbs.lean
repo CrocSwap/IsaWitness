@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Ssbs.Run
 public import IsaWitness.Release.Export.TwoRunSystemAccess
 public import IsaWitness.Release.Export.TwoRunSystemDit
 public import IsaWitness.ModelIface.Step.Export.Ssbs
@@ -113,7 +114,7 @@ theorem msr_imm_ssbs_step {real : Type} [SailReal real] (x : BitVec 4) (pc : Int
     have hw : (Call.sys (.writePState .PSTATEField_SSBS x)).run w = .ok ()
         { w with regs := { v.regs with PSTATE :=
             { v.regs.PSTATE with SSBS := BitVec.access x 0 } } } := by
-      have h := Ssbs.imm x w
+      have h := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Ssbs.Run.imm x w
       have bit : ∀ d : BitVec 1, BitVec.setWidth 1 (BitVec.join1 [d]) = d := by decide
       rw [bit] at h
       exact h
@@ -214,7 +215,7 @@ theorem msr_ssbs_step {real : Type} [SailReal real] (t : BitVec 5) (pc : Int) (s
   refine Eq.trans (IsaWitness.Export.MissingSys.step_msr (real := real) 1 3 4 2 6 t pc s _
     hu rfl (Msr.extra_ok.encode_mask ⟨1, 3, 4, 2, 6, t⟩)) ?_
   have hc := sysAccess_idle v hi 3 3 4 2 6 t 0
-  have hr := Ssbs.write t v
+  have hr := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Ssbs.Run.write t v
     ⟨hu.el0, hu.aarch64, hu.noAArch32Above, hu.securityEncoding, hu.aa64el0, hu.census.pmuCounters⟩
   change (let w := skipState ([2897] ++ pmuMaskSites v.regs ++ [2898, 2899]) v
           let x := rd64 t w.regs
@@ -293,7 +294,7 @@ theorem mrs_ssbs_step {real : Type} [SailReal real] (t : BitVec 5) (pc : Int) (s
   refine Eq.trans (IsaWitness.Export.MissingSys.step_mrs (real := real) 1 3 4 2 6 t pc s _
     hu rfl (Mrs.extra_ok.encode_mask ⟨1, 3, 4, 2, 6, t⟩)) ?_
   have hc := sysAccess_idle v hi 3 3 4 2 6 t 1
-  have hr := Ssbs.read t v hu.el0
+  have hr := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Ssbs.Run.read t v hu.el0
   have hv : btiFault v = false := hb
   change (EodCases.eodW _ _).run v = _
   exact sysSeq_success v _ _ _ _ hv hc hr

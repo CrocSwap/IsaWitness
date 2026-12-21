@@ -3,7 +3,7 @@ module
 public import IsaWitness.Release.Export.TwoRunMachineTop
 public import IsaWitness.Arch.Interface.UserView
 
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleFrameBase
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleFrameBase
 public import IsaWitness.ModelIface.Step.Export.InterruptCfg
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.EntryProjection
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3InterruptMain
@@ -119,11 +119,11 @@ theorem async_projection {s t : State}
     s req ready.user ready.off config.1 config.2.1 config.2.2.1 config.2.2.2
     (Step.S3SyncEnd.Facts.edscrOk_of_off s ready.off)
   rcases h with ⟨req,u,draw,run⟩ | ⟨req,u,v,e,draw,run,done⟩
-  · cases cycleDraws_state draw
+  · cases IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleFrameBase.cycleDraws_state draw
     rcases poll req with ⟨_,skip,_⟩ | ⟨_,_,_,_,hit,_⟩
     · rw [skip] at run; cases run
     · rw [hit] at run; cases run
-  · cases cycleDraws_state draw
+  · cases IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleFrameBase.cycleDraws_state draw
     rcases poll req with ⟨_,skip,_⟩ | ⟨w,_,_,_,hit,_⟩
     · rw [skip] at run; cases run
     · rw [hit] at run

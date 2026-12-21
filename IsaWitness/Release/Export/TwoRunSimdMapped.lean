@@ -5,7 +5,7 @@ public import IsaWitness.Release.TwoRun.Simd.ReadSites
 public import IsaWitness.Release.TwoRun.Simd.LoadOk
 import IsaWitness.ModelIface.Core.Export.RealCarrier
 import IsaWitness.Release.Export.InstructionFacts.TwoRun.MappedPair
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.Internal.SeeScope
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope
 import IsaWitness.ModelIface.Step.Export.UserEightRead
 import IsaWitness.ModelIface.Arch.Export.ArchFacts
 import IsaWitness.Release.Export.SveV1.Step
@@ -58,8 +58,8 @@ private theorem readScope : InScope atRead 0#64 desc config ∧ MemPremises atRe
   obtain ⟨ks, hk⟩ := read_sites 0 input
   unfold atRead
   rw [hk]
-  exact ⟨SeeScope.inScope_decodePrefix form.seeIndex ks initialScope,
-    SeeScope.memPremises_decodePrefix form.seeIndex ks ldur_ready.el0 memory⟩
+  exact ⟨IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.inScope_decodePrefix form.seeIndex ks initialScope,
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.memPremises_decodePrefix form.seeIndex ks ldur_ready.el0 memory⟩
 
 private theorem addr : loadAddress 0 0 input.regs = 0#64 := by decide +kernel
 

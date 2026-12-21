@@ -3,6 +3,7 @@
 __TopLevel with the user instruction body exposed (fetch, decode-execute, epilogue as named pieces).
     -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleUsableDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -18,17 +19,6 @@ open ArmFull.Register
 noncomputable section
 variable {real : Type} [SailReal real]
 
-/-- The user body: the instruction step with fetch, decode-execute and epilogue named. -/
-def StepInt.userBody : SailM Unit := do
-  let drawn ← userPrefix
-  sailTryCatch (do
-      let pc ← userFetchAddr
-      let fetched ← __FetchInstr pc
-      userMid fetched.1 fetched.2
-      __DecodeExecute fetched.1 fetched.2
-      PMUEvent PMU_EVENT_INST_RETIRED)
-    (execHandler drawn.1 drawn.2)
-  userEnd
 
 /-- Consumer: under Off, one __TopLevel step is the draws, the interrupt decision and, without an
     interrupt, the

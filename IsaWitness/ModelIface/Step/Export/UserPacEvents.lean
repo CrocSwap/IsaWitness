@@ -1,7 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
+public import IsaWitness.Cycle.Interface.Kit
+public import IsaWitness.ModelIface.Arch.Interface.S3PacWpDet
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Prefix
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3Pac.Prefix
 public import IsaWitness.ModelIface.Step.Interface.UserPacEntry
 public import IsaWitness.ModelIface.Arch.Interface.S3TakeExcSveSme
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3CallSub.Exc

@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleNoMEDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleUsable
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
@@ -67,8 +68,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Cop
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 
 /-! # Cycle-wide model-error exclusion (L1 item 3, conditional assembly)
@@ -89,9 +92,6 @@ open IsaWitness.Std
 set_option autoImplicit false
 open IsaWitness.Std.UserView.StepInt
 
-/-- `x` run from `t` does not end in a model-internal error (it ends normally or with an
-    architectural exception). -/
-def NoME {α : Type} (x : SailM α) (t : State) : Prop := (Outcome.of (x t)).isSome
 
 theorem noME_iff {α : Type} {x : SailM α} {t : State} :
     NoME x t ↔ ∀ e u, x t = .error e u → ∃ v, e = .User v := by
@@ -100,9 +100,11 @@ theorem noME_iff {α : Type} {x : SailM α} {t : State} :
   · simp [Outcome.of]
   · cases e <;> simp [Outcome.of]
 
+
 theorem noME_of_ok {α : Type} {x : SailM α} {t u : State} {v : α}
     (h : x t = .ok v u) : NoME x t := by
   simp [NoME, h, Outcome.of]
+
 
 theorem noME_bind {α β : Type} {x : SailM α} {f : α → SailM β} {s : State} (hx : NoME x s)
     (hf : ∀ v t, x s = .ok v t → NoME (f v) t) : NoME (x >>= f) s := by
@@ -113,6 +115,7 @@ theorem noME_bind {α β : Type} {x : SailM α} {f : α → SailM β} {s : State
   rcases h : x s with ⟨v, t⟩ | ⟨e, t⟩
   · intro _ hf; exact hf v t rfl
   · intro hx _; cases e <;> simp_all [Outcome.of]
+
 
 theorem noME_tryCatch {α : Type} {x : SailM α} {h : exception → SailM α} {s : State} (hx : NoME x s)
     (hh : ∀ u t, x s = .error (.User u) t → NoME (h u) t) : NoME (sailTryCatch x h) s := by
@@ -127,14 +130,18 @@ theorem noME_tryCatch {α : Type} {x : SailM α} {h : exception → SailM α} {s
     | User u => exact hh u t rfl
     | _ => simp [Outcome.of] at hx
 
+
 theorem noME_ite {α : Type} {c : Prop} [Decidable c] {x y : SailM α} {s : State} (hx : c → NoME x s)
     (hy : ¬c → NoME y s) : NoME (if c then x else y) s := by
   split <;> simp_all
 
+
 theorem noME_pure {α : Type} (a : α) (s : State) : NoME (pure a : SailM α) s := noME_of_ok rfl
+
 
 theorem noME_throwUser {α : Type} (u : exception) (s : State) : NoME (sailThrow u : SailM α) s := by
   simp [NoME, sailThrow, PreSail.sailThrow, Outcome.of, EStateM.throw]
+
 
 theorem thisInstrAddr64_ok (t : State) : (ThisInstrAddr 64 : SailM (BitVec 64)) t = .ok
     (Sail.BitVec.castWidth
@@ -144,6 +151,7 @@ theorem thisInstrAddr64_ok (t : State) : (ThisInstrAddr 64 : SailM (BitVec 64)) 
     EStateM.pure]
   rfl
 
+
 theorem userFetchAddr_ok (t : State) : ∃ v u, (userFetchAddr : SailM (BitVec 64)) t = .ok v u := by
   unfold userFetchAddr
   simp only [bind, EStateM.bind]
@@ -151,6 +159,7 @@ theorem userFetchAddr_ok (t : State) : ∃ v u, (userFetchAddr : SailM (BitVec 6
       [PreSail.readReg_apply, pure, EStateM.pure, writeReg, PreSail.writeReg] <;>
     first | exact ⟨_, _, thisInstrAddr64_ok _⟩ | skip
   all_goals (split at h <;> simp [EStateM.bind, EStateM.pure, PreSail.readReg_apply] at h)
+
 
 theorem userPrefix_ok (s : State) (hoff : Debug.Off s) (hz : EdesrZero s.regs) :
     ∃ v t, (userPrefix : SailM (__InstrEnc × BitVec 32)) s = .ok v t := by
@@ -172,14 +181,13 @@ theorem userPrefix_ok (s : State) (hoff : Debug.Off s) (hz : EdesrZero s.regs) :
   exact ⟨r, t, by simp [bind, EStateM.bind, hr, PreSail.readReg_apply, readReg, hzt, IsZero, pure,
                         EStateM.pure]⟩
 
+
 /-! ## Invariant carrying (item 8 readiness, as a named hypothesis) -/
 
-/-- `x` keeps `I` on every result state (normal or error). -/
-def Pres {α : Type} (I : State → Prop) (x : SailM α) : Prop :=
-  ∀ t, I t → I (Kit.Core.ObservationFrame.stateOf (x t))
 
 theorem pres_iff {α : Type} (I : State → Prop) (x : SailM α) :
     Pres I x ↔ ∀ t, I t → I (Kit.Core.ObservationFrame.stateOf (x t)) := Iff.rfl
+
 
 theorem pres_bind {α β : Type} {I : State → Prop} {x : SailM α} {f : α → SailM β} (hx : Pres I x)
     (hf : ∀ v, Pres I (f v)) : Pres I (x >>= f) := by
@@ -192,26 +200,19 @@ theorem pres_bind {α β : Type} {I : State → Prop} {x : SailM α} {f : α →
   · intro h1; exact hf v u h1
   · intro h1; exact h1
 
-/-- A successful action and a caught nonterminal exception retain the instruction phase.
-Once Sail has taken an exception, execution resumes only at the cycle epilogue. -/
-def CycleOutcomeReady {α : Type} (I E : State → Prop)
-    (result : EStateM.Result (Sail.Error exception) State α) : Prop :=
-  match result with
-  | .error (.User e) t => if IsExceptionTaken e then E t else I t
-  | .error _ t | .ok _ t => I t
+
 
 /-- A returned value carries instruction readiness. -/
 theorem cycleOutcomeReady_ok_iff {α : Type} {I E : State → Prop} {v : α} {t : State} :
     CycleOutcomeReady I E (.ok v t) ↔ I t := Iff.rfl
 
-/-- The instruction phase is preserved up to the transition to the cycle epilogue. -/
-def PresCycleReady {α : Type} (I E : State → Prop) (x : SailM α) : Prop :=
-  ∀ t, I t → CycleOutcomeReady I E (x t)
+
 
 theorem presCycleReady_ok {α : Type} {I E : State → Prop} {x : SailM α}
     (h : PresCycleReady I E x) {s t : State} {v : α} (ready : I s) (outcome : x s = .ok v t) :
     I t := by
   simpa only [outcome, CycleOutcomeReady] using h s ready
+
 
 theorem presCycleReady_of_pres {α : Type} {I E : State → Prop} {x : SailM α}
     (h : Pres I x) (endReady : ∀ t, I t → E t) : PresCycleReady I E x := by
@@ -223,6 +224,7 @@ theorem presCycleReady_of_pres {α : Type} {I E : State → Prop} {x : SailM α}
       simpa only [result, Kit.Core.ObservationFrame.stateOf] using kept
     cases e <;> simp only [CycleOutcomeReady]
     all_goals first | exact it | (split <;> first | exact endReady t it | exact it)
+
 
 theorem cycleOutcomeReady_bind {α β : Type} {P I E : State → Prop}
     {x : SailM α} {f : α → SailM β} {s : State} (entry : ∀ t, P t → I t)
@@ -242,10 +244,12 @@ theorem cycleOutcomeReady_bind {α β : Type} {P I E : State → Prop}
       | (split <;> rename_i taken <;> simp only [taken, ite_true, ite_false] at h
           <;> first | exact h | exact entry t h)
 
+
 theorem execHandler_exceptionTaken (enc : __InstrEnc) (w : BitVec 32) (e : exception)
     (t : State) (taken : IsExceptionTaken e = true) : execHandler enc w e t = .ok () t := by
   cases e <;> simp [IsExceptionTaken] at taken
   rfl
+
 
 private structure CycleInvS (P I E : State → Prop) : Prop where
   off : ∀ t, I t → Debug.Off t
@@ -269,33 +273,7 @@ private structure CycleInvS (P I E : State → Prop) : Prop where
   handlerE : ∀ enc w ex t, I t → E (Kit.Core.ObservationFrame.stateOf (execHandler enc w ex t))
   endQ : ∀ t, E t → NoME userEnd t
 
-/-- **Cycle readiness carried (hypothesis bundle, L1 item 8 "complete per-cycle off-frame
-    coverage").** An
-invariant `P` before instruction fetch, an execution invariant `I`, and epilogue readiness `E`.
-The pre-fetch frames keep `P` and supply fetch scope. A successful fetch supplies `I`, which the
-    instruction
-frames carry through execution. Taken exceptions enter `E`. The off-frames end without a model
-    error. -/
-def CycleInv (P I E : State → Prop) : Prop :=
-  (∀ t, I t → Debug.Off t) ∧
-  (∀ t, I t → Debug.UserCtx t) ∧
-  (∀ t, I t → CycleReady t.regs) ∧
-  (∀ t, I t → BttNotReset t.regs) ∧
-  (∀ t, P t → I t) ∧
-  (∀ t req u, P t → cycleDraws t = .ok req u → P u) ∧
-  (∀ req t u, P t → TakePendingInterrupts req t = .ok false u → P u) ∧
-  (Pres P userPrefix) ∧
-  (Pres P userFetchAddr) ∧
-  (∀ t pc u, P t → userFetchAddr t = .ok pc u → FetchScope u) ∧
-  (∀ pc t, P t → CycleOutcomeReady I E ((__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) t)) ∧
-  (∀ enc w, Pres I (userMid enc w)) ∧
-  (∀ enc w t, I t → NoME (userMid enc w) t) ∧
-  (∀ (real : Type) [SailReal real] w, PresCycleReady I E
-   (__DecodeExecute (real := real) .__A64 w : SailM Unit)) ∧
-  (Pres I (PMUEvent PMU_EVENT_INST_RETIRED)) ∧
-  (∀ t, I t → E t) ∧
-  (∀ enc w ex t, I t → E (Kit.Core.ObservationFrame.stateOf (execHandler enc w ex t))) ∧
-  (∀ t, E t → NoME userEnd t)
+
 
 theorem cycleInv_iff (P I E : State → Prop) : CycleInv P I E ↔ (
   (∀ t, I t → Debug.Off t) ∧
@@ -318,6 +296,7 @@ theorem cycleInv_iff (P I E : State → Prop) : CycleInv P I E ↔ (
   (∀ enc w ex t, I t → E (Kit.Core.ObservationFrame.stateOf (execHandler enc w ex t))) ∧
   (∀ t, E t → NoME userEnd t)) := Iff.rfl
 
+
 private theorem CycleInv.toS {P I E : State → Prop} (h : CycleInv P I E) : CycleInvS P I E := by
   obtain ⟨off, user, cycle, btt, entry, draws, noInterrupt, prefixK, fetchAddrK, fetchScope,
           fetchK, midK, midQ, decK, pmuK, toEnd, handlerE, endQ⟩ :=
@@ -329,6 +308,7 @@ private theorem CycleInv.toS {P I E : State → Prop} (h : CycleInv P I E) : Cyc
     pmuK := pmuK, toEnd := toEnd, handlerE := handlerE, endQ := endQ
   }
 
+
 /-- Exception entry has no model error (L1 item 6 "exclude internal model error on complete
     exception entry"): the
 instruction handler, and the fetch fault path (a fetch in scope whose word view has no word). -/
@@ -337,33 +317,24 @@ private structure ExcEntryNoMES (I : State → Prop) : Prop where
   fetchFault : ∀ t, I t → FetchScope t → fetchWord? t t.regs._PC = none →
     NoME (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t
 
-def ExcEntryNoME (I : State → Prop) : Prop :=
-  (∀ enc w ex t, I t → NoME (execHandler enc w ex) t) ∧
-  (∀ t, I t → FetchScope t → fetchWord? t t.regs._PC = none → NoME
-   (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
+
 
 theorem excEntryNoME_iff (I : State → Prop) : ExcEntryNoME I ↔ (
   (∀ enc w ex t, I t → NoME (execHandler enc w ex) t) ∧
   (∀ t, I t → FetchScope t → fetchWord? t t.regs._PC = none → NoME
    (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)) := Iff.rfl
 
+
 private theorem ExcEntryNoME.toS {I : State → Prop} (h : ExcEntryNoME I) : ExcEntryNoMES I := by
   obtain ⟨handler, fetchFault⟩ := h
   exact { handler := handler, fetchFault := fetchFault }
 
-/-- Interrupt entry has no model error: the pending-interrupt hook (`Exception.interruptHook`
-    reduces it to the six
-entries). The top-level SError entry is not needed: no step throws an SError (`NoSErrorStep`), so
-`__TopLevel`'s
-SError handler is never run.
-    (P2 restatement, boss-approved: the former `∀ b t, NoME (topHandler (.Error_SError b)) t`
-was too strong at an arbitrary state.) -/
-def IntEntryNoME (I : State → Prop) : Prop :=
-  ∀ req t, I t → NoME (TakePendingInterrupts req) t
+
 
 theorem intEntryNoME_iff (I : State → Prop) : IntEntryNoME I ↔
     ∀ req t, I t → NoME (TakePendingInterrupts req) t := by
   unfold IntEntryNoME; exact Iff.rfl
+
 
 theorem cycleDraws_ok (s : State) (hoff : Debug.Off s) : ∃ v t, (cycleDraws : SailM InterruptReq) s
     = .ok v t :=
@@ -385,12 +356,14 @@ theorem cycleDraws_ok (s : State) (hoff : Debug.Off s) : ∃ v t, (cycleDraws : 
       · cases hin
       · unfold EStateM.bind at hin; rw [hr'] at hin; cases hin
 
+
 theorem topHandler_noME (u : exception) (t : State) (hno : ∀ b, u ≠ .Error_SError b) :
     NoME (topHandler u) t := by
   cases u with
   | Error_SError b => exact absurd rfl (hno b)
   | Error_ExceptionTaken _ => exact noME_pure _ _
   | _ => exact noME_throwUser _ _
+
 
 theorem bind_ok {α β : Type} {x : SailM α} {f : α → SailM β} {t u : State} {v : β}
     (h : (x >>= f) t = .ok v u) : ∃ a t', x t = .ok a t' ∧ f a t' = .ok v u := by
@@ -400,6 +373,7 @@ theorem bind_ok {α β : Type} {x : SailM α} {f : α → SailM β} {t u : State
   rcases x t with ⟨a, t'⟩ | ⟨e, t'⟩
   · intro h; exact ⟨a, t', rfl, h⟩
   · intro h; cases h
+
 
 theorem userFetchAddr_val {t u : State} {pc : BitVec 64}
     (h : (userFetchAddr : SailM (BitVec 64)) t = .ok pc u) :
@@ -416,6 +390,7 @@ theorem userFetchAddr_val {t u : State} {pc : BitVec 64}
   injection h with h1 h2
   subst h2; exact h1.symm
 
+
 theorem tryCatch_ok {α : Type} {x : SailM α} {h : exception → SailM α} {t u : State} {v : α}
     (hr : (sailTryCatch x h : SailM α) t = .ok v u) :
     x t = .ok v u ∨ ∃ ex t', x t = .error (.User ex) t' ∧ h ex t' = .ok v u := by
@@ -428,13 +403,16 @@ theorem tryCatch_ok {α : Type} {x : SailM α} {h : exception → SailM α} {t u
     | User ex => intro hr; exact Or.inr ⟨ex, t', rfl, hr⟩
     | _ => intro hr; cases hr
 
+
 theorem pres_ok {α : Type} {I : State → Prop} {x : SailM α} (hp : Pres I x) {t u : State} {v : α}
     (ht : I t) (h : x t = .ok v u) : I u := by
   have := hp t ht; rwa [h] at this
 
+
 theorem pres_err {α : Type} {I : State → Prop} {x : SailM α} (hp : Pres I x) {t u : State} {e}
     (ht : I t) (h : x t = .error e u) : I u := by
   have := hp t ht; rwa [h] at this
+
 
 section
 variable {real : Type} [SailReal real]
@@ -513,17 +491,7 @@ theorem userBody_noME [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Ope
         have ready := hR.handlerE d.1 d.2 ex t' kept
         rwa [hh] at ready
 
-/-- `__TopLevel`'s body under its SError catch (`topLevel_userBody`). -/
-def cycleTry (req : InterruptReq) : SailM Unit := do
-  let taken ← TakePendingInterrupts req
-  if !taken then (do
-    let w ← readReg Register.Branchtypetaken
-    if BEq.beq w BranchType.BranchType_RESET then (do
-      CheckResetCatch ()
-      writeReg Register.Branchtypetaken BranchType.BranchType_UNKNOWN)
-    else pure ()
-    (userBody (real := real) : SailM Unit))
-  else pure ()
+
 
 theorem cycleTry_eq (req : InterruptReq) : cycleTry (real := real) req = (do
     let taken ← TakePendingInterrupts req
@@ -537,20 +505,13 @@ theorem cycleTry_eq (req : InterruptReq) : cycleTry (real := real) req = (do
     else pure ()) := by
   unfold cycleTry; rfl
 
-/-- **Named obligation `noSError` (L1 #6 P2; not proved, owner: pipeline's User-only closure
-    generator).** From a
-pre-fetch state, after the cycle draws, the body never throws an SError. True because the only
-    thrower,
-`ThrowSError` inside `TakeUnmaskedPhysicalSErrorInterrupts`, never fires with `PSTATE.nRW = 0`
-(`Exception.serror_preserves_of_a64`). -/
-def NoSErrorStep (P : State → Prop) : Prop :=
-  ∀ s req t1, P s → (cycleDraws : SailM InterruptReq) s = .ok req t1 →
-    ∀ b t, cycleTry (real := real) req t1 ≠ .error (.User (.Error_SError b)) t
+
 
 theorem noSErrorStep_iff (P : State → Prop) : NoSErrorStep (real := real) P ↔
     ∀ s req t1, P s → (cycleDraws : SailM InterruptReq) s = .ok req t1 →
       ∀ b t, cycleTry (real := real) req t1 ≠ .error (.User (.Error_SError b)) t := by
   unfold NoSErrorStep; exact Iff.rfl
+
 
 /-- **Cycle-wide model-error exclusion (conditional assembly, option (a)).** From a state of the
     cycle invariant, one
@@ -596,6 +557,7 @@ theorem cycle_noModelError [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCong
     exact userBody_noME hR' hDec hExc t2 i2
   · simp only [Bool.not_true, Bool.false_eq_true, ite_false]
     exact noME_pure _ _
+
 
 end
 

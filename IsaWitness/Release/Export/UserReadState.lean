@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadControls
 public import IsaWitness.Cycle.Export.UserReadState
 public import IsaWitness.ModelIface.Step.Export.UserReadControls
 
@@ -39,7 +40,7 @@ theorem ReadOpenV2.toReadOpen
   singleV3 := o.singleV3
   singleV2 := o.singleV2
   readExec := o.readExec
-  controls := readControls
+  controls := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadControls.readControls
   memory := memPremises_of_execInvW'
   same := readSame
   align := o.align

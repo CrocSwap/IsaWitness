@@ -1,6 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
+public import ArmFull.DefsP.T1
+public import ArmFull.DefsP.G_1
+public import ArmFull.Fn.M0020
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import ArmFull.Fn.M0204
+public import IsaWitness.ModelIface.Step.Cycle.CycleNoMEDefs
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 
 /-!
 # `ModelIface.Step.Export.SetDataVALow`: what `SPESetDataVirtualAddress` leaves in its slot

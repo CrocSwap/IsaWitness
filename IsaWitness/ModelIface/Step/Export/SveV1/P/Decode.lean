@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.Decode.Outcome.OutcomeDefs
+import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 
 public section
 namespace IsaWitness.ModelIface.Step.SveV1

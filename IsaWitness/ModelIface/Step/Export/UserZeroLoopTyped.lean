@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroLoopTyped
+import IsaWitness.ModelIface.Step.Cycle.Internal.UserDcZva.ZeroLoopTyped
 
 /-! # [X] User Lane L3B (`M7`): `ZeroLoopTyped` export (Row 143) -/
 

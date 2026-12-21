@@ -1,4 +1,4 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairTerminal
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdHalvesTerminal
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairTerminal
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdHalvesTerminal

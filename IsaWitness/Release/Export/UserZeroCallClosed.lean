@@ -1,5 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.NoSveTraceEq
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheQuietWalk
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroOperandPrefix
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroDispatch
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.CycleSysFrames.F03
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.WalkV3.Address
 public import IsaWitness.Release.Export.UserDcZvaClosed
 public import IsaWitness.Release.Export.UserDcScopeTransport
 public import IsaWitness.Cycle.Export.S3Dc
@@ -28,7 +35,7 @@ set_option linter.unusedSectionVars false
 `AArch64_TranslateAddress va acc true size x = .ok ad u` under `DcScope` + `DataMemoryBacked`
 and walk controls has `EventsPrefix x u`, `NoSveData x u`, and empty `dataVATraceV3`,
 discharging logged-read inclusion directly from `cache_walk_regs_and_reads` (row 182). -/
-theorem cache_quiet_walk_closed
+theorem IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheQuietWalk.cache_quiet_walk_closed
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
@@ -47,8 +54,8 @@ theorem cache_quiet_walk_closed
     EventsPrefix x u ∧ NoSveData x u ∧ dataVATraceV3 (eventDelta x u) = [] := by
   obtain ⟨_, hreads⟩ := cache_walk_regs_and_reads scope tr
   obtain ⟨pref, walk⟩ :=
-    translateAddress_walkEventV3 va acc true size scope.el0 x u ad htlb hrme hreg hmde hhde tr
-  exact cache_quiet_walk hk ram scope.cfg pref walk hreads
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.WalkV3.Address.translateAddress_walkEventV3 va acc true size scope.el0 x u ad htlb hrme hreg hmde hhde tr
+  exact IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheQuietWalk.cache_quiet_walk hk ram scope.cfg pref walk hreads
 
 /-- Non-GIC descriptor reads on any `DcScope` cache walk at an actual `ExecInvW` state. -/
 theorem cache_no_gic
@@ -115,7 +122,7 @@ private theorem createAccDescDCZero_frame [IsaWitness.ModelIface.Step.StepFacts]
     s5.regs = s.regs ∧ s5.mem = s.mem ∧ s5.events = s.events := by
   unfold CreateAccDescDCZero at h
   obtain ⟨a, u, hn, hrest⟩ := bind_ok_zcc h
-  have hfr := sysFrame_newAccDesc .AccessType_DCZero s a u hn
+  have hfr := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.CycleSysFrames.F03.sysFrame_newAccDesc .AccessType_DCZero s a u hn
   have hur : u.regs = s.regs := congrArg (fun p => p.1) hfr
   have hum : u.mem = s.mem := congrArg (fun p => p.2.1) hfr
   have hue : u.events = s.events := congrArg (fun p => p.2.2.1) hfr
@@ -187,7 +194,7 @@ theorem memZero_typed {canon : InventoryWitnesses}
   obtain ⟨hp, hdv, ns⟩ := zeroLoop_noDataV3_closed hk scB (h5r.symm ▸ mte) (h5r.symm ▸ tme)
     (h5r.symm ▸ tlb) (h5r.symm ▸ rme) (hcr ▸ FsB.regime) (h5r.symm ▸ mde) (h5r.symm ▸ hde) h5
   have hdel : eventDelta s t = eventDelta s5 t := by simp [eventDelta, he5]
-  refine ⟨EventsPrefixZva.trans (EventsPrefixZva.of_eq he5) hp, hdel.symm ▸ hdv, ?_⟩
+  refine ⟨IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.eventsPrefixZva_trans (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.eventsPrefixZva_of_eq he5) hp, hdel.symm ▸ hdv, ?_⟩
   intro e he; rw [hdel] at he; exact ns e he
 
 /-- **D1174/D1197 `ZeroCallTyped` (Row 163)**: `(Call.userSys (.dcZva x)).run s = .ok () t`
@@ -224,10 +231,10 @@ theorem dcZva_typed {canon : InventoryWitnesses}
     obtain ⟨rfl, rfl⟩ := EStateM.Result.ok.inj hps
     change AArch64_AutoGen_SysOpsWrite s.regs.PSTATE.EL 1#2 3#3 7#4 1#3 4#4 x.toNat s =
       .ok () t at h2
-    rw [IsaWitness.Std.Cycle.Proof.zva_dispatch] at h2
+    rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroDispatch.zva_dispatch] at h2
     exact h2
   obtain ⟨u, v, hr, hm, he, _, hz⟩ :=
-    zeroOps_prefix _ _ _ _ _ _ x s t inv.1.1.1.1.user.el0 inv.1.1.1.1.user.noAArch32Above
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroOperandPrefix.zeroOps_prefix _ _ _ _ _ _ x s t inv.1.1.1.1.user.el0 inv.1.1.1.1.user.noAArch32Above
       inv.1.1.1.1.user.aa64el0 hleaf
   obtain ⟨hp, hd, hn⟩ := memZero_typed gap inv host hr hm hz
   have hdel : eventDelta s t = eventDelta u t := by simp [eventDelta, he]
@@ -235,10 +242,10 @@ theorem dcZva_typed {canon : InventoryWitnesses}
   have hns : NoSveDataZva s t := fun e he' => hn e (hdel ▸ he')
   have hns' : NoSveData s t := hns
   have hv2 : dataVATraceV2 (eventDelta s t) = [] := by
-    have hlen := dataVATraceV3_length (eventDelta s t)
+    have hlen := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.NoSveTraceEq.dataVATraceV3_length (eventDelta s t)
     rw [hv, List.length_nil] at hlen
     exact List.length_eq_zero_iff.mp (by omega)
-  refine ⟨EventsPrefixZva.trans (EventsPrefixZva.of_eq he) hp, hv, hns, ?_, ?_⟩
+  refine ⟨IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.eventsPrefixZva_trans (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroPhysV3.eventsPrefixZva_of_eq he) hp, hv, hns, ?_, ?_⟩
   · unfold runBytesV3; rw [hv]; rfl
   · unfold runBytes; rw [hv2]; rfl
 

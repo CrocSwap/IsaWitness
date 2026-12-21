@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CallNoSeeDefs
 public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Tools.NoUser
 
@@ -19,10 +20,6 @@ set_option autoImplicit false
 public section
 
 /-- Not `Error_See`. -/
-@[expose] def NotSee : exception → Prop
-  | .Error_See _ => False
-  | _ => True
-
 instance (e : exception) : Decidable (NotSee e) := by
   cases e <;> unfold NotSee <;> infer_instance
 

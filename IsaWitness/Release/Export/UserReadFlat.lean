@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.Flat.FlatCore
 public import IsaWitness.Release.Export.UserReadOpenV3
 public import IsaWitness.ModelIface.Arch.Export.UserReadFrame
 public import IsaWitness.ModelIface.Step.Export.UserReadByte
@@ -61,6 +62,6 @@ theorem ReadOpenV2.flatRead {s t : State} {va : BitVec 64} {n : Nat} {acc : Acce
     unfold accessOf
     rcases A.data with h | h <;> rw [h] <;> rfl
   refine ⟨fun i hi => ?_, frame⟩
-  rw [FlatCore.planByte_el0Read planEq hcfg hfetch planOk backed i hi, bytes i hi]
+  rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.Flat.FlatCore.planByte_el0Read planEq hcfg hfetch planOk backed i hi, bytes i hi]
 
 end IsaWitness.Std.Leak.TypedMem

@@ -2,7 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Interface.UserEndFrame
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Restore
 import IsaWitness.ModelIface.Step.Cycle.Internal.UserEndFrame
 public section

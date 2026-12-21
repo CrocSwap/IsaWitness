@@ -1,9 +1,13 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3CallSub.Exc
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
-public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
-public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
+public import IsaWitness.ModelIface.Arch.Interface.S3TakeExcSveSme
+public import IsaWitness.Cycle.Interface.S3.Calls
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.Decode.Outcome.OutcomeDefs
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3CallSub.Exc
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
+import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
+import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

@@ -1,5 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Read
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Registers
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Shape
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3DataAbort
 public import IsaWitness.Release.Export.SveV1.V.Byte
 import IsaWitness.ModelIface.Step.Export.TwoRunMappedAbort
 import IsaWitness.Release.TwoRun.SveAbortReady
@@ -45,7 +49,7 @@ private theorem entryAt (s before : State) (addr : BitVec 64) (fault : FaultReco
     cases h
   obtain ⟨el, rec, entry, z, lvl, ty, same, _, _, ev, ctx, quiet, taken, run, target,
       receipt, _, _, idle, step⟩ :=
-    IsaWitness.ModelIface.Step.S3DataAbort.dataAbort_take_log s before addr fault ready
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3DataAbort.dataAbort_take_log s before addr fault ready
       frame.1.1 frame.1.2.1 frame.1.2.2 not16 sameRegs shape data
   let hook := { entry with events := before.events }
   have record : take_exception (some fault) hook = .ok () entry := by
@@ -83,13 +87,13 @@ private theorem firstAbort : ∃ z, Mem_read Byte.va 1 Byte.acc Byte.u =
   have frame : ExecFrame Byte.u.regs :=
     ⟨⟨Split.frame.1.1, Split.frame.1.2⟩, rfl⟩
   have data : (Byte.desc.fault.access.acctype == .AccessType_IFETCH) = false := by
-    rw [Byte.access]
+    rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Shape.access]
     rfl
   obtain ⟨z, ab, trace, _⟩ :=
     entryAt Byte.u Byte.pre Byte.va Byte.desc.fault IsaWitness.Release.SveEntryReadiness.ready
-       frame Byte.regs Byte.shape data
-  rw [Byte.access] at trace
-  exact ⟨z, Byte.readFault ab, trace⟩
+       frame IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Registers.regs IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Shape.shape data
+  rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Shape.access] at trace
+  exact ⟨z, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedAbort.Read.readFault ab, trace⟩
 
 theorem abortSaved : ∃ va a r z, SveAbortTrace va a r z := by
   obtain ⟨a, z, trace, _⟩ := abortEntry start Split.ready Split.frame

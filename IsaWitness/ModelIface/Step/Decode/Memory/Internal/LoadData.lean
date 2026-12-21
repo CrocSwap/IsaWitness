@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.LoadDataDefs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.ExclusivePayload
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
@@ -222,8 +223,10 @@ import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
 
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -302,10 +305,7 @@ theorem memSingleRead_fault_taken (s : State) (va : BitVec 64) (n : Nat) (acc : 
   simp only [faulty, ite_true]
   exact ⟨final, by simp only [bind, EStateM.bind, stops]⟩
 
-def ReadAlignmentGuard (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) : Prop :=
-  ∀ t, Frame s t →
-    Runs (if !IsAligned__1 va n then AArch64_UnalignedAccessFaults acc va n else pure false)
-      t (fun b u => b = false ∧ Frame t u)
+
 
 private theorem readAlignmentGuard_of_aligned {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor}
@@ -313,6 +313,7 @@ private theorem readAlignmentGuard_of_aligned {s : State} {va : BitVec 64} {n : 
   intro t _
   simpa only [aligned, Bool.not_true, Bool.false_eq_true, ite_false] using
     (Runs.pure ⟨rfl, Frame.refl t⟩ : Runs (pure false) t (fun b u => b = false ∧ Frame t u))
+
 
 theorem readAlignmentGuard_of_unordered {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
@@ -326,6 +327,7 @@ theorem readAlignmentGuard_of_unordered {s : State} {va : BitVec 64} {n : Nat}
     simpa only [misaligned, Bool.not_false, ite_true] using
       (unalignedDataLoadFaults_run scope data memory frame.1 unordered :
         Runs (AArch64_UnalignedAccessFaults acc va n) t (fun b u => b = false ∧ Frame t u))
+
 
 /-- A data translation fault in one quantity aborts before the paired or single load can read
     memory. -/
@@ -396,6 +398,7 @@ theorem memRead2_data_quantity_fault_taken {s : State} {va : BitVec 64} {n : Nat
   dsimp only [aligned] at abort
   exact ⟨final, by simp only [Functor.map, EStateM.map, bind, EStateM.bind, abort]⟩
 
+
 theorem memRead2_quantity_fault_taken {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor}
     (memory : MemPremises s)
@@ -415,6 +418,7 @@ theorem memRead2_quantity_fault_taken {s : State} {va : BitVec 64} {n : Nat}
     ∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final :=
   memRead2_data_quantity_fault_taken memory width (by rw [gpr]; rfl)
     pair alignmentGuard quantity translateFault
+
 
 private theorem memRead_quantity_fault_taken {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor}
@@ -437,13 +441,8 @@ private theorem memRead_quantity_fault_taken {s : State} {va : BitVec 64} {n : N
   rw [bind_okS sizeOk]
   simp only [Functor.map, EStateM.map, abort]
 
-/-- The actual abort after a data translation fault reaches architectural exception entry. -/
-def DataAbortEntry (s : State) (acc : AccessDescriptor) : Prop :=
-  ∀ (va : BitVec 64) (fault : FaultRecord) (before : State),
-    Exception.TranslationFaultShape fault → fault.access = acc → before.regs = s.regs →
-    ∃ final, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final
 
-def DataReadAbortEntry (s : State) (acc : AccessDescriptor) : Prop := DataAbortEntry s acc
+
 
 /-- Run the model translation up to its actual data abort, including its leaf effects. -/
 theorem translateData_fault_taken {s : State} {va : BitVec 64} {n : Nat}
@@ -478,6 +477,7 @@ theorem translateData_fault_taken {s : State} {va : BitVec 64} {n : Nat}
   obtain ⟨final, taken⟩ := entry va ad.fault beforeAbort shape access abortRegs
   exact ⟨ad, beforeAbort, translated, fault, final, taken⟩
 
+
 theorem translateGpr_fault_taken {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (gpr : acc.acctype = .AccessType_GPR) (aligned : Bool)
@@ -488,6 +488,7 @@ theorem translateGpr_fault_taken {s : State} {va : BitVec 64} {n : Nat}
       AArch64_TranslateAddress va acc aligned n cut = .ok ad u ∧ IsFault ad = true ∧
       ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final :=
   translateData_fault_taken scope (.inl gpr) aligned faults entry
+
 
 private theorem memRead_quantity_translationFault_taken {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
@@ -503,6 +504,7 @@ private theorem memRead_quantity_translationFault_taken {s : State} {va : BitVec
     ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final := by
   exact memRead_quantity_fault_taken memory width noHalves alignmentGuard quantity
     (translateData_fault_taken scope dataKind (IsAligned__1 va n) faults entry)
+
 
 /-- For data, choices in a fault's leaf writeback cannot turn it into a success. -/
 theorem dataTranslation_cases (c : Cfg) (mem : PhysMem) (acc : Access) (va : BitVec 64)
@@ -547,6 +549,7 @@ theorem dataTranslation_cases (c : Cfg) (mem : PhysMem) (acc : Access) (va : Bit
     · simp only [alignment, noIFetch, Bool.false_eq_true, ite_false, denied]
       exact Or.inl ⟨_, _, _, _, _, rfl, rfl⟩
 
+
 /-- An aligned GPR load uses its backed physical read after successful translation
 or propagates the architectural exception from its routed translation fault. -/
 theorem memRead_aligned_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
@@ -587,6 +590,7 @@ theorem memRead_aligned_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     exact Or.inr (memRead_quantity_translationFault_taken scope (.inl gpr) (by rw [gpr]; rfl) width
       (readAlignmentGuard_of_aligned modelAligned) (inQuantity16_of_aligned width aligned) memory
       (by simpa only [modelAligned] using faults) entry)
+
 
 /-- A plain GPR read inside one 16-byte quantity either reads backed bytes or takes its translation
     fault. -/
@@ -637,6 +641,7 @@ theorem memRead_quantity_data_normal_or_fault_regs {s : State} {va : BitVec 64} 
           (readAlignmentGuard_of_unordered scope dataAcc memory notOrdered) quantity memory
       faults entry)
 
+
 theorem memRead_quantity_data_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
@@ -657,6 +662,7 @@ theorem memRead_quantity_data_normal_or_fault {s : State} {va : BitVec 64} {n : 
   · exact Or.inl ⟨value, final, completed⟩
   · exact Or.inr fault
 
+
 theorem memRead_quantity_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (gpr : acc.acctype = .AccessType_GPR)
@@ -674,6 +680,7 @@ theorem memRead_quantity_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     (∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final) :=
   memRead_quantity_data_normal_or_fault scope (by rw [gpr]; rfl) width dataAcc notOrdered
     quantity memory little backed entry
+
 
 /-- On the actual translated data chunk, backed bytes give the load result and a translation fault
     takes the routed exception. -/
@@ -719,6 +726,7 @@ theorem memSingleRead_dataChunk_normal_or_fault {s : State} {va : BitVec 64} {n 
     exact Or.inr
         ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault]⟩
 
+
 theorem memSingleRead_chunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (_gpr : acc.acctype = .AccessType_GPR)
@@ -737,6 +745,7 @@ theorem memSingleRead_chunk_normal_or_fault {s : State} {va : BitVec 64} {n : Na
       .error (.User (.Error_ExceptionTaken ())) final) :=
   memSingleRead_dataChunk_normal_or_fault scope width data aligned quantity memory ordered backed
       entry
+
 
 
 

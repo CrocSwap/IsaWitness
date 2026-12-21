@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadSuccess
 public import IsaWitness.Release.Export.UserReadExecDefs
 public import IsaWitness.Release.Export.UserReadFlat
 public import IsaWitness.ModelIface.Step.Export.UserReadSuccess
@@ -39,7 +40,7 @@ theorem readExec
     unfold accessOf
     rcases data.data with h | h <;> rw [h] <;> rfl
   have backed := quantityBacked_of_execInvW' ram inv scope.cfg nf a.width hq
-  have post := readPostOfSuccess scope a.width data hp hq (memPremises_of_execInvW' ram inv mem)
+  have post := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadSuccess.readPostOfSuccess scope a.width data hp hq (memPremises_of_execInvW' ram inv mem)
     ordered backed hr
   have ti := takenInv_readPost' inv.1.1.2.2.2.2.2
     ((inv.1.1.2.2.2.2.1 va).symm.trans scope.cfg) post

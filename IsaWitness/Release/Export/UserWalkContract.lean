@@ -1,5 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.EventsPrefix
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.S3TypedWalkTraceV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV2
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV3Compat
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadSingleTrace
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.WalkQuietBoth
 public import IsaWitness.Release.Export.UserWalkReadLog
 public import IsaWitness.Release.Export.UserReadMap
 public import IsaWitness.ModelIface.Arch.Export.UserWalkWB
@@ -19,10 +25,10 @@ set_option autoImplicit false
 
 open IsaWitness.Std.Cycle.Proof.S3V2Surge IsaWitness.Cycle.Proof.User.Translation
 private theorem singleReadFacts [IsaWitness.ModelIface.Step.StepFacts] : ReadSingleOpen where
-  singleV3 := singleReadTrace IsaWitness.ModelIface.Arch.readCtrlAfterWalk
-    dataVATraceV3 (.inr rfl) dataVATraceV3_append
-  singleV2 := singleReadTrace IsaWitness.ModelIface.Arch.readCtrlAfterWalk
-    dataVATraceV2 (.inl rfl) dataVATraceV2_append
+  singleV3 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadSingleTrace.singleReadTrace IsaWitness.ModelIface.Arch.readCtrlAfterWalk
+    dataVATraceV3 (.inr rfl) IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV3Compat.dataVATraceV3_append
+  singleV2 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.ReadSingleTrace.singleReadTrace IsaWitness.ModelIface.Arch.readCtrlAfterWalk
+    dataVATraceV2 (.inl rfl) IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CycleExplicitV2.dataVATraceV2_append
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [asf : IsaWitness.ModelIface.Arch.S3Straddle.Facts]
@@ -61,10 +67,10 @@ theorem Access.walkRequestV3 {W : Footprint} {sX s : State} {va : BitVec 64}
   rw [← hmem] at mapped
   obtain ⟨alt, halt, evs, frame, hlog, normal, a, ng, gp, ok⟩ :=
     Translate.Proof.User.walkAddressWB hu nf hrun hf mapped
-  obtain ⟨hp, hng⟩ := walkEventsOfRegs (s := s) ctrl hr ha.el0 (size := request) hrun
+  obtain ⟨hp, hng⟩ := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.WalkQuietBoth.walkEventsOfRegs (s := s) ctrl hr ha.el0 (size := request) hrun
   rw [hmem] at halt hlog
-  refine ⟨hp, Sve.quiet hng ?_, normal, ?_⟩
-  · rw [eventDelta_of_append frame]
+  refine ⟨hp, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.S3TypedWalkTraceV3.quiet hng ?_, normal, ?_⟩
+  · rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.EventsPrefix.eventDelta_of_append frame]
     rintro _ h pa n v k tag rfl
     have he := read_in_walk halt hlog h
     have hb := takenInv_walkBacked' ram inv.1.1.2.2.2.2.2 hs.cfg
@@ -94,7 +100,7 @@ private theorem readWalkFacts : ReadWalkOpen where
   walkV2 := by
     intro W sX s va size acc write ha ram inv wb ctrl aligned u m ad hr hm hrun hf
     obtain ⟨hp, hq, rest⟩ := Access.walkTraceV3 ha ram inv wb ctrl aligned u m ad hr hm hrun hf
-    exact ⟨hp, quietV2_of_quietV3 hq, rest⟩
+    exact ⟨hp, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.WalkQuietBoth.quietV2_of_quietV3 hq, rest⟩
 
 theorem readTraceReady : ReadTraceOpen := ⟨readWalkFacts, singleReadFacts⟩
 

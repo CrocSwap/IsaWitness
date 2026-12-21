@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedWriteTrace
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.MappedWriteTrace
 
 /-! The concrete GB10 run and physical frame are independent of typed VA trace coverage. -/
 namespace IsaWitness.ModelIface.Step.Export.UserMappedStore

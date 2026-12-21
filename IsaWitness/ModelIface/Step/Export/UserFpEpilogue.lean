@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
+public import IsaWitness.ModelIface.Step.Cycle.CycleEpilogueDefs
+public import IsaWitness.ModelIface.Step.Interface.Ready
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 

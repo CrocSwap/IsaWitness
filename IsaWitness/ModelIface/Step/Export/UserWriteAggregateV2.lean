@@ -1,7 +1,18 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedReadAggregateV3
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedBytesBind
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.ReadContract.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.ByteRanges.Defs
+public import IsaWitness.ModelIface.Arch.Interface.Defs.UserStorePlan
+public import IsaWitness.ModelIface.Core.Interface.Roots
+public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedBytesDefs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
+public import IsaWitness.ModelIface.Arch.Interface.S3Straddle
+public import ArmFull.DefsP.T1
+public import ArmFull.Fn.M1138
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedReadAggregateV3
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedBytesBind
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

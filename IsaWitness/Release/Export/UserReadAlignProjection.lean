@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryStoreTerminal
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal
 public import IsaWitness.ModelIface.Step.Export.UserAlignTerminal
 public import IsaWitness.ModelIface.Step.Interface.S3DataAbort
 public import IsaWitness.Cycle.Export.UserBtiCallProjection
@@ -68,8 +70,8 @@ theorem readTranslate_pair_projection {x s : State} (h : ExecW x s) {va : BitVec
     ∃ t, AArch64_MemSingle_read__1 va n acc aligned pair s = .error (.User (.Error_ExceptionTaken
       ())) t ∧
       CycleEpilogueReady t ∧ projRegs t = projRegs s :=
-  memSingleRead_fault_taken_with_terminal _ s va n acc aligned pair width quantity lse mte
-    (translateData_fault_taken_with_terminal scope dataKind aligned faults
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.memSingleRead_fault_taken_with_terminal _ s va n acc aligned pair width quantity lse mte
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.translateData_fault_taken_with_terminal scope dataKind aligned faults
       (abort_projection_terminal h (by rcases dataKind with e | e <;> rw [e] <;> rfl) s rfl))
 
 theorem readTranslate_projection {x s : State} (h : ExecW x s) {va : BitVec 64} {n : Nat}
@@ -101,8 +103,8 @@ theorem writeFault_pair_projection {x s : State} (h : ExecW x s) {va : BitVec 64
     ∃ t, AArch64_MemSingle_set__1 va n acc aligned pair value s = .error (.User
       (.Error_ExceptionTaken ())) t ∧
       CycleEpilogueReady t ∧ projRegs t = projRegs s :=
-  memSingleSet_fault_taken_with_terminal _ s va n acc aligned pair value width quantity lse mte
-    (translateData_fault_taken_with_terminal scope dataKind aligned faults
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryStoreTerminal.memSingleSet_fault_taken_with_terminal _ s va n acc aligned pair value width quantity lse mte
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.translateData_fault_taken_with_terminal scope dataKind aligned faults
       (abort_projection_terminal h (by rcases dataKind with e | e <;> rw [e] <;> rfl) s rfl))
 
 theorem writeFault_projection {x s : State} (h : ExecW x s) {va : BitVec 64} {n : Nat}

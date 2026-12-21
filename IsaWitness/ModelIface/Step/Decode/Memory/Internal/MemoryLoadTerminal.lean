@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryLoadTerminalDefs
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
@@ -208,8 +209,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorHalves.De
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorLanes.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate
@@ -286,6 +289,7 @@ theorem memSingleRead_fault_taken_with_terminal (terminal : State → Prop) (s :
   simp only [faulty, ite_true]
   exact ⟨final, by simp only [bind, EStateM.bind, stops], terminalAt⟩
 
+
 theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (memory : MemPremises s)
@@ -356,6 +360,7 @@ theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → P
   dsimp only [aligned] at abort
   exact ⟨final, by simp only [Functor.map, EStateM.map, bind, EStateM.bind, abort], terminalAt⟩
 
+
 private theorem memRead_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (memory : MemPremises s)
@@ -381,11 +386,7 @@ private theorem memRead_quantity_fault_taken_with_terminal {terminal : State →
   rw [bind_okS sizeOk]
   simp only [Functor.map, EStateM.map, abort]
 
-def DataAbortEntryWith (terminal : State → Prop) (s : State) (acc : AccessDescriptor) : Prop :=
-  ∀ (va : BitVec 64) (fault : FaultRecord) (before : State),
-    Exception.TranslationFaultShape fault → fault.access = acc → before.regs = s.regs →
-    ∃ final, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final ∧
-        terminal final
+
 
 theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat}
@@ -422,6 +423,7 @@ theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s :
   obtain ⟨final, taken, terminalAt⟩ := entry va ad.fault beforeAbort shape access abortRegs
   exact ⟨ad, beforeAbort, translated, fault, final, taken, terminalAt⟩
 
+
 theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
@@ -439,6 +441,7 @@ theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State 
       by
   exact memRead_quantity_fault_taken_with_terminal memory width noHalves alignmentGuard quantity
     (translateData_fault_taken_with_terminal scope dataKind (IsAligned__1 va n) faults entry)
+
 
 theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat}
@@ -490,6 +493,7 @@ theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : Sta
           (readAlignmentGuard_of_unordered scope dataAcc memory notOrdered) quantity memory
       faults entry)
 
+
 theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
@@ -534,6 +538,7 @@ theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State 
     exact Or.inr
         ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map,
                                                              fault], terminalAt⟩
+
 
 end IsaWitness.Std.Translate.Proof
 end

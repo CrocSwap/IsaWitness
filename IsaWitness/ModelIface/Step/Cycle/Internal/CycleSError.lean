@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.CycleSErrorDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
 public import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
@@ -9,9 +10,11 @@ import IsaWitness.ModelIface.Core.Tools.NoUser
 
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
 noncomputable section
+
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Kit.Core.ObservationFrame
@@ -20,9 +23,6 @@ namespace IsaWitness.Std.UserView
 set_option autoImplicit false
 open IsaWitness.Std.UserView.StepInt
 
-/-- The assertion excludes SError but permits an unrelated architectural or model error. -/
-def AvoidsSErrorAt {α : Type} (action : SailM α) (s : State) : Prop :=
-  ∀ (iesb : Bool) (t : State), action s ≠ .error (.User (.Error_SError iesb)) t
 
 theorem avoidsSErrorBindAt {α β : Type} {action : SailM α} {next : α → SailM β} {s : State}
     (first : AvoidsSErrorAt action s)
@@ -40,15 +40,18 @@ theorem avoidsSErrorBindAt {α β : Type} {action : SailM α} {next : α → Sai
     cases wrong
     rfl
 
+
 theorem avoidsSErrorPureAt {α : Type} (value : α) (s : State) :
     AvoidsSErrorAt (pure value) s := by
   intro b t hh
   cases hh
 
+
 theorem avoidsSErrorReadAt {α : Type} (reg : RegisterRef Regs α) (s : State) :
     AvoidsSErrorAt (readReg reg : SailM α) s := by
   intro b t hh
   cases hh
+
 
 theorem avoidsSErrorOfOk {α : Type} {action : SailM α} {s t : State} {value : α}
     (normal : action s = .ok value t) : AvoidsSErrorAt action s := by
@@ -56,6 +59,7 @@ theorem avoidsSErrorOfOk {α : Type} {action : SailM α} {s t : State} {value : 
   rw [normal]
   intro impossible
   cases impossible
+
 
 theorem avoidsSErrorCatchAt {α : Type} {action : SailM α}
     {handler : exception → SailM α} {s : State}
@@ -71,16 +75,21 @@ theorem avoidsSErrorCatchAt {α : Type} {action : SailM α}
     | User ex => exact handled ex u outcome iesb t
     | _ => intro wrong; cases wrong
 
+
 set_option maxHeartbeats 900000 in
 open IsaWitness.Std.Kit.Tools.NoUser in
 source_no_user userMid_noSError_source :
+
     fun (enc : __InstrEnc) (word : BitVec 32) => userMid enc word
+
     allowing (fun ex => ∀ b, ex ≠ .Error_SError b)
+
 
 theorem userMid_noSError (enc : __InstrEnc) (word : BitVec 32) (s : State) :
     AvoidsSErrorAt (userMid enc word) s := by
   intro b t outcome
   exact userMid_noSError_source enc word s _ t outcome b rfl
+
 
 /-- Only actual cycle paths need an SError exclusion for the side-effecting phases. -/
 theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I E Selected : State
@@ -178,6 +187,7 @@ theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I 
         have phase := hR.handlerE draw.1 draw.2 ex before atHandler
         rwa [handled] at phase
 
+
 theorem userBody_noSError_of_latched_decode {real : Type} [SailReal real] {P I E : State → Prop}
     (ready : CycleInv P I E)
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
@@ -190,6 +200,7 @@ theorem userBody_noSError_of_latched_decode {real : Type} [SailReal real] {P I E
     (t : State) (pt : P t) : AvoidsSErrorAt (userBody (real := real)) t :=
   userBody_noSError_of_selected_decode ready.atLatch fetch (fun t live _ => decode t live) handle
     endReady t pt
+
 
 /-- Only actual cycle paths need an SError exclusion for the side-effecting phases. -/
 theorem userBody_noSError_of_cuts {real : Type} [SailReal real] {P I E : State → Prop}
@@ -204,12 +215,14 @@ theorem userBody_noSError_of_cuts {real : Type} [SailReal real] {P I E : State �
   userBody_noSError_of_latched_decode ready fetch (fun t phase _ => decode _ t phase)
     handle endReady t pt
 
+
 theorem branchType_ne_reset_bool {r : Regs} (safe : BttNotReset r) :
     (Register.Branchtypetaken.get r == BranchType.BranchType_RESET) = false := by
   unfold BttNotReset at safe
   change Register.Branchtypetaken.get r ≠ BranchType.BranchType_RESET at safe
   revert safe
   cases Register.Branchtypetaken.get r <;> intro safe <;> first | rfl | exact False.elim (safe rfl)
+
 
 theorem cycleTry_noSError_of_latched_cuts {real : Type} [SailReal real] {P I E Selected : State →
   Prop}
@@ -238,12 +251,14 @@ theorem cycleTry_noSError_of_latched_cuts {real : Type} [SailReal real] {P I E S
     cases read
     simpa only [noReset, Bool.false_eq_true, ↓reduceIte, pure_bind] using body after hp
 
+
 theorem cycleTry_noSError_of_cuts {real : Type} [SailReal real] {P I E : State → Prop}
     (ready : CycleInv P I E)
     (pending : ∀ req s, P s → AvoidsSErrorAt (TakePendingInterrupts req) s)
     (body : ∀ s, P s → AvoidsSErrorAt (userBody (real := real)) s) :
     NoSErrorStep (real := real) P :=
   cycleTry_noSError_of_latched_cuts ready.atLatch pending body
+
 
 end IsaWitness.Std.UserView
 end

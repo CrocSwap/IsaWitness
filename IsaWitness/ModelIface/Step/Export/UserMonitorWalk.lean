@@ -1,10 +1,14 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMonitorTraceV3
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.AbortNoOk
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3
+public import IsaWitness.ModelIface.Step.Decode.Memory.ExclusiveMonitorNoMEDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMonitorTraceV3
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.AbortNoOk
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

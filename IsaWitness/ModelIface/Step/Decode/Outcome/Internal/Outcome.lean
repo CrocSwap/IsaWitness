@@ -2,12 +2,15 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Outcome.OutcomeDefs
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 public import IsaWitness.ModelIface.Step.Interface.Ready
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 
 /-! The result contract for a decode entering at EL0 and the A64 routing equation used to carry it
@@ -18,23 +21,13 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
-/-- The user exception level and non-reset branch state. -/
-def AtEL0 (s : State) : Prop :=
-  s.regs.PSTATE.EL = 0#2 ∧ BttNotReset s.regs
 
-/-- A decode may change exception level only on Sail's exception-taken unwind. -/
-def ResultOK {α : Type} (r : EStateM.Result (Sail.Error exception) State α) : Prop :=
-  match r with
-  | .ok _ t => AtEL0 t
-  | .error e t =>
-      (t.regs.PSTATE.EL = 0#2 ∨ e = .User (.Error_ExceptionTaken ())) ∧ BttNotReset t.regs
 
-def KeepsEL0 {α : Type} (m : SailM α) : Prop :=
-  ∀ s, AtEL0 s → ResultOK (m s)
 
 theorem preservesPure {α : Type} (a : α) : KeepsEL0 (pure a) := by
   intro s hs
   exact hs
+
 
 theorem preservesBindAt {α β : Type} {x : SailM α} {k : α → SailM β} {s : State}
     (first : ResultOK (x s))
@@ -48,10 +41,12 @@ theorem preservesBindAt {α β : Type} {x : SailM α} {k : α → SailM β} {s :
   | error e t =>
     simpa only [EStateM.bind, h, ResultOK] using first
 
+
 theorem preservesBind {α β : Type} {x : SailM α} {k : α → SailM β}
     (hx : KeepsEL0 x) (hk : ∀ v, KeepsEL0 (k v)) : KeepsEL0 (x >>= k) := by
   intro s hs
   exact preservesBindAt (hx s hs) fun v t _ ht => hk v t ht
+
 
 theorem resultKeepsBtt {α : Type} {m : SailM α} {s : State}
     (h : ResultOK (m s)) : KeepsBtt m s := by
@@ -64,14 +59,17 @@ theorem resultKeepsBtt {α : Type} {m : SailM α} {s : State}
     rw [outcome] at h
     simpa only [outcome, IsaWitness.Std.Kit.Core.ObservationFrame.stateOf] using h.2
 
+
 theorem preservesThrow {α : Type} (e : exception) : KeepsEL0 (sailThrow e : SailM α) := by
   intro s hs
   exact ⟨Or.inl hs.1, hs.2⟩
+
 
 theorem preservesRead {α : Type} (r : RegisterRef Regs α) :
     KeepsEL0 (readReg r : SailM α) := by
   intro s hs
   exact hs
+
 
 theorem preservesWrite {α : Type} (r : RegisterRef Regs α) (v : α)
     (hel : ∀ before, (r.set v before).PSTATE.EL = before.PSTATE.EL)
@@ -83,20 +81,19 @@ theorem preservesWrite {α : Type} (r : RegisterRef Regs α) (v : α)
   rw [hel s.regs, hbtt s.regs]
   exact hs
 
+
 theorem preservesHint (b : BranchType) (hb : b ≠ BranchType.BranchType_RESET) :
     KeepsEL0 (Hint_Branch b : SailM Unit) := by
   intro s hs
   exact ⟨hs.1, hb⟩
+
 
 theorem tryCatchAtResult {α : Type} {x y : SailM α} {s t : State}
     (handler : exception → SailM α) (h : x s = y t) :
     sailTryCatch x handler s = sailTryCatch y handler t := by
   simp only [ArmFull.sailTryCatch, PreSail.sailTryCatch, EStateM.tryCatch, h]
 
-/-- No outcome asks the outer decoder to retry another decoder branch. -/
-def NoSee {α : Type} : EStateM.Result (Sail.Error exception) State α → Prop
-  | .error (.User e) _ => IsSEE e = false
-  | _ => True
+
 
 private theorem catchNoSee {α : Type} {x : SailM α} {s : State}
     (retry : SailM α) (safe : NoSee (x s)) :
@@ -123,6 +120,7 @@ private theorem catchNoSee {α : Type} {x : SailM α} {s : State}
       rw [tryCatchAtResult handler atResult]
       rfl
 
+
 /-- The outer A64 decoder preserves the exact routed result when the decoded form cannot request a
     SEE retry. -/
 theorem decodeExecute_eq_of_noSee {real : Type} [SailReal real] (word : BitVec 32) (s : State)
@@ -142,6 +140,7 @@ theorem decodeExecute_eq_of_noSee {real : Type} [SailReal real] (word : BitVec 3
   rw [catchNoSee (ExecuteA64 (real := real) word) safe]
   exact outcome
 
+
 theorem decodeExecute_result_of_routed {real : Type} [SailReal real]
     (word : BitVec 32) (s : State) (off : Debug.Off s)
     (noSee : NoSee ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s))
@@ -149,6 +148,7 @@ theorem decodeExecute_result_of_routed {real : Type} [SailReal real]
     ResultOK ((__DecodeExecute (real := real) .__A64 word : SailM Unit) s) := by
   rw [decodeExecute_eq_of_noSee word s off noSee]
   exact kept
+
 
 end IsaWitness.Std.UserView.Decode
 end

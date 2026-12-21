@@ -1,5 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3CallSub.Exc
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3Undef
+public import IsaWitness.ModelIface.Arch.Interface.S3TakeExcSveSme
 public import IsaWitness.ModelIface.Step.Export.UserSpAlign
 public import IsaWitness.Release.Export.UserReadAlignProjection
 
@@ -34,9 +37,9 @@ theorem spAlignmentFault_projection {W : Footprint} {sX s : State} {Is Iw : Stat
     · rename_i hOn; exact fun _ => (Bool.and_eq_true_iff.mp hOn).1
     · intro h; cases h
   obtain ⟨rec, entry, t, same, ctx, quiet, take, run, ht, hr, spe, ss⟩ :=
-    IsaWitness.ModelIface.Step.S3Undef.routed_take_pf s hw.1 frame.1.1 frame.1.2.1 frame.2 el he
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3Undef.routed_take_pf s hw.1 frame.1.1 frame.1.2.1 frame.2 el he
       on2 (by simp [EntryReportKind])
-      (IsaWitness.ModelIface.Step.S3CallSub.spAlign_handoff s user.el0 user.noAArch32Above
+      (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3CallSub.Exc.spAlign_handoff s user.el0 user.noAArch32Above
         user.aa64el0)
   change Exc.spAlignmentFault.run s = _ at run
   refine runOK2P_of_taken run fun _ => ⟨⟨spe, ss⟩, Eq.trans ?_ (Faults.projRegs_of_execInvP h)⟩

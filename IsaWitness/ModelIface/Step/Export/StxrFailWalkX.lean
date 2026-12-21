@@ -1,14 +1,19 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMonitorTraceV3
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.AbortNoOk
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.WalkEventX
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Frames
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Insn
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.WalkV3.Scope.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.StxrFail.WalkEventX.Defs
+public import IsaWitness.ModelIface.Step.Decode.Memory.ExclusiveMonitorNoMEDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMonitorTraceV3
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.NoSveTraceEq
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.AbortNoOk
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.WalkEventX
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Frames
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.StxrFail.Insn
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
 
 /-!
 # Monitor address check: no SME/DCZero/GCS write (Lane CO, O-StxrFail scoped route)

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.C2
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs
 public import IsaWitness.Release.Export.TwoRunFaultProjection
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.S3Fetch
@@ -50,7 +51,7 @@ private theorem afterEnd {s u t : State} (h : SavedAt s u) (done : SyncEnd u t)
   have sep : translationControlLocs.all (fun l =>
       Step.UserEndFrame.userEndFp.all (fun w => !w.overlaps l)) = true := by decide +kernel
   intro v
-  apply cfgAtControlLocal u t v
+  apply IsaWitness.Export.C2.cfgAtControlLocal u t v
   intro l hl
   have away := List.all_eq_true.mp sep l hl
   exact Step.UserEndFrame.Facts.userEnd_agree u t post.1 post.2.1 done.1 l
@@ -63,7 +64,7 @@ private theorem cfgAt_fetchFrame {s u : State}
   have sep : translationControlLocs.all (fun l =>
       fetchEntryFp.all (fun w => !LocAlg.overlap l w)) = true := by decide +kernel
   symm
-  apply cfgAtControlLocal u s v
+  apply IsaWitness.Export.C2.cfgAtControlLocal u s v
   intro l hl
   have away : ∀ w ∈ fetchEntryFp, LocAlg.overlap l w = false :=
     fun w hw => by simpa using List.all_eq_true.mp (List.all_eq_true.mp sep l hl) w hw

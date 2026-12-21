@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Cycle.S3TimedWait.CoreDefs
 public import IsaWitness.ModelIface.Step.Interface.S3TimedWait
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Base
@@ -10,6 +11,7 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.Receipts
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
+
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -29,153 +31,14 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 /-! ## Definitions (ported from v10 `S3TimedWaitCall/Defs.lean` & `WfxWait.lean`) -/
 
-def wfxTypeTimed (event : Bool) : WFxType :=
-  if event then .WFxType_WFET else .WFxType_WFIT
 
-def wfxTrapControl (event : Bool) (el : BitVec 2) (r : Regs) : Bool :=
-  if el = EL1 then
-    (if event then _get_SCTLRType_nTWE (LdstKit.sctlr0 r) else
-      _get_SCTLRType_nTWI (LdstKit.sctlr0 r)) == 0#1
-  else if el = EL2 then
-    (if event then _get_HCR_EL2_Type_TWE (Register.HCR_EL2.get r) else
-      _get_HCR_EL2_Type_TWI (Register.HCR_EL2.get r)) == 1#1
-  else
-    (if event then _get_SCR_EL3_Type_TWE (Register.SCR_EL3.get r) else
-      _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get r)) == 1#1
 
-def wfxTrapCheckState (el : BitVec 2) (s : State) : State :=
-  let t := bumpState 727 s
-  if el = EL1 then bumpState 667 (skipState (LdstKit.regime0Sites s.regs) t) else t
 
-def wfeFinish (timeout : Int) (target_el : BitVec 2) (trap : Bool) : SailM Unit := do
-  let w__23 ← (( do
-    if (trap : Bool) then
-      (do let w__22 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-          (pure (((w__22.EL != EL3) : Bool))))
-    else (pure false) ) : SailM Bool )
-  if (w__23 : Bool) then
-    (do
-      let w__24 ← (( do (WFETrapDelay target_el) ) : SailM (Bool × Int) )
-      let (tup__0, tup__1) := (w__24 : (Bool × Int))
-      let delay_enabled : Bool := tup__0
-      let delay : Int := tup__1
-      let delay : Int := delay
-      let w__25 ← (( do (WaitForEventUntilDelay delay_enabled delay) ) : SailM Bool )
-      if ((! w__25) : Bool) then
-        (do (AArch64_WFxTrap .WFxType_WFET target_el))
-      else (pure (())))
-  else (do (WaitForEvent timeout))
 
-def wfeStepEl3 (timeout : Int) (target_el : BitVec 2) (trap : Bool) : SailM Unit := do
-  let w__19 ← (( do
-    if ((← do
-         if (((! trap) : Bool) : Bool) then (do (HaveEL EL3)) else (pure false)) : Bool) then
-      (do let w__18 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-          (pure (((w__18.EL != EL3) : Bool))))
-    else (pure false) ) : SailM Bool )
-  let (target_el, trap) ← (( do
-    if (w__19 : Bool) then
-      (do
-        let w__20 ← (( do (HaveTWEDExt ()) ) : SailM Bool )
-        if (w__20 : Bool) then
-          (do
-            let w__21 ← (( do readReg Register.SCR_EL3 ) : SailM (BitVec 64) )
-            let trap := (((_get_SCR_EL3_Type_TWE w__21) == 1#1) : Bool)
-            let target_el : (BitVec 2) := EL3
-            (pure ((target_el, trap))))
-        else
-          (do (AArch64_CheckForWFxTrap EL3 .WFxType_WFET)
-              (pure ((target_el, trap)))))
-    else (pure ((target_el, trap))) ) : SailM ((BitVec 2) × Bool) )
-  wfeFinish timeout target_el trap
 
-def wfeStepEl2 (timeout : Int) (target_el : BitVec 2) (trap : Bool) : SailM Unit := do
-  let w__13 ← (( do
-    if ((← do
-         if ((← do
-              if (((! trap) : Bool) : Bool) then
-                (do
-                  if ((← do
-                       let w__6 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-                       (pure (((w__6.EL == EL0) : Bool)))) : Bool)
-                  then (pure true)
-                  else
-                    (do
-                      let w__7 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-                      (pure (((w__7.EL == EL1) : Bool)))))
-              else (pure false)) : Bool) then (do (EL2Enabled ())) else (pure false)) : Bool) then
-      (do let w__12 ← (( do (IsInHost ()) ) : SailM Bool )
-          (pure (((! w__12) : Bool))))
-    else (pure false) ) : SailM Bool )
-  let (target_el, trap) ← (( do
-    if (w__13 : Bool) then
-      (do
-        let w__14 ← (( do (HaveTWEDExt ()) ) : SailM Bool )
-        if (w__14 : Bool) then
-          (do
-            let w__15 ← (( do readReg Register.HCR_EL2 ) : SailM (BitVec 64) )
-            let trap := (((_get_HCR_EL2_Type_TWE w__15) == 1#1) : Bool)
-            let target_el : (BitVec 2) := EL2
-            (pure ((target_el, trap))))
-        else
-          (do (AArch64_CheckForWFxTrap EL2 .WFxType_WFET)
-              (pure ((target_el, trap)))))
-    else (pure ((target_el, trap))) ) : SailM ((BitVec 2) × Bool) )
-  wfeStepEl3 timeout target_el trap
 
-def wfeTailTimed (timeout : Int) (seed : BitVec 2) : SailM Unit := do
-  let target_el := seed
-  let trap : Bool := false
-  let w__4 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-  let (target_el, trap) ← (( do
-    if ((w__4.EL == EL0) : Bool) then
-      (do
-        let w__5 ← (( do (HaveTWEDExt ()) ) : SailM Bool )
-        if (w__5 : Bool) then
-          (do
-            let sctlr ← (( do (SCTLR_read__1 ()) ) : SailM SCTLRType )
-            let trap : Bool := ((_get_SCTLRType_nTWE sctlr) == 0#1)
-            let target_el : (BitVec 2) := EL1
-            (pure ((target_el, trap))))
-        else
-          (do (AArch64_CheckForWFxTrap EL1 .WFxType_WFET)
-              (pure ((target_el, trap)))))
-    else (pure ((target_el, trap))) ) : SailM ((BitVec 2) × Bool) )
-  wfeStepEl2 timeout target_el trap
 
-def wfiStepEl3 (timeout : Int) : SailM Unit := do
-  let w__18 ← (( do
-    if ((← do (HaveEL EL3)) : Bool) then
-      (do let w__17 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-          (pure (((w__17.EL != EL3) : Bool))))
-    else (pure false) ) : SailM Bool )
-  if (w__18 : Bool) then (do (AArch64_CheckForWFxTrap EL3 .WFxType_WFIT)) else (pure (()))
-  (WaitForInterrupt timeout)
 
-def wfiTailTimed (timeout : Int) : SailM Unit := do
-  let w__8 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-  if ((w__8.EL == EL0) : Bool) then
-    (do (AArch64_CheckForWFxTrap EL1 .WFxType_WFIT))
-  else (pure (()))
-  let w__15 ← (( do
-    if ((← do
-         if ((← do
-              if ((← do
-                   let w__9 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-                   (pure (((w__9.EL == EL0) : Bool)))) : Bool)
-              then (pure true)
-              else
-                (do
-                  let w__10 ← (( do readReg Register.PSTATE ) : SailM ProcState )
-                  (pure (((w__10.EL == EL1) : Bool))))) : Bool)
-         then (do (EL2Enabled ())) else (pure false)) : Bool) then
-      (do let w__14 ← (( do (IsInHost ()) ) : SailM Bool )
-          (pure (((! w__14) : Bool))))
-    else (pure false) ) : SailM Bool )
-  if (w__15 : Bool) then
-    (do (AArch64_CheckForWFxTrap EL2 .WFxType_WFIT))
-  else (pure (()))
-  wfiStepEl3 timeout
 
 /-! ## `StepOK` bind helpers & `EndOfInstruction` -/
 
@@ -184,6 +47,7 @@ theorem stepOK_bind_ok {α β : Type} {Is Iw E : State → Prop}
     (h1 : m s = .ok a t) (h2 : StepOK Is Iw E (k a t)) :
     StepOK Is Iw E ((m >>= k) s) := by
   simp only [Bind.bind, EStateM.bind, h1]; exact h2
+
 
 theorem stepOK_bind_err {α β : Type} {Is Iw E : State → Prop}
     {m : SailM α} {k : α → SailM β} {s : State}
@@ -195,11 +59,13 @@ theorem stepOK_bind_err {α β : Type} {Is Iw E : State → Prop}
     simp only [Bind.bind, EStateM.bind, hm]
     rw [hm] at h; cases e <;> exact h
 
+
 theorem endOfInstruction_stepOK {W : Footprint} {sX u : State} {Iw E : State → Prop}
     (hI : ExecInvW W sX u) (hE : ∀ t, ExecInvW W sX t → E t) :
     StepOK (ExecInvW W sX) Iw E (EndOfInstruction () u) := by
   change StepOK (ExecInvW W sX) Iw E (.error (.User (.Error_ExceptionTaken ())) u)
   exact ⟨by decide, by simpa [IsExceptionTaken] using hE u hI⟩
+
 
 /-! ## State-preservation helpers -/
 
@@ -211,6 +77,7 @@ theorem bumpsState_same (sites : List Nat) (s : State) :
     have h := ih (bumpState k s)
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
+
 theorem skipState_same (sites : List Nat) (s : State) :
     Drive.Same s (skipState sites s) := by
   induction sites generalizing s with
@@ -219,10 +86,12 @@ theorem skipState_same (sites : List Nat) (s : State) :
     have h := ih (bumpState k s)
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
+
 theorem execInvW_of_same {W : Footprint} {sX u v : State}
     (hI : ExecInvW W sX u) (hregs : v.regs = u.regs) (hmem : v.mem = u.mem)
     (htags : v.tags = u.tags) : ExecInvW W sX v :=
   sI_same u v hregs hmem htags hI
+
 
 /-! ## Wait-state register write preservation (`ExecInvW`) -/
 
@@ -230,9 +99,11 @@ private theorem waitStateLocs_disj_tr :
     ∀ a ∈ ArchFacts.translationControlLocs, ∀ b ∈ waitStateLocsTW,
       LocAlg.overlap a b = false := by decide +kernel
 
+
 private theorem waitStateLocs_disj_entry :
     ∀ a ∈ Iesb.entryReadLocs, ∀ b ∈ waitStateLocsTW, LocAlg.overlap a b = false := by
   unfold Iesb.entryReadLocs; decide +kernel
+
 
 private theorem restore_mem_copy {loc : Loc} :
     ∀ (W : Footprint), W.Pairwise Exception.Disj → loc ∈ W →
@@ -250,9 +121,11 @@ private theorem restore_mem_copy {loc : Loc} :
       rw [LocAlg.copy_comm x loc hxl]
       exact ih hWd.2 hmem a b (x.copy a c)
 
+
 private theorem edeccr_read_run' (t : State) :
     EDECCR_read () t = .ok (Sail.BitVec.updateSubrange (Register._EDECCR.get t.regs) 31 0
       (BitVec.slice (Register.OSECCR_EL1.get t.regs) 0 32)) t := rfl
+
 
 private theorem execInvW_set_waitLoc {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     {sX u : State} {loc : Loc} (hlWait : loc ∈ waitStateLocsTW) (hlW : loc ∈ W)
@@ -412,11 +285,13 @@ private theorem execInvW_set_waitLoc {W : Footprint} (hWd : W.Pairwise Exception
     exact h1.symm.trans hres
   exact ⟨⟨⟨hCERV, ⟨hSyncV, hA64V⟩, hKmcV, hITV, hCfgAtV, hTInvV⟩, hAgreeV⟩, hResV⟩
 
+
 theorem frames_eventReg (v : BitVec 1) :
     Footprint.Frames [.bBitVec_1 .EventRegister] (Register.EventRegister.set v) := by
   intro r; cases r
   simp [Footprint.restore, Loc.copy, Register.EventRegister, Regs.ref_BitVec_1]
   ext k; by_cases hk : k = .EventRegister <;> simp [RegMap.set, hk]
+
 
 private theorem frames_isWFEsleep (v : Bool) :
     Footprint.Frames [.bBool .IsWFEsleep] (Register.IsWFEsleep.set v) := by
@@ -424,11 +299,13 @@ private theorem frames_isWFEsleep (v : Bool) :
   simp [Footprint.restore, Loc.copy, Register.IsWFEsleep, Regs.ref_Bool]
   ext k; by_cases hk : k = .IsWFEsleep <;> simp [RegMap.set, hk]
 
+
 private theorem frames_isWFIsleep (v : Bool) :
     Footprint.Frames [.bBool .IsWFIsleep] (Register.IsWFIsleep.set v) := by
   intro r; cases r
   simp [Footprint.restore, Loc.copy, Register.IsWFIsleep, Regs.ref_Bool]
   ext k; by_cases hk : k = .IsWFIsleep <;> simp [RegMap.set, hk]
+
 
 private theorem frames_dormant (f : BitVec 32 → BitVec 32) :
     Footprint.Frames [.bBitVec_32 ._DormantCtlReg]
@@ -437,12 +314,14 @@ private theorem frames_dormant (f : BitVec 32 → BitVec 32) :
   simp [Footprint.restore, Loc.copy, Register._DormantCtlReg, Regs.ref_BitVec_32]
   ext k; by_cases hk : k = ._DormantCtlReg <;> simp [RegMap.set, hk]
 
+
 theorem execInvW_set_eventReg {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State} (v : BitVec 1) (hI : ExecInvW W sX u) :
     ExecInvW W sX { u with regs := Register.EventRegister.set v u.regs } :=
   execInvW_set_waitLoc (loc := .bBitVec_1 .EventRegister) hWd (by decide) (hWait _ (by decide)) _
     (frames_eventReg v) id id
     (fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun _ _ _ => rfl, fun _ _ => rfl⟩) hI
+
 
 private theorem execInvW_set_isWFEsleep {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State} (v : Bool) (hI : ExecInvW W sX u) :
@@ -453,6 +332,7 @@ private theorem execInvW_set_isWFEsleep {W : Footprint} (hWd : W.Pairwise Except
       fun k hk1 _ => by simp [Register.IsWFEsleep, Regs.ref_Bool, RegMap.set, hk1],
       fun _ _ => rfl⟩) hI
 
+
 private theorem execInvW_set_isWFIsleep {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State} (v : Bool) (hI : ExecInvW W sX u) :
     ExecInvW W sX { u with regs := Register.IsWFIsleep.set v u.regs } :=
@@ -461,6 +341,7 @@ private theorem execInvW_set_isWFIsleep {W : Footprint} (hWd : W.Pairwise Except
     (fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl,
       fun k _ hk2 => by simp [Register.IsWFIsleep, Regs.ref_Bool, RegMap.set, hk2],
       fun _ _ => rfl⟩) hI
+
 
 private theorem execInvW_set_dormant {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State} (f : BitVec 32 → BitVec 32)
@@ -472,6 +353,7 @@ private theorem execInvW_set_dormant {W : Footprint} (hWd : W.Pairwise Exception
     (frames_dormant f) id id
     (fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun _ _ _ => rfl,
       fun k hk => by simp [Register._DormantCtlReg, Regs.ref_BitVec_32, RegMap.set, hk]⟩) hI
+
 
 /-! ## Timed WFx trap handoff (`WFxType_WFET` and `WFxType_WFIT`) -/
 
@@ -485,6 +367,7 @@ private theorem thisInstrAddr_run (s : State) :
   change BitVec.castWidth (BitVec.extractLsb 63 0 s.regs._PC) = s.regs._PC
   ext i hi
   simp [BitVec.castWidth, BitVec.getLsbD_eq_getElem hi]
+
 
 theorem wfxTrapTimed_handoff (event : Bool) (target : BitVec 2) (s : State)
     (hel0 : s.regs.PSTATE.EL = 0#2) (ha64 : s.regs.PSTATE.nRW = 0#1)
@@ -562,19 +445,7 @@ theorem wfxTrapTimed_handoff (event : Bool) (target : BitVec 2) (s : State)
       Bool.false_eq_true, Bool.true_and, Bool.false_and, ↓reduceIte, pure, EStateM.pure,
       reported, r2, r1, r0, el, before, route] <;> rfl
 
-def WfxEl12Trace (W : Footprint) (sX : State) (E : State → Prop) : Prop :=
-  ∀ {u mid tE : State} {el : BitVec 2} {rec : ExceptionRecord},
-    ExecInvW W sX u →
-    rec.exceptype = .Exception_WFxTrap →
-    mid.regs = u.regs → mid.mem = u.mem → mid.tags = u.tags →
-    (el = 1#2 ∨ el = 2#2) →
-    tE.regs.PSTATE.EL = el →
-    (el = EL2 → SimdAccess.el2At u.regs = true) →
-    Receipt entrySub el rec u.regs._PC 0 mid tE →
-    tE.regs.bank_BitVec_32 ._EDSCR = u.regs.bank_BitVec_32 ._EDSCR →
-    rec.pavalid = false →
-    AArch64_TakeException el rec u.regs._PC 0 mid = .error (.User (.Error_ExceptionTaken ())) tE →
-    E tE
+
 
 theorem wfxTrapTimed_el12_done (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {E : State → Prop}
@@ -621,6 +492,7 @@ theorem wfxTrapTimed_el12_done (hEd : EdscrPreserved12)
   exact ⟨final, hEq.trans hTaken,
     hDone12 hI hKind same.1 same.2.1 same.2.2.1 hel12 hEL hEl2 hObs.2 hEdF
           hNoPa hTaken⟩
+
 
 theorem wfxTrapTimed_el3_step (hEd : EdscrPreserved12)
     {W : Footprint} {sX u : State} {Iw E : State → Prop}
@@ -677,6 +549,7 @@ theorem wfxTrapTimed_el3_step (hEd : EdscrPreserved12)
     rw [← hPc]
     exact hEl3 before rec hIb hKind h3b hTwx hNoPa
 
+
 theorem wfxTrapTimed_noOk (event : Bool) (target : BitVec 2) (s : State)
     (hel0 : s.regs.PSTATE.EL = 0#2) (ha64 : s.regs.PSTATE.nRW = 0#1)
     (hNo32 : noAArch32Above s.regs) (haa64 : featureAt s.regs .FEAT_AA64EL0 = true)
@@ -689,6 +562,7 @@ theorem wfxTrapTimed_noOk (event : Bool) (target : BitVec 2) (s : State)
   change AArch64_WFxTrap (wfxTypeTimed event) target s = .ok a t' at hOk
   rw [hEq] at hOk
   exact IsaWitness.Std.UserView.Decode.takeException_noOk el rec s.regs._PC 0 before a t' hOk
+
 
 theorem checkWfxTrapTimed_run (event : Bool) (el : BitVec 2) (s : State)
     (hel0 : s.regs.PSTATE.EL = 0#2) (hNo32 : noAArch32Above s.regs)
@@ -717,6 +591,7 @@ theorem checkWfxTrapTimed_run (event : Bool) (el : BitVec 2) (s : State)
       wfxTypeTimed, wfxTrapCheckState, wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;>
     split <;> simp_all only [↓reduceIte, EStateM.pure]
 
+
 theorem wfxTrapCheckState_same (el : BitVec 2) (s : State) :
     Drive.Same s (wfxTrapCheckState el s) := by
   by_cases h1 : el = EL1
@@ -725,6 +600,7 @@ theorem wfxTrapCheckState_same (el : BitVec 2) (s : State) :
     exact ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
   · simp only [wfxTrapCheckState, h1, ↓reduceIte]
     exact ⟨rfl, rfl, rfl, rfl⟩
+
 
 /-! ## Wait actions (`WaitForEvent` / `WaitForInterrupt`), `WFETrapDelay`, `InterruptPending` -/
 
@@ -753,6 +629,7 @@ theorem waitForEvent_execInvW {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     | exact hStep u hI
     | exact hStep (bumpState 8 u) (execInvW_of_same hI rfl rfl rfl)
 
+
 theorem waitForInterrupt_execInvW {W : Footprint} (hWd : W.Pairwise Exception.Disj)
     (hWait : ∀ l ∈ waitStateLocsTW, l ∈ W) {sX u : State} (hI : ExecInvW W sX u) (timeout : Int) :
     ∃ t, WaitForInterrupt timeout u = .ok () t ∧ ExecInvW W sX t := by
@@ -776,6 +653,7 @@ theorem waitForInterrupt_execInvW {W : Footprint} (hWd : W.Pairwise Exception.Di
     | exact execInvW_of_same hI rfl rfl rfl
     | exact hStep u hI
     | exact hStep (bumpState 8 u) (execInvW_of_same hI rfl rfl rfl)
+
 
 theorem wfeTrapDelay_same {target : BitVec 2} (s : State)
     (hel0 : s.regs.PSTATE.EL = 0#2) (hNo32 : noAArch32Above s.regs)
@@ -811,6 +689,7 @@ theorem wfeTrapDelay_same {target : BitVec 2} (s : State)
     exact ⟨_, _, _, rfl, ⟨hsEl2.1.trans bSame.1, hsEl2.2.1.trans bSame.2.1,
       hsEl2.2.2.1.trans bSame.2.2.1, hsEl2.2.2.2.trans bSame.2.2.2⟩⟩
 
+
 theorem wfeTrapDelay_same3 (s : State) (hNo32 : noAArch32Above s.regs)
     (h3 : hasEL3 s.regs = true) :
     ∃ de d t, WFETrapDelay EL3 s = .ok (de, d) t ∧ Drive.Same s t := by
@@ -829,6 +708,7 @@ theorem wfeTrapDelay_same3 (s : State) (hNo32 : noAArch32Above s.regs)
     beq_self_eq_true, Bool.false_eq_true, ↓reduceIte, IsaWitness.Std.Regime.haveEL_run,
     hHave3, ArmFull.assert, PreSail.assert, PreSail.readReg_apply, pure, EStateM.pure]
   exact ⟨_, _, _, rfl, ⟨rfl, rfl, rfl, rfl⟩⟩
+
 
 theorem interruptPending_same (s : State)
     (hel0 : s.regs.PSTATE.EL = 0#2) (hNo32 : noAArch32Above s.regs)
@@ -917,5 +797,6 @@ theorem interruptPending_same (s : State)
     | exact sameChain _ _ uSame
     | exact sameChain _ _ (bumpSame _ uSame)
     | exact sameChain _ _ (bumpSame _ (bumpSame _ uSame))
+
 
 end IsaWitness.ModelIface.Step.S3TimedWait

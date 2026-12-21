@@ -1,7 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.Cycle.Interface.S3.CensusDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+public import ArmFull.Fn.M0024
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3Narrow
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 
 /-!
@@ -47,7 +51,7 @@ variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
   [hSF : IsaWitness.ModelIface.Step.StepFacts]
   [hCfg : IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Config.Facts]
 
-private def rmte (s : State) := (s.regs, s.mem, s.tags, s.events)
+def rmte (s : State) := (s.regs, s.mem, s.tags, s.events)
 
 source_projection_frame br_keep : fun (el : BitVec 2) => BranchRecordAllowed el using rmte
 

@@ -1,7 +1,14 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Internal.UserQuietActionDefs
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.NoDataV3
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.L3A.NoDataV3.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3
+public import ArmFull.SpecializationV1
+public import IsaWitness.ModelIface.Step.UserQuietActionDefs
+public import Sail.Common
+public import ArmFull.Defs
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Internal.UserQuietActionDefs
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.L3A.NoDataV3
 
 /-! V3 data silence for non-memory actions, with both possible Sail outcomes. -/
 

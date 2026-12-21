@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserObserved
 public import IsaWitness.Cycle.Export.UserSimdStructL5A
 public import IsaWitness.ModelIface.Step.Export.UserObserved
 
@@ -7,7 +8,6 @@ public import IsaWitness.ModelIface.Step.Export.UserObserved
 open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.Exception.SvcDecode
 open IsaWitness.Cycle.Proof.User.Lanes
-open IsaWitness.ModelIface.Step.Cycle.Internal.UserObserved
 namespace IsaWitness.Release.Instruction.Lanes
 set_option autoImplicit false
 
@@ -28,7 +28,7 @@ theorem observed_schedule (H : S3HypFullG canon inv s c acc) (h : StructureEntry
            (projRegs s) (projRegs t)) := by
   apply h.wordBound_of_reach
   intro f x dr w reach
-  exact word_of_reach H.ready.aarch64 H.hnoReset H.ready.cfg.debugOff
+  exact IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserObserved.word_of_reach H.ready.aarch64 H.hnoReset H.ready.cfg.debugOff
     H.ready.cfg.cycleReady.edesrZero reach
 
 /-- The changed target precedes the fault in the same observed schedule. The failing read
@@ -43,7 +43,7 @@ theorem changed_before_fault (H : S3HypFullG canon inv s c acc) (h : StructureEn
           SyncEnd u t ∧ projRegs t = projRegs r ∧ (projRegs r).vlow j ≠ (projRegs s).vlow j := by
   obtain ⟨_, _, f, x, dr, w, _, u, _, _, reach, _, _, _, _, sync, same,
     pre, i, rest, eq, agree, _, r, va, n, a, fault, kept⟩ := h
-  have obs := word_of_reach H.ready.aarch64 H.hnoReset H.ready.cfg.debugOff
+  have obs := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserObserved.word_of_reach H.ready.aarch64 H.hnoReset H.ready.cfg.debugOff
     H.ready.cfg.cycleReady.edesrZero reach
   have mem := agree.changed_mem (j := j) (by rw [← same]; exact change)
   have pos := List.length_pos_of_mem mem

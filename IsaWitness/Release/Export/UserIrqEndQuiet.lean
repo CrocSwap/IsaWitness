@@ -1,5 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.L3A.SyncEndNoDataV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.L4.IrqNoDataV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3
 public import IsaWitness.ModelIface.Step.Export.UserEntryEvents
 
 /-! # User L2 (A23) A taken pending interrupt and its synchronous end add no V3 data. -/
@@ -17,8 +20,8 @@ public theorem irqEndQuiet [IsaWitness.ModelIface.Step.StepFacts]
     (taken : TakePendingInterrupts req s = .error (.User ex) u)
     (finish : SyncEnd u t) (ep : StepInt.CycleEpilogueReady u) :
     EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = [] :=
-  noDataV3_trans
-    (IsaWitness.ModelIface.Step.Cycle.L4.takePending_noDataV3 ready config taken)
-    (IsaWitness.ModelIface.Step.Cycle.L3A.syncEnd_noDataV3 finish ep)
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_trans
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.L4.IrqNoDataV3.takePending_noDataV3 ready config taken)
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.L3A.SyncEndNoDataV3.syncEnd_noDataV3 finish ep)
 
 end IsaWitness.Release.Export.UserEntry

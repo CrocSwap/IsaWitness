@@ -1,5 +1,14 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.CycleSysFrames.F03
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.WalkV3.Address
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3DcVa.Receipts
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroDataAbort
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.NoSveTraceEq
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.S3TypedWalkTraceV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheAbortQuiet
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroLoopTyped
 public import IsaWitness.ModelIface.Arch.Export.UserCacheWalkUpdate
 public import IsaWitness.ModelIface.Arch.Export.DcTranslate
 public import IsaWitness.ModelIface.Step.Export.UserDcZvaB
@@ -117,7 +126,7 @@ theorem zeroLoop_noDataV3_closed
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1)
     (hr : AArch64_DataMemZero regval va acc size s = .ok () t) :
     EventsPrefixZva s t ∧ dataVATraceV3 (eventDelta s t) = [] ∧ NoSveDataZva s t :=
-  zeroLoop_noDataV3_of_controls regval va acc size hk s t scope hmte htme htlb hrme hreg hmde
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroLoopTyped.zeroLoop_noDataV3_of_controls regval va acc size hk s t scope hmte htme htlb hrme hreg hmde
     hhde (fun _ _ tr => (cache_walk_regs_and_reads scope tr).2) hr
 
 /-- **D1197 `CacheAbortQuiet` (Row 157)**: faulting DC/IC cache translation followed by actual
@@ -148,7 +157,7 @@ theorem cache_abort_quiet_closed
     (hAbort : AArch64_Abort va ad.fault u = .error (.User e) t) :
     EventsPrefix x t ∧ NoSveData x t ∧ dataVATraceV3 (eventDelta x t) = [] := by
   obtain ⟨hregs, hreads⟩ := cache_walk_regs_and_reads scope tr
-  exact cache_abort_quiet hk scope.el0 ram scope.cfg htlb hrme hreg hmde hhde tr hregs hreads
+  exact IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheAbortQuiet.cache_abort_quiet hk scope.el0 ram scope.cfg htlb hrme hreg hmde hhde tr hregs hreads
     phase lcfg noTme noNv2 shape data hAbort
 
 private theorem nonfetch_quiet_walk [IsaWitness.ModelIface.Step.StepFacts]
@@ -161,14 +170,14 @@ private theorem nonfetch_quiet_walk [IsaWitness.ModelIface.Step.StepFacts]
       pa ∈ (translate c (memOf x) (accessOf acc true) va).reads) :
     EventsPrefix x u ∧ NoSveData x u ∧ dataVATraceV3 (eventDelta x u) = [] := by
   have hv3 : dataVATraceV3 (eventDelta x u) = [] := by
-    apply Sve.quiet walk
+    apply IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.S3TypedWalkTraceV3.quiet walk
     rintro _ he pa len v k tag rfl
     have hb := hbacked pa (reads _ _ _ _ _ he)
     exact beq_eq_false_iff_ne.mp (Bool.or_eq_false_iff.mp hb.2).1
-  have hlen := dataVATraceV3_length (eventDelta x u)
+  have hlen := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.NoSveTraceEq.dataVATraceV3_length (eventDelta x u)
   rw [hv3, List.length_nil] at hlen
   have hv2 : dataVATraceV2 (eventDelta x u) = [] := List.length_eq_zero_iff.mp (by omega)
-  exact ⟨pref, noSveData_of_traceEq (hv3.trans hv2.symm), hv3⟩
+  exact ⟨pref, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.NoSveTraceEq.noSveData_of_traceEq (hv3.trans hv2.symm), hv3⟩
 
 /-- **D1174/D1197 `ZeroAbortQuiet` (Row 172)**: a faulting `AccessType_DCZero` translation inside
 `AArch64_DataMemZero` aborts via `AArch64_Abort`, leaves memory unchanged after the walk
@@ -204,7 +213,7 @@ theorem zero_abort_quiet_closed
       t.mem = u.mem ∧
       EventsPrefix s t ∧ NoSveData s t ∧ dataVATraceV3 (eventDelta s t) = [] := by
   obtain ⟨hregs, hreads⟩ := cache_walk_regs_and_reads scope tr
-  have hDmz := zero_data_abort_of_walk hmte tr fault abort
+  have hDmz := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.ZeroDataAbort.zero_data_abort_of_walk hmte tr fault abort
   have hMem : t.mem = u.mem := by
     have huserB : Debug.UserCtx u := by
       have h := phase.1.user
@@ -233,9 +242,9 @@ theorem zero_abort_quiet_closed
       · cases (Register.HCR_EL2.get u.regs).getLsbD 27
         · left; rfl
         · right; exact ⟨rfl, by rw [← hel2x, ← heq, hEn]⟩
-    have hctx := IsaWitness.ModelIface.Step.S3DcVa.entryCtx_of_regs
+    have hctx := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3DcVa.Receipts.entryCtx_of_regs
       phase.1.user phase.1.off phase.2.1 noTme hregsE tel ht12
-    have hquiet := IsaWitness.ModelIface.Step.S3DcVa.catchQuiet_of_off phase.1.off hregsE
+    have hquiet := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.S3DcVa.Receipts.catchQuiet_of_off phase.1.off hregsE
     have hTake : AArch64_TakeException tel rec u.regs._PC 0 entry =
         .error (.User (.Error_ExceptionTaken ())) t := by
       rw [hEq] at abort
@@ -245,19 +254,19 @@ theorem zero_abort_quiet_closed
         (.Error_ExceptionTaken ()) t hTake).2
     exact hmem.trans same.2.1
   obtain ⟨pref, walk⟩ :=
-    translateAddress_walkEventV3
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.WalkV3.Address.translateAddress_walkEventV3
       va acc true size scope.el0 (bumpState 1677 s) u ad htlb hrme hreg hmde hhde tr
   have hnf : (accessOf acc true).fetch = false := by unfold accessOf; rw [hk]; rfl
   have hW := nonfetch_quiet_walk
     (fun d hd => ram.walkBacked va c scope.cfg (accessOf acc true) hnf d hd 0 (by decide))
     pref walk hreads
-  have hA := dataAbort_noDataV3 phase lcfg noTme noNv2 hregs shape data abort
+  have hA := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.UserDcZva.CacheAbortQuiet.dataAbort_noDataV3 phase lcfg noTme noNv2 hregs shape data abort
   have hB : EventsPrefix s (bumpState 1677 s) ∧ NoSveData s (bumpState 1677 s) ∧
       dataVATraceV3 (eventDelta s (bumpState 1677 s)) = [] :=
-    IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_of_events_eq rfl
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_of_events_eq rfl
   exact ⟨hDmz, hMem,
-    IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_trans hB
-      (IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_trans hW hA)⟩
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_trans hB
+      (IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_trans hW hA)⟩
 
 /-- **D1197 `CacheMaintenanceTyped` (Row 165)**: returning DC/IC by-VA maintenance operation
 (`CreateAccDescDC`/`CreateAccDescIC` + `AArch64_TranslateAddress` + event-quiet `tail`) produces
@@ -308,7 +317,7 @@ theorem cacheMaint_typed_closed
   obtain ⟨a, u0, hn0, hp0⟩ := hBind hnew
   simp only [Pure.pure, EStateM.pure] at hp0
   obtain ⟨_, rfl⟩ := EStateM.Result.ok.inj hp0
-  have hfr := sysFrame_newAccDesc k s a u0 hn0
+  have hfr := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.CycleSysFrames.F03.sysFrame_newAccDesc k s a u0 hn0
   have hev : u0.events = s.events := congrArg (fun p => p.2.2.1) hfr
   have hres : DcScope u0 va acc c ∧ (accessOf acc true).fetch = false ∧
       u0.regs = s.regs ∧ u0.mem = s.mem := by
@@ -332,7 +341,7 @@ theorem cacheMaint_typed_closed
   obtain ⟨sc, hnf, hr1, hm1⟩ := hres
   obtain ⟨_, hreads⟩ := cache_walk_regs_and_reads sc hta
   obtain ⟨pref, walk⟩ :=
-    translateAddress_walkEventV3
+    IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.WalkV3.Address.translateAddress_walkEventV3
       va acc true size sc.el0 u0 m ad
       (hr1.symm ▸ htlb) (hr1.symm ▸ hrme) (hreg u0 hr1)
       (hr1.symm ▸ hmde) (hr1.symm ▸ hhde) hta
@@ -344,9 +353,9 @@ theorem cacheMaint_typed_closed
     have hb := ram.walkBacked va c hcfg (accessOf acc true) hnf d hd 0 (by decide)
     simpa [Cycle.BackedRam, hm1] using hb
   have hq := nonfetch_quiet_walk hbacked pref walk hreads
-  have h1 := IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_trans
-    (IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_of_events_eq hev) hq
-  exact IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_trans h1
-    (IsaWitness.ModelIface.Step.Leak.L3A.noDataV3_of_events_eq (hTail ad m htl))
+  have h1 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_trans
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_of_events_eq hev) hq
+  exact IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_trans h1
+    (IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.NoDataV3.noDataV3_of_events_eq (hTail ad m htl))
 
 end IsaWitness.Release.Export.UserDcZvaClosed

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope
 public import IsaWitness.Release.TwoRun.FetchReadyFrameDefs
 public import IsaWitness.Release.TwoRun.GprScope
 public import IsaWitness.Release.TwoRun.CycleFetchPair
@@ -37,7 +38,7 @@ theorem writeX64_W (s : State) (d : BitVec 5) (x : BitVec 64) :
 theorem debugOff_seeSet' {s : State} (v : Int) (h : Debug.Off s) :
     Debug.Off { s with regs := Register.SEE.set v s.regs } :=
   haveI := IsaWitness.Std.SveV1.stepSupplier
-  IsaWitness.Std.UserView.SeeScope.off_See v h
+  IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.off_See v h
 
 theorem debugOff_writeX64' {s : State} (d : BitVec 5) (x : BitVec 64) (h : Debug.Off s) :
     Debug.Off { s with regs := Forms.Impl.Forms.AddSubShift.writeX64 d x s.regs } := by
@@ -72,7 +73,7 @@ theorem fetchReady_seeSet {pubMem : Nat → Prop} {s : State} (v : Int)
       obtain ⟨acc, c, pa, upd, hacc, hty, hreg, hI, htr, hbytes⟩ := hF.inScope
       exact ⟨acc, c, pa, upd,
         (IsaWitness.Std.UserView.SeeScope.ifetchAcc_See s v).trans hacc, hty, hreg,
-        IsaWitness.Std.UserView.SeeScope.inScope_See v hI, htr, hbytes⟩ }
+        IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope.inScope_See v hI, htr, hbytes⟩ }
 
 theorem fetchReady_writeX64 {pubMem : Nat → Prop} {s : State} (d : BitVec 5) (x : BitVec 64)
     (hF : FetchReady pubMem s) :

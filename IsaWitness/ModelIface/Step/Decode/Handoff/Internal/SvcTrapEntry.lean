@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Handoff.SvcTrapEntryDefs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.BranchTargetEntry
 public import IsaWitness.Arch.Interface.Exception.Drive
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.UndefEntry
@@ -47,9 +48,12 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 public section
+
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Exception
 open IsaWitness.Std.Exception.Drive IsaWitness.Std.Translate.Proof
@@ -66,11 +70,13 @@ private theorem trapReport (s : State) :
       r.exceptype = .Exception_SupervisorCall ∧ r.pavalid = false :=
   ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
+
 private theorem svcTrap_usingA64 (s : State) (user : Debug.UserCtx s) :
     RQ s (UsingAArch32 ()) false := by
   intro t same
   apply keeps_of_run
   exact usingAArch32_false t (same.1 ▸ user.aarch64) (by rw [same.1, user.aa64el0]; rfl)
+
 
 private theorem svcTrap_el1A64 (s : State) (user : Debug.UserCtx s) :
     RQ s (ELUsingAArch32 EL1) false := by
@@ -79,23 +85,20 @@ private theorem svcTrap_el1A64 (s : State) (user : Debug.UserCtx s) :
   refine ⟨(elUsing EL1 t).2, ?_, frame.1, frame.2.1, frame.2.2.2.2.2.2, frame.2.2.1⟩
   rw [elUsing_run EL1 t (by decide), elUsing_false EL1 t (same.1 ▸ user.noAArch32Above) (by decide)]
 
+
 private theorem keeps_el2_trapRead (s : State) :
     RQ s (readReg Register.HFGITR_EL2 : SailM (BitVec 64)) (Register.HFGITR_EL2.get s.regs) := by
   intro t same
   exact keeps_of_run (by rw [← same.1]; rfl)
 
-/-- The SVC trap check returns normally or reaches the exact EL2 exception action. -/
-def TrapOutcome (s : State) (next : SailM Unit) : Prop :=
-  next = pure () ∨ ((el2Enabled s).1 = true ∧
-    ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid =
-        false ∧
-      next = ((AArch64_TakeException EL2 record s.regs._PC 0) >>= fun _ => pure ()))
+
 
 theorem trapOutcome_iff (s : State) (next : SailM Unit) :
     TrapOutcome s next ↔ next = pure () ∨ ((el2Enabled s).1 = true ∧
       ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid =
           false ∧
         next = ((AArch64_TakeException EL2 record s.regs._PC 0) >>= fun _ => pure ())) := Iff.rfl
+
 
 private theorem svcTrap_entry_tail (imm : BitVec 16) (s t : State) (same : Same s t)
     (enabled : (el2Enabled s).1 = true) :
@@ -121,6 +124,7 @@ private theorem svcTrap_entry_tail (imm : BitVec 16) (s t : State) (same : Same 
   change Lead action final (TrapOutcome s)
   have reported : TrapOutcome s action := Or.inr ⟨enabled, updated, kind, noPa, rfl⟩
   exact lead_refl action final (TrapOutcome s) reported
+
 
 theorem svcTrap_handoff (imm : BitVec 16) (s : State)
     (user : Debug.UserCtx s) :
@@ -178,6 +182,7 @@ theorem svcTrap_handoff (imm : BitVec 16) (s : State)
               exact lead_refl _ _ _ (Or.inl rfl)
             · simp only [↓reduceIte, bind_assoc]
               exact svcTrap_entry_tail imm s _ security enabled
+
 
 end IsaWitness.Std.UserView.Decode
 end

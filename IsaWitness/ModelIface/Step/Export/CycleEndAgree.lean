@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Guarded
+public import IsaWitness.ModelIface.Step.Agreement.CycleEnd.KitDefs
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Agreement.Internal.CycleEnd.Guarded
 public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Restore

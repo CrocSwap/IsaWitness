@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleExecuteFrames
 public import IsaWitness.ModelIface.Step.Export.SveV1.V.End
 public import IsaWitness.Cycle.Interface.SveV1.C
 import IsaWitness.ModelIface.Step.Export.HalfA4
@@ -7,7 +8,7 @@ import IsaWitness.ModelIface.Step.Export.HalfA4
 public section
 open Sail ArmFull ArmFull.Functions
 namespace IsaWitness.Std.SveV1
-open IsaWitness.Std.UserView IsaWitness.Std.UserView.CycleExecuteFrames
+open IsaWitness.Std.UserView
 open IsaWitness.Std.UserView.LocAlg
 set_option autoImplicit false
 set_option maxRecDepth 20000
@@ -37,7 +38,7 @@ theorem retireBanks [IsaWitness.ModelIface.Step.StepFacts]
   rw [pmu] at event
   cases event
   obtain ⟨ps, gpr, sp, z, p, ffr⟩ := ambientBanks frame
-  obtain ⟨_, retired, step⟩ := pmu_ready t phase.1 PMU_EVENT_INST_RETIRED
+  obtain ⟨_, retired, step⟩ := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.CycleExecuteFrames.pmu_ready t phase.1 PMU_EVENT_INST_RETIRED
   rw [pmu] at retired
   cases retired
   obtain ⟨_, _, g, pred, vec, fault, stack, n, zero, c, v, m, tag⟩ :=

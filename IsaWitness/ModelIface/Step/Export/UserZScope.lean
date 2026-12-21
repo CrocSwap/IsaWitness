@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
+public import IsaWitness.ModelIface.Step.Shims
+import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
 
 /-! # User Lane L5D (`#373`): `Register._Z` writes keep `InScope`, `Debug.Off`, `ifetchAcc` -/
 

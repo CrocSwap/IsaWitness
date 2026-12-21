@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutUniqueV3
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutComposeV3
 public import IsaWitness.ModelIface.Step.Export.UserDataTrace
 
 /-! # User L2 (A25) Empty fault cuts and uniqueness after a completed prefix. -/
@@ -30,7 +32,7 @@ theorem quietPrefixFault (done : MemFaultCutV3 s u [] 0 W)
     (fault : MemFaultCutV3 u t K 0 V) (pc : BitVec 64) (lo : pc.toNat < 2 ^ 55) :
     MemFaultCutV3 s t K 0 [] ∧ W ++ V = [] ∧ runBytesV3 s t = [] ∧
     ∀ b, el0ReadByte? t pc = some b → el0ReadByte? s pc = some b := by
-  have both : MemFaultCutV3 s t K 0 (W ++ V) := done.after_done fault
+  have both : MemFaultCutV3 s t K 0 (W ++ V) := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutComposeV3.after_done done fault
   obtain ⟨_, empty, bytes, frame⟩ := faultEmptyPrefix both
   exact ⟨empty ▸ both, empty, bytes, frame pc lo⟩
 
@@ -41,7 +43,7 @@ theorem prefixFaultUnique (done : MemFaultCutV3 s u L (accBytes L).length W)
     ∀ n ws, MemFaultCutV3 s t (L ++ K) n ws → n = (accBytes L).length := by
   have empty := (faultEmptyPrefix fault).2.1
   have both : MemFaultCutV3 s t (L ++ K) (accBytes L).length W := by
-    simpa only [Nat.add_zero, empty, List.append_nil] using done.after_done fault
-  exact ⟨both, fun _ _ other => other.cut_unique nd both⟩
+    simpa only [Nat.add_zero, empty, List.append_nil] using IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutComposeV3.after_done done fault
+  exact ⟨both, fun _ _ other => IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutUniqueV3.cut_unique nd other both⟩
 
 end IsaWitness.Release.Export.UserCut

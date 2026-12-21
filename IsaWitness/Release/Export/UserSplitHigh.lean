@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal
 import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.MemReadCross
 public import IsaWitness.Release.Export.UserSplitFault
 
@@ -36,9 +37,9 @@ theorem high_read {u : State} (r : u.regs = start.regs) (m : u.mem = initial.mem
   have align : IsAligned__1 0x1000#64 (8 : Nat) = true := by decide +kernel
   have im : memOf u = memOf initial := by unfold memOf; rw [m]
   have terminal := abort_ready_terminal ready frame (acc := simd) rfl u r
-  have tr := translateData_fault_taken_with_terminal (n := 8) sc (.inr rfl)
+  have tr := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.translateData_fault_taken_with_terminal (n := 8) sc (.inr rfl)
     (IsAligned__1 0x1000#64 (8 : Nat)) (by rw [align,im]; exact cleared_fault) terminal
-  obtain ⟨t,err,done⟩ := memRead2_data_quantity_fault_taken_with_terminal (n := 8)
+  obtain ⟨t,err,done⟩ := IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryLoadTerminal.memRead2_data_quantity_fault_taken_with_terminal (n := 8)
     (va := 0x1000#64) (acc := simd) memory (by decide) rfl false (by
       intro st _
       simp only [Bool.false_eq_true, ↓reduceIte, align, Bool.not_true]

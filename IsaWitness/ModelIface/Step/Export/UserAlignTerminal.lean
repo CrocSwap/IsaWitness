@@ -1,7 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryAlignmentFault
-public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryLoadTerminalDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryAlignmentFaultDefs
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryAlignmentFault
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

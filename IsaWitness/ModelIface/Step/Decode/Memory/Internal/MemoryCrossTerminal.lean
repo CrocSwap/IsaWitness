@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryCrossTerminalDefs
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreCross
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
@@ -199,8 +200,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Cop
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate
@@ -210,10 +213,6 @@ namespace IsaWitness.Std.Translate.Proof
 set_option autoImplicit false
 open IsaWitness.Std.Translate.Proof.StepInt
 
-def NormalOrTakenWith {α : Type} (terminal : State → Prop) (act : SailM α) (s : State)
-    (P : α → State → Prop) : Prop :=
-  (∃ a t, act s = .ok a t ∧ P a t) ∨ ∃ t, act s = .error (.User (.Error_ExceptionTaken ())) t ∧
-      terminal t
 
 theorem normalOrTakenWith_bind {terminal : State → Prop} {α β : Type} {act : SailM α} {s : State}
     {next : α → SailM β} {P : α → State → Prop} {Q : β → State → Prop}
@@ -226,10 +225,12 @@ theorem normalOrTakenWith_bind {terminal : State → Prop} {α β : Type} {act :
     · exact Or.inr ⟨u, (bind_okS completed).trans after, terminalAt⟩
   · exact Or.inr ⟨t, by simp only [bind, EStateM.bind, taken], terminalAt⟩
 
+
 theorem normalOrTakenWith_of_run {terminal : State → Prop} {α : Type} {act : SailM α} {s : State}
     {P : α → State → Prop}
     (checked : Runs act s P) : NormalOrTakenWith terminal act s P :=
   Or.inl checked
+
 
 private theorem normalOrTakenWith_forIn {terminal : State → Prop} {β : Type} (first size : Nat)
     (body : Int → β → SailM (ForInStep β))
@@ -265,6 +266,7 @@ private theorem normalOrTakenWith_forIn {terminal : State → Prop} {β : Type} 
       obtain ⟨b', rfl, hI'⟩ := h
       exact ih (start + 1) (by omega) (by omega) b' t' (by simp [RangeFold.boundsFrom]) hI'
   exact aux size first (Nat.le_refl _) rfl init s (by simp [RangeFold.boundsFrom]) h0
+
 
 theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
@@ -412,6 +414,7 @@ theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s
     have frame := frame_bigEndState final
     exact Or.inl ⟨_, _, rfl, frame.1.trans after.1, by rw [frame.1, frame.2.1]; exact after.2⟩
 
+
 theorem memRead2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (scopes : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
@@ -461,6 +464,7 @@ theorem memRead2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : St
   · exact Or.inl ⟨value, final, completed, regs⟩
   · exact Or.inr fault
 
+
 private theorem storeChunk_normal_or_fault_with_terminal {terminal : State → Prop} {t : State}
     {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope t va acc c) (store : StoreAcc acc)
@@ -495,6 +499,7 @@ private theorem storeChunk_normal_or_fault_with_terminal {terminal : State → P
       (memSingleSet_fault_taken_with_terminal terminal t va 1 acc aligned false value (.inl rfl)
           quantity
       lse mte (translateData_fault_taken_with_terminal scope store.gpr aligned faults entry))
+
 
 theorem memSet2_byteCross_indexed {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
@@ -656,6 +661,7 @@ theorem memSet2_byteCross_indexed {terminal : State → Prop} {s : State}
     omega
   · exact Or.inl ⟨(), final, rfl, after⟩
 
+
 theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {c : Cfg} (scope : InScope s va acc c)
@@ -684,6 +690,7 @@ theorem memSet2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s 
     (fun _ _ _ fr h => by rw [fr.2.1]; exact h)
     (fun _ _ _ h => h)
     (fun i hi flag val t regs stable _ => lane i hi flag val t regs stable)
+
 
 theorem memSet2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : State → Prop}
     {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
@@ -737,6 +744,7 @@ theorem memSet2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : Sta
   rcases raw with ⟨_, final, completed, regs, _⟩ | fault
   · exact Or.inl ⟨final, completed, regs⟩
   · exact Or.inr fault
+
 
 end IsaWitness.Std.Translate.Proof
 end

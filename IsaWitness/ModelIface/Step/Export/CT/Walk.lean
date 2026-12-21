@@ -1,8 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.WalkV3.Scope.Defs
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.Walk.Pair.Defs
+public import IsaWitness.ModelIface.Step.Interface.Observation
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.Interface.CT.Event
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
-public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.WalkQuietBoth
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.Translate
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.WalkQuietBoth
 
 public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

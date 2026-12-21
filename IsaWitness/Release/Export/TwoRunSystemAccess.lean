@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Dit.Run
 import IsaWitness.ModelIface.Core.Export.RealCarrier
 public import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.Forms.Export.TwoRun
@@ -54,7 +55,7 @@ theorem mrs_dit_step {real : Type} [SailReal real] (t : BitVec 5) (pc : Int) (s 
   refine Eq.trans (IsaWitness.Export.MissingSys.step_mrs (real := real) 1 3 4 2 5 t pc s _
     hu rfl (Mrs.extra_ok.encode_mask ⟨1,3,4,2,5,t⟩)) ?_
   have hc := sysAccess_idle v hi 3 3 4 2 5 t 1
-  have hr := SysTable.Dit.read t v hu.el0
+  have hr := IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Dit.Run.read t v hu.el0
   have hv : btiFault v = false := hb
   change (EodCases.eodW _ _).run v = _
   exact sysSeq_success v _ _ _ _ hv hc hr
@@ -86,7 +87,7 @@ theorem seq_example : ∃ (s v : State) (_ : Bool) (c d : Call Unit),
   letI : Step.StepFacts := SveV1.stepSupplier
   obtain ⟨s, hu, _, _, hb, hd⟩ := mrs_dit_witness 1 true
   exact ⟨s, _, true, .sys (.accessCheck 3 3 4 2 5 7 1), .sys (.read 3 3 4 2 5 7),
-    hb, sysAccess_idle s (.inr hd) 3 3 4 2 5 7 1, SysTable.Dit.read 7 s hu.el0⟩
+    hb, sysAccess_idle s (.inr hd) 3 3 4 2 5 7 1, IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Dit.Run.read 7 s hu.el0⟩
 
 theorem read_example : ∃ real : Type, Exists fun [SailReal real] =>
     ∃ (_ : BitVec 5) (_ : Int) (s : State), UserReady Mrs.form s ∧ btiFault s = false ∧
