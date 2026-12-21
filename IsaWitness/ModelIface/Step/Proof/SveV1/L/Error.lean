@@ -1,5 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
+import IsaWitness.ModelIface.Core.P.Model.Regime
+public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TypedMemDefs
 import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
 public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Abort
 public import IsaWitness.ModelIface.Step.Proof.SveV1.L.Call

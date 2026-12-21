@@ -311,12 +311,6 @@ meta def isDrawProg (e : Lean.Expr) : Bool :=
       | _ => false
     | none => false).isSome
 
-/-- The last name component of an expression's head constant. -/
-meta def headLast (e : Lean.Expr) : String :=
-  match e.getAppFn.constName? with
-  | some (.str _ last) => last
-  | _ => ""
-
 /-- Head-normalize both programs of a `DetH` goal (beta / zeta / iota / projections; with `delta`,
 also unfold the
 head definition). Fails if nothing changes. -/

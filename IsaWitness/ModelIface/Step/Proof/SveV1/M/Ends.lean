@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.UserIrqEvents
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.OrderedCutV3Defs
 import IsaWitness.ModelIface.Step.Cycle.Internal.L4.IrqNoDataV3

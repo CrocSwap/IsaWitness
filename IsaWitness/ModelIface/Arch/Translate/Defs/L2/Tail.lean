@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.StageTail
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
