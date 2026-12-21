@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.AtomicDefs
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
@@ -156,13 +157,6 @@ private theorem recorded {α : Type} {m : SailM α} {s : State} {P : α → Stat
   obtain ⟨v, t, run, post⟩ := h
   exact ⟨v, t, run, run, post⟩
 
-def WritePath {n : Nat} (op : MemAtomicOp) (ad : AddressDescriptor)
-    (acc : AccessDescriptor) (compare operand : BitVec (8*n)) (r : State)
-    (old : BitVec (8*n)) (t : State) : Prop :=
-  if (result op old compare operand).1 then t.events = r.events else
-    ∃ u status, u.events = r.events ∧
-      PhysMemWrite ad n acc none (result op old compare operand).2 u = .ok status t
-
 private theorem afterReadPath {s t : State} {ad : AddressDescriptor} {acc : AccessDescriptor}
     {n : Nat} {op : MemAtomicOp} {compare operand old : BitVec (8 * n)}
     (readBytes : ∀ i < n,
@@ -272,18 +266,6 @@ private theorem finishPlan {n : Nat} {s u t : State} {c : Cfg} {va : BitVec 64} 
 The specification preserves the chosen translation leaf update even when a compare suppresses the
 write. -/
 -- CORE: the atomic byte relation composes one translation, the data read, and the optional write.
-def PathAt (aligned : Bool) {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
-    (cmp operand : BitVec (8*n)) (s : State) (old : BitVec (8*n)) (t : State) : Prop :=
-  ∃ q u d r e ad request status,
-    Frame s q ∧ AArch64_TranslateAddress va acc aligned request q = .ok ad u ∧
-    IsFault ad = false ∧ d.events = u.events ∧
-    PhysMemRead ad n acc none d = .ok (status, old) r ∧ e.events = r.events ∧
-    WritePath acc.modop ad acc cmp operand e old t
-
-abbrev AccessPath {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
-    (cmp operand : BitVec (8*n)) (s : State) (old : BitVec (8*n)) (t : State) : Prop :=
-  PathAt true va acc cmp operand s old t
-
 theorem memAtomic_guarded {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n :
     Nat}
     (compare operand : BitVec (8 * n)) (I : InScope s va acc c)

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.TstateMdscr
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.TstateMdscr
 
 /-!
 # [X] `ModelIface.Arch.Export.MemReadOkTm`: OK-path framing for `TSTATE`, `MDSCR_EL1`, and walks

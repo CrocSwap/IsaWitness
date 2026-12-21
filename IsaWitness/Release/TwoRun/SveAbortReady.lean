@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config
 public import IsaWitness.ModelIface.Step.Export.TwoRunMappedAbort
 import IsaWitness.ModelIface.Arch.Export.BranchProfOff
 import IsaWitness.ModelIface.Step.Export.TwoRunProfileOff
@@ -24,9 +25,9 @@ theorem ready : CycleExecReady u := by
       by unfold PmuCountersWellFormed; decide +kernel⟩
   have off : Debug.Off u := by
     refine ⟨⟨rfl, rfl⟩, ?_, ?_, rfl, ?_⟩
-    · refine ⟨⟨_, IsaWitness.Std.Debug.edscr_answers u, by decide +kernel,
+    · refine ⟨⟨_, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edscr_answers u, by decide +kernel,
         by decide +kernel, Or.inr (by decide +kernel)⟩, ?_, ?_⟩
-      · have h := IsaWitness.Std.Debug.edeccr_answers u
+      · have h := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edeccr_answers u
         rwa [show BitVec.slice (Register.OSECCR_EL1.get u.regs) 0 32 = 0#32 by decide +kernel] at h
       · exact Split.debug_off.noHalt.edecr
     · haveI := stepSupplier
@@ -36,7 +37,7 @@ theorem ready : CycleExecReady u := by
       refine Eq.trans (b := l.copy u.regs u.regs) ?_ (LocAlg.copy_self _ _)
       simp [SpeQuery.speReads, regimeReads] at h
       rcases h with h|h|h|h|h|h|h|h|h|h|h|h <;> subst l <;> rfl
-    · exact IsaWitness.Std.Debug.branchRecordAllowed_el0 _ rfl (by decide +kernel)
+    · exact IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.branchRecordAllowed_el0 _ rfl (by decide +kernel)
         (by unfold Regime.haveEL; decide +kernel) (by decide +kernel)
   exact ⟨⟨off, user, ⟨by decide +kernel, by decide +kernel⟩, fun h => by cases h⟩,
     by decide +kernel, (by unfold Regime.haveEL; decide +kernel), by decide +kernel⟩

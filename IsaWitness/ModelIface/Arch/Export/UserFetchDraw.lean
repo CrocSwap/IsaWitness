@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.FetchAccMemory
+import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.FetchAccMemory
 
 public section
 namespace IsaWitness.ModelIface.Arch.Export.UserFetchDraw

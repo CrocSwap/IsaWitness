@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.StoreReplayMemory
-import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.Internal.StorePairQRegs
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.StorePairQRegs
 import IsaWitness.Release.TwoRun.StorePairOp
 import IsaWitness.ModelIface.Step.Export.TwoRunSeeReset
 import IsaWitness.Release.Export.SveV1.Step

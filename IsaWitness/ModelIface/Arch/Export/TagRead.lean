@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
 public import IsaWitness.Arch.Interface.Translate.View
 
 /-! For two successfully translated low addresses with the same low 56 bits,

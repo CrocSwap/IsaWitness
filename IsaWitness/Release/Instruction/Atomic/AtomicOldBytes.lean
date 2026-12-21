@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.Defs.Atomic
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.Atomic
 public import IsaWitness.Release.Instruction.Atomic.ReadBytePA
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.Cycle.Export.UserReadMap

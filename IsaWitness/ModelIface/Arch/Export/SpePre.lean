@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Open
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpePre
+import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpePre
 public section
 
 /-!

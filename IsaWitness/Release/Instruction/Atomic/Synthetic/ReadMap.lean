@@ -1,5 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
+import IsaWitness.ModelIface.Arch.Export.UserTree
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Slots
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Separation
 public import IsaWitness.Cycle.Export.UserReadMap
@@ -23,7 +27,7 @@ private theorem offsetOfOk {x : BitVec 64} {pa : Nat} {c : Cfg} {a : Alt} {attrs
     pa = 0x20000 + x.toNat % 2^56 := by
   have L := layout x c hc
   obtain ⟨hlo, hpa⟩ := chain_low L ha ok
-  obtain ⟨_, _, _, _, _, good, _⟩ := ok_alt_src ha ok
+  obtain ⟨_, _, _, _, _, good, _⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr.ok_alt_src ha ok
   have low : upperHalf x = false := by
     cases h : upperHalf x with
     | false => rfl
@@ -34,7 +38,7 @@ private theorem offsetOfOk {x : BitVec 64} {pa : Nat} {c : Cfg} {a : Alt} {attrs
         (by change upperHalf x = _; rw [h]; decide), hc] at off
       have he : c.e0pd = true := off
       simp [he] at good
-  have ia := (chainLayout_iff.mp L).2.1
+  have ia := (IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.chainLayout_iff.mp L).2.1
   have valid : c.vaOutOfRange readAccess x = false := by
     simpa [Bool.or_eq_true] using (show c.vaOutOfRange readAccess x ≠ true from
       fun h => good (by simp [h]))
@@ -69,9 +73,9 @@ theorem readablePage :
   · intro x y c pa hc hp a ha i hi
     change a ∈ (translate c (memOf st) readAccess y).reads at ha
     by_cases h : (c.epd || c.vaOutOfRange readAccess y || c.e0pd) = true
-    · rw [translate_noleaf c _ readAccess y h] at ha
+    · rw [IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk.translate_noleaf c _ readAccess y h] at ha
       cases ha
-    rw [translate_reads c _ readAccess y h] at ha
+    rw [IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsWalk.translate_reads c _ readAccess y h] at ha
     have := read_separation x y c pa hp hc a ha
     omega
   · intro x _ y pa hx hy

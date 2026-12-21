@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
 public import IsaWitness.Release.Instruction.Translation.TreeDisjoint
 import IsaWitness.Release.Instruction.Atomic.Synthetic.Layout
 import IsaWitness.ModelIface.Core.Export.ModelFacts
@@ -20,7 +21,7 @@ private def tables := (List.range 4).map (fun l => (l, tbM l))
 
 private theorem mapped (va : BitVec 64) (c : Cfg) (hc : cfgAt st va = some c) :
     TreeLayout c (memOf st) tables [0x20000] := by
-  obtain ⟨g, ia, root, align, _, zero, table, leaf, _⟩ := chainLayout_iff.mp (layout va c hc)
+  obtain ⟨g, ia, root, align, _, zero, table, leaf, _⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.chainLayout_iff.mp (layout va c hc)
   refine ⟨g, ia, ?_, ?_, ?_, ?_, by decide⟩
   · rw [root]
     exact List.mem_map.mpr ⟨0, by decide, rfl⟩

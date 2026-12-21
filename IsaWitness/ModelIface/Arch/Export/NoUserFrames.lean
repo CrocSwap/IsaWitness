@@ -2,10 +2,11 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.NoUserFrames
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Catch
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Only
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySyncPlanFrames
+import IsaWitness.ModelIface.Arch.Exception.Internal.Catch
+import IsaWitness.ModelIface.Arch.Exception.Internal.Only
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySyncPlanFrames
 public section
 /-!
 # IsaWitness.ModelIface.Arch.Export.NoUserFrames

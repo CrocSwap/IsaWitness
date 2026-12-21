@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.TreeBacked
 public import IsaWitness.ModelIface.Arch.Export.UserTree
 public import IsaWitness.Cycle.Export.UserReadState
 
@@ -13,6 +14,7 @@ tree layouts of `ModelIface.Arch.Export.UserTree` and `Cycle.Export.UserReadStat
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.TreeBacked
 namespace IsaWitness.ModelIface.Arch.L3A.Tree
 set_option autoImplicit false
 

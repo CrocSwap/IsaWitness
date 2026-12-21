@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs
 public import IsaWitness.Release.Export.TwoRunFaultProjection
-public import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.Internal.S3Fetch
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.S3Fetch
 public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Proof.SveV1.C.Fetch
 public import IsaWitness.ModelIface.Step.Export.UserFaultConfig
 public import IsaWitness.ModelIface.Step.Export.UserEndFrame
@@ -86,9 +87,9 @@ private theorem faultEntry {s : State} (p : SaveProfile s) (ready : CycleExecRea
     (sync : CycleSynchronousEntryConfig s.regs) (it : Register.ShouldAdvanceIT.get s.regs = false) :
     ∃ z t, __FetchInstr s.regs._PC s = .error (.User (.Error_ExceptionTaken ())) z ∧
       userEnd z = .ok () t ∧ SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
-  have quiet := Arch.S3El3Traps.catchQuiet_of_off s s ready.1.off ⟨rfl,rfl,rfl,rfl⟩
+  have quiet := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs.catchQuiet_of_off s s ready.1.off ⟨rfl,rfl,rfl,rfl⟩
   obtain ⟨z, fetch, outcome, post, u, el, rec, frame, ctx, q, take, lvl, _⟩ :=
-    Arch.S3Fetch.fetchFault_entry_cut_lvl s ready.1.user
+    IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.S3Fetch.fetchFault_entry_cut_lvl s ready.1.user
       (Arch.S3Fetch.Facts.haltedAt_of_off ready.1.off) scope.softwareStepOff
       ready.1.off.speIdle quiet scope c cfg faults noUpd sync ready.2 it
   obtain ⟨_,_,_,_,_,_,_,original,_⟩ := outcome
@@ -236,8 +237,8 @@ theorem word_of_fetch {s m f : State} {c : Translate.Cfg} {acc : AccessDescripto
     exact ⟨rfl,word⟩
   · obtain ⟨ready,_,_,regs⟩ := Step.S3ExecChain.Facts.reachFetch_step h.exec reach
     have pc : m.regs._PC = s.regs._PC := by rw [regs]; rfl
-    have quiet := Arch.S3El3Traps.catchQuiet_of_off m m ready.1.off ⟨rfl,rfl,rfl,rfl⟩
-    obtain ⟨_,bad,_⟩ := Arch.S3Fetch.fetchFault_entry_cut_lvl m ready.1.user
+    have quiet := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs.catchQuiet_of_off m m ready.1.off ⟨rfl,rfl,rfl,rfl⟩
+    obtain ⟨_,bad,_⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.S3Fetch.fetchFault_entry_cut_lvl m ready.1.user
       (Arch.S3Fetch.Facts.haltedAt_of_off ready.1.off) scope.softwareStepOff
       ready.1.off.speIdle quiet scope c cfg faults noUpd
       (by rw [regs]; exact h.syncCfg) ready.2 (by rw [regs]; rfl)

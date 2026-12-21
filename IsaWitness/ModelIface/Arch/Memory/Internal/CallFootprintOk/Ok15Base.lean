@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Memory.CallFootprintOk.Ok15BaseDefs
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.NoRet
 public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintCore
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
@@ -26,28 +27,6 @@ namespace IsaWitness.Std.Mem.CallFootprintOk
 set_option autoImplicit false
 set_option maxRecDepth 24000
 set_option maxHeartbeats 2000000
-
-omit hMF in
-/-- Exact 19 non-architectural / async-tag-fault registers
-written on OK paths of `Mem_read` / `Mem_read__1`.
-Disjoint from `cfgLocs`, `EDSCR`, `DLR_EL0`, `DSPSR_EL0`, `MDCCSR_EL0`, `PSTATE`, GPRs, etc. -/
-def memReadOkWrites15 : List Loc :=
-  [ .field .RC, .field .SPESampleOpType,
-    .bBitVec_2 .SPESampleClass, .bBitVec_8 .SPESampleSubclass,
-    .bBitVec_32 .GICC_CTLR, .bBitVec_64 .EDWAR,
-    .bBitVec_64 .TFSRE0_EL1, .bBitVec_64 .TFSR_EL1, .bBitVec_64 .TFSR_EL2, .bBitVec_64 .TFSR_EL3,
-    .bBool .InGuardedPage, .bBool .SPESampleInstIsNV2, .bBool .SPESampleSubclassValid,
-    .bOption_InterruptID .__GIC_Active, .bOption_InterruptID .__GIC_Pending,
-    .bVector_BitVec_64_32 .SPESampleAddress,
-    .bVector_Bool_32 .SPESampleAddressValid,
-    .bVector_Bool_32 .SPESampleCounterPending,
-    .bVector_Bool_32 .SPESampleCounterValid ]
-
-omit hMF in
-/-- Projection onto all register locations disjoint from `memReadOkWrites15`. -/
-def memOutside15 :
-    State → { l : Loc // ∀ w ∈ memReadOkWrites15, w.overlaps l = false } → Regs :=
-  outside memReadOkWrites15
 
 omit hMF in
 theorem abort_out15 (va : BitVec 64) (fault : FaultRecord) :

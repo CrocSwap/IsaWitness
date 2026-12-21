@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.PmuOcc
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
+public import IsaWitness.Arch.Interface.Debug
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Debug.Internal.Off.PmuOcc
 @[expose] public noncomputable section
 /-!
 # IsaWitness.ModelIface.Arch.Export.PmuOcc

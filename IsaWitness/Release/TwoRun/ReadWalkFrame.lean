@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsUpd
 public import IsaWitness.Release.Instruction.ReadWalks
 public import IsaWitness.Cycle.Export.UserReadMap
 import IsaWitness.Release.Instruction.Atomic.ReadBytePA
@@ -52,7 +53,7 @@ private theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (ha : c.ha = tr
       cases h
   | ok leaf =>
     obtain ⟨l, a, d, p⟩ := leaf
-    have al := walkFrom_leaf_aligned c n x 4 _ _ {} l a d p (tableBase0_mod8 c) (by rw [hn])
+    have al := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsUpd.walkFrom_leaf_aligned c n x 4 _ _ {} l a d p (tableBase0_mod8 c) (by rw [hn])
     have he := walkFrom_ok_eq10 c m n x ha bits 4 _ _ {} l a d p
       (tableBase0_mod8 c) (by rw [hn])
     have hd := walkFrom_ok_eq10 c n n x ha (fun _ _ _ _ => rfl) 4 _ _ {} l a d p

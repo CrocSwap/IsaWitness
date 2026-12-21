@@ -2,14 +2,19 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Fetch.S4MappedDefs
+public import IsaWitness.ModelIface.Arch.Exception.S6FramesDefs
+public import IsaWitness.ModelIface.Arch.Fetch.S4FramesDefs
+public import IsaWitness.ModelIface.Arch.Fetch.Receipt.Lo32Defs
+public import IsaWitness.ModelIface.Arch.Fetch.S4ExcFramesDefs
 public import IsaWitness.Cycle.Interface.S4
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Exc
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Exc
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Bridge
 
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.HaltedOff
 import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Transport
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
+import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
@@ -23,8 +28,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
 
 public section
 

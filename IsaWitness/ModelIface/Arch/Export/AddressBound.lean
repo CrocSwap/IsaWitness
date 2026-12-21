@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
+public import IsaWitness.Arch.Interface.Translate.Spec
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsAddr
 
 /-! The leaf base and the preserved offset both fit the physical address
 width. This includes successful alternatives carrying a leaf update. -/

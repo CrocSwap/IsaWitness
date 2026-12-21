@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config
 public import IsaWitness.Release.Export.UserSplitPage
 
 public import IsaWitness.ModelIface.Arch.Export.ArchFacts
@@ -22,16 +23,16 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 theorem debug_off : Debug.Off start where
   mdscr := ⟨rfl,rfl⟩
   noHalt := {
-    edscr := ⟨_, IsaWitness.Std.Debug.edscr_answers _, by decide +kernel,
+    edscr := ⟨_, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edscr_answers _, by decide +kernel,
       by decide +kernel, Or.inr (by decide +kernel)⟩
     edeccr := by
-      have h := IsaWitness.Std.Debug.edeccr_answers start
+      have h := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edeccr_answers start
       rwa [show BitVec.slice (Register.OSECCR_EL1.get start.regs) 0 32 = 0#32 by decide +kernel] at
         h
     edecr := by refine ⟨?_, ?_, ?_, ?_⟩ <;> decide +kernel }
   speOff := Leak.Split.spe_disabled
   speIdle := rfl
-  brbeOff := IsaWitness.Std.Debug.branchRecordAllowed_el0 _ rfl (by decide +kernel)
+  brbeOff := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.branchRecordAllowed_el0 _ rfl (by decide +kernel)
     (by unfold haveEL; decide +kernel) (by decide +kernel)
 
 theorem ready : CycleExecReady start := by

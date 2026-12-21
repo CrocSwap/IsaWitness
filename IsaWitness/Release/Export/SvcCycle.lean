@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.VectorBits81
 public import IsaWitness.Release.Export.FormInventory
 public import IsaWitness.Cycle.Export.UserCycleParts
 public import IsaWitness.ModelIface.Step.Export.UserFaultConfig
@@ -13,13 +14,13 @@ public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.SvcDecoded
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.Entry.EntryReturnEnd
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.S3V2.Top
 public import IsaWitness.ModelIface.Step.Export.UserSvcObserver
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleAssembly
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleEpilogue
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleAssembly
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Arch.Export.Vector81
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Internal.Receipt.Transport
 public import IsaWitness.ModelIface.Step.Interface.S3Undef
 import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.SvcCallEntry
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.BtiEntryCtx
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Handoff.Internal.BtiEntryCtx
 
 open IsaWitness.Release.Export.FormInventory
 open IsaWitness.Forms.Impl
@@ -132,7 +133,7 @@ theorem hostCallFrame [hU : IsaWitness.ModelIface.Step.S3Undef.Facts]
     have h := entryKept_of_receipt (el := el) (extra := []) (s := s.regs) (t := t.regs)
       (levels.imp_right Or.inl) rfl (by simpa only [List.append_nil] using restore)
     exact congrArg (fun x => x.2.1) h
-  refine ⟨t, by rw [routed, step]; exact taken, receiptSyncLow src, kept, ⟨?_, ep, ?_⟩, ec,
+  refine ⟨t, by rw [routed, step]; exact taken, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.VectorBits81.receiptSyncLow src, kept, ⟨?_, ep, ?_⟩, ec,
     keeps_of_receipt levels src ready.1.user.el0 ready.1.user.aarch64 hc host⟩
   · rw [ht]; rcases levels with h | h <;> rw [h] <;> decide
   · intro _

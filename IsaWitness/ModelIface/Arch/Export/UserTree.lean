@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.TreeBacked
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.ChainReadOnly
+public import IsaWitness.ModelIface.Arch.Fetch.L3A.TreeWalkDefs
+import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.TreeBacked
+import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.ChainReadOnly
 public import IsaWitness.ModelIface.Arch.Fetch.FetchWordCfg
 
 /-!

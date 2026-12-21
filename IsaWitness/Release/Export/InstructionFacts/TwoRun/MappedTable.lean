@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config
 public import IsaWitness.Release.TwoRun.CycleBaseline
 public import IsaWitness.Release.Export.UserSplitReady
 import IsaWitness.Release.Export.SveV1.Step
@@ -348,12 +349,12 @@ private theorem el20_dataAbortReady {t : State}
   have hdebug : Debug.Off t := {
     mdscr := ⟨by rw [hmdscr]; exact hbase.mdscr.1, by rw [hmdscr]; exact hbase.mdscr.2⟩
     noHalt := {
-      edscr := ⟨_, IsaWitness.Std.Debug.edscr_answers t,
+      edscr := ⟨_, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edscr_answers t,
         by rw [hedscrB]; decide,
         by rw [hedscrB]; decide,
         Or.inr (by rw [hedscrB]; decide)⟩
       edeccr := by
-        have ha := IsaWitness.Std.Debug.edeccr_answers t
+        have ha := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Debug.Config.edeccr_answers t
         rwa [show BitVec.slice (Register.OSECCR_EL1.get t.regs) 0 32 = 0#32 by
           rw [hoseccr]; exact start_extra_facts.2.2.2.1] at ha
       edecr := ⟨by rw [hedecr]; exact hbase.noHalt.edecr.1,

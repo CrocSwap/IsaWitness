@@ -1,12 +1,13 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.QuietPollDefs
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHook
-public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
+import IsaWitness.ModelIface.Arch.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Exception.Internal.IntHook
+import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
 public import IsaWitness.ModelIface.Arch.Exception.Feat
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 
 /-!

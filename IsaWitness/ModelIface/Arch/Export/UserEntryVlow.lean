@@ -2,18 +2,22 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+public import IsaWitness.ModelIface.Arch.Exception.Defs.EntryFps
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.UserEntryVlow
-public import IsaWitness.ModelIface.Arch.Exception.Internal.S3El3TrapHandoffs
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbAssembly
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
-public import IsaWitness.ModelIface.Arch.Exception.Internal.MzKeep
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySaveFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorOffsetFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
-public import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreAlg
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryFps
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Exception.Internal.S3El3TrapHandoffs
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbAssembly
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Exception.Internal.MzKeep
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySaveFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryVectorOffsetFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryFps
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
 
 /-! # A40: exception entry keeps the low 128 bits of every Z register
 

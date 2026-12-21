@@ -1,5 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainReadOnly
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Slots
 public import IsaWitness.Cycle.Interface.UserMemFetch
 
@@ -24,12 +27,12 @@ private theorem bothWB :
 theorem writeBack : WBMap st := by
   intro va c hc ac hf _ alt ha pa a ng gp ok
   have L : ChainLayoutData c (memOf st) tbM tbM 0x20000 := layout va c hc
-  obtain ⟨r, l, addr, d, t, _, hw, rfl⟩ := ok_alt_src ha ok
-  obtain ⟨rfl, rfl, rfl⟩ := (walk_good L va).2 l addr d t (by rw [hw])
+  obtain ⟨r, l, addr, d, t, _, hw, rfl⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr.ok_alt_src ha ok
+  obtain ⟨rfl, rfl, rfl⟩ := (IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.walk_good L va).2 l addr d t (by rw [hw])
   simp only [okAltOf, Outcome.ok.injEq] at ok
   obtain ⟨_, rfl, _⟩ := ok
   have chk : (cfgAt st va).any checkLeaf = true := by
-    rcases halves st va with h | h <;> rw [h]
+    rcases IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainReadOnly.halves st va with h | h <;> rw [h]
     · exact bothWB.1
     · exact bothWB.2
   rw [hc] at chk

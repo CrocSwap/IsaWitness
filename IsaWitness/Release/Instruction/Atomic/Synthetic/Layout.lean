@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainReadOnly
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Ram
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.InterruptState
 
@@ -9,6 +11,8 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Translate
 open IsaWitness.Std.Leak IsaWitness.Std.UserView IsaWitness.Std.Release
 open IsaWitness.ModelIface.Step.Leak.L3A.Mapped
 open IsaWitness.ModelIface.Arch.L3A.Chain
+open IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainReadOnly
+open IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
 namespace IsaWitness.Release.Instruction.Atomic.Synthetic
 set_option autoImplicit false
 set_option maxRecDepth 20000

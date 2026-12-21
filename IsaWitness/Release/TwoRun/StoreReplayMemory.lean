@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Release.TwoRun.StoreReplayScope
-import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.Internal.StorePairQRegs
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.StorePairQRegs
 import IsaWitness.Release.TwoRun.StorePairOp
 import IsaWitness.ModelIface.Step.Export.TwoRunSeeReset
 import IsaWitness.Release.Export.SveV1.Step
@@ -57,7 +57,7 @@ theorem readback (s : State) (a : AccessDescriptor)
     rw [gpr,sa.read,sa.write]
     rfl
   obtain ⟨ps,hp,ho⟩ := plan8 (acc := a) hm hc ha
-  obtain ⟨t,ok,hr,hmem,_⟩ := Mem.Store.storePairQ_regs s 0 a 8 false 0x800000000#64 config ps
+  obtain ⟨t,ok,hr,hmem,_⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.StorePairQRegs.storePairQ_regs s 0 a 8 false 0x800000000#64 config ps
     sc sa memOK (.inl rfl) rfl (by unfold Mem.Store.inQuantity16; decide +kernel)
     hp ho.1 ho.2.1 ho.2.2 le (by rw [gpr]; rfl)
   refine ⟨t,by simpa only [Mem.Call.run, Mem_set__1, Sail.BitVec.castWidth_eq] using ok,hr,?_⟩

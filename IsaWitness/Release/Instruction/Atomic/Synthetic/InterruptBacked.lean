@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Layout
 
 @[expose] public noncomputable section
@@ -20,7 +21,7 @@ private theorem pendingRam (x : Nat) (h : x < 0x4000 ∨ (0x20000 ≤ x ∧ x < 
   exact backed x h
 
 theorem pendingBacked : DataMemoryBacked pending := by
-  refine dataMemoryBacked_of_chain pending tbM tbM 0x20000 ?_ ?_ ?_ (by decide)
+  refine IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked.dataMemoryBacked_of_chain pending tbM tbM 0x20000 ?_ ?_ ?_ (by decide)
     ?_ ?_ (by decide) ?_ ?_
   · exact fun va => (pendingLayout va).1
   · exact fun va c h => .inr ((pendingLayout va).2 c h)

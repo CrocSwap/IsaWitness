@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Backed
 
 @[expose] public noncomputable section
@@ -24,7 +26,7 @@ theorem read_separation (x y : BitVec 64) (c : Cfg) (pa : Nat)
     (hp : el0ReadPA? st x = some pa) (hc : cfgAt st y = some c)
     (r : Nat) (hr : r ∈ (c.walkFrom (memOf st) y 4 c.startLevel c.tableBase0 {}).1) :
     r + 8 ≤ pa := by
-  obtain ⟨l, hl, _, bound, aligned⟩ := (walk_good (layout y c hc) y).1 r hr
+  obtain ⟨l, hl, _, bound, aligned⟩ := (IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.walk_good (layout y c hc) y).1 r hr
   unfold el0ReadPA? at hp
   cases hx : cfgAt st x with
   | none => rw [hx] at hp; cases hp
@@ -38,7 +40,7 @@ theorem read_separation (x y : BitVec 64) (c : Cfg) (pa : Nat)
       cases hp
       have hm : (⟨.ok p attrs ng gp, upd⟩ : Alt) ∈ (translate d (memOf st) readAccess x).alts :=
         by rw [he]; exact List.mem_singleton_self _
-      have hpage := chain_ok_page (layout x d hx) hm rfl
+      have hpage := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked.chain_ok_page (layout x d hx) hm rfl
       unfold tbM at bound
       omega
     · cases hp

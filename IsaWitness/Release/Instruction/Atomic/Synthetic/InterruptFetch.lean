@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.InterruptConfig
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.InterruptReady
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.InterruptBacked
@@ -40,7 +41,7 @@ private theorem scopeFetch : InScope pending 0#64 request irqConfig where
     · exact ⟨false, h, .inl rfl⟩
   descMem := by
     intro a ha i hi
-    obtain ⟨l, hl, _, bound, _⟩ := chain_reads ((pendingLayout 0).2 irqConfig rfl) _ _ a ha
+    obtain ⟨l, hl, _, bound, _⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked.chain_reads ((pendingLayout 0).2 irqConfig rfl) _ _ a ha
     unfold tbM at bound
     have b := backed (a + i) (by omega)
     rw [pendingMemory]

@@ -2,9 +2,9 @@
 module
 public import IsaWitness.Release.Export.UserReadState
 public import IsaWitness.Cycle.Export.UserReadGateFacts
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadPair
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MemReadPair
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreUnaligned
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
 
 @[expose] public noncomputable section

@@ -4,6 +4,18 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Core.P.Kit.EodCases
 import IsaWitness.ModelIface.Core.P.Kit.FeatureProgram
 import IsaWitness.ModelIface.Core.P.Model.BtiStep
+import IsaWitness.ModelIface.Core.P.Kit.Debug.Internal.IsbProfileRun
+import IsaWitness.ModelIface.Core.P.Kit.Debug.Internal.SysTablePmu
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.GcsPush
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamASIMD
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamEL0
+import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Security
 public import IsaWitness.ModelIface.Core.P.Base.Draw
 public import IsaWitness.ModelIface.Core.P.Base.Regs.GPR
 public import IsaWitness.ModelIface.Core.P.Base.Regs.SP
@@ -12,8 +24,6 @@ public import IsaWitness.ModelIface.Core.P.Kit.Branch.GcsPlan.Hcrx
 public import IsaWitness.ModelIface.Core.P.Kit.BtiEffects
 public import IsaWitness.ModelIface.Core.P.Kit.Core.FuelLoops
 public import IsaWitness.ModelIface.Core.P.Kit.Core.PreservesOn
-public import IsaWitness.ModelIface.Core.P.Kit.Debug.Internal.IsbProfileRun
-public import IsaWitness.ModelIface.Core.P.Kit.Debug.Internal.SysTablePmu
 public import IsaWitness.ModelIface.Core.P.Kit.EodCases
 public import IsaWitness.ModelIface.Core.P.Kit.GprResult
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Align
@@ -31,16 +41,6 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Sequence
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.WbDecode
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescASIMD
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescEL0
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Exclusive
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.GcsPush
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamASIMD
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MpamEL0
-public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Security
 public import IsaWitness.ModelIface.Core.P.Kit.RangeFold
 public import IsaWitness.ModelIface.Core.P.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.P.Kit.ScalarFP.EffectBounds

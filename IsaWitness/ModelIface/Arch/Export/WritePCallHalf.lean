@@ -1,11 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePlanDistinct
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairXRegs
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+import IsaWitness.ModelIface.Arch.Memory.Internal.StorePlanDistinct
+import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairXRegs
 public import IsaWitness.ModelIface.Arch.Interface.Defs.UserStorePlan
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairQRegs
-public import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreReadback
+import IsaWitness.ModelIface.Arch.Memory.Internal.StorePairQRegs
+import IsaWitness.ModelIface.Arch.Memory.Internal.MemSet2D
+import IsaWitness.ModelIface.Arch.Memory.Internal.StoreReadback
 public import IsaWitness.ModelIface.Arch.Fetch.FetchWordCfg
 
 @[expose] public noncomputable section

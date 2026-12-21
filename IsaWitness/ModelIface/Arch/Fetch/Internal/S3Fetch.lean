@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Fetch.S3FetchDefs
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Exc
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Fetch
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
@@ -266,21 +267,6 @@ private theorem restore_keptS (fp : Footprint) (s t : Regs)
   | cons loc rest ih =>
     rw [restore_cons, ih _ (fun k hk => disjoint k (List.mem_cons_of_mem _ hk)),
       copy_keptS _ _ _ (disjoint _ List.mem_cons_self)]
-
-/-- Epilogue-readiness postcondition matching `Step.S3SyncEnd.Facts.syncEnd_of_epilogueReady`. -/
-def FetchEntryPost (s tE : State) : Prop :=
-  Register.SPESampleInFlight.get tE.regs = false ∧
-  (Register.ShouldAdvanceSS.get tE.regs = true →
-    featureAt tE.regs .FEAT_RME = false ∧
-    haveEL tE.regs EL3 = true ∧
-    _get_SCR_EL3_Type_NS (Register.SCR_EL3.get tE.regs) = 1#1 ∧
-    noAArch32Above tE.regs ∧
-    featureAt tE.regs .FEAT_AA64EL0 = true ∧
-    (tE.regs.PSTATE.EL = EL2 → el2At tE.regs = true) ∧
-    _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get tE.regs) = 0#1) ∧
-  Register.ShouldAdvanceIT.get tE.regs = false ∧
-  Register.__BranchTaken.get tE.regs = true ∧
-  Register._EDSCR.get tE.regs = Register._EDSCR.get s.regs
 
 private theorem entry_post_from (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)
     (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (s e tE : State)

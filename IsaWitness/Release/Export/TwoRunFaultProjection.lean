@@ -3,10 +3,10 @@ module
 public import IsaWitness.Release.Export.TwoRunMachineTop
 public import IsaWitness.Arch.Interface.UserView
 
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleFrameBase
+import IsaWitness.ModelIface.Step.Export.InstructionFacts.Cycle.Internal.CycleFrameBase
 public import IsaWitness.ModelIface.Step.Export.InterruptCfg
 public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.EntryProjection
-public import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.Internal.S3InterruptMain
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3InterruptMain
 public import IsaWitness.ModelIface.Arch.Export.S3InterruptRoute
 import IsaWitness.Release.Export.SveV1.Step
 import IsaWitness.ModelIface.Core.Export.ModelFacts
@@ -86,7 +86,7 @@ private theorem taken_projection {s t : State} {req : InterruptReq}
     · rw [kind]; rfl
     · rw [kind]; intro bad; cases bad
   obtain ⟨u, dest, r, off, ctx, quiet, take, z, _⟩ :=
-    Arch.S3Interrupt.takePending_cut ready.user ready.off entry nmi tme ras taken
+    IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3InterruptMain.takePending_cut ready.user ready.off entry nmi tme ras taken
   have vec : ∀ i : Fin 32, (t.regs._Z[i]).extractLsb' 0 128 =
       (s.regs._Z[i]).extractLsb' 0 128 := by
     intro i

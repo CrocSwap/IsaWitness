@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.FetchAccRegs
 public import IsaWitness.Release.TwoRun.CycleFetchPair
 public import IsaWitness.ModelIface.Arch.Export.UserAsync
 public import IsaWitness.Release.Export.WalkCongr
@@ -63,7 +65,7 @@ theorem fetchReady_same_regs_mem {pubMem : Nat → Prop} {s t : State}
       (hMF := inferInstance) hI
       (t := { t with regs := fetchInstrRegs t.regs none }) (by simp [hr]) (by simp [hm])
     rw [show t.regs._PC = s.regs._PC by rw [hr]]; exact this
-  obtain ⟨a, ha, hacc', hIa⟩ := IsaWitness.ModelIface.Arch.L3A.fetchAcc_of_scope hacc hIt
+  obtain ⟨a, ha, hacc', hIa⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.FetchAccRegs.fetchAcc_of_scope hacc hIt
   have hty' : a.acctype = .AccessType_IFETCH := by
     have h1 := congrArg Access.fetch hacc'
     have h2 : (accessOf acc true).fetch = true := by

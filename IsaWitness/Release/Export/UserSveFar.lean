@@ -7,6 +7,7 @@ public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.SveV1
 open UserView Exception Regime IsaWitness.Chip IsaWitness.Chip.GB10
+open IsaWitness.ModelIface.Arch.Export.SveV1.MFar
 set_option autoImplicit false
 
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.Release.FormsStep.VectorArithWave3Kit
 
 /-! # Release.FormsStep.VectorArithDot2:
@@ -51,22 +52,22 @@ private theorem eodW_test_run {form : Form} {s : State}
     (Std.EodCases.eodW bti (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2)).run s'
   cases hf : featureAt s'.regs .FEAT_I8MM
   · simp only [Bool.false_eq_true, ↓reduceIte]
-    have h1 := IsaWitness.Std.EodCases.eod_bind bti
+    have h1 := IsaWitness.ModelIface.ModelFacts.Kit.EodCases.Facts.eod_bind bti
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2).run p2 s' hb' hcfg.aarch64
       hcfg.aa64el0 (by
         dsimp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get]
         simp only [hf, Bool.false_eq_true, ↓reduceIte])
-    have h2 := IsaWitness.Std.EodCases.eod_bind bti
+    have h2 := IsaWitness.ModelIface.ModelFacts.Kit.EodCases.Facts.eod_bind bti
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2).run
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2) s' hb' hcfg.aarch64 hcfg.aa64el0 rfl
     exact h1.symm.trans h2
   · simp only [↓reduceIte]
-    have h1 := IsaWitness.Std.EodCases.eod_bind bti
+    have h1 := IsaWitness.ModelIface.ModelFacts.Kit.EodCases.Facts.eod_bind bti
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2).run p1 s' hb' hcfg.aarch64
       hcfg.aa64el0 (by
         dsimp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get]
         simp only [hf, ↓reduceIte])
-    have h2 := IsaWitness.Std.EodCases.eod_bind bti
+    have h2 := IsaWitness.ModelIface.ModelFacts.Kit.EodCases.Facts.eod_bind bti
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2).run
       (Prog.test (fun t => featureAt t.regs .FEAT_I8MM) p1 p2) s' hb' hcfg.aarch64 hcfg.aa64el0 rfl
     exact h1.symm.trans h2

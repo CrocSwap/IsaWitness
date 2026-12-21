@@ -1,28 +1,33 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Fetch.S3FetchDefs
+public import IsaWitness.ModelIface.Arch.Fetch.S4MappedDefs
+public import IsaWitness.ModelIface.Arch.Exception.S6FramesDefs
+public import IsaWitness.ModelIface.Arch.Fetch.S4FramesDefs
+public import IsaWitness.ModelIface.Arch.Fetch.S4ExcFramesDefs
 public import IsaWitness.ModelIface.Arch.Interface.S3Fetch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryAbortRoute
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryReportRuns
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryReportRuns
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
-public import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
+import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.MpamIFetch
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S3Fetch
 
 public section

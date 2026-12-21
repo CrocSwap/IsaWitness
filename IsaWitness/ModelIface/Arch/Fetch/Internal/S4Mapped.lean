@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Fetch.S4MappedDefs
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Fetch
 public import IsaWitness.ModelIface.Arch.Translate.Internal.Props
 public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsWalk
@@ -23,18 +24,6 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.
 
 namespace IsaWitness.Std.Cycle.Proof
 set_option autoImplicit false
-
-/-- NEW fact (SPRINT-90, D819, cycle-design; no v10 source: the v10 S4 card had no `htags` or
-`hchoice`): a successful EL0 fetch leaves allocation tags and the oracle choice state as they were.
-The fetch writes neither: oracle draws are functions of the choice state and the occurrence label
-(the translation part is `TranslateEquiv`'s `choiceState` clause), and the only memory write is the
-descriptor update. -/
-class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts
-    [IsaWitness.ModelIface.ModelFacts.ForArch] :
-    Prop where
-  fetch_tagsChoice : ∀ (s : State) (w : BitVec 32) (t : State), FetchScopeNS s →
-    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, w) t →
-    t.tags = s.tags ∧ t.choiceState = s.choiceState
 
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]

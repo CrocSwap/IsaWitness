@@ -2,7 +2,27 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.UserReadCallPlan
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
+public import IsaWitness.Arch.Interface.Memory.Store
+public import IsaWitness.ModelIface.Arch.Memory.Defs.MemPlanStmt
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.MemPlanStmt
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchLocal
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Memory.Internal.UserReadCallPlan
 
 /-!
 # `ModelIface.Arch.Export.UserReadPlanView`: leaf updates of a read plan (B1b-2 P3)

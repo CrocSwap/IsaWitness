@@ -2,11 +2,12 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Fetch.Receipt.Lo32Defs
 public import IsaWitness.ModelIface.Arch.Interface.S3El3Traps
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Step.Shims
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
+import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Exception.Internal.S3El3TrapHandoffs
 import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreCompose
 

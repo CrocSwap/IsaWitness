@@ -2,14 +2,15 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Exception.S6FramesDefs
 public import IsaWitness.Cycle.Interface.S6
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryIesbObserved
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
-public import IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
+import IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
 import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception
 import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpePostOfPre
 import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix

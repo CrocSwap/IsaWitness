@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Ready
 import IsaWitness.ModelIface.Step.Export.InstructionData.MappedState
 
@@ -38,7 +39,7 @@ private theorem scopeFetch : InScope st 0#64 request config where
     · exact ⟨false, h, .inl rfl⟩
   descMem := by
     intro a ha i hi
-    obtain ⟨l, hl, _, bound, _⟩ := chain_reads (layout 0 config rfl) _ _ a ha
+    obtain ⟨l, hl, _, bound, _⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked.chain_reads (layout 0 config rfl) _ _ a ha
     unfold tbM at bound
     have b := backed (a + i) (by omega)
     simpa [BackedRam, isMMIO, Bool.or_eq_true] using b

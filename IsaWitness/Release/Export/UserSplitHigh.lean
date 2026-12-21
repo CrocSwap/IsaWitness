@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.MemReadCross
 public import IsaWitness.Release.Export.UserSplitFault
 
 public import IsaWitness.Release.Export.UserSplitLeaves
@@ -30,7 +31,7 @@ theorem high_read {u : State} (r : u.regs = start.regs) (m : u.mem = initial.mem
   have sc : InScope u 0x1000#64 simd cHigh :=
     IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts.inScope_same_regs_mem
       (hMF := inferInstance) cleared_scope r m
-  have memory := IsaWitness.Std.Mem.Store.memPremises_regs
+  have memory := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.MemReadCross.memPremises_regs
     IsaWitness.ModelIface.Step.Leak.L3A.Mapped.memory rfl r
   have align : IsAligned__1 0x1000#64 (8 : Nat) = true := by decide +kernel
   have im : memOf u = memOf initial := by unfold memOf; rw [m]

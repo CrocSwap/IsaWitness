@@ -1,6 +1,23 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreLocal
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFull
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Tail
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Loop
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
 public import IsaWitness.Arch.Interface.UserTranslation
 
 /-! A valid AF or dirty-bit update cannot introduce translation

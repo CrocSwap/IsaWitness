@@ -99,7 +99,7 @@ theorem pairAlignedInScopeAtP_nonvacuous : PairAlignedInScopeAtP 0#64 8 false st
     rw [hpa] at hok; cases hok; rw [hupd]
     simpa [applyUpdate] using start_pa_ram_backed 8 (by omega)
   · exfalso
-    exact hnot (IsaWitness.Std.Mem.Store.inQuantity16_of_aligned
+    exact hnot (@IsaWitness.Std.Mem.Store.inQuantity16_of_aligned inferInstance _ _ _
       (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
       (by unfold IsaWitness.Std.Mem.Store.isAligned; decide))
 
@@ -205,7 +205,7 @@ private theorem paired16 (tag : Bool) : PairAlignedInScopeAtP 0#64 16 tag start1
       rw [hpa] at hok; cases hok; rw [hupd]
       simpa [applyUpdate] using start16_pa_backed16
   · exfalso
-    exact hnot (IsaWitness.Std.Mem.Store.inQuantity16_of_aligned
+    exact hnot (@IsaWitness.Std.Mem.Store.inQuantity16_of_aligned inferInstance _ _ _
       (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
       (by unfold IsaWitness.Std.Mem.Store.isAligned; decide))
 

@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.MemReadOk
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.MemReadOk
 
 /-!
 # [X] `ModelIface.Arch.Export.MemReadOkFrame`: OK-path register frame for `Mem_read` / `Mem_read__1`

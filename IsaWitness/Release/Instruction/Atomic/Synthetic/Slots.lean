@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Layout
 
 @[expose] public noncomputable section
@@ -21,7 +23,7 @@ private theorem slots {c : Cfg} {m : PhysMem} {tb : Nat → Nat} {page : Nat}
   | zero => simp [Cfg.walkFrom] at ok
   | succ fuel ih =>
     obtain ⟨e, he⟩ := ok
-    obtain ⟨hlo, hhi, h8⟩ := descAddr_in L.g4 L.ia48 hl (L.tbAligned l hl) va
+    obtain ⟨hlo, hhi, h8⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.descAddr_in L.g4 L.ia48 hl (L.tbAligned l hl) va
     simp only [Cfg.walkFrom] at he
     split at he
     · contradiction
@@ -42,11 +44,11 @@ private theorem index_zero {c : Cfg} {m : PhysMem} {tb : Nat → Nat} {page : Na
     (L : ChainLayoutData c m tb tb page) (va : BitVec 64) (i : Nat) (hi : i ≤ 3)
     (h : c.descAddr i (tb i) va = tb i) :
     va.toNat / 2 ^ ((3 - i)*9+12) % 512 = 0 := by
-  simp only [Cfg.descAddr, L.g4, granuleBits, stride, startLevel0 L.g4 L.ia48, L.ia48,
+  simp only [Cfg.descAddr, L.g4, granuleBits, stride, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.startLevel0 L.g4 L.ia48, L.ia48,
     field, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow] at h
   have he : (if (i == 0) = true then 47 else (3 - i)*9+12+9-1) + 1 - ((3 - i)*9+12) = 9 := by
     split <;> rename_i h0 <;> simp at h0 <;> omega
-  rw [he, or_page (L.tbAligned i hi) (by omega)] at h
+  rw [he, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.or_page (L.tbAligned i hi) (by omega)] at h
   exact (Nat.mul_eq_zero.mp (Nat.add_left_cancel (h.trans (Nat.add_zero _).symm))).resolve_right
       (by decide)
 
@@ -56,9 +58,9 @@ theorem chain_low {c : Cfg} {m : PhysMem} {tb : Nat → Nat} {page : Nat}
     (ha : a ∈ (translate c m acc va).alts) (ok : a.outcome = .ok pa attrs ng gp) :
     va.toNat % 2^48 < 4096 ∧ pa = page + va.toNat % 4096 := by
   have L : ChainLayoutData c m tb tb page := L
-  obtain ⟨r, l, addr, d, t, _, hw, rfl⟩ := ok_alt_src ha ok
-  obtain ⟨rfl, rfl, rfl⟩ := (walk_good L va).2 l addr d t (by rw [hw])
-  rw [startLevel0 L.g4 L.ia48, L.base0] at hw
+  obtain ⟨r, l, addr, d, t, _, hw, rfl⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsAddr.ok_alt_src ha ok
+  obtain ⟨rfl, rfl, rfl⟩ := (IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.walk_good L va).2 l addr d t (by rw [hw])
+  rw [IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.startLevel0 L.g4 L.ia48, L.base0] at hw
   have all := slots L va 4 0 (by decide) {} ⟨_, congrArg Prod.snd hw⟩
   constructor
   · have h (i) (hi : i ≤ 3) := index_zero L va i hi (all i (Nat.zero_le _) hi)
@@ -76,6 +78,6 @@ theorem chain_low {c : Cfg} {m : PhysMem} {tb : Nat → Nat} {page : Nat}
       simp [Cfg.outputAddr, Cfg.contiguous, L.g4, granuleBits, stride, isG64, isG16, isG4, h52]
     have he : (page >>> 12) <<< 12 = page := by
       rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]; have := L.pageAligned; omega
-    rw [ho, he, or_page L.pageAligned (Nat.mod_lt _ (by decide))]
+    rw [ho, he, IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainWalk.or_page L.pageAligned (Nat.mod_lt _ (by decide))]
 
 end IsaWitness.Release.Instruction.Atomic.Synthetic

@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.ChainBacked
+public import IsaWitness.ModelIface.Arch.Fetch.L3A.ChainWalkDefs
+public import IsaWitness.Arch.Interface.Translate.Spec
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Fetch.Internal.L3A.ChainBacked
 
 @[expose] public noncomputable section
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Cycle

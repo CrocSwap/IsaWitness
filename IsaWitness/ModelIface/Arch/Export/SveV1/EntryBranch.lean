@@ -1,8 +1,11 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
-public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
-public import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Tail
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.Arch.Interface.Exception.Entry
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
+import IsaWitness.ModelIface.Arch.Exception.Internal.Post5Tail
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

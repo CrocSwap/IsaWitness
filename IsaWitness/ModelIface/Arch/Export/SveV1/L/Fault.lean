@@ -5,9 +5,9 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortSyndromeRuns
+import IsaWitness.ModelIface.Arch.Exception.Internal.AbortSyndromeRuns
 public import IsaWitness.ModelIface.Arch.Proof.SveV1.L.Access
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsFault
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsFault
 
 public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

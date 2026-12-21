@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.MemWriteOk15
+import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintOk.MemWriteOk15
 
 /-!
 # `ModelIface.Arch.Export.MemWriteOkFrame15`: strict 19-location OK-path frame for `Mem_set`

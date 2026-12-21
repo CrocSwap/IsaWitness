@@ -1,17 +1,18 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.ModelFactsShimsAdd
 public import IsaWitness.ModelIface.Core.Interface.Roots
-public import IsaWitness.ModelIface.Arch.Translate.Internal.PropsFault
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcScope
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcLoop
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcS1
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcPerms
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcAlignment
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcAlt
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFull
-public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopAddr
+import IsaWitness.ModelIface.Arch.Translate.Internal.PropsFault
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcScope
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcLoop
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcS1
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcPerms
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcAlignment
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.DcAlt
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFull
+import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopAddr
 public import IsaWitness.ModelIface.Arch.Origins.CacheWalkLogged
 
 /-! # User Lane L3B (`M7`): `CacheWalkUpdate` — exact logged cache walk update (Row 182) -/

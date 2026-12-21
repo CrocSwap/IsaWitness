@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked
 public import IsaWitness.Release.Instruction.Atomic.Synthetic.Layout
 
 @[expose] public noncomputable section
@@ -14,7 +15,7 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1700000
 
 theorem dataBacked : DataMemoryBacked st := by
-  refine dataMemoryBacked_of_chain st tbM tbM 0x20000 ?_ ?_ ?_ (by decide) ?_ ?_ (by decide) ?_ ?_
+  refine IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.L3A.ChainBacked.dataMemoryBacked_of_chain st tbM tbM 0x20000 ?_ ?_ ?_ (by decide) ?_ ?_ (by decide) ?_ ?_
   · exact total
   · exact fun va c h => .inr (layout va c h)
   · intro l hl; unfold tbM; omega

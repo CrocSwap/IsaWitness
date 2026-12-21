@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Arch.Debug.Internal.Off.QuietEdscr
+public import IsaWitness.ModelIface.Arch.Debug.Off.QuietEdscrDefs
+public import IsaWitness.Arch.Interface.Debug
+import IsaWitness.ModelIface.Arch.Debug.Internal.Off.QuietEdscr
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 
 /-!

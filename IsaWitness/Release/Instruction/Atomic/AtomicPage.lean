@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.StoreProof
 public import IsaWitness.Release.Instruction.Atomic.AtomicLaneZero
 public import IsaWitness.Release.Instruction.Atomic.AtomicSuccessFrame
 public import IsaWitness.Cycle.Export.UserAtomicStore
@@ -71,7 +72,7 @@ theorem atomic_lanes {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : 
       unfold Release.readAccess at tr
       simpa [el0ReadPA?, cfg, tr] using zero
     subst base
-    obtain ⟨cfg', lane⟩ := translateLane width s va c Release.readAccess cfg al
+    obtain ⟨cfg', lane⟩ := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Memory.StoreProof.translateLane width s va c Release.readAccess cfg al
       pa u tr i hi
     unfold Release.readAccess at lane
     simp [el0ReadPA?, cfg', lane]
