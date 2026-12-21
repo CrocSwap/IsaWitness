@@ -3,12 +3,12 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.CycleUsableDefs
 public import IsaWitness.ModelIface.Step.Cycle.CycleStmt
 public import IsaWitness.ModelIface.Step.Interface.Ready
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab

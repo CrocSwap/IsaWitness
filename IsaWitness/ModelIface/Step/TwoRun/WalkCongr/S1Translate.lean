@@ -6,7 +6,7 @@ import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Walk.S1Translate
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 

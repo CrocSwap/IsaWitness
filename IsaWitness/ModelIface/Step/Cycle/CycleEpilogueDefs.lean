@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.CycleNoMEDefs
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePost
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
 public import IsaWitness.Arch.Interface.Exception.Drive
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -44,12 +44,12 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
 public import IsaWitness.ModelIface.Core.Tools.Quiet
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
 public import IsaWitness.ModelIface.Step.Shims
 
 @[expose] public noncomputable section

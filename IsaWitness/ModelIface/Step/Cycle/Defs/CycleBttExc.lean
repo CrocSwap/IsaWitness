@@ -1,7 +1,8 @@
 /- Roots for the exception-entry Branchtypetaken lemma: BranchTo after its Hint_Branch, and p5R
   before its BranchTo. -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
+public import IsaWitness.ModelIface.Core.Interface.Roots
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Post5Split
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Decode.FormsStep.LoadStoreOrderedKit
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Atomic
+import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 
 @[expose] public noncomputable section

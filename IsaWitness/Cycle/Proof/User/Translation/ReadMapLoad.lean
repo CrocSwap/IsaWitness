@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Cycle.Proof.User.Translation.ReadMap
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.LoadRead2
 public import IsaWitness.Cycle.Proof.User.Translation.FlatInjRead
 public import IsaWitness.Cycle.Proof.User.Translation.RawWalkFrame
 public import IsaWitness.Cycle.Proof.S3V2.MemState
