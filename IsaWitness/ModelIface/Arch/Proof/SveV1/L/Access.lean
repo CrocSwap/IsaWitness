@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 -- Adapted from v10 952f4b7139, Std/Arch/Translate/{Defs,Internal}/L2/Sve*.lean.
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveEquiv
 import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveScopeLift
 import IsaWitness.ModelIface.Arch.Translate.Internal.L2.UserTopAddr

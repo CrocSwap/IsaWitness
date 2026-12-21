@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveEquiv
 import IsaWitness.ModelIface.Arch.KitTranslate.Internal.SveScopeLift
 import IsaWitness.ModelIface.Arch.Translate.Internal.L2.UserTopAddr
