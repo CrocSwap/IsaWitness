@@ -50,7 +50,7 @@ theorem finishFramed {z : State} (ready : CycleExecReady z)
   exact ⟨u,t,event,done,post,el,retire_agree ready.1 ready.2 ready.1.user.el0 event done⟩
 
 def integerWrites : List Loc :=
-  BtiStep.seeFootprint ++ LdstKit.ldstWrites ++
+  BtiStep.seeFootprint ++ LdstKit.ldstWrites ++ [.pstate .DIT, .pstate .SSBS] ++
     [.nzcv,.field ._PC,.field .BTypeNext,.field .__BranchTaken,.field .Branchtypetaken,
      .bBool .SPESamplePreviousBranchAddressValid]
 
@@ -100,7 +100,7 @@ theorem start {s f m : State} {c : Translate.Cfg} {acc : AccessDescriptor}
   rw [ar]
   rfl
 
-/-- Integer replay can write the branch type, so its non-reset condition is separate. -/
+/-- Replay can write DIT, SSBS and the branch type, so its non-reset condition is separate. -/
 theorem ofKeeps {s t : State} (entry : CycleExecReady s) (frame : ExecFrame s.regs)
     (it : Register.ShouldAdvanceIT.get s.regs = false)
     (kept : ∀ l : Loc, (∀ w ∈ integerWrites, w.overlaps l = false) → Agree [l] s.regs t.regs)
@@ -118,7 +118,7 @@ theorem ofKeeps {s t : State} (entry : CycleExecReady s) (frame : ExecFrame s.re
     apply IsaWitness.Export.TwoRunSpeReady.ofAgree entry btt
     intro l hl sep
     apply kept l _ l (.head _)
-    let direct := BtiStep.seeFootprint ++ LdstKit.ldstWrites ++
+    let direct := BtiStep.seeFootprint ++ LdstKit.ldstWrites ++ [.pstate .DIT, .pstate .SSBS] ++
       [.nzcv,.field ._PC,.field .BTypeNext,.field .__BranchTaken,.field .Branchtypetaken]
     have dis : (S3Narrow.branchReads ++ readyEqLocs).all
         (fun k => direct.all (fun w => !w.overlaps k)) = true := by decide +kernel
