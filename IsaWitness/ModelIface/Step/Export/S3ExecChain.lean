@@ -12,7 +12,7 @@ import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.SpePre
 import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
+import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3ExecChain
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3UserMid
