@@ -31,6 +31,25 @@ theorem ready {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : 
     PlanProof.writeLane a pl cfg ok pos bound qty small)
     r tables priv ws wt gpr plain aligned v v'
 
+/-- A pair of 32-bit registers at an eight-byte aligned address fits one quantity.
+The two stores may carry different data. -/
+theorem pair8 {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : BitVec 64}
+    (r : Related pub s t)
+    (tables : ∀ q c ac, cfgAt s q = some c →
+      ∀ a ∈ (translate c (memOf s) ac q).reads, ∀ i < 8, pub (a + i))
+    (ws : WriteReady s va acc 8 true false) (wt : WriteReady t va acc 8 true false)
+    (gpr : acc.acctype = .AccessType_GPR)
+    (plain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (aligned : isAligned va 8 = true) (v v' : BitVec (8 * 8)) :
+    ∃ x y, (Mem.Call.writeP va 8 acc true v).run s = .ok () x ∧
+      (Mem.Call.writeP va 8 acc true v').run t = .ok () y ∧ x.choiceOcc = y.choiceOcc ∧
+      IsaWitness.Std.TwoRun.SameObs eraseValue s x t y := by
+  refine singleOfLane (fun a pl cfg ok pos bound qty small =>
+    PlanProof.writeLane a pl cfg ok pos bound qty small)
+    true r tables ws wt gpr plain (by decide) (inQuantity16_of_aligned (by decide) aligned) ?_ v v'
+  simp [isAligned] at aligned ⊢
+  omega
+
 /-- Aligned scalar stores have the same erased trace for independently chosen data. -/
 theorem scalar {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : BitVec 64} {n : Nat}
     (r : Related pub s t)
