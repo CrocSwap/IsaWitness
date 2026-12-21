@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Kit.EvKnownI
+public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Step.TwoRun.SSAdvanceReads.Defs
 import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAdapterAgreement
 

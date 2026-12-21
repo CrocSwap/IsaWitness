@@ -129,4 +129,3 @@ theorem DeadDraw.eq {α β : Type} {m : SailM α} {out : α → State → β} (h
   · rw [h1] at g1; cases g1
 
 end IsaWitness.Std
-

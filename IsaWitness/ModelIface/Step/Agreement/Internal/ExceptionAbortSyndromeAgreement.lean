@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Step.ExceptionAbortReadSets
 public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Agreement.Internal.SequentialAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
@@ -33,8 +34,6 @@ set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 public section
-
-@[expose] def reads : List Loc := .bBool .C40_IMPDEF_BOOL_0 :: ExceptionAbortRoutingAgreement.reads
 
 private theorem closed : ClosedRL (Agree reads)
     (fun {α : Type} (p : SailM α) => ActionRequires reads p) := actionRequires_closed reads
