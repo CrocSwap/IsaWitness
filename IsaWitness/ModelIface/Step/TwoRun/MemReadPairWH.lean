@@ -233,9 +233,43 @@ private theorem physMemRead_exact {ad : AddressDescriptor} {n : Nat} {acc : Acce
   exact ⟨r, hok, hnf⟩
 
 
-theorem memSingleRead_qty_pairWH
+private theorem oneIteration {β : Type} {b z : β} {s t : State}
+    (body : Int → β → SailM (ForInStep β)) (step : body 0 b s = .ok (.yield z) t) :
+    forIn (m := SailM) (RangeFold.bounds 1) b body s = .ok z t := by
+  change IntRange.forIn'.loop (RangeFold.bounds 1) (fun i _ v => body i v) b 0 (by decide) s = _
+  rw [IntRange.forIn'.loop.eq_1, dite_eq_left (by decide)]
+  rw [bind_okS step]
+  dsimp only
+  rw [IntRange.forIn'.loop.eq_1, dite_eq_right (by decide)]
+  rfl
+
+private theorem physicalByte {ad : AddressDescriptor} {acc : AccessDescriptor}
+    {s t : State} {r : PhysMemRetStatus × BitVec (8 * 1)}
+    (st : PhysMemRetStatus) (seed : BitVec (1 * 8))
+    (h : PhysMemRead ad 1 acc none s = .ok r t) (ok : IsFault__2 r.1 = false) :
+    ∃ v, readSinglePhysical ad 1 acc false false false st seed s = .ok v t := by
+  rw [transferRead_eq _ _ _ _ _ _ _ _ (by decide) (by decide)]
+  have byte : ∃ z, physicalReadByte (n := 1) acc 0 (ad,st,seed) s = .ok (.yield z) t := by
+    unfold physicalReadByte
+    simp only [bind, EStateM.bind, h, ok, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
+    exact ⟨_,rfl⟩
+  obtain ⟨z,hz⟩ := byte
+  unfold transferRead
+  simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_self]
+  rw [bind_okS (oneIteration _ hz)]
+  exact ⟨_,rfl⟩
+
+private theorem atomicChoice (s : State) :
+    (__IMPDEF_boolean "FEAT_LSE2: access is atomic" : SailM Bool) s = .ok false s := by
+  unfold __IMPDEF_boolean ImpDefBool
+  simp
+  rfl
+
+/-- Aligned single transfers and the byte lane of an unaligned ordinary read. -/
+theorem memSingleRead_chunk_pairWH
     {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
-    {pubMem : Nat → Prop} (pair : Bool)
+    {pubMem : Nat → Prop} (pair aligned : Bool)
+    (byte : aligned = false → n = 1 ∧ pair = false ∧ (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
     (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
@@ -249,30 +283,30 @@ theorem memSingleRead_qty_pairWH
     (hcs : s₁.choiceState = s₂.choiceState)
     (hocc : s₁.choiceOcc = s₂.choiceOcc)
     (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
-    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc aligned) va).reads, ∀ i < 8, pubMem (a + i))
     (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
     (A : DataLoadAcc acc) (M₁ : MemPremises s₁) (M₂ : MemPremises s₂)
     (size5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (hpairSize : pair = true → n = 8 ∨ n = 16)
     (qty : inQuantity16 va n)
-    (backed : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+    (backed : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc aligned) va).alts,
       ∃ pa a g p, alt.outcome = .ok pa a g p ∧
         (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
         (∀ i < n, ((applyUpdate c.ee s₁.mem alt.update).get? (pa + i)).isSome) ∧
         (∀ i < n, ((applyUpdate c.ee s₂.mem alt.update).get? (pa + i)).isSome)) :
     ∃ v₁ t₁ v₂ t₂ es₁ es₂ alt,
-      AArch64_MemSingle_read__1 va n acc true pair s₁ = .ok v₁ t₁ ∧
-      AArch64_MemSingle_read__1 va n acc true pair s₂ = .ok v₂ t₂ ∧
+      AArch64_MemSingle_read__1 va n acc aligned pair s₁ = .ok v₁ t₁ ∧
+      AArch64_MemSingle_read__1 va n acc aligned pair s₂ = .ok v₂ t₂ ∧
       t₁.events.toList = s₁.events.toList ++ es₁ ∧
       t₂.events.toList = s₂.events.toList ++ es₂ ∧
       es₁.map eraseValue = es₂.map eraseValue ∧
       t₁.regs = s₁.regs ∧ t₂.regs = s₂.regs ∧
       t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
       t₁.choiceOcc = t₂.choiceOcc ∧
-      alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      alt ∈ (translate c (memOf s₁) (accessOf acc aligned) va).alts ∧
       t₁.mem = applyUpdate c.ee s₁.mem alt.update ∧
       t₂.mem = applyUpdate c.ee s₂.mem alt.update := by
-  have nf : (accessOf acc true).fetch = false := by
+  have nf : (accessOf acc aligned).fetch = false := by
     unfold accessOf; rcases A.data with h | h <;> rw [h] <;> rfl
   have sizeOk : ((n == 1) || ((n == 2) || ((n == 4) || ((n == 8) || (n == 16))))) = true := by
     rcases size5 with rfl | rfl | rfl | rfl | rfl <;> rfl
@@ -288,14 +322,14 @@ theorem memSingleRead_qty_pairWH
   have hmem₂ : memOf p₂ = memOf s₂ := by unfold memOf; rw [f₂.2.1]
   -- Step 2: AArch64_TranslateAddress on both states
   obtain ⟨ad₁, m₁, htr₁, alt₁, halt₁, evs₁, hag₁, walk₁, hacc₁⟩ :=
-    translateAddress J₁ (A.data.elim Or.inl (fun h => Or.inr (Or.inr h))) true (n : Int)
+    translateAddress J₁ (A.data.elim Or.inl (fun h => Or.inr (Or.inr h))) aligned (n : Int)
   obtain ⟨ad₂, m₂, htr₂, alt₂, halt₂, evs₂, hag₂, walk₂, _⟩ :=
-    translateAddress J₂ (A.data.elim Or.inl (fun h => Or.inr (Or.inr h))) true (n : Int)
-  have hdb₁ : leafBase acc (translate c (memOf p₁) (accessOf acc true) va) p₁ = p₁ := by
+    translateAddress J₂ (A.data.elim Or.inl (fun h => Or.inr (Or.inr h))) aligned (n : Int)
+  have hdb₁ : leafBase acc (translate c (memOf p₁) (accessOf acc aligned) va) p₁ = p₁ := by
     unfold leafBase; split
     · exact regsAt_data (by rcases A.data with h | h <;> rw [h] <;> rfl) _ _
     · rfl
-  have hdb₂ : leafBase acc (translate c (memOf p₂) (accessOf acc true) va) p₂ = p₂ := by
+  have hdb₂ : leafBase acc (translate c (memOf p₂) (accessOf acc aligned) va) p₂ = p₂ := by
     unfold leafBase; split
     · exact regsAt_data (by rcases A.data with h | h <;> rw [h] <;> rfl) _ _
     · rfl
@@ -306,7 +340,7 @@ theorem memSingleRead_qty_pairWH
     intro pa hpa
     rw [eventDelta_of_appends walk₁.2.2.1] at hpa
     obtain ⟨a, ha, i, hi, rfl⟩ := readBytes_mem_of_memAccesses hacc₁
-      (fun x hx => translate_alt_update_addr_mem c (memOf p₁) (accessOf acc true) va halt₁ hx) hpa
+      (fun x hx => translate_alt_update_addr_mem c (memOf p₁) (accessOf acc aligned) va halt₁ hx) hpa
     rw [hmem₁] at ha
     rw [hmem₁, hmem₂]
     simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
@@ -348,15 +382,15 @@ theorem memSingleRead_qty_pairWH
   rw [eventDelta_of_appends walk₁.2.2.1, eventDelta_of_appends walk₂.2.2.1] at hevEq
   -- Identify alt₁ = alt₂ via singleton alts (and same translate on memOf p₁ / memOf p₂)
   simp only [hmem₁] at halt₁
-  have htrMemEq : translate c (memOf s₂) (accessOf acc true) va =
-      translate c (memOf s₁) (accessOf acc true) va := by
-    refine readSetLocal c (accessOf acc true) va (memOf s₁) (memOf s₂) fun a ha i hi => ?_
+  have htrMemEq : translate c (memOf s₂) (accessOf acc aligned) va =
+      translate c (memOf s₁) (accessOf acc aligned) va := by
+    refine readSetLocal c (accessOf acc aligned) va (memOf s₁) (memOf s₂) fun a ha i hi => ?_
     simp only [memOf, Std.ExtHashMap.getD_eq_getD_getElem?, ← Std.ExtHashMap.get?_eq_getElem?]
     rw [hmem (a + i) (htab a ha i hi)]
   rw [hmem₂, htrMemEq] at halt₂
   obtain ⟨pa, attrs, ng, gp, hok₁, hregMMIO, hwrap, hpres₁, hpres₂⟩ := backed alt₁ halt₁
   have haltEq : alt₂ = alt₁ := by
-    rcases dataTranslation_cases c (memOf s₁) (accessOf acc true) va nf with
+    rcases dataTranslation_cases c (memOf s₁) (accessOf acc aligned) va nf with
       ⟨alt₀, _, _, _, _, hsing, _⟩ | hfaults
     · rw [hsing, List.mem_singleton] at halt₁ halt₂
       exact halt₂.trans halt₁.symm
@@ -373,15 +407,26 @@ theorem memSingleRead_qty_pairWH
     if ((ad₁.memattrs.memtype == .MemType_Normal) && (ad₁.memattrs.inner.attrs == MemAttr_WB)) &&
         (ad₁.memattrs.outer.attrs == MemAttr_WB) then true
     else if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc) then true
-    else !pair
-  have hta : ∀ st : State, transferAtomic va ad₁ acc true pair seed st = .ok isAtomic st := by
+    else aligned && !pair
+  have hta : ∀ st : State, transferAtomic va ad₁ acc aligned pair seed st = .ok isAtomic st := by
     intro st
-    unfold transferAtomic isAtomic
-    split
-    · rfl
-    · split
-      · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure_bind]; rfl
+    cases he : aligned
+    · obtain ⟨_,_,ord⟩ := byte he
+      unfold transferAtomic
+      simp only [A.plain.1,A.plain.2.1,Bool.false_or,ord,Bool.false_eq_true,↓reduceIte]
+      unfold isAtomic
+      simp only [he,A.plain.1,A.plain.2.1,Bool.false_or,ord,Bool.false_eq_true,↓reduceIte,
+        Bool.false_and]
+      split
       · rfl
+      · exact atomicChoice st
+    · unfold transferAtomic isAtomic
+      rw [he]
+      split
+      · rfl
+      · split
+        · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure_bind]; rfl
+        · rfl
   obtain ⟨l₂, q₁, q₂, hlc₁, hlc₂, fc₁, fc₂, hqocc⟩ := occ_pair (site := 1633) hbocc
   obtain ⟨initSt, hqs₁, hqs₂⟩ := undefPMRS_pair l₂
     (fc₁.2.2.2.1.trans (fb₁.2.2.2.1.trans (hmcs.trans (fb₂.2.2.2.1.symm.trans fc₂.2.2.2.1.symm))))
@@ -393,13 +438,13 @@ theorem memSingleRead_qty_pairWH
       (walk : FrameUpd c.ee p m evs alt₁.update)
       (hl : (occLabel 1631 : SailM ChoiceLabel) s = .ok l₀ p)
       (hv : undefined_bitvector_at l₀ (Sail.Int.toNatChecked ((n : Int) * 8)) p = .ok initV p)
-      (htr : AArch64_TranslateAddress va acc true (n : Int) p = .ok ad₁ m)
+      (htr : AArch64_TranslateAddress va acc aligned (n : Int) p = .ok ad₁ m)
       (hlb : (occLabel 1632 : SailM ChoiceLabel) m = .ok l₁ b)
       (hsd : undefined_bool_at l₁ () b = .ok seed b)
       (hlc : (occLabel 1633 : SailM ChoiceLabel) b = .ok l₂ q)
       (hqs : undefined_PhysMemRetStatus l₂ () q = .ok initSt q),
-      AArch64_MemSingle_read__1 va n acc true pair s =
-        readSinglePhysical ad₁ n acc true pair isAtomic initSt
+      AArch64_MemSingle_read__1 va n acc aligned pair s =
+        readSinglePhysical ad₁ n acc aligned pair isAtomic initSt
           (Sail.BitVec.castWidth (m := n * 8) initV) q := by
     intro s p m b q evs f M I walk hl hv htr hlb hsd hlc hqs
     unfold AArch64_MemSingle_read__1
@@ -437,18 +482,18 @@ theorem memSingleRead_qty_pairWH
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [bind_okS (show (do let l ← occLabel 1632; undefined_bool_at l ()) m = .ok seed b by
       simp only [bind, EStateM.bind, hlb, hsd])]
-    change (transferAtomic va ad₁ acc true pair seed >>= _) b = _
+    change (transferAtomic va ad₁ acc aligned pair seed >>= _) b = _
     rw [bind_okS (hta b)]
     rw [bind_okS (show (do let l ← occLabel 1633; undefined_PhysMemRetStatus l ()) b =
         .ok initSt q by simp only [bind, EStateM.bind, hlc, hqs])]
     rfl
   have hp₁ := hprefix s₁ p₁ m₁ b₁ q₁ evs₁ f₁ M₁ I₁ walk₁ hl₁ hv₁ htr₁ hlb₁ hsd₁ hlc₁ hqs₁
   have hp₂ := hprefix s₂ p₂ m₂ b₂ q₂ evs₂ f₂ M₂ I₂ walk₂ hl₂ hv₂ htr₂ hlb₂ hsd₂ hlc₂ hqs₂
-  cases hat : isAtomic
-  · -- isAtomic = false implies pair = true (so n = 8 ∨ n = 16): two half-width PhysMemReads
+  by_cases halves : isAtomic = false ∧ aligned = true
+  · obtain ⟨hat, rfl⟩ := halves
     have hpairT : pair = true := by
       cases pair
-      · exfalso; simp only [isAtomic, Bool.not_false, ite_self] at hat; cases hat
+      · exfalso; simp only [isAtomic, Bool.not_false, Bool.and_self, ite_self] at hat; cases hat
       · rfl
     have h816 : n = 8 ∨ n = 16 := hpairSize hpairT
     subst hpairT
@@ -549,7 +594,7 @@ theorem memSingleRead_qty_pairWH
     · simp only [Array.toList_push, hfw₂.2.2.1, walk₂.2.2.1, f₂.2.2.1, List.append_assoc,
         List.singleton_append]
     · simp only [List.map_append, hevEq]
-  · -- isAtomic = true: single full-width PhysMemRead
+  · -- One physical read, including a single iteration of the unaligned byte loop.
     have hreg₀ : isMMIO ad₁.paddress.address.toNat = false := by
       rw [hpa₁]; simpa only [Nat.add_zero] using hregMMIO 0 hpos
     have hpr₁ : ∀ i < n, ∃ b, q₁.mem.get? (ad₁.paddress.address.toNat + i) = some b := by
@@ -562,21 +607,29 @@ theorem memSingleRead_qty_pairWH
     obtain ⟨r₂, hpmr₂, hnf₂⟩ := physMemRead_exact (acc := acc) hreg₀ hpr₂
     let rdEv : Event := .memRead ad₁.paddress.address.toNat n (some ad₁.vaddress.toNat)
       (AccessDescriptor_to_Access_kind acc) false
-    rw [hat] at hp₁ hp₂
     have hsingleRun : ∀ (q : State) (r : PhysMemRetStatus × BitVec (8 * n)),
         PhysMemRead ad₁ n acc none q = .ok r { q with events := q.events.push rdEv } →
         IsFault__2 r.1 = false →
-        readSinglePhysical ad₁ n acc true pair true initSt
+        ∃ v, readSinglePhysical ad₁ n acc aligned pair isAtomic initSt
           (Sail.BitVec.castWidth (m := n * 8) initV) q =
-          .ok (Sail.BitVec.castWidth r.2) { q with events := q.events.push rdEv } := by
+          .ok v { q with events := q.events.push rdEv } := by
       intro q r hpmr hnf
-      unfold readSinglePhysical
-      simp only [↓reduceIte, bind, EStateM.bind, Functor.map, EStateM.map, hpmr, hnf,
-        Bool.false_eq_true, pure, EStateM.pure, Sail.BitVec.castWidth_eq]
-    refine ⟨Sail.BitVec.castWidth r₁.2, { q₁ with events := q₁.events.push rdEv },
-      Sail.BitVec.castWidth r₂.2, { q₂ with events := q₂.events.push rdEv },
+      cases hat : isAtomic
+      · have hal : aligned = false := Bool.eq_false_iff.mpr (fun h => halves ⟨hat,h⟩)
+        obtain ⟨hn,hp,_⟩ := byte hal
+        subst n pair
+        rw [hal]
+        exact physicalByte _ _ hpmr hnf
+      · refine ⟨Sail.BitVec.castWidth r.2,?_⟩
+        unfold readSinglePhysical
+        simp only [↓reduceIte, bind, EStateM.bind, Functor.map, EStateM.map, hpmr, hnf,
+          Bool.false_eq_true, pure, EStateM.pure, Sail.BitVec.castWidth_eq]
+    obtain ⟨v₁,hv₁'⟩ := hsingleRun q₁ r₁ hpmr₁ hnf₁
+    obtain ⟨v₂,hv₂'⟩ := hsingleRun q₂ r₂ hpmr₂ hnf₂
+    refine ⟨v₁, { q₁ with events := q₁.events.push rdEv },
+      v₂, { q₂ with events := q₂.events.push rdEv },
       evs₁ ++ [rdEv], evs₂ ++ [rdEv], alt₁,
-      hp₁.trans (hsingleRun q₁ r₁ hpmr₁ hnf₁), hp₂.trans (hsingleRun q₂ r₂ hpmr₂ hnf₂), ?_, ?_, ?_,
+      hp₁.trans hv₁', hp₂.trans hv₂', ?_, ?_, ?_,
       hfr₁.1.trans (walk₁.1.trans f₁.1), hfr₂.1.trans (walk₂.1.trans f₂.1),
       hfr₁.2.2.2.1.trans (walk₁.2.2.2.1.trans f₁.2.2.2.1),
       hfr₂.2.2.2.1.trans (walk₂.2.2.2.1.trans f₂.2.2.2.1),
@@ -586,6 +639,48 @@ theorem memSingleRead_qty_pairWH
     · simp only [Array.toList_push, hfr₂.2.2.1, walk₂.2.2.1, f₂.2.2.1, List.append_assoc]
     · simp only [List.map_append, hevEq]
 
+
+theorem memSingleRead_qty_pairWH
+    {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+    {pubMem : Nat → Prop} (pair : Bool)
+    (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
+    (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
+    (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
+    (htlb : Register.__tlb_enabled.get s₁.regs = false)
+    (hrme : featureAt s₁.regs .FEAT_RME = false)
+    (hmde₂ : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₂.regs) = 0#1)
+    (hhde₂ : _get_EDSCR_Type_HDE (Register._EDSCR.get s₂.regs) = 0#1)
+    (htlb₂ : Register.__tlb_enabled.get s₂.regs = false)
+    (hrme₂ : featureAt s₂.regs .FEAT_RME = false)
+    (hwregs : WalkRegsEqHDE s₁.regs s₂.regs)
+    (hcs : s₁.choiceState = s₂.choiceState)
+    (hocc : s₁.choiceOcc = s₂.choiceOcc)
+    (hmem : ∀ pa, pubMem pa → s₁.mem.get? pa = s₂.mem.get? pa)
+    (htab : ∀ a ∈ (translate c (memOf s₁) (accessOf acc true) va).reads, ∀ i < 8, pubMem (a + i))
+    (I₁ : InScope s₁ va acc c) (I₂ : InScope s₂ va acc c)
+    (A : DataLoadAcc acc) (M₁ : MemPremises s₁) (M₂ : MemPremises s₂)
+    (size5 : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (hpairSize : pair = true → n = 8 ∨ n = 16)
+    (qty : inQuantity16 va n)
+    (backed : ∀ alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts,
+      ∃ pa a g p, alt.outcome = .ok pa a g p ∧
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+        (∀ i < n, ((applyUpdate c.ee s₁.mem alt.update).get? (pa + i)).isSome) ∧
+        (∀ i < n, ((applyUpdate c.ee s₂.mem alt.update).get? (pa + i)).isSome)) :
+    ∃ v₁ t₁ v₂ t₂ es₁ es₂ alt,
+      AArch64_MemSingle_read__1 va n acc true pair s₁ = .ok v₁ t₁ ∧
+      AArch64_MemSingle_read__1 va n acc true pair s₂ = .ok v₂ t₂ ∧
+      t₁.events.toList = s₁.events.toList ++ es₁ ∧
+      t₂.events.toList = s₂.events.toList ++ es₂ ∧
+      es₁.map eraseValue = es₂.map eraseValue ∧
+      t₁.regs = s₁.regs ∧ t₂.regs = s₂.regs ∧
+      t₁.choiceState = s₁.choiceState ∧ t₂.choiceState = s₂.choiceState ∧
+      t₁.choiceOcc = t₂.choiceOcc ∧
+      alt ∈ (translate c (memOf s₁) (accessOf acc true) va).alts ∧
+      t₁.mem = applyUpdate c.ee s₁.mem alt.update ∧
+      t₂.mem = applyUpdate c.ee s₂.mem alt.update :=
+  memSingleRead_chunk_pairWH pair true (by simp) hreg hmde hhde htlb hrme hmde₂ hhde₂ htlb₂ hrme₂
+    hwregs hcs hocc hmem htab I₁ I₂ A M₁ M₂ size5 hpairSize qty backed
 
 theorem memSingleRead_qty_fault_pairWH
     {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
