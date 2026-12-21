@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Frame.Internal.SeeScope
 public import IsaWitness.ModelIface.Step.Reset42.F1700
 
 public noncomputable section
