@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.Leak.Fault.EntryEvents
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3DataAbort
 import IsaWitness.ModelIface.Step.Kit.ArchAliases
