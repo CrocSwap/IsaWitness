@@ -215,6 +215,8 @@ for tok, line in [("sorry", "theorem x : 1 = 2 := sorry"), ("axiom", "axiom bad 
                   ("opaque", "opaque hid : Nat"), ("implemented_by", "@[implemented_by a] def b := 1"),
                   ("extern", "@[extern \"c_fn\"] def c : Nat := 1"), ("admit", "theorem x : 1 = 2 := by admit"),
                   ("native_decide", "theorem x : 2 + 2 = 4 := by native_decide"),
+                  ("bv_decide", "theorem x : 1 = 1 := by bv_decide"),
+                  ("ofReduceBool", "open Lean in theorem x := ofReduceBool"),
                   ("sorryAx", "theorem x : False := sorryAx _"), ("unsafe", "unsafe def u : Nat := 1")]:
     case(f"token-{tok}", False, [f"R2: IsaWitness/SveC/N.lean:2: added Lean uses {tok}"],
          [("sve-c-37a3", {"IsaWitness/SveC/N.lean": f"def n := 1\n{line}\n"}, None)])
@@ -236,8 +238,27 @@ case("tokens-in-comments-ok", True, [],
                                                  "def c := 'a'\ndef x' := c\ndef y'' := x'\n"}, None)])
 case("old-token-untouched-ok", True, [],
      [("launch-1-3b1d", {"IsaWitness/Old.lean": "theorem old : True := sorry -- pre-existing\ndef z := 1\n"}, None)])
+case("token-lean-ofReduceBool", False, ["R2: IsaWitness/SveC/N.lean:2: added Lean uses ofReduceBool"],
+     [("sve-c-37a3", {"IsaWitness/SveC/N.lean": "def n := 1\ntheorem t := Lean.ofReduceBool\n"}, None)])
+case("token-guillemet-bv_decide", False, ["R2: IsaWitness/SveC/N.lean:2: added Lean uses bv_decide"],
+     [("sve-c-37a3", {"IsaWitness/SveC/N.lean": "def n := 1\ntheorem t : True := by «bv_decide»\n"}, None)])
+case("token-interp-bv_decide", False, ["R2: IsaWitness/SveC/N.lean:2: added Lean uses bv_decide"],
+     [("sve-c-37a3", {"IsaWitness/SveC/N.lean": "def n := 1\ndef s := s!\"val = {by bv_decide}\"\n"}, None)])
+d, base_u = fresh("token-unmask-comment")
+old_u = commit(d, "launch-1-3b1d", "commented", {"IsaWitness/Old.lean": "/-\ntheorem h : True := by bv_decide\n-/\ndef ok := 1\n"})
+attempt("token-unmask-comment/setup", d, base_u, old_u, True, [])
+new_u = commit(d, "launch-1-3b1d", "unmask", {"IsaWitness/Old.lean": "theorem h : True := by bv_decide\ndef ok := 1\n"})
+attempt("token-unmask-comment", d, old_u, new_u, False, ["R2: IsaWitness/Old.lean:1: added Lean uses bv_decide"])
+case("token-lean-test-file-rejected", False, ["R2: IsaWitness/Tests/TacticTest.lean:1: added Lean uses bv_decide"],
+     [("sve-c-37a3", {"IsaWitness/Tests/TacticTest.lean": "theorem t : True := by bv_decide\n"}, None)])
+case("token-lean-test-banned-list-ok", True, [],
+     [("sve-c-37a3", {"IsaWitness/Tests/BannedList.lean":
+                      'def banned : List String := ["bv_decide", "native_decide", "ofReduceBool", "Lean.ofReduceBool"]\n'
+                      'def s := s!"banned: bv_decide {{native_decide}} ofReduceBool"\n'}, None)])
+case("token-python-test-ignored-ok", True, [],
+     [("sve-c-37a3", {"tools/checks/some_test.py": 'BANNED = ["bv_decide", "native_decide", "ofReduceBool"]\n'}, None)])
 case("identifier-ok", True, [],
-     [("sve-c-37a3", {"IsaWitness/SveC/N.lean": "def axiomFree := 1\ndef sorry_count := 0\ndef noSorry := 1\n"}, None)])
+     [("sve-c-37a3", {"IsaWitness/SveC/N.lean": "def axiomFree := 1\ndef sorry_count := 0\ndef noSorry := 1\ndef bv_decide' := 2\ndef no_bv_decide := 3\ndef ofReduceBoolName := 4\n"}, None)])
 # R0 and missing tables
 d, old = fresh("non-ff")
 run(d, "checkout", "-q", "--orphan", "rewrite")

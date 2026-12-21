@@ -48,8 +48,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         module also declares (textual scan: namespaces, _root_, private and anonymous skipped)
   C14 reachability      (D870) every module the candidate adds or changes is imported (transitively) by Release.Signed
                         or by some *.Export.* module, or is run by an active gen/GENERATORS.tsv command
-  C15 banned-tactic     (D874) no module of our code uses sorry, native_decide or bv_decide, or names the axiom
-                        Lean.ofReduceBool (comments and string literals stripped)
+  C15 banned-tactic     (D874, Doug D2957/D2958) no module of our code uses sorry, native_decide, bv_decide or
+                        ofReduceBool (bare or Lean.-qualified; comments/strings stripped, interpolated `{...}` scanned)
   C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
                         def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
                         to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
@@ -995,15 +995,46 @@ def reachability(repo, ref, tree, code, old, v, facts):
                                    f"{time.monotonic() - t0:.2f} s")
 
 
-BANNED_TOKEN = re.compile(r"(?<![\w.'])(sorry|native_decide|bv_decide)(?![\w'!?])|\bLean\.ofReduceBool\b")
+BANNED_TOKEN = re.compile(r"(?<![\w.'])(sorry)(?![\w'!?])|(?<![\w'])(?:Lean\.)?(native_decide|bv_decide|ofReduceBool)(?![\w'!?])")
+
+
+_C15_IDENT_CH = re.compile(r"[\w'.]")
+_C15_CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|u\{[0-9a-fA-F]+\}|.)|[^\\'\n])'")
+_C15_RAW_STR_RE = re.compile(r'r(#*)"')
 
 
 def strip_comments_strings(text):
-    """Lean source with comments (`--`, nested `/- -/`, doc comments) and string literals blanked; newlines kept."""
+    """Lean source with comments (`--`, nested `/- -/`), char literals, raw strings `r#"..."#` and
+    string literals blanked; `{...}` code inside interpolated strings (`s!"..."`) kept; newlines kept."""
     out, i, n, depth = [], 0, len(text), 0
+    interp_braces = []
+    in_str = False
+    str_interp = False
     while i < n:
         c = text[i]
-        if depth:
+        if in_str:
+            if c == "\\" and i + 1 < n:
+                if text[i + 1] == "\n":
+                    out.append("\n")
+                i += 2
+            elif str_interp and c == "{":
+                if i + 1 < n and text[i + 1] == "{":
+                    i += 2
+                else:
+                    interp_braces.append(0)
+                    in_str = False
+                    out.append(" ")
+                    i += 1
+            elif c == '"':
+                in_str = False
+                str_interp = False
+                out.append(" ")
+                i += 1
+            else:
+                if c == "\n":
+                    out.append("\n")
+                i += 1
+        elif depth:
             if text.startswith("/-", i):
                 depth += 1; i += 2
             elif text.startswith("-/", i):
@@ -1011,20 +1042,40 @@ def strip_comments_strings(text):
             else:
                 out.append("\n" if c == "\n" else " "); i += 1
         elif text.startswith("/-", i):
-            depth = 1; i += 2
+            depth = 1; out.append(" "); i += 2
         elif text.startswith("--", i):
             j = text.find("\n", i)
             i = n if j < 0 else j
-        elif c == "'" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'!?.")) and \
-                re.match(r"'(?:\\.|[^\\'\n])'", text[i:i + 4]):
-            j = text.index("'", i + 1 + (text[i + 1] == "\\") + 1)   # a char literal such as '"' or '\''
-            out.append("' '"); i = j + 1
+        elif c == "'" and (i == 0 or not _C15_IDENT_CH.match(text[i - 1])):
+            m = _C15_CHAR_RE.match(text, i)
+            if m:
+                out.append(" "); i = m.end()
+            else:
+                out.append(c); i += 1
+        elif c == "r" and (i == 0 or not _C15_IDENT_CH.match(text[i - 1])):
+            m = _C15_RAW_STR_RE.match(text, i)
+            if m:
+                close = '"' + m.group(1)
+                j = text.find(close, m.end())
+                end = n if j < 0 else j + len(close)
+                out.append("\n" * text.count("\n", i, end) or " ")
+                i = end
+            else:
+                out.append(c); i += 1
         elif c == '"':
-            i += 1
-            while i < n and text[i] != '"':
-                i += 2 if text[i] == "\\" else 1
-            i += 1
-            out.append('""')
+            in_str = True
+            str_interp = (i > 0 and text[i - 1] == "!")
+            out.append(" "); i += 1
+        elif interp_braces and c == "{":
+            interp_braces[-1] += 1; out.append(c); i += 1
+        elif interp_braces and c == "}":
+            if interp_braces[-1] > 0:
+                interp_braces[-1] -= 1; out.append(c); i += 1
+            else:
+                interp_braces.pop()
+                in_str = True
+                str_interp = True
+                out.append(" "); i += 1
         else:
             out.append(c); i += 1
     return "".join(out)

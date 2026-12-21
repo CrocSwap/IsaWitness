@@ -39,8 +39,9 @@ Rules on OLD..NEW:
         well formed, by commits of boss or the integrator only; deleted, retyped or rewritten: refused;
       - any other file: allowed, whoever changed it (Doug D2588: the owners-table refusal is retired).
   (Doug D2588: the D2049 baseline/witness-table rules are retired with C17.)
-  R2  no line added to a .lean file (comments, string, raw-string and char literals excluded) contains
-      the word sorry, sorryAx, admit, axiom, opaque, implemented_by, extern, native_decide or unsafe.
+  R2  no line added/changed or unmasked in a .lean file (comments, string, raw-string and char literals
+      excluded; `{...}` in interpolated strings scanned) contains the word sorry, sorryAx, admit, axiom,
+      opaque, implemented_by, extern, native_decide, bv_decide, ofReduceBool or unsafe (Doug D2957, D2958).
 Changing check-signed.sh or an existing signed set needs Doug's explicit yes: launch-1 lands that one
 update with the hook removed, then reinstalls the pinned copy, and the land is logged. A land may add a
 new docs/statements/<dir>/SHA256SUMS (an addition); it is a claim only until Doug signs it by D-number:
@@ -52,7 +53,7 @@ another lane's author name.
 Usage: isaw-admit.py OLD NEW [--repo DIR]   (exit 0 admitted, 1 refused, 2 error)
        as a hook: reads `<old> <new> <ref>` lines on stdin when argv[1] is a reference-transaction state.
 """
-import fnmatch, os, re, subprocess, sys, time
+import collections, fnmatch, os, re, subprocess, sys, time
 
 ZERO = "0" * 40
 REF = "refs/heads/main"
@@ -68,7 +69,7 @@ D2049_ALLOW_T = "tools/d2049-allowlist.txt"
 RULING_RE = re.compile(r"\bD[0-9]+\b")
 APPROVALS_HDR = "commit\tfile\told_sha256\tnew_sha256\tdoug\treason"
 APPROVERS = {"boss", "launch-1"}   # lanes whose commits may append approval rows
-TOKEN_RE = re.compile(r"\b(sorry|sorryAx|admit|axiom|opaque|implemented_by|extern|native_decide|unsafe)\b")
+TOKEN_RE = re.compile(r"(?<![\w'])(sorry|sorryAx|admit|axiom|opaque|implemented_by|extern|native_decide|bv_decide|ofReduceBool|unsafe)(?![\w'!?])")
 CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)|[^\\'\n])'")
 IDENT_CH = re.compile(r"[\w'.!?\u0080-\uffff]")
 OWNERS_HDR = "pattern\tlanes"
@@ -273,26 +274,62 @@ def matches(pattern, path):
     return path == pattern
 
 
-def lean_code_lines(src):
-    """Line numbers (1-based) of src whose code part (comments, docstrings, strings removed) has a token."""
-    out, i, n, line, depth = set(), 0, len(src), 1, 0
+_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.M)
+
+
+def lean_code_tokens(src):
+    """Map 1-based line number -> list of forbidden tokens in live Lean code (comments, docstrings,
+    char literals, raw strings and string literals excluded; `{...}` in interpolated strings scanned)."""
+    hits, i, n, line, depth = {}, 0, len(src), 1, 0
     buf = []
+    interp_braces = []
+    in_str = False
+    str_interp = False
+
+    def flush(ln):
+        if buf:
+            toks = [m.group(1) for m in TOKEN_RE.finditer("".join(buf))]
+            if toks:
+                hits.setdefault(ln, []).extend(toks)
+            buf.clear()
+
     while i < n:
         c = src[i]
+        if in_str:
+            if c == "\\" and i + 1 < n:
+                if src[i + 1] == "\n":
+                    flush(line); line += 1
+                i += 2; continue
+            if str_interp and c == "{":
+                if i + 1 < n and src[i + 1] == "{":
+                    i += 2; continue
+                interp_braces.append(0)
+                in_str = False
+                buf.append(" ")
+                i += 1; continue
+            if c == '"':
+                in_str = False
+                str_interp = False
+                buf.append(" ")
+                i += 1; continue
+            if c == "\n":
+                flush(line); line += 1
+            i += 1; continue
         if depth:
             if src.startswith("/-", i):
                 depth += 1; i += 2; continue
             if src.startswith("-/", i):
                 depth -= 1; i += 2; continue
             if c == "\n":
-                line += 1
+                flush(line); line += 1
             i += 1; continue
         if src.startswith("/-", i):
-            depth = 1; i += 2; continue
+            depth = 1; buf.append(" "); i += 2; continue
         if src.startswith("--", i):
-            while i < n and src[i] != "\n":
-                i += 1
-            continue
+            j = src.find("\n", i)
+            if j < 0:
+                break
+            flush(line); line += 1; i = j + 1; continue
         if c == "'" and not (i and IDENT_CH.match(src[i - 1])):
             m = CHAR_RE.match(src, i)
             if m:
@@ -302,35 +339,69 @@ def lean_code_lines(src):
             if m:
                 close = '"' + m[1]
                 j = src.find(close, i + m.end())
-                j = n if j < 0 else j + len(close)
-                line += src.count("\n", i, j); i = j; continue
+                end = n if j < 0 else j + len(close)
+                nl = src.count("\n", i, end)
+                if nl:
+                    flush(line); line += nl
+                else:
+                    buf.append(" ")
+                i = end; continue
         if c == '"':
-            i += 1
-            while i < n and src[i] != '"':
-                if src[i] == "\\":
-                    i += 1
-                elif src[i] == "\n":
-                    line += 1
-                i += 1
+            in_str = True
+            str_interp = (i > 0 and src[i - 1] == "!")
+            buf.append(" ")
             i += 1; continue
+        if interp_braces:
+            if c == "{":
+                interp_braces[-1] += 1
+                buf.append(c); i += 1; continue
+            if c == "}":
+                if interp_braces[-1] > 0:
+                    interp_braces[-1] -= 1
+                    buf.append(c); i += 1; continue
+                interp_braces.pop()
+                in_str = True
+                str_interp = True
+                buf.append(" "); i += 1; continue
         if c == "\n":
-            if TOKEN_RE.search("".join(buf)):
-                out.add(line)
-            buf = []; line += 1; i += 1; continue
+            flush(line); line += 1; i += 1; continue
         buf.append(c); i += 1
-    if TOKEN_RE.search("".join(buf)):
-        out.add(line)
-    return out
+    flush(line)
+    return hits
 
 
-def added_lines(repo, old, new, path):
-    """New-side line numbers added by OLD..NEW in path."""
+def lean_code_lines(src):
+    return set(lean_code_tokens(src))
+
+
+def _diff_hunks(repo, old, new, path):
     diff = git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", old, new, "--", path)
-    out = set()
-    for m in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff, re.M):
-        start, cnt = int(m[1]), int(m[2] if m[2] is not None else 1)
-        out.update(range(start, start + cnt))
+    out = []
+    for m in _HUNK_RE.finditer(diff):
+        old_s = int(m[1])
+        old_c = 1 if m[2] is None else int(m[2])
+        new_s = int(m[3])
+        new_c = 1 if m[4] is None else int(m[4])
+        out.append((old_s, old_c, new_s, new_c))
     return out
+
+
+def _diff_old_line(hunks, new_ln):
+    old_cur, new_cur = 1, 1
+    for old_s, old_c, new_s, new_c in hunks:
+        if new_c == 0:
+            if new_ln <= new_s:
+                return old_cur + (new_ln - new_cur)
+            new_cur = new_s + 1
+            old_cur = old_s + old_c
+        else:
+            if new_ln < new_s:
+                return old_cur + (new_ln - new_cur)
+            if new_ln < new_s + new_c:
+                return None
+            new_cur = new_s + new_c
+            old_cur = (old_s + 1) if old_c == 0 else (old_s + old_c)
+    return old_cur + (new_ln - new_cur)
 
 
 def admit(repo, old, new):
@@ -382,12 +453,34 @@ def admit(repo, old, new):
             # yourself"). owner_check is no longer called.
         if st[0] in "AMT" and path.endswith(".lean"):
             src = git(repo, "cat-file", "blob", f"{new}:{path}", text=False).decode("utf-8", "replace")
-            bad = sorted(lean_code_lines(src) & added_lines(repo, old, new, path))
-            for ln in bad[:5]:
-                tok = TOKEN_RE.search(src.splitlines()[ln - 1]) if ln <= len(src.splitlines()) else None
-                v.append(f"R2: {path}:{ln}: added Lean uses {tok[0] if tok else 'a forbidden token'}")
-            if len(bad) > 5:
-                v.append(f"R2: {path}: {len(bad) - 5} more added lines with forbidden tokens")
+            new_hits = lean_code_tokens(src)
+            if not new_hits:
+                continue
+            bad_entries = []
+            if st[0] == "A":
+                for ln, toks in sorted(new_hits.items()):
+                    bad_entries.append((ln, toks[0]))
+            else:
+                old_r = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{old}:{path}"],
+                                       capture_output=True)
+                old_hits = lean_code_tokens(old_r.stdout.decode("utf-8", "replace")) if old_r.returncode == 0 else {}
+                hunks = _diff_hunks(repo, old, new, path) if old_r.returncode == 0 else None
+                for ln, toks in sorted(new_hits.items()):
+                    old_ln = None if hunks is None else _diff_old_line(hunks, ln)
+                    if old_ln is None:
+                        bad_entries.append((ln, toks[0]))
+                    else:
+                        old_cnt = collections.Counter(old_hits.get(old_ln, ()))
+                        for tok in toks:
+                            if old_cnt[tok] > 0:
+                                old_cnt[tok] -= 1
+                            else:
+                                bad_entries.append((ln, tok))
+                                break
+            for ln, tok in bad_entries[:5]:
+                v.append(f"R2: {path}:{ln}: added Lean uses {tok}")
+            if len(bad_entries) > 5:
+                v.append(f"R2: {path}: {len(bad_entries) - 5} more added lines with forbidden tokens")
     return v
 
 
