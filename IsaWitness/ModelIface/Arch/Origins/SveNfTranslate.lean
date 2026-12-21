@@ -1,5 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.UserClass
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.TopFull
 public import IsaWitness.ModelIface.Arch.Translate.Defs.StageTail
 public import IsaWitness.ModelIface.Arch.Translate.Defs.Walk
 public import IsaWitness.ModelIface.Arch.Translate.Defs.TabPerms

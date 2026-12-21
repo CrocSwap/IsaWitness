@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 -- Adapted from v10 952f4b7139, Std/Arch/Translate/{Defs,Internal}/L2/Sve*.lean.
 module
+public import IsaWitness.ModelIface.Arch.KitTranslate.SveEquivDefs
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.UserClass
+public import IsaWitness.ModelIface.Arch.Translate.Defs.L2.TopFull
 public import IsaWitness.ModelIface.Arch.Translate.Defs.StageTail
 public import IsaWitness.ModelIface.Arch.Translate.Defs.Walk
 public import IsaWitness.ModelIface.Arch.Translate.Defs.TabPerms
