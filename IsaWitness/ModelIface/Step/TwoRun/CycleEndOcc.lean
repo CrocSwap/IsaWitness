@@ -1,5 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
+import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 public import IsaWitness.ModelIface.Step.TwoRun.CycleEnd
 public import IsaWitness.ModelIface.Step.TwoRun.CycleChoice
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3ReadyRegs
