@@ -31,5 +31,22 @@ theorem ready {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : 
     PlanProof.writeLane a pl cfg ok pos bound qty small)
     r tables priv ws wt gpr plain aligned v v'
 
+/-- Aligned scalar stores have the same erased trace for independently chosen data. -/
+theorem scalar {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : BitVec 64} {n : Nat}
+    (r : Related pub s t)
+    (tables : ∀ q c ac, cfgAt s q = some c →
+      ∀ a ∈ (translate c (memOf s) ac q).reads, ∀ i < 8, pub (a + i))
+    (ws : WriteReady s va acc n false false) (wt : WriteReady t va acc n false false)
+    (gpr : acc.acctype = .AccessType_GPR)
+    (plain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (size : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (aligned : isAligned va n = true) (v v' : BitVec (n * 8)) :
+    ∃ x y, (Mem.Call.write va n acc v).run s = .ok () x ∧
+      (Mem.Call.write va n acc v').run t = .ok () y ∧ x.choiceOcc = y.choiceOcc ∧
+      IsaWitness.Std.TwoRun.SameObs eraseValue s x t y :=
+  scalarOfLane (fun a pl cfg ok pos bound qty small =>
+    PlanProof.writeLane a pl cfg ok pos bound qty small)
+    r tables ws wt gpr plain size (inQuantity16_of_aligned size aligned) aligned v v'
+
 end IsaWitness.Release.TwoRun.PrivateWrite
 end
