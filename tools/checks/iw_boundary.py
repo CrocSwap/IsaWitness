@@ -106,8 +106,17 @@ TWORUN_FILE_RE = re.compile(
 TWORUN_PREFIXES = (
     "IsaWitness/Forms/TwoRun/",
     "IsaWitness/ModelIface/Step/TwoRun/",
+    "IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/",
     "IsaWitness/Release/TwoRun/",
     "IsaWitness/Base/",
+)
+# Legitimate Step-layer TwoRun module/declaration paths allowed inside Step/ and Release/Export/
+STEP_TWORUN_REF_RE = re.compile(
+    r"\bIsaWitness\.ModelIface\.Step\.(?:Export\.InstructionFacts\.)?TwoRun(?:\.[A-Za-z0-9_]+)*\b"
+)
+STEP_TWORUN_CALLER_PREFIXES = (
+    "IsaWitness/ModelIface/Step/",
+    "IsaWitness/Release/Export/",
 )
 
 # Plain-text statement/checker files that skip lexical checks (NEVER skip derived/binary/mode/host-capture/word-pin)
@@ -295,7 +304,13 @@ def scan_entry(
     # 7. Misplaced TwoRun references in .lean files
     if path.endswith(".lean") and "TwoRun" in s:
         if not TWORUN_FILE_RE.match(path) and not path.startswith(TWORUN_PREFIXES):
-            issues.add("pair-review")
+            s_tworun = (
+                STEP_TWORUN_REF_RE.sub("", s)
+                if path.startswith(STEP_TWORUN_CALLER_PREFIXES)
+                else s
+            )
+            if "TwoRun" in s_tworun:
+                issues.add("pair-review")
 
     # 8. Signer ELF address literals (NO blanket prefix exemptions!)
     if oversize:

@@ -73,6 +73,42 @@ def test_unit_plants():
         check(f"IsaWitness/Release/TwoRun/{name}.lean", "def x := 1", "upper")
         check("IsaWitness/ModelIface/Step/TwoRun/New.lean", f"namespace {name}", "upper")
 
+    # 3b. D2941 Option 1 narrow Step/Release-Export TwoRun module-path exemption + negative-control plants
+    # Positive controls: legitimate Step.TwoRun / Step.Export.InstructionFacts.TwoRun paths in allowed callers
+    check("IsaWitness/ModelIface/Step/Export/InstructionFacts/TwoRun/Trace/Foo.lean",
+          "namespace IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Foo", "ok")
+    check("IsaWitness/ModelIface/Step/Export/UserFoo.lean",
+          "public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3", "ok")
+    check("IsaWitness/ModelIface/Step/Cycle/UserDcZva/ZeroPhysV3Defs.lean",
+          "public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3", "ok")
+    check("IsaWitness/Release/Export/UserFoo.lean",
+          "import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.DataTrace.CutUniqueV3", "ok")
+    # Negative controls: cross-layer callers citing Step.TwoRun MUST STILL BE REJECTED
+    for cross_path in [
+        "IsaWitness/ModelIface/Arch/Export/Bad.lean",
+        "IsaWitness/ModelIface/Core/Export/Bad.lean",
+        "IsaWitness/ModelIface/Decode/Export.lean",
+        "IsaWitness/Cycle/Export/Bad.lean",
+        "IsaWitness/Forms/Bad.lean",
+        "IsaWitness/Chip/Bad.lean",
+        "IsaWitness/Release/Instruction/Atomic/Bad.lean",
+    ]:
+        check(cross_path,
+              "import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3", "pair-review")
+        check(cross_path,
+              "import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Foo", "pair-review")
+    # Negative controls: non-Step-module-path TwoRun tokens inside Step/ and Release/Export/ MUST STILL BE REJECTED
+    for caller in [
+        "IsaWitness/ModelIface/Step/Export/UserFoo.lean",
+        "IsaWitness/ModelIface/Step/Cycle/Foo.lean",
+        "IsaWitness/Release/Export/UserFoo.lean",
+    ]:
+        check(caller, "import IsaWitness.Release.TwoRun.SturAbort", "pair-review")
+        check(caller, "import IsaWitness.Forms.TwoRun.Load", "pair-review")
+        check(caller, "namespace TwoRun", "pair-review")
+        check(caller, "def helperTwoRun := 0", "pair-review")
+        check(caller, "-- see Release.TwoRun.Foo", "pair-review")
+
     # 4. Program / image markers (including Unicode NFKC / zero-width obfuscation)
     check("tools/gen.py", 'print("lean_alloc")', "image")
     check("IsaWitness/Signer/T.lean", "def x := 0", "image")
