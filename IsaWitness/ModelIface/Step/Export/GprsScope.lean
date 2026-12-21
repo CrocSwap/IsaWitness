@@ -16,7 +16,7 @@ GPR (`write_keep`, the pattern of `BookScope`). So a GPR write keeps `InScope` (
 configuration), the EL2&0 regime, `MemPremises`, `StepReady` and `DataAbortReady`. Also here:
 `stepReady_See` / `dataAbortReady_See` (a `SEE` write, from `SeeScope.off_See`) and
 `el20_of_cfgAt` (the EL0 regime read off a configuration). Used for the LDP step's frames
-(`Release.TwoRun.LdpScope`).
+(LDP scope).
 Timing claims remain open pending review of an occupied instance. -/
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

@@ -18,7 +18,7 @@ import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 * `hde_pipeB`, `tda_pipeB`, `status_pipeB`: the prefix's `EDSCR` write (`PipeAdv`, then bits
   30..29) keeps those three fields.
 
-Model-level half of `Release.TwoRun.CycleRegFrame` (rwcheck C9/C2t).
+Model-level half of the cycle register frame (rwcheck C9/C2t).
 No timing guarantee follows.
 -/
 

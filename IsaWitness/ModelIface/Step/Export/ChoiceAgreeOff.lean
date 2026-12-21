@@ -9,7 +9,7 @@ import IsaWitness.ModelIface.Step.Agreement.Internal.PollPubAgreement
 /-!
 # `ModelIface.Step.ChoiceAgreeOff`: choice/occ frames over configuration reads
 
-The `TwoRun.CycleChoice` frames (`takePending_false_choice_agree`, `pmuInstSpec_choice_agree`,
+The `IsaWitness.ModelIface.Step.TwoRun.CycleChoice` frames (`takePending_false_choice_agree`, `pmuInstSpec_choice_agree`,
 `spePre_choice_agree`, `pmuInstRetired_choice_agree`) assume `Agree pollLocs` or `Agree midLocs`,
 which list `CycleAmbient` values (`_EDSCR`, `PMUEventAccumulator`, the SPE sample registers) and
 `PSTATE` flags. The frames here assume agreement only on `ctlReads`: configuration and enable
@@ -108,7 +108,7 @@ theorem spePre_choice_agreeOff {s₁ s₂ t₁ t₂ : State}
   simp only [bind, EStateM.bind, hu₁, hu₂, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
     at h₁ h₂
   cases h₁; cases h₂
-  obtain ⟨_, _, hcs', hocc'⟩ := TwoRun.choiceAgree_of_query_requires
+  obtain ⟨_, _, hcs', hocc'⟩ := IsaWitness.ModelIface.Step.TwoRun.choiceAgree_of_query_requires
     (CycleReads.QueryAuto.ArmFull.Functions.StatisticalProfilingEnabled ())
     (UserView.SpeQuery.statisticalProfilingQuery ()) hreg hcs hocc hu₁ hu₂
   exact ⟨hcs', hocc'⟩

@@ -13,7 +13,7 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 * `sailTryCatch_of_ok`: when the body of a `sailTryCatch` runs normally, the whole runs normally,
   to the same value and state (the handler is not entered).
 
-Model-level step for `Release.TwoRun.BodyOk` (rwcheck C9: the model's `sailTryCatch` is unfolded
+Model-level step for `BodyOk` (rwcheck C9: the model's `sailTryCatch` is unfolded
 here, in the model-interface namespace). This states no timing guarantee.
 -/
 

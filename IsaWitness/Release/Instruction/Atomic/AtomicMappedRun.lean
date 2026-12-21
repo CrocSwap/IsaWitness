@@ -1,7 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore
-import IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope
 public import IsaWitness.Release.Instruction.Atomic.AtomicMappedRunDefs
 public import IsaWitness.ModelIface.Arch.Export.UserAtomicPlan
 public import IsaWitness.ModelIface.Step.Export.UserMappedPage
@@ -15,33 +13,33 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 1600000
 
 theorem mappedCasScope : InScope start 0#64 mappedCas config where
-  cfg := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.cfg
-  el0 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.el0
-  nonsecure := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.nonsecure
+  cfg := store_scope.cfg
+  el0 := store_scope.el0
+  nonsecure := store_scope.nonsecure
   kind := .inl rfl
-  plain := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.plain
-  s1on := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.s1on
-  execEL0 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.execEL0
-  aarch64 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.aarch64
-  aa64el0 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.aa64el0
-  noA32 := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.noA32
-  curSS := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.curSS
-  noSPE := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.noSPE
-  debugQuiet := IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.debugQuiet
+  plain := store_scope.plain
+  s1on := store_scope.s1on
+  execEL0 := store_scope.execEL0
+  aarch64 := store_scope.aarch64
+  aa64el0 := store_scope.aa64el0
+  noA32 := store_scope.noA32
+  curSS := store_scope.curSS
+  noSPE := store_scope.noSPE
+  debugQuiet := store_scope.debugQuiet
   descMem := by
     intro a ha
-    rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore.start_mem] at ha
+    rw [start_mem] at ha
     have same : (translate config (fun x => (lookup x).getD 0) (accessOf mappedCas true) 0#64).reads
       =
         (translate config (fun x => (lookup x).getD 0) (accessOf storeAcc true) 0#64).reads :=
       by decide +kernel
-    rw [same, ← IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore.start_mem] at ha
-    exact IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.store_scope.descMem a ha
+    rw [same, ← start_mem] at ha
+    exact store_scope.descMem a ha
 
 theorem mappedCasLeaf {alt : Alt}
     (ha : alt ∈ (translate config (memOf start) (accessOf mappedCas true) 0#64).alts) :
     (∃ a g p, alt.outcome = .ok 0x20000 a g p) ∧ alt.update = none := by
-  rw [IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore.start_mem] at ha
+  rw [start_mem] at ha
   have chk : (translate config (fun x => (lookup x).getD 0) (accessOf mappedCas true) 0#64).alts.all
       okAt = true := by decide +kernel
   have ok := List.all_eq_true.mp chk alt ha
@@ -62,7 +60,7 @@ theorem mapped_chunks : ∀ alt ∈
   intro i hi
   have : i = 0 := by omega
   subst i
-  rw [hu, applyUpdate, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore.start_get]
+  rw [hu, applyUpdate, start_get]
   exact ⟨0, by decide +kernel⟩
 
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -107,13 +105,13 @@ theorem cas_mapped_run (cmp val : BitVec 8) :
   have atom : AtomicAcc mappedCas := ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
   obtain ⟨v,t,hr,alt,ha,pa,a,g,p,ok,vals,hm,_,_,_,_,evs,pref,ev⟩ :=
     IsaWitness.ModelIface.Arch.Export.UserAtomicPlan.atomic_effects (n := 1) cmp val
-      mappedCasScope atom IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedScope.memory.noMTE2 (by decide +kernel)
+      mappedCasScope atom memory.noMTE2 (by decide +kernel)
       (by decide +kernel) (.inl rfl) (by decide +kernel) mapped_chunks
   obtain ⟨⟨_,_,_,ho⟩,hu⟩ := mappedCasLeaf ha
   rw [ho] at ok
   cases ok
   have h := vals 0 (by decide)
-  rw [hu, applyUpdate, IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.Leak.L3A.MappedStore.start_get, show lookup (0x20000 + 0) = some 0 by decide +kernel] at h
+  rw [hu, applyUpdate, start_get, show lookup (0x20000 + 0) = some 0 by decide +kernel] at h
   have hv : v = 0#8 := by simpa using (Option.some.inj h).symm
   subst v
   rw [hu] at hm ev
