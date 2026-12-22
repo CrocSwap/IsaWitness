@@ -1,0 +1,256 @@
+{
+  "schema": "isawitness-isla-tier2-v10-v1",
+  "checkout": "feb6dced7c96f251f08abb63275802ed2409d18a",
+  "host": "GB10",
+  "scope": "One-step comparisons on the recorded cases and initial states. No hardware test, universal equivalence theorem or proof of conformance to the architecture specification.",
+  "regeneration": "model/sources/ACCEPTANCE.json runs.clean_checkout records exact reproduction of the canonical sources independently of this execution experiment.",
+  "canonical_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
+  "harness_tree_git": "c1cc430125c40b0ab06ff559b5754ee968075d30",
+  "private_build": {
+    "method": "In a separate checkout remove the leading noncomputable modifier only from noncomputable def lines in model/ArmFull/Fn/*.lean and the definition of initialState in model/ArmFull.lean. Keep all bodies and literal definitions. Build with lake build in model using the pinned toolchain.",
+    "round_trip": "Before and after the build, reinsert each removed prefix in memory at its original line and compare all 1580 files byte for byte against the verified checkout.",
+    "changed_files": 1556,
+    "removed_prefixes": 33863,
+    "annotation_sites_sha256": "42d4e422e854ed64a13ce9665eb507635047e81848d0b7c62caed43b19795fcd",
+    "annotation_sites_format": "UTF-8 JSON object keyed by repository path. Each value holds lines (one-based array in source order) and sha256 (file after removal). Python json.dumps with sort_keys=True, indent=1 and a final LF.",
+    "register_scanner": "Join the texts of model/ArmFull/DefsP/*.lean in lexical order and then model/ArmFull/Defs.lean with LF between files. Use this text only as DEFS for gen_runner.py. The scan found 1401 register types and 258 feature flags.",
+    "scanner_input_sha256": "48b9b6827c1322535f33e38ad29bbc274fed7378ba9cb006e117532bb2194806",
+    "lean": "leanprover/lean4:v4.35.0",
+    "build": {
+      "start_utc": "2026-12-22T20:19:39Z",
+      "finish_utc": "2026-12-22T20:31:11Z",
+      "wall": "11:29.16",
+      "max_process_rss_kb": 1021716
+    }
+  },
+  "isla": {
+    "sail_arm": "7d0581642d0e3aaca367bbc5650aca7c53057543",
+    "sail": "0.20.3 (SDK sail-3df5403-ocaml-5.4.1)",
+    "upstream": "e9b5d945",
+    "method": "Run tools/isla-tier2/ir/prep-overlay.sh with the pinned sail-arm and model/sources, compare the 32 input hashes with the patched regeneration inputs, then run ir/gen-ir.sh for fresh IR. Use the binary and plugin pinned by the original Tier 2 receipt.",
+    "patched_inputs_sha256": "f9091a6412e63607083d259c119b3cee8965a9d1d7b4afc1283620b6a75eb519",
+    "tool_and_ir_sha256": {
+      "a.ir": "637d20046ffbe095ec3a25415f35585cc988719b2ae505496d5b085b3a75b71e",
+      "sail_plugin_isla.cmxs": "d20dda063cf83e906551948bf1451847b91bbc861ebe2e485ae628e6c6a18c32",
+      "isla-footprint": "faaf81007bc092d9600ae5f801495b950c1928fb848490fc7029d5ee823172ee",
+      "z3": "65515357643d8ca341251edc816c67fe2143aff9c1e18eb45a22059366f01f22",
+      "libz3.so": "d62cefc368550d070f64fa23ce91cf3666f59681668129a40ff411346bec6797",
+      "lean": "72d674b469a5732f69b4d6408c215040c227cc25b4c6b7c7826c16fe19e088b3"
+    },
+    "generation": {
+      "start_utc": "2026-12-22T20:31:30Z",
+      "finish_utc": "2026-12-22T20:51:55Z",
+      "wall": "20:25.09",
+      "max_process_rss_kb": 13033724
+    },
+    "historical_comparison": {
+      "historical_ir_sha256": "1d27c6626c6fb8cd5ebb236de29bd9d8c8369fddf910895b1e51550392171155",
+      "historical_ir_bytes": 179469454,
+      "method": "The historical v10 IR file is missing. Its p5 log records its length and digest. The 32 input hashes, overlay sources and generation script agree. Substituting the older 46-byte directory for all 106 occurrences of the fresh 61-byte directory in memory leaves a net excess of 8 bytes. That size difference does not bound the changed content.",
+      "projected_sha256": "db4432c5eefffeb035f3f3d6b11b7cdcfd40601b57af8b2b3fcc89527887c54e",
+      "solver_cache": "The two caches agree on 179513 shared entries, including three Unknown results. The earlier cache has one additional Sat entry.",
+      "limit": "The historical digest was not reproduced. The cause is unknown. No equivalence to that IR is claimed. Both profiles used the unmodified fresh IR."
+    },
+    "bytes_per_fresh_ir": 179471052,
+    "repeat": {
+      "first_sha256": "637d20046ffbe095ec3a25415f35585cc988719b2ae505496d5b085b3a75b71e",
+      "first_prefix_count": 106,
+      "second_sha256": "115d8107b3929a447172b0d966c645d236c7b909d6b61a14017d7ed9738ea9b5",
+      "second_prefix_count": 106,
+      "prefix_bytes": 61,
+      "second_projected_sha256": "75952199aa4104c415d69448ef0c96fd3298aec01e8262042142a780f0856e68",
+      "equal_after_prefix_substitution": false,
+      "generation": {
+        "start_utc": "2026-12-22T21:32:35Z",
+        "finish_utc": "2026-12-22T21:55:04Z",
+        "wall": "22:26.65",
+        "max_process_rss_kb": 12189768
+      },
+      "textual_comparison": {
+        "differing_lines_after_prefix_only": 1561,
+        "function_header_lines_among_differences": 1551,
+        "token_occurrences": 1797,
+        "changed_token_occurrences": 1566,
+        "distinct_tokens_each": 1761,
+        "distinct_corresponding_pairs": 1761,
+        "method": "Replace each IR working directory prefix with __root__. Replace tokens matching (?<![A-Za-z0-9_])z3zE[0-9]+(?![A-Za-z0-9_]) with __local_ followed by their zero-based index in order of first occurrence, independently per file. Compare each resulting line as bytes.",
+        "equal_after_prefix_and_token_renumbering": true,
+        "normalized_sha256": "4e1c1a50a8ed094ff348a75edf6e38e20e010382a137ec9add5e9b44f894ce44",
+        "identical_solver_cache_sha256": "704922bc588a3fa9b64628cde3487c7c6be280cfc6eed51f80fd75ddf181c2d6",
+        "scope": "All observed differences after path replacement are confined to the numbering of these identifiers. This comparison concerns the two fresh files only. The profiles ran on the first original file."
+      },
+      "method": "Generate once more in a fresh sibling directory of equal path length. In memory only, replace every literal second directory prefix with the first, then compare all bytes.",
+      "scope": "This records one pair of invocations. It does not establish general determinism or equivalence to the historical IR."
+    }
+  },
+  "comparison": {
+    "forms": 771,
+    "cases_per_form": 5,
+    "cases_per_profile": 3855,
+    "profiles": {
+      "A": "Historical Isla TOML on both sides",
+      "B": "Lean initialState on both sides"
+    },
+    "method": "Use tools/isla-tier2/run-evidence.sh with the private build, register scanner input and fresh IR. Use the original seeds, candidate selection and comparisons. Use 200-case Lean chunks with four workers. Isla batches remain 50 cases with four workers. Add fail-fast status and row checks between commands, a per-process 8 GiB Isla limit and separate negative controls.",
+    "coverage": "Full matches include both ordinary and exceptional exits. Matching exceptions give no coverage of how that instruction behaves when it completes normally.",
+    "symbolic": "For fully resolved symbolic cases, c29.py reports UNSAT for each query asking whether a symbolic value can differ from the Lean result.",
+    "multipath": "Check all eight Boolean assignments at sites 1680, 1679 and 2887 against feasible Isla paths.",
+    "unknown": "For FAR_EL1 compare the free Isla value with three forced Lean samples at site 6 (zero, the patterned value in run-evidence.sh and all ones). These are samples only.",
+    "negative_controls": "On copies add one modulo 2^64 to proved symbolic register results and require SAT. Exchange forced runs for complementary three-bit assignments and require a mismatch on each multipath case.",
+    "start_utc": "2026-12-22T20:56:51Z",
+    "resume_at_A_controls_then_B": {
+      "start_utc": "2026-12-22T21:18:42Z",
+      "finish_utc": "2026-12-22T21:32:15Z",
+      "wall": "13:32.62",
+      "max_process_rss_kb": 6629752
+    },
+    "selection_audit": "An extra check paused the run before the A negative controls because each raw FAR file held 50 rows. The stock unanchored filter for 87.* also selects five rows each for 187, 287, 387, 487, 587 and 687. All 30 extra IDs were verified and excluded from the result counts. The three raw files in each profile matched their historical counterparts byte for byte. The stock comparison uses full ID lookups and consumed exactly the 20 intended IDs per profile. The run continued with the same inputs and preserved A observations.",
+    "unresolved": {
+      "case": "477.ones",
+      "word_hex": "9b101d33",
+      "operation": "MADD",
+      "single_case_trace_sha256": "2510855dd6b313856b9a71f3b88212455d4c91b969d02c2ee95fc2f5ea8faff7",
+      "reason": "Isla reported checked int128 overflow at add_int in src/instrs64.sail line 38470. The all-ones product plus addend exceeds the signed 128-bit representation. No match is claimed for this case."
+    },
+    "retry": "The first candidate pass stopped after an 800-case Lean chunk was killed under the 45-second CPU limit. No profile ran in that attempt. A fresh pass with 200-case chunks completed 6168 candidates. All 5986 complete rows from the first attempt matched byte for byte by ID.",
+    "input_sha256": {
+      "cand.txt": "a250b3ba83f182db33d53831a8c66671b25b950c76cde8f0d39eb59c35a24ef5",
+      "instruction-inventory.json": "f366d8e24dc5e2f0af9143684328804224085d7049540f99f122bc521c2045f4",
+      "armv9p4-7d05816.toml": "a0de1b16d669bf718db263cb902a2cb105504414f6e229d01da2cd8ab9b80f16"
+    },
+    "generated_sha256": {
+      "choice.json": "f3bd12068d130d736e23cd691d9d62b589842e2ed8f1bd7313da2c0ad06ecf18",
+      "cases771.txt": "b520056a21c78bdb0e3e0610368ca513a76ff223bc53b4cad4c0649cf5091373",
+      "InitDiff.lean": "cd338542e94f46e09396029774bb203aa012e215c8b8fb297f8e94c36b2de81a",
+      "RunnerA.lean": "93de292e120ded7f2ba40f86c0c02645530a8128b1df539ab9fbf0d6a68887a9",
+      "RunnerB.lean": "9bf42b7d4adfe4630962a7c516c8daac5e6366bc9e505f674c3c4028b6ffd030",
+      "initdiff.txt": "304a7ea0031630c2f94c63fb5058c3974f8fb39f7cc7c143bd6493cb193e8c40",
+      "armv9p4-lean-init.toml": "0947433d80920667663dcba090003f3ea53570b8888f665a4972b2a6bc43f4d4"
+    },
+    "candidate_output_sha256": "e6e9265b840f5be68adf7360c78efb52d068cd8c5d6e7901f07dd79a4f433698",
+    "inputs_unchanged_from_v9": [
+      "cases771.txt",
+      "choice.json",
+      "initdiff.txt",
+      "RunnerA.lean",
+      "RunnerB.lean"
+    ],
+    "hash_reference": "For each profile P, compare the six main outputs with evidence/isla-tier2/profileP/r3eP.* in the measured checkout, substituting A or B for P."
+  },
+  "results": {
+    "A": {
+      "mismatches": 0,
+      "classes": {
+        "exception-match": 1542,
+        "match": 2262,
+        "partial:isla-failed": 1,
+        "partial:multipath": 10,
+        "partial:symbolic": 40
+      },
+      "full_matches": 3804,
+      "symbolic_unsat": 20,
+      "forced_multipath": 10,
+      "sampled_unknown": 20,
+      "raw_unknown_ids": 50,
+      "unused_unknown_ids": 30,
+      "consumed_unknown_ids": 20,
+      "unresolved_ids": [
+        "477.ones"
+      ],
+      "negative_controls_detected": {
+        "shifted": 20,
+        "swapped": 10
+      },
+      "same_partial_ids_and_classes_as_v9": true,
+      "same_class_all_cases_as_v9": true,
+      "byte_identical_to_v9": [
+        "lean.jsonl",
+        "isla.jsonl",
+        "cmp.json",
+        "c29.jsonl",
+        "c29mp.jsonl",
+        "c29unk.jsonl"
+      ],
+      "sha256": {
+        "lean.jsonl": "68f93973bc9fea7b755e07a0144e84c2326853d159a27f6076766d50d0e465f5",
+        "isla.jsonl": "1bf0b64314de3448099d2171df64ff673d992d55f5836b81b4dcb51a91c4c801",
+        "cmp.json": "ebae7ecfb4b28e4a816dcc2f47278ee32c53c177793616490c3b6b09b0aeae85",
+        "c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+        "c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+        "c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03",
+        "negative/shifted.result": "8de2e51f1a3bee23b4c90c56c14c5c93b133cf766d04237b69a3753bfc615dd3",
+        "negative/swapped.result": "023b82d5ad17e2df184796317b17fcc9fc8e797744f8091d9c997c490dab685c"
+      },
+      "forced_run_sha256": {
+        "force-000.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-001.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-010.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-011.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-100.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-101.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-110.jsonl": "c7e163985e04cc775560cd9a1e39aee09402d913a26237635862a36b2d4fbd91",
+        "force-111.jsonl": "0392363cb9c5e7563895856f11f3182bc3a9755843e87844ff258809a5868a50",
+        "unk-0.jsonl": "74771d1c9cbd222f4eabc577e14c284cb9da8c720c6eb62b988c3321f74e6548",
+        "unk-1311768467463790320.jsonl": "9654e8b194e5895bd24ca4c0fdaba3a31a44007a0ac3a66130c1dc26100aceec",
+        "unk-18446744073709551615.jsonl": "0958a0e601a6dfd2e8ab7f38e01854e0e476fb8692a1aac4a3b71d3e9759148c"
+      }
+    },
+    "B": {
+      "mismatches": 0,
+      "classes": {
+        "exception-match": 1541,
+        "match": 2263,
+        "partial:isla-failed": 1,
+        "partial:multipath": 10,
+        "partial:symbolic": 40
+      },
+      "full_matches": 3804,
+      "symbolic_unsat": 20,
+      "forced_multipath": 10,
+      "sampled_unknown": 20,
+      "raw_unknown_ids": 50,
+      "unused_unknown_ids": 30,
+      "consumed_unknown_ids": 20,
+      "unresolved_ids": [
+        "477.ones"
+      ],
+      "negative_controls_detected": {
+        "shifted": 20,
+        "swapped": 10
+      },
+      "same_partial_ids_and_classes_as_v9": true,
+      "same_class_all_cases_as_v9": true,
+      "byte_identical_to_v9": [
+        "lean.jsonl",
+        "isla.jsonl",
+        "cmp.json",
+        "c29.jsonl",
+        "c29mp.jsonl",
+        "c29unk.jsonl"
+      ],
+      "sha256": {
+        "lean.jsonl": "a06a6b260904a380c4fec587f2ccb7dbc4f260a073de02b7b30c58ef73f1165c",
+        "isla.jsonl": "b5ff26bca333f1a2bcfa8211a78b8a0e42c8f447ed5245154d101e68d2bc7864",
+        "cmp.json": "3032e82a00e418a8d53f2ba74af126ed80a17ae81368ef640f4a4cc8159a77fd",
+        "c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+        "c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+        "c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03",
+        "negative/shifted.result": "8de2e51f1a3bee23b4c90c56c14c5c93b133cf766d04237b69a3753bfc615dd3",
+        "negative/swapped.result": "023b82d5ad17e2df184796317b17fcc9fc8e797744f8091d9c997c490dab685c"
+      },
+      "forced_run_sha256": {
+        "force-000.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-001.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-010.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-011.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-100.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-101.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+        "force-110.jsonl": "c7e163985e04cc775560cd9a1e39aee09402d913a26237635862a36b2d4fbd91",
+        "force-111.jsonl": "0392363cb9c5e7563895856f11f3182bc3a9755843e87844ff258809a5868a50",
+        "unk-0.jsonl": "74771d1c9cbd222f4eabc577e14c284cb9da8c720c6eb62b988c3321f74e6548",
+        "unk-1311768467463790320.jsonl": "9654e8b194e5895bd24ca4c0fdaba3a31a44007a0ac3a66130c1dc26100aceec",
+        "unk-18446744073709551615.jsonl": "0958a0e601a6dfd2e8ab7f38e01854e0e476fb8692a1aac4a3b71d3e9759148c"
+      }
+    }
+  }
+}

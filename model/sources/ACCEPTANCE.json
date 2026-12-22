@@ -119,5 +119,63 @@
       }
     }
   },
-  "runs": {}
+  "runs": {
+    "clean_checkout": {
+      "checkout": "feb6dced7c96f251f08abb63275802ed2409d18a",
+      "host": "GB10",
+      "start_utc": "2026-12-22T19:59:48Z",
+      "finish_utc": "2026-12-22T20:19:19Z",
+      "wall": "19:29.82",
+      "peak_rss_kb": 22879740,
+      "source_manifest_sha256": "a536f25089363984fe7cf63050d79b6f4df207d734edd4b877ca2160b2d1beb3",
+      "canonical_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
+      "patched_sail_inputs_sha256": "f9091a6412e63607083d259c119b3cee8965a9d1d7b4afc1283620b6a75eb519",
+      "command": "bash model/sources/regen.sh OUTDIR (includes check.py)",
+      "runtime": "scripts/fetch-lean-sail from a local mirror of c816ea7ad03cce98d51acee252540fd4215fede8",
+      "generator": "rems-project/sail 3df54034910b31a1e00d948ee965b2e9603d68e0 with generator/0001-armcert-lean-backend.patch",
+      "tool_sha256": {
+        "sail.exe": "4f42908102180752cb9fc10dd1e7d629a1319dae2292ea20c9a1c7bf0c2f02a7",
+        "sail_plugin_lean.cmxs": "2b8465cf331b8a54f1e4d1f74ad03ab58ec78d07948cc6c538988e24f97425aa",
+        "z3": "65515357643d8ca341251edc816c67fe2143aff9c1e18eb45a22059366f01f22"
+      },
+      "options": {
+        "OCAMLRUNPARAM": "s=8M,o=200",
+        "Z3_CACHE": "Private copy of the R2 memo cache",
+        "cache_input_sha256": "792ca083159586077d045766da75086f436f63007df1c84bd80a80832b9dd5fd"
+      },
+      "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+      "raw_files": 1560,
+      "post_tree_sha256": "abc5bfdfea6078f92a2dc6df7a4c9ef1c61052bf88971ab3f286c455b3300f7f",
+      "post_files": 1580,
+      "check": {
+        "canonical_files": 1580,
+        "byte_identical": 1580,
+        "accepted_differences": 0,
+        "unaccepted_differences": 0,
+        "missing": 0,
+        "extra": 0,
+        "expected_but_identical": 0,
+        "verdict": "PASS"
+      },
+      "history": [
+        {
+          "commit": "bd373a02a6048f1e76b2d22e6d1bc4cb8c52f13a",
+          "source": "R2 generator log and check.json, 2026-12-13",
+          "log_sha256": "74c03fcb176f15a955649783cbeb40a5017ac2edfc62a1edbafd35e9e0a98d04",
+          "check_json_sha256": "2715d9619b8c5dae93e8404eaef2d9d0791586e10729145a98d13ce59c0339d6",
+          "byte_identical": 1571,
+          "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+          "post_tree_sha256": "26c6490b6a8f89054ec0efb5985cf939b289508e0aa53952a4dabcc0c229d425"
+        },
+        {
+          "commit": "a18442df6af0a30c5ad088e0075a1a7c067abf24",
+          "source": "Commit log reports 1580 exact files after three post-passes on R2 raw output."
+        },
+        {
+          "commit": "b3340fe23e8c73362a83c3f362a133f2bcf556d8",
+          "source": "Commit log reports 1580 exact files after keeping literal constants computable."
+        }
+      ]
+    }
+  }
 }
