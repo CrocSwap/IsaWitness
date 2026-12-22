@@ -1,26 +1,58 @@
 # IsaWitness
 
-**Prove things about Arm machine code against the real architecture, without carrying the whole architecture in every proof.**
+**Prove what Arm machine code does, against the full definition of the processor.**
 
-## What This Is
+Arm publishes a precise, machine-readable definition of its 64-bit architecture. It is the best available answer to
+"what does this instruction do?", and it is enormous. Even a simple `ADD` passes through instruction fetch, address
+translation, privilege checks and interrupt handling before it adds anything.
 
-IsaWitness contains:
+IsaWitness brings that definition into [Lean](https://lean-lang.org), a proof assistant, and does the hard part once.
+For each instruction it covers, it gives a much simpler description and proves that the simple version really does follow
+from the full one, under conditions it spells out. You reason about registers and memory. The connection to the whole architecture is already checked.
 
-- **The full 64-bit Arm architecture in Lean (`model/`).** Derived via [Sail](https://github.com/rems-project/sail) from Arm's machine-readable specification, with the pinned Lean Sail runtime vendored under `vendor/lean-sail/`.
-- **A user's-eye view of the machine (`IsaWitness/UserView/`).** A smaller description of what one EL0 instruction does to user-visible registers and memory.
-- **A machine-checked proof connecting them (`IsaWitness/{Base,Forms,Arch,Cycle,Std,Release}/`).** Every proof is checked by Lean's kernel with standard axioms only (`propext`, `Classical.choice`, `Quot.sound`); no `sorry`, no external solvers.
-- **A concrete chip profile (`IsaWitness/Chip/`).** Discharges the chip-side conditions for NVIDIA GB10.
+## Why you might care
 
-## Prerequisites
+Most tools for reasoning about machine code start from a hand-written summary of the processor. If the summary is
+wrong, so is everything built on it, and nobody finds out until something breaks.
 
-- **Lean 4 toolchain** (exact version in [`lean-toolchain`](lean-toolchain), currently `leanprover/lean4:v4.35.0`), installed via [`elan`](https://github.com/leanprover/elan):
-  ```sh
-  curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-  export PATH="$HOME/.elan/bin:$PATH"
-  ```
-- **Git** and **Python 3.10+**.
+IsaWitness may be useful if you:
 
-## Clone and Build
+- **verify low-level code**, such as cryptography, runtimes, memory allocators or compiler output, and want the
+  processor model to be something you can check;
+- **build compilers, lifters or binary analysis tools** and want a reference for what an instruction means;
+- **do research** on instruction sets, memory models or timing side channels, and need a model you can prove things about.
+
+You probably don't need it if you want to test or fuzz a program, or if checking the source code is enough for you.
+
+## What's in it
+
+| | |
+|---|---|
+| **The architecture** | Arm's 64-bit definition, translated into Lean through [Sail](https://github.com/rems-project/sail) |
+| **The simple view** | What each instruction does to the registers and memory an ordinary program can see |
+| **The proofs between them** | Cover 785 of the 786 instruction forms in our inventory. The exception is scalar floating-point square root |
+| **A real chip** | The processor-specific facts for NVIDIA's GB10, the chip in DGX Spark |
+
+## See it work
+
+Here is the proved behavior of `ADD` with an immediate, and everything the proof rests on:
+
+```lean
+import IsaWitness.Release.Export.FormsStepDataProcImm
+open IsaWitness.Release.Export.FormsStepDataProcImm
+
+#check @step_add_data
+#print axioms step_add_data
+-- depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+Those are Lean's three standard axioms. Every result we release uses only those three. No step is skipped, and none
+relies on an outside solver.
+
+## Try it
+
+You need [`elan`](https://github.com/leanprover/elan), which installs the right version of Lean for you, plus Git,
+Python 3.10 or later, 16 GB of memory and about 15 GB of disk.
 
 ```sh
 git clone https://github.com/CrocSwap/IsaWitness.git
@@ -28,43 +60,33 @@ cd IsaWitness
 lake build
 ```
 
-`IsaWitness` is self-contained: its only Lake dependency is the local `model/` package.
+The first build takes about 45 minutes on a 20-core machine, and longer on fewer cores. After that, only what
+changed is rebuilt. [Building and checking](docs/BUILDING.md) has the details.
 
-### Resource Expectations
+## What you still have to trust
 
-- **RAM:** >= 16 GiB (each Lean job uses `-M12288`, 12 GiB cap).
-- **Disk:** ~15 GiB (checkout + `.lake/build` artifacts).
-- **Build time:** ~15–25 min cold on 20 cores (~45–60 min on 4 fast cores); incremental builds take seconds to minutes.
+A proof is only as good as what it starts from. Here, that is:
 
-## Running the Gates
+- **Lean's proof checker**, and the three axioms above.
+- **The translated architecture.** It covers Armv9.4-A, taken from the public Sail version of Arm's specification, with a
+  few corrections of our own. The sources and the steps to regenerate it are in [`model/sources`](model/sources).
+- **The chip.** We assume the silicon follows the architecture, and we rely on measured facts about GB10's memory layout.
 
-Static layering, naming, reachability, banned-tactic, vacuity, and C19 boundary checks (no build required, ~35 s):
+The [trust base](docs/TRUST-BASE.md) lists all of this in full, including the gaps.
 
-```sh
-python3 tools/checks/rwcheck.py static . HEAD HEAD
-```
+## The bigger picture
 
-Full soundness, generator, build, instance-value, and H1 axiom-closure check (runs anywhere; on non-GB10 hosts, A725 core-pinning/timing is reported as skipped while all soundness and layering gates run in full):
+IsaWitness is the bottom layer of a stack of three projects. It covers the processor: what each instruction does. The
+other two build on it, one for what the operating system may do to a running program, and one for proofs about complete
+compiled programs. You can find them at [github.com/CrocSwap](https://github.com/CrocSwap).
 
-```sh
-python3 tools/checks/rwcheck.py land . . HEAD
-```
+You can use IsaWitness on its own.
 
-Set `ISAW_LAND_STORE=/path/to/dir` to override the timing/log store directory (defaults to a temporary directory on non-GB10 hosts) and `ISAW_C19_WORD_PINS` to override the vendored `tools/checks/c19-word-pins.sha256`.
+## License
 
-## Repository Layout
-
-- `NAMESPACES.tsv`: namespace graph and layering rules (enforced by `rwcheck.py`).
-- `model/`: Sail-generated Arm model (`ArmFull`) and `Sail` runtime symlink.
-- `IsaWitness/ModelIface/`: only namespace permitted to import `model/`.
-- `IsaWitness/{Base,Forms,Arch,Cycle,UserView,Chip,Tactics,Std,Release}/`: layered specification, proofs, GB10 discharge, and exported release theorems (`IsaWitness/Release/Export/`).
-- `tools/checks/`: `rwcheck.py`, `iw_boundary.py`, and self-tests.
-
-## License and Trademarks
-
-Apache-2.0 covers first-party material, with copyright held by Crocodile Labs Inc. Third-party terms apply separately.
-[License](LICENSE) · [Notice](NOTICE) · [Upstream licensing inquiry](https://github.com/rems-project/lean-sail/issues/24)
+Our code is under [Apache 2.0](LICENSE). The Arm model and the Lean runtime for Sail come from other projects and keep
+their own terms; see [NOTICE](NOTICE).
 
 Arm is a registered trademark of Arm Limited (or its subsidiaries or affiliates) in the US and/or elsewhere. NVIDIA and
-DGX Spark are trademarks of NVIDIA Corporation. IsaWitness is an independent project. `ArmCert` and `ArmFull` are
-technical identifiers in the Lean source. Neither identifier denotes Arm sponsorship, endorsement or certification.
+DGX Spark are trademarks of NVIDIA Corporation. IsaWitness is an independent project and is not sponsored, endorsed or
+certified by either company.
