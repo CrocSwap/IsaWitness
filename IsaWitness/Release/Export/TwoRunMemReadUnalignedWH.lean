@@ -3,11 +3,11 @@ module
 public import IsaWitness.Release.TwoRun.MemReadPProofWH
 public import IsaWitness.ModelIface.Step.Export.TwoRunMemReadUnalignedWH
 
-/-! Unaligned 64-bit pair loads. The second through sixteenth reads may change
+/-! Unaligned scalar and pair loads. Subsequent byte reads may change
 their alignment flag according to a shared architectural choice. -/
 public section
 namespace IsaWitness.Release.TwoRun.UnalignedRead
-export IsaWitness.ModelIface.Step.TwoRun.MemReadPPairWH.Crossing (LaneReady Ready pair)
+export IsaWitness.ModelIface.Step.TwoRun.MemReadPPairWH.Crossing (LaneReady ReadyN Ready pair Backed4 Ready4 scalar4)
 end IsaWitness.Release.TwoRun.UnalignedRead
 
 namespace IsaWitness.Release.TwoRun

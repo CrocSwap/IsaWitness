@@ -30,16 +30,17 @@ theorem readyOfLane (laneOf : ∀ {s : State} {va : BitVec 64} {n k len : Nat} {
       some (pa,u) ∧ (∀ i < len, isMMIO (pa + i) = false) ∧ pa + len ≤ 2 ^ 56 ∧
       ∀ i < len, (pa + i, u) ∈ plan)
     {pub : Nat → Prop} {s t : State} {acc : AccessDescriptor} {va : BitVec 64}
+    {n : Nat} (size : n = 4 ∨ n = 8)
     (r : Related pub s t)
     (tables : ∀ q c ac, cfgAt s q = some c →
       ∀ a ∈ (translate c (memOf s) ac q).reads, ∀ i < 8, pub (a + i))
-    (priv : ∀ plan, ArchExport.Mem.Store.writePlan s va 16 = some plan → ∀ p ∈ plan, ¬ pub p.1)
-    (ws : WriteReady s va acc 16 true false) (wt : WriteReady t va acc 16 true false)
+    (priv : ∀ plan, ArchExport.Mem.Store.writePlan s va (n * 2) = some plan → ∀ p ∈ plan, ¬ pub p.1)
+    (ws : WriteReady s va acc (n * 2) true false) (wt : WriteReady t va acc (n * 2) true false)
     (gpr : acc.acctype = .AccessType_GPR)
     (plain : (acc.acqsc || acc.acqpc || acc.relsc) = false)
-    (aligned : isAligned va 8 = true) (v v' : BitVec (16 * 8)) :
-    ∃ x y, (Mem.Call.writeP va 16 acc true v).run s = .ok () x ∧
-      (Mem.Call.writeP va 16 acc true v').run t = .ok () y ∧ x.choiceOcc = y.choiceOcc ∧
+    (aligned : isAligned va n = true) (v v' : BitVec (n * 2 * 8)) :
+    ∃ x y, (Mem.Call.writeP va (n * 2) acc true v).run s = .ok () x ∧
+      (Mem.Call.writeP va (n * 2) acc true v').run t = .ok () y ∧ x.choiceOcc = y.choiceOcc ∧
       IsaWitness.Std.TwoRun.SameObs eraseValue s x t y := by
   obtain ⟨c,plan,I,D,_,_,_,scope,pl,ok,le,_⟩ := ws
   obtain ⟨d,_,J,_,_,_,_,scope',_,_,le',_⟩ := wt
@@ -51,33 +52,34 @@ theorem readyOfLane (laneOf : ∀ {s : State} {va : BitVec 64} {n k len : Nat} {
     plain.1.1,plain.1.2,plain.2,D.plain.2.2⟩
   have loc (k len : Nat) := laneOf (k := k) (len := len) A pl (fun i hi => (scope i hi).cfg) ok
   simp only [Mem.Call.run, Mem_set__1, Sail.BitVec.castWidth_eq]
-  by_cases qty : inQuantity16 va 16
-  · obtain ⟨pa,u,hit,ram,bound,_⟩ := loc (k := 0) (len := 16) (by decide) (by decide)
-      (by simpa using qty) (by decide)
+  by_cases qty : inQuantity16 va (n * 2)
+  · obtain ⟨pa,u,hit,ram,bound,_⟩ := loc (k := 0) (len := n * 2) (by omega) (by omega)
+      (by simpa using qty) (by omega)
     rw [show va + BitVec.ofNat 64 0 = va from BitVec.add_zero va] at hit
-    refine qty_pairWH (n := 16) r.left.regime r.left.mde r.left.hde r.left.tlb r.left.rme
+    refine qty_pairWH (n := n * 2) r.left.regime r.left.mde r.left.hde r.left.tlb r.left.rme
       r.right.mde r.right.hde r.right.tlb r.right.rme r.regs r.choice r.counters r.mem
-      (tables va c _ I.cfg) I J gpr ?_ true v v' A r.left.mem r.right.mem (by decide)
-      (by simp) aligned le le' qty
+      (tables va c _ I.cfg) I J gpr ?_ true v v' A r.left.mem r.right.mem (by omega)
+      (by omega) (by simpa [show n * 2 / 2 = n by omega] using aligned) le le' qty
     obtain ⟨_,_,_,singleton⟩ := UserView.okResult_singleton _ pa u hit
     intro alt halt
     rw [singleton,List.mem_singleton] at halt
     subst alt
     exact ⟨_,_,_,_,rfl,ram,bound⟩
-  have lane (k : Nat) (hk : k + 8 ≤ 16) (al : isAligned (va + BitVec.ofNat 64 k) 8 = true) :
-      ∃ pa u, Lane pub acc c s t (va + BitVec.ofNat 64 k) pa u ∧
-        ∀ i < 8, ¬ pub (pa + i) := by
-    have q := inQuantity16_of_aligned (n := 8) (by decide) al
-    obtain ⟨pa,u,hit,ram,bound,mem⟩ := loc (k := k) (len := 8) (by decide) hk
-      q (by decide)
+  have lane (k : Nat) (hk : k + n ≤ n * 2) (al : isAligned (va + BitVec.ofNat 64 k) n = true) :
+      ∃ pa u, Lane n pub acc c s t (va + BitVec.ofNat 64 k) pa u ∧
+        ∀ i < n, ¬ pub (pa + i) := by
+    have q := inQuantity16_of_aligned (n := n) (by omega) al
+    obtain ⟨pa,u,hit,ram,bound,mem⟩ := loc (k := k) (len := n) (by omega) hk
+      q (by omega)
     have l := scope k (by omega)
-    exact ⟨pa,u,⟨l,scope' k (by omega),hit,tables _ _ _ l.cfg,ram,bound,q⟩,
+    exact ⟨pa,u,⟨l,scope' k (by omega),hit,tables _ _ _ l.cfg,ram,bound,q,size⟩,
       fun i hi => priv plan pl _ (mem i hi)⟩
-  obtain ⟨_,_,a,p⟩ := lane 0 (by decide) (by simpa using aligned)
+  obtain ⟨_,_,a,p⟩ := lane 0 (by omega) (by simpa using aligned)
   rw [show va + BitVec.ofNat 64 0 = va from BitVec.add_zero va] at a
-  obtain ⟨_,_,b,_⟩ := lane 8 (by decide) (by
-    simp only [isAligned, beq_iff_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at aligned ⊢
-    omega)
+  obtain ⟨_,_,b,_⟩ := lane n (by omega) (by
+    rcases size with rfl | rfl <;>
+      simp only [isAligned, beq_iff_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at aligned ⊢
+    all_goals omega)
   exact cross_pairWH a b r p gpr A aligned le le' qty v v'
 
 /-- One translation quantity suffices for both scalar stores and aligned register pairs. -/

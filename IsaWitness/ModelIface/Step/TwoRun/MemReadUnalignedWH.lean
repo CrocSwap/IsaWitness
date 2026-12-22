@@ -68,7 +68,7 @@ theorem cross (mis : va.toNat % 8 ≠ 0) :
 theorem reduce (r : Controls s) (l : Ready pub P va acc) (p : P s)
     (A : DataLoadAcc acc) (gpr : acc.acctype = .AccessType_GPR)
     (ord : (acc.acqsc || acc.acqpc || acc.relsc) = false) (mis : va.toNat % 8 ≠ 0) :
-    ∃ seed, ∀ b x, readBytes va acc seed (preState s) = .ok b x → P x →
+    ∃ seed, ∀ b x, readBytes 15 va acc seed (preState s) = .ok b x → P x →
       ∃ v, Mem_read__1 va 16 acc true s = .ok v (LdstKit.bigEndState x) := by
   let u := bumpState 1640 s
   let q := bumpState 1641 u
@@ -125,7 +125,7 @@ theorem reduce (r : Controls s) (l : Ready pub P va acc) (p : P s)
       Sail.BitVec.castWidth (m := 8 * 8) <$> undefined_bitvector_at a 64) w = .ok _ (preState s) from rfl)]
     rw [bind_assoc,bind_okS high]
     simp only [Bool.false_eq_true, ↓reduceIte]
-    change ∃ v, (readBytes va acc seed >>= fun value => do
+    change ∃ v, (readBytes 15 va acc seed >>= fun value => do
       let big ← BigEndian .AccessType_GPR
       pure (Sail.BitVec.castWidth (m := 16 * 8) (if big then reverse_endianness value else value)))
       (preState s) = .ok v (LdstKit.bigEndState x)
@@ -137,8 +137,8 @@ theorem reduce (r : Controls s) (l : Ready pub P va acc) (p : P s)
   simp only [Functor.map, EStateM.map,hv]
   exact ⟨_,rfl⟩
 
-theorem Ready.keepRegs (l : Ready pub P va acc) (regs : Regs) :
-    Ready pub (fun s => P s ∧ s.regs = regs) va acc := by
+theorem ReadyN.keepRegs {n : Nat} (l : ReadyN pub P va acc n) (regs : Regs) :
+    ReadyN pub (fun s => P s ∧ s.regs = regs) va acc n := by
   constructor
   · exact fun ⟨p,h⟩ f => ⟨l.frame p f,f.1.trans h⟩
   · intro s hp i hi flag

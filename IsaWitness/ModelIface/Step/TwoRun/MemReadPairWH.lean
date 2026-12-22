@@ -233,31 +233,69 @@ private theorem physMemRead_exact {ad : AddressDescriptor} {n : Nat} {acc : Acce
   exact ⟨r, hok, hnf⟩
 
 
-private theorem oneIteration {β : Type} {b z : β} {s t : State}
-    (body : Int → β → SailM (ForInStep β)) (step : body 0 b s = .ok (.yield z) t) :
-    forIn (m := SailM) (RangeFold.bounds 1) b body s = .ok z t := by
-  change IntRange.forIn'.loop (RangeFold.bounds 1) (fun i _ v => body i v) b 0 (by decide) s = _
-  rw [IntRange.forIn'.loop.eq_1, dite_eq_left (by decide)]
-  rw [bind_okS step]
-  dsimp only
-  rw [IntRange.forIn'.loop.eq_1, dite_eq_right (by decide)]
-  rfl
-
-private theorem physicalByte {ad : AddressDescriptor} {acc : AccessDescriptor}
-    {s t : State} {r : PhysMemRetStatus × BitVec (8 * 1)}
-    (st : PhysMemRetStatus) (seed : BitVec (1 * 8))
-    (h : PhysMemRead ad 1 acc none s = .ok r t) (ok : IsFault__2 r.1 = false) :
-    ∃ v, readSinglePhysical ad 1 acc false false false st seed s = .ok v t := by
-  rw [transferRead_eq _ _ _ _ _ _ _ _ (by decide) (by decide)]
-  have byte : ∃ z, physicalReadByte (n := 1) acc 0 (ad,st,seed) s = .ok (.yield z) t := by
-    unfold physicalReadByte
-    simp only [bind, EStateM.bind, h, ok, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
-    exact ⟨_,rfl⟩
-  obtain ⟨z,hz⟩ := byte
+/-- A non-atomic physical transfer advances the physical address only. The
+virtual address in each event is the descriptor's original virtual address. -/
+private theorem physicalBytes {ad : AddressDescriptor} {acc : AccessDescriptor}
+    {n : Nat} (s : State) (st : PhysMemRetStatus) (seed : BitVec (n * 8))
+    (pos : 0 < n) (bound : ad.paddress.address.toNat + n ≤ 2 ^ 56)
+    (ram : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false)
+    (hp : ∀ i < n, ∃ b, s.mem.get? (ad.paddress.address.toNat + i) = some b) :
+    ∃ v e, readSinglePhysical ad n acc false false false st seed s = .ok v {s with events := e} ∧
+      e.toList = s.events.toList ++ (List.range' 0 n).map (fun i =>
+        Event.memRead (ad.paddress.address.toNat + i) 1 (some ad.vaddress.toNat)
+          (AccessDescriptor_to_Access_kind acc) false) := by
+  let ev := fun i => Event.memRead (ad.paddress.address.toNat + i) 1 (some ad.vaddress.toNat)
+    (AccessDescriptor_to_Access_kind acc) false
+  let body := physicalReadByte (n := n) acc
+  have loop (left i : Nat) (h : i + left = n)
+      (a : AddressDescriptor × PhysMemRetStatus × BitVec (n * 8))
+      (addr : i < n → a.1.paddress.address.toNat = ad.paddress.address.toNat + i)
+      (same : a.1.vaddress = ad.vaddress) (es : Array Event)
+      (modular : (↑i - (RangeFold.bounds n).start) % (RangeFold.bounds n).step = 0) :
+      ∃ z e, IntRange.forIn'.loop (m := SailM) (RangeFold.bounds n) (fun j _ b => body j b)
+        a i modular {s with events := es} = .ok z {s with events := e} ∧
+        e.toList = es.toList ++ (List.range' i left).map ev := by
+    induction left generalizing i a es with
+    | zero =>
+      have outside : ¬ (i : Int) ∈ RangeFold.bounds n := by rw [RangeFold.mem_bounds]; omega
+      rw [IntRange.forIn'.loop.eq_1, dite_eq_right outside]
+      exact ⟨a,es,rfl,by simp⟩
+    | succ k ih =>
+      have hi : i < n := by omega
+      have mem : (i : Int) ∈ RangeFold.bounds n := RangeFold.mem_bounds.mpr ⟨by omega,by omega⟩
+      have ha := addr hi
+      obtain ⟨r,rd,ok⟩ := physMemRead_exact (n := 1) (acc := acc) (ad := a.1)
+        (t := {s with events := es}) (by rw [ha]; exact ram i hi) (by
+          intro j hj
+          rw [show j = 0 by omega, Nat.add_zero, ha]
+          exact hp i hi)
+      have one : ∃ b, body i a {s with events := es} =
+          .ok (.yield b) {s with events := es.push (ev i)} ∧
+          b.1.paddress.address = Sail.BitVec.addInt a.1.paddress.address 1 ∧
+          b.1.vaddress = ad.vaddress := by
+        unfold body physicalReadByte
+        rw [bind_okS rd]
+        simp only [ok, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure, ha, same]
+        exact ⟨_,rfl,rfl,rfl⟩
+      obtain ⟨b,hb,next,vaddr⟩ := one
+      have hn : i + 1 < n → b.1.paddress.address.toNat = ad.paddress.address.toNat + (i + 1) := by
+        intro _
+        simp only [next, Sail.BitVec.addInt, BitVec.toNat_add, BitVec.toNat_ofInt, ha]
+        omega
+      obtain ⟨z,e,hz,post⟩ := ih (i+1) (by omega) b hn vaddr (es.push (ev i))
+        (by simp [RangeFold.bounds])
+      rw [IntRange.forIn'.loop.eq_1, dite_eq_left mem, bind_okS hb]
+      exact ⟨z,e,hz,by simp [post, Array.toList_push, List.range'_succ, List.append_assoc]⟩
+  rw [transferRead_eq _ _ _ _ _ _ _ _ pos (by simp)]
+  obtain ⟨z,e,hz,post⟩ := loop n 0 (by omega) (ad,st,seed) (fun _ => rfl) rfl s.events
+    (by simp [RangeFold.bounds])
+  have run : forIn (m := SailM) (RangeFold.bounds n) (ad,st,seed) body s =
+      .ok z {s with events := e} := hz
   unfold transferRead
   simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_self]
-  rw [bind_okS (oneIteration _ hz)]
-  exact ⟨_,rfl⟩
+  rw [bind_okS run]
+  exact ⟨_,e,rfl,post⟩
+
 
 private theorem atomicChoice (s : State) :
     (__IMPDEF_boolean "FEAT_LSE2: access is atomic" : SailM Bool) s = .ok false s := by
@@ -265,11 +303,11 @@ private theorem atomicChoice (s : State) :
   simp
   rfl
 
-/-- Aligned single transfers and the byte lane of an unaligned ordinary read. -/
+/-- Single transfers in one quantity, including ordinary unaligned reads. -/
 theorem memSingleRead_chunk_pairWH
     {s₁ s₂ : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
     {pubMem : Nat → Prop} (pair aligned : Bool)
-    (byte : aligned = false → n = 1 ∧ pair = false ∧ (acc.acqsc || acc.acqpc || acc.relsc) = false)
+    (plain : aligned = false → pair = false ∧ (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (hreg : runVal (TranslationRegime EL0) s₁ = some .Regime_EL20)
     (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s₁.regs) = 0#1)
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s₁.regs) = 0#1)
@@ -411,7 +449,7 @@ theorem memSingleRead_chunk_pairWH
   have hta : ∀ st : State, transferAtomic va ad₁ acc aligned pair seed st = .ok isAtomic st := by
     intro st
     cases he : aligned
-    · obtain ⟨_,_,ord⟩ := byte he
+    · obtain ⟨_,ord⟩ := plain he
       unfold transferAtomic
       simp only [A.plain.1,A.plain.2.1,Bool.false_or,ord,Bool.false_eq_true,↓reduceIte]
       unfold isAtomic
@@ -594,7 +632,7 @@ theorem memSingleRead_chunk_pairWH
     · simp only [Array.toList_push, hfw₂.2.2.1, walk₂.2.2.1, f₂.2.2.1, List.append_assoc,
         List.singleton_append]
     · simp only [List.map_append, hevEq]
-  · -- One physical read, including a single iteration of the unaligned byte loop.
+  · -- One physical transfer or a sequence of individual byte events.
     have hreg₀ : isMMIO ad₁.paddress.address.toNat = false := by
       rw [hpa₁]; simpa only [Nat.add_zero] using hregMMIO 0 hpos
     have hpr₁ : ∀ i < n, ∃ b, q₁.mem.get? (ad₁.paddress.address.toNat + i) = some b := by
@@ -603,40 +641,41 @@ theorem memSingleRead_chunk_pairWH
     have hpr₂ : ∀ i < n, ∃ b, q₂.mem.get? (ad₁.paddress.address.toNat + i) = some b := by
       rw [hfr₂.2.1, walk₂.2.1, f₂.2.1, hpa₁]
       intro i hi; exact Option.isSome_iff_exists.mp (hpres₂ i hi)
-    obtain ⟨r₁, hpmr₁, hnf₁⟩ := physMemRead_exact (acc := acc) hreg₀ hpr₁
-    obtain ⟨r₂, hpmr₂, hnf₂⟩ := physMemRead_exact (acc := acc) hreg₀ hpr₂
     let rdEv : Event := .memRead ad₁.paddress.address.toNat n (some ad₁.vaddress.toNat)
       (AccessDescriptor_to_Access_kind acc) false
-    have hsingleRun : ∀ (q : State) (r : PhysMemRetStatus × BitVec (8 * n)),
-        PhysMemRead ad₁ n acc none q = .ok r { q with events := q.events.push rdEv } →
-        IsFault__2 r.1 = false →
-        ∃ v, readSinglePhysical ad₁ n acc aligned pair isAtomic initSt
+    let trace := if isAtomic then [rdEv] else (List.range' 0 n).map (fun i =>
+      Event.memRead (ad₁.paddress.address.toNat + i) 1 (some ad₁.vaddress.toNat)
+        (AccessDescriptor_to_Access_kind acc) false)
+    have hsingleRun : ∀ q : State,
+        (∀ i < n, ∃ b, q.mem.get? (ad₁.paddress.address.toNat + i) = some b) →
+        ∃ v e, readSinglePhysical ad₁ n acc aligned pair isAtomic initSt
           (Sail.BitVec.castWidth (m := n * 8) initV) q =
-          .ok v { q with events := q.events.push rdEv } := by
-      intro q r hpmr hnf
+          .ok v { q with events := e } ∧ e.toList = q.events.toList ++ trace := by
+      intro q hp
+      unfold trace
       cases hat : isAtomic
       · have hal : aligned = false := Bool.eq_false_iff.mpr (fun h => halves ⟨hat,h⟩)
-        obtain ⟨hn,hp,_⟩ := byte hal
-        subst n pair
-        rw [hal]
-        exact physicalByte _ _ hpmr hnf
-      · refine ⟨Sail.BitVec.castWidth r.2,?_⟩
+        have hp' := (plain hal).1
+        rw [hal,hp']
+        exact physicalBytes q _ _ hpos (by rw [hpa₁]; exact hwrap) (by rw [hpa₁]; exact hregMMIO) hp
+      · obtain ⟨r,hpmr,hnf⟩ := physMemRead_exact (acc := acc) hreg₀ hp
+        refine ⟨Sail.BitVec.castWidth r.2,q.events.push rdEv,?_,by simp [Array.toList_push]⟩
         unfold readSinglePhysical
-        simp only [↓reduceIte, bind, EStateM.bind, Functor.map, EStateM.map, hpmr, hnf,
+        simp only [rdEv, ↓reduceIte, bind, EStateM.bind, Functor.map, EStateM.map, hpmr, hnf,
           Bool.false_eq_true, pure, EStateM.pure, Sail.BitVec.castWidth_eq]
-    obtain ⟨v₁,hv₁'⟩ := hsingleRun q₁ r₁ hpmr₁ hnf₁
-    obtain ⟨v₂,hv₂'⟩ := hsingleRun q₂ r₂ hpmr₂ hnf₂
-    refine ⟨v₁, { q₁ with events := q₁.events.push rdEv },
-      v₂, { q₂ with events := q₂.events.push rdEv },
-      evs₁ ++ [rdEv], evs₂ ++ [rdEv], alt₁,
+    obtain ⟨v₁,e₁,hv₁',t₁⟩ := hsingleRun q₁ hpr₁
+    obtain ⟨v₂,e₂,hv₂',t₂⟩ := hsingleRun q₂ hpr₂
+    refine ⟨v₁, { q₁ with events := e₁ }, v₂, { q₂ with events := e₂ },
+      evs₁ ++ trace, evs₂ ++ trace, alt₁,
+
       hp₁.trans hv₁', hp₂.trans hv₂', ?_, ?_, ?_,
       hfr₁.1.trans (walk₁.1.trans f₁.1), hfr₂.1.trans (walk₂.1.trans f₂.1),
       hfr₁.2.2.2.1.trans (walk₁.2.2.2.1.trans f₁.2.2.2.1),
       hfr₂.2.2.2.1.trans (walk₂.2.2.2.1.trans f₂.2.2.2.1),
       hqocc, halt₁, hfr₁.2.1.trans (walk₁.2.1.trans (by rw [f₁.2.1])),
       hfr₂.2.1.trans (walk₂.2.1.trans (by rw [f₂.2.1]))⟩
-    · simp only [Array.toList_push, hfr₁.2.2.1, walk₁.2.2.1, f₁.2.2.1, List.append_assoc]
-    · simp only [Array.toList_push, hfr₂.2.2.1, walk₂.2.2.1, f₂.2.2.1, List.append_assoc]
+    · simp only [t₁, hfr₁.2.2.1, walk₁.2.2.1, f₁.2.2.1, List.append_assoc]
+    · simp only [t₂, hfr₂.2.2.1, walk₂.2.2.1, f₂.2.2.1, List.append_assoc]
     · simp only [List.map_append, hevEq]
 
 

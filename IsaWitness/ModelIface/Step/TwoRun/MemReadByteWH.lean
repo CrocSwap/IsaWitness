@@ -72,7 +72,7 @@ theorem byte {acc : AccessDescriptor} {va : BitVec 64} {flag : Bool}
     cases ok'
     exact ⟨_,_,_,_,ok,ram,bound,ls,lt⟩
   obtain ⟨a,x,b,y,e,f,alt,hx,hy,ex,ey,ef,rx,ry,cx,cy,occ,ha,mx,my⟩ :=
-    memSingleRead_chunk_pairWH false flag (fun _ => ⟨rfl,rfl,ord⟩)
+    memSingleRead_chunk_pairWH false flag (fun _ => ⟨rfl,ord⟩)
       r.left.regime r.left.mde r.left.hde r.left.tlb r.left.rme
       r.right.mde r.right.hde r.right.tlb r.right.rme r.regs r.choice r.counters r.mem
       tab I J A r.left.mem r.right.mem (Or.inl rfl) (by simp)

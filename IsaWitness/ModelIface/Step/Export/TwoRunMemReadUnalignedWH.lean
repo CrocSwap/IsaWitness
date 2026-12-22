@@ -1,5 +1,5 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.TwoRun.MemReadUnalignedWH
+public import IsaWitness.ModelIface.Step.TwoRun.MemReadScalar4WH
 
-/-! Unaligned 64-bit pair loads with public table walks and private data. -/
+/-! Unaligned scalar and pair loads with public table walks and private data. -/

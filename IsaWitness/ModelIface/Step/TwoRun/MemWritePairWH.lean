@@ -352,53 +352,58 @@ theorem qty_pairWH
 def crossStart (s : State) := bumpState 1651 (bumpState 1650 (start s))
 
 theorem cross_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
-    (v : BitVec (16 * 8)) (I : InScope s va acc c) (gpr : acc.acctype = .AccessType_GPR)
-    (M : MemPremises s) (aligned : isAligned va 8 = true)
-    (le : runVal (BigEndian acc.acctype) s = some false) (qty : ¬ inQuantity16 va 16)
+    {n : Nat} (size : n = 4 ∨ n = 8) (v : BitVec (n * 2 * 8)) (I : InScope s va acc c) (gpr : acc.acctype = .AccessType_GPR)
+    (M : MemPremises s) (aligned : isAligned va n = true)
+    (le : runVal (BigEndian acc.acctype) s = some false) (qty : ¬ inQuantity16 va (n * 2))
     {P : Unit → State → Prop}
-    (h : ∀ lo hi : BitVec (8 * 8), Runs (do
-        AArch64_MemSingle_set__1 va 8 acc true false lo
-        AArch64_MemSingle_set__1 (Sail.BitVec.addInt va 8) 8 acc true false hi) (crossStart s) P) :
-    Runs (Mem_set__2 va 16 acc true false v) s P := by
+    (h : ∀ lo hi : BitVec (n * 8), Runs (do
+        AArch64_MemSingle_set__1 va n acc true false lo
+        AArch64_MemSingle_set__1 (Sail.BitVec.addInt va (n : Int)) n acc true false hi) (crossStart s) P) :
+    Runs (Mem_set__2 va (n * 2) acc true false v) s P := by
   have hbe : LdstKit.bigEnd s.regs = false := by
     rw [gpr] at le
     unfold runVal at le
     rw [LdstKit.bigEndian_run s I.execEL0 I.aarch64 I.noA32 I.aa64el0] at le
     exact Option.some.inj le
-  have al : IsAligned__1 va (Int.toNatChecked (((16 : Nat) : Int).ediv 2)) = true :=
-    isAligned1_of va 8 (by decide) (by unfold isAligned at aligned; simpa using aligned)
-  have noasimd : (acc.acctype == .AccessType_ASIMD && 16 == 16 && IsAligned__1 va 8) = false := by
+  have al : IsAligned__1 va (Int.toNatChecked (((n * 2 : Nat) : Int).ediv 2)) = true :=
+    by
+      have e : Int.toNatChecked (((n * 2 : Nat) : Int).ediv 2) = n := by rcases size with rfl|rfl <;> rfl
+      rw [e]
+      exact isAligned1_of va n (by omega) (by unfold isAligned at aligned; simpa using aligned)
+  have noasimd : (acc.acctype == .AccessType_ASIMD && (n * 2 : Nat) == 16 && IsAligned__1 va 8) = false := by
     rw [gpr]; rfl
-  unfold Mem_set__2
-  dsimp only
-  simp only [al, Bool.not_true, Bool.false_eq_true, noasimd, pure_bind, ↓reduceIte]
-  refine Runs.bind (Runs.bind (occ fun _ => drawConstraint fun _ => ?_))
-  refine Runs.bind (Runs.bind (occ fun _ => drawBool fun _ => ?_))
-  rw [gpr]
-  let b := bumpState 1647 (bumpState 1646 s)
-  refine Runs.bind ⟨_, _, LdstKit.bigEndian_run b I.execEL0 I.aarch64 I.noA32 I.aa64el0, ?_⟩
-  have hb : LdstKit.bigEnd b.regs = false := hbe
-  simp only [hb, Bool.false_eq_true, ↓reduceIte]
-  refine Runs.bind (Runs.pure ?_)
-  have lse : featureAt (start s).regs .FEAT_LSE2 = true := by rw [(start_frame s).1]; exact M.lse2
-  refine Runs.bind (Runs.bind (Runs.ofOk (v := true) (by
-    unfold HaveLSE2Ext; rw [feature_run]; exact congrArg (fun x => EStateM.Result.ok x (start s)) lse)
-    ?_))
-  simp only [↓reduceIte]
-  unfold AllInAlignedQuantity
-  refine Runs.bind (Runs.assert rfl (Runs.pure ?_))
-  have nq : (Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va ((16 : Nat) : Int)) 1) 16 ==
+  have nq : (Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va ((n * 2 : Nat) : Int)) 1) 16 ==
       Align_bits va 16) = false := by unfold inQuantity16 at qty; simpa using qty
-  simp only [nq, Bool.false_eq_true, ↓reduceIte, Bool.true_and]
-  refine Runs.bind (Runs.assert (by decide) ?_)
-  refine Runs.bind (Runs.bind (occ fun _ => runs_map (drawBV fun _ => ?_)))
-  refine Runs.bind (Runs.bind (occ fun _ => runs_map (drawBV fun _ => ?_)))
-  refine Runs.bind (Runs.assert (by decide) ?_)
-  refine Runs.bind (Runs.bind (Runs.ofOk (v := featureAt (crossStart s).regs .FEAT_LRCPC3)
-    (by unfold HaveLRCPC3Ext; rw [feature_run]; rfl) (Runs.pure ?_)))
-  simp only [Bool.and_false, Bool.false_eq_true, ↓reduceIte]
-  refine Runs.bind (Runs.assert (by decide) ?_)
-  exact h _ _
+  rcases size with rfl | rfl
+  all_goals
+    unfold Mem_set__2
+    dsimp only
+    simp only [al, Bool.not_true, Bool.false_eq_true, noasimd, pure_bind, ↓reduceIte]
+    refine Runs.bind (Runs.bind (occ fun _ => drawConstraint fun _ => ?_))
+    refine Runs.bind (Runs.bind (occ fun _ => drawBool fun _ => ?_))
+    rw [gpr]
+    let b := bumpState 1647 (bumpState 1646 s)
+    refine Runs.bind ⟨_, _, LdstKit.bigEndian_run b I.execEL0 I.aarch64 I.noA32 I.aa64el0, ?_⟩
+    have hb : LdstKit.bigEnd b.regs = false := hbe
+    simp only [hb, Bool.false_eq_true, ↓reduceIte]
+    refine Runs.bind (Runs.pure ?_)
+    have lse : featureAt (start s).regs .FEAT_LSE2 = true := by rw [(start_frame s).1]; exact M.lse2
+    refine Runs.bind (Runs.bind (Runs.ofOk (v := true) (by
+      unfold HaveLSE2Ext; rw [feature_run]; exact congrArg (fun x => EStateM.Result.ok x (start s)) lse)
+      ?_))
+    simp only [↓reduceIte]
+    unfold AllInAlignedQuantity
+    refine Runs.bind (Runs.assert rfl (Runs.pure ?_))
+    simp only [nq, Bool.false_eq_true, ↓reduceIte, Bool.true_and]
+    refine Runs.bind (Runs.assert (by decide) ?_)
+    refine Runs.bind (Runs.bind (occ fun _ => runs_map (drawBV fun _ => ?_)))
+    refine Runs.bind (Runs.bind (occ fun _ => runs_map (drawBV fun _ => ?_)))
+    refine Runs.bind (Runs.assert (by decide) ?_)
+    refine Runs.bind (Runs.bind (Runs.ofOk (v := featureAt (crossStart s).regs .FEAT_LRCPC3)
+      (by unfold HaveLRCPC3Ext; rw [feature_run]; rfl) (Runs.pure ?_)))
+    simp only [Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+    refine Runs.bind (Runs.assert (by decide) ?_)
+    exact h _ _
 
 private theorem bytes_some {n : Nat} {s : State} {pa : Nat} {v : BitVec (8*n)}
     {ee : Bool} {u : Option LeafUpdate} (x : Nat) (h : (s.mem.get? x).isSome) :
@@ -417,13 +422,13 @@ private theorem bytes_some {n : Nat} {s : State} {pa : Nat} {v : BitVec (8*n)}
   exact ins _ _ (applyUpdate_isSome ee s.mem u x h)
 
 theorem carry {s t : State} {c : Cfg} {va next : BitVec 64} {acc : AccessDescriptor}
-    {pa pb : Nat} {u w : Option LeafUpdate} {v : BitVec (8 * 8)} {pubMem : Nat → Prop}
+    {pa pb : Nat} {u w : Option LeafUpdate} {n : Nat} {v : BitVec (8 * n)} {pubMem : Nat → Prop}
     (scope : InScope s next acc c)
     (first : okResult (translate c (memOf s) (accessOf acc true) va) = some (pa,u))
     (last : okResult (translate c (memOf s) (accessOf acc true) next) = some (pb,w))
     (tab : ∀ a ∈ (translate c (memOf s) (accessOf acc true) next).reads, ∀ i < 8, pubMem (a + i))
-    (priv : ∀ i < 8, ¬ pubMem (pa + i))
-    (post : StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee 8 v t) :
+    (priv : ∀ i < n, ¬ pubMem (pa + i))
+    (post : StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee n v t) :
     InScope t next acc c ∧
     (∃ w', okResult (translate c (memOf t) (accessOf acc true) next) = some (pb,w')) ∧
     (∀ a ∈ (translate c (memOf t) (accessOf acc true) next).reads, ∀ i < 8, pubMem (a + i)) ∧
