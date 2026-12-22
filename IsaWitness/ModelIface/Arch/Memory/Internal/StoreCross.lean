@@ -593,9 +593,24 @@ theorem memSet2_cross_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
 theorem isAligned_one (va : BitVec 64) : isAligned va 1 = true := by
     unfold isAligned; simp [Nat.mod_one]
 
-/-- S2d holds. -/
-theorem storeGPRCross_holds : StoreGPRCross := by
-  intro s va acc n hi v c plan I A M hn hnq hsame hplan hmmio hwrapP hdesc hle hv
+/-- The byte loop preserves all registers, including across page boundaries. -/
+theorem storeCross_regs (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat)
+    (hi : Bool) (v : BitVec (n * 8)) (c : Cfg) (plan : List (Nat × Option LeafUpdate))
+    (I : InScope s va acc c) (A : StoreAcc acc) (M : MemPremises s)
+    (hn : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (hnq : ¬ inQuantity16 va n)
+    (hsame : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
+    (hplan : writePlan s va n = some plan)
+    (hmmio : ∀ p ∈ plan, isMMIO p.1 = false) (hwrapP : ∀ p ∈ plan, p.1 + 1 ≤ 2 ^ 56)
+    (hdesc : ∀ i < n, ∀ c', cfgAt s (va + BitVec.ofNat 64 i) = some c' →
+      ∀ a ∈ (translate c' (memOf s) (accessOf acc true) (va + BitVec.ofNat 64 i)).reads, ∀ j < 8,
+        ∀ p ∈ plan, p.1 ≠ a + j)
+    (hle : runVal (BigEndian acc.acctype) s = some false)
+    (hv : (acc.acctype == AccessType.AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false) :
+    ∃ s', Mem_set__2 va n acc false hi v s = .ok () s' ∧ s'.regs = s.regs ∧
+      s'.mem = (plan.zipIdx).foldl (fun m (p, i) =>
+        let m := applyUpdate c.ee m p.2
+        m.insert p.1 ((BitVec.cast (by omega) v : BitVec (8 * n)).extractLsb' (8 * i) 8)) s.mem ∧
+      s'.choiceState = s.choiceState ∧ s'.cycleCount = s.cycleCount ∧ s'.sailOutput = s.sailOutput := by
   have hal : isAligned va n = false := by
     cases h : isAligned va n
     · rfl
@@ -636,11 +651,7 @@ theorem storeGPRCross_holds : StoreGPRCross := by
     memSet2_cross_run hi v I A M hn2 hal hnq hle P B (fun _ => rfl) hsame hP hD
       (fun i hi => hmmio _ (hmemP i hi)) (fun i hi => hwrapP _ (hmemP i hi))
   cases u
-  refine ⟨s', hrun, ?_, by rw [hregs], fun x => cfgAt_regs_only s s' x hregs, ?_, hc, hy, ho⟩
-  · intro l
-    have h := CallFootprintFrames.memSet2_outside va n acc false hi v s
-    rw [hrun] at h
-    exact congrFun h l
+  refine ⟨s', hrun, hregs, ?_, hc, hy, ho⟩
   · have hplanEq : plan = (List.range n).map P := by
       apply List.ext_getElem
       · simp [hlen]
@@ -654,5 +665,16 @@ theorem storeGPRCross_holds : StoreGPRCross := by
     apply foldl_congr_mem
     intro m i _
     simp only [B, castWidth_eq_cast (by omega : n * 8 = 8 * n)]
+
+/-- S2d holds. -/
+theorem storeGPRCross_holds : StoreGPRCross := by
+  intro s va acc n hi v c plan I A M hn hnq hsame hplan hmmio hwrapP hdesc hle hv
+  obtain ⟨s', hrun, hregs, hmem, rest⟩ :=
+    storeCross_regs s va acc n hi v c plan I A M hn hnq hsame hplan hmmio hwrapP hdesc hle hv
+  refine ⟨s', hrun, ?_, by rw [hregs], fun x => cfgAt_regs_only s s' x hregs, hmem, rest⟩
+  intro l
+  have h := CallFootprintFrames.memSet2_outside va n acc false hi v s
+  rw [hrun] at h
+  exact congrFun h l
 
 end IsaWitness.Std.Mem.Store
