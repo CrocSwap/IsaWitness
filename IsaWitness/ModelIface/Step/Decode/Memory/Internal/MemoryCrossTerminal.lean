@@ -268,7 +268,48 @@ private theorem normalOrTakenWith_forIn {terminal : State → Prop} {β : Type} 
   exact aux size first (Nat.le_refl _) rfl init s (by simp [RangeFold.boundsFrom]) h0
 
 
-theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
+omit [IsaWitness.ModelIface.Step.StepFacts] in
+/-- Updating the next byte preserves precisely the prefix used by the crossing read. -/
+private theorem putReadByte (Byte : Nat → BitVec 8 → Prop) {w i : Nat} {x : BitVec w}
+    (p : ∀ j < i, Byte j (x.extractLsb' (8 * j) 8))
+    (bound : 8 * i + 8 ≤ w) {b : BitVec 8} (byte : Byte i b)
+    {hi lo : Nat} (h : hi = 8 * i + 7) (l : lo = 8 * i) :
+    ∀ j < i + 1, Byte j ((Sail.BitVec.updateSubrange x hi lo
+      (Sail.BitVec.castWidth b)).extractLsb' (8 * j) 8) := by
+  subst hi lo
+  intro j hj
+  have eq : (Sail.BitVec.updateSubrange x (8 * i + 7) (8 * i)
+      (Sail.BitVec.castWidth b)).extractLsb' (8 * j) 8 =
+      if j = i then b else x.extractLsb' (8 * j) 8 := by
+    apply BitVec.eq_of_getLsbD_eq
+    intro k hk
+    have fit : 8 * j + k < w := by omega
+    have len : 8 * i + 7 - 8 * i + 1 = 8 := by omega
+    unfold Sail.BitVec.updateSubrange Sail.BitVec.updateSubrange'
+    split
+    · subst j
+      have shift : decide (8 * i + k < 8 * i) = false := decide_eq_false (by omega)
+      have cast : ∀ {n : Nat} (a : BitVec n) {m : Nat} (_ : n = m),
+          (Sail.BitVec.castWidth (m := m) a).getLsbD k = a.getLsbD k := by
+        intro n a m h
+        subst m
+        simp [Sail.BitVec.castWidth]
+      simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_or, BitVec.getLsbD_and,
+        BitVec.getLsbD_not, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_setWidth,
+        BitVec.getLsbD_allOnes, shift, show 8 * i + k - 8 * i = k by omega,
+        cast b len.symm]
+      simp [hk, fit, show k < w by omega]
+    · have earlier : 8 * j + k < 8 * i := by omega
+      simp (disch := omega) [earlier]
+  rw [eq]
+  split
+  · subst j; exact byte
+  · exact p j (by omega)
+
+
+/-- Track the completed byte prefix through each possible data abort. On a little-endian
+success the extracted bytes satisfy the very same per-lane predicate. -/
+theorem memRead2_byteCross_indexed {terminal : Nat → State → Prop} {s : State}
     {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
     (scope : IsaWitness.Std.Translate.InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s)
@@ -281,12 +322,27 @@ theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
     (Valid : Nat → Regs → Std.ExtHashMap Nat (BitVec 8) → Prop)
     (initial : Valid 0 s.regs s.mem)
+    (Byte : Nat → BitVec 8 → Prop)
     (lane : ∀ i < n, ∀ (aligned : Bool) (t : State), t.regs = s.regs →
       Valid i t.regs t.mem →
-      NormalOrTakenWith terminal (AArch64_MemSingle_read (va + BitVec.ofNat 64 i) 1 acc aligned) t
-        (fun _ u => u.regs = s.regs ∧ Valid (i + 1) u.regs u.mem)) :
-    NormalOrTakenWith terminal (Mem_read__2 va n acc pair false) s
-      (fun _ t => t.regs = s.regs ∧ Valid n t.regs t.mem) := by
+      NormalOrTakenWith (terminal i) (AArch64_MemSingle_read (va + BitVec.ofNat 64 i) 1 acc aligned) t
+        (fun x u => u.regs = s.regs ∧ Valid (i + 1) u.regs u.mem ∧ Byte i x)) :
+    NormalOrTakenWith (fun u => ∃ i < n, terminal i u ∧ ∃ bytes : BitVec (n * 8),
+        ∀ j < i, Byte j (bytes.extractLsb' (8 * j) 8))
+      (Mem_read__2 va n acc pair false) s
+      (fun x t => t.regs = s.regs ∧ Valid n t.regs t.mem ∧
+        (runVal (BigEndian acc.acctype) s = some false →
+          ∀ j < n, Byte j (x.extractLsb' (8 * j) 8))) := by
+  have read (i : Nat) (hi : i < n) (aligned : Bool) (t : State) (regs : t.regs = s.regs)
+      (valid : Valid i t.regs t.mem) (bytes : BitVec (n * 8))
+      (prior : ∀ j < i, Byte j (bytes.extractLsb' (8 * j) 8)) :
+      NormalOrTakenWith (fun u => ∃ k < n, terminal k u ∧ ∃ b : BitVec (n * 8),
+          ∀ j < k, Byte j (b.extractLsb' (8 * j) 8))
+        (AArch64_MemSingle_read (va + BitVec.ofNat 64 i) 1 acc aligned) t
+        (fun x u => u.regs = s.regs ∧ Valid (i + 1) u.regs u.mem ∧ Byte i x) := by
+    rcases lane i hi aligned t regs valid with ok | ⟨u, err, stop⟩
+    · exact .inl ok
+    · exact .inr ⟨u, err, i, hi, stop, bytes, prior⟩
   unfold Mem_read__2
   dsimp only
   simp only [Bool.false_eq_true, ite_false, misaligned, Bool.not_false, noHalves]
@@ -364,12 +420,12 @@ theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s
   obtain ⟨rfl, outEq⟩ := hb
   subst out
   simp only [Bool.false_eq_true, ite_false]
-  have first := lane 0 (by omega) false w ready.1
-    (by rw [ready.1, ready.2.1]; exact initial)
+  have first := read 0 (by omega) false w ready.1
+    (by rw [ready.1, ready.2.1]; exact initial) seed (fun _ h => (Nat.not_lt_zero _ h).elim)
   simp only [BitVec.add_zero] at first
   try rw [bind_assoc]
   refine normalOrTakenWith_bind first fun byte u hu => ?_
-  obtain ⟨regs, valid⟩ := hu
+  obtain ⟨regs, valid, firstByte⟩ := hu
   obtain ⟨draw, devPage⟩ := devpage2_run u
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
@@ -387,32 +443,78 @@ theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s
   subst after
   try rw [bind_assoc]
   refine normalOrTakenWith_bind
-    (normalOrTakenWith_forIn 1 (n - 1) _ (fun i (_ : BitVec (n * 8)) t => t.regs = s.regs ∧ Valid i
-                                          t.regs t.mem)
-      ?_ _ (bumpState 1195 u) ⟨regs, valid⟩ ?_) fun value final after => ?_
+    (normalOrTakenWith_forIn 1 (n - 1) _ (fun i (b : BitVec (n * 8)) t =>
+      t.regs = s.regs ∧ Valid i t.regs t.mem ∧ ∀ j < i, Byte j (b.extractLsb' (8 * j) 8))
+      ?_ _ (bumpState 1195 u) ⟨regs, valid, ?_⟩ ?_) fun value final after => ?_
   · intro i lower upper bytes state post
     simp only [addInt_natCast]
     try rw [bind_assoc]
-    refine normalOrTakenWith_bind (lane i (by omega) _ state post.1 post.2) fun next endState effect
-        => ?_
-    exact Or.inl ⟨_, _, rfl, _, rfl, effect⟩
-  · rw [Int.toNatChecked_of_nonneg _ (by omega)]
+    refine normalOrTakenWith_bind
+      (read i (by omega) _ state post.1 post.2.1 bytes post.2.2) fun next endState effect => ?_
+    refine Or.inl ⟨_, _, rfl, _, rfl, effect.1, effect.2.1,
+      putReadByte Byte post.2.2 (by omega) effect.2.2 ?_ ?_⟩
+    · unfold Sail.Int.toNatChecked; rw [ite_eq_left (by omega)]; omega
+    · unfold Sail.Int.toNatChecked; rw [ite_eq_left (by omega)]; omega
+  · have init := putReadByte Byte (x := seed) (i := 0)
+      (fun _ h => (Nat.not_lt_zero _ h).elim) (by omega) firstByte (hi := 7) (lo := 0) rfl rfl
+    simpa only [Sail.BitVec.castWidth_eq] using init
+  · unfold Sail.Int.toNatChecked
+    rw [ite_eq_left (by omega)]
     simp [RangeFold.boundsFrom]
     omega
   · have endpoint : 1 + (n - 1) = n := by omega
     rw [endpoint] at after
     rw [data.be]
     simp only [pure_bind]
+    have be := LdstKit.bigEndian_run final (by rw [after.1]; exact scope.execEL0)
+      (by rw [after.1]; exact scope.aarch64) (by rw [after.1]; exact scope.noA32)
+      (by rw [after.1]; exact scope.aa64el0)
     refine normalOrTakenWith_bind (normalOrTakenWith_of_run
-      (⟨_, _, LdstKit.bigEndian_run final (by rw [after.1]; exact scope.execEL0)
-        (by rw [after.1]; exact scope.aarch64) (by rw [after.1]; exact scope.noA32)
-        (by rw [after.1]; exact scope.aa64el0), rfl⟩ :
-      Runs (BigEndian .AccessType_GPR) final (fun _ t => t = LdstKit.BigEnd.bigEndState final)))
-          fun _
-      endState same => ?_
-    subst endState
+      (⟨_, _, be, rfl, rfl⟩ : Runs (BigEndian .AccessType_GPR) final
+        (fun b t => b = LdstKit.bigEnd final.regs ∧ t = LdstKit.BigEnd.bigEndState final)))
+      fun b endState same => ?_
+    obtain ⟨rfl, rfl⟩ := same
     have frame := frame_bigEndState final
-    exact Or.inl ⟨_, _, rfl, frame.1.trans after.1, by rw [frame.1, frame.2.1]; exact after.2⟩
+    refine Or.inl ⟨_, _, rfl, frame.1.trans after.1,
+      by rw [frame.1, frame.2.1]; exact after.2.1, ?_⟩
+    intro little
+    unfold runVal at little
+    rw [LdstKit.bigEndian_run s scope.execEL0 scope.aarch64 scope.noA32 scope.aa64el0] at little
+    have hbe : LdstKit.bigEnd s.regs = false := Option.some.inj little
+    simpa only [after.1, hbe, Bool.false_eq_true, ite_false, Sail.BitVec.castWidth_eq] using after.2.2
+
+
+theorem memRead2_byteCross_of_guard_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+    (scope : IsaWitness.Std.Translate.InScope s va acc c) (data : DataLoadAcc acc)
+    (memory : MemPremises s)
+    (guard : ∀ t, Frame s t → Runs (AArch64_UnalignedAccessFaults acc va n) t
+      (fun b u => b = false ∧ Frame t u))
+    (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
+    (pair : Bool)
+    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false) (crosses : ¬ inQuantity16 va n)
+    (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
+    (Valid : Nat → Regs → Std.ExtHashMap Nat (BitVec 8) → Prop)
+    (initial : Valid 0 s.regs s.mem)
+    (lane : ∀ i < n, ∀ (aligned : Bool) (t : State), t.regs = s.regs →
+      Valid i t.regs t.mem →
+      NormalOrTakenWith terminal (AArch64_MemSingle_read (va + BitVec.ofNat 64 i) 1 acc aligned) t
+        (fun _ u => u.regs = s.regs ∧ Valid (i + 1) u.regs u.mem)) :
+    NormalOrTakenWith terminal (Mem_read__2 va n acc pair false) s
+      (fun _ t => t.regs = s.regs ∧ Valid n t.regs t.mem) := by
+  have one (i : Nat) (hi : i < n) (aligned : Bool) (t : State) (regs : t.regs = s.regs)
+      (valid : Valid i t.regs t.mem) :
+      NormalOrTakenWith terminal (AArch64_MemSingle_read (va + BitVec.ofNat 64 i) 1 acc aligned) t
+        (fun _ u => u.regs = s.regs ∧ Valid (i + 1) u.regs u.mem ∧ True) := by
+    rcases lane i hi aligned t regs valid with ⟨x, u, ok, r, v⟩ | stop
+    · exact .inl ⟨x, u, ok, r, v, trivial⟩
+    · exact .inr stop
+  rcases memRead2_byteCross_indexed (terminal := fun _ => terminal) scope data memory guard width
+      pair misaligned crosses noHalves Valid initial (fun _ _ => True) one with
+    ⟨x, u, ok, r, v, _⟩ | ⟨u, err, _, _, stop, _⟩
+  · exact .inl ⟨x, u, ok, r, v⟩
+  · exact .inr ⟨u, err, stop⟩
 
 
 theorem memRead2_dataByteCross_normal_or_fault_regs_with_terminal {terminal : State → Prop}
