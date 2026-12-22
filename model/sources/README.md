@@ -17,6 +17,12 @@ public upstream sources and our own patch files.
 `SOURCE-MANIFEST.sha256` lists every file here except itself and `ACCEPTANCE.json`. Its SHA-256 is
 recorded in `model/REVISION.json` as `sources.source_manifest_sha256`.
 
+The raw and build trees each track three runtime files. Setup reconstructs the other eight
+in each tree. The source manifest includes the raw files after setup. To prepare them offline,
+set `ISAWITNESS_LEAN_SAIL_SOURCE` to the absolute path of a local lean-sail Git repository
+containing the pinned commit. Run `scripts/fetch-lean-sail` from the repository root.
+The regeneration script also runs setup before checking inputs.
+
 ## Regenerating
 
 ```sh
@@ -31,7 +37,7 @@ SAIL_SRC=$PWD model/sources/regen.sh /path/to/out
 The generator is single-threaded. It needs about 20 GB of RAM, and a run takes about 37 minutes
 from cold, or about 11-13 minutes with `Z3_CACHE` set to a warm memo file and
 `OCAMLRUNPARAM=s=8M,o=200`. Neither setting changes the output. `regen.sh` checks the manifest,
-applies the patches, generates, runs both post-passes and then `check.py`. `check.py` compares
+applies the patches, generates, runs all three post-passes and then `check.py`. `check.py` compares
 the result with `model/CANONICAL-SOURCES.sha256` and writes `OUT/check.json`.
 
 ## Status of v9
@@ -48,7 +54,7 @@ the v3-v9 model patches. Doug accepted the result (D464):
   The patches reproduce v9's semantics, but at some point their text opens a different number
   of existentials in the type checker than native-1's did. Details are in `ACCEPTANCE.json`.
 
-`check.py` accepts exactly those lines and nothing else.
+The v9 record documents those differences. For v10, `check.py` requires exact matches.
 
 ## Patches
 

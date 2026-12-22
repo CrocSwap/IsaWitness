@@ -3,12 +3,12 @@
 ModelIface opens instead of `open Sail ArmFull ArmFull.Functions ...`.
 
 It exports, from each opened model namespace, exactly the declarations whose short names the signed texts
-use. Model declaration names are read from the committed model sources (namespace-tracked, textual), so
+use. Model declaration names are read from the pinned model sources (namespace-tracked, textual), so
 the output depends only on the tree. Usage: gen_model.py <repo>. Inputs: the statement files in
 docs/statements/SIGNED-REFSET.tsv, docs/statements/pinned/ and tools/modeliface_model/names.txt;
 writes $RW_GEN_OUT/IsaWitness/ModelIface/Core/Interface/Model.lean if set, else into <repo>.
 """
-import os, re, sys
+import os, re, subprocess, sys
 from pathlib import Path
 
 # opened model namespace -> re-export namespace (longest source wins for nested names)
@@ -190,6 +190,8 @@ if __name__ == "__main__":
     repo = REPO = Path(sys.argv[1])
     texts, namesfile = repo / "docs/statements", repo / "tools/modeliface_model/names.txt"
     out = Path(os.environ.get("RW_GEN_OUT") or repo) / "IsaWitness/ModelIface/Core/Interface/Model.lean"
+    # Admission regenerates these exports before Lake prepares the runtime.
+    subprocess.run([repo / "scripts/fetch-lean-sail"], check=True)
     names = model_names(repo)
     toks = set()
     for f in signed_texts(repo):

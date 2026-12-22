@@ -9,7 +9,7 @@
   "source_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "d1dd61466fcc3e8c56130076cd7f694dbd23c1cf82044f664a3f180713ced859",
+    "source_manifest_sha256": "a536f25089363984fe7cf63050d79b6f4df207d734edd4b877ca2160b2d1beb3",
     "acceptance": "model/sources/ACCEPTANCE.json (v10, v9 record nested)"
   },
   "proof_commit_note": "v9 value 83c8f981 dropped; set when v10 proofs land (R6)",

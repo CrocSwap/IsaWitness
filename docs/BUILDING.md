@@ -24,8 +24,17 @@ lake build
 
 The first build takes about 45 minutes on 20 cores, and longer on fewer cores.
 
-Later builds only redo what changed, which usually takes seconds to minutes. IsaWitness needs no other Lean packages
-beyond what is in this repository.
+On first use, Lake runs setup to fetch the pinned lean-sail commit
+`c816ea7ad03cce98d51acee252540fd4215fede8` from GitHub. Setup checks the input hashes,
+applies the local edits and verifies the raw and final runtime files. Later builds can
+use the verified files offline.
+
+For an offline first build, set `ISAWITNESS_LEAN_SAIL_SOURCE` to the absolute path of
+a local lean-sail Git repository containing that commit before invoking Lake.
+To run static checks before building, or to restore missing files in a cached workspace,
+run `scripts/fetch-lean-sail` at the root of the IsaWitness checkout first. Use
+`scripts/fetch-lean-sail --verify-only` to check the files without fetching.
+Setup stops on a hash mismatch and leaves existing files untouched.
 
 ## Checking
 

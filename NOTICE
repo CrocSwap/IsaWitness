@@ -11,14 +11,15 @@ Third-party components and source provenance:
 
 * model/: generated Arm architecture model material and associated source
   retain the exact BSD 3-Clause Clear notice in model/LICENSE, including
-  the named Arm and other copyright holders. The v9 source identities
+  the named Arm and other copyright holders. The v10 source identities
   are in model/CANONICAL-SOURCES.sha256. The Clear license does not grant
   patent rights.
-* vendor/lean-sail/: tracked bootstrap metadata, source-coordinate edits and the
-  first-party AbstractReal/AbstractRealRat sources. Setup obtains upstream
-  c816ea7ad03cce98d51acee252540fd4215fede8 locally and verifies the resulting
-  source/configuration hashes in UPSTREAM.json. Full upstream runtime files
-  are omitted from the distributed Git tree; fetched headers remain intact.
+* vendor/lean-sail/ and model/sources/runtime-raw/ each track BitVec.lean
+  and the first-party AbstractReal and AbstractRealRat sources. Setup
+  obtains eight other files from rems-project/lean-sail commit
+  c816ea7ad03cce98d51acee252540fd4215fede8 and applies the local edits
+  recorded in vendor/lean-sail/edits.json. It verifies the upstream inputs,
+  raw runtime and final v10 runtime by SHA-256.
   Sail/BitVec.lean identifies Apache-2.0 and copyright
   Amazon.com, Inc. or its affiliates, with its named authors. Other
   upstream runtime-file license provenance remains under review. Source-export

@@ -1,6 +1,14 @@
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
- "packages": [],
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "IsaWitnessRuntime",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "runtime",
+   "copy": false,
+   "configFile": "lakefile.lean"}],
  "name": "IsaWitnessModel",
  "lakeDir": ".lake",
  "fixedToolchain": false}

@@ -42,7 +42,7 @@
   },
   "lean_sail_runtime": {
     "raw": "runtime-raw/Sail.lean, runtime-raw/Sail/ = commit c0615b9e foundation/Sail*, the raw runtime the post-passes start from",
-    "committed": "vendor/lean-sail (its own UPSTREAM.json, edits.json, RUNTIME-SOURCES.sha256)"
+    "setup": "scripts/fetch-lean-sail reconstructs eight files in runtime-raw and vendor/lean-sail from c816ea7ad03cce98d51acee252540fd4215fede8 using vendor/lean-sail/UPSTREAM.json and edits.json"
   },
   "generator_command": "cd <work> && sail --lean --no-color --dsequential --memo-z3-path <file> --lean-output-dir <raw> --lean-lib-path <repo>/vendor/lean-sail --lean-import-file import/ArmExtrasFork.lean -o ArmFull --lean-split-modules 600 --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 --splice sail-inputs/25..31 sail-inputs/00..24",
   "generator_parameters": {

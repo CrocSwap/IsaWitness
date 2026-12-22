@@ -3,8 +3,13 @@ version = "0.1.0"
 defaultTargets = ["ArmFull", "Sail"]
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
 
+[[require]]
+name = "IsaWitnessRuntime"
+path = "runtime"
+
 [[lean_lib]]
 name = "Sail"
+needs = ["@IsaWitnessRuntime/verifyRuntime"]
 globs = ["Sail", "Sail.+"]
 
 [[lean_lib]]

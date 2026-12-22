@@ -1,6 +1,6 @@
 #!/bin/bash
 # model/sources/regen.sh OUTDIR
-# Regenerate the ArmFull Sail model from the committed sources in this directory, then apply the
+# Regenerate the ArmFull Sail model from the pinned sources in this directory, then apply the
 # pinned post-passes and compare against the committed model. See README.md.
 #
 # Required env:
@@ -26,7 +26,8 @@ export SAIL_DIR=$SAIL_SRC
 export SAIL_PLUGIN_DIR=$SAIL_SRC/_build/default/src/sail_lean_backend
 unset SAIL_SPLIT_DEBUG
 
-# 1. Every committed source file must match the manifest.
+# 1. Reconstruct and verify the pinned runtime before checking the complete manifest.
+"$REPO/scripts/fetch-lean-sail"
 (cd "$SRC" && sha256sum --quiet --strict -c SOURCE-MANIFEST.sha256)
 
 # 2. Inputs: frozen C47 tree + patches in series order. Run from OUT/work so that generated
