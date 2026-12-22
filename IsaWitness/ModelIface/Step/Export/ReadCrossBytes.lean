@@ -1,6 +1,26 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.ModelIface.Step.Export.InstructionFacts.Decode.Memory.MemoryCrossTerminal
+public import ArmFull.Defs
+public import ArmFull.DefsP.T0_3
+public import ArmFull.DefsP.T1
+public import ArmFull.Fn.M0152
+public import ArmFull.Fn.M0215
+public import ArmFull.Fn.M0216
+public import ArmFull.Fn.M1122
+public import ArmFull.Fn.M1137
+public import ArmFull.Fn.M1138
+public import IsaWitness.Arch.Interface.Memory.Store
+public import IsaWitness.Arch.Interface.Translate.Equiv
+public import IsaWitness.Arch.Interface.Translate.Spec
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.StoreStmt
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Arch.Memory.Defs.MemPlanStmt
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.ModelIface.Step.Decode.Memory.MemoryCrossTerminalDefs
+public import IsaWitness.ModelIface.Step.Shims
+public import Sail.Common
+public import Sail.ConcurrencyInterfaceV1
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryCrossTerminal
 
 public noncomputable section
