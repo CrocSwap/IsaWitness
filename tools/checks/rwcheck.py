@@ -233,6 +233,8 @@ class Tree:
                 self.files[path] = oid
                 if mode == "120000":
                     self.links.add(path)
+        self.runtime = {}
+        self.read_runtime()
         roots = sorted({r[3].strip("/") for r in ns.rows if r[2] != "external"}, key=len, reverse=True)
         self.modules, self.unmapped = {}, []
         for path, oid in self.files.items():
@@ -252,9 +254,45 @@ class Tree:
         self.imports, self.is_module, self.body, self.bad_header = {}, {}, {}, []
         self.parse_headers()
 
+    def read_runtime(self):
+        # Only these sixteen paths can come from setup. Never execute code
+        # from the revision being checked. Authenticate before parsing.
+        names = ("Sail.lean", "Sail/ArchSem.lean", "Sail/ArchSemSequential.lean",
+                 "Sail/Attr.lean", "Sail/Common.lean", "Sail/ConcurrencyInterfaceV1.lean",
+                 "Sail/IntRange.lean", "Sail/Sail.lean")
+        # Admission runs before Lake in a fresh scratch checkout. Allow a
+        # prepared source root, but never use its manifest or run its code.
+        override = os.environ.get("ISAWITNESS_RUNTIME_ROOT")
+        root = Path(override) if override is not None else Path(self.repo).resolve()
+        if not root.is_absolute() or root.resolve() != root:
+            raise SystemExit("rwcheck: expected an absolute runtime root without links")
+        for (prefix, manifest), folder in zip(MODEL_MANIFESTS, ("runtime-raw/", "vendor/lean-sail/")):
+            if any(prefix + folder + n in self.links for n in names):
+                raise SystemExit("rwcheck: runtime source cannot be a link")
+            if all(prefix + folder + n in self.files for n in names):
+                continue
+            pins = dict((n, h) for h, n in (line.split() for line in
+                        (show(self.repo, self.ref, manifest) or "").splitlines() if line.strip()))
+            for name in names:
+                path = prefix + folder + name
+                if path in self.files:
+                    continue
+                source = root / path
+                if source.resolve() != source or not source.is_file():
+                    raise SystemExit(f"rwcheck: missing or unsafe {path}, run scripts/fetch-lean-sail")
+                data = source.read_bytes()
+                digest = hashlib.sha256(data).hexdigest()
+                if pins.get(folder + name) != digest:
+                    raise SystemExit(f"rwcheck: runtime pin mismatch for {path} at {self.ref}")
+                key = "runtime:" + digest
+                self.runtime[key] = data
+                self.files[path] = key
+
     def blobs(self, oids):
+        runtime = {o: self.runtime[o] for o in oids if o in self.runtime}
+        oids = [o for o in oids if o not in runtime]
         data = git(self.repo, "cat-file", "--batch", stdin=("\n".join(oids) + "\n").encode(), text=False) if oids else b""
-        out, pos = {}, 0
+        out, pos = runtime, 0
         for oid in oids:
             end = data.index(b"\n", pos)
             size = int(data[pos:end].split()[2])
