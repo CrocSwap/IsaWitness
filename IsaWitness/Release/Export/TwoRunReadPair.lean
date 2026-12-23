@@ -24,7 +24,7 @@ open ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
 open IsaWitness.Std.Leak IsaWitness.Std.Mem.Store
 open IsaWitness.Release.Export.ReadReadyView (NormalLeaf)
 open IsaWitness.Cycle.Proof.User.Translation (ReadDescDisjoint)
-namespace IsaWitness.Release.Export.UserReadPair
+namespace IsaWitness.Release.Export.ReadPair
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
@@ -190,5 +190,5 @@ theorem inputs : ∃ (s t : State) (acc : AccessDescriptor) (v : BitVec (16 * 8)
   exact ⟨st, t, loadAcc, v, halfReady 0 (by decide) (by decide),
     halfReady 16 (by decide) (by decide), dis, run rfl⟩
 
-end IsaWitness.Release.Export.UserReadPair
+end IsaWitness.Release.Export.ReadPair
 end
