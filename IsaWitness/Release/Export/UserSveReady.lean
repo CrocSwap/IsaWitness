@@ -15,6 +15,7 @@ import IsaWitness.ModelIface.Arch.Export.SpePre
 import IsaWitness.ModelIface.Arch.Export.Pmu
 import IsaWitness.ModelIface.Arch.Export.NoUserFrames
 import IsaWitness.ModelIface.Arch.Export.EntryIesbObserved
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 namespace IsaWitness.Std.SveV1
@@ -37,7 +38,7 @@ private theorem stableFields {before after : Regs}
     at census impl see pc
   exact ⟨⟨census.debugResources, census.pmuCounters, census.paMax, census.zeroBlock,
     census.brbeRecords, census.rmeDependencies, ⟨census.encoding.res0Walk,
-    census.encoding.mairEncodings, census.encoding.gptConfig, census.encoding.realmEL2⟩⟩,
+    (census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), census.encoding.gptConfig, census.encoding.realmEL2⟩⟩,
     impl, see, pc⟩
 
 private theorem fetchFields (r : Regs) (guard : Bool)
@@ -48,7 +49,7 @@ private theorem fetchFields (r : Regs) (guard : Bool)
     CensusReady q ∧ ImplementationParametersWellFormed q ∧ Register.SEE.get q < 0 :=
   ⟨⟨census.debugResources, census.pmuCounters, census.paMax, census.zeroBlock,
     census.brbeRecords, census.rmeDependencies, ⟨census.encoding.res0Walk,
-    census.encoding.mairEncodings, census.encoding.gptConfig, census.encoding.realmEL2⟩⟩,
+    (census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), census.encoding.gptConfig, census.encoding.realmEL2⟩⟩,
     impl, see⟩
 
 theorem reachedReady {s f x : State} {c : Translate.Cfg} {acc : AccessDescriptor}

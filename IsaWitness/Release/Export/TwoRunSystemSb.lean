@@ -11,6 +11,7 @@ import IsaWitness.ModelIface.Core.Export.TwoRunFacts
 import IsaWitness.ModelIface.Core.Export.RealCarrier
 import IsaWitness.ModelIface.Core.Export.ModelFacts
 import IsaWitness.ModelIface.Arch.Export.SpePre
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -245,7 +246,7 @@ theorem sb_userEnd_example : ∃ real : Type, Exists fun [SailReal real] =>
       hu.implementationParameters, hu.securityEncoding,
       ⟨hu.census.debugResources, hu.census.pmuCounters, hu.census.paMax, hu.census.zeroBlock,
        hu.census.brbeRecords, hu.census.rmeDependencies, ⟨hu.census.encoding.res0Walk,
-       hu.census.encoding.mairEncodings, hu.census.encoding.gptConfig,
+       (hu.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), hu.census.encoding.gptConfig,
        hu.census.encoding.realmEL2⟩⟩⟩
   refine ⟨R, inst, 0, s, hs, hf, hb, rfl, rfl, ?_⟩
   letI : IsaWitness.ModelIface.Step.StepFacts := IsaWitness.Std.SveV1.stepSupplier

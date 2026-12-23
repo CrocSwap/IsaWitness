@@ -6,6 +6,7 @@ module
 public import IsaWitness.Cycle.Proof.S3V2.PartMid
 public import IsaWitness.Cycle.Proof.SveV1.C.Poll
 public import IsaWitness.ModelIface.Arch.Interface.S3Fetch
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 namespace IsaWitness.Std.SveV1
@@ -84,12 +85,12 @@ private theorem userReadyCycle_of_prefix {s s4 : State} (hU : UserReadyCycle s)
       have hst : ((prefixRegFn s.regs).bank_BitVec_32 ._EDSCR).extractLsb' 0 6 =
           (s.regs.bank_BitVec_32 ._EDSCR).extractLsb' 0 6 := fa.pipeEdscrStatus s.regs
       simpa only [Atom.holds, hst] using edscr
-    · rw [hregs4]; exact mair
+    · rw [hregs4]; exact mair.congr rfl rfl rfl rfl rfl rfl
     · rw [hregs4]; exact e0pd1
   have hCensus4 : CensusReady (prefixRegFn s.regs) :=
     ⟨hU.census.debugResources, hU.census.pmuCounters, hU.census.paMax, hU.census.zeroBlock,
      hU.census.brbeRecords, hU.census.rmeDependencies,
-     ⟨hU.census.encoding.res0Walk, hU.census.encoding.mairEncodings,
+     ⟨hU.census.encoding.res0Walk, (hU.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl),
       hU.census.encoding.gptConfig, hU.census.encoding.realmEL2⟩⟩
   exact {
     el0 := hC4.1.user.el0

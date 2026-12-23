@@ -6,6 +6,7 @@ public import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.Forms.Export.TwoRun
 public import IsaWitness.ModelIface.Step.Export.Dit
 public import IsaWitness.Release.MissingSysStep
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -73,7 +74,7 @@ theorem mrs_dit_witness (d : BitVec 1) (bt : Bool) : ∃ s : State, UserReady Mr
       r.implementationParameters, r.securityEncoding,
       ⟨r.census.debugResources, r.census.pmuCounters, r.census.paMax, r.census.zeroBlock,
        r.census.brbeRecords, r.census.rmeDependencies, ⟨r.census.encoding.res0Walk,
-       r.census.encoding.mairEncodings, r.census.encoding.gptConfig, r.census.encoding.realmEL2⟩⟩⟩
+       (r.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), r.census.encoding.gptConfig, r.census.encoding.realmEL2⟩⟩⟩
   · rfl
   · rfl
 

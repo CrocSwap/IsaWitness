@@ -8,6 +8,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreComposeMono
 import IsaWitness.Cycle.Proof.S3V2.TakenInv
+import IsaWitness.Base.Tools.HostRegime
 
 @[expose] public noncomputable section
 /-!
@@ -341,7 +342,7 @@ theorem execInvW_set_see
     rw [← heq] at hEF; exact hEF
   have hKMC' : KernelMaintainedCfg (g u.regs) := by
     rw [← heq] at hKMC
-    refine ⟨fun a ha => ?_, hKMC.2, hKMC.3, hKMC.4⟩
+    refine ⟨fun a ha => ?_, hKMC.2, hKMC.3.congr rfl rfl rfl rfl rfl rfl, hKMC.4⟩
     have h0 := hKMC.1 a ha
     rw [atom_holds_setSee a (List.all_eq_true.1 kmcAtoms_notSEE a ha)] at h0
     exact h0

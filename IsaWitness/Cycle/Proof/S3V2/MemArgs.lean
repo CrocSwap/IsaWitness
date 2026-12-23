@@ -10,6 +10,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreCo
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Security
 public import IsaWitness.Arch.Interface.Facts
+import IsaWitness.Base.Tools.HostRegime
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -198,7 +199,7 @@ theorem execInvW_setExclusiveMonitor'
   have h2' : ExecFrame (Mem.ExclusiveMonitor.monitorSetState u).regs := hI.1.1.2.1
   have h3' : KernelMaintainedCfg (Mem.ExclusiveMonitor.monitorSetState u).regs := by
     have hK := hI.1.1.2.2.1
-    refine ⟨?_, hK.edscrNonDebug, hK.mair, hK.e0pd1⟩
+    refine ⟨?_, hK.edscrNonDebug, hK.mair.congr rfl rfl rfl rfl rfl rfl, hK.e0pd1⟩
     intro a hmem
     have hne : ∀ v, a ≠ .sysBool .__ExclusiveMonitorSet v := by
       have hAll : kernelMaintainedCfgAtoms.all

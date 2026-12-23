@@ -11,6 +11,7 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Config
 import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3MemHelpers
+import IsaWitness.Base.Tools.HostRegime
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -409,7 +410,7 @@ private theorem s4_userReadyCycle {s s4 : State}
     exact {
       atoms := hA
       edscrNonDebug := hEd
-      mair := by rw [hr]; exact hR.cfg.software.mair
+      mair := by rw [hr]; exact hR.cfg.software.mair.congr rfl rfl rfl rfl rfl rfl
       e0pd1 := by rw [hr]; exact hR.cfg.software.e0pd1
     }
   have hCen : CensusReady s4.regs := {
@@ -421,7 +422,7 @@ private theorem s4_userReadyCycle {s s4 : State}
     rmeDependencies := by rw [hr]; exact hR.census.rmeDependencies
     encoding := {
       res0Walk := by rw [hr]; exact hR.census.encoding.res0Walk
-      mairEncodings := by rw [hr]; exact hR.census.encoding.mairEncodings
+      mairEncodings := by rw [hr]; exact hR.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl
       gptConfig := by rw [hr]; exact hR.census.encoding.gptConfig
       realmEL2 := by rw [hr]; exact hR.census.encoding.realmEL2
     }

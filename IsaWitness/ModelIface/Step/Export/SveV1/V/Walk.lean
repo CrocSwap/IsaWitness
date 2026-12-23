@@ -10,6 +10,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Facts
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 namespace IsaWitness.Std.SveV1
@@ -39,7 +40,7 @@ private theorem atom_holds_setSee (a : Atom) (ha : atomNotSEE a = true) (r : Reg
 
 public theorem seeKernel (r : Regs) (v : Int) (h : KernelMaintainedCfg r) :
     KernelMaintainedCfg (Register.SEE.set v r) := by
-  refine ⟨fun a ha => ?_, h.2, h.3, h.4⟩
+  refine ⟨fun a ha => ?_, h.2, h.3.congr rfl rfl rfl rfl rfl rfl, h.4⟩
   exact (atom_holds_setSee a (List.all_eq_true.mp kmcAtoms_notSEE a ha) r v).trans (h.atoms a ha)
 
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]

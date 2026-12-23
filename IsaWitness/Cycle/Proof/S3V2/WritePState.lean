@@ -5,6 +5,7 @@ module
 
 public import IsaWitness.Cycle.Proof.S3V2.Defs
 public import IsaWitness.ModelIface.Step.Interface.S3PStateWrite
+import IsaWitness.Base.Tools.HostRegime
 
 /-!
 # S3 V2 `sys_writePState_runOK2` (D899)
@@ -60,7 +61,7 @@ private theorem execW_of_pstate_data [hPS : IsaWitness.ModelIface.Step.S3PStateW
         (List.all_eq_true.1 (show kernelMaintainedCfgAtoms.all atomIsElOrNrw = true by decide) a ha)
         u.regs (f u.regs.PSTATE) hEL hNRW]
       exact hKMC.1 a ha,
-      hKMC.2, hKMC.3, hKMC.4⟩
+      hKMC.2, hKMC.3.congr rfl rfl rfl rfl rfl rfl, hKMC.4⟩
   have hCfg' : ∀ va,
       Translate.cfgAt { u with regs := { u.regs with PSTATE := f u.regs.PSTATE } } va =
         Translate.cfgAt sX va := fun va =>

@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Step.Export.Ssbs
 public import IsaWitness.Forms.Export.TwoRun
 import IsaWitness.ModelIface.Core.Export.TwoRunFacts
 import IsaWitness.ModelIface.Core.Export.RealCarrier
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -383,7 +384,7 @@ theorem imm_ssbs_pair_example : ∃ real : Type, Exists fun [SailReal real] =>
       hu.implementationParameters, hu.securityEncoding,
       ⟨hu.census.debugResources, hu.census.pmuCounters, hu.census.paMax, hu.census.zeroBlock,
        hu.census.brbeRecords, hu.census.rmeDependencies, ⟨hu.census.encoding.res0Walk,
-       hu.census.encoding.mairEncodings, hu.census.encoding.gptConfig,
+       (hu.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), hu.census.encoding.gptConfig,
        hu.census.encoding.realmEL2⟩⟩⟩
   have hs : SLow S (mk 0) (mk 1) :=
     ⟨⟨fun _ h => False.elim (List.not_mem_nil h), rfl, rfl, fun _ _ => rfl, trivial, trivial⟩,
@@ -423,7 +424,7 @@ theorem msr_ssbs_pair_example : ∃ real : Type, Exists fun [SailReal real] =>
       hu.implementationParameters, hu.securityEncoding,
       ⟨hu.census.debugResources, hu.census.pmuCounters, hu.census.paMax, hu.census.zeroBlock,
        hu.census.brbeRecords, hu.census.rmeDependencies, ⟨hu.census.encoding.res0Walk,
-       hu.census.encoding.mairEncodings, hu.census.encoding.gptConfig,
+       (hu.census.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl), hu.census.encoding.gptConfig,
        hu.census.encoding.realmEL2⟩⟩⟩
   have read (x : BitVec 64) : rd64 7 { u.regs with gpr := Vector.replicate 31 x }
       = x := by

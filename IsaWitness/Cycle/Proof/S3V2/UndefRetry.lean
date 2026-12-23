@@ -10,6 +10,7 @@ public import IsaWitness.ModelIface.Step.Interface.S3SyncEnd
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.Receipt.Transport
+import IsaWitness.Base.Tools.HostRegime
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -85,7 +86,7 @@ private theorem execInvW_set_see
   have h2' : ExecFrame (Register.SEE.set v u.regs) := hI.1.1.2.1
   have h3' : KernelMaintainedCfg (Register.SEE.set v u.regs) := by
     have hK := hI.1.1.2.2.1
-    refine ⟨?_, hK.edscrNonDebug, hK.mair, hK.e0pd1⟩
+    refine ⟨?_, hK.edscrNonDebug, hK.mair.congr rfl rfl rfl rfl rfl rfl, hK.e0pd1⟩
     intro a hmem
     have hne : ∀ n, a ≠ .sysInt .SEE n := by
       have hAll : kernelMaintainedCfgAtoms.all

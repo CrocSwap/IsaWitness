@@ -238,7 +238,7 @@ private theorem kmc_of_fetchRegs (s4 : State) (hK : KernelMaintainedCfg s4.regs)
     unfold fetchRegs; simp [Register.InGuardedPage, Register.__InstructionStep,
       Register.BTypeCompatible, Regs.ref_Bool, RegMap.set]
   obtain ⟨atoms, edscr, mair, e0pd1⟩ := hK
-  refine ⟨fun a ha => ?_, edscr, mair, e0pd1⟩
+  refine ⟨fun a ha => ?_, edscr, mair.congr rfl rfl rfl rfl rfl rfl, e0pd1⟩
   have h0 := atoms a ha
   simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |

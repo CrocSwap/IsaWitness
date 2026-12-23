@@ -9,6 +9,7 @@ public import IsaWitness.Cycle.Proof.S7Sound
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Run
 public import IsaWitness.ModelIface.Step.Interface.SeeRetryDecode
+import IsaWitness.Base.Tools.HostRegime
 
 public noncomputable section
 
@@ -134,7 +135,7 @@ private theorem seeSet_userReady {f0 f1 : Form} {s : State} (k : Int) (hU : User
     · exact hc.brbeRecords
     · exact hc.rmeDependencies
     · exact hc.encoding.res0Walk
-    · exact hc.encoding.mairEncodings
+    · exact hc.encoding.mairEncodings.congr rfl rfl rfl rfl rfl rfl
     · exact hc.encoding.gptConfig
     · exact hc.encoding.realmEL2
   exact {

@@ -5,6 +5,7 @@ import IsaWitness.Release.Export.SveV1.Step
 public import IsaWitness.Release.Export.FormsStepSveCntd
 public import IsaWitness.ModelIface.Step.Export.UserCycleEvents
 import IsaWitness.ModelIface.Core.Export.ModelFacts
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 open IsaWitness.Std IsaWitness.ModelIface.Model IsaWitness.Forms
@@ -198,7 +199,7 @@ theorem successful {real : Type} [SailReal real] {x : Fields} {s t : State} {pc 
     ⟨ready.el0, ready.aarch64, ready.aa64el0, ready.seeLt, ready.seeGe,
       ready.noAArch32Above, ready.implementationParameters, ready.securityEncoding,
       ⟨c.debugResources, c.pmuCounters, c.paMax, c.zeroBlock, c.brbeRecords, c.rmeDependencies,
-        ⟨e.res0Walk, e.mairEncodings, e.gptConfig, e.realmEL2⟩⟩⟩
+        ⟨e.res0Walk, (e.mairEncodings.congr rfl rfl rfl rfl rfl rfl), e.gptConfig, e.realmEL2⟩⟩⟩
   rw [decode x pc y hy] at run
   obtain ⟨g, _, _, z, p⟩ := cntd_vector_independent (member _) other ok run
   exact ⟨g, z, p⟩
