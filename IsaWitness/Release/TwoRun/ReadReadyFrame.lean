@@ -45,8 +45,8 @@ private theorem desc_congr {m m' : PhysMem} (ee : Bool) (a : Nat)
 
 /-- Writing the access-flag update that `s` selects keeps the step from `s`, even when an
 earlier walk already wrote this descriptor. -/
-private theorem afStep_replay {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat} (ha : a % 8 = 0) :
-    AFStep ee s { t with mem := (applyUpdate ee t.mem
+private theorem afStep_replay {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat}
+    (ha : a % 8 = 0) : AFStep ee s { t with mem := (applyUpdate ee t.mem
       (leafUpdate a (readDesc (memOf s) ee a) true false)) } := by
   rcases leafUpdate_af_cases a (readDesc (memOf s) ee a) with ⟨h, _⟩ | ⟨h, _⟩
   · rw [h]; exact hst

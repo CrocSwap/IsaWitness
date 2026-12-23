@@ -171,10 +171,12 @@ private theorem byteScope (i : Nat) (hi : i < 32) :
       cfg := byteCfg i hi
       descMem := by
         intro a ha j hj
-        have b := dataBacked.walkBacked _ config (byteCfg i hi) (accessOf loadAcc true) rfl a ha j hj
+        have b := dataBacked.walkBacked _ config (byteCfg i hi) (accessOf loadAcc true) rfl a ha
+          j hj
         simpa [Cycle.BackedRam, isMMIO, Bool.or_eq_true] using b }
 
-private theorem planned (k : Nat) (hk : k + 16 ≤ 32) (al : isAligned (BitVec.ofNat 64 k) 16 = true) :
+private theorem planned (k : Nat) (hk : k + 16 ≤ 32)
+    (al : isAligned (BitVec.ofNat 64 k) 16 = true) :
     readPlan clear (BitVec.ofNat 64 k) 16 = some (plan k) := by
   unfold readPlan
   rw [al]
@@ -200,7 +202,8 @@ private theorem stays (ee : Bool) (l : List (Nat × Option LeafUpdate)) {x : Nat
 private theorem little : runVal (BigEndian loadAcc.acctype) clear = some false := by
   unfold runVal
   rw [show loadAcc.acctype = .AccessType_GPR from rfl,
-    IsaWitness.Std.LdstKit.bigEndian_run clear user.el0 user.aarch64 user.noAArch32Above user.aa64el0]
+    IsaWitness.Std.LdstKit.bigEndian_run clear user.el0 user.aarch64 user.noAArch32Above
+      user.aa64el0]
   decide +kernel
 
 private theorem halfReady (k : Nat) (hk : k + 16 ≤ 32)
