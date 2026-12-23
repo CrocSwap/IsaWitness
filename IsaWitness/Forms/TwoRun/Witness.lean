@@ -60,6 +60,39 @@ set_option maxRecDepth 8192 in
 theorem wState_gcsInv : GcsInv wState.regs :=
   ⟨⟨rfl, wState_off _ (by decide), wState_off _ (by decide)⟩, wState_off _ (by decide)⟩
 
+/-- The attribute condition survives a change of the features in `offIdx`. Stated for two abstract
+register maps, so that no register map is unfolded. -/
+theorem mair_feat {r r' : Regs}
+    (hf : ∀ F : Feature, Sail.Int.toNatChecked (num_of_Feature F) ∉ offIdx →
+      featureAt r' F = featureAt r F)
+    (scr3 : Register.SCR_EL3.get r' = Register.SCR_EL3.get r)
+    (hcr : Register.HCR_EL2.get r' = Register.HCR_EL2.get r)
+    (scr : Register.SCR.get r' = Register.SCR.get r)
+    (mair1 : Register.MAIR_EL1.get r' = Register.MAIR_EL1.get r)
+    (mair2 : Register.MAIR_EL2.get r' = Register.MAIR_EL2.get r)
+    (h : MairEncodingsWellFormed r) : MairEncodingsWellFormed r' := by
+  have host : Leak.WalkRegime.host0R r' = Leak.WalkRegime.host0R r := by
+    -- One definition at a time: unfolding all of them at once is too large.
+    have e1 : Regime.haveEL r' = Regime.haveEL r := by
+      funext el; simp (disch := decide) only [Regime.haveEL, hf]
+    have e2 : Regime.haveAArch64 r' = Regime.haveAArch64 r := by
+      simp (disch := decide) only [Regime.haveAArch64, hf]
+    have e3 : Regime.haveAArch32EL r' = Regime.haveAArch32EL r := by
+      funext el; simp (disch := decide) only [Regime.haveAArch32EL, hf]
+    have e4 : Regime.scrGen r' = Regime.scrGen r := by simp only [Regime.scrGen, e2, scr3, scr]
+    have sel2 := hf .FEAT_SEL2 (by decide)
+    have vhe := hf .FEAT_VHE (by decide)
+    have e5 : Leak.WalkRegime.secBelowR r' = Leak.WalkRegime.secBelowR r := by
+      unfold Leak.WalkRegime.secBelowR; rw [e1, e2, e4, sel2]
+    have e6 (el : BitVec 2) : Leak.WalkRegime.elUsingR el r' = Leak.WalkRegime.elUsingR el r := by
+      unfold Leak.WalkRegime.elUsingR; rw [e1, e2, e3, e5, scr3, hcr, sel2, vhe]
+    have e7 : Leak.WalkRegime.el2EnabledR r' = Leak.WalkRegime.el2EnabledR r := by
+      unfold Leak.WalkRegime.el2EnabledR; rw [e1, e4, e6, scr3, sel2]
+    unfold Leak.WalkRegime.host0R
+    rw [e6, e7, hcr, vhe]
+  simp (disch := decide) only [MairEncodingsWellFormed, MairByteOk, host, mair1, mair2, hf]
+  exact h
+
 /-- Readiness survives replacing the feature vector by one that agrees off `offIdx` and has
 FEAT_BRBE cleared (stated for an abstract state, so no concrete register map is evaluated). -/
 theorem ready_feat (f : Form) (s0 : State) (v : Vector Bool 259) (h : UserReady f s0)
@@ -94,9 +127,8 @@ theorem ready_feat (f : Form) (s0 : State) (v : Vector Bool 259) (h : UserReady 
   have res0' : Res0WalkWellFormed { s0.regs with FeatureImpl := v } := by
     simp (disch := decide) only [Res0WalkWellFormed, hf]
     exact res0
-  have mair' : MairEncodingsWellFormed { s0.regs with FeatureImpl := v } := by
-    simp (disch := decide) only [MairEncodingsWellFormed, MairByteOk, hf]
-    exact mair
+  have mair' : MairEncodingsWellFormed { s0.regs with FeatureImpl := v } :=
+    mair_feat hf rfl rfl rfl rfl rfl mair
   have gpt' : GptConfigWellFormed { s0.regs with FeatureImpl := v } := by
     simp (disch := decide) only [GptConfigWellFormed, hf]
     exact gpt
