@@ -32,7 +32,11 @@ open IsaWitness.Release.Export.ReadReadyView (NormalLeaf)
 open IsaWitness.Cycle.Proof.User.Translation (ReadDescDisjoint)
 namespace IsaWitness.Release.TwoRun.ReadReadyFrame
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
+
+private theorem noUpdate (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8)) :
+    applyUpdate ee m none = m := rfl
+
+attribute [local irreducible] applyUpdate readAt?
 
 private abbrev dataRead (al : Bool) : Access := ⟨false, true, false, al⟩
 
@@ -62,9 +66,14 @@ private theorem mapM_get {β : Type} (f : Nat → Option β) (d : β) :
 private theorem entry {s : State} {va : BitVec 64} {n : Nat} {plan : List (Nat × Option LeafUpdate)}
     (h : readPlan s va n = some plan) : plan.length = n ∧ ∀ i < n,
       readAt? s (va + BitVec.ofNat 64 i) (isAligned va n) = some (plan.getD i (0, none)) := by
-  obtain ⟨len, get⟩ := mapM_get _ (0, none) _ _ h
-  refine ⟨by simpa using len, fun i hi => ?_⟩
-  simpa using get i (by simpa using hi)
+  unfold readPlan at h
+  obtain ⟨len, get⟩ := mapM_get
+    (fun i => readAt? s (va + BitVec.ofNat 64 i) (isAligned va n)) (0, none) _ _ h
+  rw [List.length_range] at len
+  refine ⟨len, fun i hi => ?_⟩
+  have e := get i (by rw [List.length_range]; exact hi)
+  rw [List.getElem_range] at e
+  exact e
 
 private theorem mem_entry {n : Nat} {plan : List (Nat × Option LeafUpdate)}
     (len : plan.length = n) {q : Nat × Option LeafUpdate} (h : q ∈ plan) :
@@ -122,14 +131,16 @@ private theorem fold {s : State} {c : Cfg} (l : List (Nat × Option LeafUpdate))
     (good : ∀ q ∈ l, Own s c q.2) : ∀ {t : State}, AFStep c.ee s t →
       AFStep c.ee s { t with mem := l.foldl (fun m q => applyUpdate c.ee m q.2) t.mem } := by
   induction l with
-  | nil => exact id
+  | nil => exact fun h => h
   | cons q l ih =>
     intro t st
+    rw [List.foldl_cons]
     have next : AFStep c.ee s { t with mem := applyUpdate c.ee t.mem q.2 } := by
       rcases good q List.mem_cons_self with h | ⟨_, a, ha, h⟩
-      · rw [h]; exact st
+      · rw [h, noUpdate]; exact st
       · rw [h]; exact afStep_replay st ha
-    exact ih (fun p hp => good p (List.mem_cons_of_mem _ hp)) next
+    exact ih (fun p hp => good p (List.mem_cons_of_mem _ hp))
+      (t := { t with mem := applyUpdate c.ee t.mem q.2 }) next
 
 private theorem fold_off {s : State} {c : Cfg} (l : List (Nat × Option LeafUpdate))
     (good : ∀ q ∈ l, Own s c q.2) (off : c.ha = false) (m : Std.ExtHashMap Nat (BitVec 8)) :
@@ -139,7 +150,7 @@ private theorem fold_off {s : State} {c : Cfg} (l : List (Nat × Option LeafUpda
   | cons q l ih =>
     rw [List.foldl_cons]
     rcases good q List.mem_cons_self with h | ⟨h, _⟩
-    · rw [h]; exact ih (fun p hp => good p (List.mem_cons_of_mem _ hp)) m
+    · rw [h, noUpdate]; exact ih (fun p hp => good p (List.mem_cons_of_mem _ hp)) m
     · rw [off] at h; cases h
 
 /-! ## Readiness along the step -/
@@ -149,8 +160,9 @@ private theorem reads_al (c : Cfg) (m : PhysMem) (x : BitVec 64) (al : Bool) :
   cases al with
   | true => rfl
   | false =>
+    have range : c.vaOutOfRange (dataRead false) x = c.vaOutOfRange (dataRead true) x := rfl
     unfold translate
-    change (if (c.epd || c.vaOutOfRange (dataRead true) x || c.e0pd) = true then _ else _).reads = _
+    rw [range]
     split
     · rfl
     · dsimp only
@@ -182,7 +194,7 @@ private theorem ready {ee : Bool} {s t : State} (st : AFStep ee s t)
   obtain rfl := walk va C I.cfg
   have cfg (x) : cfgAt t x = cfgAt s x := cfgAt_eq_of_regs_eq st.1 x
   have bits := fun a h => (st.2.1 a h).1
-  have scoped {x : BitVec 64} (h : InScope s x acc C) : InScope t x acc C :=
+  have inside {x : BitVec 64} (h : InScope s x acc C) : InScope t x acc C :=
     hSP.inScope_transport h st.1 (translate_reads_eq10 C _ _ _ x bits) st.2.2.1
   obtain ⟨len, get⟩ := entry planEq
   have next (i : Nat) (hi : i < n) : ∃ u,
@@ -224,10 +236,10 @@ private theorem ready {ee : Bool} {s t : State} (st : AFStep ee s t)
       rw [hu]; exact ⟨I.execEL0, I.aarch64, I.noA32, I.aa64el0⟩
     unfold runVal
     rw [hBE.bigEndian_run' _ (by rcases A.data with e | e <;> rw [e] <;> rfl) u hp, hu]
-  refine ⟨C, (List.range n).map look, scoped I, A,
+  refine ⟨C, (List.range n).map look, inside I, A,
     ⟨by rw [st.1]; exact M.lse2, by rw [st.1]; exact M.noMTE2,
       (hSP.runVal_regs (hSU.alignmentEnforced_det s I.execEL0) st.1).trans M.noAlignCheck⟩,
-    size, pairSize, fun i hi => scoped (scope i hi), planned, ⟨?_, ?_, ?_⟩, ?_,
+    size, pairSize, fun i hi => inside (scope i hi), planned, ⟨?_, ?_, ?_⟩, ?_,
     (endian t st.1).trans ((endian s rfl).symm.trans little), ordered, wrap, low⟩
   · intro q hq
     obtain ⟨p, hp, e⟩ := back hq
@@ -302,7 +314,7 @@ private theorem normal {s t : State} (cfg : ∀ x, cfgAt t x = cfgAt s x)
       rw [attrs_eq10 c _ (bits a al)]
       exact h c hs l a _ p old
 
-omit hBE hSU hSP in
+omit hMF hBE hSU hSP in
 private theorem samePA_on {s t : State} (on : ∀ x c, cfgAt s x = some c → c.ha = true ∧
     ∀ a, a % 8 = 0 →
       Bits10 (readDesc (memOf t) c.ee a).toNat (readDesc (memOf s) c.ee a).toNat) :

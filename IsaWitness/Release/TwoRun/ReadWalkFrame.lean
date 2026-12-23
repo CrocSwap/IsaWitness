@@ -4,6 +4,7 @@ import IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsUpd
 public import IsaWitness.Release.Instruction.ReadWalks
 public import IsaWitness.Cycle.Export.UserReadMap
 import IsaWitness.Release.Instruction.Atomic.ReadBytePA
+public import IsaWitness.Release.TwoRun.PairReadScopeAFDefs
 import IsaWitness.Release.TwoRun.PairReadScopeAF
 import IsaWitness.ModelIface.Arch.Export.S3Straddle
 import IsaWitness.ModelIface.Arch.Export.C3
@@ -53,7 +54,7 @@ theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (al : Bool) (ha : c.ha 
       cases h
   | ok leaf =>
     obtain ⟨l, a, d, p⟩ := leaf
-    have al := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsUpd.walkFrom_leaf_aligned c n x 4 _ _ {} l a d p (tableBase0_mod8 c) (by rw [hn])
+    have aligned := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Translate.PropsUpd.walkFrom_leaf_aligned c n x 4 _ _ {} l a d p (tableBase0_mod8 c) (by rw [hn])
     have he := walkFrom_ok_eq10 c m n x ha bits 4 _ _ {} l a d p
       (tableBase0_mod8 c) (by rw [hn])
     have hd := walkFrom_ok_eq10 c n n x ha (fun _ _ _ _ => rfl) 4 _ _ {} l a d p
@@ -63,7 +64,7 @@ theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (al : Bool) (ha : c.ha 
     dsimp only at he hd
     cases hd
     subst wm
-    have b := bits a al
+    have b := bits a aligned
     dsimp only
     rw [el0Perms_eq10 c p b, outputAddr_eq10 c l x b, attrs_eq10 c _ b]
     simp only [Bool.not_false, Bool.and_false, Bool.false_and,
