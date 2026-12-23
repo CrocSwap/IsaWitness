@@ -115,22 +115,6 @@ def MairEncodingsWellFormed (r : Regs) : Prop :=
   ∀ i < 8, MairByteOk r (mairByte
     (if Leak.WalkRegime.host0R r then Register.MAIR_EL2.get r else Register.MAIR_EL1.get r) i)
 
-/-- `MairEncodingsWellFormed` depends only on the registers listed here. -/
-theorem MairEncodingsWellFormed.congr {r r' : Regs} (h : MairEncodingsWellFormed r)
-    (hf : r'.FeatureImpl = r.FeatureImpl)
-    (hscr3 : r'.bank_BitVec_64 .SCR_EL3 = r.bank_BitVec_64 .SCR_EL3)
-    (hhcr : r'.bank_BitVec_64 .HCR_EL2 = r.bank_BitVec_64 .HCR_EL2)
-    (hscr : r'.bank_BitVec_32 .SCR = r.bank_BitVec_32 .SCR)
-    (hmair1 : r'.bank_BitVec_64 .MAIR_EL1 = r.bank_BitVec_64 .MAIR_EL1)
-    (hmair2 : r'.bank_BitVec_64 .MAIR_EL2 = r.bank_BitVec_64 .MAIR_EL2) :
-    MairEncodingsWellFormed r' := by
-  have hfa : ∀ f, featureAt r' f = featureAt r f := fun f => by simp only [featureAt, hf]
-  have h1 : Register.MAIR_EL1.get r' = Register.MAIR_EL1.get r := hmair1
-  have h2 : Register.MAIR_EL2.get r' = Register.MAIR_EL2.get r := hmair2
-  have h0 := Leak.WalkRegime.host0R_congr hf hscr3 hhcr hscr
-  unfold MairEncodingsWellFormed MairByteOk at h ⊢
-  simpa only [hfa, h0, h1, h2] using h
-
 /-- With FEAT_RME and granule protection on, GPCCR_EL3 holds defined encodings: PPS ≠ 0b111, PGS ≠
 0b11, L0GPTSZ ∈ {0, 4, 6, 9}. (`DecodePPS`/`DecodePGS`/`GPTL0Size` reserved arms; the
 `GPTWalk`/`GPTLevel*Index` bounds follow arithmetically from these.) -/

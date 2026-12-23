@@ -1,3 +1,85 @@
+--- a/IsaWitness/Base/Interface/Readiness.lean
++++ b/IsaWitness/Base/Interface/Readiness.lean
+@@ -5,6 +5,7 @@
+ public import IsaWitness.ModelIface.Core.Interface.Roots
+ public import IsaWitness.ModelIface.Core.Interface.Model
+ public import IsaWitness.Base.Interface.Features
++public import IsaWitness.Base.Interface.HostRegime
+ 
+ @[expose] public noncomputable section
+ 
+@@ -106,11 +107,13 @@
+   ((b = 0x40#8 ∨ b = 0xA0#8) → featureAt r .FEAT_XS = true) ∧ (b = 0xF0#8 → featureAt r .FEAT_MTE2 =
+       true)
+ 
+-/-- Every attribute byte of MAIR_EL1/2/3 is `MairByteOk`. -/
++/-- Every attribute byte of the MAIR register that translates EL0 addresses is `MairByteOk`. That is
++MAIR_EL2 when EL0 is in the EL2&0 host regime (`host0R`, i.e. FEAT_VHE, EL2 enabled,
++HCR_EL2.{E2H,TGE} = 11), and MAIR_EL1 otherwise. The other MAIR registers may hold any value: in the
++host regime MAIR_EL1 belongs to guests, and MAIR_EL3 belongs to firmware. -/
+ def MairEncodingsWellFormed (r : Regs) : Prop :=
+-  ∀ i < 8, MairByteOk r (mairByte (Register.MAIR_EL1.get r) i) ∧ MairByteOk r (mairByte
+-      (Register.MAIR_EL2.get r) i) ∧
+-    MairByteOk r (mairByte (Register.MAIR_EL3.get r) i)
++  ∀ i < 8, MairByteOk r (mairByte
++    (if Leak.WalkRegime.host0R r then Register.MAIR_EL2.get r else Register.MAIR_EL1.get r) i)
+ 
+ /-- With FEAT_RME and granule protection on, GPCCR_EL3 holds defined encodings: PPS ≠ 0b111, PGS ≠
+ 0b11, L0GPTSZ ∈ {0, 4, 6, 9}. (`DecodePPS`/`DecodePGS`/`GPTL0Size` reserved arms; the
+--- a/IsaWitness/Base/Interface/Regime.lean
++++ b/IsaWitness/Base/Interface/Regime.lean
+@@ -5,6 +5,7 @@
+ public import IsaWitness.ModelIface.Core.Interface.Roots
+ public import IsaWitness.ModelIface.Core.Interface.Model
+ public import IsaWitness.Base.Interface.EndOfDecode
++public import IsaWitness.Base.Interface.HostRegime
+ 
+ public noncomputable section
+ 
+@@ -27,33 +28,6 @@
+ open IsaWitness.ModelIface
+ set_option autoImplicit false
+ noncomputable section
+-
+-/-- `HaveEL`. -/
+-@[expose]
+-def haveEL (r : Regs) (el : BitVec 2) : Bool :=
+-  if el == EL0 || el == EL1 then true
+-  else if el == EL2 then featureAt r .FEAT_AA64EL2 || featureAt r .FEAT_AA32EL2
+-  else featureAt r .FEAT_AA64EL3 || featureAt r .FEAT_AA32EL3
+-
+-/-- `HaveAArch64`. -/
+-@[expose]
+-def haveAArch64 (r : Regs) : Bool :=
+-  featureAt r .FEAT_AA64EL0 || featureAt r .FEAT_AA64EL1 || featureAt r .FEAT_AA64EL2 || featureAt r
+-      .FEAT_AA64EL3
+-
+-/-- `HaveAArch32EL`. -/
+-@[expose]
+-def haveAArch32EL (r : Regs) (el : BitVec 2) : Bool :=
+-  if el == EL0 then featureAt r .FEAT_AA32EL0
+-  else if el == EL1 then featureAt r .FEAT_AA32EL1
+-  else if el == EL2 then featureAt r .FEAT_AA32EL2
+-  else featureAt r .FEAT_AA32EL3
+-
+-/-- `SCR_GEN_read` (EL3 present): the draw at site 490 is overwritten. -/
+-@[expose]
+-def scrGen (r : Regs) : BitVec 64 :=
+-  Mk_SCRType (if haveAArch64 r then Register.SCR_EL3.get r else Sail.BitVec.zeroExtend
+-      (Register.SCR.get r) 64)
+ 
+ /-- `IsSecureBelowEL3`, as (value, state). -/
+ @[expose]
+--- a/IsaWitness/Forms/TwoRun/Ready/Defs.lean
++++ b/IsaWitness/Forms/TwoRun/Ready/Defs.lean
+@@ -14,6 +14,6 @@
+     .bBitVec_64 .SCR_EL3, .bInt .NUM_BREAKPOINTS, .bInt .NUM_WATCHPOINTS,
+     .bInt .__num_ctx_breakpoints, .bInt .NUM_PMU_COUNTERS, .bInt .__supported_pa_size,
+     .bBitVec_64 .DCZID_EL0, .bBitVec_64 .BRBIDR0_EL1, .bBitVec_64 .MAIR_EL1,
+-    .bBitVec_64 .MAIR_EL2, .bBitVec_64 .MAIR_EL3, .bBitVec_64 .GPCCR_EL3]
++    .bBitVec_64 .MAIR_EL2, .bBitVec_64 .HCR_EL2, .bBitVec_32 .SCR, .bBitVec_64 .GPCCR_EL3]
+ 
+ end IsaWitness.Forms.TwoRun
 --- a/docs/statements/vocabulary.lean.txt
 +++ b/docs/statements/vocabulary.lean.txt
 @@ -741,10 +741,13 @@

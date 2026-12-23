@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.SysReg.Tactic
 public meta import Lean
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
+import IsaWitness.Base.Export.HostRegime
 
 @[expose] public noncomputable section
 open Lean Elab Command

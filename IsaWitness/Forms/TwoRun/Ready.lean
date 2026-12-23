@@ -2,6 +2,7 @@
 module
 public import IsaWitness.Forms.TwoRun.Ready.Defs
 public import IsaWitness.Base.Interface.TwoRun
+import IsaWitness.Base.Export.HostRegime
 
 /-!
 # `Forms.TwoRun.Ready`: `UserReady` is decided by its configuration registers (D1634)

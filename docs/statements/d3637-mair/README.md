@@ -16,4 +16,10 @@ PROPOSED, NOT SIGNED. This directory has no SHA256SUMS until Doug signs the text
 * Joint witness: `Release.Instruction.Atomic.Synthetic.st` holds 0xF0 in MAIR_EL1, a code that needs
   FEAT_MTE2, which the state does not have (`reservedGuestMair`).
 
-Files: `d3637-mair.diff` (against `docs/statements/vocabulary.lean.txt`, which is not edited).
+* Lists: `Forms.TwoRun.readyLocs`, the registers `UserReady` reads, gains HCR_EL2 and SCR and loses
+  MAIR_EL3.
+
+Files: `d3637-mair.diff`, for the signed `docs/statements/vocabulary.lean.txt` (not edited) and for the
+three frozen modules `Base/Interface/Readiness.lean`, `Base/Interface/Regime.lean` and
+`Forms/TwoRun/Ready/Defs.lean`. After the signature: add SHA256SUMS here and the row of the diff in
+`docs/statements/SIGNED-REFSET.tsv`. The land check refuses the change until then.

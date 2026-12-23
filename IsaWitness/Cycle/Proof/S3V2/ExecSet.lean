@@ -11,6 +11,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTranspor
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.Arch.Interface.Facts
 import IsaWitness.Cycle.Proof.S3V2.TakenInv
+import IsaWitness.Base.Export.HostRegime
 
 @[expose] public noncomputable section
 /-! # IsaWitness.Cycle.Proof.S3V2.ExecSet

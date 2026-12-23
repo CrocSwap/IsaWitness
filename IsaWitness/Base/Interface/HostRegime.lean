@@ -12,7 +12,7 @@ public import IsaWitness.Base.Interface.Features
 # Whether EL0 runs in the EL2&0 host regime
 
 `host0R r` is the value of the model's `ELIsInHost(EL0)` as a function of the registers. It reads
-FeatureImpl, SCR_EL3, SCR and HCR_EL2 (`host0R_congr`). `Leak.WalkRegime.host0_fst` proves that it
+FeatureImpl, SCR_EL3, SCR and HCR_EL2 (`host0R_congr` in `Base/Export/HostRegime.lean`). `Leak.WalkRegime.host0_fst` proves that it
 is the value of `Regime.elIsInHost0`, which transcribes the model function with its draws.
 -/
 set_option autoImplicit false
@@ -92,17 +92,5 @@ def host0R (r : Regs) : Bool :=
   featureAt r .FEAT_VHE && !elUsingR EL2 r && el2EnabledR r &&
     ((_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get r) +++ _get_HCR_EL2_Type_TGE
       (Register.HCR_EL2.get r)) == 0b11#2)
-
-/-- `host0R` depends only on the registers listed here. -/
-theorem host0R_congr {r r' : Regs} (hf : r'.FeatureImpl = r.FeatureImpl)
-    (hscr3 : r'.bank_BitVec_64 .SCR_EL3 = r.bank_BitVec_64 .SCR_EL3)
-    (hhcr : r'.bank_BitVec_64 .HCR_EL2 = r.bank_BitVec_64 .HCR_EL2)
-    (hscr : r'.bank_BitVec_32 .SCR = r.bank_BitVec_32 .SCR) : host0R r' = host0R r := by
-  have hfa : ∀ f, featureAt r' f = featureAt r f := fun f => by simp only [featureAt, hf]
-  have h1 : Register.SCR_EL3.get r' = Register.SCR_EL3.get r := hscr3
-  have h2 : Register.HCR_EL2.get r' = Register.HCR_EL2.get r := hhcr
-  have h3 : Register.SCR.get r' = Register.SCR.get r := hscr
-  simp only [host0R, el2EnabledR, elUsingR, secBelowR, scrGen, haveEL, haveAArch64, haveAArch32EL,
-    hfa, h1, h2, h3]
 
 end IsaWitness.Std.Leak.WalkRegime
