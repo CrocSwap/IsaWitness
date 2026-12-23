@@ -8,7 +8,7 @@ import IsaWitness.ModelIface.Core.Export.ModelFacts
 import IsaWitness.ModelIface.Arch.Export.C3
 import IsaWitness.ModelIface.Step.Export.S3MemHelpers
 import IsaWitness.ModelIface.Step.Export.UserDebugRegisters
-import IsaWitness.Base.Export.HostRegime
+import IsaWitness.Base.Tools.HostRegime
 
 /-!
 # `Release.TwoRun.LoadWitness`: concrete GB10 EL20 inhabitant of `NoBti ∧ LoadTableInv` (D1712 WS9)

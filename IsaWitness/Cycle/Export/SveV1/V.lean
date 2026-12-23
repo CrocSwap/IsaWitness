@@ -5,7 +5,7 @@ public import IsaWitness.Cycle.Proof.SveV1.C.Mid
 public import IsaWitness.Cycle.Proof.S3V2.MemState
 import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigEndian
-import IsaWitness.Base.Export.HostRegime
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 namespace IsaWitness.Std.SveV1

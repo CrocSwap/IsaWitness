@@ -19,7 +19,7 @@ import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.RestoreAlg
 public import IsaWitness.ModelIface.Step.Interface.S3ExecSet
 public import IsaWitness.ModelIface.Step.Interface.S3ExecChain
 public import IsaWitness.ModelIface.Step.Interface.S3MemHelpers
-import IsaWitness.Base.Export.HostRegime
+import IsaWitness.Base.Tools.HostRegime
 
 public section
 noncomputable section

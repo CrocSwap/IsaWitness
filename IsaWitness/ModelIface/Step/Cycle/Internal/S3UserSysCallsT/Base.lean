@@ -4,7 +4,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.S3TimedWait.Core
 public import IsaWitness.ModelIface.Step.Shims
 import IsaWitness.ModelIface.Step.Cycle.Internal.S3DcVa.DebugOff
 import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
-import IsaWitness.Base.Export.HostRegime
+import IsaWitness.Base.Tools.HostRegime
 
 @[expose] public noncomputable section
 /-!

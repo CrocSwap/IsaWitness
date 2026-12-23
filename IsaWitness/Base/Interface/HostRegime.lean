@@ -12,7 +12,7 @@ public import IsaWitness.Base.Interface.Features
 # Whether EL0 runs in the EL2&0 host regime
 
 `host0R r` is the value of the model's `ELIsInHost(EL0)` as a function of the registers. It reads
-FeatureImpl, SCR_EL3, SCR and HCR_EL2 (`host0R_congr` in `Base/Export/HostRegime.lean`). `Leak.WalkRegime.host0_fst` proves that it
+FeatureImpl, SCR_EL3, SCR and HCR_EL2 (`host0R_congr` in `Base/Tools/HostRegime.lean`). `Leak.WalkRegime.host0_fst` proves that it
 is the value of `Regime.elIsInHost0`, which transcribes the model function with its draws.
 -/
 set_option autoImplicit false
