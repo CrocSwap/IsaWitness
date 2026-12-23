@@ -594,6 +594,30 @@ theorem afStep_leaf2 {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat} (
       · exact .inl he
       · right; intro j hj; exact (hTk _).mpr (.inl (hk j hj))
 
+/-- Writing the access-flag update that `s` selects keeps the step from `s`, even when an
+earlier walk already wrote this descriptor. -/
+theorem afStep_replay {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat} (ha : a % 8 = 0) :
+    AFStep ee s { t with mem := applyUpdate ee t.mem
+      (leafUpdate a (readDesc (memOf s) ee a) true false) } := by
+  rcases leafUpdate_af_cases a (readDesc (memOf s) ee a) with ⟨h, _⟩ | ⟨h, _⟩
+  · rw [h]; exact hst
+  rw [h]
+  have hit := testBit_readDesc_applyUpdate_hit ee t
+    { addr := a, old := readDesc (memOf s) ee a, new := readDesc (memOf s) ee a ||| 1#64 <<< 10 }
+  refine ⟨hst.1, fun b hb => ?_, fun x hx => isSome_applyUpdate_mono ee _ _ (hst.2.2.1 x hx),
+    fun b hb => ?_⟩
+  · by_cases hba : b = a
+    · subst hba
+      rw [hit]
+      exact ⟨fun k hk => by rw [testBit_orAF]; simp [hk], fun _ => by rw [testBit_orAF]; simp⟩
+    · rw [readDesc_applyUpdate_ne hb ha hba]; exact hst.2.1 b hb
+  · by_cases hba : b = a
+    · subst hba
+      exact .inr fun j hj => (isSome_applyUpdate_iff ee _ _ _).mpr
+        (.inr ⟨Nat.le_add_right _ _, Nat.add_lt_add_left hj _⟩)
+    · rw [readDesc_applyUpdate_ne hb ha hba]
+      exact (hst.2.2.2 b hb).imp id fun h j hj => isSome_applyUpdate_mono ee _ _ (h j hj)
+
 /-- Along an access-flag step (`HA` on, a read access), every alternative of the later
 translation has one of the earlier translation with the same normal outcome, and their leaf
 updates keep the step. -/

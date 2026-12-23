@@ -29,10 +29,10 @@ private theorem singlePA (r : Result) {pa : Nat} {attrs : Attrs} {g p : Bool}
 
 /-- When hardware sets AF, toggling descriptor bit 10 leaves the read address
 unchanged. Compare the walks both ways so failure is preserved as well. -/
-private theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (ha : c.ha = true)
+theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (al : Bool) (ha : c.ha = true)
     (bits : ∀ a, a % 8 = 0 → Bits10 (readDesc n c.ee a).toNat (readDesc m c.ee a).toNat) :
-    (okResult (translate c n readAccess x)).map Prod.fst =
-      (okResult (translate c m readAccess x)).map Prod.fst := by
+    (okResult (translate c n ⟨false, true, false, al⟩ x)).map Prod.fst =
+      (okResult (translate c m ⟨false, true, false, al⟩ x)).map Prod.fst := by
   unfold translate
   split
   · rfl
@@ -65,9 +65,14 @@ private theorem readPA (c : Cfg) (m n : PhysMem) (x : BitVec 64) (ha : c.ha = tr
     subst wm
     have b := bits a al
     dsimp only
-    rw [el0Perms_eq10 c p b, outputAddr_eq10 c l x b]
-    simp only [readAccess, Bool.not_true, Bool.not_false, Bool.and_false, Bool.false_and,
+    rw [el0Perms_eq10 c p b, outputAddr_eq10 c l x b, attrs_eq10 c _ b]
+    simp only [Bool.not_false, Bool.and_false, Bool.false_and,
       Bool.true_and, Bool.or_false, Bool.false_eq_true, ↓reduceIte, ha]
+    cases ((c.attrs ⟨false, true, false, al⟩ (readDesc m c.ee a).toNat).device && !al)
+    case true =>
+      cases (readDesc n c.ee a).toNat.testBit 10 <;>
+        cases (readDesc m c.ee a).toNat.testBit 10 <;> rfl
+    simp only [Bool.false_eq_true, ↓reduceIte]
     cases perm : (c.el0Perms p (readDesc m c.ee a).toNat).r
     · cases hn10 : (readDesc n c.ee a).toNat.testBit 10 <;>
         cases hm10 : (readDesc m c.ee a).toNat.testBit 10 <;> rfl
@@ -139,7 +144,8 @@ private theorem readByte (s : State) (dis : ReadDescDisjoint s) (x : BitVec 64) 
       | false => simpa [hp, h] using Atomic.el0ReadByte_of_pa dis hp h
       | true => simp [hp, el0ReadByte?, hc, ho, need, h]
 
-private theorem preserve {s t : State} {v : BitVec 64} {c : Cfg}
+/-- AF changes at one set of walk controls keep descriptor separation and every byte view. -/
+theorem preserve {s t : State} {v : BitVec 64} {c : Cfg}
     (sep : ReadDescDisjoint s) (cfg : cfgAt s v = some c)
     (ctrl : ∀ x, cfgAt t x = cfgAt s x) (ha : c.ha = true)
     (bits : ∀ a, a % 8 = 0 →
@@ -153,8 +159,7 @@ private theorem preserve {s t : State} {v : BitVec 64} {c : Cfg}
     | none => simp
     | some d =>
       obtain ⟨_, ee, on, _⟩ := IsaWitness.Export.C3.cfgAtSharedWalkControls s v x c d cfg hc
-      have e := readPA d (memOf s) (memOf t) x (on ▸ ha) (ee ▸ bits)
-      unfold readAccess at e
+      have e := readPA d (memOf s) (memOf t) x true (on ▸ ha) (ee ▸ bits)
       have proj (o : Option (Nat × Option LeafUpdate)) :
           (o.bind fun p => (pure p.1 : Option Nat)) = o.map Prod.fst := by cases o <;> rfl
       simpa only [Option.bind_eq_bind, Option.bind_some, proj] using e
