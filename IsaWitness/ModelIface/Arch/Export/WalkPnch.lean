@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Arch.Interface.Translate.Equiv
-import IsaWitness.ModelIface.Core.Export.ModelFacts
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
 import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.WalkPnch
 
 public section
@@ -16,7 +16,8 @@ open IsaWitness.Std IsaWitness.Std.Translate
 
 /-- Without FEAT_THE the `pnch` conjunct that `cfgAt` checks holds, in both supported regimes, for
 every address and whatever `TCR2_ELx` holds. -/
-theorem walkPnch_zero {s : State} {r : Regime} {va : BitVec 64} {w : S1TTWParams}
+theorem walkPnch_zero [IsaWitness.ModelIface.ModelFacts.ForArch]
+    {s : State} {r : Regime} {va : BitVec 64} {w : S1TTWParams}
     (hr : isV1Regime r = true) (the : featureAt s.regs .FEAT_THE = false)
     (h : runVal (AArch64_GetS1TTWParams r .SS_NonSecure va) s = some w) : w.pnch = 0#1 :=
   ArchFacts.walkPnch_zero hr the h

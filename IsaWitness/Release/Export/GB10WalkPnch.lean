@@ -5,6 +5,7 @@ public import IsaWitness.Chip.Interface.Discharge
 public import IsaWitness.Arch.Interface.Translate.Equiv
 import IsaWitness.Chip.Export.DeploymentFacts
 import IsaWitness.ModelIface.Arch.Export.WalkPnch
+import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 public section
 namespace IsaWitness.Release
