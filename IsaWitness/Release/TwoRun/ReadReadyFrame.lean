@@ -36,6 +36,45 @@ set_option autoImplicit false
 private theorem noUpdate (ee : Bool) (m : Std.ExtHashMap Nat (BitVec 8)) :
     applyUpdate ee m none = m := rfl
 
+private theorem desc_congr {m m' : PhysMem} (ee : Bool) (a : Nat)
+    (h : ∀ j < 8, m (a + j) = m' (a + j)) : readDesc m ee a = readDesc m' ee a := by
+  unfold readDesc
+  rw [show List.range 8 = [0, 1, 2, 3, 4, 5, 6, 7] from rfl]
+  simp only [List.foldl_cons, List.foldl_nil, h 0 (by decide), h 1 (by decide), h 2 (by decide),
+    h 3 (by decide), h 4 (by decide), h 5 (by decide), h 6 (by decide), h 7 (by decide)]
+
+/-- Writing the access-flag update that `s` selects keeps the step from `s`, even when an
+earlier walk already wrote this descriptor. -/
+private theorem afStep_replay {ee : Bool} {s t : State} (hst : AFStep ee s t) {a : Nat} (ha : a % 8 = 0) :
+    AFStep ee s { t with mem := (applyUpdate ee t.mem
+      (leafUpdate a (readDesc (memOf s) ee a) true false)) } := by
+  rcases leafUpdate_af_cases a (readDesc (memOf s) ee a) with ⟨h, _⟩ | ⟨h, _⟩
+  · rw [h]; exact hst
+  have hit := (after_leaf ee s ha).1
+  rw [h] at hit ⊢
+  -- The eight bytes written do not depend on the memory below them.
+  have same (j : Nat) (hj : j < 8) :=
+    (applyUpdate_memOf_hit (ee := ee) (s := t) hj).trans
+      (applyUpdate_memOf_hit (ee := ee) (s := s) (u := ⟨a, readDesc (memOf s) ee a,
+        readDesc (memOf s) ee a ||| 1#64 <<< 10⟩) hj).symm
+  replace hit : readDesc (memOf { t with mem := applyUpdate ee t.mem (some ⟨a,
+      readDesc (memOf s) ee a, readDesc (memOf s) ee a ||| 1#64 <<< 10⟩) }) ee a =
+        readDesc (memOf s) ee a ||| 1#64 <<< 10 := by
+    exact (desc_congr ee a same).trans hit
+  refine ⟨hst.1, fun b hb => ?_, fun x hx => isSome_applyUpdate_mono ee _ _ (hst.2.2.1 x hx),
+    fun b hb => ?_⟩
+  · by_cases hba : b = a
+    · subst hba
+      rw [hit]
+      exact ⟨fun k hk => by rw [testBit_orAF]; simp [hk], fun _ => by rw [testBit_orAF]; simp⟩
+    · rw [readDesc_applyUpdate_ne hb ha hba]; exact hst.2.1 b hb
+  · by_cases hba : b = a
+    · subst hba
+      exact .inr fun j hj => (isSome_applyUpdate_iff ee _ _ _).mpr
+        (.inr ⟨Nat.le_add_right _ _, Nat.add_lt_add_left hj _⟩)
+    · rw [readDesc_applyUpdate_ne hb ha hba]
+      exact (hst.2.2.2 b hb).imp id fun h j hj => isSome_applyUpdate_mono ee _ _ (h j hj)
+
 attribute [local irreducible] applyUpdate readAt?
 
 private abbrev dataRead (al : Bool) : Access := ⟨false, true, false, al⟩
