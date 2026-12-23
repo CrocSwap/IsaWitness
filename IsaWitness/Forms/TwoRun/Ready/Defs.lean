@@ -14,6 +14,6 @@ set_option autoImplicit false
     .bBitVec_64 .SCR_EL3, .bInt .NUM_BREAKPOINTS, .bInt .NUM_WATCHPOINTS,
     .bInt .__num_ctx_breakpoints, .bInt .NUM_PMU_COUNTERS, .bInt .__supported_pa_size,
     .bBitVec_64 .DCZID_EL0, .bBitVec_64 .BRBIDR0_EL1, .bBitVec_64 .MAIR_EL1,
-    .bBitVec_64 .MAIR_EL2, .bBitVec_64 .MAIR_EL3, .bBitVec_64 .GPCCR_EL3]
+    .bBitVec_64 .MAIR_EL2, .bBitVec_64 .HCR_EL2, .bBitVec_32 .SCR, .bBitVec_64 .GPCCR_EL3]
 
 end IsaWitness.Forms.TwoRun

@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.Base.Interface.Features
+public import IsaWitness.Base.Interface.HostRegime
 
 @[expose] public noncomputable section
 
@@ -106,11 +107,29 @@ def MairByteOk (r : Regs) (b : BitVec 8) : Prop :=
   ((b = 0x40#8 ∨ b = 0xA0#8) → featureAt r .FEAT_XS = true) ∧ (b = 0xF0#8 → featureAt r .FEAT_MTE2 =
       true)
 
-/-- Every attribute byte of MAIR_EL1/2/3 is `MairByteOk`. -/
+/-- Every attribute byte of the MAIR register that translates EL0 addresses is `MairByteOk`. That is
+MAIR_EL2 when EL0 is in the EL2&0 host regime (`host0R`, i.e. FEAT_VHE, EL2 enabled,
+HCR_EL2.{E2H,TGE} = 11), and MAIR_EL1 otherwise. The other MAIR registers may hold any value: in the
+host regime MAIR_EL1 belongs to guests, and MAIR_EL3 belongs to firmware. -/
 def MairEncodingsWellFormed (r : Regs) : Prop :=
-  ∀ i < 8, MairByteOk r (mairByte (Register.MAIR_EL1.get r) i) ∧ MairByteOk r (mairByte
-      (Register.MAIR_EL2.get r) i) ∧
-    MairByteOk r (mairByte (Register.MAIR_EL3.get r) i)
+  ∀ i < 8, MairByteOk r (mairByte
+    (if Leak.WalkRegime.host0R r then Register.MAIR_EL2.get r else Register.MAIR_EL1.get r) i)
+
+/-- `MairEncodingsWellFormed` depends only on the registers listed here. -/
+theorem MairEncodingsWellFormed.congr {r r' : Regs} (h : MairEncodingsWellFormed r)
+    (hf : r'.FeatureImpl = r.FeatureImpl)
+    (hscr3 : r'.bank_BitVec_64 .SCR_EL3 = r.bank_BitVec_64 .SCR_EL3)
+    (hhcr : r'.bank_BitVec_64 .HCR_EL2 = r.bank_BitVec_64 .HCR_EL2)
+    (hscr : r'.bank_BitVec_32 .SCR = r.bank_BitVec_32 .SCR)
+    (hmair1 : r'.bank_BitVec_64 .MAIR_EL1 = r.bank_BitVec_64 .MAIR_EL1)
+    (hmair2 : r'.bank_BitVec_64 .MAIR_EL2 = r.bank_BitVec_64 .MAIR_EL2) :
+    MairEncodingsWellFormed r' := by
+  have hfa : ∀ f, featureAt r' f = featureAt r f := fun f => by simp only [featureAt, hf]
+  have h1 : Register.MAIR_EL1.get r' = Register.MAIR_EL1.get r := hmair1
+  have h2 : Register.MAIR_EL2.get r' = Register.MAIR_EL2.get r := hmair2
+  have h0 := Leak.WalkRegime.host0R_congr hf hscr3 hhcr hscr
+  unfold MairEncodingsWellFormed MairByteOk at h ⊢
+  simpa only [hfa, h0, h1, h2] using h
 
 /-- With FEAT_RME and granule protection on, GPCCR_EL3 holds defined encodings: PPS ≠ 0b111, PGS ≠
 0b11, L0GPTSZ ∈ {0, 4, 6, 9}. (`DecodePPS`/`DecodePGS`/`GPTL0Size` reserved arms; the

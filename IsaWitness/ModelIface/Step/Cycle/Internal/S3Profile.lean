@@ -144,15 +144,12 @@ theorem kmc_of_agree {r r' : Regs} (h : Agree kmcLocs r r')
       rfl | rfl | rfl | rfl <;>
       simpa only [Atom.holds, a1, a2, a3, a4, b1, b2, b3, b4, b5, b6, b7, eb] using h0
   · simpa only [Atom.holds, a1] using edscr
-  · have m1 : Register.MAIR_EL1.get r' = Register.MAIR_EL1.get r :=
-      e64 .MAIR_EL1 (by simp [kmcLocs])
-    have m2 : Register.MAIR_EL2.get r' = Register.MAIR_EL2.get r :=
-      e64 .MAIR_EL2 (by simp [kmcLocs])
-    have m3 : Register.MAIR_EL3.get r' = Register.MAIR_EL3.get r :=
-      e64 .MAIR_EL3 (by simp [kmcLocs])
-    have hfa : ∀ f, featureAt r' f = featureAt r f := fun f => by simp only [featureAt, hf]
-    unfold MairEncodingsWellFormed MairByteOk at mair ⊢
-    simpa only [m1, m2, m3, hfa] using mair
+  · exact mair.congr hf
+      (e64 .SCR_EL3 (by simp [kmcLocs]))
+      (e64 .HCR_EL2 (by simp [kmcLocs]))
+      (e32 .SCR (by simp [kmcLocs]))
+      (e64 .MAIR_EL1 (by simp [kmcLocs]))
+      (e64 .MAIR_EL2 (by simp [kmcLocs]))
   · unfold EL0E0pd1 at e0pd1 ⊢
     have s3 := e64 .SCR_EL3 (by simp [kmcLocs])
     have h2 := e64 .HCR_EL2 (by simp [kmcLocs])

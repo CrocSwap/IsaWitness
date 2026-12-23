@@ -197,9 +197,8 @@ private theorem execInvW_set_waitLoc {W : Footprint} (hWd : W.Pairwise Exception
         simp [kernelMaintainedCfgAtoms] at ha
     · have hed := hB32 ._EDSCR (by decide)
       simpa only [Atom.holds, hed] using hKmc.edscrNonDebug
-    · unfold MairEncodingsWellFormed MairByteOk featureAt Register.MAIR_EL1 Register.MAIR_EL2
-        Register.MAIR_EL3 Regs.ref_BitVec_64
-      simp only [hFeat, hB64]; exact hKmc.mair
+    · exact hKmc.mair.congr hFeat (congrFun hB64 _) (congrFun hB64 _) (hB32 .SCR (by decide))
+        (congrFun hB64 _) (congrFun hB64 _)
     · unfold EL0E0pd1
       simp only [hFeat, hB64, hB32 .SCR (by decide)]; exact hKmc.e0pd1
   have hMdscrV : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get v.regs) = 0#1 ∧

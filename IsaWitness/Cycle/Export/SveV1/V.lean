@@ -200,15 +200,12 @@ private theorem kmc_of_userMid {r1 r2 : Regs}
       rfl | rfl | rfl | rfl | rfl <;>
       simpa only [Atom.holds, a1, a2, a3, a4, b1, b2, b3, b4, b5, b6, b7, eb] using h0
   · simpa only [Atom.holds, a1] using edscr
-  · have m1 : Register.MAIR_EL1.get r2 = Register.MAIR_EL1.get r1 :=
-      e64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have m2 : Register.MAIR_EL2.get r2 = Register.MAIR_EL2.get r1 :=
-      e64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have m3 : Register.MAIR_EL3.get r2 = Register.MAIR_EL3.get r1 :=
-      e64 .MAIR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have hfa : ∀ f, featureAt r2 f = featureAt r1 f := fun f => by simp only [featureAt, hf]
-    unfold MairEncodingsWellFormed MairByteOk at mair ⊢
-    simpa only [m1, m2, m3, hfa] using mair
+  · exact mair.congr hf
+      (e64 .SCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e64 .HCR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e32 .SCR (by decide))
+      (e64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
   · unfold EL0E0pd1 at e0pd1 ⊢
     have s3 := e64 .SCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
     have h2 := e64 .HCR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide)

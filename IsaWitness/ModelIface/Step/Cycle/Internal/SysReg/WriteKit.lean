@@ -373,8 +373,9 @@ private theorem kmc_set_b64 (k : Bank_BitVec_64)
     rw [heq]; exact hK.atoms a ha
   · cases r; exact hK.edscrNonDebug
   · rcases h with rfl | rfl | rfl <;>
-      simpa [MairEncodingsWellFormed, MairByteOk, featureAt, Regs.ref_BitVec_64, RegMap.set] using
-        hK.mair
+      exact hK.mair.congr rfl (by simp [Regs.ref_BitVec_64, RegMap.set])
+        (by simp [Regs.ref_BitVec_64, RegMap.set]) rfl (by simp [Regs.ref_BitVec_64, RegMap.set])
+        (by simp [Regs.ref_BitVec_64, RegMap.set])
   · rcases h with rfl | rfl | rfl <;>
       simpa [EL0E0pd1, Regs.ref_BitVec_64, RegMap.set] using hK.e0pd1
 

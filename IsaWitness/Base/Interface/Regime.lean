@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.Model
 public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.HostRegime
 
 public noncomputable section
 
@@ -27,33 +28,6 @@ namespace IsaWitness.Std.Regime
 open IsaWitness.ModelIface
 set_option autoImplicit false
 noncomputable section
-
-/-- `HaveEL`. -/
-@[expose]
-def haveEL (r : Regs) (el : BitVec 2) : Bool :=
-  if el == EL0 || el == EL1 then true
-  else if el == EL2 then featureAt r .FEAT_AA64EL2 || featureAt r .FEAT_AA32EL2
-  else featureAt r .FEAT_AA64EL3 || featureAt r .FEAT_AA32EL3
-
-/-- `HaveAArch64`. -/
-@[expose]
-def haveAArch64 (r : Regs) : Bool :=
-  featureAt r .FEAT_AA64EL0 || featureAt r .FEAT_AA64EL1 || featureAt r .FEAT_AA64EL2 || featureAt r
-      .FEAT_AA64EL3
-
-/-- `HaveAArch32EL`. -/
-@[expose]
-def haveAArch32EL (r : Regs) (el : BitVec 2) : Bool :=
-  if el == EL0 then featureAt r .FEAT_AA32EL0
-  else if el == EL1 then featureAt r .FEAT_AA32EL1
-  else if el == EL2 then featureAt r .FEAT_AA32EL2
-  else featureAt r .FEAT_AA32EL3
-
-/-- `SCR_GEN_read` (EL3 present): the draw at site 490 is overwritten. -/
-@[expose]
-def scrGen (r : Regs) : BitVec 64 :=
-  Mk_SCRType (if haveAArch64 r then Register.SCR_EL3.get r else Sail.BitVec.zeroExtend
-      (Register.SCR.get r) 64)
 
 /-- `IsSecureBelowEL3`, as (value, state). -/
 @[expose]

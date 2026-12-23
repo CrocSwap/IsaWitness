@@ -47,7 +47,8 @@ theorem userReady_transport {f : Form} {s t : State}
     (eBRB : Register.BRBIDR0_EL1.get t.regs = Register.BRBIDR0_EL1.get s.regs)
     (eM1 : Register.MAIR_EL1.get t.regs = Register.MAIR_EL1.get s.regs)
     (eM2 : Register.MAIR_EL2.get t.regs = Register.MAIR_EL2.get s.regs)
-    (eM3 : Register.MAIR_EL3.get t.regs = Register.MAIR_EL3.get s.regs)
+    (eHCR : Register.HCR_EL2.get t.regs = Register.HCR_EL2.get s.regs)
+    (eSCR32 : Register.SCR.get t.regs = Register.SCR.get s.regs)
     (eGPC : Register.GPCCR_EL3.get t.regs = Register.GPCCR_EL3.get s.regs)
     (h : UserReady f s) : UserReady f t := by
   have hf : featureAt t.regs = featureAt s.regs := funext (featureAt_eq eF)
@@ -69,7 +70,7 @@ theorem userReady_transport {f : Form} {s t : State}
   · simpa only [BrbeRecordsWellFormed, hf, eBRB] using brbe
   · simpa only [RmeDependencies, hf] using rme
   · simpa only [Res0WalkWellFormed, hf] using res0
-  · simpa only [MairEncodingsWellFormed, MairByteOk, hf, eM1, eM2, eM3] using mair
+  · exact mair.congr eF eSCR eHCR eSCR32 eM1 eM2
   · simpa only [GptConfigWellFormed, hf, eGPC] using gpt
   · simpa only [RealmEL2, hf] using realm
 
@@ -109,14 +110,16 @@ theorem readyPub (f : Form) {pub : List Loc} (hsub : ∀ l ∈ readyLocs, l ∈ 
     (Register.MAIR_EL1.get) (fun _ _ => rfl)
   have eM2 := get_eq_of_agree h (hsub (Loc.bBitVec_64 .MAIR_EL2) (by decide))
     (Register.MAIR_EL2.get) (fun _ _ => rfl)
-  have eM3 := get_eq_of_agree h (hsub (Loc.bBitVec_64 .MAIR_EL3) (by decide))
-    (Register.MAIR_EL3.get) (fun _ _ => rfl)
+  have eHCR := get_eq_of_agree h (hsub (Loc.bBitVec_64 .HCR_EL2) (by decide))
+    (Register.HCR_EL2.get) (fun _ _ => rfl)
+  have eSCR32 := get_eq_of_agree h (hsub (Loc.bBitVec_32 .SCR) (by decide))
+    (Register.SCR.get) (fun _ _ => rfl)
   have eGPC := get_eq_of_agree h (hsub (Loc.bBitVec_64 .GPCCR_EL3) (by decide))
     (Register.GPCCR_EL3.get) (fun _ _ => rfl)
   exact ⟨userReady_transport eEL eRW eF eSEE eSVE eSME eSCR eNB eNW eNC ePMU ePA eDCZ eBRB eM1
-    eM2 eM3 eGPC,
+    eM2 eHCR eSCR32 eGPC,
     userReady_transport eEL.symm eRW.symm eF.symm eSEE.symm eSVE.symm eSME.symm eSCR.symm
-    eNB.symm eNW.symm eNC.symm ePMU.symm ePA.symm eDCZ.symm eBRB.symm eM1.symm eM2.symm eM3.symm
-    eGPC.symm⟩
+    eNB.symm eNW.symm eNC.symm ePMU.symm ePA.symm eDCZ.symm eBRB.symm eM1.symm eM2.symm
+    eHCR.symm eSCR32.symm eGPC.symm⟩
 
 end IsaWitness.Forms.TwoRun

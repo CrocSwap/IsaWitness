@@ -76,10 +76,9 @@ private theorem start_extra_facts :
 
 private theorem start_kmc_atoms :
     (∀ a ∈ kernelMaintainedCfgAtoms, a.holds start.regs = true) ∧
-    (∀ i : Fin 8,
-      MairByteOk start.regs (IsaWitness.Std.mairByte (Register.MAIR_EL1.get start.regs) i.val) ∧
-      MairByteOk start.regs (IsaWitness.Std.mairByte (Register.MAIR_EL2.get start.regs) i.val) ∧
-      MairByteOk start.regs (IsaWitness.Std.mairByte (Register.MAIR_EL3.get start.regs) i.val)) ∧
+    (∀ i : Fin 8, MairByteOk start.regs
+      (IsaWitness.Std.mairByte (if IsaWitness.Std.Leak.WalkRegime.host0R start.regs then
+        Register.MAIR_EL2.get start.regs else Register.MAIR_EL1.get start.regs) i.val)) ∧
     EL0E0pd1 start.regs := by
   unfold MairByteOk EL0E0pd1 EL0E0pd1Of
   decide +kernel
@@ -269,28 +268,20 @@ private theorem el20_kmc {r : Regs} (h : SysBaseline (pipeReg.set () start.regs)
       (Atom.sys32 ._EDSCR 0 6 2#6).holds r = true := Or.inr (by
     show (BitVec.slice (Register._EDSCR.get r) 0 6 == 2#6) = true
     rw [sys_edscr_eq h]; decide)
+  have hfi : r.FeatureImpl = start.regs.FeatureImpl := by
+    unfold SysBaseline UserContentRegsEq at h
+    have := congrArg Regs.FeatureImpl h
+    simpa [userContentOf, Register.SEE, pipeReg, Register._EDSCR] using this
   have hmair : MairEncodingsWellFormed r := by
-    intro i hi
-    have h0 := start_kmc_atoms.2.1 ⟨i, hi⟩
-    have hm1 : Register.MAIR_EL1.get r = Register.MAIR_EL1.get start.regs :=
-      sys_b64_eq h .MAIR_EL1 (by decide) (by decide) (by decide) (by decide)
-    have hm2 : Register.MAIR_EL2.get r = Register.MAIR_EL2.get start.regs :=
-      sys_b64_eq h .MAIR_EL2 (by decide) (by decide) (by decide) (by decide)
-    have hm3 : Register.MAIR_EL3.get r = Register.MAIR_EL3.get start.regs :=
-      sys_b64_eq h .MAIR_EL3 (by decide) (by decide) (by decide) (by decide)
-    refine ⟨?_, ?_, ?_⟩
-    · unfold MairByteOk at h0 ⊢
-      have h1 := h0.1; simpa only [hm1, sys_feat_eq h] using h1
-    · unfold MairByteOk at h0 ⊢
-      have h2 := h0.2.1; simpa only [hm2, sys_feat_eq h] using h2
-    · unfold MairByteOk at h0 ⊢
-      have h3 := h0.2.2; simpa only [hm3, sys_feat_eq h] using h3
+    have h0 : MairEncodingsWellFormed start.regs := fun i hi => start_kmc_atoms.2.1 ⟨i, hi⟩
+    exact h0.congr hfi
+      (sys_b64_eq h .SCR_EL3 (by decide) (by decide) (by decide) (by decide))
+      (sys_b64_eq h .HCR_EL2 (by decide) (by decide) (by decide) (by decide))
+      (sys_b32_eq h .SCR (by decide))
+      (sys_b64_eq h .MAIR_EL1 (by decide) (by decide) (by decide) (by decide))
+      (sys_b64_eq h .MAIR_EL2 (by decide) (by decide) (by decide) (by decide))
   have he0pd : EL0E0pd1 r := by
     have h0 := start_kmc_atoms.2.2
-    have hfi : r.FeatureImpl = start.regs.FeatureImpl := by
-      unfold SysBaseline UserContentRegsEq at h
-      have := congrArg Regs.FeatureImpl h
-      simpa [userContentOf, Register.SEE, pipeReg, Register._EDSCR] using this
     have hscr3 := sys_b64_eq h .SCR_EL3 (by decide) (by decide) (by decide) (by decide)
     have hhcr2 := sys_b64_eq h .HCR_EL2 (by decide) (by decide) (by decide) (by decide)
     have htcr1 := sys_b64_eq h .TCR_EL1 (by decide) (by decide) (by decide) (by decide)

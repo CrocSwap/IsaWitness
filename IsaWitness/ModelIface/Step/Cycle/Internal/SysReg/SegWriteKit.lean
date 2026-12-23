@@ -177,13 +177,16 @@ private theorem kmc_timer (k : Bank_BitVec_64) (hk : k ∈ w03TimerKeys) (r : Re
       | _ => rfl
     rw [heq]; exact hK.atoms a ha
   · cases r; exact hK.edscrNonDebug
-  · have hne : k ≠ .MAIR_EL1 ∧ k ≠ .MAIR_EL2 ∧ k ≠ .MAIR_EL3 := by
+  · have hne : k ≠ .SCR_EL3 ∧ k ≠ .HCR_EL2 ∧ k ≠ .MAIR_EL1 ∧ k ≠ .MAIR_EL2 := by
       have h1 : w03TimerKeys.all (fun k0 =>
-          k0 != .MAIR_EL1 && k0 != .MAIR_EL2 && k0 != .MAIR_EL3) = true := by decide
+          k0 != .SCR_EL3 && k0 != .HCR_EL2 && k0 != .MAIR_EL1 && k0 != .MAIR_EL2) = true := by
+        decide
       have h2 := List.all_eq_true.mp h1 k hk
       simp_all
-    simpa [MairEncodingsWellFormed, MairByteOk, featureAt, Regs.ref_BitVec_64, RegMap.set,
-      hne.1, hne.2.1, hne.2.2, Ne.symm hne.1, Ne.symm hne.2.1, Ne.symm hne.2.2] using hK.mair
+    exact hK.mair.congr rfl (by simp [Regs.ref_BitVec_64, RegMap.set, Ne.symm hne.1])
+      (by simp [Regs.ref_BitVec_64, RegMap.set, Ne.symm hne.2.1]) rfl
+      (by simp [Regs.ref_BitVec_64, RegMap.set, Ne.symm hne.2.2.1])
+      (by simp [Regs.ref_BitVec_64, RegMap.set, Ne.symm hne.2.2.2])
   · have hne : k ≠ .SCR_EL3 ∧ k ≠ .HCR_EL2 ∧ k ≠ .TCR_EL1 ∧ k ≠ .TCR_EL2 := by
       have h1 : w03TimerKeys.all (fun k0 =>
           k0 != .SCR_EL3 && k0 != .HCR_EL2 && k0 != .TCR_EL1 && k0 != .TCR_EL2) = true := by

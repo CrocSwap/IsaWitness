@@ -105,11 +105,12 @@ theorem execW_set_loc [IsaWitness.ModelIface.Step.StepFacts]
       | _ => simp [kernelMaintainedCfgAtoms] at ha
     · have hed := hB32 ._EDSCR (by decide)
       simpa only [Atom.holds, hed] using hKmc.edscrNonDebug
-    · unfold MairEncodingsWellFormed MairByteOk featureAt Register.MAIR_EL1 Register.MAIR_EL2
-        Register.MAIR_EL3 Regs.ref_BitVec_64
-      simp only [hFeat, hB64 .MAIR_EL1 (by decide), hB64 .MAIR_EL2 (by decide),
-        hB64 .MAIR_EL3 (by decide)]
-      exact hKmc.mair
+    · exact hKmc.mair.congr hFeat
+        (hB64 .SCR_EL3 (by decide))
+        (hB64 .HCR_EL2 (by decide))
+        (hB32 .SCR (by decide))
+        (hB64 .MAIR_EL1 (by decide))
+        (hB64 .MAIR_EL2 (by decide))
     · unfold EL0E0pd1
       simp only [hFeat, hB64 .TCR_EL1 (by decide), hB64 .TCR_EL2 (by decide),
         hB64 .HCR_EL2 (by decide), hB64 .SCR_EL3 (by decide), hB32 .SCR (by decide)]

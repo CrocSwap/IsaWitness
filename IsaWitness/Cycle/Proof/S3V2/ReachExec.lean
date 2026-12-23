@@ -609,15 +609,12 @@ private theorem kmc_of_userMid {r1 r2 : Regs}
       rfl | rfl | rfl | rfl | rfl <;>
       simpa only [Atom.holds, a1, a2, a3, a4, b1, b2, b3, b4, b5, b6, b7, eb] using h0
   · simpa only [Atom.holds, a1] using edscr
-  · have m1 : Register.MAIR_EL1.get r2 = Register.MAIR_EL1.get r1 :=
-      e64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have m2 : Register.MAIR_EL2.get r2 = Register.MAIR_EL2.get r1 :=
-      e64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have m3 : Register.MAIR_EL3.get r2 = Register.MAIR_EL3.get r1 :=
-      e64 .MAIR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
-    have hfa : ∀ f, featureAt r2 f = featureAt r1 f := fun f => by simp only [featureAt, hf]
-    unfold MairEncodingsWellFormed MairByteOk at mair ⊢
-    simpa only [m1, m2, m3, hfa] using mair
+  · exact mair.congr hf
+      (e64 .SCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e64 .HCR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e32 .SCR (by decide))
+      (e64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide))
+      (e64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
   · unfold EL0E0pd1 at e0pd1 ⊢
     have s3 := e64 .SCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
     have h2 := e64 .HCR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -1027,13 +1024,15 @@ theorem s3_partReadyExec (canon : InventoryWitnesses)
     · have hd := hc.encoding.res0Walk
       unfold Res0WalkWellFormed at hd ⊢
       simpa only [hfeat] using hd
-    · have hd := hc.encoding.mairEncodings
-      have m1 := hb64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m2 := hb64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m3 := hb64 .MAIR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
-      unfold MairEncodingsWellFormed MairByteOk at hd ⊢
-      simpa only [Register.MAIR_EL1, Register.MAIR_EL2, Register.MAIR_EL3, Regs.ref_BitVec_64,
-        hfeat, m1, m2, m3] using hd
+    · have hscr : sX.regs.bank_BitVec_32 .SCR = s4.regs.bank_BitVec_32 .SCR := by
+        have hm := b32_eq_of_restore hrestX' .SCR (by decide)
+        rw [hRegsF, fetchRegs_b32] at hm; exact hm
+      exact hc.encoding.mairEncodings.congr hFIX
+        (hb64 .SCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide))
+        (hb64 .HCR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
+        hscr
+        (hb64 .MAIR_EL1 (by decide) (by decide) (by decide) (by decide) (by decide))
+        (hb64 .MAIR_EL2 (by decide) (by decide) (by decide) (by decide) (by decide))
     · have hd := hc.encoding.gptConfig
       have g1 := hb64 .GPCCR_EL3 (by decide) (by decide) (by decide) (by decide) (by decide)
       unfold GptConfigWellFormed at hd ⊢
