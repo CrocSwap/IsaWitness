@@ -20,13 +20,15 @@ def byte (x : Nat) : BitVec 8 :=
 
 def ram : List Nat := List.range 0x4000 ++ (List.range 4096).map (0x20000 + ·)
 
+/-- The measured GB10 host setup. MAIR_EL1 belongs to guests here and holds 0xF0, a code that needs
+FEAT_MTE2, which GB10 does not have (`Synthetic.reservedGuestMair`). -/
 def st : State :=
   let s := vheWitness (-1)
   { s with
     regs := { s.regs with
       «__ThisInstrEnc» := .__A64
       Branchtypetaken := .BranchType_DIR
-      bank_BitVec_64 := s.regs.bank_BitVec_64.set .MDSCR_EL1 0x1000#64 }
+      bank_BitVec_64 := (s.regs.bank_BitVec_64.set .MDSCR_EL1 0x1000#64).set .MAIR_EL1 0xF0#64 }
     mem := ram.foldl (fun m x => m.insert x (byte x)) ∅ }
 
 end IsaWitness.Release.Instruction.Atomic.Synthetic

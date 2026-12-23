@@ -1,0 +1,19 @@
+--- a/docs/statements/vocabulary.lean.txt
++++ b/docs/statements/vocabulary.lean.txt
+@@ -741,10 +741,13 @@
+ def MairByteOk (r : Regs) (b : BitVec 8) : Prop :=
+   ((b = 0x40#8 ∨ b = 0xA0#8) → featureAt r .FEAT_XS = true) ∧ (b = 0xF0#8 → featureAt r .FEAT_MTE2 = true)
+ 
+-/-- Every attribute byte of MAIR_EL1/2/3 is `MairByteOk`. -/
++/-- Every attribute byte of the MAIR register that translates EL0 addresses is `MairByteOk`. That is
++MAIR_EL2 when EL0 is in the EL2&0 host regime (`host0R`, i.e. FEAT_VHE, EL2 enabled,
++HCR_EL2.{E2H,TGE} = 11), and MAIR_EL1 otherwise. The other MAIR registers may hold any value: in the
++host regime MAIR_EL1 belongs to guests, and MAIR_EL3 belongs to firmware. -/
+ def MairEncodingsWellFormed (r : Regs) : Prop :=
+-  ∀ i < 8, MairByteOk r (mairByte (Register.MAIR_EL1.get r) i) ∧ MairByteOk r (mairByte (Register.MAIR_EL2.get r) i) ∧
+-    MairByteOk r (mairByte (Register.MAIR_EL3.get r) i)
++  ∀ i < 8, MairByteOk r (mairByte
++    (if Leak.WalkRegime.host0R r then Register.MAIR_EL2.get r else Register.MAIR_EL1.get r) i)
+ 
+ /-- With FEAT_RME and granule protection on, GPCCR_EL3 holds defined encodings: PPS ≠ 0b111, PGS ≠ 0b11,
+ L0GPTSZ ∈ {0, 4, 6, 9}. (`DecodePPS`/`DecodePGS`/`GPTL0Size` reserved arms; the `GPTWalk`/`GPTLevel*Index`

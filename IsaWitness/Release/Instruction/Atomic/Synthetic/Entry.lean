@@ -29,6 +29,13 @@ theorem mair : MairEncodingsWellFormed st.regs := by
     decide +kernel
   exact fun i hi => h ⟨i, hi⟩
 
+/-- The state runs EL0 in the host regime with a reserved code in the raw MAIR_EL1. So every theorem
+about `st` also shows that the readiness conditions put nothing on MAIR_EL1 in that regime. -/
+theorem reservedGuestMair : IsaWitness.Std.Leak.WalkRegime.host0R st.regs = true ∧
+    ¬ MairByteOk st.regs (IsaWitness.Std.mairByte (Register.MAIR_EL1.get st.regs) 0) := by
+  unfold MairByteOk
+  decide +kernel
+
 theorem software : KernelMaintainedCfg st.regs := by
   have atoms : ∀ a ∈ kernelMaintainedCfgAtoms, a.holds st.regs = true := by decide +kernel
   refine ⟨atoms, .inr ?_, mair, ?_⟩
