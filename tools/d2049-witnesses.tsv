@@ -166,3 +166,4 @@ IsaWitness.Release.TwoRun.LdpScope.cfg_of_ldpScope	IsaWitness.Release.Export.Ins
 IsaWitness.Release.TwoRun.PairReadScopeAF.afStep_self_leaf	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.leafInput	joint	D2554 mapped primitive
 IsaWitness.Release.TwoRun.PairReadScopeAF.translate_read_update_spec	IsaWitness.Release.Export.InstructionFacts.TwoRun.Load.updateInput	joint	D2554 mapped primitive
 IsaWitness.Release.TwoRun.DecodePX.sldpOffset_decode_pair_at_ns_PX	IsaWitness.Release.Export.InstructionFacts.TwoRun.DecodePX.nonSpInput	joint	D2554 mapped primitive
+IsaWitness.Release.Export.UserReadPair.readReady_after_read	IsaWitness.Release.Export.UserReadPair.inputs	joint	D3607 two ready 16-byte halves and a first read that runs
