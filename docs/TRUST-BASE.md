@@ -121,6 +121,47 @@ register values in the replay were our own choice for a program under Linux
 on a GB10. They were not recorded in this run. The recording and its logs are
 not in this repository.
 
+### Known defect: ordering of some atomic instructions
+
+Model v10 gives some atomic instructions more ordering than Arm guarantees. This
+matters only when several threads, or a thread and something else such as the
+kernel or a device, use the same memory at the same time.
+
+Arm has atomic instructions that order memory accesses in one direction only.
+`SWPA`, `LDADDA` and `CASA` have acquire ordering. `SWPL`, `LDADDL` and `CASL`
+have release ordering. For each of them, our model records both: the read as
+acquire and the write as release. We saw this when we ran these instructions
+in an executable copy of the model. The other atomic instructions with only
+one of the two orderings take the same path through the model.
+
+`SWPA` and `LDADDA` are an exception when they throw the value they read away
+(register `WZR` or `XZR`). There the model rightly records neither. For `SWPAL`
+and `LDADDAL` that throw it away, only release would be right, but the model
+records both.
+
+Two more cases are related. `LDLAR` and `STLLR` are recorded like `LDAR` and
+`STLR`, which may also be too strong. And on Arm, an atomic instruction that
+throws the value away, such as `STADD`, does not count as a read for the
+barrier `DMB ISHLD`. In our model it does.
+
+As a result, our memory model forbids some results that Arm allows. The tool
+`herd7` allows them in small tests. That our rules forbid them follows from
+reading the rules, not from a run. A theorem about several threads that
+assumes that the chip follows our memory model does not cover programs with
+these instructions, because the assumption can be false for them. A program
+can contain them without naming them: the C library on our GB10 (glibc 2.39)
+uses some of them.
+
+Two things are not affected. What one of these instructions calculates from
+the value it read, and what it writes, do not depend on the recorded ordering.
+With several threads, however, the ordering can decide which value it may
+read. And for a single thread that is alone in using its memory, the recorded
+ordering does not change which results the memory model allows.
+
+The defect is not repaired yet. The tests in [docs/memmodel](memmodel) could
+not show it. They compare our rules and the chip with the tool `herd7`, and
+do not test how our model turns an instruction into memory events.
+
 These checks cover the cases tested. They do not prove correspondence with
 the Arm specification or hardware. [Historical documents](historical/README.md)
 describe earlier versions.

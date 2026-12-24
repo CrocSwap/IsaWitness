@@ -21,6 +21,8 @@ IsaWitness may be useful if you:
   processor model to be something you can check;
 - **build compilers, lifters or binary analysis tools** and want a reference for what an instruction means;
 - **do research** on instruction sets, memory models or timing side channels, and need a model you can prove things about.
+  For several threads, read about the
+  [known defect](docs/TRUST-BASE.md#known-defect-ordering-of-some-atomic-instructions) first.
 
 You probably don't need it if you want to test or fuzz a program, or if checking the source code is enough for you.
 
