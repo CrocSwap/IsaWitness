@@ -72,7 +72,9 @@ A proof is only as good as what it starts from. Here, that is:
   few corrections of our own. The sources and the steps to regenerate it are in [`model/sources`](model/sources).
 - **The chip.** We assume the silicon follows the architecture, and we rely on measured facts about GB10's memory layout.
 
-The [trust base](docs/TRUST-BASE.md) lists all of this in full, including the gaps.
+The [trust base](docs/TRUST-BASE.md) covers the axioms, the model and how we tested it. The sources for the chip data,
+and their gaps, are in the [GB10 evidence](docs/chip/GB10-EVIDENCE.md). Some named assumptions are in
+[`premises.tsv`](premises.tsv). Together these are not a complete list. Each theorem also states its own conditions.
 
 ## The bigger picture
 

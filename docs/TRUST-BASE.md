@@ -86,11 +86,40 @@ numbered identifiers. The earlier hash difference remains unexplained.
 
 ### Hardware comparison
 
-A separate replay compared an executable copy of model v10 with a trace
-recorded on GB10. Under the recorded comparison rules, 13,713,443 of
-13,766,240 steps matched, including 5,645 with pointer authentication keys
-renamed. The comparison excluded some atomic operations, environment
-interactions and unobserved state.
+We recorded one run of a signing program on a GB10, one step at a time, and
+ran an executable copy of model v10 from each recorded state. Of the
+13,766,240 steps, 13,713,443 matched the next recorded state. The other 52,797
+(0.4%) were not compared in this replay.
+
+In 12,372 of those, the model raised an exception where the chip went on. Our
+replay lacked two things that the chip had: the setting that lets a program
+read the timer (6,727 reads of `CNTVCTSS_EL0`), and the chip's secret keys for
+signed pointers (5,645 `AUTIASP` instructions, which check such a pointer). We
+ran these steps again, with the timer setting and with pointers signed under
+the model's own key. All 12,372 then matched, but we did not compare the time
+that was read.
+
+The remaining 40,425 steps were never compared:
+
+| Steps | Reason |
+| ---: | --- |
+| 40,362 | Loads from a page of kernel time data that the recording could not read. |
+| 30 | 29 system calls and one read of the processor's ID register. The model enters the kernel there. The recording shows only the state after the kernel's work. |
+| 29 | A second record of the same state after each system call, not an instruction. |
+| 4 | Calls to small helper functions for atomic operations, which ran without being recorded step by step. |
+
+The 13,713,443 matches include 5,645 `PACIASP` instructions, which sign a
+pointer. The signature bits differed there, because the model does not have
+the chip's keys. Everything else that we compared was the same.
+
+The comparison covered the general registers, the low 128 bits of the vector
+registers, the flags, the program counter and the memory that each instruction
+used. It did not cover the `SSBS` bit, page table updates by the processor,
+system registers that the program does not read, interrupts, or the order in
+which other threads see memory accesses. The page tables and most system
+register values in the replay were our own choice for a program under Linux
+on a GB10. They were not recorded in this run. The recording and its logs are
+not in this repository.
 
 These checks cover the cases tested. They do not prove correspondence with
 the Arm specification or hardware. [Historical documents](historical/README.md)
