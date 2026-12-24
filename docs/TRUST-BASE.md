@@ -131,8 +131,16 @@ Arm has atomic instructions that order memory accesses in one direction only.
 `SWPA`, `LDADDA` and `CASA` have acquire ordering. `SWPL`, `LDADDL` and `CASL`
 have release ordering. For each of them, our model records both: the read as
 acquire and the write as release. We saw this when we ran these instructions
-in an executable copy of the model. The other atomic instructions with only
-one of the two orderings take the same path through the model.
+in an executable copy of the model.
+
+To see whether your program is affected, disassemble it together with
+everything that it links. The families are `SWP`, `CAS`, `CASP`, `LDADD`,
+`LDCLR`, `LDEOR`, `LDSET`, `LDSMAX`, `LDSMIN`, `LDUMAX` and `LDUMIN`, and
+`STADD`, `STCLR` and so on. A name is affected if a single `A` or `L` follows
+the family name, as in `SWPA`, `CASPL`, `LDCLRA` or `STADDL`. A `B` or `H` for
+the size can follow, as in `SWPLB`. With `AL`, both orderings are right, except
+when the instruction throws the value away (see below). The names without `A`
+or `L`, and `LDAR`, `STLR`, `LDAPR` and `LDAXR`, are recorded rightly.
 
 `SWPA` and `LDADDA` are an exception when they throw the value they read away
 (register `WZR` or `XZR`). There the model rightly records neither. For `SWPAL`
@@ -141,16 +149,17 @@ records both.
 
 Two more cases are related. `LDLAR` and `STLLR` are recorded like `LDAR` and
 `STLR`, which may also be too strong. And on Arm, an atomic instruction that
-throws the value away, such as `STADD`, does not count as a read for the
-barrier `DMB ISHLD`. In our model it does.
+throws the value away, such as `STADD` or any other `ST` form of these
+instructions, does not count as a read for the barrier `DMB ISHLD`. In our
+model it does.
 
-As a result, our memory model forbids some results that Arm allows. The tool
-`herd7` allows them in small tests. That our rules forbid them follows from
-reading the rules, not from a run. A theorem about several threads that
-assumes that the chip follows our memory model does not cover programs with
-these instructions, because the assumption can be false for them. A program
-can contain them without naming them: the C library on our GB10 (glibc 2.39)
-uses some of them.
+As a result, our memory model forbids some results that Arm allows, as we read
+its description. The tool `herd7` agrees with that in small tests. That our
+rules forbid them follows from reading the rules, not from a run. A theorem
+about several threads that assumes that the chip follows our memory model does
+not cover programs with these instructions, because the assumption can be
+false for them. A program can contain them without naming them: the C library
+on our GB10 (glibc 2.39) uses some of them.
 
 Two things are not affected. What one of these instructions calculates from
 the value it read, and what it writes, do not depend on the recorded ordering.
