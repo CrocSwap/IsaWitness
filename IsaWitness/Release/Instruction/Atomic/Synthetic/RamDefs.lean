@@ -20,8 +20,9 @@ def byte (x : Nat) : BitVec 8 :=
 
 def ram : List Nat := List.range 0x4000 ++ (List.range 4096).map (0x20000 + ·)
 
-/-- The measured GB10 host setup. MAIR_EL1 belongs to guests here and holds 0xF0, a code that needs
-FEAT_MTE2, which GB10 does not have (`Synthetic.reservedGuestMair`). -/
+/-- A state built by hand from the GB10 host setup `vheWitness`. MAIR_EL1, which belongs to guests
+here, is set to 0xF0 on purpose: a code that needs FEAT_MTE2, which GB10 does not have
+(`Synthetic.reservedGuestMair`). -/
 def st : State :=
   let s := vheWitness (-1)
   { s with
