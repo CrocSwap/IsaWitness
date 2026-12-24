@@ -7,16 +7,23 @@ import IsaWitness.Std.MemModel.Export.InstructionData.DRFSC
 import IsaWitness.Std.MemModel.Export.InstructionData.SinglePE
 
 /-!
-# A completed Sail cycle recorded as a hardware trace
+# A completed Sail cycle written in the format of a hardware trace
 
 `Replayed.hwISA`: a successful run gives a trace whose observations are the bytes the run read.
 `Replayed.realizes`: such a trace has a consistent execution for every variant of the memory model,
 if table writes stay apart from the accessed bytes and every access lies below `2 ^ 64`.
-`covered_inRange` gives these two conditions for a machine cycle.
+`covered_inRange` gives these two conditions for a machine cycle, from four hypotheses:
+* `tables`: the bytes EL0 can read are separate from the translation tables of its walks;
+* `only`: the only unclassified writes in the log are table writes;
+* `data`: classified accesses touch only bytes that EL0 can read;
+* `walk`: table writes stay inside the walk.
+`Release.Export.OriginsTop.machineTop_hwISA_origins` gives `data` and `walk` for a cycle that starts
+at EL0, under conditions of its own. `only` and `tables` are left to the user.
 
-Not proved: that hardware produces such a trace. The trace is built from the Sail run, it has one
-thread, and its reads return the latest earlier write or the starting memory. Runs that end in an
-error and allocation tags are not covered.
+Not proved: that hardware produces such a trace. `HwISA` of a real machine stays a premise; here it
+is shown only for the trace that is built from the Sail run. The trace has one thread, and
+its reads return the latest earlier write or the starting memory. Runs that end in an error and
+allocation tags are not covered.
 -/
 
 public section
@@ -125,7 +132,8 @@ theorem Replayed.realizes (v : Variant) (x : HwTrace) (seen : Replayed x)
       simp only [evOf, obsIface, value]
   · rfl
 
-/-- C2 for any family of such traces. Each trace has one thread. -/
+/-- C2 for any family of traces of this kind, each with one thread. It speaks about these traces,
+not about a chip. -/
 theorem Replayed.conforms (C : ChipMemConfig) (E : Conformance.HwTrace → Prop)
     (h : ∀ tr, E tr → ∃ x : HwTrace, tr = toIface x ∧ Replayed x ∧
       CoveredTTW armCls x.log ∧ ∀ e ∈ x.log, InRange e) :
@@ -140,7 +148,8 @@ theorem Replayed.ofHwISA {α : Type} {p : IsaWitness.Std.Kit.Closure.M α} {x : 
 
 open IsaWitness.Std.Kit.Closure (M St)
 
-/-- Record a successful Sail run. The observations are the bytes it read.
+/-- Record a successful Sail run. The observations are the bytes it read. This shows `HwISA` only
+for the trace built here from the Sail run; `HwISA` of a real machine stays a premise.
 `side` asks that every byte of a classified read is present in memory. -/
 theorem Replayed.hwISA {p : M Unit} {s t : St} (run : p s = .ok () t)
     (side : Side armCls s.mem s.mem (t.events.toList.drop s.events.size)) (single : Prop) :
@@ -183,7 +192,9 @@ theorem side_of_present {es : List Sail.ConcurrencyInterfaceV1.Event} {m : Mem}
         · exact fun _ _ => rfl
     | _ => exact ⟨True.intro, tail⟩
 
-/-- A completed cycle read only present bytes. -/
+/-- Every byte of a classified read (`armCls`: explicit accesses, SIMD, SVE, SME, DC ZVA, GCS) of a
+completed cycle was present in memory. For instruction fetches and table walks `Side` only compares
+the memory with itself here, so this statement says nothing about them. -/
 theorem side_of_machineTop {real : Type} [Sail.SailReal real] {s t : St}
     (run : IsaWitness.Std.Cycle.machineTop real s = .ok () t) :
     Side armCls s.mem s.mem (t.events.toList.drop s.events.size) :=

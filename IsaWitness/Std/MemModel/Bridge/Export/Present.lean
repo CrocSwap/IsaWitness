@@ -9,7 +9,9 @@ import IsaWitness.Std.MemModel.Bridge.Present.C04
 /-!
 # AX-bridge export: what the log of a completed machine cycle satisfies
 
-`side_of_machineTop`: every byte that a completed cycle read was present in memory at that read.
+`side_of_machineTop`: every byte of a classified read of a completed cycle was present in memory at
+that read. It says nothing about instruction fetches and table walks; the proof below covers their
+bytes too, but that form is not exported.
 `mem_of_machineTop`: the memory after the cycle is the replay of its logged writes.
 `covered_inRange`: with separate tables, table writes stay apart from the accessed bytes.
 
@@ -50,7 +52,9 @@ private theorem side_of_bytesPresent : ∀ (es : List Sail.ConcurrencyInterfaceV
         · exact fun _ _ => rfl
     | _ => exact True.intro
 
-/-- A completed cycle read only present bytes. -/
+/-- Every byte of a classified read (`armCls`: explicit accesses, SIMD, SVE, SME, DC ZVA, GCS) of a
+completed cycle was present in memory. For instruction fetches and table walks `Side` only compares
+the memory with itself here, so this statement says nothing about them. -/
 theorem side_of_machineTop {real : Type} [Sail.SailReal real] {s t : St}
     (run : IsaWitness.Std.Cycle.machineTop real s = .ok () t) :
     Side armCls s.mem s.mem (t.events.toList.drop s.events.size) := by
