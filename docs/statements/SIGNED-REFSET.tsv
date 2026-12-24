@@ -48,3 +48,6 @@ docs/statements/d2544-layercut/d2544-layercut.diff	e118a54d881331a195858374bfd1c
 
 # D3100 (Doug) D2913 Interface module moves and consumer imports.
 docs/statements/d3100-interface/D2913.diff	ec95650082a9fe41c6f0fa1c4d010a17482c18984f972ed55965f30fb520c4c2	
+
+# D3637 (Doug D3848) MAIR: attribute codes only in the register EL0 uses; readyLocs; host0R with three helpers.
+docs/statements/d3637-mair/d3637-mair.diff	c9636e4f3967d7165b18b7f5d4d97d42f612087c4b2da7cc9e5a234cb6341f34	

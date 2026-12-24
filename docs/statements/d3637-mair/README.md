@@ -1,6 +1,7 @@
 # Amendment D3637: memory attributes only in the MAIR register EL0 uses
 
-PROPOSED, NOT SIGNED. This directory has no SHA256SUMS until Doug signs the text.
+SIGNED by Doug on 2026-12-24 (D3848), with the renewed C19 entry for `MappedTable.lean`.
+Signed page: sha256 f477467dba2b8b17ba9b1ea3a16b34b633bc0d47ff3178f1130aca37d7f9547e.
 
 * Change: `MairEncodingsWellFormed` asks for defined attribute codes in one register, MAIR_EL2 when EL0
   runs in the EL2&0 host regime and MAIR_EL1 otherwise. The signed text asks for them in MAIR_EL1,
@@ -21,5 +22,4 @@ PROPOSED, NOT SIGNED. This directory has no SHA256SUMS until Doug signs the text
 
 Files: `d3637-mair.diff`, for the signed `docs/statements/vocabulary.lean.txt` (not edited) and for the
 three frozen modules `Base/Interface/Readiness.lean`, `Base/Interface/Regime.lean` and
-`Forms/TwoRun/Ready/Defs.lean`. After the signature: add SHA256SUMS here and the row of the diff in
-`docs/statements/SIGNED-REFSET.tsv`. The land check refuses the change until then.
+`Forms/TwoRun/Ready/Defs.lean`.
