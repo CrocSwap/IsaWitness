@@ -4,6 +4,7 @@ public import IsaWitness.Cycle.Interface.MachinePrimitives
 public import IsaWitness.Release.Export.BtypeNextCycle
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
 import IsaWitness.ModelIface.Decode.Export.EretRun
+import IsaWitness.ModelIface.Arch.Export.FetchByBytes
 import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 /-!
@@ -14,6 +15,9 @@ of the instruction, the run of the ERET handler with the end of the cycle (`Retu
 settings. `assembled` gives the registers of the end state, and its memory: the memory after the
 fetch (`f`), not that of the start state `u`. Tags and events are not stated. No address, no program
 and no memory layout occurs here.
+
+`FetchByBytes` is imported although no proof here uses it: it is the way to get the hypothesis
+`fetch` for a concrete state, and the import shows that both can be used in one file.
 -/
 
 @[expose] public noncomputable section

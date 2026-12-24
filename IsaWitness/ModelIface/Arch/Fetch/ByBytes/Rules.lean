@@ -19,7 +19,7 @@ with.
 
 `SourceLoopFrames` is imported for the induction principle of the `IntRange` loop. Without it Lean
 generates the principle here a second time, and then this module cannot be imported together with
-`Closure.Core` (see `ByBytes.ImportTest`).
+`Closure.Core`. `Release.Export.KernelReturn` imports both, so its build tests this.
 -/
 
 @[expose] public noncomputable section
