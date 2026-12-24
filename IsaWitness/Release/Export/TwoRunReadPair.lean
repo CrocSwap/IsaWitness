@@ -29,8 +29,9 @@ namespace IsaWitness.Release.Export.ReadPair
 set_option autoImplicit false
 set_option maxRecDepth 20000
 
-/-- After a planned EL0 read, every read that was ready is still ready. The registers, the
-separation from descriptors, Normal memory types and all readable bytes are unchanged.
+/-- After a planned EL0 read, every read that was ready is still ready, if no byte that EL0 can read
+belongs to a descriptor (`ReadDescDisjoint s`). The registers, this separation from descriptors,
+Normal memory types and all readable bytes are unchanged.
 The two spans are unrelated: they may be unaligned, overlap or cross pages. -/
 theorem readReady_after_read {s t : State} {va vb : BitVec 64} {n m : Nat}
     {acc acc' : AccessDescriptor} {pair pair' : Bool} {v : BitVec (n * 8)}
@@ -268,8 +269,9 @@ private theorem written (l : List (Nat × Option LeafUpdate)) (h : ∀ q ∈ l, 
     rw [List.foldl_cons, h q List.mem_cons_self]
     exact ih (fun p hp => h p (List.mem_cons_of_mem _ hp)) _ (sets m)
 
-/-- Both 16-byte halves are ready in one state, and the first read runs. It changes memory:
-it sets the access flag of the page that the second read uses. -/
+/-- Both 16-byte halves are ready in one state, and the first read runs. It changes memory: byte
+0x3001 goes from 3 to 7. In this state that is the access flag of the leaf descriptor both reads
+use; the private lemmas above show it, the statement does not. -/
 theorem sets_flag : ∃ (s t : State) (acc : AccessDescriptor) (v : BitVec (16 * 8)),
     ReadReady s 0#64 acc 16 false ∧ ReadReady s 16#64 acc 16 false ∧ ReadDescDisjoint s ∧
       (Mem.Call.read 0#64 16 acc).run s = .ok v t ∧
@@ -291,7 +293,8 @@ theorem sets_flag : ∃ (s t : State) (acc : AccessDescriptor) (v : BitVec (16 *
     obtain ⟨_, _, rfl⟩ := List.mem_map.mp (List.mem_of_mem_tail hq)
     rfl
 
-/-- The premises of `readReady_after_read` hold together in a state whose flag is clear. -/
+/-- The premises of `readReady_after_read` hold together. In `sets_flag` the first read also changes
+the access flag. -/
 theorem inputs : ∃ (s t : State) (acc : AccessDescriptor) (v : BitVec (16 * 8)),
     ReadReady s 0#64 acc 16 false ∧ ReadReady s 16#64 acc 16 false ∧ ReadDescDisjoint s ∧
       (Mem.Call.read 0#64 16 acc).run s = .ok v t := by

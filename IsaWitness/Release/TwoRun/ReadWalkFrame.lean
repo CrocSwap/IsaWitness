@@ -145,7 +145,8 @@ private theorem readByte (s : State) (dis : ReadDescDisjoint s) (x : BitVec 64) 
       | false => simpa [hp, h] using Atomic.el0ReadByte_of_pa dis hp h
       | true => simp [hp, el0ReadByte?, hc, ho, need, h]
 
-/-- AF changes at one set of walk controls keep descriptor separation and every byte view. -/
+/-- AF changes at one set of walk controls keep descriptor separation and every byte view, if
+hardware updates are on and no byte that EL0 can read has changed in memory. -/
 theorem preserve {s t : State} {v : BitVec 64} {c : Cfg}
     (sep : ReadDescDisjoint s) (cfg : cfgAt s v = some c)
     (ctrl : ∀ x, cfgAt t x = cfgAt s x) (ha : c.ha = true)

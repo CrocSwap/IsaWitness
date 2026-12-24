@@ -18,7 +18,7 @@ import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 # A planned read keeps the next read ready
 
 The leaf updates of a planned EL0 read set access flags. Bit 10 selects no address,
-attribute or permission, so every later translation has the same result, every
+attribute or permission, so every later translation gives the same address, every
 readable byte is unchanged, and a second planned read is still ready. Several bytes of
 one access can name the same descriptor; `replay` writes such an update again.
 -/
@@ -369,7 +369,8 @@ private theorem disjoint_same {s t : State} (cfg : ∀ x, cfgAt t x = cfgAt s x)
   exact h x y c pa ((cfg y).symm.trans hc) hp' a ha i hi
 
 /-- **A second planned read is ready after the first.** Hardware may set access flags
-during the first read. It changes no address, permission, memory type or readable byte.
+during the first read. The registers, the separation from descriptors, Normal memory types and all
+readable bytes are unchanged.
 The two spans are unrelated: they may be unaligned, overlap or cross pages. -/
 theorem after_read {s t : State} {va vb : BitVec 64} {n m : Nat} {acc acc' : AccessDescriptor}
     {pair pair' : Bool} {v : BitVec (n * 8)}
