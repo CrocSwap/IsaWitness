@@ -5,16 +5,20 @@ public import IsaWitness.ModelIface.Arch.Fetch.ByBytes.Copy
 /-!
 # `ModelIface.Arch.Export.FetchByBytes`: the instruction fetch computed from known bytes
 
-`fetch_of_known`: to know what the model's `__FetchInstr` does in a state, it is enough to know
-the bytes it reads. Put them in a list `ks`; `fetch (front ks ..) ∅` is a copy of the model's fetch
-that looks into the list first. If it ends with the memory it started with, the model's fetch gives
-the same result.
+`fetch_of_known`: the model's `__FetchInstr` equals `fetch (front ks ..) ∅`, a copy of it that gets
+its bytes from a function: first from the list `ks`, for every other address from the memory `m`.
+The theorem does not say that `ks` holds all bytes the fetch reads. That shows only in use: if `m`
+is a constant that cannot be unfolded, the right side computes to a result only when every byte it
+needs is in `ks`.
 
-The last condition is needed: a page walk can write access flags, so "a fetch leaves the memory
-unchanged" is false in general. The copy marks the memory (sets it to `∅`) where the model could
-write. A marked fetch does not meet the last condition, so the theorem says nothing about it. Marked
-are: a hardware update of a translation table entry, every stage 2 translation (so a system with
-stage 2 on is outside), and the AArch32 reads.
+The equation is about the whole result, also when that is an error (for instance a fault).
+
+The last condition is that the copy ends with the memory it started with. It is needed: a page walk
+can write access flags, so "a fetch leaves the memory unchanged" is false in general. The copy marks
+the memory (sets it to `∅`) where the model could write, and a marked fetch does not meet the
+condition; the theorem says nothing about it. Marked are: a hardware update of a translation table
+entry, every stage 2 translation, and the AArch32 reads. So the theorem is of use where stage 2 is
+off and the access flags needed are already set.
 
 For a concrete start state all conditions can be checked by computation. Use constants for the
 registers, and for the memory a constant that the kernel cannot unfold.
@@ -52,7 +56,7 @@ theorem front_eq (ks : List (Nat × BitVec 8)) (g : Nat → Option (BitVec 8))
       subst this
       exact (h e List.mem_cons_self).symm
 
-/-- **The fetch depends on the memory only through its bytes.** If the copy ends with the memory it
+/-- **The fetch with its bytes from a function that agrees with the memory.** If the copy ends with the memory it
 started with, the model's fetch gives the same result. -/
 theorem fetch_of_bytes {m p : Std.ExtHashMap Nat (BitVec 8)} (ne : m ≠ p)
     {bytes : Nat → Option (BitVec 8)} (h : ∀ a, bytes a = m.get? a) (pc : BitVec 64)
