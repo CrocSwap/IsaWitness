@@ -41,9 +41,9 @@ set_option maxRecDepth 40000
 attribute [local instance] IsaWitness.Std.SveV1.stepSupplier
 
 /-- The synchronous epilogue keeps the saved view in the exception banks. -/
-private theorem afterEnd {s u t : State} (h : SavedAt s u) (done : SyncEnd u t)
+private theorem afterEnd {s u t : State} (h : SavedOrClear s u) (done : SyncEnd u t)
     (post : Arch.S3Fetch.FetchEntryPost s u) :
-    SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt u v) ∧ t.mem = u.mem := by
+    SavedOrClear s t ∧ (∀ v, cfgAt t v = cfgAt u v) ∧ t.mem = u.mem := by
   obtain ⟨nz, regs, rest⟩ := h
   have el := done.2.1.elPreserved
   obtain ⟨proj, bank⟩ := Step.UserSyncEnd.Facts.projRegs_of_syncEnd done post.1 post.2.1 nz
@@ -79,7 +79,7 @@ private theorem targetEL (a : EntryQ) (el : BitVec 2) (p : ProcState) :
   cases a.mte <;> cases a.ssbs <;> cases a.bti <;> cases a.uao <;> cases a.panSet <;>
     cases a.nmi <;> rfl
 
-private theorem faultEntry {s : State} (p : SaveProfile s) (ready : CycleExecReady s)
+private theorem faultEntry {s : State} (p : SaveFeatures s) (ready : CycleExecReady s)
     (scope : FetchScopeNS s) {c : Translate.Cfg} (cfg : cfgAt s s.regs._PC = some c)
     (host : c.regime = .Regime_EL20)
     (faults : ∀ a ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
@@ -88,7 +88,7 @@ private theorem faultEntry {s : State} (p : SaveProfile s) (ready : CycleExecRea
       ∀ k l, a.outcome = .fault k l → a.update = none)
     (sync : CycleSynchronousEntryConfig s.regs) (it : Register.ShouldAdvanceIT.get s.regs = false) :
     ∃ z t, __FetchInstr s.regs._PC s = .error (.User (.Error_ExceptionTaken ())) z ∧
-      userEnd z = .ok () t ∧ SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
+      userEnd z = .ok () t ∧ SavedOrClear s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
   have quiet := IsaWitness.ModelIface.Arch.Export.InstructionFacts.Exception.S3El3TrapHandoffs.catchQuiet_of_off s s ready.1.off ⟨rfl,rfl,rfl,rfl⟩
   obtain ⟨z, fetch, outcome, post, u, el, rec, frame, ctx, q, take, lvl, _⟩ :=
     IsaWitness.ModelIface.Arch.Export.InstructionFacts.Fetch.S3Fetch.fetchFault_entry_cut_lvl s ready.1.user
@@ -133,8 +133,8 @@ private theorem faultEntry {s : State} (p : SaveProfile s) (ready : CycleExecRea
     change SavedUserSpsr (fetchEntryFp.restore s.regs u.regs) _ at flags
     rwa [frame] at flags
   obtain ⟨_,_,_,_,il,dit,ssbs,bt⟩ := saved
-  have atEntry : SavedAt s z :=
-    ⟨nz, pr, dit p.dit, ssbs p.ssbs, (bt p.bti).elim id (fun e => e.trans p.zero.symm), il⟩
+  have atEntry : SavedOrClear s z :=
+    ⟨nz, pr, dit p.dit, ssbs p.ssbs, bt p.bti, il⟩
   obtain ⟨t, done, _⟩ := Step.S3SyncEnd.Facts.syncEnd_of_epilogueReady z post.1 post.2.1
     post.2.2.1 (.inr post.2.2.2.1)
   obtain ⟨atEnd, cfgEnd, memEnd⟩ := afterEnd atEntry done post
@@ -249,10 +249,10 @@ theorem word_of_fetch {s m f : State} {c : Translate.Cfg} {acc : AccessDescripto
 
 /-- The actual fetch may fault on any retry. In the residual-free
 translation profile the fault has no leaf update. -/
-theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
-    (p : SaveProfile s) (h : FetchHyp s c acc) (aligned : s.regs._PC.toNat % 4 = 0)
+theorem fetchFault_projection_orClear {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (p : SaveFeatures s) (h : FetchHyp s c acc) (aligned : s.regs._PC.toNat % 4 = 0)
     (host : c.regime = .Regime_EL20) (fault : FetchStageFault s t) :
-    SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
+    SavedOrClear s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem := by
   obtain ⟨d,m,e,u,reach,bad,rest⟩ := fetchPrefix h.exec.1 fault
   rcases fetchCases h aligned reach with ⟨w,word⟩ | ⟨scopeM,cfg,faults,noUpd⟩
   · exact (no_fetchFault_of_word h aligned word fault).elim
@@ -261,13 +261,12 @@ theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDes
     have pc : m.regs._PC = s.regs._PC := by rw [regs]; rfl
     have configs := fun v => fa.cfgAt_pref s m
       (_update_EDSCR_Type_PipeAdv (Exception.edscrB s.regs) 1#1) v regs
-    have pm : SaveProfile m := by
+    have pm : SaveFeatures m := by
       constructor <;> rw [regs]
       · exact p.el
       · exact p.dit
       · exact p.ssbs
       · exact p.bti
-      · exact p.zero
     obtain ⟨z,y,fetch,done,saved,config,bytes⟩ := faultEntry pm ready scopeM cfg host faults noUpd
       (by rw [regs]; exact h.syncCfg) (by rw [regs]; rfl)
     rw [pc] at fetch
@@ -284,6 +283,13 @@ theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDes
       exact ⟨nz,pr.trans proj,dit,ssbs,bt,il'⟩
     · simp only [bind, EStateM.bind, handled, done] at err
       cases err
+
+/-- `fetchFault_projection_orClear` from BTYPE 0. -/
+theorem fetchFault_projection {s t : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (p : SaveProfile s) (h : FetchHyp s c acc) (aligned : s.regs._PC.toNat % 4 = 0)
+    (host : c.regime = .Regime_EL20) (fault : FetchStageFault s t) :
+    SavedAt s t ∧ (∀ v, cfgAt t v = cfgAt s v) ∧ t.mem = s.mem :=
+  (fetchFault_projection_orClear p.features h aligned host fault).imp_left (·.exact p.zero)
 
 end IsaWitness.Release.Export.FaultProjection
 end
