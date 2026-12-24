@@ -258,6 +258,7 @@ elab "#side_by_side" : command => do
     liftTermElabM do
       addCopy f (copyName f)
       addSame f (copyName f) (sameName f)
+  logInfo m!"side by side: {pathFns.length} functions copied and proved: {pathFns}"
 
 /-- Test: the copy of `f` with the change `wrong` must have no proof. Nothing is kept. -/
 meta def mustFail (what : String) (f : Name) (wrong : Change) : CommandElabM Unit := do
@@ -266,15 +267,17 @@ meta def mustFail (what : String) (f : Name) (wrong : Change) : CommandElabM Uni
     throwError "test '{what}': nothing to change in {f}"
   let env ← getEnv
   let messages := (← get).messages
-  let refused ← liftTermElabM do
+  let refusal? ← liftTermElabM do
     addCopy f (copyName f ++ `wrong) wrong
     try
       addSame f (copyName f ++ `wrong) (sameName f ++ `wrong)
-      return false
-    catch _ => return true
+      return none
+    catch e => return some (← e.toMessageData.toString)
   modify fun s => { s with messages }
   setEnv env
-  unless refused do throwError "test '{what}': the wrong copy of {f} was accepted"
+  let some refusal := refusal?
+    | throwError "test '{what}': the wrong copy of {f} was accepted"
+  logInfo m!"test '{what}': the wrong copy of {f} is refused: {refusal.take 200}"
 
 /-- Two wrong copies that must be refused. -/
 elab "#wrong_copies_fail" : command => do
