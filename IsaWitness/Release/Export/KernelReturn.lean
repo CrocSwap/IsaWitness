@@ -11,7 +11,8 @@ import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 An ERET at EL2 that lands at EL0, put together from its parts, for every start state `u`: the fetch
 of the instruction, the run of the ERET handler with the end of the cycle (`Returns`), and a few
-settings. `assembled` gives the end state with its registers and its memory. No address, no program
+settings. `assembled` gives the registers of the end state, and its memory: the memory after the
+fetch (`f`), not that of the start state `u`. Tags and events are not stated. No address, no program
 and no memory layout occurs here.
 -/
 

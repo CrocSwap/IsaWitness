@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.S1
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic
@@ -15,6 +16,10 @@ and its tactics (`ro_heads`, `ro_prims`) are copied from there; the two rules th
 are left out. So the property may be false for a memory write, and the tactic then fails at every
 function that writes. `MemKeep` is such a property: the program ends with the memory it started
 with.
+
+`SourceLoopFrames` is imported for the induction principle of the `IntRange` loop. Without it Lean
+generates the principle here a second time, and then this module cannot be imported together with
+`Closure.Core` (see `ByBytes.ImportTest`).
 -/
 
 @[expose] public noncomputable section

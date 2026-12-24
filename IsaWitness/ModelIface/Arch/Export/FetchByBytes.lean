@@ -12,7 +12,9 @@ the same result.
 
 The last condition is needed: a page walk can write access flags, so "a fetch leaves the memory
 unchanged" is false in general. The copy marks the memory (sets it to `∅`) where the model could
-write.
+write. A marked fetch does not meet the last condition, so the theorem says nothing about it. Marked
+are: a hardware update of a translation table entry, every stage 2 translation (so a system with
+stage 2 on is outside), and the AArch32 reads.
 
 For a concrete start state all conditions can be checked by computation. Use constants for the
 registers, and for the memory a constant that the kernel cannot unfold.

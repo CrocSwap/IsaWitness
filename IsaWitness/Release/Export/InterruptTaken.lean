@@ -4,10 +4,12 @@ public import IsaWitness.ModelIface.Arch.Export.InterruptSurvey
 import IsaWitness.ModelIface.Arch.Export.QuietPoll
 
 /-!
-# A pending interrupt is taken
+# A pending interrupt is not overlooked
 
 The counterpart of `QuietPoll`: at EL0, with a physical interrupt pending in the GIC, PSTATE.I open
-and no virtual interrupt routed to EL0, `TakePendingInterrupts` cannot answer "nothing taken".
+and no virtual interrupt routed to EL0, `TakePendingInterrupts` cannot answer "nothing taken". An
+error of the model is not excluded, and which level takes the interrupt is not stated. Conditions:
+FEAT_NMI and FEAT_TME absent, and HCR_EL2.TGE = 1.
 -/
 
 public noncomputable section

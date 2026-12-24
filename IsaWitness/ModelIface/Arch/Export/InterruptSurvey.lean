@@ -14,7 +14,8 @@ import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 At EL0, with a physical interrupt pending in the GIC and PSTATE.I
 open, `TakePendingInterrupts` cannot answer "nothing taken" (`poll_takes_of_virtual`), because
 the physical survey reports the IRQ (`survey_irq`). That the virtual survey reports nothing is a
-hypothesis here; `Release.Export.InterruptTaken` supplies it.
+hypothesis here; `Release.Export.InterruptTaken` supplies it. FEAT_TME is absent. An error of the
+model is not excluded.
 -/
 
 @[expose] public noncomputable section
