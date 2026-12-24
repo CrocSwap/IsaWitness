@@ -4,8 +4,8 @@ Addresses Reviewer-2 Cat port MED-1 (subsystem coverage), MED-2 (EL0 DC/IC scope
 (per-candidate verdict comparison).
 
 **What these tests do not cover.** They take the events of each program from `herd7`. They do not test how our model turns
-an instruction into events. That step has a [known defect](../TRUST-BASE.md#known-defect-ordering-of-some-atomic-instructions)
-for some atomic instructions.
+an instruction into events. That step has a [known defect](../TRUST-BASE.md#known-defect-more-ordering-than-arm-guarantees)
+for some instructions.
 
 ## 1. Per-Candidate Verdict Comparison (`tools/memmodel/validate_herd.py`)
 

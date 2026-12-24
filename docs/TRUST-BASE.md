@@ -121,11 +121,12 @@ register values in the replay were our own choice for a program under Linux
 on a GB10. They were not recorded in this run. The recording and its logs are
 not in this repository.
 
-### Known defect: ordering of some atomic instructions
+### Known defect: more ordering than Arm guarantees
 
-Model v10 gives some atomic instructions more ordering than Arm guarantees. This
-matters only when several threads, or a thread and something else such as the
-kernel or a device, use the same memory at the same time.
+Model v10 gives some instructions, most of them atomic, more ordering than Arm
+guarantees. This matters only when several threads, or a thread and something
+else such as the kernel or a device, use the same memory at the same time. The
+item on memory types below is an exception.
 
 Arm has atomic instructions that order memory accesses in one direction only.
 `SWPA`, `LDADDA` and `CASA` have acquire ordering. `SWPL`, `LDADDL` and `CASL`
@@ -145,27 +146,57 @@ or `L`, and `LDAR`, `STLR`, `LDAPR` and `LDAXR`, are recorded rightly.
 `SWPA` and `LDADDA` are an exception when they throw the value they read away
 (register `WZR` or `XZR`). There the model rightly records neither. For `SWPAL`
 and `LDADDAL` that throw it away, only release would be right, but the model
-records both.
+records both. For `CASA` and `CASAL` whose first register is `WZR` or `XZR`,
+the read should not be acquire, but the model records it so. `CASP` has no such
+exception.
 
-Two more cases are related. `LDLAR` and `STLLR` are recorded like `LDAR` and
-`STLR`, which may also be too strong. And on Arm, an atomic instruction that
-throws the value away, such as `STADD` or any other `ST` form of these
-instructions, does not count as a read for the barrier `DMB ISHLD`. In our
-model it does.
+There are more cases:
+
+- **Load barriers after an atomic instruction that throws the value away**, such
+  as `STADD`, any other `ST` form of these instructions, or `LDADD` to `WZR`. On
+  Arm it does not count as a read for barriers that wait only for loads, such as
+  `DMB ISHLD` and `DSB ISHLD`. In our model it does.
+- **SVE loads**, that is every load into a `z` register, such as `LD1B`, `LD1W`
+  or `LDFF1W`. If a thread reads the same byte twice and at least one of the
+  reads comes from an SVE load, Arm does not promise that the later read sees a
+  value at least as new as the earlier one. Our model does. This also holds
+  inside one gather load, such as `LD1W {z0.s}, p0/z, [x1, z1.s, uxtw #2]`, if
+  two of its addresses are the same. GB10 has these instructions, and the C
+  library on it contains SVE loads. So a program that links this library counts
+  as affected.
+- **`LDIAPP`** is recorded like `LDAR`, but Arm gives it only the weaker ordering
+  of `LDAPR`. GB10 does not have this instruction, but our model accepts it.
+- **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`, which may be too
+  strong.
+- **Not settled:** `LDAXP` with two 64-bit registers. Our model orders its two
+  halves. We could not decide from Arm's manual whether Arm does. Treat it as
+  affected.
+- **Memory types.** The events of our memory model do not record how memory is
+  mapped: cacheable or not, shareable or not, normal or device memory. If the
+  same memory, or memory close beside it, is mapped in two ways that differ in
+  this, Arm promises less than our model, even for a single thread: a read may
+  miss the thread's own last write. As far as we know, on Linux this comes up
+  mainly with memory that a driver maps.
+
+This list may not be complete.
 
 As a result, our memory model forbids some results that Arm allows, as we read
-its description. The tool `herd7` agrees with that in small tests. That our
-rules forbid them follows from reading the rules, not from a run. A theorem
-about several threads that assumes that the chip follows our memory model does
-not cover programs with these instructions, because the assumption can be
-false for them. A program can contain them without naming them: the C library
-on our GB10 (glibc 2.39) uses some of them.
+its manual (DDI 0487, issue N.a). The tool `herd7` agrees with that in small
+tests of most of these cases. For an SVE load beside another load it does not.
+There we follow the manual, and `herd7` calls its own support for SVE
+unfinished. That our rules forbid them follows from reading the rules, not from
+a run. A theorem about several threads that assumes that the chip follows our
+memory model does not cover programs with these instructions or mappings in any
+thread, also inside a library, because the assumption can be false for them. A
+program can contain them without naming them: the C library on our GB10 (glibc
+2.39) uses some of them.
 
-Two things are not affected. What one of these instructions calculates from
-the value it read, and what it writes, do not depend on the recorded ordering.
-With several threads, however, the ordering can decide which value it may
-read. And for a single thread that is alone in using its memory, the recorded
-ordering does not change which results the memory model allows.
+Two things are not affected. What one of these instructions calculates from the
+value it read, and what it writes, do not depend on the recorded ordering. With
+several threads, however, the ordering can decide which value it may read. And
+for a single thread that is alone in using its memory, the recorded ordering
+does not change which results the memory model allows, unless that memory is
+mapped in two ways as above.
 
 The defect is not repaired yet. The tests in [docs/memmodel](memmodel) could
 not show it. They compare our rules and the chip with the tool `herd7`, and
