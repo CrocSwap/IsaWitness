@@ -40,9 +40,10 @@ raises no fault. Another Arm core can answer differently, and then v11 does not
 describe it in these points. In addition, each read of FPCR by a program gives
 the fields LEN and STRIDE either as written or as 0, because the two core types
 of a GB10 differ and Linux can move a program between them. The model keeps bit
-13 of FPCR (EBF) when a program writes it. Both core types of the GB10 drop it
-(measured). So the model is wrong for a program that sets this bit and reads
-FPCR back.
+13 of FPCR (EBF) and bits 28 to 31 of FPSR when a program writes them. Both core
+types of the GB10 drop bit 13. A Cortex-A725 also drops the four bits of FPSR; a
+Cortex-X925 keeps them (measured). So a program that sets one of these bits and
+reads the register back can get another value on the chip than in the model.
 
 The v0.18 tag (`39c82dede`) includes the eight runtime files in each tree.
 Later revisions reconstruct those files during setup as described above.
@@ -95,18 +96,24 @@ addresses agreed at the three sampled values. Only `477.ones` remained
 unresolved. Isla stopped at the same integer limit. The six main result
 files for each profile were byte-identical to their v9 counterparts.
 
-The intermediate Isla file used for this comparison had a different hash
-from the one recorded for an earlier v10 build whose file was not kept,
-and a repeat build differed from this run only in directory names and
-numbered identifiers. The earlier hash difference remains unexplained.
-This comparison has not been repeated with v11.
+The intermediate Isla file used for this comparison had a different hash from
+the one recorded for an earlier v10 build whose file was not kept, and a repeat
+build differed from this run only in directory names and numbered identifiers.
+The earlier hash difference remains unexplained. On 27 December 2026 we repeated
+this comparison with v11: again 3,855 cases per profile and zero mismatches, and
+again only `477.ones` remained unresolved. In the usual cases of this comparison
+the old and the new answers give the same results, so it doesn't test the
+changes.
 
 ### Hardware comparison
 
 We recorded one run of a signing program on a GB10, one step at a time, and ran
 an executable copy of model v10 from each recorded state. Of the 13,766,240
 steps, 13,713,443 matched the next recorded state. The other 52,797 (0.4%) were
-not compared in this replay. It has not been repeated with v11.
+not compared in this replay. On 27 December 2026 we repeated the replay with v11
+on the same recording, with the same result: 13,713,443 steps matched, and the
+same 52,797 were not compared. The recording contains no `IC IVAU`, no `DC CVAU`
+and no read or write of FPCR, so this replay doesn't test the changes either.
 
 In 12,372 of those, the model raised an exception where the chip went on. Our
 replay lacked two things that the chip had: the setting that lets a program
@@ -137,6 +144,19 @@ which other threads see memory accesses. The page tables and most system
 register values in the replay were our own choice for a program under Linux
 on a GB10. They were not recorded in this run. The recording and its logs are
 not in this repository.
+
+On 27 December 2026 we tested the changes of v11 themselves: an executable copy
+of model v11 gave what we had measured on the GB10 in all 42 comparisons, not
+counting bit 13 of FPCR (see [Model v11](#model-v11)). Model v10 differed in 17
+of them. In 18 of the 42 the instruction is one that v11 does not change, as a
+control. Two of the ten answers have no case in this test, because no program
+can see them in model v11: one counts only when a trap is switched on, the other
+decides a bit of a register that programs may not read. Also not tested: `IC
+IVAU` on a page that a hypervisor or a second kind of access right forbids, bits
+28 to 31 of FPSR, and that two reads of FPCR in a row can give different values
+(this is proved in Lean). For this test we set the register CLIDR_EL1 in the
+model ourselves (LoUU 0, LoC 3). We have not measured it. The test is not in
+this repository.
 
 ### Known defect: more ordering than Arm guarantees
 
