@@ -39,7 +39,10 @@ a floating-point exception only sets its flag in FPSR. `DC CVAU` by a program
 raises no fault. Another Arm core can answer differently, and then v11 does not
 describe it in these points. In addition, each read of FPCR by a program gives
 the fields LEN and STRIDE either as written or as 0, because the two core types
-of a GB10 differ and Linux can move a program between them.
+of a GB10 differ and Linux can move a program between them. The model keeps bit
+13 of FPCR (EBF) when a program writes it. Both core types of the GB10 drop it
+(measured). So the model is wrong for a program that sets this bit and reads
+FPCR back.
 
 The v0.18 tag (`39c82dede`) includes the eight runtime files in each tree.
 Later revisions reconstruct those files during setup as described above.

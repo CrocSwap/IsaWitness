@@ -12,7 +12,8 @@
       "__ArmCertFpcrRead (new, Fn/M0086, patch 015)"
     ],
     "choice_numbers": "all 7,485 numbers of v10 unchanged; new: 1000001, fixed by generator patch 0002",
-    "partition": "six functions moved one file further, within Fn/M0086 to Fn/M0092; the import lines of Fn/M0557 follow"
+    "partition": "six functions moved one file further, within Fn/M0086 to Fn/M0092; the import lines of Fn/M0557 follow",
+    "comments": "numbers of type variables in generated comments"
   },
   "expected_differences": [],
   "v10_acceptance": {

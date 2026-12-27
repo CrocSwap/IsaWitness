@@ -19,7 +19,7 @@ Not proved: anything about a cycle that ends in an error, about tags, or about m
 thread. `covered_inRange` takes the origin facts of the cycle as hypotheses.
 -/
 
-/- The presence proof covers each of the 11,725 monadic functions of the cone. -/
+/- The presence proof covers each of the 11,726 monadic functions of the cone. -/
 set_option maxRecDepth 100000 in
 #present_direct_check ArmFull.Functions.__TopLevel 11726
 
