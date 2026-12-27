@@ -35,8 +35,8 @@ def idRegister (pe : Nat) (r : IdRegister) : Option (RegisterBits 64) :=
   | .ctr => some ⟨0xff#64 <<< 16, 0x44#64 <<< 16⟩
   | _ => (idRows.find? fun x => x.1 == pe && x.2.1 == r).map fun x => x.2.2
 
-/-- Cortex-X925: erratum 4193781 (a TLBI may complete before affected accesses; the kernel repeats
-    the TLBI) is
+/-- Cortex-X925: erratum 4193781 (a TLBI may complete before affected accesses; the kernel
+    follows it with a second one, `VALE1IS` with operand zero) is
 DECIDED. Speculative-AT and break-before-make classes: UNDECIDED (no complete errata notice in the
     corpus). -/
 def x925ErratumClass : ErratumClass → Option Bool

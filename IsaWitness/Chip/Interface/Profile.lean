@@ -151,7 +151,10 @@ structure ChipProfile where
 
 /-- The register file `r` is one of `c`'s: its MIDR and REVIDR meet the core's ID rows,
     and the model's feature bits
-agree with every row the core DECIDES. -/
+agree with every row the core DECIDES. It does not constrain the other ID registers: a state whose
+feature bit says SVE and whose `ID_AA64PFR0_EL1.SVE` is 0 also matches. So a theorem with this
+hypothesis covers more states than those of the real chip, and a witness that satisfies it need not
+be a state of the booted machine. -/
 def CoreMatches (c : CoreProfile) (r : Regs) : Prop :=
   (∀ b, c.idRegister .midr = some b → b.holds (Register.MIDR_EL1.get r)) ∧
   (∀ b, c.idRegister .revidr = some b → b.holds (Register.REVIDR_EL1.get r)) ∧
