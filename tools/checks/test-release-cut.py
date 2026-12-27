@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Self-contained plant tests for D2467 P3 tools/checks/release_cut.py (incl. M1, M2, L1, L2)."""
 import hashlib
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,8 +13,8 @@ from pathlib import Path
 CUT = Path(__file__).resolve().parent / "release_cut.py"
 
 
-def run(cmd, cwd=None, check=True):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(cmd, cwd=None, check=True, env=None):
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
     if check and r.returncode != 0:
         raise RuntimeError(f"cmd {cmd} failed (rc={r.returncode}):\n{r.stdout}\n{r.stderr}")
     return r
@@ -103,11 +105,19 @@ def main():
 
         # Plant 6: valid cut -> TAGGED + releases.tsv row
         r = run([sys.executable, str(CUT), "--tag", "v0.1", "--rev", c1,
-                 "--repo", str(repo), "--store-dir", str(store), "--qual-out", str(q_ok)])
+                 "--repo", str(repo), "--store-dir", str(store), "--qual-out", str(q_ok)],
+                env={**os.environ, "GIT_COMMITTER_NAME": "agent-7", "GIT_COMMITTER_EMAIL": "agent-7@test",
+                     "GIT_COMMITTER_DATE": "2001-01-01T00:00:00+0900", "TZ": "Asia/Tokyo"})
         assert "TAGGED v0.1" in r.stdout
         assert run(["git", "rev-parse", "v0.1^{commit}"], cwd=repo).stdout.strip() == c1
         rows = (store / "releases.tsv").read_text(encoding="utf-8").splitlines()
         assert len(rows) == 2 and rows[1].startswith(f"v0.1\t{c1}\t-\t{pkg}\t")
+        # D4795: the tag is public: no folder name and no agent name in it (the paths are in releases.tsv)
+        tag = run(["git", "cat-file", "tag", "v0.1"], cwd=repo).stdout
+        assert "/" not in tag and str(store) not in tag and "launch-" not in tag, tag
+        assert "\nosw_qual: PASS\nphasec_qual: PASS\n" in tag, tag
+        when = re.search(r"^tagger Release <release@invalid> (\d+) \+0000$", tag, re.M)
+        assert when and int(when[1]) > 1_700_000_000, tag
         print("PASS plant 6: valid v0.1 cut tagged + atomically written to releases.tsv")
 
         # Plant 7: duplicate tag -> REFUSED

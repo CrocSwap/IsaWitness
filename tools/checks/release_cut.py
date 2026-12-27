@@ -36,8 +36,8 @@ RELEASES_HEADER = (
 )
 
 
-def git(repo, *args, check=True):
-    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+def git(repo, *args, check=True, env=None):
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env)
     if check and r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed (rc={r.returncode}): {(r.stderr or r.stdout).strip()}")
     return r
@@ -252,22 +252,23 @@ def main():
             tmp_cl_dir.cleanup()
 
     # 6. Create local annotated git tag (rule 1: local only, never pushed) + atomic releases.tsv update (L1)
+    # D4795: tags are public. Their text has hashes, versions and PASS only; the paths stay in releases.tsv.
     tag_msg = (
         f"IsaWitness release {args.tag}\n\n"
         f"rev: {rev}\n"
         f"base_tag: {args.base_tag}\n"
-        f"store_path: {st['store_path']}\n"
         f"traces_sha256: {st['traces_sha256']}\n"
         f"all_sha256: {st['all_sha256']}\n"
         f"seal_ts: {st['seal_ts']}\n"
         f"pkgreg_pin: {st['pkgreg_pin']}\n"
-        f"osw_qual: {osw_str}\n"
-        f"phasec_qual: {phasec_str}\n"
-        f"changelog_path: {cl_path}\n"
+        "osw_qual: PASS\n"
+        "phasec_qual: PASS\n"
         f"changelog_sha256: {cl_sha}\n"
     )
-    git(repo, "-c", "user.name=launch-1-3b1d", "-c", "user.email=launch-1@fleet.local",
-        "tag", "-a", args.tag, "-m", tag_msg, rev)
+    # git takes these variables before user.name, so set them here: no name or time zone from the environment.
+    tagger = {"GIT_COMMITTER_NAME": "Release", "GIT_COMMITTER_EMAIL": "release@invalid", "TZ": "UTC"}
+    env = {k: v for k, v in os.environ.items() if k != "GIT_COMMITTER_DATE"}
+    git(repo, "tag", "-a", args.tag, "-m", tag_msg, rev, env={**env, **tagger})
 
     row = "\t".join([
         args.tag, rev, args.base_tag, st["store_path"], st["traces_sha256"],
