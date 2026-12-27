@@ -18,8 +18,10 @@ Outputs (under $RW_GEN_OUT if set, else the working tree):
                                                       one row per handler (one bridge application each)
 A function with an empty script gets no `rel`/`relL`; a handler without `relL` gets no row.
 
-  python3 tools/modeliface_g/gen_rel.py            write the modules
-  python3 tools/modeliface_g/gen_rel.py --rows     print the GENERATORS.tsv rows
+The library uses none of these modules, so the tree holds none and a run without --all writes nothing.
+They import the modules of gen_data.py --all.
+  python3 tools/modeliface_g/gen_rel.py --all          write the modules
+  python3 tools/modeliface_g/gen_rel.py --all --rows   print the GENERATORS.tsv rows
 """
 import os, sys
 from pathlib import Path
@@ -193,6 +195,9 @@ def plan(rs):
 
 
 def main():
+    if "--all" not in sys.argv:
+        print("nothing written: the library uses none of these modules (--all writes them)", file=sys.stderr)
+        return
     files = plan(rows())
     if "--rows" in sys.argv:
         for path in sorted(files):

@@ -15,11 +15,15 @@ the value exported by `IsaWitness.ModelIface.Export`. G never imports P, so the 
 | `IsaWitness/ModelIface/Summary/Frame/Rules.lean` | the rule lemmas the scripts cite, derived from `L : FLaws` |
 | `IsaWitness/ModelIface/Summary/Frame/Sig.lean` | the summarizer: `FnSummary` of a function from its body |
 | `IsaWitness/ModelIface/Summary/Frame/Lib.lean` | the engine: flattened rule table, replay, `g_sig%`, `g_resp%`, recorder commands |
-| `tools/modeliface_g/gen_frame.py` | pure-Python generator (run at land by C11): modules from `inputs/modeliface_g/frame.tsv` |
+| `tools/modeliface_g/gen_frame.py` | pure-Python generator: with `--all`, modules from `inputs/modeliface_g/frame.tsv` |
 | `tools/modeliface_g/record.py` | the recorder (not run at land): produces `frame.tsv` |
 | `inputs/modeliface_g/frame.tsv` | per function, callee-first: callees, rule-index script, recorded replay ms |
 
 ## Generated modules
+
+Of the modules made from these inputs, the library uses only `Summary/GicMono` (`gen_gic_mono.py`, from `frame.tsv`). The
+modules below are not in the tree. Their generators and inputs are: `--all` writes them, a run without it does not. The build therefore does not check
+`sigs.tsv`, `lists.tsv` and the scripts in `frame.tsv`. After a change of the inputs, write the modules and compile them.
 
 - `G/Data/Sig<nn>`: `def sig.f : FnSummary := g_sig% f` (computed from the body and the callees' summaries,
   exposed) and `theorem wf.f : sig.f.WF := ⟨rfl, rfl⟩`.
@@ -30,8 +34,9 @@ the value exported by `IsaWitness.ModelIface.Export`. G never imports P, so the 
 
 ## Regenerating
 
-    python3 tools/modeliface_g/gen_frame.py           # writes the modules (under $RW_GEN_OUT if set)
-    python3 tools/modeliface_g/gen_frame.py --rows    # the GENERATORS.tsv rows
+    python3 tools/modeliface_g/gen_data.py --all           # the summaries, which the frame modules import
+    python3 tools/modeliface_g/gen_frame.py --all          # the frame modules (both under $RW_GEN_OUT if set)
+    python3 tools/modeliface_g/gen_frame.py --all --rows   # the GENERATORS.tsv rows
 
 ## Recording (after a model or engine change)
 
@@ -45,7 +50,7 @@ summary only, no `ok`/`okL`) and is listed in `<work>/fails.txt`.
 
 ## G-data: summary literals (surge-stageb, D597)
 
-`tools/modeliface_g/gen_data.py` runs at land (C11). It is pure Python and emits the summary data from the committed inputs:
+`tools/modeliface_g/gen_data.py` is pure Python. With `--all` it emits the summary data from the committed inputs:
 
 | path | what |
 |---|---|
@@ -65,10 +70,10 @@ Recording happens after a model or engine change, not at land. First build the `
     sed s/@LAST@/<last chain Sig module>/ tools/modeliface_g/dump_sigs.lean.in > Dump.lean
     G_ORDER=<order.txt> G_DUMP_OUT=dump.tsv LEAN_PATH=<model>:<chain build> lean -j1 Dump.lean
     python3 tools/modeliface_g/record_data.py dump.tsv --diff
-    python3 tools/modeliface_g/gen_data.py
+    python3 tools/modeliface_g/gen_data.py --all
 
 Gate before committing new inputs: every emitted `sig.F` must equal its `g_sig%` value by `rfl`. To check:
-1. Generate a copy under another namespace (`G_DATA_NS`, `G_DATA_PREFIX`, `G_DATA_UMBRELLA`).
+1. Generate a copy with `--all` under another namespace (`G_DATA_NS`, `G_DATA_PREFIX`, `G_DATA_UMBRELLA`).
 2. Against the chain oleans, check `example : <chain>.sig.F = <copy>.sig.F := rfl` for every function.
 
 Last run, 2026-12-13: 11751 of 11751 pass, 549 X925 core-s.
