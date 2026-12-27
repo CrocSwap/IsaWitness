@@ -1,0 +1,123 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Cycle.Export.InstructionFacts.Proof.User.RegisterProjection
+public import IsaWitness.Release.Export.Memory.Lanes.Prefix
+import IsaWitness.ModelIface.Arch.Export.UserEntryVlow
+import IsaWitness.ModelIface.Step.Export.UserSvc
+import IsaWitness.Release.Export.SveV1.Step
+import IsaWitness.Release.Export.InstructionFacts.S3V2Wiring
+import IsaWitness.ModelIface.Arch.Export.UserEntryFlags
+import IsaWitness.ModelIface.Step.Export.UserBti
+import IsaWitness.ModelIface.Step.Export.UserSyncEnd
+import IsaWitness.ModelIface.Step.Export.S3Undef
+
+open IsaWitness.Release.Export.Faults (simpleKinds)
+@[expose] public noncomputable section
+open IsaWitness.Cycle.Proof.User.Faults
+open IsaWitness.Release
+open IsaWitness.Release.Export.FormInventory
+open IsaWitness.Release.Instruction.Lanes
+open Sail ArmFull ArmFull.Functions
+open IsaWitness.Release.Export.FormInventory IsaWitness.Release.Export.Retry
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
+open IsaWitness.Std.Release IsaWitness.Std.Exception IsaWitness.Cycle.Proof.User IsaWitness.Release.Export.Proof
+open IsaWitness.Release.Export.Faults
+namespace IsaWitness.Release.Export.Memory.Lanes
+set_option autoImplicit false
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1600000
+
+open IsaWitness.Cycle.Proof.User.Lanes IsaWitness.Cycle.Proof.User.Effects IsaWitness.Release.Export.Proof.Effects
+open IsaWitness.Cycle.Proof.User.Faults (BranchTail projRegs_of_execInvP)
+open IsaWitness.Std.Cycle.Proof.S3V2Surge
+open IsaWitness.Forms.Impl.SimdControlFacts
+
+open IsaWitness.Forms
+open IsaWitness.Forms.Impl IsaWitness.Forms.Impl.LdstKit
+namespace Prefix
+variable {ts : List (Fin 32)}
+
+theorem done : Prefix ts .done := by
+  intro W x back mem hd calls sets frames safe G args s hg hi e u err
+  cases err
+
+theorem fail : Prefix ts (.raise (fun _ => .Error_Undefined ())) := by
+  intro W x back mem hd calls sets frames safe G args s hg hi e u err
+  cases err
+  exact .inl (projRegs_of_execInvP hi)
+
+theorem streaming : Prefix ts Impl.SimdAccess.streamingTrap :=
+  IsaWitness.Forms.Kit.Raises.Facts.streamingTrap (closed ts)
+    (fun _ => choice fun _ => choice fun _ => choice fun _ =>
+    (by
+        apply call
+        · intro s; simp [Call.kind, Exc.kind, simpleKinds]
+        · exact fun _ h => h
+        · exact fun _ => And.intro rfl rfl
+        · exact fun _ => done))
+
+theorem adv {p : Prog} (h : Prefix ts p) : Prefix ts (Impl.SimdAccess.checkAdvSimd p) :=
+  IsaWitness.Forms.Kit.Raises.Facts.checkFpen (closed ts)
+    (IsaWitness.Forms.Kit.Raises.Facts.checkStreaming (closed ts) h streaming)
+    (fun _ => (by
+        apply call
+        · intro s; simp [Call.kind, Exc.kind, simpleKinds]
+        · exact fun _ h => h
+        · exact fun _ => trivial
+        · exact fun _ => done)) fail
+
+theorem base (rn : BitVec 5) {k : BitVec 64 → Prog} (h : ∀ a, Prefix ts (k a)) :
+    Prefix ts (baseProg rn k) := by
+  unfold baseProg
+  split
+  · exact (closed ts).bump (skip ((closed ts).test
+      ((by
+        apply call
+        · intro s; simp [Call.kind, Exc.kind, simpleKinds]
+        · exact fun _ h => h
+        · exact fun _ => trivial
+        · exact fun _ => peek h)) (peek h)))
+  · exact peek h
+
+theorem start (sites : List Nat) (rn : BitVec 5) (tag : Bool)
+    {k : AccessDescriptor → BitVec 64 → Prog} (next : ∀ acc addr, Prefix ts (k acc addr)) :
+    Prefix ts (structureBaseProg sites true rn tag k) :=
+  adv ((closed ts).bumps sites (choice fun _ => skip (peek fun acc => base rn (next acc))))
+
+theorem singleN (n : Nat) (f : SingleStructureFormat true) (rn : BitVec 5)
+    (post : Option (BitVec 5)) (rt : Fin 32) :
+    Prefix (laneTargets n rt) (singleStructureNProg n true f rn post rt) := by
+  unfold singleStructureNProg
+  apply start
+  exact fun a b => loop (IsaWitness.Release.Export.Memory.Lanes.Transfer.singleTransfers n f rt b a rn post)
+
+theorem single (f : SingleStructureFormat true) (rn : BitVec 5)
+    (post : Option (BitVec 5)) (rt : Fin 32) :
+    Prefix (laneTargets 1 rt) (singleStructureProg true f rn post rt) := by
+  unfold singleStructureProg
+  apply start
+  intro a b
+  cases f with
+  | lane w i => exact loop (IsaWitness.Release.Export.Memory.Lanes.Transfer.lane _ _ _ _ _
+      (IsaWitness.Release.Export.Memory.Lanes.Transfer.finish (.structureExitProg _ _ _ _)))
+  | replicate sz => exact loop (IsaWitness.Release.Export.Memory.Lanes.Transfer.read _ _ _ _ fun _ =>
+      IsaWitness.Release.Export.Memory.Lanes.Transfer.writeThen _ _ (IsaWitness.Release.Export.Memory.Lanes.Transfer.finish (.structureExitProg _ _ _ _)))
+
+theorem mult (sz : StructureSize) (shape : StructureShape) (rn : BitVec 5)
+    (rt : Fin 32) (post : Option (BitVec 5)) :
+    Prefix (multipleTargets (IsaWitness.Release.Export.Memory.Lanes.Transfer.toSize sz) (IsaWitness.Release.Export.Memory.Lanes.Transfer.toShape shape) rt 0 shape.repeats)
+      (match post with
+       | none => structureProg sz shape true rn rt
+       | some rm => structurePostProg sz shape rn rm rt) := by
+  cases post with
+  | none =>
+    exact start [4362,4363,4364] rn (rn.toNat != 31)
+      (k := fun a b => structureTransfers sz shape true b a rt 0#64 (structureExitProg rn none b))
+      fun a b => loop (IsaWitness.Release.Export.Memory.Lanes.Transfer.multipleTransfers sz shape b a rt rn none)
+  | some rm =>
+    unfold structurePostProg
+    apply start
+    exact fun a b => loop (IsaWitness.Release.Export.Memory.Lanes.Transfer.multipleTransfers sz shape b a rt rn (some rm))
+
+end Prefix
+end IsaWitness.Release.Export.Memory.Lanes
