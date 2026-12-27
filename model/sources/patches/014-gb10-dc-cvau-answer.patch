@@ -1,0 +1,18 @@
+Patch 014-gb10-dc-cvau-answer (sail-inputs/31-armcert-c47-impdef.sail). Model v11. Apply after 013.
+PURPOSE: "No fault generated for DC operations if PoU is before any level of cache": false -> true. On GB10 a program's
+  DC CVAU raises no fault, also for a page without read permission and for an address without a page.
+ARM ASL BASIS: DCInstNeedsTranslation, an IMPLEMENTATION DEFINED choice that is asked only when CLIDR_EL1.LoUU is 0. The
+  architecture requires LoUU to be 0 when FEAT_S2FWB is implemented.
+EVIDENCE: docs/chip/GB10-EVIDENCE.md, Part 4. Measured on both core types.
+DEVIATIONS FROM ARM: none in behaviour.
+--- sail-inputs/31-armcert-c47-impdef.sail
++++ sail-inputs/31-armcert-c47-impdef.sail
+@@ -742,7 +742,7 @@
+     } else if x == "No fault generated for DC operations if PoC is before any level of cache" then {
+         return(false)
+     } else if x == "No fault generated for DC operations if PoU is before any level of cache" then {
+-        return(false)
++        return(true)
+     } else if x == "Generate access flag fault on IC/DC operations" then {
+         return(true)
+     } else if x == "Generate translation fault on IC operations" then {

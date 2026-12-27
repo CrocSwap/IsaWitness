@@ -12,3 +12,4 @@
 011-bti-endofdecode-pac-hint-overrides.patch
 012-msr-xt-restore.patch
 013-gb10-cache-and-fp-trap-answers.patch
+014-gb10-dc-cvau-answer.patch
