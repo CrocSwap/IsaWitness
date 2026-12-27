@@ -1065,6 +1065,11 @@ theorem C47PickRESWPMASK
   intros; gm_unfoldF C47PickRESWPMASK
   gm_replay #[6, 6, 54, 12, 63, 1]
 
+theorem CACHE_OP
+    : gm_respF% CACHE_OP := by
+  intros; gm_unfoldF CACHE_OP
+  gm_replay #[53]
+
 theorem CNTHP_CTL_EL2_SysRegWrite_52dddcddc87d9536
     (h0 : gm_respF% AArch64_SystemAccessTrap)
     (h1 : gm_respF% EL2Enabled)
@@ -2137,12 +2142,6 @@ theorem HaveDITExt
   intros; gm_unfoldF HaveDITExt
   gm_replay #[4]
 
-theorem HaveExtendedExecuteNeverExt
-    (h0 : gm_respF% IsFeatureImplemented)
-    : gm_respF% HaveExtendedExecuteNeverExt := by
-  intros; gm_unfoldF HaveExtendedExecuteNeverExt
-  gm_replay #[4]
-
 theorem HaveFeatNMI
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveFeatNMI := by
@@ -2171,6 +2170,12 @@ theorem HaveSVE2
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveSVE2 := by
   intros; gm_unfoldF HaveSVE2
+  gm_replay #[4]
+
+theorem HaveSecureEL2Ext
+    (h0 : gm_respF% IsFeatureImplemented)
+    : gm_respF% HaveSecureEL2Ext := by
+  intros; gm_unfoldF HaveSecureEL2Ext
   gm_replay #[4]
 
 theorem HaveTME
@@ -2565,11 +2570,6 @@ theorem MPAMSM_EL1_SysRegWrite_2a763b1f04834a78
   intros; gm_unfoldF MPAMSM_EL1_SysRegWrite_2a763b1f04834a78
   gm_replay #[6, 52, 2, 6, 4, 2, 6, 4, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18,
     4, 6, 6, 4, 1, 7, 4, 6, 4, 5, 7, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 4, 5, 7, 6, 4, 5, 1]
-
-theorem MaxImplementedSVL
-    : gm_respF% MaxImplementedSVL := by
-  intros; gm_unfoldF MaxImplementedSVL
-  gm_replay #[52]
 
 theorem MemA_read
     (h0 : gm_respF% CreateAccDescExLDST)
@@ -8318,9 +8318,9 @@ theorem genPARTID
   intros; gm_unfoldF genPARTID
   gm_replay #[6, 4, 6, 52, 2, 7, 1, 6, 4, 7, 4, 1]
 
-theorem take_exception
-    : gm_respF% take_exception := by
-  intros; gm_unfoldF take_exception
+theorem start_translation
+    : gm_respF% start_translation := by
+  intros; gm_unfoldF start_translation
   gm_replay #[53]
 
 theorem undefined_CacheType
@@ -8340,10 +8340,10 @@ theorem undefined_GPCFRecord
   intros; gm_unfoldF undefined_GPCFRecord
   gm_replay #[6, 4, 6, 55, 1]
 
-theorem undefined_MBReqTypes
-    : gm_respF% undefined_MBReqTypes := by
-  intros; gm_unfoldF undefined_MBReqTypes
-  gm_replay #[62]
+theorem undefined_MAIR1_Type
+    : gm_respF% undefined_MAIR1_Type := by
+  intros; gm_unfoldF undefined_MAIR1_Type
+  gm_replay #[55]
 
 theorem undefined_MOPSStage
     : gm_respF% undefined_MOPSStage := by

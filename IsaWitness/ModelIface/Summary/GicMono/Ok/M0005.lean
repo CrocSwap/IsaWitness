@@ -6097,6 +6097,11 @@ theorem decode_umull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_dispara
     decode_umull_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_disparate_mul_product
   gm_replay #[2, 2, 2, 7, 6, 4, 18, 2, 2, 2, 2, 2, 6, 4, 4]
 
+theorem end_translation
+    : gm_respF% end_translation := by
+  intros; gm_unfoldF end_translation
+  gm_replay #[53]
+
 theorem execute_ANDS_P_P_PP_Z
     (h0 : gm_respF% PredicateElement)
     (h1 : gm_respF% P_read)
@@ -7822,12 +7827,6 @@ theorem execute_aarch64_instrs_memory_single_general_range
   intros; gm_unfoldF execute_aarch64_instrs_memory_single_general_range
   gm_replay #[6, 7, 4, 4, 6, 4, 2, 2, 2, 6, 6, 54, 55, 2, 2, 1]
 
-theorem execute_aarch64_instrs_system_barriers_dmb
-    (h0 : gm_respF% DataMemoryBarrier)
-    : gm_respF% execute_aarch64_instrs_system_barriers_dmb := by
-  intros; gm_unfoldF execute_aarch64_instrs_system_barriers_dmb
-  gm_replay #[4]
-
 theorem execute_aarch64_instrs_system_sysinstwithreg_wfet
     (h0 : gm_respF% ConstrainUnpredictableBool)
     (h1 : gm_respF% Hint_WFE)
@@ -7993,9 +7992,9 @@ theorem undefined_ICC_CTLR_EL1_Type
   intros; gm_unfoldF undefined_ICC_CTLR_EL1_Type
   gm_replay #[55]
 
-theorem undefined_ICC_SRE_EL1_Type
-    : gm_respF% undefined_ICC_SRE_EL1_Type := by
-  intros; gm_unfoldF undefined_ICC_SRE_EL1_Type
+theorem undefined_ICC_IGRPEN1_Type
+    : gm_respF% undefined_ICC_IGRPEN1_Type := by
+  intros; gm_unfoldF undefined_ICC_IGRPEN1_Type
   gm_replay #[55]
 
 theorem undefined_TGx
@@ -8003,9 +8002,9 @@ theorem undefined_TGx
   intros; gm_unfoldF undefined_TGx
   gm_replay #[62]
 
-theorem undefined_TTBCR_Type
-    : gm_respF% undefined_TTBCR_Type := by
-  intros; gm_unfoldF undefined_TTBCR_Type
+theorem undefined_TTBCR2_Type
+    : gm_respF% undefined_TTBCR2_Type := by
+  intros; gm_unfoldF undefined_TTBCR2_Type
   gm_replay #[55]
 
 end ok.ArmFull.Functions

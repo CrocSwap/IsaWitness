@@ -4061,10 +4061,11 @@ theorem __FetchInstr
     2, 6, 4, 1, 6, 4, 6, 52, 6, 7, 6, 4, 2, 7, 2, 2, 1, 6, 4, 2, 2, 1, 2, 6, 4, 2, 1, 48, 48, 6,
     4, 1]
 
-theorem __UNKNOWN_boolean
-    : gm_respF% __UNKNOWN_boolean := by
-  intros; gm_unfoldF __UNKNOWN_boolean
-  gm_replay #[6, 54, 55]
+theorem __IMPDEF_integer
+    (h0 : gm_respF% ImpDefInt)
+    : gm_respF% __IMPDEF_integer := by
+  intros; gm_unfoldF __IMPDEF_integer
+  gm_replay #[4]
 
 theorem __get_ID_AA64ISAR0_EL1
     (h0 : gm_respF% EL2Enabled)
@@ -7987,9 +7988,9 @@ theorem undefined_GPCF
   intros; gm_unfoldF undefined_GPCF
   gm_replay #[62]
 
-theorem undefined_ICC_IGRPEN1_EL1_Type
-    : gm_respF% undefined_ICC_IGRPEN1_EL1_Type := by
-  intros; gm_unfoldF undefined_ICC_IGRPEN1_EL1_Type
+theorem undefined_ICC_CTLR_Type
+    : gm_respF% undefined_ICC_CTLR_Type := by
+  intros; gm_unfoldF undefined_ICC_CTLR_Type
   gm_replay #[55]
 
 theorem undefined_MemoryAttributes
@@ -8009,14 +8010,14 @@ theorem undefined_PhysMemRetStatus
   intros; gm_unfoldF undefined_PhysMemRetStatus
   gm_replay #[6, 4, 6, 55, 6, 4, 6, 55, 1]
 
+theorem undefined_SecurityState
+    : gm_respF% undefined_SecurityState := by
+  intros; gm_unfoldF undefined_SecurityState
+  gm_replay #[62]
+
 theorem undefined_ShiftType
     : gm_respF% undefined_ShiftType := by
   intros; gm_unfoldF undefined_ShiftType
-  gm_replay #[62]
-
-theorem undefined_TLBIMemAttr
-    : gm_respF% undefined_TLBIMemAttr := by
-  intros; gm_unfoldF undefined_TLBIMemAttr
   gm_replay #[62]
 
 end ok.ArmFull.Functions

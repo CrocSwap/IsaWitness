@@ -137,6 +137,8 @@ private meta partial def solvePs : TacticM Unit := do
     evalTactic (← `(tactic| with_reducible exact ps_get_selected_SPMACCESSR_EL1_field))
   else if m.isAppOf ``ArmFull.Functions.__get_FPCR then
     evalTactic (← `(tactic| with_reducible exact ps_get_FPCR _))
+  else if m.isAppOf ``ArmFull.Functions.__ArmCertFpcrRead then
+    evalTactic (← `(tactic| with_reducible exact ps_fpcrRead _))
   else if m.isAppOf ``ArmFull.Functions.AArch64_GetNumEventCountersAccessible then
     evalTactic (← `(tactic| with_reducible exact ps_getNumEventCountersAccessible))
   else if m.isAppOf ``ArmFull.Functions.X_read then

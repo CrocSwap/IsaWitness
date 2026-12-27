@@ -7958,10 +7958,10 @@ theorem execute_aarch64_instrs_memory_rcw_cas_128
     4, 6, 4, 6, 4, 2, 6, 4, 2, 6, 7, 6, 4, 4, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6,
     52, 6, 5, 6, 52, 6, 5, 6, 4, 7, 6, 4, 4, 6, 4, 4, 7, 6, 18, 3, 3]
 
-theorem execute_aarch64_instrs_system_barriers_sb
-    (h0 : gm_respF% SpeculationBarrier)
-    : gm_respF% execute_aarch64_instrs_system_barriers_sb := by
-  intros; gm_unfoldF execute_aarch64_instrs_system_barriers_sb
+theorem execute_aarch64_instrs_system_barriers_dmb
+    (h0 : gm_respF% DataMemoryBarrier)
+    : gm_respF% execute_aarch64_instrs_system_barriers_dmb := by
+  intros; gm_unfoldF execute_aarch64_instrs_system_barriers_dmb
   gm_replay #[4]
 
 theorem execute_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp
@@ -8045,9 +8045,9 @@ theorem undefined_BranchType
   intros; gm_unfoldF undefined_BranchType
   gm_replay #[62]
 
-theorem undefined_ICC_SRE_Type
-    : gm_respF% undefined_ICC_SRE_Type := by
-  intros; gm_unfoldF undefined_ICC_SRE_Type
+theorem undefined_ICC_SRE_EL1_Type
+    : gm_respF% undefined_ICC_SRE_EL1_Type := by
+  intros; gm_unfoldF undefined_ICC_SRE_EL1_Type
   gm_replay #[55]
 
 theorem undefined_InstrSet
@@ -8060,10 +8060,10 @@ theorem undefined_TLBILevel
   intros; gm_unfoldF undefined_TLBILevel
   gm_replay #[62]
 
-theorem undefined_VARange
-    : gm_respF% undefined_VARange := by
-  intros; gm_unfoldF undefined_VARange
-  gm_replay #[62]
+theorem undefined_TTBCR_Type
+    : gm_respF% undefined_TTBCR_Type := by
+  intros; gm_unfoldF undefined_TTBCR_Type
+  gm_replay #[55]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary.GicMono

@@ -106,6 +106,11 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: s : Int -/
+noncomputable def SPMINTENCLR_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
+  ()
+
+
+/-- Type quantifiers: s : Int -/
 noncomputable def SPMINTENSET_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
@@ -527,7 +532,7 @@ noncomputable def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) 
            strength := w__1 }))
 
 
-/-- Type quantifiers: k_ex10379468_ : Bool, k_ex10379467_ : Bool -/
+/-- Type quantifiers: k_ex10379490_ : Bool, k_ex10379489_ : Bool -/
 noncomputable def iff (p : Bool) (q : Bool) : Bool :=
   ((implies p q) && (implies q p))
 
@@ -766,11 +771,6 @@ noncomputable def _set_AMEVCNTR0_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64)
 noncomputable def _set_AMEVCNTR0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_AMEVCNTR0_Type_bits r v)
-
-
-noncomputable def _set_AMEVCNTR1_EL0_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
-  let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
-  writeRegRef r_ref (_update_AMEVCNTR1_EL0_Type_bits r v)
 
 
 end ArmFull.Functions

@@ -4062,10 +4062,10 @@ theorem __DecodeT32__seg5
     1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2,
     2, 6, 4, 1, 1]
 
-theorem __IMPDEF_boolean
-    (h0 : gm_respF% ImpDefBool)
-    : gm_respF% __IMPDEF_boolean := by
-  intros; gm_unfoldF __IMPDEF_boolean
+theorem __IMPDEF_bit
+    (h0 : gm_respF% __UNKNOWN_bit)
+    : gm_respF% __IMPDEF_bit := by
+  intros; gm_unfoldF __IMPDEF_bit
   gm_replay #[4]
 
 theorem __get_selected_PMEVTYPER
@@ -8009,14 +8009,14 @@ theorem undefined_FPUnaryOp
   intros; gm_unfoldF undefined_FPUnaryOp
   gm_replay #[62]
 
-theorem undefined_ICC_BPR1_Type
-    : gm_respF% undefined_ICC_BPR1_Type := by
-  intros; gm_unfoldF undefined_ICC_BPR1_Type
+theorem undefined_ICC_BPR1_EL1_Type
+    : gm_respF% undefined_ICC_BPR1_EL1_Type := by
+  intros; gm_unfoldF undefined_ICC_BPR1_EL1_Type
   gm_replay #[55]
 
-theorem undefined_SCTLR_Type
-    : gm_respF% undefined_SCTLR_Type := by
-  intros; gm_unfoldF undefined_SCTLR_Type
+theorem undefined_SCTLRType
+    : gm_respF% undefined_SCTLRType := by
+  intros; gm_unfoldF undefined_SCTLRType
   gm_replay #[55]
 
 theorem undefined_SRType

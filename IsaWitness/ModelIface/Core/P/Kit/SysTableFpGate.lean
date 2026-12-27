@@ -20,10 +20,36 @@ noncomputable section
 theorem fpcrRead_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :
     FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
-      fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; X_set t.toNat 64 w) s := by
+      fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; let r ← __ArmCertFpcrRead w
+                       X_set t.toNat 64 r) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
   simp only [FPCR_SysRegRead_48b824e8174adfc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
       beq_self_eq_true, ↓reduceIte]
+
+/-- The model chooses anew at every read of `FPCR`: from any state, two reads in a row can give any combination of
+the stored value and the value with `STRIDE` (21:20) and `LEN` (18:16) as 0. No other choice of the model changes for this. -/
+theorem fpcrReads_free (s : State) (v : BitVec 64) (first second : Bool) :
+    ∃ o : Oracle, (∀ l p, (∀ k, l ≠ .occ 1000001 k) → o l p = s.choiceState.1 l p) ∧
+      let t : State := { s with choiceState := (o, s.choiceState.2) }
+      let answer (kept : Bool) : BitVec 64 := if kept then v else
+        Sail.BitVec.updateSubrange (Sail.BitVec.updateSubrange v 21 20 0#2) 18 16 0#3
+      __ArmCertFpcrRead v t = .ok (answer first) (bumpState 1000001 t) ∧
+      __ArmCertFpcrRead v (bumpState 1000001 t) =
+        .ok (answer second) (bumpState 1000001 (bumpState 1000001 t)) := by
+  let k0 := s.choiceOcc.getD 1000001 0
+  refine ⟨fun l p => match l, p with
+    | .occ 1000001 k, .bool => if k = k0 then first else second
+    | l, p => s.choiceState.1 l p, ?_, ?_, ?_⟩
+  · intro l p h
+    dsimp only
+    split
+    · exact absurd rfl (h _)
+    · rfl
+  · change EStateM.Result.ok (if (if k0 = k0 then first else second) = true then v else _) _ = _
+    rw [ite_eq_left rfl]; rfl
+  · change EStateM.Result.ok (if (if (s.choiceOcc.insert 1000001 (k0 + 1)).getD 1000001 0 = k0 then first
+      else second) = true then v else _) _ = _
+    rw [Std.ExtHashMap.getD_insert_self, ite_eq_right (Nat.succ_ne_self k0)]; rfl
 
 theorem fpsrRead_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :

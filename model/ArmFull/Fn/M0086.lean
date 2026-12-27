@@ -834,6 +834,14 @@ noncomputable def SpeculationBarrier (_ : Unit) : SailM Unit := do
   (sail_barrier (Barrier_SB ()))
 
 
+noncomputable def __ArmCertFpcrRead (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+  let kept ← (( do (undefined_bool_at (← occLabel 1000001) ()) ) : SailM Bool )
+  (pure (if (kept : Bool)
+    then value_name
+    else
+      (Sail.BitVec.updateSubrange (Sail.BitVec.updateSubrange value_name 21 20 0b00#2) 18 16 0b000#3)))
+
+
 /-- Type quantifiers: t : Int -/
 noncomputable def AArch64_ImpDefSysRegRead (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (CRm : (BitVec 4)) (op2 : (BitVec 3)) (t : Int) : SailM Unit := do
   sailThrow ((Error_Undefined ()))
@@ -876,11 +884,6 @@ noncomputable def SPMEVFILTR_EL0_set (s : Int) (n : Int) (value_name : (BitVec 6
 
 /-- Type quantifiers: n : Int, s : Int -/
 noncomputable def SPMEVTYPER_EL0_set (s : Int) (n : Int) (value_name : (BitVec 64)) : Unit :=
-  ()
-
-
-/-- Type quantifiers: s : Int -/
-noncomputable def SPMINTENCLR_EL1_set (s : Int) (value_name : (BitVec 64)) : Unit :=
   ()
 
 

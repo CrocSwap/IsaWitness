@@ -4308,6 +4308,11 @@ theorem __TopLevel
   gm_replay #[6, 55, 6, 4, 7, 1, 6, 4, 2, 2, 2, 2, 2, 2, 9, 6, 4, 7, 6, 52, 2, 0, 4, 7, 6, 6, 4,
     5, 3, 3, 1, 48, 48, 18, 48, 18, 48, 18, 48, 18, 48, 1, 48, 18, 48, 18, 48, 6, 4, 7, 4, 4]
 
+theorem __UNKNOWN_boolean
+    : gm_respF% __UNKNOWN_boolean := by
+  intros; gm_unfoldF __UNKNOWN_boolean
+  gm_replay #[6, 54, 55]
+
 theorem __set_BRBINFINJ_EL1
     : gm_respF% __set_BRBINFINJ_EL1 := by
   intros; gm_unfoldF __set_BRBINFINJ_EL1
@@ -6386,11 +6391,6 @@ theorem decode_ushl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_shif
   intros; gm_unfoldF decode_ushl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_shift_sisd
   gm_replay #[2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 6, 4, 18, 6, 4, 4]
 
-theorem end_translation
-    : gm_respF% end_translation := by
-  intros; gm_unfoldF end_translation
-  gm_replay #[53]
-
 theorem execute_BFADD_ZA_ZW_4x4_16
     (h0 : gm_respF% Elem_read)
     (h1 : gm_respF% ZAvector_set)
@@ -8169,9 +8169,9 @@ theorem undefined_ICC_AP1R_EL1_Type
   intros; gm_unfoldF undefined_ICC_AP1R_EL1_Type
   gm_replay #[55]
 
-theorem undefined_ICC_IGRPEN1_Type
-    : gm_respF% undefined_ICC_IGRPEN1_Type := by
-  intros; gm_unfoldF undefined_ICC_IGRPEN1_Type
+theorem undefined_ICC_IGRPEN1_EL1_Type
+    : gm_respF% undefined_ICC_IGRPEN1_EL1_Type := by
+  intros; gm_unfoldF undefined_ICC_IGRPEN1_EL1_Type
   gm_replay #[55]
 
 theorem undefined_S1AccessControls
@@ -8184,10 +8184,10 @@ theorem undefined_SystemHintOp
   intros; gm_unfoldF undefined_SystemHintOp
   gm_replay #[62]
 
-theorem undefined_TTBCR2_Type
-    : gm_respF% undefined_TTBCR2_Type := by
-  intros; gm_unfoldF undefined_TTBCR2_Type
-  gm_replay #[55]
+theorem undefined_TLBIMemAttr
+    : gm_respF% undefined_TLBIMemAttr := by
+  intros; gm_unfoldF undefined_TLBIMemAttr
+  gm_replay #[62]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary.GicMono

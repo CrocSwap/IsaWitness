@@ -2419,6 +2419,11 @@ theorem PAR_read
   intros; gm_unfoldF PAR_read
   gm_replay #[6, 6, 54, 4, 6, 6, 4, 7, 6, 4, 1, 1, 7, 52, 52]
 
+theorem PC_read
+    : gm_respF% PC_read := by
+  intros; gm_unfoldF PC_read
+  gm_replay #[52]
+
 theorem PMCEID1_read
     : gm_respF% PMCEID1_read := by
   intros; gm_unfoldF PMCEID1_read
@@ -2902,12 +2907,6 @@ theorem Reduce__1
     (h0 : gm_respF% Reduce__1._unary)
     : gm_respF% Reduce__1 := by
   intros; gm_unfoldF Reduce__1
-  gm_replay #[4]
-
-theorem ReportErrorAsUEU
-    (h0 : gm_respF% __UNKNOWN_boolean)
-    : gm_respF% ReportErrorAsUEU := by
-  intros; gm_unfoldF ReportErrorAsUEU
   gm_replay #[4]
 
 theorem S1TranslationRegime__1
@@ -8190,9 +8189,9 @@ theorem execute_aarch64_instrs_vector_shift_left_sat_sisd
     46, 2, 48, 48, 6, 12, 4, 6, 4, 2, 6, 12, 4, 6, 4, 2, 2, 2, 0, 6, 1, 2, 1, 7, 6, 6, 52, 5, 3,
     3, 2, 1, 48, 48, 4]
 
-theorem undefined_CSSELR_Type
-    : gm_respF% undefined_CSSELR_Type := by
-  intros; gm_unfoldF undefined_CSSELR_Type
+theorem undefined_CONTEXTIDR_Type
+    : gm_respF% undefined_CONTEXTIDR_Type := by
+  intros; gm_unfoldF undefined_CONTEXTIDR_Type
   gm_replay #[55]
 
 theorem undefined_DFSR_Type
@@ -8205,9 +8204,9 @@ theorem undefined_InterruptReq
   intros; gm_unfoldF undefined_InterruptReq
   gm_replay #[6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 1]
 
-theorem undefined_MemType
-    : gm_respF% undefined_MemType := by
-  intros; gm_unfoldF undefined_MemType
+theorem undefined_MemTagType
+    : gm_respF% undefined_MemTagType := by
+  intros; gm_unfoldF undefined_MemTagType
   gm_replay #[62]
 
 theorem undefined_PGSe

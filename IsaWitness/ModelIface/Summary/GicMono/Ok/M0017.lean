@@ -3364,6 +3364,12 @@ theorem SVCR_SysRegRead_bfac8039b65bb2b5
     3, 6, 1, 3, 7, 18, 7, 4, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 6, 52, 4, 7, 7, 4,
     6, 52, 6, 52, 4, 1]
 
+theorem SoftwareStep_DidNotStep
+    (h0 : gm_respF% __UNKNOWN_boolean)
+    : gm_respF% SoftwareStep_DidNotStep := by
+  intros; gm_unfoldF SoftwareStep_DidNotStep
+  gm_replay #[4]
+
 theorem TCR2_EL2_SysRegRead_5dd157d2d7e53a90
     (h0 : gm_respF% EDSCR_read)
     (h1 : gm_respF% X_set)
@@ -8226,9 +8232,9 @@ theorem undefined_AccessDescriptor
     55, 6, 4, 6, 4, 6, 4, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 6, 55,
     6, 55, 6, 55, 6, 4, 6, 55, 6, 55, 6, 55, 6, 4, 1]
 
-theorem undefined_Exception
-    : gm_respF% undefined_Exception := by
-  intros; gm_unfoldF undefined_Exception
+theorem undefined_ErrorState
+    : gm_respF% undefined_ErrorState := by
+  intros; gm_unfoldF undefined_ErrorState
   gm_replay #[62]
 
 theorem undefined_ExtendType
@@ -8236,10 +8242,10 @@ theorem undefined_ExtendType
   intros; gm_unfoldF undefined_ExtendType
   gm_replay #[62]
 
-theorem undefined_PASpace
-    : gm_respF% undefined_PASpace := by
-  intros; gm_unfoldF undefined_PASpace
-  gm_replay #[62]
+theorem undefined_PAR_Type
+    : gm_respF% undefined_PAR_Type := by
+  intros; gm_unfoldF undefined_PAR_Type
+  gm_replay #[55]
 
 theorem undefined_Regime
     : gm_respF% undefined_Regime := by

@@ -2206,16 +2206,16 @@ theorem HaveFlagFormatExt
   intros; gm_unfoldF HaveFlagFormatExt
   gm_replay #[4]
 
+theorem HaveHPMDExt
+    (h0 : gm_respF% IsFeatureImplemented)
+    : gm_respF% HaveHPMDExt := by
+  intros; gm_unfoldF HaveHPMDExt
+  gm_replay #[4]
+
 theorem HavePACIMPAuth
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HavePACIMPAuth := by
   intros; gm_unfoldF HavePACIMPAuth
-  gm_replay #[4]
-
-theorem HaveS2PIExt
-    (h0 : gm_respF% IsFeatureImplemented)
-    : gm_respF% HaveS2PIExt := by
-  intros; gm_unfoldF HaveS2PIExt
   gm_replay #[4]
 
 theorem HaveSHA512Ext
@@ -2581,6 +2581,11 @@ theorem MVFR0_read
     : gm_respF% MVFR0_read := by
   intros; gm_unfoldF MVFR0_read
   gm_replay #[6, 52, 6, 52, 2, 1]
+
+theorem MaxImplementedSVL
+    : gm_respF% MaxImplementedSVL := by
+  intros; gm_unfoldF MaxImplementedSVL
+  gm_replay #[52]
 
 theorem NewAccDesc
     (h0 : gm_respF% GenMPAMcurEL)
@@ -3214,12 +3219,6 @@ theorem RMR_EL2_SysRegRead_0cc9a425a7ab6f44
   intros; gm_unfoldF RMR_EL2_SysRegRead_0cc9a425a7ab6f44
   gm_replay #[6, 52, 2, 6, 6, 52, 6, 1, 2, 0, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3,
     7, 4, 6, 6, 52, 6, 1, 7, 4, 1, 7, 6, 52, 4, 18]
-
-theorem ReportErrorAsUER
-    (h0 : gm_respF% __UNKNOWN_boolean)
-    : gm_respF% ReportErrorAsUER := by
-  intros; gm_unfoldF ReportErrorAsUER
-  gm_replay #[4]
 
 theorem ReportedPARShareability
     (h0 : gm_respF% __UNKNOWN_bits)
@@ -8487,9 +8486,9 @@ theorem execute_aarch64_instrs_vector_transfer_vector_table
     2, 1, 2, 1, 48, 48, 6, 7, 1, 12, 4, 6, 2, 2, 2, 6, 46, 2, 6, 4, 2, 2, 6, 7, 6, 4, 4, 1, 6, 1,
     2, 1, 2, 1, 4]
 
-theorem undefined_CONTEXTIDR_Type
-    : gm_respF% undefined_CONTEXTIDR_Type := by
-  intros; gm_unfoldF undefined_CONTEXTIDR_Type
+theorem undefined_CNTP_CTL_Type
+    : gm_respF% undefined_CNTP_CTL_Type := by
+  intros; gm_unfoldF undefined_CNTP_CTL_Type
   gm_replay #[55]
 
 theorem undefined_Constraint
@@ -8502,15 +8501,15 @@ theorem undefined_ImmediateOp
   intros; gm_unfoldF undefined_ImmediateOp
   gm_replay #[62]
 
+theorem undefined_MemAtomicOp
+    : gm_respF% undefined_MemAtomicOp := by
+  intros; gm_unfoldF undefined_MemAtomicOp
+  gm_replay #[62]
+
 theorem undefined_MemAttrHints
     : gm_respF% undefined_MemAttrHints := by
   intros; gm_unfoldF undefined_MemAttrHints
   gm_replay #[6, 55, 6, 55, 6, 55, 1]
-
-theorem undefined_MemTagType
-    : gm_respF% undefined_MemTagType := by
-  intros; gm_unfoldF undefined_MemTagType
-  gm_replay #[62]
 
 theorem undefined_MoveWideOp
     : gm_respF% undefined_MoveWideOp := by

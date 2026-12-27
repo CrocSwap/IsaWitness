@@ -4094,10 +4094,10 @@ theorem __DecodeA64_DataProcFPSIMD__seg9
     2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1,
     7, 6, 5, 2, 2, 2, 2, 2, 2, 6, 4, 1, 1]
 
-theorem __IMPDEF_integer
-    (h0 : gm_respF% ImpDefInt)
-    : gm_respF% __IMPDEF_integer := by
-  intros; gm_unfoldF __IMPDEF_integer
+theorem __IMPDEF_boolean
+    (h0 : gm_respF% ImpDefBool)
+    : gm_respF% __IMPDEF_boolean := by
+  intros; gm_unfoldF __IMPDEF_boolean
   gm_replay #[4]
 
 theorem __set_CNTV_CTL
@@ -8052,15 +8052,15 @@ theorem undefined_GPTEntry
   intros; gm_unfoldF undefined_GPTEntry
   gm_replay #[6, 55, 6, 55, 6, 55, 6, 55, 6, 55, 1]
 
-theorem undefined_ICC_CTLR_Type
-    : gm_respF% undefined_ICC_CTLR_Type := by
-  intros; gm_unfoldF undefined_ICC_CTLR_Type
+theorem undefined_ICC_BPR1_Type
+    : gm_respF% undefined_ICC_BPR1_Type := by
+  intros; gm_unfoldF undefined_ICC_BPR1_Type
   gm_replay #[55]
 
-theorem undefined_SecurityState
-    : gm_respF% undefined_SecurityState := by
-  intros; gm_unfoldF undefined_SecurityState
-  gm_replay #[62]
+theorem undefined_SCTLR_Type
+    : gm_respF% undefined_SCTLR_Type := by
+  intros; gm_unfoldF undefined_SCTLR_Type
+  gm_replay #[55]
 
 theorem undefined_Shareability
     : gm_respF% undefined_Shareability := by

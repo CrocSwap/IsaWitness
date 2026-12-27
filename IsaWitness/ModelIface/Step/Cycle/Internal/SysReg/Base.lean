@@ -259,6 +259,10 @@ private theorem ps_impdef_bool_of (x : String)
     (h : ∀ {W : Footprint} {sX : State}, Ps W sX (ImpDefBool x))
     {W : Footprint} {sX : State} : Ps W sX (__IMPDEF_boolean x) := h
 
+theorem ps_fpcrRead {W : Footprint} {sX : State} (v : BitVec 64) :
+    Ps W sX (__ArmCertFpcrRead v) :=
+  fun _ _ => ⟨_, _, rfl, rfl, rfl, rfl⟩
+
 theorem ps_get_FPCR {W : Footprint} {sX : State} (v : BitVec 64) :
     Ps W sX (__get_FPCR v) := by
   have hImp : ∀ s : String,

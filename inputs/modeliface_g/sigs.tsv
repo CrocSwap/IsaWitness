@@ -2129,6 +2129,7 @@ ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_384f3a84fabf1c68	L1444	L2281	.true	[
 ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2f720274e00b27d8	L1444	L2391	.true	[.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable, .constrainedUnpredictable, .sError]	[]	.true	.false
 ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_b7b783651f33ef8d	L1444	L2391	.true	[.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable, .constrainedUnpredictable, .sError]	[]	.true	.false
 ArmFull.Functions.__get_FPCR	L0000	L1092	.false	[]	[]	.true	.false
+ArmFull.Functions.__ArmCertFpcrRead	L0000	L0000	.false	[]	[]	.false	.false
 ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0	L1444	L2168	.true	[.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable, .constrainedUnpredictable, .sError]	[]	.true	.false
 ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_013cb2536335679a	L1444	L2391	.true	[.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable, .constrainedUnpredictable, .sError]	[]	.true	.false
 ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_e9a366e0017307cb	L1444	L2281	.true	[.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable, .constrainedUnpredictable, .sError]	[]	.true	.false

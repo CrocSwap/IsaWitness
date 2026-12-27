@@ -761,6 +761,12 @@ theorem AT_S1E2R_SysOpsWrite_759b68e4499a5900
   gm_replay #[6, 52, 2, 6, 52, 2, 7, 18, 7, 6, 6, 4, 1, 7, 4, 18, 7, 6, 4, 4, 7, 6, 4, 7, 18, 6,
     4, 4, 1]
 
+theorem ActionRequired
+    (h0 : gm_respF% __UNKNOWN_boolean)
+    : gm_respF% ActionRequired := by
+  intros; gm_unfoldF ActionRequired
+  gm_replay #[4]
+
 theorem AuthIB
     (h0 : gm_respF% Auth)
     (h1 : gm_respF% S1TranslationRegime__1)
@@ -887,11 +893,6 @@ theorem C47PickRESTnSZ
     : gm_respF% C47PickRESTnSZ := by
   intros; gm_unfoldF C47PickRESTnSZ
   gm_replay #[6, 6, 54, 12, 63, 1]
-
-theorem CACHE_OP
-    : gm_respF% CACHE_OP := by
-  intros; gm_unfoldF CACHE_OP
-  gm_replay #[53]
 
 theorem CNTHCTL_SysRegRead32_36df328680cb805f
     (h0 : gm_respF% CNTHCTL_read)
@@ -1989,6 +1990,12 @@ theorem HaveNVExt
   intros; gm_unfoldF HaveNVExt
   gm_replay #[4]
 
+theorem HaveS2PIExt
+    (h0 : gm_respF% IsFeatureImplemented)
+    : gm_respF% HaveS2PIExt := by
+  intros; gm_unfoldF HaveS2PIExt
+  gm_replay #[4]
+
 theorem HaveSBExt
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveSBExt := by
@@ -1999,12 +2006,6 @@ theorem HaveSMEI16I64
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveSMEI16I64 := by
   intros; gm_unfoldF HaveSMEI16I64
-  gm_replay #[4]
-
-theorem HaveStatisticalProfilingv1p4
-    (h0 : gm_respF% IsFeatureImplemented)
-    : gm_respF% HaveStatisticalProfilingv1p4 := by
-  intros; gm_unfoldF HaveStatisticalProfilingv1p4
   gm_replay #[4]
 
 theorem HaveTHExt
@@ -8142,25 +8143,25 @@ theorem execute_aarch64_instrs_vector_transfer_vector_permute_unzip
   gm_replay #[6, 4, 6, 12, 4, 6, 12, 4, 6, 6, 54, 12, 55, 2, 6, 2, 2, 2, 6, 46, 2, 2, 6, 12, 4,
     6, 4, 2, 1, 2, 1, 4]
 
+theorem return_exception
+    : gm_respF% return_exception := by
+  intros; gm_unfoldF return_exception
+  gm_replay #[53]
+
 theorem set_R_bits
     (h0 : gm_respF% write_gpr_bits)
     : gm_respF% set_R_bits := by
   intros; gm_unfoldF set_R_bits
   gm_replay #[4]
 
-theorem start_translation
-    : gm_respF% start_translation := by
-  intros; gm_unfoldF start_translation
-  gm_replay #[53]
-
 theorem undefined_CachePASpace
     : gm_respF% undefined_CachePASpace := by
   intros; gm_unfoldF undefined_CachePASpace
   gm_replay #[62]
 
-theorem undefined_MAIR1_Type
-    : gm_respF% undefined_MAIR1_Type := by
-  intros; gm_unfoldF undefined_MAIR1_Type
+theorem undefined_MAIR0_Type
+    : gm_respF% undefined_MAIR0_Type := by
+  intros; gm_unfoldF undefined_MAIR0_Type
   gm_replay #[55]
 
 theorem undefined_MBReqDomain

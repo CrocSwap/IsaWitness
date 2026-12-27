@@ -3451,6 +3451,12 @@ theorem SP_EL2_SysRegWrite_ff905d2134243823
   intros; gm_unfoldF SP_EL2_SysRegWrite_ff905d2134243823
   gm_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 5, 1]
 
+theorem SecureOnlyImplementation
+    (h0 : gm_respF% __IMPDEF_boolean)
+    : gm_respF% SecureOnlyImplementation := by
+  intros; gm_unfoldF SecureOnlyImplementation
+  gm_replay #[4]
+
 theorem SelfHostedExtendedBPWPEnabled
     (h0 : gm_respF% HaveEL)
     (h1 : gm_respF% NumWatchpointsImplemented)
@@ -8332,30 +8338,25 @@ theorem execute_aarch64_instrs_vector_reduce_fp16_add_sisd
   intros; gm_unfoldF execute_aarch64_instrs_vector_reduce_fp16_add_sisd
   gm_replay #[6, 4, 6, 12, 4, 6, 61, 6, 12, 4, 4]
 
+theorem undefined_DACR_Type
+    : gm_respF% undefined_DACR_Type := by
+  intros; gm_unfoldF undefined_DACR_Type
+  gm_replay #[55]
+
 theorem undefined_DeviceType
     : gm_respF% undefined_DeviceType := by
   intros; gm_unfoldF undefined_DeviceType
   gm_replay #[62]
 
-theorem undefined_ErrorState
-    : gm_respF% undefined_ErrorState := by
-  intros; gm_unfoldF undefined_ErrorState
+theorem undefined_PARTIDspaceType
+    : gm_respF% undefined_PARTIDspaceType := by
+  intros; gm_unfoldF undefined_PARTIDspaceType
   gm_replay #[62]
-
-theorem undefined_PAR_Type
-    : gm_respF% undefined_PAR_Type := by
-  intros; gm_unfoldF undefined_PAR_Type
-  gm_replay #[55]
 
 theorem undefined_PrivilegeLevel
     : gm_respF% undefined_PrivilegeLevel := by
   intros; gm_unfoldF undefined_PrivilegeLevel
   gm_replay #[62]
-
-theorem undefined_S2PIRType
-    : gm_respF% undefined_S2PIRType := by
-  intros; gm_unfoldF undefined_S2PIRType
-  gm_replay #[55]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary.GicMono

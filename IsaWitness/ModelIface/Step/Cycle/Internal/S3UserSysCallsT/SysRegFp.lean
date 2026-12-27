@@ -54,6 +54,11 @@ theorem get_fpcr_ok (v : BitVec 64) (s : State) :
       Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
      exact ⟨_, rfl⟩)
 
+/-- A read of `FPCR` gives the stored value, or the value with `LEN` and `STRIDE` as 0. Only the count of this
+choice changes in the state. -/
+theorem fpcrRead_ok (v : BitVec 64) (s : State) :
+    ∃ w, __ArmCertFpcrRead v s = .ok w (bumpState 1000001 s) := ⟨_, rfl⟩
+
 theorem write_fpcr_k [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (f : BitVec 64 → BitVec 64) (k : Unit → SailM Unit) (hI : ExecW sX u)
     (hk : ∀ u', ExecW sX u' → ∃ u2, k () u' = .ok () u2 ∧ ExecW sX u2) :
@@ -123,8 +128,9 @@ theorem userSysRead_fpcr_step [IsaWitness.ModelIface.Step.StepFacts]
   refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
   simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply]
   obtain ⟨fv, hGet⟩ := get_fpcr_ok (Register.FPCR.get w.regs) w
-  simp only [hGet]
-  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t fv hIw.1.1
+  obtain ⟨r, hRead⟩ := fpcrRead_ok fv w
+  simp only [hGet, hRead]
+  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t r (execInvW_of_same (v := bumpState 1000001 w) hIw rfl rfl rfl).1.1
   rw [hSet]; exact hIw'
 
 theorem userSysRead_fpsr_step [IsaWitness.ModelIface.Step.StepFacts]

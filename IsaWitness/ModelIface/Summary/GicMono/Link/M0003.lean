@@ -1830,7 +1830,7 @@ theorem FAR_EL2_SysRegWrite_81edbabe253f2359 : gm_respF% FAR_EL2_SysRegWrite_81e
     X_read
 theorem FPCR_SysRegRead_48b824e8174adfc0 : gm_respF% FPCR_SysRegRead_48b824e8174adfc0 :=
   @ok.ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0 EDSCR_read X_set HaveEL
-    AArch64_SystemAccessTrap EL2Enabled __get_FPCR Halted __IMPDEF_boolean
+    AArch64_SystemAccessTrap EL2Enabled __get_FPCR __ArmCertFpcrRead Halted __IMPDEF_boolean
 theorem FPCR_SysRegWrite_b4b7f4f4f63e39e4 : gm_respF% FPCR_SysRegWrite_b4b7f4f4f63e39e4 :=
   @ok.ArmFull.Functions.FPCR_SysRegWrite_b4b7f4f4f63e39e4 __set_FPCR EDSCR_read HaveEL
     AArch64_SystemAccessTrap EL2Enabled X_read Halted __IMPDEF_boolean
