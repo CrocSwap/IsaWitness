@@ -24,7 +24,7 @@ set_option Elab.async false
 set_option maxRecDepth 100000
 set_option autoImplicit false
 
-#ir_direct_check ArmFull.Functions.__TopLevel 11721
+#ir_direct_check ArmFull.Functions.__TopLevel 11722
 #ir_direct_range IsaWitness.Std.Cycle.machineTop 0 100000
 
 namespace IsaWitness.Std.MemModel.Bridge.InRange

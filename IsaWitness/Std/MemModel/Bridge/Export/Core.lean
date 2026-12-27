@@ -19,7 +19,7 @@ the Cat event set is P1's work, not stated here.
 -/
 
 /- The cone is complete: each of its 11,725 monadic functions has its `RLDirect` lemma. -/
-#rl_direct_check ArmFull.Functions.__TopLevel 11725
+#rl_direct_check ArmFull.Functions.__TopLevel 11726
 
 namespace IsaWitness.Std.MemModel.Bridge
 
