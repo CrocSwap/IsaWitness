@@ -12,10 +12,10 @@
 # Lands CANDIDATE (a branch or commit of the IsaWitness repo) onto refs/heads/main:
 #   1. one land at a time (flock); the permanent land worktree ($WT) must be on `main` and clean;
 #   2. D993: build & judge EVERY candidate in a separate scratch worktree ($SCRATCH) seeded from $WT's
-#      .lake (hard-linked read-only .olean/.ilean/.c/.hash; real copies for in-place .trace/.json).
+#      .lake (hard-linked read-only .olean/.ilean/.c/.hash; real copies for in-place .trace/.json; no *.setup.json, D4708).
 #      $WT and its build outputs are NEVER touched during a candidate build;
 #   3. rwcheck.py land runs on $SCRATCH, with base = the old tip, using the checker AS COMMITTED AT THE OLD TIP
-#      (a candidate cannot change the checks it is judged by; a change to tools/checks/ needs Doug's yes);
+#      (a candidate cannot change the checks it is judged by; who may change tools/checks/: D4721 below);
 #   4. ADMITTED: refs/heads/main moves (update-ref, old value checked), $SCRATCH/.lake/build is locked a-w,
 #      and $SCRATCH is atomically swapped in as $WT. REJECTED: $SCRATCH is deleted; $WT is untouched.
 # Every land is logged in $LANDLOG. There is no flag that skips a check.
@@ -27,10 +27,12 @@
 # installed program that judges update-ref, so an ownership refusal no longer costs a full build; and a refused
 # update-ref logs the hook's own lines instead of 'main moved'. (6) is in rwcheck.py (stop after a static reject).
 # D4616 (Doug): (1) the old checkout is KEPT after ADMITTED, as $KEEP/<commit> (read-only, without a live .git, its admin files
-# beside it as <commit>.admin); its build files stay shared with $WT by hard links, so it costs only what changed. land.sh never
+# beside it as <commit>.admin); its build files stay shared with $WT by hard links, so it costs what changed and the trace files. land.sh never
 # deletes a kept checkout or an *.old.*. (2) $SWAP is written before main moves and removed after the swap: if a land is
 # interrupted in between, the next run (also a --dry-run) finishes the swap first and logs it as REPAIRED; `land.sh --repair` does
 # only that. A commit that is already on main is not landed again (NOTHING-TO-LAND). Checks and verdicts are unchanged.
+# D4708 (boss): Lake only writes *.setup.json (the arguments of one lean call, about 5.4 GiB in all) and never needs them again: a new
+# tree does not take them over, and its own go after the check and before main moves. Checks and verdicts are unchanged.
 # TO DELETE a kept checkout X: find X -type d -exec chmod u+w {} + ; rm -rf X   Never `chmod -R u+w X`: its files are shared with $WT.
 set -uo pipefail
 # D801/D810: the enforcer marks land runs by the absolute path in the process args; re-exec under it.
@@ -204,7 +206,8 @@ fi
 CAND_HEAD=$(git rev-parse HEAD)
 # D4616: nothing new: do not build, swap or keep anything (OLD and NEW in $SWAP must always differ); a dry run still checks main itself
 if [ "$CAND_HEAD" = "$OLD" ] && [ -z "$DRY" ]; then verdict NOTHING-TO-LAND "$CAND is already on main"; exit 0; fi
-# Doug D2588 (D783 "make the change yourself"): anyone may land a tools/checks change; it is judged by OLD's checker.
+# tools/checks changes (D4721, Doug's rule 4): what a land checks or refuses changes only with Doug's yes; pure mechanics of the
+# land need a reader and boss's reading. Anyone may bring the change (D2588); OLD's checker judges it.
 ph merge
 # D2441 (7): the hook's verdict on this exact update, before any build (it runs again, enforcing, at update-ref)
 HOOK=$(git -C "$REPO" config --get core.hooksPath)/reference-transaction
@@ -235,6 +238,9 @@ for dirpath, _, filenames in os.walk(root):
         if not fn.endswith(inplace_ext):
             continue
         p = os.path.join(dirpath, fn)
+        if fn.endswith(".setup.json"):   # D4708: Lake only writes these; removes the name in the new tree, never the file of $WT
+            os.unlink(p)
+            continue
         if os.path.islink(p):
             continue
         fst = os.lstat(p)
@@ -276,6 +282,10 @@ if [ -n "$DRY" ]; then                         # Doug D2588: stop before any ref
   verdict REJECTED "$(grep -E '^REJECT' /home/doug/fleet/rw/land-store/last.txt | tr '\n' ';' | cut -c1-300) (dry run)"; exit 1
 fi
 if [ "$rc" -eq 0 ]; then
+  # D4708: the build wrote new *.setup.json; neither the new checkout nor a later kept one keeps them
+  for d in "$SCRATCH/.lake/build" "$SCRATCH/model/.lake/build"; do
+    [ ! -d "$d" ] || find "$d" -type f -name '*.setup.json' -delete || { verdict REJECTED "cannot remove setup files in $d"; exit 1; }
+  done
   printf '%s %s\n' "$OLD" "$CAND_HEAD" > "$SWAP.tmp" && mv -f "$SWAP.tmp" "$SWAP" || { verdict REJECTED "cannot write $SWAP"; exit 2; }
   if ! upd=$(git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" 2>&1); then
     # D4616: cleanup_scratch removes $SWAP when main is still at OLD
