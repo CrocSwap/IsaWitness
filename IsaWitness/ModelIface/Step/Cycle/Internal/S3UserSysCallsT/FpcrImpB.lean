@@ -12,9 +12,9 @@ namespace IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT
 
 theorem fpDz :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Divide by Zero floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 theorem fpOvf :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Overflow floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

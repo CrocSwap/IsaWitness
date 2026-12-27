@@ -17,21 +17,7 @@ open IsaWitness.Forms.Kit.ViewQuiet.Rules
 
 theorem processException (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (h : VQ k) :
     VQ (Forms.ScalarFP.processException except fpcr k) := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      VQ (Forms.ScalarFP.take el rec) :=
-    call_nonTerm (fun _ h => h) (fun _ => done)
-  have enterR (rec : Model.ExceptionRecord) : VQ (Forms.ScalarFP.enter rec) := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : VQ (Forms.ScalarFP.trapProgram acc) := by
-    unfold Forms.ScalarFP.trapProgram
-    exact choose fun _ => choose fun _ => choose fun _ => choose fun _ => enterR _
-  have signal : VQ (Forms.ScalarFP.takeFP except) := by
-    unfold Forms.ScalarFP.takeFP
-    exact choose fun _ => bump (trap _)
+  have signal : VQ (Forms.ScalarFP.skipTrap k) := choose fun _ => h
   have sticky : VQ (Forms.ScalarFP.setFlag except k) :=
     setRegs_disj disj_fpsr h
   apply bump

@@ -638,7 +638,7 @@ def Forms.ScalarFP.cumulativeBit :
 
 def Forms.ScalarFP.fpcrAt :
     Model.Regs → BitVec 64 :=
-  fun (r : Model.Regs) => r.FPCR &&& ~~~18446744073575350520#64
+  fun (r : Model.Regs) => r.FPCR &&& ~~~18446744073575391224#64
 
 namespace Forms.ScalarFP
 def iterate {α : Type} (advance : α → α) : Nat → α → α

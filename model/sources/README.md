@@ -64,6 +64,7 @@ The v9 record documents those differences. For v10, `check.py` requires exact ma
 | 002 | `002-vl-maybezerosveuppers-lazy.patch` | lazy VL read | modsys |
 | 003 | `003-impdefs-profile-stubs.patch` | features and EL from the chip profile | modsys |
 | 004-011 | `004-bti-*` ... `011-bti-*` | BTI: BranchTargetCheck, BTypeNext, EndOfDecode | runtime-arch |
+| 013 | `013-gb10-cache-and-fp-trap-answers.patch` | IC IVAU and floating-point traps as on GB10 | |
 
 ## Patches 001-003 (VL/SVL + feature profile)
 

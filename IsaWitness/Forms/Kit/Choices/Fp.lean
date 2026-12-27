@@ -12,24 +12,9 @@ public section
 open IsaWitness.Forms.Kit.Choices.Rules
 
 theorem processException {cs : List Nat} (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog}
-    (h : k.ChoiceSites cs) (h721 : 721 ∈ cs) (h137 : 137 ∈ cs) (h6 : 6 ∈ cs) :
+    (h : k.ChoiceSites cs) (_h721 : 721 ∈ cs) (_h137 : 137 ∈ cs) (h6 : 6 ∈ cs) :
     (Forms.ScalarFP.processException except fpcr k).ChoiceSites cs := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      (Forms.ScalarFP.take el rec).ChoiceSites cs :=
-    .call fun _ => .done
-  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).ChoiceSites cs := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact .test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : (Forms.ScalarFP.trapProgram acc).ChoiceSites cs := by
-    unfold Forms.ScalarFP.trapProgram
-    exact .choose h721 fun _ => .choose h137 fun _ => .choose h6 fun _ =>
-      .choose h6 fun _ => enterR _
-  have signal : (Forms.ScalarFP.takeFP except).ChoiceSites cs := by
-    unfold Forms.ScalarFP.takeFP
-    exact .choose h6 fun _ => .bump (trap _)
+  have signal : (Forms.ScalarFP.skipTrap k).ChoiceSites cs := .choose h6 fun _ => h
   have sticky : (Forms.ScalarFP.setFlag except k).ChoiceSites cs := .setRegs h
   apply bump
   unfold Forms.ScalarFP.exceptionGate

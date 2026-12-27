@@ -51,7 +51,7 @@ theorem get_fpcr_ok (v : BitVec 64) (s : State) :
   obtain ⟨b, answer⟩ := fpRaz
   cases b <;>
     (simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
+      Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
      exact ⟨_, rfl⟩)
 
 theorem write_fpcr_k [IsaWitness.ModelIface.Step.StepFacts]
@@ -80,31 +80,21 @@ theorem set_fpcr_execW [IsaWitness.ModelIface.Step.StepFacts]
   obtain ⟨b, answer⟩ := fpRaz
   cases b
   · simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-      Bool.not_true, Bool.not_false, ↓reduceIte, bind_assoc]
-    refine write_fpcr_k _ _ hI fun _ h1 => ?_
-    refine write_fpcr_k _ _ h1 fun _ h2 => ?_
-    refine write_fpcr_k _ _ h2 fun _ h3 => ?_
-    refine write_fpcr_k _ _ h3 fun _ h4 => ?_
-    refine write_fpcr_k _ _ h4 fun _ h5 => ?_
-    refine write_fpcr_k _ _ h5 fun _ h6 => ?_
-    refine write_fpcr_k _ _ h6 fun _ h7 => ?_
-    refine write_fpcr_k _ _ h7 fun _ h8 => ?_
-    refine write_fpcr_k _ _ h8 fun _ h9 => ?_
-    refine write_fpcr_k _ _ h9 fun _ h10 => ?_
-    refine write_fpcr_k _ _ h10 fun _ h11 => ?_
-    exact write_fpcr_last _ h11
-  · simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
       Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, bind_assoc]
     refine write_fpcr_k _ _ hI fun _ h1 => ?_
     refine write_fpcr_k _ _ h1 fun _ h2 => ?_
     refine write_fpcr_k _ _ h2 fun _ h3 => ?_
     refine write_fpcr_k _ _ h3 fun _ h4 => ?_
-    refine write_fpcr_k _ _ h4 fun _ h5 => ?_
-    refine write_fpcr_k _ _ h5 fun _ h6 => ?_
-    refine write_fpcr_k _ _ h6 fun _ h7 => ?_
-    refine write_fpcr_k _ _ h7 fun _ h8 => ?_
-    refine write_fpcr_k _ _ h8 fun _ h9 => ?_
-    exact write_fpcr_last _ h9
+    refine write_fpcr_k _ _ h4 fun u5 h5 => ?_
+    refine write_fpcr_k _ _ h5 fun u6 h6 => ?_
+    exact ⟨u6, rfl, h6⟩
+  · simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
+      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, bind_assoc]
+    refine write_fpcr_k _ _ hI fun _ h1 => ?_
+    refine write_fpcr_k _ _ h1 fun _ h2 => ?_
+    refine write_fpcr_k _ _ h2 fun _ h3 => ?_
+    refine write_fpcr_k _ _ h3 fun u4 h4 => ?_
+    exact ⟨u4, rfl, h4⟩
 
 /-! ## 4 FP Operations: `FPCR` / `FPSR` read and write -/
 

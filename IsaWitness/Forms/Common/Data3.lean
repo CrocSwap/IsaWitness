@@ -956,19 +956,7 @@ theorem processException_reads {ls : List Loc}
     (access : ∀ l ∈ accessReads, l ∈ ls) (fpsr : Loc.field .FPSR ∈ ls)
     (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (tail : k.Reads ls) :
     (processException except fpcr k).Reads ls := by
-  have pc : Loc.field ._PC ∈ ls := access _ (by decide : Loc.field ._PC ∈ accessReads)
-  have entered (record : Model.ExceptionRecord) (el : BitVec 2) : (take el record).Reads ls := by
-    refine .call (fun s s' h => ?_) (fun _ => .done)
-    rw [agree_PC h pc]
-  have invoke (record : Model.ExceptionRecord) : (enter record).Reads ls := by
-    apply askEL2_reads access
-    intro enabled
-    cases enabled
-    · exact entered _ _
-    · exact testRegs_reads (by simd_reads access) (entered _ _) (entered _ _)
-  have trap (accumulated : BitVec 8) : (trapProgram accumulated).Reads ls :=
-    .choose (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ => invoke _))))
-  have signal : (takeFP except).Reads ls := .choose (fun _ => .bump (trap _))
+  have signal : (skipTrap k).Reads ls := .choose (fun _ => tail)
   have sticky : (setFlag except k).Reads ls := by
     refine .setRegs (fun _ _ r r' _ agree => ?_) tail
     have same : r.FPSR = r'.FPSR := by

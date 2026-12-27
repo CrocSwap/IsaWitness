@@ -17,21 +17,7 @@ open IsaWitness.Forms.Kit.Writes.Rules
 theorem processException {ws : List Loc} (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog}
     (h : k.Writes ws) (hf : Loc.field RField.FPSR ∈ ws) :
     (Forms.ScalarFP.processException except fpcr k).Writes ws := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      (Forms.ScalarFP.take el rec).Writes ws :=
-    .call fun _ => .done
-  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).Writes ws := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact .test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : (Forms.ScalarFP.trapProgram acc).Writes ws := by
-    unfold Forms.ScalarFP.trapProgram
-    exact .choose fun _ => .choose fun _ => .choose fun _ => .choose fun _ => enterR _
-  have signal : (Forms.ScalarFP.takeFP except).Writes ws := by
-    unfold Forms.ScalarFP.takeFP
-    exact .choose fun _ => .bump (trap _)
+  have signal : (Forms.ScalarFP.skipTrap k).Writes ws := .choose fun _ => h
   have sticky : (Forms.ScalarFP.setFlag except k).Writes ws :=
     .setRegs (sub_cons hf sub_nil) h
   apply bump

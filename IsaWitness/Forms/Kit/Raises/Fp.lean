@@ -21,18 +21,7 @@ variable {rs : List RaiseKind}
 
 theorem processException (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (h : k.Raises rs) :
     (Forms.ScalarFP.processException except fpcr k).Raises rs := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      (Forms.ScalarFP.take el rec).Raises rs :=
-    .call (fun _ => .done)
-  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).Raises rs := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact .test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : (Forms.ScalarFP.trapProgram acc).Raises rs :=
-    .choose (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ => enterR _))))
-  have signal : (Forms.ScalarFP.takeFP except).Raises rs := .choose (fun _ => .bump (trap _))
+  have signal : (Forms.ScalarFP.skipTrap k).Raises rs := .choose fun _ => h
   have sticky : (Forms.ScalarFP.setFlag except k).Raises rs := .setRegs h
   apply Prog.Raises.bump
   unfold Forms.ScalarFP.exceptionGate

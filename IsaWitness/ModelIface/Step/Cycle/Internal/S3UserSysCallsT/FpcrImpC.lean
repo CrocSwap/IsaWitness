@@ -12,12 +12,12 @@ namespace IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT
 
 theorem fpUnd :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Underflow floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 theorem fpIx :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Inexact floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 theorem fpId :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Input Denormal floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

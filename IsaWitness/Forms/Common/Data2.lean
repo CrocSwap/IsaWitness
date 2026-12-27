@@ -1164,11 +1164,14 @@ theorem iterate_left (n : Nat) (value : Int × R) :
     rw [Model.SailReal.Laws.mul_assoc, Model.SailReal.Laws.mul_comm (Model.SailReal.ofInt 2)]
 end Forms.ScalarFP
 
+/-- What the model does at an enabled trap: GB10 supports none, so it draws the accumulated flags and goes on. -/
+def Forms.ScalarFP.skipTrap (k : Prog) : Prog := Prog.choose 6 (Undef.bits 8) fun _ => k
+
 def Forms.ScalarFP.processException :
     Model.FPExc → BitVec 64 → Prog → Prog :=
   fun (except : Model.FPExc) (fpcr : BitVec 64) (k : Prog) =>
     Prog.bump 890
-      (Forms.ScalarFP.exceptionGate except fpcr (Forms.ScalarFP.takeFP except)
+      (Forms.ScalarFP.exceptionGate except fpcr (Forms.ScalarFP.skipTrap k)
           (Forms.ScalarFP.setFlag except k))
 
 namespace Forms.ScalarFP

@@ -16,21 +16,7 @@ open IsaWitness.Forms.Kit.Frames.Rules
 
 theorem processException (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog} (h : k.FramesOK) :
     (Forms.ScalarFP.processException except fpcr k).FramesOK := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      (Forms.ScalarFP.take el rec).FramesOK :=
-    .call fun _ => .done
-  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).FramesOK := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact .test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : (Forms.ScalarFP.trapProgram acc).FramesOK := by
-    unfold Forms.ScalarFP.trapProgram
-    exact .choose fun _ => .choose fun _ => .choose fun _ => .choose fun _ => enterR _
-  have signal : (Forms.ScalarFP.takeFP except).FramesOK := by
-    unfold Forms.ScalarFP.takeFP
-    exact .choose fun _ => .bump (trap _)
+  have signal : (Forms.ScalarFP.skipTrap k).FramesOK := .choose fun _ => h
   have sticky : (Forms.ScalarFP.setFlag except k).FramesOK :=
     .setRegs (fun _ => Forms.ScalarFP.setCumulative_frames except) h
   apply bump
