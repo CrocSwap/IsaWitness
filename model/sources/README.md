@@ -55,7 +55,7 @@ the v3-v9 model patches. Doug accepted the result (D464):
   The patches reproduce v9's semantics, but at some point their text opens a different number
   of existentials in the type checker than native-1's did. Details are in `ACCEPTANCE.json`.
 
-The v9 record documents those differences. For v10, `check.py` requires exact matches.
+The v9 record documents those differences. For v10 and v11, `check.py` requires exact matches.
 
 ## Patches
 
@@ -65,6 +65,7 @@ The v9 record documents those differences. For v10, `check.py` requires exact ma
 | 002 | `002-vl-maybezerosveuppers-lazy.patch` | lazy VL read | modsys |
 | 003 | `003-impdefs-profile-stubs.patch` | features and EL from the chip profile | modsys |
 | 004-011 | `004-bti-*` ... `011-bti-*` | BTI: BranchTargetCheck, BTypeNext, EndOfDecode | runtime-arch |
+| 012 | `012-msr-xt-restore.patch` | MRS and MSR put `X[t]` back when the instruction raises an exception | |
 | 013 | `013-gb10-cache-and-fp-trap-answers.patch` | IC IVAU and floating-point traps as on GB10 | |
 | 014 | `014-gb10-dc-cvau-answer.patch` | DC CVAU as on GB10 | |
 | 015 | `015-gb10-fpcr-len-stride.patch` | either result for LEN and STRIDE at each read of FPCR | |

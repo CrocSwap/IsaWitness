@@ -9,9 +9,9 @@
   "source_manifest_sha256": "f12a8ffec65abaa1e8392b6d520949eff71b4467ea898aa97e42242eea4d4478",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "f68544ee901564b172f9bd8a59376f69d2718201402c23a068d24d403064992d",
-    "acceptance": "model/sources/ACCEPTANCE.json (v10, v9 record nested)"
+    "source_manifest_sha256": "70c5793954df6b7ac3fe4e4f77e7adab3ea9e22a9eb5c123bb1bf787031edf38",
+    "acceptance": "model/sources/ACCEPTANCE.json (v11, v10 and v9 records nested)"
   },
-  "proof_commit_note": "v9 value 83c8f981 dropped; set when v10 proofs land (R6)",
-  "post_pass_note": "v10 + perf_postpass (D553): same declarations and types; noncomputable, no Repr but BarrierExt, no Lean in the runtime, Defs split into ArmFull.DefsP.*"
+  "proof_commit_note": "v9 value 83c8f981 dropped; not set since",
+  "post_pass_note": "since v10: perf_postpass (D553): same declarations and types; noncomputable, no Repr but BarrierExt, no Lean in the runtime, Defs split into ArmFull.DefsP.*"
 }

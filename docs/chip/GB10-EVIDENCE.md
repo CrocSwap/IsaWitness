@@ -377,20 +377,24 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 
 ---
 
-# Part 4: known limits, answers of the model that differ from GB10
+# Part 4: four differences between model v10 and GB10, and how model v11 answers
 
-Arm leaves some choices to the maker of a core. The model answers each of them with one fixed value; the numbers
-below are lines of `model/sources/inputs/sail-inputs/31-armcert-c47-impdef.sail`. On 2026-12-27 small programs without
-special rights ran on core 10 (Cortex-A725 r0p1) and core 15 (Cortex-X925 r0p1) under Linux 7.0.0-1019-nvidia. They
-show what a program sees, with the kernel's part in it. The programs and their output are not in this repository.
-In four cases we found a difference. Not every other answer was tested. The answers are not changed here.
+Arm leaves some choices to the maker of a core. The model answers each of them with one fixed value. The numbers below
+are lines of `model/sources/inputs/sail-inputs/31-armcert-c47-impdef.sail` before our patches. Patches 013 to 015 change
+what the model does in these four cases.
 
-| Choice | Model | GB10, as measured | Direction |
+On 2026-12-27 small programs without special rights ran under Linux 7.0.0-1019-nvidia on core 10 (Cortex-A725 r0p1) and
+core 15 (Cortex-X925 r0p1). `DC CVAU` was measured again on core 0 (Cortex-A725) and core 17 (Cortex-X925). They show
+what a program sees, with the kernel's part in it. The programs and their output are not in this repository. Not every
+other answer was tested. There GB10 can behave differently from the model.
+
+| Choice | Model v10 | GB10, as measured | Model v11 |
 | --- | --- | --- | --- |
-| `IC IVAU` by a program on a page that it may execute but not read (234) | no fault | the program gets SIGSEGV (`SEGV_ACCERR`) on both core types | **The model allows more than GB10 under this kernel**: in the model the program goes on, GB10 stops it. The core raises the fault; Linux lets a program run `IC IVAU` itself |
-| Traps for floating-point exceptions (184, 186) | a program can switch them on | on both core types the bits 0x9f00 of FPCR read back as 0, and 0/0 gives no signal | the model can trap where the program goes on |
-| Bits LEN and STRIDE of FPCR (174) | read back as written | Cortex-A725: read back as written. Cortex-X925: read as 0 | another value on the Cortex-X925. One answer cannot be right for both core types |
-| `DC CVAU` by a program on an address without a page (744) | fault | no signal on both core types | the model faults where the program goes on |
+| `IC IVAU` by a program on a page that it may execute but not read (234) | no fault | the program gets SIGSEGV (`SEGV_ACCERR`) on both core types | fault. **Model v10 allowed more than GB10 here** |
+| Traps for floating-point exceptions (184, 186) | a program can switch them on | on both core types the bits 0x9f00 of FPCR read back as 0, and 0/0 gives no signal | the bits read as 0, and no exception traps |
+| Bits LEN and STRIDE of FPCR (174) | read back as written | Cortex-A725: read back as written. Cortex-X925: read as 0 | as written or 0, chosen anew at each read, because Linux can move a program between the two core types |
+| `DC CVAU` by a program on an address without a page, on a page without any rights and on a page that it may only execute (744) | fault | no signal on both core types | no fault |
 
-Theorems of this library that cover every instruction of a program are about the model with these answers, and some of
-their proofs use them. In the cases of this table GB10 can behave differently.
+The answer for `DC CVAU` counts only if the field LoUU of CLIDR_EL1 is 0. For the Cortex-X925 Arm's manual gives this
+value. For the Cortex-A725 we have no manual that gives LoUU. We conclude that it is 0: `DC CVAU` raises no fault there
+on an address without a page, and Arm allows that only if LoUU and LoUIS are 0 (DDI 0487 M.c, D7.5.9).
