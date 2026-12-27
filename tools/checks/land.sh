@@ -26,6 +26,12 @@
 # D2441 (Doug, rule 4): (7) the admission hook (isaw-admit, R0-R2) runs on OLD..merge BEFORE the build, the same
 # installed program that judges update-ref, so an ownership refusal no longer costs a full build; and a refused
 # update-ref logs the hook's own lines instead of 'main moved'. (6) is in rwcheck.py (stop after a static reject).
+# D4616 (Doug): (1) the old checkout is KEPT after ADMITTED, as $KEEP/<commit> (read-only, without a live .git, its admin files
+# beside it as <commit>.admin); its build files stay shared with $WT by hard links, so it costs only what changed. land.sh never
+# deletes a kept checkout or an *.old.*. (2) $SWAP is written before main moves and removed after the swap: if a land is
+# interrupted in between, the next run (also a --dry-run) finishes the swap first and logs it as REPAIRED; `land.sh --repair` does
+# only that. A commit that is already on main is not landed again (NOTHING-TO-LAND). Checks and verdicts are unchanged.
+# TO DELETE a kept checkout X: find X -type d -exec chmod u+w {} + ; rm -rf X   Never `chmod -R u+w X`: its files are shared with $WT.
 set -uo pipefail
 # D801/D810: the enforcer marks land runs by the absolute path in the process args; re-exec under it.
 [ "$0" = /home/doug/fleet/rw/land.sh ] || exec /home/doug/fleet/rw/land.sh "$@"
@@ -41,12 +47,66 @@ REPO=/home/doug/fleet/repos/IsaWitness
 WT=/home/doug/fleet/rw/IsaWitness-rewrite
 SCRATCH=/home/doug/fleet/rw/IsaWitness-rewrite.scratch
 LANDLOG=/home/doug/fleet/rw/lands.log
+KEEP=/home/doug/fleet/rw/IsaWitness-kept
+SWAP=/home/doug/fleet/rw/land.swap
+WT_ADMIN="$REPO/.git/worktrees/IsaWitness-rewrite"
+SCRATCH_ADMIN="$REPO/.git/worktrees/$(basename "$SCRATCH")"
 OWNER=launch-1-3b1d
 TP=$(date +%s.%N); PH=""; CHECKED=""; DOOMED=""
 ph() { local t; t=$(date +%s.%N); PH="$PH${PH:+ }$1=$(awk -v a="$TP" -v b="$t" 'BEGIN{printf "%.1f", b-a}')"; TP=$t; }  # D2438(1)
 exec 9> /home/doug/fleet/rw/land.lock
 flock -w 480 9 || { echo "land.sh: lock busy >8 min; retry"; exit 3; }  # D783: lands queue on the lock, no windows
 ph lock
+# D4616: from "main has moved" to "old checkout kept". Every step can be repeated, so a new run can finish an interrupted one.
+finish_swap() { # OLD commit
+  local old=$1 k old_wt="${WT}.old.$1" f tmp
+  k="$KEEP/$old"
+  mkdir -p "$KEEP" || return 1
+  if [ ! -e "$k" ] && [ ! -e "$old_wt" ]; then              # the old checkout still stands at $WT
+    if [ ! -e "$k.admin" ]; then                            # its own HEAD and index, before they are overwritten
+      rm -rf "$k.admin.tmp"; mkdir "$k.admin.tmp" && cp -p "$WT_ADMIN/index" "$k.admin.tmp/index" \
+        && printf '%s\n' "$old" > "$k.admin.tmp/HEAD" && mv "$k.admin.tmp" "$k.admin" || return 1
+    fi
+    [ -d "$SCRATCH/.lake/build" ] && chmod -R a-w "$SCRATCH/.lake/build" 2>/dev/null
+    [ -d "$SCRATCH/model/.lake/build" ] && chmod -R a-w "$SCRATCH/model/.lake/build" 2>/dev/null
+    [ -d "$SCRATCH" ] && [ -f "$SCRATCH_ADMIN/index" ] || return 1
+    cp -f "$SCRATCH_ADMIN/index" "$WT_ADMIN/index.d4616" && mv -f "$WT_ADMIN/index.d4616" "$WT_ADMIN/index" || return 1
+    printf 'ref: refs/heads/main\n' > "$WT_ADMIN/HEAD.d4616" && mv -f "$WT_ADMIN/HEAD.d4616" "$WT_ADMIN/HEAD" || return 1
+    mv -T "$WT" "$old_wt" || return 1
+  fi
+  if [ ! -e "$WT" ]; then
+    [ -d "$SCRATCH" ] || return 1
+    printf 'gitdir: %s\n' "$WT_ADMIN" > "$SCRATCH/.git" || return 1
+    mv -T "$SCRATCH" "$WT" || return 1
+  fi
+  if [ -e "$old_wt" ]; then
+    # the kept tree must not reach the live admin folder, and no file that both trees share may be writable
+    if [ -e "$old_wt/.git" ]; then mv -f "$old_wt/.git" "$k.admin/dotgit" || return 1; fi
+    while IFS= read -r -d '' f; do
+      tmp="$f.d4616tmp"; cp -p "$f" "$tmp" && mv -f "$tmp" "$f" || return 1
+    done < <(find "$old_wt" -type f -links +1 -perm /222 -print0)
+    find "$old_wt" -type f -perm /222 -exec chmod a-w {} + || return 1
+    mv -T "$old_wt" "$k" || return 1                        # before its top folder becomes read-only
+  fi
+  find "$k" -type d -perm /222 -exec chmod a-w {} + || return 1
+  git -C "$REPO" worktree prune 2>/dev/null || true
+}
+if [ -e "$SWAP" ]; then
+  read -r S_OLD S_NEW < "$SWAP"; S_CUR=$(git -C "$REPO" rev-parse refs/heads/main)
+  if [ "$S_CUR" = "$S_OLD" ] && [ "$S_OLD" != "$S_NEW" ] && [ -d "$WT" ] && [ ! -e "$WT.old.$S_OLD" ]; then
+    rm -f "$SWAP"; echo "land.sh: an earlier land stopped before main moved; nothing to repair"
+  elif [ "$S_CUR" = "$S_NEW" ] && [ "$S_OLD" != "$S_NEW" ]; then
+    finish_swap "$S_OLD" || { echo "land.sh: cannot finish the interrupted swap $S_OLD -> $S_NEW; nothing deleted, see $SWAP"; exit 2; }
+    printf '%s\t%s\t%s\t%s\tREPAIRED\t0 s\tadmitted land was interrupted; swap finished by this run\t%s\t-\n' \
+      "$(date -u +%FT%TZ)" "$S_NEW" "$S_OLD" "$S_CUR" "$NOTE" >> "$LANDLOG"
+    rm -f "$SWAP"; echo "land.sh: finished the interrupted swap $S_OLD -> $S_NEW"
+  else
+    echo "land.sh: $SWAP names $S_OLD -> $S_NEW, but main is $S_CUR: somebody else moved main or the checkouts. Nothing is changed or deleted."
+    echo "land.sh: a person must compare main, $WT, $WT.old.*, $SCRATCH and $KEEP, then remove $SWAP; no land runs before that"; exit 2
+  fi
+fi
+if [ "$CAND" = --repair ]; then echo "land.sh: repair done"; exit 0; fi   # only finishes an interrupted swap, lands nothing
+[ ! -e "$KEEP/$(git -C "$REPO" rev-parse refs/heads/main)" ] || { echo "land.sh: a kept checkout of the present main exists already in $KEEP; stop"; exit 2; }
 cd "$WT" || exit 2
 [ "$(git branch --show-current)" = main ] || { echo "land.sh: $WT is not on main"; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "land.sh: $WT has tracked changes"; exit 2; }
@@ -70,8 +130,11 @@ verdict() { # result, detail
 }
 # D993: always clean up scratch tree on exit/reject; keep $WT/.lake/build read-only (D925).
 # D2438(2): under the lock, only RENAME the doomed trees (old $WT, $SCRATCH) to unique paths; release the lock; then delete.
-# The next land can start at once: it never sees $SCRATCH, and it never touches a *.old.PID / *.rej.PID of a live PID.
+# The next land can start at once: it never sees $SCRATCH, and it never touches a *.rej.PID of a live PID (D4616: the old $WT is kept, not deleted).
 cleanup_scratch() {
+  # D4616: main may have moved and the swap is not finished: the scratch tree is the only new checkout, keep it for the next run
+  if [ -e "$SWAP" ] && [ "$(git -C "$REPO" rev-parse refs/heads/main)" != "$OLD" ]; then exec 9>&-; return; fi
+  rm -f "$SWAP"
   if [ -e "$SCRATCH" ]; then
     mv "$SCRATCH" "$SCRATCH.rej.$$" && DOOMED="$DOOMED $SCRATCH.rej.$$"
   fi
@@ -82,7 +145,7 @@ cleanup_scratch() {
   local tc d pid gone=""
   tc=$(date +%s.%N)
   # stale trees of earlier land runs whose process is gone (killed mid-delete): delete them too
-  for d in "$WT".old.* "$SCRATCH".rej.*; do
+  for d in "$SCRATCH".rej.*; do                             # D4616: never an *.old.*
     [ -e "$d" ] || continue; pid=${d##*.}
     case $pid in ''|*[!0-9]*) continue;; esac
     [ "$pid" = $$ ] && continue
@@ -139,6 +202,8 @@ else
     || { git merge --abort 2>/dev/null || true; verdict REJECTED "merge conflict"; exit 1; }
 fi
 CAND_HEAD=$(git rev-parse HEAD)
+# D4616: nothing new: do not build, swap or keep anything (OLD and NEW in $SWAP must always differ); a dry run still checks main itself
+if [ "$CAND_HEAD" = "$OLD" ] && [ -z "$DRY" ]; then verdict NOTHING-TO-LAND "$CAND is already on main"; exit 0; fi
 # Doug D2588 (D783 "make the change yourself"): anyone may land a tools/checks change; it is judged by OLD's checker.
 ph merge
 # D2441 (7): the hook's verdict on this exact update, before any build (it runs again, enforcing, at update-ref)
@@ -211,7 +276,9 @@ if [ -n "$DRY" ]; then                         # Doug D2588: stop before any ref
   verdict REJECTED "$(grep -E '^REJECT' /home/doug/fleet/rw/land-store/last.txt | tr '\n' ';' | cut -c1-300) (dry run)"; exit 1
 fi
 if [ "$rc" -eq 0 ]; then
+  printf '%s %s\n' "$OLD" "$CAND_HEAD" > "$SWAP.tmp" && mv -f "$SWAP.tmp" "$SWAP" || { verdict REJECTED "cannot write $SWAP"; exit 2; }
   if ! upd=$(git -C "$REPO" update-ref -m "land $CAND" refs/heads/main "$CAND_HEAD" "$OLD" 2>&1); then
+    # D4616: cleanup_scratch removes $SWAP when main is still at OLD
     # D2441 (7): say which: the hook refused (main still at OLD) or main really moved
     if [ "$(git -C "$REPO" rev-parse refs/heads/main)" = "$OLD" ]; then
       verdict REJECTED "update-ref refused (hook): $(printf '%s\n' "$upd" | grep -E 'REFUSED|error|fatal' | tr '\n' ';' | cut -c1-300)"
@@ -220,26 +287,13 @@ if [ "$rc" -eq 0 ]; then
     fi
     exit 1
   fi
-  # Lock $SCRATCH build outputs read-only (D925), re-bind to permanent worktree admin dir, and swap into $WT.
-  [ -d "$SCRATCH/.lake/build" ] && chmod -R a-w "$SCRATCH/.lake/build" 2>/dev/null || true
-  [ -d "$SCRATCH/model/.lake/build" ] && chmod -R a-w "$SCRATCH/model/.lake/build" 2>/dev/null || true
-  WT_ADMIN="$REPO/.git/worktrees/IsaWitness-rewrite"
-  SCRATCH_ADMIN="$REPO/.git/worktrees/$(basename "$SCRATCH")"
-  cp -f "$SCRATCH_ADMIN/index" "$WT_ADMIN/index"
-  printf 'ref: refs/heads/main\n' > "$WT_ADMIN/HEAD"
-  cp -f "$WT/.git" "$SCRATCH/.git"
   cd /home/doug/fleet/rw
-  OLD_WT="${WT}.old.$$"
-  mv "$WT" "$OLD_WT" || { verdict ADMITTED "SWAP FAILED (mv WT): main moved but $WT not swapped; launch-1 must fix"; exit 2; }
-  if mv "$SCRATCH" "$WT"; then
-    DOOMED="$DOOMED $OLD_WT"                   # D2438(2): deleted by cleanup_scratch after the lock is released
-  else                                         # reviewer-2 LOW-2: never doom the only copy of the land tree
-    mv "$OLD_WT" "$WT"
-    verdict ADMITTED "SWAP FAILED (mv SCRATCH): main moved, $WT restored to the old tree; launch-1 must fix"; exit 2
+  if ! finish_swap "$OLD"; then
+    verdict ADMITTED "SWAP NOT FINISHED: main moved, nothing deleted; run land.sh --repair"; exit 2
   fi
-  git -C "$REPO" worktree prune 2>/dev/null || true
   ph swap
   verdict ADMITTED "$(tail -1 /home/doug/fleet/rw/land-store/last.txt)"
+  rm -f "$SWAP"                                # D4616: only after the verdict is logged
   exit 0
 fi
 verdict REJECTED "$(grep -E '^REJECT' /home/doug/fleet/rw/land-store/last.txt | tr '\n' ';' | cut -c1-300)"
