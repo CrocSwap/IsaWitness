@@ -10,9 +10,9 @@ set_option maxRecDepth 20000
 
 namespace IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT
 
-theorem fpRaz : __IMPDEF_boolean "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ" = pure false := rfl
+theorem fpRaz : ∃ b, __IMPDEF_boolean "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ" = pure b := ⟨_, rfl⟩
 theorem fpInv :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions" =
-      pure true := rfl
+      pure false := rfl
 
 end IsaWitness.ModelIface.Step.Cycle.Internal.S3UserSysCallsT

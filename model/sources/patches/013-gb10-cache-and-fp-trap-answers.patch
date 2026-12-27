@@ -1,0 +1,58 @@
+Patch 013-gb10-cache-and-fp-trap-answers (sail-inputs/31-armcert-c47-impdef.sail). Model v11.
+PURPOSE: nine implementation-defined answers that differed from GB10 now say what GB10 does.
+  "Permission fault on EL0 IC_IVAU execution": false -> true.
+  "Support trapping of floating-point exceptions", "IMPLEMENTED_trapping of floating-point exceptions" and the six
+  "IMPLEMENTED_trapping of <kind> floating-point exceptions": true -> false. They change together: the stub
+  SetAccumulatedFPExceptions does nothing, so a trap that is enabled but not supported would lose its flag. With the six
+  answers false the enable bits of FPCR read as 0 and that case is never reached from an instruction.
+ARM ASL BASIS: IMPLEMENTATION DEFINED choices. FPCR.IOE ... FPCR.IDE: "When an implementation does not implement trapping
+  of ... floating-point exceptions, access to this field is RAZ/WI."
+EVIDENCE: docs/chip/GB10-EVIDENCE.md, Part 4. Measured on both core types.
+DEVIATIONS FROM ARM: none in behaviour.
+--- sail-inputs/31-armcert-c47-impdef.sail
++++ sail-inputs/31-armcert-c47-impdef.sail
+@@ -182,9 +182,9 @@
+     } else if x == "Edge-triggered SError" then {
+         return(true)
+     } else if x == "Support trapping of floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "Has 16-bit VMID" then {
+         return(FEAT_VMID16_IMPLEMENTED)
+     } else if x == "DC_ZVA tag fault reported with lowest faulting address" then {
+@@ -232,7 +232,7 @@
+     } else if x == "Report I-cache maintenance fault in IFSR" then {
+         return(true)
+     } else if x == "Permission fault on EL0 IC_IVAU execution" then {
+-        return(false)
++        return(true)
+     } else if x == "UNDEF unallocated CP15 access at EL0" then {
+         return(true)
+     } else if x == "Align PC on illegal exception return" then {
+@@ -772,17 +772,17 @@
+     } else if x == "Apply granule protection check on DC to PoE" then {
+         return(false)
+     } else if x == "IMPLEMENTED_trapping of Input Denormal floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of Inexact floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of Underflow floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of Overflow floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of Divide by Zero floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else if x == "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions" then {
+-        return(true)
++        return(false)
+     } else {
+         println((x ++ "is an unrecognized IMPLEMENTATION_DEFINED boolean"));
+         assert(false);

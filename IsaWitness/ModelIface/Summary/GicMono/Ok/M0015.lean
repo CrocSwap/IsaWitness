@@ -3013,6 +3013,12 @@ theorem RecipSqrtEstimate
   gm_replay #[6, 6, 54, 55, 2, 6, 6, 54, 55, 6, 7, 6, 61, 2, 2, 2, 6, 44, 1, 1, 2, 2, 6, 61, 1,
     6, 61, 6, 6, 54, 64, 2, 6, 65, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 61, 1, 2, 1]
 
+theorem ReportErrorAsUEU
+    (h0 : gm_respF% __UNKNOWN_boolean)
+    : gm_respF% ReportErrorAsUEU := by
+  intros; gm_unfoldF ReportErrorAsUEU
+  gm_replay #[4]
+
 theorem Restarting
     (h0 : gm_respF% EDSCR_read)
     : gm_respF% Restarting := by
@@ -3466,12 +3472,6 @@ theorem SelectInstrSet
     : gm_respF% SelectInstrSet := by
   intros; gm_unfoldF SelectInstrSet
   gm_replay #[6, 6, 4, 6, 1, 7, 1, 6, 4, 1, 6, 61, 6, 61, 6, 52, 5]
-
-theorem SoftwareStep_DidNotStep
-    (h0 : gm_respF% __UNKNOWN_boolean)
-    : gm_respF% SoftwareStep_DidNotStep := by
-  intros; gm_unfoldF SoftwareStep_DidNotStep
-  gm_replay #[4]
 
 theorem Split
     : gm_respF% Split := by
@@ -8377,10 +8377,10 @@ theorem getMPAM_PARTID
     70, 11, 71, 47, 47, 6, 4, 2, 1, 11, 71, 47, 47, 7, 6, 52, 1, 1, 11, 71, 47, 47, 6, 4, 2, 1,
     11, 71, 47, 47, 6, 52, 2, 1, 0, 4]
 
-theorem undefined_DACR_Type
-    : gm_respF% undefined_DACR_Type := by
-  intros; gm_unfoldF undefined_DACR_Type
-  gm_replay #[55]
+theorem undefined_CacheOp
+    : gm_respF% undefined_CacheOp := by
+  intros; gm_unfoldF undefined_CacheOp
+  gm_replay #[62]
 
 theorem undefined_DescriptorType
     : gm_respF% undefined_DescriptorType := by
@@ -8393,10 +8393,10 @@ theorem undefined_MPAMinfo
   intros; gm_unfoldF undefined_MPAMinfo
   gm_replay #[6, 4, 6, 55, 6, 55, 1]
 
-theorem undefined_PARTIDspaceType
-    : gm_respF% undefined_PARTIDspaceType := by
-  intros; gm_unfoldF undefined_PARTIDspaceType
-  gm_replay #[62]
+theorem undefined_NMRR_Type
+    : gm_respF% undefined_NMRR_Type := by
+  intros; gm_unfoldF undefined_NMRR_Type
+  gm_replay #[55]
 
 theorem undefined_PrefetchHint
     : gm_respF% undefined_PrefetchHint := by

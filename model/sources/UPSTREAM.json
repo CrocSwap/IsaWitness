@@ -24,7 +24,7 @@
     "repo": "https://github.com/rems-project/sail",
     "commit": "3df54034910b31a1e00d948ee965b2e9603d68e0",
     "version": "0.20.3",
-    "patches": ["generator/0001-armcert-lean-backend.patch"],
+    "patches": ["generator/0001-armcert-lean-backend.patch", "generator/0002-fixed-choice-sites.patch"],
     "patched_src_equals": "src/ of sail-lean-backend da4d2b6748565c862791330e03f37bc6badda39e, the generator of v9 (checked 2026-12-12: git apply on 3df5403, diff -r src/ = empty)",
     "build": "dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs",
     "toolchain": "OCaml 5.4.1, Z3 5.1.0, package set generator/sail-toolchain.export (GB10 SDK /home/doug/fleet/sdk/sail-3df5403-ocaml-5.4.1)",

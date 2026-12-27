@@ -48,9 +48,16 @@ theorem bind_currentELTail_stepOK [IsaWitness.ModelIface.Step.StepFacts]
 theorem get_fpcr_ok (v : BitVec 64) (s : State) :
     ∃ w, __get_FPCR v s = .ok w s := by
   unfold __get_FPCR
-  simp only [fpRaz, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-    Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
-  exact ⟨_, rfl⟩
+  obtain ⟨b, answer⟩ := fpRaz
+  cases b <;>
+    (simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
+      Bool.not_false, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]
+     exact ⟨_, rfl⟩)
+
+/-- A read of `FPCR` gives the stored value, or the value with `LEN` and `STRIDE` as 0. Only the count of this
+choice changes in the state. -/
+theorem fpcrRead_ok (v : BitVec 64) (s : State) :
+    ∃ w, __ArmCertFpcrRead v s = .ok w (bumpState 1000001 s) := ⟨_, rfl⟩
 
 theorem write_fpcr_k [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (f : BitVec 64 → BitVec 64) (k : Unit → SailM Unit) (hI : ExecW sX u)
@@ -75,20 +82,24 @@ theorem set_fpcr_execW [IsaWitness.ModelIface.Step.StepFacts]
     {sX u : State} (v : BitVec 64) (hI : ExecW sX u) :
     ∃ u', __set_FPCR v u = .ok () u' ∧ ExecW sX u' := by
   unfold __set_FPCR
-  simp only [fpRaz, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
-    Bool.not_true, Bool.not_false, ↓reduceIte, bind_assoc]
-  refine write_fpcr_k _ _ hI fun _ h1 => ?_
-  refine write_fpcr_k _ _ h1 fun _ h2 => ?_
-  refine write_fpcr_k _ _ h2 fun _ h3 => ?_
-  refine write_fpcr_k _ _ h3 fun _ h4 => ?_
-  refine write_fpcr_k _ _ h4 fun _ h5 => ?_
-  refine write_fpcr_k _ _ h5 fun _ h6 => ?_
-  refine write_fpcr_k _ _ h6 fun _ h7 => ?_
-  refine write_fpcr_k _ _ h7 fun _ h8 => ?_
-  refine write_fpcr_k _ _ h8 fun _ h9 => ?_
-  refine write_fpcr_k _ _ h9 fun _ h10 => ?_
-  refine write_fpcr_k _ _ h10 fun _ h11 => ?_
-  exact write_fpcr_last _ h11
+  obtain ⟨b, answer⟩ := fpRaz
+  cases b
+  · simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
+      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, bind_assoc]
+    refine write_fpcr_k _ _ hI fun _ h1 => ?_
+    refine write_fpcr_k _ _ h1 fun _ h2 => ?_
+    refine write_fpcr_k _ _ h2 fun _ h3 => ?_
+    refine write_fpcr_k _ _ h3 fun _ h4 => ?_
+    refine write_fpcr_k _ _ h4 fun u5 h5 => ?_
+    refine write_fpcr_k _ _ h5 fun u6 h6 => ?_
+    exact ⟨u6, rfl, h6⟩
+  · simp only [answer, fpInv, fpDz, fpOvf, fpUnd, fpIx, fpId, pure_bind,
+      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, bind_assoc]
+    refine write_fpcr_k _ _ hI fun _ h1 => ?_
+    refine write_fpcr_k _ _ h1 fun _ h2 => ?_
+    refine write_fpcr_k _ _ h2 fun _ h3 => ?_
+    refine write_fpcr_k _ _ h3 fun u4 h4 => ?_
+    exact ⟨u4, rfl, h4⟩
 
 /-! ## 4 FP Operations: `FPCR` / `FPSR` read and write -/
 
@@ -117,8 +128,9 @@ theorem userSysRead_fpcr_step [IsaWitness.ModelIface.Step.StepFacts]
   refine fpGateRaw_stepOK hTrap07 hEl3 hIv _ fun w hIw => ?_
   simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply]
   obtain ⟨fv, hGet⟩ := get_fpcr_ok (Register.FPCR.get w.regs) w
-  simp only [hGet]
-  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t fv hIw.1.1
+  obtain ⟨r, hRead⟩ := fpcrRead_ok fv w
+  simp only [hGet, hRead]
+  obtain ⟨w', hSet, hIw'⟩ := x_set64_execW t r (execInvW_of_same (v := bumpState 1000001 w) hIw rfl rfl rfl).1.1
   rw [hSet]; exact hIw'
 
 theorem userSysRead_fpsr_step [IsaWitness.ModelIface.Step.StepFacts]

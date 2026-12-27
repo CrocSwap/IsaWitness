@@ -110,7 +110,7 @@ private theorem DcScopeTag.regsAt {s : State} {va : BitVec 64} {c : Cfg} {acc : 
   simpa only [Proof.regsAt, I.kind.nonfetch, Bool.false_eq_true, ite_false] using I
 
 private theorem dc_ic_choice (s : State) :
-    __IMPDEF_boolean "Permission fault on EL0 IC_IVAU execution" s = .ok false s := rfl
+    ∃ b, __IMPDEF_boolean "Permission fault on EL0 IC_IVAU execution" s = .ok b s := ⟨_, rfl⟩
 
 private def dcTagPermResult (c : Cfg) (acc : AccessDescriptor) (d : BitVec 64) (tab : TablePerms)
     (fault f2 : FaultRecord) : Prop :=
@@ -150,7 +150,8 @@ private theorem dc_checkPerms_tag {s s0 : State} {va : BitVec 64} {c : Cfg} {wp0
     simp only [dc, ic, Bool.false_eq_true, ite_false, ite_true]
     refine Runs.bind (Runs.pure ?_)
     simp only [Bool.false_eq_true, ite_false]
-    refine Runs.bind (Runs.ite (fun _ => ⟨_, _, dc_ic_choice s2, ?_⟩) (fun _ => Runs.pure ?_))
+    obtain ⟨b, answer⟩ := dc_ic_choice s2
+    refine Runs.bind (Runs.ite (fun _ => ⟨_, _, answer, ?_⟩) (fun _ => Runs.pure ?_))
     all_goals
       refine Runs.pure ⟨frame, ?_⟩
       repeat' first | split | exact Or.inl (by simp [dcPermissionResult, k])

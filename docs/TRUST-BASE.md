@@ -12,7 +12,7 @@ Checking a proof relies on the Lean kernel and the toolchain used to run it.
 The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 Consult the Lean statements for the premises required by a particular claim.
 
-## Model v10
+## Model v11
 
 [REVISION.json](../model/REVISION.json) identifies 1,569 ArmFull modules and
 11 Sail runtime modules. It records hashes for the canonical sources and the
@@ -21,8 +21,8 @@ containing the proof to identify the precise proof and model pair.
 
 | Component | Source and local changes |
 | --- | --- |
-| Arm architecture model | [Upstream inventory](../model/sources/UPSTREAM.json) identifies 22 files from sail-arm `7d058164` (Arm v9.4-A) and ten local inputs. The [patch series](../model/sources/patches/series) includes [patch 012](../model/sources/patches/012-msr-xt-restore.patch). |
-| Lean generator | Sail `3df54034` with the [local backend patch](../model/sources/generator/0001-armcert-lean-backend.patch). The [generation script](../model/sources/regen.sh) specifies the invocation and applies the module, syntax and performance post-passes in order. |
+| Arm architecture model | [Upstream inventory](../model/sources/UPSTREAM.json) identifies 22 files from sail-arm `7d058164` (Arm v9.4-A) and ten local inputs. The [patch series](../model/sources/patches/series) includes [patch 012](../model/sources/patches/012-msr-xt-restore.patch) (v10) and patches [013](../model/sources/patches/013-gb10-cache-and-fp-trap-answers.patch), [014](../model/sources/patches/014-gb10-dc-cvau-answer.patch) and [015](../model/sources/patches/015-gb10-fpcr-len-stride.patch) (v11). |
+| Lean generator | Sail `3df54034` with the [local backend patch](../model/sources/generator/0001-armcert-lean-backend.patch) and a [second patch](../model/sources/generator/0002-fixed-choice-sites.patch) for the choice in patch 015. The [generation script](../model/sources/regen.sh) specifies the invocation and applies the module, syntax and performance post-passes in order. |
 | Sail runtime | [Upstream identity](../vendor/lean-sail/UPSTREAM.json) pins lean-sail `c816ea7a`. [Setup](../tools/fetch-lean-sail.py) checks the input hashes and applies [coordinate edits](../vendor/lean-sail/edits.json) to reconstruct eight files in both the raw and build trees. Each tree also tracks BitVec, AbstractReal and AbstractRealRat. Setup checks all eleven files in each tree. |
 
 Model v10 changed `AArch64_SysRegRead` and `AArch64_SysRegWrite` and added
@@ -30,6 +30,19 @@ Model v10 changed `AArch64_SysRegRead` and `AArch64_SysRegWrite` and added
 an undefined instruction exception for an unavailable event counter. The new
 helper restores Xt if the write handler throws. The write updates the clock
 divider only after the handler returns.
+
+Model v11 changes ten answers to choices that Arm leaves to the maker of a core.
+They now agree with what we measured on a GB10 ([Part 4 of the chip
+evidence](chip/GB10-EVIDENCE.md)). `IC IVAU` by a program on a page that it may
+execute but not read raises a fault. The trap enable bits of FPCR read as 0, and
+a floating-point exception only sets its flag in FPSR. `DC CVAU` by a program
+raises no fault. Another Arm core can answer differently, and then v11 does not
+describe it in these points. In addition, each read of FPCR by a program gives
+the fields LEN and STRIDE either as written or as 0, because the two core types
+of a GB10 differ and Linux can move a program between them. The model keeps bit
+13 of FPCR (EBF) when a program writes it. Both core types of the GB10 drop it
+(measured). So the model is wrong for a program that sets this bit and reads
+FPCR back.
 
 The v0.18 tag (`39c82dede`) includes the eight runtime files in each tree.
 Later revisions reconstruct those files during setup as described above.
@@ -44,15 +57,18 @@ the Lean definitions as a model of the architecture.
 ### Clean regeneration
 
 [The comparison script](../model/sources/check.py) checks regenerated Lean
-sources against the canonical hashes. The [v10 acceptance record](../model/sources/ACCEPTANCE.json)
-allows no differences. The nested v9 exception for generated comments applies
-only to v9. The v0.18 tag recorded no clean regeneration run for v10.
-This check tests whether the generator reproduces the sources. It does
+sources against the canonical hashes. The [acceptance
+record](../model/sources/ACCEPTANCE.json) of v11 allows no differences, and
+neither does the record of v10 inside it. The nested v9 exception for generated
+comments applies only to v9. The v0.18 tag recorded no clean regeneration run
+for v10. This check tests whether the generator reproduces the sources. It does
 not test the model against hardware.
 
-On 22 December 2026, regeneration from a clean checkout of `feb6dced7`
-using a cached set of Z3 results reproduced all 1,580 canonical files byte
-for byte. No files were missing or extra.
+On 22 December 2026, regeneration from a clean checkout of `feb6dced7` using a
+cached set of Z3 results reproduced all 1,580 canonical files byte for byte. No
+files were missing or extra. That was model v10. On 27 December 2026 the same
+was done for model v11, from a clean copy of `46f546499`: all 1,580 files were
+the same.
 
 ### Translation from Sail to Lean
 
@@ -83,13 +99,14 @@ The intermediate Isla file used for this comparison had a different hash
 from the one recorded for an earlier v10 build whose file was not kept,
 and a repeat build differed from this run only in directory names and
 numbered identifiers. The earlier hash difference remains unexplained.
+This comparison has not been repeated with v11.
 
 ### Hardware comparison
 
-We recorded one run of a signing program on a GB10, one step at a time, and
-ran an executable copy of model v10 from each recorded state. Of the
-13,766,240 steps, 13,713,443 matched the next recorded state. The other 52,797
-(0.4%) were not compared in this replay.
+We recorded one run of a signing program on a GB10, one step at a time, and ran
+an executable copy of model v10 from each recorded state. Of the 13,766,240
+steps, 13,713,443 matched the next recorded state. The other 52,797 (0.4%) were
+not compared in this replay. It has not been repeated with v11.
 
 In 12,372 of those, the model raised an exception where the chip went on. Our
 replay lacked two things that the chip had: the setting that lets a program
@@ -123,10 +140,10 @@ not in this repository.
 
 ### Known defect: more ordering than Arm guarantees
 
-Model v10 gives some instructions, most of them atomic, more ordering than Arm
-guarantees. This matters only when several threads, or a thread and something
-else such as the kernel or a device, use the same memory at the same time. The
-item on memory types below is an exception.
+Our model (v10 and v11) gives some instructions, most of them atomic, more
+ordering than Arm guarantees. This matters only when several threads, or a
+thread and something else such as the kernel or a device, use the same memory at
+the same time. The item on memory types below is an exception.
 
 Arm has atomic instructions that order memory accesses in one direction only.
 `SWPA`, `LDADDA` and `CASA` have acquire ordering. `SWPL`, `LDADDL` and `CASL`

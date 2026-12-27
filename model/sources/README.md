@@ -7,7 +7,7 @@ public upstream sources and our own patch files.
 | --- | --- | --- |
 | Arm model, Sail | `inputs/sail-inputs/`: 22 files verbatim from rems-project/sail-arm `7d058164` (`arm-v9.4-a/src/`), plus 10 ArmCert files (07, 23-31) | `UPSTREAM.json` `sail_arm` |
 | Model changes since the frozen C47 inputs | `patches/`, applied in `patches/series` order, one file per change | each patch's header |
-| Generator | rems-project/sail `3df54034` + `generator/0001-armcert-lean-backend.patch` | `UPSTREAM.json` `sail` |
+| Generator | rems-project/sail `3df54034` + `generator/0001-armcert-lean-backend.patch`, then `generator/0002-fixed-choice-sites.patch` | `UPSTREAM.json` `sail` |
 | Generator command and parameters | `regen.sh` step 3 | `UPSTREAM.json` `generator_command` |
 | Lean import file | `import/ArmExtrasFork.lean` | manifest |
 | Raw lean-sail runtime | `runtime-raw/` | `UPSTREAM.json` `lean_sail_runtime` |
@@ -29,6 +29,7 @@ The regeneration script also runs setup before checking inputs.
 # once: build the generator
 git clone https://github.com/rems-project/sail && cd sail && git checkout 3df54034910b31a1e00d948ee965b2e9603d68e0
 git apply <repo>/model/sources/generator/0001-armcert-lean-backend.patch
+git apply <repo>/model/sources/generator/0002-fixed-choice-sites.patch
 dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs
 # each run
 SAIL_SRC=$PWD model/sources/regen.sh /path/to/out
@@ -54,7 +55,7 @@ the v3-v9 model patches. Doug accepted the result (D464):
   The patches reproduce v9's semantics, but at some point their text opens a different number
   of existentials in the type checker than native-1's did. Details are in `ACCEPTANCE.json`.
 
-The v9 record documents those differences. For v10, `check.py` requires exact matches.
+The v9 record documents those differences. For v10 and v11, `check.py` requires exact matches.
 
 ## Patches
 
@@ -64,6 +65,10 @@ The v9 record documents those differences. For v10, `check.py` requires exact ma
 | 002 | `002-vl-maybezerosveuppers-lazy.patch` | lazy VL read | modsys |
 | 003 | `003-impdefs-profile-stubs.patch` | features and EL from the chip profile | modsys |
 | 004-011 | `004-bti-*` ... `011-bti-*` | BTI: BranchTargetCheck, BTypeNext, EndOfDecode | runtime-arch |
+| 012 | `012-msr-xt-restore.patch` | MSR leaves `X[t]` unchanged when the instruction raises an exception | |
+| 013 | `013-gb10-cache-and-fp-trap-answers.patch` | IC IVAU and floating-point traps as on GB10 | |
+| 014 | `014-gb10-dc-cvau-answer.patch` | DC CVAU as on GB10 | |
+| 015 | `015-gb10-fpcr-len-stride.patch` | either result for LEN and STRIDE at each read of FPCR | |
 
 ## Patches 001-003 (VL/SVL + feature profile)
 

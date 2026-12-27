@@ -110,15 +110,18 @@ theorem process (except : FPExc) (fpcr : BitVec 64) {p : Prog} (hp : FpStop p) :
     FpStop (processException except fpcr p) := by
   have flag : FpStop (setFlag except p) :=
     write (setCumulative_frames except) (fun s => projRegsFP_setCumulative s except) hp
+  have skip : FpStop (skipTrap p) := by
+    unfold skipTrap
+    exact choose (d := .bits 8) trivial fun _ => hp
   unfold processException
   apply control.bump
   unfold exceptionGate Impl.SimdAccess.testRegs
   split
-  · refine control.test (askFullA64 control ?_) (trap except)
+  · refine control.test (askFullA64 control ?_) skip
     intro b
     cases b
     · exact flag
-    · exact trap except
+    · exact skip
   · exact flag
 
 end FpStop

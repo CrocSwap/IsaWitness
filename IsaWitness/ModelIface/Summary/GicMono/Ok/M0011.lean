@@ -2386,6 +2386,12 @@ theorem HaveDirtyBitModifierExt
   intros; gm_unfoldF HaveDirtyBitModifierExt
   gm_replay #[4]
 
+theorem HaveExtendedExecuteNeverExt
+    (h0 : gm_respF% IsFeatureImplemented)
+    : gm_respF% HaveExtendedExecuteNeverExt := by
+  intros; gm_unfoldF HaveExtendedExecuteNeverExt
+  gm_replay #[4]
+
 theorem HaveFeatTCR2
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveFeatTCR2 := by
@@ -2396,12 +2402,6 @@ theorem HaveFeatXS
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveFeatXS := by
   intros; gm_unfoldF HaveFeatXS
-  gm_replay #[4]
-
-theorem HaveHPMDExt
-    (h0 : gm_respF% IsFeatureImplemented)
-    : gm_respF% HaveHPMDExt := by
-  intros; gm_unfoldF HaveHPMDExt
   gm_replay #[4]
 
 theorem HavePACExt
@@ -2420,6 +2420,12 @@ theorem HaveSVE2AES
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveSVE2AES := by
   intros; gm_unfoldF HaveSVE2AES
+  gm_replay #[4]
+
+theorem HaveStatisticalProfilingv1p4
+    (h0 : gm_respF% IsFeatureImplemented)
+    : gm_respF% HaveStatisticalProfilingv1p4 := by
+  intros; gm_unfoldF HaveStatisticalProfilingv1p4
   gm_replay #[4]
 
 theorem HaveUAOExt
@@ -2822,11 +2828,6 @@ theorem Mem_set__2
     4, 6, 61, 6, 4, 4, 7, 6, 61, 4, 6, 61, 6, 6, 54, 12, 55, 6, 6, 54, 12, 55, 6, 6, 4, 6, 1, 1,
     7, 6, 61, 2, 2, 2, 2, 6, 2, 6, 46, 6, 4, 2, 1, 2, 1, 2, 2, 2, 6, 46, 6, 4, 2, 1, 2, 1, 6, 4,
     6, 4, 6, 61, 2, 2, 2, 2, 6, 46, 6, 4, 2, 1, 2, 1, 7, 6, 6, 4, 4, 3, 3]
-
-theorem PC_read
-    : gm_respF% PC_read := by
-  intros; gm_unfoldF PC_read
-  gm_replay #[52]
 
 theorem PMEVCNTR_EL0_SysRegRead_0593376102dfa06d
     (h0 : gm_respF% EDSCR_read)
@@ -8590,10 +8591,10 @@ theorem execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd
   intros; gm_unfoldF execute_aarch64_instrs_vector_reduce_fp16_maxnm_simd
   gm_replay #[6, 4, 6, 12, 4, 2, 6, 12, 4, 4]
 
-theorem undefined_CNTP_CTL_Type
-    : gm_respF% undefined_CNTP_CTL_Type := by
-  intros; gm_unfoldF undefined_CNTP_CTL_Type
-  gm_replay #[55]
+theorem take_exception
+    : gm_respF% take_exception := by
+  intros; gm_unfoldF take_exception
+  gm_replay #[53]
 
 theorem undefined_CompareOp
     : gm_respF% undefined_CompareOp := by
@@ -8611,9 +8612,9 @@ theorem undefined_GPTTable
   intros; gm_unfoldF undefined_GPTTable
   gm_replay #[6, 55, 1]
 
-theorem undefined_MemAtomicOp
-    : gm_respF% undefined_MemAtomicOp := by
-  intros; gm_unfoldF undefined_MemAtomicOp
+theorem undefined_MBReqTypes
+    : gm_respF% undefined_MBReqTypes := by
+  intros; gm_unfoldF undefined_MBReqTypes
   gm_replay #[62]
 
 theorem undefined_MemOp

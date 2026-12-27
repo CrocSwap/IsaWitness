@@ -163,6 +163,8 @@ The patch changes these upstream files.
 - `src/sail_lean_backend/pretty_print_lean.ml`
 - `src/sail_lean_backend/sail_plugin_lean.ml`
 
+[`model/sources/generator/0002-fixed-choice-sites.patch`](model/sources/generator/0002-fixed-choice-sites.patch) changes `src/sail_lean_backend/pretty_print_lean.ml` once more and includes source context, too.
+
 ## Isla
 
 The [five patches](tools/isla-tier2/ir/patches/) for [Isla](https://github.com/rems-project/isla/tree/e9b5d945394277656593a0d429466d7fa0a2b4b3) change footprint success checks, real arithmetic, overflow checks and subrange bounds for cross-checking. They contain Rust source context and removed lines. Patch 02 adds `isla-lib/src/primop/real.rs` locally with an explicit BSD-2-Clause marker.

@@ -15,23 +15,9 @@ public section
 open IsaWitness.Forms.Kit.Calls.Rules
 
 theorem processException {cs : List CallKind} (except : Model.FPExc) (fpcr : BitVec 64) {k : Prog}
-    (h : k.Calls cs) (ht : CallKind.takeException ∈ cs) :
+    (h : k.Calls cs) (_ht : CallKind.takeException ∈ cs) :
     (Forms.ScalarFP.processException except fpcr k).Calls cs := by
-  have takeR (el : BitVec 2) (rec : Model.ExceptionRecord) :
-      (Forms.ScalarFP.take el rec).Calls cs :=
-    .call (fun _ => ht) (fun _ => .done)
-  have enterR (rec : Model.ExceptionRecord) : (Forms.ScalarFP.enter rec).Calls cs := by
-    apply askEL2
-    intro enabled
-    cases enabled
-    · exact takeR _ _
-    · exact .test (takeR _ _) (takeR _ _)
-  have trap (acc : BitVec 8) : (Forms.ScalarFP.trapProgram acc).Calls cs := by
-    unfold Forms.ScalarFP.trapProgram
-    exact .choose fun _ => .choose fun _ => .choose fun _ => .choose fun _ => enterR _
-  have signal : (Forms.ScalarFP.takeFP except).Calls cs := by
-    unfold Forms.ScalarFP.takeFP
-    exact .choose fun _ => .bump (trap _)
+  have signal : (Forms.ScalarFP.skipTrap k).Calls cs := .choose fun _ => h
   have sticky : (Forms.ScalarFP.setFlag except k).Calls cs := .setRegs h
   apply bump
   unfold Forms.ScalarFP.exceptionGate

@@ -8,6 +8,7 @@ public import ArmFull.Fn.M0016
 public import ArmFull.Fn.M0022
 public import ArmFull.Fn.M0024
 public import ArmFull.Fn.M0041
+public import ArmFull.Fn.M0086
 public import ArmFull.Fn.M0100
 public import ArmFull.Fn.M0138
 public import ArmFull.Fn.M0139
@@ -354,13 +355,14 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                             (do
                               let w__37 ← (( do readReg FPCR ) : SailM (BitVec 64) )
                               let w__38 ← (( do (__get_FPCR w__37) ) : SailM (BitVec 64) )
-                              (X_set t 64 w__38))))))))
+                              let w__39 ← (( do (__ArmCertFpcrRead w__38) ) : SailM (BitVec 64) )
+                              (X_set t 64 w__39))))))))
   else
     (do
       if ((__PSTATE_EL == EL1) : Bool)
       then
         (do
-          let w__45 ← (( do
+          let w__46 ← (( do
             (pure ((← do
                   if ((← do
                        (pure ((← do
@@ -374,7 +376,7 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                     (do
                       (__IMPDEF_boolean "EL3 trap priority when SDD == '1'"))
                   else (pure false)) && ((__CPTR_EL3_TFP == 1#1) : Bool))) ) : SailM Bool )
-          if (w__45 : Bool)
+          if (w__46 : Bool)
           then sailThrow ((Error_Undefined ()))
           else
             (do
@@ -387,18 +389,18 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                   (AArch64_SystemAccessTrap EL1 (BitVec.toNat 0x07#8)))
               else
                 (do
-                  let w__48 ← (( do
+                  let w__49 ← (( do
                     (pure ((← do
                           (pure ((← do
                                 (EL2Enabled ())) && ((__HCR_EL2_E2H != 1#1) : Bool)))) && ((__CPTR_EL2_TFP == 1#1) : Bool)))
                     ) : SailM Bool )
-                  if (w__48 : Bool)
+                  if (w__49 : Bool)
                   then
                     (do
                       (AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8)))
                   else
                     (do
-                      let w__51 ← (( do
+                      let w__52 ← (( do
                         (pure ((← do
                               (pure ((← do
                                     (EL2Enabled ())) && ((__HCR_EL2_E2H == 1#1) : Bool)))) && (let b__1 :=
@@ -406,39 +408,40 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                             (if (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb b__1 0 0)) == (0#1 : (BitVec 1))) : Bool)
                             then true
                             else false : Bool)))) ) : SailM Bool )
-                      if (w__51 : Bool)
+                      if (w__52 : Bool)
                       then
                         (do
                           (AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8)))
                       else
                         (do
-                          let w__53 ← (( do
+                          let w__54 ← (( do
                             (pure ((← do
                                   (HaveEL EL3)) && ((__CPTR_EL3_TFP == 1#1) : Bool))) ) : SailM Bool
                             )
-                          if (w__53 : Bool)
+                          if (w__54 : Bool)
                           then
                             (do
-                              let w__55 ← (( do
+                              let w__56 ← (( do
                                 (pure ((← do
                                       (Halted ())) && ((__EDSCR_SDD == 1#1) : Bool))) ) : SailM Bool
                                 )
-                              if (w__55 : Bool)
+                              if (w__56 : Bool)
                               then sailThrow ((Error_Undefined ()))
                               else
                                 (do
                                   (AArch64_SystemAccessTrap EL3 (BitVec.toNat 0x07#8))))
                           else
                             (do
-                              let w__56 ← (( do readReg FPCR ) : SailM (BitVec 64) )
-                              let w__57 ← (( do (__get_FPCR w__56) ) : SailM (BitVec 64) )
-                              (X_set t 64 w__57)))))))
+                              let w__57 ← (( do readReg FPCR ) : SailM (BitVec 64) )
+                              let w__58 ← (( do (__get_FPCR w__57) ) : SailM (BitVec 64) )
+                              let w__59 ← (( do (__ArmCertFpcrRead w__58) ) : SailM (BitVec 64) )
+                              (X_set t 64 w__59)))))))
       else
         (do
           if ((__PSTATE_EL == EL2) : Bool)
           then
             (do
-              let w__64 ← (( do
+              let w__66 ← (( do
                 (pure ((← do
                       if ((← do
                            (pure ((← do
@@ -452,7 +455,7 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                         (do
                           (__IMPDEF_boolean "EL3 trap priority when SDD == '1'"))
                       else (pure false)) && ((__CPTR_EL3_TFP == 1#1) : Bool))) ) : SailM Bool )
-              if (w__64 : Bool)
+              if (w__66 : Bool)
               then sailThrow ((Error_Undefined ()))
               else
                 (do
@@ -471,27 +474,28 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                           (AArch64_SystemAccessTrap EL2 (BitVec.toNat 0x07#8)))
                       else
                         (do
-                          let w__66 ← (( do
+                          let w__68 ← (( do
                             (pure ((← do
                                   (HaveEL EL3)) && ((__CPTR_EL3_TFP == 1#1) : Bool))) ) : SailM Bool
                             )
-                          if (w__66 : Bool)
+                          if (w__68 : Bool)
                           then
                             (do
-                              let w__68 ← (( do
+                              let w__70 ← (( do
                                 (pure ((← do
                                       (Halted ())) && ((__EDSCR_SDD == 1#1) : Bool))) ) : SailM Bool
                                 )
-                              if (w__68 : Bool)
+                              if (w__70 : Bool)
                               then sailThrow ((Error_Undefined ()))
                               else
                                 (do
                                   (AArch64_SystemAccessTrap EL3 (BitVec.toNat 0x07#8))))
                           else
                             (do
-                              let w__69 ← (( do readReg FPCR ) : SailM (BitVec 64) )
-                              let w__70 ← (( do (__get_FPCR w__69) ) : SailM (BitVec 64) )
-                              (X_set t 64 w__70))))))
+                              let w__71 ← (( do readReg FPCR ) : SailM (BitVec 64) )
+                              let w__72 ← (( do (__get_FPCR w__71) ) : SailM (BitVec 64) )
+                              let w__73 ← (( do (__ArmCertFpcrRead w__72) ) : SailM (BitVec 64) )
+                              (X_set t 64 w__73))))))
           else
             (do
               if ((__PSTATE_EL == EL3) : Bool)
@@ -503,9 +507,10 @@ noncomputable def FPCR_SysRegRead_48b824e8174adfc0 (el : (BitVec 2)) (op0 : (Bit
                       (AArch64_SystemAccessTrap EL3 (BitVec.toNat 0x07#8)))
                   else
                     (do
-                      let w__71 ← (( do readReg FPCR ) : SailM (BitVec 64) )
-                      let w__72 ← (( do (__get_FPCR w__71) ) : SailM (BitVec 64) )
-                      (X_set t 64 w__72)))
+                      let w__74 ← (( do readReg FPCR ) : SailM (BitVec 64) )
+                      let w__75 ← (( do (__get_FPCR w__74) ) : SailM (BitVec 64) )
+                      let w__76 ← (( do (__ArmCertFpcrRead w__75) ) : SailM (BitVec 64) )
+                      (X_set t 64 w__76)))
               else (pure (())))))
 
 

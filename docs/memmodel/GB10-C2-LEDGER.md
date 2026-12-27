@@ -38,15 +38,21 @@ executions/test in B1/B2 and 1M–2M executions/test in B3/B4/B5).
 | B2: Mixed-size EL0 | `catalogue/aarch64-mixed` (`-variant mixed`) | Full GB10 hetero (`-a 8 -affinity random`) | 20 | 2M–4M | 42,000,000 | **0** | PASS |
 | B3a: A725-only | `catalogue/aarch64` | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
 | B3b: X925-only | `catalogue/aarch64` | Cortex-X925 (`taskset -c 5-9,15`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
-| B3c: Cross-cluster | `catalogue/aarch64` | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
+| B3c: Across core types | `catalogue/aarch64` | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 86 | 1M–2M | 90,000,000 | **0** | PASS |
 | B4/B5a: Targeted A725 | LSE/LRCPC + A725 erratum `3711914` (`DSB ST`) | Cortex-A725 (`taskset -c 0-4,10`, `-a 4`) | 5 | 2M | 10,000,000 | **0** | PASS |
-| B4/B5b: Targeted Cross | Same 5 LSE/LRCPC + `DSB ST` probes | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 5 | 2M | 10,000,000 | **0** | PASS |
+| B4/B5b: Targeted, across core types | Same 5 LSE/LRCPC + `DSB ST` probes | A725 <-> X925 (`taskset -c 0-2,5-7`, `-a 4`) | 5 | 2M | 10,000,000 | **0** | PASS |
 | **Total** | | | **374** | | **512,000,000** | **0** | **PASS** |
 
 - **Erratum `3711914` note**: `SB+dsb.st+dmb.sy` and `MP+dsb.st+dmb.ld` executed 2M iterations each
-  pinned to Cortex-A725 CPUs `0-4,10` and 2M iterations cross-cluster with 0 forbidden observations.
+  pinned to Cortex-A725 CPUs `0-4,10` and 2M iterations across the two core types with 0 forbidden observations.
 - **Weak-memory observation note**: `SB+stlr+ldapr` observed the architecturally allowed LRCPC weak
-  outcome `[0:X2=0; 1:X2=0]` on both A725 and cross-cluster runs, confirming live hardware stress.
+  outcome `[0:X2=0; 1:X2=0]` on both A725 runs and runs across the two core types, confirming live hardware stress.
+- **Core types and clusters**: B3c and B4/B5b ran on CPUs 0-2 and 5-7. By `IsaWitness.Chip.GB10.clusters`
+  CPUs 0-9 are all in cluster 0, so these runs cross the two core types and not the two clusters.
+  B3a, B3b and B4/B5a each include one CPU of cluster 1 (10 or 15), so they can cross the clusters
+  inside one core type. Only B1 and B2, which may use every CPU, can pair the two core types across the
+  clusters. No bucket was set up to compare the clusters. The names of the log files
+  (`b3c-cross-cluster.log`) are kept.
 
 ## 3. Evidence Artifacts & SHA-256 Manifest
 

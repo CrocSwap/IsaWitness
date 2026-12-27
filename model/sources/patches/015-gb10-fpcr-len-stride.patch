@@ -1,0 +1,63 @@
+Patch 015-gb10-fpcr-len-stride (sail-inputs/11-sysregs_autogen.sail). Model v11. Apply after 014. Needs
+  generator/0002-fixed-choice-sites.patch.
+PURPOSE: LEN and STRIDE of FPCR differ on the two core types of GB10. A Cortex-A725 keeps what a program writes, a
+  Cortex-X925 reads 0, and after a move to a Cortex-X925 the bits are lost. A program can run on either and can be moved at
+  any time. Therefore each MRS of FPCR gives either the kept bits or 0 in both fields together, chosen anew at each read.
+  The choice stands only in the MRS handler. FPCR_read, which the floating-point instructions use, is unchanged: these
+  fields have no function in AArch64 state.
+ARM ASL BASIS: IMPLEMENTATION DEFINED whether FPCR.{Len,Stride} can be programmed to nonzero values or are RAZ
+  (DDI 0487, C5.2.8).
+EVIDENCE: docs/chip/GB10-EVIDENCE.md, Part 4. Measured on both core types.
+DEVIATIONS FROM ARM: on one core Arm does not let the answer change from read to read. The model allows more than a single
+  core does, because it does not say on which core a program runs. The helper __ArmCertFpcrRead is an armcert addition.
+--- sail-inputs/11-sysregs_autogen.sail
++++ sail-inputs/11-sysregs_autogen.sail
+@@ -25007,6 +25007,14 @@
+     } else ()
+ }
+ 
++/* GB10: LEN and STRIDE read as written on one core type and as 0 on the other. Either result, chosen at each read. */
++val __ArmCertFpcrRead : bits(64) -> bits(64)
++
++function __ArmCertFpcrRead value_name = {
++    let kept : bool = undefined;
++    if kept then value_name else [[value_name with 21 .. 20 = 0b00] with 18 .. 16 = 0b000]
++}
++
+ val FPCR_SysRegRead_48b824e8174adfc0 : forall 't.
+   (bits(2), bits(2), bits(3), bits(4), bits(3), bits(4), int('t)) -> unit
+ 
+@@ -25044,7 +25052,7 @@
+                 AArch64_SystemAccessTrap(EL3, UInt(0x07))
+             }
+         } else {
+-            X_set(t, 64) = __get_FPCR(FPCR).bits
++            X_set(t, 64) = __ArmCertFpcrRead(__get_FPCR(FPCR).bits)
+         }
+     } else if __PSTATE_EL == EL1 then {
+         if (((Halted() & HaveEL(EL3)) & __EDSCR_SDD == 0b1) & __IMPDEF_boolean("EL3 trap priority when SDD == '1'")) & __CPTR_EL3_TFP == 0b1 then {
+@@ -25068,7 +25076,7 @@
+                 AArch64_SystemAccessTrap(EL3, UInt(0x07))
+             }
+         } else {
+-            X_set(t, 64) = __get_FPCR(FPCR).bits
++            X_set(t, 64) = __ArmCertFpcrRead(__get_FPCR(FPCR).bits)
+         }
+     } else if __PSTATE_EL == EL2 then {
+         if (((Halted() & HaveEL(EL3)) & __EDSCR_SDD == 0b1) & __IMPDEF_boolean("EL3 trap priority when SDD == '1'")) & __CPTR_EL3_TFP == 0b1 then {
+@@ -25087,13 +25095,13 @@
+                 AArch64_SystemAccessTrap(EL3, UInt(0x07))
+             }
+         } else {
+-            X_set(t, 64) = __get_FPCR(FPCR).bits
++            X_set(t, 64) = __ArmCertFpcrRead(__get_FPCR(FPCR).bits)
+         }
+     } else if __PSTATE_EL == EL3 then {
+         if __CPTR_EL3_TFP == 0b1 then {
+             AArch64_SystemAccessTrap(EL3, UInt(0x07))
+         } else {
+-            X_set(t, 64) = __get_FPCR(FPCR).bits
++            X_set(t, 64) = __ArmCertFpcrRead(__get_FPCR(FPCR).bits)
+         }
+     } else ()
+ }

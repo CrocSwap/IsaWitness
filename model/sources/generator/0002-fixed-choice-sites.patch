@@ -1,0 +1,31 @@
+--- a/src/sail_lean_backend/pretty_print_lean.ml
++++ b/src/sail_lean_backend/pretty_print_lean.ml
+@@ -84,6 +84,11 @@
+ let choice_site_counter = ref 0
+ let choice_child_counters : (string, int) Hashtbl.t = Hashtbl.create 1024
+ 
++(* Fork: functions whose single choice site has a fixed number outside the running count. Adding such a function
++   renumbers no other site. The label always counts its occurrences, so each execution draws anew. *)
++let choice_fixed_sites = [("__ArmCertFpcrRead", 1000001)]
++let choice_fixed_used : (string, unit) Hashtbl.t = Hashtbl.create 1
++
+ (* site id, enclosing function, callee, label class, reason *)
+ let choice_report : (int * string * string * string * string) list ref = ref []
+ 
+@@ -1433,7 +1438,16 @@
+ 
+ (* Fork: label of a choice site printed in [ctx]: returns the (possibly renamed) callee and the label argument. *)
+ let choice_label ctx name d_id =
++  let fixed = List.assoc_opt ctx.cur_fn choice_fixed_sites in
+   if not (is_choice_site name) then (d_id, [])
++  else if fixed <> None then (
++    let n = Option.get fixed in
++    if (not (is_choice_primitive name)) || Hashtbl.mem choice_fixed_used ctx.cur_fn then
++      failwith ("choice_fixed_sites: " ^ ctx.cur_fn ^ " must have exactly one primitive choice site");
++    Hashtbl.add choice_fixed_used ctx.cur_fn ();
++    choice_report := (n, ctx.cur_fn, name, "occ", "fixed-number") :: !choice_report;
++    (string (name ^ "_at"), [string (Printf.sprintf "(← occLabel %d)" n)])
++  )
+   else (
+     incr choice_site_counter;
+     let n = !choice_site_counter in

@@ -3453,10 +3453,10 @@ theorem __GIC_ClearActiveInterrupt
   intros; gm_unfoldF __GIC_ClearActiveInterrupt
   gm_replay #[6, 52, 48, 48, 1, 48, 7, 5, 1]
 
-theorem __IMPDEF_bit
-    (h0 : gm_respF% __UNKNOWN_bit)
-    : gm_respF% __IMPDEF_bit := by
-  intros; gm_unfoldF __IMPDEF_bit
+theorem __IMPDEF_MemoryAttributes
+    (h0 : gm_respF% __UNKNOWN_MemoryAttributes)
+    : gm_respF% __IMPDEF_MemoryAttributes := by
+  intros; gm_unfoldF __IMPDEF_MemoryAttributes
   gm_replay #[4]
 
 theorem __get_selected_SPMACCESSR_EL3_field
@@ -7291,14 +7291,14 @@ theorem undefined_FPRounding
   intros; gm_unfoldF undefined_FPRounding
   gm_replay #[62]
 
-theorem undefined_ICC_BPR1_EL1_Type
-    : gm_respF% undefined_ICC_BPR1_EL1_Type := by
-  intros; gm_unfoldF undefined_ICC_BPR1_EL1_Type
-  gm_replay #[55]
+theorem undefined_Fault
+    : gm_respF% undefined_Fault := by
+  intros; gm_unfoldF undefined_Fault
+  gm_replay #[62]
 
-theorem undefined_SCTLRType
-    : gm_respF% undefined_SCTLRType := by
-  intros; gm_unfoldF undefined_SCTLRType
+theorem undefined_S1PORType
+    : gm_respF% undefined_S1PORType := by
+  intros; gm_unfoldF undefined_S1PORType
   gm_replay #[55]
 
 theorem undefined_SDFType

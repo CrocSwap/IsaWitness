@@ -141,8 +141,11 @@ private def exceptionPlan (except : FPExc) (fpcr : BitVec 64) (r : Regs) : Bool 
 def setFlag (except : FPExc) (k : Prog) : Prog :=
   .setRegs (fun _ => setCumulative except) [.field .FPSR] k
 
+/-- What the model does at an enabled trap: GB10 supports none, so it draws the accumulated flags and goes on. -/
+def skipTrap (k : Prog) : Prog := .choose 6 (.bits 8) fun _ => k
+
 def processException (except : FPExc) (fpcr : BitVec 64) (k : Prog) : Prog :=
-  .bump 890 (exceptionGate except fpcr (takeFP except) (setFlag except k))
+  .bump 890 (exceptionGate except fpcr (skipTrap k) (setFlag except k))
 
 private theorem trapTail_run
     [hSA : IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts]
@@ -312,51 +315,25 @@ theorem trapProgram_run
     t4, hunknown]
 
 private theorem trappingSupported_run (s : State) :
-    __IMPDEF_boolean "Support trapping of floating-point exceptions" s = .ok true s := rfl
+    __IMPDEF_boolean "Support trapping of floating-point exceptions" s = .ok false s := rfl
 
-private theorem takeFP_result
-    [hSA : IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts]
-    [hEod : IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
-    [hAE : IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts]
+private theorem signal_run
     [hDraw : IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts]
-    [hMG0 : IsaWitness.ModelIface.ModelFacts.Model.ModelGenRun.Part0.Facts]
-    [hMG1 : IsaWitness.ModelIface.ModelFacts.Model.ModelGenRun.Part1.Facts]
-    (except : FPExc) (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs) :
-    ∃ e t, signal except s = .error e t ∧ (takeFP except).run s = .error e t := by
-  let t := bumpState 6 s
-  let u := bumpState 8 t
-  have tEq : bumpState 6 s = t := rfl
-  have uEq : bumpState 8 t = u := rfl
+    (except : FPExc) (s : State) : signal except s = .ok () (bumpState 6 s) := by
   obtain ⟨accumulated, haccumulated⟩ :=
-    hDraw.undef_pure (.bits 8) (by trivial) (nextLabel 6 s) t
-  obtain ⟨ase, hase⟩ := hDraw.undef_pure .bool (by trivial) (nextLabel 8 t) u
-  have accRead : GetAccumulatedFPExceptions () s = .ok accumulated t :=
+    hDraw.undef_pure (.bits 8) (by trivial) (nextLabel 6 s) (bumpState 6 s)
+  have accRead : GetAccumulatedFPExceptions () s = .ok accumulated (bumpState 6 s) :=
     (unknownBits_run 8 s).trans haccumulated
-  have aseRead : IsASEInstruction () t = .ok ase u := by
-    have read : undefined_bool_at (nextLabel 8 t) () u = .ok ase u := hase
-    simp only [IsASEInstruction, __UNKNOWN_boolean, bind, EStateM.bind, occLabel_run, uEq, read]
-  have a32 : UsingAArch32 () t = .ok false t :=
-    hEod.usingAArch32_run t cfg.aarch64 cfg.aa64el0
-  let updated := BitVec.update accumulated (cumulativeBit except) (Bit 1#1)
-  have fixed : signal except s = AArch64_FPTrappedException ase updated u := by
-    simp only [signal, bind, EStateM.bind, accRead, trappingSupported_run, a32,
-      Bool.false_eq_true, ↓reduceIte, aseRead, updated]
-  have program : (takeFP except).run s = (trapProgram updated).run u := by
-    simp only [takeFP, Prog.run, bind, EStateM.bind, occLabel_run, tEq, haccumulated, uEq, updated]
-  obtain ⟨e, out, h⟩ := fpTrap_err ase updated u
-  exact ⟨e, out, fixed.trans h, program.trans ((trapProgram_run ase updated u cfg).symm.trans h)⟩
+  simp only [signal, bind, EStateM.bind, accRead, trappingSupported_run, Bool.false_eq_true,
+    ↓reduceIte, pure, EStateM.pure]
 
-private theorem takeFP_run
-    [hSA : IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts]
-    [hEod : IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
-    [hAE : IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts]
+private theorem skipTrap_run
     [hDraw : IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts]
-    [hMG0 : IsaWitness.ModelIface.ModelFacts.Model.ModelGenRun.Part0.Facts]
-    [hMG1 : IsaWitness.ModelIface.ModelFacts.Model.ModelGenRun.Part1.Facts]
-    (except : FPExc) (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs) (k : Prog) :
-    EStateM.bind (signal except) (fun _ => k.run) s = (takeFP except).run s := by
-  obtain ⟨e, t, h1, h2⟩ := takeFP_result except s cfg
-  simp [EStateM.bind, h1, h2]
+    (except : FPExc) (s : State) (k : Prog) :
+    EStateM.bind (signal except) (fun _ => k.run) s = (skipTrap k).run s := by
+  obtain ⟨accumulated, haccumulated⟩ :=
+    hDraw.undef_pure (.bits 8) (by trivial) (nextLabel 6 s) (bumpState 6 s)
+  simp only [EStateM.bind, signal_run, skipTrap, Prog.run, bind, occLabel_run, haccumulated]
 
 private theorem setFlag_run
     [hEod : IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts]
@@ -433,8 +410,8 @@ theorem processException_run
   have hu : u.regs = t.regs := bumpsState_regs _ _
   have uCfg : ReadyBtiStep.ExecutionConfig u.regs := by rwa [hu]
   have test : shouldTrap except fpcr t = .ok plan.1 u := shouldTrap_run except fpcr t tCfg
-  have gate : (exceptionGate except fpcr (takeFP except) (setFlag except k)).run t =
-      (if plan.1 then takeFP except else setFlag except k).run u :=
+  have gate : (exceptionGate except fpcr (skipTrap k) (setFlag except k)).run t =
+      (if plan.1 then skipTrap k else setFlag except k).run u :=
     exceptionGate_run except fpcr t _ _
   obtain ⟨b, hb⟩ := hDraw.undef_pure .bool (by trivial) (nextLabel 890 s) t
   simp only [Undef.run] at hb
@@ -443,7 +420,7 @@ theorem processException_run
     processException, Prog.run, gate]
   cases h : plan.1
   · exact setFlag_run except u uCfg k
-  · exact takeFP_run except u uCfg k
+  · exact skipTrap_run except u k
 
 theorem processException_config
     [hSA : IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts]
@@ -476,7 +453,9 @@ theorem processException_config
     subst t
     exact ⟨ready.el0, ready.aarch64, ready.aa64el0, ready.noAArch32Above,
       ready.implementationParameters⟩
-  · obtain ⟨er, u, herr, _⟩ := takeFP_result except mid ready
-    simp [h, herr] at out
+  · simp only [h, ↓reduceIte, signal_run, EStateM.Result.ok.injEq, true_and] at out
+    subst t
+    exact ⟨ready.el0, ready.aarch64, ready.aa64el0, ready.noAArch32Above,
+      ready.implementationParameters⟩
 
 end IsaWitness.ModelIface.Decode.FormsStep.FpException

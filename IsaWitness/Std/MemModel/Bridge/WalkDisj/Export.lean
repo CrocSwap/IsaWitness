@@ -15,7 +15,7 @@ and classified/walk byte disjointness
   every EL0 classified (`armCls`) data byte is disjoint from every byte of every EL0 translation
   walk descriptor read or leaf update (`coveredTTW_of_walkDisj`, `exec_val_ttw_of_walkDisj`).
 * 1c(i) (`SwapDesc.lean`, `SwapExport.lean`): over the whole `__TopLevel` / `machineTop` cone
-  (one hand lemma on `AArch64_MemSwapTableDesc` + generated closure over all 11,722 monadic
+  (one hand lemma on `AArch64_MemSwapTableDesc` + generated closure over all 11,723 monadic
   functions), every valued `AK_ttw` write in a machine cycle either has a matching `AK_ttw` read
   at the exact same `(pa, n)` in the same log, or targets `GIC_BASE`
   (`machineTop_ttwWriteReadLog`, `machineTop_hwISA_ttwWriteReadOrGIC`,

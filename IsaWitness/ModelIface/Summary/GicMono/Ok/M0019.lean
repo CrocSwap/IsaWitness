@@ -1434,19 +1434,20 @@ theorem FPCR_SysRegRead_48b824e8174adfc0
     (h3 : gm_respF% AArch64_SystemAccessTrap)
     (h4 : gm_respF% EL2Enabled)
     (h5 : gm_respF% __get_FPCR)
-    (h6 : gm_respF% Halted)
-    (h7 : gm_respF% __IMPDEF_boolean)
+    (h6 : gm_respF% __ArmCertFpcrRead)
+    (h7 : gm_respF% Halted)
+    (h8 : gm_respF% __IMPDEF_boolean)
     : gm_respF% FPCR_SysRegRead_48b824e8174adfc0 := by
   intros; gm_unfoldF FPCR_SysRegRead_48b824e8174adfc0
   gm_replay #[6, 52, 2, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 7,
     6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 6, 4, 7,
     6, 52, 6, 52, 1, 1, 6, 1, 1, 7, 6, 6, 4, 1, 7, 4, 4, 6, 6, 4, 2, 0, 1, 7, 6, 6, 52, 6, 52, 1,
     3, 6, 1, 3, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1,
-    7, 18, 4, 6, 52, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3,
-    6, 1, 3, 7, 18, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4,
-    1, 7, 18, 4, 6, 52, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4,
-    3, 6, 1, 3, 7, 18, 7, 4, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 6, 4, 4, 7, 7, 4,
-    6, 52, 6, 4, 4, 1]
+    7, 18, 4, 6, 52, 6, 4, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6,
+    4, 3, 6, 1, 3, 7, 18, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 6, 1, 1, 7, 4, 6, 6, 4, 1, 7, 6,
+    6, 4, 1, 7, 18, 4, 6, 52, 6, 4, 6, 4, 4, 7, 6, 6, 4, 2, 0, 6, 1, 2, 0, 1, 7, 6, 4, 3, 6, 1,
+    3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 7, 4, 7, 4, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4, 6, 52, 6, 4,
+    6, 4, 4, 7, 7, 4, 6, 52, 6, 4, 6, 4, 4, 1]
 
 theorem FPConvertNaN
     : gm_respF% FPConvertNaN := by
@@ -3605,6 +3606,11 @@ theorem VMECID_P_EL2_SysRegRead_85067caadb2f69e9
     0, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 18, 6, 6, 4, 1, 7, 6, 6, 4, 1, 7, 18, 4,
     6, 52, 4, 7, 6, 52, 4, 1]
 
+theorem __ArmCertFpcrRead
+    : gm_respF% __ArmCertFpcrRead := by
+  intros; gm_unfoldF __ArmCertFpcrRead
+  gm_replay #[6, 6, 54, 55, 1]
+
 theorem __DecodeA32_Unconditional__seg2
     (h0 : gm_respF% decode_aarch32_instrs_VLD3_m_A1enc_A_txt)
     (h1 : gm_respF% decode_aarch32_instrs_VLD3_1_A3enc_A_txt)
@@ -4246,12 +4252,6 @@ theorem __DecodeA64_SVE__seg6
     2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52,
     1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 2, 6, 4, 1, 6, 7, 6, 52, 1, 1, 7, 6, 5, 2, 2, 2, 2, 2, 2, 2,
     6, 4, 1, 1]
-
-theorem __IMPDEF_MemoryAttributes
-    (h0 : gm_respF% __UNKNOWN_MemoryAttributes)
-    : gm_respF% __IMPDEF_MemoryAttributes := by
-  intros; gm_unfoldF __IMPDEF_MemoryAttributes
-  gm_replay #[4]
 
 theorem __get_PMCR
     (h0 : gm_respF% IsFeatureImplemented)
@@ -8308,19 +8308,19 @@ theorem undefined_FPMaxMinOp
   intros; gm_unfoldF undefined_FPMaxMinOp
   gm_replay #[62]
 
-theorem undefined_Fault
-    : gm_respF% undefined_Fault := by
-  intros; gm_unfoldF undefined_Fault
+theorem undefined_FPType
+    : gm_respF% undefined_FPType := by
+  intros; gm_unfoldF undefined_FPType
   gm_replay #[62]
+
+theorem undefined_PRRR_Type
+    : gm_respF% undefined_PRRR_Type := by
+  intros; gm_unfoldF undefined_PRRR_Type
+  gm_replay #[55]
 
 theorem undefined_S1PIRType
     : gm_respF% undefined_S1PIRType := by
   intros; gm_unfoldF undefined_S1PIRType
-  gm_replay #[55]
-
-theorem undefined_S1PORType
-    : gm_respF% undefined_S1PORType := by
-  intros; gm_unfoldF undefined_S1PORType
   gm_replay #[55]
 
 theorem write_gpr_bits

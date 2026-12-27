@@ -14,8 +14,10 @@ Output (under $RW_GEN_OUT if set, else the working tree)
                                                import only Interface.Summary and each other, never the model
   IsaWitness/ModelIface/G/Data/Sigs.lean       umbrella: every Sig module and G.Frame.Lib (what ok.f imports)
 
-  python3 tools/modeliface_g/gen_data.py           write the modules
-  python3 tools/modeliface_g/gen_data.py --rows    print the GENERATORS.tsv rows for the modules
+The library uses none of the Sig modules, so the tree holds only Data/Mask.lean.
+  python3 tools/modeliface_g/gen_data.py           write Data/Mask.lean
+  python3 tools/modeliface_g/gen_data.py --all     write every module
+  python3 tools/modeliface_g/gen_data.py --rows    print the GENERATORS.tsv rows (with --all: of every module)
   python3 tools/modeliface_g/gen_data.py --plan    print the pack plan summary (JSON)
 """
 import json, os, sys
@@ -178,7 +180,10 @@ def plan(lists, sigs):
 
 
 def main():
-    files, pl = plan(*read_inputs())
+    if "--all" in sys.argv or "--plan" in sys.argv:
+        files, pl = plan(*read_inputs())
+    else:
+        files = {MASK.replace(".", "/") + ".lean": MASK_TEXT}
     if "--plan" in sys.argv:
         print(json.dumps(pl["summary"], indent=1))
         return

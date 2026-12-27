@@ -8093,25 +8093,30 @@ theorem undefined_CacheRecord
   gm_replay #[6, 4, 6, 4, 6, 4, 6, 4, 6, 55, 6, 4, 6, 55, 6, 55, 6, 55, 6, 55, 6, 4, 6, 55, 6,
     55, 6, 55, 6, 55, 6, 55, 6, 4, 6, 4, 1]
 
+theorem undefined_Exception
+    : gm_respF% undefined_Exception := by
+  intros; gm_unfoldF undefined_Exception
+  gm_replay #[62]
+
 theorem undefined_FPConvOp
     : gm_respF% undefined_FPConvOp := by
   intros; gm_unfoldF undefined_FPConvOp
   gm_replay #[62]
 
-theorem undefined_FPType
-    : gm_respF% undefined_FPType := by
-  intros; gm_unfoldF undefined_FPType
+theorem undefined_PASpace
+    : gm_respF% undefined_PASpace := by
+  intros; gm_unfoldF undefined_PASpace
   gm_replay #[62]
-
-theorem undefined_PRRR_Type
-    : gm_respF% undefined_PRRR_Type := by
-  intros; gm_unfoldF undefined_PRRR_Type
-  gm_replay #[55]
 
 theorem undefined_RestrictType
     : gm_respF% undefined_RestrictType := by
   intros; gm_unfoldF undefined_RestrictType
   gm_replay #[62]
+
+theorem undefined_S2PIRType
+    : gm_respF% undefined_S2PIRType := by
+  intros; gm_unfoldF undefined_S2PIRType
+  gm_replay #[55]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary.GicMono

@@ -3085,6 +3085,12 @@ theorem R_read
   intros; gm_unfoldF R_read
   gm_replay #[6, 6, 54, 55, 7, 6, 4, 2, 6, 52, 1, 6, 52, 4]
 
+theorem ReportErrorAsUER
+    (h0 : gm_respF% __UNKNOWN_boolean)
+    : gm_respF% ReportErrorAsUER := by
+  intros; gm_unfoldF ReportErrorAsUER
+  gm_replay #[4]
+
 theorem ReservedEncoding
     : gm_respF% ReservedEncoding := by
   intros; gm_unfoldF ReservedEncoding
@@ -3439,12 +3445,6 @@ theorem SPSR_svc_read
     : gm_respF% SPSR_svc_read := by
   intros; gm_unfoldF SPSR_svc_read
   gm_replay #[6, 52, 6, 52, 2, 1]
-
-theorem SecureOnlyImplementation
-    (h0 : gm_respF% __IMPDEF_boolean)
-    : gm_respF% SecureOnlyImplementation := by
-  intros; gm_unfoldF SecureOnlyImplementation
-  gm_replay #[4]
 
 theorem SpeculativeStoreBypassBarrierToVA
     : gm_respF% SpeculativeStoreBypassBarrierToVA := by
@@ -8391,20 +8391,20 @@ theorem genPMG
   intros; gm_unfoldF genPMG
   gm_replay #[6, 52, 2, 7, 1, 6, 4, 1]
 
-theorem undefined_CacheOp
-    : gm_respF% undefined_CacheOp := by
-  intros; gm_unfoldF undefined_CacheOp
-  gm_replay #[62]
+theorem undefined_CSSELR_Type
+    : gm_respF% undefined_CSSELR_Type := by
+  intros; gm_unfoldF undefined_CSSELR_Type
+  gm_replay #[55]
 
 theorem undefined_DSBAlias
     : gm_respF% undefined_DSBAlias := by
   intros; gm_unfoldF undefined_DSBAlias
   gm_replay #[62]
 
-theorem undefined_NMRR_Type
-    : gm_respF% undefined_NMRR_Type := by
-  intros; gm_unfoldF undefined_NMRR_Type
-  gm_replay #[55]
+theorem undefined_MemType
+    : gm_respF% undefined_MemType := by
+  intros; gm_unfoldF undefined_MemType
+  gm_replay #[62]
 
 theorem undefined_PSTATEField
     : gm_respF% undefined_PSTATEField := by

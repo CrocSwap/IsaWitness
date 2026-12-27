@@ -54,9 +54,14 @@ theorem format_cases (f : BitVec 2) : f = 0#2 ∨ f = 1#2 ∨ f = 2#2 ∨ f = 3#
   · exact Or.inr (Or.inr (Or.inl (BitVec.eq_of_toNat_eq h)))
   · exact Or.inr (Or.inr (Or.inr (BitVec.eq_of_toNat_eq h)))
 
-def fpcrAt (r : Regs) : BitVec 64 := r.FPCR &&& ~~~0xFFFFFFFFF80040F8#64
+/-- What a read of FPCR gives. GB10 has no traps for floating-point exceptions, so the six enable bits read as 0. -/
+def fpcrAt (r : Regs) : BitVec 64 := r.FPCR &&& ~~~0xFFFFFFFFF800DFF8#64
 
-theorem fpcr_read_run (s : State) : FPCR_read () s = .ok (fpcrAt s.regs) s := rfl
+theorem fpcr_read_run (s : State) : FPCR_read () s = .ok (fpcrAt s.regs) s := by
+  change EStateM.Result.ok ((((((s.regs.FPCR &&& ~~~0xFFFFFFFFF80040F8#64) &&& ~~~0x100#64) &&& ~~~0x200#64) &&&
+    ~~~0x400#64) &&& ~~~0x800#64) &&& ~~~0x1000#64 &&& ~~~0x8000#64) s = _
+  simp only [BitVec.and_assoc, fpcrAt]
+  rfl
 
 def finish (fmt : Format) (dst : Fin 32) (seed : BitVec 128) (value : BitVec fmt.bits) : Prog :=
   SimdReg.writeV dst (fun _ => VectorLanes.insert seed 0 fmt.bits value)

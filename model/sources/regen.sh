@@ -5,7 +5,7 @@
 #
 # Required env:
 #   SAIL_SRC  a Sail tree at upstream 3df54034910b31a1e00d948ee965b2e9603d68e0 with
-#             generator/0001-armcert-lean-backend.patch applied (git apply), built with
+#             generator/0001 and 0002 patches applied (git apply), built with
 #             `dune build --release src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs`
 #             in a toolchain matching generator/sail-toolchain.export (Sail SDK: OCaml 5.4.1, Z3 5.1.0
 #             on PATH).

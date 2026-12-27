@@ -103,7 +103,7 @@ def cmd_sigs(core):
             p = l.split("\t")
             old[p[0]] = l
     inp.write_text("".join((old.get(f) or f"{f}\t\t\t0") + "\n" for f in fns))
-    subprocess.run([sys.executable, str(TREE / "tools/modeliface_g/gen_frame.py")], cwd=TREE, check=True)
+    subprocess.run([sys.executable, str(TREE / "tools/modeliface_g/gen_frame.py"), "--all"], cwd=TREE, check=True)
     k, fresh = 0, True
     while (TREE / f"IsaWitness/ModelIface/Summary/Data/Sig{k:02d}.lean").exists():
         src = f"IsaWitness/ModelIface/Summary/Data/Sig{k:02d}.lean"

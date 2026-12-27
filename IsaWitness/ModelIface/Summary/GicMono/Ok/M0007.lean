@@ -7953,6 +7953,12 @@ theorem execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_norm
     7, 4, 1, 7, 6, 2, 7, 4, 4, 3, 3, 48, 48, 6, 6, 12, 4, 6, 61, 4, 3, 48, 6, 6, 61, 6, 12, 4, 4,
     3, 48, 3]
 
+theorem execute_aarch64_instrs_system_barriers_sb
+    (h0 : gm_respF% SpeculationBarrier)
+    : gm_respF% execute_aarch64_instrs_system_barriers_sb := by
+  intros; gm_unfoldF execute_aarch64_instrs_system_barriers_sb
+  gm_replay #[4]
+
 theorem execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product
     (h0 : gm_respF% Elem_read)
     (h1 : gm_respF% V_set)
@@ -8034,19 +8040,14 @@ theorem getNumWatchpoints
   intros; gm_unfoldF getNumWatchpoints
   gm_replay #[6, 4, 52]
 
-theorem report_tlbi
-    : gm_respF% report_tlbi := by
-  intros; gm_unfoldF report_tlbi
-  gm_replay #[53]
-
 theorem undefined_CNTP_CVAL_Type
     : gm_respF% undefined_CNTP_CVAL_Type := by
   intros; gm_unfoldF undefined_CNTP_CVAL_Type
   gm_replay #[55]
 
-theorem undefined_IFSR_Type
-    : gm_respF% undefined_IFSR_Type := by
-  intros; gm_unfoldF undefined_IFSR_Type
+theorem undefined_ICC_SRE_Type
+    : gm_respF% undefined_ICC_SRE_Type := by
+  intros; gm_unfoldF undefined_ICC_SRE_Type
   gm_replay #[55]
 
 theorem undefined_LogicalOp
@@ -8065,9 +8066,9 @@ theorem undefined_TLBIOp
   intros; gm_unfoldF undefined_TLBIOp
   gm_replay #[62]
 
-theorem undefined___InstrEnc
-    : gm_respF% undefined___InstrEnc := by
-  intros; gm_unfoldF undefined___InstrEnc
+theorem undefined_VARange
+    : gm_respF% undefined_VARange := by
+  intros; gm_unfoldF undefined_VARange
   gm_replay #[62]
 
 end ok.ArmFull.Functions

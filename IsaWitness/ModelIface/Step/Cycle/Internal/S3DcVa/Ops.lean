@@ -92,9 +92,8 @@ theorem impdef_pocNoFault :
   unfold __IMPDEF_boolean ImpDefBool; rfl
 
 theorem impdef_pouNoFault :
-    __IMPDEF_boolean "No fault generated for DC operations if PoU is before any level of cache" =
-      (pure false : SailM Bool) := by
-  unfold __IMPDEF_boolean ImpDefBool; rfl
+    ∃ b, __IMPDEF_boolean "No fault generated for DC operations if PoU is before any level of cache" =
+      (pure b : SailM Bool) := ⟨_, by unfold __IMPDEF_boolean ImpDefBool; rfl⟩
 
 theorem impdef_poDP :
     __IMPDEF_boolean "Memory system does not supports PoDP" = (pure false : SailM Bool) := by
@@ -240,7 +239,8 @@ theorem g_asid {W : Footprint} {sX : State} {Iw E : State → Prop} :
 theorem g_dcNeeds {W : Footprint} {sX : State} {Iw E : State → Prop} (o : CacheOpScope) :
     G (ExecInvW W sX) (ExecInvW W sX) Iw E (DCInstNeedsTranslation o) := by
   unfold DCInstNeedsTranslation
-  simp only [impdef_pocNoFault, impdef_pouNoFault]
+  obtain ⟨b, answer⟩ := impdef_pouNoFault
+  simp only [impdef_pocNoFault, answer]
   repeat' first
     | (dc_head Bind.bind; refine g_bind (Is := ExecInvW W sX) ?_ (fun _ => ?_))
     | (dc_head ite; refine g_ite _ ?_ ?_)

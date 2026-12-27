@@ -1,151 +1,228 @@
 {
   "schema": "isawitness-model-sources-acceptance-v1",
-  "model_revision": "v10",
-  "decision": "D415/D422 v10 design; D470 R5: v10 = the accepted v9 sources (D464) + patches/012-msr-xt-restore.patch. NOT LANDED until R6 is green and boss confirms with Doug.",
+  "model_revision": "v11",
+  "decision": "",
   "reference": {
-    "committed_v10": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
+    "committed_v11": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
   },
-  "diff_vs_v9_sources": {
+  "diff_vs_v10": {
+    "answers": "ten IMPLEMENTATION DEFINED answers in 31-armcert-c47-impdef.sail (ImpDefBool, Fn/M0166): IC IVAU permission fault and eight floating-point trap answers (patch 013), DC CVAU (patch 014)",
     "semantic": [
-      "AArch64_SysRegRead (Fn/M1548)",
-      "AArch64_SysRegWrite (now Fn/M1552, was M1549)",
-      "AArch64_AutoGen_SysRegWriteRestoringXt (new, Fn/M1549)"
+      "AArch64 MRS handler of FPCR, FPCR_SysRegRead_48b824e8174adfc0 (patch 015)",
+      "__ArmCertFpcrRead (new, Fn/M0086, patch 015)"
     ],
-    "partition": "tail modules M1549-M1553 repartitioned: v10 M1549 = helper + system-register decodes (v9 M1550); M1550/M1551 = __DecodeT32 seg0/seg3 (v9 M1551/M1552); M1552 = AArch64_SysRegWrite; M1553 regrouped",
-    "numbering_only": "12 other files differ only in assert locations or k_ex counters (12-sysregs line shift, counter shift)"
+    "choice_numbers": "all 7,485 numbers of v10 unchanged; new: 1000001, fixed by generator patch 0002",
+    "partition": "six functions moved one file further, within Fn/M0086 to Fn/M0092; the import lines of Fn/M0557 follow",
+    "comments": "numbers of type variables in generated comments"
   },
   "expected_differences": [],
-  "v9_acceptance": {
+  "v10_acceptance": {
     "schema": "isawitness-model-sources-acceptance-v1",
-    "model_revision": "v9",
-    "decision": "D464 (Doug, 2026-12-12): R3 accepted. 36,721 of 36,734 generated declarations are byte-identical to native-1's raw v9 output; the other 13 differ only in Sail's existential counter in doc comments.",
+    "model_revision": "v10",
+    "decision": "D415/D422 v10 design; D470 R5: v10 = the accepted v9 sources (D464) + patches/012-msr-xt-restore.patch. NOT LANDED until R6 is green and boss confirms with Doug.",
     "reference": {
-      "raw_v9": "commit c0615b9e0b13bd248ecfd4fd6693a46651ae4587, foundation/ArmFull + foundation/ArmFull.lean (native-1 producer output, pre-post-pass)",
-      "committed_v9": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 (1571 files)",
-      "postpass_replay": "regen.sh step 4 applied to c0615b9e reproduces all 1571 canonical hashes; stage manifests f26ecafa83d6fc4f85cfcb8aadb576b7b3ac094f0be80968626a3cf79c1df286 (module) and 7d0244f1ea6524eadf84b3af9cc1de6fd05d7f719c7ccf55937a2146f7f63a63 (syntax), as recorded in the old archive's residual-certification.json"
+      "committed_v10": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
     },
-    "residual": {
-      "kind": "sail-existential-counter-in-doc-comment",
-      "description": "In 13 declarations the generated '/-- Type quantifiers: ... -/' doc comment names Sail's fresh existential variables k_ex<N>_ with a different N: v9's N is larger by 130 (neq_bool, implies, iff, ThrowSError, BoolStr, append_bool) or 131 (C27bMAIR, C27bReservedBP32, C27bReservedBP64, C27bConstrainBP, C27bReservedControl, C27bConstrainControl, Reduce__1). The counter is global to the Sail type checker, so native-1's patch text opened 130 (+1) more existentials before these definitions than the reconstructed patches do, through a choice of form that has no effect on the generated Lean. Nothing else in these files differs: same line count, same declarations, same choice-site numbers.",
-      "semantic_effect": "none: the doc comment is not part of any declaration's type or value",
-      "not_pursued": "Bisection by form variants was stopped by D464; candidates are in RECON-LOG (modsys 003 ASL early-return forms of HaveEL/HaveAArch32EL, runtime-arch 005/006 else forms)."
+    "diff_vs_v9_sources": {
+      "semantic": [
+        "AArch64_SysRegRead (Fn/M1548)",
+        "AArch64_SysRegWrite (now Fn/M1552, was M1549)",
+        "AArch64_AutoGen_SysRegWriteRestoringXt (new, Fn/M1549)"
+      ],
+      "partition": "tail modules M1549-M1553 repartitioned: v10 M1549 = helper + system-register decodes (v9 M1550); M1550/M1551 = __DecodeT32 seg0/seg3 (v9 M1551/M1552); M1552 = AArch64_SysRegWrite; M1553 regrouped",
+      "numbering_only": "12 other files differ only in assert locations or k_ex counters (12-sysregs line shift, counter shift)"
     },
-    "expected_differences": [
-      {
-        "path": "model/ArmFull/Fn/M0000.lean",
-        "decls": [
-          "neq_bool",
-          "implies",
-          "ThrowSError",
-          "BoolStr",
-          "append_bool"
-        ]
+    "expected_differences": [],
+    "v9_acceptance": {
+      "schema": "isawitness-model-sources-acceptance-v1",
+      "model_revision": "v9",
+      "decision": "D464 (Doug, 2026-12-12): R3 accepted. 36,721 of 36,734 generated declarations are byte-identical to native-1's raw v9 output; the other 13 differ only in Sail's existential counter in doc comments.",
+      "reference": {
+        "raw_v9": "commit c0615b9e0b13bd248ecfd4fd6693a46651ae4587, foundation/ArmFull + foundation/ArmFull.lean (native-1 producer output, pre-post-pass)",
+        "committed_v9": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 (1571 files)",
+        "postpass_replay": "regen.sh step 4 applied to c0615b9e reproduces all 1571 canonical hashes; stage manifests f26ecafa83d6fc4f85cfcb8aadb576b7b3ac094f0be80968626a3cf79c1df286 (module) and 7d0244f1ea6524eadf84b3af9cc1de6fd05d7f719c7ccf55937a2146f7f63a63 (syntax), as recorded in the old archive's residual-certification.json"
       },
-      {
-        "path": "model/ArmFull/Fn/M0087.lean",
-        "decls": [
-          "iff"
-        ]
+      "residual": {
+        "kind": "sail-existential-counter-in-doc-comment",
+        "description": "In 13 declarations the generated '/-- Type quantifiers: ... -/' doc comment names Sail's fresh existential variables k_ex<N>_ with a different N: v9's N is larger by 130 (neq_bool, implies, iff, ThrowSError, BoolStr, append_bool) or 131 (C27bMAIR, C27bReservedBP32, C27bReservedBP64, C27bConstrainBP, C27bReservedControl, C27bConstrainControl, Reduce__1). The counter is global to the Sail type checker, so native-1's patch text opened 130 (+1) more existentials before these definitions than the reconstructed patches do, through a choice of form that has no effect on the generated Lean. Nothing else in these files differs: same line count, same declarations, same choice-site numbers.",
+        "semantic_effect": "none: the doc comment is not part of any declaration's type or value",
+        "not_pursued": "Bisection by form variants was stopped by D464; candidates are in RECON-LOG (modsys 003 ASL early-return forms of HaveEL/HaveAArch32EL, runtime-arch 005/006 else forms)."
       },
-      {
-        "path": "model/ArmFull/Fn/M0154.lean",
-        "decls": [
-          "C27bReservedBP64"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M0168.lean",
-        "decls": [
-          "C27bMAIR"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M0180.lean",
-        "decls": [
-          "C27bReservedControl"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M0182.lean",
-        "decls": [
-          "C27bConstrainControl"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M0216.lean",
-        "decls": [
-          "C27bReservedBP32"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M0226.lean",
-        "decls": [
-          "C27bConstrainBP"
-        ]
-      },
-      {
-        "path": "model/ArmFull/Fn/M1138.lean",
-        "decls": [
-          "Reduce__1"
-        ]
+      "expected_differences": [
+        {
+          "path": "model/ArmFull/Fn/M0000.lean",
+          "decls": [
+            "neq_bool",
+            "implies",
+            "ThrowSError",
+            "BoolStr",
+            "append_bool"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0087.lean",
+          "decls": [
+            "iff"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0154.lean",
+          "decls": [
+            "C27bReservedBP64"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0168.lean",
+          "decls": [
+            "C27bMAIR"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0180.lean",
+          "decls": [
+            "C27bReservedControl"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0182.lean",
+          "decls": [
+            "C27bConstrainControl"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0216.lean",
+          "decls": [
+            "C27bReservedBP32"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M0226.lean",
+          "decls": [
+            "C27bConstrainBP"
+          ]
+        },
+        {
+          "path": "model/ArmFull/Fn/M1138.lean",
+          "decls": [
+            "Reduce__1"
+          ]
+        }
+      ],
+      "runs": {
+        "clean_checkout": {
+          "date": "2026-12-12T20:14:42Z..20:26:03Z",
+          "host": "GB10",
+          "checkout": "fresh git clone of branch l4-fid/model-sources at 30833b9e49; the later commits up to this one change only patch headers, README, check.py and this file (the patch series still yields input tree c0ca6648da0e3088...)",
+          "generator": "rems-project/sail 3df54034 + generator/0001, built fresh with the documented dune command (sail.exe 29,701,992 bytes)",
+          "options": "Z3_CACHE warm (from R3e-t) and OCAMLRUNPARAM=s=8M,o=200; both output-neutral (R3d-t = R3d-u)",
+          "wall": "11:14",
+          "peak_rss_kb": 23576344,
+          "raw_tree_sha256": "74f8a1ec10fa2964ce21ce6663f583280556fb66c2dd9757d987351bbad23dee",
+          "raw_equals": "R3e-t, the reconstruction run Doug accepted (D464): all 1560 .lean files byte-identical",
+          "post_tree_sha256": "029e71fd5b677e5b9e4b5e217e6109e89b7f309b5f349961b6382aaa0aae6f30",
+          "check": {
+            "verdict": "PASS",
+            "byte_identical": 1562,
+            "accepted_differences": 9,
+            "unaccepted_differences": 0,
+            "missing": 0,
+            "extra": 0
+          }
+        },
+        "mirror": {
+          "date": "2026-12-12T20:08:26Z",
+          "generator": "CrocSwap/sail 9f5bd0b2 (D463), built with the same dune command",
+          "raw_tree_sha256": "8c2e3081066179a6f17238087ec6bae8a96f2f3d88c22a533f1d832e4a1bbed6",
+          "result": "every Fn module, the root and choice-sites.tsv equal the canonical run. ArmFull/AbstractReal.lean (2 lines) and ArmFull/SpecializationV1.lean (1 line) differ in comment text, because the backend copies them from src/ and the mirror scrubbed their comments. The canonical generator is therefore upstream + 0001; the mirror is a convenience copy that does not reproduce the model bytes."
+        }
       }
-    ],
+    },
     "runs": {
       "clean_checkout": {
-        "date": "2026-12-12T20:14:42Z..20:26:03Z",
+        "checkout": "feb6dced7c96f251f08abb63275802ed2409d18a",
         "host": "GB10",
-        "checkout": "fresh git clone of branch l4-fid/model-sources at 30833b9e49; the later commits up to this one change only patch headers, README, check.py and this file (the patch series still yields input tree c0ca6648da0e3088...)",
-        "generator": "rems-project/sail 3df54034 + generator/0001, built fresh with the documented dune command (sail.exe 29,701,992 bytes)",
-        "options": "Z3_CACHE warm (from R3e-t) and OCAMLRUNPARAM=s=8M,o=200; both output-neutral (R3d-t = R3d-u)",
-        "wall": "11:14",
-        "peak_rss_kb": 23576344,
-        "raw_tree_sha256": "74f8a1ec10fa2964ce21ce6663f583280556fb66c2dd9757d987351bbad23dee",
-        "raw_equals": "R3e-t, the reconstruction run Doug accepted (D464): all 1560 .lean files byte-identical",
-        "post_tree_sha256": "029e71fd5b677e5b9e4b5e217e6109e89b7f309b5f349961b6382aaa0aae6f30",
+        "start_utc": "2026-12-22T19:59:48Z",
+        "finish_utc": "2026-12-22T20:19:19Z",
+        "wall": "19:29.82",
+        "peak_rss_kb": 22879740,
+        "source_manifest_sha256": "a536f25089363984fe7cf63050d79b6f4df207d734edd4b877ca2160b2d1beb3",
+        "canonical_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
+        "patched_sail_inputs_sha256": "f9091a6412e63607083d259c119b3cee8965a9d1d7b4afc1283620b6a75eb519",
+        "command": "bash model/sources/regen.sh OUTDIR (includes check.py)",
+        "runtime": "scripts/fetch-lean-sail from a local mirror of c816ea7ad03cce98d51acee252540fd4215fede8",
+        "generator": "rems-project/sail 3df54034910b31a1e00d948ee965b2e9603d68e0 with generator/0001-armcert-lean-backend.patch",
+        "tool_sha256": {
+          "sail.exe": "4f42908102180752cb9fc10dd1e7d629a1319dae2292ea20c9a1c7bf0c2f02a7",
+          "sail_plugin_lean.cmxs": "2b8465cf331b8a54f1e4d1f74ad03ab58ec78d07948cc6c538988e24f97425aa",
+          "z3": "65515357643d8ca341251edc816c67fe2143aff9c1e18eb45a22059366f01f22"
+        },
+        "options": {
+          "OCAMLRUNPARAM": "s=8M,o=200",
+          "Z3_CACHE": "Private copy of the R2 memo cache",
+          "cache_input_sha256": "792ca083159586077d045766da75086f436f63007df1c84bd80a80832b9dd5fd"
+        },
+        "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+        "raw_files": 1560,
+        "post_tree_sha256": "abc5bfdfea6078f92a2dc6df7a4c9ef1c61052bf88971ab3f286c455b3300f7f",
+        "post_files": 1580,
         "check": {
-          "verdict": "PASS",
-          "byte_identical": 1562,
-          "accepted_differences": 9,
+          "canonical_files": 1580,
+          "byte_identical": 1580,
+          "accepted_differences": 0,
           "unaccepted_differences": 0,
           "missing": 0,
-          "extra": 0
-        }
-      },
-      "mirror": {
-        "date": "2026-12-12T20:08:26Z",
-        "generator": "CrocSwap/sail 9f5bd0b2 (D463), built with the same dune command",
-        "raw_tree_sha256": "8c2e3081066179a6f17238087ec6bae8a96f2f3d88c22a533f1d832e4a1bbed6",
-        "result": "every Fn module, the root and choice-sites.tsv equal the canonical run. ArmFull/AbstractReal.lean (2 lines) and ArmFull/SpecializationV1.lean (1 line) differ in comment text, because the backend copies them from src/ and the mirror scrubbed their comments. The canonical generator is therefore upstream + 0001; the mirror is a convenience copy that does not reproduce the model bytes."
+          "extra": 0,
+          "expected_but_identical": 0,
+          "verdict": "PASS"
+        },
+        "history": [
+          {
+            "commit": "bd373a02a6048f1e76b2d22e6d1bc4cb8c52f13a",
+            "source": "R2 generator log and check.json, 2026-12-13",
+            "log_sha256": "74c03fcb176f15a955649783cbeb40a5017ac2edfc62a1edbafd35e9e0a98d04",
+            "check_json_sha256": "2715d9619b8c5dae93e8404eaef2d9d0791586e10729145a98d13ce59c0339d6",
+            "byte_identical": 1571,
+            "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+            "post_tree_sha256": "26c6490b6a8f89054ec0efb5985cf939b289508e0aa53952a4dabcc0c229d425"
+          },
+          {
+            "commit": "a18442df6af0a30c5ad088e0075a1a7c067abf24",
+            "source": "Commit log reports 1580 exact files after three post-passes on R2 raw output."
+          },
+          {
+            "commit": "b3340fe23e8c73362a83c3f362a133f2bcf556d8",
+            "source": "Commit log reports 1580 exact files after keeping literal constants computable."
+          }
+        ]
       }
     }
   },
   "runs": {
     "clean_checkout": {
-      "checkout": "feb6dced7c96f251f08abb63275802ed2409d18a",
+      "checkout": "46f546499d89a9ec8923759d4e92aef2ae2a3a9a",
       "host": "GB10",
-      "start_utc": "2026-12-22T19:59:48Z",
-      "finish_utc": "2026-12-22T20:19:19Z",
-      "wall": "19:29.82",
-      "peak_rss_kb": 22879740,
-      "source_manifest_sha256": "a536f25089363984fe7cf63050d79b6f4df207d734edd4b877ca2160b2d1beb3",
-      "canonical_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
-      "patched_sail_inputs_sha256": "f9091a6412e63607083d259c119b3cee8965a9d1d7b4afc1283620b6a75eb519",
+      "start_utc": "2026-12-27T14:49:12Z",
+      "finish_utc": "2026-12-27T15:07:02Z",
+      "wall": "17:50",
+      "peak_rss_kb": null,
+      "source_manifest_sha256": "f68544ee901564b172f9bd8a59376f69d2718201402c23a068d24d403064992d",
+      "canonical_manifest_sha256": "f12a8ffec65abaa1e8392b6d520949eff71b4467ea898aa97e42242eea4d4478",
       "command": "bash model/sources/regen.sh OUTDIR (includes check.py)",
       "runtime": "scripts/fetch-lean-sail from a local mirror of c816ea7ad03cce98d51acee252540fd4215fede8",
-      "generator": "rems-project/sail 3df54034910b31a1e00d948ee965b2e9603d68e0 with generator/0001-armcert-lean-backend.patch",
+      "generator": "rems-project/sail 3df54034910b31a1e00d948ee965b2e9603d68e0 with generator/0001-armcert-lean-backend.patch and generator/0002-fixed-choice-sites.patch",
       "tool_sha256": {
         "sail.exe": "4f42908102180752cb9fc10dd1e7d629a1319dae2292ea20c9a1c7bf0c2f02a7",
-        "sail_plugin_lean.cmxs": "2b8465cf331b8a54f1e4d1f74ad03ab58ec78d07948cc6c538988e24f97425aa",
+        "sail_plugin_lean.cmxs": "9bbd25f3cc586aaf9f83a42787d85c56a41079d8c3ccbffd4c70f636989bb11b",
         "z3": "65515357643d8ca341251edc816c67fe2143aff9c1e18eb45a22059366f01f22"
       },
       "options": {
-        "OCAMLRUNPARAM": "s=8M,o=200",
+        "OCAMLRUNPARAM": "s=1M,o=60",
         "Z3_CACHE": "Private copy of the R2 memo cache",
         "cache_input_sha256": "792ca083159586077d045766da75086f436f63007df1c84bd80a80832b9dd5fd"
       },
-      "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+      "raw_tree_sha256": "fcba048661360a8b5b42c9a8c3e5929822848f36e816019416c679b04e137a40",
       "raw_files": 1560,
-      "post_tree_sha256": "abc5bfdfea6078f92a2dc6df7a4c9ef1c61052bf88971ab3f286c455b3300f7f",
+      "post_tree_sha256": "5c3c1965e6b6b2358f08c9ad29e9e03d23813b77b1dcd8ecbf8522c19027cf7f",
       "post_files": 1580,
       "check": {
         "canonical_files": 1580,
@@ -156,26 +233,14 @@
         "extra": 0,
         "expected_but_identical": 0,
         "verdict": "PASS"
-      },
-      "history": [
-        {
-          "commit": "bd373a02a6048f1e76b2d22e6d1bc4cb8c52f13a",
-          "source": "R2 generator log and check.json, 2026-12-13",
-          "log_sha256": "74c03fcb176f15a955649783cbeb40a5017ac2edfc62a1edbafd35e9e0a98d04",
-          "check_json_sha256": "2715d9619b8c5dae93e8404eaef2d9d0791586e10729145a98d13ce59c0339d6",
-          "byte_identical": 1571,
-          "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
-          "post_tree_sha256": "26c6490b6a8f89054ec0efb5985cf939b289508e0aa53952a4dabcc0c229d425"
-        },
-        {
-          "commit": "a18442df6af0a30c5ad088e0075a1a7c067abf24",
-          "source": "Commit log reports 1580 exact files after three post-passes on R2 raw output."
-        },
-        {
-          "commit": "b3340fe23e8c73362a83c3f362a133f2bcf556d8",
-          "source": "Commit log reports 1580 exact files after keeping literal constants computable."
-        }
-      ]
+      }
+    },
+    "generator_0002_on_v10_sources": {
+      "checkout": "4bab77d2f8bc4fc36da908d1a49cca746e38079f",
+      "finish_utc": "2026-12-27T14:49:08Z",
+      "result": "all 1,580 files byte-identical to v10; raw and post tree hashes as in v10_acceptance",
+      "raw_tree_sha256": "09a1020108db6d0f7e7a7b52d89dfba3d6e0da0c9ec942be5d5a55b13bfca813",
+      "post_tree_sha256": "abc5bfdfea6078f92a2dc6df7a4c9ef1c61052bf88971ab3f286c455b3300f7f"
     }
   }
 }

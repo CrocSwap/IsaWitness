@@ -106,6 +106,11 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def _set_EDCIDR0_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
+  let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
+  writeRegRef r_ref (_update_EDCIDR0_Type_bits r v)
+
+
 noncomputable def _set_EDCIDR1_Type_bits (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 32)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_EDCIDR1_Type_bits r v)
@@ -849,11 +854,6 @@ noncomputable def _set_HFGITR_EL2_Type_bits (r_ref : (RegisterRef (BitVec 64))) 
 noncomputable def _set_HFGRTR2_EL2_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_HFGRTR2_EL2_Type_bits r v)
-
-
-noncomputable def _set_HFGRTR_EL2_Type_bits (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 64)) : SailM Unit := do
-  let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
-  writeRegRef r_ref (_update_HFGRTR_EL2_Type_bits r v)
 
 
 end ArmFull.Functions

@@ -15,8 +15,10 @@ The summaries `sig.f` / `wf.f` come from surge-stageb's G-data (Summary.Data.Sig
 pack.py (--manifest) once buildtools is on rewrite; plan() packs by record cost meanwhile.
 The recorder (tools/modeliface_g/record.py, not run at land) produces frame.tsv.
 
-  python3 tools/modeliface_g/gen_frame.py            write the modules
-  python3 tools/modeliface_g/gen_frame.py --rows     print the GENERATORS.tsv rows for the modules
+The library uses none of these modules, so the tree holds none and a run without --all writes nothing.
+They import the modules of gen_data.py --all.
+  python3 tools/modeliface_g/gen_frame.py --all      write the modules
+  python3 tools/modeliface_g/gen_frame.py --all --rows   print the GENERATORS.tsv rows for the modules
   python3 tools/modeliface_g/gen_frame.py --manifest DIR   write DIR/ok.json and DIR/link.json for pack.py
                                                             (Link deps "ok:f" name f's unit in ok.json)
 """
@@ -215,6 +217,9 @@ def main():
         (out / "ok.json").write_text(json.dumps(ok, indent=1, ensure_ascii=False) + "\n")
         (out / "link.json").write_text(json.dumps(link, indent=1, ensure_ascii=False) + "\n")
         print(f"ok units {len(ok['units'])}, link units {len(link['units'])}")
+        return
+    if "--all" not in sys.argv:
+        print("nothing written: the library uses none of these modules (--all writes them)", file=sys.stderr)
         return
     files = from_plan(rows(), PLAN) if PLAN.exists() else plan(rows())
     if "--rows" in sys.argv:

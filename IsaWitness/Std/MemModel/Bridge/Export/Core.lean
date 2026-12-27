@@ -9,7 +9,7 @@ public section
 
 `topLevel_readLogged`: every run of `ArmFull.Functions.__TopLevel` is `ReadLogged`, hence
 `MemReify`. Its event log is append-only, its final memory is the replay of the logged writes, and
-memory is observed only through the logged reads. Proved for each of the 11,725 monadic functions
+memory is observed only through the logged reads. Proved for each of the 11,726 monadic functions
 of the cone by direct proof terms (`Direct.lean`) in the generated modules under `DCone/`;
 standard axioms only.
 
@@ -18,8 +18,8 @@ bytes read. Linking access kinds (explicit/implicit, acquire/release, ifetch) an
 the Cat event set is P1's work, not stated here.
 -/
 
-/- The cone is complete: each of its 11,725 monadic functions has its `RLDirect` lemma. -/
-#rl_direct_check ArmFull.Functions.__TopLevel 11725
+/- The cone is complete: each of its 11,726 monadic functions has its `RLDirect` lemma. -/
+#rl_direct_check ArmFull.Functions.__TopLevel 11726
 
 namespace IsaWitness.Std.MemModel.Bridge
 

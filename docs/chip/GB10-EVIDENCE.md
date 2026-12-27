@@ -321,7 +321,7 @@ Each "CPU features: detected" line maps to a feature that is `true` in both `X` 
 | WFxT | WFxT |
 | XNX | XNX |
 | MPAM | MPAM |
-| SSBS | SSBS, SSBS2 |
+| SSBS | SSBS (the line does not show SSBS2, see Part 3) |
 | SVE | SVE |
 | AMU on CPU0–19 | AMUv1 |
 | Hardware dirty bit on CPU0–19 | HAFDBS |
@@ -362,11 +362,39 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 | ETS (true), ETS2 (false) | MMFR1.ETS = 1 (X925 24754, A725 25207); on main via `GB10.lean` `mmfr1Ets` and `withEts` |
 | MPAM, MPAMv1p1 (true); MPAMv0p1 (false) | source-backed core table (R3, not retained); boot-log MPAM lines |
 | TME (false) | source-backed core table (R3, not retained) |
-| BRBE, BRBEv1p1 (false) | both core profiles (R3, not retained); MDCR_EL3.SBRBE RES0 argument in Part 1 |
-| SSBS, SSBS2, DIT, RAS, RASv1p1 (true) | root boot log 2026-12-16 |
-| PAuth, PACQARMA3, BTI, VHE, HCX, TTL, DPB, DPB2, CRC32, E0PD, ECV, PAN, PAN3, EVT, FGT, PMUv3, SB, TLBIRANGE, WFxT, XNX, GICv3 (true) | root boot log 2026-12-16. These are system-scope capabilities: Linux reports the sanitised minimum over all CPUs, so each holds on every CPU |
+| BRBE, BRBEv1p1 (false) | both core profiles (R3, not retained). Linux 7.0.0-1019 offers no branch records on either core type: `armv8_pmuv3_0` and `armv8_pmuv3_1` have no `caps/branches`, and `arm_brbe.c` lines 475–489 read ID_AA64DFR0_EL1 on a core of each type. Not a direct reading of the field |
+| SSBS, DIT, RAS, RASv1p1 (true) | root boot log 2026-12-16 |
+| SSBS2 (true) | Arm's manuals for both cores at revision r0p1 (Cortex-X925 TRM 102807_0001_05, Table A-293; Cortex-A725 TRM 107652_0001_04, Table A-261): ID_AA64PFR1_EL1.SSBS is 0b0010. On 2026-12-27 a program could read and write SSBS with MRS and MSR on core 10 (Cortex-A725) and core 15 (Cortex-X925). The field itself was not read on this machine: the boot log shows only that it is 1 or more, and Linux hides it from EL0 on these cores (erratum 3194386) |
+| BTI, TTL, DPB, DPB2, CRC32, E0PD, ECV, PAN, PAN3, EVT, FGT, PMUv3, SB, TLBIRANGE, WFxT, XNX (true) | root boot log 2026-12-16. These are system-scope capabilities: Linux reports the sanitised minimum over all CPUs, so each holds on every CPU |
+| GICv3, VHE, HCX (true) | root boot log 2026-12-16. Linux decides these on the boot CPU (`ARM64_CPUCAP_STRICT_BOOT_CPU_FEATURE`) and compares every other CPU with it when that CPU starts; a difference stops the kernel. The kernel runs with all 20 CPUs, so each holds on every CPU |
+| PAuth, PACQARMA3 (true) | root boot log 2026-12-16. Linux decides address authentication on the boot CPU (`ARM64_CPUCAP_BOOT_CPU_FEATURE`); a CPU with another level is not brought up. All 20 CPUs are up, so it holds on every CPU. Generic authentication is a system-scope capability |
 | AMUv1, HAFDBS (true) | root boot log 2026-12-16. These are weak-local capabilities: their lines name a CPU list, and `on CPU0-19` is what makes them hold on all 20 CPUs |
-| MTE (true), MTE2 (false) | **no retained source**. The boot log cannot tell MTE apart from no MTE: Linux reports MTE only at MTE2, so the missing line agrees with both MTE true and MTE false |
+| MTE (true) | The two tables named at SSBS2 above: ID_AA64PFR1_EL1.MTE is 0b0001 when the core's input BROADCASTMTE is low and 0b0011 when it is high. FEAT_MTE is true for both |
+| MTE2 (false) | The manuals do not decide this: it needs the value 0b0001. Linux 7.0.0-1019 compares MTE2 on every CPU with the boot CPU when it starts, and a difference stops the kernel (`cpufeature.c` lines 2924–2930, 3627–3678). So all 20 CPUs have it or none. The ID register that Linux shows to programs has the minimum over all CPUs, and there MTE = 1 (2026-12-27). So no CPU has MTE2 |
 | Errata X925 4193781 | pinned Linux `arm64_repeat_tlbi_list` and `ARM64_ERRATUM_4118414` (Part 1); boot-log TLBI line |
 | Errata X925 3324334, A725 3456106 (SSBS) | Linux `ARM64_ERRATUM_3194386`: 7.0.0-1019-nvidia `Kconfig` lines 1133 and 1139; `cpu_errata.c` `erratum_spec_ssbs_list`; boot-log workaround line 2026-12-16. This is Linux's applicability table, not a retained Arm SDEN |
 | TLB organization, FEAT_BBM level 2 | **no retained source**. No theorem on main reads either value; Doug decides whether to un-decide them or attest them from the TRM |
+
+---
+
+# Part 4: four differences between model v10 and GB10, and how model v11 answers
+
+Arm leaves some choices to the maker of a core. The model answers each of them with one fixed value. The numbers below
+are lines of `model/sources/inputs/sail-inputs/31-armcert-c47-impdef.sail` before our patches. Patches 013 to 015 change
+what the model does in these four cases.
+
+On 2026-12-27 small programs without special rights ran under Linux 7.0.0-1019-nvidia on core 10 (Cortex-A725 r0p1) and
+core 15 (Cortex-X925 r0p1). `DC CVAU` was measured again on core 0 (Cortex-A725) and core 17 (Cortex-X925). They show
+what a program sees, with the kernel's part in it. The programs and their output are not in this repository. Not every
+other answer was tested. There GB10 can behave differently from the model.
+
+| Choice | Model v10 | GB10, as measured | Model v11 |
+| --- | --- | --- | --- |
+| `IC IVAU` by a program on a page that it may execute but not read (234) | no fault | the program gets SIGSEGV (`SEGV_ACCERR`) on both core types | fault. **Model v10 did not allow this fault** |
+| Traps for floating-point exceptions (184, 186) | a program can switch them on | on both core types the bits 0x9f00 of FPCR read back as 0, and 0/0 gives no signal | the bits read as 0, and no exception traps |
+| Bits LEN and STRIDE of FPCR (174) | read back as written | Cortex-A725: read back as written. Cortex-X925: read as 0 | as written or 0, chosen anew at each read, because Linux can move a program between the two core types |
+| `DC CVAU` by a program on an address without a page, on a page without any rights and on a page that it may only execute (744) | fault | no signal on both core types | no fault |
+
+The answer for `DC CVAU` counts only if the field LoUU of CLIDR_EL1 is 0. For the Cortex-X925 Arm's manual gives this
+value. For the Cortex-A725 we have no manual that gives LoUU. We conclude that it is 0: `DC CVAU` raises no fault there
+on an address without a page, and Arm allows that only if LoUU and LoUIS are 0 (DDI 0487 M.c, D7.5.9).

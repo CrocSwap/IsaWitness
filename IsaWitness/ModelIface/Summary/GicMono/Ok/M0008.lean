@@ -787,12 +787,6 @@ theorem AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d
   intros; gm_unfoldF AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d
   gm_replay #[6, 52, 2, 7, 18, 7, 18, 7, 18, 7, 6, 4, 4, 1]
 
-theorem ActionRequired
-    (h0 : gm_respF% __UNKNOWN_boolean)
-    : gm_respF% ActionRequired := by
-  intros; gm_unfoldF ActionRequired
-  gm_replay #[4]
-
 theorem AddPACDA
     (h0 : gm_respF% AddPAC)
     (h1 : gm_respF% S1TranslationRegime__1)
@@ -2142,12 +2136,6 @@ theorem HaveSMEB16B16
     (h0 : gm_respF% IsFeatureImplemented)
     : gm_respF% HaveSMEB16B16 := by
   intros; gm_unfoldF HaveSMEB16B16
-  gm_replay #[4]
-
-theorem HaveSecureEL2Ext
-    (h0 : gm_respF% IsFeatureImplemented)
-    : gm_respF% HaveSecureEL2Ext := by
-  intros; gm_unfoldF HaveSecureEL2Ext
   gm_replay #[4]
 
 theorem HaveStatisticalProfilingv1p2
@@ -8069,9 +8057,9 @@ theorem get_R
   intros; gm_unfoldF get_R
   gm_replay #[4]
 
-theorem return_exception
-    : gm_respF% return_exception := by
-  intros; gm_unfoldF return_exception
+theorem report_tlbi
+    : gm_respF% report_tlbi := by
+  intros; gm_unfoldF report_tlbi
   gm_replay #[53]
 
 theorem undefined_CacheOpScope
@@ -8079,9 +8067,9 @@ theorem undefined_CacheOpScope
   intros; gm_unfoldF undefined_CacheOpScope
   gm_replay #[62]
 
-theorem undefined_MAIR0_Type
-    : gm_respF% undefined_MAIR0_Type := by
-  intros; gm_unfoldF undefined_MAIR0_Type
+theorem undefined_IFSR_Type
+    : gm_respF% undefined_IFSR_Type := by
+  intros; gm_unfoldF undefined_IFSR_Type
   gm_replay #[55]
 
 theorem undefined_MAIRType
@@ -8103,6 +8091,11 @@ theorem undefined_S1TTWParams
 theorem undefined_TMFailure
     : gm_respF% undefined_TMFailure := by
   intros; gm_unfoldF undefined_TMFailure
+  gm_replay #[62]
+
+theorem undefined___InstrEnc
+    : gm_respF% undefined___InstrEnc := by
+  intros; gm_unfoldF undefined___InstrEnc
   gm_replay #[62]
 
 end ok.ArmFull.Functions

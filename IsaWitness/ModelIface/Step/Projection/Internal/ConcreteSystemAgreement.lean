@@ -600,37 +600,37 @@ theorem impdefBool_cp15ben :
 
 theorem impdefBool_fp_io :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
 theorem impdefBool_fp_dz :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Divide by Zero floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
 theorem impdefBool_fp_of :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Overflow floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
 theorem impdefBool_fp_uf :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Underflow floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
 theorem impdefBool_fp_ix :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Inexact floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
 theorem impdefBool_fp_id :
     __IMPDEF_boolean "IMPLEMENTED_trapping of Input Denormal floating-point exceptions" =
-      pure true := by
+      pure false := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [↓reduceIte, String.reduceBEq, Bool.false_eq_true]
 
