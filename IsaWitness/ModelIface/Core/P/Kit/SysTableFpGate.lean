@@ -20,8 +20,8 @@ noncomputable section
 theorem fpcrRead_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :
     FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
-      fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; let r ← __ArmCertFpcrRead w
-                       X_set t.toNat 64 r) s := by
+      fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v
+                    let r ← __ArmCertFpcrRead w; X_set t.toNat 64 r) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
   simp only [FPCR_SysRegRead_48b824e8174adfc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
       beq_self_eq_true, ↓reduceIte]

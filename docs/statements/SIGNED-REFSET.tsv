@@ -52,4 +52,4 @@ docs/statements/d3100-interface/D2913.diff	ec95650082a9fe41c6f0fa1c4d010a17482c1
 # D3637 (Doug D3848) MAIR: attribute codes only in the register EL0 uses; readyLocs; host0R with three helpers.
 docs/statements/d3637-mair/d3637-mair.diff	c9636e4f3967d7165b18b7f5d4d97d42f612087c4b2da7cc9e5a234cb6341f34	
 # Model v11: a read of FPCR, and two comments in frozen modules (D4764).
-docs/statements/d4764-model-v11/d4764-model-v11.diff	35e83f0c5efd5c9aa1465c502b1234f10756c395c605471d779c5da012dfb767	
+docs/statements/d4764-model-v11/d4764-model-v11.diff	2a56242208699a4197c6e1feed2f7045961092f1c823b5e45b8ae52b1487f0fc	

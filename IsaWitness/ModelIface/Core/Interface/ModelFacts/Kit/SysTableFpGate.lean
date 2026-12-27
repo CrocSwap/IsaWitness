@@ -46,8 +46,8 @@ set_option autoImplicit true in
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SysTableFpGate.Facts : Prop where
   fpcrRead_gate : ∀ (el : BitVec 2) (t : BitVec 5) (s : State) (hel : s.regs.PSTATE.EL = EL0),
       FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
-        fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; let r ← __ArmCertFpcrRead w
-                       X_set t.toNat 64 r) s
+        fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v
+                      let r ← __ArmCertFpcrRead w; X_set t.toNat 64 r) s
   fpcrWrite_gate : ∀ (el : BitVec 2) (t : BitVec 5) (s : State) (hel : s.regs.PSTATE.EL = EL0),
       FPCR_SysRegWrite_b4b7f4f4f63e39e4 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
         fpGateRaw (do let v ← X_read t.toNat 64; __set_FPCR (Mk_FPCR_Type v)) s

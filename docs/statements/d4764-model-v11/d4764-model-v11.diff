@@ -30,7 +30,7 @@ index 5ba5eee10280970b232031708e4acfc7df339b41..e4f93c977bbe42d2a37529b684ec3d5c
    (∀ b, c.idRegister .midr = some b → b.holds (Register.MIDR_EL1.get r)) ∧
    (∀ b, c.idRegister .revidr = some b → b.holds (Register.REVIDR_EL1.get r)) ∧
 diff --git a/IsaWitness/ModelIface/Core/Interface/ModelFacts/Kit/SysTableFpGate.lean b/IsaWitness/ModelIface/Core/Interface/ModelFacts/Kit/SysTableFpGate.lean
-index 509b38110e44f9b60f8d756d19af3a80140a1e28..3a9561278a00d10b89540e44b97ee30cd8897d45 100644
+index 509b38110e44f9b60f8d756d19af3a80140a1e28..5c2b099237a82203857239563783960b0d4c9b21 100644
 --- a/IsaWitness/ModelIface/Core/Interface/ModelFacts/Kit/SysTableFpGate.lean
 +++ b/IsaWitness/ModelIface/Core/Interface/ModelFacts/Kit/SysTableFpGate.lean
 @@ -46,7 +46,8 @@ set_option autoImplicit true in
@@ -38,8 +38,8 @@ index 509b38110e44f9b60f8d756d19af3a80140a1e28..3a9561278a00d10b89540e44b97ee30c
    fpcrRead_gate : ∀ (el : BitVec 2) (t : BitVec 5) (s : State) (hel : s.regs.PSTATE.EL = EL0),
        FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
 -        fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; X_set t.toNat 64 w) s
-+        fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; let r ← __ArmCertFpcrRead w
-+                       X_set t.toNat 64 r) s
++        fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v
++                      let r ← __ArmCertFpcrRead w; X_set t.toNat 64 r) s
    fpcrWrite_gate : ∀ (el : BitVec 2) (t : BitVec 5) (s : State) (hel : s.regs.PSTATE.EL = EL0),
        FPCR_SysRegWrite_b4b7f4f4f63e39e4 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
          fpGateRaw (do let v ← X_read t.toNat 64; __set_FPCR (Mk_FPCR_Type v)) s
