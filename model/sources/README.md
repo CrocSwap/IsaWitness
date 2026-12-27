@@ -65,7 +65,7 @@ The v9 record documents those differences. For v10 and v11, `check.py` requires 
 | 002 | `002-vl-maybezerosveuppers-lazy.patch` | lazy VL read | modsys |
 | 003 | `003-impdefs-profile-stubs.patch` | features and EL from the chip profile | modsys |
 | 004-011 | `004-bti-*` ... `011-bti-*` | BTI: BranchTargetCheck, BTypeNext, EndOfDecode | runtime-arch |
-| 012 | `012-msr-xt-restore.patch` | MRS and MSR put `X[t]` back when the instruction raises an exception | |
+| 012 | `012-msr-xt-restore.patch` | MSR leaves `X[t]` unchanged when the instruction raises an exception | |
 | 013 | `013-gb10-cache-and-fp-trap-answers.patch` | IC IVAU and floating-point traps as on GB10 | |
 | 014 | `014-gb10-dc-cvau-answer.patch` | DC CVAU as on GB10 | |
 | 015 | `015-gb10-fpcr-len-stride.patch` | either result for LEN and STRIDE at each read of FPCR | |

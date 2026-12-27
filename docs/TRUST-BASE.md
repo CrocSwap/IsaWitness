@@ -54,15 +54,18 @@ the Lean definitions as a model of the architecture.
 ### Clean regeneration
 
 [The comparison script](../model/sources/check.py) checks regenerated Lean
-sources against the canonical hashes. The [v10 acceptance record](../model/sources/ACCEPTANCE.json)
-allows no differences. The nested v9 exception for generated comments applies
-only to v9. The v0.18 tag recorded no clean regeneration run for v10.
-This check tests whether the generator reproduces the sources. It does
+sources against the canonical hashes. The [acceptance
+record](../model/sources/ACCEPTANCE.json) of v11 allows no differences, and
+neither does the record of v10 inside it. The nested v9 exception for generated
+comments applies only to v9. The v0.18 tag recorded no clean regeneration run
+for v10. This check tests whether the generator reproduces the sources. It does
 not test the model against hardware.
 
-On 22 December 2026, regeneration from a clean checkout of `feb6dced7`
-using a cached set of Z3 results reproduced all 1,580 canonical files byte
-for byte. No files were missing or extra. That was model v10.
+On 22 December 2026, regeneration from a clean checkout of `feb6dced7` using a
+cached set of Z3 results reproduced all 1,580 canonical files byte for byte. No
+files were missing or extra. That was model v10. On 27 December 2026 the same
+was done for model v11, from a clean copy of `46f546499`: all 1,580 files were
+the same.
 
 ### Translation from Sail to Lean
 
