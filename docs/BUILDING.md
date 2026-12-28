@@ -10,7 +10,7 @@ The [README](../README.md) has the short version. This page covers the details.
   curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
   export PATH="$HOME/.elan/bin:$PATH"
   ```
-- **Git** and **Python 3.10 or later**.
+- **Git**, **`curl`** and **Python 3.10 or later**.
 - **16 GB of memory.** Each Lean process may use up to 12 GB.
 - **About 15 GB of disk**, for the checkout and build output.
 

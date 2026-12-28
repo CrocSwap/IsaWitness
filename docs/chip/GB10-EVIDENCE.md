@@ -379,14 +379,16 @@ come from the generator input `ArmCertV1.Machine.GB10`, whose olean SHA-256 is i
 
 # Part 4: four differences between model v10 and GB10, and how model v11 answers
 
-Arm leaves some choices to the maker of a core. The model answers each of them with one fixed value. The numbers below
+Arm leaves some choices to the maker of a core. Model v10 answers each of them with one fixed value. The numbers below
 are lines of `model/sources/inputs/sail-inputs/31-armcert-c47-impdef.sail` before our patches. Patches 013 to 015 change
 what the model does in these four cases.
 
 On 2026-12-27 small programs without special rights ran under Linux 7.0.0-1019-nvidia on core 10 (Cortex-A725 r0p1) and
-core 15 (Cortex-X925 r0p1). `DC CVAU` was measured again on core 0 (Cortex-A725) and core 17 (Cortex-X925). They show
-what a program sees, with the kernel's part in it. The programs and their output are not in this repository. Not every
-other answer was tested. There GB10 can behave differently from the model.
+core 15 (Cortex-X925 r0p1). Floating-point exceptions were measured again on core 0 (Cortex-A725) and core 8
+(Cortex-X925), with one operation for each of the six kinds and its trap enable bit written as 1. No operation gave a
+signal, and each one set its flag in FPSR. `DC CVAU` was measured again on core 0 (Cortex-A725) and core 17
+(Cortex-X925). They show what a program sees, with the kernel's part in it. The programs and their output are not in
+this repository. Not every other answer was tested. There GB10 can behave differently from the model.
 
 | Choice | Model v10 | GB10, as measured | Model v11 |
 | --- | --- | --- | --- |
@@ -394,6 +396,8 @@ other answer was tested. There GB10 can behave differently from the model.
 | Traps for floating-point exceptions (184, 186) | a program can switch them on | on both core types the bits 0x9f00 of FPCR read back as 0, and 0/0 gives no signal | the bits read as 0, and no exception traps |
 | Bits LEN and STRIDE of FPCR (174) | read back as written | Cortex-A725: read back as written. Cortex-X925: read as 0 | as written or 0, chosen anew at each read, because Linux can move a program between the two core types |
 | `DC CVAU` by a program on an address without a page, on a page without any rights and on a page that it may only execute (744) | fault | no signal on both core types | no fault |
+
+When a program wrote LEN and STRIDE on a Cortex-A725, moved to a Cortex-X925 and came back, both fields read as 0.
 
 The answer for `DC CVAU` counts only if the field LoUU of CLIDR_EL1 is 0. For the Cortex-X925 Arm's manual gives this
 value. For the Cortex-A725 we have no manual that gives LoUU. We conclude that it is 0: `DC CVAU` raises no fault there

@@ -25,14 +25,16 @@ The regeneration script also runs setup before checking inputs.
 
 ## Regenerating
 
+The generator needs OCaml 5.4.1 with the packages in `generator/sail-toolchain.export`, and Z3 5.1.0 on `PATH`.
+
 ```sh
 # once: build the generator
 git clone https://github.com/rems-project/sail && cd sail && git checkout 3df54034910b31a1e00d948ee965b2e9603d68e0
 git apply <repo>/model/sources/generator/0001-armcert-lean-backend.patch
 git apply <repo>/model/sources/generator/0002-fixed-choice-sites.patch
 dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs
-# each run
-SAIL_SRC=$PWD model/sources/regen.sh /path/to/out
+# each run, from the root of this repository
+SAIL_SRC=/path/to/sail model/sources/regen.sh /path/to/out
 ```
 
 The generator is single-threaded. It needs about 20 GB of RAM, and a run takes about 37 minutes
@@ -40,6 +42,9 @@ from cold, or about 11-13 minutes with `Z3_CACHE` set to a warm memo file and
 `OCAMLRUNPARAM=s=8M,o=200`. Neither setting changes the output. `regen.sh` checks the manifest,
 applies the patches, generates, runs all three post-passes and then `check.py`. `check.py` compares
 the result with `model/CANONICAL-SOURCES.sha256` and writes `OUT/check.json`.
+
+To check the files in this repository against the same list, run
+`sha256sum --quiet -c model/CANONICAL-SOURCES.sha256` from its root after setup. It prints nothing if all are the same.
 
 ## Status of v9
 

@@ -36,14 +36,15 @@ They now agree with what we measured on a GB10 ([Part 4 of the chip
 evidence](chip/GB10-EVIDENCE.md)). `IC IVAU` by a program on a page that it may
 execute but not read raises a fault. The trap enable bits of FPCR read as 0, and
 a floating-point exception only sets its flag in FPSR. `DC CVAU` by a program
-raises no fault. Another Arm core can answer differently, and then v11 does not
-describe it in these points. In addition, each read of FPCR by a program gives
-the fields LEN and STRIDE either as written or as 0, because the two core types
-of a GB10 differ and Linux can move a program between them. The model keeps bit
-13 of FPCR (EBF) and bits 28 to 31 of FPSR when a program writes them. Both core
-types of the GB10 drop bit 13. A Cortex-A725 also drops the four bits of FPSR; a
-Cortex-X925 keeps them (measured). So a program that sets one of these bits and
-reads the register back can get another value on the chip than in the model.
+raises no fault if the field LoUU of CLIDR_EL1 is 0. Another Arm core can answer
+differently, and then v11 does not describe it in these points. In addition,
+each read of FPCR by a program gives the fields LEN and STRIDE either as written
+or as 0, because the two core types of a GB10 differ and Linux can move a
+program between them. The model keeps bit 13 of FPCR (EBF) and bits 28 to 31 of
+FPSR when a program writes them. Both core types of the GB10 drop bit 13. A
+Cortex-A725 also drops the four bits of FPSR; a Cortex-X925 keeps them
+(measured). So a program that sets one of these bits and reads the register back
+can get another value on the chip than in the model.
 
 The v0.18 tag (`39c82dede`) includes the eight runtime files in each tree.
 Later revisions reconstruct those files during setup as described above.
