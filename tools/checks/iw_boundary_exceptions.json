@@ -2443,6 +2443,41 @@
       "pair-review"
     ]
   ],
+  "IsaWitness/Release/Export/Memory/Lanes/SingleWord.lean": [
+    "100644",
+    "2b26f7f8c88884fa682f36742052203a28e7f542",
+    [
+      "word-run"
+    ]
+  ],
+  "IsaWitness/Release/Export/Memory/Translation/Scope357/Bits.lean": [
+    "100644",
+    "bad937644de3295bb699f6bcb59819cf7bf016d0",
+    [
+      "word-run"
+    ]
+  ],
+  "IsaWitness/Release/Export/Memory/Translation/Scope357/Keys.lean": [
+    "100644",
+    "f5bcc2f5b0e35e183dcb86f75ec1f1b775216962",
+    [
+      "word-run"
+    ]
+  ],
+  "IsaWitness/Release/Export/ObservedCycle.lean": [
+    "100644",
+    "7fbdf0bf602fde8b17a1fc3107198724c35ed2ed",
+    [
+      "word-run"
+    ]
+  ],
+  "IsaWitness/Release/Export/RetryCerts5.lean": [
+    "100644",
+    "d5899d3dfb733012d746b110d992db32edc0e722",
+    [
+      "word-run"
+    ]
+  ],
   "IsaWitness/Release/Export/SveV1/P/Draws.lean": [
     "100644",
     "c74e1954c532f51a6e1a98ec880e5882fe23df34",
@@ -2480,7 +2515,7 @@
   ],
   "docs/chip/GB10-EVIDENCE.md": [
     "100644",
-    "49020ae59dfafac5cab9cf39fc5c13968d0a3d7d",
+    "2fb82db7b2bd19fe734dcf205464d36133956717",
     [
       "site",
       "word-run"
