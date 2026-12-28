@@ -159,6 +159,24 @@ IVAU` on a page that a hypervisor or a second kind of access right forbids, bits
 model ourselves (LoUU 0, LoC 3). We have not measured it. The test is not in
 this repository.
 
+### System calls: only `svc`
+
+If one cycle of a program at EL0 ends in a synchronous entry with exception class 21, the class of a system call
+from AArch64 code, the cycle fetched an `svc` word. The theorem is `svcWord_of_class21` in
+[`SvcOnly.lean`](../IsaWitness/Release/Export/SvcOnly.lean). It speaks of one cycle, not of a run, and of the
+instructions in our inventory. It has four conditions on the state at the start of the cycle:
+
+- `S3HypFullG`: the program runs at EL0 in AArch64 state, the settings that the kernel keeps are in place, the
+  inventory covers the fetched word, and there is memory behind each address that the page tables map.
+- `CfgScope`: five settings for debug, profiling and permission features have the values that we assume for Linux on
+  GB10.
+- `WitnessedRetry`: if the model decodes the word a second time, the inventory covers that form, too. For the full
+  inventory this is proved (`Faults.fullRetry`).
+- `S3RunScope`: each step of the instruction stays in the scope that we have proved. This leaves out, for example,
+  system registers that Arm lets each maker define.
+
+We have not yet shown one state that meets all four conditions together.
+
 ### Known defect: more ordering than Arm guarantees
 
 Our model (v10 and v11) gives some instructions, most of them atomic, more
