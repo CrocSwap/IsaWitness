@@ -175,7 +175,9 @@ instructions in our inventory. It has four conditions on the state at the start 
 - `S3RunScope`: each step of the instruction stays in the scope that we have proved. This leaves out, for example,
   system registers that Arm lets each maker define.
 
-We have not yet shown one state that meets all four conditions together.
+For each of three instructions (`svc`, `mov`, `ldr`) we have shown a state that meets all four conditions together. We
+built these states by hand. Their ID registers, features and vector lengths agree with our record of a GB10 core; other
+registers need not.
 
 ### Known defect: more ordering than Arm guarantees
 
