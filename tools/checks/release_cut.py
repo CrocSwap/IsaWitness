@@ -13,7 +13,7 @@ Cuts a local, immutable annotated release tag (v0.N or v0.N.M) on IsaWitness:
      `osw_qual <rev> PASS <log>` and ONE `phasec_qual <rev> PASS <log>` bound to `rev` (M1).
   5. Generates `RELEASE-<tag>.md` via `release_changelog.py` (to a temp path under `--dry-run`, L2).
   6. Creates the local annotated git tag (`git tag -a`, rule 1) and atomically rewrites
-     `/home/doug/fleet/rw/land-store/releases.tsv` via tmp+replace (L1).
+     `~/fleet/rw/land-store/releases.tsv` via tmp+replace (L1).
 """
 import argparse
 import hashlib
@@ -27,8 +27,8 @@ from pathlib import Path
 
 TAG_RE = re.compile(r"^v0\.([1-9][0-9]*)(?:\.([1-9][0-9]*))?$")
 CHANGELOG_PY = Path(__file__).resolve().parent / "release_changelog.py"
-DEFAULT_REPO = "/home/doug/fleet/repos/IsaWitness"
-DEFAULT_STORE = "/home/doug/fleet/rw/land-store"
+DEFAULT_REPO = os.path.expanduser("~/fleet/repos/IsaWitness")
+DEFAULT_STORE = os.path.expanduser("~/fleet/rw/land-store")
 
 RELEASES_HEADER = (
     "tag\trev\tbase_tag\tstore_path\ttraces_sha256\tall_sha256\t"

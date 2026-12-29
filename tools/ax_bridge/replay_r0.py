@@ -1,8 +1,8 @@
-import sys, time
+import os, sys, time
 sys.path.insert(0, "chk/tools/checks")
 import rwcheck as R
 t0 = time.time()
-REPO = "/home/doug/fleet/repos/IsaWitness"; WT = "/home/doug/fleet/rw/IsaWitness-rewrite"
+REPO, WT = map(os.path.expanduser, ("~/fleet/repos/IsaWitness", "~/fleet/rw/IsaWitness-rewrite"))
 ns_text = R.show(REPO, "main", "NAMESPACES.tsv") + "IsaWitness.Std.MemModel.Bridge\tmemmodel-bridge\tmodel-interface\t.\n"
 tree = R.Tree(REPO, "main", R.Namespaces(ns_text))
 c4, c5, _ = R.stored_times(WT)

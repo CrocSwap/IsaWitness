@@ -172,8 +172,8 @@ def main():
     )
 
     # Plant 9 (D2356): live check on current main commit (must have 0 violations)
-    repo = "/home/doug/fleet/repos/IsaWitness"
-    wt = "/home/doug/fleet/rw/IsaWitness-rewrite"
+    repo = str(pathlib.Path.home() / "fleet/repos/IsaWitness")
+    wt = str(pathlib.Path.home() / "fleet/rw/IsaWitness-rewrite")
     if pathlib.Path(repo).exists() and pathlib.Path(wt).exists():
         t0 = time.monotonic()
         ns = rwcheck.Namespaces(rwcheck.show(repo, "main", rwcheck.NAMESPACES))

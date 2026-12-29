@@ -16,8 +16,8 @@ For each .litmus test:
 import argparse, concurrent.futures as cf, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 
-HERD7 = "/home/doug/fleet/tools/herdtools7-7.59/bin/herd7"
-RUNNER = "/home/doug/fleet/rw/ax-model/.axout/memmodel-runner"
+HERD7 = os.path.expanduser("~/fleet/tools/herdtools7-7.59/bin/herd7")
+RUNNER = os.path.expanduser("~/fleet/rw/ax-model/.axout/memmodel-runner")
 
 STATE_LINE_RE = re.compile(r'^(?:\[[A-Za-z0-9_]+\]|[0-9]+:[A-Za-z0-9_]+)=-?[0-9A-Za-zx]+;')
 NODE_RE = re.compile(r'^(eiid\d+)\s+\[label="([^"]*)"')

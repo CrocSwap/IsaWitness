@@ -9,7 +9,7 @@ busy=$(ps -eo psr=,pcpu= | awk '$2 > 40 {print $1}' | sort -u)
 core=""; for c in 2 3 4; do echo "$busy" | grep -qx "$c" || { core=$c; break; }; done
 [ -z "$core" ] && { echo "no idle core in 2-4"; exit 1; }
 L=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean
-MODEL=/home/doug/fleet/sprint/launch-1/v10cold/model/.lake/build/lib/lean
+MODEL=$HOME/fleet/sprint/launch-1/v10cold/model/.lake/build/lib/lean
 order=$(python3 -I - "$@" <<'EOF'
 import re, os, sys
 IMP = re.compile(r"^(?:public )?(?:meta )?import (?:all )?(\S+)", re.M)

@@ -103,7 +103,7 @@
   "fitted_on": 7111,
   "solo": "solo-measurements.tsv",
   "times": "../baseline-data/module-times.tsv",
-  "tree": "/home/doug/fleet/sprint/launch-1/v10cold"
+  "tree": "HOME/fleet/sprint/launch-1/v10cold"
  },
  "pack_rho": 0.93,
  "unit": "A725-s"

@@ -4,9 +4,9 @@ fixed rename map, importing surge-c1's land package names (land-memreplay, SHA25
 ClosedK is regenerated from surge-c1's LAND ClosedW. Usage: make_land_tree.py <out foundation dir>"""
 import re, sys
 from pathlib import Path
-F4 = Path("/home/doug/fleet/sprint/surge-stageb-scratch/f4")
+F4 = Path("HOME/fleet/sprint/surge-stageb-scratch/f4")
 MK = F4 / "mk"
-C1L = Path("/home/doug/fleet/sprint/surge-c1-scratch/replay/land-memreplay/foundation")
+C1L = Path("HOME/fleet/sprint/surge-c1-scratch/replay/land-memreplay/foundation")
 out = Path(sys.argv[1])
 MODS = {  # scratch module -> landing module
     "SurgeStageBF4.MemKeep": "ArmCertV1.L1.Frame.MemKeep.Core",

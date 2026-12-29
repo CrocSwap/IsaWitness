@@ -13,7 +13,7 @@
 set -u
 WT=$(cd "${1:-.}" && git rev-parse --show-toplevel) || exit 2
 BASE=${2:-rewrite}
-WINDOWS=${DEVBUILD_WINDOWS:-/home/doug/fleet/sprint/rewrite/windows.tsv}
+WINDOWS=${DEVBUILD_WINDOWS:-$HOME/fleet/sprint/rewrite/windows.tsv}
 now=$(date -u +%s)
 if [ -f "$WINDOWS" ]; then
   while IFS=$'\t' read -r start end cores owner note; do

@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rwcheck  # noqa: E402
 
-LOCK_PATH = Path("/home/doug/fleet/rw/land.lock")
+LOCK_PATH = Path.home() / "fleet/rw/land.lock"
 
 
 def main():

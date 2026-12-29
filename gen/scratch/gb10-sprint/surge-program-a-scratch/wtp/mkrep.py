@@ -1,10 +1,10 @@
 import re,sys
-model=open('/home/doug/fleet/repos/IsaWitness/model/ArmFull/Fn/M0195.lean').read().split('\n')
+model=open('HOME/fleet/repos/IsaWitness/model/ArmFull/Fn/M0195.lean').read().split('\n')
 n=[i for i,l in enumerate(model) if l.startswith('def AArch64_ReportException ')][0]
 e=n+1
 while e<len(model) and not model[e].startswith('def '): e+=1
 body='\n'.join(model[n+1:e]).rstrip()
-seg=open('/home/doug/fleet/sprint/surge-program-a-scratch/isaw-wt/stdlib/IsaWitness/Std/Exception/Seg4Split.lean').read().split('\n')
+seg=open('HOME/fleet/sprint/surge-program-a-scratch/isaw-wt/stdlib/IsaWitness/Std/Exception/Seg4Split.lean').read().split('\n')
 o0=[i for i,l in enumerate(seg) if l.startswith('section')][0]
 o1=o0+1
 while seg[o1].startswith('open '): o1+=1
@@ -48,7 +48,7 @@ theorem report_at{k} (except : ExceptionRecord) : AArch64_ReportException except
   rw [he, hf]
   rfl
 '''.format(k=k))
-segd=open('/home/doug/fleet/sprint/surge-program-a-scratch/isaw-wt/stdlib/IsaWitness/Std/Exception/Seg4Split.lean').read()
+segd=open('HOME/fleet/sprint/surge-program-a-scratch/isaw-wt/stdlib/IsaWitness/Std/Exception/Seg4Split.lean').read()
 i=segd.index('noncomputable def seg4pre ')
 j=segd.index('\ntheorem', i)
 sbody=segd[i:j].split('\n',1)[1].rstrip()
