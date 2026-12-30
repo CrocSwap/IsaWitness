@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option exponentiation.threshold 2200
 
 /-- The distance to a double, in units of the least subnormal, times the denominator. -/
-theorem distance_scaled (a b : Nat) (hb : 0 < b) (m : Nat) :
+private theorem distance_scaled (a b : Nat) (hb : 0 < b) (m : Nat) :
     distance ((a : Rat) / b) (size .double m) * ((b : Rat) * (2 : Rat)^1074) =
       ((((a * 2^1074 : Nat) : Int) - ((b * units .double m : Nat) : Int)).natAbs : Rat) := by
   have hbr : (0 : Rat) < b := natCast_lt_iff.mpr hb
@@ -48,7 +48,7 @@ theorem distance_scaled (a b : Nat) (hb : 0 < b) (m : Nat) :
   · rw [ite_eq_right h, scaled, ← Rat.intCast_natCast, show ((D.natAbs : Int)) = D by have := mt side.mpr h; omega]
 
 /-- The double nearest to a quotient that is not whole lies between the same two whole numbers. It can be the lower one, never the upper one. -/
-theorem quotient_between (a b n m : Nat) (hb : 0 < b) (small : b ≤ 2^53) (top : a ≤ 2^53) (lo : b * n < a) (hi : a < b * (n + 1))
+private theorem quotient_between (a b n m : Nat) (hb : 0 < b) (small : b ≤ 2^53) (top : a ≤ 2^53) (lo : b * n < a) (hi : a < b * (n + 1))
     (best : Best .double ((a : Rat) / b) m) :
     n * 2^1074 ≤ units .double m ∧ units .double m < (n + 1) * 2^1074 := by
   have closest (j : Nat) (hj : j < BinaryFormat.double.top) :
@@ -116,7 +116,7 @@ theorem quotient_between (a b n m : Nat) (hb : 0 < b) (small : b ≤ 2^53) (top 
     exact key _ _ _ _ _ _ h gap far split p1 step
 
 /-- A finite code with a sign: the fields give back its magnitude. -/
-theorem fields_pack (s : Bool) (c : Nat) (hc : c < BinaryFormat.double.top) :
+private theorem fields_pack (s : Bool) (c : Nat) (hc : c < BinaryFormat.double.top) :
     sign (pack64 s c) = s ∧ mag (pack64 s c) = units .double c ∧ expo (pack64 s c) ≠ 2047 := by
   have top : BinaryFormat.double.top = 0x7FF0000000000000 := by decide +kernel
   rw [top] at hc
@@ -133,13 +133,13 @@ theorem fields_pack (s : Bool) (c : Nat) (hc : c < BinaryFormat.double.top) :
     rw [BitVec.extractLsb'_toNat, bits, Nat.shiftRight_eq_div_pow]
     omega
 
-theorem floor_eq (r : Rat) (z : Int) (lo : (z : Rat) ≤ r) (hi : r < ((z + 1 : Int) : Rat)) : r.floor = z := by
+private theorem floor_eq (r : Rat) (z : Int) (lo : (z : Rat) ≤ r) (hi : r < ((z + 1 : Int) : Rat)) : r.floor = z := by
   have a := Rat.le_floor_iff.mpr lo
   have b : r.floor < z + 1 := Rat.intCast_lt_intCast.mp (Std.lt_of_le_of_lt (Rat.floor_le r) hi)
   omega
 
 /-- The fraction is dropped toward zero, for both signs. -/
-theorem truncate_between (r : Rat) (n : Nat) (lo : (n : Rat) ≤ r) (hi : r < ((n + 1 : Nat) : Rat)) :
+private theorem truncate_between (r : Rat) (n : Nat) (lo : (n : Rat) ≤ r) (hi : r < ((n + 1 : Nat) : Rat)) :
     truncateRat r = n ∧ truncateRat (-r) = -(n : Int) := by
   have up : r.floor = (n : Int) := floor_eq r n (by rw [Rat.intCast_natCast]; exact lo)
     (by rw [show (n : Int) + 1 = ((n + 1 : Nat) : Int) from rfl, Rat.intCast_natCast]; exact hi)
@@ -174,7 +174,7 @@ theorem truncate_between (r : Rat) (n : Nat) (lo : (n : Rat) ≤ r) (hi : r < ((
         grind
 
 /-- A quotient that is not whole: positive or negative, rounding and then dropping the fraction gives the whole number toward zero. -/
-theorem rounded_quotient (a b n : Nat) (hb : 0 < b) (small : b ≤ 2^53) (top : a ≤ 2^53) (lo : b * n < a) (hi : a < b * (n + 1)) (x : Rat)
+private theorem rounded_quotient (a b n : Nat) (hb : 0 < b) (small : b ≤ 2^53) (top : a ≤ 2^53) (lo : b * n < a) (hi : a < b * (n + 1)) (x : Rat)
     (hx : absolute x = (a : Rat) / b) :
     expo (nearestDouble x) ≠ 2047 ∧ truncateRat (toRat (nearestDouble x)) = if x < 0 then -(n : Int) else n := by
   have hbr : (0 : Rat) < b := natCast_lt_iff.mpr hb
@@ -248,7 +248,7 @@ theorem whole_double (c : Int) (small : c.natAbs ≤ 2^53) :
     rw [Nat.mul_eq_zero, Int.natAbs_eq_zero]
     exact ⟨fun h => h.resolve_right (Nat.ne_of_gt (Nat.two_pow_pos _)), Or.inl⟩
 
-theorem quotient_signs (a b : Int) (az : a ≠ 0) (nz : b ≠ 0) :
+private theorem quotient_signs (a b : Int) (az : a ≠ 0) (nz : b ≠ 0) :
     absolute ((a : Rat) / b) = (a.natAbs : Rat) / b.natAbs ∧ ((a : Rat) / b < 0 ↔ (a < 0 ↔ 0 < b)) := by
   have hp : (0 : Rat) < (a.natAbs : Rat) := natCast_lt_iff.mpr (Int.natAbs_pos.mpr az)
   have hq : (0 : Rat) < (b.natAbs : Rat) := natCast_lt_iff.mpr (Int.natAbs_pos.mpr nz)
@@ -305,7 +305,7 @@ theorem truncate_quotient (a b : Int) (ha : a.natAbs ≤ 2^53) (hb : b.natAbs �
     · rw [ite_eq_left (by rw [e]; omega), Int.neg_tdiv]; rfl
     · rw [ite_eq_right (by rw [e]; omega), Int.neg_tdiv, Int.tdiv_neg, Int.neg_neg]; rfl
 
-theorem not_special (a : BitVec 64) (f : expo a ≠ 2047) : isNaN a = false ∧ isInf a = false := by
+private theorem not_special (a : BitVec 64) (f : expo a ≠ 2047) : isNaN a = false ∧ isInf a = false := by
   simp [isNaN, isInf, f]
 
 /-- `(long)(x / y)` for two doubles that hold whole numbers up to 2^53: exactly the whole quotient, rounded toward zero as C does it for integers. -/
