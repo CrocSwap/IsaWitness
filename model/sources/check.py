@@ -8,9 +8,11 @@
 * A mismatch is accepted only if ACCEPTANCE.json lists the file under expected_differences and every
   differing line is a "Type quantifiers" doc-comment line that is equal to the committed one once Sail's
   existential counters (k_ex<digits>_) are erased. Line counts must be equal.
+For any other mismatch check.json gives the numbers of removed and added lines, and whether only these
+counters differ.
 Writes OUT/check.json; exit status 0 iff no unaccepted difference.
 """
-import hashlib, json, os, re, sys
+import difflib, hashlib, json, os, re, sys
 from pathlib import Path
 
 out, repo = Path(sys.argv[1]), Path(sys.argv[2])
@@ -50,8 +52,12 @@ for p, h in sorted(canon.items()):
     q = post_path(p)
     if not q.exists(): missing.append(p); continue
     if sha(q) == h: matched += 1; continue
-    ok, n = doc_only((repo / p).read_text(), q.read_text()) if p in expected else (False, 0)
-    (accepted if ok else failed).append({"path": p, "differing_lines": n})
+    a, b = (repo / p).read_text(), q.read_text()
+    only, n = doc_only(a, b)
+    if only and p in expected: accepted.append({"path": p, "differing_lines": n}); continue
+    lines = [x for x in difflib.unified_diff(a.splitlines(), b.splitlines(), n=0, lineterm="")][2:]
+    failed.append({"path": p, "removed_lines": sum(x[0] == "-" for x in lines),
+                   "added_lines": sum(x[0] == "+" for x in lines), "only_doc_counters": only})
 listed = {p for p in canon}
 extra = sorted(f"model/{q.relative_to(out / 'post').as_posix()}" for q in (out / "post").rglob("*.lean")
                if f"model/{q.relative_to(out / 'post').as_posix()}" not in listed)
