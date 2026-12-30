@@ -2594,7 +2594,7 @@ theorem NewAccDesc
     : gm_respF% NewAccDesc := by
   intros; gm_unfoldF NewAccDesc
   gm_replay #[6, 6, 54, 4, 2, 6, 52, 2, 6, 52, 6, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 1]
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 1]
 
 theorem PACCellInvShuffle
     : gm_respF% PACCellInvShuffle := by

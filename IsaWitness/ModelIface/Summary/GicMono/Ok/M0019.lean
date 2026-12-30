@@ -8120,8 +8120,8 @@ theorem execute_aarch64_instrs_memory_atomicops_ld
     (h7 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_ld := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_ld
-  gm_replay #[6, 6, 54, 55, 6, 4, 6, 12, 4, 6, 7, 6, 4, 4, 4, 6, 12, 4, 6, 4, 2, 0, 6, 52, 7, 2,
-    2, 2, 4, 1, 7, 6, 6, 61, 4, 3, 3]
+  gm_replay #[6, 6, 54, 55, 6, 4, 2, 6, 12, 4, 6, 7, 6, 4, 4, 4, 6, 12, 4, 6, 4, 2, 0, 6, 52, 7,
+    2, 2, 2, 4, 1, 7, 6, 6, 61, 4, 3, 3]
 
 theorem execute_aarch64_instrs_memory_atomicops_ld_acc
     (h0 : gm_respF% CreateAccDescLS64)
@@ -8175,9 +8175,9 @@ theorem execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp
     (h8 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6, 4, 4,
-    4, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6,
-    52, 6, 5, 6, 4, 7, 6, 4, 4, 6, 4, 4, 7, 6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7, 6, 4,
+    4, 4, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5,
+    6, 52, 6, 5, 6, 4, 7, 6, 4, 4, 6, 4, 4, 7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_memory_rcws_swp_128
     (h0 : gm_respF% CheckSPAlignment)
@@ -8191,9 +8191,9 @@ theorem execute_aarch64_instrs_memory_rcws_swp_128
     (h8 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcws_swp_128 := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcws_swp_128
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6, 4, 4,
-    4, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6,
-    52, 6, 5, 6, 4, 7, 6, 4, 4, 6, 4, 4, 7, 6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7, 6, 4,
+    4, 4, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5,
+    6, 52, 6, 5, 6, 4, 7, 6, 4, 4, 6, 4, 4, 7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_complex
     (h0 : gm_respF% Elem_read)

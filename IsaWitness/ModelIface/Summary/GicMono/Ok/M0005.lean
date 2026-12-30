@@ -7771,8 +7771,8 @@ theorem execute_aarch64_instrs_memory_atomicops_cas_pair
     (h7 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_cas_pair := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_cas_pair
-  gm_replay #[6, 6, 54, 55, 6, 12, 4, 6, 12, 4, 6, 12, 4, 6, 12, 4, 6, 4, 6, 4, 2, 6, 4, 2, 6, 7,
-    6, 4, 4, 4, 6, 4, 6, 4, 2, 0, 6, 52, 7, 2, 2, 2, 2, 4, 1, 7, 6, 6, 4, 4, 3, 6, 6, 4, 4, 3]
+  gm_replay #[6, 6, 54, 55, 6, 12, 4, 6, 12, 4, 6, 12, 4, 6, 12, 4, 6, 4, 2, 6, 4, 2, 6, 4, 2, 6,
+    7, 6, 4, 4, 4, 6, 4, 6, 4, 2, 0, 6, 52, 7, 2, 2, 2, 2, 4, 1, 7, 6, 6, 4, 4, 3, 6, 6, 4, 4, 3]
 
 theorem execute_aarch64_instrs_memory_atomicops_swp_128
     (h0 : gm_respF% CheckSPAlignment)
@@ -7785,8 +7785,8 @@ theorem execute_aarch64_instrs_memory_atomicops_swp_128
     (h7 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_swp_128 := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_swp_128
-  gm_replay #[6, 6, 54, 55, 6, 4, 6, 4, 6, 4, 6, 7, 6, 4, 4, 4, 6, 4, 2, 6, 4, 6, 4, 6, 4, 7, 6,
-    4, 4, 6, 4, 4]
+  gm_replay #[6, 6, 54, 55, 6, 4, 6, 4, 6, 4, 2, 6, 7, 6, 4, 4, 4, 6, 4, 2, 6, 4, 6, 4, 6, 4, 7,
+    6, 4, 4, 6, 4, 4]
 
 theorem execute_aarch64_instrs_memory_rcw_cas
     (h0 : gm_respF% CheckSPAlignment)
@@ -7798,9 +7798,9 @@ theorem execute_aarch64_instrs_memory_rcw_cas
     (h6 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcw_cas := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcw_cas
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6,
-    7, 6, 4, 4, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4, 7,
-    6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2,
+    6, 7, 6, 4, 4, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4,
+    7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_memory_single_general_immediate_unsigned
     (h0 : gm_respF% Mem_set)

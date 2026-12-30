@@ -8237,9 +8237,9 @@ theorem execute_aarch64_instrs_memory_rcws_ld_rcwsset
     (h7 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcws_ld_rcwsset := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcws_ld_rcwsset
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6,
-    4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4, 7,
-    6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7,
+    6, 4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4,
+    7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_system_barriers_isb
     (h0 : gm_respF% HaveBRBExt)

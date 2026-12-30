@@ -8204,8 +8204,8 @@ theorem execute_aarch64_instrs_memory_atomicops_swp
     (h7 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_swp := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_swp
-  gm_replay #[6, 6, 54, 55, 6, 4, 6, 7, 6, 4, 4, 4, 6, 12, 4, 6, 12, 4, 6, 4, 6, 61, 6, 4, 6, 52,
-    7, 2, 2, 2, 2, 4, 1]
+  gm_replay #[6, 6, 54, 55, 6, 4, 2, 6, 7, 6, 4, 4, 4, 6, 12, 4, 6, 12, 4, 6, 4, 6, 61, 6, 4, 6,
+    52, 7, 2, 2, 2, 2, 4, 1]
 
 theorem execute_aarch64_instrs_memory_mcpymset_cpy
     (h0 : gm_respF% Mem_set)
@@ -8248,9 +8248,9 @@ theorem execute_aarch64_instrs_memory_rcws_ld_rcwsclr
     (h7 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcws_ld_rcwsclr := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcws_ld_rcwsclr
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6,
-    4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4, 7,
-    6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7,
+    6, 4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4,
+    7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv
     (h0 : gm_respF% Mem_set)

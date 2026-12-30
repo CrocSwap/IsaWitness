@@ -7981,8 +7981,8 @@ theorem execute_aarch64_instrs_memory_atomicops_cas_single
     (h6 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_cas_single := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_cas_single
-  gm_replay #[6, 6, 54, 55, 6, 4, 6, 12, 4, 6, 12, 4, 6, 7, 6, 4, 4, 4, 6, 4, 6, 61, 6, 4, 6, 52,
-    7, 2, 2, 2, 2, 4, 1]
+  gm_replay #[6, 6, 54, 55, 6, 4, 2, 6, 12, 4, 6, 12, 4, 6, 7, 6, 4, 4, 4, 6, 4, 6, 61, 6, 4, 6,
+    52, 7, 2, 2, 2, 2, 4, 1]
 
 theorem execute_aarch64_instrs_memory_atomicops_st_acc_st64bv
     (h0 : gm_respF% CreateAccDescLS64)
@@ -8022,9 +8022,9 @@ theorem execute_aarch64_instrs_memory_rcw_ld_rcwclr
     (h7 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcw_ld_rcwclr := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcw_ld_rcwclr
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6,
-    4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4, 7,
-    6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7,
+    6, 4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4,
+    7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_memory_rcw_ld_rcwset
     (h0 : gm_respF% CheckSPAlignment)
@@ -8037,9 +8037,9 @@ theorem execute_aarch64_instrs_memory_rcw_ld_rcwset
     (h7 : gm_respF% MemAtomicRCW)
     : gm_respF% execute_aarch64_instrs_memory_rcw_ld_rcwset := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_rcw_ld_rcwset
-  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6,
-    4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4, 7,
-    6, 18, 3, 3]
+  gm_replay #[6, 52, 6, 4, 2, 0, 6, 6, 54, 55, 6, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 2, 6, 7,
+    6, 4, 4, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 4,
+    7, 6, 18, 3, 3]
 
 theorem execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
     (h0 : gm_respF% Mem_set)

@@ -7923,8 +7923,8 @@ theorem execute_aarch64_instrs_memory_atomicops_ld_128_ldsetp
     (h7 : gm_respF% MemAtomic)
     : gm_respF% execute_aarch64_instrs_memory_atomicops_ld_128_ldsetp := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_atomicops_ld_128_ldsetp
-  gm_replay #[6, 6, 54, 55, 6, 4, 6, 4, 6, 4, 6, 7, 6, 4, 4, 4, 6, 4, 2, 6, 4, 6, 4, 6, 4, 7, 6,
-    4, 4, 6, 4, 4]
+  gm_replay #[6, 6, 54, 55, 6, 4, 6, 4, 6, 4, 2, 6, 7, 6, 4, 4, 4, 6, 4, 2, 6, 4, 6, 4, 6, 4, 7,
+    6, 4, 4, 6, 4, 4]
 
 theorem execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal
     (h0 : gm_respF% Mem_set)
