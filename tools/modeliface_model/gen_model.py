@@ -29,7 +29,7 @@ def model_names(repo):
     """Declarations, constructors and structure fields of the model, fully qualified (textual)."""
     names = set()
     files = sorted((repo / "model").glob("ArmFull/**/*.lean")) + [repo / "model/ArmFull.lean"]
-    files += sorted((repo / "vendor/lean-sail").glob("Sail/**/*.lean")) + [repo / "vendor/lean-sail/Sail.lean"]
+    files += sorted((repo / "vendor/sail-runtime").glob("Sail/**/*.lean")) + [repo / "vendor/sail-runtime/Sail.lean"]
     for f in files:
         ns, typ = [], None
         src = re.sub(r"/-.*?-/", lambda m: "\n" * m.group(0).count("\n"), f.read_text(errors="replace"),
@@ -190,8 +190,6 @@ if __name__ == "__main__":
     repo = REPO = Path(sys.argv[1])
     texts, namesfile = repo / "docs/statements", repo / "tools/modeliface_model/names.txt"
     out = Path(os.environ.get("RW_GEN_OUT") or repo) / "IsaWitness/ModelIface/Core/Interface/Model.lean"
-    # Admission regenerates these exports before Lake prepares the runtime.
-    subprocess.run([repo / "scripts/fetch-lean-sail"], check=True)
     names = model_names(repo)
     toks = set()
     for f in signed_texts(repo):

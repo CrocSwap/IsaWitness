@@ -85,33 +85,33 @@ theorem memRead2_byteCross_of_guard_with_terminal :
                                     instHashableNat →
                                   Prop),
                           Valid (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull s)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull s) →
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                             (∀ (i : Nat),
                                 @LT.lt.{0} Nat instLTNat i n →
                                   ∀ (aligned : Bool) (t : IsaWitness.Std.State),
                                     @Eq.{1} ArmFull.Regs
                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                          ArmFull.instArch_armFull
                                           ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull t)
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                          ArmFull.instArch_armFull
                                           ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull s) →
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                                       Valid i
                                           (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                            ArmFull.instArch_armFull
                                             ArmFull.Regs
-                                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                            ArmFull.instArch_armFull t)
+                                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
                                           (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
+                                            ArmFull.instArch_armFull
                                             ArmFull.Regs
-                                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                            ArmFull.instArch_armFull t) →
+                                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource t) →
                                         @IsaWitness.Std.Translate.Proof.NormalOrTakenWith
                                           (BitVec
                                             (@HMul.hMul.{0, 0, 0} Nat Nat Nat
@@ -161,26 +161,26 @@ theorem memRead2_byteCross_of_guard_with_terminal :
                                           And
                                             (@Eq.{1} ArmFull.Regs
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull u)
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull s))
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                             (Valid
                                               (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat
                                                 (@instHAdd.{0} Nat instAddNat) i
                                                 (@OfNat.ofNat.{0} Nat (nat_lit 1)
                                                   (instOfNatNat (nat_lit 1))))
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull u)
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull u))) →
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource u))) →
                               @IsaWitness.Std.Translate.Proof.NormalOrTakenWith
                                 (BitVec
                                   (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
@@ -197,19 +197,19 @@ theorem memRead2_byteCross_of_guard_with_terminal :
                                   (t : IsaWitness.Std.State) =>
                                 And
                                   (@Eq.{1} ArmFull.Regs
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull t)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull s))
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                   (Valid n
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull t)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull t)) :=
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)) :=
   @_root_.IsaWitness.Std.Translate.Proof.memRead2_byteCross_of_guard_with_terminal
 
 theorem memSet2_byteCross_indexed :
@@ -286,13 +286,13 @@ theorem memSet2_byteCross_indexed :
                                             (t : IsaWitness.Std.State),
                                             @Eq.{1} ArmFull.Regs
                                                 (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                  ArmFull.instArch_armFull
                                                   ArmFull.Regs
-                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                  ArmFull.instArch_armFull t)
+                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
                                                 (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                  ArmFull.instArch_armFull
                                                   ArmFull.Regs
-                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                  ArmFull.instArch_armFull s) →
+                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                                               Stable i t →
                                                 @Eq.{1}
                                                     (BitVec
@@ -351,13 +351,13 @@ theorem memSet2_byteCross_indexed :
                                                     And
                                                       (@Eq.{1} ArmFull.Regs
                                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                          ArmFull.instArch_armFull
                                                           ArmFull.Regs
-                                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                          ArmFull.instArch_armFull u)
+                                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
                                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                          ArmFull.instArch_armFull
                                                           ArmFull.Regs
-                                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                          ArmFull.instArch_armFull s))
+                                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                                       (Stable
                                                         (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat
                                                           (@instHAdd.{0} Nat instAddNat) i
@@ -371,13 +371,13 @@ theorem memSet2_byteCross_indexed :
                                         And
                                           (@Eq.{1} ArmFull.Regs
                                             (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                              ArmFull.instArch_armFull
                                               ArmFull.Regs
-                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                              ArmFull.instArch_armFull t)
+                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
                                             (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                              ArmFull.instArch_armFull
                                               ArmFull.Regs
-                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                              ArmFull.instArch_armFull s))
+                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                           (Stable
                                             (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat
                                               (@instHAdd.{0} Nat instAddNat)

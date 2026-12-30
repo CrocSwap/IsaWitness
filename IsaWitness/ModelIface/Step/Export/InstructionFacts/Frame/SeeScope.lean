@@ -70,26 +70,26 @@ theorem inScope_decodePrefix :
       IsaWitness.Std.Translate.InScope s va acc c →
         IsaWitness.Std.Translate.InScope
           (IsaWitness.Std.BtiStep.bumpsState ks
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.mk ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.mk ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
               (@Sail.ConcurrencyInterfaceV1.RegisterRef.set ArmFull.Regs Int ArmFull.Register.SEE
                 see
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s))
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)))
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)))
           va acc c :=
   @_root_.IsaWitness.Std.UserView.SeeScope.inScope_decodePrefix
 
@@ -97,34 +97,34 @@ theorem memPremises_decodePrefix :
     ∀ [IsaWitness.ModelIface.Step.StepFacts] {s : IsaWitness.Std.State} (see : Int)
       (ks : List.{0} Nat),
       @Eq.{1} (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
-          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                 s).PSTATE.EL
           (BitVec.ofNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
             (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))) →
         IsaWitness.Std.Mem.Store.MemPremises s →
           IsaWitness.Std.Mem.Store.MemPremises
             (IsaWitness.Std.BtiStep.bumpsState ks
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.mk ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.mk ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                 (@Sail.ConcurrencyInterfaceV1.RegisterRef.set ArmFull.Regs Int ArmFull.Register.SEE
                   see
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s))
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s))) :=
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))) :=
   @_root_.IsaWitness.Std.UserView.SeeScope.memPremises_decodePrefix
 
 end IsaWitness.ModelIface.Step.Export.InstructionFacts.Frame.SeeScope

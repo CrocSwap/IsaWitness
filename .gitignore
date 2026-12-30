@@ -3,19 +3,3 @@ __pycache__/
 # model/.lake: build outputs (locally a link to the shared model build)
 /model/.lake
 
-# Verified runtime sources reconstructed by scripts/fetch-lean-sail.
-/vendor/lean-sail/*
-!/vendor/lean-sail/UPSTREAM.json
-!/vendor/lean-sail/edits.json
-!/vendor/lean-sail/lakefile.lean
-!/vendor/lean-sail/RUNTIME-SOURCES.sha256
-!/vendor/lean-sail/Sail/
-/vendor/lean-sail/Sail/*
-!/vendor/lean-sail/Sail/BitVec.lean
-!/vendor/lean-sail/Sail/AbstractReal.lean
-!/vendor/lean-sail/Sail/AbstractRealRat.lean
-/model/sources/runtime-raw/Sail.lean
-/model/sources/runtime-raw/Sail/*.lean
-!/model/sources/runtime-raw/Sail/BitVec.lean
-!/model/sources/runtime-raw/Sail/AbstractReal.lean
-!/model/sources/runtime-raw/Sail/AbstractRealRat.lean

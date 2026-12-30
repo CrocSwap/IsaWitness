@@ -24,11 +24,11 @@ theorem speOff_of_regs :
     ∀ [IsaWitness.ModelIface.Step.StepFacts] {s : IsaWitness.Std.State},
       IsaWitness.Std.Debug.UserCtx s →
         IsaWitness.Std.UserView.NonSecureCycle
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s) →
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
           IsaWitness.Std.Cycle.KernelMaintainedCfg
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s) →
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
             @IsaWitness.Std.Debug.Answers Bool
               (ArmFull.Functions.StatisticalProfilingEnabled Unit.unit) s Bool.false :=
   @_root_.IsaWitness.ModelIface.Step.S3DcVa.speOff_of_regs
@@ -37,15 +37,15 @@ theorem brbeOff_of_regs :
     ∀ [IsaWitness.ModelIface.Step.StepFacts] {s : IsaWitness.Std.State},
       IsaWitness.Std.Debug.UserCtx s →
         IsaWitness.Std.UserView.NonSecureCycle
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s) →
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
           IsaWitness.Std.Cycle.KernelMaintainedCfg
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s) →
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
             @IsaWitness.Std.Debug.Answers Bool
               (ArmFull.Functions.BranchRecordAllowed
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                      ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                       s).PSTATE.EL)
               s Bool.false :=
   @_root_.IsaWitness.ModelIface.Step.S3DcVa.brbeOff_of_regs

@@ -26,27 +26,27 @@ theorem zero_data_abort_of_walk :
       {acc : ArmFull.AccessDescriptor} {size : Int} {ad : ArmFull.AddressDescriptor},
       @Eq.{1} Bool
           (IsaWitness.Std.featureAt
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
             ArmFull.Feature.FEAT_MTE2)
           Bool.false →
         @Eq.{1}
             (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
               ArmFull.AddressDescriptor)
             (ArmFull.Functions.AArch64_TranslateAddress va acc Bool.true size
               (IsaWitness.Std.bumpState
                 (@OfNat.ofNat.{0} Nat (nat_lit 1677) (instOfNatNat (nat_lit 1677))) s))
             (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
               ArmFull.AddressDescriptor ad u) →
           @Eq.{1} Bool (ArmFull.Functions.IsFault ad) Bool.true →
             @Eq.{1}
                 (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                   Unit)
                 (ArmFull.Functions.AArch64_Abort
                   (@ite.{1}
@@ -62,21 +62,21 @@ theorem zero_data_abort_of_walk :
                     va regval)
                   ad.fault u)
                 (@EStateM.Result.error.{0} (Sail.Error ArmFull.exception)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                   Unit
                   (@Sail.Error.User ArmFull.exception
                     (ArmFull.exception.Error_ExceptionTaken Unit.unit))
                   t) →
               @Eq.{1}
                 (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                   Unit)
                 (ArmFull.Functions.AArch64_DataMemZero regval va acc size s)
                 (@EStateM.Result.error.{0} (Sail.Error ArmFull.exception)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                   Unit
                   (@Sail.Error.User ArmFull.exception
                     (ArmFull.exception.Error_ExceptionTaken Unit.unit))

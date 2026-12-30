@@ -20,22 +20,22 @@ theorem readFault :
     ∀ {z : IsaWitness.Std.State},
       @Eq.{1}
           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             Unit)
           (ArmFull.Functions.AArch64_Abort IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.va
             IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.desc.fault
             IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.pre)
           (@EStateM.Result.error.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             Unit
             (@Sail.Error.User ArmFull.exception (ArmFull.exception.Error_ExceptionTaken Unit.unit))
             z) →
         @Eq.{1}
           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             (BitVec
               (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
                 (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))
@@ -45,8 +45,8 @@ theorem readFault :
             IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.acc
             IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.u)
           (@EStateM.Result.error.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             (BitVec
               (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
                 (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))

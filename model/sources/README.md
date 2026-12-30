@@ -10,18 +10,14 @@ public upstream sources and our own patch files.
 | Generator | rems-project/sail `3df54034` + `generator/0001-armcert-lean-backend.patch`, then `generator/0002-fixed-choice-sites.patch` | `UPSTREAM.json` `sail` |
 | Generator command and parameters | `regen.sh` step 3 | `UPSTREAM.json` `generator_command` |
 | Lean import file | `import/ArmExtrasFork.lean` | manifest |
-| Raw lean-sail runtime | `runtime-raw/` | `UPSTREAM.json` `lean_sail_runtime` |
+| Sail runtime, not generated | `vendor/sail-runtime/` | `UPSTREAM.json` `sail_runtime` |
 | Post-passes and their order | `postpass/`, `regen.sh` step 4 | `UPSTREAM.json` `post_passes` |
 | Acceptance result | `ACCEPTANCE.json` | |
 
 `SOURCE-MANIFEST.sha256` lists every file here except itself and `ACCEPTANCE.json`. Its SHA-256 is
 recorded in `model/REVISION.json` as `sources.source_manifest_sha256`.
 
-The raw and build trees each track three runtime files. Setup reconstructs the other eight
-in each tree. The source manifest includes the raw files after setup. To prepare them offline,
-set `ISAWITNESS_LEAN_SAIL_SOURCE` to the absolute path of a local lean-sail Git repository
-containing the pinned commit. Run `scripts/fetch-lean-sail` from the repository root.
-The regeneration script also runs setup before checking inputs.
+The Sail runtime that the model imports is not generated. It is in [`vendor/sail-runtime`](../../vendor/sail-runtime/README.md).
 
 ## Regenerating
 
@@ -44,7 +40,7 @@ applies the patches, generates, runs all three post-passes and then `check.py`. 
 the result with `model/CANONICAL-SOURCES.sha256` and writes `OUT/check.json`.
 
 To check the files in this repository against the same list, run
-`sha256sum --quiet -c model/CANONICAL-SOURCES.sha256` from its root after setup. It prints nothing if all are the same.
+`sha256sum --quiet -c model/CANONICAL-SOURCES.sha256` from its root. It prints nothing if all are the same.
 
 ## Status of v9
 

@@ -8,11 +8,10 @@ L1  Every generated function is `noncomputable def`, and so is `ArmFull.initialS
     model, and code generation was most of the cost of the large functions (M0210: 41 s -> 5 s).
     EXCEPT parameterless constants with a literal value (`def UART_BASE := 0x3C00#16`), which stay
     computable: computable signed definitions use them.
-L2  No `Repr` instances in ArmFull.Defs or the Sail runtime, and no ExposedRepr/ExposedHashable meta-imports.
+L2  No `Repr` instances in ArmFull.Defs, and no ExposedRepr/ExposedHashable meta-imports.
     One is KEPT: `BarrierExt` derives `Repr` (built in), because `sail_barrier_ext` logs `reprStr b` into
     the event trace.
-L3  The runtime no longer imports `Lean`. The `match_bv`/`bvpat` syntax in Sail/BitVec, which the model never
-    uses, is removed, and so is the `simp_sail` simp set (Sail/Attr) with its attributes.
+L3  The attributes of the `simp_sail` simp set are removed. The runtime (vendor/sail-runtime) has no such set.
 L5  ArmFull/Defs.lean is split into parallel parts under ArmFull/DefsP/:
       T0_k  dependency-free declarations, balanced over NT0 modules;
       T1    the remaining declarations and namespace Regs;
@@ -50,19 +49,6 @@ def once(s, old, new, what):
     if s.count(old) != 1:
         raise ValueError(f"unexpected layout ({what}): {old[:60]!r}")
     return s.replace(old, new, 1)
-
-
-# ---------------- L3: runtime without Lean ----------------
-def l3_bitvec(s):
-    i = s.index("abbrev dite_gather")
-    j = s.index("meta section open Lean Elab Term")
-    body = s[i:j].rstrip() + "\n"
-    if "match_bv" in body or "Lean." in body:
-        raise ValueError("BitVec: dite_gather block references Lean")
-    hdr = s[:s.index("-/") + 2] if s.startswith("module /-") else "module"
-    hdr = hdr.replace("module /-", "module\n/-", 1)
-    return (hdr + "\n-- perf postpass L3: the match_bv/bvpat syntax (meta, needs Lean) is removed; the model\n"
-            "-- never uses it.\n@[expose] public section\nopen BitVec\n\n" + body + "\nend\n")
 
 
 def strip_attr(s, attr):
@@ -213,16 +199,6 @@ def main():
             wr(p, new); changed[rel] = hashlib.sha256(new.encode()).hexdigest()
 
     # L3
-    put("Sail/BitVec.lean", l3_bitvec(rd(r / "Sail/BitVec.lean")))
-    put("Sail/Attr.lean", "module\n-- perf postpass L3: the simp_sail simp set is removed (unused); no Lean import.\n")
-    for p in sorted((r / "Sail").glob("*.lean")):
-        rel = p.relative_to(r).as_posix()
-        if rel in ("Sail/Attr.lean", "Sail/BitVec.lean"):
-            continue
-        s = strip_attr(rd(p), "simp_sail")
-        if rel in ("Sail/Common.lean", "Sail/ConcurrencyInterfaceV1.lean"):
-            s = strip_repr(s)
-        put(rel, s)
     put("ArmFull/SpecializationV1.lean", strip_attr(rd(r / "ArmFull/SpecializationV1.lean"), "simp_sail"))
     # L2 + Defs Repr exception
     defs = strip_repr(rd(r / "ArmFull/Defs.lean"), keep=("BarrierExt",))
@@ -239,7 +215,7 @@ def main():
                              "initialState"))
     for p in sorted(r.rglob("*.lean")):
         s = rd(p)
-        if re.search(r"\bsimp_sail\b", s) and p.relative_to(r).as_posix() != "Sail/Attr.lean":
+        if re.search(r"\bsimp_sail\b", s):
             raise ValueError("simp_sail left in " + str(p))
     a.manifest.parent.mkdir(parents=True, exist_ok=True)
     a.manifest.write_text(json.dumps({"pass": "perf_postpass", "changed": len(changed),

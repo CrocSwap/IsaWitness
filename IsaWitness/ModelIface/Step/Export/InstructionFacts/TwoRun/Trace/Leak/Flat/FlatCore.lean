@@ -61,9 +61,9 @@ theorem planByte_el0Read :
                             (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat) instHashableNat
                             Nat.instLawfulBEq)
                           (IsaWitness.Std.Mem.Store.planUpd C.ee plan
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull s)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                             (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) i
                               (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
                           (@Prod.fst.{0, 0} Nat (Option.{0} IsaWitness.Std.Translate.LeafUpdate)
@@ -95,8 +95,8 @@ theorem planByte_el0Read :
                       (@Option.some.{0}
                         (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
                         (IsaWitness.Std.ArchExport.Mem.Store.planByte C.ee plan
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                            ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                             s)
                           i)) :=
   @_root_.IsaWitness.Std.Leak.FlatCore.planByte_el0Read

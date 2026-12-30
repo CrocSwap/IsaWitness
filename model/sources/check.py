@@ -4,7 +4,7 @@
 * raw_tree_sha256: the generated Lean under OUT/raw/ArmFull (*.lean only; the .tsv reports and lakefile
   embed absolute paths of the machine), hashed as sorted "sha256  path" lines.
 * Post-passed files under OUT/post are compared with model/CANONICAL-SOURCES.sha256 (ArmFull under
-  model/, Sail runtime under vendor/lean-sail/).
+  model/). The Sail runtime in vendor/sail-runtime/ is not generated: its files in REPO are compared with the same list.
 * A mismatch is accepted only if ACCEPTANCE.json lists the file under expected_differences and every
   differing line is a "Type quantifiers" doc-comment line that is equal to the committed one once Sail's
   existential counters (k_ex<digits>_) are erased. Line counts must be equal.
@@ -43,7 +43,7 @@ canon = {}
 for line in (repo / "model" / "CANONICAL-SOURCES.sha256").read_text().splitlines():
     h, p = line.split(None, 1); canon[p] = h
 def post_path(p):
-    return out / "post" / (p[len("model/"):] if p.startswith("model/") else p[len("vendor/lean-sail/"):])
+    return out / "post" / p[len("model/"):] if p.startswith("model/") else repo / p
 
 matched, accepted, failed, missing = 0, [], [], []
 for p, h in sorted(canon.items()):
@@ -54,8 +54,7 @@ for p, h in sorted(canon.items()):
     (accepted if ok else failed).append({"path": p, "differing_lines": n})
 listed = {p for p in canon}
 extra = sorted(f"model/{q.relative_to(out / 'post').as_posix()}" for q in (out / "post").rglob("*.lean")
-               if not q.relative_to(out / "post").as_posix().startswith("Sail")
-               and f"model/{q.relative_to(out / 'post').as_posix()}" not in listed)
+               if f"model/{q.relative_to(out / 'post').as_posix()}" not in listed)
 unused = sorted(set(expected) - {a["path"] for a in accepted})
 res = {"raw_tree_sha256": raw_h, "raw_files": raw_n, "post_tree_sha256": post_h, "post_files": post_n,
        "canonical_files": len(canon), "byte_identical": matched, "accepted_differences": accepted,

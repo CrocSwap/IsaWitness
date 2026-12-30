@@ -11,7 +11,7 @@ IsaWitness.Tactics	tactics	code	.
 IsaWitness.Release	release	code	.
 ArmFull	model	vendored-model	model
 ArmCert.BuildTools	model	vendored-model	model
-Sail	model	vendored-model	vendor/lean-sail
+Sail	model	vendored-model	vendor/sail-runtime
 Init	ext	external	-
 Std	ext	external	-
 Lean	ext	external	-

@@ -15,7 +15,7 @@ Consult the Lean statements for the premises required by a particular claim.
 ## Model v11
 
 [REVISION.json](../model/REVISION.json) identifies 1,569 ArmFull modules and
-11 Sail runtime modules. It records hashes for the canonical sources and the
+9 Sail runtime modules. It records hashes for the canonical sources and the
 regeneration inputs. Its `proof_commit` is null. Use the repository revision
 containing the proof to identify the precise proof and model pair.
 
@@ -23,7 +23,7 @@ containing the proof to identify the precise proof and model pair.
 | --- | --- |
 | Arm architecture model | [Upstream inventory](../model/sources/UPSTREAM.json) identifies 22 files from sail-arm `7d058164` (Arm v9.4-A) and ten local inputs. The [patch series](../model/sources/patches/series) includes [patch 012](../model/sources/patches/012-msr-xt-restore.patch) (v10) and patches [013](../model/sources/patches/013-gb10-cache-and-fp-trap-answers.patch), [014](../model/sources/patches/014-gb10-dc-cvau-answer.patch) and [015](../model/sources/patches/015-gb10-fpcr-len-stride.patch) (v11). |
 | Lean generator | Sail `3df54034` with the [local backend patch](../model/sources/generator/0001-armcert-lean-backend.patch) and a [second patch](../model/sources/generator/0002-fixed-choice-sites.patch) for the choice in patch 015. The [generation script](../model/sources/regen.sh) specifies the invocation and applies the module, syntax and performance post-passes in order. |
-| Sail runtime | [Upstream identity](../vendor/lean-sail/UPSTREAM.json) pins lean-sail `c816ea7a`. [Setup](../tools/fetch-lean-sail.py) checks the input hashes and applies [coordinate edits](../vendor/lean-sail/edits.json) to reconstruct eight files in both the raw and build trees. Each tree also tracks BitVec, AbstractReal and AbstractRealRat. Setup checks all eleven files in each tree. |
+| Sail runtime | Nine files in [`vendor/sail-runtime`](../vendor/sail-runtime/README.md). Six are adapted from the main Sail repository at `446fb477`, one keeps a single declaration of its `BitVec.lean`, and two are our own. [PROVENANCE.tsv](../vendor/sail-runtime/PROVENANCE.tsv) lists every declaration. The runtime is not generated, and no post-pass touches it. |
 
 Model v10 changed `AArch64_SysRegRead` and `AArch64_SysRegWrite` and added
 `AArch64_AutoGen_SysRegWriteRestoringXt`. The read restores Xt before raising
@@ -46,10 +46,9 @@ Cortex-A725 also drops the four bits of FPSR; a Cortex-X925 keeps them
 (measured). So a program that sets one of these bits and reads the register back
 can get another value on the chip than in the model.
 
-The v0.18 tag (`39c82dede`) includes the eight runtime files in each tree.
-Later revisions reconstruct those files during setup as described above.
-A normal build uses the generated Lean checked into the repository and the
-verified runtime. Reproducing the translation separately requires the
+The versions up to v0.31 built the runtime from files of
+`rems-project/lean-sail`. This one does not use them.
+A normal build uses only files in the repository. Reproducing the translation separately requires the
 [generator environment and instructions](../model/sources/README.md).
 The translation, local patches and post-passes all matter when interpreting
 the Lean definitions as a model of the architecture.

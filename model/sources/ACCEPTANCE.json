@@ -3,7 +3,7 @@
   "model_revision": "v11",
   "decision": "D4817 (Doug, 2026-12-27): v11 accepted, on condition that five points are green before it lands: the proofs of all files, the direct test, the comparison with Isla, the replay of the recording, and the full build. All five were green on 2026-12-27 23:26Z.",
   "reference": {
-    "committed_v11": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
+    "committed_v11": "model/ArmFull and model/ArmFull.lean as listed in model/CANONICAL-SOURCES.sha256 are regen.sh output after the post-passes, so check.py must report every file byte-identical. The Sail runtime in vendor/sail-runtime is in the same list. It is not generated."
   },
   "diff_vs_v10": {
     "answers": "ten IMPLEMENTATION DEFINED answers in 31-armcert-c47-impdef.sail (ImpDefBool, Fn/M0166): IC IVAU permission fault and eight floating-point trap answers (patch 013), DC CVAU (patch 014)",

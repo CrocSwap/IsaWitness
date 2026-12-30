@@ -97,26 +97,26 @@ theorem readPostOfSuccess :
                                               instHashableNat Nat.instLawfulBEq)
                                             (IsaWitness.Std.Translate.applyUpdate c.ee
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull s)
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                                               alt.update)
                                             (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat
                                               (@instHAdd.{0} Nat instAddNat) pa i)))
                                         Bool.true))) →
                       @Eq.{1}
                           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                             (BitVec
                               (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) n
                                 (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))))
                           (ArmFull.Functions.AArch64_MemSingle_read__1 va n acc aligned pair s)
                           (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                             (BitVec
                               (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat) n
                                 (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8)))))

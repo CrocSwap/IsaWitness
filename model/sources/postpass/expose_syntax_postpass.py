@@ -11,8 +11,7 @@ import json
 from pathlib import Path
 
 
-TARGETS = ("Sail/Attr.lean", "Sail/IntRange.lean", "Sail/Common.lean",
-           "Sail/Sail.lean", "ArmFull/ArmExtrasFork.lean")
+TARGETS = ("ArmFull/ArmExtrasFork.lean",)
 
 
 def replace_once(source, old, new):
@@ -27,23 +26,7 @@ def transform(source, rel):
     if not source.startswith("module ") and not source.startswith("module\n"):
         raise ValueError("expected modern module source: " + rel)
     result = source
-    if rel == "Sail/Attr.lean":
-        result = replace_once(result, "public import Lean", "public meta import Lean")
-        result = replace_once(result, "@[expose] public section", "@[expose] public meta section")
-    elif rel == "Sail/IntRange.lean":
-        result = replace_once(result, "\n\nsyntax:max", "\nmeta section\nsyntax:max")
-        result = replace_once(result, "\n\nend IntRange", "\nend\nend IntRange")
-    elif rel == "Sail/Common.lean":
-        result = replace_once(result, "\n\n/-\nThis notation", "\nmeta section\n/-\nThis notation")
-        result = replace_once(result, "\n\ndef String.takeStr", "\nend\ndef String.takeStr")
-    elif rel == "Sail/Sail.lean":
-        result = replace_once(result, '\n\ninfixl:65 " +i "', '\nmeta section\ninfixl:65 " +i "')
-        result = replace_once(result, 'notation:50 x ">b" y => decide (x > y)\n\n',
-                              'notation:50 x ">b" y => decide (x > y)\nend\n')
-        result = replace_once(result, "set_option grind.warning false\nmacro_rules",
-                              "set_option grind.warning false meta section\nmacro_rules")
-        result = replace_once(result, "\n\n-- This lemma replaces", "\nend\n-- This lemma replaces")
-    elif rel == "ArmFull/ArmExtrasFork.lean":
+    if rel == "ArmFull/ArmExtrasFork.lean":
         result = replace_once(result, "\n\nmacro_rules", "\nmeta section\nmacro_rules")
     else:
         raise ValueError("unsupported source: " + rel)

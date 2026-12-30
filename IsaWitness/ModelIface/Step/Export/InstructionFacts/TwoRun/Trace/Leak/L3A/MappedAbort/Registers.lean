@@ -13,11 +13,11 @@ set_option maxHeartbeats 800000
 
 theorem regs :
     @Eq.{1} ArmFull.Regs
-      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
         IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.pre)
-      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
         IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.u) :=
   @_root_.IsaWitness.ModelIface.Step.Leak.L3A.MappedAbort.Byte.regs
 

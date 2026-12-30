@@ -24,14 +24,14 @@ theorem stxr_store_split :
       {tagchecked : Bool} {st fin : IsaWitness.Std.State},
       @Eq.{1}
           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             Unit)
           (ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single acqrel datasize elsize
             ArmFull.MemOp.MemOp_STORE n pair regsize rn_unknown rt_unknown rs rt rt2 tagchecked st)
           (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
             Unit Unit.unit fin) →
         @Exists.{1}
           (Prod.{0, 0} (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 64) (instOfNatNat (nat_lit 64))))
@@ -46,16 +46,16 @@ theorem stxr_store_split :
                 And
                   (@Eq.{1}
                     (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                       (Prod.{0, 0}
                         (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 64) (instOfNatNat (nat_lit 64))))
                         (Prod.{0, 0} ArmFull.AccessDescriptor (BitVec datasize))))
                     (IsaWitness.Std.Leak.StxrFail.stxrPre acqrel datasize n pair rn_unknown
                       rt_unknown rt rt2 tagchecked st)
                     (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                       (Prod.{0, 0}
                         (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 64) (instOfNatNat (nat_lit 64))))
                         (Prod.{0, 0} ArmFull.AccessDescriptor (BitVec datasize)))
@@ -63,8 +63,8 @@ theorem stxr_store_split :
                   (And
                     (@Eq.{1}
                       (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                         Bool)
                       (ArmFull.Functions.AArch64_ExclusiveMonitorsPass
                         (@Prod.fst.{0, 0}
@@ -76,15 +76,15 @@ theorem stxr_store_split :
                               (@OfNat.ofNat.{0} Int (nat_lit 8) (@instOfNat (nat_lit 8))))))
                         u)
                       (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                         Bool b v))
                     (And
                       (@Eq.{1}
                         (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                            ArmFull.instArch_armFull)
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                            ArmFull.Regs
+                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                           Unit)
                         (IsaWitness.Std.Leak.StxrFail.stxrTail acqrel datasize rs
                           (@Prod.fst.{0, 0}
@@ -103,9 +103,9 @@ theorem stxr_store_split :
                               (Prod.{0, 0} ArmFull.AccessDescriptor (BitVec datasize)) p))
                           b v)
                         (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                            ArmFull.instArch_armFull)
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                            ArmFull.Regs
+                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                           Unit Unit.unit fin))
                       (And
                         (@Eq.{1}
@@ -124,12 +124,12 @@ theorem stxr_store_split :
                           @Eq.{1}
                             (Array.{0}
                               (@Sail.ConcurrencyInterfaceV1.Event ArmFull.instArch_armFull))
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull fin)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull v))))) :=
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource fin)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource v))))) :=
   @_root_.IsaWitness.Std.Leak.StxrFail.stxr_store_split
 
 end IsaWitness.ModelIface.Step.Export.InstructionFacts.TwoRun.Trace.StxrFail.Insn

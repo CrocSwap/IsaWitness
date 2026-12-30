@@ -1,0 +1,233 @@
+module	name	source	changes
+Sail.BitVec	dite_gather	rems-project/sail src/sail_lean_backend/Sail/BitVec.lean	The only declaration kept from this file
+Sail.Common	[Coe (BitVec (1 * n)) (BitVec n)]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:112	Unchanged
+Sail.Common	[HShiftLeft BitVec Int]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:249	Drop simp_sail
+Sail.Common	[HShiftRight BitVec Int]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:256	Drop simp_sail
+Sail.Common	Sail.BitVec.access	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:66	Drop simp_sail
+Sail.Common	Sail.BitVec.accessBE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:70	Drop simp_sail
+Sail.Common	Sail.BitVec.addInt	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:74	Drop simp_sail
+Sail.Common	Sail.BitVec.append'	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:89	Drop simp_sail
+Sail.Common	Sail.BitVec.castWidth	this project	Copied verbatim in its declared namespace
+Sail.Common	Sail.BitVec.castWidth_eq	this project	Copied verbatim in its declared namespace
+Sail.Common	Sail.BitVec.countLeadingZeros	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:82	Drop simp_sail
+Sail.Common	Sail.BitVec.countTrailingZeros	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:85	Drop simp_sail
+Sail.Common	Sail.BitVec.extractLsb	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:33	Drop simp_sail
+Sail.Common	Sail.BitVec.join1	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:109	Drop simp_sail
+Sail.Common	Sail.BitVec.length	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:10	Unchanged
+Sail.Common	Sail.BitVec.replicateBits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:63	Drop simp_sail
+Sail.Common	Sail.BitVec.signExtend	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:17	Drop simp_sail
+Sail.Common	Sail.BitVec.slice	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:43	Drop simp_sail
+Sail.Common	Sail.BitVec.sliceBE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:47	Drop simp_sail
+Sail.Common	Sail.BitVec.subInt	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:78	Drop simp_sail
+Sail.Common	Sail.BitVec.subrangeBE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:51	Drop simp_sail
+Sail.Common	Sail.BitVec.toBin	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:99	Unchanged
+Sail.Common	Sail.BitVec.toFormatted	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:102	Unchanged
+Sail.Common	Sail.BitVec.toNatInt	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:13	Drop simp_sail
+Sail.Common	Sail.BitVec.truncate	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:25	Drop simp_sail
+Sail.Common	Sail.BitVec.truncateLsb	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:29	Drop simp_sail
+Sail.Common	Sail.BitVec.update	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:94	Drop simp_sail
+Sail.Common	Sail.BitVec.updateBE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:97	Drop simp_sail
+Sail.Common	Sail.BitVec.updateSubrange	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:55	Drop simp_sail
+Sail.Common	Sail.BitVec.updateSubrange'	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:37	Drop simp_sail
+Sail.Common	Sail.BitVec.updateSubrangeBE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:59	Drop simp_sail
+Sail.Common	Sail.BitVec.zeroExtend	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:21	Drop simp_sail
+Sail.Common	Sail.charToHex	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:117	Unchanged
+Sail.Common	Sail.Error	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:339	Insert FuelExhausted and RealInexact before User
+Sail.Common	Sail.Error.print	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:347	Report fuel site and inexact operation
+Sail.Common	Sail.get_slice_int	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:226	Drop simp_sail
+Sail.Common	Sail.Int.intAbs	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:198	Unchanged
+Sail.Common	Sail.Int.shiftl	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:201	Drop simp_sail
+Sail.Common	Sail.Int.shiftr	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:207	Drop simp_sail
+Sail.Common	Sail.Int.toHex	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:213	Unchanged
+Sail.Common	Sail.Int.toHexUpper	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:218	Unchanged
+Sail.Common	Sail.Int.toNatChecked	this project	Copied verbatim in its declared namespace
+Sail.Common	Sail.Int.toNatChecked_of_nonneg	this project	Copied verbatim in its declared namespace
+Sail.Common	Sail.Nat.iterate	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:182	Unchanged
+Sail.Common	Sail.Nat.toHex	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:186	Unchanged
+Sail.Common	Sail.Nat.toHexUpper	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:190	Unchanged
+Sail.Common	Sail.parse_dec_bits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:134	Copy the take slice for recursion
+Sail.Common	Sail.parse_hex_bits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:144	Copy the drop slice for the digit parser
+Sail.Common	Sail.parse_hex_bits_digits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:126	Copy the take slice for recursion and allow omega in the width proof
+Sail.Common	Sail.pow2	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:176	Drop simp_sail
+Sail.Common	Sail.Primitive	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:261	Unchanged
+Sail.Common	Sail.Primitive.reflect	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:270	Unchanged
+Sail.Common	Sail.Result	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:354	Remove Repr derivation
+Sail.Common	Sail.round4	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:124	Unchanged
+Sail.Common	Sail.set_slice	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:234	Drop simp_sail
+Sail.Common	Sail.set_slice_int	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:230	Replaced body with signed floor division, remainder and field replacement. Drop simp_sail
+Sail.Common	Sail.shift_bits_left	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:160	Drop simp_sail
+Sail.Common	Sail.shift_bits_right	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:164	Drop simp_sail
+Sail.Common	Sail.shiftl	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:168	Drop simp_sail
+Sail.Common	Sail.shiftr	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:172	Drop simp_sail
+Sail.Common	Sail.String.leadingSpaces	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:237	Copy the dropWhile slice before measuring length
+Sail.Common	Sail.valid_dec_bits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:155	Use List.all on characters
+Sail.Common	Sail.valid_hex_bits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:148	Copy the drop slice and use List.all on characters
+Sail.Common	Sail.Vector.length	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:240	Unchanged
+Sail.Common	Sail.vectorInit	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:243	Drop simp_sail
+Sail.Common	Sail.vectorUpdate	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:246	Drop simp_sail
+Sail.ConcurrencyInterfaceV1	[CoeT for PreSailME]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:748	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	[Inhabited SequentialState oracleChoiceSource]	this project	Initialize using the trivial choices at all labels and a zero counter
+Sail.ConcurrencyInterfaceV1	[Inhabited SequentialState trivialChoiceSource]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:755	Require Inhabited Regs and initialize choiceOcc and events in V1
+Sail.ConcurrencyInterfaceV1	[MonadExceptOf for PreSailME]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:732	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_kind	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:383	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_strength	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:370	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_variety	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:362	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Arch	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:297	Unchanged
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Arch.trivial	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.ChoiceLabel	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.ChoiceSource	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:279	Move to V1 and add chooseAt
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Event	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Explicit_access_kind	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:378	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Mem_read_request	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:393	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Mem_write_request	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:403	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Oracle	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.oracleChoiceSource	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail._root_.ExceptT.map_error	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:742	Keep root qualifier under V1.PreSail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.assert	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:541	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.choose	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:481	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.chooseAt	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.cycle_count	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:695	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.get_cycle_count	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:699	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.internal_pick	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:511	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.internal_pick_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.logEvent	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.logEvent_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.occLabel	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:736	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:752	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.print_bits_effect	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:710	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.print_effect	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:704	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.print_endline_effect	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:713	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.print_int_effect	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:707	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.read_ram	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:690	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readByte	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:569	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readByte_state	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readBytes	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:575	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readBytesVec	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:589	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readReg	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:522	Move to V1.PreSail with Regs and Arch. Read via reference get without failure. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readReg_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.readRegRef	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:528	Move to V1.PreSail with Regs and Arch. Delegate directly to readReg. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.reg_deref	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:537	Move to V1.PreSail with Regs and Arch. Use RegisterRef Regs and delegate to readRegRef. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_barrier	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:621	Move to V1.PreSail with Regs and Arch. Take Arch.barrier and log barrier. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_barrier_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_barrier_ext	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_cache_op	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:623	Move to V1.PreSail with Regs and Arch. Log cacheOp. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_cache_op_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:614	Move to V1.PreSail with Regs and Arch. Use Arch.arch_ak and log memRead before reading bytes. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read_eq	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:606	Move to V1.PreSail with Regs and Arch. Use Arch.arch_ak and log memWrite before checking value. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write_eq	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_return_exception	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:633	Move to V1.PreSail with Regs and Arch. Log returnException. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_return_exception_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_take_exception	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:631	Move to V1.PreSail with Regs and Arch. Log takeException. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_take_exception_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_tlbi	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:625	Move to V1.PreSail with Regs and Arch. Log tlbi. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_tlbi_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_translation_end	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:629	Move to V1.PreSail with Regs and Arch. Log translationEnd. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_translation_end_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_translation_start	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:627	Move to V1.PreSail with Regs and Arch. Log translationStart. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sail_translation_start_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sailThrow	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:479	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:471	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatchE	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:717	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bit	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:487	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bit_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bitvector	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:505	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bitvector_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bool	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:490	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_bool_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_int	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:493	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_int_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:499	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_range	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:496	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_string	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:502	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_string_at	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_unit	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:485	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.undefined_vector	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:508	Move to V1.PreSail with Regs and Arch
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.write_ram	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:563	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeByte	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:547	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeBytes	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:551	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeByteVec	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:557	Move to V1.PreSail with Regs and Arch. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeReg	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:518	Move to V1.PreSail with Regs and Arch. Use reference set to replace regs. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeReg_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSail.writeRegRef	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:532	Move to V1.PreSail with Regs and Arch. Delegate directly to writeReg. Drop simp_sail
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSailM	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:467	Move to V1 and use Regs and the Arch-dependent state
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.PreSailME	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:730	Move to V1 and use Regs and the Arch-dependent monad
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegisterRef	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:463	Replace register-name family with structure containing get and set in V1
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap.set	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap.set_apply	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap.set_ne	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap.set_same	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.RegMap.set_set_same	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:455	Move to V1, take Arch, store Regs directly and add choiceOcc and events
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_choiceOcc	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_choiceState	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_cycleCount	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_eq_iff	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_events	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_idem	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_mem	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_pushEvent	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_regs	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_sailOutput	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.SequentialState.eraseEvents_setEvents	this project	Copied verbatim in its declared namespace
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.trivialChoiceSource	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:284	Move to V1 and repeat the same defaults for chooseAt
+Sail.IntRange	[[:stop:step]i]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:85	Unchanged
+Sail.IntRange	[[:stop]i]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:83	Unchanged
+Sail.IntRange	[[start:stop:step]i]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:86	Unchanged
+Sail.IntRange	[[start:stop]i]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:84	Unchanged
+Sail.IntRange	[DecidableRel]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:14	Expose the membership predicate and split on the step sign before inferring decidability
+Sail.IntRange	[ForIn']	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:54	Require Monad m
+Sail.IntRange	[ForM]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:80	Require Monad m
+Sail.IntRange	[range macros]	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:88	Use by decide for the two default-step nonzero proofs
+Sail.IntRange	IntRange	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:3	Unchanged
+Sail.IntRange	IntRange.forIn'	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:28	Reworked only the decreasing proof
+Sail.IntRange	IntRange.forM	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:59	Reworked only the decreasing proof
+Sail.IntRange	IntRange.instMemIntRange	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:11	Unchanged
+Sail.IntRange	IntRange.lt_toNat	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:21	Unchanged
+Sail.IntRange	IntRange.toNat_le	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:18	Unchanged
+Sail.IntRange	IntRange.toNat_lt_toNat	rems-project/sail src/sail_lean_backend/Sail/IntRange.lean:24	Unchanged
+Sail.Sail	[-i]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:852	Unchanged
+Sail.Sail	[*i]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:854	Unchanged
+Sail.Sail	[^i]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:853	Unchanged
+Sail.Sail	[+++]	this project	Left associative append at precedence 65
+Sail.Sail	[+i]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:851	Unchanged
+Sail.Sail	[<b]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:857	Unchanged
+Sail.Sail	[>b]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:859	Unchanged
+Sail.Sail	[≤b]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:856	Unchanged
+Sail.Sail	[≥b]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:858	Unchanged
+Sail.Sail	[CoeT List]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:826	Unchanged
+Sail.Sail	[CoeT pair both]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:823	Unchanged
+Sail.Sail	[CoeT pair left]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:817	Unchanged
+Sail.Sail	[CoeT pair right]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:820	Unchanged
+Sail.Sail	[decreasing_trivial macro]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:865	Unchanged
+Sail.Sail	[GetElem? Int]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:844	Unchanged
+Sail.Sail	[HPow Int Int]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:848	Unchanged
+Sail.Sail	cond_eq_ite	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:873	Unchanged
+Sail.Sail	ExceptM	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:762	Unchanged
+Sail.Sail	ExceptM.run	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:764	Unchanged
+Sail.Sail	Nat.toNat	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:862	Unchanged
+Sail.Sail	Sail.ConcurrencyInterfaceV1.main_of_sail_main	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:775	Move to V1 with Arch, Regs and trivialChoiceSource
+Sail.Sail	Sail.LossyInt.instCoeTIntToNat	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.LossyWidth.instCoeTBitVecSetWidth	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.LossyWidth.instCoeTVectorBitVecSetWidth	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.MixedWidth.instHAddBitVecMixed	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.MixedWidth.instHAndBitVecMixed	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.MixedWidth.instHOrBitVecMixed	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.MixedWidth.instHSubBitVecMixed	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.MixedWidth.instHXorBitVecMixed	this project	Copied verbatim in its declared namespace
+Sail.Sail	Sail.prerr	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:443	Unchanged
+Sail.Sail	Sail.prerr_bits	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:435	Unchanged
+Sail.Sail	Sail.prerr_endline	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:439	Unchanged
+Sail.Sail	Sail.prerr_int	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:433	Unchanged
+Sail.Sail	Sail.print	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:441	Unchanged
+Sail.Sail	Sail.print_endline	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:437	Unchanged
+Sail.Sail	Sail.print_int	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:431	Unchanged
+Sail.Sail	untilFuelM	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:798	Unchanged
+Sail.Sail	whileFuelM	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:790	Unchanged
+Sail	PreSail	this project	An empty top-level namespace opened and ended at the end of out/Sail.lean, because the generated model opens a namespace of this name

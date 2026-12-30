@@ -1,1 +1,1 @@
-../vendor/lean-sail/Sail.lean
+../vendor/sail-runtime/Sail.lean

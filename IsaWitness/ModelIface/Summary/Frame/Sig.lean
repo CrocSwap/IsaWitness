@@ -78,7 +78,7 @@ meta def failConsts : NameSet := NameSet.empty
   |>.insert `Sail.ConcurrencyInterfaceV1.PreSail.undefined_range
   |>.insert `Sail.ConcurrencyInterfaceV1.PreSail.read_ram
   |>.insert ``Sail.Error.Exit |>.insert ``Sail.Error.Unreachable
-  |>.insert ``Sail.Error.InfiniteNondeterminisim |>.insert ``Sail.Error.OutOfMemoryRange
+  |>.insert ``Sail.Error.OutOfMemoryRange
   |>.insert ``Sail.Error.Assertion |>.insert ``Sail.Error.FuelExhausted
   |>.insert ``Sail.Error.RealInexact
 

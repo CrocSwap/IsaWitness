@@ -40,8 +40,8 @@ theorem mapped_load_run :
                 (And
                   (@Eq.{1}
                     (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                       (BitVec
                         (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
                           (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8)))
@@ -58,8 +58,8 @@ theorem mapped_load_run :
                         (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))) acc)
                       IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start)
                     (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                       (BitVec
                         (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
                           (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8)))
@@ -67,21 +67,21 @@ theorem mapped_load_run :
                       v t))
                   (And
                     (@Eq.{1} ArmFull.Regs
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull t)
-                      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource t)
+                      (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                         IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start))
                     (And
                       (@Eq.{1}
                         (@Std.ExtHashMap.{0, 0} Nat
                           (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
                           (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat) instHashableNat)
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                           t)
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                           IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start))
                       (∀ (i : Nat),
                         @LT.lt.{0} Nat instLTNat i
@@ -100,9 +100,9 @@ theorem mapped_load_run :
                               (@instLawfulHashableOfLawfulBEq.{0} Nat
                                 (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat) instHashableNat
                                 Nat.instLawfulBEq)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                ArmFull.Regs
                                 Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull
                                 IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start)
                               (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat)
                                 (@OfNat.ofNat.{0} Nat (nat_lit 131072)

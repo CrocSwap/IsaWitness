@@ -124,8 +124,7 @@ meta def failConsts : NameSet := NameSet.empty
       `Sail.ConcurrencyInterfaceV1.PreSail.undefined_range
   |>.insert `Sail.ConcurrencyInterfaceV1.PreSail.read_ram
   -- non-`User` model errors thrown directly (`throw Error.Exit`, `throw (Error.Assertion _)`, ...)
-  |>.insert ``Sail.Error.Exit |>.insert ``Sail.Error.Unreachable |>.insert
-      ``Sail.Error.InfiniteNondeterminisim
+  |>.insert ``Sail.Error.Exit |>.insert ``Sail.Error.Unreachable
   |>.insert ``Sail.Error.OutOfMemoryRange |>.insert ``Sail.Error.Assertion |>.insert
       ``Sail.Error.FuelExhausted
   |>.insert ``Sail.Error.RealInexact

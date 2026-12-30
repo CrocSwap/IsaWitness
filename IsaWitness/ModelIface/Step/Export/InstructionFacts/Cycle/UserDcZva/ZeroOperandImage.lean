@@ -40,91 +40,91 @@ theorem dcZva_block_of_scope :
       (crm : BitVec (@OfNat.ofNat.{0} Nat (nat_lit 4) (instOfNatNat (nat_lit 4))))
       (x : BitVec (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5)))),
       @Eq.{1} (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
-          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                 s).PSTATE.EL
           ArmFull.Functions.EL0 →
         IsaWitness.Std.Regime.noAArch32Above
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s) →
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
           @Eq.{1} Bool
               (IsaWitness.Std.featureAt
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                 ArmFull.Feature.FEAT_AA64EL0)
               Bool.true →
             @Eq.{1} Bool
                 (IsaWitness.Std.featureAt
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                   ArmFull.Feature.FEAT_MTE2)
                 Bool.false →
               @Eq.{1} Bool
                   (IsaWitness.Std.featureAt
-                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                      ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                     ArmFull.Feature.FEAT_TME)
                   Bool.false →
                 (∀
                     (u :
-                      @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull),
+                      @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource),
                     @Eq.{1} ArmFull.Regs
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                           u)
-                        (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                        (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                           s) →
                       @Eq.{1}
                           (@Std.ExtHashMap.{0, 0} Nat
                             (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
                             (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat) instHashableNat)
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                            ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                             u)
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                            ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                             s) →
                         @Eq.{1} Unit
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull u)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull s) →
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                           @Exists.{1} ArmFull.AccessDescriptor
                             fun (acc : ArmFull.AccessDescriptor) =>
                             @Exists.{1}
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                               fun
                                 (u1 :
-                                  @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull) =>
+                                  @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource) =>
                               And
                                 (@Eq.{1}
                                   (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                     ArmFull.AccessDescriptor)
                                   (ArmFull.Functions.CreateAccDescDCZero Bool.false Bool.true u)
                                   (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                     ArmFull.AccessDescriptor acc u1))
                                 (And
                                   (@Eq.{1} ArmFull.Regs
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u1)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u))
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u))
                                   (And
                                     (@Eq.{1}
                                       (@Std.ExtHashMap.{0, 0} Nat
@@ -134,55 +134,55 @@ theorem dcZva_block_of_scope :
                                         (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat)
                                         instHashableNat)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u1)
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u))
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u))
                                     (@Eq.{1} Unit
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u1)
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u))))) →
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u))))) →
                   (∀
                       (u u1 :
-                        @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                        @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                          ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                       (acc : ArmFull.AccessDescriptor),
                       @Eq.{1} ArmFull.Regs
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                            ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                             u)
-                          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull
+                          (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                            ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
                             s) →
                         @Eq.{1}
                             (@Std.ExtHashMap.{0, 0} Nat
                               (BitVec
                                 (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
                               (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat) instHashableNat)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull u)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull s) →
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                           @Eq.{1} Unit
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull u)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull s) →
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                             @Eq.{1} ArmFull.Regs
-                                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                  ArmFull.instArch_armFull u1)
-                                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                  ArmFull.instArch_armFull u) →
+                                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                  ArmFull.Regs
+                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                  ArmFull.Regs
+                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                               @Eq.{1}
                                   (@Std.ExtHashMap.{0, 0} Nat
                                     (BitVec
@@ -190,31 +190,31 @@ theorem dcZva_block_of_scope :
                                         (instOfNatNat (nat_lit 8))))
                                     (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat)
                                     instHashableNat)
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull u1)
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull u) →
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                                 @Eq.{1} Unit
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u1)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u) →
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                                   @Eq.{1}
                                       (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull)
+                                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                          ArmFull.Regs
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                         ArmFull.AccessDescriptor)
                                       (ArmFull.Functions.CreateAccDescDCZero Bool.false Bool.true
                                         u)
                                       (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull)
+                                        (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                          ArmFull.Regs
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                         ArmFull.AccessDescriptor acc u1) →
                                     @Exists.{1} IsaWitness.Std.Translate.Cfg
                                       fun (c : IsaWitness.Std.Translate.Cfg) =>
@@ -225,15 +225,15 @@ theorem dcZva_block_of_scope :
                                               (instOfNatNat (nat_lit 64)))
                                             (IsaWitness.Std.Forms.AddSubShift.rd64 x
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull s))
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                             (@Nat.cast.{0} Int instNatCastInt
                                               (IsaWitness.ModelIface.Step.S3Zva.zvaSizeS
                                                 (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                  ArmFull.instArch_armFull
                                                   ArmFull.Regs
-                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                  ArmFull.instArch_armFull u1))))
+                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1))))
                                           acc c)
                                         (IsaWitness.Std.Translate.Proof.DcScope
                                           (IsaWitness.Std.bumpState
@@ -245,76 +245,76 @@ theorem dcZva_block_of_scope :
                                               (instOfNatNat (nat_lit 64)))
                                             (IsaWitness.Std.Forms.AddSubShift.rd64 x
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull s))
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                             (@Nat.cast.{0} Int instNatCastInt
                                               (IsaWitness.ModelIface.Step.S3Zva.zvaSizeS
                                                 (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                  ArmFull.instArch_armFull
                                                   ArmFull.Regs
-                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                  ArmFull.instArch_armFull u1))))
+                                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1))))
                                           acc c)) →
                     (∀
                         (va :
                           BitVec (@OfNat.ofNat.{0} Nat (nat_lit 64) (instOfNatNat (nat_lit 64))))
                         (f : ArmFull.FaultRecord)
                         (u1 u2 :
-                          @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                            ArmFull.instArch_armFull),
+                          @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                            ArmFull.Regs
+                            Sail.ConcurrencyInterfaceV1.oracleChoiceSource),
                         @Ne.{1}
                           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                             Unit)
                           (ArmFull.Functions.AArch64_Abort va f u1)
                           (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull)
+                            (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                             Unit Unit.unit u2)) →
                       (∀
                           (u u1 :
-                            @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                              ArmFull.instArch_armFull)
+                            @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                              ArmFull.Regs
+                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                           (acc : ArmFull.AccessDescriptor) (ad : ArmFull.AddressDescriptor)
                           (u2 : IsaWitness.Std.State),
                           @Eq.{1} ArmFull.Regs
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull u)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull s) →
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                             @Eq.{1}
                                 (@Std.ExtHashMap.{0, 0} Nat
                                   (BitVec
                                     (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
                                   (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat)
                                   instHashableNat)
-                                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                  ArmFull.instArch_armFull u)
-                                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                  ArmFull.instArch_armFull s) →
+                                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                  ArmFull.Regs
+                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                                (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                  ArmFull.Regs
+                                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                               @Eq.{1} Unit
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull u)
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull s) →
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource u)
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.tags ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource s) →
                                 @Eq.{1} ArmFull.Regs
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u1)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u) →
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                                   @Eq.{1}
                                       (@Std.ExtHashMap.{0, 0} Nat
                                         (BitVec
@@ -323,41 +323,41 @@ theorem dcZva_block_of_scope :
                                         (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat)
                                         instHashableNat)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u1)
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.mem
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u) →
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                                     @Eq.{1} Unit
                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
+                                          ArmFull.instArch_armFull
                                           ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull u1)
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
+                                          ArmFull.instArch_armFull
                                           ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull u) →
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource u) →
                                       @Eq.{1}
                                           (EStateM.Result.{0} (Sail.Error ArmFull.exception)
                                             (@Sail.ConcurrencyInterfaceV1.SequentialState
+                                              ArmFull.instArch_armFull
                                               ArmFull.Regs
-                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                              ArmFull.instArch_armFull)
+                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                             ArmFull.AccessDescriptor)
                                           (ArmFull.Functions.CreateAccDescDCZero Bool.false
                                             Bool.true u)
                                           (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
                                             (@Sail.ConcurrencyInterfaceV1.SequentialState
+                                              ArmFull.instArch_armFull
                                               ArmFull.Regs
-                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                              ArmFull.instArch_armFull)
+                                              Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                             ArmFull.AccessDescriptor acc u1) →
                                         @Eq.{1}
                                             (EStateM.Result.{0} (Sail.Error ArmFull.exception)
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull)
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                               ArmFull.AddressDescriptor)
                                             (ArmFull.Functions.AArch64_TranslateAddress
                                               (@ArmFull.Functions.Align_bits
@@ -365,40 +365,40 @@ theorem dcZva_block_of_scope :
                                                   (instOfNatNat (nat_lit 64)))
                                                 (IsaWitness.Std.Forms.AddSubShift.rd64 x
                                                   (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                    ArmFull.instArch_armFull
                                                     ArmFull.Regs
-                                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                    ArmFull.instArch_armFull s))
+                                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                                 (@Nat.cast.{0} Int instNatCastInt
                                                   (IsaWitness.ModelIface.Step.S3Zva.zvaSizeS
                                                     (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                      ArmFull.instArch_armFull
                                                       ArmFull.Regs
-                                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                      ArmFull.instArch_armFull u1))))
+                                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1))))
                                               acc Bool.true
                                               (@Nat.cast.{0} Int instNatCastInt
                                                 (IsaWitness.ModelIface.Step.S3Zva.zvaSizeS
                                                   (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                    ArmFull.instArch_armFull
                                                     ArmFull.Regs
-                                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                    ArmFull.instArch_armFull u1)))
+                                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)))
                                               (IsaWitness.Std.bumpState
                                                 (@OfNat.ofNat.{0} Nat (nat_lit 1677)
                                                   (instOfNatNat (nat_lit 1677)))
                                                 u1))
                                             (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
                                               (@Sail.ConcurrencyInterfaceV1.SequentialState
+                                                ArmFull.instArch_armFull
                                                 ArmFull.Regs
-                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                ArmFull.instArch_armFull)
+                                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                               ArmFull.AddressDescriptor ad u2) →
                                           @Eq.{1} Bool (ArmFull.Functions.IsFault ad) Bool.false →
                                             ∀ (i : Nat),
                                               @LT.lt.{0} Nat instLTNat i
                                                   (IsaWitness.ModelIface.Step.S3Zva.zvaSizeS
                                                     (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                                      ArmFull.instArch_armFull
                                                       ArmFull.Regs
-                                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                                      ArmFull.instArch_armFull u1)) →
+                                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)) →
                                                 IsaWitness.ModelIface.Step.S3Zva.ZvaByteOKS sX
                                                   (@HAdd.hAdd.{0, 0, 0}
                                                     (BitVec
@@ -424,9 +424,9 @@ theorem dcZva_block_of_scope :
                                                       i))) →
                         @Eq.{1}
                             (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                               Unit)
                             (ArmFull.Functions.DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc el op0 op1 crn
                               op2 crm
@@ -435,21 +435,21 @@ theorem dcZva_block_of_scope :
                                   (@OfNat.ofNat.{0} Nat (nat_lit 5) (instOfNatNat (nat_lit 5))) x))
                               s)
                             (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                ArmFull.instArch_armFull)
+                              (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                                ArmFull.Regs
+                                Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                               Unit Unit.unit t) →
                           @Exists.{1} IsaWitness.Std.State fun (u1 : IsaWitness.Std.State) =>
                             @Exists.{1} ArmFull.AccessDescriptor
                               fun (acc : ArmFull.AccessDescriptor) =>
                               And
                                 (@Eq.{1} ArmFull.Regs
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull u1)
-                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                    ArmFull.instArch_armFull s))
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                  (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+                                    ArmFull.Regs
+                                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                 (And
                                   (@Eq.{1}
                                     (@Std.ExtHashMap.{0, 0} Nat
@@ -458,26 +458,26 @@ theorem dcZva_block_of_scope :
                                           (instOfNatNat (nat_lit 8))))
                                       (@instBEqOfDecidableEq.{0} Nat instDecidableEqNat)
                                       instHashableNat)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull u1)
-                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                      ArmFull.instArch_armFull s))
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
+                                    (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                                      ArmFull.Regs
+                                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                   (And
                                     (@Eq.{1} Unit
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull u1)
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource u1)
                                       (@Sail.ConcurrencyInterfaceV1.SequentialState.tags
-                                        ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                        ArmFull.instArch_armFull s))
+                                        ArmFull.instArch_armFull ArmFull.Regs
+                                        Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                     (IsaWitness.Std.Leak.ZeroBlockImage u1 t
                                       (IsaWitness.Std.Forms.AddSubShift.rd64 x
                                         (@Sail.ConcurrencyInterfaceV1.SequentialState.regs
+                                          ArmFull.instArch_armFull
                                           ArmFull.Regs
-                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource
-                                          ArmFull.instArch_armFull s))
+                                          Sail.ConcurrencyInterfaceV1.oracleChoiceSource s))
                                       acc))) :=
   @_root_.IsaWitness.Std.Leak.dcZva_block_of_scope
 

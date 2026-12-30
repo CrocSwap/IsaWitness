@@ -14,17 +14,13 @@ Third-party components and source provenance:
   the named Arm and other copyright holders. The v11 source identities
   are in model/CANONICAL-SOURCES.sha256. The Clear license does not grant
   patent rights.
-* vendor/lean-sail/ and model/sources/runtime-raw/ each track BitVec.lean
-  and the first-party AbstractReal and AbstractRealRat sources. Setup
-  obtains eight other files from rems-project/lean-sail commit
-  c816ea7ad03cce98d51acee252540fd4215fede8 and applies the local edits
-  recorded in vendor/lean-sail/edits.json. It verifies the upstream inputs,
-  raw runtime and final v10 runtime by SHA-256.
-  Sail/BitVec.lean identifies Apache-2.0 and copyright
-  Amazon.com, Inc. or its affiliates, with its named authors. Other
-  upstream runtime-file license provenance remains under review. Source-export
-  review remains required. Model, runtime and native caches remain private
-  pending permission.
+* vendor/sail-runtime/ holds the Lean runtime of the model. Six files are
+  adapted from rems-project/sail commit 446fb477, src/sail_lean_backend/Sail,
+  under the BSD 2-Clause license in vendor/sail-runtime/LICENSE.
+  Sail/BitVec.lean comes from the same folder under Apache-2.0, copyright
+  Amazon.com, Inc. or its affiliates, with its named authors. AbstractReal
+  and AbstractRealRat are first-party. PROVENANCE.tsv names the origin of
+  each declaration. The build fetches no part of it.
 * vendor/lean-buildtools/: first-party gate source at the commit recorded
   in UPSTREAM.json, with its Apache-2.0 LICENSE retained. Its unsafe artifact
   reader is metadata tooling outside every proof closure, not a proof axiom.
@@ -39,8 +35,3 @@ Arm is a registered trademark of Arm Limited (or its subsidiaries or
 affiliates) in the US and/or elsewhere. IsaWitness is independent and is
 not sponsored, endorsed or certified by Arm. ArmCert and ArmFull are
 technical identifiers in Lean.
-
-This preparation checkpoint is not approved for public distribution.
-Source-only export review, final source-hygiene admission and explicit
-owner approval remain open. No runtime, model or native cache redistribution
-is authorized while upstream runtime permissions remain unresolved.

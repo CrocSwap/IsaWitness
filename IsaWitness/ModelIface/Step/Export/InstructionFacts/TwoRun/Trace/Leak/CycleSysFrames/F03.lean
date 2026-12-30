@@ -36,8 +36,8 @@ theorem sysFrame_newAccDesc :
               (Prod.{0, 0}
                 (Array.{0} (@Sail.ConcurrencyInterfaceV1.Event ArmFull.instArch_armFull))
                 (Prod.{0, 0} Nat (Array.{0} String))))
-            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+            (@Sail.ConcurrencyInterfaceV1.SequentialState.regs ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
             (@Prod.mk.{0, 0}
               (@Std.ExtHashMap.{0, 0} Nat
                 (BitVec (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))
@@ -45,18 +45,18 @@ theorem sysFrame_newAccDesc :
               (Prod.{0, 0}
                 (Array.{0} (@Sail.ConcurrencyInterfaceV1.Event ArmFull.instArch_armFull))
                 (Prod.{0, 0} Nat (Array.{0} String)))
-              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.Regs
-                Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+              (@Sail.ConcurrencyInterfaceV1.SequentialState.mem ArmFull.instArch_armFull
+                ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
               (@Prod.mk.{0, 0}
                 (Array.{0} (@Sail.ConcurrencyInterfaceV1.Event ArmFull.instArch_armFull))
                 (Prod.{0, 0} Nat (Array.{0} String))
-                (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState.events ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
                 (@Prod.mk.{0, 0} Nat (Array.{0} String)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)
-                  (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.Regs
-                    Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull s)))))
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState.cycleCount ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)
+                  (@Sail.ConcurrencyInterfaceV1.SequentialState.sailOutput ArmFull.instArch_armFull
+                    ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource s)))))
         (ArmFull.Functions.NewAccDesc acctype) :=
   @_root_.IsaWitness.Std.Leak.sysFrame_newAccDesc
 

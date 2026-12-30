@@ -13,7 +13,7 @@
 #   Z3_CACHE      a warm --memo-z3-path file to start from (copied, never written)
 #   OCAMLRUNPARAM e.g. s=8M,o=200
 #   SAIL_WRAP     command prefix for resource controls, e.g. "systemd-run --user --scope ... nice -n 19"
-# Output: OUTDIR/raw/ArmFull (generator output), OUTDIR/post (post-passed ArmFull + Sail runtime),
+# Output: OUTDIR/raw/ArmFull (generator output), OUTDIR/post (post-passed ArmFull),
 #         OUTDIR/check.json (comparison with model/CANONICAL-SOURCES.sha256 and ACCEPTANCE.json).
 set -euo pipefail
 SRC=$(cd "$(dirname "$0")" && pwd)
@@ -26,8 +26,7 @@ export SAIL_DIR=$SAIL_SRC
 export SAIL_PLUGIN_DIR=$SAIL_SRC/_build/default/src/sail_lean_backend
 unset SAIL_SPLIT_DEBUG
 
-# 1. Reconstruct and verify the pinned runtime before checking the complete manifest.
-"$REPO/scripts/fetch-lean-sail"
+# 1. Check the complete manifest.
 (cd "$SRC" && sha256sum --quiet --strict -c SOURCE-MANIFEST.sha256)
 
 # 2. Inputs: frozen C47 tree + patches in series order. Run from OUT/work so that generated
@@ -47,19 +46,15 @@ for f in $(cd "$OUT/work" && ls sail-inputs/*.sail | sort); do
 done
 : > "$OUT/z3.cache"; [ -n "${Z3_CACHE:-}" ] && cp "$Z3_CACHE" "$OUT/z3.cache"
 (cd "$OUT/work" && ${SAIL_WRAP:-} "$SAIL" --lean --no-color --dsequential \
-  --memo-z3-path "$OUT/z3.cache" --lean-output-dir "$OUT/raw" --lean-lib-path "$REPO/vendor/lean-sail" \
+  --memo-z3-path "$OUT/z3.cache" --lean-output-dir "$OUT/raw" --lean-lib-path "$REPO/vendor/sail-runtime" \
   --lean-import-file "$SRC/import/ArmExtrasFork.lean" -o ArmFull --lean-split-modules 600 \
   --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 \
   "${SPL[@]}" "${ORD[@]}") > "$OUT/generator.log" 2>&1
 
-# 4. Post-passes (three, D553 adds perf_postpass), in this order, on raw ArmFull + the raw lean-sail runtime.
+# 4. Post-passes (three, D553 adds perf_postpass), in this order, on raw ArmFull. The runtime in vendor/sail-runtime is not generated.
 cp -a "$OUT/raw/ArmFull/ArmFull" "$OUT/raw/ArmFull/ArmFull.lean" "$OUT/post/"
-cp -a "$SRC/runtime-raw/Sail" "$SRC/runtime-raw/Sail.lean" "$OUT/post/"
 python3 "$SRC/postpass/packed_module_postpass.py" "$OUT/post" \
   --meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr \
-  --meta-import Sail/Common.lean=ArmCert.BuildTools.ExposedRepr \
-  --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedRepr \
-  --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedHashable \
   --manifest "$OUT/postpass-module.json" > /dev/null
 python3 "$SRC/postpass/expose_syntax_postpass.py" "$OUT/post" --manifest "$OUT/postpass-syntax.json" > /dev/null
 python3 "$SRC/postpass/perf_postpass.py" "$OUT/post" --manifest "$OUT/postpass-perf.json" > /dev/null

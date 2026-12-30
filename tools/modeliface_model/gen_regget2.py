@@ -26,7 +26,7 @@ refty = {m.group(1): m.group(2) for m in REFTY.finditer(src)}
 
 
 # Non-register names: rfl unfolding equations, statement = the model definition body (copied from
-# model/sources/runtime-raw and model/ArmFull/Fn), keyed by the c9-names entry they replace.
+# vendor/sail-runtime and model/ArmFull/Fn), keyed by the c9-names entry they replace.
 MISC = {
     'Model.BitVec.extractLsb': 'theorem BitVec_extractLsb_def {w : Nat} (x : BitVec w) (hi lo : Nat) :\n    Sail.BitVec.extractLsb x hi lo = x.extractLsb hi lo := rfl',
     'Model.BitVec.length': 'theorem BitVec_length_def {w : Nat} (x : BitVec w) : Sail.BitVec.length x = w := rfl',

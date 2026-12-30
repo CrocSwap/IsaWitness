@@ -1,17 +1,16 @@
 # IsaWitness third-party notices
 
-These notices cover the components listed below, including copies in [revision `3d76f5ab8`](https://github.com/CrocSwap/IsaWitness/tree/3d76f5ab8d0724e222f069756daa8f8e57abb2b7). File paths and references to tracked runtime copies describe revision `3d76f5ab8`. The eight upstream runtime files listed below in each directory are now reconstructed during setup. Each notice applies to the identified upstream material and its adaptations.
+These notices cover the components listed below, including copies in [revision `3d76f5ab8`](https://github.com/CrocSwap/IsaWitness/tree/3d76f5ab8d0724e222f069756daa8f8e57abb2b7). File paths and references to tracked runtime copies describe revision `3d76f5ab8`. The Sail runtime is an exception: its paths describe this revision. Each notice applies to the identified upstream material and its adaptations.
 
 | Material | Origin and terms |
 | --- | --- |
 | EL0 memory model | [Arm CAT files](#arm-cat-files) under BSD-3-Clause and [herdtools7](#herdtools7) under CeCILL-B |
 | Architecture model | [Arm Sail model](#arm-sail-model) under BSD-3-Clause-Clear |
-| Compiler patch and template | [Sail](#sail) under [BSD-2-Clause](#sail-license) |
+| Compiler patch, template and Lean runtime | [Sail](#sail) under [BSD-2-Clause](#sail-license) |
 | Cross-check patches and configurations | [Isla](#isla) under [BSD-2-Clause](#isla-license) |
 | Selected Apache-2.0 material | [Lean structure expansion](#lean), [Mathlib excerpts](#mathlib) and [`BitVec.lean`](#bitvec) only |
-| Remaining upstream `lean-sail` runtime files | **These notices do not cover the remaining upstream runtime files in either tracked copy. There is no known license grant for those files.** |
 
-Both `vendor/lean-sail/` and `model/sources/runtime-raw/` contain `Sail.lean` and seven files under `Sail/` with no known grant for the files as a whole. These are `ArchSem.lean`, `ArchSemSequential.lean`, `Attr.lean`, `Common.lean`, `ConcurrencyInterfaceV1.lean`, `IntRange.lean` and `Sail.lean`. The Mathlib notices cover only the identified excerpts within `Common.lean` and `IntRange.lean`. The locally authored `Sail/AbstractReal.lean` and `Sail/AbstractRealRat.lean` carry their own Apache-2.0 notices.
+Up to version 0.31 the runtime was built from files of `rems-project/lean-sail`, for which we know of no license. Older public revisions, `3d76f5ab8` among them, contain copies of eight of these files; the later ones up to v0.31 fetched them during setup. These notices do not cover them. This revision contains no file from that repository and fetches none. The locally authored `Sail/AbstractReal.lean` and `Sail/AbstractRealRat.lean` carry their own Apache-2.0 notices.
 
 ## Arm CAT files
 
@@ -165,6 +164,8 @@ The patch changes these upstream files.
 
 [`model/sources/generator/0002-fixed-choice-sites.patch`](model/sources/generator/0002-fixed-choice-sites.patch) changes `src/sail_lean_backend/pretty_print_lean.ml` once more and includes source context, too.
 
+Six files in [`vendor/sail-runtime/`](vendor/sail-runtime/README.md) are adapted from [`src/sail_lean_backend/Sail`](https://github.com/rems-project/sail/tree/446fb477/src/sail_lean_backend/Sail) at `446fb477`: `Sail.lean`, `Sail/Attr.lean`, `Sail/Common.lean`, `Sail/ConcurrencyInterfaceV1.lean`, `Sail/IntRange.lean` and `Sail/Sail.lean`. The folder there is divided differently: most declarations come from its `Sail.lean`. [`PROVENANCE.tsv`](vendor/sail-runtime/PROVENANCE.tsv) lists each declaration with its origin and our change.
+
 ## Isla
 
 The [five patches](tools/isla-tier2/ir/patches/) for [Isla](https://github.com/rems-project/isla/tree/e9b5d945394277656593a0d429466d7fa0a2b4b3) change footprint success checks, real arithmetic, overflow checks and subrange bounds for cross-checking. They contain Rust source context and removed lines. Patch 02 adds `isla-lib/src/primop/real.rs` locally with an explicit BSD-2-Clause marker.
@@ -193,7 +194,7 @@ Authors: Authors: Eric Wieser, Kyle Miller, Jovan Gerbscheid, Kim Morrison, Seba
 
 ## Mathlib
 
-The runtime copies under `vendor/lean-sail/Sail/` and `model/sources/runtime-raw/Sail/` identify excerpts from [Mathlib](https://github.com/leanprover-community/mathlib4) under [Apache-2.0](#mathlib-license). The links below point to matching definitions in v4.15.0. The original comments give no Mathlib revision.
+The runtime files under `vendor/sail-runtime/Sail/` identify excerpts from [Mathlib](https://github.com/leanprover-community/mathlib4) under [Apache-2.0](#mathlib-license). The links below point to matching definitions in v4.15.0. The original comments give no Mathlib revision.
 
 * `Common.lean` uses [`Nat.iterate`](https://github.com/leanprover-community/mathlib4/blob/9837ca9d65d9de6fad1ef4381750ca688774e608/Mathlib/Logic/Function/Iterate.lean#L35-L38) from `Mathlib/Logic/Function/Iterate.lean`, written with `Nat` and `Nat.succ` in a local namespace.
 
@@ -217,7 +218,7 @@ Authors: Jeremy Avigad
 
 ## BitVec
 
-The two runtime directories listed under [Mathlib](#mathlib) contain `BitVec.lean` with the following [Apache-2.0](#mathlib-license) notice. The raw file cites [LNSym](https://github.com/leanprover/LNSym/blob/main/Arm/BitVec.lean) as inspiration and credits Leonardo de Moura for pattern component syntax. The vendor copy removes the `match_bv` and `bvpat` syntax.
+`vendor/sail-runtime/Sail/BitVec.lean` comes from [rems-project/sail](https://github.com/rems-project/sail/blob/446fb477/src/sail_lean_backend/Sail/BitVec.lean) at `446fb477` and has the following [Apache-2.0](#mathlib-license) notice. The original cites [LNSym](https://github.com/leanprover/LNSym/blob/main/Arm/BitVec.lean) as inspiration and credits Leonardo de Moura for pattern component syntax. Our copy keeps only `dite_gather` and removes the `match_bv` and `bvpat` syntax.
 
 ~~~text
 /-
@@ -226,8 +227,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Author(s): Shilpi Goel, Siddharth Bhat, Arthur Adjedj
 -/
 ~~~
-
-The [vendor manifest](https://github.com/CrocSwap/IsaWitness/blob/3d76f5ab8d0724e222f069756daa8f8e57abb2b7/vendor/lean-sail/UPSTREAM.json) identifies [`rems-project/lean-sail`](https://github.com/rems-project/lean-sail/tree/c816ea7ad03cce98d51acee252540fd4215fede8). The model manifest identifies `c0615b9e` as the raw runtime basis. The Apache notices above apply only to the named material. Licensing of other upstream runtime files remains under review.
 
 ## Sail license
 

@@ -33,12 +33,12 @@ theorem mapped_write_both :
       IsaWitness.ModelIface.Step.Leak.L3A.Mapped.MappedWriteSteps →
         ∀
           (t :
-            @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-              Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull),
+            @Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+              ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource),
           @Eq.{1}
               (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                 Unit)
               (@IsaWitness.Std.Mem.Call.run Unit
                 (IsaWitness.Std.Mem.Call.writePO
@@ -59,8 +59,8 @@ theorem mapped_write_both :
                       (nat_lit 0))))
                 IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start)
               (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                 Unit Unit.unit t) →
             And
               (@Eq.{1} (List.{0} IsaWitness.Std.Leak.VByte)

@@ -77,7 +77,7 @@ def main():
         p = ln.rstrip("\n").split("\t")
         if p[0] != "module" and len(p) >= 3:
             times[p[0]], src[p[0]] = float(p[1]), p[2]
-    g = Graph.scan([a.tree, a.tree + "/model", a.tree + "/vendor/lean-sail"], modules=list(times))
+    g = Graph.scan([a.tree, a.tree + "/model", a.tree + "/vendor/sail-runtime"], modules=list(times))
     clos = g.closure_sizes()
     ms = cm.model_sizes(a.tree)
     feats = {m: cm.features(t, clos[m], ms) for m, t in g.text.items()}

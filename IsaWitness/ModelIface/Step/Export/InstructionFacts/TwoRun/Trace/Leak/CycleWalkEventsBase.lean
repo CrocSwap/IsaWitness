@@ -22,7 +22,7 @@ theorem occLabel_events :
         IsaWitness.Std.State Sail.ConcurrencyInterfaceV1.ChoiceLabel
         (Array.{0} (@Sail.ConcurrencyInterfaceV1.Event ArmFull.instArch_armFull))
         IsaWitness.Std.Leak.eventsObs
-        (@Sail.ConcurrencyInterfaceV1.PreSail.occLabel ArmFull.Regs ArmFull.instArch_armFull
+        (@Sail.ConcurrencyInterfaceV1.PreSail.occLabel ArmFull.instArch_armFull ArmFull.Regs
           Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.exception site) :=
   @_root_.IsaWitness.Std.Leak.occLabel_events
 

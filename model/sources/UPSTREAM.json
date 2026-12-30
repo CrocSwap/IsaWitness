@@ -40,20 +40,22 @@
     "use": "R3b cross-check only; not part of model generation",
     "mirror": {"repo": "https://github.com/CrocSwap/isla", "commit": "4105fc5dba3cb3d60b57be2b934a06b37bd33976", "status": "convenience mirror (D463): upstream + 5 patches"}
   },
-  "lean_sail_runtime": {
-    "raw": "runtime-raw/Sail.lean, runtime-raw/Sail/ = commit c0615b9e foundation/Sail*, the raw runtime the post-passes start from",
-    "setup": "scripts/fetch-lean-sail reconstructs eight files in runtime-raw and vendor/lean-sail from c816ea7ad03cce98d51acee252540fd4215fede8 using vendor/lean-sail/UPSTREAM.json and edits.json"
+  "sail_runtime": {
+    "path": "vendor/sail-runtime (not generated, no post-pass)",
+    "repo": "https://github.com/rems-project/sail",
+    "commit": "446fb477",
+    "from": "src/sail_lean_backend/Sail (BSD-2-Clause, BitVec.lean Apache-2.0), adapted; see vendor/sail-runtime/README.md and PROVENANCE.tsv"
   },
-  "generator_command": "cd <work> && sail --lean --no-color --dsequential --memo-z3-path <file> --lean-output-dir <raw> --lean-lib-path <repo>/vendor/lean-sail --lean-import-file import/ArmExtrasFork.lean -o ArmFull --lean-split-modules 600 --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 --splice sail-inputs/25..31 sail-inputs/00..24",
+  "generator_command": "cd <work> && sail --lean --no-color --dsequential --memo-z3-path <file> --lean-output-dir <raw> --lean-lib-path <repo>/vendor/sail-runtime --lean-import-file import/ArmExtrasFork.lean -o ArmFull --lean-split-modules 600 --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 --splice sail-inputs/25..31 sail-inputs/00..24",
   "generator_parameters": {
     "split_dispatch": "2500: v9's segment counts of all 11 split functions (RECON-LOG R1a/R3d)",
     "split_dispatch_min": "12000: any value in (11460, 13013] gives the same output (v9 splits a 13013-node function and not an 11460-node one)"
   },
   "post_passes": [
-    {"order": 1, "program": "postpass/packed_module_postpass.py", "sha256": "2933023bb15a513e4d7ee4236e1537ac31fb8e69e8c4cf28ade9363a06c380bc",
-     "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/Common.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedHashable"},
-    {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "3a2beba5163798e8598779c6fb70828fa8ef7fc10d6804fcd91392586e126dc6", "args": ""},
-    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "6f40c03cb04ce41dd12d615e2df70ed1c3ba59398f67a7ec93e103cc12587df9", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"}
+    {"order": 1, "program": "postpass/packed_module_postpass.py", "sha256": "6d0d44d398006167f014c9e29bc2afe5390895c442c21f97babadc9e02cbb6a2",
+     "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr"},
+    {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "67a22b8f81f0e4fc77c846315d6105f46620269a00019d23c4f6cd41d9fb5132", "args": ""},
+    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "da9f60e94d73318d0cdcff96f60902c34bbed908a80eadd963755debd8e6cce4", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"}
   ],
   "history": {
     "v9_producer": "native-1, 2026-11-16, /home/doug/boss-scratch/armcert-native-1/model-revision-v9 (lost); raw output preserved at commit c0615b9e",

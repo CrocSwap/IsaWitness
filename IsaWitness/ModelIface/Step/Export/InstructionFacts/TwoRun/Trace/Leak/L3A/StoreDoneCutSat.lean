@@ -30,8 +30,8 @@ theorem mapped_store_done :
           And
             (@Eq.{1}
               (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                 Unit)
               (@IsaWitness.Std.Mem.Call.run Unit
                 (IsaWitness.Std.Mem.Call.writePO
@@ -52,8 +52,8 @@ theorem mapped_store_done :
                       (nat_lit 0))))
                 IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start)
               (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                  Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                  ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                 Unit Unit.unit t))
             (IsaWitness.Std.Leak.MemDoneCut IsaWitness.ModelIface.Step.Leak.L3A.Mapped.start t
               (@List.cons.{0}
@@ -94,8 +94,8 @@ theorem store_done_cut_sat :
               And
                 (@Eq.{1}
                   (EStateM.Result.{0} (Sail.Error ArmFull.exception)
-                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                      ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                     Unit)
                   (@IsaWitness.Std.Mem.Call.run Unit
                     (IsaWitness.Std.Mem.Call.writePO
@@ -116,8 +116,8 @@ theorem store_done_cut_sat :
                           (nat_lit 0))))
                     s)
                   (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
-                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.Regs
-                      Sail.ConcurrencyInterfaceV1.oracleChoiceSource ArmFull.instArch_armFull)
+                    (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
+                      ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                     Unit Unit.unit t))
                 (IsaWitness.Std.Leak.MemDoneCut s t
                   (@List.cons.{0}
