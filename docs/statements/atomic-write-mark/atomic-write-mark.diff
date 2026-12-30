@@ -1,0 +1,28 @@
+diff --git a/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Memory/Atomic.lean b/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Memory/Atomic.lean
+index 62c81200ce72ed6eacea039fdfaa5315c5ae9e1a..cd50280cdf1bcd5a9aaf196c470683c3ddbc7cf3 100644
+--- a/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Memory/Atomic.lean
++++ b/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Memory/Atomic.lean
+@@ -77,7 +77,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
+         if !(result op old compare operand).1 then do
+           let be ← BigEndian acc.acctype
+           let word := (result op old compare operand).2
+-          let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
++          let status ← PhysMemWrite ad n { acc with acqsc := false } none
++            (if be then reverse_endianness word else word)
+           let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
+           ret
+         else ret) t (DataPost op compare operand s ad.paddress.address.toNat)
+diff --git a/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Open.lean b/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Open.lean
+index 57c4ac518d0af7c6dbd0f05c53f3d5043ac8421a..3f5ef4fd0ef8deeaf23857c0f3a8ac78805ddace 100644
+--- a/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Open.lean
++++ b/IsaWitness/ModelIface/Arch/Interface/ArchFacts/Open.lean
+@@ -671,7 +671,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
+         if !(result op old compare operand).1 then do
+           let be ← BigEndian acc.acctype
+           let word := (result op old compare operand).2
+-          let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
++          let status ← PhysMemWrite ad n { acc with acqsc := false } none
++            (if be then reverse_endianness word else word)
+           let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
+           ret
+         else ret) t (DataPost op compare operand s ad.paddress.address.toNat)
