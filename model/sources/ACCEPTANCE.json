@@ -21,7 +21,7 @@
     "model_revision": "v10",
     "decision": "D415/D422 v10 design; D470 R5: v10 = the accepted v9 sources (D464) + patches/012-msr-xt-restore.patch. NOT LANDED until R6 is green and boss confirms with Doug.",
     "reference": {
-      "committed_v10": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
+      "committed_v10": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 up to v0.31. They are regen.sh output after the post-passes, so check.py must report every file byte-identical."
     },
     "diff_vs_v9_sources": {
       "semantic": [
@@ -39,7 +39,7 @@
       "decision": "D464 (Doug, 2026-12-12): R3 accepted. 36,721 of 36,734 generated declarations are byte-identical to native-1's raw v9 output; the other 13 differ only in Sail's existential counter in doc comments.",
       "reference": {
         "raw_v9": "commit c0615b9e0b13bd248ecfd4fd6693a46651ae4587, foundation/ArmFull + foundation/ArmFull.lean (native-1 producer output, pre-post-pass)",
-        "committed_v9": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 (1571 files)",
+        "committed_v9": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 up to v0.31 (1571 files)",
         "postpass_replay": "regen.sh step 4 applied to c0615b9e reproduces all 1571 canonical hashes; stage manifests f26ecafa83d6fc4f85cfcb8aadb576b7b3ac094f0be80968626a3cf79c1df286 (module) and 7d0244f1ea6524eadf84b3af9cc1de6fd05d7f719c7ccf55937a2146f7f63a63 (syntax), as recorded in the old archive's residual-certification.json"
       },
       "residual": {

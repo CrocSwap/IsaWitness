@@ -9,7 +9,7 @@ public section
 # ModelIface GicMono: replay engine (O16)
 
 Replays the recorded `inputs/modeliface_g/frame.tsv` rule-index scripts over `GicPendingMono`
-using the exact same 72-entry rule table indices as `Summary.Frame.Lib`.
+using the exact same 72-entry rule table indices as `Summary.Frame.Lib` of v0.31, which recorded them.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 set_option Elab.async false
@@ -122,7 +122,7 @@ elab "gm_hyp2" : tactic => withMainContext do
       return
   throwError "no hypothesis for the local call"
 
-/-- Rule table matching `Summary.Frame.Lib.alts` indices 0..71 verbatim. -/
+/-- Rule table with the indices 0..71 of `Summary.Frame.Lib.alts` in v0.31. -/
 meta def alts : TacticM (Array Syntax) := do
   return #[
     ← `(tactic| (ev_beta)),

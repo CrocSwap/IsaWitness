@@ -13,17 +13,22 @@ the value exported by `IsaWitness.ModelIface.Export`. G never imports P, so the 
 |---|---|
 | `IsaWitness/ModelIface/Summary/Frame/Kit.lean` | generic program-step tactics (`ev_*`, join points) |
 | `IsaWitness/ModelIface/Summary/Frame/Rules.lean` | the rule lemmas the scripts cite, derived from `L : FLaws` |
-| `IsaWitness/ModelIface/Summary/Frame/Sig.lean` | the summarizer: `FnSummary` of a function from its body |
-| `IsaWitness/ModelIface/Summary/Frame/Lib.lean` | the engine: flattened rule table, replay, `g_sig%`, `g_resp%`, recorder commands |
 | `tools/modeliface_g/gen_frame.py` | pure-Python generator: with `--all`, modules from `inputs/modeliface_g/frame.tsv` |
-| `tools/modeliface_g/record.py` | the recorder (not run at land): produces `frame.tsv` |
 | `inputs/modeliface_g/frame.tsv` | per function, callee-first: callees, rule-index script, recorded replay ms |
+
+## Only up to v0.31: the recorder and its engine
+
+`Summary/Frame/Sig.lean` (the summarizer), `Summary/Frame/Lib.lean` (the engine) and `tools/modeliface_g/record.py` (the recorder) are
+no longer in the tree. The recorded data in `inputs/modeliface_g` stays, and `Summary/GicMono` is made from it.
+The modules that `gen_frame.py --all` and `gen_data.py --all` write need the engine, so they compile only with v0.31.
+Whoever records again does it in a tree of v0.31: nobody has tried the three files with the runtime of this version.
+Everything below on compiling these modules, on recording and on the gate before new inputs describes that version.
 
 ## Generated modules
 
 Of the modules made from these inputs, the library uses only `Summary/GicMono` (`gen_gic_mono.py`, from `frame.tsv`). The
 modules below are not in the tree. Their generators and inputs are: `--all` writes them, a run without it does not. The build therefore does not check
-`sigs.tsv`, `lists.tsv` and the scripts in `frame.tsv`. After a change of the inputs, write the modules and compile them.
+`sigs.tsv`, `lists.tsv` and the scripts in `frame.tsv`. After a change of the inputs, write the modules and compile them in a tree of v0.31 (see above).
 
 - `G/Data/Sig<nn>`: `def sig.f : FnSummary := g_sig% f` (computed from the body and the callees' summaries,
   exposed) and `theorem wf.f : sig.f.WF := ⟨rfl, rfl⟩`.
