@@ -307,6 +307,22 @@ meta partial def checkDescHyp (predName : Name) (d goal e ty : Expr) : MetaM (Op
           return some (mkAppN (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accReadOrFetchNFB_of_dataReadNFB) #[d, ← mkExpectedTypeHint e (← mkEq (mkApp (mkConst ``IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.accDataReadNFB) d) (mkConst ``Bool.true))])
   return none
 
+/-- `s`, if `d` is `{ s with noret := b }` up to let-bound variables. -/
+meta def noretBase? (d : Expr) : MetaM (Option Expr) := do
+  let v ← withConfig (fun c => { c with zetaDelta := true }) (whnfR d)
+  unless v.isAppOf ``ArmFull.AccessDescriptor.mk do return none
+  let fields := getStructureFields (← getEnv) ``ArmFull.AccessDescriptor
+  let as := v.getAppArgs
+  unless as.size == fields.size && fields.back? == some `noret do return none
+  let mut base : Option Expr := none
+  for i in [0:as.size - 1] do
+    let a := as[i]!.consumeMData
+    unless a.isAppOfArity (``ArmFull.AccessDescriptor ++ fields[i]!) 1 do return none
+    match base with
+    | none => base := some a.appArg!
+    | some s => unless a.appArg! == s do return none
+  return base
+
 meta partial def okDescPf (predName : Name) (d : Expr) : MetaM (Option Expr) := withConfig (fun c => { c with zetaDelta := true }) do
   let goal ← mkEq (mkApp (mkConst predName) d) (mkConst ``Bool.true)
   for decl in ← getLCtx do
@@ -314,6 +330,9 @@ meta partial def okDescPf (predName : Name) (d : Expr) : MetaM (Option Expr) := 
     let ty ← instantiateMVars decl.type
     if let some pf ← checkDescHyp predName d goal decl.toExpr ty then
       return some pf
+  -- none of the predicates reads the field `noret`
+  if let some s ← noretBase? d then
+    if let some pf ← okDescPf predName s then return some (← mkExpectedTypeHint pf goal)
   return none
 
 /-- The access type every normal result of a descriptor computation has, if one is found:

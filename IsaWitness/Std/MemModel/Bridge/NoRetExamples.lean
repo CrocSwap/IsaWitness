@@ -52,4 +52,18 @@ theorem exclusive_not_marked :
 theorem plain_not_marked :
     (bytesOfLog armCls (rd ⟨.AV_plain, .AS_normal⟩) m 0 0).map BAcc.noRet = [false] := rfl
 
+/-- Every byte with the new mark also has the mark of the older rule, which marked each atomic read
+that is not acquire, or it is an acquire read. `CASPA X30, XZR, X2, X3, [X4]` is of the second kind:
+one of its two result registers is 31, and a pair keeps its acquire. -/
+theorem noRet_old_or_acquire {w : Bool} {l : List (Nat × BitVec 8)} {k : Explicit_access_kind}
+    {acc inst : Nat} {b : BAcc} (hb : b ∈ bytesOfAccess w l k acc inst) (h : b.noRet = true) :
+    (b.atomic && !b.isWrite && !b.acq) = true ∨ (b.isWrite = false ∧ b.acq = true) := by
+  obtain ⟨p, _, rfl⟩ := List.mem_map.1 hb
+  obtain ⟨va, st⟩ := k
+  cases w <;> cases va <;> cases st <;>
+    first
+      | exact Or.inl rfl
+      | exact Or.inr ⟨rfl, rfl⟩
+      | exact absurd h Bool.false_ne_true
+
 end IsaWitness.Std.MemModel.Bridge.NoRetExamples
