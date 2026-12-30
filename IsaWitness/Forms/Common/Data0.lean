@@ -1014,7 +1014,7 @@ def Mem.accGPR :
       firstfault := false, first := false, contiguous := false, streamingsve := false,
       ls64 := false, mops := false,
       rcw := false, rcws := false, toplevel := D.toplevel, varange := D.varange, a32lsmd := false,
-      tagchecked := tagchecked, tagaccess := false, mpam := mp }
+      tagchecked := tagchecked, tagaccess := false, mpam := mp, noret := false }
 
 def Mem.defaultInfo :
     Model.PARTIDspaceType → Model.MPAMinfo :=

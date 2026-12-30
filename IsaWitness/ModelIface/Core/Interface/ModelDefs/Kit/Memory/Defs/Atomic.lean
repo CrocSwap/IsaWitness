@@ -51,7 +51,7 @@ def atomicLdProg (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz regsize
   .peek (storeData dsz Rs) fun val =>
   baseProg Rn fun addr =>
   .choose 6 (.bits dsz) fun cmpVal =>
-  .call (fun _ => .mem (.atomic addr cmpVal val acc)) fun d =>
+  .call (fun _ => .mem (.atomic addr cmpVal val { acc with noret := Rt.toNat == 31 })) fun d =>
     (if (Rt.toNat != 31 : Bool) then
       setX Rt (loadVal dsz regsize false d)
         (speExtendedTail (atomicArBit acquire release) 0#1 1#1 isLoad)

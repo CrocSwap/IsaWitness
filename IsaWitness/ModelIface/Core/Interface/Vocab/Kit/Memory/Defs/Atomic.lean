@@ -24,7 +24,7 @@ def casSingleProg (acquire release : Bool) (dsz regsize : Nat) (Rn Rs Rt : BitVe
   .peek (storeData dsz Rs) fun cmpVal =>
   .peek (storeData dsz Rt) fun newVal =>
   baseProg Rn fun addr =>
-  .call (fun _ => .mem (.atomic addr cmpVal newVal acc)) fun d =>
+  .call (fun _ => .mem (.atomic addr cmpVal newVal { acc with noret := Rs.toNat == 31 })) fun d =>
     setX Rs (loadVal dsz regsize false d)
       (speExtendedTail (atomicArBit acquire release) 0#1 1#1 true)
 end IsaWitness.Std.LdstKit
@@ -36,7 +36,7 @@ def swpSingleProg (acquire release : Bool) (dsz regsize : Nat) (Rn Rs Rt : BitVe
   baseProg Rn fun addr =>
   .peek (storeData dsz Rs) fun storeVal =>
   .choose 6 (.bits dsz) fun cmpVal =>
-  .call (fun _ => .mem (.atomic addr cmpVal storeVal acc)) fun d =>
+  .call (fun _ => .mem (.atomic addr cmpVal storeVal { acc with noret := Rt.toNat == 31 })) fun d =>
     setX Rt (loadVal dsz regsize false d)
       (speExtendedTail (atomicArBit acquire release) 0#1 1#1 true)
 end IsaWitness.Std.LdstKit

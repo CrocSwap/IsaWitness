@@ -33,7 +33,8 @@ open IsaWitness.Std.MemModel
 
 variable {bs : List BAcc} (m0 : Addr → BitVec 8) (obs : Fin bs.length → BitVec 8)
 
-/-- The `Exec` event of a byte event, with observed read values. -/
+/-- The `Exec` event of a byte event, with observed read values and the same
+discarded-result mark as replay. -/
 @[expose] def evOfT (e : BEv bs) : Event :=
   match e with
   | .inl i =>

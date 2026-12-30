@@ -16,8 +16,8 @@ execution: `po` is log order, `co` is the initial write then log order per byte,
 reads from the latest earlier write to its byte, else from the initial write, whose value is `m0`
 (`evVal_read`: the read value is the replay of the earlier byte writes). `rmw = lxsx ∪ amo`:
 `lxsx` pairs an exclusive read byte with the next exclusive write byte to it, `amo` the read and
-write bytes of one atomic instruction. The read of an atomic that is not acquire is marked `NoRet`
-(`BAcc.noRet`), whether or not the instruction returns a value: weaker than Arm, never stronger.
+write bytes of one atomic instruction. `BAcc.noRet` marks the read bytes
+of the discarded-result variety, independently of acquire strength.
 
 `armCls` is the classifier of the Arm model: `AK_explicit` accesses, and the `AK_arch` accesses
 with a memory effect of the instruction (ASIMD, SVE, SME, DC ZVA, GCS). Excluded: instruction

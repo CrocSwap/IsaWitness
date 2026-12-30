@@ -25,21 +25,13 @@ structure BAcc where
   rel : Bool := false
   excl : Bool := false
   atomic : Bool := false
+  discarded : Bool := false
   deriving DecidableEq, Repr
 
-/-- The byte is marked "the atomic returns no value" (`NoRet`): it is the read of an atomic
-read-modify-write that is not acquire.
-
-Arm's rule is narrower: a load barrier (`DMB LD`, `DSB LD`) does not order the read of an atomic
-instruction whose destination register is WZR or XZR (DDI 0487, B2.3, DSB-ordered-before and
-Barrier-ordered-before; C3.2.17). The log does not carry the destination register, so this marks
-every such atomic and also those that do return a value (`LDADDL X5, X2, [X3]`). For the latter we
-promise LESS order than Arm: `DMB ISHLD` after them loses its edge from that read. That is sound, and it is a loss.
-An acquire read needs no mark: it is ordered before everything after it anyway, and Arm gives no
-acquire semantics for a single result register of 31 (WZR or XZR). CASP keeps its acquire
-even when the second result register is 31.
-Load-exclusives (`LDXR`) are not atomic read-modify-writes here and are never marked. -/
-def BAcc.noRet (b : BAcc) : Bool := b.atomic && !b.isWrite && !b.acq
+/-- A load barrier omits reads of atomics whose result is discarded (DDI 0487 B2.3,
+C3.2.17). Pair instructions use the conservative rule that either result can be 31.
+The variety survives on writes, but only read bytes carry the event mark. -/
+def BAcc.noRet (b : BAcc) : Bool := b.discarded && !b.isWrite
 
 /-! ## From a Sail event log to byte accesses -/
 
@@ -50,25 +42,22 @@ def bytesOfAccess (w : Bool) (l : List (Nat × BitVec 8)) (k : Explicit_access_k
     { isWrite := w, addr := BitVec.ofNat 64 p.1, val := p.2, acc, inst,
       acq := !w && k.strength == .AS_rel_or_acq, acqPC := !w && k.strength == .AS_acq_rcpc,
       rel := w && k.strength != .AS_normal, excl := k.variety == .AV_exclusive,
-      atomic := k.variety == .AV_atomic_rmw }
+      atomic := k.variety == .AV_atomic_rmw || k.variety == .AV_atomic_rmw_noret,
+      discarded := k.variety == .AV_atomic_rmw_noret }
 
-/-- No atomic read escapes: each of its bytes is acquire or marked `noRet`. So the read of an
-atomic with destination WZR or XZR is marked, provided the decoder gave it no acquire. -/
+/-- Every read byte of the discarded-result variety is marked at every strength. -/
 theorem noRet_of_atomic_read {l : List (Nat × BitVec 8)} {k : Explicit_access_kind}
     {acc inst : Nat} {b : BAcc} (hb : b ∈ bytesOfAccess false l k acc inst)
-    (ha : k.variety = .AV_atomic_rmw) : b.acq = true ∨ b.noRet = true := by
+    (ha : k.variety = .AV_atomic_rmw_noret) : b.noRet = true := by
   obtain ⟨p, _, rfl⟩ := List.mem_map.1 hb
-  obtain ⟨va, st⟩ := k
-  cases va <;> cases st <;>
-    first
-      | exact Or.inr rfl
-      | exact Or.inl rfl
-      | exact absurd ha (by decide)
+  change ((k.variety == .AV_atomic_rmw_noret) && !false) = true
+  rw [ha]
+  rfl
 
 /-- Only atomics are marked: a plain or exclusive access (`LDR`, `LDAR`, `LDXR`) never is. -/
 theorem noRet_eq_false_of_not_atomic {w : Bool} {l : List (Nat × BitVec 8)}
     {k : Explicit_access_kind} {acc inst : Nat} {b : BAcc}
-    (hb : b ∈ bytesOfAccess w l k acc inst) (ha : k.variety ≠ .AV_atomic_rmw) :
+    (hb : b ∈ bytesOfAccess w l k acc inst) (ha : k.variety ≠ .AV_atomic_rmw_noret) :
     b.noRet = false := by
   obtain ⟨p, _, rfl⟩ := List.mem_map.1 hb
   obtain ⟨va, st⟩ := k

@@ -8,9 +8,8 @@ public section
 
 `not_expRNonNoRet`: a marked read is not in the source set of the `DMB LD` and `DSB LD` lines of
 `aarch64hwreqs.cat` (`Cat.expRNonNoRet`), so these barriers do not order it.
-The other theorems run `bytesOfLog` on one logged read of each access kind. The log of
-`LDADD X5, XZR, [X3]` and of `LDADD X5, X2, [X3]` is the same, so both are marked: for the second
-one we promise less than Arm.
+The other theorems run `bytesOfLog` on one logged read of each access kind. The log distinguishes
+`LDADD X5, XZR, [X3]` from `LDADD X5, X2, [X3]` by the atomic variety.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1
@@ -32,9 +31,13 @@ theorem not_expRNonNoRet {bs : List BAcc} (m0 : Addr → BitVec 8) (i : Fin bs.l
 
 variable (m : Std.ExtHashMap Nat (BitVec 8))
 
-/-- `STADD`, `LDADD`, `LDADDL`, `SWP`, `CAS`, with or without a result register: marked. -/
-theorem atomic_marked :
-    (bytesOfLog armCls (rd ⟨.AV_atomic_rmw, .AS_normal⟩) m 0 0).map BAcc.noRet = [true] := rfl
+/-- A discarded result marks even an acquiring pair. -/
+theorem atomic_marked (s : Access_strength) :
+    (bytesOfLog armCls (rd ⟨.AV_atomic_rmw_noret, s⟩) m 0 0).map BAcc.noRet = [true] := rfl
+
+/-- A returning atomic read stays unmarked even without acquire. -/
+theorem returning_unmarked :
+    (bytesOfLog armCls (rd ⟨.AV_atomic_rmw, .AS_normal⟩) m 0 0).map BAcc.noRet = [false] := rfl
 
 /-- `LDADDA`, `SWPAL`, `CASA` with a result register: acquire, not marked. -/
 theorem atomic_acquire_not_marked :

@@ -105,7 +105,7 @@ theorem congrNewDescriptorFromQueries (kind : AccessType)
       nontemporal := false, read := false, write := false, pan := false, nonfault := false,
       firstfault := false, first := false, contiguous := false, streamingsve := false,
       ls64 := false, mops := false, a32lsmd := false, tagchecked := false,
-      tagaccess := false, transactional := false, mpam := info }
+      tagaccess := false, transactional := false, mpam := info, noret := false }
   change WalkCongr (do
     let p ← ArmFull.readReg Register.PSTATE
     let q ← ArmFull.readReg Register.PSTATE

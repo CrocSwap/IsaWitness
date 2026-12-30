@@ -72,7 +72,7 @@ private theorem fetchSample {s : State} (hel : s.regs.PSTATE.EL = EL0)
       write := false, pan := false, nonfault := false, firstfault := false, first := false,
       contiguous := false, streamingsve := false, ls64 := false, mops := false, a32lsmd := false,
       tagchecked := false, tagaccess := false, transactional := false,
-      mpam := mpamIFetch0 s.regs } := by
+      mpam := mpamIFetch0 s.regs, noret := false } := by
   let t := bumpState 769 s
   let u := security0State t
   have ht : t.regs = s.regs := bump_regs _ _

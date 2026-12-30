@@ -176,7 +176,8 @@ def atomic128Prog (deadSite : Nat) (op : Lse128Op) (acquire release : Bool)
   bigEndProg fun be1 =>
   let storeVal : BitVec 128 := if be1 then v1 +++ v2 else v2 +++ v1
   .choose 6 (.bits 128) fun cmpVal =>
-  .call (fun _ => .mem (.atomic addr cmpVal storeVal acc)) fun data =>
+  .call (fun _ => .mem (.atomic addr cmpVal storeVal
+    { acc with noret := Rt.toNat == 31 || Rt2.toNat == 31 })) fun data =>
   bigEndProg fun be2 =>
   if be2 then
     setX Rt (Sail.BitVec.extractLsb data 127 64)
@@ -223,7 +224,7 @@ private theorem atomic128Body_run (deadSite : Nat) (op : Lse128Op) (acquire rele
       __UNKNOWN_bits 128 >>= fun comparevalue =>
       MemAtomic address comparevalue
         (if w__2 = true then value1_name +++ value2_name else value2_name +++ value1_name)
-        accdesc >>= fun data =>
+        { accdesc with noret := Rt.toNat == 31 || Rt2.toNat == 31 } >>= fun data =>
       BigEndian accdesc.acctype >>= fun w__3 =>
       if w__3 = true then
         X_set Rt.toNat 64 (Sail.BitVec.extractLsb data 127 64) >>= fun _ =>

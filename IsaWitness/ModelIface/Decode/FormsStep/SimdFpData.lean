@@ -289,7 +289,8 @@ def Mem.markASIMDAcqRel :
       contiguous := acc.contiguous, streamingsve := acc.streamingsve, ls64 := acc.ls64,
       mops := acc.mops, rcw := acc.rcw,
       rcws := acc.rcws, toplevel := acc.toplevel, varange := acc.varange, a32lsmd := acc.a32lsmd,
-      tagchecked := acc.tagchecked, tagaccess := acc.tagaccess, mpam := acc.mpam }
+      tagchecked := acc.tagchecked, tagaccess := acc.tagaccess, mpam := acc.mpam,
+      noret := acc.noret }
 
 def Forms.SimdFpOrdered.Ldapur.encode :
     Forms.SimdFpOrdered.Ldapur.Fields → BitVec 32 :=

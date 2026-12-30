@@ -86,7 +86,8 @@ private theorem newAccDesc_cache_run (atyp : AccessType)
         read := false, write := false, pan := false, transactional := false,
         nonfault := false, firstfault := false, first := false, contiguous := false,
         streamingsve := false, ls64 := false, mops := false, rcw := false, rcws := false,
-        a32lsmd := false, tagchecked := false, tagaccess := false, mpam := Mem.mpamGPR0 s.regs }
+        a32lsmd := false, tagchecked := false, tagaccess := false, mpam := Mem.mpamGPR0 s.regs,
+        noret := false }
         (skipState (Mem.accSites s.regs) (bumpState 769 s)) := by
     unfold NewAccDesc
     simp only [bind_assoc]
@@ -193,7 +194,7 @@ theorem dcConstruct_run_pf {u : State} (cr : CacheRecord)
             nonfault := false, firstfault := false, first := false, contiguous := false,
             streamingsve := false, ls64 := false, mops := false, rcw := false, rcws := false,
             a32lsmd := false, tagchecked := false, tagaccess := false,
-            mpam := Mem.mpamIFetch0 u.regs } tIC := by
+            mpam := Mem.mpamIFetch0 u.regs, noret := false } tIC := by
         unfold NewAccDesc
         simp only [bind_assoc]
         refine (bind_okD (occLabel_run 769 u)).trans ?_

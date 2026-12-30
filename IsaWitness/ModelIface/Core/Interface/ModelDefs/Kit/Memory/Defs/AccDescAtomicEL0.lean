@@ -32,7 +32,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
-/-- Base `NewAccDesc AccessType_GPR` value at EL0 from draw `D`. -/
+/-- Base `NewAccDesc AccessType_GPR` value at EL0 from draw `D`.
+`noret := false` is the state before an atomic instruction sets the field. -/
 def newAccDescGPR0 (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
   { D with
     acctype := .AccessType_GPR, el := r.PSTATE.EL, ss := security0 r,
@@ -42,7 +43,7 @@ def newAccDescGPR0 (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
     nonfault := false, firstfault := false, first := false, contiguous := false,
     streamingsve := false, ls64 := false, mops := false, a32lsmd := false,
     tagchecked := false, tagaccess := false, transactional := false,
-    mpam := mpamGPR0 r }
+    mpam := mpamGPR0 r, noret := false }
 
 /-- Generic EL0 descriptor program from a pure descriptor builder `f D r`. -/
 def accDescProg (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor → Prog) :

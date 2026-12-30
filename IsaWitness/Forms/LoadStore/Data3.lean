@@ -501,7 +501,7 @@ def Mem.newAccDescGPR0 :
       rcw := false,
       rcws := false, toplevel := D.toplevel, varange := D.varange, a32lsmd := false,
       tagchecked := false,
-      tagaccess := false, mpam := Mem.mpamGPR0 r }
+      tagaccess := false, mpam := Mem.mpamGPR0 r, noret := false }
 
 namespace LdstKit.AtomicReads
 open Regime SimdAccess BtiStep Mem Forms.AddSubShift FeatureGate in
@@ -1432,7 +1432,8 @@ def atomic128Prog (deadSite : Nat) (op : Lse128Op) (acquire release : Bool) (Rn 
   LdstKit.BigEnd.bigEndProg fun be1 =>
   let storeVal : BitVec 128 := if be1 then v1 +++ v2 else v2 +++ v1
   .choose 6 (.bits 128) fun cmpVal =>
-  .call (fun _ => .mem (.atomic addr cmpVal storeVal acc)) fun data =>
+  .call (fun _ => .mem (.atomic addr cmpVal storeVal
+    { acc with noret := Rt.toNat == 31 || Rt2.toNat == 31 })) fun data =>
   LdstKit.BigEnd.bigEndProg fun be2 =>
   if be2 then
     setX Rt (Model.BitVec.extractLsb data 127 64) (setX Rt2 (Model.BitVec.extractLsb data 63 0)
@@ -1621,7 +1622,8 @@ def LdstKit.atomicLdProg :
         Prog.peek (LdstKit.storeData dsz Rs) fun (val : BitVec dsz) =>
           LdstKit.baseProg Rn fun (addr : BitVec 64) =>
             Prog.choose 6 (Undef.bits dsz) fun (cmpVal : BitVec dsz) =>
-              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal val acc))
+              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal val
+                  { acc with noret := Rt.toNat == 31 }))
                 fun (d : BitVec dsz) =>
                 if (Rt.toNat != 31) = true then
                   LdstKit.setX Rt (LdstKit.loadVal dsz regsize false d)
@@ -1639,7 +1641,8 @@ def LdstKit.casSingleProg :
         Prog.peek (LdstKit.storeData dsz Rs) fun (cmpVal : BitVec dsz) =>
           Prog.peek (LdstKit.storeData dsz Rt) fun (newVal : BitVec dsz) =>
             LdstKit.baseProg Rn fun (addr : BitVec 64) =>
-              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal newVal acc))
+              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal newVal
+                  { acc with noret := Rs.toNat == 31 }))
                 fun (d : BitVec dsz) =>
                 LdstKit.setX Rs (LdstKit.loadVal dsz regsize false d)
                   (LdstKit.speExtendedTail (LdstKit.atomicArBit acquire release) (0#1) (1#1) true))
@@ -1867,7 +1870,8 @@ def LdstKit.swpSingleProg :
         LdstKit.baseProg Rn fun (addr : BitVec 64) =>
           Prog.peek (LdstKit.storeData dsz Rs) fun (storeVal : BitVec dsz) =>
             Prog.choose 6 (Undef.bits dsz) fun (cmpVal : BitVec dsz) =>
-              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal storeVal acc))
+              Prog.call (fun (x : State) => Call.mem (Mem.Call.atomic addr cmpVal storeVal
+                  { acc with noret := Rt.toNat == 31 }))
                 fun (d : BitVec dsz) =>
                 LdstKit.setX Rt (LdstKit.loadVal dsz regsize false d)
                   (LdstKit.speExtendedTail (LdstKit.atomicArBit acquire release) (0#1) (1#1) true))
