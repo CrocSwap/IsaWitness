@@ -57,7 +57,7 @@ the v3-v9 model patches. Doug accepted the result (D464):
   The patches reproduce v9's semantics, but at some point their text opens a different number
   of existentials in the type checker than native-1's did. Details are in `ACCEPTANCE.json`.
 
-The v9 record documents those differences. For v10 and v11, `check.py` requires exact matches.
+The v9 record documents those differences. For v10, v11 and v12, `check.py` requires exact matches.
 
 ## Patches
 

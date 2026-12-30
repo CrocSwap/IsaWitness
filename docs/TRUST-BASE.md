@@ -12,7 +12,7 @@ Checking a proof relies on the Lean kernel and the toolchain used to run it.
 The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 Consult the Lean statements for the premises required by a particular claim.
 
-## Model v11
+## Model v12
 
 [REVISION.json](../model/REVISION.json) identifies 1,569 ArmFull modules and
 9 Sail runtime modules. It records hashes for the canonical sources and the
@@ -21,8 +21,8 @@ containing the proof to identify the precise proof and model pair.
 
 | Component | Source and local changes |
 | --- | --- |
-| Arm architecture model | [Upstream inventory](../model/sources/UPSTREAM.json) identifies 22 files from sail-arm `7d058164` (Arm v9.4-A) and ten local inputs. The [patch series](../model/sources/patches/series) includes [patch 012](../model/sources/patches/012-msr-xt-restore.patch) (v10) and patches [013](../model/sources/patches/013-gb10-cache-and-fp-trap-answers.patch), [014](../model/sources/patches/014-gb10-dc-cvau-answer.patch) and [015](../model/sources/patches/015-gb10-fpcr-len-stride.patch) (v11). |
-| Lean generator | Sail `3df54034` with the [local backend patch](../model/sources/generator/0001-armcert-lean-backend.patch) and a [second patch](../model/sources/generator/0002-fixed-choice-sites.patch) for the choice in patch 015. The [generation script](../model/sources/regen.sh) specifies the invocation and applies the module, syntax and performance post-passes in order. |
+| Arm architecture model | [Upstream inventory](../model/sources/UPSTREAM.json) identifies 22 files from sail-arm `7d058164` (Arm v9.4-A) and ten local inputs. The [patch series](../model/sources/patches/series) includes [patch 012](../model/sources/patches/012-msr-xt-restore.patch) (v10), patches [013](../model/sources/patches/013-gb10-cache-and-fp-trap-answers.patch), [014](../model/sources/patches/014-gb10-dc-cvau-answer.patch) and [015](../model/sources/patches/015-gb10-fpcr-len-stride.patch) (v11), and patches [016](../model/sources/patches/016-atomic-acquire-release-apart.patch), [017](../model/sources/patches/017-cas-zero-register-no-acquire.patch), [018](../model/sources/patches/018-ldiapp-acquire-pc.patch) and [019](../model/sources/patches/019-atomic-result-thrown-away.patch) (v12). |
+| Lean generator | Sail `3df54034` with the [local backend patch](../model/sources/generator/0001-armcert-lean-backend.patch), a [second patch](../model/sources/generator/0002-fixed-choice-sites.patch) for the choice in patch 015 and a [third patch](../model/sources/generator/0003-atomic-variety-without-result.patch) for patch 019. The [generation script](../model/sources/regen.sh) specifies the invocation and applies the module, syntax, performance and choice-number post-passes in order. |
 | Sail runtime | Nine files in [`vendor/sail-runtime`](../vendor/sail-runtime/README.md). Six are adapted from the main Sail repository at `446fb477`, one keeps a single declaration of its `BitVec.lean`, and two are our own. [PROVENANCE.tsv](../vendor/sail-runtime/PROVENANCE.tsv) lists every declaration. The runtime is not generated, and no post-pass touches it. |
 
 Model v10 changed `AArch64_SysRegRead` and `AArch64_SysRegWrite` and added
@@ -37,7 +37,7 @@ evidence](chip/GB10-EVIDENCE.md)). `IC IVAU` by a program on a page that it may
 execute but not read raises a fault. The trap enable bits of FPCR read as 0, and
 a floating-point exception only sets its flag in FPSR. `DC CVAU` by a program
 raises no fault if the field LoUU of CLIDR_EL1 is 0. Another Arm core can answer
-differently, and then v11 does not describe it in these points. In addition,
+differently, and then the model does not describe it in these points. In addition,
 each read of FPCR by a program gives the fields LEN and STRIDE either as written
 or as 0, because the two core types of a GB10 differ and Linux can move a
 program between them. The model keeps bit 13 of FPCR (EBF) and bits 28 to 31 of
@@ -45,6 +45,22 @@ FPSR when a program writes them. Both core types of the GB10 drop bit 13. A
 Cortex-A725 also drops the four bits of FPSR; a Cortex-X925 keeps them
 (measured). So a program that sets one of these bits and reads the register back
 can get another value on the chip than in the model.
+
+Model v12 changes only two things: the memory ordering that some instructions
+carry, and what the record of a memory access says. An atomic instruction now
+has acquire on its read and release on its write, each only if its name says so.
+`CASA` and `CASAL`, their byte and halfword forms and the `RCW` forms for one
+register have no acquire if the first register is `WZR` or `XZR`; the forms for
+a pair have no such exception. `LDIAPP` has the weaker ordering of `LDAPR`. The
+record of an access now also says whether an atomic instruction throws its
+result away, that is, whether the register for its result is `WZR` or `XZR` (for
+a pair: one of the two). A load barrier (`DMB ISHLD`, `DSB ISHLD`) does not
+order the read of such an instruction before what follows. Arm says the same,
+except for one case where its manual is silent: see [Less ordering than
+Arm](#less-ordering-than-arm). By the text of the four patches, what an
+instruction calculates, reads and writes is the same as in v11. We have no proof
+of that for whole instructions. What is still wrong stands under [Known
+defect](#known-defect-more-ordering-than-arm-guarantees).
 
 The versions up to v0.31 built the runtime from files of
 `rems-project/lean-sail`. This one does not use them.
@@ -59,8 +75,8 @@ the Lean definitions as a model of the architecture.
 
 [The comparison script](../model/sources/check.py) checks regenerated Lean
 sources against the canonical hashes. The [acceptance
-record](../model/sources/ACCEPTANCE.json) of v11 allows no differences, and
-neither does the record of v10 inside it. The nested v9 exception for generated
+record](../model/sources/ACCEPTANCE.json) of v12 allows no differences, and
+neither do the records of v11 and v10 inside it. The nested v9 exception for generated
 comments applies only to v9. The v0.18 tag recorded no clean regeneration run
 for v10. This check tests whether the generator reproduces the sources. It does
 not test the model against hardware.
@@ -69,7 +85,9 @@ On 22 December 2026, regeneration from a clean checkout of `feb6dced7` using a
 cached set of Z3 results reproduced all 1,580 canonical files byte for byte. No
 files were missing or extra. That was model v10. On 27 December 2026 the same
 was done for model v11, from a clean copy of `46f546499`: all 1,580 files were
-the same.
+the same. On 30 December 2026 the generator gave model v12 again: its 1,569 files
+were the same byte for byte. The nine files of the runtime are not generated.
+Their hashes were right, too.
 
 ### Translation from Sail to Lean
 
@@ -103,7 +121,7 @@ The earlier hash difference remains unexplained. On 27 December 2026 we repeated
 this comparison with v11: again 3,855 cases per profile and zero mismatches, and
 again only `477.ones` remained unresolved. In the usual cases of this comparison
 the old and the new answers give the same results, so it doesn't test the
-changes.
+changes. We have not repeated this comparison with v12.
 
 ### Hardware comparison
 
@@ -136,6 +154,17 @@ The 13,713,443 matches include 5,645 `PACIASP` instructions, which sign a
 pointer. The signature bits differed there, because the model does not have
 the chip's keys. Everything else that we compared was the same.
 
+On 30 December 2026 we repeated the replay with v12, but without its last
+change, [patch
+019](../model/sources/patches/019-atomic-result-thrown-away.patch), which came
+later. The result was the same, step by step: 13,707,798 steps compared, no
+mismatch, 58,442 not compared. Here the 5,645 `PACIASP` instructions count as
+not compared. The numbers for v10 and v11 above count them as matched. The
+replay has one thread and compares values, not ordering, so it doesn't test the
+changes of v12. It shows only that the instructions in it still give the same
+values. Among these are 5,647 `CAS`, all of them successful, and 61 other atomic
+instructions. It contains no `CASP` and no `LDIAPP`.
+
 The comparison covered the general registers, the low 128 bits of the vector
 registers, the flags, the program counter and the memory that each instruction
 used. It did not cover the `SSBS` bit, page table updates by the processor,
@@ -147,16 +176,17 @@ not in this repository.
 
 On 27 December 2026 we tested the changes of v11 themselves: an executable copy
 of model v11 gave what we had measured on the GB10 in all 42 comparisons, not
-counting bit 13 of FPCR (see [Model v11](#model-v11)). Model v10 differed in 17
+counting bit 13 of FPCR (see [Model v12](#model-v12)). Model v10 differed in 17
 of them. In 18 of the 42 the instruction is one that v11 does not change, as a
 control. Two of the ten answers have no case in this test, because no program
-can see them in model v11: one counts only when a trap is switched on, the other
+can see them in the model: one counts only when a trap is switched on, the other
 decides a bit of a register that programs may not read. Also not tested: `IC
 IVAU` on a page that a hypervisor or a second kind of access right forbids, bits
 28 to 31 of FPSR, and that two reads of FPCR in a row can give different values
 (this is proved in Lean). For this test we set the register CLIDR_EL1 in the
-model ourselves (LoUU 0, LoC 3). We have not measured it. The test is not in
-this repository.
+model ourselves (LoUU 0, LoC 3). We have not measured it. With model v12 without
+patch 019 the test gave the same on 30 December 2026. It uses none of the
+instructions that v12 changes. The test is not in this repository.
 
 ### System calls: only `svc`
 
@@ -180,36 +210,16 @@ registers need not.
 
 ### Known defect: more ordering than Arm guarantees
 
-Our model (v10 and v11) gives some instructions, most of them atomic, more
-ordering than Arm guarantees. This matters only when several threads, or a
-thread and something else such as the kernel or a device, use the same memory at
-the same time. The item on memory types below is an exception.
+Our model gives some instructions more ordering than Arm guarantees. This
+matters only when several threads, or a thread and something else such as the
+kernel or a device, use the same memory at the same time. The item on memory
+types below is an exception.
 
-Arm has atomic instructions that order memory accesses in one direction only.
-`SWPA`, `LDADDA` and `CASA` have acquire ordering. `SWPL`, `LDADDL` and `CASL`
-have release ordering. For each of them, our model records both: the read as
-acquire and the write as release. We saw this when we ran these instructions
-in an executable copy of the model.
-
-To see whether your program is affected, disassemble it together with
-everything that it links. The families are `SWP`, `CAS`, `CASP`, `LDADD`,
-`LDCLR`, `LDEOR`, `LDSET`, `LDSMAX`, `LDSMIN`, `LDUMAX` and `LDUMIN`, and
-`STADD`, `STCLR` and so on. A name is affected if a single `A` or `L` follows
-the family name, as in `SWPA`, `CASPL`, `LDCLRA` or `STADDL`. A `B` or `H` for
-the size can follow, as in `SWPLB`. With `AL`, both orderings are right, except
-when the instruction throws the value away (see below). The names without `A`
-or `L`, and `LDAR`, `STLR`, `LDAPR` and `LDAXR`, are recorded rightly. One case
-concerns every `CAS` and `CASP`, whatever its name: when the comparison fails
-(see below).
-
-`SWPA` and `LDADDA` are an exception when they throw the value they read away
-(register `WZR` or `XZR`). There the model rightly records neither. For `SWPAL`
-and `LDADDAL` that throw it away, only release would be right, but the model
-records both. For `CASA` and `CASAL` whose first register is `WZR` or `XZR`,
-the read should not be acquire, but the model records it so. `CASP` has no such
-exception.
-
-There are more cases:
+Up to model v11 the list was longer. It also held atomic instructions with only
+acquire or only release, such as `LDADDA` and `LDADDL`, some atomic instructions
+that throw the value away, and `LDIAPP`. These are repaired. If you use an older
+version of IsaWitness, the longer list in its own copy of this file is the one
+for you.
 
 - **A compare-and-swap that fails** (`CAS`, `CASP` and their other forms). Arm
   allows it to write the value that it has just read back to the memory. Our
@@ -217,10 +227,6 @@ There are more cases:
   or their checks fail. So our model orders more than Arm in some programs. An
   example, all in one thread: a `SWP` on x, a `CAS` on x that fails, an `LDAR` of
   x, then a load of y.
-- **Load barriers after an atomic instruction that throws the value away**, such
-  as `STADD`, any other `ST` form of these instructions, or `LDADD` to `WZR`. On
-  Arm it does not count as a read for barriers that wait only for loads, such as
-  `DMB ISHLD` and `DSB ISHLD`. In our model it does.
 - **SVE loads**, that is every load into a `z` register, such as `LD1B`, `LD1W`
   or `LDFF1W`. If a thread reads the same byte twice and at least one of the
   reads comes from an SVE load, Arm does not promise that the later read sees a
@@ -229,8 +235,6 @@ There are more cases:
   two of its addresses are the same. GB10 has these instructions, and the C
   library on it contains SVE loads. So a program that links this library counts
   as affected.
-- **`LDIAPP`** is recorded like `LDAR`, but Arm gives it only the weaker ordering
-  of `LDAPR`. GB10 does not have this instruction, but our model accepts it.
 - **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`. This is right
   where no LORegion is set up. Elsewhere it is too strong.
 - **Not settled:** `LDAXP` with two 64-bit registers. Our model orders its two
@@ -243,15 +247,17 @@ There are more cases:
   miss the thread's own last write. As far as we know, on Linux this comes up
   mainly with memory that a driver maps.
 
-This list may not be complete.
+This list may not be complete. If your program contains one of these
+instructions, also inside a library, it counts as affected.
 
 As a result, our memory model forbids some results that Arm allows, as we read
 its manual (DDI 0487, issue N.a; for the failed compare-and-swap and for `LDLAR`
 and `STLLR` issue M.c). The tool `herd7` agrees with that in small
-tests of most of these cases. For an SVE load beside another load it does not.
+tests of a `CAS` that fails. For an SVE load beside another load it does not.
 There we follow the manual, and `herd7` calls its own support for SVE
-unfinished. That our rules forbid them follows from reading the rules, not from
-a run. A theorem about several threads that assumes that the chip follows our
+unfinished. For the other cases we have no such test. That our rules forbid them
+follows from reading the rules, not from a run.
+A theorem about several threads that assumes that the chip follows our
 memory model does not cover programs with these instructions or mappings in any
 thread, also inside a library, because the assumption can be false for them. A
 program can contain them without naming them: the C library on our GB10 (glibc
@@ -265,9 +271,19 @@ for a single thread that is alone in using its memory, the recorded ordering
 does not change which results the memory model allows, unless that memory is
 mapped in two ways as above.
 
-The defect is not repaired yet. The tests in [docs/memmodel](memmodel) could
-not show it. They compare our rules and the chip with the tool `herd7`, and
-do not test how our model turns an instruction into memory events.
+The tests in [docs/memmodel](memmodel) compare our rules and the chip with the
+tool `herd7`. They do not test how our model turns an instruction into memory
+events, so they could not show this defect.
+
+### Less ordering than Arm
+
+One case is open: a load barrier (`DMB ISHLD`, `DSB ISHLD`) after a `CASP` or
+one of its `RCW` forms, with X30 and XZR as the pair for the result. Only half
+of the result is thrown away then, and the Arm manual does not say what counts.
+In our model the barrier does not order the read of that instruction before what
+follows. If Arm orders it, our model allows more results than Arm here: a
+theorem about every result still holds on the chip, as far as this point goes,
+and a theorem that some result is possible need not.
 
 These checks cover the cases tested. They do not prove correspondence with
 the Arm specification or hardware. [Historical documents](historical/README.md)

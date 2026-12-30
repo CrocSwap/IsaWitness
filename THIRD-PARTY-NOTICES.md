@@ -164,6 +164,8 @@ The patch changes these upstream files.
 
 [`model/sources/generator/0002-fixed-choice-sites.patch`](model/sources/generator/0002-fixed-choice-sites.patch) changes `src/sail_lean_backend/pretty_print_lean.ml` once more and includes source context, too.
 
+[`model/sources/generator/0003-atomic-variety-without-result.patch`](model/sources/generator/0003-atomic-variety-without-result.patch) adds one value to an enumeration in `lib/concurrency_interface/read_write_v1.sail` and includes source context, too.
+
 Six files in [`vendor/sail-runtime/`](vendor/sail-runtime/README.md) are adapted from [`src/sail_lean_backend/Sail`](https://github.com/rems-project/sail/tree/446fb477/src/sail_lean_backend/Sail) at `446fb477`: `Sail.lean`, `Sail/Attr.lean`, `Sail/Common.lean`, `Sail/ConcurrencyInterfaceV1.lean`, `Sail/IntRange.lean` and `Sail/Sail.lean`. The folder there is divided differently: most declarations come from its `Sail.lean`. [`PROVENANCE.tsv`](vendor/sail-runtime/PROVENANCE.tsv) lists each declaration with its origin and our change.
 
 ## Isla
