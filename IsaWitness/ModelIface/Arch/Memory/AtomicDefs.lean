@@ -18,7 +18,8 @@ def WritePath {n : Nat} (op : MemAtomicOp) (ad : AddressDescriptor)
     (old : BitVec (8*n)) (t : State) : Prop :=
   if (result op old compare operand).1 then t.events = r.events else
     ∃ u status, u.events = r.events ∧
-      PhysMemWrite ad n acc none (result op old compare operand).2 u = .ok status t
+      PhysMemWrite ad n { acc with acqsc := false } none
+        (result op old compare operand).2 u = .ok status t
 
 
 def PathAt (aligned : Bool) {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
@@ -26,7 +27,8 @@ def PathAt (aligned : Bool) {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)
   ∃ q u d r e ad request status,
     Frame s q ∧ AArch64_TranslateAddress va acc aligned request q = .ok ad u ∧
     IsFault ad = false ∧ d.events = u.events ∧
-    PhysMemRead ad n acc none d = .ok (status, old) r ∧ e.events = r.events ∧
+    PhysMemRead ad n { acc with relsc := false } none d = .ok (status, old) r ∧
+    e.events = r.events ∧
     WritePath acc.modop ad acc cmp operand e old t
 
 abbrev AccessPath {n : Nat} (va : BitVec 64) (acc : AccessDescriptor)

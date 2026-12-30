@@ -19,10 +19,11 @@ theorem cas_cutV3 {s u1 u2 t : State} {va : BitVec 64} {n : Nat}
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     (hU : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false)
-    (hRead : PhysMemRead ad n acc ti u1 = .ok (retR, old) u2)
+    (hRead : PhysMemRead ad n { acc with relsc := false } ti u1 = .ok (retR, old) u2)
 
     (low : va.toNat + n ≤ 2 ^ 55)
-    (effect : if cmp = old then PhysMemWrite ad n acc ti op u2 = .ok retW t
+    (effect : if cmp = old then
+        PhysMemWrite ad n { acc with acqsc := false } ti op u2 = .ok retW t
       else t.events = u2.events)
     (frame : ∀ q : BitVec 64, q.toNat < 2 ^ 55 → ∀ b, el0ReadByte? t q = some b →
       if cmp = old ∧ va.toNat ≤ q.toNat ∧ q.toNat < va.toNat + n then

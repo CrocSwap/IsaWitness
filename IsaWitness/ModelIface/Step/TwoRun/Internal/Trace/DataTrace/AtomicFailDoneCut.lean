@@ -20,7 +20,7 @@ theorem atomicFail_doneCutV3 {s u1 u2 t : State} {va : BitVec 64} {n : Nat}
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     (hU : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false)
-    (hRead : PhysMemRead ad n acc ti u1 = .ok (retR, old) u2)
+    (hRead : PhysMemRead ad n { acc with relsc := false } ti u1 = .ok (retR, old) u2)
     (hNoWr : t.events = u2.events)
     (hframe : ∀ q : BitVec 64, q.toNat < 2 ^ 55 → ∀ b,
       el0ReadByte? t q = some b → el0ReadByte? s q = some b) :
@@ -42,7 +42,7 @@ theorem atomicFail_doneCut {s u1 u2 t : State} {va : BitVec 64} {n : Nat}
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     (hU : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false)
-    (hRead : PhysMemRead ad n acc ti u1 = .ok (retR, old) u2)
+    (hRead : PhysMemRead ad n { acc with relsc := false } ti u1 = .ok (retR, old) u2)
     (hNoWr : t.events = u2.events)
     (hframe : ∀ q : BitVec 64, q.toNat < 2 ^ 55 → ∀ b,
       el0ReadByte? t q = some b → el0ReadByte? s q = some b) :

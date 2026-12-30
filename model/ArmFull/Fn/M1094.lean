@@ -403,8 +403,9 @@ noncomputable def MemAtomic (address : (BitVec 64)) (cmpoperand : (BitVec k_size
     PhysMemRetStatus )
   ArmFull.assert ((8 *i bytes) == (Sail.BitVec.length operand)) "sail-inputs/03-v8_base.sail:28373.42-28373.43"
   let w__13 ← (( do
-    ((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1))) <$> (PhysMemRead memaddrdesc bytes accdesc
-      none)) ) : SailM (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))) )
+    ((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1))) <$> (PhysMemRead memaddrdesc bytes
+      { accdesc with relsc := false } none)) ) : SailM
+    (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))) )
   let (tup__0, tup__1) :=
     (w__13 : (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))))
   let memstatus : PhysMemRetStatus := tup__0
@@ -516,8 +517,8 @@ noncomputable def MemAtomic (address : (BitVec 64)) (cmpoperand : (BitVec k_size
         then (reverse_endianness newvalue)
         else newvalue
       let memstatus ← (( do
-        (PhysMemWrite memaddrdesc bytes accdesc none (Sail.BitVec.castWidth newvalue)) ) : SailM
-        PhysMemRetStatus )
+        (PhysMemWrite memaddrdesc bytes { accdesc with acqsc := false } none
+          (Sail.BitVec.castWidth newvalue)) ) : SailM PhysMemRetStatus )
       if ((IsFault__2 memstatus) : Bool)
       then
         (do
@@ -615,8 +616,9 @@ noncomputable def MemAtomicRCW (address : (BitVec 64)) (cmpoperand : (BitVec k_s
     PhysMemRetStatus )
   ArmFull.assert ((8 *i bytes) == (Sail.BitVec.length operand)) "sail-inputs/03-v8_base.sail:28622.42-28622.43"
   let w__13 ← (( do
-    ((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1))) <$> (PhysMemRead memaddrdesc bytes accdesc
-      none)) ) : SailM (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))) )
+    ((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1))) <$> (PhysMemRead memaddrdesc bytes
+      { accdesc with relsc := false } none)) ) : SailM
+    (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))) )
   let (tup__0, tup__1) :=
     (w__13 : (PhysMemRetStatus × (BitVec (8 * (Sail.Int.toNatChecked bytes)))))
   let memstatus : PhysMemRetStatus := tup__0
@@ -701,8 +703,8 @@ noncomputable def MemAtomicRCW (address : (BitVec 64)) (cmpoperand : (BitVec k_s
         then (reverse_endianness newvalue)
         else newvalue
       let memstatus ← (( do
-        (PhysMemWrite memaddrdesc bytes accdesc none (Sail.BitVec.castWidth newvalue)) ) : SailM
-        PhysMemRetStatus )
+        (PhysMemWrite memaddrdesc bytes { accdesc with acqsc := false } none
+          (Sail.BitVec.castWidth newvalue)) ) : SailM PhysMemRetStatus )
       if ((IsFault__2 memstatus) : Bool)
       then
         (do

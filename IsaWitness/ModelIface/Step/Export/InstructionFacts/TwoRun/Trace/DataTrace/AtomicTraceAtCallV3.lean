@@ -103,7 +103,7 @@ theorem atomic_write_path_traceV3 :
                           (BitVec
                             (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
                               (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))) n))))
-                      (ArmFull.Functions.PhysMemRead ad n acc ti u1)
+                      (ArmFull.Functions.PhysMemRead ad n { acc with relsc := false } ti u1)
                       (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
                         (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
                           ArmFull.Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
@@ -155,7 +155,8 @@ theorem atomic_write_path_traceV3 :
                                   ArmFull.Regs
                                   Sail.ConcurrencyInterfaceV1.oracleChoiceSource)
                                 ArmFull.PhysMemRetStatus)
-                              (ArmFull.Functions.PhysMemWrite ad n acc ti newv v)
+                              (ArmFull.Functions.PhysMemWrite ad n { acc with acqsc := false }
+                                ti newv v)
                               (@EStateM.Result.ok.{0} (Sail.Error ArmFull.exception)
                                 (@Sail.ConcurrencyInterfaceV1.SequentialState ArmFull.instArch_armFull
                                   ArmFull.Regs

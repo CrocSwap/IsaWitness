@@ -6,10 +6,10 @@
     "ArmFull": 1569,
     "Sail": 9
   },
-  "source_manifest_sha256": "c8c1de3d6aeb33f834a5a7abcee7bbff26bfbbadba7e0e2d3655bfb359570724",
+  "source_manifest_sha256": "23787fc3a3d3302f834522f507b03d4084916b0c366f57d57977def9bfa49482",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "ddd3da3591cb48f46dc45c832d9186abd2a93d625b9b21a5b1a0c1ba5d9abb86",
+    "source_manifest_sha256": "b94ea2df90341a474b96193aabd40cb1cc09c7fefc3afec75cb592696e606196",
     "acceptance": "model/sources/ACCEPTANCE.json (v11, v10 and v9 records nested)"
   },
   "proof_commit_note": "v9 value 83c8f981 dropped; not set since",

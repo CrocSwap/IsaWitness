@@ -214,7 +214,7 @@ theorem orig_memAtomic {k_size : Nat} (hTE : SupplyTranslateEquiv) (deps : MemAt
         simp only [Bool.false_eq_true, ite_false]
         refine orig_bind (OEL0At hs) _ _ (orig_bind (OEL0At hs) _ _ (orig_occ _ (ors_at hs)) (fun l => oel0At_of_oel0 (deps.origUndefStatus l))) (fun _ => ?_)
         refine orig_assert_bind _ _ _ ?_ (fun _ => ?_); · mr_auto
-        refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_physMemRead_at memaddrdesc bytes accdesc_in none hs (fun a hlo hhi => (hbytes a hlo hhi).2))) (fun w13 => ?_)
+        refine orig_bind (OEL0At hs) _ _ (mapG (origClosedAt hs) _ _ (orig_physMemRead_at memaddrdesc bytes { accdesc_in with relsc := false } none hs (fun a hlo hhi => (hbytes a hlo hhi).2))) (fun w13 => ?_)
         refine orig_ite _ _ _ (fun _ => orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origExtRead _ _ _ _)) (fun _ => ?_)) (fun _ => ?_)
         all_goals
           refine orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origBigEndian _)) (fun _ => ?_)
@@ -257,15 +257,16 @@ theorem orig_memAtomic {k_size : Nat} (hTE : SupplyTranslateEquiv) (deps : MemAt
                   · cases hr; exact h1eq
               · cases hr
           · intro _; mr_auto
-          · have hnonTTW_acc : ∀ u, AccessDescriptor_to_Access_kind acc ≠ .AK_ttw u := by
+          · have hnonTTW_acc : ∀ u, AccessDescriptor_to_Access_kind { acc with acqsc := false } ≠ .AK_ttw u := by
               intro u h
               unfold AccessDescriptor_to_Access_kind at h
+              dsimp only at h
               rw [hacc_eq] at h
               rcases hacc.2.2.1 with hk | hk | hk | hk <;> (rw [hk] at h; cases h)
             refine orig_weaken _ ?_ (oimp_refl (OEL0At hs)) (oel0At_to_oel0 (hs := hs))
             refine orig_ite _ _ _ (fun _ => ?_) (fun _ => ?_)
             · refine orig_bind (OEL0At hs) _ _ (orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origBigEndian _)) (fun _ =>
-                orig_bind (OEL0At hs) _ _ (orig_physMemWrite_at memaddrdesc bytes acc none _ hs hnonTTW_acc hbytes) (fun _ =>
+                orig_bind (OEL0At hs) _ _ (orig_physMemWrite_at memaddrdesc bytes { acc with acqsc := false } none _ hs hnonTTW_acc hbytes) (fun _ =>
                   orig_ite _ _ _ (fun _ => oel0At_of_oel0 (deps.origExtWrite _ _ _ _)) (fun _ => orig_pure _ (ors_at hs))))) (fun _ => ?_)
               refine orig_readIdle_bind _ (fun _ _ _ h => oel0_idle h.2) ?_ ?_; · intro _; mr_auto
               simp only [Bool.false_eq_true, ite_false]

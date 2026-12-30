@@ -303,7 +303,8 @@ public theorem memAtomic_normal_or_fault {s : State} {va : BitVec 64} {acc : Acc
                                                       Int.natCast_mul]; omega)) ?_)
       rw [narrowWord operand]
       refine Runs.bind
-          (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono fun read r info => ?_))
+          (runs_map ((dataRead (acc := { acc with relsc := false }) sizePositive dchunk).mono
+            fun read r info => ?_))
       obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput,
               readEvents⟩ :=
         info
@@ -331,7 +332,7 @@ public theorem memAtomic_normal_or_fault {s : State} {va : BitVec 64} {acc : Acc
         rw [Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg n), Int.toNat_natCast]
       simp only [Sail.BitVec.castWidth_eq, castWord intermediate]
       simpa only [result, modelResultMatcher, Sail.BitVec.length,
-                  bind_assoc] using (dataAfterRead (op := acc.modop) (compare := compare)
+                  bind_assoc] using (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.Atomic.Facts.dataAfterRead (op := acc.modop) (compare := compare)
                       (operand := operand)
         readBytes (eframe.2.1.trans readMem) (eframe.1.trans readRegs)
         (eframe.2.2.2.1.trans readChoice) (eframe.2.2.2.2.1.trans readCycles)

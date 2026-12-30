@@ -176,7 +176,8 @@ private theorem afterReadPath {s t : State} {ad : AddressDescriptor} {acc : Acce
       if !(result op old compare operand).1 then do
         let be ← BigEndian acc.acctype
         let word := (result op old compare operand).2
-        let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
+        let status ← PhysMemWrite ad n { acc with acqsc := false } none
+          (if be then reverse_endianness word else word)
         let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
         ret
       else ret) t (fun v u => DataPost op compare operand s ad.paddress.address.toNat v u ∧
@@ -186,8 +187,8 @@ private theorem afterReadPath {s t : State} {ad : AddressDescriptor} {acc : Acce
   cases hfail : (result op old compare operand).1
   · simp only [Bool.not_false, ↓reduceIte]
     refine Runs.bind ⟨false, _, endian, ?_⟩
-    refine Runs.bind ((recorded (dataWrite (acc := acc) (n := n) (result op old compare operand).2
-      hmm)).mono
+    refine Runs.bind ((recorded (dataWrite (acc := { acc with acqsc := false }) (n := n)
+      (result op old compare operand).2 hmm)).mono
       fun status u ⟨written, effect⟩ => ?_)
     obtain ⟨statusOK, memory, regs, choice, cycles, output, writeEvent, events, hwrite⟩ := effect
     simp only [statusOK, Bool.false_eq_true, ↓reduceIte, pure_bind]
@@ -236,7 +237,8 @@ theorem dataAfterRead {s t : State} {ad : AddressDescriptor} {acc : AccessDescri
       if !(result op old compare operand).1 then do
         let be ← BigEndian acc.acctype
         let word := (result op old compare operand).2
-        let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
+        let status ← PhysMemWrite ad n { acc with acqsc := false } none
+          (if be then reverse_endianness word else word)
         let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
         ret
       else ret) t (DataPost op compare operand s ad.paddress.address.toNat) :=
@@ -332,8 +334,8 @@ theorem memAtomic_guarded {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
   refine Runs.bind (Runs.assert (beq_iff_eq.mpr (by
       simp only [Sail.BitVec.length, Int.natCast_mul]; omega)) ?_)
   rw [narrowWord operand]
-  refine Runs.bind (runs_map ((recorded (dataRead (acc := acc) sizePositive dchunk)).mono
-    fun read r ⟨physicalRead, info⟩ =>
+  refine Runs.bind (runs_map ((recorded (dataRead (acc := { acc with relsc := false })
+    sizePositive dchunk)).mono fun read r ⟨physicalRead, info⟩ =>
       ?_))
   obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput, readEvents⟩ :=
       info

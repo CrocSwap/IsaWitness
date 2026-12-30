@@ -671,7 +671,8 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
         if !(result op old compare operand).1 then do
           let be ← BigEndian acc.acctype
           let word := (result op old compare operand).2
-          let status ← PhysMemWrite ad n acc none (if be then reverse_endianness word else word)
+          let status ← PhysMemWrite ad n { acc with acqsc := false } none
+            (if be then reverse_endianness word else word)
           let _ ← (if IsFault__2 status then HandleExternalWriteAbort status ad n acc else pure ())
           ret
         else ret) t (DataPost op compare operand s ad.paddress.address.toNat)

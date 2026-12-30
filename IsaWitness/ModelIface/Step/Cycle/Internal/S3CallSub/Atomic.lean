@@ -170,7 +170,8 @@ theorem memAtomic_step {Done : State → Prop} {u : State}
       refine Runs.bind (Runs.assert (beq_iff_eq.mpr
         (by simp only [Sail.BitVec.length, Int.natCast_mul]; omega)) ?_)
       rw [narrowWord operand]
-      refine Runs.bind (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono
+      refine Runs.bind (runs_map ((dataRead (acc := { acc with relsc := false })
+        sizePositive dchunk).mono
         fun read r info => ?_))
       obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput,
         readEvents⟩ := info
@@ -195,7 +196,7 @@ theorem memAtomic_step {Done : State → Prop} {u : State}
         rw [Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg n), Int.toNat_natCast]
       simp only [Sail.BitVec.castWidth_eq, castWord intermediate]
       simpa only [Atomic.result, modelResultMatcher, Sail.BitVec.length, bind_assoc] using
-        (dataAfterRead (op := acc.modop) (compare := compare) (operand := operand)
+        (IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.Atomic.Facts.dataAfterRead (op := acc.modop) (compare := compare) (operand := operand)
           readBytes (eframe.2.1.trans readMem) (eframe.1.trans readRegs)
           (eframe.2.2.2.1.trans readChoice) (eframe.2.2.2.2.1.trans readCycles)
           (eframe.2.2.2.2.2.1.trans readOutput) exEvents hm0 eEnd (dwalk.1 ▸ I.noSPE)).mono

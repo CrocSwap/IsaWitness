@@ -1,0 +1,48 @@
+Patch 016-atomic-acquire-release-apart (sail-inputs/03-v8_base.sail). Apply after 015.
+PURPOSE: the read and the write of an atomic instruction get their own mark. In MemAtomic and MemAtomicRCW the read is
+  requested with relsc = false and the write with acqsc = false. Before, both carried both bits, and
+  AccessDescriptor_to_Access_kind (06-interface.sail) makes one mark of the two. So the write of LDADDA counted as a release
+  and the read of LDADDL as an acquire. Only the descriptor given to PhysMemRead and PhysMemWrite changes. Translation,
+  alignment, tag checks, faults and profiling keep the full descriptor. No line is added or removed.
+ARM ASL BASIS: A64 instruction page CAS: "CASA and CASAL load from memory with acquire semantics. CASL and CASAL store to
+  memory with release semantics." The pages of SWP and LD<op> say the same.
+DEVIATIONS FROM ARM: Arm's MemAtomic gives the full descriptor to both halves, and Arm's memory model reads the acquire bit
+  only for reads and the release bit only for writes. Our interface has one common mark, so the bits are parted here.
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -28371,7 +28371,7 @@
+     };
+     memstatus : PhysMemRetStatus = undefined;
+     assert(constraint(8 * 'bytes == 'size));
+-    (memstatus, oldvalue) = PhysMemRead(memaddrdesc, bytes, accdesc, None()); // TODO: TranslationInfo
++    (memstatus, oldvalue) = PhysMemRead(memaddrdesc, bytes, {accdesc with relsc = false}, None()); // TODO: TranslationInfo
+     if IsFault__2(memstatus) then {
+         HandleExternalReadAbort(memstatus, memaddrdesc, bytes, accdesc)
+     };
+@@ -28436,7 +28436,7 @@
+         if BigEndian(accdesc.acctype) then {
+             newvalue = BigEndianReverse(newvalue)
+         };
+-        let memstatus : PhysMemRetStatus = PhysMemWrite(memaddrdesc, bytes, accdesc, None(), newvalue); // TODO: TranslationInfo
++        let memstatus : PhysMemRetStatus = PhysMemWrite(memaddrdesc, bytes, {accdesc with acqsc = false}, None(), newvalue); // TODO: TranslationInfo
+         if IsFault__2(memstatus) then {
+             HandleExternalWriteAbort(memstatus, memaddrdesc, bytes, accdesc)
+         };
+@@ -28620,7 +28620,7 @@
+     };
+     memstatus : PhysMemRetStatus = undefined;
+     assert(constraint(8 * 'bytes == 'size));
+-    (memstatus, oldvalue) = PhysMemRead(memaddrdesc, bytes, accdesc, None()); // TODO: TranslationInfo
++    (memstatus, oldvalue) = PhysMemRead(memaddrdesc, bytes, {accdesc with relsc = false}, None()); // TODO: TranslationInfo
+     if IsFault__2(memstatus) then {
+         HandleExternalReadAbort(memstatus, memaddrdesc, bytes, accdesc)
+     };
+@@ -28668,7 +28668,7 @@
+         if BigEndian(accdesc.acctype) then {
+             newvalue = BigEndianReverse(newvalue)
+         };
+-        let memstatus : PhysMemRetStatus = PhysMemWrite(memaddrdesc, bytes, accdesc, None(), newvalue);
++        let memstatus : PhysMemRetStatus = PhysMemWrite(memaddrdesc, bytes, {accdesc with acqsc = false}, None(), newvalue);
+         if IsFault__2(memstatus) then {
+             HandleExternalWriteAbort(memstatus, memaddrdesc, bytes, accdesc)
+         };
