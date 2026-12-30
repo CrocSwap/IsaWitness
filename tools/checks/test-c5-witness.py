@@ -119,16 +119,16 @@ def main():
     )
 
     # Plant 6: path trick C — non-witness module with D2049 in another namespace (Release.D2049.Heavy)
-    # is NOT excluded and counts in C5 (triggers C5 cold-budget failure if over 1500 s)
+    # is NOT excluded and counts in C5 (triggers C5 cold-budget failure if over COLD_MAX_S)
     mods6 = dict(base_mods)
     mods6["IsaWitness.Release.D2049.Heavy"] = "IsaWitness/Release/D2049/Heavy.lean"
     imps6 = {k: list(val) for k, val in base_imps.items()}
     imps6["IsaWitness.Release.D2049.Heavy"] = []
     imps6["IsaWitness.Release.Export.Core"].append("IsaWitness.Release.D2049.Heavy")
-    # Build a 30-module serial chain in non-witness Release.D2049.* each 55 s -> crit 1650 s > 1500 s
+    # Build a serial chain in non-witness Release.D2049.* of modules of 55 s each, just long enough to pass COLD_MAX_S
     times6 = dict(base_times)
     prev = None
-    for i in range(30):
+    for i in range(int(rwcheck.COLD_MAX_S // 55) + 1):
         nm = f"IsaWitness.Release.D2049.Heavy{i}"
         mods6[nm] = f"IsaWitness/Release/D2049/Heavy{i}.lean"
         imps6[nm] = [prev] if prev else []
@@ -171,7 +171,8 @@ def main():
         f"v={v['C5w witness-cold-budget']}",
     )
 
-    # Plant 9 (D2356): live check on current main commit (must have 0 violations)
+    # Plant 9: current main. These budgets refuse no land any more, they are report lines; so the case asks that the report
+    # names every kind of finding and counts the modules without a stored time, not that there is no finding
     repo = str(pathlib.Path.home() / "fleet/repos/IsaWitness")
     wt = str(pathlib.Path.home() / "fleet/rw/IsaWitness-rewrite")
     if pathlib.Path(repo).exists() and pathlib.Path(wt).exists():
@@ -183,10 +184,13 @@ def main():
         t_bc0 = time.monotonic()
         facts = rwcheck.budget_checks(tree, times, v, c5_times)
         dt_bc = time.monotonic() - t_bc0
+        report = rwcheck.budget_report(tree, times, c5_times)
+        untimed = sum("no recorded build time" in x for x in v["C4 module-time"])
         check(
-            "pLiveMainAdmitted",
-            not any(v.values()),
-            f"dt_budget={dt_bc:.2f}s C5={facts['simulated cold build']} | C5w={facts['C5w witness cone (D2355/D2356)']}",
+            "pLiveMainReported",
+            all(f"{k} (report only, D2588)" in report for k in v if v[k] and k != "C4 module-time")
+            and f"{untimed} module(s) without a stored time" in report["module times (report only, D2588)"],
+            f"findings={ {k: len(x) for k, x in v.items() if x} } dt_budget={dt_bc:.2f}s C5={facts['simulated cold build']} | C5w={facts['C5w witness cone (D2355/D2356)']}",
         )
 
     print(f"\nC5 witness plants summary: {passed}/{passed + failed} passed")

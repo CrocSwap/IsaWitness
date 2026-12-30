@@ -271,6 +271,7 @@ def test_integrated_git_and_fail_closed():
         rw_spec = importlib.util.spec_from_file_location("rwcheck_real", HERE / "rwcheck.py")
         rw_real = importlib.util.module_from_spec(rw_spec)
         rw_spec.loader.exec_module(rw_real)
+        rw_real.Tree.read_runtime = lambda self: None  # the toy repositories below hold no Sail runtime files
         ns_empty = rw_real.Namespaces("")
         t_old = rw_real.Tree(str(repo), base_mode, ns_empty)
         t_new = rw_real.Tree(str(repo), c_mode, ns_empty)
