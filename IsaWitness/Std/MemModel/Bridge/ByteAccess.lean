@@ -27,6 +27,20 @@ structure BAcc where
   atomic : Bool := false
   deriving DecidableEq, Repr
 
+/-- The byte is marked "the atomic returns no value" (`NoRet`): it is the read of an atomic
+read-modify-write that is not acquire.
+
+Arm's rule is narrower: a load barrier (`DMB LD`, `DSB LD`) does not order the read of an atomic
+instruction whose destination register is WZR or XZR (DDI 0487, B2.3, DSB-ordered-before and
+Barrier-ordered-before; C3.2.17). The log does not carry the destination register, so this marks
+every such atomic and also those that do return a value (`LDADDL X5, X2, [X3]`). For the latter we
+promise LESS order than Arm: `DMB ISHLD` after them loses its edge from that read. That is sound, and it is a loss.
+An acquire read needs no mark: it is ordered before everything after it anyway, and Arm gives no
+acquire semantics for a single result register of 31 (WZR or XZR). CASP keeps its acquire
+even when the second result register is 31.
+Load-exclusives (`LDXR`) are not atomic read-modify-writes here and are never marked. -/
+def BAcc.noRet (b : BAcc) : Bool := b.atomic && !b.isWrite && !b.acq
+
 /-! ## From a Sail event log to byte accesses -/
 
 /-- The byte accesses of one explicit access of kind `k` to the (address, byte) list `l`. -/
@@ -37,6 +51,31 @@ def bytesOfAccess (w : Bool) (l : List (Nat × BitVec 8)) (k : Explicit_access_k
       acq := !w && k.strength == .AS_rel_or_acq, acqPC := !w && k.strength == .AS_acq_rcpc,
       rel := w && k.strength != .AS_normal, excl := k.variety == .AV_exclusive,
       atomic := k.variety == .AV_atomic_rmw }
+
+/-- No atomic read escapes: each of its bytes is acquire or marked `noRet`. So the read of an
+atomic with destination WZR or XZR is marked, provided the decoder gave it no acquire. -/
+theorem noRet_of_atomic_read {l : List (Nat × BitVec 8)} {k : Explicit_access_kind}
+    {acc inst : Nat} {b : BAcc} (hb : b ∈ bytesOfAccess false l k acc inst)
+    (ha : k.variety = .AV_atomic_rmw) : b.acq = true ∨ b.noRet = true := by
+  obtain ⟨p, _, rfl⟩ := List.mem_map.1 hb
+  obtain ⟨va, st⟩ := k
+  cases va <;> cases st <;>
+    first
+      | exact Or.inr rfl
+      | exact Or.inl rfl
+      | exact absurd ha (by decide)
+
+/-- Only atomics are marked: a plain or exclusive access (`LDR`, `LDAR`, `LDXR`) never is. -/
+theorem noRet_eq_false_of_not_atomic {w : Bool} {l : List (Nat × BitVec 8)}
+    {k : Explicit_access_kind} {acc inst : Nat} {b : BAcc}
+    (hb : b ∈ bytesOfAccess w l k acc inst) (ha : k.variety ≠ .AV_atomic_rmw) :
+    b.noRet = false := by
+  obtain ⟨p, _, rfl⟩ := List.mem_map.1 hb
+  obtain ⟨va, st⟩ := k
+  cases va <;>
+    first
+      | rfl
+      | exact (ha rfl).elim
 
 /-- An access classifier: `some k` for an access that is an explicit access of kind `k`,
 `none` for one that is not an event. -/

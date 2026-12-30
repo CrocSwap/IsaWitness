@@ -16,7 +16,8 @@ execution: `po` is log order, `co` is the initial write then log order per byte,
 reads from the latest earlier write to its byte, else from the initial write, whose value is `m0`
 (`evVal_read`: the read value is the replay of the earlier byte writes). `rmw = lxsx ∪ amo`:
 `lxsx` pairs an exclusive read byte with the next exclusive write byte to it, `amo` the read and
-write bytes of one atomic instruction.
+write bytes of one atomic instruction. The read of an atomic that is not acquire is marked `NoRet`
+(`BAcc.noRet`), whether or not the instruction returns a value: weaker than Arm, never stronger.
 
 `armCls` is the classifier of the Arm model: `AK_explicit` accesses, and the `AK_arch` accesses
 with a memory effect of the instruction (ASIMD, SVE, SME, DC ZVA, GCS). Excluded: instruction
@@ -91,7 +92,8 @@ def evOf (m0 : Addr → BitVec 8) (e : BEv bs) : IsaWitness.Std.MemModel.Event :
   | .inl i =>
     { kind := if bs[i].isWrite then .write else .read, isAcquire := bs[i].acq,
       isAcquirePC := bs[i].acqPC, isRelease := bs[i].rel, isExclusive := bs[i].excl,
-      isAtomic := bs[i].atomic, tid := some 0, loc := some bs[i].addr, size := 1,
+      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, tid := some 0,
+      loc := some bs[i].addr, size := 1,
       val := (evVal m0 e).zeroExtend 64, instId := bs[i].inst }
   | .inr a =>
     { kind := .write, isInit := true, tid := none, loc := some a, size := 1,

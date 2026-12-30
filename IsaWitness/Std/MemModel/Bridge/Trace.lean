@@ -39,7 +39,8 @@ variable {bs : List BAcc} (m0 : Addr → BitVec 8) (obs : Fin bs.length → BitV
   | .inl i =>
     { kind := if bs[i].isWrite then .write else .read, isAcquire := bs[i].acq,
       isAcquirePC := bs[i].acqPC, isRelease := bs[i].rel, isExclusive := bs[i].excl,
-      isAtomic := bs[i].atomic, tid := some 0, loc := some bs[i].addr, size := 1,
+      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, tid := some 0,
+      loc := some bs[i].addr, size := 1,
       val := (if bs[i].isWrite then bs[i].val else obs i).zeroExtend 64, instId := bs[i].inst }
   | .inr a =>
     { kind := .write, isInit := true, tid := none, loc := some a, size := 1,
