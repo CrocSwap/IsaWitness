@@ -1,0 +1,53 @@
+Patch 017-cas-zero-register-no-acquire (sail-inputs/15-instrs64.sail). Apply after 016.
+PURPOSE: CASA, CASAL, their B and H forms, RCWCASA, RCWCASAL, RCWSCASA and RCWSCASAL have no acquire if Rs is 31 (WZR or
+  XZR). SWP and LD<op> have this test already. No line is added or removed.
+ARM ASL BASIS: DDI 0487 M.c, decode of CAS, CASB, CASH: "let acquire : boolean = L == '1' && s != 31"; of RCWCAS and RCWSCAS:
+  "let acquire : boolean = A == '1' && s != 31". CASP, RCWCASP and RCWSCASP have no such test and stay.
+DEVIATIONS FROM ARM: none known.
+--- sail-inputs/15-instrs64.sail
++++ sail-inputs/15-instrs64.sail
+@@ -6418,7 +6418,7 @@
+     let 's = UInt(Rs);
+     let 'datasize = (8 << UInt(size));
+     let 'regsize = if datasize == 64 then 64 else 32;
+-    let acquire : bool = L == 0b1;
++    let acquire : bool = L == 0b1 & Rs != 0b11111;
+     let release : bool = o0 == 0b1;
+     let tagchecked : bool = n != 31;
+     __ArmCertEndOfDecode(); execute_aarch64_instrs_memory_atomicops_cas_single(acquire, datasize, n, regsize, release, s, t, tagchecked)
+@@ -6446,7 +6446,7 @@
+     let 's = UInt(Rs);
+     let 'datasize = (8 << UInt(size));
+     let 'regsize = if datasize == 64 then 64 else 32;
+-    let acquire : bool = L == 0b1;
++    let acquire : bool = L == 0b1 & Rs != 0b11111;
+     let release : bool = o0 == 0b1;
+     let tagchecked : bool = n != 31;
+     __ArmCertEndOfDecode(); execute_aarch64_instrs_memory_atomicops_cas_single(acquire, datasize, n, regsize, release, s, t, tagchecked)
+@@ -6474,7 +6474,7 @@
+     let 's = UInt(Rs);
+     let 'datasize = (8 << UInt(size));
+     let 'regsize = if datasize == 64 then 64 else 32;
+-    let acquire : bool = L == 0b1;
++    let acquire : bool = L == 0b1 & Rs != 0b11111;
+     let release : bool = o0 == 0b1;
+     let tagchecked : bool = n != 31;
+     __ArmCertEndOfDecode(); execute_aarch64_instrs_memory_atomicops_cas_single(acquire, datasize, n, regsize, release, s, t, tagchecked)
+@@ -40070,7 +40070,7 @@
+     let 'n = UInt(Rn);
+     let 's = UInt(Rs);
+     let soft : bool = false;
+-    let acquire : bool = A == 0b1;
++    let acquire : bool = A == 0b1 & Rs != 0b11111;
+     let release : bool = R == 0b1;
+     let tagchecked : bool = n != 31;
+     __ArmCertEndOfDecode(); execute_aarch64_instrs_memory_rcw_cas(acquire, n, release, s, soft, t, tagchecked)
+@@ -40321,7 +40321,7 @@
+     let 'n = UInt(Rn);
+     let 's = UInt(Rs);
+     let soft : bool = true;
+-    let acquire : bool = A == 0b1;
++    let acquire : bool = A == 0b1 & Rs != 0b11111;
+     let release : bool = R == 0b1;
+     let tagchecked : bool = n != 31;
+     __ArmCertEndOfDecode(); execute_aarch64_instrs_memory_rcws_cas(acquire, n, release, s, soft, t, tagchecked)

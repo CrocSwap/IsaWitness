@@ -275,7 +275,7 @@ noncomputable def AArch64_AccessIsTagChecked (vaddr : (BitVec 64)) (accdesc : Ac
                       (pure (w__15)))))))
 
 
-/-- Type quantifiers: k_ex10380559_ : Bool -/
+/-- Type quantifiers: k_ex10380679_ : Bool -/
 noncomputable def C27bReservedBP32 (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false

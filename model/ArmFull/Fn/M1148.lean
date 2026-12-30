@@ -617,7 +617,7 @@ noncomputable def decode_cas_aarch64_instrs_memory_atomicops_cas_single (Rt : (B
         if ((datasize == 64) : Bool)
         then 64
         else 32
-      let acquire : Bool := (L == 1#1)
+      let acquire : Bool := ((L == 1#1) && (Rs != 0b11111#5))
       let release : Bool := (o0 == 1#1)
       let tagchecked : Bool := (n != 31)
       (__ArmCertEndOfDecode ())
@@ -643,7 +643,7 @@ noncomputable def decode_casb_aarch64_instrs_memory_atomicops_cas_single (Rt : (
         if ((datasize == 64) : Bool)
         then 64
         else 32
-      let acquire : Bool := (L == 1#1)
+      let acquire : Bool := ((L == 1#1) && (Rs != 0b11111#5))
       let release : Bool := (o0 == 1#1)
       let tagchecked : Bool := (n != 31)
       (__ArmCertEndOfDecode ())
@@ -669,7 +669,7 @@ noncomputable def decode_cash_aarch64_instrs_memory_atomicops_cas_single (Rt : (
         if ((datasize == 64) : Bool)
         then 64
         else 32
-      let acquire : Bool := (L == 1#1)
+      let acquire : Bool := ((L == 1#1) && (Rs != 0b11111#5))
       let release : Bool := (o0 == 1#1)
       let tagchecked : Bool := (n != 31)
       (__ArmCertEndOfDecode ())

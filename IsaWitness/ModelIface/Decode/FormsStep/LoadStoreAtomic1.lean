@@ -58,13 +58,14 @@ def encode (x : Fields) : BitVec 32 := 1#1 +++ x.sf +++ 17#7 +++ x.L +++ 1#1 +++
 def dsz (x : Fields) : Nat := if x.sf = 1#1 then 64 else 32
 
 noncomputable def rawBody (x : Fields) : SailM Unit :=
-  execute_aarch64_instrs_memory_atomicops_cas_single (x.L == 1#1) (dsz x) x.Rn.toNat (dsz x) (x.o0
-      == 1#1) x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
+  execute_aarch64_instrs_memory_atomicops_cas_single ((x.L == 1#1) && (x.Rs != 31#5))
+      (dsz x) x.Rn.toNat (dsz x) (x.o0 == 1#1) x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
 
 noncomputable def body (x : Fields) : SailM Unit :=
   featGuard .FEAT_LSE (rawBody x) (sailThrow (.Error_Undefined ()))
 
-def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg (x.L == 1#1) (x.o0 == 1#1)
+def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg
+    ((x.L == 1#1) && (x.Rs != 31#5)) (x.o0 == 1#1)
     (dsz x) (dsz x) x.Rn x.Rs x.Rt)
 
 private theorem field_sf (x : Fields) : (encode x).extractLsb' 30 1 = x.sf := by
@@ -161,12 +162,10 @@ private theorem exec_eq : ExecEqM body prog := by
   rcases hsf : x.sf.toNat with _ | _
   · have h0 : x.sf = 0#1 := by bv_omega
     simp only [rawBody, dsz, h0, reduceCtorEq, ↓reduceIte]
-    exact casSingle_run (x.L == 1#1) (x.o0 == 1#1) 32 32 (by decide) (by decide) (by decide) x.Rn
-        x.Rs x.Rt s hm
+    exact casSingle_run _ _ 32 32 (by decide) (by decide) (by decide) x.Rn x.Rs x.Rt s hm
   · have h1 : x.sf = 1#1 := by bv_omega
     simp only [rawBody, dsz, h1, ↓reduceIte]
-    exact casSingle_run (x.L == 1#1) (x.o0 == 1#1) 64 64 (by decide) (by decide) (by decide) x.Rn
-        x.Rs x.Rt s hm
+    exact casSingle_run _ _ 64 64 (by decide) (by decide) (by decide) x.Rn x.Rs x.Rt s hm
 
 
 theorem decode_eq_eod : EodDecodeEq form encode (fun b x => btiProg b (prog x)) [] :=
@@ -226,14 +225,14 @@ theorem encode_mask (x : Fields) : encode x &&& form.mask = form.value := by
   omega
 
 noncomputable def rawBody (x : Fields) : SailM Unit :=
-  execute_aarch64_instrs_memory_atomicops_cas_single (x.L == 1#1) 8 x.Rn.toNat 32 (x.o0 == 1#1)
-      x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
+  execute_aarch64_instrs_memory_atomicops_cas_single ((x.L == 1#1) && (x.Rs != 31#5))
+      8 x.Rn.toNat 32 (x.o0 == 1#1) x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
 
 noncomputable def body (x : Fields) : SailM Unit :=
   featGuard .FEAT_LSE (rawBody x) (sailThrow (.Error_Undefined ()))
 
-def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg (x.L == 1#1) (x.o0 == 1#1) 8
-    32 x.Rn x.Rs x.Rt)
+def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg
+    ((x.L == 1#1) && (x.Rs != 31#5)) (x.o0 == 1#1) 8 32 x.Rn x.Rs x.Rt)
 
 private theorem decode_eq : RangedDecodeEq encode body form [] := by
   intro real _ x pc s ready
@@ -272,8 +271,7 @@ private theorem decode_eq : RangedDecodeEq encode body form [] := by
 private theorem exec_eq : ExecEqM body prog := by
   intro x s hm
   refine featGuard_run .FEAT_LSE (rawBody x) _ s ?_
-  exact casSingle_run (x.L == 1#1) (x.o0 == 1#1) 8 32 (by decide) (by decide) (by decide) x.Rn x.Rs
-      x.Rt s hm
+  exact casSingle_run _ _ 8 32 (by decide) (by decide) (by decide) x.Rn x.Rs x.Rt s hm
 
 
 theorem decode_eq_eod : EodDecodeEq form encode (fun b x => btiProg b (prog x)) [] :=
@@ -333,14 +331,14 @@ theorem encode_mask (x : Fields) : encode x &&& form.mask = form.value := by
   omega
 
 noncomputable def rawBody (x : Fields) : SailM Unit :=
-  execute_aarch64_instrs_memory_atomicops_cas_single (x.L == 1#1) 16 x.Rn.toNat 32 (x.o0 == 1#1)
-      x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
+  execute_aarch64_instrs_memory_atomicops_cas_single ((x.L == 1#1) && (x.Rs != 31#5))
+      16 x.Rn.toNat 32 (x.o0 == 1#1) x.Rs.toNat x.Rt.toNat (x.Rn.toNat != 31)
 
 noncomputable def body (x : Fields) : SailM Unit :=
   featGuard .FEAT_LSE (rawBody x) (sailThrow (.Error_Undefined ()))
 
-def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg (x.L == 1#1) (x.o0 == 1#1) 16
-    32 x.Rn x.Rs x.Rt)
+def prog (x : Fields) : Prog := featGuardProg .FEAT_LSE (casSingleProg
+    ((x.L == 1#1) && (x.Rs != 31#5)) (x.o0 == 1#1) 16 32 x.Rn x.Rs x.Rt)
 
 private theorem decode_eq : RangedDecodeEq encode body form [] := by
   intro real _ x pc s ready
@@ -379,8 +377,7 @@ private theorem decode_eq : RangedDecodeEq encode body form [] := by
 private theorem exec_eq : ExecEqM body prog := by
   intro x s hm
   refine featGuard_run .FEAT_LSE (rawBody x) _ s ?_
-  exact casSingle_run (x.L == 1#1) (x.o0 == 1#1) 16 32 (by decide) (by decide) (by decide) x.Rn x.Rs
-      x.Rt s hm
+  exact casSingle_run _ _ 16 32 (by decide) (by decide) (by decide) x.Rn x.Rs x.Rt s hm
 
 
 theorem decode_eq_eod : EodDecodeEq form encode (fun b x => btiProg b (prog x)) [] :=

@@ -15,3 +15,4 @@
 014-gb10-dc-cvau-answer.patch
 015-gb10-fpcr-len-stride.patch
 016-atomic-acquire-release-apart.patch
+017-cas-zero-register-no-acquire.patch

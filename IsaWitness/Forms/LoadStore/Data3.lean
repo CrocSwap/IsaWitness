@@ -1876,20 +1876,20 @@ def Forms.LoadStore.Atomic.CAS.prog :
     Forms.LoadStore.Atomic.CAS.Fields → Prog :=
   fun (x : Forms.LoadStore.Atomic.CAS.Fields) =>
     LdstKit.MemFeatureGate.featGuardProg Model.Feature.FEAT_LSE
-      (LdstKit.casSingleProg (x.L == 1#1) (x.o0 == 1#1) (Forms.LoadStore.Atomic.CAS.dsz x)
-        (Forms.LoadStore.Atomic.CAS.dsz x) x.Rn x.Rs x.Rt)
+      (LdstKit.casSingleProg (x.L == 1#1 && x.Rs != 31#5) (x.o0 == 1#1)
+        (Forms.LoadStore.Atomic.CAS.dsz x) (Forms.LoadStore.Atomic.CAS.dsz x) x.Rn x.Rs x.Rt)
 
 def Forms.LoadStore.Atomic.CASB.prog :
     Forms.LoadStore.Atomic.CASB.Fields → Prog :=
   fun (x : Forms.LoadStore.Atomic.CASB.Fields) =>
     LdstKit.MemFeatureGate.featGuardProg Model.Feature.FEAT_LSE
-      (LdstKit.casSingleProg (x.L == 1#1) (x.o0 == 1#1) 8 32 x.Rn x.Rs x.Rt)
+      (LdstKit.casSingleProg (x.L == 1#1 && x.Rs != 31#5) (x.o0 == 1#1) 8 32 x.Rn x.Rs x.Rt)
 
 def Forms.LoadStore.Atomic.CASH.prog :
     Forms.LoadStore.Atomic.CASH.Fields → Prog :=
   fun (x : Forms.LoadStore.Atomic.CASH.Fields) =>
     LdstKit.MemFeatureGate.featGuardProg Model.Feature.FEAT_LSE
-      (LdstKit.casSingleProg (x.L == 1#1) (x.o0 == 1#1) 16 32 x.Rn x.Rs x.Rt)
+      (LdstKit.casSingleProg (x.L == 1#1 && x.Rs != 31#5) (x.o0 == 1#1) 16 32 x.Rn x.Rs x.Rt)
 
 def Forms.LoadStore.Atomic.LDADD.prog :
     Bool → Forms.LoadStore.Atomic.LDADD.Fields → Prog :=
