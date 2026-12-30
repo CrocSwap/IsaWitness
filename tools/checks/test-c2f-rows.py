@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """C2f: a row of NAMESPACES.tsv may not vanish or change. One named row may change its folder, to one named folder.
 There the runtime has exactly nine Lean files, each with its sum."""
+import hashlib
 import sys
 from pathlib import Path
 
@@ -38,4 +39,17 @@ files = [
 for name, tree, links, listed, want in files:
     got = rwcheck.runtime_files_wrong(tree, links, listed)
     assert got == want, f"{name}: {got}"
-print(f"test-c2f-rows: {len(cases)} + {len(files)} cases OK")
+listing = "model/CANONICAL-SOURCES.sha256"
+good = {p: p.encode() for p in nine}
+good[listing] = "".join(f"{hashlib.sha256(good[p]).hexdigest()}  {p}\n" for p in sorted(nine)).encode()
+sums = [
+    ("every sum right", good, []),
+    ("one byte more in a file", good | {one: good[one] + b" "}, [f"{listing}: {one} differs"]),
+    ("a file is missing", {p: b for p, b in good.items() if p != one}, [f"{listing}: {one} missing"]),
+    ("the list is missing", {p: b for p, b in good.items() if p != listing}, [f"{listing} is missing"]),
+]
+for name, blobs, want in sums:
+    got = rwcheck.sha256_manifest(set(blobs), blobs, "", listing)
+    assert got == want, f"{name}: {got}"
+assert ("", listing) in rwcheck.MODEL_MANIFESTS
+print(f"test-c2f-rows: {len(cases)} + {len(files)} + {len(sums)} cases OK")
