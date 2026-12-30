@@ -4,8 +4,9 @@ PURPOSE: the interface now says which atomic reads throw their result away. Acce
   LD<op>, SWP and the other RCW forms. The interface then reports the variety AV_atomic_rmw_noret (generator patch 0003) in place of
   AV_atomic_rmw. Nothing else reads the field. No line is added or removed.
 ARM BASIS: DDI 0487 M.c, B2.3 and C3.2.17: DMB LD and DSB LD do not order the read of an atomic whose destination is WZR or XZR.
-DEVIATIONS FROM ARM: for the pair forms the manual does not say what counts if only one of the two result registers is 31. The field
-  is true then, so the read is not ordered by DMB LD and DSB LD: more runs are allowed, never fewer.
+DEVIATIONS FROM ARM: one case is open. Only CASP, RCWCASP and RCWSCASP with Rs = 30 can have one result register that is 31 and one
+  that is not; the other pair forms are UNDEFINED then. The manual does not say what counts there. The field is true, so the memory
+  model does not order this read by DMB LD and DSB LD.
 --- sail-inputs/03-v8_base.sail
 +++ sail-inputs/03-v8_base.sail
 @@ -1702,7 +1702,7 @@

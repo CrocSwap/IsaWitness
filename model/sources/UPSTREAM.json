@@ -56,7 +56,7 @@
      "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr"},
     {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "67a22b8f81f0e4fc77c846315d6105f46620269a00019d23c4f6cd41d9fb5132", "args": ""},
     {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "da9f60e94d73318d0cdcff96f60902c34bbed908a80eadd963755debd8e6cce4", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"},
-    {"order": 4, "program": "postpass/choice_label_postpass.py", "sha256": "03b011b0dccd064350e4e901524447409f978d3d00c4e2863a79c4fa695bdea9", "args": ""}
+    {"order": 4, "program": "postpass/choice_label_postpass.py", "sha256": "c613c6f584bee8f0821a8c68cf961f581111cc176f9c5a2be5f913ffe2496d9e", "args": ""}
   ],
   "history": {
     "v9_producer": "native-1, 2026-11-16, /home/doug/boss-scratch/armcert-native-1/model-revision-v9 (lost); raw output preserved at commit c0615b9e",

@@ -11,7 +11,7 @@ Usage: choice_label_postpass.py POST_DIR [--manifest FILE]
 """
 import argparse, json, pathlib, re, sys
 
-GAP = range(80, 119)       # unused in the generated text: the numbers of the fields of AccessDescriptor
+GAP = range(80, 119)       # unused in the generated text; the numbers of the fields of AccessDescriptor are among them
 LAST = 1_000_000           # numbers from here on are set by hand and stay
 LABEL = re.compile(r"(\boccLabel |\.site )(\d+)\b")
 
