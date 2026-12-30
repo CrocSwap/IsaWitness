@@ -198,7 +198,9 @@ everything that it links. The families are `SWP`, `CAS`, `CASP`, `LDADD`,
 the family name, as in `SWPA`, `CASPL`, `LDCLRA` or `STADDL`. A `B` or `H` for
 the size can follow, as in `SWPLB`. With `AL`, both orderings are right, except
 when the instruction throws the value away (see below). The names without `A`
-or `L`, and `LDAR`, `STLR`, `LDAPR` and `LDAXR`, are recorded rightly.
+or `L`, and `LDAR`, `STLR`, `LDAPR` and `LDAXR`, are recorded rightly. One case
+concerns every `CAS` and `CASP`, whatever its name: when the comparison fails
+(see below).
 
 `SWPA` and `LDADDA` are an exception when they throw the value they read away
 (register `WZR` or `XZR`). There the model rightly records neither. For `SWPAL`
@@ -209,6 +211,12 @@ exception.
 
 There are more cases:
 
+- **A compare-and-swap that fails** (`CAS`, `CASP` and their other forms). Arm
+  allows it to write the value that it has just read back to the memory. Our
+  model never does. The same holds for the `RCW` instructions when their compare
+  or their checks fail. So our model orders more than Arm in some programs. An
+  example, all in one thread: a `SWP` on x, a `CAS` on x that fails, an `LDAR` of
+  x, then a load of y.
 - **Load barriers after an atomic instruction that throws the value away**, such
   as `STADD`, any other `ST` form of these instructions, or `LDADD` to `WZR`. On
   Arm it does not count as a read for barriers that wait only for loads, such as
@@ -223,8 +231,8 @@ There are more cases:
   as affected.
 - **`LDIAPP`** is recorded like `LDAR`, but Arm gives it only the weaker ordering
   of `LDAPR`. GB10 does not have this instruction, but our model accepts it.
-- **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`, which may be too
-  strong.
+- **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`. This is right
+  where no LORegion is set up. Elsewhere it is too strong.
 - **Not settled:** `LDAXP` with two 64-bit registers. Our model orders its two
   halves. We could not decide from Arm's manual whether Arm does. Treat it as
   affected.
@@ -238,7 +246,8 @@ There are more cases:
 This list may not be complete.
 
 As a result, our memory model forbids some results that Arm allows, as we read
-its manual (DDI 0487, issue N.a). The tool `herd7` agrees with that in small
+its manual (DDI 0487, issue N.a; for the failed compare-and-swap and for `LDLAR`
+and `STLLR` issue M.c). The tool `herd7` agrees with that in small
 tests of most of these cases. For an SVE load beside another load it does not.
 There we follow the manual, and `herd7` calls its own support for SVE
 unfinished. That our rules forbid them follows from reading the rules, not from
@@ -249,7 +258,8 @@ program can contain them without naming them: the C library on our GB10 (glibc
 2.39) uses some of them.
 
 Two things are not affected. What one of these instructions calculates from the
-value it read, and what it writes, do not depend on the recorded ordering. With
+value it read, and what it writes, do not depend on the recorded ordering. (A
+failed compare-and-swap can only write back the value that it read.) With
 several threads, however, the ordering can decide which value it may read. And
 for a single thread that is alone in using its memory, the recorded ordering
 does not change which results the memory model allows, unless that memory is
