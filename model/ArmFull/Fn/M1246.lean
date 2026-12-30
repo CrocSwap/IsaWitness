@@ -304,7 +304,14 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4443)
       (Sail.Int.toNatChecked (datasize)))) ) : SailM (BitVec datasize) )
   let dbytes : Nat := (Sail.Int.toNatChecked ((Int.ediv datasize 8)))
-  let accdesc ← (( do (CreateAccDescAcqRel memop tagchecked) ) : SailM AccessDescriptor )
+  let accdesc ← (( do
+    if ((BEq.beq memop MemOp_LOAD) : Bool)
+    then
+      (do
+        (CreateAccDescLDAcqPC tagchecked))
+    else
+      (do
+        (CreateAccDescAcqRel memop tagchecked)) ) : SailM AccessDescriptor )
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -337,16 +344,16 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
         else
           (do
             ((Sail.BitVec.castWidth ) <$> (X_read t2 datasize))) ) : SailM (BitVec datasize) )
-      let w__6 ← (( do (HaveLSE2Ext ()) ) : SailM Bool )
-      if (w__6 : Bool)
+      let w__8 ← (( do (HaveLSE2Ext ()) ) : SailM Bool )
+      if (w__8 : Bool)
       then
         (do
           let full_data ← (( do
             ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4444)
               (Sail.Int.toNatChecked ((2 *i datasize))))) ) : SailM (BitVec (2 * datasize)) )
-          let w__7 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
+          let w__9 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
           let full_data : (BitVec (2 * datasize)) :=
-            if (w__7 : Bool)
+            if (w__9 : Bool)
             then (Sail.BitVec.castWidth (data1 +++ data2))
             else (Sail.BitVec.castWidth (data2 +++ data1))
           let ispair : Bool := true
@@ -366,9 +373,9 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
               (Mem_set (BitVec.addInt address dbytes) dbytes accdesc (Sail.BitVec.castWidth data2)))))
   | .MemOp_LOAD =>
     (do
-      let w__8 ← (( do (HaveLSE2Ext ()) ) : SailM Bool )
+      let w__10 ← (( do (HaveLSE2Ext ()) ) : SailM Bool )
       let (data1, data2) ← (( do
-        if (w__8 : Bool)
+        if (w__10 : Bool)
         then
           (do
             let ispair : Bool := true
@@ -376,9 +383,9 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
               ((Sail.BitVec.castWidth ) <$> ((Mem_read__1 address
                 (Sail.Int.toNatChecked ((2 *i dbytes))) accdesc ispair))) ) : SailM
               (BitVec (2 * datasize)) )
-            let w__9 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
+            let w__11 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
             let (data1, data2) : ((BitVec datasize) × (BitVec datasize)) :=
-              if (w__9 : Bool)
+              if (w__11 : Bool)
               then
                 (let data2 : (BitVec datasize) :=
                   (Sail.BitVec.castWidth (Sail.BitVec.extractLsb full_data
@@ -398,25 +405,25 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
             (pure ((data1, data2))))
         else
           (do
-            let w__10 ← (( do
+            let w__12 ← (( do
               ((Sail.BitVec.castWidth ) <$> (Mem_read (BitVec.addInt address 0) dbytes accdesc)) ) :
               SailM (BitVec (datasize / 8 * 8)) )
-            let data1 := ((Sail.BitVec.castWidth w__10) : (BitVec datasize))
-            let w__11 ← (( do
+            let data1 := ((Sail.BitVec.castWidth w__12) : (BitVec datasize))
+            let w__13 ← (( do
               ((Sail.BitVec.castWidth ) <$> (Mem_read (BitVec.addInt address dbytes) dbytes accdesc))
               ) : SailM (BitVec (datasize / 8 * 8)) )
-            let data2 := ((Sail.BitVec.castWidth w__11) : (BitVec datasize))
+            let data2 := ((Sail.BitVec.castWidth w__13) : (BitVec datasize))
             (pure ((data1, data2)))) ) : SailM ((BitVec datasize) × (BitVec datasize)) )
       let (data1, data2) ← (( do
         if (rt_unknown : Bool)
         then
           (do
-            let w__12 ← (( do ((Sail.BitVec.castWidth ) <$> (__UNKNOWN_bits datasize)) ) : SailM
+            let w__14 ← (( do ((Sail.BitVec.castWidth ) <$> (__UNKNOWN_bits datasize)) ) : SailM
               (BitVec datasize) )
-            let data1 := (w__12 : (BitVec datasize))
-            let w__13 ← (( do ((Sail.BitVec.castWidth ) <$> (__UNKNOWN_bits datasize)) ) : SailM
+            let data1 := (w__14 : (BitVec datasize))
+            let w__15 ← (( do ((Sail.BitVec.castWidth ) <$> (__UNKNOWN_bits datasize)) ) : SailM
               (BitVec datasize) )
-            let data2 := (w__13 : (BitVec datasize))
+            let data2 := (w__15 : (BitVec datasize))
             (pure ((data1, data2))))
         else (pure ((data1, data2))) ) : SailM ((BitVec datasize) × (BitVec datasize)) )
       (X_set t datasize (Sail.BitVec.castWidth data1))
@@ -444,8 +451,8 @@ noncomputable def execute_aarch64_instrs_memory_ordered_pair_ldiapp (datasize : 
         (do
           (X_set n 64 address)))
   else (pure (()))
-  let w__15 ← (( do readReg SPESampleInFlight ) : SailM Bool )
-  if (w__15 : Bool)
+  let w__17 ← (( do readReg SPESampleInFlight ) : SailM Bool )
+  if (w__17 : Bool)
   then
     (do
       (SPESampleGeneralPurposeLoadStore ()))

@@ -4625,6 +4625,7 @@ theorem execute_aarch64_instrs_memory_ordered_pair_ldiapp :
   @ok.ArmFull.Functions.execute_aarch64_instrs_memory_ordered_pair_ldiapp CreateAccDescAcqRel
     Mem_set CheckSPAlignment HaveLSE2Ext BigEndian X_set SP_read Mem_read SP_set
     SPESampleGeneralPurposeLoadStore __UNKNOWN_bits Mem_set__2 X_read Mem_read__1
+    CreateAccDescLDAcqPC
 theorem execute_aarch64_instrs_memory_ordered_pair_stilp :
     gm_respF% execute_aarch64_instrs_memory_ordered_pair_stilp :=
   @ok.ArmFull.Functions.execute_aarch64_instrs_memory_ordered_pair_stilp CreateAccDescAcqRel

@@ -1,0 +1,19 @@
+Patch 018-ldiapp-acquire-pc (sail-inputs/15-instrs64.sail). Apply after 017.
+PURPOSE: LDIAPP is a Load-AcquirePC, as LDAPR and LDAPUR. Before, it was built as a Load-Acquire, which orders more. This
+  function has a store case, too. The decoder never reaches it (bit 22 is fixed to one), but it stays as it was, so that a
+  store is never built as a read. The function shared by LDAPUR and STLUR chooses in the same way. STILP stays a
+  Store-Release. No line is added or removed.
+ARM ASL BASIS: A64 instruction page LDIAPP: "CreateAccDescLDAcqPC(tagchecked, ispair, acqrel, t, t2)". Our builder is the
+  older one with one argument.
+DEVIATIONS FROM ARM: none known.
+--- sail-inputs/15-instrs64.sail
++++ sail-inputs/15-instrs64.sail
+@@ -30647,7 +30647,7 @@
+     data1 : bits('datasize) = undefined;
+     data2 : bits('datasize) = undefined;
+     let 'dbytes = DIV(datasize, 8);
+-    let accdesc : AccessDescriptor = CreateAccDescAcqRel(memop, tagchecked);
++    let accdesc : AccessDescriptor = if memop == MemOp_LOAD then CreateAccDescLDAcqPC(tagchecked) else CreateAccDescAcqRel(memop, tagchecked);
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()

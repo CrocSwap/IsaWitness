@@ -8160,13 +8160,14 @@ theorem execute_aarch64_instrs_memory_ordered_pair_ldiapp
     (h11 : gm_respF% Mem_set__2)
     (h12 : gm_respF% X_read)
     (h13 : gm_respF% Mem_read__1)
+    (h14 : gm_respF% CreateAccDescLDAcqPC)
     : gm_respF% execute_aarch64_instrs_memory_ordered_pair_ldiapp := by
   intros; gm_unfoldF execute_aarch64_instrs_memory_ordered_pair_ldiapp
-  gm_replay #[6, 6, 54, 55, 6, 6, 54, 12, 55, 6, 6, 54, 12, 55, 2, 6, 4, 6, 7, 6, 4, 4, 4, 2, 2,
-    0, 2, 0, 6, 52, 7, 4, 1, 7, 6, 6, 7, 4, 2, 1, 7, 4, 4, 3, 3, 48, 48, 6, 6, 4, 6, 7, 2, 6, 12,
-    4, 6, 4, 48, 48, 1, 6, 12, 4, 2, 6, 12, 4, 2, 1, 48, 48, 6, 7, 6, 12, 4, 2, 6, 12, 4, 2, 1,
-    1, 6, 4, 4, 3, 48, 6, 6, 7, 12, 4, 12, 4, 6, 7, 12, 4, 12, 4, 6, 4, 7, 6, 6, 54, 12, 55, 6,
-    4, 2, 2, 2, 4, 7, 6, 4, 4, 6, 4, 4, 3, 48, 3]
+  gm_replay #[6, 6, 54, 55, 6, 6, 54, 12, 55, 6, 6, 54, 12, 55, 2, 6, 7, 4, 4, 6, 7, 6, 4, 4, 4,
+    2, 2, 0, 2, 0, 6, 52, 7, 4, 1, 7, 6, 6, 7, 4, 2, 1, 7, 4, 4, 3, 3, 48, 48, 6, 6, 4, 6, 7, 2,
+    6, 12, 4, 6, 4, 48, 48, 1, 6, 12, 4, 2, 6, 12, 4, 2, 1, 48, 48, 6, 7, 6, 12, 4, 2, 6, 12, 4,
+    2, 1, 1, 6, 4, 4, 3, 48, 6, 6, 7, 12, 4, 12, 4, 6, 7, 12, 4, 12, 4, 6, 4, 7, 6, 6, 54, 12,
+    55, 6, 4, 2, 2, 2, 4, 7, 6, 4, 4, 6, 4, 4, 3, 48, 3]
 
 theorem execute_aarch64_instrs_memory_ordered_rcpc
     (h0 : gm_respF% CheckSPAlignment)

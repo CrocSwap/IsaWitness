@@ -109,7 +109,7 @@ noncomputable def __id (x : Int) : Int :=
   x
 
 
-/-- Type quantifiers: k_ex10379205_ : Bool, k_ex10379204_ : Bool -/
+/-- Type quantifiers: k_ex10379213_ : Bool, k_ex10379212_ : Bool -/
 noncomputable def neq_bool (x : Bool) (y : Bool) : Bool :=
   (! (x == y))
 
@@ -406,7 +406,7 @@ noncomputable def sail_address_announce (x_0 : Nat) (x_1 : (BitVec x_0)) : Unit 
   ()
 
 
-/-- Type quantifiers: k_ex10379608_ : Bool, k_ex10379607_ : Bool -/
+/-- Type quantifiers: k_ex10379616_ : Bool, k_ex10379615_ : Bool -/
 noncomputable def implies (p : Bool) (q : Bool) : Bool :=
   ((! p) || q)
 
@@ -534,7 +534,7 @@ noncomputable def IsSError (ex : exception) : Bool :=
   | _ => false
 
 
-/-- Type quantifiers: k_ex10379617_ : Bool -/
+/-- Type quantifiers: k_ex10379625_ : Bool -/
 noncomputable def ThrowSError (iesb_req : Bool) : SailM Unit := do
   sailThrow ((Error_SError iesb_req))
 
@@ -543,7 +543,7 @@ noncomputable def ReservedEncoding (_ : Unit) : SailM Unit := do
   sailThrow ((Error_ReservedEncoding ()))
 
 
-/-- Type quantifiers: k_ex10379620_ : Bool -/
+/-- Type quantifiers: k_ex10379628_ : Bool -/
 noncomputable def BoolStr (b : Bool) : String :=
   match b with
   | true => "true"
@@ -555,7 +555,7 @@ noncomputable def append_int (str : String) (n : Int) : String :=
   (String.append str (dec_str n))
 
 
-/-- Type quantifiers: k_ex10379622_ : Bool -/
+/-- Type quantifiers: k_ex10379630_ : Bool -/
 noncomputable def append_bool (str : String) (b : Bool) : String :=
   (String.append str
     (if (b : Bool)

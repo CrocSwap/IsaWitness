@@ -72,6 +72,7 @@ The v9 record documents those differences. For v10 and v11, `check.py` requires 
 | 015 | `015-gb10-fpcr-len-stride.patch` | either result for LEN and STRIDE at each read of FPCR | |
 | 016 | `016-atomic-acquire-release-apart.patch` | atomics: the read carries only acquire, the write only release | |
 | 017 | `017-cas-zero-register-no-acquire.patch` | single compare-and-swap has no acquire if Rs is 31 | |
+| 018 | `018-ldiapp-acquire-pc.patch` | LDIAPP is a Load-AcquirePC | |
 
 ## Patches 001-003 (VL/SVL + feature profile)
 
