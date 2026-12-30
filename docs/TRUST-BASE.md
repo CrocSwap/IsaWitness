@@ -236,7 +236,11 @@ for you.
   library on it contains SVE loads. So a program that links this library counts
   as affected.
 - **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`. This is right
-  where no LORegion is set up. Elsewhere it is too strong.
+  only where no LORegion is switched on: the processor has none, or
+  `LORC_EL1.EN` is 0. Elsewhere it is too strong. The Linux versions that we
+  looked at (6.14 and 7.0) switch them off on each processor that they start at
+  EL2, if the processor says that it has them. An ordinary program can't check
+  this.
 - **Not settled:** `LDAXP` with two 64-bit registers. Our model orders its two
   halves. We could not decide from Arm's manual whether Arm does. Treat it as
   affected.
