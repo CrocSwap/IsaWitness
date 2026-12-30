@@ -83,6 +83,11 @@ import argparse, collections, hashlib, heapq, json, os, re, shutil, subprocess, 
 from pathlib import Path
 
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/main"
+# The one row that may change its folder, once: the model's Lean runtime was replaced. Remove this line in the release after.
+RENAMED_ROW = (("Sail", "model", "vendored-model", "vendor/lean-sail"), ("Sail", "model", "vendored-model", "vendor/sail-runtime"))
+# The Lean files of vendor/sail-runtime: exactly these, each a plain file with its sum in model/CANONICAL-SOURCES.sha256.
+RUNTIME_FILES = frozenset(("Sail.lean", "Sail/AbstractReal.lean", "Sail/AbstractRealRat.lean", "Sail/Attr.lean", "Sail/BitVec.lean",
+                           "Sail/Common.lean", "Sail/ConcurrencyInterfaceV1.lean", "Sail/IntRange.lean", "Sail/Sail.lean"))
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
 TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
 THIN_MAX, MODULE_MAX_S, COLD_MAX_S, WITNESS_COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 1800.0, 300.0, 20, 100
@@ -177,6 +182,24 @@ def strip_comments(text):
     return "".join(out)
 
 
+def lost_rows(old, new):
+    """The rows of `old` that `new` no longer has. RENAMED_ROW counts as kept only if its new form is there."""
+    was, now = RENAMED_ROW
+    have = {tuple(r) for r in new}
+    return [r for r in old if tuple(r) not in have and not (tuple(r) == was and now in have)]
+
+
+def runtime_files_wrong(files, links, listed):
+    """'' if the tree and the list of sums have exactly RUNTIME_FILES in vendor/sail-runtime, none of them a link. C11 compares the sums."""
+    folder = RENAMED_ROW[1][3] + "/"
+    for where, paths in (("tree", files), ("list of sums", listed)):
+        have = {p[len(folder):] for p in paths if p.startswith(folder) and p.endswith(".lean")}
+        if have != RUNTIME_FILES:
+            return f"{where}: missing {sorted(RUNTIME_FILES - have)}, not expected {sorted(have - RUNTIME_FILES)}"
+    linked = sorted(p for p in links if p == folder[:-1] or p.startswith(folder))
+    return f"links {linked}" if linked else ""
+
+
 class Namespaces:
     """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external | instance |
     tooling), source root. An `instance` row is a chip instance package under instances/<chip>/ (D601), checked by C12;
@@ -262,6 +285,13 @@ class Tree:
                  "Sail/IntRange.lean", "Sail/Sail.lean")
         # Admission runs before Lake in a fresh scratch checkout. Allow a
         # prepared source root, but never use its manifest or run its code.
+        # With the new folder all runtime sources are in the tree: nothing comes from setup.
+        if RENAMED_ROW[1] in [tuple(r) for r in self.ns.rows]:
+            listed = [l.split(None, 1)[1].lstrip("*") for l in (show(self.repo, self.ref, MODEL_MANIFESTS[1][1]) or "").splitlines() if l.strip()]
+            why = runtime_files_wrong(self.files, self.links, listed)
+            if why:
+                raise SystemExit(f"rwcheck: vendor/sail-runtime at {self.ref}: {why}")
+            return
         override = os.environ.get("ISAWITNESS_RUNTIME_ROOT")
         root = Path(override) if override is not None else Path(self.repo).resolve()
         if not root.is_absolute() or root.resolve() != root:
@@ -629,7 +659,7 @@ def static_checks(repo, ref, base, ns_text=None):
             v["C9 model-rule"] += [f"{m}: {x}" for x in model_rule_violations(body, suffixes, mine_found)]
     if base:
         old_ns = Namespaces(ns_text if ns_text is not None else show(repo, base, NAMESPACES))
-        v["C2f frozen"] += [f"{NAMESPACES} row removed or changed: {chr(9).join(r)}" for r in old_ns.rows if r not in ns.rows]
+        v["C2f frozen"] += [f"{NAMESPACES} row removed or changed: {chr(9).join(r)}" for r in lost_rows(old_ns.rows, ns.rows)]
         old = Tree(repo, base, old_ns)
         old_found = old.foundational_set()
         for m, (path, oid) in sorted(old.modules.items()):
