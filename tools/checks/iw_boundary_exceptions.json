@@ -766,7 +766,7 @@
   ],
   "IsaWitness/ModelIface/Decode/FormsStep/LoadStoreAtomic1.lean": [
     "100644",
-    "2dd912e6b870b94f4f659c93f00706f04c0378e4",
+    "63627a9a4df194b72c9f750e103a789686b1ade0",
     [
       "word-run"
     ]
@@ -2118,6 +2118,13 @@
     [
       "retired",
       "upper"
+    ]
+  ],
+  "IsaWitness/Release/Export/FpValueSingleExamples.lean": [
+    "100644",
+    "820654dda854fe4085618f4d4b0520c6108fedd4",
+    [
+      "word-run"
     ]
   ],
   "IsaWitness/Release/Export/InstructionData/TwoRun/LoadInputs.lean": [
