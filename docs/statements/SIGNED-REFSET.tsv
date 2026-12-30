@@ -55,3 +55,5 @@ docs/statements/d3637-mair/d3637-mair.diff	c9636e4f3967d7165b18b7f5d4d97d42f6120
 docs/statements/d4764-model-v11/d4764-model-v11.diff	2a56242208699a4197c6e1feed2f7045961092f1c823b5e45b8ae52b1487f0fc	
 # The write of an atomic instruction carries no acquire mark: one line in two frozen modules.
 docs/statements/atomic-write-mark/atomic-write-mark.diff	ff00fb9f85ff39c82597566747b614d8de7c9b70c5fbee302b4dfe70f07dd3e0	
+# The mark of an atomic instruction that throws its result away: four frozen modules.
+docs/statements/atomic-result-mark/atomic-result-mark.diff	c733f100d4ff005ab76e1d006e1eceb738128091eadfb5a665d312bce18d4603	

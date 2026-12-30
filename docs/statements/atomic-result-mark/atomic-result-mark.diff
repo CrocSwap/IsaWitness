@@ -1,0 +1,70 @@
+diff --git a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDesc.lean b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDesc.lean
+index 28237c649ff55ceac521c75fa4d754ccfd802ec7..fe745d2e3014b0b995bc4b02a3f6d79d7f28df91 100644
+--- a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDesc.lean
++++ b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDesc.lean
+@@ -32,6 +32,6 @@ def accGPR (memop : MemOp) (nontemporal tagchecked : Bool) (D : AccessDescriptor
+     firstfault := false, first := false, contiguous := false, streamingsve := false, ls64 := false,
+         mops := false,
+     rcw := false, rcws := false, toplevel := D.toplevel, varange := D.varange, a32lsmd := false,
+-    tagchecked := tagchecked, tagaccess := false, mpam := mp }
++    tagchecked := tagchecked, tagaccess := false, mpam := mp, noret := false }
+ 
+ end IsaWitness.Std.Mem
+diff --git a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDescAtomicEL0.lean b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDescAtomicEL0.lean
+index ec18740f7ca0c45857d29acc3f6d4ca26e565d7b..30803e5437c3ce3a6484d047d526f35b29161f4c 100644
+--- a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDescAtomicEL0.lean
++++ b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/AccDescAtomicEL0.lean
+@@ -32,7 +32,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+ open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
+ set_option autoImplicit false
+ set_option linter.unusedSimpArgs false
+-/-- Base `NewAccDesc AccessType_GPR` value at EL0 from draw `D`. -/
++/-- Base `NewAccDesc AccessType_GPR` value at EL0 from draw `D`.
++`noret := false` is the state before an atomic instruction sets the field. -/
+ def newAccDescGPR0 (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
+   { D with
+     acctype := .AccessType_GPR, el := r.PSTATE.EL, ss := security0 r,
+@@ -42,7 +43,7 @@ def newAccDescGPR0 (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
+     nonfault := false, firstfault := false, first := false, contiguous := false,
+     streamingsve := false, ls64 := false, mops := false, a32lsmd := false,
+     tagchecked := false, tagaccess := false, transactional := false,
+-    mpam := mpamGPR0 r }
++    mpam := mpamGPR0 r, noret := false }
+ 
+ /-- Generic EL0 descriptor program from a pure descriptor builder `f D r`. -/
+ def accDescProg (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor → Prog) :
+diff --git a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/Atomic.lean b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/Atomic.lean
+index 8e8d0f90e774c97536e53cb3a41a7aa866914105..01796fea7ca711742e4ffbccf5ea7fb67c093bcd 100644
+--- a/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/Atomic.lean
++++ b/IsaWitness/ModelIface/Core/Interface/ModelDefs/Kit/Memory/Defs/Atomic.lean
+@@ -51,7 +51,7 @@ def atomicLdProg (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz regsize
+   .peek (storeData dsz Rs) fun val =>
+   baseProg Rn fun addr =>
+   .choose 6 (.bits dsz) fun cmpVal =>
+-  .call (fun _ => .mem (.atomic addr cmpVal val acc)) fun d =>
++  .call (fun _ => .mem (.atomic addr cmpVal val { acc with noret := Rt.toNat == 31 })) fun d =>
+     (if (Rt.toNat != 31 : Bool) then
+       setX Rt (loadVal dsz regsize false d)
+         (speExtendedTail (atomicArBit acquire release) 0#1 1#1 isLoad)
+diff --git a/IsaWitness/ModelIface/Core/Interface/Vocab/Kit/Memory/Defs/Atomic.lean b/IsaWitness/ModelIface/Core/Interface/Vocab/Kit/Memory/Defs/Atomic.lean
+index 8053aa45a1e7b0ef583e7b0f7ac69d8d7d4267f1..4f36bc5bbc4b716f611afb947250c2b803c6bdb8 100644
+--- a/IsaWitness/ModelIface/Core/Interface/Vocab/Kit/Memory/Defs/Atomic.lean
++++ b/IsaWitness/ModelIface/Core/Interface/Vocab/Kit/Memory/Defs/Atomic.lean
+@@ -24,7 +24,7 @@ def casSingleProg (acquire release : Bool) (dsz regsize : Nat) (Rn Rs Rt : BitVe
+   .peek (storeData dsz Rs) fun cmpVal =>
+   .peek (storeData dsz Rt) fun newVal =>
+   baseProg Rn fun addr =>
+-  .call (fun _ => .mem (.atomic addr cmpVal newVal acc)) fun d =>
++  .call (fun _ => .mem (.atomic addr cmpVal newVal { acc with noret := Rs.toNat == 31 })) fun d =>
+     setX Rs (loadVal dsz regsize false d)
+       (speExtendedTail (atomicArBit acquire release) 0#1 1#1 true)
+ end IsaWitness.Std.LdstKit
+@@ -36,7 +36,7 @@ def swpSingleProg (acquire release : Bool) (dsz regsize : Nat) (Rn Rs Rt : BitVe
+   baseProg Rn fun addr =>
+   .peek (storeData dsz Rs) fun storeVal =>
+   .choose 6 (.bits dsz) fun cmpVal =>
+-  .call (fun _ => .mem (.atomic addr cmpVal storeVal acc)) fun d =>
++  .call (fun _ => .mem (.atomic addr cmpVal storeVal { acc with noret := Rt.toNat == 31 })) fun d =>
+     setX Rt (loadVal dsz regsize false d)
+       (speExtendedTail (atomicArBit acquire release) 0#1 1#1 true)
+ end IsaWitness.Std.LdstKit
