@@ -111,9 +111,10 @@ inductive Access_variety where
   | AV_plain
   | AV_exclusive
   | AV_atomic_rmw
+  | AV_atomic_rmw_noret
   deriving Inhabited, DecidableEq
 
-export Access_variety (AV_plain AV_exclusive AV_atomic_rmw)
+export Access_variety (AV_plain AV_exclusive AV_atomic_rmw AV_atomic_rmw_noret)
 
 inductive Access_strength where
   | AS_normal

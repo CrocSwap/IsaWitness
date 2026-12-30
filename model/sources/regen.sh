@@ -5,7 +5,7 @@
 #
 # Required env:
 #   SAIL_SRC  a Sail tree at upstream 3df54034910b31a1e00d948ee965b2e9603d68e0 with
-#             generator/0001 and 0002 patches applied (git apply), built with
+#             generator/0001, 0002 and 0003 patches applied (git apply), built with
 #             `dune build --release src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs`
 #             in a toolchain matching generator/sail-toolchain.export (Sail SDK: OCaml 5.4.1, Z3 5.1.0
 #             on PATH).
@@ -51,13 +51,14 @@ done
   --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 \
   "${SPL[@]}" "${ORD[@]}") > "$OUT/generator.log" 2>&1
 
-# 4. Post-passes (three, D553 adds perf_postpass), in this order, on raw ArmFull. The runtime in vendor/sail-runtime is not generated.
+# 4. Post-passes (four), in this order, on raw ArmFull. The runtime in vendor/sail-runtime is not generated.
 cp -a "$OUT/raw/ArmFull/ArmFull" "$OUT/raw/ArmFull/ArmFull.lean" "$OUT/post/"
 python3 "$SRC/postpass/packed_module_postpass.py" "$OUT/post" \
   --meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr \
   --manifest "$OUT/postpass-module.json" > /dev/null
 python3 "$SRC/postpass/expose_syntax_postpass.py" "$OUT/post" --manifest "$OUT/postpass-syntax.json" > /dev/null
 python3 "$SRC/postpass/perf_postpass.py" "$OUT/post" --manifest "$OUT/postpass-perf.json" > /dev/null
+python3 "$SRC/postpass/choice_label_postpass.py" "$OUT/post" --manifest "$OUT/postpass-choice-label.json" > /dev/null
 
 # 5. Compare.
 python3 "$SRC/check.py" "$OUT" "$REPO"

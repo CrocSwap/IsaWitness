@@ -486,6 +486,7 @@ noncomputable def NewAccDesc (acctype : AccessType) : SailM AccessDescriptor := 
   let accdesc : AccessDescriptor := { accdesc with rcw := false }
   let accdesc : AccessDescriptor := { accdesc with rcws := false }
   let accdesc : AccessDescriptor := { accdesc with atomicop := false }
+  let accdesc : AccessDescriptor := { accdesc with noret := false }
   let accdesc : AccessDescriptor := { accdesc with nontemporal := false }
   let accdesc : AccessDescriptor := { accdesc with read := false }
   let accdesc : AccessDescriptor := { accdesc with write := false }
@@ -555,7 +556,7 @@ noncomputable def AArch64_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
     (pure loop_vars))
 
 
-/-- Type quantifiers: k_ex10380690_ : Bool, k_ex10380689_ : Bool -/
+/-- Type quantifiers: k_ex10380708_ : Bool, k_ex10380707_ : Bool -/
 noncomputable def C27bConstrainBP (aarch64 : Bool) (context_aware : Bool) : SailM (Constraint × (BitVec 5)) := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1363) ()) ) : SailM Bool )
   if (disabled : Bool)

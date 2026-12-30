@@ -71,7 +71,7 @@ Sail.ConcurrencyInterfaceV1	[Inhabited SequentialState trivialChoiceSource]	rems
 Sail.ConcurrencyInterfaceV1	[MonadExceptOf for PreSailME]	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:732	Move to V1.PreSail with Regs and Arch
 Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_kind	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:383	Remove Repr derivation
 Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_strength	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:370	Remove Repr derivation
-Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_variety	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:362	Remove Repr derivation
+Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Access_variety	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:362	Remove Repr derivation. Add the value AV_atomic_rmw_noret
 Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Arch	rems-project/sail src/sail_lean_backend/Sail/Sail.lean:297	Unchanged
 Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.Arch.trivial	this project	Not found in Sail 446fb477 or lean-sail c816ea7a. Part of this project since v0.31 or earlier
 Sail.ConcurrencyInterfaceV1	Sail.ConcurrencyInterfaceV1.ChoiceLabel	this project	Not found in Sail 446fb477 or lean-sail c816ea7a. Part of this project since v0.31 or earlier

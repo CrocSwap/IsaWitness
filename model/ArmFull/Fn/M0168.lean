@@ -692,7 +692,7 @@ noncomputable def BranchToAddr (target : (BitVec k_N)) (branch_type : BranchType
   writeReg __BranchTaken true
 
 
-/-- Type quantifiers: k_ex10380661_ : Bool -/
+/-- Type quantifiers: k_ex10380679_ : Bool -/
 noncomputable def C27bMAIR (s1aarch64 : Bool) : SailM (BitVec 8) := do
   let allowed : (BitVec 256) := (Zeros (n := 256))
   let allowed ← (( do

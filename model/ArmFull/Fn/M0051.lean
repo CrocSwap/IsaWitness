@@ -104,6 +104,10 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def _update_DBGWCR_EL1_Type_PAC (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+  (Sail.BitVec.updateSubrange v 2 1 x)
+
+
 noncomputable def _update_DBGWCR_Type_PAC (v : (BitVec 32)) (x : (BitVec 2)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 2 1 x)
 
@@ -850,10 +854,6 @@ noncomputable def _get_HFGITR_EL2_Type_ICIVAU (v : (BitVec 64)) : (BitVec 1) :=
 
 noncomputable def _update_HFGITR_EL2_Type_ICIVAU (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 2 2 x)
-
-
-noncomputable def _get_HFGITR_EL2_Type_SVC_EL0 (v : (BitVec 64)) : (BitVec 1) :=
-  (Sail.BitVec.extractLsb v 52 52)
 
 
 end ArmFull.Functions

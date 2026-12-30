@@ -104,6 +104,10 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def _update_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+  (Sail.BitVec.updateSubrange v 8 8 x)
+
+
 noncomputable def CNTKCTL_read__1 (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do readReg _CNTKCTL ) : SailM CNTKCTL_Type )
   let w__0 ← (( do readReg CNTKCTL_EL1 ) : SailM (BitVec 64) )
@@ -873,10 +877,6 @@ noncomputable def _get_DBGWCR_Type_LSC (v : (BitVec 32)) : (BitVec 2) :=
 
 noncomputable def _get_DBGWCR_EL1_Type_PAC (v : (BitVec 64)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 2 1)
-
-
-noncomputable def _update_DBGWCR_EL1_Type_PAC (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
-  (Sail.BitVec.updateSubrange v 2 1 x)
 
 
 end ArmFull.Functions

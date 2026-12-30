@@ -714,6 +714,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_ld (acquire : Bool) (d
   let address ← (( do (undefined_bitvector_at (← occLabel 4367) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp op acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let value_name ← (( do ((Sail.BitVec.castWidth ) <$> (X_read s datasize)) ) : SailM
     (BitVec datasize) )
   let address ← (( do

@@ -404,7 +404,10 @@ noncomputable def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) :
       then AV_exclusive
       else
         (if (accdesc.atomicop : Bool)
-        then AV_atomic_rmw
+        then
+          (if (accdesc.noret : Bool)
+          then AV_atomic_rmw_noret
+          else AV_atomic_rmw)
         else AV_plain)
     let strength :=
       if (accdesc.acqpc : Bool)
@@ -804,10 +807,6 @@ noncomputable def _update_CNTKCTL_Type_PL0VCTEN (v : (BitVec 32)) (x : (BitVec 1
 
 noncomputable def _get_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 8 8)
-
-
-noncomputable def _update_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
-  (Sail.BitVec.updateSubrange v 8 8 x)
 
 
 end ArmFull.Functions

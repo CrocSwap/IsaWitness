@@ -11,7 +11,6 @@ public import ArmFull.Fn.M0017
 public import ArmFull.Fn.M0019
 public import ArmFull.Fn.M0038
 public import ArmFull.Fn.M0049
-public import ArmFull.Fn.M0050
 public import ArmFull.Fn.M0051 set_option backward.proofsInPublic true @[expose] public section
 
 set_option maxHeartbeats 1_000_000_000

@@ -11,7 +11,6 @@ public import ArmFull.Fn.M0061
 public import ArmFull.Fn.M0087
 public import ArmFull.Fn.M0118
 public import ArmFull.Fn.M0144
-public import ArmFull.Fn.M0145
 public import ArmFull.Fn.M0146
 public import ArmFull.Fn.M0236
 public import ArmFull.Fn.M0255

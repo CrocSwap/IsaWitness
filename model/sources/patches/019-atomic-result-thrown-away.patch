@@ -1,0 +1,248 @@
+Patch 019-atomic-result-thrown-away (sail-inputs/03-v8_base.sail, 06-interface.sail, 15-instrs64.sail). Apply after 018.
+PURPOSE: the interface now says which atomic reads throw their result away. AccessDescriptor gets the field `noret`. The 23 functions
+  that make a descriptor of an atomic set it: true if the result register is 31 (WZR or XZR). That is Rs for CAS and RCWCAS, Rt for
+  LD<op>, SWP and the other RCW forms. The interface then reports the variety AV_atomic_rmw_noret (generator patch 0003) in place of
+  AV_atomic_rmw. Nothing else reads the field. No line is added or removed.
+ARM BASIS: DDI 0487 M.c, B2.3 and C3.2.17: DMB LD and DSB LD do not order the read of an atomic whose destination is WZR or XZR.
+DEVIATIONS FROM ARM: for the pair forms the manual does not say what counts if only one of the two result registers is 31. The field
+  is true then, so the read is not ordered by DMB LD and DSB LD: more runs are allowed, never fewer.
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -1702,7 +1702,7 @@
+   a32lsmd : bool,
+   tagchecked : bool,
+   tagaccess : bool,
+-  mpam : MPAMinfo
++  mpam : MPAMinfo, noret : bool
+ }
+ 
+ val __UNKNOWN_AccessDescriptor : unit -> AccessDescriptor
+@@ -11882,7 +11882,7 @@
+     accdesc.exclusive = false;
+     accdesc.rcw = false;
+     accdesc.rcws = false;
+-    accdesc.atomicop = false;
++    accdesc.atomicop = false; accdesc.noret = false;
+     accdesc.nontemporal = false;
+     accdesc.read = false;
+     accdesc.write = false;
+--- sail-inputs/06-interface.sail
++++ sail-inputs/06-interface.sail
+@@ -78,7 +78,7 @@
+     AccessType_GPR =>
+       let variety =
+         if accdesc.exclusive then AV_exclusive
+-        else if accdesc.atomicop then AV_atomic_rmw
++        else if accdesc.atomicop then (if accdesc.noret then AV_atomic_rmw_noret else AV_atomic_rmw)
+         else AV_plain
+       in
+       let strength =
+--- sail-inputs/15-instrs64.sail
++++ sail-inputs/15-instrs64.sail
+@@ -6385,7 +6385,7 @@
+ 
+ function execute_aarch64_instrs_memory_atomicops_cas_single (acquire, datasize, n, regsize, release, s, t, tagchecked) = {
+     address : bits(64) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_CAS, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_CAS, acquire, release, tagchecked); accdesc.noret = s == 31;
+     let comparevalue : bits('datasize) = X_read(s, datasize);
+     let newvalue : bits('datasize) = X_read(t, datasize);
+     if n == 31 then {
+@@ -6501,7 +6501,7 @@
+     let s2 : bits('datasize) = X_read(s + 1, datasize);
+     let t1 : bits('datasize) = X_read(t, datasize);
+     let t2 : bits('datasize) = X_read(t + 1, datasize);
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_CAS, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_CAS, acquire, release, tagchecked); accdesc.noret = s == 31 | (s + 1) == 31;
+     let comparevalue : bits(2 * 'datasize) = if BigEndian(accdesc.acctype) then
+       s1 @ s2
+     else
+@@ -25701,7 +25701,7 @@
+ 
+ function execute_aarch64_instrs_memory_atomicops_ld (acquire, datasize, is_load, n, op, regsize, release, s, t, tagchecked) = {
+     address : bits(64) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked); accdesc.noret = t == 31;
+     let value_name : bits('datasize) = X_read(s, datasize);
+     if n == 31 then {
+         CheckSPAlignment();
+@@ -30481,7 +30481,7 @@
+     address : bits(64) = undefined;
+     let value1_name : bits(64) = X_read(t, 64);
+     let value2_name : bits(64) = X_read(t2, 64);
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -36474,7 +36474,7 @@
+     address : bits(64) = undefined;
+     let value1_name : bits(64) = X_read(t, 64);
+     let value2_name : bits(64) = X_read(t2, 64);
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(op, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40048,7 +40048,7 @@
+     let compdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked); accdesc.noret = s == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40102,7 +40102,7 @@
+     let s2 : bits(64) = X_read(s + 1, 64);
+     let t1 : bits(64) = X_read(t, 64);
+     let t2 : bits(64) = X_read(t + 1, 64);
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked); accdesc.noret = s == 31 | (s + 1) == 31;
+     let compdata : bits(128) = if BigEndian(accdesc.acctype) then s1 @ s2 else
+       s2 @ s1;
+     let newdata : bits(128) = if BigEndian(accdesc.acctype) then t1 @ t2 else
+@@ -40169,7 +40169,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40224,7 +40224,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40299,7 +40299,7 @@
+     let compdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked); accdesc.noret = s == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40353,7 +40353,7 @@
+     let s2 : bits(64) = X_read(s + 1, 64);
+     let t1 : bits(64) = X_read(t, 64);
+     let t2 : bits(64) = X_read(t + 1, 64);
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_CAS, soft, acquire, release, tagchecked); accdesc.noret = s == 31 | (s + 1) == 31;
+     let compdata : bits(128) = if BigEndian(accdesc.acctype) then s1 @ s2 else
+       s2 @ s1;
+     let newdata : bits(128) = if BigEndian(accdesc.acctype) then t1 @ t2 else
+@@ -40420,7 +40420,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40475,7 +40475,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40549,7 +40549,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40604,7 +40604,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40678,7 +40678,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40733,7 +40733,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(op, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40807,7 +40807,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40860,7 +40860,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40932,7 +40932,7 @@
+     let newdata : bits(64) = X_read(s, 64);
+     readdata : bits(64) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -40985,7 +40985,7 @@
+     address : bits(64) = undefined;
+     readdata : bits(128) = undefined;
+     nzcv : bits(4) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_SWP, soft, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -51774,7 +51774,7 @@
+ 
+ function execute_aarch64_instrs_memory_atomicops_swp (acquire, datasize, n, regsize, release, s, t, tagchecked) = {
+     address : bits(64) = undefined;
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_SWP, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_SWP, acquire, release, tagchecked); accdesc.noret = t == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()
+@@ -51888,7 +51888,7 @@
+     address : bits(64) = undefined;
+     let value1_name : bits(64) = X_read(t, 64);
+     let value2_name : bits(64) = X_read(t2, 64);
+-    let accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_SWP, acquire, release, tagchecked);
++    accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_SWP, acquire, release, tagchecked); accdesc.noret = t == 31 | (t2) == 31;
+     if n == 31 then {
+         CheckSPAlignment();
+         address = SP_read()

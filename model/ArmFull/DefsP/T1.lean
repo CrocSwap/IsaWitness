@@ -57,6 +57,7 @@ structure AccessDescriptor where
   tagchecked : Bool
   tagaccess : Bool
   mpam : MPAMinfo
+  noret : Bool
   deriving BEq, Inhabited
 
 structure MemoryAttributes where

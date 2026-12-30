@@ -311,6 +311,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_cas_single (acquire : 
   let address ← (( do (undefined_bitvector_at (← occLabel 4027) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp MemAtomicOp_CAS acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (s == 31) }
   let comparevalue ← (( do ((Sail.BitVec.castWidth ) <$> (X_read s datasize)) ) : SailM
     (BitVec datasize) )
   let newvalue ← (( do ((Sail.BitVec.castWidth ) <$> (X_read t datasize)) ) : SailM
@@ -355,6 +356,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_cas_pair (acquire : Bo
     (BitVec datasize) )
   let accdesc ← (( do (CreateAccDescAtomicOp MemAtomicOp_CAS acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((s == 31) || ((s +i 1) == 31)) }
   let w__0 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
   let comparevalue : (BitVec (2 * datasize)) :=
     if (w__0 : Bool)

@@ -104,6 +104,10 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def _get_HFGITR_EL2_Type_SVC_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+  (Sail.BitVec.extractLsb v 52 52)
+
+
 noncomputable def _update_HFGITR_EL2_Type_SVC_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 52 52 x)
 
@@ -894,10 +898,6 @@ noncomputable def undefined_GICH_HCR_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM
 
 
 noncomputable def undefined_GICH_MISR_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
-  (undefined_bitvector_at (ℓ.child 0) 32)
-
-
-noncomputable def undefined_GICH_VMCR_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
   (undefined_bitvector_at (ℓ.child 0) 32)
 
 

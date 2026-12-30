@@ -330,6 +330,7 @@ noncomputable def undefined_AccessDescriptor (ℓ : ChoiceLabel) (_ : Unit) : Sa
   let w__30 ← (( do (undefined_bool_at (ℓ.child 30) ()) ) : SailM Bool )
   let w__31 ← (( do (undefined_bool_at (ℓ.child 31) ()) ) : SailM Bool )
   let w__32 ← (( do (undefined_MPAMinfo (ℓ.child 32) ()) ) : SailM MPAMinfo )
+  let w__33 ← (( do (undefined_bool_at (ℓ.child 33) ()) ) : SailM Bool )
   (pure ({ acctype := w__0
            el := w__1
            ss := w__2
@@ -362,7 +363,8 @@ noncomputable def undefined_AccessDescriptor (ℓ : ChoiceLabel) (_ : Unit) : Sa
            a32lsmd := w__29
            tagchecked := w__30
            tagaccess := w__31
-           mpam := w__32 }))
+           mpam := w__32
+           noret := w__33 }))
 
 
 noncomputable def __UNKNOWN_MemoryAttributes (_ : Unit) : SailM MemoryAttributes := do
@@ -805,10 +807,6 @@ noncomputable def DefaultMPAMinfo (partidspace : PARTIDspaceType) : SailM MPAMin
   let DefaultInfo : MPAMinfo := { DefaultInfo with partid := DefaultPARTID }
   let DefaultInfo : MPAMinfo := { DefaultInfo with pmg := DefaultPMG }
   (pure (DefaultInfo))
-
-
-noncomputable def HaveMPAMv0p1Ext (_ : Unit) : SailM Bool := do
-  (IsFeatureImplemented FEAT_MPAMv0p1)
 
 
 end ArmFull.Functions

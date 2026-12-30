@@ -109,7 +109,7 @@ noncomputable def __id (x : Int) : Int :=
   x
 
 
-/-- Type quantifiers: k_ex10379213_ : Bool, k_ex10379212_ : Bool -/
+/-- Type quantifiers: k_ex10379231_ : Bool, k_ex10379230_ : Bool -/
 noncomputable def neq_bool (x : Bool) (y : Bool) : Bool :=
   (! (x == y))
 
@@ -328,15 +328,16 @@ noncomputable def __monomorphize_bool (b : Bool) : Bool :=
 
 
 noncomputable def undefined_Access_variety (ℓ : ChoiceLabel) (_ : Unit) : SailM Access_variety := do
-  (internal_pick_at (ℓ.child 0) [AV_plain, AV_exclusive, AV_atomic_rmw])
+  (internal_pick_at (ℓ.child 0) [AV_plain, AV_exclusive, AV_atomic_rmw, AV_atomic_rmw_noret])
 
 
-/-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
+/-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
 noncomputable def Access_variety_of_num (arg_ : Nat) : Access_variety :=
   match arg_ with
   | 0 => AV_plain
   | 1 => AV_exclusive
-  | _ => AV_atomic_rmw
+  | 2 => AV_atomic_rmw
+  | _ => AV_atomic_rmw_noret
 
 
 noncomputable def num_of_Access_variety (arg_ : Access_variety) : Int :=
@@ -344,6 +345,7 @@ noncomputable def num_of_Access_variety (arg_ : Access_variety) : Int :=
   | .AV_plain => 0
   | .AV_exclusive => 1
   | .AV_atomic_rmw => 2
+  | .AV_atomic_rmw_noret => 3
 
 
 noncomputable def undefined_Access_strength (ℓ : ChoiceLabel) (_ : Unit) : SailM Access_strength := do
@@ -406,7 +408,7 @@ noncomputable def sail_address_announce (x_0 : Nat) (x_1 : (BitVec x_0)) : Unit 
   ()
 
 
-/-- Type quantifiers: k_ex10379616_ : Bool, k_ex10379615_ : Bool -/
+/-- Type quantifiers: k_ex10379634_ : Bool, k_ex10379633_ : Bool -/
 noncomputable def implies (p : Bool) (q : Bool) : Bool :=
   ((! p) || q)
 
@@ -534,7 +536,7 @@ noncomputable def IsSError (ex : exception) : Bool :=
   | _ => false
 
 
-/-- Type quantifiers: k_ex10379625_ : Bool -/
+/-- Type quantifiers: k_ex10379643_ : Bool -/
 noncomputable def ThrowSError (iesb_req : Bool) : SailM Unit := do
   sailThrow ((Error_SError iesb_req))
 
@@ -543,7 +545,7 @@ noncomputable def ReservedEncoding (_ : Unit) : SailM Unit := do
   sailThrow ((Error_ReservedEncoding ()))
 
 
-/-- Type quantifiers: k_ex10379628_ : Bool -/
+/-- Type quantifiers: k_ex10379646_ : Bool -/
 noncomputable def BoolStr (b : Bool) : String :=
   match b with
   | true => "true"
@@ -555,7 +557,7 @@ noncomputable def append_int (str : String) (n : Int) : String :=
   (String.append str (dec_str n))
 
 
-/-- Type quantifiers: k_ex10379630_ : Bool -/
+/-- Type quantifiers: k_ex10379648_ : Bool -/
 noncomputable def append_bool (str : String) (b : Bool) : String :=
   (String.append str
     (if (b : Bool)

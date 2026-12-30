@@ -218,7 +218,7 @@ noncomputable def AArch64_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (fr
         (pure (enabled))))
 
 
-/-- Type quantifiers: k_ex10380692_ : Bool -/
+/-- Type quantifiers: k_ex10380710_ : Bool -/
 noncomputable def C27bConstrainControl (isbreakpnt : Bool) : SailM (Constraint × (BitVec 6)) := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1378) ()) ) : SailM Bool )
   if (disabled : Bool)

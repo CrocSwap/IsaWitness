@@ -532,7 +532,7 @@ noncomputable def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) 
            strength := w__1 }))
 
 
-/-- Type quantifiers: k_ex10379618_ : Bool, k_ex10379617_ : Bool -/
+/-- Type quantifiers: k_ex10379636_ : Bool, k_ex10379635_ : Bool -/
 noncomputable def iff (p : Bool) (q : Bool) : Bool :=
   ((implies p q) && (implies q p))
 

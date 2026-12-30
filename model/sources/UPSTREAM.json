@@ -24,7 +24,7 @@
     "repo": "https://github.com/rems-project/sail",
     "commit": "3df54034910b31a1e00d948ee965b2e9603d68e0",
     "version": "0.20.3",
-    "patches": ["generator/0001-armcert-lean-backend.patch", "generator/0002-fixed-choice-sites.patch"],
+    "patches": ["generator/0001-armcert-lean-backend.patch", "generator/0002-fixed-choice-sites.patch", "generator/0003-atomic-variety-without-result.patch"],
     "patched_src_equals": "src/ of sail-lean-backend da4d2b6748565c862791330e03f37bc6badda39e, the generator of v9 (checked 2026-12-12: git apply on 3df5403, diff -r src/ = empty)",
     "build": "dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs",
     "toolchain": "OCaml 5.4.1, Z3 5.1.0, package set generator/sail-toolchain.export (GB10 SDK /home/doug/fleet/sdk/sail-3df5403-ocaml-5.4.1)",
@@ -55,7 +55,8 @@
     {"order": 1, "program": "postpass/packed_module_postpass.py", "sha256": "6d0d44d398006167f014c9e29bc2afe5390895c442c21f97babadc9e02cbb6a2",
      "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr"},
     {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "67a22b8f81f0e4fc77c846315d6105f46620269a00019d23c4f6cd41d9fb5132", "args": ""},
-    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "da9f60e94d73318d0cdcff96f60902c34bbed908a80eadd963755debd8e6cce4", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"}
+    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "da9f60e94d73318d0cdcff96f60902c34bbed908a80eadd963755debd8e6cce4", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"},
+    {"order": 4, "program": "postpass/choice_label_postpass.py", "sha256": "03b011b0dccd064350e4e901524447409f978d3d00c4e2863a79c4fa695bdea9", "args": ""}
   ],
   "history": {
     "v9_producer": "native-1, 2026-11-16, /home/doug/boss-scratch/armcert-native-1/model-revision-v9 (lost); raw output preserved at commit c0615b9e",

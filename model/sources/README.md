@@ -7,7 +7,7 @@ public upstream sources and our own patch files.
 | --- | --- | --- |
 | Arm model, Sail | `inputs/sail-inputs/`: 22 files verbatim from rems-project/sail-arm `7d058164` (`arm-v9.4-a/src/`), plus 10 ArmCert files (07, 23-31) | `UPSTREAM.json` `sail_arm` |
 | Model changes since the frozen C47 inputs | `patches/`, applied in `patches/series` order, one file per change | each patch's header |
-| Generator | rems-project/sail `3df54034` + `generator/0001-armcert-lean-backend.patch`, then `generator/0002-fixed-choice-sites.patch` | `UPSTREAM.json` `sail` |
+| Generator | rems-project/sail `3df54034` + `generator/0001-armcert-lean-backend.patch`, then `generator/0002-fixed-choice-sites.patch` and `generator/0003-atomic-variety-without-result.patch` | `UPSTREAM.json` `sail` |
 | Generator command and parameters | `regen.sh` step 3 | `UPSTREAM.json` `generator_command` |
 | Lean import file | `import/ArmExtrasFork.lean` | manifest |
 | Sail runtime, not generated | `vendor/sail-runtime/` | `UPSTREAM.json` `sail_runtime` |
@@ -28,6 +28,7 @@ The generator needs OCaml 5.4.1 with the packages in `generator/sail-toolchain.e
 git clone https://github.com/rems-project/sail && cd sail && git checkout 3df54034910b31a1e00d948ee965b2e9603d68e0
 git apply <repo>/model/sources/generator/0001-armcert-lean-backend.patch
 git apply <repo>/model/sources/generator/0002-fixed-choice-sites.patch
+git apply <repo>/model/sources/generator/0003-atomic-variety-without-result.patch
 dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs
 # each run, from the root of this repository
 SAIL_SRC=/path/to/sail model/sources/regen.sh /path/to/out
@@ -36,7 +37,7 @@ SAIL_SRC=/path/to/sail model/sources/regen.sh /path/to/out
 The generator is single-threaded. It needs about 20 GB of RAM, and a run takes about 37 minutes
 from cold, or about 11-13 minutes with `Z3_CACHE` set to a warm memo file and
 `OCAMLRUNPARAM=s=8M,o=200`. Neither setting changes the output. `regen.sh` checks the manifest,
-applies the patches, generates, runs all three post-passes and then `check.py`. `check.py` compares
+applies the patches, generates, runs all four post-passes and then `check.py`. `check.py` compares
 the result with `model/CANONICAL-SOURCES.sha256` and writes `OUT/check.json`.
 
 To check the files in this repository against the same list, run
@@ -73,6 +74,7 @@ The v9 record documents those differences. For v10 and v11, `check.py` requires 
 | 016 | `016-atomic-acquire-release-apart.patch` | atomics: the read carries only acquire, the write only release | |
 | 017 | `017-cas-zero-register-no-acquire.patch` | single compare-and-swap has no acquire if Rs is 31 | |
 | 018 | `018-ldiapp-acquire-pc.patch` | LDIAPP is a Load-AcquirePC | |
+| 019 | `019-atomic-result-thrown-away.patch` | the interface says which atomic reads throw their result away | |
 
 ## Patches 001-003 (VL/SVL + feature profile)
 

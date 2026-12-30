@@ -144,6 +144,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_swp (acquire : Bool) (n : N
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4725) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_SWP soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -183,6 +184,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_swp_128 (acquire : Bool) (n
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4728) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_SWP soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -239,6 +241,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_swp (acquire : Bool) (n : Na
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4731) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_SWP soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -278,6 +281,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_swp_128 (acquire : Bool) (n 
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4734) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_SWP soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -593,6 +597,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_swp (acquire : Bool) (
   let address ← (( do (undefined_bitvector_at (← occLabel 5017) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp MemAtomicOp_SWP acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -633,6 +638,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_swp_128 (acquire : Boo
   let value2_name ← (( do (X_read t2 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp MemAtomicOp_SWP acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then

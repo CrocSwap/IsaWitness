@@ -1,0 +1,11 @@
+--- a/lib/concurrency_interface/read_write_v1.sail
++++ b/lib/concurrency_interface/read_write_v1.sail
+@@ -58,7 +58,7 @@
+ enum Access_variety = {
+   AV_plain,
+   AV_exclusive,
+-  AV_atomic_rmw
++  AV_atomic_rmw, AV_atomic_rmw_noret
+ }
+ 
+ $option -lem_extern_type Access_strength

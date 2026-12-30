@@ -114,6 +114,10 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def HaveMPAMv0p1Ext (_ : Unit) : SailM Bool := do
+  (IsFeatureImplemented FEAT_MPAMv0p1)
+
+
 noncomputable def HaveMPAMv1p1Ext (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_MPAMv1p1)
 
@@ -788,10 +792,6 @@ noncomputable def HaveAArch32BF16Ext (_ : Unit) : SailM Bool := do
 
 noncomputable def HaveFGTExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_FGT)
-
-
-noncomputable def HaveInt8MatMulExt (_ : Unit) : SailM Bool := do
-  (IsFeatureImplemented FEAT_I8MM)
 
 
 end ArmFull.Functions

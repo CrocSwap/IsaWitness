@@ -116,6 +116,10 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+noncomputable def HaveInt8MatMulExt (_ : Unit) : SailM Bool := do
+  (IsFeatureImplemented FEAT_I8MM)
+
+
 noncomputable def HaveAArch32Int8MatMulExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_AA32I8MM)
 

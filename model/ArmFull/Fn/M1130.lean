@@ -121,6 +121,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_ld_128_ldclrp (acquire
   let value2_name ← (( do (X_read t2 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp op acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -157,6 +158,7 @@ noncomputable def execute_aarch64_instrs_memory_atomicops_ld_128_ldsetp (acquire
   let value2_name ← (( do (X_read t2 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp op acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -200,6 +202,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_cas (acquire : Bool) (n : Na
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4689) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_CAS soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (s == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -242,6 +245,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_cas_128 (acquire : Bool) (n 
   let t2 ← (( do (X_read (t +i 1) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_CAS soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((s == 31) || ((s +i 1) == 31)) }
   let w__2 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
   let compdata : (BitVec 128) :=
     if (w__2 : Bool)
@@ -300,6 +304,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_ld_rcwclr (acquire : Bool) (
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4695) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -339,6 +344,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_ld_128_rcwclrp (acquire : Bo
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4698) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -396,6 +402,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_cas (acquire : Bool) (n : N
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4701) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_CAS soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (s == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -438,6 +445,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_cas_128 (acquire : Bool) (n
   let t2 ← (( do (X_read (t +i 1) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescRCW MemAtomicOp_CAS soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((s == 31) || ((s +i 1) == 31)) }
   let w__2 ← (( do (BigEndian accdesc.acctype) ) : SailM Bool )
   let compdata : (BitVec 128) :=
     if (w__2 : Bool)
@@ -496,6 +504,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_ld_rcwsclr (acquire : Bool)
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4707) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -535,6 +544,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_ld_128_rcwsclrp (acquire : 
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4710) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -591,6 +601,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_ld_rcwset (acquire : Bool) (
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4713) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -630,6 +641,7 @@ noncomputable def execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp (acquire : Bo
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4716) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -686,6 +698,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_ld_rcwsset (acquire : Bool)
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4719) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := (t == 31) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
@@ -725,6 +738,7 @@ noncomputable def execute_aarch64_instrs_memory_rcws_ld_128_rcwssetp (acquire : 
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 4722) 4) ) : SailM (BitVec 4) )
   let accdesc ← (( do (CreateAccDescRCW op soft acquire release tagchecked) ) : SailM
     AccessDescriptor )
+  let accdesc : AccessDescriptor := { accdesc with noret := ((t == 31) || (t2 == 31)) }
   let address ← (( do
     if ((n == 31) : Bool)
     then
