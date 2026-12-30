@@ -172,7 +172,7 @@ def main():
     )
 
     # Plant 9: current main. These budgets refuse no land any more, they are report lines; so the case asks that the report
-    # names every kind of finding and counts the modules without a stored time, not that there is no finding
+    # names every kind of finding with its number and counts the modules without a stored time, not that there is no finding
     repo = str(pathlib.Path.home() / "fleet/repos/IsaWitness")
     wt = str(pathlib.Path.home() / "fleet/rw/IsaWitness-rewrite")
     if pathlib.Path(repo).exists() and pathlib.Path(wt).exists():
@@ -188,7 +188,7 @@ def main():
         untimed = sum("no recorded build time" in x for x in v["C4 module-time"])
         check(
             "pLiveMainReported",
-            all(f"{k} (report only, D2588)" in report for k in v if v[k] and k != "C4 module-time")
+            all(report.get(f"{k} (report only, D2588)", "").startswith(f"{len(v[k])} finding(s): ") for k in v if v[k] and k != "C4 module-time")
             and f"{untimed} module(s) without a stored time" in report["module times (report only, D2588)"],
             f"findings={ {k: len(x) for k, x in v.items() if x} } dt_budget={dt_bc:.2f}s C5={facts['simulated cold build']} | C5w={facts['C5w witness cone (D2355/D2356)']}",
         )

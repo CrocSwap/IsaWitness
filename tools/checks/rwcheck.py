@@ -2592,7 +2592,7 @@ def budget_report(tree, times, c5_times=None):
                                                   + f"; {untimed} module(s) without a stored time")
     for k in ("C5 cold-budget", "C5w witness-cold-budget", "C5w witness-leaf"):
         if rv.get(k):
-            facts[f"{k} (report only, D2588)"] = "; ".join(rv[k][:3]) + (" ..." if len(rv[k]) > 3 else "")
+            facts[f"{k} (report only, D2588)"] = f"{len(rv[k])} finding(s): " + "; ".join(rv[k][:3]) + (" ..." if len(rv[k]) > 3 else "")
     return facts
 
 
