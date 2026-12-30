@@ -691,7 +691,7 @@ meta partial def hdeChain (w F : Expr) : MetaM (Option Expr) := do
 meta def rsPf (q : Expr) : MetaM (Option Expr) := do
   let q := q.consumeMData
   if q.isAppOfArity ``Sail.ConcurrencyInterfaceV1.PreSail.readReg 6 then
-    return some (mkApp2 (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `rs_readReg)) (q.getArg! 2) (q.getArg! 5))
+    return some (mkApp2 (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `rs_readReg)) (q.getArg! 4) (q.getArg! 5))
   if q.isAppOfArity ``ArmFull.readReg 2 then
     return some (mkApp2 (mkConst (`IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins ++ `rs_readReg)) (q.getArg! 0) (q.getArg! 1))
   let some c := q.getAppFn.constName? | return none

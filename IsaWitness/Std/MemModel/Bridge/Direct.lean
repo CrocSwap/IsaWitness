@@ -243,11 +243,11 @@ meta partial def buildDirect (n : Name) (t α : Expr) : MetaM (Option Expr) := d
   let as := t.getAppArgs; let k := as.size
   let c := fun (l : Name) => mkConst (`IsaWitness.Std.MemModel.Bridge ++ l)
   if n == ``Sail.ConcurrencyInterfaceV1.PreSail.readReg && k == 6 then
-    return some (mkApp2 (c `rl_readReg) as[2]! as[5]!)
+    return some (mkApp2 (c `rl_readReg) as[4]! as[5]!)
   if n == ``ArmFull.readReg && k == 2 then
     return some (mkApp2 (c `rl_readReg) as[0]! as[1]!)
   if n == ``Sail.ConcurrencyInterfaceV1.PreSail.writeReg && k == 7 then
-    return some (mkApp3 (c `rl_writeReg) as[2]! as[5]! as[6]!)
+    return some (mkApp3 (c `rl_writeReg) as[4]! as[5]! as[6]!)
   if n == ``ArmFull.writeReg && k == 3 then
     return some (mkApp3 (c `rl_writeReg) as[0]! as[1]! as[2]!)
   if n == ``EStateM.throw && k == 4 then
