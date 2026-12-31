@@ -11,7 +11,7 @@ Third-party components and source provenance:
 
 * model/: generated Arm architecture model material and associated source
   retain the exact BSD 3-Clause Clear notice in model/LICENSE, including
-  the named Arm and other copyright holders. The v12 source identities
+  the named Arm and other copyright holders. The v13 source identities
   are in model/CANONICAL-SOURCES.sha256. The Clear license does not grant
   patent rights.
 * vendor/sail-runtime/ holds the Lean runtime of the model. Six files are

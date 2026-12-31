@@ -1,6 +1,6 @@
 {
   "schema": "isawitness-canonical-source-v2",
-  "model_revision": "v12",
+  "model_revision": "v13",
   "proof_commit": null,
   "modules": {
     "ArmFull": 1569,
@@ -9,8 +9,8 @@
   "source_manifest_sha256": "33696081c2723cf5a791f20f5d568028dea4af6061e2b9bf7805f7abd0a150d8",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "dddb4e345807ef329eb9dbc53e2dfbd5cb41465de789486619c9d71a55e13d2c",
-    "acceptance": "model/sources/ACCEPTANCE.json (v12, v11, v10 and v9 records nested)"
+    "source_manifest_sha256": "0414f9c9e5adf4008fdd8b239daec2878a9bb3117fd444c150e9ba968643f0a7",
+    "acceptance": "model/sources/ACCEPTANCE.json (v13, v12, v11, v10 and v9 records nested)"
   },
   "proof_commit_note": "v9 value 83c8f981 dropped; not set since",
   "post_pass_note": "since v10: perf_postpass (D553): same declarations and types; noncomputable, no Repr but BarrierExt, Defs split into ArmFull.DefsP.*"
