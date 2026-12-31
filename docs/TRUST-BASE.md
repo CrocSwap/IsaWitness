@@ -276,12 +276,16 @@ read two lists: the one in its own copy of this file, and the one in the copy
 of v0.33. The lists before v0.33 do not name everything. Versions before v0.21
 have no list: read the ones in v0.32 and v0.33.
 
-- **A compare-and-swap that fails** (`CAS`, `CASP` and their other forms). Arm
-  allows it to write the value that it has just read back to the memory. Our
-  model never does. The same holds for the `RCW` instructions when their compare
-  or their checks fail. So our model orders more than Arm in some programs. An
-  example, all in one thread: a `SWP` on x, a `CAS` on x that fails, an `LDAR` of
-  x, then a load of y.
+- **A compare-and-swap that fails** (`CAS`, `CASP` and their other forms, and
+  `RCW` instructions whose compare or checks fail). Arm allows it to write the
+  value that it has just read back to the memory. Our model doesn't record that
+  write. The assumptions about the chip that this library offers
+  (`ConformsRunMT` and four others) now allow it, as we read Arm's manual. In
+  older versions they did not. If you use the model's record in an assumption of
+  your own, for example with the definitions whose names begin with `Logged`, you
+  are still affected. For `RCW` instructions whose checks fail, Arm's manual
+  contradicts itself on what they may write back. We follow the pages of the
+  instructions: the value that was read.
 - **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`. This is right
   only where no LORegion is switched on: the processor has none, or
   `LORC_EL1.EN` is 0. Elsewhere it is too strong. The Linux versions that we
@@ -310,7 +314,8 @@ about several threads that assumes that the chip follows our memory model does
 not cover programs with these instructions or mappings in any thread, also
 inside a library, because the assumption can be false for them. A program can
 contain them without naming them: the C library on our GB10 (glibc 2.39)
-contains `CAS` instructions.
+contains `CAS` instructions. For `CAS` this holds only if you use the model's
+record directly, see above.
 
 Two things are not affected. What one of these instructions calculates from the
 value it read, and what it writes, do not depend on the recorded ordering. (A
