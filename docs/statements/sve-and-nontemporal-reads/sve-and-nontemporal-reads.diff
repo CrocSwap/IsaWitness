@@ -1,0 +1,198 @@
+diff --git a/IsaWitness/Arch/Interface/AccessEvent.lean b/IsaWitness/Arch/Interface/AccessEvent.lean
+index f1e36085fa586c247d4e1cfef975479e25373d59..3c85b61679d7338d5578e4c7f2aab5ad68744a78 100644
+--- a/IsaWitness/Arch/Interface/AccessEvent.lean
++++ b/IsaWitness/Arch/Interface/AccessEvent.lean
+@@ -17,6 +17,8 @@ under the C0 translation/TLB discipline. -/
+ def DataKind (kind : Sail.ConcurrencyInterfaceV1.Access_kind arm_acc_type) : Prop :=
+   match kind with
+   | .AK_explicit _ => True
++  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _) => True
++  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _) => True
+   | .AK_arch (.SAcc_ASIMD _) => True
+   | .AK_arch (.SAcc_SVE _) => True
+   | .AK_arch (.SAcc_SME _) => True
+diff --git a/IsaWitness/Arch/Interface/SveV1/M.lean b/IsaWitness/Arch/Interface/SveV1/M.lean
+index d7f89d10c45aa6db13786bb599663e642f09e05c..109a981574c56962190ad0cf3996960adb3eede7 100644
+--- a/IsaWitness/Arch/Interface/SveV1/M.lean
++++ b/IsaWitness/Arch/Interface/SveV1/M.lean
+@@ -17,11 +17,15 @@ structure ByteAccess where
+   store : Bool
+   stream : Bool
+   tag : Bool
++  ntRead : Bool := false
++
++def ByteAccess.kind (a : ByteAccess) : Sail.ConcurrencyInterfaceV1.Access_kind ArmFull.arm_acc_type :=
++  .AK_arch (if a.ntRead then .SAcc_NT_SVE a.stream else .SAcc_SVE a.stream)
+ 
+ def ByteAccess.event (a : ByteAccess) : Event :=
+   if a.store then
+-    .memWrite a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) (some a.byte) a.tag
+-  else .memRead a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) a.tag
++    .memWrite a.pa 1 (some a.va.toNat) a.kind (some a.byte) a.tag
++  else .memRead a.pa 1 (some a.va.toNat) a.kind a.tag
+ 
+ /-- A successful flat byte at its own pre-state. Faults and MMIO are outside this relation. -/
+ def ByteAccess.flat (a : ByteAccess) (s t : State) : Prop :=
+diff --git a/IsaWitness/Arch/Interface/SveV1/MLog.lean b/IsaWitness/Arch/Interface/SveV1/MLog.lean
+index 670e4c027edcb0e327874ae58bc5e7ad58e92f58..bdfbe7e1a38668a5208adf578bd107370a4a8ef7 100644
+--- a/IsaWitness/Arch/Interface/SveV1/MLog.lean
++++ b/IsaWitness/Arch/Interface/SveV1/MLog.lean
+@@ -11,7 +11,7 @@ set_option autoImplicit false
+ ordinary writes leave the tag unchanged (none). ByteAccess.event uses a present tag. -/
+ def ByteAccess.logged (a : ByteAccess) : Event :=
+   if a.store then
+-    .memWrite a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) (some a.byte) none
+-  else .memRead a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) false
++    .memWrite a.pa 1 (some a.va.toNat) a.kind (some a.byte) none
++  else .memRead a.pa 1 (some a.va.toNat) a.kind false
+ 
+ end IsaWitness.Std.SveV1
+diff --git a/IsaWitness/Cycle/Interface/UserDataTraceV2.lean b/IsaWitness/Cycle/Interface/UserDataTraceV2.lean
+index 6d82b38a40d9cdbac51887ade7f9e9b3a3bc53c2..2f0bb537f7b7466b8882d5062c38453214673bfd 100644
+--- a/IsaWitness/Cycle/Interface/UserDataTraceV2.lean
++++ b/IsaWitness/Cycle/Interface/UserDataTraceV2.lean
+@@ -9,6 +9,8 @@ open IsaWitness.ModelIface.Model
+ /-- Exclude SVE loads and stores for both streaming flags. Other events are unrestricted. -/
+ def NoSveDataEventsV2 (evs : List Event) : Prop :=
+   ∀ e ∈ evs, match e with
++    | .memRead _ _ _ (.AK_arch (.SAcc_NT_SVE _)) _
++    | .memWrite _ _ _ (.AK_arch (.SAcc_NT_SVE _)) _ _
+     | .memRead _ _ _ (.AK_arch (.SAcc_SVE _)) _
+     | .memWrite _ _ _ (.AK_arch (.SAcc_SVE _)) _ _ => False
+     | _ => True
+diff --git a/IsaWitness/ModelIface/Step/Interface/CT/Event.lean b/IsaWitness/ModelIface/Step/Interface/CT/Event.lean
+index ae07258d7fa1ce28e369685aac4f73f3f700a5cb..1bd1e1554836c56ada58d1356b7bb156b8aa6d70 100644
+--- a/IsaWitness/ModelIface/Step/Interface/CT/Event.lean
++++ b/IsaWitness/ModelIface/Step/Interface/CT/Event.lean
+@@ -13,6 +13,7 @@ def slot : Event → Option Event
+   | e@(.translationStart _) | e@(.translationEnd _) => some e
+   | e@(.memRead _ _ _ (.AK_ifetch _) _) => some e
+   | e@(.memRead _ _ _ (.AK_ttw _) _) => some e
++  | e@(.memRead _ _ _ (.AK_arch (.SAcc_NT_GPR _)) _) => some e
+   | e@(.memRead _ _ _ (.AK_explicit _) _) => some e
+   | .memWrite p n v (.AK_ttw k) _ t => some (.memWrite p n v (.AK_ttw k) none t)
+   | .memRead _ _ _ (.AK_arch _) _ => none
+@@ -30,6 +31,7 @@ def Cut (s t : State) (es : List Event) : Prop :=
+ 
+ /-- Include physical location as well as the ordered access projected to the IM. -/
+ def explicitRead : Event → Option (Nat × Option Nat × Nat)
++  | .memRead p n v (.AK_arch (.SAcc_NT_GPR _)) _ => some (p, v, n)
+   | .memRead p n v (.AK_explicit _) _ => some (p, v, n)
+   | _ => none
+ 
+diff --git a/IsaWitness/ModelIface/Step/Interface/Observation.lean b/IsaWitness/ModelIface/Step/Interface/Observation.lean
+index 550006c011ca87d537d0f2da754ede78ee7ee6b5..8d974c0c19155280ce924444ff0182cd6575a9f9 100644
+--- a/IsaWitness/ModelIface/Step/Interface/Observation.lean
++++ b/IsaWitness/ModelIface/Step/Interface/Observation.lean
+@@ -42,6 +42,7 @@ inductive ObsItem where
+ def ObsItem.ofEvent : Event → ObsItem
+   | .memRead pa n _ (.AK_ifetch _) _ => .fetch pa n
+   | .memRead pa n _ (.AK_ttw _) _ => .walkRead pa n
++  | .memRead pa n va (.AK_arch (.SAcc_NT_GPR _)) _ => .dataRead va pa n
+   | .memRead pa n va (.AK_explicit _) _ => .dataRead va pa n
+   | .memRead pa n _ (.AK_arch _) _ => .archRead pa n
+   | .memWrite pa n _ (.AK_ttw _) _ _ => .flagUpdate pa n
+@@ -115,6 +116,7 @@ def writeBytes : Event → List Nat
+ 
+ /-- Is the access an explicit (data) access? -/
+ def isExplicit : Access_kind arm_acc_type → Bool
++  | .AK_arch (.SAcc_NT_GPR _) => true
+   | .AK_explicit _ => true
+   | _ => false
+ 
+diff --git a/IsaWitness/Std/MemModel/Cat/AArch64.lean b/IsaWitness/Std/MemModel/Cat/AArch64.lean
+index f1cc1de03185ecef4be02b4eda2b7a8be6007ddf..b3b2292f1e1fa8435f874d5c4172f787d97c361a 100644
+--- a/IsaWitness/Std/MemModel/Cat/AArch64.lean
++++ b/IsaWitness/Std/MemModel/Cat/AArch64.lean
+@@ -30,6 +30,9 @@ variable {E : Type} (v : Variant) (ex : CandidateExec E)
+     [Exp & W]` -/
+ def expHazOb : Rel E :=
+   let expR := sInter ex.Exp ex.R
++  -- Deliberate departure from herd, which lacks Arm B2.4.6 YMBMZ.
++  -- Neither read in the po pair may carry the hazard exception (including HBBTV).
++  let ordinary := sDiff expR (ex.setOf Event.dropsReadHazard)
+   let expW := sInter ex.Exp ex.W
+   let scaOpt := rOpt ex.scaClass
+   rComp
+@@ -39,14 +42,16 @@ def expHazOb : Rel E :=
+           (rComp
+             (rComp
+               (rComp
+-                (rComp (rIdOn expR) (rInter ex.po (sameLoc v ex)))
+-                (rIdOn expR))
++                (rComp (rIdOn ordinary) (rInter ex.po (sameLoc v ex)))
++                (rIdOn ordinary))
+               scaOpt)
+             (rIdOn expR))
+           (rInter ex.ca ex.extRel))
+         (rIdOn expW))
+       scaOpt)
+-    (rIdOn expW)
++    -- We take the weak reading of the B2.3.7 note for the final write E2.
++    -- The numbered SVE hazard rule names only reads.
++    (rIdOn (sDiff expW (ex.setOf Event.dropsWriteHazard)))
+ 
+ /-- `aarch64.cat:92-93` (EL0): `haz-ob = Exp-haz-ob`. -/
+ def hazOb : Rel E := expHazOb v ex
+diff --git a/IsaWitness/Std/MemModel/Cat/HwReqs.lean b/IsaWitness/Std/MemModel/Cat/HwReqs.lean
+index 505a7ec9143d43d1c95a49585da99275de07a97e..ab63ba316d69e375f4c5afd88b846458d1599a13 100644
+--- a/IsaWitness/Std/MemModel/Cat/HwReqs.lean
++++ b/IsaWitness/Std/MemModel/Cat/HwReqs.lean
+@@ -84,6 +84,12 @@ def ifbOb : Rel E :=
+ 
+ /-! ## Dependency-ordered-before (`aarch64hwreqs.cat:93-101`, EL0) -/
+ 
++/-- Drop an address edge in dob for two scalable reads (QLJPC) or a
++non-temporal read destination (C3.2.5 and RVMDYZ). -/
++def orderedAddrDep : Rel E :=
++  let sc := sInter ex.R (ex.setOf Event.isScalableRead)
++  rComp (rDiff (addrDep v ex) (rCart sc sc)) (rIdOn (sCompl ex.NTRead))
++
+ /-- `aarch64hwreqs.cat:93-101` (EL0). -/
+ def dob : Rel E :=
+   let expM := sInter ex.Exp ex.M
+@@ -92,13 +98,13 @@ def dob : Rel E :=
+   let rOrTagR := sUnion (sInter ex.Exp ex.R) (sInter (sInter ex.Imp ex.Tag) ex.R)
+   rUnion
+     (rUnion
+-      (rUnion (addrDep v ex) (dataDep v ex))
++      (rUnion (orderedAddrDep v ex) (dataDep v ex))
+       (rUnion
+         (rComp (ctrlDep v ex) (rIdOn ctrlDst))
+-        (rComp (rComp (rComp (addrDep v ex) (rIdOn expM)) ex.po) (rIdOn expW))))
++        (rComp (rComp (rComp (orderedAddrDep v ex) (rIdOn expM)) ex.po) (rIdOn expW))))
+     (rUnion
+       (rUnion
+-        (rComp (rComp (rComp (addrDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR))
++        (rComp (rComp (rComp (orderedAddrDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR))
+         (rComp (rComp (rComp (dataDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR)))
+       (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex))
+           (rIdOn expM)) ex.po) (rIdOn expW)))
+diff --git a/IsaWitness/Std/MemModel/Exec.lean b/IsaWitness/Std/MemModel/Exec.lean
+index cd45c70517fe34c4936a2af2692fbb88b1464b45..4fdb962aa6305b14ff1c659b0aa038cc71b30866 100644
+--- a/IsaWitness/Std/MemModel/Exec.lean
++++ b/IsaWitness/Std/MemModel/Exec.lean
+@@ -100,6 +100,15 @@ structure Event where
+   val : BitVec 64 := 0#64
+   /-- Dynamic instruction instance id (`same-instance`). -/
+   instId : InstId := 0
++  /-- A read exempt from hazard order by SVE, SME or a vector load in streaming mode.
++      HBBTV keeps order with FEAT_SME_FA64 for streaming ASIMD. We drop it there too. -/
++  dropsReadHazard : Bool := false
++  /-- SVE or SME read, excluding streaming Advanced SIMD.
++      Treating SME loads as SVE loads is our choice and only weakens order. -/
++  isScalableRead : Bool := false
++  /-- Final write exempt from explicit hazard order under the B2.3.7 note. -/
++  dropsWriteHazard : Bool := false
++  isNTRead : Bool := false
+   deriving DecidableEq, Repr
+ 
+ /-! ## Event predicates (`.cat` sets) -/
+@@ -185,6 +194,7 @@ def Imp : ESet E := ex.setOf (fun e => !e.isExplicit)
+ def A : ESet E := ex.setOf (fun e => e.isAcquire)
+ def Q : ESet E := ex.setOf (fun e => e.isAcquirePC)
+ def L : ESet E := ex.setOf (fun e => e.isRelease)
++def NTRead : ESet E := ex.setOf (fun e => e.isR && e.isNTRead)
+ def NoRet : ESet E := ex.setOf (fun e => e.isNoRet)
+ def Tag : ESet E := ex.setOf (fun e => e.isTag)
+ def IW : ESet E := ex.setOf (fun e => e.isInit)
