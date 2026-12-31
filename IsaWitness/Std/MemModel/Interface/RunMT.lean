@@ -20,9 +20,9 @@ OS/environment agents to N user threads sharing one candidate execution:
   `rf`/`co`/`fr` between explicit accesses lie in `Cat.obs ⊆ Cat.ob`.
 * `runPoMT`: intra-step `po`, plus cross-cycle order (`i1 < i2`) only between cycles of the SAME
   user thread. No `po` between distinct threads or atomic steps.
-* `RealizesRunMT` / `ConformsRunMT`: N-thread realisation (same guards as `RealizesRunV2`: `rf`
+* `RealizesRunMT` / `LoggedConformsRunMT`: N-thread realisation (same guards as `RealizesRunV2`: `rf`
   and `co` both existential) and the weak-memory C2 premise (`Cat.Consistent` only).
-* `boundaryOrderMT` / `BlocksAtBoundariesMT` / `ConformsRunMTB`: step-boundary order between
+* `boundaryOrderMT` / `BlocksAtBoundariesMT` / `LoggedConformsRunMTB`: step-boundary order between
   events of DISTINCT agents; for N = 1 this is exactly Option B's `boundaryOrder`.
 * `CrossAgentForward`: the ordering fact the per-thread trace bridge actually consumes
   (cross-agent `rf`/`co`/`fr` go forward in step order). It is implied by
@@ -90,7 +90,7 @@ def RealizesRunMT (v : Variant) (R : HwRunTrace) (thr : Nat → Nat)
 
 /-- N-thread weak-memory C2 conformance (named premise): every executed N-thread run has a
 `Cat.Consistent` realising execution. No ordering between threads is assumed. -/
-def ConformsRunMT (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
+def LoggedConformsRunMT (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
   ∀ R : HwRunTraceMT, ExecutesRunMT R →
     ∃ ex : CandidateExec (RunEv R.run),
       RealizesRunMT C.variant R.run R.thr ex ∧ Cat.Consistent C.variant ex
@@ -109,14 +109,14 @@ hardware `ob` cycle contradicts).
 NOT a weak-memory premise (burn-5 r1 H1): it orders the cycles of distinct USER threads too, so
 it forbids every non-SC outcome between user threads (e.g. SB, which GB10 shows). Kept for the
 SC-interleaving reading only; the weak premise is `BlocksAtAtomicMT` (atomic steps only) with
-data-race freedom of the user threads (`ConformsRunMTA` and its consumers). -/
+data-race freedom of the user threads (`LoggedConformsRunMTA` and its consumers). -/
 def BlocksAtBoundariesMT (v : Variant) (R : HwRunTrace) (thr : Nat → Nat)
     (ex : CandidateExec (RunEv R)) : Prop :=
   Irreflexive (rPlus (rUnion (Cat.ob v ex) (boundaryOrderMT R thr)))
 
 /-- N-thread C2 conformance with boundary ordering (named premise; existential over the
-hardware execution `ex`, as `ConformsRunV2B`). -/
-def ConformsRunMTB (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
+hardware execution `ex`, as `LoggedConformsRunV2B`). -/
+def LoggedConformsRunMTB (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
   ∀ R : HwRunTraceMT, ExecutesRunMT R →
     ∃ ex : CandidateExec (RunEv R.run),
       RealizesRunMT C.variant R.run R.thr ex ∧ Cat.Consistent C.variant ex ∧
@@ -156,7 +156,7 @@ def BlocksAtAtomicMT (v : Variant) (R : HwRunTrace) (ex : CandidateExec (RunEv R
 
 /-- N-thread C2 conformance with the atomic-step boundary premise only (existential over the
 hardware execution `ex`). -/
-def ConformsRunMTA (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
+def LoggedConformsRunMTA (C : ChipMemConfig) (ExecutesRunMT : HwRunTraceMT → Prop) : Prop :=
   ∀ R : HwRunTraceMT, ExecutesRunMT R →
     ∃ ex : CandidateExec (RunEv R.run),
       RealizesRunMT C.variant R.run R.thr ex ∧ Cat.Consistent C.variant ex ∧

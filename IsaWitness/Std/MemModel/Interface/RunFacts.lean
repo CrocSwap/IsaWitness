@@ -10,7 +10,7 @@ Definitions ONLY (zero proofs, zero tactics, 100% chip-agnostic per D1629) so bo
 `IsaWitness.Std.MemModel.Conformance` and `IsaWitness.Std.MemModel.Bridge.*` can share
 `AtomicAgent`, `HwRunStep`, `HwRunTrace`, `RunChainObligation`, `OSAtomicObligation`,
 and the Option B multi-agent run-level interface (`RunEv`, `RealizesRunV2`,
-`ConformsRunV2`, `boundaryOrder`, `BlocksAtBoundaries`, `ConformsRunV2B`).
+`ConformsRunV2`, `boundaryOrder`, `BlocksAtBoundaries`, `LoggedConformsRunV2B`).
 
 Guards (reviewer-2, `docs/memmodel/O-LINUX-B.md`):
 * `RealizesRunV2` leaves BOTH `rf` and `co` existential (constrained only by `WellFormed`
@@ -168,7 +168,7 @@ every executed run `R` has a `Cat.Consistent` multi-agent realizing execution `e
 `BlocksAtBoundaries`. Stated existentially over `ex` (the real hardware execution), not `∀ ex`,
 because `RealizesRunV2` constrains `rf` only up to value (`rf_val`) and a spurious `ex` on an
 ABA run with recurring byte values can fail `BlocksAtBoundaries`. -/
-def ConformsRunV2B (C : ChipMemConfig) (ExecutesRun : HwRunTrace → Prop) : Prop :=
+def LoggedConformsRunV2B (C : ChipMemConfig) (ExecutesRun : HwRunTrace → Prop) : Prop :=
   ∀ R : HwRunTrace, ExecutesRun R →
     ∃ ex : CandidateExec (RunEv R),
       RealizesRunV2 C.variant R ex ∧ Cat.Consistent C.variant ex ∧

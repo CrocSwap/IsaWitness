@@ -1,0 +1,315 @@
+-- The failed compare-and-swap: what the assumptions about the chip and the condition on a program say.
+-- Every definition below stands in the library letter for letter; check C10 compares them (comments aside).
+
+-- IsaWitness/Release/Export/MemModelRunData.lean
+
+inductive RunAgent where
+  | os
+  | env
+  deriving DecidableEq
+
+inductive RunStep where
+  | cycle (x : HwTrace)
+  | atomic (who : RunAgent) (writes : List (Addr × BitVec 8))
+
+structure RunTrace where
+  init : Std.ExtHashMap Nat (BitVec 8)
+  steps : List RunStep
+
+-- IsaWitness/Release/Export/MemModelLinearizeCarrier.lean
+
+@[expose] def RunAgent.toIface : RunAgent → IsaWitness.Std.MemModel.Conformance.AtomicAgent
+  | .os => .os
+  | .env => .env
+
+@[expose] def RunStep.toIface : RunStep → IsaWitness.Std.MemModel.Conformance.HwRunStep
+  | .cycle x => .cycle (Bridge.toIface x)
+  | .atomic who ws => .atomic who.toIface ws
+
+@[expose] def RunTrace.toIface (R : RunTrace) : IsaWitness.Std.MemModel.Conformance.HwRunTrace :=
+  ⟨memFn R.init, R.steps.map IsaWitness.Std.MemModel.Bridge.RunStep.toIface⟩
+
+-- IsaWitness/Release/Export/MemModelLinearizeCarrierFacts.lean
+
+@[expose] def stepFinOf (R : RunTrace) (i : Fin R.toIface.steps.length) : Fin R.steps.length :=
+  ⟨i.val, by simpa [IsaWitness.Std.MemModel.Bridge.RunTrace.toIface] using i.isLt⟩
+
+theorem toIface_step_get (R : RunTrace) (i : Fin R.toIface.steps.length) :
+    R.toIface.steps[i] = (R.steps[stepFinOf R i]).toIface
+
+-- IsaWitness/Release/WriteBack/Base.lean
+
+abbrev Failures (E : Type) := E → Option (Nat × Bool)
+
+def releases (f : Failures E) (r : E) : Bool := (f r).any Prod.snd
+
+def Whole (f : Failures E) (wb : E → Prop) : Prop :=
+  ∀ r, wb r → (f r).isSome = true ∧
+    ∀ s, (f s).map Prod.fst = (f r).map Prod.fst → wb s ∧ f s = f r
+
+def FailedCas (b : CandidateExec E) (r : E) : Prop :=
+  b.R r ∧ (b.ev r).isAtomic = true ∧ ∀ w, ¬ b.amo r w
+
+inductive Ev (wb : E → Prop) : Type where
+  | log (e : E)
+  | back (r : E) (h : wb r)
+
+def Ev.root : Ev wb → E
+  | .log e => e
+  | .back r _ => r
+
+def backEvent (r : Event) (release : Bool) : Event :=
+  { r with kind := .write, isAcquire := false, isAcquirePC := false, isRelease := release,
+           isNoRet := false }
+
+def evW (b : CandidateExec E) (f : Failures E) : Ev wb → Event
+  | .log e => b.ev e
+  | .back r _ => backEvent (b.ev r) (releases f r)
+
+def Packed (v : Variant) (b : CandidateExec E) (f : Failures E) (wb : E → Prop) : Prop :=
+  ∀ r, wb r → ∀ a, b.po r a → f a = f r →
+    ¬ b.locRel v r a ∧
+    (∀ t, b.po t a → t = r ∨ b.po t r ∨ (b.po r t ∧ f t = f r)) ∧
+    (∀ t, b.po r t → b.po a t ∨ (f t = f r ∧ (t = a ∨ b.po t a)))
+
+def poW (b : CandidateExec E) (f : Failures E) : Rel (Ev wb)
+  | .log a, .log c => b.po a c
+  | .log a, .back r _ => a = r ∨ b.po a r ∨ (b.po r a ∧ f a = f r)
+  | .back r _, .log c => b.po r c ∧ f c ≠ f r
+  | .back r _, .back s _ => b.po r s
+
+def pairW (rel : Rel E) : Rel (Ev wb)
+  | .log a, .log c => rel a c
+  | .log a, .back r _ => a = r
+  | .back _ _, _ => False
+
+def logOnly (rel : Rel E) : Rel (Ev wb)
+  | .log a, .log c => rel a c
+  | _, _ => False
+
+def smW (rel : Rel E) (f : Failures E) : Rel (Ev wb)
+  | .log a, .log c => rel a c
+  | .back r _, .back s _ => (f r).map Prod.fst = (f s).map Prod.fst
+  | _, _ => False
+
+def onRoot (rel : Rel E) : Rel (Ev wb) := fun a c => rel a.root c.root
+
+def OnLog (Q : E → Prop) : Ev wb → Prop := fun a => ∃ e, a = .log e ∧ Q e
+
+structure Realizes (v : Variant) (b : CandidateExec E) (facts : Failures E) (wb : E → Prop)
+    (ex : CandidateExec (Ev wb)) : Prop where
+  failed : ∀ r, wb r → FailedCas b r
+  whole : Whole facts wb
+  packed : Packed v b facts wb
+  ev : ex.ev = evW b facts
+  po : ex.po = poW b facts
+  rmw : ex.rmw = pairW b.rmw
+  amo : ex.amo = pairW b.amo
+  lxsx : ex.lxsx = logOnly b.lxsx
+  sm : ex.sm = smW b.sm facts
+  iicoData : ex.iicoData = logOnly b.iicoData
+  iicoCtrl : ex.iicoCtrl = logOnly b.iicoCtrl
+  iicoOrder : ex.iicoOrder = logOnly b.iicoOrder
+  rf_val : ∀ w r, ex.rf w r → (ex.ev w).val = (ex.ev r).val
+  rf_total : ∀ r, ex.R r → ∃ w, ex.rf w r
+  co_tid : ∀ a c, ex.co a c → (ex.ev c).tid.isSome = true
+  wf : ex.WellFormed v
+
+def WithChoice (v : Variant) (b : CandidateExec E) (facts : Failures E) (wb : E → Prop) : Prop :=
+  ∃ x, Realizes v b facts wb x ∧ Cat.Consistent v x
+
+def Allowed (v : Variant) (b : CandidateExec E) (facts : Failures E) : Prop := ∃ wb, WithChoice v b facts wb
+
+-- IsaWitness/Release/WriteBack/Quiet.lean
+
+def Ordered (v : Variant) (b : CandidateExec E) (facts : Failures E) (rel : Rel E) : Prop :=
+  ∃ w x, Realizes v b facts w x ∧ Cat.Consistent v x ∧
+    Irreflexive (rPlus (rUnion (Cat.ob v x) (onRoot rel)))
+
+-- IsaWitness/Release/WriteBack/Order.lean
+
+inductive RelSeq (x : CandidateExec F) (w : F) : F → Prop
+  | refl : RelSeq x w w
+  | step {s r s' : F} (h : RelSeq x w s) (hrf : x.rf s r) (hext : x.extRel s r)
+      (hrmw : x.rmw r s') : RelSeq x w s'
+
+def syncW (v : Variant) (x : CandidateExec F) : Rel F := fun w r =>
+  x.W w ∧ x.L w ∧ x.R r ∧ (x.A r ∨ x.Q r) ∧
+  ((∃ s, RelSeq x w s ∧ x.rf s r ∧ x.extRel s r) ∨
+   (∃ s r1 s', RelSeq x w s ∧ x.rf s r1 ∧ x.extRel s r1 ∧ x.rmw r1 s' ∧ Cat.lmrs v x s' r))
+
+def hbW (v : Variant) (x : CandidateExec F) : Rel F :=
+  rPlus (rUnion (DRFSC.poExpM x) (syncW v x))
+
+def RaceFreeW (v : Variant) (x : CandidateExec F) (P : F → Prop) : Prop :=
+  ∀ a c, P a → P c → DRFSC.isPE x a → DRFSC.isPE x c → DRFSC.Conflicting v x a c →
+    x.extRel a c → hbW v x a c ∨ hbW v x c a
+
+-- IsaWitness/Release/WriteBack/Runs.lean
+
+def mt (R : HwRunTrace) (t : Nat → Nat) : CandidateExec (RunEv R) :=
+  ⟨runBaseEvMT R t, runPoMT R t, rEmpty, rEmpty,
+   liftCycleRel R (fun tr => tr.base.rmw), liftCycleRel R (fun tr => tr.base.amo),
+   liftCycleRel R (fun tr => tr.base.lxsx), liftCycleRel R (fun tr => tr.base.sm),
+   liftCycleRel R (fun tr => tr.base.iicoData), liftCycleRel R (fun tr => tr.base.iicoCtrl),
+   liftCycleRel R (fun tr => tr.base.iicoOrder)⟩
+
+def exclusive (R : HwRunTrace) (t : Nat → Nat) : CandidateExec (RunEv R) :=
+  { mt R t with rmw := rUnion (mt R t).rmw (runLxsxMT R t),
+                lxsx := rUnion (mt R t).lxsx (runLxsxMT R t) }
+
+def single (R : HwRunTrace) : CandidateExec (RunEv R) :=
+  { mt R (fun _ => 0) with ev := runBaseEv R, po := runPo R }
+
+def bar (R : HwRunTrace) (t : Nat → Nat) (bs : Nat → List BarrierKind) :
+    CandidateExec (RunEvB R bs) :=
+  ⟨runBaseEvB R t bs, runPoMTB R t bs, rEmpty, rEmpty,
+   liftCycleRelB R bs (fun tr => tr.base.rmw), liftCycleRelB R bs (fun tr => tr.base.amo),
+   liftCycleRelB R bs (fun tr => tr.base.lxsx), liftCycleRelB R bs (fun tr => tr.base.sm),
+   liftCycleRelB R bs (fun tr => tr.base.iicoData), liftCycleRelB R bs (fun tr => tr.base.iicoCtrl),
+   liftCycleRelB R bs (fun tr => tr.base.iicoOrder)⟩
+
+abbrev AnnotatedMT := (r : HwRunTraceMT) → Failures (RunEv r.run) → Prop
+
+abbrev Annotated := (r : HwRunTrace) → Failures (RunEv r) → Prop
+
+def MT (C : ChipMemConfig) (runs : AnnotatedMT) :=
+  ∀ r f, runs r f → Allowed C.variant (mt r.run r.thr) f
+
+def MTA (C : ChipMemConfig) (runs : AnnotatedMT) :=
+  ∀ r f, runs r f → Ordered C.variant (mt r.run r.thr) f (atomicBoundaryOrderMT r.run)
+
+def MTB (C : ChipMemConfig) (runs : AnnotatedMT) :=
+  ∀ r f, runs r f → Ordered C.variant (mt r.run r.thr) f (boundaryOrderMT r.run r.thr)
+
+def MTX (C : ChipMemConfig) (runs : AnnotatedMT) :=
+  ∀ r f, runs r f → Allowed C.variant (exclusive r.run r.thr) f
+
+def barFacts {R : HwRunTrace} {bs : Nat → List BarrierKind}
+    (f : Failures (RunEv R)) : Failures (RunEvB R bs)
+  | .mem e => f e
+  | .bar _ _ => none
+
+def BarRun (v : Variant) (R : HwRunTrace) (t : Nat → Nat) (bs : Nat → List BarrierKind)
+    (f : Failures (RunEv R)) :=
+  BarsOnCycles R bs ∧ Ordered v (bar R t bs) (barFacts f) (atomicBoundaryOrderMTB R bs)
+
+def V2B (C : ChipMemConfig) (runs : Annotated) :=
+  ∀ r f, runs r f → Ordered C.variant (single r) f (boundaryOrder r)
+
+def UserCondition (v : Variant) (R : HwRunTrace) (t : Nat → Nat) (f : Failures (RunEv R)) :=
+  ∀ wb z, Realizes v (mt R t) f wb z → Cat.Consistent v z →
+    Irreflexive (rPlus (rUnion (Cat.ob v z) (onRoot (atomicBoundaryOrderMT R)))) →
+    RaceFreeW v z (OnLog RunEv.IsUser) ∧
+    StepForward R (fun a b => hbW v z (.log a) (.log b))
+
+-- IsaWitness/Release/WriteBack/Words.lean
+
+def decodeRelease (w : Nat) : Option Bool :=
+  let size := w >>> 30
+  let group := (w >>> 24) &&& 63
+  let o2 := w.testBit 23
+  let L := w.testBit 22
+  let Rs := (w >>> 16) &&& 31
+  let o0 := w.testBit 15
+  let Rt2 := (w >>> 10) &&& 31
+  let Rt := w &&& 31
+  let evenPair := Rs % 2 == 0 && Rt % 2 == 0
+  let op := (w >>> 12) &&& 15
+  let mode := (w >>> 10) &&& 3
+  let cas := group == 0b001000 && Rt2 == 31
+  let pairClass := group == 0b011001
+  let rmw := mode == 0 && (op == 9 || op == 10 || op == 11)
+  if size > 3 || !w.testBit 21 then none
+  else if cas && o2 then some o0                                      
+  else if cas && size < 2 && evenPair then some o0                    
+  else if size >= 2 then none
+  else if pairClass && op == 0 && mode == 2 then some L               
+  else if pairClass && op == 0 && mode == 3 && evenPair then some L   
+  else if group == 0b111000 && rmw then some L                        
+  else if pairClass && rmw && Rs != 31 && Rt != 31 then some L       
+  else none
+
+-- IsaWitness/Release/WriteBack/Computed.lean
+
+def accessId (step acc : Nat) : Nat := (step + acc) * (step + acc) + step
+
+def read4 (m : Std.ExtHashMap Nat (BitVec 8)) (pa : Nat) : Option Nat := do
+  let a ← m[pa]?
+  let b ← m[pa+1]?
+  let c ← m[pa+2]?
+  let d ← m[pa+3]?
+  return a.toNat + 256*b.toNat + 65536*c.toNat + 16777216*d.toNat
+
+def fetches : List Sail.ConcurrencyInterfaceV1.Event → Std.ExtHashMap Nat (BitVec 8) → List (Option Nat)
+  | [], _ => []
+  | e :: es, m =>
+    let tail := fetches es (applyEvent m e)
+    match e with
+    | .memRead pa n _ (.AK_ifetch _) _ => (if n = 4 then read4 m pa else none) :: tail
+    | _ => tail
+
+def fetched (x : HwTrace) : Option Nat :=
+  match fetches x.log x.mem with
+  | [v] => v
+  | _ => none
+
+def partner (x : HwTrace) (acc : Nat) : Bool :=
+  decide (∃ i j : Fin x.bs.length, x.bs[i].acc = acc ∧ i < j ∧ x.bs[i].isWrite = false ∧
+    x.bs[j].isWrite = true ∧ x.bs[i].atomic = true ∧ x.bs[j].atomic = true ∧
+    x.bs[i].inst = x.bs[j].inst ∧ x.bs[i].addr = x.bs[j].addr)
+
+def byteMark (step : Nat) (x : HwTrace) (i : Fin x.bs.length) : Option (Nat × Bool) :=
+  let r := x.bs[i]
+  if r.atomic && !r.isWrite && !partner x r.acc then
+    some (accessId step r.acc, ((fetched x).bind decodeRelease).getD false)
+  else none
+
+def stepMarks (n : Nat) (s : RunStep) : Failures s.toIface.evType :=
+  match s with
+  | .atomic .. => fun _ => none
+  | .cycle x => fun e => match e.val with
+    | .inl k => byteMark n x k
+    | .inr _ => none
+
+def marks (T : RunTrace) : Failures (RunEv T.toIface)
+  | .init _ => none
+  | .step i e => stepMarks i.val T.steps[stepFinOf T i] (toIface_step_get T i ▸ e)
+
+abbrev Runs := RunTrace → (Nat → Nat) → Prop
+
+def MT (C : ChipMemConfig) (runs : Runs) :=
+  ∀ T t, runs T t → Allowed C.variant (mt T.toIface t) (marks T)
+
+def MTA (C : ChipMemConfig) (runs : Runs) :=
+  ∀ T t, runs T t → Ordered C.variant (mt T.toIface t) (marks T) (atomicBoundaryOrderMT T.toIface)
+
+def MTB (C : ChipMemConfig) (runs : Runs) :=
+  ∀ T t, runs T t → Ordered C.variant (mt T.toIface t) (marks T) (boundaryOrderMT T.toIface t)
+
+def MTX (C : ChipMemConfig) (runs : Runs) :=
+  ∀ T t, runs T t → Allowed C.variant (exclusive T.toIface t) (marks T)
+
+def BarRun (v : Variant) (T : RunTrace) (t : Nat → Nat) (bs : Nat → List BarrierKind) :=
+  WriteBack.BarRun v T.toIface t bs (marks T)
+
+def V2B (C : ChipMemConfig) (runs : RunTrace → Prop) :=
+  ∀ T, runs T → Ordered C.variant (single T.toIface) (marks T) (boundaryOrder T.toIface)
+
+-- IsaWitness/Release/Export/MemModelConformance.lean
+
+def ConformsRunMT (C : ChipMemConfig) (runs : Computed.Runs) := Computed.MT C runs
+
+def ConformsRunMTA (C : ChipMemConfig) (runs : Computed.Runs) := Computed.MTA C runs
+
+def ConformsRunMTB (C : ChipMemConfig) (runs : Computed.Runs) := Computed.MTB C runs
+
+def ConformsRunMTX (C : ChipMemConfig) (runs : Computed.Runs) := Computed.MTX C runs
+
+def ConformsRunV2B (C : ChipMemConfig) (runs : RunTrace → Prop) := Computed.V2B C runs
+
+def BarRun (v : Variant) (T : RunTrace) (t : Nat → Nat) (bars : Nat → List BarrierKind) :=
+  Computed.BarRun v T t bars
+
+def UserCondition (v : Variant) (T : RunTrace) (t : Nat → Nat) :=
+  WriteBack.UserCondition v T.toIface t (marks T)

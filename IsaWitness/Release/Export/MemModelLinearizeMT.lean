@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
-public import IsaWitness.Release.Export.MemModelObsChain
+public import IsaWitness.Release.Export.MemModelObsChainCore
 public import IsaWitness.Std.MemModel.Interface.RunMT
 open IsaWitness.Std.MemModel.Bridge (RunStep RunTrace)
 open IsaWitness.Std.MemModel.Bridge.RunStep (atomic cycle)
@@ -20,7 +20,7 @@ The three B4 ordering theorems are re-proved for the shadow from `ex`'s own `Cat
 (same-thread pairs: `coRW`/`coWM` along `runPoMT`) and `CrossAgentForward` (cross-agent pairs),
 via `linLt_cases_MT`. No `Cat.Consistent` of the shadow is needed.
 
-* `crossAgentForward_of_blocks`: `BlocksAtBoundariesMT` (plus `Cat.Consistent`) implies
+* `crossAgentForward_of_logged_blocks`: `BlocksAtBoundariesMT` (plus `Cat.Consistent`) implies
   `CrossAgentForward`.
 * `obs_chain_cycle_MT`, `run_userCycleSCRun_at_memAt_MT`: the N-thread B5 theorems.
 -/
@@ -185,7 +185,7 @@ theorem mt_ob_of_ca (hr : IsaWitness.Std.MemModel.Conformance.RealizesRunMT v R.
   exact .single (.inr hobs)
 
 /-- **C1.1**: the N-thread boundary premise gives the bridge's ordering fact. -/
-theorem crossAgentForward_of_blocks (hr : IsaWitness.Std.MemModel.Conformance.RealizesRunMT v R.toIface thr ex)
+theorem crossAgentForward_of_logged_blocks (hr : IsaWitness.Std.MemModel.Conformance.RealizesRunMT v R.toIface thr ex)
     (hbb : IsaWitness.Std.MemModel.Conformance.BlocksAtBoundariesMT v R.toIface thr ex) :
     IsaWitness.Std.MemModel.Conformance.CrossAgentForward R.toIface thr ex := by
   intro i j a b hrel hne
