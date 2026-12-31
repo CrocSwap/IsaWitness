@@ -31,7 +31,10 @@ theorem Cut.trans [IsaWitness.ModelIface.Step.StepFacts]
 private theorem slot_ok {e : Event} (h : slot e ≠ none) :
     slot e = some (eraseValue e) := by
   cases e with
-  | memRead _ _ _ k _ => cases k <;> first | rfl | exact (h rfl).elim
+  | memRead _ _ _ k _ =>
+    cases k with
+    | AK_arch a => cases a <;> first | rfl | exact (h rfl).elim
+    | _ => first | rfl | exact (h rfl).elim
   | memWrite _ _ _ k _ _ => cases k <;> first | rfl | exact (h rfl).elim
   | _ => first | rfl | exact (h rfl).elim
 
@@ -53,7 +56,10 @@ private theorem one {e : Event} (h : slot e ≠ none) :
     dataVATraceV3 [e] =
       ([e].filterMap explicitRead).map (fun x => (x.2.1, x.2.2, false)) := by
   cases e with
-  | memRead _ _ _ k _ => cases k <;> first | exact (h rfl).elim | rfl
+  | memRead _ _ _ k _ =>
+    cases k with
+    | AK_arch a => cases a <;> first | exact (h rfl).elim | rfl
+    | _ => first | exact (h rfl).elim | rfl
   | memWrite _ _ _ k _ _ => cases k <;> first | exact (h rfl).elim | rfl
   | _ => first | exact (h rfl).elim | rfl
 

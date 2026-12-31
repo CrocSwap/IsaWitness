@@ -48,7 +48,7 @@ theorem bytesOfLog_rv_indep_acc_inst (cls : AccCls) :
       | _ =>
         simp only [bytesOfLog]
         split
-        · rw [List.map_append, List.map_append, rv_reads, rv_reads,
+        · rw [List.map_append, List.map_append, rv_reads_both, rv_reads_both,
             bytesOfLog_rv_indep_acc_inst cls es m (acc1 + 1) (acc2 + 1) inst1 inst2]
         · exact bytesOfLog_rv_indep_acc_inst cls es m acc1 acc2 inst1 inst2
     | memWrite pa size va kd val tag =>
@@ -57,7 +57,7 @@ theorem bytesOfLog_rv_indep_acc_inst (cls : AccCls) :
       | some v =>
         simp only [bytesOfLog]
         split
-        · rw [List.map_append, List.map_append, rv_writes, rv_writes,
+        · rw [List.map_append, List.map_append, rv_writes_scalable, rv_writes_scalable,
             bytesOfLog_rv_indep_acc_inst cls es (applyEvent m _) (acc1 + 1) (acc2 + 1) inst1 inst2]
         · exact bytesOfLog_rv_indep_acc_inst cls es (applyEvent m _) acc1 acc2 inst1 inst2
     | _ => exact bytesOfLog_rv_indep_acc_inst cls es m acc1 acc2 inst1 inst2

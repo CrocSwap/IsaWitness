@@ -10,6 +10,8 @@ set_option autoImplicit false
 
 /-- Exactly the read/write events newly classified as explicit by V3. -/
 def sveDataEvent : Event → Bool
+  | .memRead _ _ _ (.AK_arch (.SAcc_NT_SVE _)) _
+  | .memWrite _ _ _ (.AK_arch (.SAcc_NT_SVE _)) _ _
   | .memRead _ _ _ (.AK_arch (.SAcc_SVE _)) _
   | .memWrite _ _ _ (.AK_arch (.SAcc_SVE _)) _ _ => true
   | _ => false

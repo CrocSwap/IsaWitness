@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.MemHooks
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Builders
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.Gen
@@ -456,7 +457,7 @@ theorem orig_memSingle_set_gprTag (hSup : OriginsSupply)
   have deps := memSingleSetDeps hSup
   have hk := (gprTag_of_b hacc).2.2.1
   have hnonTTW : ∀ u, AccessDescriptor_to_Access_kind accdesc_in ≠ .AK_ttw u := by
-    intro u h; unfold AccessDescriptor_to_Access_kind at h; rw [hk] at h; cases h
+    exact IsaWitness.ReadKind.notWalk _ (by rw [hk]; exact fun e => by cases e)
   have hmr_phys : ∀ d sz a v, MemReify (PhysMemWrite d sz a none v) := fun d sz a v =>
     (SSDirect.ArmFull.Functions.PhysMemWrite d sz a none v).1
   have hmr_tr : ∀ va a al sz, MemReify (AArch64_TranslateAddress va a al sz) := fun va a al sz =>

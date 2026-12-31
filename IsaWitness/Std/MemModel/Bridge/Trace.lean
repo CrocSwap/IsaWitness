@@ -40,7 +40,9 @@ discarded-result mark as replay. -/
   | .inl i =>
     { kind := if bs[i].isWrite then .write else .read, isAcquire := bs[i].acq,
       isAcquirePC := bs[i].acqPC, isRelease := bs[i].rel, isExclusive := bs[i].excl,
-      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, tid := some 0,
+      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, dropsReadHazard := bs[i].dropsReadHazard,
+      dropsWriteHazard := bs[i].dropsWriteHazard,
+      isScalableRead := bs[i].isScalableRead, isNTRead := bs[i].ntRead, tid := some 0,
       loc := some bs[i].addr, size := 1,
       val := (if bs[i].isWrite then bs[i].val else obs i).zeroExtend 64, instId := bs[i].inst }
   | .inr a =>

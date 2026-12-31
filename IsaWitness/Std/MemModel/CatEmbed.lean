@@ -247,13 +247,13 @@ theorem ifbOb_fwd (hE : Embedding f ex) : Fwd f (ifbOb v (pull ex f)) (ifbOb v e
 theorem dob_fwd (hE : Embedding f ex) : Fwd f (dob v (pull ex f)) (dob v ex) :=
   fwd_union
     (fwd_union
-      (fwd_union (addrDep_fwd hE) (dataDep_fwd hE))
+      (fwd_union (fwd_comp (fwd_diff (addrDep_fwd hE) (fun _ _ h => h)) (fwd_idOn I)) (dataDep_fwd hE))
       (fwd_union
         (fwd_comp (ctrlDep_fwd hE) (fwd_idOn I))
-        (fwd_comp (fwd_comp (fwd_comp (addrDep_fwd hE) (fwd_idOn I)) Bs) (fwd_idOn I))))
+        (fwd_comp (fwd_comp (fwd_comp (fwd_comp (fwd_diff (addrDep_fwd hE) (fun _ _ h => h)) (fwd_idOn I)) (fwd_idOn I)) Bs) (fwd_idOn I))))
     (fwd_union
       (fwd_union
-        (fwd_comp (fwd_comp (fwd_comp (addrDep_fwd hE) (fwd_idOn I)) (lmrs_fwd hE)) (fwd_idOn I))
+        (fwd_comp (fwd_comp (fwd_comp (fwd_comp (fwd_diff (addrDep_fwd hE) (fun _ _ h => h)) (fwd_idOn I)) (fwd_idOn I)) (lmrs_fwd hE)) (fwd_idOn I))
         (fwd_comp (fwd_comp (fwd_comp (dataDep_fwd hE) (fwd_idOn I)) (lmrs_fwd hE)) (fwd_idOn I)))
       (fwd_comp (fwd_comp (fwd_comp (fwd_comp (fwd_idOn I) tcBefore_fwd) (fwd_idOn I)) Bs)
         (fwd_idOn I)))

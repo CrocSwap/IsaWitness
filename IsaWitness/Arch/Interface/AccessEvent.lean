@@ -17,6 +17,8 @@ under the C0 translation/TLB discipline. -/
 def DataKind (kind : Sail.ConcurrencyInterfaceV1.Access_kind arm_acc_type) : Prop :=
   match kind with
   | .AK_explicit _ => True
+  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _) => True
+  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _) => True
   | .AK_arch (.SAcc_ASIMD _) => True
   | .AK_arch (.SAcc_SVE _) => True
   | .AK_arch (.SAcc_SME _) => True

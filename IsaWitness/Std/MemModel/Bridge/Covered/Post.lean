@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.Covered.Pred
 public noncomputable section
 /-!
@@ -80,10 +81,9 @@ or it is a translation-table, SPE or NV2 access. -/
 theorem covb_of_okDescb (d : ArmFull.AccessDescriptor) (pa n : Nat) (va : Option Nat) (v : _)
     (tg : _) (h : okDescb d = true) :
     covb (.memWrite pa n va (AccessDescriptor_to_Access_kind d) (some v) tg) = true := by
-  unfold okDescb at h; unfold covb
-  rcases d with ⟨acctype⟩
-  cases acctype <;> simp_all [AccessDescriptor_to_Access_kind, Thread.armCls, sepKind] <;>
-    exact absurd h (by decide)
+  rw [IsaWitness.ReadKind.view]
+  cases IsaWitness.ReadKind.nt d <;> rcases d with ⟨t⟩ <;> cases t <;>
+    first | rfl | exact Bool.noConfusion (show false = true from h)
 
 /-- `okDescb` depends only on the access type. -/
 @[expose] def okT : ArmFull.AccessType → Bool
@@ -91,8 +91,9 @@ theorem covb_of_okDescb (d : ArmFull.AccessDescriptor) (pa n : Nat) (va : Option
   | _ => true
 
 theorem okDescb_eq (d : ArmFull.AccessDescriptor) : okDescb d = okT d.acctype := by
-  rcases d with ⟨acctype⟩
-  cases acctype <;> simp [okDescb, okT, AccessDescriptor_to_Access_kind, Thread.armCls] <;> decide
+  unfold okDescb
+  rw [IsaWitness.ReadKind.view]
+  cases IsaWitness.ReadKind.nt d <;> rcases d with ⟨t⟩ <;> cases t <;> rfl
 
 theorem okDescb_of_acctype (d : ArmFull.AccessDescriptor) (t : ArmFull.AccessType)
     (h : d.acctype = t) (ht : okT t = true) : okDescb d = true := by

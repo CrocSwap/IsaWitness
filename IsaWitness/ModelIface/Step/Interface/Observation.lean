@@ -42,6 +42,7 @@ inductive ObsItem where
 def ObsItem.ofEvent : Event → ObsItem
   | .memRead pa n _ (.AK_ifetch _) _ => .fetch pa n
   | .memRead pa n _ (.AK_ttw _) _ => .walkRead pa n
+  | .memRead pa n va (.AK_arch (.SAcc_NT_GPR _)) _ => .dataRead va pa n
   | .memRead pa n va (.AK_explicit _) _ => .dataRead va pa n
   | .memRead pa n _ (.AK_arch _) _ => .archRead pa n
   | .memWrite pa n _ (.AK_ttw _) _ _ => .flagUpdate pa n
@@ -115,6 +116,7 @@ def writeBytes : Event → List Nat
 
 /-- Is the access an explicit (data) access? -/
 def isExplicit : Access_kind arm_acc_type → Bool
+  | .AK_arch (.SAcc_NT_GPR _) => true
   | .AK_explicit _ => true
   | _ => false
 

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.MemSingle
 public meta import Lean
 
@@ -25,11 +26,8 @@ set_option autoImplicit false
 
 theorem nonTTW_of_accInScopeV2 {acc : AccessDescriptor} (hacc : AccInScopeV2 acc) :
     ∀ u, AccessDescriptor_to_Access_kind acc ≠ .AK_ttw u := by
-  intro u h
-  rcases hacc.2.2.1 with hk | hk | hk | hk <;>
-  · unfold AccessDescriptor_to_Access_kind at h
-    rw [hk] at h
-    cases h
+  apply IsaWitness.ReadKind.notWalk
+  rcases hacc.2.2.1 with hk | hk | hk | hk <;> rw [hk] <;> exact fun e => by cases e
 
 structure MemSingleSetDeps : Prop where
   origUndefBV : ∀ l n, Orig OEL0 OEL0 (undefined_bitvector_at l n)

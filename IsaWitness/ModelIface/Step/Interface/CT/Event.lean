@@ -13,6 +13,7 @@ def slot : Event → Option Event
   | e@(.translationStart _) | e@(.translationEnd _) => some e
   | e@(.memRead _ _ _ (.AK_ifetch _) _) => some e
   | e@(.memRead _ _ _ (.AK_ttw _) _) => some e
+  | e@(.memRead _ _ _ (.AK_arch (.SAcc_NT_GPR _)) _) => some e
   | e@(.memRead _ _ _ (.AK_explicit _) _) => some e
   | .memWrite p n v (.AK_ttw k) _ t => some (.memWrite p n v (.AK_ttw k) none t)
   | .memRead _ _ _ (.AK_arch _) _ => none
@@ -30,6 +31,7 @@ def Cut (s t : State) (es : List Event) : Prop :=
 
 /-- Include physical location as well as the ordered access projected to the IM. -/
 def explicitRead : Event → Option (Nat × Option Nat × Nat)
+  | .memRead p n v (.AK_arch (.SAcc_NT_GPR _)) _ => some (p, v, n)
   | .memRead p n v (.AK_explicit _) _ => some (p, v, n)
   | _ => none
 

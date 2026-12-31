@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 import IsaWitness.ModelIface.Arch.Translate.Internal.Bytes
 public import IsaWitness.ModelIface.Arch.Interface.CT.Physical
 public import IsaWitness.Arch.Interface.Translate.View
@@ -46,11 +47,12 @@ theorem physicalFour (acc : AccessDescriptor)
 omit [IsaWitness.ModelIface.ModelFacts.ForArch] in
 theorem event_load {acc : AccessDescriptor} (kind : acc.acctype = .AccessType_GPR)
     (ad : AddressDescriptor) :
-    ∃ k, physicalEvent ad 8 acc =
-      .memRead ad.paddress.address.toNat 8 (some ad.vaddress.toNat) (.AK_explicit k) false := by
-  unfold physicalEvent AccessDescriptor_to_Access_kind
-  rw [kind]
-  exact ⟨_, rfl⟩
+    physicalEvent ad 8 acc =
+      .memRead ad.paddress.address.toNat 8 (some ad.vaddress.toNat)
+        (if IsaWitness.ReadKind.nt acc then .AK_arch (.SAcc_NT_GPR ())
+         else .AK_explicit (IsaWitness.ReadKind.scalar acc)) false :=
+  congrArg (fun k => Event.memRead ad.paddress.address.toNat 8 (some ad.vaddress.toNat) k false)
+    (IsaWitness.ReadKind.scalarKind acc kind)
 
 omit [IsaWitness.ModelIface.ModelFacts.ForArch] in
 theorem event_fetch {acc : AccessDescriptor} (kind : acc.acctype = .AccessType_IFETCH)

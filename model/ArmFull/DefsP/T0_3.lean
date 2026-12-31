@@ -233,19 +233,11 @@ abbrev CNTP_CVAL_Type := (BitVec 64)
 
 abbrev CNTP_TVAL_EL0_Type := (BitVec 64)
 
-abbrev CNTSCR_Type := (BitVec 32)
-
 abbrev CNTSR_Type := (BitVec 32)
-
-abbrev CNTV_CTL_EL0_Type := (BitVec 64)
 
 abbrev CNTV_CTL_Type := (BitVec 32)
 
-abbrev CNTV_CVAL_EL0_Type := (BitVec 64)
-
 abbrev CNTV_CVAL_Type := (BitVec 64)
-
-abbrev CNTV_TVAL_EL0_Type := (BitVec 64)
 
 abbrev CONTEXTIDR_EL1_Type := (BitVec 64)
 
@@ -541,241 +533,237 @@ abbrev ICH_EISR_EL2_Type := (BitVec 64)
 
 abbrev ICH_ELRSR_EL2_Type := (BitVec 64)
 
-abbrev ICH_HCR_EL2_Type := (BitVec 64)
-
-abbrev ICH_LRC_Type := (BitVec 32)
+abbrev ICH_HCR_Type := (BitVec 32)
 
 abbrev ICH_LR_Type := (BitVec 32)
 
-abbrev ICH_MISR_Type := (BitVec 32)
+abbrev ICH_VMCR_EL2_Type := (BitVec 64)
 
-abbrev ICH_VTR_EL2_Type := (BitVec 64)
+abbrev ICH_VTR_Type := (BitVec 32)
 
-abbrev ICV_BPR0_EL1_Type := (BitVec 64)
+abbrev ICV_BPR0_Type := (BitVec 32)
 
-abbrev ICV_BPR1_Type := (BitVec 32)
+abbrev ICV_CTLR_EL1_Type := (BitVec 64)
 
-abbrev ICV_DIR_EL1_Type := (BitVec 64)
+abbrev ICV_DIR_Type := (BitVec 32)
 
-abbrev ICV_EOIR0_Type := (BitVec 32)
+abbrev ICV_EOIR1_EL1_Type := (BitVec 64)
 
-abbrev ICV_HPPIR0_EL1_Type := (BitVec 64)
+abbrev ICV_HPPIR0_Type := (BitVec 32)
 
-abbrev ICV_HPPIR1_Type := (BitVec 32)
+abbrev ICV_IAR0_EL1_Type := (BitVec 64)
 
-abbrev ICV_IAR1_EL1_Type := (BitVec 64)
+abbrev ICV_IAR1_Type := (BitVec 32)
 
-abbrev ICV_IGRPEN0_Type := (BitVec 32)
+abbrev ICV_IGRPEN1_EL1_Type := (BitVec 64)
 
-abbrev ICV_NMIAR1_EL1_Type := (BitVec 64)
+abbrev ICV_PMR_EL1_Type := (BitVec 64)
 
-abbrev ICV_RPR_EL1_Type := (BitVec 64)
+abbrev ICV_RPR_Type := (BitVec 32)
 
-abbrev ID_AA64DFR1_EL1_Type := (BitVec 64)
+abbrev ID_AA64ISAR0_EL1_Type := (BitVec 64)
 
-abbrev ID_AA64ISAR2_EL1_Type := (BitVec 64)
+abbrev ID_AA64MMFR0_EL1_Type := (BitVec 64)
 
-abbrev ID_AA64MMFR2_EL1_Type := (BitVec 64)
+abbrev ID_AA64MMFR3_EL1_Type := (BitVec 64)
 
-abbrev ID_AA64PFR0_EL1_Type := (BitVec 64)
+abbrev ID_AA64PFR1_EL1_Type := (BitVec 64)
 
-abbrev ID_AA64SMFR0_EL1_Type := (BitVec 64)
+abbrev ID_AA64ZFR0_EL1_Type := (BitVec 64)
 
-abbrev ID_DFR0_Type := (BitVec 32)
+abbrev ID_DFR1_EL1_Type := (BitVec 64)
 
-abbrev ID_ISAR0_EL1_Type := (BitVec 64)
+abbrev ID_ISAR0_Type := (BitVec 32)
 
-abbrev ID_ISAR1_Type := (BitVec 32)
+abbrev ID_ISAR2_EL1_Type := (BitVec 64)
 
-abbrev ID_ISAR3_EL1_Type := (BitVec 64)
+abbrev ID_ISAR3_Type := (BitVec 32)
 
-abbrev ID_ISAR4_Type := (BitVec 32)
+abbrev ID_ISAR5_EL1_Type := (BitVec 64)
 
-abbrev ID_ISAR6_EL1_Type := (BitVec 64)
+abbrev ID_ISAR6_Type := (BitVec 32)
 
-abbrev ID_MMFR0_Type := (BitVec 32)
+abbrev ID_MMFR1_EL1_Type := (BitVec 64)
 
-abbrev ID_MMFR2_EL1_Type := (BitVec 64)
+abbrev ID_MMFR2_Type := (BitVec 32)
 
-abbrev ID_MMFR3_Type := (BitVec 32)
+abbrev ID_MMFR4_EL1_Type := (BitVec 64)
 
-abbrev ID_MMFR5_EL1_Type := (BitVec 64)
+abbrev ID_MMFR5_Type := (BitVec 32)
 
-abbrev ID_PFR0_Type := (BitVec 32)
+abbrev ID_PFR1_EL1_Type := (BitVec 64)
 
-abbrev ID_PFR2_EL1_Type := (BitVec 64)
+abbrev ID_PFR2_Type := (BitVec 32)
 
-abbrev IFSR_Type := (BitVec 32)
+abbrev ISR_EL1_Type := (BitVec 64)
 
-abbrev LORC_EL1_Type := (BitVec 64)
+abbrev LOREA_EL1_Type := (BitVec 64)
 
-abbrev LORN_EL1_Type := (BitVec 64)
+abbrev LORSA_EL1_Type := (BitVec 64)
 
-abbrev MAIR1_Type := (BitVec 32)
+abbrev MAIR2_EL1_Type := (BitVec 64)
 
-abbrev MAIR2_EL3_Type := (BitVec 64)
+abbrev MAIRType := (BitVec 64)
 
-abbrev MAIR_EL2_Type := (BitVec 64)
+abbrev MAIR_EL3_Type := (BitVec 64)
 
-abbrev MDCCSR_EL0_Type := (BitVec 64)
+abbrev MDCR_EL2_Type := (BitVec 64)
 
-abbrev MDRAR_EL1_Type := (BitVec 64)
+abbrev MDSCR_EL1_Type := (BitVec 64)
 
-abbrev MECIDR_EL2_Type := (BitVec 64)
+abbrev MECID_A0_EL2_Type := (BitVec 64)
 
-abbrev MECID_P0_EL2_Type := (BitVec 64)
+abbrev MECID_P1_EL2_Type := (BitVec 64)
 
-abbrev MFAR_EL3_Type := (BitVec 64)
+abbrev MIDR_EL1_Type := (BitVec 64)
 
-abbrev MPAM0_EL1_Type := (BitVec 64)
+abbrev MPAM1_EL1_Type := (BitVec 64)
 
-abbrev MPAM3_EL3_Type := (BitVec 64)
+abbrev MPAMHCR_EL2_Type := (BitVec 64)
 
-abbrev MPAMSM_EL1_Type := (BitVec 64)
+abbrev MPAMVPM0_EL2_Type := (BitVec 64)
 
-abbrev MPAMVPM2_EL2_Type := (BitVec 64)
+abbrev MPAMVPM3_EL2_Type := (BitVec 64)
 
-abbrev MPAMVPM5_EL2_Type := (BitVec 64)
+abbrev MPAMVPM6_EL2_Type := (BitVec 64)
 
-abbrev MPAMVPMV_EL2_Type := (BitVec 64)
+abbrev MPIDR_EL1_Type := (BitVec 64)
 
-abbrev MVBAR_Type := (BitVec 32)
+abbrev MVFR0_EL1_Type := (BitVec 64)
 
-abbrev MVFR1_EL1_Type := (BitVec 64)
+abbrev MVFR1_Type := (BitVec 32)
 
-abbrev MVFR2_Type := (BitVec 32)
+abbrev NMRR_Type := (BitVec 32)
 
-abbrev OSDLR_EL1_Type := (BitVec 64)
+abbrev OSECCR_EL1_Type := (BitVec 64)
 
-abbrev OSLSR_EL1_Type := (BitVec 64)
+abbrev PAR_EL1_Type := (BitVec 128)
 
-abbrev PFAR_EL1_Type := (BitVec 64)
+abbrev PFAR_EL2_Type := (BitVec 64)
 
-abbrev PIRE0_EL2_Type := (BitVec 64)
+abbrev PIR_EL1_Type := (BitVec 64)
 
-abbrev PIR_EL3_Type := (BitVec 64)
+abbrev PMAUTHSTATUS_Type := (BitVec 32)
 
-abbrev PMBLIMITR_EL1_Type := (BitVec 64)
+abbrev PMBPTR_EL1_Type := (BitVec 64)
 
-abbrev PMCCFILTR_EL0_Type := (BitVec 64)
+abbrev PMCCFILTR_Type := (BitVec 32)
 
-abbrev PMCCNTR_Type := (BitVec 64)
+abbrev PMCCNTSVR_EL1_Type := (BitVec 64)
 
-abbrev PMCEID0_Type := (BitVec 32)
+abbrev PMCEID1_EL0_Type := (BitVec 64)
 
-abbrev PMCEID2_Type := (BitVec 32)
+abbrev PMCEID3_Type := (BitVec 32)
 
-abbrev PMCGCR0_Type := (BitVec 32)
+abbrev PMCIDR0_Type := (BitVec 32)
 
-abbrev PMCIDR2_Type := (BitVec 32)
+abbrev PMCIDR3_Type := (BitVec 32)
 
-abbrev PMCNTENCLR_Type := (BitVec 32)
+abbrev PMCNTENSET_EL0_Type := (BitVec 64)
 
-abbrev PMCNTEN_Type := (BitVec 64)
+abbrev PMCR_EL0_Type := (BitVec 64)
 
-abbrev PMDEVID_Type := (BitVec 32)
+abbrev PMDEVTYPE_Type := (BitVec 32)
 
-abbrev PMEVCNTSVR_EL1_Type := (BitVec 64)
+abbrev PMEVTYPER_EL0_Type := (BitVec 64)
 
-abbrev PMIAR_EL1_Type := (BitVec 64)
+abbrev PMICFILTR_EL0_Type := (BitVec 64)
 
-abbrev PMICNTSVR_EL1_Type := (BitVec 64)
+abbrev PMIIDR_Type := (BitVec 64)
 
-abbrev PMINTENCLR_Type := (BitVec 32)
+abbrev PMINTENSET_EL1_Type := (BitVec 64)
 
-abbrev PMINTEN_Type := (BitVec 64)
+abbrev PMITCTRL_Type := (BitVec 32)
 
-abbrev PMLSR_Type := (BitVec 32)
+abbrev PMMIR_EL1_Type := (BitVec 64)
 
-abbrev PMOVSCLR_EL0_Type := (BitVec 64)
+abbrev PMOVSR_Type := (BitVec 32)
 
-abbrev PMOVSSET_Type := (BitVec 32)
+abbrev PMOVS_Type := (BitVec 64)
 
-abbrev PMPCSR_Type := (BitVec 64)
+abbrev PMPIDR0_Type := (BitVec 32)
 
-abbrev PMPIDR2_Type := (BitVec 32)
+abbrev PMPIDR3_Type := (BitVec 32)
 
-abbrev PMSCR_EL1_Type := (BitVec 64)
+abbrev PMSCR_EL2_Type := (BitVec 64)
 
-abbrev PMSELR_EL0_Type := (BitVec 64)
+abbrev PMSELR_Type := (BitVec 32)
 
-abbrev PMSFCR_EL1_Type := (BitVec 64)
+abbrev PMSICR_EL1_Type := (BitVec 64)
 
-abbrev PMSIRR_EL1_Type := (BitVec 64)
+abbrev PMSLATFR_EL1_Type := (BitVec 64)
 
-abbrev PMSSCR_EL1_Type := (BitVec 64)
+abbrev PMSWINC_EL0_Type := (BitVec 64)
 
-abbrev PMUACR_EL1_Type := (BitVec 64)
+abbrev PMUSERENR_EL0_Type := (BitVec 64)
 
-abbrev PMVCIDSR_Type := (BitVec 64)
+abbrev PMVIDSR_Type := (BitVec 32)
 
-abbrev PMZR_EL0_Type := (BitVec 64)
+abbrev POR_EL0_Type := (BitVec 64)
 
-abbrev POR_EL2_Type := (BitVec 64)
+abbrev POR_EL3_Type := (BitVec 64)
 
-abbrev RCWMASK_EL1_Type := (BitVec 128)
+abbrev RCWSMASK_EL1_Type := (BitVec 128)
 
-abbrev RMR_EL1_Type := (BitVec 64)
+abbrev RMR_EL2_Type := (BitVec 64)
 
-abbrev RMR_Type := (BitVec 32)
+abbrev RNDRRS_Type := (BitVec 64)
 
-abbrev RVBAR_EL1_Type := (BitVec 64)
+abbrev RVBAR_EL2_Type := (BitVec 64)
 
-abbrev S1PIRType := (BitVec 64)
+abbrev S1PORType := (BitVec 64)
 
-abbrev S2PIR_EL2_Type := (BitVec 64)
+abbrev S2POR_EL1_Type := (BitVec 64)
 
-abbrev SCR_EL3_Type := (BitVec 64)
+abbrev SCR_Type := (BitVec 32)
 
-abbrev SCTLR2_EL2_Type := (BitVec 64)
+abbrev SCTLR2_EL3_Type := (BitVec 64)
 
-abbrev SCTLR_EL1_Type := (BitVec 64)
+abbrev SCTLR_EL2_Type := (BitVec 64)
 
-abbrev SCTLR_Type := (BitVec 32)
+abbrev SDCR_Type := (BitVec 32)
 
-abbrev SDER32_EL3_Type := (BitVec 64)
+abbrev SDER_Type := (BitVec 32)
 
-abbrev SMCR_EL2_Type := (BitVec 64)
+abbrev SMCR_EL3_Type := (BitVec 64)
 
-abbrev SMPRIMAP_EL2_Type := (BitVec 64)
+abbrev SMPRI_EL1_Type := (BitVec 64)
 
-abbrev SPMACCESSR_EL2_Type := (BitVec 64)
+abbrev SPMACCESSR_EL3_Type := (BitVec 64)
 
-abbrev SPSR_EL1_Type := (BitVec 64)
+abbrev SPSR_EL2_Type := (BitVec 64)
 
-abbrev SPSR_abt_Type := (BitVec 64)
+abbrev SPSR_fiq_Type := (BitVec 64)
 
-abbrev SPSR_irq_Type := (BitVec 64)
+abbrev SPSR_mon_Type := (BitVec 32)
 
-abbrev SPSR_und_Type := (BitVec 64)
+abbrev TCR2_EL1_Type := (BitVec 64)
 
-abbrev TCR_EL1_Type := (BitVec 64)
+abbrev TCR_EL2_Type := (BitVec 64)
 
-abbrev TFSRE0_EL1_Type := (BitVec 64)
+abbrev TFSR_EL1_Type := (BitVec 64)
 
-abbrev TFSR_EL3_Type := (BitVec 64)
+abbrev TLBTR_Type := (BitVec 32)
 
-abbrev TRFCR_EL2_Type := (BitVec 64)
+abbrev TRFCR_Type := (BitVec 32)
 
-abbrev TTBCR_Type := (BitVec 32)
+abbrev TTBR0_EL1_Type := (BitVec 128)
 
-abbrev TTBR0_EL3_Type := (BitVec 64)
+abbrev TTBR0_Type := (BitVec 64)
 
-abbrev TTBR1_EL2_Type := (BitVec 128)
+abbrev TTBR1_Type := (BitVec 64)
 
-abbrev VDISR_EL2_Type := (BitVec 64)
+abbrev VDISR_Type := (BitVec 32)
 
-abbrev VMECID_P_EL2_Type := (BitVec 64)
+abbrev VMPIDR_EL2_Type := (BitVec 64)
 
-abbrev VNCR_EL2_Type := (BitVec 64)
+abbrev VPIDR_EL2_Type := (BitVec 64)
 
-abbrev VSESR_EL2_Type := (BitVec 64)
+abbrev VSTCR_EL2_Type := (BitVec 64)
 
-abbrev VTCR_EL2_Type := (BitVec 64)
+abbrev VTCR_Type := (BitVec 32)
 
-abbrev VTTBR_Type := (BitVec 64)
-
-abbrev ZCR_EL3_Type := (BitVec 64)
+abbrev ZCR_EL1_Type := (BitVec 64)
 
 inductive Feature where | FEAT_AA32EL0 | FEAT_AA32EL1 | FEAT_AA32EL2 | FEAT_AA32EL3 | FEAT_AA64EL0 | FEAT_AA64EL1 | FEAT_AA64EL2 | FEAT_AA64EL3 | FEAT_EL0 | FEAT_EL1 | FEAT_EL2 | FEAT_EL3 | FEAT_AES | FEAT_AdvSIMD | FEAT_CSV2_1p1 | FEAT_CSV2_1p2 | FEAT_CSV2_2 | FEAT_CSV2_3 | FEAT_DoubleLock | FEAT_ETMv4 | FEAT_ETMv4p1 | FEAT_ETMv4p2 | FEAT_ETMv4p3 | FEAT_ETMv4p4 | FEAT_ETMv4p5 | FEAT_ETMv4p6 | FEAT_ETS2 | FEAT_FP | FEAT_GICv3 | FEAT_GICv3_LEGACY | FEAT_GICv3_TDIR | FEAT_GICv3p1 | FEAT_GICv4 | FEAT_GICv4p1 | FEAT_IVIPT | FEAT_PCSRv8 | FEAT_PMULL | FEAT_PMUv3 | FEAT_PMUv3_EXT | FEAT_PMUv3_EXT32 | FEAT_SHA1 | FEAT_SHA256 | FEAT_TRC_EXT | FEAT_TRC_SR | FEAT_nTLBPA | FEAT_CRC32 | FEAT_Debugv8p1 | FEAT_HAFDBS | FEAT_HPDS | FEAT_LOR | FEAT_LSE | FEAT_PAN | FEAT_PMUv3p1 | FEAT_RDM | FEAT_VHE | FEAT_VMID16 | FEAT_AA32BF16 | FEAT_AA32HPD | FEAT_AA32I8MM | FEAT_ASMv8p2 | FEAT_DPB | FEAT_Debugv8p2 | FEAT_EDHSR | FEAT_F32MM | FEAT_F64MM | FEAT_FP16 | FEAT_HPDS2 | FEAT_I8MM | FEAT_IESB | FEAT_LPA | FEAT_LSMAOC | FEAT_LVA | FEAT_MPAM | FEAT_PAN2 | FEAT_PCSRv8p2 | FEAT_RAS | FEAT_SHA3 | FEAT_SHA512 | FEAT_SM3 | FEAT_SM4 | FEAT_SPE | FEAT_SVE | FEAT_TTCNP | FEAT_UAO | FEAT_VPIPT | FEAT_XNX | FEAT_CCIDX | FEAT_CONSTPACFIELD | FEAT_EPAC | FEAT_FCMA | FEAT_FPAC | FEAT_FPACCOMBINE | FEAT_JSCVT | FEAT_LRCPC | FEAT_NV | FEAT_PACIMP | FEAT_PACQARMA3 | FEAT_PACQARMA5 | FEAT_PAuth | FEAT_SPEv1p1 | FEAT_AMUv1 | FEAT_BBM | FEAT_CNTSC | FEAT_DIT | FEAT_Debugv8p4 | FEAT_DotProd | FEAT_DoubleFault | FEAT_FHM | FEAT_FlagM | FEAT_IDST | FEAT_LRCPC2 | FEAT_LSE2 | FEAT_NV2 | FEAT_PMUv3p4 | FEAT_RASSAv1p1 | FEAT_RASv1p1 | FEAT_S2FWB | FEAT_SEL2 | FEAT_TLBIOS | FEAT_TLBIRANGE | FEAT_TRF | FEAT_TTL | FEAT_TTST | FEAT_BTI | FEAT_CSV2 | FEAT_CSV3 | FEAT_DPB2 | FEAT_E0PD | FEAT_EVT | FEAT_ExS | FEAT_FRINTTS | FEAT_FlagM2 | FEAT_GTG | FEAT_MTE | FEAT_MTE2 | FEAT_PMUv3p5 | FEAT_RNG | FEAT_RNG_TRAP | FEAT_SB | FEAT_SPECRES | FEAT_SSBS | FEAT_SSBS2 | FEAT_AMUv1p1 | FEAT_BF16 | FEAT_DGH | FEAT_ECV | FEAT_FGT | FEAT_HPMN0 | FEAT_MPAMv0p1 | FEAT_MPAMv1p1 | FEAT_MTPMU | FEAT_PAuth2 | FEAT_TWED | FEAT_AFP | FEAT_EBF16 | FEAT_HCX | FEAT_LPA2 | FEAT_LS64 | FEAT_LS64_ACCDATA | FEAT_LS64_V | FEAT_MTE3 | FEAT_PAN3 | FEAT_PMUv3p7 | FEAT_RPRES | FEAT_SPEv1p2 | FEAT_WFxT | FEAT_XS | FEAT_CMOW | FEAT_Debugv8p8 | FEAT_GICv3_NMI | FEAT_HBC | FEAT_MOPS | FEAT_NMI | FEAT_PMUv3_EXT64 | FEAT_PMUv3_TH | FEAT_PMUv3p8 | FEAT_SCTLR2 | FEAT_SPEv1p3 | FEAT_TCR2 | FEAT_TIDCP1 | FEAT_ADERR | FEAT_AIE | FEAT_ANERR | FEAT_CLRBHB | FEAT_CSSC | FEAT_Debugv8p9 | FEAT_DoubleFault2 | FEAT_ECBHB | FEAT_FGT2 | FEAT_HAFT | FEAT_LRCPC3 | FEAT_MTE4 | FEAT_MTE_ASYM_FAULT | FEAT_MTE_ASYNC | FEAT_MTE_CANONICAL_TAGS | FEAT_MTE_NO_ADDRESS_TAGS | FEAT_MTE_PERM | FEAT_MTE_STORE_ONLY | FEAT_MTE_TAGGED_FAR | FEAT_PCSRv8p9 | FEAT_PFAR | FEAT_PMUv3_EDGE | FEAT_PMUv3_ICNTR | FEAT_PMUv3_SS | FEAT_PMUv3p9 | FEAT_PRFMSLC | FEAT_RASSAv2 | FEAT_RASv2 | FEAT_RPRFM | FEAT_S1PIE | FEAT_S1POE | FEAT_S2PIE | FEAT_S2POE | FEAT_SPECRES2 | FEAT_SPE_CRR | FEAT_SPE_FDS | FEAT_SPEv1p4 | FEAT_SPMU | FEAT_THE | FEAT_DoPD | FEAT_ETE | FEAT_SVE2 | FEAT_SVE_AES | FEAT_SVE_BitPerm | FEAT_SVE_PMULL128 | FEAT_SVE_SHA3 | FEAT_SVE_SM4 | FEAT_TME | FEAT_TRBE | FEAT_ETEv1p1 | FEAT_BRBE | FEAT_ETEv1p2 | FEAT_RME | FEAT_SME | FEAT_SME_F64F64 | FEAT_SME_FA64 | FEAT_SME_I16I64 | FEAT_BRBEv1p1 | FEAT_MEC | FEAT_SME2 | FEAT_ABLE | FEAT_CHK | FEAT_D128 | FEAT_EBEP | FEAT_ETEv1p3 | FEAT_GCS | FEAT_ITE | FEAT_LSE128 | FEAT_LVA3 | FEAT_SEBEP | FEAT_SME2p1 | FEAT_SME_F16F16 | FEAT_SVE2p1 | FEAT_SVE_B16B16 | FEAT_SYSINSTR128 | FEAT_SYSREG128 | FEAT_TRBE_EXT | FEAT_TRBE_MPAM
   deriving BEq, Inhabited
@@ -847,6 +835,8 @@ inductive WFxType where | WFxType_WFE | WFxType_WFI | WFxType_WFET | WFxType_WFI
 inductive ExceptionalOccurrenceTargetState where | AArch32_NonDebugState | AArch64_NonDebugState | DebugState
   deriving BEq, Inhabited
   open ExceptionalOccurrenceTargetState
+
+abbrev PARTIDtype := (BitVec 16)
 
 inductive PARTIDspaceType where | PIdSpace_Secure | PIdSpace_Root | PIdSpace_Realm | PIdSpace_NonSecure
   deriving BEq, Inhabited
@@ -1052,7 +1042,7 @@ inductive SVECmp where | Cmp_EQ | Cmp_NE | Cmp_GE | Cmp_GT | Cmp_LT | Cmp_LE | C
   deriving BEq, Inhabited
   open SVECmp
 
-abbrev MAX_VL  : Int := 2048
+abbrev MAX_PL  : Int := 256
 
 inductive SMEExceptionType where | SMEExceptionType_AccessTrap | SMEExceptionType_Streaming | SMEExceptionType_NotStreaming | SMEExceptionType_InactiveZA | SMEExceptionType_InaccessibleZT0
   deriving BEq, Inhabited
@@ -1220,9 +1210,7 @@ inductive VBitOps where | VBitOps_VBIF | VBitOps_VBIT | VBitOps_VBSL
   deriving BEq, Inhabited
   open VBitOps
 
-abbrev CNTVOFF_EL2_Type := (BitVec 64)
-
-abbrev SP_EL0_Type := (BitVec 64)
+abbrev DLR_Type := (BitVec 32)
 
 abbrev SP_EL3_Type := (BitVec 64)
 
@@ -1246,6 +1234,10 @@ inductive arm_acc_type where
   | SAcc_SPE (_ : Unit)
   | SAcc_GCS (_ : Unit)
   | SAcc_GPTW (_ : Unit)
+  | SAcc_NT_GPR (_ : Unit)
+  | SAcc_NT_ASIMD (_ : Bool)
+  | SAcc_NT_SVE (_ : Bool)
+  | SAcc_NT_SME (_ : Bool)
   deriving Inhabited, BEq
   open arm_acc_type
 

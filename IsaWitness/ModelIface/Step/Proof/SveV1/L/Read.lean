@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.Leak.DataVATraceV3
 public import IsaWitness.ModelIface.Step.TwoRun.Trace.DataTrace.TraceBytes
 public import IsaWitness.ModelIface.Step.Shims
@@ -14,7 +15,7 @@ open Leak Leak.TypedMem Translate
 set_option autoImplicit false
 
 /-- Invert a successful physical byte read. Backing follows from success, and
-the sole new event is the actual SVE read, including the streaming flag. -/
+the sole new event is the actual SVE read, including streaming and non-temporal flags. -/
 theorem loadPhysicalResult [IsaWitness.ModelIface.Step.StepFacts]
     {ad : AddressDescriptor} {acc : AccessDescriptor} {s t : State}
     {ti : Option TranslationInfo} {ret : PhysMemRetStatus} {v : BitVec 8}
@@ -24,7 +25,8 @@ theorem loadPhysicalResult [IsaWitness.ModelIface.Step.StepFacts]
     ret = CreatePhysMemRetStatus .Fault_None ∧
     s.mem.get? ad.paddress.address.toNat = some v ∧
     t = { s with events := s.events.push (.memRead ad.paddress.address.toNat 1
-      (some ad.vaddress.toNat) (.AK_arch (.SAcc_SVE acc.streamingsve)) false) } := by
+      (some ad.vaddress.toNat) (.AK_arch (if IsaWitness.ReadKind.nt acc then .SAcc_NT_SVE acc.streamingsve
+        else .SAcc_SVE acc.streamingsve)) false) } := by
   have uart := (readDataPage ram).2
   rw [PhysMemRead.eq_def] at run
   dsimp only at run
@@ -44,8 +46,8 @@ theorem loadPhysicalResult [IsaWitness.ModelIface.Step.StepFacts]
         EStateM.pure] at bytes
     · cases bytes
     · cases bytes; rfl
-  · simp only [eq, afterRead, read_request, AccessDescriptor_to_Access_kind, kind]
-    rfl
+  · rw [← IsaWitness.ReadKind.sve acc kind]
+    exact eq
 
 theorem loadPhysicalTrace [IsaWitness.ModelIface.Step.StepFacts]
     {ad : AddressDescriptor} {acc : AccessDescriptor} {s t : State}
@@ -58,11 +60,15 @@ theorem loadPhysicalTrace [IsaWitness.ModelIface.Step.StepFacts]
     t.mem = s.mem ∧ t.regs = s.regs ∧ t.mem.get? ad.paddress.address.toNat = some v := by
   obtain ⟨status, byte, rfl⟩ := loadPhysicalResult kind ram run
   let ev := Event.memRead ad.paddress.address.toNat 1 (some ad.vaddress.toNat)
-    (.AK_arch (.SAcc_SVE acc.streamingsve)) false
+    (.AK_arch (if IsaWitness.ReadKind.nt acc then .SAcc_NT_SVE acc.streamingsve
+        else .SAcc_SVE acc.streamingsve)) false
   let u := { s with events := s.events.push ev }
   have log : u.events.toList = s.events.toList ++ [ev] := by simp [u]
   refine ⟨status, EventsPrefix.of_append log, ?_, rfl, rfl, byte⟩
   rw [eventDelta_of_append (s := s) (t := u) log]
-  rfl
+  change dataVATraceV3 [.memRead ad.paddress.address.toNat 1 (some ad.vaddress.toNat)
+    (.AK_arch (if IsaWitness.ReadKind.nt acc then .SAcc_NT_SVE acc.streamingsve
+        else .SAcc_SVE acc.streamingsve)) false] = _
+  cases IsaWitness.ReadKind.nt acc <;> rfl
 
 end IsaWitness.Std.SveV1

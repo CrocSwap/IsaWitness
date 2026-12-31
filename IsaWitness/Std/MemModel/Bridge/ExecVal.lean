@@ -69,17 +69,27 @@ theorem GoodFrom.append {f : Addr → BitVec 8} {a b : List BAcc} (ha : GoodFrom
 theorem toNat_ofNat_lt {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = n := by
   simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h]
 
-theorem bReplay_reads (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
-    (k : Explicit_access_kind) (acc inst : Nat) :
-    bReplay f (bytesOfAccess false l k acc inst) = f := by
+theorem bReplay_reads_both (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
+    (k : Explicit_access_kind) (acc inst : Nat) (flag scalable nt : Bool) :
+    bReplay f (bytesOfAccess false l k acc inst flag scalable nt) = f := by
   induction l generalizing f with
   | nil => rfl
   | cons p l ih =>
     simp only [bytesOfAccess, List.map_cons, bReplay, List.foldl_cons] at ih ⊢; exact ih f
 
-theorem bReplay_writes (m : Std.ExtHashMap Nat (BitVec 8)) (l : List (Nat × BitVec 8))
-    (hl : ∀ p ∈ l, p.1 < 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) :
-    bReplay (memFn m) (bytesOfAccess true l k acc inst) =
+theorem bReplay_reads_marked (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
+    (k : Explicit_access_kind) (acc inst : Nat) (flag : Bool) :
+    bReplay f (bytesOfAccess false l k acc inst flag) = f :=
+  bReplay_reads_both f l k acc inst flag false false
+
+theorem bReplay_reads (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
+    (k : Explicit_access_kind) (acc inst : Nat) :
+    bReplay f (bytesOfAccess false l k acc inst) = f :=
+  bReplay_reads_marked f l k acc inst false
+
+theorem bReplay_writes_scalable (m : Std.ExtHashMap Nat (BitVec 8)) (l : List (Nat × BitVec 8))
+    (hl : ∀ p ∈ l, p.1 < 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) (sc : Bool) :
+    bReplay (memFn m) (bytesOfAccess true l k acc inst false sc) =
       memFn (l.foldl (fun m p => m.insert p.1 p.2) m) := by
   induction l generalizing m with
   | nil => rfl
@@ -98,21 +108,42 @@ theorem bReplay_writes (m : Std.ExtHashMap Nat (BitVec 8)) (l : List (Nat × Bit
     simp only [bytesOfAccess, List.map_cons, bReplay, List.foldl_cons, ite_true] at this ⊢
     rw [← this, h1]
 
+theorem bReplay_writes (m : Std.ExtHashMap Nat (BitVec 8)) (l : List (Nat × BitVec 8))
+    (hl : ∀ p ∈ l, p.1 < 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) :
+    bReplay (memFn m) (bytesOfAccess true l k acc inst) =
+      memFn (l.foldl (fun m p => m.insert p.1 p.2) m) :=
+  bReplay_writes_scalable m l hl k acc inst false
+
+theorem GoodFrom.writes_scalable (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
+    (k : Explicit_access_kind) (acc inst : Nat) (sc : Bool) :
+    GoodFrom f (bytesOfAccess true l k acc inst false sc) := by
+  intro j h hr; simp [bytesOfAccess] at hr
+
 theorem GoodFrom.writes (f : Addr → BitVec 8) (l : List (Nat × BitVec 8))
     (k : Explicit_access_kind) (acc inst : Nat) :
-    GoodFrom f (bytesOfAccess true l k acc inst) := by
-  intro j h hr; simp [bytesOfAccess] at hr
+    GoodFrom f (bytesOfAccess true l k acc inst) :=
+  GoodFrom.writes_scalable f l k acc inst false
+
+theorem GoodFrom.reads_both (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat)
+    (hr : pa + size ≤ 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) (flag scalable nt : Bool) :
+    GoodFrom (memFn m) (bytesOfAccess false (readList m pa size) k acc inst flag scalable nt) := by
+  intro j h _
+  have hj : j < size := by simpa [bytesOfAccess, readList] using h
+  have ht : bReplay (memFn m) ((bytesOfAccess false (readList m pa size) k acc inst flag scalable nt).take j) =
+      memFn m := by
+    rw [bytesOfAccess, ← List.map_take, ← bytesOfAccess, bReplay_reads_both]
+  rw [ht]
+  simp [bytesOfAccess, readList, memFn, toNat_ofNat_lt (show pa + j < 2 ^ 64 by omega)]
+
+theorem GoodFrom.reads_marked (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat)
+    (hr : pa + size ≤ 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) (flag : Bool) :
+    GoodFrom (memFn m) (bytesOfAccess false (readList m pa size) k acc inst flag) :=
+  GoodFrom.reads_both m pa size hr k acc inst flag false false
 
 theorem GoodFrom.reads (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat)
     (hr : pa + size ≤ 2 ^ 64) (k : Explicit_access_kind) (acc inst : Nat) :
-    GoodFrom (memFn m) (bytesOfAccess false (readList m pa size) k acc inst) := by
-  intro j h _
-  have hj : j < size := by simpa [bytesOfAccess, readList] using h
-  have ht : bReplay (memFn m) ((bytesOfAccess false (readList m pa size) k acc inst).take j) =
-      memFn m := by
-    rw [bytesOfAccess, ← List.map_take, ← bytesOfAccess, bReplay_reads]
-  rw [ht]
-  simp [bytesOfAccess, readList, memFn, toNat_ofNat_lt (show pa + j < 2 ^ 64 by omega)]
+    GoodFrom (memFn m) (bytesOfAccess false (readList m pa size) k acc inst) :=
+  GoodFrom.reads_marked m pa size hr k acc inst false
 
 theorem writeList_lt (pa size : Nat) (v : BitVec (8 * size)) (hr : pa + size ≤ 2 ^ 64) :
     ∀ p ∈ writeList pa size v, p.1 < 2 ^ 64 := by
@@ -176,11 +207,11 @@ private theorem skip_bytes (l : List (Nat × BitVec 8)) (m : Std.ExtHashMap Nat 
 private theorem read_agree (m : Std.ExtHashMap Nat (BitVec 8)) (pa size : Nat)
     (f : Addr → BitVec 8) (hr : pa + size ≤ 2 ^ 64)
     (h : ∀ a, pa ≤ a → a < pa + size → f (BitVec.ofNat 64 a) = memFn m (BitVec.ofNat 64 a))
-    (k : Explicit_access_kind) (acc inst : Nat) :
-    GoodFrom f (bytesOfAccess false (readList m pa size) k acc inst) := by
+    (k : Explicit_access_kind) (acc inst : Nat) (flag scalable nt : Bool) :
+    GoodFrom f (bytesOfAccess false (readList m pa size) k acc inst flag scalable nt) := by
   intro j hj rd
   have hv : j < size := by simpa [bytesOfAccess, readList] using hj
-  refine Eq.trans (replay_at _ _ ?_) (GoodFrom.reads m pa size hr k acc inst j hj rd)
+  refine Eq.trans (replay_at _ _ ?_) (GoodFrom.reads_both m pa size hr k acc inst flag scalable nt j hj rd)
   simpa only [bytesOfAccess, readList, List.getElem_map, List.getElem_range] using
     h (pa + j) (by omega) (by omega)
 
@@ -210,10 +241,10 @@ private theorem goodFrom_ttw_aux (cls : AccCls) (log : List Sail.ConcurrencyInte
         split
         · rename_i k hk
           have bound : pa + size ≤ 2 ^ 64 := hre
-          refine GoodFrom.append (read_agree m pa size f bound ?_ k acc inst) ?_
+          refine GoodFrom.append (read_agree m pa size f bound ?_ k acc inst _ _ _) ?_
           · intro a lo hi
             exact eq _ he a (by omega) ⟨by rw [hk]; rfl, lo, hi⟩
-          · rw [bReplay_reads]
+          · rw [bReplay_reads_both]
             exact goodFrom_ttw_aux cls log hc hr es m _ _ f rest eq
         · exact goodFrom_ttw_aux cls log hc hr es m _ _ f rest eq
     | memWrite pa size va kd val tag =>
@@ -222,11 +253,11 @@ private theorem goodFrom_ttw_aux (cls : AccCls) (log : List Sail.ConcurrencyInte
       | some v =>
         simp only [bytesOfLog]
         split
-        · refine GoodFrom.append (GoodFrom.writes _ _ _ _ _) ?_
+        · refine GoodFrom.append (GoodFrom.writes_scalable _ _ _ _ _ _) ?_
           apply goodFrom_ttw_aux cls log hc hr es _ _ _ _ rest
           intro x hx a ha touch
           refine Eq.trans (replay_at _ _ (eq x hx a ha touch)) ?_
-          rw [bReplay_writes m _ (writeList_lt pa size v hre), applyEvent_write]
+          rw [bReplay_writes_scalable m _ (writeList_lt pa size v hre), applyEvent_write]
         · rename_i hk
           have skip := (hc _ he).resolve_left (by simp [Covered, hk])
           cases kd with

@@ -137,7 +137,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/-- Type quantifiers: k_ex10380852_ : Bool, t : Int -/
+/-- Type quantifiers: k_ex10381410_ : Bool, t : Int -/
 noncomputable def AArch64_AutoGen_SysRegWriteRestoringXt (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : (BitVec 4)) (op2 : (BitVec 3)) (crm : (BitVec 4)) (t : Int) (restore_xt : Bool) (tempxt2 : (BitVec 64)) : SailM Unit := do
   sailTryCatch ((do
       (AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t))) (fun the_exception => 

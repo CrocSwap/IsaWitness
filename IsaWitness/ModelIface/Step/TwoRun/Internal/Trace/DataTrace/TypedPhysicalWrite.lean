@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TraceBind
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.TypedMemDefs
 public import IsaWitness.ModelIface.Step.TwoRun.Internal.Trace.DataTrace.CycleExplicitV3Compat
@@ -26,7 +27,10 @@ private theorem forM_writeByte_events (l : List (Nat × BitVec 8)) (t : State) :
 theorem dataKind_writeReq_explicit (acc : AccessDescriptor) (ti : Option TranslationInfo)
     (n : Nat) (va : BitVec 64) (pa : BitVec 56) (v : BitVec (8 * n)) (h : isReleaseAccType acc) :
     isExplicitV3 (write_request acc ti n va pa v).access_kind = true := by
-  rcases h with h | h <;> simp [write_request, AccessDescriptor_to_Access_kind, h, isExplicitV3]
+  change isExplicitV3 (AccessDescriptor_to_Access_kind acc) = true
+  rw [IsaWitness.ReadKind.view]
+  cases IsaWitness.ReadKind.nt acc <;> rcases acc with ⟨t⟩ <;>
+    rcases h with h | h <;> change t = _ at h <;> subst t <;> rfl
 
 theorem physMemWrite_nonGic_head_va (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
     (ti : Option TranslationInfo) (v : BitVec (8 * n)) (hrelAcc : isReleaseAccType acc)
@@ -84,9 +88,13 @@ theorem physMemWrite_nonGic_head_va (ad : AddressDescriptor) (n : Nat) (acc : Ac
   have ha : (s.events.push ev).toList = s.events.toList ++ [ev] := by simp
   refine ⟨rfl, EventsPrefix.of_append ha, ?_⟩
   rw [eventDelta_of_append ha]
-  rcases hrelAcc with h | h <;>
-    simp [ev, req, dataVATraceV2, isExplicitV2, dataVATraceV3,
-      write_request, AccessDescriptor_to_Access_kind, h, isExplicitV3]
+  change dataVATraceV3 [.memWrite ad.paddress.address.toNat n (some ad.vaddress.toNat)
+      (AccessDescriptor_to_Access_kind acc) (some (Sail.BitVec.castWidth v)) none] = _ ∧
+    dataVATraceV2 [.memWrite ad.paddress.address.toNat n (some ad.vaddress.toNat)
+      (AccessDescriptor_to_Access_kind acc) (some (Sail.BitVec.castWidth v)) none] = _
+  rw [IsaWitness.ReadKind.view]
+  cases IsaWitness.ReadKind.nt acc <;> rcases acc with ⟨t⟩ <;>
+    rcases hrelAcc with h | h <;> change t = _ at h <;> subst t <;> exact ⟨rfl,rfl⟩
 
 end TypedMem
 end IsaWitness.Std.Leak

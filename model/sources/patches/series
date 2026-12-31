@@ -18,3 +18,4 @@
 017-cas-zero-register-no-acquire.patch
 018-ldiapp-acquire-pc.patch
 019-atomic-result-thrown-away.patch
+020-nontemporal-read.patch

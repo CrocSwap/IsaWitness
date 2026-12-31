@@ -471,6 +471,7 @@ def bImp : BSet n := ex.bSetOf (fun e => !e.isExplicit)
 def bA : BSet n := ex.bSetOf (fun e => e.isAcquire)
 def bQ : BSet n := ex.bSetOf (fun e => e.isAcquirePC)
 def bL : BSet n := ex.bSetOf (fun e => e.isRelease)
+def bNTRead : BSet n := ex.bSetOf (fun e => e.isR && e.isNTRead)
 def bNoRet : BSet n := ex.bSetOf (fun e => e.isNoRet)
 def bTag : BSet n := ex.bSetOf (fun e => e.isTag)
 def bRreg : BSet n := ex.bSetOf Event.isRreg
@@ -711,6 +712,13 @@ def bIfbSet : BSet n :=
   let excRetIfb := if !v.exs || v.eos then ex.bExcRet else bsEmpty
   bsUnion (bsUnion ex.bISB excEntryIfb) excRetIfb
 
+def bPairs (s : BSet n) : BRel n :=
+  BRel.ofFn fun i j => s.get i && s.get j
+
+def bOrderedAddrDep : BRel n :=
+  let sc := bsInter ex.bR (ex.bSetOf Event.isScalableRead)
+  brRanRestrict (brDiff (bAddrDep v ex) (bPairs sc)) (bsCompl ex.bNTRead)
+
 def bIfbOb : BRel n :=
   let expR := bsInter ex.bExp ex.bR
   let expM := bsInter ex.bExp ex.bM
@@ -740,13 +748,13 @@ def bDob : BRel n :=
   let rOrTagR := bsUnion (bsInter ex.bExp ex.bR) (bsInter (bsInter ex.bImp ex.bTag) ex.bR)
   brUnion
     (brUnion
-      (brUnion (bAddrDep v ex) (bDataDep v ex))
+      (brUnion (bOrderedAddrDep v ex) (bDataDep v ex))
       (brUnion
         (brComp (bCtrlDep v ex) (brIdOn ctrlDst))
-        (brComp (brComp (brComp (bAddrDep v ex) (brIdOn expM)) ex.po) (brIdOn expW))))
+        (brComp (brComp (brComp (bOrderedAddrDep v ex) (brIdOn expM)) ex.po) (brIdOn expW))))
     (brUnion
       (brUnion
-        (brComp (brComp (brComp (bAddrDep v ex) (brIdOn expM)) (bLmrs v ex)) (brIdOn rOrTagR))
+        (brComp (brComp (brComp (bOrderedAddrDep v ex) (brIdOn expM)) (bLmrs v ex)) (brIdOn rOrTagR))
         (brComp (brComp (brComp (bDataDep v ex) (brIdOn expM)) (bLmrs v ex)) (brIdOn rOrTagR)))
       (brComp (brComp (brComp (brComp (brIdOn (bsInter (bsInter ex.bImp ex.bTag) ex.bR)) (bTcBefore
           ex)) (brIdOn expM)) ex.po) (brIdOn expW)))
@@ -838,6 +846,9 @@ def bLocalHwReqs : BRel n := brPlus (brUnion (bLob v ex) (bPickLob v ex))
 
 def bExpHazOb : BRel n :=
   let expR := bsInter ex.bExp ex.bR
+  -- Deliberate departure from herd, which lacks Arm B2.4.6 YMBMZ.
+  -- Neither read in the po pair may carry the hazard exception (including HBBTV).
+  let ordinary := bsDiff expR (ex.bSetOf Event.dropsReadHazard)
   let expW := bsInter ex.bExp ex.bW
   let scaOpt := brOpt ex.bScaClass
   brComp
@@ -847,14 +858,16 @@ def bExpHazOb : BRel n :=
           (brComp
             (brComp
               (brComp
-                (brDomRestrict expR (brInter ex.po (bSameLoc v ex)))
-                (brIdOn expR))
+                (brDomRestrict ordinary (brInter ex.po (bSameLoc v ex)))
+                (brIdOn ordinary))
               scaOpt)
             (brIdOn expR))
           (brInter ex.bCa ex.bExtRel))
         (brIdOn expW))
       scaOpt)
-    (brIdOn expW)
+    -- We take the weak reading of the B2.3.7 note for the final write E2.
+    -- The numbered SVE hazard rule names only reads.
+    (brIdOn (bsDiff expW (ex.bSetOf Event.dropsWriteHazard)))
 
 def bHwReqs : BRel n := brUnion (bLocalHwReqs v ex) (bExpHazOb v ex)
 
@@ -1057,6 +1070,15 @@ private theorem bIfbSet_eq : toESet (bIfbSet v ex) = Cat.ifbSet v ex.toCandidate
     FinExec.bISB, FinExec.bExcEntry, FinExec.bExcRet, FinExec.bSvc, FinExec.bSetOf_eq,
     CandidateExec.ISB, CandidateExec.ExcEntry, CandidateExec.ExcRet, CandidateExec.Svc]
 
+private theorem bPairs_eq (s : BSet n) :
+    toRel (bPairs s) = rCart (toESet s) (toESet s) :=
+  toRel_ext (fun i j => by simp [bPairs, BRel.get_ofFn, rCart, toESet])
+
+private theorem bOrderedAddrDep_eq :
+    toRel (bOrderedAddrDep v ex) = Cat.orderedAddrDep v ex.toCandidateExec := by
+  simp [bOrderedAddrDep, Cat.orderedAddrDep, brDiff_eq, bPairs_eq, FinExec.bNTRead, CandidateExec.NTRead, bAddrDep_eq, bsCompl_eq, bsInter_eq,
+    FinExec.bR, FinExec.bSetOf_eq, CandidateExec.R, FinExec.toCandidateExec]
+
 private theorem bIfbOb_eq : toRel (bIfbOb v ex) = Cat.ifbOb v ex.toCandidateExec := by
   simp [bIfbOb, Cat.ifbOb, brUnion_eq,  bsInter_eq,
         bIfbSet_eq, bCtrlDep_eq, bPickCtrlDep_eq, bAddrDep_eq, bPickAddrDep_eq,
@@ -1067,7 +1089,7 @@ private theorem bIfbOb_eq : toRel (bIfbOb v ex) = Cat.ifbOb v ex.toCandidateExec
 
 private theorem bDob_eq : toRel (bDob v ex) = Cat.dob v ex.toCandidateExec := by
   simp [bDob, Cat.dob, brUnion_eq,  bsUnion_eq, bsInter_eq,
-        bAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq,
+        bOrderedAddrDep_eq, bDataDep_eq, bCtrlDep_eq, bLmrs_eq, bTcBefore_eq,
         FinExec.bExp, FinExec.bM, FinExec.bW, FinExec.bR, FinExec.bDcCvau, FinExec.bIc,
             FinExec.bImp, FinExec.bTag, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.M, CandidateExec.W, CandidateExec.R, CandidateExec.DcCvau,
@@ -1118,7 +1140,7 @@ private theorem bLocalHwReqs_eq
         FinExec.bExp, FinExec.bW, FinExec.bSetOf_eq, CandidateExec.Exp, CandidateExec.W]
 
 private theorem bExpHazOb_eq : toRel (bExpHazOb v ex) = Cat.expHazOb v ex.toCandidateExec := by
-  simp [bExpHazOb, Cat.expHazOb,  brInter_eq, brOpt_eq, bsInter_eq,
+  simp [bExpHazOb, Cat.expHazOb, bsDiff_eq, brInter_eq, brOpt_eq, bsInter_eq,
         bSameLoc_eq, ex.bScaClass_eq, ex.bCa_eq, ex.bExtRel_eq,
         FinExec.bExp, FinExec.bR, FinExec.bW, FinExec.bSetOf_eq,
         CandidateExec.Exp, CandidateExec.R, CandidateExec.W, FinExec.toCandidateExec]

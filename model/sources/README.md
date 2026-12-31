@@ -75,6 +75,7 @@ The v9 record documents those differences. For v10, v11 and v12, `check.py` requ
 | 017 | `017-cas-zero-register-no-acquire.patch` | single compare-and-swap has no acquire if Rs is 31 | |
 | 018 | `018-ldiapp-acquire-pc.patch` | LDIAPP is a Load-AcquirePC | |
 | 019 | `019-atomic-result-thrown-away.patch` | the interface says which atomic reads throw their result away | |
+| 020 | `020-nontemporal-read.patch` | reads with a non-temporal hint get access kinds of their own | |
 
 ## Patches 001-003 (VL/SVL + feature profile)
 

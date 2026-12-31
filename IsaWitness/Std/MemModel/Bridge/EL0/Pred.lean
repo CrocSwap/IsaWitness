@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.EL0.Closure
 public import IsaWitness.Std.MemModel.Bridge.Covered.Builders
 public noncomputable section
@@ -514,9 +515,9 @@ theorem zpClosedT : ClosedCore (@ZPS TT TT) := zpClosed TT rs_TT
 theorem nv2b_of_zOk (d : ArmFull.AccessDescriptor) (pa n : Nat) (va : Option Nat) (v : _)
     (tg : _) (h : zOk d = true) :
     nv2b (.memWrite pa n va (AccessDescriptor_to_Access_kind d) (some v) tg) = true := by
-  unfold zOk at h; unfold nv2b
-  rcases d with ⟨acctype⟩
-  cases acctype <;> simp_all [AccessDescriptor_to_Access_kind, zT]
+  rw [IsaWitness.ReadKind.view]
+  cases IsaWitness.ReadKind.nt d <;> rcases d with ⟨t⟩ <;> cases t <;>
+    first | rfl | exact Bool.noConfusion (show false = true from h)
 
 theorem zOk_of_acctype (d : ArmFull.AccessDescriptor) (t : ArmFull.AccessType)
     (h : d.acctype = t) (ht : zT t = true) : zOk d = true := by

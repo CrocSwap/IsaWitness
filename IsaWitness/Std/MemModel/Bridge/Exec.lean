@@ -92,7 +92,9 @@ def evOf (m0 : Addr → BitVec 8) (e : BEv bs) : IsaWitness.Std.MemModel.Event :
   | .inl i =>
     { kind := if bs[i].isWrite then .write else .read, isAcquire := bs[i].acq,
       isAcquirePC := bs[i].acqPC, isRelease := bs[i].rel, isExclusive := bs[i].excl,
-      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, tid := some 0,
+      isAtomic := bs[i].atomic, isNoRet := bs[i].noRet, dropsReadHazard := bs[i].dropsReadHazard,
+      dropsWriteHazard := bs[i].dropsWriteHazard,
+      isScalableRead := bs[i].isScalableRead, isNTRead := bs[i].ntRead, tid := some 0,
       loc := some bs[i].addr, size := 1,
       val := (evVal m0 e).zeroExtend 64, instId := bs[i].inst }
   | .inr a =>

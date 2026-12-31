@@ -396,41 +396,41 @@ def GIC_PENDING_NONE : (BitVec 32) := 0x000003FF#32
 
 
 noncomputable def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) : (Access_kind arm_acc_type) :=
-  match accdesc.acctype with
-  | .AccessType_IFETCH => (AK_ifetch ())
-  | .AccessType_GPR =>
-    (let variety :=
-      if (accdesc.exclusive : Bool)
-      then AV_exclusive
-      else
-        (if (accdesc.atomicop : Bool)
-        then
-          (if (accdesc.noret : Bool)
-          then AV_atomic_rmw_noret
-          else AV_atomic_rmw)
-        else AV_plain)
-    let strength :=
-      if (accdesc.acqpc : Bool)
-      then AS_acq_rcpc
-      else
-        (if ((accdesc.acqsc || accdesc.relsc) : Bool)
-        then AS_rel_or_acq
-        else AS_normal)
+  let nt :=
+    ((accdesc.nontemporal && accdesc.read) && (! ((accdesc.mops || accdesc.exclusive) || accdesc.atomicop)))
+  match (accdesc.acctype, nt) with
+  | (.AccessType_IFETCH, _) => (AK_ifetch ())
+  | (.AccessType_GPR, true) => (AK_arch (SAcc_NT_GPR ()))
+  | (.AccessType_GPR, false) =>
+    (let variety : Access_variety :=
+      match (accdesc.exclusive, accdesc.atomicop, accdesc.noret) with
+      | (true, _, _) => AV_exclusive
+      | (false, true, true) => AV_atomic_rmw_noret
+      | (false, true, false) => AV_atomic_rmw
+      | (false, false, _) => AV_plain
+    let strength : Access_strength :=
+      match (accdesc.acqpc, (accdesc.acqsc || accdesc.relsc)) with
+      | (true, _) => AS_acq_rcpc
+      | (false, true) => AS_rel_or_acq
+      | (false, false) => AS_normal
     (AK_explicit
       { variety := variety
         strength := strength }))
-  | .AccessType_TTW => (AK_ttw ())
-  | .AccessType_ASIMD => (AK_arch (SAcc_ASIMD accdesc.streamingsve))
-  | .AccessType_SVE => (AK_arch (SAcc_SVE accdesc.streamingsve))
-  | .AccessType_SME => (AK_arch (SAcc_SME accdesc.streamingsve))
-  | .AccessType_IC => (AK_arch (SAcc_IC ()))
-  | .AccessType_DC => (AK_arch (SAcc_DC ()))
-  | .AccessType_DCZero => (AK_arch (SAcc_DCZero ()))
-  | .AccessType_AT => (AK_arch (SAcc_AT ()))
-  | .AccessType_NV2 => (AK_arch (SAcc_NV2 ()))
-  | .AccessType_SPE => (AK_arch (SAcc_SPE ()))
-  | .AccessType_GCS => (AK_arch (SAcc_GCS ()))
-  | .AccessType_GPTW => (AK_arch (SAcc_GPTW ()))
+  | (.AccessType_TTW, _) => (AK_ttw ())
+  | (.AccessType_ASIMD, true) => (AK_arch (SAcc_NT_ASIMD accdesc.streamingsve))
+  | (.AccessType_ASIMD, false) => (AK_arch (SAcc_ASIMD accdesc.streamingsve))
+  | (.AccessType_SVE, true) => (AK_arch (SAcc_NT_SVE accdesc.streamingsve))
+  | (.AccessType_SVE, false) => (AK_arch (SAcc_SVE accdesc.streamingsve))
+  | (.AccessType_SME, true) => (AK_arch (SAcc_NT_SME accdesc.streamingsve))
+  | (.AccessType_SME, false) => (AK_arch (SAcc_SME accdesc.streamingsve))
+  | (.AccessType_IC, _) => (AK_arch (SAcc_IC ()))
+  | (.AccessType_DC, _) => (AK_arch (SAcc_DC ()))
+  | (.AccessType_DCZero, _) => (AK_arch (SAcc_DCZero ()))
+  | (.AccessType_AT, _) => (AK_arch (SAcc_AT ()))
+  | (.AccessType_NV2, _) => (AK_arch (SAcc_NV2 ()))
+  | (.AccessType_SPE, _) => (AK_arch (SAcc_SPE ()))
+  | (.AccessType_GCS, _) => (AK_arch (SAcc_GCS ()))
+  | (.AccessType_GPTW, _) => (AK_arch (SAcc_GPTW ()))
 
 
 def GIC_BASE := 0x2C00#16

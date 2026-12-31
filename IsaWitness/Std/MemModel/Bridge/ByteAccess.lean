@@ -26,6 +26,15 @@ structure BAcc where
   excl : Bool := false
   atomic : Bool := false
   discarded : Bool := false
+  /-- A read exempt from hazard order by SVE, SME or a vector load in streaming mode.
+      HBBTV keeps order with FEAT_SME_FA64 for streaming ASIMD. We drop it there too. -/
+  dropsReadHazard : Bool := false
+  /-- SVE or SME read, excluding streaming Advanced SIMD.
+      Treating SME loads as SVE loads is our choice and only weakens order. -/
+  isScalableRead : Bool := false
+  /-- Final write exempt from explicit hazard order under the B2.3.7 note. -/
+  dropsWriteHazard : Bool := false
+  ntRead : Bool := false
   deriving DecidableEq, Repr
 
 /-- A load barrier omits reads of atomics whose result is discarded (DDI 0487 B2.3,
@@ -37,13 +46,15 @@ def BAcc.noRet (b : BAcc) : Bool := b.discarded && !b.isWrite
 
 /-- The byte accesses of one explicit access of kind `k` to the (address, byte) list `l`. -/
 def bytesOfAccess (w : Bool) (l : List (Nat × BitVec 8)) (k : Explicit_access_kind)
-    (acc inst : Nat) : List BAcc :=
+    (acc inst : Nat) (sve : Bool := false) (scalable : Bool := false) (nt : Bool := false) : List BAcc :=
   l.map fun p =>
     { isWrite := w, addr := BitVec.ofNat 64 p.1, val := p.2, acc, inst,
       acq := !w && k.strength == .AS_rel_or_acq, acqPC := !w && k.strength == .AS_acq_rcpc,
       rel := w && k.strength != .AS_normal, excl := k.variety == .AV_exclusive,
       atomic := k.variety == .AV_atomic_rmw || k.variety == .AV_atomic_rmw_noret,
-      discarded := k.variety == .AV_atomic_rmw_noret }
+      discarded := k.variety == .AV_atomic_rmw_noret, dropsReadHazard := !w && sve,
+      isScalableRead := !w && scalable, ntRead := !w && nt,
+      dropsWriteHazard := w && scalable }
 
 /-- Every read byte of the discarded-result variety is marked at every strength. -/
 theorem noRet_of_atomic_read {l : List (Nat × BitVec 8)} {k : Explicit_access_kind}
@@ -74,8 +85,29 @@ abbrev AccCls := Access_kind ArmFull.arm_acc_type → Option Explicit_access_kin
 def armCls : AccCls
   | .AK_explicit k => some k
   | .AK_arch (.SAcc_ASIMD _) | .AK_arch (.SAcc_SVE _) | .AK_arch (.SAcc_SME _)
+  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _)
+  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _)
   | .AK_arch (.SAcc_DCZero _) | .AK_arch (.SAcc_GCS _) => some ⟨.AV_plain, .AS_normal⟩
   | _ => none
+
+/-- Keep this information from the raw kind before classification erases it. -/
+def ntKind : Access_kind ArmFull.arm_acc_type → Bool
+  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _)
+  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _) => true
+  | _ => false
+
+/-- SVE, SME and streaming ASIMD reads get the exception, even with FEAT_SME_FA64. -/
+def sveKind : Access_kind ArmFull.arm_acc_type → Bool
+  | .AK_arch (.SAcc_SVE _) | .AK_arch (.SAcc_SME _)
+  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _) => true
+  | .AK_arch (.SAcc_ASIMD streaming) | .AK_arch (.SAcc_NT_ASIMD streaming) => streaming
+  | _ => false
+
+/-- SVE and SME kinds supply the scalable read and final write marks. -/
+def scalableKind : Access_kind ArmFull.arm_acc_type → Bool
+  | .AK_arch (.SAcc_SVE _) | .AK_arch (.SAcc_SME _)
+  | .AK_arch (.SAcc_NT_SVE _) | .AK_arch (.SAcc_NT_SME _) => true
+  | _ => false
 
 variable (cls : AccCls)
 
@@ -93,12 +125,13 @@ def bytesOfLog : List Sail.ConcurrencyInterfaceV1.Event → Std.ExtHashMap Nat (
   | .memRead pa size _ kd _ :: es, m, acc, inst =>
     match cls kd with
     | some k =>
-      bytesOfAccess false (readList m pa size) k acc inst ++ bytesOfLog es m (acc + 1) inst
+      bytesOfAccess false (readList m pa size) k acc inst (sveKind kd) (scalableKind kd) (ntKind kd) ++
+        bytesOfLog es m (acc + 1) inst
     | none => bytesOfLog es m acc inst
   | e@(.memWrite pa size _ kd (some v) _) :: es, m, acc, inst =>
     match cls kd with
     | some k =>
-      bytesOfAccess true (writeList pa size v) k acc inst ++
+      bytesOfAccess true (writeList pa size v) k acc inst false (scalableKind kd) ++
         bytesOfLog es (applyEvent m e) (acc + 1) inst
     | none => bytesOfLog es (applyEvent m e) acc inst
   | e :: es, m, acc, inst => bytesOfLog es (applyEvent m e) acc inst

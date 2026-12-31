@@ -12,6 +12,10 @@ open Sail.ConcurrencyInterfaceV1
 namespace ArmFull
 
 variable {real : Type} [Sail.SailReal real]
+abbrev CNTPOFF_EL2_Type := (BitVec 64)
+
+abbrev SP_EL0_Type := (BitVec 64)
+
 abbrev FAR_EL1_Type := (BitVec 64)
 
 abbrev ELR_EL2_Type := (BitVec 64)

@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Origins.MemSingleSet
 public meta import Lean
 
@@ -258,11 +259,10 @@ theorem orig_memAtomic {k_size : Nat} (hTE : SupplyTranslateEquiv) (deps : MemAt
               · cases hr
           · intro _; mr_auto
           · have hnonTTW_acc : ∀ u, AccessDescriptor_to_Access_kind { acc with acqsc := false } ≠ .AK_ttw u := by
-              intro u h
-              unfold AccessDescriptor_to_Access_kind at h
-              dsimp only at h
-              rw [hacc_eq] at h
-              rcases hacc.2.2.1 with hk | hk | hk | hk <;> (rw [hk] at h; cases h)
+              apply IsaWitness.ReadKind.notWalk
+              change acc.acctype ≠ _
+              rw [hacc_eq]
+              rcases hacc.2.2.1 with hk | hk | hk | hk <;> rw [hk] <;> exact fun e => by cases e
             refine orig_weaken _ ?_ (oimp_refl (OEL0At hs)) (oel0At_to_oel0 (hs := hs))
             refine orig_ite _ _ _ (fun _ => ?_) (fun _ => ?_)
             · refine orig_bind (OEL0At hs) _ _ (orig_bind (OEL0At hs) _ _ (oel0At_of_oel0 (deps.origBigEndian _)) (fun _ =>

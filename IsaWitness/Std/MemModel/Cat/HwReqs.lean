@@ -84,6 +84,12 @@ def ifbOb : Rel E :=
 
 /-! ## Dependency-ordered-before (`aarch64hwreqs.cat:93-101`, EL0) -/
 
+/-- Drop an address edge in dob for two scalable reads (QLJPC) or a
+non-temporal read destination (C3.2.5 and RVMDYZ). -/
+def orderedAddrDep : Rel E :=
+  let sc := sInter ex.R (ex.setOf Event.isScalableRead)
+  rComp (rDiff (addrDep v ex) (rCart sc sc)) (rIdOn (sCompl ex.NTRead))
+
 /-- `aarch64hwreqs.cat:93-101` (EL0). -/
 def dob : Rel E :=
   let expM := sInter ex.Exp ex.M
@@ -92,13 +98,13 @@ def dob : Rel E :=
   let rOrTagR := sUnion (sInter ex.Exp ex.R) (sInter (sInter ex.Imp ex.Tag) ex.R)
   rUnion
     (rUnion
-      (rUnion (addrDep v ex) (dataDep v ex))
+      (rUnion (orderedAddrDep v ex) (dataDep v ex))
       (rUnion
         (rComp (ctrlDep v ex) (rIdOn ctrlDst))
-        (rComp (rComp (rComp (addrDep v ex) (rIdOn expM)) ex.po) (rIdOn expW))))
+        (rComp (rComp (rComp (orderedAddrDep v ex) (rIdOn expM)) ex.po) (rIdOn expW))))
     (rUnion
       (rUnion
-        (rComp (rComp (rComp (addrDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR))
+        (rComp (rComp (rComp (orderedAddrDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR))
         (rComp (rComp (rComp (dataDep v ex) (rIdOn expM)) (lmrs v ex)) (rIdOn rOrTagR)))
       (rComp (rComp (rComp (rComp (rIdOn (sInter (sInter ex.Imp ex.Tag) ex.R)) (tcBefore ex))
           (rIdOn expM)) ex.po) (rIdOn expW)))

@@ -116,7 +116,7 @@ theorem bReplay_bytesOfLog : ∀ (log : List Sail.ConcurrencyInterfaceV1.Event)
       | _ =>
         simp only [bytesOfLog]
         split
-        · rw [bReplay_append, bReplay_reads]; exact bReplay_bytesOfLog es m _ _ hc' hr'
+        · rw [bReplay_append, bReplay_reads_both]; exact bReplay_bytesOfLog es m _ _ hc' hr'
         · exact bReplay_bytesOfLog es m _ _ hc' hr'
     | memWrite pa size va kd val tag =>
       cases val with
@@ -124,7 +124,7 @@ theorem bReplay_bytesOfLog : ∀ (log : List Sail.ConcurrencyInterfaceV1.Event)
       | some v =>
         simp only [bytesOfLog]
         split
-        · rw [bReplay_append, bReplay_writes m _ (writeList_lt pa size v hre),
+        · rw [bReplay_append, bReplay_writes_scalable m _ (writeList_lt pa size v hre),
             ← applyEvent_write m pa size va kd v tag]
           exact bReplay_bytesOfLog es _ _ _ hc' hr'
         · rename_i hn; simp [Covered, hn] at hce

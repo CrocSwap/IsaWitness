@@ -121,13 +121,15 @@ theorem coherence_no_stale_read (hc : Cat.Consistent v ex) (hwf : ex.WellFormed 
   have hco12 : ex.co w₁ w₂ := coherence_ww_total hc hwf hw₁ hw₂ hne hpo12 hloc12 hlocRel12
   exact coherence_wr hc hw₂ hr hpo2r hloc2r hrf hco12
 
-/-- Coherence RR (external hazard): if explicit reads `r₁, r₂` to the same
-    location satisfy `po r₁ r₂`, `rf w₁ r₁` (with `w₁` explicit), `rf w₂ r₂`,
+/-- Coherence RR (external hazard): if unmarked explicit reads `r₁, r₂` to the same
+    location satisfy `po r₁ r₂`, `rf w₁ r₁` (with `w₁` explicit
+    and not from an SVE or SME store), `rf w₂ r₂`,
     and `co w₂ w₁` is external to `r₂` (`ext r₂ w₁`, `ext w₁ r₁`), then `ob`
     has a cycle — contradicting `Cat.Consistent`. -/
 theorem coherence_rr_ext (hc : Cat.Consistent v ex) {r₁ r₂ w₁ w₂ : E}
     (hr₁ : ex.Exp r₁ ∧ ex.R r₁) (hr₂ : ex.Exp r₂ ∧ ex.R r₂)
-    (hw₁ : ex.Exp w₁ ∧ ex.W w₁)
+    (hplain : ¬ ex.setOf Event.dropsReadHazard r₁ ∧ ¬ ex.setOf Event.dropsReadHazard r₂)
+    (hw₁ : ex.Exp w₁ ∧ ex.W w₁) (hwplain : ¬ ex.setOf Event.dropsWriteHazard w₁)
     (hpo : ex.po r₁ r₂) (hloc : Cat.sameLoc v ex r₁ r₂)
     (hrf₁ : ex.rf w₁ r₁) (hext₁ : ex.extRel w₁ r₁)
     (hrf₂ : ex.rf w₂ r₂) (hco : ex.co w₂ w₁) (hext₂ : ex.extRel r₂ w₁) :
@@ -141,14 +143,14 @@ theorem coherence_rr_ext (hc : Cat.Consistent v ex) {r₁ r₂ w₁ w₂ : E}
             ⟨r₂,
               ⟨r₂,
                 ⟨r₂,
-                  ⟨r₁, ⟨rfl, hr₁⟩, ⟨hpo, hloc⟩⟩,
-                  ⟨rfl, hr₂⟩⟩,
+                  ⟨r₁, ⟨rfl, hr₁, hplain.1⟩, ⟨hpo, hloc⟩⟩,
+                  ⟨rfl, hr₂, hplain.2⟩⟩,
                 Or.inr rfl⟩,
               ⟨rfl, hr₂⟩⟩,
             ⟨Or.inl hfr, hext₂⟩⟩,
           ⟨rfl, hw₁⟩⟩,
         Or.inr rfl⟩,
-      ⟨rfl, hw₁⟩⟩
+      ⟨rfl, hw₁, hwplain⟩⟩
   have hobs : Cat.obs ex w₁ r₁ := by
     have hm₁ : ex.Exp w₁ ∧ ex.M w₁ :=
       ⟨hw₁.1, by simp [CandidateExec.M, CandidateExec.setOf, Event.isM]; right; exact hw₁.2⟩

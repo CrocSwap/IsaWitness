@@ -11,7 +11,7 @@ set_option autoImplicit false
 ordinary writes leave the tag unchanged (none). ByteAccess.event uses a present tag. -/
 def ByteAccess.logged (a : ByteAccess) : Event :=
   if a.store then
-    .memWrite a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) (some a.byte) none
-  else .memRead a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) false
+    .memWrite a.pa 1 (some a.va.toNat) a.kind (some a.byte) none
+  else .memRead a.pa 1 (some a.va.toNat) a.kind false
 
 end IsaWitness.Std.SveV1

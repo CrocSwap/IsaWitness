@@ -203,7 +203,7 @@ theorem corr_forbidden : ¬ Cat.Consistent Variant.el0Default coRRBad.toCandidat
     intro h; exact Nat.noConfusion (Option.some.inj h.2)
   exact Theorems.coherence_rr_ext hc (r₁ := ⟨3, by omega⟩) (r₂ := ⟨4, by omega⟩)
     (w₁ := ⟨2, by omega⟩) (w₂ := ⟨1, by omega⟩)
-    ⟨by rfl, by rfl⟩ ⟨by rfl, by rfl⟩ ⟨by rfl, by rfl⟩ (by rfl) hloc (by rfl) hext1
+    ⟨by rfl, by rfl⟩ ⟨by rfl, by rfl⟩ ⟨fun h => Bool.noConfusion h, fun h => Bool.noConfusion h⟩ ⟨by rfl, by rfl⟩ (fun h => Bool.noConfusion h) (by rfl) hloc (by rfl) hext1
     (by rfl) (by rfl) hext2
 
 end

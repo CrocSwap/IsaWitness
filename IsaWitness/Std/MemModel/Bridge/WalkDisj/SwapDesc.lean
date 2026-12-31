@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Core.Tools.ReadKind
 public import IsaWitness.Std.MemModel.Bridge.InRange.Closure
 public import IsaWitness.Std.MemModel.Bridge.Covered.Post
 public import IsaWitness.Std.MemModel.Bridge.WalkDisj.Disjoint
@@ -144,14 +145,9 @@ theorem nonTTWWriteb_of_nonTTWDescb (d : ArmFull.AccessDescriptor) (pa n : Nat)
     (va : Option Nat) (v : Option (BitVec (8 * n))) (tg : Option Bool)
     (h : nonTTWDescb d = true) :
     nonTTWWriteb (.memWrite pa n va (AccessDescriptor_to_Access_kind d) v tg) = true := by
-  unfold nonTTWDescb at h
-  cases v with
-  | none => cases AccessDescriptor_to_Access_kind d <;> rfl
-  | some v' =>
-    unfold nonTTWWriteb AccessDescriptor_to_Access_kind
-    cases ht : d.acctype <;> simp [ht] at h ⊢
-    · cases h
-    all_goals (repeat split) <;> rfl
+  rw [IsaWitness.ReadKind.view]
+  cases v <;> cases IsaWitness.ReadKind.nt d <;> rcases d with ⟨t⟩ <;> cases t <;>
+    first | rfl | exact Bool.noConfusion (show false = true from h)
 
 @[expose] def TTWWriteReadLog {α : Type} (p : M α) : Prop :=
   MemReify p ∧ ∀ s : St, TTWWriteReadOrGIC (newEvents s (p s))

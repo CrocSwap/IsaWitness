@@ -21,7 +21,7 @@ open IsaWitness.Std.Kit.Core.ObservationFrame
 
 namespace IsaWitness.Std.UserView.Decode.CacheWalk
 
-#prop_gen_slice ArmFull.Functions.AArch64_S2Translate WalkKeep WalkKeepAuto 460 568 by
+#prop_gen_slice ArmFull.Functions.AArch64_S2Translate WalkKeep WalkKeepAuto 460 570 by
   repeat' (first
     | wk_abs_let_beta
     | rl_heads walkKeep_closed resolving (intro _ _ h; exact congrArg _ h)

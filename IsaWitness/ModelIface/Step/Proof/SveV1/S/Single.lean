@@ -122,7 +122,11 @@ theorem storeSingleResult [IsaWitness.ModelIface.Step.StepFacts]
     (fw.trans fz).2.2.2.2.2.2, ?_⟩
   · rw [ep.eventDelta_append post, dataVATraceV3_append, eq, quiet, List.nil_append, ← hv,
       eventDelta_of_append (s := z) (t := u) log]
-    rfl
+    have row (b : ByteAccess) :
+        dataVATraceV3 [b.logged] = [(some b.va.toNat, 1, b.store)] := by
+      rcases b with ⟨_,_,_,w,_,_,nt⟩
+      cases nt <;> cases w <;> rfl
+    exact row (byteAt ad acc v true)
   · change z.mem.insert _ _ = _
     rw [fz.2.1, fw.2.1]
 

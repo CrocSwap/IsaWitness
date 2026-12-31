@@ -10,6 +10,7 @@ open IsaWitness.Std
 set_option autoImplicit false
 
 def isExplicitV2 : Access_kind arm_acc_type → Bool
+  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _) => true
   | .AK_explicit _ => true
   | .AK_arch (.SAcc_ASIMD _) => true
   | _ => false

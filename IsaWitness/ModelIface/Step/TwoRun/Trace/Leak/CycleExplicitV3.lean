@@ -10,6 +10,8 @@ set_option autoImplicit false
 
 /-- SVE data accesses are explicit for both streaming flags. -/
 def isExplicitV3 : Access_kind arm_acc_type → Bool
+  | .AK_arch (.SAcc_NT_GPR _) | .AK_arch (.SAcc_NT_ASIMD _) => true
+  | .AK_arch (.SAcc_NT_SVE _) => true
   | .AK_explicit _ | .AK_arch (.SAcc_ASIMD _) | .AK_arch (.SAcc_SVE _) => true
   | _ => false
 

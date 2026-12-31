@@ -256,14 +256,14 @@ private theorem ifbOb_sub (hsp : LocalOrd v ex) : Included (Cat.ifbOb v ex) hsp.
 private theorem dob_sub (hsp : LocalOrd v ex) : Included (Cat.dob v ex) hsp.ord :=
   sub_union
     (sub_union
-      (sub_union (addrDep_sub v ex hsp) (dataDep_sub v ex hsp))
+      (sub_union (sub_idOn_r (sub_diff_l (addrDep_sub v ex hsp))) (dataDep_sub v ex hsp))
       (sub_union
         (sub_idOn_r (ctrlDep_sub v ex hsp))
-        (sub_idOn_r (sub_comp hsp.ord_trans (sub_idOn_r (addrDep_sub v ex hsp)) hsp.po_sub_ord))))
+        (sub_idOn_r (sub_comp hsp.ord_trans (sub_idOn_r (sub_idOn_r (sub_diff_l (addrDep_sub v ex hsp)))) hsp.po_sub_ord))))
     (sub_union
       (sub_union
         (sub_idOn_r (sub_comp hsp.ord_trans
-          (sub_idOn_r (addrDep_sub v ex hsp)) (lmrs_sub v ex hsp)))
+          (sub_idOn_r (sub_idOn_r (sub_diff_l (addrDep_sub v ex hsp)))) (lmrs_sub v ex hsp)))
         (sub_idOn_r (sub_comp hsp.ord_trans
           (sub_idOn_r (dataDep_sub v ex hsp)) (lmrs_sub v ex hsp))))
       (sub_empty (empty_comp_l (empty_comp_l (empty_comp_l

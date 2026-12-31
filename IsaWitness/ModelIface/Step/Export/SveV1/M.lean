@@ -28,14 +28,14 @@ theorem actualTrace : TraceFacts dataVATraceV3 where
       change dataVATraceV3 ([a.event] ++ xs.map ByteAccess.event) = _
       rw [dataVATraceV3_append, ih]
       cases a with
-      | mk va pa byte store stream tag => cases store <;> rfl
+      | mk va pa byte store stream tag nt => cases nt <;> cases store <;> rfl
 
 /-- Ordinary byte stores have no tag update. They still count as explicit data writes. -/
 theorem loggedProjection (a : ByteAccess) :
     dataVATraceV3 [a.logged] = dataVATraceV3 [a.event] ∧
     dataVATraceV3 [a.logged] = [(some a.va.toNat, 1, a.store)] := by
   cases a with
-  | mk va pa byte store stream tag => cases store <;> exact ⟨rfl, rfl⟩
+  | mk va pa byte store stream tag nt => cases nt <;> cases store <;> exact ⟨rfl, rfl⟩
 
 theorem loggedRows (xs : List ByteAccess) :
     dataVATraceV3 (xs.map ByteAccess.logged) =

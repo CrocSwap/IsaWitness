@@ -69,14 +69,28 @@ run (same result and final state, memory replayed from `x.mem`), and it logs the
   p {s0 with mem := x.mem} = withMem (replayWrites x.log x.mem) (p {s0 with mem := m'}) ∧
     newEvents {s0 with mem := x.mem} (p {s0 with mem := x.mem}) = x.log
 
-theorem rv_reads (m : Mem) (pa n : Nat) (k : Explicit_access_kind) (acc inst : Nat) :
-    (bytesOfAccess false (readList m pa n) k acc inst).map rv =
+theorem rv_reads_both (m : Mem) (pa n : Nat) (k : Explicit_access_kind) (acc inst : Nat) (flag scalable nt : Bool) :
+    (bytesOfAccess false (readList m pa n) k acc inst flag scalable nt).map rv =
       (List.range n).map fun i => some (m.getD (pa + i) 0) := by
   simp [bytesOfAccess, readList, rv, Function.comp_def]
 
-theorem rv_writes (l : List (Nat × BitVec 8)) (k : Explicit_access_kind) (acc inst : Nat) :
-    (bytesOfAccess true l k acc inst).map rv = l.map fun _ => none := by
+theorem rv_reads_marked (m : Mem) (pa n : Nat) (k : Explicit_access_kind) (acc inst : Nat) (flag : Bool) :
+    (bytesOfAccess false (readList m pa n) k acc inst flag).map rv =
+      (List.range n).map fun i => some (m.getD (pa + i) 0) :=
+  rv_reads_both m pa n k acc inst flag false false
+
+theorem rv_reads (m : Mem) (pa n : Nat) (k : Explicit_access_kind) (acc inst : Nat) :
+    (bytesOfAccess false (readList m pa n) k acc inst).map rv =
+      (List.range n).map fun i => some (m.getD (pa + i) 0) :=
+  rv_reads_marked m pa n k acc inst false
+
+theorem rv_writes_scalable (l : List (Nat × BitVec 8)) (k : Explicit_access_kind) (acc inst : Nat) (sc : Bool) :
+    (bytesOfAccess true l k acc inst false sc).map rv = l.map fun _ => none := by
   simp [bytesOfAccess, rv, Function.comp_def]
+
+theorem rv_writes (l : List (Nat × BitVec 8)) (k : Explicit_access_kind) (acc inst : Nat) :
+    (bytesOfAccess true l k acc inst).map rv = l.map fun _ => none :=
+  rv_writes_scalable l k acc inst false
 
 theorem getD_agree {m1 m2 : Mem} {a : Nat} (h1 : (m1.get? a).isSome) (h2 : (m2.get? a).isSome)
     (h : m1.getD a 0 = m2.getD a 0) : m1.get? a = m2.get? a := by
@@ -102,7 +116,7 @@ theorem readsAgree_of_rv (cls : AccCls) : ∀ (log : List Sail.ConcurrencyInterf
         split at hv
         · rename_i k hk
           rw [hk] at hs; simp only [Option.isSome_some, ite_true] at hs
-          rw [List.map_append, List.map_append, rv_reads, rv_reads] at hv
+          rw [List.map_append, List.map_append, rv_reads_both, rv_reads_both] at hv
           obtain ⟨h1, h2⟩ := List.append_inj hv (by simp)
           refine ⟨fun i hi => getD_agree (hs i hi).1 (hs i hi).2 ?_,
             readsAgree_of_rv cls es _ _ _ _ h2 hrest⟩
@@ -117,7 +131,7 @@ theorem readsAgree_of_rv (cls : AccCls) : ∀ (log : List Sail.ConcurrencyInterf
         split at hv
         · rename_i k hk
           rw [hk] at hs; simp only [Option.isSome_some, ite_true] at hs
-          rw [List.map_append, List.map_append, rv_reads, rv_reads] at hv
+          rw [List.map_append, List.map_append, rv_reads_both, rv_reads_both] at hv
           obtain ⟨h1, h2⟩ := List.append_inj hv (by simp)
           refine ⟨fun i hi => getD_agree (hs i hi).1 (hs i hi).2 ?_,
             readsAgree_of_rv cls es _ _ _ _ h2 hrest⟩
@@ -132,7 +146,7 @@ theorem readsAgree_of_rv (cls : AccCls) : ∀ (log : List Sail.ConcurrencyInterf
         split at hv
         · rename_i k hk
           rw [hk] at hs; simp only [Option.isSome_some, ite_true] at hs
-          rw [List.map_append, List.map_append, rv_reads, rv_reads] at hv
+          rw [List.map_append, List.map_append, rv_reads_both, rv_reads_both] at hv
           obtain ⟨h1, h2⟩ := List.append_inj hv (by simp)
           refine ⟨fun i hi => getD_agree (hs i hi).1 (hs i hi).2 ?_,
             readsAgree_of_rv cls es _ _ _ _ h2 hrest⟩

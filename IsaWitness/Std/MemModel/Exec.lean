@@ -100,6 +100,15 @@ structure Event where
   val : BitVec 64 := 0#64
   /-- Dynamic instruction instance id (`same-instance`). -/
   instId : InstId := 0
+  /-- A read exempt from hazard order by SVE, SME or a vector load in streaming mode.
+      HBBTV keeps order with FEAT_SME_FA64 for streaming ASIMD. We drop it there too. -/
+  dropsReadHazard : Bool := false
+  /-- SVE or SME read, excluding streaming Advanced SIMD.
+      Treating SME loads as SVE loads is our choice and only weakens order. -/
+  isScalableRead : Bool := false
+  /-- Final write exempt from explicit hazard order under the B2.3.7 note. -/
+  dropsWriteHazard : Bool := false
+  isNTRead : Bool := false
   deriving DecidableEq, Repr
 
 /-! ## Event predicates (`.cat` sets) -/
@@ -185,6 +194,7 @@ def Imp : ESet E := ex.setOf (fun e => !e.isExplicit)
 def A : ESet E := ex.setOf (fun e => e.isAcquire)
 def Q : ESet E := ex.setOf (fun e => e.isAcquirePC)
 def L : ESet E := ex.setOf (fun e => e.isRelease)
+def NTRead : ESet E := ex.setOf (fun e => e.isR && e.isNTRead)
 def NoRet : ESet E := ex.setOf (fun e => e.isNoRet)
 def Tag : ESet E := ex.setOf (fun e => e.isTag)
 def IW : ESet E := ex.setOf (fun e => e.isInit)

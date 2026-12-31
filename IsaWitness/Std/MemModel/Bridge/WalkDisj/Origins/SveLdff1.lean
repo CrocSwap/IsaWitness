@@ -380,7 +380,7 @@ run_cmd do
   runDirect todo 0
 
 #o_hb 5000000
-#o_direct_range ArmFull.Functions.__TopLevel 17075 17078
+#o_direct_range ArmFull.Functions.__TopLevel 17077 17080
 #o_mode_fn ArmFull.Functions.__DecodeA64 X
 #o_mode_fn ArmFull.Functions.AArch64_UndefinedFault N
 #o_mode_fn ArmFull.Functions.ExecuteA64 X

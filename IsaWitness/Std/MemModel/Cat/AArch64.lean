@@ -30,6 +30,9 @@ variable {E : Type} (v : Variant) (ex : CandidateExec E)
     [Exp & W]` -/
 def expHazOb : Rel E :=
   let expR := sInter ex.Exp ex.R
+  -- Deliberate departure from herd, which lacks Arm B2.4.6 YMBMZ.
+  -- Neither read in the po pair may carry the hazard exception (including HBBTV).
+  let ordinary := sDiff expR (ex.setOf Event.dropsReadHazard)
   let expW := sInter ex.Exp ex.W
   let scaOpt := rOpt ex.scaClass
   rComp
@@ -39,14 +42,16 @@ def expHazOb : Rel E :=
           (rComp
             (rComp
               (rComp
-                (rComp (rIdOn expR) (rInter ex.po (sameLoc v ex)))
-                (rIdOn expR))
+                (rComp (rIdOn ordinary) (rInter ex.po (sameLoc v ex)))
+                (rIdOn ordinary))
               scaOpt)
             (rIdOn expR))
           (rInter ex.ca ex.extRel))
         (rIdOn expW))
       scaOpt)
-    (rIdOn expW)
+    -- We take the weak reading of the B2.3.7 note for the final write E2.
+    -- The numbered SVE hazard rule names only reads.
+    (rIdOn (sDiff expW (ex.setOf Event.dropsWriteHazard)))
 
 /-- `aarch64.cat:92-93` (EL0): `haz-ob = Exp-haz-ob`. -/
 def hazOb : Rel E := expHazOb v ex

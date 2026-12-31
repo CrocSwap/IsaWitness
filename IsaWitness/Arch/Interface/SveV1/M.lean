@@ -17,11 +17,15 @@ structure ByteAccess where
   store : Bool
   stream : Bool
   tag : Bool
+  ntRead : Bool := false
+
+def ByteAccess.kind (a : ByteAccess) : Sail.ConcurrencyInterfaceV1.Access_kind ArmFull.arm_acc_type :=
+  .AK_arch (if a.ntRead then .SAcc_NT_SVE a.stream else .SAcc_SVE a.stream)
 
 def ByteAccess.event (a : ByteAccess) : Event :=
   if a.store then
-    .memWrite a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) (some a.byte) a.tag
-  else .memRead a.pa 1 (some a.va.toNat) (.AK_arch (.SAcc_SVE a.stream)) a.tag
+    .memWrite a.pa 1 (some a.va.toNat) a.kind (some a.byte) a.tag
+  else .memRead a.pa 1 (some a.va.toNat) a.kind a.tag
 
 /-- A successful flat byte at its own pre-state. Faults and MMIO are outside this relation. -/
 def ByteAccess.flat (a : ByteAccess) (s t : State) : Prop :=

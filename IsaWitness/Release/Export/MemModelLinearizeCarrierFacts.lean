@@ -58,10 +58,10 @@ private def BAccMetaEq (b1 b2 : BAcc) : Prop :=
   b1.isWrite = b2.isWrite ∧ b1.addr = b2.addr ∧ (b1.isWrite = true → b1.val = b2.val)
 
 private theorem pairRel_bytesOfAccess (w : Bool) (l1 l2 : List (Nat × BitVec 8))
-    (k : Explicit_access_kind) (acc1 acc2 inst1 inst2 : Nat)
+    (k : Explicit_access_kind) (acc1 acc2 inst1 inst2 : Nat) (flag scalable nt : Bool)
     (h : PairRel (fun p1 p2 => p1.1 = p2.1 ∧ (w = true → p1.2 = p2.2)) l1 l2) :
-    PairRel BAccMetaEq (bytesOfAccess w l1 k acc1 inst1)
-      (bytesOfAccess w l2 k acc2 inst2) := by
+    PairRel BAccMetaEq (bytesOfAccess w l1 k acc1 inst1 flag scalable nt)
+      (bytesOfAccess w l2 k acc2 inst2 flag scalable nt) := by
   induction h with
   | nil => exact .nil
   | cons hab _ ih =>
@@ -96,7 +96,7 @@ private theorem pairRel_bytesOfLog (cls : AccCls) :
       | _ =>
         simp only [bytesOfLog]
         split
-        · exact (pairRel_bytesOfAccess false _ _ _ acc1 acc2 inst1 inst2
+        · exact (pairRel_bytesOfAccess false _ _ _ acc1 acc2 inst1 inst2 _ _ _
             (pairRel_readList m1 m2 pa size)).append
             (pairRel_bytesOfLog cls es m1 m2 (acc1 + 1) (acc2 + 1) inst1 inst2)
         · exact pairRel_bytesOfLog cls es m1 m2 acc1 acc2 inst1 inst2
@@ -106,7 +106,7 @@ private theorem pairRel_bytesOfLog (cls : AccCls) :
       | some v =>
         simp only [bytesOfLog]
         split
-        · exact (pairRel_bytesOfAccess true _ _ _ acc1 acc2 inst1 inst2
+        · exact (pairRel_bytesOfAccess true _ _ _ acc1 acc2 inst1 inst2 false _ false
             (pairRel_writeList pa size v)).append
             (pairRel_bytesOfLog cls es (applyEvent m1 _) (applyEvent m2 _)
               (acc1 + 1) (acc2 + 1) inst1 inst2)
