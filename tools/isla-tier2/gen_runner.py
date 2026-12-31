@@ -113,7 +113,7 @@ def kindOf : Sail.Error exception → String
   | .User (.Error_ImplementationDefined n) => "ImplementationDefined:" ++ n | .User (.Error_ReservedEncoding _) => "ReservedEncoding"
   | .User (.Error_ExceptionTaken _) => "ExceptionTaken" | .User (.Error_Unpredictable _) => "Unpredictable"
   | .User (.Error_ConstrainedUnpredictable _) => "ConstrainedUnpredictable" | .User (.Error_SError b) => "SError:" ++ toString b
-  | .Exit => "Exit" | .Unreachable => "Unreachable" | .InfiniteNondeterminisim => "InfiniteNondeterminism"
+  | .Exit => "Exit" | .Unreachable => "Unreachable"
   | .OutOfMemoryRange n => "OutOfMemoryRange:" ++ toString n | .Assertion m => "Assertion:" ++ m
   | .FuelExhausted f => "FuelExhausted:" ++ f | .RealInexact o => "RealInexact:" ++ o
 

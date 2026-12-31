@@ -117,11 +117,22 @@ files for each profile were byte-identical to their v9 counterparts.
 The intermediate Isla file used for this comparison had a different hash from
 the one recorded for an earlier v10 build whose file was not kept, and a repeat
 build differed from this run only in directory names and numbered identifiers.
-The earlier hash difference remains unexplained. On 27 December 2026 we repeated
-this comparison with v11: again 3,855 cases per profile and zero mismatches, and
-again only `477.ones` remained unresolved. In the usual cases of this comparison
-the old and the new answers give the same results, so it doesn't test the
-changes. We have not repeated this comparison with v12.
+The earlier hash difference remains unexplained. On 27 December 2026 we
+repeated this comparison with v11: again 3,855 cases per profile and zero
+mismatches, and again only `477.ones` remained unresolved. In the usual cases
+of this comparison the old and the new answers give the same results, so it
+doesn't test the changes. All these runs used the runtime library that came
+before the present one. When we replaced it in v0.32, the script for the Lean
+half of this comparison stopped with an error, and we noticed it only on 30
+December 2026. We repaired the script. On 31 December 2026 we repeated the
+comparison with v12 and the new library, with the same result
+([record](../evidence/isla-tier2/v12/RECEIPT.json)): 3,855 cases per profile,
+zero mismatches, and only `477.ones` unresolved. Of the 771 instruction forms
+in it, 33 are atomic instructions. But the comparison runs with every processor
+feature outside a base set switched off, and these instructions are among them:
+in all their cases our model only reports an undefined instruction, and Isla
+ends in an exception, too. So it says nothing about atomic instructions, and it
+doesn't test the changes of v12.
 
 ### Hardware comparison
 
@@ -154,16 +165,14 @@ The 13,713,443 matches include 5,645 `PACIASP` instructions, which sign a
 pointer. The signature bits differed there, because the model does not have
 the chip's keys. Everything else that we compared was the same.
 
-On 30 December 2026 we repeated the replay with v12, but without its last
-change, [patch
-019](../model/sources/patches/019-atomic-result-thrown-away.patch), which came
-later. The result was the same, step by step: 13,707,798 steps compared, no
+On 30 December 2026 we repeated the replay with v12 and the new runtime
+library. The result was the same, step by step: 13,707,798 steps compared, no
 mismatch, 58,442 not compared. Here the 5,645 `PACIASP` instructions count as
 not compared. The numbers for v10 and v11 above count them as matched. The
 replay has one thread and compares values, not ordering, so it doesn't test the
 changes of v12. It shows only that the instructions in it still give the same
-values. Among these are 5,647 `CAS`, all of them successful, and 61 other atomic
-instructions. It contains no `CASP` and no `LDIAPP`.
+values. Among these are 5,647 `CAS`, all of them successful, and 61 other
+atomic instructions. It contains no `CASP` and no `LDIAPP`.
 
 The comparison covered the general registers, the low 128 bits of the vector
 registers, the flags, the program counter and the memory that each instruction
@@ -179,14 +188,17 @@ of model v11 gave what we had measured on the GB10 in all 42 comparisons, not
 counting bit 13 of FPCR (see [Model v12](#model-v12)). Model v10 differed in 17
 of them. In 18 of the 42 the instruction is one that v11 does not change, as a
 control. Two of the ten answers have no case in this test, because no program
-can see them in the model: one counts only when a trap is switched on, the other
-decides a bit of a register that programs may not read. Also not tested: `IC
-IVAU` on a page that a hypervisor or a second kind of access right forbids, bits
-28 to 31 of FPSR, and that two reads of FPCR in a row can give different values
-(this is proved in Lean). For this test we set the register CLIDR_EL1 in the
-model ourselves (LoUU 0, LoC 3). We have not measured it. With model v12 without
-patch 019 the test gave the same on 30 December 2026. It uses none of the
-instructions that v12 changes. The test is not in this repository.
+can see them in the model: one counts only when a trap is switched on, the
+other decides a bit of a register that programs may not read. Also not tested:
+`IC IVAU` on a page that a hypervisor or a second kind of access right forbids,
+bits 28 to 31 of FPSR, and that two reads of FPCR in a row can give different
+values (this is proved in Lean). For this test we set the register CLIDR_EL1 in
+the model ourselves (LoUU 0, LoC 3). We have not measured it. With model v12
+and the new runtime library the test gave the same on 30 December 2026. It uses
+none of the instructions that v12 changes. The recording of the replay contains
+no atomic instruction that throws its result away, either. So neither test
+shows whether the model records such an instruction rightly. That rests on our
+reading of Arm's manual. The test is not in this repository.
 
 ### System calls: only `svc`
 
@@ -216,10 +228,13 @@ kernel or a device, use the same memory at the same time. The item on memory
 types below is an exception.
 
 Up to model v11 the list was longer. It also held atomic instructions with only
-acquire or only release, such as `LDADDA` and `LDADDL`, some atomic instructions
-that throw the value away, and `LDIAPP`. These are repaired. If you use an older
-version of IsaWitness, the longer list in its own copy of this file is the one
-for you.
+acquire or only release, such as `LDADDA` and `LDADDL`, some atomic
+instructions that throw the value away, and `LDIAPP`. These are repaired. If
+you use an older version of IsaWitness, read the list in its own copy of this
+file, and beside it the items on SVE loads, streaming mode and `LDNP` below.
+They hold for the older versions, too, but the lists there do not name all of
+it. Versions before v0.21 have no such list: read the one in v0.32 and these
+items.
 
 - **A compare-and-swap that fails** (`CAS`, `CASP` and their other forms). Arm
   allows it to write the value that it has just read back to the memory. Our
@@ -227,14 +242,27 @@ for you.
   or their checks fail. So our model orders more than Arm in some programs. An
   example, all in one thread: a `SWP` on x, a `CAS` on x that fails, an `LDAR` of
   x, then a load of y.
-- **SVE loads**, that is every load into a `z` register, such as `LD1B`, `LD1W`
-  or `LDFF1W`. If a thread reads the same byte twice and at least one of the
-  reads comes from an SVE load, Arm does not promise that the later read sees a
-  value at least as new as the earlier one. Our model does. This also holds
-  inside one gather load, such as `LD1W {z0.s}, p0/z, [x1, z1.s, uxtw #2]`, if
-  two of its addresses are the same. GB10 has these instructions, and the C
-  library on it contains SVE loads. So a program that links this library counts
-  as affected.
+- **SVE loads**, that is every load into a `z` or `p` register, such as `LD1B`,
+  `LD1W` or `LDFF1W`. If a thread reads the same byte twice and at least one of
+  the reads comes from an SVE load, Arm does not promise that the later read
+  sees a value at least as new as the earlier one. Our model does. This also
+  holds inside one gather load, such as
+  `LD1W {z0.s}, p0/z, [x1, z1.s, uxtw #2]`, if two of its addresses are the
+  same. Two more cases: if the address of an SVE vector load depends on what an
+  earlier SVE vector load has read, Arm does not promise that the two reads
+  keep their order. The same holds if the later one is a non-temporal SVE load,
+  such as `LDNT1W`, whatever the earlier read was. Our model keeps the order in
+  both. GB10 has SVE loads, and the C library on it contains some. So a program
+  that links this library counts as affected.
+- **Streaming mode (SME).** The loads of SME count as SVE loads here. In
+  streaming mode an ordinary vector load, such as `LDR S0, [x1]`, counts as
+  one, too, where a thread reads the same byte twice, unless `FEAT_SME_FA64` is
+  switched on. Our model makes no exception for this mode. A program that never
+  enters streaming mode is not affected by this item. GB10 does not report SME.
+- **`LDNP`**, the load of a pair with a hint that the data will not be needed
+  again soon, for general and for vector registers. If its address depends on
+  what an earlier load has read, Arm does not promise that the two reads keep
+  their order. Our model does. GB10 has this instruction, too.
 - **`LDLAR` and `STLLR`** are recorded like `LDAR` and `STLR`. This is right
   only where no LORegion is switched on: the processor has none, or
   `LORC_EL1.EN` is 0. Elsewhere it is too strong. The Linux versions that we

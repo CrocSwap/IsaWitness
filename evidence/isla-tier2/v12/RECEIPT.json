@@ -1,0 +1,161 @@
+{
+ "schema": "isawitness-isla-tier2-v12-v1",
+ "date_utc": "2026-12-31",
+ "scope": "One-step comparisons on the recorded cases and initial states. No hardware test, no universal equivalence theorem and no proof of conformance to the architecture specification. Compared are registers, flags, addresses, values and the exception registers. Not compared are the ordering of memory accesses and the kind of an exception that enters no exception level.",
+ "model": {
+  "commit": "4a6dec4a25c4a28a56856ee1b75a66cfbe43961e",
+  "model_armfull_tree_git": "e499bb52ceaccf3ff1bfe9bb20ccdb8bb100b939",
+  "note": "The commit that holds this record changes no source file of the model, no patch and no Lean file of that commit."
+ },
+ "runtime": {
+  "tree_git": "06bb53d59e2820c98b2c49e381e1ca39bb740082",
+  "note": "The runtime library that came into the repository on 30 December 2026. The runs recorded for v9 and v10, and the run with v11, used the one before it."
+ },
+ "script_change": {
+  "file": "tools/isla-tier2/gen_runner.py",
+  "sha256_before": "b28f1916f672d6368e392e3ee642eb230b4a82f4ffe1aecc1191617318c26009",
+  "sha256_used": "fbf7e50265a93151d72f5ef9b49991d97f7d7aa755980de1d0ba80a0bd79dd8b",
+  "note": "One label taken out: it named an error case that the new runtime library does not have, so Lean refused the generated runner. The label was only printed, never compared. All other files of tools/isla-tier2 were as in the commit."
+ },
+ "executable_copy": {
+  "method": "As in v10/RECEIPT.json, private_build: the modifier noncomputable is removed from the definitions, nothing else. With the removed words put back, all 1,578 source files were byte for byte those of the commit.",
+  "changed_words": 33864,
+  "lean": "leanprover/lean4:v4.35.0"
+ },
+ "earlier_start": "The Sail step had been started once before, on 30 December 2026. It was stopped by our own limit of 80 minutes, on a slower core of the same computer, before it wrote any output. Nothing had been compared then. Inputs and commands were the same.",
+ "computers": "The main Lean runs (all cases, both profiles) ran on a rented aarch64 Linux computer (Neoverse V2). The Sail and Isla side, the additional Lean runs for the follow-up checks and all comparisons ran on a GB10.",
+ "isla": {
+  "sail_arm": "7d0581642d0e3aaca367bbc5650aca7c53057543",
+  "sail": "0.20.3 (SDK sail-3df5403-ocaml-5.4.1)",
+  "upstream": "e9b5d945",
+  "method": "tools/isla-tier2/ir/prep-overlay.sh with an absolute path to model/sources, then ir/gen-ir.sh. SAIL_DIR pointed to a copy of Sail's library with the change of model/sources/generator/0003-atomic-variety-without-result.patch, because patch 019 uses the value AV_atomic_rmw_noret; the scripts here do not set this by themselves.",
+  "patched_inputs_changed_against_v11": [
+   "03-v8_base.sail",
+   "06-interface.sail",
+   "15-instrs64.sail"
+  ],
+  "sha256": {
+   "a.ir": "c07e3a2f9a98ad7433ec87cd2c9df58088a75db0dce1218082ce8f5f5a7a13fe",
+   "sail_plugin_isla.cmxs": "d20dda063cf83e906551948bf1451847b91bbc861ebe2e485ae628e6c6a18c32",
+   "isla-footprint": "faaf81007bc092d9600ae5f801495b950c1928fb848490fc7029d5ee823172ee"
+  },
+  "ir_bytes": 179486720,
+  "generation": {
+   "wall": "77:32 (minutes:seconds)",
+   "exit_code": 0,
+   "note": "While it ran we raised our own time limit from 80 to 120 minutes and paused the program that kept it. The step ended by itself before either limit. We read its exit code, 0, from the system, ended the paused program and then started the comparison by hand with the same scripts. The largest use of memory was not recorded."
+  }
+ },
+ "comparison": {
+  "forms": 771,
+  "cases_per_form": 5,
+  "cases_per_profile": 3855,
+  "method": "The steps of tools/isla-tier2/run-evidence.sh, with the Lean side made first and one worker for Isla. Inputs, candidate choice, cases and the three follow-up checks (c29.py, c29mp.py, c29unk.py) as recorded for v9 and v10; negative controls as described in v10/RECEIPT.json.",
+  "first_attempt": "The Lean side was started once with the script as it was. Lean refused the generated runner in every chunk, so no case ran. The numbers here come from the second start.",
+  "atomics": "33 of the 771 forms are atomic instructions, 165 cases per profile. The comparison switches off every processor feature outside a base set, and these instructions are among them: in all their cases the model reports an undefined instruction, and Isla ends in an exception, too, without a memory access on either side. The kind of Isla's exception is not recorded. This comparison says nothing about atomic instructions.",
+  "unknown": "For 20 fault addresses that the architecture leaves unknown, three sampled values were compared. These are samples only.",
+  "unresolved": "477.ones: Isla stops at its signed 128-bit limit in a multiply-add. No match is claimed for this case.",
+  "input_sha256": {
+   "cand.txt": "a250b3ba83f182db33d53831a8c66671b25b950c76cde8f0d39eb59c35a24ef5",
+   "instruction-inventory.json": "f366d8e24dc5e2f0af9143684328804224085d7049540f99f122bc521c2045f4"
+  },
+  "generated_sha256": {
+   "cases771.txt": "b520056a21c78bdb0e3e0610368ca513a76ff223bc53b4cad4c0649cf5091373",
+   "choice.json": "f3bd12068d130d736e23cd691d9d62b589842e2ed8f1bd7313da2c0ad06ecf18",
+   "initdiff.txt": "304a7ea0031630c2f94c63fb5058c3974f8fb39f7cc7c143bd6493cb193e8c40",
+   "InitDiff.lean": "cd338542e94f46e09396029774bb203aa012e215c8b8fb297f8e94c36b2de81a",
+   "RunnerA.lean": "d611486e7e5bea8f74aebc87e78cd1414861a78323d9edecfc818a94b043a38e",
+   "RunnerB.lean": "5923f5b314e825086bcb1e9fbcb11190d669bf0a3ac5cdeb2df664c20b951f28",
+   "armv9p4-lean-init.toml": "0947433d80920667663dcba090003f3ea53570b8888f665a4972b2a6bc43f4d4",
+   "cand.lean.jsonl": "e6e9265b840f5be68adf7360c78efb52d068cd8c5d6e7901f07dd79a4f433698"
+  }
+ },
+ "results": {
+  "A": {
+   "mismatches": 0,
+   "classes": {
+    "exception-match": 1542,
+    "match": 2262,
+    "partial:isla-failed": 1,
+    "partial:multipath": 10,
+    "partial:symbolic": 40
+   },
+   "symbolic_settled_by_solver": 20,
+   "multipath_all_eight_choices": 10,
+   "unknown_address_three_samples": 20,
+   "unresolved_ids": [
+    "477.ones"
+   ],
+   "negative_controls_detected": {
+    "shifted": 20,
+    "swapped": 10
+   },
+   "atomic_cases_exception_without_memory_access": {
+    "lean": 165,
+    "isla": 165
+   },
+   "atomic_cases_kind_in_the_model": {
+    "Undefined": 165
+   },
+   "sha256": {
+    "lean.jsonl": "68f93973bc9fea7b755e07a0144e84c2326853d159a27f6076766d50d0e465f5",
+    "isla.jsonl": "1bf0b64314de3448099d2171df64ff673d992d55f5836b81b4dcb51a91c4c801",
+    "cmp.json": "ebae7ecfb4b28e4a816dcc2f47278ee32c53c177793616490c3b6b09b0aeae85",
+    "c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+    "c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+    "c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03"
+   },
+   "byte_identical_to_v9": [
+    "lean.jsonl",
+    "isla.jsonl",
+    "cmp.json",
+    "c29.jsonl",
+    "c29mp.jsonl",
+    "c29unk.jsonl"
+   ]
+  },
+  "B": {
+   "mismatches": 0,
+   "classes": {
+    "exception-match": 1541,
+    "match": 2263,
+    "partial:isla-failed": 1,
+    "partial:multipath": 10,
+    "partial:symbolic": 40
+   },
+   "symbolic_settled_by_solver": 20,
+   "multipath_all_eight_choices": 10,
+   "unknown_address_three_samples": 20,
+   "unresolved_ids": [
+    "477.ones"
+   ],
+   "negative_controls_detected": {
+    "shifted": 20,
+    "swapped": 10
+   },
+   "atomic_cases_exception_without_memory_access": {
+    "lean": 165,
+    "isla": 165
+   },
+   "atomic_cases_kind_in_the_model": {
+    "Undefined": 165
+   },
+   "sha256": {
+    "lean.jsonl": "a06a6b260904a380c4fec587f2ccb7dbc4f260a073de02b7b30c58ef73f1165c",
+    "isla.jsonl": "b5ff26bca333f1a2bcfa8211a78b8a0e42c8f447ed5245154d101e68d2bc7864",
+    "cmp.json": "3032e82a00e418a8d53f2ba74af126ed80a17ae81368ef640f4a4cc8159a77fd",
+    "c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+    "c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+    "c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03"
+   },
+   "byte_identical_to_v9": [
+    "lean.jsonl",
+    "isla.jsonl",
+    "cmp.json",
+    "c29.jsonl",
+    "c29mp.jsonl",
+    "c29unk.jsonl"
+   ]
+  }
+ }
+}

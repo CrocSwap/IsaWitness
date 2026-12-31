@@ -1,7 +1,7 @@
 {
   "schema": "isawitness-model-sources-acceptance-v1",
   "model_revision": "v12",
-  "decision": "OPEN: not decided yet",
+  "decision": "2026-12-31: v12 accepted by the owner. These five points were green before: the proofs of all files, the direct test, the comparison with Isla, the replay of the recording, and the full build.",
   "reference": {
     "committed_v12": "model/ArmFull and model/ArmFull.lean as listed in model/CANONICAL-SOURCES.sha256 are regen.sh output after the post-passes, so check.py must report every file byte-identical. The Sail runtime in vendor/sail-runtime is in the same list. It is not generated."
   },
