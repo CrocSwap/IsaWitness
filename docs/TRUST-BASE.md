@@ -46,6 +46,14 @@ Cortex-A725 also drops the four bits of FPSR; a Cortex-X925 keeps them
 (measured). So a program that sets one of these bits and reads the register back
 can get another value on the chip than in the model.
 
+One value that Arm leaves open, `iesb_req` in `__TopLevel`, is the same in
+every step of one run of our model. It matters only when a pending SError
+interrupt is taken. A theorem for all choices covers both values, but not a run
+in which the value changes from step to step.
+
+`ST64BV` and `ST64BV0` always report success in our model. Arm gives a status
+with all bits set if the memory does not support them.
+
 Model v12 changes only two things: the memory ordering that some instructions
 carry, and what the record of a memory access says. An atomic instruction now
 has acquire on its read and release on its write, each only if its name says
@@ -301,21 +309,76 @@ have no list: read the ones in v0.32 and v0.33.
   this, Arm promises less than our model, even for a single thread: a read may
   miss the thread's own last write. As far as we know, on Linux this comes up
   mainly with memory that a driver maps.
+- **A system call that writes memory of the program.** Some of the assumptions
+  about the chip order every such step of the kernel with the steps of all
+  threads: `ConformsRunMTA`, `ConformsRunMTB`, `ConformsRunV2B` and `BarRun`
+  here, and `ConformsRunMTBarSail` and `ConformsRunV2BOutside` in the library
+  for programs that is built on this one (the last one not inside the sections
+  that read the kernel's clock page). The same holds for a theorem that takes
+  one of the properties behind them directly; their names begin with
+  `BlocksAt`. So the call works like a full barrier for every thread, also for
+  memory that the kernel doesn't touch. As we read the manual, Arm doesn't
+  promise that. Example: each of two threads writes a variable of its own,
+  makes a system call that fills a private buffer, and then reads the variable
+  of the other. Both may still read the old value. These assumptions exclude
+  it. `ConformsRunMT` and `ConformsRunMTX` do not order the steps of the kernel
+  in this way. We have not settled whether a program without data races can be
+  affected. Treat it as affected.
+- **A store made of several pieces.** In our model each piece is written
+  exactly once. Arm allows an interrupt or another exception between the
+  pieces, and then the whole instruction runs again. If another thread has
+  written a newer value to the first piece in between, the repeated store
+  overwrites it. This needs two threads that write the same bytes without a
+  lock. It concerns stores of two registers (`STP`; we leave out none, to be
+  safe), of several vector registers, of SVE and SME, `DC ZVA`, `CPY` and
+  `SET`, and a store of one register that crosses a 16-byte boundary. `memcpy`
+  often uses such stores. A store of one general register at a multiple of its
+  size is not affected. All our assumptions about the chip have this defect.
+- **Rare places.** These need a processor feature or a setting that we did not
+  find on our GB10 with Linux, as far as we looked.
+  - Accesses to a Guarded Control Stack count as ordinary loads and stores, so
+    `DMB` orders them. Arm asks for `GCSB`.
+  - If `SCTLR_EL1.nAA` is 1, an `LDAR`, `LDAPR` or `STLR` may cross a 16-byte
+    boundary. Our model then orders its bytes among each other. Arm doesn't.
+- **Not settled.**
+  - A barrier for the inner shareable domain (`DMB ISH`) counts towards
+    devices, too. Arm may not promise that.
+  - A load-exclusive and a store-exclusive of different size count as one
+    atomic pair. Arm may not promise that.
+  - If one piece of a store faults, Arm lets the memory that the other pieces
+    wrote be unknown. We have not worked out what our model says there.
+  - Arm's formal rules leave out the loads and stores of SVE and SME, and `CPY`
+    and `SET`. That barriers, releases and later writes to the same byte order
+    them as they order ordinary ones is our assumption.
 
 This list may not be complete. If your program contains one of these
-instructions, also inside a library, it counts as affected.
+instructions, also inside a library, it counts as affected. Two items are
+different, because nearly every program contains them: the system call and the
+store made of several pieces. For a store made of several pieces, your program
+is affected only if two threads may write the same bytes at the same time
+without a lock. For system calls, treat it as affected if several threads use
+the same memory, and your theorem uses one of the assumptions named there.
+
+For a program that writes its own code, for example a JIT compiler, one more
+assumption can be false: that the processor fetches the bytes that stand in
+memory. As we read the manual, Arm promises that only after the program has
+cleaned the caches and synchronized, with exceptions for a few instructions.
 
 As a result, our memory model forbids some results that Arm allows, as we read
-its manual (DDI 0487, issue N.a; for the failed compare-and-swap and for
-`LDLAR` and `STLLR` issue M.c). The tool `herd7` agrees with that in small
-tests of a `CAS` that fails. For the other cases we have no such test. That our
-rules forbid them follows from reading the rules, not from a run. A theorem
-about several threads that assumes that the chip follows our memory model does
-not cover programs with these instructions or mappings in any thread, also
-inside a library, because the assumption can be false for them. A program can
-contain them without naming them: the C library on our GB10 (glibc 2.39)
-contains `CAS` instructions. For `CAS` this holds only if you use the model's
-record directly, see above.
+its manual (DDI 0487, issue N.a; for the failed compare-and-swap, for `LDLAR`
+and `STLLR`, for the last four items of the list and for the paragraph on code
+that a program writes itself, issue M.c). The tool `herd7` agrees with that in
+small tests of a `CAS` that fails. For the other cases we have no such test.
+That our rules forbid them follows from reading the rules, not from a run. For
+the system call, the store of several pieces and the two rare places we also
+ran small examples through a copy of our rules, written for this. That copy is
+not our Lean code. A theorem about several threads that assumes that the chip
+follows our memory model does not cover programs with these instructions or
+mappings in any thread (for the system call and the store made of several
+pieces, see the two conditions above), also inside a library, because the
+assumption can be false for them. A program can contain them without naming
+them: the C library on our GB10 (glibc 2.39) contains `CAS` instructions. For
+`CAS` this holds only if you use the model's record directly, see above.
 
 Two things are not affected. What one of these instructions calculates from the
 value it read, and what it writes, do not depend on the recorded ordering. (A
