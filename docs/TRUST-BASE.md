@@ -253,7 +253,8 @@ in this repository.
 If one cycle of a program at EL0 ends in a synchronous entry with exception class 21, the class of a system call
 from AArch64 code, the cycle fetched an `svc` word. The theorem is `svcWord_of_class21` in
 [`SvcOnly.lean`](../IsaWitness/Release/Export/SvcOnly.lean). It speaks of one cycle, not of a run, and of the
-instructions in our inventory. It has four conditions on the state at the start of the cycle:
+instructions in our inventory. It has four conditions on the state at the start of the cycle. Each is a name for many
+single ones, together about a hundred, counted by hand:
 
 - `S3HypFullG`: the program runs at EL0 in AArch64 state, the settings that the kernel keeps are in place, the
   inventory covers the fetched word, and there is memory behind each address that the page tables map.
@@ -263,6 +264,10 @@ instructions in our inventory. It has four conditions on the state at the start 
   inventory this is proved (`Faults.fullRetry`).
 - `S3RunScope`: each step of the instruction stays in the scope that we have proved. This leaves out, for example,
   system registers that Arm lets each maker define.
+
+Three things in them are easy to miss. The processor must have the features that we assume, and must not have certain
+others. The program must not be able to write its own page tables. And `LDXP` and `LDAXP` with the same 64-bit register
+twice are left out: Arm allows several results there, and our model gives none of them, it stops with an error.
 
 For each of three instructions (`svc`, `mov`, `ldr`) we have shown a state that meets all four conditions together. We
 built these states by hand. Their ID registers, features and vector lengths agree with our record of a GB10 core; other

@@ -38,7 +38,7 @@ You probably don't need it if you want to test or fuzz a program, or if checking
 
 ## See it work
 
-Here is the proved behavior of `ADD` with an immediate, and everything the proof rests on:
+Here is the proved behavior of `ADD` with an immediate, and the axioms that the proof uses:
 
 ```lean
 import IsaWitness.Release.Export.FormsStepDataProcImm
@@ -51,6 +51,9 @@ open IsaWitness.Release.Export.FormsStepDataProcImm
 
 Those are Lean's three standard axioms. Every result we release uses only those three. No step is skipped, and none
 relies on an outside solver.
+
+These two commands don't show the conditions of the theorem. It has many, for example that a 64-bit program runs at
+user level. They stand in the definitions that its statement uses.
 
 ## Try it
 
