@@ -277,8 +277,9 @@ registers need not.
 
 Our model gives some instructions more ordering than Arm guarantees. This
 matters only when several threads, or a thread and something else such as the
-kernel or a device, use the same memory at the same time. The item on memory
-types below is an exception.
+kernel or a device, use the same memory at the same time. Three items below are
+exceptions: the one on memory types, the one on exclusive instructions, and, in
+a program with signal handlers, the one on stores made of several pieces.
 
 Older versions had more of these defects. Model v12 repaired atomic
 instructions with only acquire or only release, such as `LDADDA` and `LDADDL`,
@@ -308,12 +309,26 @@ have no list: read the ones in v0.32 and v0.33.
 - **Not settled:** `LDAXP` with two 64-bit registers. Our model orders its two
   halves. We could not decide from Arm's manual whether Arm does. Treat it as
   affected.
+- **Exclusive instructions that do not fit together.** If a store-exclusive has
+  another address, another size or another number of registers than the
+  load-exclusive before it, our model can still treat the two as one atomic
+  pair. The same holds if a store-exclusive to another address failed in
+  between. Arm leaves it open then whether the store succeeds. With another
+  address or another size, it also lets the memory at the places of both
+  instructions hold any value. Code that compilers write for atomic operations
+  fits together, as far as we know.
 - **Memory types.** The events of our memory model do not record how memory is
   mapped: cacheable or not, shareable or not, normal or device memory. If the
   same memory, or memory close beside it, is mapped in two ways that differ in
   this, Arm promises less than our model, even for a single thread: a read may
-  miss the thread's own last write. As far as we know, on Linux this comes up
-  mainly with memory that a driver maps.
+  miss the thread's own last write. With several threads, or a thread and a
+  device, memory that is not write-back, or not shared between all cores, is
+  not covered either, even if every core maps it in the same way. An atomic or
+  exclusive instruction on such memory may even do nothing, also in a program
+  with one thread. And a device that does not keep its view of memory in step
+  with the cores can miss their writes, and they can miss its writes, also in
+  ordinary memory. As far as we know, on Linux this comes up mainly with memory
+  that a driver maps.
 - **A system call that writes memory of the program.** Some of the assumptions
   about the chip order every such step of the kernel with the steps of all
   threads: `ConformsRunMTA`, `ConformsRunMTB`, `ConformsRunV2B` and `BarRun`
@@ -322,23 +337,38 @@ have no list: read the ones in v0.32 and v0.33.
   that read the kernel's clock page). The same holds for a theorem that takes
   one of the properties behind them directly; their names begin with
   `BlocksAt`. So the call works like a full barrier for every thread, also for
-  memory that the kernel doesn't touch. As we read the manual, Arm doesn't
-  promise that. Example: each of two threads writes a variable of its own,
-  makes a system call that fills a private buffer, and then reads the variable
-  of the other. Both may still read the old value. These assumptions exclude
-  it. `ConformsRunMT` and `ConformsRunMTX` do not order the steps of the kernel
-  in this way. We have not settled whether a program without data races can be
-  affected. Treat it as affected.
+  memory that the kernel doesn't touch. The same holds for every other step
+  that is no instruction of a thread of the program. Our model calls it a step
+  of the environment, for example when the kernel updates its clock page. Two
+  of these assumptions, `ConformsRunV2B` and `ConformsRunV2BOutside`, are about
+  programs with one thread. If you describe the writes of a second thread as
+  steps of the environment there, they are ordered in the same way. As we read
+  the manual, Arm doesn't promise that. Example: each of two threads writes a
+  variable of its own, makes a system call that fills a private buffer, and
+  then reads the variable of the other. Both may still read the old value.
+  These assumptions exclude it. `ConformsRunMT` and `ConformsRunMTX` do not
+  order the steps of the kernel in this way. We have not settled whether a
+  program without data races can be affected. Treat it as affected.
+  `ConformsRunMTB` goes further: it orders the instructions of different
+  threads in this way, too, even without a system call. Our GB10 shows results
+  that it excludes (the test `SB+stlr+ldapr` in
+  [GB10-C2-LEDGER](memmodel/GB10-C2-LEDGER.md)). Don't use it for programs
+  whose threads share memory.
 - **A store made of several pieces.** In our model each piece is written
   exactly once. Arm allows an interrupt or another exception between the
-  pieces, and then the whole instruction runs again. If another thread has
-  written a newer value to the first piece in between, the repeated store
-  overwrites it. This needs two threads that write the same bytes without a
-  lock. It concerns stores of two registers (`STP`; we leave out none, to be
-  safe), of several vector registers, of SVE and SME, `DC ZVA`, `CPY` and
-  `SET`, and a store of one register that crosses a 16-byte boundary. `memcpy`
-  often uses such stores. A store of one general register at a multiple of its
-  size is not affected. All our assumptions about the chip have this defect.
+  pieces, and then the whole instruction runs again. Until it has run to its
+  end, Arm lets the bytes of this store hold any value. And if another thread,
+  or the signal handler, has written a newer value to one of them in between,
+  the repeated store overwrites it. This needs a second thread, another process
+  or a device that reads or writes the same bytes without a lock; or a signal
+  handler that runs before the store has run to its end (also one that runs
+  because the store itself faulted) and uses these bytes; or a program that
+  doesn't go back to the store after such a handler. It concerns stores of two
+  registers (`STP`; we leave out none, to be safe), of one or more vector
+  registers, of SVE and SME, `DC ZVA`, `CPY` and `SET`, and a store of one
+  general register that crosses a 16-byte boundary. `memcpy` often uses such
+  stores. A store of one general register at a multiple of its size is not
+  affected. All our assumptions about the chip have this defect.
 - **Rare places.** These need a processor feature or a setting that we did not
   find on our GB10 with Linux, as far as we looked.
   - Accesses to a Guarded Control Stack count as ordinary loads and stores, so
@@ -346,23 +376,31 @@ have no list: read the ones in v0.32 and v0.33.
   - If `SCTLR_EL1.nAA` is 1, an `LDAR`, `LDAPR` or `STLR` may cross a 16-byte
     boundary. Our model then orders its bytes among each other. Arm doesn't.
 - **Not settled.**
-  - A barrier for the inner shareable domain (`DMB ISH`) counts towards
-    devices, too. Arm may not promise that.
-  - A load-exclusive and a store-exclusive of different size count as one
-    atomic pair. Arm may not promise that.
-  - If one piece of a store faults, Arm lets the memory that the other pieces
-    wrote be unknown. We have not worked out what our model says there.
+  - Whether `DSB ST` (also as `DSB ISHST`) holds back later loads. Arm's manual
+    contradicts itself. Our model says yes, as Arm's formal rules do.
   - Arm's formal rules leave out the loads and stores of SVE and SME, and `CPY`
-    and `SET`. That barriers, releases and later writes to the same byte order
-    them as they order ordinary ones is our assumption.
+    and `SET`. It is our assumption that barriers, acquire and release order
+    them as they order ordinary ones; that all other threads see such a write
+    at the same moment; and that no such write of another thread falls into the
+    middle of an atomic instruction. That a thread sees its own earlier writes
+    to the same byte follows for them only from a general sentence of the
+    manual. Treat these instructions as affected.
 
 This list may not be complete. If your program contains one of these
-instructions, also inside a library, it counts as affected. Two items are
-different, because nearly every program contains them: the system call and the
-store made of several pieces. For a store made of several pieces, your program
-is affected only if two threads may write the same bytes at the same time
-without a lock. For system calls, treat it as affected if several threads use
-the same memory, and your theorem uses one of the assumptions named there.
+instructions, also inside a library, it counts as affected. Three items are
+different, because the instructions in them are common: the system call, the
+store made of several pieces, and the exclusive instructions that do not fit
+together. For a store made of several pieces, your program is affected only if,
+while one thread writes bytes with such a store, another thread, another
+process or a device may read or write them without a lock; or if a signal
+handler that runs before the store has run to its end uses them; or if the
+program doesn't go back to the store after such a handler. The exclusive
+instructions count only in the cases that their item describes; an ordinary
+`LDXR` or `STXR` is not affected. For system calls and steps of the
+environment, treat it as affected if several threads, or a thread and the
+environment, use the same memory, and your theorem uses one of the assumptions
+named there. With `ConformsRunMTB`, every program whose threads share memory
+counts as affected.
 
 For a program that writes its own code, for example a JIT compiler, one more
 assumption can be false: that the processor fetches the bytes that stand in
@@ -371,27 +409,45 @@ cleaned the caches and synchronized, with exceptions for a few instructions.
 
 As a result, our memory model forbids some results that Arm allows, as we read
 its manual (DDI 0487, issue N.a; for the failed compare-and-swap, for `LDLAR`
-and `STLLR`, for the last four items of the list and for the paragraph on code
+and `STLLR`, for the exclusive instructions, for memory that every core maps in
+the same way, for the last four items of the list and for the paragraph on code
 that a program writes itself, issue M.c). The tool `herd7` agrees with that in
-small tests of a `CAS` that fails. For the other cases we have no such test.
-That our rules forbid them follows from reading the rules, not from a run. For
-the system call, the store of several pieces and the two rare places we also
-ran small examples through a copy of our rules, written for this. That copy is
-not our Lean code. A theorem about several threads that assumes that the chip
-follows our memory model does not cover programs with these instructions or
-mappings in any thread (for the system call and the store made of several
-pieces, see the two conditions above), also inside a library, because the
-assumption can be false for them. A program can contain them without naming
-them: the C library on our GB10 (glibc 2.39) contains `CAS` instructions. For
-`CAS` this holds only if you use the model's record directly, see above.
+small tests of a `CAS` that fails, and of a system call. In tests of `LDAXP`
+with two 64-bit registers and of `DSB ST` it forbids the result, as our model
+does; these two are on the list because Arm's manual leaves them open. For the
+other cases we have no such test. That our rules forbid them follows from
+reading the rules, not from a run. For the system call, the store of several
+pieces and the two rare places we also ran small examples through a copy of our
+rules, written for this. That copy is not our Lean code. A theorem about
+several threads that assumes that the chip follows our memory model does not
+cover programs with these instructions or mappings in any thread (for the three
+items named above, see their conditions), also inside a library, because the
+assumption can be false for them. In the three exceptions named at the
+beginning, and if the environment uses the same memory (see the item on system
+calls), a theorem about one thread can be false for the chip, too. A program
+can contain them without naming them: the C library on our GB10 (glibc 2.39)
+contains `CAS` instructions. For `CAS` this holds only if you use the model's
+record directly, see above.
 
 Two things are not affected. What one of these instructions calculates from the
-value it read, and what it writes, do not depend on the recorded ordering. (A
-failed compare-and-swap can only write back the value that it read.) With
-several threads, however, the ordering can decide which value it may read. And
-for a single thread that is alone in using its memory, the recorded ordering
-does not change which results the memory model allows, unless that memory is
-mapped in two ways as above.
+value it read, and what it writes, do not depend on the recorded ordering.
+There are three exceptions: exclusive instructions that do not fit together
+(there the result of the store-exclusive and the bytes in memory are open), a
+store made of several pieces that has not run to its end (there the bytes are
+open), and an atomic or exclusive instruction on memory that is not write-back,
+or not shared between all cores (it may do nothing, and the result of a
+store-exclusive is open). (A failed compare-and-swap can only write back the
+value that it read.) With several threads, however, the ordering can decide
+which value it may read. And for a single thread that is alone in using its
+memory, the recorded ordering does not change which results the memory model
+allows, with the three exceptions named at the beginning of this section.
+
+This one is not about ordering: our model also runs some instructions that our
+GB10 doesn't have: `LDAPR` with post-index, `STLR` with pre-index, `LDAPUR` and
+`STLUR` of vector registers, `LDIAPP`, `STILP`, `LDAP1` and `STL1`. They need
+the feature FEAT_LRCPC3, and our model doesn't ask for it. On that chip they
+are undefined: a program that uses one stops there with an error, whatever a
+theorem says. We have not checked all other features for the same mistake.
 
 The tests in [docs/memmodel](memmodel) compare our rules and the chip with the
 tool `herd7`. They do not test how our model turns an instruction into memory
