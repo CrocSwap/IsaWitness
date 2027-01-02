@@ -349,6 +349,14 @@ have no list: read the ones in v0.32 and v0.33.
   These assumptions exclude it. `ConformsRunMT` and `ConformsRunMTX` do not
   order the steps of the kernel in this way. We have not settled whether a
   program without data races can be affected. Treat it as affected.
+  `ConformsRunMT` and `ConformsRunMTX`, too, order too much in one case: when
+  a thread reads what the kernel has just written on the same core, for
+  example in the thread's own system call. Arm lets the thread see that before
+  other threads do; our model treats it like a write of another thread, which
+  all see at the same moment. This can matter even if no other thread uses
+  these bytes. We think, but have not proved, that it does no harm to a
+  program without data races, if each of its results can be explained by
+  taking the steps of its threads one after the other.
   `ConformsRunMTB` goes further: it orders the instructions of different
   threads in this way, too, even without a system call. Our GB10 shows results
   that it excludes (the test `SB+stlr+ldapr` in
@@ -399,7 +407,10 @@ instructions count only in the cases that their item describes; an ordinary
 `LDXR` or `STXR` is not affected. For system calls and steps of the
 environment, treat it as affected if several threads, or a thread and the
 environment, use the same memory, and your theorem uses one of the assumptions
-named there. With `ConformsRunMTB`, every program whose threads share memory
+named there. For `ConformsRunMT` and `ConformsRunMTX` the case is narrower:
+treat it as affected if it has several threads and one of them reads what the
+kernel wrote in its own system call, or while it handled a page fault or an
+interrupt. With `ConformsRunMTB`, every program whose threads share memory
 counts as affected.
 
 For a program that writes its own code, for example a JIT compiler, one more
@@ -409,25 +420,26 @@ cleaned the caches and synchronized, with exceptions for a few instructions.
 
 As a result, our memory model forbids some results that Arm allows, as we read
 its manual (DDI 0487, issue N.a; for the failed compare-and-swap, for `LDLAR`
-and `STLLR`, for the exclusive instructions, for memory that every core maps in
-the same way, for the last four items of the list and for the paragraph on code
-that a program writes itself, issue M.c). The tool `herd7` agrees with that in
-small tests of a `CAS` that fails, and of a system call. In tests of `LDAXP`
-with two 64-bit registers and of `DSB ST` it forbids the result, as our model
-does; these two are on the list because Arm's manual leaves them open. For the
-other cases we have no such test. That our rules forbid them follows from
-reading the rules, not from a run. For the system call, the store of several
-pieces and the two rare places we also ran small examples through a copy of our
-rules, written for this. That copy is not our Lean code. A theorem about
-several threads that assumes that the chip follows our memory model does not
-cover programs with these instructions or mappings in any thread (for the three
-items named above, see their conditions), also inside a library, because the
-assumption can be false for them. In the three exceptions named at the
-beginning, and if the environment uses the same memory (see the item on system
-calls), a theorem about one thread can be false for the chip, too. A program
-can contain them without naming them: the C library on our GB10 (glibc 2.39)
-contains `CAS` instructions. For `CAS` this holds only if you use the model's
-record directly, see above.
+and `STLLR`, for the exclusive instructions, for a thread that reads what its
+own system call wrote, for memory that every core maps in the same way, for the
+last four items of the list and for the paragraph on code that a program writes
+itself, issue M.c). The tool `herd7` agrees with that in small tests of a `CAS`
+that fails, of a system call, and of a thread that reads what its own system
+call wrote. In tests of `LDAXP` with two 64-bit registers and of `DSB ST` it
+forbids the result, as our model does; these two are on the list because Arm's
+manual leaves them open. For the other cases we have no such test. That our
+rules forbid them follows from reading the rules, not from a run. For the
+system call, the store of several pieces and the two rare places we also ran
+small examples through a copy of our rules, written for this. That copy is not
+our Lean code. A theorem about several threads that assumes that the chip
+follows our memory model does not cover programs with these instructions or
+mappings in any thread (for the three items named above, see their conditions),
+also inside a library, because the assumption can be false for them. In the
+three exceptions named at the beginning, and if the environment uses the same
+memory (see the item on system calls), a theorem about one thread can be false
+for the chip, too. A program can contain them without naming them: the C
+library on our GB10 (glibc 2.39) contains `CAS` instructions. For `CAS` this
+holds only if you use the model's record directly, see above.
 
 Two things are not affected. What one of these instructions calculates from the
 value it read, and what it writes, do not depend on the recorded ordering.
