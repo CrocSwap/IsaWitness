@@ -267,11 +267,55 @@ single ones, together about a hundred, counted by hand:
 
 Three things in them are easy to miss. The processor must have the features that we assume, and must not have certain
 others. The program must not be able to write its own page tables. And `LDXP` and `LDAXP` with the same 64-bit register
-twice are left out: Arm allows several results there, and our model gives none of them, it stops with an error.
+twice are left out: Arm allows three results there. Our model gives two of them; instead of the third, an unknown
+value, it stops with an error.
 
 For each of three instructions (`svc`, `mov`, `ldr`) we have shown a state that meets all four conditions together. We
 built these states by hand. Their ID registers, features and vector lengths agree with our record of a GB10 core; other
 registers need not.
+
+### Results that Arm leaves open
+
+Arm leaves some results to the processor, and our model then often allows only
+some of them. A theorem can be false on a processor that chooses differently,
+also for a program with one thread. The ten answers under [Model
+v13](#model-v13) are of this kind. These are the others that we know of:
+
+- **Three places where our GB10 differs from our model**, and a program can see
+  it: after a load or store that stops with a fault, its own target registers
+  and its own bytes in memory; the reserved bits of FPCR and FPSR, where the
+  two kinds of cores of the GB10 differ from each other, too; and `CFINV`,
+  `AXFLAG` and `XAFLAG` with a reserved bit set in the instruction word, which
+  one kind of core runs and our model refuses. Don't rely on what a theorem
+  says about these registers, bytes and instructions. Code from compilers
+  doesn't do the last one, as far as we know.
+- **Misaligned accesses.** If an atomic or exclusive instruction crosses a
+  16-byte boundary, Arm lets a processor perform it or report a fault; our
+  model always reports a fault. So does our GB10 (measured). The same choice
+  exists in two more cases. For a misaligned access to device memory our model
+  always reports a fault. For a misaligned atomic on memory that is not
+  write-back or not shared it never does; for a misaligned exclusive, acquire
+  or release access that is so only on write-back memory that is not shared.
+- **`LDXP` and `LDAXP` with the same 32-bit register twice.** One of the
+  results that Arm allows is a read whose value is then unknown. Our model
+  makes the value unknown without the read, so it can miss a fault there. Our
+  GB10 always gives an undefined instruction, which our model has, too.
+- **Atomic instructions on 128 bits with the same register twice** (`LDCLRP`,
+  `LDSETP`, `SWPP` and their `RCW` forms). Arm lets a processor report an
+  undefined instruction, do nothing, or give an unknown value. Our model has
+  none of these choices. Our GB10 doesn't have these instructions.
+- **First-fault and non-fault loads of SVE.** Arm lets a processor mark an
+  element as not loaded although it was loaded, and leave the loaded value in
+  the register. For the first such element our model then has only zero or the
+  old value. We haven't tested whether a processor does this.
+- **`CPY` and `SET`.** If one of the instructions of such a copy has nothing to
+  do itself while the copy isn't finished, Arm lets the processor skip a check.
+  Our model makes it and can report an exception. And with the alignment check
+  switched on (Linux leaves it off), our model can report an alignment fault
+  where Arm has none. Our GB10 doesn't have these instructions.
+- **All others.** Our model gives one fixed answer to many other choices of
+  this kind. Most concern debugging, counters and the levels above the kernel.
+  Beside the ten and what stands above we have measured none of them.
 
 ### Known defect: more ordering than Arm guarantees
 
@@ -324,11 +368,11 @@ have no list: read the ones in v0.32 and v0.33.
   miss the thread's own last write. With several threads, or a thread and a
   device, memory that is not write-back, or not shared between all cores, is
   not covered either, even if every core maps it in the same way. An atomic or
-  exclusive instruction on such memory may even do nothing, also in a program
-  with one thread. And a device that does not keep its view of memory in step
-  with the cores can miss their writes, and they can miss its writes, also in
-  ordinary memory. As far as we know, on Linux this comes up mainly with memory
-  that a driver maps.
+  exclusive instruction on such memory may even do nothing, or stop with a
+  fault, also in a program with one thread. And a device that does not keep its
+  view of memory in step with the cores can miss their writes, and they can
+  miss its writes, also in ordinary memory. As far as we know, on Linux this
+  comes up mainly with memory that a driver maps.
 - **A system call that writes memory of the program.** Some of the assumptions
   about the chip order every such step of the kernel with the steps of all
   threads: `ConformsRunMTA`, `ConformsRunMTB`, `ConformsRunV2B` and `BarRun`
@@ -374,9 +418,11 @@ have no list: read the ones in v0.32 and v0.33.
   doesn't go back to the store after such a handler. It concerns stores of two
   registers (`STP`; we leave out none, to be safe), of one or more vector
   registers, of SVE and SME, `DC ZVA`, `CPY` and `SET`, and a store of one
-  general register that crosses a 16-byte boundary. `memcpy` often uses such
-  stores. A store of one general register at a multiple of its size is not
-  affected. All our assumptions about the chip have this defect.
+  general register that crosses a 16-byte boundary; on a processor without the
+  feature FEAT_LSE2, which our GB10 has, also one at any other address that
+  isn't a multiple of its size. `memcpy` often uses such stores. A store of one
+  general register at a multiple of its size is not affected. All our
+  assumptions about the chip have this defect.
 - **Rare places.** These need a processor feature or a setting that we did not
   find on our GB10 with Linux, as far as we looked.
   - Accesses to a Guarded Control Stack count as ordinary loads and stores, so
@@ -447,19 +493,33 @@ There are three exceptions: exclusive instructions that do not fit together
 (there the result of the store-exclusive and the bytes in memory are open), a
 store made of several pieces that has not run to its end (there the bytes are
 open), and an atomic or exclusive instruction on memory that is not write-back,
-or not shared between all cores (it may do nothing, and the result of a
-store-exclusive is open). (A failed compare-and-swap can only write back the
-value that it read.) With several threads, however, the ordering can decide
-which value it may read. And for a single thread that is alone in using its
-memory, the recorded ordering does not change which results the memory model
-allows, with the three exceptions named at the beginning of this section.
+or not shared between all cores (it may do nothing or stop with a fault, and
+its result is open). (A failed compare-and-swap can only write back the value
+that it read.) With several threads, however, the ordering can decide which
+value it may read. And for a single thread that is alone in using its memory,
+the recorded ordering does not change which results the memory model allows,
+with the three exceptions named at the beginning of this section.
 
 This one is not about ordering: our model also runs some instructions that our
 GB10 doesn't have: `LDAPR` with post-index, `STLR` with pre-index, `LDAPUR` and
 `STLUR` of vector registers, `LDIAPP`, `STILP`, `LDAP1` and `STL1`. They need
 the feature FEAT_LRCPC3, and our model doesn't ask for it. On that chip they
 are undefined: a program that uses one stops there with an error, whatever a
-theorem says. We have not checked all other features for the same mistake.
+theorem says. Other checks are missing, too. Among the instructions that the
+decoder names, this concerns only features that our GB10 has: FEAT_LRCPC
+(`LDAPR`), FEAT_LRCPC2 (`LDAPUR` and `STLUR` of general registers), FEAT_LOR
+(`LDLAR`, `STLLR`), FEAT_FP and FEAT_AdvSIMD (most instructions on
+floating-point and vector registers). On a processor without one of them our
+model runs instructions that are undefined there. And 36 instructions of SME
+ask for the wrong feature or for one too few; our GB10 has no SME. For system
+registers and system instructions our model mostly doesn't ask for the feature.
+For a program on our GB10 this matters in two ways. `GCSSS1`, `GCSSS2` and
+`GCSPOPM` do nothing and go on in our model; by Arm's text the chip reports an
+undefined instruction. So don't rely on a theorem about a program that runs one
+of them. On our GB10 each of them ends the program (measured). And for `SVCR`,
+`TPIDR2_EL0`, `AMCG1IDR_EL0`, `GCSPR_EL0` and `GCSPUSHM` the kind of exception
+can differ. We found this by comparing our model with Arm's newer text; the
+comparison may have missed some.
 
 The tests in [docs/memmodel](memmodel) compare our rules and the chip with the
 tool `herd7`. They do not test how our model turns an instruction into memory
@@ -479,6 +539,14 @@ some result is possible need not.
   result is thrown away then, and the Arm manual does not say what counts. In
   our model the barrier does not order the read of that instruction before what
   follows.
+- **An access of several bytes.** Arm makes many accesses in one piece, for
+  example every aligned load or store of one general register. Our rules treat
+  each byte for itself, so they also allow results in which one thread sees
+  only half of such a store, or in which two atomic instructions on the same
+  word mix by halves, if at least one of them has neither acquire nor release.
+  This makes no theorem about every result false, but some true ones can't be
+  proved: for example, what a counter of more than one byte holds that threads
+  change with plain atomic additions.
 - **An ordinary vector load in streaming mode** with `FEAT_SME_FA64` switched
   on. Arm keeps the order of two reads of the same byte there. Our model does
   not.
